@@ -26,6 +26,8 @@ import { MultiSelectBar } from '@/components/tasks/MultiSelectBar'
 import { TaskRow, type TaskRowTask } from '@/components/tasks/TaskRow'
 import { WindowedTaskList } from '@/components/tasks/WindowedTaskList'
 import { TaskDetail } from '@/components/tasks/TaskDetail'
+import { taskKeyAction } from '@/lib/task-keys'
+import { loadShortcutOverrides } from '@/lib/shortcut-overrides'
 
 /**
  * Windowing threshold (S3-99): below it plain rendering keeps today's
@@ -239,37 +241,43 @@ export default function TasksPage() {
     })
   }
 
-  // S3-73: J/K walk the list, X selects, ? opens the cheat sheet. Skipped
-  // while typing in an input or reading the detail sheet.
+  // S3-73 / spec 16/115: every key goes through the shortcut map, so a
+  // per-device override, an unassigned binding and the Arabic layout (physical
+  // key) all work. Skipped while typing or reading the detail sheet.
   useEffect(() => {
     function onKey(event: KeyboardEvent): void {
-      const target = event.target as HTMLElement | null
-      const tag = target?.tagName ?? ''
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
       if (openTaskId !== null) return
-      if (event.metaKey || event.ctrlKey || event.altKey) return
-      if (event.key === 'j' || event.key === 'J') {
+      const action = taskKeyAction(event, loadShortcutOverrides())
+      if (action === null) return
+      const task = displayTasks[Math.max(0, Math.min(cursorIndex, displayTasks.length - 1))]
+      if (action === 'cursor-down') {
         event.preventDefault()
         setCursorIndex((i) => Math.min(i + 1, displayTasks.length - 1))
-      } else if (event.key === 'k' || event.key === 'K') {
+      } else if (action === 'cursor-up') {
         event.preventDefault()
         setCursorIndex((i) => Math.max(0, i - 1))
-      } else if (event.key === 'x' || event.key === 'X') {
-        const task = displayTasks[Math.max(0, Math.min(cursorIndex, displayTasks.length - 1))]
-        if (task !== undefined) {
-          event.preventDefault()
-          toggleSelect(task.id)
-        }
-      } else if (event.key === '?') {
+      } else if (action === 'select' && task !== undefined) {
+        event.preventDefault()
+        toggleSelect(task.id)
+      } else if (action === 'open' && task !== undefined) {
+        event.preventDefault()
+        setOpenTaskId(task.id)
+      } else if (action === 'complete' && task !== undefined) {
+        event.preventDefault()
+        completeM.mutate(task.id)
+      } else if (action === 'cheat-sheet') {
         event.preventDefault()
         setCheatOpen((v) => !v)
+      } else if (action === 'cancel') {
+        setCheatOpen(false)
+        setSelected(new Set())
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
     // eslint supersedes: displayTasks/cursorIndex are the live inputs.
     // (react-hooks/exhaustive-deps is not a registered rule in this repo.)
-  }, [displayTasks, cursorIndex, openTaskId])
+  }, [displayTasks, cursorIndex, openTaskId, completeM])
 
   const loading = tasksQ.isLoading || tagsQ.isLoading || projectsQ.isLoading || sectionsQ.isLoading
   const loadError = tasksQ.error ?? tagsQ.error ?? projectsQ.error ?? sectionsQ.error

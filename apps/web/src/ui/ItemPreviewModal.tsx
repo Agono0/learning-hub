@@ -3,6 +3,8 @@
 import React, { useEffect, useRef } from 'react'
 import { Coins, Hand, RotateCcw, X } from 'lucide-react'
 import { ItemPreviewStage } from '@/lib/three/ItemPreview'
+import { TREE_TINTS } from '@learning-hub/core/world'
+import { ChipPicker } from '@/components/ui/chip-picker'
 import { Badge } from './Feedback'
 import { IconButton } from './IconButton'
 import { cx } from './cx'
@@ -22,7 +24,17 @@ export interface ItemPreviewModalProps {
   /** Whether the item is already unlocked (shows Equip instead of Buy). */
   isUnlocked: boolean
   isEquipped?: boolean
+  /** False for trees, decor and timer themes: an owned item shows a note instead of Equip. */
+  equippable?: boolean
+  /** One line under an owned, non-equippable item. */
+  ownedNote?: string | null
+  /** Saved foliage tint for trees ('' is natural). */
+  treeTint?: string
+  /** Called with a tint from TREE_TINTS when the reader picks one. */
+  onTreeTintChange?: (hex: string) => void
   canAfford: boolean
+  /** Coins still missing for this item; shown instead of a bare "not enough". */
+  shortfall?: number
   onBuy: (itemId: string) => void
   onEquip: (itemId: string) => void
 }
@@ -43,19 +55,33 @@ export function ItemPreviewModal({
   onClose,
   isUnlocked,
   isEquipped,
+  equippable = true,
+  ownedNote = null,
+  treeTint = '',
+  onTreeTintChange,
   canAfford,
+  shortfall = 0,
   onBuy,
   onEquip,
 }: ItemPreviewModalProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const stageRef = useRef<ItemPreviewStage | null>(null)
+  // The latest close handler, read at key-press time: a parent that re-renders
+  // with a new `onClose` must not tear down and rebuild the WebGL stage.
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+  const treeTintRef = useRef(treeTint)
+  treeTintRef.current = treeTint
+  const itemId = item?.id
+  const itemRarity = item?.rarity
 
   useEffect(() => {
-    if (!item || !canvasRef.current) return
+    if (!itemId || !canvasRef.current) return
     const stage = new ItemPreviewStage({
       canvas: canvasRef.current,
-      itemId: item.id,
-      rarity: item.rarity,
+      itemId,
+      rarity: itemRarity,
+      treeTint: treeTintRef.current,
     })
     stageRef.current = stage
 
@@ -63,7 +89,7 @@ export function ItemPreviewModal({
     resizeObserver.observe(canvasRef.current)
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') onCloseRef.current()
     }
     window.addEventListener('keydown', onKey)
 
@@ -73,7 +99,12 @@ export function ItemPreviewModal({
       stage.dispose()
       stageRef.current = null
     }
-  }, [item, onClose])
+  }, [itemId, itemRarity])
+
+  // A tint change recolors the open tree; it never rebuilds the stage (spec 07/MKT-38800).
+  useEffect(() => {
+    stageRef.current?.setTreeTint(treeTint)
+  }, [treeTint])
 
   if (!item) return null
 
@@ -101,7 +132,7 @@ export function ItemPreviewModal({
             ref={canvasRef}
             className="w-full h-full block cursor-grab active:cursor-grabbing touch-none"
           />
-          <div className="absolute top-3 left-3 flex items-center gap-2">
+          <div className="absolute top-3 start-3 flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 bg-slate-950/70 backdrop-blur px-2.5 py-1 rounded-lg text-[11px] text-slate-300 border border-slate-700/50">
               <Hand className="w-3 h-3" /> Drag to spin
             </span>
@@ -109,7 +140,7 @@ export function ItemPreviewModal({
           <IconButton
             label="Close preview"
             onClick={onClose}
-            className="absolute top-3 right-3 border border-slate-700/50 bg-slate-950/70 text-slate-300 backdrop-blur hover:text-white"
+            className="absolute top-3 end-3 border border-slate-700/50 bg-slate-950/70 text-slate-300 backdrop-blur hover:text-white"
           >
             <X className="w-4 h-4" />
           </IconButton>
@@ -140,6 +171,18 @@ export function ItemPreviewModal({
             </div>
           </div>
 
+          {item.category === 'tree' && onTreeTintChange && (
+            <div>
+              <p className="mb-1.5 text-xs text-tertiary">Leaf color for the trees you plant</p>
+              <ChipPicker<string>
+                label="Leaf color"
+                value={treeTint}
+                onChange={onTreeTintChange}
+                items={TREE_TINTS.map((t) => ({ value: t.hex, label: t.label }))}
+              />
+            </div>
+          )}
+
           <div className="flex items-center justify-between pt-3 border-t border-slate-800">
             <div className="flex items-center gap-1.5 text-status-warning-text font-bold">
               <Coins className="w-4 h-4" />
@@ -150,6 +193,11 @@ export function ItemPreviewModal({
 
             {isEquipped ? (
               <Badge tone="success">Equipped</Badge>
+            ) : isUnlocked && !equippable ? (
+              <div className="text-end">
+                <Badge tone="neutral">Owned</Badge>
+                {ownedNote && <p className="mt-1 text-xs text-tertiary">{ownedNote}</p>}
+              </div>
             ) : isUnlocked ? (
               <button
                 onClick={() => onEquip(item.id)}
@@ -163,7 +211,11 @@ export function ItemPreviewModal({
                 onClick={() => onBuy(item.id)}
                 className="btn text-xs bg-amber-600 hover:bg-amber-500 text-white font-medium px-4 py-2 rounded-xl disabled:opacity-50"
               >
-                {canAfford ? `Buy for ${item.priceCoins}` : 'Not enough coins'}
+                {canAfford
+                  ? `Buy for ${item.priceCoins}`
+                  : shortfall > 0
+                    ? `Need ${shortfall} more coins`
+                    : 'Please wait'}
               </button>
             )}
           </div>

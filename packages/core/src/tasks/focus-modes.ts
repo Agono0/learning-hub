@@ -107,6 +107,36 @@ export function advanceFocusMode(
   state: FocusModeState,
   nowMs: number,
 ): { state: FocusModeState; events: FocusModeEvent[] } {
+  // Catch up after a sleep or a throttled tab: roll phases until the current
+  // phase ends in the future. A gap longer than MAX_CATCH_UP_PHASES restarts
+  // a fresh focus phase at `nowMs` instead of crediting runs nobody did.
+  let step = advanceOnce(state, nowMs)
+  const events = [...step.events]
+  for (let i = 0; i < MAX_CATCH_UP_PHASES && nowMs >= step.state.phaseEndsAtMs; i++) {
+    step = advanceOnce(step.state, nowMs)
+    events.push(...step.events)
+  }
+  if (nowMs >= step.state.phaseEndsAtMs) {
+    const fresh = defaultFocusModeState(step.state.strategy, step.state.taskId, nowMs)
+    return {
+      state: { ...fresh, ...pickConfigs(step.state), completedRuns: step.state.completedRuns },
+      events,
+    }
+  }
+  return { state: step.state, events }
+}
+
+/** Most phase rollovers one tick may apply (a day of 25/5 pomodoro is about 96). */
+export const MAX_CATCH_UP_PHASES = 200
+
+function pickConfigs(s: FocusModeState) {
+  return { pomodoro: s.pomodoro, flowtime: s.flowtime, countdown: s.countdown }
+}
+
+function advanceOnce(
+  state: FocusModeState,
+  nowMs: number,
+): { state: FocusModeState; events: FocusModeEvent[] } {
   const parsed = focusModeStateSchema.parse(state)
   const events: FocusModeEvent[] = []
 
@@ -170,6 +200,9 @@ export function advanceFocusMode(
   }
 }
 
+/** Longest break flowtime can earn, however long the run was (proposal: 30 minutes). */
+export const MAX_EARNED_BREAK_MINUTES = 30
+
 /**
  * Flowtime's manual stop (S3-32): the earned break = elapsed focus time ×
  * `breakRatioPercent`, floored at `minBreakMinutes`. Throws when there is
@@ -183,11 +216,17 @@ export function completeFocusRunEarly(
   if (parsed.phase !== 'focus') {
     throw new Error('completeFocusRunEarly is only valid during a focus phase.')
   }
+  if (parsed.strategy !== 'flowtime') {
+    throw new Error('completeFocusRunEarly is only valid for the flowtime strategy.')
+  }
   const elapsedMs = Math.max(0, nowMs - (parsed.phaseEndsAtMs - 24 * 60 * 60_000))
   const elapsedMinutes = Math.floor(elapsedMs / 60_000)
-  const earned = Math.max(
-    parsed.flowtime.minBreakMinutes,
-    Math.floor((elapsedMinutes * parsed.flowtime.breakRatioPercent) / 100),
+  const earned = Math.min(
+    MAX_EARNED_BREAK_MINUTES,
+    Math.max(
+      parsed.flowtime.minBreakMinutes,
+      Math.floor((elapsedMinutes * parsed.flowtime.breakRatioPercent) / 100),
+    ),
   )
   return {
     state: {
@@ -229,5 +268,6 @@ export function countdownMinutesFor(
   const spent = task.timeSpentOnDay[today] ?? 0
   const remainingMs = Math.max(0, task.estimateMs - spent)
   if (remainingMs === 0) return minMinutes
-  return Math.max(minMinutes, Math.round(remainingMs / 60_000))
+  // Clamp into the countdown schema's range (1 to 240) so the picker never builds invalid state.
+  return Math.min(240, Math.max(minMinutes, Math.round(remainingMs / 60_000)))
 }

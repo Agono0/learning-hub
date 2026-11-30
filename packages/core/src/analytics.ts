@@ -55,6 +55,24 @@ export function forecastHistogram(
   return out
 }
 
+/**
+ * Cards already past due: not suspended, a due time that parses, and a due day
+ * before `today`'s day (spec 06/DSG-39901). The forecast histogram has no
+ * bucket for them (they fall into 'later'), so the widget asks for this count.
+ * Unparseable dates are not overdue.
+ */
+export function overdueCount(cards: ForecastCard[], today: Date | string = new Date()): number {
+  const start = Date.parse(dateKeyOf(today) + 'T00:00:00Z')
+  let n = 0
+  for (const c of cards) {
+    if (c.suspended) continue
+    const dueMs = Date.parse(c.due)
+    if (Number.isNaN(dueMs)) continue
+    if (Date.parse(dayKey(new Date(dueMs)) + 'T00:00:00Z') < start) n += 1
+  }
+  return n
+}
+
 // ─── Calibration curve ──────────────────────────────────────────────────────
 
 export interface CalibrationReview {

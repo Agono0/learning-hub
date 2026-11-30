@@ -18,6 +18,7 @@
  * `warnings` (honest feedback beats silent drops).
  */
 import { parseEstimateMs } from './estimates'
+import { resolveArabicDateWord } from './natural-dates'
 import { addCycle, repeatCycleSchema, type RepeatCycle } from './repeat'
 import type { TaskPriority } from './shared'
 
@@ -87,9 +88,11 @@ export function resolveDateWord(word: string, now: string): string | null {
   if (rel) return formatDay(todayMs + Number(rel[1]) * DAY_MS)
   if (/^\d{4}-\d{2}-\d{2}$/.test(w)) {
     const ms = Date.parse(`${w}T00:00:00.000Z`)
-    return Number.isNaN(ms) ? null : w
+    // A real calendar day only: 2026-02-31 would roll over to March, so it is refused.
+    return Number.isNaN(ms) || formatDay(ms) !== w ? null : w
   }
-  return null
+  // Arabic words and Arabic-Indic digits (`@غدا`, `@+٣`), see natural-dates.ts.
+  return resolveArabicDateWord(word, now)
 }
 
 /** Priority map: SP's p1 (most urgent) → high … p3 → low. */

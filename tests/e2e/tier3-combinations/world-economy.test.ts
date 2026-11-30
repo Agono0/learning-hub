@@ -1,6 +1,12 @@
 import { describe, it, expect } from 'vitest'
 import { callRoute } from '../helpers/api-client'
-import { db, getCoinBalance, recordCoinTransaction, studyCoinLedger } from '@learning-hub/db'
+import {
+  db,
+  getCoinBalance,
+  recordCoinTransaction,
+  studyCoinLedger,
+  revlog,
+} from '@learning-hub/db'
 import { eq } from 'drizzle-orm'
 import * as worldStateRoute from '../../../apps/web/app/api/world/state/route'
 import * as worldMarketRoute from '../../../apps/web/app/api/world/market/route'
@@ -11,7 +17,20 @@ describe('Tier 3 E2E: 3D World Economy, Market Purchases & Ledger Invariants', (
   it('mints coins via verified review and updates balance', async () => {
     const initialBalance = getCoinBalance('default')
 
-    // Simulate verified review
+    // The coin route pays a committed review, not client-supplied timing alone (MKT-39201).
+    const revlogId = Date.now()
+    db.insert(revlog)
+      .values({
+        id: revlogId,
+        cardId: 101,
+        rating: 3,
+        state: 2,
+        elapsedDays: 1,
+        scheduledDays: 3,
+        timeMs: 2500,
+        reviewedAt: new Date(revlogId).toISOString(),
+      })
+      .run()
     const verifyRes = await callRoute<{
       ok: boolean
       valid: boolean
@@ -21,6 +40,7 @@ describe('Tier 3 E2E: 3D World Economy, Market Purchases & Ledger Invariants', (
       method: 'POST',
       body: {
         cardId: 101,
+        revlogId,
         elapsedMs: 2500, // Valid human latency > 800ms
         rating: 3,
       },

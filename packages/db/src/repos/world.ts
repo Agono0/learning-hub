@@ -16,6 +16,8 @@ import {
 import { getDb } from '../index'
 import {
   forestPlots,
+  revlog,
+  revlogUndos,
   marketItems,
   studyCoinLedger,
   userAvatars,
@@ -175,6 +177,45 @@ export function getCoinBalance(userId = 'default'): number {
 /** Alias for getCoinBalance */
 export const getStudyCoinBalance = getCoinBalance
 
+/** How long after a review its coin can still be claimed. */
+export const REVIEW_CLAIM_WINDOW_MS = 10 * 60_000
+
+export type PayableReview =
+  { ok: true; rating: number; timeMs: number; referenceId: string } | { ok: false; reason: string }
+
+/**
+ * Ties a review coin to a real review row (spec 07/MKT-39201): the row must
+ * exist for that card, not be undone, be recent, and not have paid before. The
+ * rating and the time come from the row, not from the caller. The ledger
+ * reference is the review id, so one review points to one ledger row.
+ */
+export function resolvePayableReview(
+  revlogId: number | undefined,
+  cardId: number,
+  userId = 'default',
+  now = Date.now(),
+): PayableReview {
+  if (!revlogId) return { ok: false, reason: 'No review to pay for' }
+  const db = getDb()
+  const row = db.select().from(revlog).where(eq(revlog.id, revlogId)).get()
+  if (!row || row.cardId !== cardId) return { ok: false, reason: 'No such review for this card' }
+  const undone = db.select().from(revlogUndos).where(eq(revlogUndos.revlogId, revlogId)).get()
+  if (undone) return { ok: false, reason: 'That review was undone' }
+  if (now - row.id > REVIEW_CLAIM_WINDOW_MS || row.id > now + 60_000) {
+    return { ok: false, reason: 'That review is too old to pay' }
+  }
+  const referenceId = `review_${revlogId}`
+  const paid = db
+    .select({ id: studyCoinLedger.id })
+    .from(studyCoinLedger)
+    .where(
+      sql`${studyCoinLedger.userId} = ${userId} AND ${studyCoinLedger.referenceId} = ${referenceId}`,
+    )
+    .get()
+  if (paid) return { ok: false, reason: 'That review already paid' }
+  return { ok: true, rating: row.rating, timeMs: row.timeMs, referenceId }
+}
+
 export function getRecentCoinEarnings5m(userId = 'default'): number {
   const db = getDb()
   const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString()
@@ -204,6 +245,17 @@ export function getCoinTransactions(userId = 'default', limit = 20, offset = 0):
     .all()
 }
 
+/** The closed list of ledger reasons (spec 07/MKT-39203). A test keeps it equal to the core schema. */
+export const COIN_REASONS = [
+  'verified_review',
+  'verified_focus_block',
+  'market_purchase',
+  'daily_study_goal',
+  'welcome_bonus',
+  'arena_session',
+  'study_quest_reward',
+] as const
+
 export function recordCoinTransaction(data: {
   userId?: string
   amount: number
@@ -227,6 +279,9 @@ export function recordCoinTransactionInTx(
     referenceId?: string | null
   },
 ): CoinLedgerRow {
+  if (!(COIN_REASONS as readonly string[]).includes(data.reason)) {
+    throw new Error(`Unknown coin reason ${data.reason}`)
+  }
   const userId = data.userId ?? 'default'
   {
     const latest = db
@@ -241,9 +296,7 @@ export function recordCoinTransactionInTx(
     const newBalance = currentBalance + data.amount
 
     if (newBalance < 0) {
-      throw new Error(
-        `Insufficient study coins (balance: ${currentBalance}, required: ${Math.abs(data.amount)})`,
-      )
+      throw new InsufficientCoinsError(currentBalance, Math.abs(data.amount))
     }
 
     const prevSig = latest ? latest.signature : GENESIS_LEDGER_HASH
@@ -309,6 +362,22 @@ export function getMarketCatalog(): MarketItemRow[] {
   }))
 }
 
+/** Categories whose purchase unlocks something; any other is refused before a charge. */
+export const PURCHASABLE_CATEGORIES = ['character', 'tree', 'accessory', 'companion', 'decor']
+
+/** A purchase the balance cannot cover. The numbers travel as data, so no screen parses the text. */
+export class InsufficientCoinsError extends Error {
+  readonly shortfall: number
+  constructor(
+    readonly balance: number,
+    readonly required: number,
+  ) {
+    super(`Insufficient study coins (balance: ${balance}, required: ${required})`)
+    this.name = 'InsufficientCoinsError'
+    this.shortfall = required - balance
+  }
+}
+
 export function purchaseMarketItem(
   itemId: string,
   userId = 'default',
@@ -319,24 +388,34 @@ export function purchaseMarketItem(
     throw new Error(`Market item ${itemId} not found`)
   }
 
-  const avatar = getUserAvatar(userId)
-
   // Timer themes ship as free defaults — they are never purchased.
   if (item.category === 'timer_theme') {
     throw new Error(`Item ${item.name} cannot be purchased`)
   }
 
-  // Check if already unlocked
-  if (
-    (item.category === 'character' && avatar.unlockedCharacters.includes(itemId)) ||
-    (item.category === 'tree' && avatar.unlockedTrees.includes(itemId)) ||
-    (['accessory', 'companion', 'decor'].includes(item.category) &&
-      avatar.unlockedItems.includes(itemId))
-  ) {
-    throw new Error(`Item ${item.name} is already unlocked`)
+  // Refuse before any ledger row exists (spec 07/MKT-38700, MKT-38703): a
+  // category with no unlock list, a default item, or a price that is not a
+  // whole number above zero (a negative price would add coins).
+  if (!PURCHASABLE_CATEGORIES.includes(item.category)) {
+    throw new Error(`Item ${item.name} cannot be purchased yet`)
+  }
+  if (item.isDefault || !Number.isInteger(item.priceCoins) || item.priceCoins <= 0) {
+    throw new Error(`Item ${item.name} cannot be purchased`)
   }
 
   return withTransaction((db) => {
+    // The avatar is read and the owned check runs inside the write lock, so two presses
+    // charge once (spec 07/MKT-38701).
+    const avatar = getUserAvatar(userId)
+    if (
+      (item.category === 'character' && avatar.unlockedCharacters.includes(itemId)) ||
+      (item.category === 'tree' && avatar.unlockedTrees.includes(itemId)) ||
+      (['accessory', 'companion', 'decor'].includes(item.category) &&
+        avatar.unlockedItems.includes(itemId))
+    ) {
+      throw new Error(`Item ${item.name} is already unlocked`)
+    }
+
     // Deduct coins
     const tx = recordCoinTransaction({
       userId,
@@ -388,6 +467,8 @@ export interface WorldSettingsRow {
   integrationMode: string
   soundscape: string
   lowPolyQuality: string
+  calmSky: boolean
+  treeTint: string
   updatedAt: string
 }
 

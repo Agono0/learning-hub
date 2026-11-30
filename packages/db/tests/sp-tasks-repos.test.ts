@@ -678,6 +678,24 @@ describe('simple counters', () => {
   })
 })
 
+describe('simple counter undo (spec 16/116 CNW-002)', () => {
+  it('a negative tap lowers the day and never goes below zero', () => {
+    const counter = createCounterRow({ label: 'Pages', color: 'blue' })
+    incrementCounter(counter.id, '2026-03-01', 3)
+    expect(incrementCounter(counter.id, '2026-03-01', -1).count).toBe(2)
+    expect(incrementCounter(counter.id, '2026-03-01', -2).count).toBe(0)
+    expect(() => incrementCounter(counter.id, '2026-03-01', -1)).toThrow(/below zero/)
+    expect(() => incrementCounter(counter.id, '2026-03-09', -1)).toThrow(/below zero/)
+    expect(listCounterLogs({ counterId: counter.id }).map((l) => l.day)).toEqual(['2026-03-01'])
+  })
+
+  it('zero and fractional changes are refused', () => {
+    const counter = createCounterRow({ label: 'Cups', color: 'blue' })
+    expect(() => incrementCounter(counter.id, '2026-03-01', 0)).toThrow(/whole number/)
+    expect(() => incrementCounter(counter.id, '2026-03-01', 0.5)).toThrow(/whole number/)
+  })
+})
+
 describe('metric days', () => {
   it('merges metric entries per key and validates the evaluation sheet', () => {
     upsertMetricDay('2026-02-01', { metrics: { focus: 3_600_000 } })

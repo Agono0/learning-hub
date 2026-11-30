@@ -13,7 +13,7 @@ import type { TaskItem } from './shared'
 
 /** True when the task is written off (excluded from all counts). */
 export function isWontDo(task: Pick<TaskItem, 'wonthado'>): boolean {
-  return task.wonthado
+  return task.wonthado === true // a missing flag (older rows) is live, never undefined
 }
 
 /**
@@ -50,5 +50,6 @@ export function withoutWontDo<T extends Pick<TaskItem, 'wonthado' | 'isDone'>>(
  * pass `excludeDone: false` to include finished ones).
  */
 export function countLiveTasks(tasks: TaskItem[], opts: { excludeDone?: boolean } = {}): number {
-  return withoutWontDo(tasks, opts).length
+  // Open tasks by default, as documented above; pass `excludeDone: false` for finished ones too.
+  return withoutWontDo(tasks, { excludeDone: opts.excludeDone ?? true }).length
 }

@@ -28,6 +28,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The terrain
 - **Test plan:** unit (the height function at each prop position), manual script (view the island from above and from the side, with the grass hidden).
 - **Sources:** `apps/web/src/lib/three/LowPolyTerrain.ts`, `apps/web/src/lib/three/SceneManager.ts`, `packages/core/src/world/procedural.ts`.
 - **Baseline:** `[x]` the cylinder sizes, the vertex change and the fixed y of each prop as read; `[ ]` any verified picture and a height function. The buried pond is a reading of numbers and nothing was rendered.
+- **Implementation status (L3 PR1):** not changed. Needs a screenshot of the world from the default camera and from above, taken on the owner's device, before any height is fixed (rule 6). The sandbox has no GPU.
 - **Arabic and RTL:** None. The island does not mirror.
 
 ### MKT-40101 A mushroom the file places inside the pond
