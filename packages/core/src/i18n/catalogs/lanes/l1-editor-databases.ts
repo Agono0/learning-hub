@@ -109,6 +109,7 @@ export const en: Record<string, string> = {
   'blocks.off':
     'Block editing is off. Unset NEXT_PUBLIC_BLOCKS_EDITOR, or set it to 1, to turn it back on.',
   'blocks.start': 'Start writing. Enter makes it the first block.',
+  'blocks.saving': 'Saving…',
   'database.workspace.invalidView': 'Invalid view',
   'database.grid.addRow': 'Add row',
   'database.grid.copyLink': 'Copy link to row',
@@ -227,6 +228,7 @@ export const ar: Record<string, string> = {
   'blocks.refused': 'تم رفض التغيير',
   'blocks.off': 'تحرير الكتل متوقف. أزل NEXT_PUBLIC_BLOCKS_EDITOR أو اضبطه على 1 لإعادة تشغيله.',
   'blocks.start': 'ابدأ الكتابة. اضغط Enter لتصبح أول كتلة.',
+  'blocks.saving': 'جارٍ الحفظ…',
   'database.workspace.invalidView': 'عرض غير صالح',
   'database.grid.addRow': 'إضافة صف',
   'database.grid.copyLink': 'نسخ رابط الصف',
