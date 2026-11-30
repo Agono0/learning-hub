@@ -1668,3 +1668,50 @@ input:not([type]) {
     filter: hue-rotate(360deg);
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * L3 appearance settings (SET-021 to SET-026). The attributes are written on
+ * <html> by AppearanceApplier from the core resolver; nothing here decides a
+ * value, it only reacts to one. Kept at the end so it is purely additive.
+ * ------------------------------------------------------------------------- */
+
+/* Text size: the resolver sets a unitless factor; rem-based sizes follow it. */
+html[data-lh-font-scale] {
+  font-size: calc(100% * var(--lh-font-scale, 1));
+}
+
+/* Reading width. A surface opts in with data-lh-editor-surface; the resolver keeps a side padding
+ * so text never touches the screen edge even at "full". */
+[data-lh-editor-surface] {
+  max-inline-size: var(--lh-editor-max, none);
+  margin-inline: auto;
+  padding-inline: var(--lh-editor-pad, 16px);
+}
+
+/* Reduced motion: shorten, do not break, so state changes still land. */
+html[data-lh-motion='reduce'] *,
+html[data-lh-motion='reduce'] *::before,
+html[data-lh-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Reduced transparency: glass becomes an opaque surface with no blur. */
+html[data-lh-transparency='solid'] {
+  --glass-blur: 0px;
+  --glass-saturate: 100%;
+  --glass-bg: var(--glass-bg-strong);
+  --glass-bg: rgb(from var(--glass-bg-strong) r g b / 1);
+  --glass-bg-strong: rgb(from var(--glass-bg-strong) r g b / 1);
+}
+
+/* Increased contrast: stronger borders and visible focus. */
+html[data-lh-contrast='more'] {
+  --glass-border: var(--hub-border-strong);
+}
+html[data-lh-contrast='more'] :focus-visible {
+  outline-width: 3px;
+  outline-offset: 2px;
+}

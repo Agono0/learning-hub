@@ -121,6 +121,8 @@ import { HotkeysSection } from '@/components/settings/HotkeysSection'
 import { DiagnosticsSection } from '@/components/settings/DiagnosticsSection'
 import { PracticeSection } from './sections/PracticeSection'
 import { PlaybackSection } from './sections/PlaybackSection'
+import { CalendarSection } from './sections/CalendarSection'
+import { AppearanceSection } from './sections/AppearanceSection'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
 
@@ -853,6 +855,8 @@ export default function SettingsPage() {
 
       <Reveal>
         <LanguageSection />
+        <CalendarSection />
+        <AppearanceSection />
       </Reveal>
 
       {/* Command hotkeys: remap, chords, conflicts, import/export (PR E). */}
