@@ -30,6 +30,7 @@ import {
 } from '@learning-hub/core'
 import { Button, Callout, SelectField, Toggle } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
+import { FeedsPanel, PausesPanel } from './PausesAndFeeds'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
@@ -240,6 +241,8 @@ export function CalendarSection() {
           {formatTimePref(now, prefs, locale)} ({prefs.zone})
         </p>
       ) : null}
+      <PausesPanel t={t} zone={prefs.zone} dayStartHour={prefs.dayStartHour} />
+      <FeedsPanel t={t} />
     </section>
   )
 }

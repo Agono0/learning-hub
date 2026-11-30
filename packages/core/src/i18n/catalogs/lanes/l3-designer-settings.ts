@@ -190,6 +190,9 @@ export const en: Record<string, string> = {
   'ambient.import.reason.links': 'Contains a link. Shown as text, never opened.',
   'ambient.import.reason.pack': 'Needs a sound you do not have. That sound stays off.',
   'settings.calendar.timezone.followDevice': 'Follow this device ({zone})',
+  'settings.calendar.feeds.name': 'Name',
+  'settings.calendar.feeds.on': 'On',
+  'settings.calendar.feeds.off': 'Off',
 }
 
 export const ar: Record<string, string> = {
@@ -373,4 +376,7 @@ export const ar: Record<string, string> = {
   'ambient.import.reason.links': 'يحتوي على رابط. يظهر كنص ولا يُفتح.',
   'ambient.import.reason.pack': 'يحتاج صوتًا غير متوفر لديك. يبقى هذا الصوت متوقفًا.',
   'settings.calendar.timezone.followDevice': 'اتباع هذا الجهاز ({zone})',
+  'settings.calendar.feeds.name': 'الاسم',
+  'settings.calendar.feeds.on': 'مفعّل',
+  'settings.calendar.feeds.off': 'متوقف',
 }
