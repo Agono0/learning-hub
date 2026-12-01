@@ -41,6 +41,7 @@ import { getSharedAudioContext } from '../lib/audio-graph'
 import { hapticLight, hapticMedium } from '../platform/haptics'
 import { ToulminArgumentHUD } from '../ui/ToulminArgumentHUD'
 import { cx } from '../ui/cx'
+import { MotionSurface } from '@/motion'
 
 export interface SocraticDialecticStudioProps {
   initialCaseSlug?: string
@@ -296,11 +297,12 @@ export function SocraticDialecticStudio({
   }
 
   return (
-    <div
-      className={cx(
-        'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-all',
+    <MotionSurface
+      id="studio.socratic-dialectic"
+      className="cx(
+        'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         className,
-      )}
+      )"
     >
       {/* Studio Header */}
       <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-slate-900/80 px-6 py-4 backdrop-blur-md">
@@ -363,7 +365,7 @@ export function SocraticDialecticStudio({
           type="button"
           onClick={() => setActiveTab('arena')}
           className={cx(
-            'flex items-center gap-2 border-b-2 px-4 py-3 transition-all',
+            'flex items-center gap-2 border-b-2 px-4 py-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
             activeTab === 'arena'
               ? 'border-indigo-500 text-white'
               : 'border-transparent hover:text-slate-200',
@@ -376,7 +378,7 @@ export function SocraticDialecticStudio({
           type="button"
           onClick={() => setActiveTab('toulmin')}
           className={cx(
-            'flex items-center gap-2 border-b-2 px-4 py-3 transition-all',
+            'flex items-center gap-2 border-b-2 px-4 py-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
             activeTab === 'toulmin'
               ? 'border-indigo-500 text-white'
               : 'border-transparent hover:text-slate-200',
@@ -389,7 +391,7 @@ export function SocraticDialecticStudio({
           type="button"
           onClick={() => setActiveTab('lakatos')}
           className={cx(
-            'flex items-center gap-2 border-b-2 px-4 py-3 transition-all',
+            'flex items-center gap-2 border-b-2 px-4 py-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
             activeTab === 'lakatos'
               ? 'border-indigo-500 text-white'
               : 'border-transparent hover:text-slate-200',
@@ -402,7 +404,7 @@ export function SocraticDialecticStudio({
           type="button"
           onClick={() => setActiveTab('protege')}
           className={cx(
-            'flex items-center gap-2 border-b-2 px-4 py-3 transition-all',
+            'flex items-center gap-2 border-b-2 px-4 py-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
             activeTab === 'protege'
               ? 'border-indigo-500 text-white'
               : 'border-transparent hover:text-slate-200',
@@ -443,7 +445,7 @@ export function SocraticDialecticStudio({
                         hapticLight()
                       }}
                       className={cx(
-                        'cursor-pointer rounded-2xl border p-4 transition-all',
+                        'cursor-pointer rounded-2xl border p-4 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                         isSelected
                           ? 'border-indigo-500 bg-indigo-500/10 shadow-lg ring-1 ring-indigo-500/30'
                           : 'border-white/5 bg-slate-900/60 hover:border-white/15 hover:bg-slate-900',
@@ -528,7 +530,7 @@ export function SocraticDialecticStudio({
                 type="button"
                 disabled={!flaggedFallacyKey}
                 onClick={handleEvaluateFallacyFlag}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-600/30 py-2.5 text-xs font-bold text-white hover:bg-indigo-600/50 disabled:opacity-40 transition-all shadow-sm"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-600/30 py-2.5 text-xs font-bold text-white hover:bg-indigo-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
               >
                 <Gavel className="h-4 w-4 text-indigo-300" />
                 <span>Flag Fallacy & Score (+35 XP)</span>
@@ -612,7 +614,7 @@ export function SocraticDialecticStudio({
                 <button
                   type="button"
                   onClick={handleAddGraphNode}
-                  className="flex items-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-600/30 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-600/50 transition-all shadow-sm"
+                  className="flex items-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-600/30 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-600/50 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Attach Node</span>
@@ -696,7 +698,7 @@ export function SocraticDialecticStudio({
                           hapticLight()
                         }}
                         className={cx(
-                          'rounded-xl border p-2.5 text-left transition-all',
+                          'rounded-xl border p-2.5 text-left transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                           isSelected
                             ? 'border-indigo-500 bg-indigo-500/20 text-white shadow-md'
                             : 'border-white/5 bg-slate-950 text-tertiary hover:text-slate-200',
@@ -728,7 +730,7 @@ export function SocraticDialecticStudio({
                   type="button"
                   disabled={!lakatosRefinement.trim()}
                   onClick={handleEvaluateLakatos}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-500/30 bg-amber-600/30 py-2.5 text-xs font-bold text-amber-200 hover:bg-amber-600/50 disabled:opacity-40 transition-all shadow-sm"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-500/30 bg-amber-600/30 py-2.5 text-xs font-bold text-amber-200 hover:bg-amber-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
                 >
                   <Award className="h-4 w-4" />
                   <span>Submit Heuristic Refinement (+XP)</span>
@@ -799,7 +801,7 @@ export function SocraticDialecticStudio({
                 type="button"
                 disabled={!protegeText.trim()}
                 onClick={handleSendToProtege}
-                className="flex items-center gap-2 rounded-xl border border-sky-500/30 bg-sky-600/30 px-5 py-2.5 text-xs font-bold text-sky-200 hover:bg-sky-600/50 disabled:opacity-40 transition-all shadow-sm"
+                className="flex items-center gap-2 rounded-xl border border-sky-500/30 bg-sky-600/30 px-5 py-2.5 text-xs font-bold text-sky-200 hover:bg-sky-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
               >
                 <Send className="h-3.5 w-3.5" />
                 <span>Teach Alex</span>
@@ -854,7 +856,7 @@ export function SocraticDialecticStudio({
                 type="button"
                 disabled={!learnerVerdict.trim()}
                 onClick={handleAssessVerdict}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-600/30 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-600/50 disabled:opacity-40 transition-all shadow-sm"
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-600/30 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
               >
                 <Sparkles className="h-3.5 w-3.5 text-indigo-300" />
                 <span>Evaluate Verdict</span>
@@ -863,7 +865,7 @@ export function SocraticDialecticStudio({
               <button
                 type="button"
                 onClick={handleExportFlashcards}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition-all"
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                 title="Convert into FSRS Spaced Repetition Cards"
               >
                 <Download className="h-3.5 w-3.5 text-status-success-text" />
@@ -887,6 +889,6 @@ export function SocraticDialecticStudio({
           )}
         </div>
       </div>
-    </div>
+    </MotionSurface>
   )
 }

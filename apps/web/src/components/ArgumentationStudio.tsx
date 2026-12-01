@@ -27,6 +27,7 @@ import {
 import { apiSend } from '@/lib/transport'
 import { ArgumentationHUD, Badge, Button, Panel, Tabs } from '@/ui'
 import { FileCheck, Flame, Layers, RotateCcw, Scale, Sparkles, Swords, Target } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 /**
  * Every case opens the same way (DIA-920): its first claim selected with the
@@ -178,7 +179,7 @@ export function ArgumentationStudio() {
   }
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.argumentation" className="space-y-6">
       {/* Telemetry HUD */}
       <ArgumentationHUD evaluation={evaluation} activeDebateTitle={currentDebate.title} />
 
@@ -295,7 +296,7 @@ export function ArgumentationStudio() {
                           setSelectedClaimId(claim.id)
                           setClaimStatement(claim.claim)
                         }}
-                        className={`cursor-pointer rounded-lg border p-3.5 space-y-2 transition-all ${
+                        className={`cursor-pointer rounded-lg border p-3.5 space-y-2 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                           isSelected
                             ? 'border-(--hub-primary,#2563eb) bg-(--hub-primary-soft,rgba(59,130,246,0.06)) ring-1 ring-(--hub-primary)'
                             : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
@@ -383,7 +384,7 @@ export function ArgumentationStudio() {
                   <div
                     key={ev.id}
                     onClick={() => toggleEvidence(ev.id)}
-                    className={`cursor-pointer rounded-lg border p-3.5 space-y-2.5 transition-all flex flex-col justify-between ${
+                    className={`cursor-pointer rounded-lg border p-3.5 space-y-2.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] flex flex-col justify-between ${
                       isSelected
                         ? 'border-(--hub-primary,#2563eb) bg-(--hub-primary-soft,rgba(59,130,246,0.06)) ring-1 ring-(--hub-primary)'
                         : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
@@ -488,7 +489,7 @@ export function ArgumentationStudio() {
                     <div
                       key={pr.id}
                       onClick={() => togglePrinciple(pr.id)}
-                      className={`cursor-pointer rounded-lg border p-3.5 space-y-1.5 transition-all ${
+                      className={`cursor-pointer rounded-lg border p-3.5 space-y-1.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                         isSelected
                           ? 'border-(--hub-primary,#2563eb) bg-(--hub-primary-soft,rgba(59,130,246,0.06)) ring-1 ring-(--hub-primary)'
                           : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
@@ -531,7 +532,7 @@ export function ArgumentationStudio() {
                     key={conn}
                     type="button"
                     onClick={() => insertConnector(conn)}
-                    className="rounded bg-neutral-100 dark:bg-neutral-800 px-2.5 py-1 text-xs text-secondary hover:text-strong hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-all font-mono"
+                    className="rounded bg-neutral-100 dark:bg-neutral-800 px-2.5 py-1 text-xs text-secondary hover:text-strong hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] font-mono"
                   >
                     +{conn}
                   </button>
@@ -679,6 +680,6 @@ export function ArgumentationStudio() {
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

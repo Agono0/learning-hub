@@ -39,6 +39,7 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export function DynamicAssessmentStudio() {
   const [activeTab, setActiveTab] = useState<
@@ -153,7 +154,7 @@ export function DynamicAssessmentStudio() {
   const uniqueId = useId()
 
   return (
-    <div className="flex flex-col gap-6 w-full">
+    <MotionSurface id="studio.dynamic-assessment" className="flex flex-col gap-6 w-full">
       {/* 1. Multidisciplinary Scenario Selector */}
       <Panel className="p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-2.5">
@@ -179,7 +180,7 @@ export function DynamicAssessmentStudio() {
                   setSelectedScenarioId(sc.id)
                   handleResetWorkbench()
                 }}
-                className={`flex flex-col items-start p-3 rounded-lg border text-left transition-all min-h-[44px] ${
+                className={`flex flex-col items-start p-3 rounded-lg border text-left transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] min-h-[44px] ${
                   isSelected
                     ? 'border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/20 text-strong ring-1 ring-indigo-500'
                     : 'border-neutral-200 dark:border-(--hub-border) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2) text-secondary'
@@ -240,7 +241,7 @@ export function DynamicAssessmentStudio() {
               <button
                 type="button"
                 onClick={() => setActiveStep('pre_test')}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold min-h-[44px] transition-all ${
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold min-h-[44px] transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   activeStep === 'pre_test'
                     ? 'bg-indigo-600 text-white shadow-sm'
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
@@ -260,7 +261,7 @@ export function DynamicAssessmentStudio() {
               <button
                 type="button"
                 onClick={() => setActiveStep('mediated')}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold min-h-[44px] transition-all ${
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold min-h-[44px] transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   activeStep === 'mediated'
                     ? 'bg-indigo-600 text-white shadow-sm'
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
@@ -280,7 +281,7 @@ export function DynamicAssessmentStudio() {
               <button
                 type="button"
                 onClick={() => setActiveStep('post_test')}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold min-h-[44px] transition-all ${
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold min-h-[44px] transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   activeStep === 'post_test'
                     ? 'bg-indigo-600 text-white shadow-sm'
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
@@ -360,7 +361,7 @@ export function DynamicAssessmentStudio() {
                       type="button"
                       disabled={preTestSubmitted}
                       onClick={() => setPreTestAnswer(idx)}
-                      className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-left text-xs transition-all min-h-[44px] ${optionClass}`}
+                      className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-left text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] min-h-[44px] ${optionClass}`}
                     >
                       <span className="font-mono font-bold w-5 h-5 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2) flex items-center justify-center shrink-0 text-strong">
                         {String.fromCharCode(65 + idx)}
@@ -523,7 +524,7 @@ export function DynamicAssessmentStudio() {
                         type="button"
                         disabled={mediatedSubmitted}
                         onClick={() => setMediatedAnswer(idx)}
-                        className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-left text-xs transition-all min-h-[44px] ${optionClass}`}
+                        className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-left text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] min-h-[44px] ${optionClass}`}
                       >
                         <span className="font-mono font-bold w-5 h-5 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2) flex items-center justify-center shrink-0 text-strong">
                           {String.fromCharCode(65 + idx)}
@@ -621,7 +622,7 @@ export function DynamicAssessmentStudio() {
                       type="button"
                       disabled={postTestSubmitted}
                       onClick={() => setPostTestAnswer(idx)}
-                      className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-left text-xs transition-all min-h-[44px] ${optionClass}`}
+                      className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-left text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] min-h-[44px] ${optionClass}`}
                     >
                       <span className="font-mono font-bold w-5 h-5 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2) flex items-center justify-center shrink-0 text-strong">
                         {String.fromCharCode(65 + idx)}
@@ -999,7 +1000,7 @@ export function DynamicAssessmentStudio() {
                             onClick={() =>
                               setTransferAnswers((prev) => ({ ...prev, [probe.id]: optIdx }))
                             }
-                            className={`w-full flex items-start gap-3 p-3 rounded-lg border text-left text-xs transition-all min-h-[44px] ${optStyle}`}
+                            className={`w-full flex items-start gap-3 p-3 rounded-lg border text-left text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] min-h-[44px] ${optStyle}`}
                           >
                             <span className="font-mono font-bold w-5 h-5 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2) flex items-center justify-center shrink-0 text-strong">
                               {String.fromCharCode(65 + optIdx)}
@@ -1084,7 +1085,7 @@ export function DynamicAssessmentStudio() {
                   <div
                     key={card.id}
                     onClick={() => setFlippedCardId(isFlipped ? null : card.id)}
-                    className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel-2)/30 hover:border-indigo-400 dark:hover:border-indigo-600 transition-all cursor-pointer flex flex-col justify-between min-h-[190px] select-none"
+                    className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel-2)/30 hover:border-indigo-400 dark:hover:border-indigo-600 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] cursor-pointer flex flex-col justify-between min-h-[190px] select-none"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
@@ -1132,6 +1133,6 @@ export function DynamicAssessmentStudio() {
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

@@ -32,6 +32,7 @@ import {
   relearningPlanSchema,
   synthesizeFSRSDeckCards,
 } from '@learning-hub/core/successive-relearning'
+import { MotionSurface } from '@/motion'
 
 type TabMode = 'recall' | 'curve' | 'attrition' | 'deck'
 
@@ -181,10 +182,10 @@ export function SuccessiveRelearningStudio() {
   }, [initialPlan, showToast])
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.successive-relearning" className="space-y-6">
       {/* Toast notification */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-lg bg-neutral-900 dark:bg-neutral-100 px-4 py-2.5 text-xs text-white dark:text-neutral-900 shadow-lg transition-all">
+        <div className="fixed bottom-5 right-5 z-50 rounded-lg bg-neutral-900 dark:bg-neutral-100 px-4 py-2.5 text-xs text-white dark:text-neutral-900 shadow-lg transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]">
           {toastMessage}
         </div>
       )}
@@ -570,6 +571,6 @@ export function SuccessiveRelearningStudio() {
           </div>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

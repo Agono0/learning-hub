@@ -39,6 +39,7 @@ import {
   Sliders,
   Sparkles,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export function ContrastingCasesStudio() {
   const [selectedSetId, setSelectedSetId] = useState<string>(CANONICAL_CONTRASTING_SETS[0]!.id)
@@ -148,7 +149,7 @@ export function ContrastingCasesStudio() {
   }
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.contrasting-cases" className="space-y-6">
       {/* Real-time Cognitive Telemetry HUD */}
       <ContrastingCasesHUD evaluation={evaluation} activeSetTitle={activeSet.title} />
 
@@ -291,7 +292,7 @@ export function ContrastingCasesStudio() {
                   <div
                     key={dim.id}
                     onClick={() => toggleDimension(dim.id)}
-                    className={`cursor-pointer rounded-lg border p-2.5 text-xs space-y-1 transition-all ${
+                    className={`cursor-pointer rounded-lg border p-2.5 text-xs space-y-1 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isSelected
                         ? 'border-indigo-500 bg-indigo-500/10'
                         : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
@@ -627,6 +628,6 @@ export function ContrastingCasesStudio() {
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

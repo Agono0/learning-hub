@@ -41,6 +41,7 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export function InquiryStudio() {
   const labs = getCanonicalInquiryLabs()
@@ -144,7 +145,7 @@ export function InquiryStudio() {
   const calibratedCards = generateInquiryFSRSCards(currentLab, metrics)
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
+    <MotionSurface id="studio.inquiry" className="space-y-6 max-w-6xl mx-auto pb-12">
       {/* Studio Header & Lab Selector */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
         <div>
@@ -378,7 +379,7 @@ export function InquiryStudio() {
                 {trials.map((trial, idx) => (
                   <div
                     key={idx}
-                    className={`p-4 rounded-xl border text-xs space-y-2.5 transition-all ${
+                    className={`p-4 rounded-xl border text-xs space-y-2.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       trial.votatCompliantWithPrevious
                         ? 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
                         : 'border-amber-300 dark:border-amber-900/50 bg-amber-50/20 dark:bg-amber-950/10'
@@ -546,7 +547,7 @@ export function InquiryStudio() {
                   <div
                     key={item.key}
                     onClick={() => setSelectedReaction(item.key)}
-                    className={`p-3 rounded-lg border text-xs cursor-pointer transition-all ${
+                    className={`p-3 rounded-lg border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       selectedReaction === item.key
                         ? 'border-teal-500 bg-teal-50/30 dark:bg-teal-950/20 ring-1 ring-teal-500'
                         : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
@@ -678,6 +679,6 @@ export function InquiryStudio() {
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

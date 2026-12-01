@@ -44,6 +44,7 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export interface DesirableDifficultyStudioProps {
   initialChallenges?: Record<string, GenerativeChallengeItem>
@@ -230,7 +231,7 @@ export function DesirableDifficultyStudio({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <MotionSurface id="studio.desirable-difficulty" className="flex flex-col gap-6">
       {/* Top HUD Telemetry */}
       {currentMemory && (
         <DesirableDifficultyHUD
@@ -316,7 +317,7 @@ export function DesirableDifficultyStudio({
                     key={tier}
                     type="button"
                     onClick={() => handleTierSelect(tier)}
-                    className={`flex flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all ${
+                    className={`flex flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isCurrent
                         ? 'border-(--ac-strong) bg-indigo-600/10 shadow-sm ring-1 ring-(--ac-strong)/40'
                         : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) bg-neutral-100/40 dark:bg-(--hub-panel-2)/40'
@@ -397,7 +398,7 @@ export function DesirableDifficultyStudio({
                             type="button"
                             disabled={isChosen}
                             onClick={() => handleTokenClick(frag)}
-                            className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
+                            className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                               isChosen
                                 ? 'opacity-30 border-neutral-200/40 dark:border-(--hub-border)/40 bg-neutral-100 dark:bg-(--hub-panel-2) cursor-not-allowed line-through'
                                 : 'border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) hover:border-(--ac-strong) hover:bg-indigo-600/5 shadow-2xs'
@@ -634,7 +635,7 @@ export function DesirableDifficultyStudio({
                   return (
                     <div
                       key={id}
-                      className="absolute -translate-x-1/2 translate-y-1/2 cursor-pointer transition-all duration-500 ease-out"
+                      className="absolute -translate-x-1/2 translate-y-1/2 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500 ease-out"
                       style={{
                         left: `${Math.max(6, Math.min(94, decayedRS * 100))}%`,
                         bottom: `${Math.max(6, Math.min(94, mem.storageStrength))}%`,
@@ -815,7 +816,7 @@ export function DesirableDifficultyStudio({
                         hapticLight()
                         setCrucibleIntervalDays(item.days)
                       }}
-                      className={`flex-1 rounded-lg border py-2 text-center text-xs font-semibold transition-all ${
+                      className={`flex-1 rounded-lg border py-2 text-center text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                         isSelected
                           ? 'border-(--ac-strong) bg-indigo-600/10 text-ac-text shadow-xs'
                           : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) text-tertiary bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
@@ -1013,7 +1014,7 @@ export function DesirableDifficultyStudio({
                 {fsrsCards.map((card) => (
                   <div
                     key={card.id}
-                    className="flex flex-col justify-between rounded-xl border border-neutral-200/70 dark:border-(--hub-border)/70 bg-white dark:bg-(--hub-panel) p-4 shadow-2xs hover:border-(--ac-strong)/50 transition-all"
+                    className="flex flex-col justify-between rounded-xl border border-neutral-200/70 dark:border-(--hub-border)/70 bg-white dark:bg-(--hub-panel) p-4 shadow-2xs hover:border-(--ac-strong)/50 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-2">
@@ -1066,6 +1067,6 @@ export function DesirableDifficultyStudio({
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

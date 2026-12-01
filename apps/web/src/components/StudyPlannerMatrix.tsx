@@ -23,6 +23,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { Badge, Button, IconButton, Panel } from '@/ui'
+import { MotionSurface } from '@/motion'
 
 export interface PlannerCourse {
   courseId: number
@@ -107,7 +108,7 @@ export function StudyPlannerMatrix({
   }
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.study-planner-matrix" className="space-y-6">
       {/* Configuration & Quick Actions Panel */}
       <Panel>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end justify-between">
@@ -401,7 +402,7 @@ export function StudyPlannerMatrix({
                 </div>
                 <div className="w-full bg-neutral-200 dark:bg-neutral-800 rounded-full h-1.5 overflow-hidden">
                   <div
-                    className="bg-indigo-600 h-1.5 rounded-full transition-all"
+                    className="bg-indigo-600 h-1.5 rounded-full transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                     style={{ width: `${Math.round(c.progressFraction * 100)}%` }}
                   />
                 </div>
@@ -410,6 +411,6 @@ export function StudyPlannerMatrix({
           </div>
         </Panel>
       ) : null}
-    </div>
+    </MotionSurface>
   )
 }

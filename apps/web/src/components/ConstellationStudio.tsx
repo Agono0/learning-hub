@@ -32,6 +32,7 @@ import { getSharedAudioContext } from '../lib/audio-graph'
 import { hapticLight, hapticMedium } from '../platform/haptics'
 import { ConceptInspectorHUD } from '../ui/ConceptInspectorHUD'
 import { cx } from '../ui/cx'
+import { MotionSurface } from '@/motion'
 
 export interface ConstellationStudioProps {
   initialNodes?: ConstellationNode[]
@@ -591,313 +592,317 @@ export function ConstellationStudio({
     <div
       ref={containerRef}
       className={cx(
-        'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-all',
+        'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         isFullscreen ? 'h-screen w-screen rounded-none' : 'min-h-[640px] w-full',
         className,
       )}
     >
-      {/* Top Studio Toolbar */}
-      <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-slate-900/80 px-6 py-4 backdrop-blur-md">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
-            <Sparkles className="h-4 w-4" />
-          </div>
-          <div>
-            <h2 className="text-sm font-bold text-white tracking-tight">
-              Concept Constellation Workbench
-            </h2>
-            <p className="text-[11px] text-faint">
-              Interactive n-body knowledge graph with 3D celestial orbit & optimal path traversal
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {/* 2D / 3D Mode Switcher */}
-          <div className="panel-inset flex items-center p-1 text-xs">
-            <button
-              type="button"
-              onClick={() => {
-                setViewMode('2d')
-                hapticLight()
-              }}
-              className={cx(
-                'flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-all',
-                viewMode === '2d'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-faint hover:text-white',
-              )}
-            >
-              <Eye className="h-3.5 w-3.5" />
-              <span>2D Galaxy</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setViewMode('3d')
-                hapticLight()
-              }}
-              className={cx(
-                'flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-all',
-                viewMode === '3d'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-faint hover:text-white',
-              )}
-            >
-              <Move3d className="h-3.5 w-3.5" />
-              <span>3D Orbit</span>
-            </button>
+      <MotionSurface id="studio.constellation" className="flex flex-1 flex-col">
+        {/* Top Studio Toolbar */}
+        <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-slate-900/80 px-6 py-4 backdrop-blur-md">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
+              <Sparkles className="h-4 w-4" />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-white tracking-tight">
+                Concept Constellation Workbench
+              </h2>
+              <p className="text-[11px] text-faint">
+                Interactive n-body knowledge graph with 3D celestial orbit & optimal path traversal
+              </p>
+            </div>
           </div>
 
-          {/* Physics Toggle */}
-          <button
-            type="button"
-            onClick={() => setIsPhysicsActive((p) => !p)}
-            className={cx(
-              'flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-all',
-              isPhysicsActive
-                ? 'border-emerald-500/30 bg-emerald-500/10 text-status-success-text'
-                : 'border-white/10 bg-white/5 text-faint',
-            )}
-          >
-            <span
-              className={cx(
-                'h-1.5 w-1.5 rounded-full',
-                isPhysicsActive ? 'bg-emerald-400 animate-pulse' : 'bg-slate-600',
-              )}
-            />
-            <span>Physics {isPhysicsActive ? 'Live' : 'Paused'}</span>
-          </button>
-
-          {/* Physics Tuning Controls Toggle */}
-          <button
-            type="button"
-            onClick={() => setShowControls((p) => !p)}
-            className={cx(
-              'flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-all',
-              showControls
-                ? 'border-indigo-500/40 bg-indigo-600/30 text-indigo-200'
-                : 'border-white/10 bg-white/5 text-faint hover:text-white',
-            )}
-            title="Configure Physics Parameters"
-          >
-            <Sliders className="h-3.5 w-3.5" />
-            <span>Tuning</span>
-          </button>
-
-          {/* Sound Toggle */}
-          <button
-            type="button"
-            onClick={() => setSoundEnabled((p) => !p)}
-            className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-faint hover:text-white transition-all"
-            title="Toggle Celestial Soundscape"
-          >
-            {soundEnabled ? (
-              <Volume2 className="h-4 w-4 text-indigo-400" />
-            ) : (
-              <VolumeX className="h-4 w-4" />
-            )}
-          </button>
-
-          {/* Fullscreen Button */}
-          <IconButton
-            label="Toggle Fullscreen"
-            size="sm"
-            onClick={toggleFullscreen}
-            className="rounded-xl border border-white/10 bg-white/5 text-faint hover:text-white"
-          >
-            {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-          </IconButton>
-        </div>
-      </div>
-
-      {/* Main Interactive Canvas Area */}
-      <div className="relative flex-1">
-        <canvas
-          ref={canvasRef}
-          width={960}
-          height={600}
-          onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUp}
-          className="h-full w-full cursor-grab active:cursor-grabbing block"
-        />
-
-        {/* Floating Concept Inspector HUD */}
-        {selectedNode && (
-          <div className="absolute top-4 right-4 z-30 w-80 max-w-[calc(100%-2rem)]">
-            <ConceptInspectorHUD
-              conceptId={selectedNode.id}
-              title={selectedNode.title}
-              domain={selectedNode.domain}
-              mastery={selectedNode.mastery}
-              retention={selectedNode.retention}
-              lapses={selectedNode.mastery < 0.6 ? 2 : 0}
-              dependentsCount={edges.filter((e) => e.sourceId === selectedNode.id).length}
-              onSimulateLearningPath={handleSimulatePath}
-              onStartRemedialDrill={onStartPractice}
-              onClose={() => setSelectedNodeId(null)}
-            />
-          </div>
-        )}
-
-        {/* Physics Tuning Controls Overlay */}
-        {showControls && (
-          <div className="absolute top-4 left-4 z-30 w-72 rounded-2xl border border-white/10 bg-slate-900/90 p-4 shadow-2xl backdrop-blur-xl text-xs space-y-3">
-            <div className="flex items-center justify-between border-b border-white/5 pb-2">
-              <span className="font-bold text-white flex items-center gap-1.5">
-                <Sliders className="h-3.5 w-3.5 text-indigo-400" /> Physics Tuning
-              </span>
+          <div className="flex items-center gap-2">
+            {/* 2D / 3D Mode Switcher */}
+            <div className="panel-inset flex items-center p-1 text-xs">
               <button
                 type="button"
-                onClick={() => setShowControls(false)}
-                className="text-faint hover:text-white text-xs"
+                onClick={() => {
+                  setViewMode('2d')
+                  hapticLight()
+                }}
+                className={cx(
+                  'flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+                  viewMode === '2d'
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'text-faint hover:text-white',
+                )}
               >
-                ✕
+                <Eye className="h-3.5 w-3.5" />
+                <span>2D Galaxy</span>
               </button>
-            </div>
-            <div className="space-y-1">
-              <div className="flex justify-between text-[11px] text-faint">
-                <span>Repulsion</span>
-                <span className="font-mono text-slate-200">{physicsConfig.repulsionConstant}</span>
-              </div>
-              <input
-                type="range"
-                min="500"
-                max="4000"
-                step="100"
-                value={physicsConfig.repulsionConstant}
-                onChange={(e) =>
-                  setPhysicsConfig((prev) => ({
-                    ...prev,
-                    repulsionConstant: Number(e.target.value),
-                  }))
-                }
-                className="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer"
-              />
-            </div>
-            <div className="space-y-1">
-              <div className="flex justify-between text-[11px] text-faint">
-                <span>Spring Tension</span>
-                <span className="font-mono text-slate-200">
-                  {physicsConfig.springStiffness.toFixed(3)}
-                </span>
-              </div>
-              <input
-                type="range"
-                min="0.005"
-                max="0.05"
-                step="0.002"
-                value={physicsConfig.springStiffness}
-                onChange={(e) =>
-                  setPhysicsConfig((prev) => ({
-                    ...prev,
-                    springStiffness: Number(e.target.value),
-                  }))
-                }
-                className="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer"
-              />
-            </div>
-            <div className="space-y-1">
-              <div className="flex justify-between text-[11px] text-faint">
-                <span>Friction Damping</span>
-                <span className="font-mono text-slate-200">
-                  {physicsConfig.dampingRatio.toFixed(2)}
-                </span>
-              </div>
-              <input
-                type="range"
-                min="0.75"
-                max="0.98"
-                step="0.01"
-                value={physicsConfig.dampingRatio}
-                onChange={(e) =>
-                  setPhysicsConfig((prev) => ({
-                    ...prev,
-                    dampingRatio: Number(e.target.value),
-                  }))
-                }
-                className="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer"
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Bottom Path Simulator Panel */}
-        {activeLearningPath && (
-          <div className="absolute bottom-4 left-4 right-4 z-30 rounded-2xl border border-white/10 bg-slate-900/90 p-4 shadow-2xl backdrop-blur-xl">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <Compass className="h-4 w-4 text-status-info-text" />
-                <h4 className="text-xs font-bold text-white tracking-tight">
-                  Learning Route: {activeLearningPath.targetTitle}
-                </h4>
-                <span className="rounded-full bg-sky-500/10 border border-sky-500/30 px-2 py-0.5 text-[10px] font-semibold text-status-info-text">
-                  {activeLearningPath.totalEstimatedMinutes} min total
-                </span>
-              </div>
               <button
                 type="button"
-                onClick={() => setActiveLearningPath(null)}
-                className="text-xs text-faint hover:text-white"
+                onClick={() => {
+                  setViewMode('3d')
+                  hapticLight()
+                }}
+                className={cx(
+                  'flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+                  viewMode === '3d'
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'text-faint hover:text-white',
+                )}
               >
-                Clear Route
+                <Move3d className="h-3.5 w-3.5" />
+                <span>3D Orbit</span>
               </button>
             </div>
 
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
-              {activeLearningPath.path.map((step) => (
-                <div
-                  key={step.conceptId}
-                  className="panel-inset flex shrink-0 items-center gap-2 px-3 py-2 text-xs"
+            {/* Physics Toggle */}
+            <button
+              type="button"
+              onClick={() => setIsPhysicsActive((p) => !p)}
+              className={cx(
+                'flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+                isPhysicsActive
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-status-success-text'
+                  : 'border-white/10 bg-white/5 text-faint',
+              )}
+            >
+              <span
+                className={cx(
+                  'h-1.5 w-1.5 rounded-full',
+                  isPhysicsActive ? 'bg-emerald-400 animate-pulse' : 'bg-slate-600',
+                )}
+              />
+              <span>Physics {isPhysicsActive ? 'Live' : 'Paused'}</span>
+            </button>
+
+            {/* Physics Tuning Controls Toggle */}
+            <button
+              type="button"
+              onClick={() => setShowControls((p) => !p)}
+              className={cx(
+                'flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+                showControls
+                  ? 'border-indigo-500/40 bg-indigo-600/30 text-indigo-200'
+                  : 'border-white/10 bg-white/5 text-faint hover:text-white',
+              )}
+              title="Configure Physics Parameters"
+            >
+              <Sliders className="h-3.5 w-3.5" />
+              <span>Tuning</span>
+            </button>
+
+            {/* Sound Toggle */}
+            <button
+              type="button"
+              onClick={() => setSoundEnabled((p) => !p)}
+              className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-faint hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+              title="Toggle Celestial Soundscape"
+            >
+              {soundEnabled ? (
+                <Volume2 className="h-4 w-4 text-indigo-400" />
+              ) : (
+                <VolumeX className="h-4 w-4" />
+              )}
+            </button>
+
+            {/* Fullscreen Button */}
+            <IconButton
+              label="Toggle Fullscreen"
+              size="sm"
+              onClick={toggleFullscreen}
+              className="rounded-xl border border-white/10 bg-white/5 text-faint hover:text-white"
+            >
+              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            </IconButton>
+          </div>
+        </div>
+
+        {/* Main Interactive Canvas Area */}
+        <div className="relative flex-1">
+          <canvas
+            ref={canvasRef}
+            width={960}
+            height={600}
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={handleMouseUp}
+            className="h-full w-full cursor-grab active:cursor-grabbing block"
+          />
+
+          {/* Floating Concept Inspector HUD */}
+          {selectedNode && (
+            <div className="absolute top-4 right-4 z-30 w-80 max-w-[calc(100%-2rem)]">
+              <ConceptInspectorHUD
+                conceptId={selectedNode.id}
+                title={selectedNode.title}
+                domain={selectedNode.domain}
+                mastery={selectedNode.mastery}
+                retention={selectedNode.retention}
+                lapses={selectedNode.mastery < 0.6 ? 2 : 0}
+                dependentsCount={edges.filter((e) => e.sourceId === selectedNode.id).length}
+                onSimulateLearningPath={handleSimulatePath}
+                onStartRemedialDrill={onStartPractice}
+                onClose={() => setSelectedNodeId(null)}
+              />
+            </div>
+          )}
+
+          {/* Physics Tuning Controls Overlay */}
+          {showControls && (
+            <div className="absolute top-4 left-4 z-30 w-72 rounded-2xl border border-white/10 bg-slate-900/90 p-4 shadow-2xl backdrop-blur-xl text-xs space-y-3">
+              <div className="flex items-center justify-between border-b border-white/5 pb-2">
+                <span className="font-bold text-white flex items-center gap-1.5">
+                  <Sliders className="h-3.5 w-3.5 text-indigo-400" /> Physics Tuning
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowControls(false)}
+                  className="text-faint hover:text-white text-xs"
                 >
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600/30 font-mono text-[10px] font-bold text-indigo-300">
-                    {step.stepIndex}
+                  ✕
+                </button>
+              </div>
+              <div className="space-y-1">
+                <div className="flex justify-between text-[11px] text-faint">
+                  <span>Repulsion</span>
+                  <span className="font-mono text-slate-200">
+                    {physicsConfig.repulsionConstant}
                   </span>
-                  <div>
-                    <p className="font-semibold text-slate-200">{step.title}</p>
-                    <p className="text-[10px] text-faint">
-                      {step.recommendedModality.replace('_', ' ')} • {step.estimatedMinutes}m
-                    </p>
-                  </div>
                 </div>
-              ))}
+                <input
+                  type="range"
+                  min="500"
+                  max="4000"
+                  step="100"
+                  value={physicsConfig.repulsionConstant}
+                  onChange={(e) =>
+                    setPhysicsConfig((prev) => ({
+                      ...prev,
+                      repulsionConstant: Number(e.target.value),
+                    }))
+                  }
+                  className="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex justify-between text-[11px] text-faint">
+                  <span>Spring Tension</span>
+                  <span className="font-mono text-slate-200">
+                    {physicsConfig.springStiffness.toFixed(3)}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0.005"
+                  max="0.05"
+                  step="0.002"
+                  value={physicsConfig.springStiffness}
+                  onChange={(e) =>
+                    setPhysicsConfig((prev) => ({
+                      ...prev,
+                      springStiffness: Number(e.target.value),
+                    }))
+                  }
+                  className="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex justify-between text-[11px] text-faint">
+                  <span>Friction Damping</span>
+                  <span className="font-mono text-slate-200">
+                    {physicsConfig.dampingRatio.toFixed(2)}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0.75"
+                  max="0.98"
+                  step="0.01"
+                  value={physicsConfig.dampingRatio}
+                  onChange={(e) =>
+                    setPhysicsConfig((prev) => ({
+                      ...prev,
+                      dampingRatio: Number(e.target.value),
+                    }))
+                  }
+                  className="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer"
+                />
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
 
-      {/* Footer Info & Insights Bar */}
-      <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-t border-white/5 bg-slate-950/80 px-6 py-3 text-xs text-tertiary">
-        <div className="flex items-center gap-4">
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-sky-400" /> Mastered (&gt;80%)
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" /> Learning (60-80%)
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-rose-400" /> Prerequisite Gap (&lt;60%)
-          </span>
+          {/* Bottom Path Simulator Panel */}
+          {activeLearningPath && (
+            <div className="absolute bottom-4 left-4 right-4 z-30 rounded-2xl border border-white/10 bg-slate-900/90 p-4 shadow-2xl backdrop-blur-xl">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <Compass className="h-4 w-4 text-status-info-text" />
+                  <h4 className="text-xs font-bold text-white tracking-tight">
+                    Learning Route: {activeLearningPath.targetTitle}
+                  </h4>
+                  <span className="rounded-full bg-sky-500/10 border border-sky-500/30 px-2 py-0.5 text-[10px] font-semibold text-status-info-text">
+                    {activeLearningPath.totalEstimatedMinutes} min total
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveLearningPath(null)}
+                  className="text-xs text-faint hover:text-white"
+                >
+                  Clear Route
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                {activeLearningPath.path.map((step) => (
+                  <div
+                    key={step.conceptId}
+                    className="panel-inset flex shrink-0 items-center gap-2 px-3 py-2 text-xs"
+                  >
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600/30 font-mono text-[10px] font-bold text-indigo-300">
+                      {step.stepIndex}
+                    </span>
+                    <div>
+                      <p className="font-semibold text-slate-200">{step.title}</p>
+                      <p className="text-[10px] text-faint">
+                        {step.recommendedModality.replace('_', ' ')} • {step.estimatedMinutes}m
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
-        {crossSyntheses.length > 0 ? (
-          <div className="flex items-center gap-1.5 text-indigo-300 font-medium">
-            <Sparkles className="h-3.5 w-3.5 text-status-warning-text" />
-            <span>
-              Analogy Bridge: {crossSyntheses[0]?.conceptA.title} ↔{' '}
-              {crossSyntheses[0]?.conceptB.title}
+        {/* Footer Info & Insights Bar */}
+        <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-t border-white/5 bg-slate-950/80 px-6 py-3 text-xs text-tertiary">
+          <div className="flex items-center gap-4">
+            <span className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-sky-400" /> Mastered (&gt;80%)
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" /> Learning (60-80%)
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-rose-400" /> Prerequisite Gap (&lt;60%)
             </span>
           </div>
-        ) : bottlenecks.length > 0 ? (
-          <div className="flex items-center gap-1.5 text-danger-text font-medium">
-            <Zap className="h-3.5 w-3.5 text-danger-text" />
-            <span>
-              Top Foundation Bottleneck: <strong>{bottlenecks[0]!.title}</strong>
-            </span>
-          </div>
-        ) : null}
-      </div>
+
+          {crossSyntheses.length > 0 ? (
+            <div className="flex items-center gap-1.5 text-indigo-300 font-medium">
+              <Sparkles className="h-3.5 w-3.5 text-status-warning-text" />
+              <span>
+                Analogy Bridge: {crossSyntheses[0]?.conceptA.title} ↔{' '}
+                {crossSyntheses[0]?.conceptB.title}
+              </span>
+            </div>
+          ) : bottlenecks.length > 0 ? (
+            <div className="flex items-center gap-1.5 text-danger-text font-medium">
+              <Zap className="h-3.5 w-3.5 text-danger-text" />
+              <span>
+                Top Foundation Bottleneck: <strong>{bottlenecks[0]!.title}</strong>
+              </span>
+            </div>
+          ) : null}
+        </div>
+      </MotionSurface>
     </div>
   )
 }

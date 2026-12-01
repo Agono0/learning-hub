@@ -40,6 +40,7 @@ import {
 } from '@learning-hub/core/skills'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, IconButton, Markdown, Panel, SkillsHUD } from '@/ui'
+import { MotionSurface } from '@/motion'
 
 const CATEGORIES: Array<{ id: 'all' | SkillCategory; label: string }> = [
   { id: 'all', label: 'All Skills' },
@@ -169,7 +170,7 @@ export function SkillsStudio() {
   }
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.skills" className="space-y-6">
       {/* Real-time Telemetry HUD */}
       <SkillsHUD
         skill={activeSkill}
@@ -219,7 +220,7 @@ export function SkillsStudio() {
                   setActiveSkillId(s.meta.name)
                   executeMutation.mutate({ skillId: s.meta.name, topic, context, filepath })
                 }}
-                className={`flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all ${
+                className={`flex flex-col justify-between rounded-xl border p-3.5 text-left transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   isSelected
                     ? 'border-indigo-500 bg-indigo-500/15 shadow-md shadow-indigo-500/10 ring-1 ring-indigo-500/30'
                     : 'border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/10'
@@ -672,6 +673,6 @@ export function SkillsStudio() {
           </Panel>
         </div>
       </div>
-    </div>
+    </MotionSurface>
   )
 }

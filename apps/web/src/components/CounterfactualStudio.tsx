@@ -29,6 +29,7 @@ import {
   type CausalReasoningAssessment,
   type CausalCurriculumBridge,
 } from '@learning-hub/core'
+import { MotionSurface } from '@/motion'
 
 export function CounterfactualStudio() {
   const [activeTab, setActiveTab] = useState<'dag' | 'counterfactual' | 'dsep' | 'diagnostics'>(
@@ -125,7 +126,7 @@ export function CounterfactualStudio() {
   const masteryScore = assessment?.overallMasteryScore ?? 85
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.counterfactual" className="space-y-6">
       {/* Causal Telemetry HUD */}
       <CounterfactualHUD
         ladderLevel={ladderLevel}
@@ -663,7 +664,7 @@ export function CounterfactualStudio() {
                           <div
                             key={opt.id}
                             onClick={() => handleSelectDiagnosticOption(prob.id, opt.id)}
-                            className={`p-3 rounded-lg border text-xs cursor-pointer transition-all ${
+                            className={`p-3 rounded-lg border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                               isSelected
                                 ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-400 text-strong font-medium'
                                 : 'bg-white dark:bg-(--hub-panel) border-neutral-200 dark:border-(--hub-border) text-secondary hover:border-neutral-300'
@@ -704,6 +705,6 @@ export function CounterfactualStudio() {
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

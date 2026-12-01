@@ -38,6 +38,7 @@ import {
   Sliders,
   Sparkles,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export function AnchoredInstructionStudio() {
   const [selectedCaseId, setSelectedCaseId] = useState<string>(CANONICAL_MACROCONTEXT_CASES[0]!.id)
@@ -165,7 +166,7 @@ export function AnchoredInstructionStudio() {
   const sensitivityResult = simulateAnchoredSensitivity(activeCase, variedParamId, variedValue)
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.anchored-instruction" className="space-y-6">
       {/* Telemetry HUD */}
       <AnchoredInstructionHUD evaluation={currentEvaluation} activeCaseTitle={activeCase.title} />
 
@@ -274,7 +275,7 @@ export function AnchoredInstructionStudio() {
                             return next
                           })
                         }}
-                        className={`cursor-pointer rounded-lg border p-2.5 text-xs space-y-1 transition-all ${
+                        className={`cursor-pointer rounded-lg border p-2.5 text-xs space-y-1 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                           isExtracted
                             ? 'border-indigo-500 bg-indigo-500/10'
                             : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
@@ -323,7 +324,7 @@ export function AnchoredInstructionStudio() {
                     return (
                       <div
                         key={sg.id}
-                        className={`rounded-lg border p-3 text-xs space-y-2 transition-all ${
+                        className={`rounded-lg border p-3 text-xs space-y-2 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                           isViolated
                             ? 'border-rose-500/50 bg-rose-500/5'
                             : isOptimal
@@ -617,6 +618,6 @@ export function AnchoredInstructionStudio() {
           </div>
         )}
       </div>
-    </div>
+    </MotionSurface>
   )
 }
