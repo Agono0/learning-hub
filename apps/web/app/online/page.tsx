@@ -43,7 +43,7 @@ import {
   type StudyRoomState,
 } from '@learning-hub/core/online'
 import { apiGet, apiSend } from '@/lib/transport'
-import { OnlineSocket, joinRefusalMessage, type ConnectionStatus } from '@/lib/online-socket'
+import { OnlineSocket, joinRefusalKey, type ConnectionStatus } from '@/lib/online-socket'
 import { ConnectionChip } from '@/components/online/ConnectionChip'
 import { createOpenJoiner } from '@/lib/room-join'
 import { OnlineIdentityLabel } from '@/components/OnlineIdentityLabel'
@@ -229,7 +229,7 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
       },
       onTimerRefused: (code) => setTimerNotice(t(timerRefusalKey(code))),
       onRefused: (code) => {
-        setJoinRefused(joinRefusalMessage(code))
+        setJoinRefused(t(joinRefusalKey(code)))
         setOwnId(null)
         setActiveRoom(null)
       },
@@ -299,28 +299,25 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
           {/* Create Room */}
           <Panel className="space-y-4">
             <h3 className="font-bold flex items-center gap-2">
-              <Plus className="h-4 w-4" /> Create Study Room
+              <Plus className="h-4 w-4" /> {t('rooms.create.title')}
             </h3>
-            <p className="text-xs text-tertiary">
-              Host a synchronized pomodoro room with real-time participant presence and focused room
-              chat.
-            </p>
+            <p className="text-xs text-tertiary">{t('rooms.create.description')}</p>
             <div className="space-y-3">
               <TextField
-                label="Room Title"
+                label={t('rooms.field.title')}
                 value={roomTitle}
                 onChange={(e) => setRoomTitle(e.target.value)}
-                placeholder="e.g. Focus Sprint"
+                placeholder={t('rooms.field.titlePlaceholder')}
               />
               <SelectField
-                label="Work Interval"
+                label={t('rooms.field.workInterval')}
                 value={String(workMinutes)}
                 onChange={(e) => setWorkMinutes(Number(e.target.value))}
               >
-                <option value="15">15 Minutes</option>
-                <option value="25">25 Minutes (Standard Pomodoro)</option>
-                <option value="45">45 Minutes (Deep Work)</option>
-                <option value="60">60 Minutes (Intensive)</option>
+                <option value="15">{t('rooms.option.minutes', { count: 15 })}</option>
+                <option value="25">{t('rooms.option.minutesStandard', { count: 25 })}</option>
+                <option value="45">{t('rooms.option.minutesDeep', { count: 45 })}</option>
+                <option value="60">{t('rooms.option.minutesIntensive', { count: 60 })}</option>
               </SelectField>
               <Button
                 variant="primary"
@@ -333,7 +330,7 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
                   })
                 }
               >
-                <Radio className="h-4 w-4" /> Create Room
+                <Radio className="h-4 w-4" /> {t('rooms.create.action')}
               </Button>
             </div>
           </Panel>
@@ -341,17 +338,15 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
           {/* Join Room */}
           <Panel className="space-y-4">
             <h3 className="font-bold flex items-center gap-2">
-              <Key className="h-4 w-4" /> Join Existing Room
+              <Key className="h-4 w-4" /> {t('rooms.join.title')}
             </h3>
-            <p className="text-xs text-tertiary">
-              Enter a 6-character room code from your study buddy or group.
-            </p>
+            <p className="text-xs text-tertiary">{t('rooms.join.description')}</p>
             <div className="space-y-3">
               <TextField
-                label="Room Code"
+                label={t('rooms.field.code')}
                 value={joinCode}
                 onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                placeholder="e.g. 7K4W9M"
+                placeholder={t('rooms.field.codePlaceholder')}
                 maxLength={6}
               />
               <Button
@@ -360,7 +355,7 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
                 disabled={joinCode.trim().length !== 6 || joinRoomMutation.isPending}
                 onClick={() => joinRoomMutation.mutate(joinCode.trim())}
               >
-                <Users className="h-4 w-4" /> Join Room
+                <Users className="h-4 w-4" /> {t('rooms.join.action')}
               </Button>
               {joinRefused && (
                 <p role="alert" className="text-xs text-danger-text">
@@ -407,9 +402,10 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
                   </p>
                 ) : null}
                 <div className="flex items-center gap-2 text-xs text-faint mt-1">
-                  <span>Room Code:</span>
+                  <span>{t('rooms.code.label')}</span>
                   <button
                     onClick={handleCopyCode}
+                    aria-label={t('rooms.code.copy')}
                     className="flex items-center gap-1 font-mono font-bold text-indigo-400 hover:underline"
                   >
                     {activeRoom.code}
@@ -458,7 +454,7 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
                   </>
                 )}
                 <Button variant="danger" onClick={handleLeave}>
-                  Leave Room
+                  {t('rooms.leave')}
                 </Button>
               </div>
             </div>
@@ -466,7 +462,7 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
             {/* Participants Bar */}
             <div className="border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
               <div className="label mb-2">
-                Active Participants ({activeRoom.participants?.length || 1})
+                {t('rooms.participants', { count: activeRoom.participants?.length || 1 })}
               </div>
               <div className="flex flex-wrap gap-2">
                 {(activeRoom.participants || []).map((p) => (
@@ -476,7 +472,9 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
                   >
                     <span className="h-2 w-2 rounded-full bg-emerald-400" />
                     <OnlineIdentityLabel alias={p.alias} verified={p.verified} />
-                    <span className="text-tertiary">({p.cardsReviewed} cards)</span>
+                    <span className="text-tertiary">
+                      {t('rooms.participants.cards', { count: p.cardsReviewed })}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -486,14 +484,12 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
           {/* Room Chat & Activity */}
           <Panel className="space-y-4">
             <h3 className="font-bold text-sm flex items-center gap-2">
-              <MessageSquare className="h-4 w-4" /> Room Chat & Motivations
+              <MessageSquare className="h-4 w-4" /> {t('rooms.chat.title')}
             </h3>
 
             <div className="h-48 overflow-y-auto space-y-2 rounded-lg bg-neutral-100 p-3 text-xs dark:bg-(--hub-sunken)">
               {chatMessages.length === 0 ? (
-                <div className="text-tertiary text-center py-12">
-                  No messages yet. Say hello or share what you are studying!
-                </div>
+                <div className="text-tertiary text-center py-12">{t('rooms.chat.empty')}</div>
               ) : (
                 chatMessages.map((msg) => (
                   <div key={msg.id} className="flex flex-col">
@@ -518,11 +514,15 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
                   label=""
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
-                  placeholder="Send a supportive message or check-in..."
+                  placeholder={t('rooms.chat.placeholder')}
                   maxLength={500}
                 />
               </div>
-              <Button variant="primary" disabled={!chatInput.trim()} aria-label="Send message">
+              <Button
+                variant="primary"
+                disabled={!chatInput.trim()}
+                aria-label={t('rooms.chat.send')}
+              >
                 <Send className="h-4 w-4" aria-hidden />
               </Button>
             </form>

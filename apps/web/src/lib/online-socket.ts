@@ -253,3 +253,20 @@ export function joinRefusalMessage(code: string): string {
       return 'The server could not verify this join. Try again.'
   }
 }
+
+/** The catalog key for a join refusal, so the same codes read correctly in every locale. */
+export function joinRefusalKey(code: string): string {
+  switch (code) {
+    case 'register_required':
+      return 'rooms.refused.registerRequired'
+    case 'audience_unconfigured':
+    case 'identity_unavailable':
+      return 'rooms.refused.serverSetup'
+    case 'already_joined':
+      return 'rooms.refused.alreadyJoined'
+    case 'room_full':
+      return 'rooms.refused.full'
+    default:
+      return 'rooms.refused.generic'
+  }
+}
