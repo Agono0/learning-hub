@@ -1309,3 +1309,9 @@ add('nearby/peers', nearbyPeersRoute)
 // A11: journal privacy, search off by default (spec 33.05 JRA-503).
 import * as journalPrivacyRoute from '../server/handlers/journal/privacy/route'
 add('journal/privacy', journalPrivacyRoute)
+
+// Main: offline exam packs (spec 24/07 ARE-086..090).
+import * as examPacks from '../server/handlers/exam-packs/route'
+import * as examPack from '../server/handlers/exam-packs/[id]/route'
+add('exam-packs', examPacks)
+add('exam-packs/[id]', examPack)
