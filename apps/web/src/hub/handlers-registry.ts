@@ -1476,3 +1476,5 @@ import * as l11bBulkReplace from '../server/handlers/cards/bulk-replace/route'
 import * as l11bBulkReplaceUndo from '../server/handlers/cards/bulk-replace/undo/route'
 add('cards/bulk-replace', l11bBulkReplace)
 add('cards/bulk-replace/undo', l11bBulkReplaceUndo)
+import * as shareTokenRoute from '../server/handlers/share/[token]/route'
+add('share/[token]', shareTokenRoute)

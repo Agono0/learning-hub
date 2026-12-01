@@ -497,3 +497,4 @@ export function emptySnapshot(): PermissionSnapshot {
 export * from './network-inventory'
 export * from './redact'
 export * from './guard'
+export * from './anonymous'

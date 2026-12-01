@@ -1,14 +1,15 @@
 {
   "_comment": "Routes that answer without a declared capability yet (PRM-080). Generated from main plus open PRs 351, 354, 360, 370, 382, 384, 385, 386 and 387, plus the automations routes PR 375 merged into main: every apps/web/app/api/**/route.ts in the tree, minus the public ones, plus the same from each PR head (git fetch origin refs/pull/<n>/head, then git ls-tree). The route-access test fails for a route that is not here and not public, and for a route that becomes public but stays here, so the list only shrinks.",
   "public": [
+    "api/auth/pair",
+    "api/auth/setup",
     "api/calendar.ics/[token]",
     "api/f/[publicId]",
     "api/f/[publicId]/submit",
     "api/f/[publicId]/upload",
-    "api/auth/pair",
-    "api/auth/setup",
     "api/s/[publicId]",
-    "api/s/[publicId]/sitemap.xml"
+    "api/s/[publicId]/sitemap.xml",
+    "api/share/[token]"
   ],
   "undeclared": [
     "api/academic-calendars",

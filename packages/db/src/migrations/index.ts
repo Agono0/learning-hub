@@ -242,6 +242,7 @@ import { cardReplaceUndoMigration } from './450-card-replace-undo'
 import { deckDailyGoalMigration } from './451-deck-daily-goal'
 import { cardContentVersionsMigration } from './452-card-content-versions'
 import { savedSelectionsMigration } from './453-saved-selections'
+import { shareLinksMigration } from './456-share-links'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -475,6 +476,7 @@ export const MIGRATIONS: readonly Migration[] = [
   deckDailyGoalMigration,
   cardContentVersionsMigration,
   savedSelectionsMigration,
+  shareLinksMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
