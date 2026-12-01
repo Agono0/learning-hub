@@ -159,6 +159,7 @@ import { examPacksMigration } from './202-exam-packs'
 import { designMarketplaceMigration } from './205-design-marketplace'
 import { pageDesignerLayoutMigration } from './207-page-designer-layout'
 import { courseAnnouncementsMigration } from './211-course-announcements'
+import { completionAuditsMigration } from './212-completion-audits'
 import { learnerRecordNoticesMigration } from './213-learner-record-notices'
 import { syncStatusMigration } from './217-sync-status'
 import { deletionLogMigration } from './218-deletion-log'
@@ -169,6 +170,9 @@ import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
 import { pageTemplateVersionsMigration } from './283-page-template-versions'
 import { historyRetentionMigration } from './307-history-retention'
+import { vaultKeyRecordsMigration } from './313-vault-key-records'
+import { vaultSecuritySettingsMigration } from './314-vault-security-settings'
+import { vaultShredLogMigration } from './315-vault-shred-log'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
 import { practiceStudioSessionsMigration } from './337-practice-studio-sessions'
 import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
@@ -199,7 +203,13 @@ import { journalReflectionsMigration } from './259-journal-reflections'
 import { journalAiConsentMigration } from './260-journal-ai-consent'
 import { quoteSourceRotationMigration } from './261-quote-source-rotation'
 import { analogyApprenticeshipProgressMigration } from './265-analogy-apprenticeship-progress'
+import { tutorPracticeSessionsMigration } from './333-tutor-practice-sessions'
 import { quoteOfDayMigration } from './363-quote-of-day'
+
+import { courseImportsMigration } from './349-course-imports'
+import { plannedBlocksMigration } from './350-planned-blocks'
+import { examPlanAcceptsMigration } from './351-exam-plan-accepts'
+import { savedExamPlansMigration } from './352-saved-exam-plans'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -368,6 +378,7 @@ export const MIGRATIONS: readonly Migration[] = [
   designMarketplaceMigration,
   pageDesignerLayoutMigration,
   courseAnnouncementsMigration,
+  completionAuditsMigration,
   learnerRecordNoticesMigration,
   syncStatusMigration,
   deletionLogMigration,
@@ -383,12 +394,20 @@ export const MIGRATIONS: readonly Migration[] = [
   analogyApprenticeshipProgressMigration,
   pageTemplateVersionsMigration,
   historyRetentionMigration,
+  vaultKeyRecordsMigration,
+  vaultSecuritySettingsMigration,
+  vaultShredLogMigration,
   planChangeRequestsMigration,
+  tutorPracticeSessionsMigration,
   practiceStudioSessionsMigration,
   practiceStudioAttemptsMigration,
   tutorAttendanceMigration,
   tutorRequestCountersMigration,
   tutorWeeklyCapsMigration,
+  courseImportsMigration,
+  plannedBlocksMigration,
+  examPlanAcceptsMigration,
+  savedExamPlansMigration,
   quoteOfDayMigration,
 ]
 

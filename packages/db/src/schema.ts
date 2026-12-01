@@ -6371,6 +6371,56 @@ export const courseAnnouncements = table(
 )
 export type CourseAnnouncementRow = typeof courseAnnouncements.$inferSelect
 
+/** What "complete" means for a course, versioned so an older audit can be marked out of date (212). */
+export const courseCompletionRules = table('course_completion_rules', {
+  courseId: integer('course_id')
+    .primaryKey()
+    .references(() => courses.id, { onDelete: 'cascade' }),
+  version: integer('version').notNull(),
+  minLessonCompletion: real('min_lesson_completion').notNull(),
+  requireFinalExam: integer('require_final_exam', { mode: 'boolean' }).notNull(),
+  examPassScore: real('exam_pass_score').notNull(),
+  requireProjects: integer('require_projects', { mode: 'boolean' }).notNull(),
+  updatedAt: integer('updated_at').notNull(),
+  updatedBy: text('updated_by').notNull(),
+})
+
+/** One audit run (LMS-130). The row is the record; nothing edits it afterwards. */
+export const completionAudits = table(
+  'completion_audits',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    ruleVersion: integer('rule_version'),
+    contentVersion: integer('content_version').notNull(),
+    ranAt: integer('ran_at').notNull(),
+    ranBy: text('ran_by').notNull(),
+    fingerprint: text('fingerprint').notNull(),
+    resultJson: text('result_json').notNull(),
+  },
+  (t) => [index('completion_audits_course_idx').on(t.courseId, t.ranAt)],
+)
+
+/** Append-only record of audit and rule actions (LMS-136). No route updates or deletes a row. */
+export const certificateAuditLog = table(
+  'certificate_audit_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    at: integer('at').notNull(),
+    actorId: text('actor_id').notNull(),
+    actorRole: text('actor_role').notNull(),
+    action: text('action').notNull(),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    ruleVersion: integer('rule_version'),
+    summaryJson: text('summary_json').notNull(),
+  },
+  (t) => [index('certificate_audit_log_course_idx').on(t.courseId, t.at)],
+)
+
 /** A reopen after a grade, recorded so resubmitting is never silent (LMS-093 rule 6). */
 export const submissionReopens = table(
   'submission_reopens',
@@ -7545,6 +7595,56 @@ export const journalAiConsent = table('journal_ai_consent', {
 })
 export type JournalAiConsentRow = typeof journalAiConsent.$inferSelect
 // ==== end lane B3 / spec 33 additions ==========================================
+/**
+ * Vault key records (migration 313, spec 27 ENC-032/060): one wrapped copy of a vault data key per method.
+ * Ciphertext and KDF parameters only. Device-local: on the sync skip list and the backup device-local list.
+ */
+export const vaultKeyRecords = table(
+  'vault_key_records',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    vaultId: text('vault_id').notNull(),
+    method: text('method').notNull(),
+    kdf: text('kdf').notNull(),
+    iterations: integer('iterations').notNull(),
+    cipher: text('cipher').notNull(),
+    salt: text('salt').notNull(),
+    iv: text('iv').notNull(),
+    wrapped: text('wrapped').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('vault_key_records_vault_method_uq').on(t.vaultId, t.method)],
+)
+export type VaultKeyRecordRow = typeof vaultKeyRecords.$inferSelect
+
+/** Vault security settings (migration 314, spec 27 ENC-055/060/066): a device-local singleton, id always 1. */
+export const vaultSecuritySettings = table('vault_security_settings', {
+  id: integer('id').primaryKey(),
+  atRest: text('at_rest').notNull().default('off'),
+  atRestParams: text('at_rest_params'),
+  atRestJobKind: text('at_rest_job_kind'),
+  atRestJobState: text('at_rest_job_state').notNull().default('idle'),
+  atRestJobCursor: integer('at_rest_job_cursor').notNull().default(0),
+  atRestJobTotal: integer('at_rest_job_total').notNull().default(0),
+  recoveryConfirmed: integer('recovery_confirmed').notNull().default(0),
+  upgradeOfferedVersion: text('upgrade_offered_version'),
+  updatedAt: text('updated_at').notNull(),
+})
+export type VaultSecuritySettingsRow = typeof vaultSecuritySettings.$inferSelect
+
+/** Vault shred log (migration 315, spec 27 ENC-067): one row per reset, wipe or account delete. */
+export const vaultShredLog = table(
+  'vault_shred_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    scope: text('scope').notNull(),
+    at: text('at').notNull(),
+    result: text('result').notNull(),
+    failedStep: text('failed_step'),
+  },
+  (t) => [index('vault_shred_log_at_idx').on(t.at)],
+)
+export type VaultShredLogRow = typeof vaultShredLog.$inferSelect
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Lane B4 — spec 39 file 08 (APT-801): analogy and apprenticeship progress.
@@ -7732,3 +7832,138 @@ export const bookmarks = table(
   ],
 )
 export type BookmarkRow = typeof bookmarks.$inferSelect
+
+/**
+ * Course import runs (migration 349, spec 20.6 LMS-070): one row per confirmed bundle import.
+ * It records which manifest was read, which course it became, how many units and lessons were
+ * created, how many files the manifest did not name, the bundle's size and who confirmed it. The
+ * row is written in the same transaction as the import, so a failed import leaves neither a course
+ * nor a run record. Imported lessons are drafts: nothing here publishes a course.
+ */
+export const courseImports = table(
+  'course_imports',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    manifestName: text('manifest_name').notNull(),
+    /** The course row this import created or updated; null only if the course was removed later. */
+    courseId: integer('course_id'),
+    courseSlug: text('course_slug').notNull(),
+    unitCount: integer('unit_count').notNull(),
+    lessonCount: integer('lesson_count').notNull(),
+    /** Files the bundle carried that the manifest did not name (LMS-070 rule 4). */
+    skippedCount: integer('skipped_count').notNull().default(0),
+    /** UTF-8 bytes of the whole bundle, the figure the 20 MB cap is checked against. */
+    byteSize: integer('byte_size').notNull().default(0),
+    /** The verified principal that confirmed the import; null on rows written before L5. */
+    authorId: text('author_id'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('course_imports_created_idx').on(t.createdAt)],
+)
+export type CourseImportRow = typeof courseImports.$inferSelect
+
+/**
+ * Planned study blocks (migration 350, spec 19.2 PLN-110 and 19.24 PLN-323): one row per dated
+ * study block the planner placed, so a plan is a week of real blocks rather than a weekly average.
+ * Times are minutes from local midnight on `date` (the learner's own day key), which keeps a block
+ * on the wall clock it was placed at across a DST change. `start_minute` is unique within a day, so
+ * two blocks can never overlap; replacing a week is a delete-then-insert in one transaction.
+ */
+export const plannedBlocks = table(
+  'planned_blocks',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** Local day key, YYYY-MM-DD, in the learner's calendar zone. */
+    date: text('date').notNull(),
+    startMinute: integer('start_minute').notNull(),
+    endMinute: integer('end_minute').notNull(),
+    minutes: integer('minutes').notNull(),
+    /** Course the block serves; null for review or catch-all blocks. */
+    courseId: integer('course_id'),
+    /** Exam the block is planned toward, when the plan was built for one. */
+    examId: integer('exam_id'),
+    label: text('label').notNull(),
+    /** Who placed it: 'study-plan' (the weekly template) or 'exam-prep' (a plan accepted for an exam). */
+    source: text('source').notNull().default('study-plan'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('planned_blocks_date_start_idx').on(t.date, t.startMinute)],
+)
+export type PlannedBlockRow = typeof plannedBlocks.$inferSelect
+
+/**
+ * Accepted exam plans (migration 351, spec 19.24 PLN-321): one row per exam whose review plan the
+ * learner accepted. It is what makes a second accept refusable with the first acceptance's date
+ * instead of doubling the week. The blocks themselves live in `planned_blocks` with
+ * `source = 'exam-prep'`; this row records only the decision. One row per exam (unique index).
+ */
+export const examPlanAccepts = table(
+  'exam_plan_accepts',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    examId: integer('exam_id').notNull(),
+    examTitle: text('exam_title').notNull(),
+    acceptedAt: text('accepted_at').notNull(),
+    blockCount: integer('block_count').notNull(),
+    totalMinutes: integer('total_minutes').notNull(),
+    plannedReviews: integer('planned_reviews').notNull(),
+  },
+  (t) => [uniqueIndex('exam_plan_accepts_exam_uq').on(t.examId)],
+)
+export type ExamPlanAcceptRow = typeof examPlanAccepts.$inferSelect
+
+/**
+ * Saved exam plans (migration 352, spec 19.24 PLN-325): the plan a learner comes back to, with the
+ * date it was computed and the assumptions it used. One row per exam, replaced on recompute, so a
+ * saved plan is never duplicated. Acceptance lives in `exam_plan_accepts`; the blocks live in
+ * `planned_blocks` with `source = 'exam-prep'`.
+ */
+export const savedExamPlans = table(
+  'saved_exam_plans',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    examId: integer('exam_id').notNull(),
+    /** When the plan was computed; the date every stale mark is stated against. */
+    computedAt: text('computed_at').notNull(),
+    /** The plan options and its figures, as JSON: what the saved plan was computed from. */
+    assumptionsJson: text('assumptions_json').notNull(),
+    /** Set when this saved plan's blocks were accepted (PLN-321). */
+    acceptedAt: text('accepted_at'),
+  },
+  (t) => [uniqueIndex('saved_exam_plans_exam_uq').on(t.examId)],
+)
+export type SavedExamPlanRow = typeof savedExamPlans.$inferSelect
+
+/**
+ * Voice tutor practice sessions (migration 333, spec 46.05 MTC-504). Deliberately NOT a review: no grade,
+ * no revlog reference and no FSRS columns, so nothing here can move a card's memory state. `cardId` is
+ * nullable and has no foreign key: the tutor runs on a typed topic too, and deleting a card must not delete
+ * the record of having practised it. Not lane L9's `tutor_sessions` (migration 143), which is a booking.
+ */
+export const tutorPracticeSessions = table(
+  'tutor_practice_sessions',
+  {
+    id: text('id').primaryKey(),
+    ownerId: text('owner_id').notNull(),
+    cardId: integer('card_id'),
+    topicKey: text('topic_key').notNull(),
+    topic: text('topic').notNull(),
+    finalRung: integer('final_rung').notNull(),
+    revealedAnswer: integer('revealed_answer', { mode: 'boolean' }).notNull().default(false),
+    attemptCount: integer('attempt_count').notNull().default(0),
+    turnCount: integer('turn_count').notNull().default(0),
+    startedAt: text('started_at').notNull(),
+    lastTurnAt: text('last_turn_at').notNull(),
+    completedAt: text('completed_at'),
+  },
+  (t) => [
+    index('tutor_practice_sessions_owner_card_idx').on(t.ownerId, t.cardId, t.lastTurnAt),
+    index('tutor_practice_sessions_owner_topic_idx').on(t.ownerId, t.topicKey, t.lastTurnAt),
+  ],
+)
+
+export type TutorPracticeSessionRow = typeof tutorPracticeSessions.$inferSelect
