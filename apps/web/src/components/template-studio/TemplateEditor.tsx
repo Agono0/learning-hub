@@ -28,7 +28,10 @@ import {
   redo,
   removeNode,
   removeProp,
+  checkDrop,
+  moveTo,
   searchTree,
+  type DropPosition,
   setHidden,
   setActions,
   setLabel,
@@ -322,6 +325,10 @@ export function TemplateEditor({
   const [pane, setPane] = useState<Pane>('preview')
   /** Navigator search text; empty means the whole tree shows (VTB-230 rule 4). */
   const [navQuery, setNavQuery] = useState('')
+  /** Drag reorder state for the navigator (VTB-230 rule 2). */
+  const [dragId, setDragId] = useState<string | null>(null)
+  const [dropHint, setDropHint] = useState<{ id: string; position: DropPosition } | null>(null)
+  const [dropRefusal, setDropRefusal] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [labelDraft, setLabelDraft] = useState('')
   const stateRef = useRef(state)
@@ -547,6 +554,43 @@ export function TemplateEditor({
     }
   }
 
+  const dropPositionFor = (e: React.DragEvent<HTMLElement>): DropPosition => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const y = e.clientY - rect.top
+    if (y < rect.height * 0.3) return 'before'
+    if (y > rect.height * 0.7) return 'after'
+    return 'inside'
+  }
+  const onRowDragOver = (e: React.DragEvent<HTMLElement>, targetId: string) => {
+    if (!dragId) return
+    const position = dropPositionFor(e)
+    const check = checkDrop(state.doc, dragId, targetId, position)
+    if (!check.ok) {
+      setDropHint(null)
+      return
+    }
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'move'
+    setDropHint((cur) =>
+      cur && cur.id === targetId && cur.position === position ? cur : { id: targetId, position },
+    )
+  }
+  const onRowDrop = (e: React.DragEvent<HTMLElement>, targetId: string) => {
+    if (!dragId) return
+    e.preventDefault()
+    const position = dropPositionFor(e)
+    const check = checkDrop(state.doc, dragId, targetId, position)
+    setDropHint(null)
+    if (!check.ok) {
+      setDropRefusal(t(`template.nav.drop.${check.reason}`))
+      return
+    }
+    setDropRefusal(null)
+    const moving = dragId
+    run((d) => moveTo(d, moving, targetId, position))
+    setDragId(null)
+  }
+
   const hiddenHere = node ? isHiddenAt(state.doc, node.id, width) : false
   const locked = false
 
@@ -576,6 +620,9 @@ export function TemplateEditor({
           {t('template.nav.searchNone')}
         </p>
       )}
+      <div aria-live="polite" role="status" data-testid="nav-drop-notice">
+        {dropRefusal && <p className="text-xs text-amber-700 dark:text-amber-400">{dropRefusal}</p>}
+      </div>
       <div
         role="tree"
         aria-label={t('template.nav.title')}
@@ -593,7 +640,29 @@ export function TemplateEditor({
                 key={r.id}
                 type="button"
                 role="treeitem"
+                draggable
                 aria-selected={sel}
+                onDragStart={(e) => {
+                  setDragId(r.id)
+                  setDropRefusal(null)
+                  e.dataTransfer.effectAllowed = 'move'
+                  // Firefox needs data on the transfer or the drag never starts.
+                  e.dataTransfer.setData('text/plain', r.id)
+                }}
+                onDragEnd={() => {
+                  setDragId(null)
+                  setDropHint(null)
+                }}
+                onDragOver={(e) => onRowDragOver(e, r.id)}
+                onDragLeave={() => setDropHint((cur) => (cur?.id === r.id ? null : cur))}
+                onDrop={(e) => onRowDrop(e, r.id)}
+                data-drop={
+                  dropHint?.id === r.id
+                    ? dropHint.position === 'inside'
+                      ? 'inside'
+                      : dropHint.position
+                    : undefined
+                }
                 aria-level={r.depth + 1}
                 tabIndex={sel || (!selected && r.depth === 0) ? 0 : -1}
                 onClick={(e) => {
@@ -610,7 +679,15 @@ export function TemplateEditor({
                 style={{ paddingInlineStart: 8 + r.depth * 14 }}
                 className={`flex min-h-11 w-full items-center gap-2 rounded-xl py-1.5 pe-2 text-start text-sm transition-colors duration-150 motion-reduce:transition-none ${
                   sel ? 'bg-(--ac-deep)/30 text-strong' : 'hover:bg-(--hub-panel-2)'
-                }`}
+                } ${
+                  dropHint?.id === r.id
+                    ? dropHint.position === 'inside'
+                      ? 'ring-2 ring-(--ac-strong)'
+                      : dropHint.position === 'before'
+                        ? 'shadow-[inset_0_2px_0_0_var(--ac-strong)]'
+                        : 'shadow-[inset_0_-2px_0_0_var(--ac-strong)]'
+                    : ''
+                } ${dragId === r.id ? 'opacity-60' : ''}`}
               >
                 <span dir="auto" className="min-w-0 flex-1 truncate">
                   {n?.label || (w ? t(w.labelKey) : r.kind)}

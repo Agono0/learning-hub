@@ -13,6 +13,83 @@ export interface TreeRow {
   childCount: number
 }
 
+export type DropPosition = 'before' | 'after' | 'inside'
+
+/** Why a drop is not allowed, so the editor can say it in the reader's language. */
+export type DropProblem = 'self' | 'missing' | 'root' | 'cycle' | 'leaf' | 'noop'
+
+export type DropCheck =
+  | { ok: true; parentId: string; index: number }
+  | { ok: false; reason: DropProblem }
+
+function descendantIds(doc: TemplateDocument, id: string): string[] {
+  const out: string[] = []
+  const seen = new Set<string>([id])
+  const walk = (nodeId: string) => {
+    for (const child of doc.nodes[nodeId]?.children ?? []) {
+      if (seen.has(child)) continue
+      seen.add(child)
+      out.push(child)
+      walk(child)
+    }
+  }
+  walk(id)
+  return out
+}
+
+/**
+ * Whether a dragged row may land on a target row (VTB-230 rule 2). Dropping inside a
+ * leaf, into the dragged node's own subtree, beside a page root or back where the node
+ * already sits is refused with a reason; anything else returns the parent and index the
+ * move would use, already adjusted for the row leaving its old place.
+ */
+export function checkDrop(
+  doc: TemplateDocument,
+  dragId: string,
+  targetId: string,
+  position: DropPosition,
+): DropCheck {
+  if (dragId === targetId) return { ok: false, reason: 'self' }
+  const drag = doc.nodes[dragId]
+  const target = doc.nodes[targetId]
+  if (!drag || !target) return { ok: false, reason: 'missing' }
+  if (doc.pages.some((p) => p.root === dragId)) return { ok: false, reason: 'root' }
+  if (descendantIds(doc, dragId).includes(targetId)) return { ok: false, reason: 'cycle' }
+
+  if (position === 'inside') {
+    const widget = getWidget(target.kind)
+    if (widget && widget.acceptsChildren === false) return { ok: false, reason: 'leaf' }
+    return { ok: true, parentId: targetId, index: target.children.length }
+  }
+
+  const parentId = parentIdOf(doc, targetId)
+  if (!parentId) return { ok: false, reason: 'root' }
+  const siblings = doc.nodes[parentId].children
+  const dragParent = parentIdOf(doc, dragId)
+  if (dragParent === parentId) {
+    // Index in the list the row will sit in, once it has left its old place.
+    const without = siblings.filter((c) => c !== dragId)
+    const at = without.indexOf(targetId)
+    const index = position === 'before' ? at : at + 1
+    if (index === siblings.indexOf(dragId)) return { ok: false, reason: 'noop' }
+    return { ok: true, parentId, index }
+  }
+  const at = siblings.indexOf(targetId)
+  return { ok: true, parentId, index: position === 'before' ? at : at + 1 }
+}
+
+/** Move a row to where a drop would put it. Refused drops throw, so nothing half-moves. */
+export function moveTo(
+  doc: TemplateDocument,
+  dragId: string,
+  targetId: string,
+  position: DropPosition,
+): CommandResult {
+  const check = checkDrop(doc, dragId, targetId, position)
+  if (!check.ok) throw new CommandError(`drop refused: ${check.reason}`)
+  return moveNode(doc, dragId, check.parentId, check.index)
+}
+
 /** Depth-first rows of one page, in document order. Cycles and missing children are skipped. */
 export function flattenPage(doc: TemplateDocument, pageId?: string): TreeRow[] {
   const page = doc.pages.find((p) => p.id === pageId) ?? doc.pages[0]
