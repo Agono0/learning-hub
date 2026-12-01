@@ -119,6 +119,31 @@ describe('/api/audio/circadian/commute', () => {
     )
   })
 
+  it('records a partial round: three of twelve graded, then the tab closes', async () => {
+    const res = await M.commute.POST(
+      post('/api/audio/circadian/commute', {
+        sessionMode: 'commute',
+        cardsReviewed: 1,
+        durationSeconds: 42,
+        binauralMode: 'none',
+        handsFreeInputs: [
+          { cardId, inputType: 'manual_tap', grade: 3, latencyMs: 1500, timestamp: 'now' },
+        ],
+      }),
+    )
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.gradedCount).toBe(1)
+    const session = M.db.db
+      .select()
+      .from(M.db.circadianAudioSessions)
+      .all()
+      .filter((r: { sessionMode: string }) => r.sessionMode === 'commute')
+      .at(-1)
+    expect(session.cardsReviewed).toBe(1)
+    expect(session.durationSeconds).toBe(42)
+  })
+
   it('POST grades through executeReview, reports failures and mints TMR cues', async () => {
     const before = M.db.db
       .select()
