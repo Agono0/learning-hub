@@ -136,7 +136,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Override fatigue rule works.
 - **Test plan:** unit (window and override counters), UI (three paths), manual script (clock change past midnight).
 - **Sources:** our design.
-- **Baseline:** `[ ]` none.
+- **Baseline:** `[ ]` partly built 2026-12-01. The rules are in `packages/core/src/planner/night-guard.ts`: `isPastStopTime` (the window, counting the hours after midnight up to 05:00 as the same night), `nightGuardDecision` (off, never while a block runs, once per night, before the stop time, or the after-fatigue offer), `fatigueWindowOpen` (thirty days) and `nextOverrideRun` (three nights in a row). `NIGHT_GUARD_DEFAULTS` is the 23:30 stop time, on. Tests: `packages/core/tests/night-guard.test.ts`. What is still open: the settings pair (`user_prefs.stop_time`, `night_guard`), the two events, the sheet with its three actions, and the exam-window extension.
 - **Arabic and RTL:** Times use the locale clock, and the sheet mirrors with the primary action on the reading side.
 
 ### AMB-505 Calendar conflicts and external events
