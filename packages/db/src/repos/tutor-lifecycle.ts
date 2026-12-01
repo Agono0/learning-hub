@@ -8,7 +8,7 @@
 import { and, desc, eq, isNull } from 'drizzle-orm'
 import { buildStopRecord, judgeResume } from '@learning-hub/core/tutoring'
 import { getDb, type LearningHubDB } from '../index'
-import { tutorProfiles, tutorRequests, tutorStops, tutorWindows } from '../schema'
+import { tutorBlocks, tutorProfiles, tutorRequests, tutorStops, tutorWindows } from '../schema'
 
 export type StopVerdict =
   | { ok: true; declinedCount: number; stoppedAt: number }
@@ -107,4 +107,59 @@ export function stopHistory(tutor: string, database?: LearningHubDB) {
     .where(eq(tutorStops.tutor, tutor))
     .orderBy(desc(tutorStops.stoppedAt))
     .all()
+}
+
+/** A tutor refuses one learner for good (SOC-1107 rules 5 and 6). The learner is never told. */
+export function blockLearner(
+  input: { tutor: string; learner: string; now: number },
+  database?: LearningHubDB,
+): { ok: true } | { ok: false; error: { code: 'same_person' } } {
+  if (input.tutor === input.learner) return { ok: false, error: { code: 'same_person' } }
+  const db = database ?? getDb()
+  db.insert(tutorBlocks)
+    .values({ tutor: input.tutor, learner: input.learner, createdAt: input.now })
+    .onConflictDoNothing()
+    .run()
+  return { ok: true }
+}
+
+/** Lift a block. The row is the only record, so lifting it leaves nothing behind. */
+export function unblockLearner(
+  input: { tutor: string; learner: string },
+  database?: LearningHubDB,
+): { ok: true; removed: boolean } {
+  const db = database ?? getDb()
+  const row = db
+    .select({ tutor: tutorBlocks.tutor })
+    .from(tutorBlocks)
+    .where(and(eq(tutorBlocks.tutor, input.tutor), eq(tutorBlocks.learner, input.learner)))
+    .get()
+  if (!row) return { ok: true, removed: false }
+  db.delete(tutorBlocks)
+    .where(and(eq(tutorBlocks.tutor, input.tutor), eq(tutorBlocks.learner, input.learner)))
+    .run()
+  return { ok: true, removed: true }
+}
+
+export function isBlockedByTutor(tutor: string, learner: string, database?: LearningHubDB): boolean {
+  const db = database ?? getDb()
+  return Boolean(
+    db
+      .select({ tutor: tutorBlocks.tutor })
+      .from(tutorBlocks)
+      .where(and(eq(tutorBlocks.tutor, tutor), eq(tutorBlocks.learner, learner)))
+      .get(),
+  )
+}
+
+/** The learners one tutor has blocked, newest first, for the tutor's own view. */
+export function blockedLearners(tutor: string, database?: LearningHubDB): string[] {
+  const db = database ?? getDb()
+  return db
+    .select({ learner: tutorBlocks.learner })
+    .from(tutorBlocks)
+    .where(eq(tutorBlocks.tutor, tutor))
+    .orderBy(desc(tutorBlocks.createdAt))
+    .all()
+    .map((r) => r.learner)
 }

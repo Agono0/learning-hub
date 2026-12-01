@@ -16,6 +16,7 @@ import {
 import { getDb, type LearningHubDB } from '../index'
 import { tutorRequests } from '../schema'
 import { openRequestsFull, requestPauseFor, weeklyCapReached } from './tutor-attendance'
+import { isBlockedByTutor } from './tutor-lifecycle'
 
 export type TutorRequestState = 'pending' | 'accepted' | 'declined' | 'expired'
 
@@ -107,6 +108,10 @@ export function askForTutor(
     return { ok: false, error: { code: 'bad_range' } }
   }
   if (declinesBetween(input.tutor, input.learner, db) >= DECLINES_BEFORE_SILENT) {
+    return { ok: false, error: { code: 'declined_twice' } }
+  }
+  // A blocked learner sees the same refusal as an ordinary decline (SOC-1107 rule 5).
+  if (isBlockedByTutor(input.tutor, input.learner, db)) {
     return { ok: false, error: { code: 'declined_twice' } }
   }
   if (openRequestsFull(input.learner, now, db)) {

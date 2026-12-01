@@ -18,6 +18,7 @@ beforeEach(async () => {
   db = getDb()
   schema = await import('../src/schema')
   for (const t of [
+    schema.tutorBlocks,
     schema.tutorStops,
     schema.tutorWindows,
     schema.tutorProfiles,
@@ -109,6 +110,44 @@ describe('resumeTutoring', () => {
     expect(L.resumeTutoring({ tutor: 'nobody', now: NOW }, db)).toEqual({
       ok: false,
       error: { code: 'not_a_tutor' },
+    })
+  })
+})
+
+describe('blocking a learner', () => {
+  it('records the block and lists it for the tutor only', () => {
+    withProfile()
+    expect(L.blockLearner({ tutor: 'tom', learner: 'ann', now: NOW }, db)).toEqual({ ok: true })
+    expect(L.isBlockedByTutor('tom', 'ann', db)).toBe(true)
+    expect(L.isBlockedByTutor('tom', 'bob', db)).toBe(false)
+    expect(L.blockedLearners('tom', db)).toEqual(['ann'])
+  })
+
+  it('refuses to block yourself', () => {
+    withProfile()
+    expect(L.blockLearner({ tutor: 'tom', learner: 'tom', now: NOW }, db)).toEqual({
+      ok: false,
+      error: { code: 'same_person' },
+    })
+  })
+
+  it('reads to the blocked learner as an ordinary decline', () => {
+    withProfile()
+    L.blockLearner({ tutor: 'tom', learner: 'ann', now: NOW }, db)
+    expect(ask('r1', 'ann')).toEqual({ ok: false, error: { code: 'declined_twice' } })
+  })
+
+  it('lifts the block and leaves nothing behind', () => {
+    withProfile()
+    L.blockLearner({ tutor: 'tom', learner: 'ann', now: NOW }, db)
+    expect(L.unblockLearner({ tutor: 'tom', learner: 'ann' }, db)).toEqual({
+      ok: true,
+      removed: true,
+    })
+    expect(L.isBlockedByTutor('tom', 'ann', db)).toBe(false)
+    expect(L.unblockLearner({ tutor: 'tom', learner: 'ann' }, db)).toEqual({
+      ok: true,
+      removed: false,
     })
   })
 })

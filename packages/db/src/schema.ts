@@ -5990,6 +5990,18 @@ export const tutorStops = table(
 )
 export type TutorStopRow = typeof tutorStops.$inferSelect
 
+/** One learner a tutor will not take requests from (SOC-1107 rules 5 and 6). Never shown to them. */
+export const tutorBlocks = table(
+  'tutor_blocks',
+  {
+    tutor: text('tutor').notNull(),
+    learner: text('learner').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.tutor, t.learner] }), index('tutor_blocks_learner_idx').on(t.learner)],
+)
+export type TutorBlockRow = typeof tutorBlocks.$inferSelect
+
 // ─── The moderation log (lane L9, migration 146) ────────────────────────────
 
 /** One moderator action, append-only: nothing updates or deletes a row (SOC-506). */
