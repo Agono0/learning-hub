@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Length cannot change mid session.
 - **Test plan:** UI (presets, custom bounds), unit (locale duration formatting).
 - **Sources:** our design.
-- **Baseline:** `[~]` the focus screen starts a session; a preset model is not confirmed.
+- **Baseline:** `[x]` `packages/core/src/focus/long/length.ts` holds the five presets with a custom range of 5 to 180, the last used length preselected, the single break note above 120 minutes, the scene's own length winning, the locale length text and the rule that length is fixed once the session runs; `SessionDraft.plannedMinutes` in `focus/session.ts` already carried the length; the picker is not built.
 - **Arabic and RTL:** Durations use locale digits and locale unit names; the row mirrors.
 
 ### AMB-1701 Overtime after the planned end
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No judgmental copy.
 - **Test plan:** unit (timer transition, cap), UI (60 minute idle prompt), copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no overtime model.
+- **Baseline:** `[x]` `packages/core/src/focus/long/overtime.ts` holds the countdown that becomes an overtime count with its label, the 999 minute display cap, no automatic end, planned and actual recorded apart, overtime in focus time shown separately, the single prompt after an hour of overtime and idling, and a check that refuses judgemental copy; the timer UI is not built.
 - **Arabic and RTL:** The label is translated; the timer mirrors its position, digits use the locale setting.
 
 ### AMB-1702 Extending a session
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Total capped at 180.
 - **Test plan:** unit (extension math, chime rescheduling), UI (extend in the last minute).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no extension.
+- **Baseline:** `[x]` `packages/core/src/focus/long/extension.ts` holds the four extension amounts, the planned end moved without restarting the timer, the three extension limit with its message, the chime moved to the new end, the list of extensions with their times and the 180 minute total cap; the timer menu is not built.
 - **Arabic and RTL:** Choices use locale digits; the menu mirrors.
 
 ### AMB-1703 Long session health prompts
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No health claims in copy.
 - **Test plan:** UI (a 120 minute session), copy review, manual script (dismiss then continue).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no health prompts.
+- **Baseline:** `[x]` `packages/core/src/focus/long/health-prompts.ts` holds the prompts at 50 and 100 minutes with a two prompt ceiling, the off-by-default rule below 45 minutes, the twenty second life, the one-click permanent off, no sound, no modal and a copy check that refuses health and body talk; the prompt line itself is not built.
 - **Arabic and RTL:** Prompts are translated with neutral wording; the line mirrors.
 
 ### AMB-1704 Very long sessions and day boundaries
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Streak counts the start day.
 - **Test plan:** unit (midnight, DST, zone change), UI (wrap up note).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no day boundary handling.
+- **Baseline:** `[x]` `packages/core/src/focus/long/day-boundary.ts` holds the split at local midnight for daily totals, the single session row, the start's zone kept for the split, slices that can never be negative, the streak counted on the start day and the one neutral note for a session over eight hours; the aggregates are not wired.
 - **Arabic and RTL:** Dates and times use the locale calendar and digits; the note is translated.
 
 ### AMB-1705 Pausing for a long time
@@ -161,7 +161,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Long pause recovery keeps the time by default.
 - **Test plan:** unit (pause accounting across midnight), manual script (pause for an hour).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no long pause handling.
+- **Baseline:** `[x]` `packages/core/src/focus/long/long-pause.ts` holds paused time that never counts, the thirty minute prompt that ends nothing, the remaining time kept on resume, the twelve hour recovery offer that keeps the focused time by default, the recorded pause interval and the single pause control; the session chip is not built.
 - **Arabic and RTL:** Prompt text is translated; the toggle keeps its position and mirrors with the layout.
 
 ### AMB-1706 Honest reporting for long sessions
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No manual editing path exists.
 - **Test plan:** unit (aggregation fixtures across midnight and overtime), UI (counting note).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no counting rules defined.
+- **Baseline:** `[x]` `packages/core/src/focus/long/honest-reporting.ts` holds the floored per session minutes, the totals summed from floors, two days but one streak day for a midnight crossing, the longest session with its date, overtime counted once, the interrupted contribution counted once, no manual edit path and the one line statement of how minutes are counted; the stats screen is not built.
 - **Arabic and RTL:** The note is translated; totals use locale digits and grouping.
