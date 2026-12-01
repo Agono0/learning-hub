@@ -1,0 +1,193 @@
+/**
+ * Store for the vault key ring, the vault security settings and the shred log (migrations 313-315,
+ * spec 27). Everything here is device-local and holds ciphertext, parameters and flags only: no data
+ * key, no passphrase, no recovery key ever reaches this file. Core owns the crypto; this owns rows.
+ *
+ * `saveKeyRing` replaces the two slots in one transaction, so a crash never leaves the passphrase slot
+ * new and the recovery slot missing. `loadKeyRing` returns null for a missing or half-present ring
+ * ("not set up", ENC-032 rule 5). `shredVaultKeys` deletes the key rows first (ENC-067 rule 1).
+ */
+import { asc, eq } from 'drizzle-orm'
+import { getDb, type LearningHubDB } from '../index'
+import {
+  vaultKeyRecords,
+  vaultSecuritySettings,
+  vaultShredLog,
+  type VaultKeyRecordRow,
+  type VaultSecuritySettingsRow,
+  type VaultShredLogRow,
+} from '../schema'
+
+type Opts = { db?: LearningHubDB }
+
+export interface StoredSlot {
+  v: 1
+  method: 'passphrase' | 'recovery'
+  kdf: 'PBKDF2-SHA256'
+  iterations: number
+  cipher: 'AES-256-GCM'
+  salt: string
+  iv: string
+  wrapped: string
+  vaultId: string
+  createdAt: string
+}
+
+export interface StoredKeyRing {
+  passphrase: StoredSlot
+  recovery: StoredSlot
+}
+
+function toSlot(row: VaultKeyRecordRow): StoredSlot | null {
+  if (row.kdf !== 'PBKDF2-SHA256' || row.cipher !== 'AES-256-GCM') return null
+  if (row.method !== 'passphrase' && row.method !== 'recovery') return null
+  return {
+    v: 1,
+    method: row.method,
+    kdf: 'PBKDF2-SHA256',
+    iterations: row.iterations,
+    cipher: 'AES-256-GCM',
+    salt: row.salt,
+    iv: row.iv,
+    wrapped: row.wrapped,
+    vaultId: row.vaultId,
+    createdAt: row.createdAt,
+  }
+}
+
+/** The vault ids that have any key row, oldest first. */
+export function listVaultIds(opts: Opts = {}): string[] {
+  const db = opts.db ?? getDb()
+  const rows = db.select().from(vaultKeyRecords).orderBy(asc(vaultKeyRecords.id)).all()
+  return [...new Set(rows.map((r) => r.vaultId))]
+}
+
+/** Both slots for a vault, or null when either is missing or unreadable ("not set up"). */
+export function loadKeyRing(vaultId: string, opts: Opts = {}): StoredKeyRing | null {
+  const db = opts.db ?? getDb()
+  const rows = db.select().from(vaultKeyRecords).where(eq(vaultKeyRecords.vaultId, vaultId)).all()
+  const pass = rows.find((r) => r.method === 'passphrase')
+  const rec = rows.find((r) => r.method === 'recovery')
+  if (!pass || !rec) return null
+  const a = toSlot(pass)
+  const b = toSlot(rec)
+  return a && b ? { passphrase: a, recovery: b } : null
+}
+
+function upsertSlot(db: LearningHubDB, slot: StoredSlot): void {
+  const values = {
+    vaultId: slot.vaultId,
+    method: slot.method,
+    kdf: slot.kdf,
+    iterations: slot.iterations,
+    cipher: slot.cipher,
+    salt: slot.salt,
+    iv: slot.iv,
+    wrapped: slot.wrapped,
+    createdAt: slot.createdAt,
+  }
+  db.insert(vaultKeyRecords)
+    .values(values)
+    .onConflictDoUpdate({ target: [vaultKeyRecords.vaultId, vaultKeyRecords.method], set: values })
+    .run()
+}
+
+/** Store both slots together. A ring whose slots name different vaults is refused. */
+export function saveKeyRing(ring: StoredKeyRing, opts: Opts = {}): void {
+  const db = opts.db ?? getDb()
+  if (ring.passphrase.vaultId !== ring.recovery.vaultId) {
+    throw new Error('key ring slots belong to different vaults')
+  }
+  if (ring.passphrase.method !== 'passphrase' || ring.recovery.method !== 'recovery') {
+    throw new Error('key ring slots are in the wrong places')
+  }
+  db.transaction((tx) => {
+    upsertSlot(tx as unknown as LearningHubDB, ring.passphrase)
+    upsertSlot(tx as unknown as LearningHubDB, ring.recovery)
+  })
+}
+
+const SETTINGS_ID = 1
+
+/** The settings singleton, created with defaults on first read. */
+export function getSecuritySettings(
+  now: string = new Date().toISOString(),
+  opts: Opts = {},
+): VaultSecuritySettingsRow {
+  const db = opts.db ?? getDb()
+  db.insert(vaultSecuritySettings)
+    .values({ id: SETTINGS_ID, updatedAt: now })
+    .onConflictDoNothing()
+    .run()
+  const [row] = db
+    .select()
+    .from(vaultSecuritySettings)
+    .where(eq(vaultSecuritySettings.id, SETTINGS_ID))
+    .limit(1)
+    .all()
+  return row!
+}
+
+export type SecuritySettingsPatch = Partial<Omit<VaultSecuritySettingsRow, 'id' | 'updatedAt'>>
+
+export function updateSecuritySettings(
+  patch: SecuritySettingsPatch,
+  now: string = new Date().toISOString(),
+  opts: Opts = {},
+): VaultSecuritySettingsRow {
+  const db = opts.db ?? getDb()
+  getSecuritySettings(now, { db })
+  if (patch.atRest !== undefined && patch.atRest !== 'off' && patch.atRest !== 'on') {
+    throw new Error('at_rest must be off or on')
+  }
+  db.update(vaultSecuritySettings)
+    .set({ ...patch, updatedAt: now })
+    .where(eq(vaultSecuritySettings.id, SETTINGS_ID))
+    .run()
+  return getSecuritySettings(now, { db })
+}
+
+/** Mark the recovery key confirmed after the person ticks `I saved this key` (ENC-060 rule 5). */
+export function confirmRecovery(now: string = new Date().toISOString(), opts: Opts = {}): void {
+  updateSecuritySettings({ recoveryConfirmed: 1 }, now, opts)
+}
+
+/** Record that the KDF upgrade was offered for this app version (ENC-066 rule 5). */
+export function recordUpgradeOffered(appVersion: string, now?: string, opts: Opts = {}): void {
+  updateSecuritySettings({ upgradeOfferedVersion: appVersion }, now, opts)
+}
+
+export function appendShredLog(
+  entry: { scope: string; at: string; result: 'done' | 'failed'; failedStep?: string },
+  opts: Opts = {},
+): VaultShredLogRow {
+  const db = opts.db ?? getDb()
+  const [row] = db
+    .insert(vaultShredLog)
+    .values({
+      scope: entry.scope,
+      at: entry.at,
+      result: entry.result,
+      failedStep: entry.failedStep ?? null,
+    })
+    .returning()
+    .all()
+  return row!
+}
+
+export function listShredLog(opts: Opts = {}): VaultShredLogRow[] {
+  const db = opts.db ?? getDb()
+  return db.select().from(vaultShredLog).orderBy(asc(vaultShredLog.id)).all()
+}
+
+/** Delete the key rows for a vault. Called before any item row is touched (ENC-067 rule 1). */
+export function shredVaultKeys(vaultId: string, opts: Opts = {}): number {
+  const db = opts.db ?? getDb()
+  const res = db.delete(vaultKeyRecords).where(eq(vaultKeyRecords.vaultId, vaultId)).run()
+  return Number(res.changes ?? 0)
+}
+
+/** True when a vault has both key rows. */
+export function isVaultSetUp(vaultId: string, opts: Opts = {}): boolean {
+  return loadKeyRing(vaultId, opts) !== null
+}
