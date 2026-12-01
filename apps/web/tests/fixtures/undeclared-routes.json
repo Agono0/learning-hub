@@ -359,6 +359,7 @@
     "api/nearby/session",
     "api/note-templates",
     "api/note-templates/[id]",
+    "api/nav/pins",
     "api/notes",
     "api/notes/[id]",
     "api/notes/export",
