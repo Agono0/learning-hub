@@ -138,7 +138,7 @@ export function SemanticIndexPanel() {
                 }`}
                 title={t('semantic.indexed', { indexed: k.indexed, total: k.total })}
               >
-                {k.kind}{' '}
+                {t(`semantic.kind.${k.kind}`)}{' '}
                 <span dir="ltr">
                   {k.indexed}/{k.total}
                 </span>
