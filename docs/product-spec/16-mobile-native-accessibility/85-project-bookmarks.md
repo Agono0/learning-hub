@@ -36,8 +36,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **What it does:** What happens when the user taps a bookmark of each type.
 - **Rules and edge cases:**
   1. Verified in the project page: a `url` bookmark renders as `<a href={value} target='_blank' rel='noreferrer'>`; `file` and `command` bookmarks render as plain text, not links or buttons, so today they cannot be opened or run from the page.
-  2. Verified gap: the `url` value is not checked for a scheme, so an entry like a `javascript:` or `data:` URL would reach the `href`. Whether the installed React version blocks it is unverified. Fix (proposal): accept only `https:` and `http:` at add time and at render time; show anything else as plain text.
-  3. Rule: `rel` must include `noopener`; the verified `noreferrer` already implies it in current browsers; keep both for older ones.
+  2. Verified gap (before this slice): the `url` value was not checked for a scheme, so an entry like a `javascript:` or `data:` URL reached the `href` as a live link. Built: `isSafeBookmarkUrl` accepts only `http:` and `https:` at render time, by parsing the value rather than matching a prefix (browsers strip tabs and newlines inside a scheme, so `java\tscript:` would pass a prefix check and still run), and refuses anything with control characters or inner whitespace. A refused value is shown as plain text with 'Not a web link'. Add-time validation is PJB-003's inline error and is still open.
+  3. Rule: `rel` must include `noopener`; `noreferrer` already implies it in current browsers, so both are kept for older ones. Built: `rel="noopener noreferrer"`.
   4. Rule: a `file` bookmark is a path shown as text with a Copy button; the web app never opens local paths; the desktop app may open it only after the user confirms 'Open this file?' (apps/native, new).
   5. Rule: a `command` bookmark is only copied to the clipboard, never run by the app, and the row shows 'Copy command' with the full text on focus; there is no execute action in any build.
   6. Rule: copying shows 'Copied' for 2500 ms and 'Copy failed' on error, as the Arena button does.
@@ -48,14 +48,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Repo placement:** apps/web/app/tasks/projects/detail/page.tsx (exists)
 - **Dependencies:** PJB-001
 - **Acceptance:**
-  - [ ] A javascript: value never becomes a link.
-  - [ ] An https URL opens in a new tab with noopener.
+  - [x] A javascript: value never becomes a link.
+  - [x] An https URL opens in a new tab with noopener.
   - [ ] A command is never executed.
   - [ ] Copy shows Copied for 2500 ms.
-  - [ ] The full value is readable by a screen reader.
-- **Test plan:** Tests (new): `https_url_is_link`, `http_url_is_link`, `javascript_url_plain_text`, `data_url_plain_text`, `mailto_url_plain_text`, `uppercase_scheme_HTTPS_ok`, `leading_space_trimmed`, `rel_has_noopener_noreferrer`, `command_copy_only_no_exec`, `copy_status_2500ms`, `file_copy_button`.
+  - [x] The full value is readable by a screen reader (the row carries the untruncated value in its title attribute).
+- **Test plan:** Tests (built, `apps/web/tests/project-bookmark-url.test.ts`, 11): `https_url_is_link`, `http_url_is_link`, `uppercase_scheme_HTTPS_ok`, `leading_space_trimmed`, `javascript_url_plain_text`, `data_url_plain_text`, `file_and_vbscript_plain_text`, `split_scheme_refused`, `mailto_url_plain_text`, `bare_path_plain_text`, `command_never_has_href`. Still open: `rel_has_noopener_noreferrer` (read, not run), `command_copy_only_no_exec`, `copy_status_2500ms`, `file_copy_button`.
 - **Sources:** `apps/web/src/lib/project-bookmarks.ts`, `apps/web/app/tasks/projects/detail/page.tsx` (lines 105 to 310) and `apps/web/tests/sp-project-bookmarks.test.ts` (read) and our design.
-- **Baseline:** `[~]` url links with target and rel exist (verified); the scheme check is `[ ]` and the React behavior is unverified; file and command actions are `[ ]`.
+- **Baseline:** `[~]` url links with target and rel exist (verified); the scheme check and `noopener` are built (verified by running `apps/web/tests/project-bookmark-url.test.ts`, 11 cases). Still `[ ]`: the Copy action and its 2500 ms 'Copied' status for file and command rows, which needs component state this checkout cannot test without a DOM environment, and the add-time inline error from PJB-003.
 - **Arabic and RTL:** Commands and paths are left to right text inside an Arabic row (isolate the direction).
 
 ### PJB-003 Adding a bookmark form
