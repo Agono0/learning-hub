@@ -383,6 +383,8 @@ export function simulateMicroWorldStep(
   nextState: MicroWorldState
   stepFeedback: string[]
   collapseWarning?: string
+  /** Selected ids this scenario does not define. They change nothing and earn nothing. */
+  unknownPolicyIds: string[]
 } {
   const scenario = getMicroWorldScenario(scenarioId) || CANONICAL_CPS_SCENARIOS[0]!
   const newValues = { ...currentState.variableValues }
@@ -405,25 +407,33 @@ export function simulateMicroWorldStep(
     }
   }
 
-  // 2. Execute new selected policies
+  // 2. Execute new selected policies. A policy id this scenario does not define is
+  // not a decision: it changes no variable, so it must not be recorded as executed
+  // either, or it would count toward side-effect anticipation and thematic focus
+  // (CPX-101). The ids are reported back so a host can say why a choice did nothing.
+  const unknownPolicyIds: string[] = []
+  const executedThisCycle: string[] = []
   for (const pid of selectedPolicyIds) {
     const policy = scenario.availablePolicies.find((p) => p.id === pid)
-    if (policy) {
-      const current = newValues[policy.primaryTargetId] ?? 0
-      newValues[policy.primaryTargetId] = Math.round((current + policy.directDelta) * 10) / 10
-      stepFeedback.push(
-        `Executed ${policy.name}: delta ${policy.directDelta > 0 ? '+' : ''}${policy.directDelta}`,
-      )
+    if (!policy) {
+      if (!unknownPolicyIds.includes(pid)) unknownPolicyIds.push(pid)
+      continue
+    }
+    const current = newValues[policy.primaryTargetId] ?? 0
+    newValues[policy.primaryTargetId] = Math.round((current + policy.directDelta) * 10) / 10
+    executedThisCycle.push(policy.id)
+    stepFeedback.push(
+      `Executed ${policy.name}: delta ${policy.directDelta > 0 ? '+' : ''}${policy.directDelta}`,
+    )
 
-      // Queue delayed side effects
-      for (const se of policy.delayedSideEffects) {
-        remainingDelays.push({
-          targetVariableId: se.targetVariableId,
-          cyclesRemaining: se.delayPeriods,
-          delta: Math.round(policy.directDelta * se.multiplier * 10) / 10,
-          description: se.description,
-        })
-      }
+    // Queue delayed side effects
+    for (const se of policy.delayedSideEffects) {
+      remainingDelays.push({
+        targetVariableId: se.targetVariableId,
+        cyclesRemaining: se.delayPeriods,
+        delta: Math.round(policy.directDelta * se.multiplier * 10) / 10,
+        description: se.description,
+      })
     }
   }
 
@@ -447,7 +457,7 @@ export function simulateMicroWorldStep(
     inspectedVariables: Array.from(
       new Set([...currentState.inspectedVariables, ...inspectedVariableIds]),
     ),
-    executedPolicyIds: [...currentState.executedPolicyIds, ...selectedPolicyIds],
+    executedPolicyIds: [...currentState.executedPolicyIds, ...executedThisCycle],
     systemCollapsed: collapsed,
     collapseReason,
   }
@@ -456,6 +466,7 @@ export function simulateMicroWorldStep(
     nextState,
     stepFeedback,
     collapseWarning: collapseReason,
+    unknownPolicyIds,
   }
 }
 
