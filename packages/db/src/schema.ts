@@ -4579,6 +4579,28 @@ export const syncMergeConflicts = table('sync_merge_conflicts', {
   localAt: text('local_at').notNull(),
 })
 export type SyncMergeConflictRow = typeof syncMergeConflicts.$inferSelect
+
+/**
+ * One row per deletion the user may want back (spec 12-history-sync HIS-073). Type, title, time
+ * and the trash entry when one exists; never content. Rows rotate out after 30 days to match
+ * trash retention, so a row always points at something still restorable. Device-local (the sync
+ * skip list is extended by the integrator).
+ */
+export const deletionLog = table('deletion_log', {
+  id: text('id').primaryKey(),
+  /** What was deleted: 'page', 'deck', 'note', 'canvas', ... */
+  itemType: text('item_type').notNull(),
+  /** The deleted row's id, as text. Lets a future restore action find the trash entry. */
+  itemId: text('item_id').notNull(),
+  /** The title only, never content (HIS-073 rule 6). */
+  title: text('title').notNull(),
+  deletedAt: integer('deleted_at').notNull(),
+  /** The restorable trash entry when the delete was a trash move; null on a permanent delete. */
+  trashEntryId: text('trash_entry_id'),
+  /** True when nothing restorable was kept (HIS-073 rule 5). */
+  permanent: integer('permanent', { mode: 'boolean' }).notNull().default(false),
+})
+export type DeletionLogRow = typeof deletionLog.$inferSelect
 // ─── Automations, webhooks and API keys (lane L7, migrations 100-102) ────────
 // All of these are device-local (sync.ts SKIP_TABLES): rules and runs belong to the
 // server that runs them, and secrets and key hashes must never travel in a sync bundle.
