@@ -164,6 +164,10 @@ export const en: Record<string, string> = {
   'l6.rules.errDuplicate': 'This rule already exists.',
   'l6.rules.errLimit': 'You have reached the 100-rule limit.',
   'l6.rules.errGeneric': 'Could not save this. Try again in a moment.',
+  'l6.idle.sessionTitle': 'this reading session',
+  'l6.idle.summary': 'Counted {counted} min, removed {removed} min',
+  'l6.idle.summaryNoRemoved': 'Counted {counted} min',
+  'l6.idle.autoEnded': 'This session ended itself after 30 minutes without an answer.',
 }
 
 export const ar: Record<string, string> = {
@@ -322,4 +326,8 @@ export const ar: Record<string, string> = {
   'l6.rules.errDuplicate': 'هذه القاعدة موجودة بالفعل.',
   'l6.rules.errLimit': 'بلغت حد المئة قاعدة.',
   'l6.rules.errGeneric': 'تعذّر الحفظ. حاول مرة أخرى بعد قليل.',
+  'l6.idle.sessionTitle': 'جلسة القراءة هذه',
+  'l6.idle.summary': 'احتُسب {counted} دقيقة، وأُزيل {removed} دقيقة',
+  'l6.idle.summaryNoRemoved': 'احتُسب {counted} دقيقة',
+  'l6.idle.autoEnded': 'انتهت هذه الجلسة تلقائيًا بعد 30 دقيقة دون إجابة.',
 }
