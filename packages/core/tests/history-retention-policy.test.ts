@@ -75,7 +75,7 @@ describe('word diff and formatting-only changes', () => {
       parentId: null,
       position: 'a',
       props,
-      text: [{ text }],
+      text: [{ t: text }],
     })
     const fmt = diffVersions([block({ bold: false }, 'Same')], [block({ bold: true }, 'Same')])
     expect(fmt.changed[0]?.formattingOnly).toBe(true)
