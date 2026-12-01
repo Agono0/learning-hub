@@ -15,6 +15,8 @@ import { apiGet } from '@/lib/transport'
 import { SceneScreen } from '@/components/ambient/SceneScreen'
 import { SceneSwitcher } from '@/components/ambient/SceneSwitcher'
 import { SceneShareSheet } from '@/components/ambient/SceneShareSheet'
+import { SceneOrderControls } from '@/components/ambient/SceneOrderControls'
+import { SceneSlotPicker } from '@/components/ambient/SceneSlotPicker'
 import { useStoredSetting } from '@/lib/settings-store'
 
 const CURRENT_SCENE_KEY = 'ambient.current-scene'
@@ -91,6 +93,10 @@ export default function ScenePage() {
       {switching && (
         <div className="fixed inset-x-4 top-16 z-[60] mx-auto max-w-2xl rounded-2xl bg-white/90 p-4 shadow-xl backdrop-blur dark:bg-neutral-900/90">
           <SceneSwitcher currentId={current.id} onSelect={select} />
+          <div className="mt-4 grid gap-4 border-t border-neutral-200 pt-4 dark:border-neutral-700 sm:grid-cols-2">
+            <SceneOrderControls />
+            <SceneSlotPicker />
+          </div>
         </div>
       )}
     </>
