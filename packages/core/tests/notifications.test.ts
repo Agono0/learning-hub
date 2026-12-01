@@ -324,7 +324,8 @@ describe('channel mapping (NTI-152)', () => {
 describe('NTI-141 exam ids', () => {
   const base = {
     dueCount: 0,
-    streak: { current: 0, atRisk: false },
+    // lastActiveDate is required by NotificationsInput; vitest never checked that, tsc did.
+    streak: { current: 0, lastActiveDate: null, atRisk: false },
     today: '2026-12-02',
     isWeekendDay: false,
     openLessons: [],
