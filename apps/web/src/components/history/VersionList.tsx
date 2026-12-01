@@ -13,6 +13,7 @@ import {
   type HistoryVersion,
 } from '@/lib/history-api'
 import { CompareView } from './CompareView'
+import { PreviewBanner } from './PreviewBanner'
 
 const button =
   'min-h-11 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 dark:border-neutral-600'
@@ -184,6 +185,14 @@ export function VersionList({
       )}
       {selected !== null && preview && (
         <div className="mt-4">
+          <PreviewBanner
+            version={selected}
+            onExit={() => {
+              setSelected(null)
+              setPreview(null)
+              setCompare(null)
+            }}
+          />
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="history-against" className="text-sm">
               Compare version {selected} with
