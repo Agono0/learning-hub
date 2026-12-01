@@ -8,7 +8,7 @@
 import { z } from 'zod'
 import { canReadLog, logForAccount, logForGuild, readSnapshot } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { bindCaller, callerAlias } from '@/server/social/identity'
+import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 import { callerRefusal } from '@/server/authority'
 
 const alias = z.string().trim().min(1).max(60)
@@ -58,7 +58,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readJson(req, bodySchema)
+  const body = await readJson(await withSessionAlias(req), bodySchema)
   const snapshotRefusal = callerRefusal(req, 'Reading a reported snapshot')
   if (snapshotRefusal) return snapshotRefusal
   await bindCaller(req, body)
