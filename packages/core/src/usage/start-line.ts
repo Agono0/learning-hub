@@ -47,7 +47,7 @@ export type QuotaEvent =
     }
   | {
       kind: 'export-job'
-      stage: 'requested' | 'refused-before-render' | 'render-started'
+      stage: 'requested' | 'refused-before-render' | 'render-started' | 'failed-after-render-start'
       alreadyCounted?: boolean
     }
   | { kind: 'write'; refusedByLimit: boolean }
@@ -93,6 +93,10 @@ export function quotaDelta(event: QuotaEvent): QuotaDecision {
           return NONE('a job that never reached rendering leaves no partial count')
         case 'render-started':
           return event.alreadyCounted ? NONE('this job already counted') : ONE('rendering started')
+        case 'failed-after-render-start':
+          return NONE(
+            'the charge is for the render attempt: a failure after start keeps it and refunds nothing',
+          )
       }
       break
     case 'write':

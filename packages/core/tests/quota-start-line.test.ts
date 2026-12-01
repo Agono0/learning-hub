@@ -51,6 +51,14 @@ describe('exports, writes and API calls (QCT-001 rules 3 and 4, QCT-002)', () =>
     expect(quotaDelta({ kind: 'export-job', stage: 'refused-before-render' }).delta).toBe(0)
     expect(quotaDelta({ kind: 'export-job', stage: 'render-started' }).delta).toBe(1)
   })
+  it('keeps an export charged once when it fails after render start (decided reading of rule 3)', () => {
+    let meter = 0
+    for (const stage of ['requested', 'render-started', 'failed-after-render-start'] as const) {
+      meter += quotaDelta({ kind: 'export-job', stage, alreadyCounted: meter > 0 }).delta
+    }
+    expect(meter).toBe(1)
+    expect(quotaDelta({ kind: 'export-job', stage: 'failed-after-render-start' }).delta).toBe(0)
+  })
   it('never charges a write the limit refused', () => {
     expect(quotaDelta({ kind: 'write', refusedByLimit: true }).delta).toBe(0)
     expect(quotaDelta({ kind: 'write', refusedByLimit: false }).delta).toBe(1)
