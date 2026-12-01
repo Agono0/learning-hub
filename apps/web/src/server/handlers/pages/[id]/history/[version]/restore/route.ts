@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { restoreStoredPageVersion } from '@learning-hub/db'
-import { ApiError, withRoute } from '@/lib/api'
+import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../../route'
 import { historyAction, parseVersion } from '../../route'
@@ -16,17 +16,9 @@ export const POST = withRoute(
       workspaceId: new URL(req.url).searchParams.get('workspaceId') ?? undefined,
     })
     const { id, version } = await ctx.params
-    const text = (await req.text()).trim()
-    let raw: unknown = {}
-    if (text !== '') {
-      try {
-        raw = JSON.parse(text)
-      } catch {
-        throw new ApiError(400, 'Request body must be valid JSON')
-      }
-    }
-    const parsed = body.safeParse(raw)
-    if (!parsed.success) throw new ApiError(400, 'Invalid restore request')
+    // Optional body: read through the size-capped helper only when one was declared.
+    const declared = Number(req.headers.get('content-length') ?? 0)
+    const parsed: z.infer<typeof body> = declared > 0 ? await readJson(req, body) : {}
     return historyAction(() =>
       Response.json(
         restoreStoredPageVersion(
@@ -34,7 +26,7 @@ export const POST = withRoute(
           pageScope(req),
           parseVersion(version),
           undefined,
-          parsed.data.blockIds ? { blockIds: parsed.data.blockIds } : {},
+          parsed.blockIds ? { blockIds: parsed.blockIds } : {},
         ),
       ),
     )
