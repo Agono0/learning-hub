@@ -21,7 +21,7 @@ for (const locale of ['en', 'ar'] as const) {
         window.localStorage.setItem('language.locale', JSON.stringify(l))
       }, locale)
       await page.goto('/settings')
-      await page.waitForLoadState('networkidle')
+      await page.waitForLoadState('load')
       await page.waitForTimeout(300)
 
       await expect(page.locator('html')).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr')
