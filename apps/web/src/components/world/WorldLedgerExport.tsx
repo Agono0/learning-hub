@@ -45,7 +45,7 @@ export function WorldLedgerExport(): React.ReactElement {
       <span className="text-sm text-secondary">Signed coin history</span>
       <span className="flex flex-wrap items-center gap-2">
         <Button variant="secondary" disabled={busy} onClick={() => void run()}>
-          <Download className="mr-2 h-3.5 w-3.5" aria-hidden />
+          <Download className="me-2 h-3.5 w-3.5" aria-hidden />
           {busy ? 'Exporting…' : 'Export JSON'}
         </Button>
         <Link
