@@ -203,6 +203,7 @@ export * from './extensions'
 export * from './accommodations'
 export * from './lifecycle'
 export * as pairedDevicesRepo from './paired-devices'
+export * as planRequestsRepo from './plan-requests'
 export * from './link-events'
 
 export * as trustedPeersRepo from './trusted-peers'
