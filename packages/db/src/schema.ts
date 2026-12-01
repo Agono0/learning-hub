@@ -44,6 +44,7 @@ import type {
   ExamProfileConfig,
   PaperScore,
 } from '@learning-hub/core/exam-profiles'
+import type { ExamPackState } from '@learning-hub/core/exam-packs'
 import type { AcademicPeriodDraft } from '@learning-hub/core/exam-dates'
 
 // ─── Content ────────────────────────────────────────────────────────────────
@@ -7524,5 +7525,42 @@ export const templatePackItems = table(
   (t) => [
     uniqueIndex('template_pack_items_pack_item_uq').on(t.packId, t.itemId),
     index('template_pack_items_local_idx').on(t.localId),
+  ],
+)
+
+// ─── Offline exam packs (spec 24/07 ARE-086 to ARE-090) ─────────────────────
+
+/**
+ * One downloaded exam pack on this device: the sealed assembly (answer key
+ * included; it is the offline grader's input), the profile config it was
+ * built under and the download-time facts integrity reporting needs. A pack
+ * runs its `profile_version` forever (ARE-090 rule 1). After a pack syncs,
+ * its `paper` is emptied: the content deletes locally, the result stays
+ * (ARE-088 rule 1).
+ */
+export const examPacks = table(
+  'exam_packs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    profileId: integer('profile_id')
+      .notNull()
+      .references(() => examProfiles.id),
+    profileVersion: integer('profile_version').notNull(),
+    seed: integer('seed').notNull(),
+    /** Null after sync: content deletes locally, the result stays (ARE-088 rule 1). */
+    paper: text('paper', { mode: 'json' }).$type<ExamPaper | null>(),
+    configSnapshot: text('config_snapshot', { mode: 'json' }).$type<ExamProfileConfig>().notNull(),
+    downloadedAt: text('downloaded_at').notNull(),
+    expiresAt: text('expires_at').notNull(),
+    state: text('state').$type<ExamPackState>().notNull().default('downloaded'),
+    sizeBytes: integer('size_bytes').notNull().default(0),
+    /** Device clock skew recorded at download, server minus device ms (ARE-089 rule 1). */
+    clockSkewMs: integer('clock_skew_ms').notNull().default(0),
+    startedAt: text('started_at'),
+    syncedAt: text('synced_at'),
+  },
+  (t) => [
+    index('exam_packs_profile_idx').on(t.profileId),
+    index('exam_packs_state_idx').on(t.state),
   ],
 )
