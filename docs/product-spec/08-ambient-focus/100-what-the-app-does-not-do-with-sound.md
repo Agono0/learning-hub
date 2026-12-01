@@ -83,7 +83,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Missing file says so.
 - **Test plan:** check the sound path's calls, unit (missing file).
 - **Sources:** our design.
-- **Baseline:** `[ ]` scenes are built on the device by `focus-soundscape.ts`, and no service call sits on the path.
+- **Baseline:** `[x]` corrected 2026-12-02: scenes are generated on the device by `packages/core/src/audio/generators/`, and no service call sits on the path.
 - **Arabic and RTL:** Direction independent.
 
 ### AMB-9903 A scene that comes with a design
@@ -139,5 +139,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Behaviour stated.
 - **Test plan:** copy review, check no measurement path exists.
 - **Sources:** our design.
-- **Baseline:** `[ ]` the app ships its scenes in `focus-soundscape.ts` and states nothing about them.
+- **Baseline:** `[x]` corrected 2026-12-02: the app generates its sounds in `packages/core/src/audio/generators/` and states nothing about them.
 - **Arabic and RTL:** The sentence is translated.

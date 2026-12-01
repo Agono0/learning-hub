@@ -111,7 +111,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Record keeps the name it had.
 - **Test plan:** visual check in both languages, unit (record after a language change).
 - **Sources:** our design, with direction handling recorded in `cldr-arabic-numbers-dates-bidi-04.md`.
-- **Baseline:** `[ ]` scene names come from `focus-soundscape.ts` and nothing sets their direction.
+- **Baseline:** `[x]` corrected 2026-12-02: scene names come from the scene catalog (`packages/core/src/ambient/scene-catalog.ts`) and nothing sets their direction.
 - **Arabic and RTL:** This entry is the direction case.
 
 ### AMB-11404 What a long scene name does not change

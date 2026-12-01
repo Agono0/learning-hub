@@ -163,7 +163,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Speaker use is labelled, not blocked.
 - **Test plan:** unit (cap enforcement), UI (first use disclosure), copy review for health claims.
 - **Sources:** our design; the existing safety notes on the 40 Hz, 10 Hz and 6 Hz presets.
-- **Baseline:** `[~]` the presets exist with safety notes in `focus-soundscape.ts`.
+- **Baseline:** `[x]` corrected 2026-12-02: the presets exist with safety notes in `packages/core/src/audio/generators/` and `packages/core/src/audio/safety.ts`; the module this line used to name is retired.
 - **Arabic and RTL:** The disclosure is translated with care and reviewed, and it avoids implying treatment in Arabic as well.
 
 ### AMB-106 Ducking for speech and announcements
