@@ -214,3 +214,8 @@ export * from './journal-reflections'
 export * from './insights'
 export * from './journal-ai-consent'
 // ==== end lane B3 / spec 33 additions ==========================================
+
+// ==== lane A6 / specs 08 and 37 additions (append-only region) ==================
+export * from './focus-blocklist'
+export * from './mixer-presets'
+// ==== end lane A6 / specs 08 and 37 additions ==================================

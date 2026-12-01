@@ -237,10 +237,13 @@ export function blocklistConflicts(
 ): { entry: BlockEntry; allowedBy: string }[] {
   const conflicts: { entry: BlockEntry; allowedBy: string }[] = []
   for (const entry of entries) {
+    // The allowlist matches by label the same way it does at navigation time:
+    // an allowed `youtube.com` permits `music.youtube.com`, so blocking the
+    // subdomain is a conflict even though the strings differ.
     const hit = allowedDomains.find((allowed) => {
       const norm = normalizeDomain(allowed)
       if (!norm) return false
-      return norm === entry.pattern || norm.endsWith('.' + entry.pattern)
+      return isDomainAllowed(entry.pattern, [norm])
     })
     if (hit) conflicts.push({ entry, allowedBy: normalizeDomain(hit) })
   }

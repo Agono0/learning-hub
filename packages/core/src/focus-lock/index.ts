@@ -66,6 +66,10 @@ export function normalizeDomain(input: string): string {
   }
   // Strip leading www.
   cleaned = cleaned.replace(/^www\./, '')
+  // A pasted entry may carry a leading dot (`.reddit.com` means the domain
+  // itself) or a trailing one (`reddit.com.` is a valid FQDN form); both are
+  // stripped so the stored pattern is a bare host that matches by label.
+  cleaned = cleaned.replace(/^\.+/, '').replace(/\.+$/, '')
   return cleaned
 }
 
