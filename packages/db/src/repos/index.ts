@@ -209,3 +209,9 @@ export * as trustedPeersRepo from './trusted-peers'
 export * from './announcements'
 export * as captureRulesRepo from './capture-rules'
 export * from './published-pages'
+
+// ==== lane B3 / specs 33 and 38 additions (append-only region) ==================
+export * from './journal-reflections'
+export * from './insights'
+export * from './journal-ai-consent'
+// ==== end lane B3 / spec 33 additions ==========================================

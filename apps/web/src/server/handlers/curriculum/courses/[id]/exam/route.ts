@@ -1,6 +1,9 @@
 /**
  * /api/curriculum/courses/:id/exam — the course's final exam.
- * GET  → { exercises, passScore, minutes, bestScore, attempts }
+ * GET  → { exercises, passScore, minutes, bestScore, attempts, examIds }
+ *        `examIds` are the exam-date rows tied to this course. The page uses them to
+ *        confirm that a `&exam=<id>` reminder link points at THIS course's exam
+ *        (NTI-124), so it can highlight the exam instead of guessing.
  * POST { answers: unknown[] } (one per exercise, in order) → graded attempt:
  *      per-question score + feedback, overall score, passed, and what the
  *      certificate still needs. Grading happens HERE, never in the client.
@@ -11,11 +14,22 @@
 import { z } from 'zod'
 import { gradeExercise } from '@learning-hub/core/practice'
 import type { LhcfCourse } from '@learning-hub/core/curriculum'
-import { courses, getCourseOverview, recordExamAttempt } from '@learning-hub/db'
+import { courses, examDates, getCourseOverview, recordExamAttempt } from '@learning-hub/db'
 import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../_shared'
+
+/** Exam-date row ids tied to a course, ascending. Empty when none were scheduled. */
+function examIdsOf(courseId: number): number[] {
+  return db
+    .select({ id: examDates.id })
+    .from(examDates)
+    .where(eq(examDates.courseId, courseId))
+    .all()
+    .map((r) => r.id)
+    .sort((a, b) => a - b)
+}
 
 function examOf(courseId: number) {
   const row = db.select({ spec: courses.spec }).from(courses).where(eq(courses.id, courseId)).get()
@@ -33,6 +47,7 @@ export const GET = withRoute(async (_req: Request, ctx: IdContext) => {
     minutes: exam.minutes ?? null,
     bestScore: overview?.exam?.bestScore ?? null,
     attempts: overview?.exam?.attempts ?? 0,
+    examIds: examIdsOf(id),
   })
 })
 
