@@ -498,6 +498,26 @@ function Course() {
               </>
             )}
           </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              className="btn-ghost [@media(pointer:coarse)]:min-h-11"
+              href={`/courses/assignments?courseId=${course.id}`}
+            >
+              {t.t('l9.staff.assign.title')}
+            </Link>
+            <Link
+              className="btn-ghost [@media(pointer:coarse)]:min-h-11"
+              href={`/courses/gradebook?courseId=${course.id}`}
+            >
+              {t.t('l9.staff.gb.title')}
+            </Link>
+            <Link
+              className="btn-ghost [@media(pointer:coarse)]:min-h-11"
+              href={`/courses/moderation?courseId=${course.id}`}
+            >
+              {t.t('l9.staff.mod.title')}
+            </Link>
+          </div>
         </Panel>
       </Reveal>
 
