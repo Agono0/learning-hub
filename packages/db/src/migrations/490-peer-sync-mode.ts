@@ -1,5 +1,5 @@
 /**
- * 423, the per-peer sync mode for local sync (spec 26-local-sync LSYN-026).
+ * 490, the per-peer sync mode for local sync (spec 26-local-sync LSYN-026).
  *
  * Ids 421 to 426 are lane L26's block; 421 and 422 are the discovery tables in
  * the core slice, so this one takes 423. Additive: one column on trusted_peers,
@@ -14,7 +14,7 @@
 import type { Migration } from './runner'
 
 export const peerSyncModeMigration: Migration = {
-  id: 423,
+  id: 490,
   name: 'peer-sync-mode',
   up(ctx) {
     const cols = ctx.raw.prepare(`PRAGMA table_info("trusted_peers")`).all() as Array<{
