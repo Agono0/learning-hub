@@ -247,6 +247,25 @@ describe('JSON deck export', () => {
     expect(parsed.invalidCardIndices).toEqual([1])
     expect(parsed.cards).toHaveLength(0)
   })
+
+  it('skips a card whose type is outside CardFormat instead of casting it in', () => {
+    const parsed = parseHubDeckJson(
+      JSON.stringify({
+        kind: 'learning-hub-deck',
+        version: 1,
+        name: 'D',
+        cards: [
+          { type: 'basic', content: { basic: { front: 'Q', back: 'A' } } },
+          { type: 'image_occlusion', content: { basic: { front: 'Q', back: 'A' } } },
+          { type: 'BASIC', content: { basic: { front: 'Q', back: 'A' } } },
+        ],
+      }),
+    )
+    expect(parsed.invalidCardIndices).toEqual([2, 3])
+    expect(parsed.cards).toEqual([
+      { type: 'basic', content: { basic: { front: 'Q', back: 'A' } }, tags: [] },
+    ])
+  })
 })
 
 // ─── parseApkg (synthetic .apkg fixture, built in-test) ─────────────────────
