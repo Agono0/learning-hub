@@ -147,11 +147,12 @@ describe('every privileged change fails closed and changes nothing', () => {
       new Request(`http://x/api/curriculum/course-lifecycle?courseId=${courseId}`, {
         method: 'DELETE',
       }),
+      {},
     )
     expect(a.status).toBe(401)
     const R2 = await import('../src/server/handlers/courses/[id]/route')
     const b = await R2.DELETE(new Request('http://x/api/courses/1', { method: 'DELETE' }), {
-      params: { id: '1' },
+      params: Promise.resolve({ id: '1' }),
     })
     expect(b.status).toBe(401)
     expect(((await b.json()) as { error: string }).error).toBe('auth_required')

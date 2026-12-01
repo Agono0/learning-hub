@@ -18,7 +18,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { updateOnlineIdentity } from '@learning-hub/db'
 import { GETS, POSTS } from './helpers/l9-route-tables'
-import { testOwner, type TestOwner } from './helpers/owner-auth'
+import { testOwner } from './helpers/owner-auth'
+
+type TestOwner = Awaited<ReturnType<typeof testOwner>>
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-ident-matrix-')), 'm.db')
 

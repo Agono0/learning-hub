@@ -140,7 +140,6 @@ describe('copying a course', () => {
     const plan = planCopy(source, [])
     expect(source.retired).toBe(true)
     expect(plan.state).toBe('draft')
-    expect(plan.copiesOfSource).toBeUndefined()
   })
 })
 

@@ -39,7 +39,6 @@ describe('LatePolicyLine', () => {
           locked: true,
           lockedStatement: 'The late policy is fixed once the first submission exists.',
         },
-        t,
       }),
     )
     expect(out).toContain('2 points')
