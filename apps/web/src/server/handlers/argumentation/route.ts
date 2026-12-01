@@ -20,7 +20,7 @@ import {
   generateAdversarialCounterArgument,
   generateCERFSRSDeck,
 } from '@learning-hub/core/argumentation'
-import { readJson, withRoute } from '@/lib/api'
+import { ApiError, readJson, withRoute } from '@/lib/api'
 
 const ArgumentationActionSchema = z.object({
   action: z
@@ -38,6 +38,41 @@ const ArgumentationActionSchema = z.object({
   submission: CERArgumentSubmissionSchema.optional(),
 })
 
+/** One stored case by id. An unknown id is a 404, never a silent fallback (DIA-918). */
+function resolveDebate(id: string) {
+  const debate = CANONICAL_SCIENTIFIC_DEBATES.find((d) => d.id === id)
+  if (!debate) throw new ApiError(404, `unknown debate case: ${id}`)
+  return debate
+}
+
+/**
+ * One submission, validated one way (DIA-918). A nested `submission` and a flat
+ * body are parsed by the same CER schema, so a short claim statement or an empty
+ * evidence list is rejected whichever shape the caller used. There are no canned
+ * fallback sentences: an incomplete argument is a 400, not a pre-written one.
+ */
+function submissionFor(
+  debate: (typeof CANONICAL_SCIENTIFIC_DEBATES)[number],
+  body: z.infer<typeof ArgumentationActionSchema>,
+) {
+  if (body.submission) return body.submission
+  const parsed = CERArgumentSubmissionSchema.safeParse({
+    debateId: debate.id,
+    selectedClaimId: body.selectedClaimId,
+    claimStatement: body.claimStatement,
+    selectedEvidenceIds: body.selectedEvidenceIds,
+    userEvidenceSynthesis: body.userEvidenceSynthesis,
+    selectedPrincipleIds: body.selectedPrincipleIds,
+    userReasoningStatement: body.userReasoningStatement,
+    userRebuttalStatement: body.userRebuttalStatement,
+    targetedCounterArgumentId: body.targetedCounterArgumentId,
+  })
+  if (!parsed.success) {
+    throw new ApiError(400, 'invalid argument submission', parsed.error.flatten())
+  }
+  return parsed.data
+}
+
 export const GET = withRoute(async () => {
   return Response.json({
     success: true,
@@ -47,9 +82,7 @@ export const GET = withRoute(async () => {
 
 export const POST = withRoute(async (req) => {
   const body = await readJson(req, ArgumentationActionSchema)
-  const debate =
-    CANONICAL_SCIENTIFIC_DEBATES.find((d) => d.id === body.debateId) ??
-    CANONICAL_SCIENTIFIC_DEBATES[0]!
+  const debate = resolveDebate(body.debateId)
 
   if (body.action === 'counter_argue') {
     const claimId = body.selectedClaimId ?? debate.competingClaims[0]!.id
@@ -62,26 +95,21 @@ export const POST = withRoute(async (req) => {
     })
   }
 
-  // Construct submission from nested submission or top-level fields
-  const submission = body.submission ?? {
-    debateId: body.debateId ?? debate.id,
-    selectedClaimId: body.selectedClaimId ?? debate.competingClaims[0]!.id,
-    claimStatement: body.claimStatement ?? debate.competingClaims[0]!.claim,
-    selectedEvidenceIds: body.selectedEvidenceIds ?? [debate.evidencePool[0]!.id],
-    userEvidenceSynthesis:
-      body.userEvidenceSynthesis ?? 'Primary evidence synthesized from observational records.',
-    selectedPrincipleIds: body.selectedPrincipleIds ?? [debate.scientificPrinciples[0]!.id],
-    userReasoningStatement:
-      body.userReasoningStatement ?? 'Grounded in fundamental domain axioms and causal links.',
-    targetedCounterArgumentId: body.targetedCounterArgumentId,
-    userRebuttalStatement: body.userRebuttalStatement,
-  }
-
+  const submission = submissionFor(debate, body)
   const evaluation = evaluateCERArgument(debate, submission)
 
   if (body.action === 'generate_deck') {
     const deck = generateCERFSRSDeck(debate, submission, evaluation)
-    return Response.json(deck)
+    // Every action answers with the same envelope (DIA-918): the deck travels
+    // under `deck` as well, so a client no longer has to know which action
+    // returns a bare body.
+    return Response.json({
+      success: true,
+      action: body.action,
+      debateId: debate.id,
+      ...deck,
+      deck,
+    })
   }
 
   // Default: evaluate_argument
