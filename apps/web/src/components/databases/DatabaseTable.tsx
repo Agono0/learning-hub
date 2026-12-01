@@ -17,6 +17,7 @@ import {
   localLookup,
   isBoardDropTarget,
   missingRequired,
+  propertySpec,
   relationLabels,
   type DatabaseProperty,
   type DatabaseRow,
@@ -378,9 +379,19 @@ export function DatabaseTable({
                   {rollupText(rollupTable.values.get(`${row.id}:${p.id}`))}
                 </span>
               )}
+              {propertySpec(p.type).readOnly && (
+                <span
+                  data-readonly-cell={`${row.id}:${p.id}`}
+                  dir="auto"
+                  className="block min-h-6 w-full break-words py-1"
+                >
+                  {cellText(row, p, locale, fmt.numerals, cellDate)}
+                </span>
+              )}
               {p.type !== 'title' &&
                 p.type !== 'formula' &&
                 p.type !== 'rollup' &&
+                !propertySpec(p.type).readOnly &&
                 (inlineControl(p) ? (
                   <DatabaseCellEditor
                     key={`${row.updatedAt}:${p.id}`}

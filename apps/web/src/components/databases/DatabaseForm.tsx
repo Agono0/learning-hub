@@ -15,7 +15,15 @@ import { useStoredSetting } from '@/lib/settings-store'
 function writable(property: DatabaseProperty): boolean {
   return (
     property.deletedAt === null &&
-    !['formula', 'rollup', 'created_time', 'edited_time', 'relation'].includes(property.type)
+    ![
+      'formula',
+      'rollup',
+      'created_time',
+      'edited_time',
+      'relation',
+      'unique_id',
+      'auto_number',
+    ].includes(property.type)
   )
 }
 
