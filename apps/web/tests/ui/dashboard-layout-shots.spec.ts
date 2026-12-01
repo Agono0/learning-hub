@@ -163,6 +163,25 @@ for (const look of LOOKS) {
     const dialog = page.getByRole('dialog', { name: /Dashboards|لوحات اليوم/ })
     await expect(dialog).toBeVisible({ timeout: 20000 })
     await expect(dialog.getByText(/Start from a template|ابدأ من قالب/)).toBeVisible()
+    // The panel must be opaque: page content bleeding through a menu is unreadable, and a glass token
+    // or a blend/filter on an ancestor silently brings it back.
+    const look = await dialog.evaluate((el) => {
+      const styles = getComputedStyle(el)
+      const alphaOf = (color: string) => {
+        const parts = color.match(/[\d.]+/g) ?? []
+        return parts.length === 4 ? Number(parts[3]) : 1
+      }
+      return {
+        alpha: alphaOf(styles.backgroundColor),
+        opacity: Number(styles.opacity),
+        blend: styles.mixBlendMode,
+        backdrop: styles.backdropFilter,
+      }
+    })
+    expect(look.alpha, 'switcher panel background must be opaque').toBe(1)
+    expect(look.opacity).toBe(1)
+    expect(look.blend).toBe('normal')
+    expect(look.backdrop).toBe('none')
     await shot(page, `dashboard-layout-switcher-${suffix}`)
   })
 }
