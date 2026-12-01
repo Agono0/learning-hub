@@ -83,7 +83,7 @@ Versions, comments, restores and removals are recorded in four places and read a
   - [ ] A lost page shows the denied state.
 - **Test plan:** authorization tests across roles; a count test; a private-block test.
 - **Sources:** none external.
-- **Baseline:** [ ] No page-level view exists, so no filter is stated.
+- **Baseline:** [~] A page-level event list exists: `GET /api/pages/[id]/audit` reads `listPageAudit` (`packages/db/src/repos/page-audit.ts:66`), newest first, keyset-paged by `before`, capped by `AUDIT_PAGE_LIMIT`. [ ] No role-based filter is stated in the read path, because the reader takes only a page id, a limit and a cursor, and this entry's visibility rules are about who sees which row.
 - **Arabic and RTL:** The denied state copy is Arabic-ready; nothing else is direction-specific.
 
 ### HIS-303 A page that was restored
@@ -137,7 +137,7 @@ Versions, comments, restores and removals are recorded in four places and read a
   - [ ] Loading more is explicit.
 - **Test plan:** paging tests with inserted rows between reads; a boundary test; a failure-retry test.
 - **Sources:** none external; the 5,000-event threshold is our proposal.
-- **Baseline:** [ ] No timeline paging exists.
+- **Baseline:** [~] Paging exists for the page event list: `limit` and a `before` cursor in `listPageAudit` (`packages/db/src/repos/page-audit.ts:66`), surfaced as query parameters on `GET /api/pages/[id]/audit`. [ ] Missing: paging for a combined timeline, since no combined timeline exists, and any bound on the number of pages a reader can walk.
 - **Arabic and RTL:** Day headings follow the learner's calendar setting; the list mirrors in RTL and counts use Western digits.
 
 ### HIS-305 Exporting a timeline
