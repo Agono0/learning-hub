@@ -59,6 +59,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/exam-prep': 'shell.nav.exam-prep',
   '/exam-sim': 'shell.nav.exam-sim',
   '/exam-sim/dates': 'route.title.exam-sim.dates',
+  '/exam-sim/packs': 'route.title.exam-sim.packs',
   '/exam-sim/profiles': 'route.title.exam-sim.profiles',
   '/exam-sim/sitting': 'route.title.exam-sim.sitting',
   '/exports': 'shell.nav.exports',

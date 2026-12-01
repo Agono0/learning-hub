@@ -46,6 +46,7 @@ export const en: Record<string, string> = {
   'route.title.tasks.tags.detail': 'Task tag',
   'route.title.templates.learn': 'Learn a template',
   'route.title.world.coins': 'Coins',
+  'route.title.exam-sim.packs': 'Exam packs',
 }
 
 export const ar: Record<string, string> = {
@@ -91,4 +92,5 @@ export const ar: Record<string, string> = {
   'route.title.tasks.tags.detail': 'وسم المهمة',
   'route.title.templates.learn': 'تعلّم قالبًا',
   'route.title.world.coins': 'العملات',
+  'route.title.exam-sim.packs': 'حزم الاختبارات',
 }
