@@ -9,10 +9,16 @@ interface RoomTimerFields {
   timerExpiresAt?: string | null
   pomodoroWorkMinutes: number
   pomodoroBreakMinutes: number
+  /**
+   * The block the room object owns. Rooms served by a worker that predates the enforced timer
+   * carry only `timerExpiresAt`, so that shape stays readable here.
+   */
+  timer?: SharedTimer | null
 }
 
 /** The room's current block as a shared timer. No expiry means nothing is running. */
 export function timerFromRoom(room: RoomTimerFields): SharedTimer {
+  if (room.timer) return room.timer
   if (!room.timerExpiresAt) return IDLE_TIMER
   const end = Date.parse(room.timerExpiresAt)
   if (!Number.isFinite(end)) return IDLE_TIMER
@@ -23,6 +29,14 @@ export function timerFromRoom(room: RoomTimerFields): SharedTimer {
     startedAtMs: end - durationMs,
     durationMs,
   }
+}
+
+/** i18n key for a refusal the room object sent back. Unknown codes read as host-only. */
+export function timerRefusalKey(code: string): string {
+  if (code === 'not-running') return 'rooms.timer.refused.notRunning'
+  if (code === 'not-paused') return 'rooms.timer.refused.notPaused'
+  if (code === 'bad-duration') return 'rooms.timer.refused.badDuration'
+  return 'rooms.timer.refused.notAllowed'
 }
 
 /** m:ss, or h:mm:ss from an hour up. Digits follow the locale. */
