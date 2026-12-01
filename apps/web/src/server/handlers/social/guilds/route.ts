@@ -15,6 +15,7 @@ import {
   listGuilds,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { guardWrite, suspensionRefusal } from '@/server/social/write-guard'
 
 const guildActionSchema = z.discriminatedUnion('action', [
   z.object({
@@ -76,6 +77,13 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (body.action === 'join') {
+    const refused = guardWrite({ guildId: body.guildId, alias: body.alias, action: 'join_request' })
+    if (refused) {
+      return Response.json(
+        { ok: false, error: refused.error, detail: refused.detail },
+        { status: refused.status },
+      )
+    }
     if (!joinGuild(body.guildId, body.alias)) {
       return Response.json({ ok: false, error: 'Guild not found' }, { status: 404 })
     }
@@ -83,6 +91,13 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (body.action === 'contribute') {
+    const suspended = suspensionRefusal(body.guildId, body.alias)
+    if (suspended) {
+      return Response.json(
+        { ok: false, error: suspended.error, detail: suspended.detail },
+        { status: suspended.status },
+      )
+    }
     if (!getGuild(body.guildId)) {
       return Response.json({ ok: false, error: 'Guild not found' }, { status: 404 })
     }

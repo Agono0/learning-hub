@@ -358,6 +358,27 @@ import * as shareExport from '../server/handlers/share/export/route'
 import * as shareImport from '../server/handlers/share/import/route'
 import * as socialDuels from '../server/handlers/social/duels/route'
 import * as socialGuilds from '../server/handlers/social/guilds/route'
+import * as socialSharedDecks from '../server/handlers/social/shared-decks/route'
+import * as socialGuildRoles from '../server/handlers/social/guild-roles/route'
+import * as socialBuddies from '../server/handlers/social/buddies/route'
+import * as socialGuildInvites from '../server/handlers/social/guild-invites/route'
+import * as socialTutors from '../server/handlers/social/tutors/route'
+import * as socialGuildWaitlist from '../server/handlers/social/guild-waitlist/route'
+import * as socialGuildRequests from '../server/handlers/social/guild-requests/route'
+import * as socialSafeguarding from '../server/handlers/social/safeguarding/route'
+import * as socialTutorSessions from '../server/handlers/social/tutor-sessions/route'
+import * as socialGuildReports from '../server/handlers/social/guild-reports/route'
+import * as socialTutorRequests from '../server/handlers/social/tutor-requests/route'
+import * as socialModerationLog from '../server/handlers/social/moderation-log/route'
+import * as socialEnforcement from '../server/handlers/social/enforcement/route'
+import * as socialLimits from '../server/handlers/social/limits/route'
+import * as socialCopyright from '../server/handlers/social/copyright/route'
+import * as socialCommunityItems from '../server/handlers/social/community-items/route'
+import * as socialGroupMessages from '../server/handlers/social/group-messages/route'
+import * as socialPresence from '../server/handlers/social/presence/route'
+import * as socialRoomCodes from '../server/handlers/social/room-codes/route'
+import * as socialReports from '../server/handlers/social/reports/route'
+import * as socialGuildLeaving from '../server/handlers/social/guild-leaving/route'
 import * as socialLeaderboard from '../server/handlers/social/leaderboard/route'
 import * as socialSeasons from '../server/handlers/social/seasons/route'
 import * as starter from '../server/handlers/starter/route'
@@ -375,6 +396,18 @@ import * as worldSettings from '../server/handlers/world/settings/route'
 import * as worldLedger from '../server/handlers/world/ledger/route'
 import * as curriculumImport from '../server/handlers/curriculum/import/route'
 import * as curriculumPrompt from '../server/handlers/curriculum/prompt/route'
+import * as curriculumAssignments from '../server/handlers/curriculum/assignments/route'
+import * as curriculumSubmissions from '../server/handlers/curriculum/submissions/route'
+import * as curriculumGrading from '../server/handlers/curriculum/grading/route'
+import * as curriculumMarks from '../server/handlers/curriculum/marks/route'
+import * as curriculumModeration from '../server/handlers/curriculum/moderation/route'
+import * as curriculumResult from '../server/handlers/curriculum/result/route'
+import * as curriculumGradebook from '../server/handlers/curriculum/gradebook/route'
+import * as curriculumExtensions from '../server/handlers/curriculum/extensions/route'
+import * as curriculumAccommodations from '../server/handlers/curriculum/accommodations/route'
+import * as curriculumCourseLifecycle from '../server/handlers/curriculum/course-lifecycle/route'
+import * as courseByIdRoute from '../server/handlers/courses/[id]/route'
+import * as curriculumEnrolments from '../server/handlers/curriculum/enrolments/route'
 import * as curriculumCourses from '../server/handlers/curriculum/courses/route'
 import * as curriculumCourseId from '../server/handlers/curriculum/courses/[id]/route'
 import * as curriculumCourseExport from '../server/handlers/curriculum/courses/[id]/export/route'
@@ -838,6 +871,27 @@ add('share/export', shareExport)
 add('share/import', shareImport)
 add('social/duels', socialDuels)
 add('social/guilds', socialGuilds)
+add('social/guild-invites', socialGuildInvites)
+add('social/buddies', socialBuddies)
+add('social/guild-roles', socialGuildRoles)
+add('social/shared-decks', socialSharedDecks)
+add('social/tutors', socialTutors)
+add('social/guild-waitlist', socialGuildWaitlist)
+add('social/guild-requests', socialGuildRequests)
+add('social/safeguarding', socialSafeguarding)
+add('social/tutor-sessions', socialTutorSessions)
+add('social/guild-reports', socialGuildReports)
+add('social/tutor-requests', socialTutorRequests)
+add('social/moderation-log', socialModerationLog)
+add('social/enforcement', socialEnforcement)
+add('social/limits', socialLimits)
+add('social/copyright', socialCopyright)
+add('social/community-items', socialCommunityItems)
+add('social/group-messages', socialGroupMessages)
+add('social/presence', socialPresence)
+add('social/room-codes', socialRoomCodes)
+add('social/reports', socialReports)
+add('social/guild-leaving', socialGuildLeaving)
 add('social/leaderboard', socialLeaderboard)
 add('social/seasons', socialSeasons)
 add('starter', starter)
@@ -847,6 +901,18 @@ add('sync', sync)
 add('weekly', weekly)
 add('curriculum/import', curriculumImport)
 add('curriculum/prompt', curriculumPrompt)
+add('curriculum/assignments', curriculumAssignments)
+add('curriculum/submissions', curriculumSubmissions)
+add('curriculum/enrolments', curriculumEnrolments)
+add('curriculum/grading', curriculumGrading)
+add('curriculum/marks', curriculumMarks)
+add('curriculum/moderation', curriculumModeration)
+add('curriculum/result', curriculumResult)
+add('curriculum/gradebook', curriculumGradebook)
+add('curriculum/extensions', curriculumExtensions)
+add('curriculum/accommodations', curriculumAccommodations)
+add('curriculum/course-lifecycle', curriculumCourseLifecycle)
+add('courses/[id]', courseByIdRoute)
 add('curriculum/courses', curriculumCourses)
 add('curriculum/courses/[id]', curriculumCourseId)
 add('curriculum/courses/[id]/export', curriculumCourseExport)

@@ -2,11 +2,13 @@
  * /api/curriculum/courses/:id
  * GET    → the course overview (syllabus with statuses + soft locks, projects,
  *          exam, certificate status).
- * DELETE → remove the course and its exercise deck (review history is kept).
+ * DELETE → the guarded delete (LMS-183): refused with the reason named when the course has a
+ *          certificate, a submission or an exam attempt, or another course requires it.
  */
-import { deleteCourse, getCourseOverview } from '@learning-hub/db'
+import { getCourseOverview } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../_shared'
+import { courseDeleteResponse } from '@/server/course-delete'
 
 export const GET = withRoute(async (_req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
@@ -16,5 +18,5 @@ export const GET = withRoute(async (_req: Request, ctx: IdContext) => {
 
 export const DELETE = withRoute(async (_req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
-  return id && deleteCourse(id) ? Response.json({ ok: true }) : notFound('course')
+  return courseDeleteResponse(Number(id ?? Number.NaN))
 })
