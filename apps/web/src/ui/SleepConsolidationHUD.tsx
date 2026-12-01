@@ -80,7 +80,7 @@ export function SleepConsolidationHUD({
               disabled={isMinting}
               className="border border-neutral-700 bg-neutral-800/80 text-xs text-neutral-200 hover:bg-neutral-700"
             >
-              <Wand2 className="h-3.5 w-3.5 mr-1 text-indigo-400" />
+              <Wand2 className="h-3.5 w-3.5 me-1 text-indigo-400" />
               {isMinting ? 'Queueing...' : "Queue Today's Reviews"}
             </Button>
           )}
@@ -90,7 +90,7 @@ export function SleepConsolidationHUD({
             onClick={onToggleNightMode}
             className="text-xs shadow-md"
           >
-            <Moon className="h-3.5 w-3.5 mr-1" />
+            <Moon className="h-3.5 w-3.5 me-1" />
             {isNightMode ? 'Exit Night Mode' : 'Start Night Replay'}
           </Button>
         </div>

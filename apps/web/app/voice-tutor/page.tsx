@@ -285,7 +285,7 @@ function VoiceTutorContent() {
                 onClick={() => void startSession()}
                 disabled={isPending || !topic.trim()}
               >
-                <Mic className="h-4 w-4 mr-1.5" />
+                <Mic className="h-4 w-4 me-1.5" />
                 Begin Oral Examination
               </Button>
             </div>
@@ -322,7 +322,7 @@ function VoiceTutorContent() {
                       setTurns([])
                     }}
                   >
-                    <RefreshCw className="h-3.5 w-3.5 mr-1" />
+                    <RefreshCw className="h-3.5 w-3.5 me-1" />
                     New Topic
                   </Button>
                 </div>
@@ -415,9 +415,7 @@ function VoiceTutorContent() {
                       ) : (
                         <Markdown>{t.text}</Markdown>
                       )}
-                      <span className="mt-1 block text-xs opacity-70 text-right">
-                        {t.timestamp}
-                      </span>
+                      <span className="mt-1 block text-xs opacity-70 text-end">{t.timestamp}</span>
                     </div>
                   </div>
                 ))}
@@ -448,7 +446,7 @@ function VoiceTutorContent() {
                 disabled={isPending || isSpeaking}
                 title="Request next Socratic clue"
               >
-                <HelpCircle className="h-4 w-4 mr-1 text-status-warning-text" />
+                <HelpCircle className="h-4 w-4 me-1 text-status-warning-text" />
                 Hint
               </Button>
             </div>

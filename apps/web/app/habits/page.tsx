@@ -243,7 +243,7 @@ export default function HabitsPage() {
                       style={{ width: `${Math.min(100, (h.solidifying.days / 60) * 100)}%` }}
                     />
                   </div>
-                  <p className={`mt-0.5 text-right text-xs ${STAGE_COLOR[h.solidifying.stage]}`}>
+                  <p className={`mt-0.5 text-end text-xs ${STAGE_COLOR[h.solidifying.stage]}`}>
                     {h.solidifying.stage} · {h.solidifying.days}d
                   </p>
                 </div>

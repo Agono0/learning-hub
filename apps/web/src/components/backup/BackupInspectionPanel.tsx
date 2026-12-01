@@ -69,8 +69,8 @@ export function BackupInspectionPanel({ state, busy, onInspect, onRestore }: Pro
             endpoint settings and credentials also stay local. No row contents are shown here.
           </p>
           <div className="max-h-56 overflow-auto rounded-lg border border-current/20" tabIndex={0}>
-            <table className="w-full text-left text-xs">
-              <caption className="p-2 text-left">Table counts, not a restore simulation</caption>
+            <table className="w-full text-start text-xs">
+              <caption className="p-2 text-start">Table counts, not a restore simulation</caption>
               <thead>
                 <tr>
                   <th className="p-2">Table</th>

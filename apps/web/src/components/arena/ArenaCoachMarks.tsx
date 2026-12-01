@@ -140,7 +140,7 @@ export function ArenaCoachMarks({
             />
           ))}
         </div>
-        <div className="ml-auto flex gap-2">
+        <div className="ms-auto flex gap-2">
           {step > 0 ? (
             <Button variant="ghost" onClick={() => setStep(step - 1)}>
               Back

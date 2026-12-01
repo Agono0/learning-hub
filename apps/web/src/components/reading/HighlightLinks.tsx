@@ -34,7 +34,7 @@ export function HighlightLinkRow({
   }
   const parsed = /^\d+$/.test(cardId.trim()) ? Number(cardId) : null
   return (
-    <div className="mb-3 ml-4 flex flex-wrap items-center gap-2 text-xs">
+    <div className="mb-3 ms-4 flex flex-wrap items-center gap-2 text-xs">
       <input
         dir="auto"
         aria-label="Highlight note"

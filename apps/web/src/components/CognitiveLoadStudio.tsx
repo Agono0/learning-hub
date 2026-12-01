@@ -819,7 +819,7 @@ export function CognitiveLoadStudio() {
                   className="text-xs px-2.5 py-1"
                   onClick={() => setSolutionRevealed(!solutionRevealed)}
                 >
-                  <Lightbulb className="w-3.5 h-3.5 mr-1" />
+                  <Lightbulb className="w-3.5 h-3.5 me-1" />
                   {solutionRevealed ? 'Hide Solution' : 'Reveal Solution & Schema'}
                 </Button>
 
@@ -833,7 +833,7 @@ export function CognitiveLoadStudio() {
                       setSolutionRevealed(true)
                     }}
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
+                    <CheckCircle2 className="w-3.5 h-3.5 me-1" />
                     Verify Retrieval Schema
                   </Button>
 
@@ -847,7 +847,7 @@ export function CognitiveLoadStudio() {
                         setLearnerAnswerInput('')
                       }}
                     >
-                      Next Phase <ChevronRight className="w-3.5 h-3.5 ml-1" />
+                      Next Phase <ChevronRight className="w-3.5 h-3.5 ms-1" />
                     </Button>
                   )}
                 </div>

@@ -122,7 +122,7 @@ export function SpFirstRunStep({ todayIso, onCreated }: SpFirstRunStepProps) {
         </p>
       )}
       <p className="text-xs text-tertiary">
-        <Plus className="mr-0.5 inline size-3" aria-hidden /> More later: the Tasks page's add bar
+        <Plus className="me-0.5 inline size-3" aria-hidden /> More later: the Tasks page's add bar
         speaks the same grammar.
       </p>
     </div>

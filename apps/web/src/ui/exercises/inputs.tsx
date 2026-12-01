@@ -639,7 +639,7 @@ function CodeInput({ exercise, value, onChange, disabled }: InputProps<'code'>) 
                   </div>
                   {r.columns && r.columns.length > 0 && r.rows && (
                     <div className="scroll-x rounded-lg border border-neutral-200 dark:border-(--hub-border)">
-                      <table className="w-full text-left font-mono text-xs">
+                      <table className="w-full text-start font-mono text-xs">
                         <thead className="bg-neutral-100/80 dark:bg-(--hub-panel-2)">
                           <tr>
                             {r.columns.map((col, ci) => (

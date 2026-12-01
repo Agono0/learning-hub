@@ -44,7 +44,7 @@ export function WorldExplorerPanel({
             type="button"
             aria-pressed={selected === item.id}
             onClick={() => onSelect(item.id)}
-            className="min-h-11 rounded-xl border border-(--glass-border) p-3 text-left text-sm hover:bg-(--hub-surface-hover) focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="min-h-11 rounded-xl border border-(--glass-border) p-3 text-start text-sm hover:bg-(--hub-surface-hover) focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <span className="block font-semibold">{item.name}</span>
             <span className="text-secondary">{item.activity}</span>
@@ -86,7 +86,7 @@ export function WorldExplorerPanel({
       </Button>
       <details className="text-sm text-secondary">
         <summary className="min-h-11 cursor-pointer py-3">Island controls</summary>
-        <ul className="list-disc space-y-1 pl-5">
+        <ul className="list-disc space-y-1 ps-5">
           <li>Orbit mode: drag to look around; a drag does not select a landmark.</li>
           <li>Choose Focus in world to frame a landmark without moving your scholar.</li>
           <li>

@@ -15,7 +15,7 @@ export function AssumptionsBlock({ r, truncated }: { r: PlannerResult; truncated
       <h2 id="rp-assumptions" className="text-base font-semibold">
         Assumptions
       </h2>
-      <ul className="list-disc space-y-1.5 pl-5">
+      <ul className="list-disc space-y-1.5 ps-5">
         <li>
           <strong>Baseline</strong> as of {when}: retention in force is {pct(r.currentRetention)} (
           {r.currentSource} setting), weights are{' '}

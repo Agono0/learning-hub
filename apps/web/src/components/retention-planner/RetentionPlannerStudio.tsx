@@ -80,20 +80,20 @@ export function RetentionPlannerStudio() {
             {r.grid.length > 0 ? <RetentionCurve points={r.grid} budget={r.budgetMinutes} /> : null}
             {r.grid.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
+                <table className="w-full text-start text-sm">
                   <caption className="sr-only">Modeled load by desired retention</caption>
                   <thead>
                     <tr className="text-tertiary">
-                      <th scope="col" className="py-1 pr-3">
+                      <th scope="col" className="py-1 pe-3">
                         Retention
                       </th>
-                      <th scope="col" className="py-1 pr-3">
+                      <th scope="col" className="py-1 pe-3">
                         Mean per day
                       </th>
-                      <th scope="col" className="py-1 pr-3">
+                      <th scope="col" className="py-1 pe-3">
                         Peak day
                       </th>
-                      <th scope="col" className="py-1 pr-3">
+                      <th scope="col" className="py-1 pe-3">
                         Reviews/day
                       </th>
                       <th scope="col" className="py-1">
@@ -104,12 +104,12 @@ export function RetentionPlannerStudio() {
                   <tbody>
                     {r.grid.map((p) => (
                       <tr key={p.retention}>
-                        <th scope="row" className="py-1 pr-3 font-medium">
+                        <th scope="row" className="py-1 pe-3 font-medium">
                           {pct(p.retention)}
                         </th>
-                        <td className="py-1 pr-3">{formatMinutes(p.meanDailyMinutes)}</td>
-                        <td className="py-1 pr-3">{formatMinutes(p.peakDailyMinutes)}</td>
-                        <td className="py-1 pr-3">{p.meanDailyReviews.toFixed(1)}</td>
+                        <td className="py-1 pe-3">{formatMinutes(p.meanDailyMinutes)}</td>
+                        <td className="py-1 pe-3">{formatMinutes(p.peakDailyMinutes)}</td>
+                        <td className="py-1 pe-3">{p.meanDailyReviews.toFixed(1)}</td>
                         <td className="py-1">{p.fitsBudget ? 'Yes' : 'No'}</td>
                       </tr>
                     ))}

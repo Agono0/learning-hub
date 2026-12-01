@@ -69,14 +69,14 @@ export function TaskSummaryTable({ tasks, logs, projectNames }: TaskSummaryTable
         <table className="w-full min-w-[320px] text-sm">
           <caption className="sr-only">Tracked time per task</caption>
           <thead>
-            <tr className="text-left text-xs text-tertiary">
-              <th scope="col" className="pb-1 pr-3 font-medium">
+            <tr className="text-start text-xs text-tertiary">
+              <th scope="col" className="pb-1 pe-3 font-medium">
                 Task
               </th>
-              <th scope="col" className="pb-1 pr-3 font-medium">
+              <th scope="col" className="pb-1 pe-3 font-medium">
                 Sessions
               </th>
-              <th scope="col" className="pb-1 pr-3 font-medium">
+              <th scope="col" className="pb-1 pe-3 font-medium">
                 Tracked
               </th>
               <th scope="col" className="pb-1 font-medium">
@@ -93,11 +93,11 @@ export function TaskSummaryTable({ tasks, logs, projectNames }: TaskSummaryTable
                   key={t.taskId}
                   className="border-t border-neutral-200 dark:border-(--hub-border)"
                 >
-                  <td className="py-1.5 pr-3 text-neutral-700 dark:text-neutral-200">
+                  <td className="py-1.5 pe-3 text-neutral-700 dark:text-neutral-200">
                     {task?.title ?? `Task #${t.taskId}`}
                   </td>
-                  <td className="py-1.5 pr-3 text-tertiary">{t.sessions}</td>
-                  <td className="py-1.5 pr-3 tabular-nums">{humanMs(t.totalMs)}</td>
+                  <td className="py-1.5 pe-3 text-tertiary">{t.sessions}</td>
+                  <td className="py-1.5 pe-3 tabular-nums">{humanMs(t.totalMs)}</td>
                   <td className="py-1.5 tabular-nums text-tertiary">{share}%</td>
                 </tr>
               )
@@ -117,11 +117,11 @@ export function TaskSummaryTable({ tasks, logs, projectNames }: TaskSummaryTable
         <table className="w-full min-w-[280px] text-sm">
           <caption className="sr-only">Tracked time per project</caption>
           <thead>
-            <tr className="text-left text-xs text-tertiary">
-              <th scope="col" className="pb-1 pr-3 font-medium">
+            <tr className="text-start text-xs text-tertiary">
+              <th scope="col" className="pb-1 pe-3 font-medium">
                 Project
               </th>
-              <th scope="col" className="pb-1 pr-3 font-medium">
+              <th scope="col" className="pb-1 pe-3 font-medium">
                 Tasks
               </th>
               <th scope="col" className="pb-1 font-medium">
@@ -135,12 +135,12 @@ export function TaskSummaryTable({ tasks, logs, projectNames }: TaskSummaryTable
                 key={String(p.projectId)}
                 className="border-t border-neutral-200 dark:border-(--hub-border)"
               >
-                <td className="py-1.5 pr-3 text-neutral-700 dark:text-neutral-200">
+                <td className="py-1.5 pe-3 text-neutral-700 dark:text-neutral-200">
                   {p.projectId !== null
                     ? (projectNames.get(p.projectId) ?? `Project #${p.projectId}`)
                     : 'No project'}
                 </td>
-                <td className="py-1.5 pr-3 text-tertiary">{p.tasks}</td>
+                <td className="py-1.5 pe-3 text-tertiary">{p.tasks}</td>
                 <td className="py-1.5 tabular-nums">{humanMs(p.totalMs)}</td>
               </tr>
             ))}

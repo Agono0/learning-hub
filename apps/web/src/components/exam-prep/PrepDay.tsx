@@ -21,7 +21,7 @@ export function PrepDay({ day, today }: { day: PrepDayDto; today: boolean }) {
         <summary className="flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-2">
           <span className="font-medium">
             {dayLabel(day.date)}
-            {today && <span className="ml-2 text-xs opacity-70">today</span>}
+            {today && <span className="ms-2 text-xs opacity-70">today</span>}
           </span>
           <span className="flex items-center gap-2 text-sm">
             {day.rest ? (
@@ -45,8 +45,8 @@ export function PrepDay({ day, today }: { day: PrepDayDto; today: boolean }) {
                 >
                   <span className="min-w-0 break-words">
                     {r.label}
-                    <span className="ml-2 text-xs opacity-60">{r.deck}</span>
-                    {r.nth > 1 && <span className="ml-2 text-xs opacity-60">review {r.nth}</span>}
+                    <span className="ms-2 text-xs opacity-60">{r.deck}</span>
+                    {r.nth > 1 && <span className="ms-2 text-xs opacity-60">review {r.nth}</span>}
                   </span>
                   <span className="tabular-nums opacity-80">
                     {pct(r.recallBefore)} now, {pct(r.examRecallAfter)} on exam day

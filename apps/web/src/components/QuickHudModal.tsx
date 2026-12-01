@@ -421,7 +421,7 @@ export function QuickHudModal() {
 
               {searchHint && <p className="px-2 py-1 text-xs text-faint">{searchHint}</p>}
               {searchResults.length > 0 && (
-                <div className="max-h-48 overflow-y-auto space-y-2 pr-1">
+                <div className="max-h-48 overflow-y-auto space-y-2 pe-1">
                   {searchResults.map((m) => (
                     <div key={m.cardId} className="panel-inset space-y-1 p-2.5 text-xs">
                       <div className="flex justify-between items-center text-faint">

@@ -136,7 +136,7 @@ export function NemesisPanel({
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone={TIER_TONE[c.tier]}>{c.tier}</Badge>
                     <span className="text-sm font-medium">{c.front || '(empty card)'}</span>
-                    <span className="ml-auto text-xs text-faint">
+                    <span className="ms-auto text-xs text-faint">
                       score {c.nemesisScore} · avg {(c.avgTimeMs / 1000).toFixed(1)}s
                     </span>
                   </div>
@@ -165,7 +165,7 @@ export function NemesisPanel({
           {onDrill && data.nemeses.length > 0 ? (
             <div className="mt-3">
               <Button variant="secondary" data-testid="arena-nemesis-drill" onClick={onDrill}>
-                <Swords className="mr-2 h-4 w-4" aria-hidden="true" />
+                <Swords className="me-2 h-4 w-4" aria-hidden="true" />
                 Drill my nemeses
               </Button>
               <p className="mt-1 text-[11px] text-faint">

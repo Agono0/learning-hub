@@ -102,7 +102,7 @@ export function ChipPicker<T extends string>({
             whileTap={motionAllowed ? { scale: 0.97 } : undefined}
             className={cn(
               'inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg border px-3 py-2',
-              'text-left text-sm font-medium transition-colors duration-(--duration-fast)',
+              'text-start text-sm font-medium transition-colors duration-(--duration-fast)',
               'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--ac-strong)',
               'focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)',
               '[@media(pointer:coarse)]:min-h-11',

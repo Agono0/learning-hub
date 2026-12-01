@@ -114,7 +114,7 @@ export class GlobalErrorBoundary extends Component<
           </div>
 
           {this.state.error?.message ? (
-            <div className="text-left">
+            <div className="text-start">
               <Callout tone="warning" title="Error Details">
                 {this.state.error.message}
               </Callout>

@@ -89,7 +89,7 @@ export function StatCard({
       {...(isInteractive ? { type: 'button' as const, onClick } : {})}
       className={cx(
         VARIANT_STYLES[variant],
-        'block w-full text-left',
+        'block w-full text-start',
         isInteractive && 'cursor-pointer',
         className,
       )}
@@ -131,7 +131,7 @@ export function StatCard({
             {trend.direction === 'down' && <ArrowDown className="h-3 w-3" />}
             {trend.direction === 'neutral' && <Minus className="h-3 w-3" />}
             <span>{trend.value}</span>
-            {trend.label && <span className="ml-0.5 text-[10px] opacity-70">{trend.label}</span>}
+            {trend.label && <span className="ms-0.5 text-[10px] opacity-70">{trend.label}</span>}
           </div>
         )}
       </div>

@@ -37,8 +37,8 @@ function RateTable({ title, rows }: { title: string; rows: GroupRate[] }) {
         <tbody>
           {rows.map((r) => (
             <tr key={r.key}>
-              <td className="pr-2">{r.key}</td>
-              <td className="pr-2 text-neutral-500">{r.n} reviews</td>
+              <td className="pe-2">{r.key}</td>
+              <td className="pe-2 text-neutral-500">{r.n} reviews</td>
               <td>
                 {r.rate === null
                   ? 'too few to show'
@@ -148,12 +148,12 @@ export default function ContextVariabilityPage() {
               {Math.round(data.audit.attributedShare * 100)}% inside a logged session, context
               spread {Math.round(data.audit.diversity * 100)}%.
             </p>
-            <ul className="mt-2 list-disc pl-5 text-sm">
+            <ul className="mt-2 list-disc ps-5 text-sm">
               {data.report.advice.map((a) => (
                 <li key={a}>{a}</li>
               ))}
             </ul>
-            <ul className="mt-2 list-disc pl-5 text-xs text-neutral-500">
+            <ul className="mt-2 list-disc ps-5 text-xs text-neutral-500">
               {data.report.caveats.map((c) => (
                 <li key={c}>{c}</li>
               ))}
@@ -224,7 +224,7 @@ export default function ContextVariabilityPage() {
                       % of reviews match)
                       <button
                         type="button"
-                        className={`${btn} ml-2`}
+                        className={`${btn} ms-2`}
                         disabled={busy}
                         onClick={() => void act({ action: 'goal-archive', id: g.goalId })}
                       >
@@ -236,7 +236,7 @@ export default function ContextVariabilityPage() {
                         About {g.reviewsToFamiliar} more reviews there would make it familiar.
                       </p>
                     ) : null}
-                    <ol className="list-decimal pl-5 text-xs">
+                    <ol className="list-decimal ps-5 text-xs">
                       {g.reinstatement.map((l) => (
                         <li key={l}>{l}</li>
                       ))}

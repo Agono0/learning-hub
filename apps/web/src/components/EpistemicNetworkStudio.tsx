@@ -480,7 +480,7 @@ export function EpistemicNetworkStudio() {
                     className="w-28 accent-(--ac-strong)"
                   />
                   <Button onClick={handleRecomputeModel} disabled={loading}>
-                    <Sparkles className="h-4 w-4 mr-1.5" /> Recompute ENA
+                    <Sparkles className="h-4 w-4 me-1.5" /> Recompute ENA
                   </Button>
                 </div>
               </div>
@@ -518,7 +518,7 @@ export function EpistemicNetworkStudio() {
 
                     {/* Code Toggle Pills */}
                     <div className="pt-2 border-t border-neutral-200 dark:border-(--hub-border) flex flex-wrap items-center gap-1.5">
-                      <span className="text-[10px] text-secondary mr-1">Tag Codes:</span>
+                      <span className="text-[10px] text-secondary me-1">Tag Codes:</span>
                       {model.codes.map((code) => {
                         const isTagged = utt.appliedCodes.includes(code.id)
                         return (
@@ -562,12 +562,12 @@ export function EpistemicNetworkStudio() {
                     className="flex-1 rounded-md border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) px-3 py-1.5 text-xs text-strong"
                   />
                   <Button onClick={handleAddUtterance}>
-                    <Plus className="h-3.5 w-3.5 mr-1" /> Add
+                    <Plus className="h-3.5 w-3.5 me-1" /> Add
                   </Button>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span className="text-[10px] text-secondary mr-1">Initial Codes:</span>
+                  <span className="text-[10px] text-secondary me-1">Initial Codes:</span>
                   {model.codes.map((code) => {
                     const isSelected = selectedCodesForNew.includes(code.id)
                     return (
@@ -611,7 +611,7 @@ export function EpistemicNetworkStudio() {
                 <table className="w-full text-center text-xs">
                   <thead className="bg-neutral-100 dark:bg-(--hub-surface) text-strong border-b border-neutral-200 dark:border-(--hub-border)">
                     <tr>
-                      <th className="p-2 text-left font-semibold">Code / Mechanism</th>
+                      <th className="p-2 text-start font-semibold">Code / Mechanism</th>
                       {model.codes.map((c) => (
                         <th key={c.id} className="p-2 font-semibold">
                           {c.label.slice(0, 10)}..
@@ -625,7 +625,7 @@ export function EpistemicNetworkStudio() {
                         key={rowCode.id}
                         className="border-b border-neutral-100 dark:border-(--hub-border) hover:bg-neutral-50 dark:hover:bg-(--hub-sunken)"
                       >
-                        <td className="p-2 text-left font-medium text-strong flex items-center gap-1.5">
+                        <td className="p-2 text-start font-medium text-strong flex items-center gap-1.5">
                           <span
                             className="h-2 w-2 rounded-full"
                             style={{ backgroundColor: rowCode.color }}
@@ -810,7 +810,7 @@ export function EpistemicNetworkStudio() {
 
               {model.subtractiveGaps.length === 0 ? (
                 <div className="rounded-lg bg-emerald-50 dark:bg-emerald-950/20 p-4 border border-emerald-200 dark:border-emerald-800 text-xs text-status-success-text dark:text-status-success-text">
-                  <CheckCircle2 className="h-4 w-4 inline mr-1.5" />
+                  <CheckCircle2 className="h-4 w-4 inline me-1.5" />
                   No substantial epistemic gaps detected! Network mirrors expert benchmark
                   synthesis.
                 </div>

@@ -197,7 +197,7 @@ export function ShareChannelsPanel() {
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
-                        className="text-left"
+                        className="text-start"
                         onClick={() => {
                           setExpanded(open ? null : row.channelId)
                           if (!open) void loadRecords(row.channelId)

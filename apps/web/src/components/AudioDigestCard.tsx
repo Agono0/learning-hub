@@ -156,7 +156,7 @@ export function AudioDigestCard({ className }: AudioDigestCardProps) {
                   playing && i === cursor && 'border-indigo-400 bg-indigo-500/5',
                 )}
               >
-                <span className="mr-1.5 font-mono text-[10px] uppercase text-faint">
+                <span className="me-1.5 font-mono text-[10px] uppercase text-faint">
                   {cue.phase}
                 </span>
                 {cue.text}

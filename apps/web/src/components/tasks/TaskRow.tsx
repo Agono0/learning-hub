@@ -182,7 +182,7 @@ export function TaskRow({
       <button
         type="button"
         onClick={() => onOpen(task.id)}
-        className="min-w-0 flex-1 rounded-lg px-1 py-2 text-left"
+        className="min-w-0 flex-1 rounded-lg px-1 py-2 text-start"
       >
         <span className="block truncate text-sm font-medium text-strong">{task.title}</span>
         <span className="mt-0.5 flex flex-wrap items-center gap-1">

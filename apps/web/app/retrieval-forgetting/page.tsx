@@ -154,12 +154,12 @@ export default function RetrievalForgettingPage() {
                 rest.
               </p>
             ) : null}
-            <ul className="mt-2 list-disc pl-5 text-sm">
+            <ul className="mt-2 list-disc ps-5 text-sm">
               {data.report.advice.map((a) => (
                 <li key={a}>{a}</li>
               ))}
             </ul>
-            <ul className="mt-2 list-disc pl-5 text-xs text-neutral-500">
+            <ul className="mt-2 list-disc ps-5 text-xs text-neutral-500">
               {data.report.caveats.map((c) => (
                 <li key={c}>{c}</li>
               ))}
@@ -179,7 +179,7 @@ export default function RetrievalForgettingPage() {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <span
-                          className={`mr-2 rounded px-1.5 py-0.5 text-xs ${BAND_STYLE[r.band] ?? ''}`}
+                          className={`me-2 rounded px-1.5 py-0.5 text-xs ${BAND_STYLE[r.band] ?? ''}`}
                         >
                           {r.band} {Math.round(r.risk * 100)}%
                         </span>

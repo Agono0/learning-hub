@@ -68,7 +68,7 @@ export function PrototypeExemplarHud({ evaluation, setTitle }: PrototypeExemplar
             <h2 className="mt-0.5 text-lg font-bold text-strong sm:text-xl">{setTitle}</h2>
           </div>
           <div className="flex items-center gap-3">
-            <div className="text-right">
+            <div className="text-end">
               <div className="text-2xl font-black text-strong">{evaluation.cri}/100</div>
               <span className="text-[11px] text-tertiary">CRI composite</span>
             </div>

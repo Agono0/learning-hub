@@ -209,7 +209,7 @@ export default function ElaborativeInterrogationPage() {
       {issues.length > 0 ? (
         <Panel>
           <p className="text-sm font-medium">Fact bank checks ({issues.length})</p>
-          <ul className="list-disc pl-5 text-sm">
+          <ul className="list-disc ps-5 text-sm">
             {issues.slice(0, 8).map((i) => (
               <li key={`${i.factId}-${i.code}`}>
                 {i.factId}: {i.message}
@@ -272,7 +272,7 @@ export default function ElaborativeInterrogationPage() {
                     </li>
                   ))}
                 </ul>
-                <ul className="list-disc pl-5 text-sm">
+                <ul className="list-disc ps-5 text-sm">
                   {result.grade.feedback.map((f) => (
                     <li key={f}>{f}</li>
                   ))}
