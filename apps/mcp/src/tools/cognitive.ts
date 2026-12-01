@@ -53,6 +53,7 @@ import {
   computeSequenceMetrics,
   exportFSRSInterleavingDeck,
   generateContrastSchedule,
+  analogyEvaluateInputSchema,
   CALIBRATED_ANALOGICAL_SUITES,
   CALIBRATED_FLEXIBILITY_SUITES,
   evaluateStructureMappingAttempt,
@@ -547,21 +548,7 @@ export const cognitiveTools: RegisteredTool[] = [
         ])
         .optional()
         .describe('Omit to list the calibrated suites with their target problems'),
-      attempt: z
-        .object({
-          suiteId: z.string(),
-          selectedBaseAnalogId: z.string(),
-          entityMappings: z.array(
-            z.object({ baseEntityId: z.string(), targetEntityId: z.string() }),
-          ),
-          predicateMappings: z.array(
-            z.object({ basePredicateId: z.string(), targetPredicateId: z.string() }),
-          ),
-          articulatedConvergenceSchema: z.string(),
-          decoyRejectionRationale: z.string().optional(),
-          confidenceScore: z.number().min(1).max(5),
-          timeSpentMs: z.number().nonnegative().max(86_400_000),
-        })
+      attempt: analogyEvaluateInputSchema.shape.attempt
         .optional()
         .describe('Omit to list suites; provide to evaluate one structure-mapping attempt'),
     },

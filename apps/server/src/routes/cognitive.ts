@@ -39,6 +39,7 @@ import {
   fragilityScore,
   judgmentOfLearningFromRevlogRows,
   buildPretestQuestion,
+  analogyEvaluateInputSchema,
   CALIBRATED_ANALOGICAL_SUITES,
   CALIBRATED_FLEXIBILITY_SUITES,
   evaluateStructureMappingAttempt,
@@ -378,28 +379,9 @@ async function postEquilibrium(req: IncomingMessage, res: ServerResponse): Promi
 /** POST /cognitive/analogy — Gentner structure-mapping evaluation over the calibrated suites. */
 /** POST /cognitive/analogy — Gentner structure-mapping evaluation over the calibrated suites. */
 async function postAnalogy(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  const body = await readJson(
-    req,
-    z.object({
-      suiteKey: z.string().optional(),
-      attempt: z
-        .object({
-          suiteId: z.string(),
-          selectedBaseAnalogId: z.string(),
-          entityMappings: z.array(
-            z.object({ baseEntityId: z.string(), targetEntityId: z.string() }),
-          ),
-          predicateMappings: z.array(
-            z.object({ basePredicateId: z.string(), targetPredicateId: z.string() }),
-          ),
-          articulatedConvergenceSchema: z.string(),
-          decoyRejectionRationale: z.string().optional(),
-          confidenceScore: z.number().min(1).max(5),
-          timeSpentMs: z.number().nonnegative(),
-        })
-        .optional(),
-    }),
-  )
+  // APT-602: the route validates the attempt with the engine's own schema, so the API can
+  // never accept a shape the evaluator does not score.
+  const body = await readJson(req, analogyEvaluateInputSchema)
 
   // Suite listing mode.
   if (!body.attempt) {

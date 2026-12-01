@@ -14,6 +14,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { loadAnalogyProgress, saveAnalogyProgress } from '@/lib/analogy-progress-api'
 import {
+  ANALOGY_PASS_SYSTEMATICITY,
   AnalogicalTransferSession,
   AnalogicalTransferSuite,
   CALIBRATED_ANALOGICAL_SUITES,
@@ -64,10 +65,6 @@ function playStudioAudio(freq: number, duration = 0.15, type: OscillatorType = '
       // Audio fallback
     })
 }
-
-/** Studio feedback marks, kept as they shipped; the suite pass mark is separate (ANALOGY_PASS_SYSTEMATICITY in core). */
-const STUDIO_CHIME_SYSTEMATICITY = 75
-const STUDIO_BADGE_SUCCESS_SYSTEMATICITY = 80
 
 export function AnalogicalTransferStudio({
   initialSuites = CALIBRATED_ANALOGICAL_SUITES,
@@ -172,7 +169,7 @@ export function AnalogicalTransferStudio({
     session.setSchemaText(schemaText)
     const telemetry = session.evaluateCurrentMapping()
 
-    if (telemetry && telemetry.systematicityScore >= STUDIO_CHIME_SYSTEMATICITY) {
+    if (telemetry && telemetry.systematicityScore >= ANALOGY_PASS_SYSTEMATICITY) {
       hapticMedium()
       playStudioAudio(659.25, 0.25, 'sine') // E5 chime
     } else {
@@ -567,6 +564,35 @@ export function AnalogicalTransferStudio({
               />
             </div>
 
+            {/* Pre-evaluation confidence: asked before the score is revealed (APT-304). */}
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-secondary">
+                How confident are you in this mapping?
+              </span>
+              {[1, 2, 3, 4, 5].map((level) => (
+                <button
+                  key={level}
+                  type="button"
+                  onClick={() => {
+                    hapticLight()
+                    session.setConfidence(level)
+                    setSession(
+                      Object.assign(Object.create(Object.getPrototypeOf(session)), session),
+                    )
+                  }}
+                  disabled={!!currentTelemetry}
+                  aria-pressed={sessionState.confidenceScore === level}
+                  className={`h-7 w-7 rounded-lg border text-xs font-bold ${
+                    sessionState.confidenceScore === level
+                      ? 'border-sky-500 bg-sky-600 text-white'
+                      : 'border-slate-700 bg-slate-800/90 text-slate-300 hover:border-slate-500'
+                  }`}
+                >
+                  {level}
+                </button>
+              ))}
+            </div>
+
             {/* Action Button */}
             <div className="mt-5 flex justify-end">
               <Button
@@ -587,18 +613,17 @@ export function AnalogicalTransferStudio({
               <div className="mt-5 rounded-xl border border-slate-800 bg-slate-950/80 p-4 animate-fade-in">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-200">Gentner Evaluation:</span>
-                  <Badge
-                    tone={
-                      currentTelemetry.systematicityScore >= STUDIO_BADGE_SUCCESS_SYSTEMATICITY
-                        ? 'success'
-                        : 'warning'
-                    }
-                  >
+                  <Badge tone={currentTelemetry.passed ? 'success' : 'warning'}>
                     Systematicity: {currentTelemetry.systematicityScore}/100
                   </Badge>
                 </div>
                 <p className="mt-2 text-xs text-secondary leading-relaxed">
                   {currentTelemetry.feedbackMessage}
+                </p>
+                <p className="mt-2 text-xs text-faint">
+                  Confidence {currentTelemetry.confidenceScore}/5 · calibration gap{' '}
+                  {currentTelemetry.calibrationGap.toFixed(2)} ·{' '}
+                  {Math.round(currentTelemetry.timeSpentMs / 1000)}s spent
                 </p>
                 <div className="mt-3 pt-2.5 border-t border-slate-800 text-xs text-faint">
                   <strong className="text-status-info-text">Canonical Solution:</strong>{' '}
