@@ -11,6 +11,10 @@ export const deckDailyGoalMigration: Migration = {
   id: 451,
   name: 'deck-daily-goal',
   up(ctx) {
+    const table = ctx.raw
+      .prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'decks'`)
+      .get() as { name?: string } | undefined
+    if (!table) return
     const cols = ctx.raw.prepare(`PRAGMA table_info("decks")`).all() as Array<{ name: string }>
     if (!cols.some((column) => column.name === 'daily_goal')) {
       ctx.raw.exec(`ALTER TABLE "decks" ADD COLUMN "daily_goal" integer`)
