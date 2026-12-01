@@ -46,6 +46,8 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   'domain.join_enabled',
   'domain.join_disabled',
   'audit.exported',
+  'usage.members.read',
+  'usage.members.exported',
 ] as const
 
 export type WorkspaceAuditAction = (typeof WORKSPACE_AUDIT_ACTIONS)[number]
