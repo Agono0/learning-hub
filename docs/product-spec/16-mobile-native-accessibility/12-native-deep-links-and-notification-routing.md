@@ -25,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Every surface uses the single builder.
 - **Test plan:** unit on the builder for each target kind, manual open on three platforms with and without the app installed.
 - **Sources:** `packages/core/src/notification-center/index.ts` (verified), `research/gap6-notifications-reminders-calendar.md` (verified).
-- **Baseline:** `[ ]` no link builder exists.
+- **Baseline:** `[~]` the builder is now owned by `packages/core/src/deep-links/index.ts` (verified by running, 6 cases in `packages/core/tests/deep-links.test.ts`): `buildLink` is the one function every surface calls, it builds an ordinary https link on the base it is given (the app already owns the server address in `DEFAULT_ONLINE_SERVER`, so core does not hold a second copy), the path carries the target and nothing else, `carriesIdentifiers` fails a link with an email, a token or any query, and `parseLink` refuses a lookalike host or a path outside the map. Still open: no surface calls it yet, and the native universal-link and app-link registration is not written.
 - **Arabic and RTL:** the link path is Latin and direction neutral; the fallback line follows interface direction.
 
 ### DPL-002 A notification tap lands on the exact item
