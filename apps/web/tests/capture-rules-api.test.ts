@@ -47,6 +47,8 @@ beforeAll(async () => {
     "updated_at" TEXT NOT NULL,
     "deleted_at" TEXT
   );`)
+  // Like migration 230: drop the full index ensureSchema may have created (its DDL drops WHERE).
+  raw.exec(`DROP INDEX IF EXISTS "capture_rules_rule_key_uq";`)
   raw.exec(
     `CREATE UNIQUE INDEX IF NOT EXISTS "capture_rules_rule_key_uq" ON "capture_rules" ("rule_key") WHERE "deleted_at" IS NULL;`,
   )
