@@ -34,7 +34,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] List is closed.
 - **Test plan:** edge kind tests.
 - **Sources:** `../research/anytype-inventory-02-queries-collections-views-graph.md` (behavior only); our mapping.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1, 3, 4, 5, 6, 7 and 8 in `packages/core/src/knowledge-graph/edges.ts`: `EDGE_KINDS` is the closed list, the kind is part of an edge identity so two kinds between one pair stay two edges and a duplicate of a kind collapses, a relation edge carries its property name and a link or embed carries none, `countByKind` returns a zero for every kind so the panel never shows a gap, `withoutSource` removes what a source wrote, and `edgeLabelKeys` makes a new kind without a label a test failure. Labels are in the lane A4 catalog in EN and AR. [ ] rule 2 (kind on hover and the filter control itself) is not built. [ ] the `note_links.kind` check list and its migration are not added.
 - **Arabic and RTL:** Labels are translated.
 
 ### KNW-531 [ ] Relation to edge sync
@@ -61,7 +61,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Reverse edge is virtual.
 - **Test plan:** sync tests.
 - **Sources:** `../research/anytype-inventory-02-queries-collections-views-graph.md` (behavior only); our mapping.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1, 2, 3, 4 and 8 in `packages/core/src/knowledge-graph/relation-sync.ts`: `relationEdges` writes one stored edge per target and none for an empty relation, `diffRelationEdges` returns only the adds and removes between what a relation had and what it should have, a two-way relation reverse edge is virtual and never enters the diff, and diffing the same list twice returns nothing to do. `markTrashedTargets` dims rather than drops an edge to a trashed page. [ ] rule 5 (one transaction on the server) is not wired. [ ] rules 6 and 7 (the dimmed state and the purge path) need the panel and the purge route.
 - **Arabic and RTL:** No directional content.
 
 ### KNW-532 [ ] Backlinks from relations
