@@ -19,7 +19,7 @@
 
 'use client'
 
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CALIBRATED_SRL_CHALLENGES,
   CANONICAL_CAUSAL_ATTRIBUTIONS,
@@ -34,6 +34,8 @@ import {
 } from '@learning-hub/core/srl'
 import { Badge, Button, Panel, SelfRegulatedLearningHUD } from '@/ui'
 import { getSharedAudioContext } from '@/lib/audio-graph'
+import { apiGet, apiSend } from '@/lib/transport'
+import { completeBody, resumableSession, startBody, type SrlSessionView } from '@/lib/srl-session'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
   ArrowRight,
@@ -129,6 +131,72 @@ export function SelfRegulatedLearningStudio() {
     selectedAttributionId,
     selfEvalScore,
   ])
+
+  // --- Persisted cycle (spec 46.01 MTC-107) -------------------------------------------------
+  // The studio was a client-only calculator: a reload lost the plan and the three phase scores.
+  // One cycle is opened per challenge (or resumed when one is already open), and the learner
+  // stores it with the button at the end of the reflection phase.
+  const [sessionId, setSessionId] = useState<string | null>(null)
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle')
+  const [savedIndex, setSavedIndex] = useState<number | null>(null)
+  const [historyCount, setHistoryCount] = useState<number | null>(null)
+  const openedFor = useRef<string | null>(null)
+  const plan = useRef({ goalOrientation, goalStatement, checkpointIds: [] as string[] })
+  plan.current = {
+    goalOrientation,
+    goalStatement,
+    checkpointIds: challenge.volitionalCheckpoints.map((c) => c.id),
+  }
+
+  useEffect(() => {
+    if (openedFor.current === selectedChallengeId) return
+    openedFor.current = selectedChallengeId
+    let cancelled = false
+    void (async () => {
+      try {
+        const history = await apiGet<{ sessions: SrlSessionView[] }>('/api/srl/sessions', {
+          limit: 20,
+        })
+        if (cancelled) return
+        setHistoryCount(history.sessions.length)
+        const open = resumableSession(history.sessions, selectedChallengeId)
+        if (open) {
+          setSessionId(open.id)
+          return
+        }
+        const started = await apiSend<{ session: SrlSessionView }>(
+          '/api/srl/sessions',
+          'POST',
+          startBody({ challengeId: selectedChallengeId, ...plan.current }),
+        )
+        if (cancelled) return
+        setSessionId(started.session.id)
+        setHistoryCount((n) => (n ?? 0) + 1)
+      } catch {
+        // The studio still works as a calculator; it just cannot store the cycle.
+        if (!cancelled) setSessionId(null)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [selectedChallengeId])
+
+  const handleSaveCycle = async () => {
+    if (!sessionId) return
+    setSaveState('saving')
+    try {
+      const stored = await apiSend<{ session: SrlSessionView }>(
+        '/api/srl/sessions',
+        'POST',
+        completeBody(sessionId, metrics),
+      )
+      setSavedIndex(stored.session.metrics?.cyclicalMaturityIndex ?? null)
+      setSaveState('saved')
+    } catch {
+      setSaveState('failed')
+    }
+  }
 
   // Soundscape effects
   const playAudioChime = (tone: 'advance' | 'checkpoint' | 'attribution') => {
@@ -762,6 +830,41 @@ export function SelfRegulatedLearningStudio() {
                 className="w-full rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 text-xs text-strong focus:outline-none focus:ring-1 focus:ring-indigo-500 leading-relaxed"
                 placeholder="Detail the exact tactical adaptation you will apply in the next Forethought phase..."
               />
+            </div>
+
+            {/* Persisted cycle (spec 46.01 MTC-107): stores the plan and the three phase scores. */}
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white/60 dark:bg-(--hub-panel) p-3 text-xs">
+              <Button
+                variant="secondary"
+                onClick={() => void handleSaveCycle()}
+                disabled={
+                  !sessionId ||
+                  !metrics.isReflectionComplete ||
+                  saveState === 'saving' ||
+                  saveState === 'saved'
+                }
+                className="px-2.5 py-1 text-xs"
+              >
+                <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
+                {saveState === 'saved' ? 'Cycle saved' : 'Save this cycle'}
+              </Button>
+              <span className="text-secondary">
+                {saveState === 'saved'
+                  ? `Index ${(savedIndex ?? metrics.cyclicalMaturityIndex).toFixed(2)} stored for this cycle.`
+                  : metrics.isReflectionComplete
+                    ? 'Store the plan and the three phase scores, so the record survives a reload.'
+                    : 'Pick a causal attribution to close the cycle, then save it.'}
+              </span>
+              {saveState === 'failed' ? (
+                <span role="alert" className="text-danger-text">
+                  Not saved. Try again.
+                </span>
+              ) : null}
+              {historyCount === null ? null : (
+                <span className="text-tertiary">
+                  {historyCount} {historyCount === 1 ? 'cycle' : 'cycles'} on record
+                </span>
+              )}
             </div>
 
             {/* Expert Reflection Prompt Callout */}
