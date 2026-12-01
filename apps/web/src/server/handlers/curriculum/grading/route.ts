@@ -25,6 +25,8 @@ import {
   requestRegrade,
   saveFeedback,
 } from '@learning-hub/db'
+import { withRoute } from '@/lib/api'
+import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCourseActor } from '@/server/curriculum-identity'
 import { requirePrincipal } from '@/lib/auth'
@@ -78,6 +80,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  await courseActor(req)
   requirePrincipal(req)
   const url = new URL(req.url)
   const raw = url.searchParams.get('submissionId')
@@ -101,6 +104,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  const body = await readCourseJson(req, bodySchema)
   requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   await bindCourseActor(req, body)

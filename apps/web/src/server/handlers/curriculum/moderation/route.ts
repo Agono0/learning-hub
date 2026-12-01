@@ -17,8 +17,8 @@ import {
   releaseView,
   secondMarkerView,
 } from '@learning-hub/db'
-import { readJson, withRoute } from '@/lib/api'
-import { bindCourseActor } from '@/server/curriculum-identity'
+import { withRoute } from '@/lib/api'
+import { readCourseJson } from '@/server/curriculum-identity'
 import { callerRefusal } from '@/server/authority'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -103,6 +103,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  const body = await readCourseJson(req, bodySchema)
   requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   await bindCourseActor(req, body)
