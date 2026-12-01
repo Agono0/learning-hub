@@ -233,6 +233,7 @@ export * from './vacations'
 // ==== end lane 11b / spec 10.48 additions ====================================================
 export * from './completion-audits'
 export * as platformIntakeRepo from './platform-intake'
+export * from './link-analytics'
 export * from './learner-record'
 export * as importUndoRepo from './import-undo'
 export * from './course-imports'
