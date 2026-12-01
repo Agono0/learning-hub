@@ -236,6 +236,11 @@ import { examProfileVersionCorpusMigration } from './368-exam-profile-version-co
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { workspaceMemberActorMigration } from './431-workspace-member-actor'
+import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
+import { cardReplaceUndoMigration } from './450-card-replace-undo'
+import { deckDailyGoalMigration } from './451-deck-daily-goal'
+import { cardContentVersionsMigration } from './452-card-content-versions'
+import { savedSelectionsMigration } from './453-saved-selections'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -460,9 +465,14 @@ export const MIGRATIONS: readonly Migration[] = [
   sitesMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
+  calendarFeedTokensMigration,
   deckPauseMigration,
   vacationMigration,
   workspaceMemberActorMigration,
+  cardReplaceUndoMigration,
+  deckDailyGoalMigration,
+  cardContentVersionsMigration,
+  savedSelectionsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

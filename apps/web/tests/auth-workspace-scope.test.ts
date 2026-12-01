@@ -22,7 +22,11 @@ async function seedWorkspaces(ownerActorId: string) {
   const { getDb, pageWorkspaces, workspaceMembers, workspaces } = await import('@learning-hub/db')
   const db = getDb()
   for (const id of [WS_MINE, WS_OTHER]) {
-    const existing = db.select().from(workspaces).all().find((w) => w.id === id)
+    const existing = db
+      .select()
+      .from(workspaces)
+      .all()
+      .find((w) => w.id === id)
     if (!existing)
       db.insert(workspaces)
         .values({
@@ -34,28 +38,44 @@ async function seedWorkspaces(ownerActorId: string) {
           createdAt: new Date().toISOString(),
         })
         .run()
-    const pageWs = db.select().from(pageWorkspaces).all().find((w) => w.id === id)
-    if (!pageWs) db.insert(pageWorkspaces).values({ id, name: `probe ${id}`, createdAt: Date.now() }).run()
+    const pageWs = db
+      .select()
+      .from(pageWorkspaces)
+      .all()
+      .find((w) => w.id === id)
+    if (!pageWs)
+      db.insert(pageWorkspaces)
+        .values({ id, name: `probe ${id}`, createdAt: Date.now() })
+        .run()
   }
-  const existingMember = db.select().from(workspaceMembers).all().find((m) => m.id === MEMBER)
+  const existingMember = db
+    .select()
+    .from(workspaceMembers)
+    .all()
+    .find((m) => m.id === MEMBER)
   if (!existingMember)
     db.insert(workspaceMembers)
-    .values({
-      id: MEMBER,
-      workspaceId: WS_MINE,
-      email: 'member@example.com',
-      displayName: 'Member',
-      role: 'editor',
-      state: 'active',
-      removedAt: null,
-    })
-    .run()
+      .values({
+        id: MEMBER,
+        workspaceId: WS_MINE,
+        email: 'member@example.com',
+        displayName: 'Member',
+        role: 'editor',
+        state: 'active',
+        removedAt: null,
+      })
+      .run()
   return ownerActorId
 }
 
 const ROUTES: { mod: string; method: string; path: string; body?: unknown }[] = [
   { mod: 'bookmarks/route', method: 'GET', path: '/api/bookmarks' },
-  { mod: 'bookmarks/route', method: 'POST', path: '/api/bookmarks', body: { kind: 'url', target: 'https://example.com' } },
+  {
+    mod: 'bookmarks/route',
+    method: 'POST',
+    path: '/api/bookmarks',
+    body: { kind: 'url', target: 'https://example.com' },
+  },
   { mod: 'databases/route', method: 'GET', path: '/api/databases' },
   { mod: 'databases/route', method: 'POST', path: '/api/databases', body: { title: 'probe' } },
   { mod: 'home/route', method: 'GET', path: '/api/home' },
@@ -64,7 +84,12 @@ const ROUTES: { mod: string; method: string; path: string; body?: unknown }[] = 
   { mod: 'backup/run/route', method: 'GET', path: '/api/backup/run' },
   { mod: 'backup/health/route', method: 'GET', path: '/api/backup/health' },
   { mod: 'backup/schedule/route', method: 'GET', path: '/api/backup/schedule' },
-  { mod: 'backup/restore-plan/route', method: 'POST', path: '/api/backup/restore-plan', body: { source: 'x' } },
+  {
+    mod: 'backup/restore-plan/route',
+    method: 'POST',
+    path: '/api/backup/restore-plan',
+    body: { source: 'x' },
+  },
 ]
 
 const LOADERS: Record<string, () => Promise<Record<string, unknown>>> = {
@@ -79,16 +104,26 @@ const LOADERS: Record<string, () => Promise<Record<string, unknown>>> = {
   'backup/restore-plan/route': () => import('../src/server/handlers/backup/restore-plan/route.ts'),
 }
 
-async function call(mod: string, method: string, path: string, headers: Record<string, string>, body?: unknown) {
+async function call(
+  mod: string,
+  method: string,
+  path: string,
+  headers: Record<string, string>,
+  body?: unknown,
+) {
   const h = (await LOADERS[mod]!()) as Record<string, unknown>
-  const fn = h[method] as ((req: Request, ctx: { params: Promise<Record<string, string>> }) => Promise<Response>) | undefined
+  const fn = h[method] as
+    | ((req: Request, ctx: { params: Promise<Record<string, string>> }) => Promise<Response>)
+    | undefined
   if (!fn) throw new Error(`${mod} exports no ${method}`)
   const init: RequestInit = { method, headers: { host: 'localhost:3000', ...headers } }
   if (body !== undefined) {
     init.body = JSON.stringify(body)
     ;(init.headers as Record<string, string>)['content-type'] = 'application/json'
   }
-  return fn(new Request(`http://localhost:3000${path}?workspaceId=${WS_MINE}`, init), { params: Promise.resolve({}) })
+  return fn(new Request(`http://localhost:3000${path}?workspaceId=${WS_MINE}`, init), {
+    params: Promise.resolve({}),
+  })
 }
 
 it('an anonymous caller is refused on identity, not on its parameters', async () => {
@@ -107,7 +142,12 @@ it('a principal with no seat in the named workspace is refused 403', async () =>
   const owner = await makeTestOwner()
   await seedWorkspaces(owner.actorId)
 
-  const stranger = { actorId: 'actor_with_no_seat', workspaceId: null, capabilities: ['*'], via: 'session' as const }
+  const stranger = {
+    actorId: 'actor_with_no_seat',
+    workspaceId: null,
+    capabilities: ['*'],
+    via: 'session' as const,
+  }
   let thrown: unknown = null
   try {
     requireWorkspaceMember(stranger, WS_MINE)
@@ -133,7 +173,9 @@ it('the owner keeps a seat in every workspace that exists', async () => {
   await seedWorkspaces(owner.actorId)
   const res = await owner.request(`/api/home?workspaceId=${WS_OTHER}`)
   const h = (await import('../src/server/handlers/home/route.ts')) as Record<string, unknown>
-  const out = await (h.GET as (req: Request, ctx: { params: Promise<Record<string, string>> }) => Promise<Response>)(res, {
+  const out = await (
+    h.GET as (req: Request, ctx: { params: Promise<Record<string, string>> }) => Promise<Response>
+  )(res, {
     params: Promise.resolve({}),
   })
   expect(out.status).toBe(200)

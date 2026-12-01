@@ -21,11 +21,13 @@ const LOADERS: Record<string, () => Promise<Record<string, unknown>>> = {
   'pages/route': () => import('../src/server/handlers/pages/route.ts'),
   'pages/[id]/route': () => import('../src/server/handlers/pages/[id]/route.ts'),
   'pages/[id]/comments/route': () => import('../src/server/handlers/pages/[id]/comments/route.ts'),
-  'pages/[id]/permissions/route': () => import('../src/server/handlers/pages/[id]/permissions/route.ts'),
+  'pages/[id]/permissions/route': () =>
+    import('../src/server/handlers/pages/[id]/permissions/route.ts'),
   'pages/[id]/audit/route': () => import('../src/server/handlers/pages/[id]/audit/route.ts'),
   'pages/[id]/blocks/route': () => import('../src/server/handlers/pages/[id]/blocks/route.ts'),
   'pages/[id]/links/route': () => import('../src/server/handlers/pages/[id]/links/route.ts'),
-  'pages/[id]/access-requests/route': () => import('../src/server/handlers/pages/[id]/access-requests/route.ts'),
+  'pages/[id]/access-requests/route': () =>
+    import('../src/server/handlers/pages/[id]/access-requests/route.ts'),
   'pages/[id]/history/route': () => import('../src/server/handlers/pages/[id]/history/route.ts'),
   'pages/[id]/guests/route': () => import('../src/server/handlers/pages/[id]/guests/route.ts'),
   'databases/[id]/rows/route': () => import('../src/server/handlers/databases/[id]/rows/route.ts'),
@@ -35,20 +37,41 @@ const CASES: { mod: string; method: string; path: string; body?: unknown }[] = [
   { mod: 'pages/route', method: 'GET', path: '/api/pages' },
   { mod: 'pages/[id]/route', method: 'GET', path: `/api/pages/${PG}` },
   { mod: 'pages/[id]/comments/route', method: 'GET', path: `/api/pages/${PG}/comments` },
-  { mod: 'pages/[id]/comments/route', method: 'POST', path: `/api/pages/${PG}/comments`, body: { body: 'x' } },
+  {
+    mod: 'pages/[id]/comments/route',
+    method: 'POST',
+    path: `/api/pages/${PG}/comments`,
+    body: { body: 'x' },
+  },
   { mod: 'pages/[id]/permissions/route', method: 'GET', path: `/api/pages/${PG}/permissions` },
   { mod: 'pages/[id]/audit/route', method: 'GET', path: `/api/pages/${PG}/audit` },
   { mod: 'pages/[id]/blocks/route', method: 'GET', path: `/api/pages/${PG}/blocks` },
   { mod: 'pages/[id]/links/route', method: 'GET', path: `/api/pages/${PG}/links` },
-  { mod: 'pages/[id]/access-requests/route', method: 'GET', path: `/api/pages/${PG}/access-requests` },
+  {
+    mod: 'pages/[id]/access-requests/route',
+    method: 'GET',
+    path: `/api/pages/${PG}/access-requests`,
+  },
   { mod: 'pages/[id]/history/route', method: 'GET', path: `/api/pages/${PG}/history` },
   { mod: 'pages/[id]/guests/route', method: 'GET', path: `/api/pages/${PG}/guests` },
-  { mod: 'databases/[id]/rows/route', method: 'GET', path: '/api/databases/01JPRB3DB00000000000000000/rows' },
+  {
+    mod: 'databases/[id]/rows/route',
+    method: 'GET',
+    path: '/api/databases/01JPRB3DB00000000000000000/rows',
+  },
 ]
 
-async function call(mod: string, method: string, path: string, headers: Record<string, string>, body?: unknown) {
+async function call(
+  mod: string,
+  method: string,
+  path: string,
+  headers: Record<string, string>,
+  body?: unknown,
+) {
   const h = await LOADERS[mod]!()
-  const fn = h[method] as ((req: Request, ctx: { params: Promise<Record<string, string>> }) => Promise<Response>) | undefined
+  const fn = h[method] as
+    | ((req: Request, ctx: { params: Promise<Record<string, string>> }) => Promise<Response>)
+    | undefined
   if (!fn) throw new Error(`${mod} exports no ${method}`)
   const init: RequestInit = { method, headers: { host: 'localhost:3000', ...headers } }
   if (body !== undefined) {
@@ -73,9 +96,15 @@ it('a malformed workspace id is still a 400 once the caller is known', async () 
   const { makeTestOwner } = await import('./helpers/principal')
   const owner = await makeTestOwner()
   const h = await LOADERS['pages/route']!()
-  const fn = h.GET as (req: Request, ctx: { params: Promise<Record<string, string>> }) => Promise<Response>
+  const fn = h.GET as (
+    req: Request,
+    ctx: { params: Promise<Record<string, string>> },
+  ) => Promise<Response>
   const res = await fn(
-    new Request('http://localhost:3000/api/pages?workspaceId=not-a-ulid', { method: 'GET', headers: { host: 'localhost:3000', cookie: owner.cookie } }),
+    new Request('http://localhost:3000/api/pages?workspaceId=not-a-ulid', {
+      method: 'GET',
+      headers: { host: 'localhost:3000', cookie: owner.cookie },
+    }),
     { params: Promise.resolve({}) },
   )
   expect(res.status).toBe(400)
@@ -86,7 +115,13 @@ it('the owner gets the workspace pages', async () => {
   const { getDb, pageWorkspaces, workspaces } = await import('@learning-hub/db')
   const owner = await makeTestOwner()
   const db = getDb()
-  if (!db.select().from(workspaces).all().find((w) => w.id === WS))
+  if (
+    !db
+      .select()
+      .from(workspaces)
+      .all()
+      .find((w) => w.id === WS)
+  )
     db.insert(workspaces)
       .values({
         id: WS,
@@ -97,11 +132,20 @@ it('the owner gets the workspace pages', async () => {
         createdAt: new Date().toISOString(),
       })
       .run()
-  if (!db.select().from(pageWorkspaces).all().find((w) => w.id === WS))
+  if (
+    !db
+      .select()
+      .from(pageWorkspaces)
+      .all()
+      .find((w) => w.id === WS)
+  )
     db.insert(pageWorkspaces).values({ id: WS, name: 'probe', createdAt: Date.now() }).run()
 
   const h = await LOADERS['pages/route']!()
-  const fn = h.GET as (req: Request, ctx: { params: Promise<Record<string, string>> }) => Promise<Response>
+  const fn = h.GET as (
+    req: Request,
+    ctx: { params: Promise<Record<string, string>> },
+  ) => Promise<Response>
   const res = await fn(
     new Request(`http://localhost:3000/api/pages?workspaceId=${WS}`, {
       method: 'GET',

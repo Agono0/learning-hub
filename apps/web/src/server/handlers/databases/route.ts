@@ -78,10 +78,7 @@ export const POST = withRoute(async (req: Request) => {
   const workspaceId = databaseScope(req)
   const input = await readJson(req, z.object({ title: name }).strict())
   return databaseAction(() =>
-    Response.json(
-      { database: createStoredDatabase({ ...input, workspaceId }) },
-      { status: 201 },
-    ),
+    Response.json({ database: createStoredDatabase({ ...input, workspaceId }) }, { status: 201 }),
   )
 })
 
