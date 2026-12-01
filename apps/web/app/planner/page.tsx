@@ -35,6 +35,7 @@ import { CloseOutCard } from '@/components/planner/CloseOutCard'
 import { CatchUpCard } from '@/components/planner/CatchUpCard'
 import { ExamPaceLines, type CoursePaceView } from '@/components/planner/ExamPaceLines'
 import { CalendarSubscriptions } from '@/components/CalendarSubscriptions'
+import { CalendarFeedPanel } from '@/components/calendar-feed/CalendarFeedPanel'
 import { TaskPlannerBoard } from '@/components/tasks/TaskPlannerBoard'
 import { reportWriteFailure } from '@/lib/write-failure'
 
@@ -182,6 +183,7 @@ export default function PlannerPage() {
       {/* S3-27: subscribe to external calendars (iCal feeds / CalDAV VTODO).
           Self-contained section; device-local list, server-side fetch. */}
       <CalendarSubscriptions />
+      <CalendarFeedPanel />
 
       <AlertDialog open={confirmRemove} onOpenChange={setConfirmRemove}>
         <AlertDialogContent>
