@@ -1,23 +1,50 @@
 'use client'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   type CellValue,
   defaultTablePresentation,
   presentationWindow,
   presentationColumns,
   cellText,
+  computeFormulaTable,
+  formulaCellText,
+  gridCopyTsv,
+  groupedGridRows,
+  groupId,
+  groupCellValue,
+  isBoardDropTarget,
+  type DatabaseProperty,
+  type DatabaseRow,
   type DatabaseState,
   type QueryResult,
 } from '@learning-hub/core/databases/index'
+import type { FormulaCell } from '@learning-hub/core/databases/formula/index'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
+import { DatabaseBoard } from './DatabaseBoard'
 import { DatabaseList } from './DatabaseList'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
+import { DatabaseCheckbox } from './DatabaseCheckbox'
 import { useGridEdit } from './useGridEdit'
+import { nextGridCell, tabGridCell } from './grid-navigation'
 import type { GridAnchor } from '@/lib/database-grid-ui'
 
-const control =
-  'min-h-11 w-full min-w-28 rounded border border-neutral-300 bg-transparent px-2 py-2 text-sm dark:border-neutral-600'
+function formulaTitle(cell: FormulaCell | undefined): string | undefined {
+  return cell && !cell.ok ? cell.error.message : undefined
+}
+
+/** A checkbox or a select is its own control; text, number and date cells open an editor on use. */
+function inlineControl(property: DatabaseProperty): boolean {
+  return (
+    property.type === 'checkbox' ||
+    property.type === 'select' ||
+    property.type === 'multi_select' ||
+    property.type === 'created_time' ||
+    property.type === 'edited_time'
+  )
+}
+
 export function DatabaseTable({
   database,
   result,
@@ -27,6 +54,8 @@ export function DatabaseTable({
   selected = [],
   toggleSelection,
   selectWindow,
+  selectGroup,
+  createRow,
   selectionLabel,
   changed,
 }: {
@@ -38,6 +67,10 @@ export function DatabaseTable({
   selected?: string[]
   toggleSelection?: (id: string, range: boolean) => void
   selectWindow?: (checked: boolean) => void
+  /** Select or clear every row of one group (DBS-331). */
+  selectGroup?: (rowIds: string[], checked: boolean) => void
+  /** Create a row already in a group (DBS-331); without it the group header has no add button. */
+  createRow?: (group: { propertyId: string; value: CellValue } | null) => Promise<void>
   selectionLabel?: string
   /** Reload the rows after a range paste or fill; without it grid editing is off. */
   changed?: () => void
@@ -49,10 +82,21 @@ export function DatabaseTable({
     if (viewport.current) viewport.current.scrollTop = 0
   }, [viewId, result])
   const view = database.views.find((v) => v.id === viewId)!
+  // Formula values are computed on read from the visible rows (DBS-060, DBS-064).
+  const formulaTable = useMemo(
+    () => computeFormulaTable(database, result.rows, { locale: 'en' }),
+    [database, result.rows],
+  )
   // DBS-228: the focused cell is where a range paste starts and a fill copies from.
   const [anchor, setAnchor] = useState<GridAnchor | null>(null)
+  // The cell whose editor is open; every other text cell shows its value as text.
+  const [editing, setEditing] = useState<GridAnchor | null>(null)
   const [dragTarget, setDragTarget] = useState<GridAnchor | null>(null)
   const locale = useStoredSetting<string>('language.locale'),
+    fmt = useAppFormatters(),
+    // Database dates read Gregorian whatever calendar the rest of the app uses.
+    cellDate = (date: Date, options?: Intl.DateTimeFormatOptions) =>
+      fmt.date(date, { calendar: 'gregory', ...options }),
     { t } = createTranslator(locale)
   const settings = view.config.table ?? defaultTablePresentation(),
     columns = presentationColumns(database, view.config),
@@ -70,6 +114,29 @@ export function DatabaseTable({
     changed,
     t,
   })
+  // DBS-331: a grouped table shows headers, so it lays out its own row order.
+  const [collapsed, setCollapsed] = useState<string[]>([])
+  const [linkNotice, setLinkNotice] = useState<{ rowId: string; text: string } | null>(null)
+  const groupedRows =
+    view.config.groupBy !== null && result.groups.length ? groupedGridRows(result, collapsed) : null
+  const groupProperty = database.properties.find(
+    (p) => p.id === view.config.groupBy && p.deletedAt === null,
+  )
+  const canAddToGroup = Boolean(createRow && groupProperty && isBoardDropTarget(groupProperty))
+  const addToGroup = (key: string | null) => {
+    if (!createRow || !groupProperty) return
+    const drop = groupCellValue(groupProperty, key)
+    // The no-value group needs no value: the new row starts empty.
+    if (drop)
+      void createRow(
+        drop.value === null ? null : { propertyId: groupProperty.id, value: drop.value },
+      )
+  }
+  const groupRowIds = (key: string | null) =>
+    result.groups.find((group) => group.key === key)?.rowIds ?? []
+  const visualRowIds = groupedRows
+    ? groupedRows.flatMap((item) => (item.kind === 'row' ? [item.row.id] : []))
+    : result.rows.map((r) => r.id)
   if (view.layout === 'list')
     return (
       <DatabaseList
@@ -85,51 +152,316 @@ export function DatabaseTable({
     )
   if (view.layout === 'board')
     return (
-      <div className="flex max-w-full gap-3 overflow-x-auto pb-4" aria-label="Database board">
-        {result.groups.map((g) => (
-          <section
-            key={g.key ?? 'empty'}
-            className="w-64 shrink-0 rounded-xl border border-neutral-300 p-3 dark:border-neutral-600"
-          >
-            <h2 className="mb-3 font-medium" dir="auto">
-              {g.label} ({g.rowIds.length})
-            </h2>
-            {g.rowIds.map((id) => {
-              const row = result.rows.find((r) => r.id === id)!
-              return (
-                <div key={id} className="mb-2">
-                  {toggleSelection && (
-                    <input
-                      type="checkbox"
-                      aria-label={`${selectionLabel}: ${row.title || row.id}`}
-                      checked={selected.includes(row.id)}
-                      onChange={() => {}}
-                      onClick={(e) => toggleSelection(row.id, e.shiftKey)}
-                      className="h-5 w-5"
-                    />
-                  )}
-                  <a
-                    className="mb-2 block min-h-11 rounded border border-neutral-300 p-3 dark:border-neutral-600"
-                    key={id}
-                    href={`/p?pageId=${encodeURIComponent(row.pageId)}`}
-                    dir="auto"
-                  >
-                    {row.title || 'Untitled'}
-                  </a>
-                </div>
-              )
-            })}
-          </section>
-        ))}
-        {!result.groups.length && <p className="p-4">No matching rows.</p>}
-      </div>
+      <DatabaseBoard
+        database={database}
+        view={view}
+        result={result}
+        edit={edit}
+        selected={selected}
+        toggleSelection={toggleSelection}
+        selectionLabel={selectionLabel}
+      />
     )
+  // Keyboard grid: one Tab stop enters the table, arrows move between cells, and
+  // text editors keep their own arrow keys so the caret still works.
+  const firstRow = result.rows.find((r) => r.id === visualRowIds[0])
+  const activeCell =
+    anchor ??
+    (columns.length && firstRow ? { rowId: firstRow.id, propertyId: columns[0].property.id } : null)
+  const focusCell = (rowId: string, propertyId: string) => {
+    const cell = viewport.current?.querySelector<HTMLElement>(
+      `[data-cell][data-row-id="${rowId}"][data-property-id="${propertyId}"]`,
+    )
+    if (!cell) return
+    const inner = cell.querySelector<HTMLElement>(
+      'a[href], button, select, textarea, input:not([type="hidden"])',
+    )
+    ;(inner ?? cell).focus()
+  }
+  const moveCell = (from: HTMLElement, rowStep: number, colStep: number) => {
+    const cell = from.closest<HTMLElement>('[data-cell]')
+    if (!cell?.dataset.rowId || !cell.dataset.propertyId) return
+    const next = nextGridCell(
+      visualRowIds,
+      columns.map((c) => c.property.id),
+      { rowId: cell.dataset.rowId, propertyId: cell.dataset.propertyId },
+      rowStep,
+      colStep,
+    )
+    if (next) focusCell(next.rowId, next.propertyId)
+  }
+  const onGridKeyDown = (e: React.KeyboardEvent) => {
+    if (e.altKey || e.metaKey || e.ctrlKey) return
+    const target = e.target as HTMLElement
+    // The fill handle has its own arrow handling.
+    if (target.closest('[data-testid="fill-handle"]')) return
+    if (target.closest('textarea, select, input:not([type="checkbox"]):not([type="radio"])')) return
+    const cell = target.closest<HTMLElement>('[data-cell]')
+    if (!cell?.dataset.rowId || !cell.dataset.propertyId) return
+    const at = { rowId: cell.dataset.rowId, propertyId: cell.dataset.propertyId }
+    // DBS-325 rule 1: Tab and Shift+Tab cross property boundaries, so they never leave the grid.
+    if (e.key === 'Tab') {
+      const next = tabGridCell(
+        visualRowIds,
+        columns.map((c) => c.property.id),
+        at,
+        e.shiftKey,
+      )
+      if (!next) return
+      e.preventDefault()
+      focusCell(next.rowId, next.propertyId)
+      return
+    }
+    // DBS-325 rule 2: Enter opens the active cell's editor.
+    if (e.key === 'Enter' && !editing) {
+      const property = columns.find((c) => c.property.id === at.propertyId)?.property
+      if (property && !inlineControl(property) && property.type !== 'title') {
+        e.preventDefault()
+        setEditing(at)
+        return
+      }
+    }
+    const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[
+      e.key
+    ] as [number, number] | undefined
+    if (!step) return
+    e.preventDefault()
+    moveCell(cell, step[0], step[1])
+  }
+  // DBS-330: selected rows copy with their header; otherwise the focused cell.
+  const onCopy = (e: React.ClipboardEvent) => {
+    const target = e.target as HTMLElement
+    const editor = target.closest<HTMLInputElement | HTMLTextAreaElement>('input, textarea')
+    if (editor && editor.selectionStart !== editor.selectionEnd) return
+    const visible = columns.map((c) => c.property)
+    let text = ''
+    if (selected.length)
+      text = gridCopyTsv({
+        rows: result.rows.filter((r) => selected.includes(r.id)),
+        properties: visible,
+        header: true,
+        locale,
+      })
+    else {
+      const cell = target.closest<HTMLElement>('[data-cell]')
+      const row = result.rows.find((r) => r.id === cell?.dataset.rowId)
+      const property = visible.find((p) => p.id === cell?.dataset.propertyId)
+      if (row && property) text = gridCopyTsv({ rows: [row], properties: [property], locale })
+    }
+    if (!text) return
+    e.clipboardData.setData('text/plain', text)
+    e.preventDefault()
+  }
+  // DBS-230: the row's page link, ready to paste to someone.
+  const copyRowLink = async (row: DatabaseRow) => {
+    const link = `${window.location.origin}/p?pageId=${encodeURIComponent(row.pageId)}`
+    try {
+      await navigator.clipboard.writeText(link)
+      setLinkNotice({ rowId: row.id, text: t('database.grid.linkCopied') })
+    } catch {
+      setLinkNotice({ rowId: row.id, text: `${t('database.grid.copyFailed')} ${link}` })
+    }
+  }
+  const sortOf = (propertyId: string) => view.config.sorts.find((s) => s.propertyId === propertyId)
+  const ariaSort = (propertyId: string) => {
+    const sort = sortOf(propertyId)
+    return sort ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none'
+  }
   const columnStyle = (column: (typeof columns)[number]) => ({
     width: column.width,
     minWidth: column.width,
     maxWidth: column.width,
     ...(column.pinned ? { insetInlineStart: column.offset } : {}),
   })
+  const renderRow = (row: DatabaseRow, rowIndex: number, prefix = '') => (
+    <tr
+      key={prefix + row.id}
+      role="row"
+      aria-rowindex={rowIndex + 2}
+      data-row-id={row.id}
+      style={{ height: rowHeight }}
+    >
+      {columns.map((column, columnIndex) => {
+        const p = column.property
+        return (
+          <td
+            key={p.id}
+            role="gridcell"
+            aria-colindex={columnIndex + 1}
+            tabIndex={activeCell?.rowId === row.id && activeCell.propertyId === p.id ? 0 : -1}
+            data-cell=""
+            data-row-id={row.id}
+            data-property-id={p.id}
+            onFocus={() => setAnchor({ rowId: row.id, propertyId: p.id })}
+            style={columnStyle(column)}
+            className={`${column.pinned ? 'z-10 md:sticky ' : 'relative '}${
+              dragTarget?.rowId === row.id || dragTarget?.propertyId === p.id
+                ? 'bg-neutral-100 dark:bg-neutral-900 '
+                : ''
+            }border-b border-neutral-200 bg-white align-top dark:border-neutral-700 dark:bg-neutral-950`}
+          >
+            <div style={{ height: rowHeight - 1 }} className="overflow-auto p-2">
+              {p.type === 'title' && (
+                <div className="mb-1 flex min-w-0 gap-2">
+                  {toggleSelection && (
+                    <DatabaseCheckbox
+                      className="mt-2"
+                      aria-label={`${selectionLabel}: ${row.title || row.id}`}
+                      checked={selected.includes(row.id)}
+                      onChange={() => {}}
+                      onClick={(e) => toggleSelection(row.id, e.shiftKey)}
+                    />
+                  )}
+                  <a
+                    className="min-h-11 min-w-0 break-words py-2 underline"
+                    href={`/p?pageId=${encodeURIComponent(row.pageId)}`}
+                    dir="auto"
+                  >
+                    {row.title || t('database.presentation.untitled')}
+                  </a>
+                </div>
+              )}
+              {p.type === 'formula' && (
+                <span
+                  data-formula-cell={`${row.id}:${p.id}`}
+                  data-formula-error={
+                    formulaTable.get(row.id)?.[p.id]?.ok === false ? '' : undefined
+                  }
+                  title={formulaTitle(formulaTable.get(row.id)?.[p.id])}
+                  dir="auto"
+                  className={`block min-h-6 w-full break-words py-1 ${
+                    formulaTable.get(row.id)?.[p.id]?.ok === false
+                      ? 'font-mono text-rose-700 dark:text-rose-300'
+                      : ''
+                  }`}
+                >
+                  {formulaCellText(formulaTable.get(row.id)?.[p.id])}
+                </span>
+              )}
+              {p.type !== 'title' &&
+                p.type !== 'formula' &&
+                (inlineControl(p) ? (
+                  <DatabaseCellEditor
+                    key={`${row.updatedAt}:${p.id}`}
+                    row={row}
+                    property={p}
+                    t={t}
+                    commit={(v) => edit(row.id, p.id, v)}
+                  />
+                ) : editing?.rowId === row.id && editing.propertyId === p.id ? (
+                  <DatabaseCellEditor
+                    key={`${row.updatedAt}:${p.id}`}
+                    row={row}
+                    property={p}
+                    t={t}
+                    active
+                    onDone={() => setEditing(null)}
+                    commit={(v) => edit(row.id, p.id, v)}
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    className={`block min-h-6 w-full text-start ${
+                      settings.wrapCells ? 'whitespace-pre-wrap break-words' : 'truncate'
+                    }`}
+                    dir="auto"
+                    aria-label={t('database.cell.label', {
+                      name: p.name,
+                      row: row.title || t('database.presentation.untitled'),
+                    })}
+                    onClick={() => setEditing({ rowId: row.id, propertyId: p.id })}
+                  >
+                    {cellText(row, p, locale, fmt.numerals, cellDate)}
+                  </button>
+                ))}
+            </div>
+            {grid.enabled &&
+              anchor?.rowId === row.id &&
+              anchor.propertyId === p.id &&
+              p.type !== 'title' && (
+                <button
+                  type="button"
+                  data-testid="fill-handle"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  title={t('database.grid.handleHelp')}
+                  className="absolute bottom-0 end-0 z-20 h-4 w-4 cursor-crosshair touch-none rounded-sm border border-neutral-500 bg-white dark:bg-neutral-950"
+                  onPointerDown={(e) => {
+                    e.currentTarget.setPointerCapture(e.pointerId)
+                  }}
+                  onPointerMove={(e) => {
+                    if (!(e.buttons & 1)) return
+                    const hit = document
+                      .elementFromPoint(e.clientX, e.clientY)
+                      ?.closest<HTMLElement>('[data-cell]')
+                    setDragTarget(
+                      hit
+                        ? {
+                            rowId: hit.dataset.rowId!,
+                            propertyId: hit.dataset.propertyId!,
+                          }
+                        : null,
+                    )
+                  }}
+                  onPointerUp={(e) => {
+                    const target = dragTarget
+                    setDragTarget(null)
+                    if (target) grid.fill(anchor, target, e.altKey)
+                  }}
+                  onKeyDown={(e) => {
+                    // Keyboard fill: one step per arrow press, Alt counts numbers up.
+                    const i = result.rows.findIndex((x) => x.id === row.id)
+                    const j = columns.findIndex((c) => c.property.id === p.id)
+                    if (e.key === 'ArrowDown' && result.rows[i + 1]) {
+                      e.preventDefault()
+                      grid.fill(
+                        anchor,
+                        { rowId: result.rows[i + 1].id, propertyId: p.id },
+                        e.altKey,
+                      )
+                    } else if (e.key === 'ArrowRight' && columns[j + 1]) {
+                      e.preventDefault()
+                      grid.fill(
+                        anchor,
+                        { rowId: row.id, propertyId: columns[j + 1].property.id },
+                        e.altKey,
+                      )
+                    }
+                  }}
+                />
+              )}
+          </td>
+        )
+      })}
+      <td className="min-w-40 border-b border-neutral-200 align-top dark:border-neutral-700">
+        <div className="overflow-auto p-2" style={{ height: rowHeight - 1 }}>
+          <details className="min-w-0">
+            <summary className="min-h-11 cursor-pointer rounded border px-3 py-2 text-sm">
+              {t('database.presentation.trash')}
+            </summary>
+            <p className="py-2 text-xs">{t('database.presentation.confirmTrash')}</p>
+            <button
+              className="min-h-11 rounded border px-3 py-2 text-sm"
+              onClick={() => void trash(row.id)}
+            >
+              {t('database.presentation.trash')}
+            </button>
+            <button
+              className="ms-2 min-h-11 rounded border px-3 py-2 text-sm"
+              onClick={() => void copyRowLink(row)}
+            >
+              {t('database.grid.copyLink')}
+            </button>
+            {linkNotice?.rowId === row.id && (
+              <p className="py-2 text-xs break-all" role="status" dir="auto">
+                {linkNotice.text}
+              </p>
+            )}
+          </details>
+        </div>
+      </td>
+    </tr>
+  )
   return (
     <section className="min-w-0">
       <p className="mb-2 text-xs">
@@ -141,30 +473,42 @@ export function DatabaseTable({
         className="max-h-[480px] max-w-full overflow-auto rounded-xl border border-neutral-300 dark:border-neutral-600"
         onScroll={(e) => setTop(e.currentTarget.scrollTop)}
         onPaste={(e) => grid.onPaste(e, anchor)}
+        onCopy={onCopy}
       >
         <table
+          role="grid"
+          aria-rowcount={(groupedRows ? groupedRows.length : result.rows.length) + 1}
+          aria-colcount={columns.length + 1}
+          aria-multiselectable={selectWindow ? true : undefined}
           className="table-fixed border-separate border-spacing-0 text-start text-sm"
           style={{ width: columns.reduce((n, c) => n + c.width, 0) + 160 }}
+          onKeyDown={onGridKeyDown}
         >
           <caption className="sr-only">
             {database.title} {t('database.presentation.rows')}
           </caption>
           <thead className="sticky top-0 z-30 bg-neutral-100 dark:bg-neutral-900">
-            <tr>
-              {columns.map((column) => (
+            <tr role="row" aria-rowindex={1}>
+              {columns.map((column, index) => (
                 <th
                   key={column.property.id}
                   scope="col"
+                  role="columnheader"
+                  aria-colindex={index + 1}
+                  aria-sort={ariaSort(column.property.id)}
                   style={columnStyle(column)}
                   className={`${column.pinned ? 'z-20 md:sticky ' : ''}h-[52px] overflow-hidden border-b bg-neutral-100 px-2 text-start dark:bg-neutral-900`}
                 >
                   {column.property.type === 'title' && selectWindow && (
-                    <input
-                      type="checkbox"
-                      className="me-2 h-5 w-5"
+                    <DatabaseCheckbox
+                      className="me-2"
                       aria-label={selectionLabel}
                       checked={
                         result.rows.length > 0 && result.rows.every((r) => selected.includes(r.id))
+                      }
+                      mixed={
+                        result.rows.some((r) => selected.includes(r.id)) &&
+                        !result.rows.every((r) => selected.includes(r.id))
                       }
                       onChange={(e) => selectWindow(e.target.checked)}
                     />
@@ -172,11 +516,13 @@ export function DatabaseTable({
                   <bdi>{column.property.name}</bdi>
                 </th>
               ))}
-              <th className="min-w-40 px-2">{t('database.presentation.actions')}</th>
+              <th role="columnheader" aria-colindex={columns.length + 1} className="min-w-40 px-2">
+                {t('database.presentation.actions')}
+              </th>
             </tr>
           </thead>
           <tbody>
-            {before > 0 && (
+            {!groupedRows && before > 0 && (
               <tr aria-hidden="true">
                 <td
                   colSpan={columns.length + 1}
@@ -184,141 +530,77 @@ export function DatabaseTable({
                 />
               </tr>
             )}
-            {result.rows.slice(start, end).map((row) => (
-              <tr key={row.id} data-row-id={row.id} style={{ height: rowHeight }}>
-                {columns.map((column) => {
-                  const p = column.property
-                  return (
-                    <td
-                      key={p.id}
-                      data-cell=""
-                      data-row-id={row.id}
-                      data-property-id={p.id}
-                      onFocus={() => setAnchor({ rowId: row.id, propertyId: p.id })}
-                      style={columnStyle(column)}
-                      className={`${column.pinned ? 'z-10 md:sticky ' : 'relative '}${
-                        dragTarget?.rowId === row.id || dragTarget?.propertyId === p.id
-                          ? 'bg-neutral-100 dark:bg-neutral-900 '
-                          : ''
-                      }border-b border-neutral-200 bg-white align-top dark:border-neutral-700 dark:bg-neutral-950`}
+            {groupedRows
+              ? groupedRows.map((item, index) =>
+                  item.kind === 'group' ? (
+                    <tr
+                      key={`g:${groupId(item.key)}`}
+                      role="row"
+                      aria-rowindex={index + 2}
+                      className="bg-neutral-50 dark:bg-neutral-900"
                     >
-                      <div style={{ height: rowHeight - 1 }} className="overflow-auto p-2">
-                        {p.type === 'title' && (
-                          <div className="mb-1 flex min-w-0 gap-2">
-                            {toggleSelection && (
-                              <input
-                                type="checkbox"
-                                className="mt-2 h-5 w-5 shrink-0"
-                                aria-label={`${selectionLabel}: ${row.title || row.id}`}
-                                checked={selected.includes(row.id)}
-                                onChange={() => {}}
-                                onClick={(e) => toggleSelection(row.id, e.shiftKey)}
-                              />
-                            )}
-                            <a
-                              className="min-h-11 min-w-0 break-words py-2 underline"
-                              href={`/p?pageId=${encodeURIComponent(row.pageId)}`}
-                              dir="auto"
-                            >
-                              {row.title || t('database.presentation.untitled')}
-                            </a>
-                          </div>
-                        )}
-                        {settings.wrapCells && p.type !== 'title' && (
-                          <p className="mb-2 whitespace-pre-wrap break-words" dir="auto">
-                            {cellText(row, p, locale)}
-                          </p>
-                        )}
-                        <DatabaseCellEditor
-                          key={`${row.updatedAt}:${p.id}`}
-                          row={row}
-                          property={p}
-                          commit={(v) => edit(row.id, p.id, v)}
-                        />
-                      </div>
-                      {grid.enabled &&
-                        anchor?.rowId === row.id &&
-                        anchor.propertyId === p.id &&
-                        p.type !== 'title' && (
-                          <button
-                            type="button"
-                            data-testid="fill-handle"
-                            aria-label={t('database.grid.handle')}
-                            title={t('database.grid.handleHelp')}
-                            className="absolute bottom-0 end-0 z-20 h-4 w-4 cursor-crosshair touch-none rounded-sm border border-neutral-500 bg-white dark:bg-neutral-950"
-                            onPointerDown={(e) => {
-                              e.currentTarget.setPointerCapture(e.pointerId)
-                            }}
-                            onPointerMove={(e) => {
-                              if (!(e.buttons & 1)) return
-                              const hit = document
-                                .elementFromPoint(e.clientX, e.clientY)
-                                ?.closest<HTMLElement>('[data-cell]')
-                              setDragTarget(
-                                hit
-                                  ? {
-                                      rowId: hit.dataset.rowId!,
-                                      propertyId: hit.dataset.propertyId!,
-                                    }
-                                  : null,
-                              )
-                            }}
-                            onPointerUp={(e) => {
-                              const target = dragTarget
-                              setDragTarget(null)
-                              if (target) grid.fill(anchor, target, e.altKey)
-                            }}
-                            onKeyDown={(e) => {
-                              // Keyboard fill: one step per arrow press, Alt counts numbers up.
-                              const i = result.rows.findIndex((x) => x.id === row.id)
-                              const j = columns.findIndex((c) => c.property.id === p.id)
-                              if (e.key === 'ArrowDown' && result.rows[i + 1]) {
-                                e.preventDefault()
-                                grid.fill(
-                                  anchor,
-                                  { rowId: result.rows[i + 1].id, propertyId: p.id },
-                                  e.altKey,
-                                )
-                              } else if (e.key === 'ArrowRight' && columns[j + 1]) {
-                                e.preventDefault()
-                                grid.fill(
-                                  anchor,
-                                  { rowId: row.id, propertyId: columns[j + 1].property.id },
-                                  e.altKey,
-                                )
-                              }
-                            }}
+                      <th
+                        scope="colgroup"
+                        role="gridcell"
+                        aria-colindex={1}
+                        colSpan={columns.length + 1}
+                        className="border-b border-neutral-200 px-2 text-start dark:border-neutral-700"
+                      >
+                        {selectGroup && selectionLabel && item.count > 0 && (
+                          // The group's own select-all sits in the header row with the disclosure
+                          // button, and reads as partly selected while only some rows are.
+                          <DatabaseCheckbox
+                            className="me-2"
+                            aria-label={`${selectionLabel}: ${item.label}`}
+                            checked={groupRowIds(item.key).every((id) => selected.includes(id))}
+                            mixed={
+                              groupRowIds(item.key).some((id) => selected.includes(id)) &&
+                              !groupRowIds(item.key).every((id) => selected.includes(id))
+                            }
+                            onChange={(e) => selectGroup(groupRowIds(item.key), e.target.checked)}
                           />
                         )}
-                    </td>
-                  )
-                })}
-                <td className="min-w-40 border-b border-neutral-200 align-top dark:border-neutral-700">
-                  <div className="overflow-auto p-2" style={{ height: rowHeight - 1 }}>
-                    <details className="min-w-0">
-                      <summary className="min-h-11 cursor-pointer rounded border px-3 py-2 text-sm">
-                        {t('database.presentation.trash')}
-                      </summary>
-                      <p className="py-2 text-xs">{t('database.presentation.confirmTrash')}</p>
-                      <button
-                        className="min-h-11 rounded border px-3 py-2 text-sm"
-                        onClick={() => void trash(row.id)}
-                      >
-                        {t('database.presentation.trash')}
-                      </button>
-                    </details>
-                  </div>
-                </td>
-              </tr>
-            ))}
-            {after > 0 && (
+                        <button
+                          type="button"
+                          aria-expanded={!collapsed.includes(groupId(item.key))}
+                          className="min-h-11 py-2 text-sm font-medium"
+                          onClick={() =>
+                            setCollapsed((keys) =>
+                              keys.includes(groupId(item.key))
+                                ? keys.filter((k) => k !== groupId(item.key))
+                                : [...keys, groupId(item.key)],
+                            )
+                          }
+                        >
+                          <span aria-hidden="true">
+                            {collapsed.includes(groupId(item.key)) ? '\u25B8' : '\u25BE'}{' '}
+                          </span>
+                          <bdi>{item.label}</bdi> ({item.count})
+                        </button>
+                        {canAddToGroup && (
+                          <button
+                            type="button"
+                            className="ms-2 min-h-11 rounded border border-neutral-300 px-2 py-1 text-xs dark:border-neutral-600"
+                            onClick={() => addToGroup(item.key)}
+                          >
+                            {t('database.grid.addRow')}
+                          </button>
+                        )}
+                      </th>
+                    </tr>
+                  ) : (
+                    renderRow(item.row, index, 'g:')
+                  ),
+                )
+              : result.rows.slice(start, end).map((row, index) => renderRow(row, start + index))}
+            {!groupedRows && after > 0 && (
               <tr aria-hidden="true">
                 <td colSpan={columns.length + 1} style={{ height: after, padding: 0, border: 0 }} />
               </tr>
             )}
             {!result.rows.length && (
-              <tr>
-                <td colSpan={columns.length + 1} className="p-6">
+              <tr role="row" aria-rowindex={2}>
+                <td role="gridcell" aria-colindex={1} colSpan={columns.length + 1} className="p-6">
                   {t('database.presentation.empty')}
                 </td>
               </tr>
