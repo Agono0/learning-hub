@@ -284,6 +284,15 @@ out.push(
 if (failedControls.length > 0) {
   out.push('**A control failed. The numbers below are not valid and were not written.**')
 } else {
+  out.push(
+    '## Headline',
+    '',
+    `- **${routeCount('no browser caller')} routes have no live browser caller.** A triage list, not dead code: the hub registry ` +
+      'serves every registered route whether or not a browser calls it. Do not delete from this list without a second check.',
+    `- **${importedByNothing.length} whole modules are imported by nothing at all, tests included.** This is the dead-code list.`,
+    `- ${testOnlyFiles.length} files and ${testOnlyModules.length} whole modules are imported only by tests (see "Referenced only by tests").`,
+    '',
+  )
   out.push('## Counts (knip --production)', '')
   out.push(
     table(
