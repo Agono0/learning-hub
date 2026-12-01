@@ -99,7 +99,9 @@ function printAnalysis(analysis: DualCodingAnalysis, text: string, mode: 'scan' 
  * evaluation from the terminal; pure engine surface (no DB reads or writes).
  */
 export function dualcodingCommand(args: string[]): void {
-  const sub = args[0] || 'analyze'
+  // A leading flag means the default subcommand: `dualcoding --text "x"` used to
+  // treat `--text` as an unknown subcommand and print usage instead of scanning.
+  const sub = args[0] && !args[0].startsWith('-') ? args[0] : 'analyze'
 
   if (sub === 'analyze' || sub === 'scan') {
     const cardId = parsePositiveIntFlag(args, '--card')

@@ -59,4 +59,15 @@ describe('dualcoding CLI flag values', () => {
     expect(payload.ok).toBe(true)
     expect(payload.analysis.verbalRetention).toBeCloseTo(0.5, 5)
   })
+
+  it('runs the default scan when the first argument is a flag', () => {
+    dualcodingCommand(['--text', 'photosynthesis', '--json'])
+
+    expect(process.exitCode).toBe(0)
+    const printed = (console.log as unknown as { mock: { calls: string[][] } }).mock.calls[0]![0]!
+    const payload = JSON.parse(printed)
+    expect(payload.ok).toBe(true)
+    expect(payload.analysis.compositeRetention).toBeGreaterThan(0)
+    expect(payload.analysis.isDualCoded).toBe(false)
+  })
 })
