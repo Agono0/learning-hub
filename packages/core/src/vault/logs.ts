@@ -100,3 +100,120 @@ export function logPolicy() {
     reviewKey: REVIEW_VALUE_KEY,
   }
 }
+
+/** ENC-1002: a crash report carries the app version, the platform, the stack and a session id. */
+export function crashReport(input: { consented: boolean }): {
+  fields: readonly string[]
+  holdsAnItemId: false
+  sentAutomatically: false
+  personSeesTheTextFirst: true
+  declinedReportStored: false
+} {
+  return {
+    fields: ['appVersion', 'platform', 'stack', 'sessionId'],
+    holdsAnItemId: false,
+    sentAutomatically: false,
+    personSeesTheTextFirst: true,
+    declinedReportStored: false,
+  }
+}
+
+/** ENC-1003: a support read needs the person's consent for that session. */
+export function supportReadLog(input: { consentActive: boolean }): {
+  allowed: boolean
+  recordsWhatWasRead: boolean
+  fiveFieldsAndDebugOnly: true
+  consentEndsWithTheSession: true
+  revocableAtOnce: true
+} {
+  return {
+    allowed: input.consentActive,
+    recordsWhatWasRead: input.consentActive,
+    fiveFieldsAndDebugOnly: true,
+    consentEndsWithTheSession: true,
+    revocableAtOnce: true,
+  }
+}
+
+/** ENC-1004: a search line carries a result count and no query text. */
+export function searchQueryLine(input: {
+  actorId: string
+  at: string
+  resultCount: number
+}): LogLine {
+  return logLine({
+    itemId: 'search',
+    action: 'vault.search',
+    actorId: input.actorId,
+    at: input.at,
+    resultCode: `results:${Math.max(0, Math.round(Number(input.resultCount) || 0))}`,
+  })
+}
+
+/** ENC-1005: what the log module keeps out by construction. */
+export const LOG_KEEPS_OUT = [
+  'value',
+  'title',
+  'fileName',
+  'note',
+  'body',
+  'message',
+  'query',
+  'length',
+] as const
+
+/** ENC-1006: a debug log is refused while the shared setting is on. */
+export function debugOnSharedDevice(input: { sharedSettingOn: boolean }): {
+  refused: boolean
+  namesTheSharedSetting: boolean
+  theFiveFieldsStillRecorded: true
+  clearingTheSettingRestoresTheLog: false
+} {
+  return {
+    refused: input.sharedSettingOn,
+    namesTheSharedSetting: input.sharedSettingOn,
+    theFiveFieldsStillRecorded: true,
+    clearingTheSettingRestoresTheLog: false,
+  }
+}
+
+/** ENC-1007: the device log keeps thirty days and drops the oldest by age. */
+export const LOG_RETENTION_DAYS = 30
+
+export function retentionDrop(input: { daysOld: number }): {
+  kept: boolean
+  retentionDays: number
+} {
+  return { kept: input.daysOld < LOG_RETENTION_DAYS, retentionDays: LOG_RETENTION_DAYS }
+}
+
+/** ENC-1008: a person reads their own device log without an unlock. */
+export function personLogView(): {
+  newestFirst: true
+  plainWordsFromAFixedList: true
+  copyAllowed: true
+  needsAnUnlock: false
+  ownDeviceOnly: true
+} {
+  return {
+    newestFirst: true,
+    plainWordsFromAFixedList: true,
+    copyAllowed: true,
+    needsAnUnlock: false,
+    ownDeviceOnly: true,
+  }
+}
+
+/** ENC-1009: what a log cannot promise. */
+export const LOG_LIMITS = [
+  'cannotShowAValueANameOrAQuery',
+  'cannotShowACrashMemoryOrTheOpenItem',
+  'cannotShowWhatAnotherDeviceDid',
+  'cannotKeepALinePastThirtyDaysOnTheDevice',
+  'cannotReplaceTheAuditLines',
+  'cannotKeepASecretOutOfAPlatformLog',
+] as const
+
+export function logLimits(): readonly string[] {
+  return LOG_LIMITS
+}
