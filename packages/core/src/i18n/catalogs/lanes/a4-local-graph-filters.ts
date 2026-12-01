@@ -1,0 +1,57 @@
+/**
+ * Message keys owned by lane A4: the local graph filter bar (spec 05.47
+ * KNW-602). Both locales live here and nowhere else; keys must be unique
+ * across the whole catalog (tests/i18n-lanes.test.ts). Every label is a word,
+ * never a glyph, so the bar reads the same in both directions.
+ */
+export const en: Record<string, string> = {
+  'graph.local.filter.title': 'Filter this graph',
+  'graph.local.filter.tag': 'Tag',
+  'graph.local.filter.tag.placeholder': 'Filter by tag',
+  'graph.local.filter.type': 'Type',
+  'graph.local.filter.type.doc': 'Note',
+  'graph.local.filter.type.database': 'Database',
+  'graph.local.filter.type.row': 'Row',
+  'graph.local.filter.type.layout': 'Layout',
+  'graph.local.filter.type.template': 'Template',
+  'graph.local.filter.from': 'Updated on or after',
+  'graph.local.filter.to': 'Updated on or before',
+  'graph.local.filter.matchCount': '{matched} of {total} notes match',
+  'graph.local.filter.dimmed': 'The other notes stay on the graph, dimmed.',
+  'graph.local.filter.none': 'No note around this one matches the filter.',
+  'graph.local.filter.pin': 'Keep this filter when I open another note',
+  'graph.local.filter.pinned': 'Filter kept across notes',
+  'graph.local.filter.reset': 'Clear filter',
+  'graph.local.filter.invalidTag': 'That tag is empty or too long.',
+  'graph.local.filter.invalidType': 'That page type does not exist.',
+  'graph.local.filter.invalidDate': 'Enter a date as year-month-day, such as 2026-01-31.',
+  'graph.local.filter.emptyRange': 'The start date is after the end date, so nothing can match.',
+  'graph.local.filter.tooManyTags': 'That is more tags than the filter takes. Remove one first.',
+  'graph.local.filter.tooManyTypes': 'That is more types than the filter takes. Remove one first.',
+}
+
+export const ar: Record<string, string> = {
+  'graph.local.filter.title': 'تصفية هذا الرسم',
+  'graph.local.filter.tag': 'الوسم',
+  'graph.local.filter.tag.placeholder': 'تصفية بالوسم',
+  'graph.local.filter.type': 'النوع',
+  'graph.local.filter.type.doc': 'ملاحظة',
+  'graph.local.filter.type.database': 'قاعدة بيانات',
+  'graph.local.filter.type.row': 'صف',
+  'graph.local.filter.type.layout': 'تخطيط',
+  'graph.local.filter.type.template': 'قالب',
+  'graph.local.filter.from': 'حُدِّثت في أو بعد',
+  'graph.local.filter.to': 'حُدِّثت في أو قبل',
+  'graph.local.filter.matchCount': '{matched} من {total} ملاحظة مطابقة',
+  'graph.local.filter.dimmed': 'تبقى بقية الملاحظات على الرسم بخفوت.',
+  'graph.local.filter.none': 'لا توجد ملاحظة حول هذه تطابق التصفية.',
+  'graph.local.filter.pin': 'أبقِ هذه التصفية عند فتح ملاحظة أخرى',
+  'graph.local.filter.pinned': 'التصفية محفوظة بين الملاحظات',
+  'graph.local.filter.reset': 'إزالة التصفية',
+  'graph.local.filter.invalidTag': 'هذا الوسم فارغ أو طويل جدًا.',
+  'graph.local.filter.invalidType': 'هذا النوع من الصفحات غير موجود.',
+  'graph.local.filter.invalidDate': 'أدخل التاريخ بالسنة والشهر واليوم، مثل 2026-01-31.',
+  'graph.local.filter.emptyRange': 'تاريخ البداية بعد تاريخ النهاية، فلا شيء يمكن أن يطابق.',
+  'graph.local.filter.tooManyTags': 'عدد الأوسمة أكثر مما تقبله التصفية. أزل وسمًا أولًا.',
+  'graph.local.filter.tooManyTypes': 'عدد الأنواع أكثر مما تقبله التصفية. أزل نوعًا أولًا.',
+}

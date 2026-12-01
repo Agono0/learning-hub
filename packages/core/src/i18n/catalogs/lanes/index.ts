@@ -35,6 +35,7 @@ import * as l11bs from './l11b-saved-selections'
 import * as l11bp from './l11b-deck-pause'
 import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
+import * as a4lgf from './a4-local-graph-filters'
 import * as l11br from './l11b-card-replace'
 
 export const LANE_FILES = {
@@ -70,6 +71,7 @@ export const LANE_FILES = {
   'l11b-deck-pause': l11bp,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'a4-local-graph-filters': a4lgf,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
