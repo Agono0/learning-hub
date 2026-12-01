@@ -373,6 +373,7 @@ export const MIGRATIONS: readonly Migration[] = [
   journalReflectionsMigration,
   journalAiConsentMigration,
   quoteSourceRotationMigration,
+  analogyApprenticeshipProgressMigration,
   // Lane A6 (spec 08 ambient focus, spec 37 site blocking). Numeric
   // order; the block is 301-306 and nothing registers above 372.
   focusBlocklistMigration,
@@ -381,7 +382,6 @@ export const MIGRATIONS: readonly Migration[] = [
   sceneSlotsMigration,
   mixerPresetsMigration,
   focusNavigationDecisionsMigration,
-  analogyApprenticeshipProgressMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
