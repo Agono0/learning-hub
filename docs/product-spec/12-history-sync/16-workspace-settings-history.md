@@ -61,7 +61,7 @@ A workspace setting change can move a due date, expose content to a new audience
   - [ ] Owner CSV export states the keys it covers.
 - **Test plan:** route tests per role; a projection assertion.
 - **Sources:** none external.
-- **Baseline:** [~] Reading rules exist in `packages/core/src/access/audit-view.ts:134` (`visibleRows`): holders of `audit.read` (admin and owner) see every row, a member sees only rows where they are the actor or the target, a guest sees nothing, and a reader with no matching rows gets an empty list rather than a refusal. [ ] Missing: HIS-221's own shape, where a plain member sees that a value changed and when, without the actor, and the per-key projection and personal-override exclusion.
+- **Baseline:** [ ] No settings record exists.
 - **Arabic and RTL:** The actor column is a name with `dir="auto"`; the table mirrors as a list in narrow widths instead of reversing columns.
 
 ### HIS-222 Putting a setting back
