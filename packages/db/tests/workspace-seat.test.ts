@@ -14,7 +14,7 @@ import {
   principalLookup,
   type LearningHubDB,
 } from '../src/index'
-import { ownerIdentity } from '../src/schema'
+import { ownerIdentity, workspaceMembers } from '../src/schema'
 
 let db: LearningHubDB
 const NOW = '2026-12-01T10:00:00.000Z'
@@ -74,5 +74,63 @@ describe('the creator has a seat in a workspace they just created', () => {
     const ws = createPageWorkspace('Gone soon', db)
     db.$client.prepare('UPDATE page_workspaces SET deleted_at = ? WHERE id = ?').run(1, ws.id)
     expect(principalLookup({ db }).actorOwnsOrBelongs(OWNER, ws.id)).toBe(false)
+  })
+
+  it('a member row from before migration 431 (actor_id null) keeps the access it had', () => {
+    const { workspaceId } = createWorkspace(
+      {
+        name: 'Old team',
+        slug: `old-${Math.random().toString(36).slice(2, 8)}`,
+        creatorId: 'actor-founder-0000000000004',
+        creatorEmail: 'f@example.com',
+        creatorLanguage: 'en',
+      },
+      { db, now: NOW },
+    )
+    const memberId = 'member-pre431-0000000000005'
+    db.insert(workspaceMembers)
+      .values({
+        id: memberId,
+        workspaceId,
+        email: 'old@example.com',
+        displayName: 'Old',
+        role: 'member',
+        state: 'active',
+        joinedAt: NOW,
+        actorId: null,
+      })
+      .run()
+    const lookup = principalLookup({ db })
+    // Reached by its own id, exactly as before the change: the id match is kept as a fallback.
+    expect(lookup.actorOwnsOrBelongs(memberId, workspaceId)).toBe(true)
+    // A null actor_id is never a wildcard: an unrelated actor does not get in through it.
+    expect(lookup.actorOwnsOrBelongs('actor-unrelated-000000000006', workspaceId)).toBe(false)
+  })
+
+  it('an inactive pre-431 member row seats nobody', () => {
+    const { workspaceId } = createWorkspace(
+      {
+        name: 'Paused team',
+        slug: `paused-${Math.random().toString(36).slice(2, 8)}`,
+        creatorId: 'actor-founder-0000000000007',
+        creatorEmail: 'g@example.com',
+        creatorLanguage: 'en',
+      },
+      { db, now: NOW },
+    )
+    const memberId = 'member-pre431-0000000000008'
+    db.insert(workspaceMembers)
+      .values({
+        id: memberId,
+        workspaceId,
+        email: 'gone@example.com',
+        displayName: 'Gone',
+        role: 'member',
+        state: 'suspended',
+        joinedAt: NOW,
+        actorId: null,
+      })
+      .run()
+    expect(principalLookup({ db }).actorOwnsOrBelongs(memberId, workspaceId)).toBe(false)
   })
 })
