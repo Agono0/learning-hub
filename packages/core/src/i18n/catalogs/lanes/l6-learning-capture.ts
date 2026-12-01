@@ -194,6 +194,12 @@ export const en: Record<string, string> = {
   'l6.importUndo.errGeneric': 'Could not undo the import. Try again in a moment.',
   'l6.importUndo.loadError': 'Could not check this import. Try again in a moment.',
   'l6.importUndo.retry': 'Try again',
+  // Reading page themes (spec 18/07 RAX-006, RAX-008).
+  'l6.reader.theme.light': 'Light',
+  'l6.reader.theme.sepia': 'Sepia',
+  'l6.reader.theme.dark': 'Dark',
+  'l6.reader.theme.contrast': 'High contrast',
+  'l6.reader.theme.eink': 'E-ink',
 }
 
 export const ar: Record<string, string> = {
@@ -381,4 +387,10 @@ export const ar: Record<string, string> = {
   'l6.importUndo.errGeneric': 'تعذّر التراجع عن الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.loadError': 'تعذّر فحص هذا الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.retry': 'حاول مجددًا',
+  // سمات صفحة القراءة (المواصفة 18/07).
+  'l6.reader.theme.light': 'فاتح',
+  'l6.reader.theme.sepia': 'بني فاتح',
+  'l6.reader.theme.dark': 'داكن',
+  'l6.reader.theme.contrast': 'تباين عالٍ',
+  'l6.reader.theme.eink': 'حبر إلكتروني',
 }
