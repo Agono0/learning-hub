@@ -13,7 +13,9 @@
  *    calendar changes month GROUPING only via the UI's calendar choice;
  *    day counts are unaffected. Grouping here is proleptic Gregorian over
  *    the stored local dates.)
- * 5. Rounding to whole minutes happens at display, never in storage.
+ * 5. Rounding to whole minutes happens at display, never in storage, and a
+ *    total is summed from stored seconds before it is rounded.
+ * 6. A report generated before the last correction is marked stale when reopened.
  */
 
 export type DateKey = string // 'YYYY-MM-DD'
@@ -23,18 +25,40 @@ export function sessionDayKey(record: { localDate: string }): DateKey {
   return record.localDate
 }
 
-/** True when the session ran past local midnight (disclosed on hover, rule 2). */
+/** Local date part of an ISO timestamp that carries its own offset, else null. */
+function localDateOfIso(iso: string): DateKey | null {
+  const match = /^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}/.exec(iso)
+  // A bare `Z` timestamp is UTC, not the record's local zone, so it proves nothing here.
+  if (!match || !/[+-]\d{2}:?\d{2}$/.test(iso)) return null
+  return match[1]
+}
+
+/**
+ * True when the session ran past local midnight (disclosed on hover, rule 2).
+ *
+ * The answer comes from the end timestamp's own offset when it carries one, so
+ * a 23:30 to 00:20 session crosses even though it lasts under an hour. Records
+ * stored without an offset fall back to the old duration test, which is only
+ * right for sessions that run a whole day or more.
+ */
 export function crossesMidnight(record: {
   localDate: string
   endedAt: string
   startedAt: string
 }): boolean {
-  // The stored localDate is the START date; if the end timestamp's UTC date
-  // minus start's exceeds the same local day, it crossed. Without the
-  // original offset we approximate from duration: a same-day session never
-  // runs longer than its own day. Sessions over 24h are treated as crossing.
+  const endKey = localDateOfIso(record.endedAt)
+  if (endKey) return endKey !== record.localDate
   const hours = (Date.parse(record.endedAt) - Date.parse(record.startedAt)) / 3_600_000
   return hours >= 24
+}
+
+/** The local date a session counts toward, taken from its own offset (rules 1 and 2). */
+export function sessionLocalDate(record: {
+  localDate?: string
+  startedAt: string
+}): DateKey | null {
+  if (record.localDate) return record.localDate
+  return localDateOfIso(record.startedAt)
 }
 
 /** Adds days to a date key, returning a new key. */
@@ -65,12 +89,39 @@ export function weekStartFor(key: DateKey, firstDayOfWeek: number): DateKey {
   return addDaysToKey(key, -shift)
 }
 
-/** Month bucket 'YYYY-MM' of a date key (rule 4). */
-export function monthKeyFor(key: DateKey): string {
-  return key.slice(0, 7)
+/**
+ * Month bucket of a date key (rule 4). Gregorian by default; a caller whose UI
+ * is set to another calendar passes its own month function, which changes the
+ * grouping only and never the day counts.
+ */
+export function monthKeyFor(key: DateKey, calendarMonthOf?: (key: DateKey) => string): string {
+  return calendarMonthOf ? calendarMonthOf(key) : key.slice(0, 7)
 }
 
 /** Display rounding: seconds in, whole minutes out (rule 5). */
 export function secondsToDisplayMinutes(seconds: number): number {
   return Math.round(seconds / 60)
+}
+
+/**
+ * Rule 5: totals are summed from stored seconds and rounded once at display,
+ * so a day of three 40 second sessions shows 2 minutes, not 3.
+ */
+export function totalDisplayMinutes(seconds: readonly number[]): number {
+  return secondsToDisplayMinutes(seconds.reduce((sum, value) => sum + value, 0))
+}
+
+/**
+ * Rule 6: a report generated before the last correction is stale, and the
+ * screen says so instead of showing numbers that no longer match.
+ */
+export function reportIsStale(report: {
+  generatedAt: string
+  lastCorrectionAt?: string | null
+}): boolean {
+  if (!report.lastCorrectionAt) return false
+  const generated = Date.parse(report.generatedAt)
+  const corrected = Date.parse(report.lastCorrectionAt)
+  if (Number.isNaN(generated) || Number.isNaN(corrected)) return false
+  return corrected > generated
 }
