@@ -1202,3 +1202,7 @@ add('exam-dates', examDates)
 add('exam-dates/[id]', examDate)
 add('academic-calendars', academicCalendars)
 add('academic-calendars/[id]', academicCalendar)
+
+// Lane B4: analogy and apprenticeship progress (spec 39 file 08, APT-801).
+import * as analogyProgress from '../server/handlers/analogy-progress/route'
+add('analogy-progress', analogyProgress)
