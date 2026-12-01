@@ -7,6 +7,8 @@
  * labelled from the form's current fields (choice ids shown as labels).
  */
 import React, { useCallback, useEffect, useState } from 'react'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { ratingSpec, ratingSummary } from '@learning-hub/core/forms'
 import { apiGet, apiSend } from '@/lib/transport'
 import { displayValue, type EditorField, type SnapshotProperty } from '@/lib/form-editor'
 import { Badge, Button, Callout, SelectField } from '@/ui'
@@ -24,11 +26,15 @@ export function FormResponses({
   formId,
   properties,
   initialFilter = 'all',
+  locale = 'en',
 }: {
   formId: string
   properties: SnapshotProperty[]
   initialFilter?: Filter
+  /** The reader's locale for the rating summary; English until the workspace is. */
+  locale?: string
 }) {
+  const tr = createTranslator(locale)
   const [fields, setFields] = useState<EditorField[]>([])
   const [rows, setRows] = useState<Row[]>([])
   const [cursor, setCursor] = useState<string | null>(null)
@@ -104,6 +110,10 @@ export function FormResponses({
     }
   }
 
+  // A number field with a stated scale is a rating (RSF-001).
+  const ratingFields = fields.filter(
+    (f) => f.propertyType === 'number' && typeof f.rules.scale === 'number',
+  )
   const exportUrl = `/api/forms/${formId}/export.csv${filter === 'all' ? '' : `?status=${filter}`}`
   return (
     <section aria-labelledby="fr-title" className="space-y-3">
@@ -130,6 +140,59 @@ export function FormResponses({
         </a>
       </div>
       {error ? <Callout tone="danger">{error}</Callout> : null}
+      {ratingFields.length > 0 ? (
+        <section aria-labelledby="fr-ratings" className="panel space-y-3">
+          <h3 id="fr-ratings" className="font-semibold">
+            {tr.t('l7.forms.rating.summary.title')}
+          </h3>
+          {ratingFields.map((f) => {
+            const spec = ratingSpec(f.rules as never)
+            if (!spec) return null
+            // RSF-001 rule 5: the average never travels alone. The count and the
+            // distribution sit beside it, because 4.9 over three answers is a
+            // different fact than 4.9 over three hundred.
+            const summary = ratingSummary(
+              spec,
+              rows.map((r) => r.values[f.id]),
+            )
+            return (
+              <div key={f.id} className="space-y-1">
+                <p className="text-sm font-medium" dir="auto">
+                  {f.label}
+                </p>
+                <p className="text-sm text-tertiary">
+                  {summary.average === null
+                    ? tr.t('l7.forms.rating.summary.empty')
+                    : tr.t('l7.forms.rating.summary.line', {
+                        average: summary.average.toFixed(1),
+                        count: String(summary.count),
+                      })}
+                </p>
+                <ul className="space-y-1" aria-label={f.label}>
+                  {summary.distribution.map((bucket) => (
+                    <li key={bucket.position} className="flex items-center gap-2 text-xs">
+                      <span className="w-6 shrink-0 text-end">{bucket.position}</span>
+                      {/* A bar, not a chart: the count is the number that matters. */}
+                      <span
+                        aria-hidden="true"
+                        className="h-2 rounded-full bg-accent"
+                        style={{ inlineSize: `${Math.round(bucket.share * 100)}%` }}
+                      />
+                      <span className="text-tertiary">
+                        {tr.t('l7.forms.rating.summary.point', {
+                          point: String(bucket.position),
+                          count: String(bucket.count),
+                        })}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          })}
+          <p className="text-xs text-tertiary">{tr.t('l7.forms.rating.summary.loaded')}</p>
+        </section>
+      ) : null}
       {loaded && rows.length === 0 ? <p>No responses here yet.</p> : null}
       <ol className="space-y-2" aria-label="Responses">
         {rows.map((r) => (
