@@ -7,7 +7,8 @@
  *      different fingerprint is refused (409) so a changed key is never overwritten quietly.
  * POST { action: 'revoke', deviceId }            revoke a pairing (404 when unknown or already revoked).
  *
- * A paired device is a sync peer. Nothing here grants owner or session authority and nothing in auth reads
+ * Both methods need an owner principal (requirePrincipal): no credential is 401, a session of anyone but the
+ * owner is 403. A paired device is a sync peer. Nothing here grants owner or session authority and nothing in auth reads
  * this table. The table is device-local and on the sync skip list.
  */
 import { z } from 'zod'
@@ -18,6 +19,10 @@ import {
   normalizeDeviceName,
 } from '@learning-hub/core/device-discovery'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+/** Held by the owner's session (`*`); a scoped API key holds it only if its scopes name it. */
+const PAIR_CAPABILITY = 'devices.pair'
 
 const noStore = { 'cache-control': 'no-store' }
 
@@ -44,12 +49,14 @@ function publicView(row: ReturnType<typeof pairedDevicesRepo.listPairedDevices>[
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: PAIR_CAPABILITY })
   const includeRevoked = new URL(req.url).searchParams.get('revoked') === '1'
   const devices = pairedDevicesRepo.listPairedDevices({ includeRevoked }).map(publicView)
   return Response.json({ ok: true, devices }, { headers: noStore })
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: PAIR_CAPABILITY })
   const body = await readJson(req, postSchema)
   if (body.action === 'revoke') {
     if (!pairedDevicesRepo.revokePairedDevice(body.deviceId)) {

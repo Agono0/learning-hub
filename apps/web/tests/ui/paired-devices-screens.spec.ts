@@ -56,16 +56,26 @@ async function stubRelay(page: Page) {
 }
 
 for (const locale of ['en', 'ar'] as const) {
-  test(`paired devices page (${locale})`, async ({ page, request }) => {
+  test(`paired devices page (${locale})`, async ({ page }) => {
     await seed(page, locale)
-    await request.post('/api/devices/pairing', {
-      data: {
+    await page.goto('/settings/devices')
+    // Saved from inside the page, so the browser adds the same-origin marker the owner session needs.
+    await page.evaluate(
+      async (data) => {
+        const res = await fetch('/api/devices/pairing', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(data),
+        })
+        if (!res.ok) throw new Error(`seed failed ${res.status}`)
+      },
+      {
         action: 'pair',
         device: { ...PEER, deviceId: 'device-seed-bbbb0002', name: 'Desk PC' },
         fingerprint: THEIRS,
       },
-    })
-    await page.goto('/settings/devices')
+    )
+    await page.reload()
     await expect(page.locator('h1')).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr')
     await expect(page.getByText('Desk PC')).toBeVisible()

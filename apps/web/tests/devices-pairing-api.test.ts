@@ -3,6 +3,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-devices-')), 'api.db')
 
@@ -20,12 +21,14 @@ const post = (body: unknown) =>
   H.post(
     new Request('http://localhost/api/devices/pairing', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...ownerHeaders() },
       body: JSON.stringify(body),
     }),
   )
 const list = async (query = '') => {
-  const res = await H.get(new Request(`http://localhost/api/devices/pairing${query}`))
+  const res = await H.get(
+    new Request(`http://localhost/api/devices/pairing${query}`, { headers: ownerHeaders() }),
+  )
   return (await res.json()) as { devices: { deviceId: string; name: string }[] }
 }
 
@@ -85,5 +88,58 @@ describe('/api/devices/pairing', () => {
     expect((await post({ action: 'revoke', deviceId: descriptor.deviceId })).status).toBe(404)
     expect((await list()).devices).toEqual([])
     expect((await list('?revoked=1')).devices).toHaveLength(1)
+  })
+})
+
+describe('who may use the pairing routes', () => {
+  const body = JSON.stringify({ action: 'revoke', deviceId: 'device-nobody-0001' })
+  const asSession = (token: string, method: 'GET' | 'POST') =>
+    new Request('http://localhost/api/devices/pairing', {
+      method,
+      headers: {
+        cookie: `lh_session=${encodeURIComponent(token)}`,
+        host: 'localhost',
+        'sec-fetch-site': 'same-origin',
+        'content-type': 'application/json',
+      },
+      body: method === 'POST' ? body : undefined,
+    })
+
+  it('answers 401 with no credential, for a read and a write, and changes nothing', async () => {
+    const before = (await list()).devices.length
+    const read = await H.get(new Request('http://localhost/api/devices/pairing'))
+    const write = await H.post(
+      new Request('http://localhost/api/devices/pairing', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          action: 'pair',
+          device: descriptor,
+          fingerprint: 'fp-no-credential-1',
+        }),
+      }),
+    )
+    expect(read.status).toBe(401)
+    expect(write.status).toBe(401)
+    expect((await list()).devices.length).toBe(before)
+  })
+
+  it('answers 403 for a valid session that belongs to someone other than the owner', async () => {
+    const db = await import('@learning-hub/db')
+    ownerHeaders()
+    const foreign = db.createVerifiedSession({
+      actorId: 'someone-else',
+      kind: 'browser',
+      deviceLabel: 'foreign',
+    })
+    expect((await H.get(asSession(foreign.token, 'GET'))).status).toBe(403)
+    expect((await H.post(asSession(foreign.token, 'POST'))).status).toBe(403)
+  })
+
+  it('lets the owner session through (owner scope holds every capability)', async () => {
+    const res = await H.get(
+      new Request('http://localhost/api/devices/pairing', { headers: ownerHeaders() }),
+    )
+    expect(res.status).toBe(200)
   })
 })

@@ -20,9 +20,8 @@
  * the same place. The owner chose the address, and the route is the owner's own server, so this is recorded
  * rather than engineered around.
  *
- * Access: the route sits behind the existing host and origin guard. When requirePrincipal with owner
- * capability lands (#419) it becomes the first call in POST; it is not added here because it does not exist
- * on main yet.
+ * Access: requirePrincipal is the first call. No credential is 401 and a session of anyone but the owner is
+ * 403, before the body is read or anything is sent out.
  */
 import { z } from 'zod'
 import { getOnlineIdentity } from '@learning-hub/db'
@@ -34,7 +33,11 @@ import {
   checkMediatorUrl,
 } from '@learning-hub/core/device-discovery'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'
+
+// Same capability name as /api/devices/pairing: the owner's session holds `*`, a scoped key must name it.
+const PAIR_CAPABILITY = 'devices.pair'
 
 const noStore = { 'cache-control': 'no-store' }
 
@@ -116,6 +119,7 @@ async function readCappedJson(res: Response): Promise<Record<string, unknown> | 
 }
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: PAIR_CAPABILITY })
   const body = await readJson(req, bodySchema)
   const checked = checkMediatorUrl(body.mediatorUrl)
   if (!checked.ok) {

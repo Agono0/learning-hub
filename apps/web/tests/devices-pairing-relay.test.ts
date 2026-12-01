@@ -3,6 +3,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-relay-')), 'api.db')
 
@@ -37,7 +38,7 @@ const post = (body: unknown) =>
   relay(
     new Request('http://localhost/api/devices/pairing/relay', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...ownerHeaders() },
       body: JSON.stringify(body),
     }),
   )
@@ -121,5 +122,62 @@ describe('pairing relay', () => {
   it('only appends the documented actions', async () => {
     const res = await post({ ...status, action: 'admin', mediatorUrl: 'http://med.test/pairing' })
     expect(res.status).toBe(400)
+  })
+
+  it('answers 401 with no credential and 403 for a foreign session, before any outbound call', async () => {
+    const before = calls.length
+    const payload = JSON.stringify({
+      action: 'status',
+      mediatorUrl: 'http://med.test/pairing',
+      sessionId: 's'.repeat(22),
+      deviceId: device.deviceId,
+    })
+    const anonymous = await relay(
+      new Request('http://localhost/api/devices/pairing/relay', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: payload,
+      }),
+    )
+    expect(anonymous.status).toBe(401)
+    const foreign = db.createVerifiedSession({
+      actorId: 'someone-else',
+      kind: 'browser',
+      deviceLabel: 'foreign',
+    })
+    const refused = await relay(
+      new Request('http://localhost/api/devices/pairing/relay', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          cookie: `lh_session=${encodeURIComponent(foreign.token)}`,
+          host: 'localhost',
+          'sec-fetch-site': 'same-origin',
+        },
+        body: payload,
+      }),
+    )
+    expect(refused.status).toBe(403)
+    expect(calls.length).toBe(before)
+  })
+
+  it('refuses a cross-site write that carries the owner cookie', async () => {
+    const res = await relay(
+      new Request('http://localhost/api/devices/pairing/relay', {
+        method: 'POST',
+        headers: {
+          ...ownerHeaders(),
+          'sec-fetch-site': 'cross-site',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          action: 'status',
+          mediatorUrl: 'http://med.test/pairing',
+          sessionId: 's'.repeat(22),
+          deviceId: device.deviceId,
+        }),
+      }),
+    )
+    expect(res.status).toBe(403)
   })
 })

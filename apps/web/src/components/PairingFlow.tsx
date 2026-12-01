@@ -307,19 +307,21 @@ export function PairingFlow({
           >
             {formatPairingCode(step.code)}
           </p>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              void relay({
-                action: 'cancel',
-                sessionId: step.sessionId,
-                deviceId: getDeviceIdentity().deviceId,
-              }).catch(() => undefined)
-              reset()
-            }}
-          >
-            {t('devices.pair.cancel')}
-          </Button>
+          <div className="flex">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                void relay({
+                  action: 'cancel',
+                  sessionId: step.sessionId,
+                  deviceId: getDeviceIdentity().deviceId,
+                }).catch(() => undefined)
+                reset()
+              }}
+            >
+              {t('devices.pair.cancel')}
+            </Button>
+          </div>
         </div>
       ) : null}
 
@@ -365,9 +367,11 @@ export function PairingFlow({
           <Callout tone="success">
             {t('devices.pair.done')} <bdi dir="auto">{step.name}</bdi>
           </Callout>
-          <Button variant="secondary" onClick={reset}>
-            {t('devices.pair.again')}
-          </Button>
+          <div className="flex">
+            <Button variant="secondary" onClick={reset}>
+              {t('devices.pair.again')}
+            </Button>
+          </div>
         </div>
       ) : null}
     </section>
