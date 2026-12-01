@@ -27,7 +27,7 @@ export function SkipLink({
     <a
       href={`#${targetId}`}
       className={cx(
-        'sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-3 focus-visible:left-3 focus-visible:z-50',
+        'sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-3 focus-visible:start-3 focus-visible:z-50',
         'focus-visible:rounded-lg focus-visible:border focus-visible:border-neutral-200 focus-visible:bg-white focus-visible:px-4 focus-visible:py-2.5',
         'focus-visible:text-sm focus-visible:font-medium focus-visible:text-neutral-900 focus-visible:shadow-lg',
         'focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)',
