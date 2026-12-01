@@ -16,6 +16,7 @@ export function DatabaseCellEditor({
   commit,
   t,
   active = false,
+  autoFocus = true,
   onDone,
 }: {
   row: DatabaseRow
@@ -24,6 +25,8 @@ export function DatabaseCellEditor({
   t: Translator['t']
   /** Text, number and date cells edit only while the cell is active; other controls stay inline. */
   active?: boolean
+  /** Focus the editor when it opens. Off for the form surfaces that show many editors at once. */
+  autoFocus?: boolean
   onDone?: () => void
 }) {
   const value = cellValue(row, property)
@@ -151,7 +154,7 @@ export function DatabaseCellEditor({
         dir="auto"
         value={draft}
         disabled={busy}
-        autoFocus
+        autoFocus={autoFocus}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => {
           // Leaving the cell keeps what was typed; Enter is not the only way out.

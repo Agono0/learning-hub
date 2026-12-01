@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { activateCell } from './cell-helpers'
 /** DBS-228 range paste, fill and undo in the table, and import as a new database. */
 test('range paste, fill handle, undo, and import as a new database', async ({ page }) => {
   test.setTimeout(120000)
@@ -24,8 +25,12 @@ test('range paste, fill handle, undo, and import as a new database', async ({ pa
   await page.reload({ waitUntil: 'domcontentloaded' })
   const rows = page.getByTestId('database-table-viewport').locator('tr[data-row-id]')
   await expect(rows).toHaveCount(3)
-  const qtyCell = (n: number) => rows.nth(n).locator(`td[data-property-id="${qty}"] input`)
+  const qtyBox = (n: number) => rows.nth(n).locator(`td[data-property-id="${qty}"]`)
+  const qtyCell = (n: number) => qtyBox(n).locator('input')
+  const qtyText = (n: number) => qtyBox(n).getByRole('button')
   // A two-row paste from the first Qty cell: one value is read, one is not.
+  // The cell has to be open for the paste to land in its editor (DBS-220 rule 4).
+  await activateCell(qtyBox(0), 'Qty for A')
   await qtyCell(0).focus()
   await qtyCell(0).evaluate((el) => {
     const data = new DataTransfer()
@@ -35,8 +40,10 @@ test('range paste, fill handle, undo, and import as a new database', async ({ pa
   const status = page.getByTestId('grid-status')
   await expect(status).toContainText('Pasted 1 cells.')
   await expect(status).toContainText('1 cells could not be read and were left unchanged.')
-  await expect(qtyCell(0)).toHaveValue('7')
-  await expect(qtyCell(1)).toHaveValue('')
+  // Read the cells the way a user does: closed, showing text.
+  await page.keyboard.press('Escape')
+  await expect(qtyText(0)).toHaveText('7')
+  await expect(qtyText(1)).toHaveText('')
   for (const [width, dark] of [
     [1280, false],
     [1280, true],
@@ -57,26 +64,23 @@ test('range paste, fill handle, undo, and import as a new database', async ({ pa
   await page.evaluate(() => document.documentElement.classList.remove('dark'))
   await status.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect(status).toContainText('Undone.')
-  await expect(qtyCell(0)).toHaveValue('')
+  await expect(qtyText(0)).toHaveText('')
   // Fill: copy 7 down one row with the keyboard path of the fill handle.
   // Wait for the edit to be saved: the fill reads the saved value of the anchor cell.
   const saved = page.waitForResponse(
     (r) =>
       r.url().includes(`/api/databases/${did}/rows/`) && r.request().method() === 'PATCH' && r.ok(),
   )
+  await activateCell(qtyBox(0), 'Qty for A')
   await qtyCell(0).fill('7')
-  await rows
-    .nth(0)
-    .locator(`td[data-property-id="${qty}"]`)
-    .getByRole('button', { name: 'Save cell', exact: true })
-    .click()
+  await qtyCell(0).press('Enter')
   await saved
-  await expect(qtyCell(0)).toHaveValue('7')
-  await qtyCell(0).focus()
+  await expect(qtyText(0)).toHaveText('7')
+  await activateCell(qtyBox(0), 'Qty for A')
   await page.getByTestId('fill-handle').focus()
   await page.keyboard.press('ArrowDown')
   await expect(status).toContainText('Filled 1 cells.')
-  await expect(qtyCell(1)).toHaveValue('7')
+  await expect(qtyText(1)).toHaveText('7')
   // Import the whole database JSON as a NEW database and land on it.
   const exported = await page.request.get(`${path}/export${scope}&format=json`)
   expect(exported.ok()).toBe(true)

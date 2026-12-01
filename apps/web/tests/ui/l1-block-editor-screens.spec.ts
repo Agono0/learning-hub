@@ -62,7 +62,11 @@ async function writeBody(page: Page, lines: string[], _region: string) {
     await page.keyboard.press('Enter')
     await created
     for (const line of lines.slice(1)) {
+      // Wait for the split row to exist before typing into it: typing into the row that is about to
+      // be replaced loses the line, and the next assertion then finds one row instead of two.
+      const before = await rows.count()
       await page.keyboard.press('Enter')
+      await expect(rows).toHaveCount(before + 1, { timeout: 15000 })
       await page.keyboard.type(line)
     }
   }

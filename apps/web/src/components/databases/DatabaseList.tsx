@@ -124,6 +124,8 @@ export function DatabaseList({
                             row={row}
                             property={p}
                             t={t}
+                            active
+                            autoFocus={false}
                             commit={(value) => edit(row.id, p.id, value)}
                           />
                         </div>

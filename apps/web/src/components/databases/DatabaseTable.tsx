@@ -335,6 +335,10 @@ export function DatabaseTable({
                       settings.wrapCells ? 'whitespace-pre-wrap break-words' : 'truncate'
                     }`}
                     dir="auto"
+                    aria-label={t('database.cell.label', {
+                      name: p.name,
+                      row: row.title || t('database.presentation.untitled'),
+                    })}
                     onClick={() => setEditing({ rowId: row.id, propertyId: p.id })}
                   >
                     {cellText(row, p, locale, fmt.numerals, cellDate)}

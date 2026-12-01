@@ -173,6 +173,8 @@ export function DatabaseBulkActions({
                     row={fakeRow}
                     property={property}
                     t={t}
+                    active
+                    autoFocus={false}
                     commit={async (next) => {
                       setValue(next)
                       reset()
