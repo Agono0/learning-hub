@@ -320,10 +320,10 @@ function principalActive(
 ): boolean {
   if (workspaceId === null) return owner !== null && principalId === owner
   if (owner !== null && principalId === owner) {
-    // Two workspace tables: the tenant workspaces and the page workspaces every page route scopes
-    // by. The owner holds a seat in either one, so a page workspace is never "someone else's".
-    const tenant = db.select().from(workspaces).where(eq(workspaces.id, workspaceId)).get()
-    if (tenant !== undefined) return true
+    if (db.select().from(workspaces).where(eq(workspaces.id, workspaceId)).get() !== undefined)
+      return true
+    // A page workspace is created by the install owner alone and has no member table of its own,
+    // so the owner's seat in a live one is the install owner itself.
     const page = db.select().from(pageWorkspaces).where(eq(pageWorkspaces.id, workspaceId)).get()
     return page !== undefined && page.deletedAt === null
   }
