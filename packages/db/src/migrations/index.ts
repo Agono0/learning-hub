@@ -410,9 +410,9 @@ export const MIGRATIONS: readonly Migration[] = [
   plannedBlocksMigration,
   examPlanAcceptsMigration,
   savedExamPlansMigration,
-  quoteOfDayMigration,
   ideaLinkIntegrityMigration,
   ideasProjectIndexMigration,
+  quoteOfDayMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
