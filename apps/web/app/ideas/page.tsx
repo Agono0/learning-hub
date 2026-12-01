@@ -395,7 +395,7 @@ export default function IdeasPage() {
                         <Rocket className="h-3 w-3" /> Project
                       </button>
                       <button
-                        className="btn-ghost text-xs text-red-400"
+                        className="btn-ghost text-xs text-rose-400"
                         onClick={() => {
                           if (confirm(`Delete "${idea.title}"? This cannot be undone.`)) {
                             deleteIdea.mutate(idea.id)
