@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import {
   defaultNotificationPrefs,
   type NotificationPrefs,
@@ -8,7 +8,12 @@ import {
   LAST_FIRE_KEY,
   planDailyReminder,
   releaseDailyReminder,
+  resetDailyReminderClaims,
 } from '@/lib/daily-reminder'
+
+// The claim is idempotent per process as well as per storage (NTI-104), so each case
+// starts from a fresh page load.
+beforeEach(() => resetDailyReminderClaims())
 
 function fakeStorage(initial: Record<string, string> = {}) {
   const map = new Map(Object.entries(initial))

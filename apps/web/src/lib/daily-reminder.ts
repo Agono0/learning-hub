@@ -25,16 +25,46 @@ export const LAST_FIRE_KEY = 'lh-reminders-last-fire'
 
 type ReminderStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
+/**
+ * Days claimed in this tab's process (NTI-104). Two bells are mounted in the same page
+ * and can both reach the effect in the same tick, and a browser can hand out a storage
+ * object that throws (private mode) or that another instance cannot see. The in-process
+ * set makes the claim idempotent for the page itself; storage stays the cross-tab record.
+ */
+const claimedInProcess = new Set<string>()
+
 /** True when this caller may deliver today's reminder; false when the day is already claimed. */
 export function claimDailyReminder(storage: ReminderStorage, day: string): boolean {
-  if (storage.getItem(LAST_FIRE_KEY) === day) return false
-  storage.setItem(LAST_FIRE_KEY, day)
+  if (claimedInProcess.has(day)) return false
+  let stored: string | null = null
+  try {
+    stored = storage.getItem(LAST_FIRE_KEY)
+  } catch {
+    stored = null
+  }
+  claimedInProcess.add(day)
+  if (stored === day) return false
+  try {
+    storage.setItem(LAST_FIRE_KEY, day)
+  } catch {
+    // storage unavailable: the in-process claim above still holds for this page
+  }
   return true
 }
 
 /** Give the day back after a failed delivery. Leaves another day's claim alone. */
 export function releaseDailyReminder(storage: ReminderStorage, day: string): void {
-  if (storage.getItem(LAST_FIRE_KEY) === day) storage.removeItem(LAST_FIRE_KEY)
+  claimedInProcess.delete(day)
+  try {
+    if (storage.getItem(LAST_FIRE_KEY) === day) storage.removeItem(LAST_FIRE_KEY)
+  } catch {
+    // storage unavailable: nothing to release
+  }
+}
+
+/** Test seam: forget every in-process claim, as a fresh page load would. */
+export function resetDailyReminderClaims(): void {
+  claimedInProcess.clear()
 }
 
 /** Why the reminder did or did not go out: the gate's own reasons plus the local opt-in. */
