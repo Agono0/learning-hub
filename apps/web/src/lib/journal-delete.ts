@@ -59,3 +59,11 @@ export function deleteFailedCopy(message?: string): string {
   if (/no entry for that date/i.test(text)) return 'That day has nothing saved to delete.'
   return text
 }
+
+/**
+ * Drop the deleted day from a cached entry list. Without this the prefill effect refills the form
+ * from the cache that still holds the removed text, and a failed refetch leaves it there.
+ */
+export function withoutDay<T extends { date: string }>(entries: T[], date: string): T[] {
+  return entries.filter((entry) => entry.date !== date)
+}

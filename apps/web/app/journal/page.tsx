@@ -22,6 +22,7 @@ import {
   deleteOutcomeCopy,
   journalDeletePath,
   nextDeleteStage,
+  withoutDay,
   type DeleteStage,
 } from '@/lib/journal-delete'
 
@@ -233,6 +234,14 @@ function JournalPageInner() {
       setSavedMsg(deleteOutcomeCopy(res.date, today))
       setTimeout(() => setSavedMsg(null), 4000)
       clearForm()
+      // The prefill effect reads the cached list, so the removed day leaves it here first.
+      // Otherwise the deleted words come back into the form until the refetch lands, and stay
+      // there if it fails.
+      qc.setQueriesData<{ entries: JournalEntry[] }>({ queryKey: ['journal'] }, (prev) =>
+        prev && Array.isArray(prev.entries)
+          ? { ...prev, entries: withoutDay(prev.entries, res.date) }
+          : prev,
+      )
       void qc.invalidateQueries({ queryKey: ['journal'] })
     },
     onError: (err) => {
