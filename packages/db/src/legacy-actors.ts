@@ -44,6 +44,7 @@ export const LEGACY_ACTOR_COLUMNS: LegacyActorColumn[] = [
     note: 'a learner excused from a prerequisite',
   },
   { table: 'course_announcements', column: 'author_id', note: 'who posted a course announcement' },
+  { table: 'course_exam_settings', column: 'updated_by', note: 'who set the exam retake rules' },
   { table: 'completion_audits', column: 'ran_by', note: 'who ran a completion audit' },
   {
     table: 'certificate_audit_log',

@@ -25,8 +25,8 @@ import {
 } from '../src/repos/focus-extras'
 import { createCanvas, updateCanvas } from '../src/repos/canvas'
 import { createSource, updateSource } from '../src/repos/reading'
-import { createIfThenPlan, updateIfThenPlan } from '../src/repos/goals'
-import { createCommitment } from '../src/repos/commitments'
+import { createGoal, createIfThenPlan, updateGoal, updateIfThenPlan } from '../src/repos/goals'
+import { createCommitment, updateCommitment } from '../src/repos/commitments'
 import { createIdea, updateIdea } from '../src/repos/ideas'
 import { createPalace, updatePalace } from '../src/repos/memory'
 import { computeRecordNaturalKey } from '../src/sync'
@@ -107,6 +107,27 @@ const EDITABLE_KEY_TABLES: {
     },
   },
   {
+    table: 'goals',
+    edit: (db) => {
+      const row = createGoal({ wish: 'Original wish' }, { db })
+      const oldKey = storedKey(db, 'goals', row.id)
+      updateGoal(row.id, { wish: 'Rewritten wish' }, { db })
+      return { oldKey }
+    },
+  },
+  {
+    table: 'commitments',
+    edit: (db) => {
+      const row = createCommitment(
+        { title: 'Original pledge', metric: 'reviews', threshold: 3 },
+        { db },
+      )
+      const oldKey = storedKey(db, 'commitments', row.id)
+      updateCommitment(row.id, { title: 'Rewritten pledge' }, { db })
+      return { oldKey }
+    },
+  },
+  {
     table: 'ifthen_plans',
     edit: (db) => {
       const row = createIfThenPlan({ condition: 'When tired', action: 'Walk' } as never, { db })
@@ -170,27 +191,5 @@ describe('editing a natural-key field', () => {
     const row = createQuote({ text: 'Unchanged', author: 'Editor' }, { db })
     updateQuote(row.id, { favorite: true }, { db })
     expect(tombstones(db)).toHaveLength(0)
-  })
-})
-
-describe('known defects in computeRecordNaturalKey', () => {
-  // commitments is keyed on `pledge`, a column the table does not have (its text column is
-  // `title`) and on `created_at`, which it does not have either (it has `started_at`), so every
-  // row's key collapses to the same literal `pledge::created:` (both values empty) and two commitments
-  // always share it. Written as
-  // it.fails: it passes while the defect exists and starts failing the moment someone fixes it,
-  // which is the signal to move it into the wired list above. goals has the same shape (keyed on
-  // `title`, which goals does not have) and needs the same fix.
-  it.fails('gives two commitments different keys', () => {
-    const db = freshDb()
-    const first = createCommitment(
-      { title: 'First pledge', metric: 'reviews', threshold: 3 },
-      { db },
-    )
-    const second = createCommitment(
-      { title: 'Second pledge', metric: 'reviews', threshold: 3 },
-      { db },
-    )
-    expect(storedKey(db, 'commitments', first.id)).not.toBe(storedKey(db, 'commitments', second.id))
   })
 })

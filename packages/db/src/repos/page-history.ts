@@ -567,6 +567,8 @@ export function recordPageRestore(
     blocks: StoredBlock[]
     props: SnapshotPageProps
     now: number
+    /** Set for a block-scoped restore: the ids the user chose. Absent means the whole page. */
+    scope?: { blockIds: readonly string[] }
   },
 ): number {
   const rows = rowsOf(handle, input.pageId)
@@ -590,7 +592,11 @@ export function recordPageRestore(
       pageId: input.pageId,
       fromVersion: input.fromVersion,
       toVersion: version,
-      scopeJson: JSON.stringify(['body', 'title', 'icon', 'cover', 'properties']),
+      scopeJson: JSON.stringify(
+        input.scope
+          ? { blocks: input.scope.blockIds }
+          : ['body', 'title', 'icon', 'cover', 'properties'],
+      ),
       createdAt: input.now,
     })
     .run()
