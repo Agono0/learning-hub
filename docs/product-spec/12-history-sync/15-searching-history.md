@@ -121,7 +121,7 @@ A history nobody can search is a history nobody uses. These entries state what i
   - [ ] Restore from an entry produces a block-level restore.
 - **Test plan:** integration tests with move, delete and restore fixtures; a query inspection test.
 - **Sources:** none external.
-- **Baseline:** [ ] No block-level history view exists.
+- **Baseline:** [~] Block-scoped restore exists: `restoreSelectedBlocks` in `packages/core/src/history/block-restore.ts:45` replaces each selected block and every descendant it had in the chosen version, soft-deletes a current block that sat under a selected one, and touches nothing else. [ ] No view lists one block's history: neither `listStoredPageHistory` in `packages/db/src/repos/page-history.ts` nor the list rules in `packages/core/src/history/list-view.ts` take a block id, and no search index or filter exists over history at all.
 - **Arabic and RTL:** The side panel opens at the inline-end in both directions; diffs render per line with the line's own direction.
 
 ### HIS-214 History search performance
