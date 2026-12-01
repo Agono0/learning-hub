@@ -10,6 +10,7 @@ import { useParams } from 'next/navigation'
 import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
+import { MotionSurface } from '@/motion'
 import { EpubReader } from '@/ui/EpubReader'
 import { PdfReader } from '@/ui/PdfReader'
 
@@ -59,13 +60,15 @@ export default function ReadingSourcePage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-5xl flex-col p-4 md:p-6">
-      {title === null ? (
-        <p className="text-sm opacity-70">{t('l6.reader.loading')}</p>
-      ) : kind === 'pdf' ? (
-        <PdfReader documentId={documentId} title={title} />
-      ) : (
-        <EpubReader documentId={documentId} title={title} content={content} />
-      )}
+      <MotionSurface id="reading.reader" as="section" className="flex min-h-0 flex-col">
+        {title === null ? (
+          <p className="text-sm opacity-70">{t('l6.reader.loading')}</p>
+        ) : kind === 'pdf' ? (
+          <PdfReader documentId={documentId} title={title} />
+        ) : (
+          <EpubReader documentId={documentId} title={title} content={content} />
+        )}
+      </MotionSurface>
     </main>
   )
 }

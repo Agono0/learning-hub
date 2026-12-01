@@ -19,7 +19,7 @@ import { Button, Callout, PageHeader, Skeleton } from '@/ui'
 import { VectorInkPad, inkToSvg } from '@/ui/VectorInkPad'
 import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
-import { ClayIn } from '@/lib/motion'
+import { MotionSurface } from '@/motion'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 
 const LEGACY_KEY = 'lh.ink.page.v1'
@@ -214,7 +214,7 @@ export default function InkPage() {
   }
 
   return (
-    <ClayIn className="space-y-5">
+    <MotionSurface id="ink.canvas" as="section" className="space-y-5">
       <PageHeader
         icon={<PenLine className="h-6 w-6" aria-hidden />}
         title={t('l6.ink.title')}
@@ -249,6 +249,6 @@ export default function InkPage() {
       ) : (
         <Skeleton className="h-[420px] w-full rounded-2xl" />
       )}
-    </ClayIn>
+    </MotionSurface>
   )
 }
