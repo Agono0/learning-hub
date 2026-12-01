@@ -46,6 +46,8 @@ export type RefusalReason = 'cloze_structure' | 'refused_field' | 'empty_find' |
 export interface ReplaceCard {
   id: number
   content: unknown
+  /** The card's format, when the caller has it: the history records which format a version had. */
+  type?: string
 }
 
 export interface ReplaceMatch {

@@ -267,4 +267,5 @@ export * from './link-ambiguity'
 // ==== lane 11b / spec 10.99: find and replace across cards (append-only region) ==============
 export * from './card-replace'
 export * from './deck-daily-goal'
+export * from './card-versions'
 // ==== end lane 11b / spec 10.99 additions ===================================================

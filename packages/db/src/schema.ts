@@ -154,6 +154,26 @@ export const decks = table(
   (t) => [uniqueIndex('decks_name_idx').on(t.name)],
 )
 
+/**
+ * What a card used to say (spec 10.106 CVH-001): the content an edit replaced, its format, who
+ * changed it and why. Never scheduling state; deletes with the card.
+ */
+export const cardContentVersions = table(
+  'card_content_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    cardId: integer('card_id')
+      .notNull()
+      .references(() => cards.id, { onDelete: 'cascade' }),
+    author: text('author'),
+    content: text('content', { mode: 'json' }).notNull(),
+    format: text('format').notNull(),
+    source: text('source').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [index('card_content_versions_card_idx').on(t.cardId, t.createdAt)],
+)
+
 /** Reviewable cards with their full FSRS-6 memory state. */
 export const cards = table(
   'cards',

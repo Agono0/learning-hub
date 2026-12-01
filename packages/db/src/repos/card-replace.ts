@@ -32,17 +32,21 @@ interface PayloadEntry {
 export function cardsForReplace(
   where: { deckId?: number | null; limit?: number } = {},
   db: LearningHubDB = getDb(),
-): { id: number; content: unknown }[] {
+): { id: number; content: unknown; type: string }[] {
   const limit = Math.min(Math.max(where.limit ?? 500, 1), 2000)
   const rows = where.deckId
     ? db
-        .select({ id: cards.id, content: cards.content })
+        .select({ id: cards.id, content: cards.content, type: cards.type })
         .from(cards)
         .where(eq(cards.deckId, where.deckId))
         .limit(limit)
         .all()
-    : db.select({ id: cards.id, content: cards.content }).from(cards).limit(limit).all()
-  return rows.map((row) => ({ id: row.id, content: row.content }))
+    : db
+        .select({ id: cards.id, content: cards.content, type: cards.type })
+        .from(cards)
+        .limit(limit)
+        .all()
+  return rows.map((row) => ({ id: row.id, content: row.content, type: row.type }))
 }
 
 /**

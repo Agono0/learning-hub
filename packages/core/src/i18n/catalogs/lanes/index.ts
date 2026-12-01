@@ -29,6 +29,7 @@ import * as a15 from './a15-settings-a11y'
 import * as a15t from './a15-route-titles'
 import * as a6 from './a6-ambient-blocklist'
 import * as l11bg from './l11b-daily-goal'
+import * as l11bv from './l11b-card-versions'
 import * as l11bp from './l11b-deck-pause'
 import * as l11br from './l11b-card-replace'
 
@@ -58,6 +59,7 @@ export const LANE_FILES = {
   'a15-route-titles': a15t,
   'a6-ambient-blocklist': a6,
   'l11b-card-replace': l11br,
+  'l11b-card-versions': l11bv,
   'l11b-daily-goal': l11bg,
   'l11b-deck-pause': l11bp,
 } as const
