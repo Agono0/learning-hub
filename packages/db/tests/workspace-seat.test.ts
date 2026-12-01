@@ -7,7 +7,13 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { createPageWorkspace, initDb, principalLookup, type LearningHubDB } from '../src/index'
+import {
+  createPageWorkspace,
+  createWorkspace,
+  initDb,
+  principalLookup,
+  type LearningHubDB,
+} from '../src/index'
 import { ownerIdentity } from '../src/schema'
 
 let db: LearningHubDB
@@ -28,6 +34,24 @@ beforeAll(async () => {
 })
 
 describe('the creator has a seat in a workspace they just created', () => {
+  it('create-tenant: a non-owner creator is seated through the member row they were given', () => {
+    const creator = 'actor-creator-000000000000002'
+    const { workspaceId } = createWorkspace(
+      {
+        name: 'Study group',
+        slug: `study-${Math.random().toString(36).slice(2, 8)}`,
+        creatorId: creator,
+        creatorEmail: 'c@example.com',
+        creatorLanguage: 'en',
+      },
+      { db, now: NOW },
+    )
+    expect(principalLookup({ db }).actorOwnsOrBelongs(creator, workspaceId)).toBe(true)
+    expect(
+      principalLookup({ db }).actorOwnsOrBelongs('actor-stranger-00000000000003', workspaceId),
+    ).toBe(false)
+  })
+
   it('create: the install owner can use a page workspace right after creating it', () => {
     const ws = createPageWorkspace('Reading list', db)
     expect(principalLookup({ db }).actorOwnsOrBelongs(OWNER, ws.id)).toBe(true)
