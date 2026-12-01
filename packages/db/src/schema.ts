@@ -4216,6 +4216,9 @@ export const formSubmissions = table(
     values: text('values', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     status: text('status').$type<'new' | 'read' | 'archived'>().notNull().default('new'),
     submitterAccountId: text('submitter_account_id'),
+    // EMB-004 rule 2: a single-question embed answers one question and marks
+    // the response partial, so analytics can count it apart (rule 9).
+    partial: integer('partial').notNull().default(0),
     editedAt: text('edited_at'),
     editPrevious: text('edit_previous', { mode: 'json' }).$type<Record<string, unknown> | null>(),
     createdAt: text('created_at').notNull(),
@@ -4279,6 +4282,9 @@ export const formEmbeds = table('form_embeds', {
     .references(() => forms.id),
   mode: text('mode').$type<'restricted' | 'anyone'>().notNull().default('restricted'),
   allowedOrigins: text('allowed_origins', { mode: 'json' }).$type<string[]>().notNull(),
+  // EMB-004 rule 4: the owner may turn off the "open the full form" link a
+  // single-question embed offers after submission. On unless turned off.
+  singleQuestionFullLink: integer('single_question_full_link').notNull().default(1),
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),
 })

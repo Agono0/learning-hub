@@ -180,7 +180,14 @@ export async function dispatchFormSubmission(
   input: {
     formId: string
     workspaceId: string
-    submission: { id: string; createdAt: string; values: Record<string, unknown> }
+    submission: {
+      id: string
+      createdAt: string
+      values: Record<string, unknown>
+      /** EMB-004 rule 2: a single-question answer, marked so a rule that wants
+       * a whole response can tell the difference. */
+      partial?: boolean
+    }
   },
   o: DispatchOptions,
   db: LearningHubDB = getDb(),
@@ -195,6 +202,7 @@ export async function dispatchFormSubmission(
         formId: input.formId,
         responseId: input.submission.id,
         submittedAt: input.submission.createdAt,
+        ...(input.submission.partial ? { partial: true } : {}),
       },
     },
   }

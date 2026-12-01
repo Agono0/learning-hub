@@ -239,6 +239,7 @@ import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
 import { siteLanguagesMigration } from './467-site-languages'
 import { formEmbedsMigration } from './468-form-embeds'
+import { embedSingleQuestionMigration } from './469-embed-single-question'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -469,6 +470,7 @@ export const MIGRATIONS: readonly Migration[] = [
   sitePageLanguagesMigration,
   siteLanguagesMigration,
   formEmbedsMigration,
+  embedSingleQuestionMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
