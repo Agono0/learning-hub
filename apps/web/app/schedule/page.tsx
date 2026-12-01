@@ -24,7 +24,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, ChevronDown, ChevronRight, Clock } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { loadFeedCache, loadSubscriptions, type CalendarFeedCache } from '@/lib/calendar-feeds'
-import { Badge, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { Badge, EmptyState, LoadFailure, PageHeader, Skeleton } from '@/ui'
 import { cx } from '@/ui/cx'
 
 interface ScheduleBlock {
@@ -208,6 +208,17 @@ export default function SchedulePage() {
             </li>
           ))}
         </ul>
+      ) : scheduleQ.isError || tasksQ.isError ? (
+        // A week that failed to load is not a free week: the empty state below would
+        // tell someone their schedule is clear.
+        <LoadFailure
+          error={scheduleQ.error ?? tasksQ.error}
+          what="your schedule"
+          onRetry={() => {
+            void scheduleQ.refetch()
+            void tasksQ.refetch()
+          }}
+        />
       ) : days.every((d) => d.blocks.length === 0) && tray.length === 0 ? (
         <EmptyState
           icon={<CalendarDays className="size-8" aria-hidden />}

@@ -24,7 +24,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Badge, Button, Callout, EmptyState, Panel } from '@/ui'
+import { Badge, Button, Callout, EmptyState, LoadFailure, Panel } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
 
 export interface ForecastItem {
@@ -392,6 +392,14 @@ export function WorkloadStudio() {
                 </div>
               </div>
             </div>
+          ) : workloadQ.isError ? (
+            // Telling someone to import cards when the forecast request failed sends them
+            // looking for a problem in their own data.
+            <LoadFailure
+              error={workloadQ.error}
+              what="your workload forecast"
+              onRetry={() => void workloadQ.refetch()}
+            />
           ) : (
             <EmptyState title="No workload data available">
               {workloadQ.isLoading

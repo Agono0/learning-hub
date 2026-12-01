@@ -45,6 +45,28 @@ describe('a failed load is not an empty page', () => {
     expect(page).toContain('what="this review session"')
   })
 
+  it('the schedule does not read as a free week when the load failed', () => {
+    const page = read('../app/schedule/page.tsx')
+    expect(page).toContain('what="your schedule"')
+    expect(page.indexOf('scheduleQ.isError || tasksQ.isError')).toBeLessThan(
+      page.indexOf('Nothing scheduled yet'),
+    )
+  })
+
+  it('the inbox does not read as empty when the load failed', () => {
+    const page = read('../app/inbox/page.tsx')
+    expect(page).toContain('what="your inbox"')
+    expect(page.indexOf('items.isError')).toBeLessThan(page.indexOf('Nothing here'))
+  })
+
+  it('the workload studio does not tell someone to import cards when the forecast failed', () => {
+    const studio = read('../src/components/WorkloadStudio.tsx')
+    expect(studio).toContain('what="your workload forecast"')
+    expect(studio.indexOf('workloadQ.isError')).toBeLessThan(
+      studio.indexOf('No workload data available'),
+    )
+  })
+
   it('the metrics screen does not say "no tracked time yet" when the load failed', () => {
     const page = read('../app/metrics/page.tsx')
     expect(page).toContain('what="your metrics"')
