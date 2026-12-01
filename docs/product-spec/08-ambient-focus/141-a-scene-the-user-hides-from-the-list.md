@@ -141,3 +141,25 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Scenes come
 - **Sources:** our design.
 - **Baseline:** `[ ]` no hidden state exists for a scene at commit 37105ab.
 - **Arabic and RTL:** The sentence is translated.
+
+## AMB-14100 landable unit: the hidden flag (not built)
+
+Written on 2026-12-01 so whoever takes it needs no rediscovery. Audited against the code first: `SOUNDSCAPE_CATALOG` (`packages/core/src/focus-soundscape.ts` line 35) carries no hidden state, nothing named `scene_prefs` exists in `packages/db/src/schema.ts`, and there is no `apps/web/src/components/SoundscapeBar.tsx` on main - the list surface this entry edits lives on a peer lane's branch (spec 08.408). So the storage decision below can be made and tested now, while the control that flips it waits for that surface.
+
+**Proposed storage.** A `hidden` flag keyed by scene id, not a copy of the catalog and not a deletion.
+
+- Option A, a table: `scene_prefs` with `sceneId: text('scene_id').primaryKey()`, `hidden: integer('hidden', { mode: 'boolean' }).notNull().default(false)`, `updatedAt: text('updated_at')`. One row per scene the user has ever hidden or unhidden; a missing row means shown. Migration: `CREATE TABLE IF NOT EXISTS scene_prefs (...)`, additive and idempotent.
+- Option B, a device setting: an `ambient.scenes.hidden` array of scene ids in the settings registry, stored through `apps/web/src/lib/settings-store.ts` (localStorage today). No migration at all.
+
+**Why the flag must live outside the catalog.** Rule 1 says a hidden scene stays in the app's catalog and the app never deletes it, so the catalog is read-only input and the flag is per-user state. Rule 4 says the scene keeps its place in the order, so the list filters on the flag at render time and never rewrites the order. Rule 7 says hidden scenes are not counted in anything the user sees, so every count reads the filtered list, not the catalog.
+
+**Semantics to implement with it.**
+
+- Hiding is idempotent: hiding an already-hidden scene changes nothing and shows nothing (rule 6).
+- Unhiding restores the scene at its catalog position, not at the end (rule 4).
+- A session already running on a hidden scene keeps playing it; the audio path never consults the flag (AMB-14101 rules 1-3).
+- The flag is read once per list render; nothing else in the app may hide a scene on its own (rule 3).
+
+**Test plan.** Core unit: filtering a catalog by a hidden set keeps order and never mutates the catalog; counts exclude hidden scenes. Repo test (Option A): hide, read back, unhide, read back, and a missing row reads as shown. UI test waits for the list surface.
+
+**Why a migration rather than the setting.** Rules 1 and 4 point at the same store the scene order already uses, and Option A keeps the flag next to the order it filters. The counter-argument is real and cheap: today the app is single-device for this feature, so Option B ships the whole entry with no migration and no schema risk. If the lead picks Option B, nothing above changes except the storage paragraph, and a later sync slice can move the ids into `scene_prefs` without touching the render path.
