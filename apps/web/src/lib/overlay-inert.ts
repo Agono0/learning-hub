@@ -9,8 +9,9 @@
  * the dialog in the DOM.
  *
  * The previous state is recorded per element, so a node that was already inert when the overlay
- * opened is still inert after it closes, and a nested overlay's restore never clears the set its
- * parent applied.
+ * opened is still inert after it closes. Two overlays can mark the same sibling - they are siblings
+ * in the DOM here, not nested - so each element is reference counted: it is only un-inerted when the
+ * last overlay that marked it restores, in whatever order the overlays close.
  */
 export interface InertTarget {
   parentElement: InertTarget | null
@@ -20,23 +21,46 @@ export interface InertTarget {
   removeAttribute(name: string): void
 }
 
+interface InertRecord {
+  /** How many open overlays currently need this element inert. */
+  count: number
+  /** Whether the element was already inert before the first of them marked it. */
+  wasInert: boolean
+}
+
+const marked = new Map<InertTarget, InertRecord>()
+
 export function inertBackground(node: InertTarget, body: InertTarget): () => void {
-  const touched: Array<{ element: InertTarget; wasInert: boolean }> = []
+  const touched: InertTarget[] = []
   let current: InertTarget | null = node
   while (current && current !== body) {
     const parent: InertTarget | null = current.parentElement
     if (!parent) break
     for (const sibling of Array.from(parent.children as ArrayLike<InertTarget>)) {
       if (sibling === current) continue
-      const wasInert = sibling.hasAttribute('inert')
-      touched.push({ element: sibling, wasInert })
-      if (!wasInert) sibling.setAttribute('inert', '')
+      const existing = marked.get(sibling)
+      if (existing) {
+        existing.count += 1
+      } else {
+        const wasInert = sibling.hasAttribute('inert')
+        marked.set(sibling, { count: 1, wasInert })
+        if (!wasInert) sibling.setAttribute('inert', '')
+      }
+      touched.push(sibling)
     }
     current = parent
   }
+  let restored = false
   return () => {
-    for (const { element, wasInert } of touched) {
-      if (!wasInert) element.removeAttribute('inert')
+    if (restored) return
+    restored = true
+    for (const element of touched) {
+      const record = marked.get(element)
+      if (!record) continue
+      record.count -= 1
+      if (record.count > 0) continue
+      marked.delete(element)
+      if (!record.wasInert) element.removeAttribute('inert')
     }
   }
 }

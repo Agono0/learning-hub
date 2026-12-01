@@ -2,9 +2,9 @@
  * Spec 16.76 UIC-001 gap 4: while a dialog is open the background is unreachable to assistive
  * technology, not only to the Tab key. The modal is not portaled, so the background is the siblings
  * along its ancestor chain; these tests pin that walk, the exact restore, and the two cases that
- * break in real overlays - a sibling that was already inert, and a nested overlay.
+ * break in real overlays - a sibling that was already inert, and two overlays open at once.
  */
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { inertBackground, type InertTarget } from '@/lib/overlay-inert'
 
 function node(name: string) {
@@ -27,6 +27,10 @@ function parent(child: ReturnType<typeof node>, ...siblings: Array<ReturnType<ty
     p.children.push(c)
   }
   return p
+}
+
+function state(nodes: Array<ReturnType<typeof node>>) {
+  return nodes.map((n) => `${n.name}:${n.hasAttribute('inert') ? 'inert' : 'live'}`).join(' ')
 }
 
 describe('inertBackground', () => {
@@ -85,5 +89,82 @@ describe('inertBackground', () => {
     expect(aside.hasAttribute('inert')).toBe(true)
     restoreOuter()
     expect(aside.hasAttribute('inert')).toBe(false)
+  })
+
+  // Two modals are DOM siblings here, not nested, so opening the second marks the first inert:
+  // the inner one wins. The regression is the restore - closing one must leave the other's set
+  // exactly as it was.
+  it('leaves the outer set untouched when a second overlay opens and closes', () => {
+    const content = node('content')
+    const outerDialog = node('outer-dialog')
+    const innerDialog = node('inner-dialog')
+    const section = parent(content, outerDialog, innerDialog)
+    const body = node('body')
+    section.parentElement = body
+    const header = node('header')
+    body.children.push(section, header)
+    const all = [content, outerDialog, innerDialog, section, header]
+
+    const restoreOuter = inertBackground(outerDialog, body)
+    const afterOuterOpened = state(all)
+    expect(afterOuterOpened).toBe('content:inert outer-dialog:live inner-dialog:inert parent:live header:inert')
+
+    const restoreInner = inertBackground(innerDialog, body)
+    expect(state(all)).toBe('content:inert outer-dialog:inert inner-dialog:inert parent:live header:inert')
+    restoreInner()
+
+    expect(state(all)).toBe(afterOuterOpened)
+    // The outer dialog is reachable again, which is the point of restoring at all.
+    expect(outerDialog.hasAttribute('inert')).toBe(false)
+    restoreOuter()
+    expect(state(all)).toBe('content:live outer-dialog:live inner-dialog:live parent:live header:live')
+  })
+
+  it('keeps what the inner overlay still needs when the outer closes first', () => {
+    const content = node('content')
+    const outerDialog = node('outer-dialog')
+    const innerDialog = node('inner-dialog')
+    const section = parent(content, outerDialog, innerDialog)
+    const body = node('body')
+    section.parentElement = body
+    const header = node('header')
+    body.children.push(section, header)
+    const all = [content, outerDialog, innerDialog, section, header]
+
+    const restoreOuter = inertBackground(outerDialog, body)
+    const restoreInner = inertBackground(innerDialog, body)
+    restoreOuter()
+
+    // Out of order. The shared background is still the inner overlay's, so it stays inert, and the
+    // inertness the inner put on the outer dialog is still needed too. The inner dialog itself goes
+    // live again, which is right: the outer's restore released what the outer had put on it, and the
+    // inner one is the dialog on top.
+    expect(state(all)).toBe('content:inert outer-dialog:inert inner-dialog:live parent:live header:inert')
+    restoreInner()
+    expect(state(all)).toBe('content:live outer-dialog:live inner-dialog:live parent:live header:live')
+  })
+
+  // A restore can run twice (StrictMode, a keyed remount, a cleanup that runs again). The second
+  // call must not decrement another open overlay's hold on the same element.
+  it('does not release a second time when its restore is called twice', () => {
+    const content = node('content')
+    const outerDialog = node('outer-dialog')
+    const innerDialog = node('inner-dialog')
+    const section = parent(content, outerDialog, innerDialog)
+    const body = node('body')
+    section.parentElement = body
+    body.children.push(section)
+
+    const restoreOuter = inertBackground(outerDialog, body)
+    const restoreInner = inertBackground(innerDialog, body)
+    restoreOuter()
+    restoreOuter()
+
+    // The inner overlay still needs the shared background inert.
+    expect(content.hasAttribute('inert')).toBe(true)
+    restoreInner()
+    expect(content.hasAttribute('inert')).toBe(false)
+    expect(outerDialog.hasAttribute('inert')).toBe(false)
+    expect(innerDialog.hasAttribute('inert')).toBe(false)
   })
 })
