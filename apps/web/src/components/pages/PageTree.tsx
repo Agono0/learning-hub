@@ -22,6 +22,8 @@ export function PageTree({
   onRename,
   onTrash,
   onCopyLink,
+  pinnedIds,
+  onTogglePin,
 }: {
   pages: Page[]
   workspaceId: string
@@ -35,6 +37,9 @@ export function PageTree({
   /** Delete and the context menu. The host confirms and trashes. */
   onTrash?: (id: string) => void
   onCopyLink?: (id: string) => void
+  /** Favorites: the ids the person pinned, and the menu action that adds or removes one. */
+  pinnedIds?: ReadonlySet<string>
+  onTogglePin?: (id: string, pinned: boolean) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useMemo(() => createTranslator(locale), [locale])
@@ -261,6 +266,18 @@ export function PageTree({
                     }
                   }}
                 >
+                  {onTogglePin && (
+                    <button
+                      role="menuitem"
+                      className="block min-h-11 w-full px-3 text-start"
+                      onClick={() => {
+                        setMenu(null)
+                        onTogglePin(row.page.id, pinnedIds?.has(row.page.id) ?? false)
+                      }}
+                    >
+                      {t(pinnedIds?.has(row.page.id) ? 'pagesWs.fav.unpin' : 'pagesWs.fav.pin')}
+                    </button>
+                  )}
                   {onRename && (
                     <button
                       role="menuitem"
