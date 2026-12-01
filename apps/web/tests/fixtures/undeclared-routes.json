@@ -787,7 +787,16 @@
     "api/world/state",
     "api/world/verify/focus",
     "api/world/verify/review",
-    "api/zpd"
+    "api/zpd",
+    "api/zpd",
+    "api/sites",
+    "api/sites/[id]",
+    "api/sites/[id]/pages",
+    "api/sites/[id]/pages/[pageId]/verify",
+    "api/sites/[id]/publish",
+    "api/sites/[id]/rotate",
+    "api/sites/[id]/unpublish",
+    "api/workspace/members/[id]"
   ],
   "pending": []
 }
