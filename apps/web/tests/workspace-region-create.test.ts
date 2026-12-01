@@ -7,6 +7,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-region-create-')), 't.db')
 
@@ -32,7 +39,7 @@ beforeAll(async () => {
 describe('POST /api/workspaces with a region', () => {
   it('stores the picked region and reads it back', async () => {
     const res = await H.workspaces.POST(
-      new Request(
+      Req(
         'http://localhost/api/workspaces',
         post({ action: 'create', name: 'EU space', region: 'eu' }),
       ),
@@ -41,24 +48,21 @@ describe('POST /api/workspaces with a region', () => {
     expect(res.status).toBe(200)
     expect(body.workspace.region).toBe('eu')
     const read = await H.region.GET(
-      new Request(`http://localhost/api/workspace/region?workspaceId=${body.workspace.id}`),
+      Req(`http://localhost/api/workspace/region?workspaceId=${body.workspace.id}`),
     )
     expect((await read.json()).region).toBe('eu')
   })
 
   it('takes the default when nobody chose', async () => {
     const res = await H.workspaces.POST(
-      new Request(
-        'http://localhost/api/workspaces',
-        post({ action: 'create', name: 'Default space' }),
-      ),
+      Req('http://localhost/api/workspaces', post({ action: 'create', name: 'Default space' })),
     )
     expect((await res.json()).workspace.region).toBe('us')
   })
 
   it('refuses a region that is not one of the three', async () => {
     const res = await H.workspaces.POST(
-      new Request(
+      Req(
         'http://localhost/api/workspaces',
         post({ action: 'create', name: 'Odd space', region: 'asia' }),
       ),

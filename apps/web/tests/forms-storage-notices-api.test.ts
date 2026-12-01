@@ -7,6 +7,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-forms-4-')), 'forms.db')
 
@@ -48,7 +55,7 @@ const properties = [
 async function publishedForm(settings: Record<string, unknown> = {}) {
   const form = await readJson(
     await H.forms.POST(
-      new Request(
+      Req(
         url('/api/forms'),
         json('POST', {
           databaseId: 'db-4',
@@ -61,26 +68,19 @@ async function publishedForm(settings: Record<string, unknown> = {}) {
     ),
   )
   if (Object.keys(settings).length > 0) {
-    const res = await H.formId.PATCH(
-      new Request(url(`/api/forms/${form.id}`), json('PATCH', { settings })),
-    )
+    const res = await H.formId.PATCH(Req(url(`/api/forms/${form.id}`), json('PATCH', { settings })))
     expect(res.status).toBe(200)
   }
   const add = async (propertyId: string, propertyType: string, label: string) =>
     readJson(
       await H.fields.POST(
-        new Request(
-          url(`/api/forms/${form.id}/fields`),
-          json('POST', { propertyId, propertyType, label }),
-        ),
+        Req(url(`/api/forms/${form.id}/fields`), json('POST', { propertyId, propertyType, label })),
       ),
     )
   const f1 = await add('p1', 'text', 'Name')
   await add('p2', 'select', 'Colour')
   const pub = await readJson(
-    await H.publish.POST(
-      new Request(url(`/api/forms/${form.id}/publish`), json('POST', { actorId: 'u' })),
-    ),
+    await H.publish.POST(Req(url(`/api/forms/${form.id}/publish`), json('POST', { actorId: 'u' }))),
   )
   return { formId: form.id as string, publicId: pub.publicId as string, fieldId: f1.id as string }
 }
@@ -88,7 +88,7 @@ async function publishedForm(settings: Record<string, unknown> = {}) {
 const png = (n: number) => [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...new Array(n).fill(n)]
 const send = (publicId: string, bytes: number[], name = 'a.png') =>
   H.upload.POST(
-    new Request(
+    Req(
       url(`/api/f/${publicId}/upload`),
       json('POST', {
         filename: name,
@@ -101,7 +101,7 @@ const send = (publicId: string, bytes: number[], name = 'a.png') =>
 describe('public form page data', () => {
   it('sends choice options (id and label only) and the upload limits, never the cap', async () => {
     const { publicId } = await publishedForm({ uploads: { maxFiles: 2, dailyBytes: 5000 } })
-    const body = await readJson(await H.pub.GET(new Request(url(`/api/f/${publicId}`))))
+    const body = await readJson(await H.pub.GET(Req(url(`/api/f/${publicId}`))))
     const select = body.fields.find((f: any) => f.type === 'select')
     expect(select.options).toEqual([{ id: 'o1', label: 'Red' }])
     expect(body.fields.find((f: any) => f.type === 'text').options).toEqual([])
@@ -112,7 +112,7 @@ describe('public form page data', () => {
   })
   it('sends uploads: null when the form takes no files', async () => {
     const { publicId } = await publishedForm()
-    const body = await readJson(await H.pub.GET(new Request(url(`/api/f/${publicId}`))))
+    const body = await readJson(await H.pub.GET(Req(url(`/api/f/${publicId}`))))
     expect(body.uploads).toBeNull()
   })
 })
@@ -121,7 +121,7 @@ describe('upload settings guard', () => {
   it('refuses a malformed or over-ceiling upload setting and accepts null', async () => {
     const { formId } = await publishedForm()
     const patch = (settings: unknown) =>
-      H.formId.PATCH(new Request(url(`/api/forms/${formId}`), json('PATCH', { settings })))
+      H.formId.PATCH(Req(url(`/api/forms/${formId}`), json('PATCH', { settings })))
     expect((await patch({ uploads: { maxFiles: 'many' } })).status).toBe(400)
     expect((await patch({ uploads: { dailyBytes: 10 ** 12 } })).status).toBe(400)
     expect((await patch({ uploads: { surprise: true } })).status).toBe(400)
@@ -141,13 +141,13 @@ describe('daily storage cap (FFM-006 rule 10)', () => {
     const text = JSON.stringify(await readJson(over))
     // The submitter learns nothing about the cap or its size.
     expect(text).not.toMatch(/40|cap|bytes/i)
-    const abuse = await readJson(await H.abuse.GET(new Request(url(`/api/forms/${formId}/abuse`))))
+    const abuse = await readJson(await H.abuse.GET(Req(url(`/api/forms/${formId}/abuse`))))
     expect(abuse.storage).toMatchObject({ enabled: true, usedBytes: 40, capBytes: 40 })
     expect(abuse.counts.some((c: any) => c.kind === 'storage_cap' && c.count === 1)).toBe(true)
   })
   it('reports no storage for a form without uploads', async () => {
     const { formId } = await publishedForm()
-    const abuse = await readJson(await H.abuse.GET(new Request(url(`/api/forms/${formId}/abuse`))))
+    const abuse = await readJson(await H.abuse.GET(Req(url(`/api/forms/${formId}/abuse`))))
     expect(abuse.storage.enabled).toBe(false)
     expect(abuse.storage.usedBytes).toBe(0)
   })
@@ -160,14 +160,14 @@ describe('owner notice feed (FRS-003)', () => {
     })
     const before = new Date(Date.now() - 1000).toISOString()
     const sub = await H.submit.POST(
-      new Request(
+      Req(
         url(`/api/f/${publicId}/submit`),
         json('POST', { answers: { [fieldId]: 'secret-answer' } }),
       ),
     )
     expect(sub.status).toBe(201)
     const res = await H.notices.GET(
-      new Request(url(`/api/forms/notices?since=${encodeURIComponent(before)}&workspaceId=ws-4`)),
+      Req(url(`/api/forms/notices?since=${encodeURIComponent(before)}&workspaceId=ws-4`)),
     )
     const body = await readJson(res)
     const group = body.groups.find((g: any) => g.formId === formId)
@@ -177,7 +177,7 @@ describe('owner notice feed (FRS-003)', () => {
     expect(JSON.stringify(body)).not.toContain('secret-answer')
     const later = await readJson(
       await H.notices.GET(
-        new Request(
+        Req(
           url(
             `/api/forms/notices?since=${encodeURIComponent(new Date(Date.now() + 5000).toISOString())}`,
           ),
@@ -187,6 +187,6 @@ describe('owner notice feed (FRS-003)', () => {
     expect(later.groups).toEqual([])
   })
   it('refuses a missing or invalid since', async () => {
-    expect((await H.notices.GET(new Request(url('/api/forms/notices')))).status).toBe(400)
+    expect((await H.notices.GET(Req(url('/api/forms/notices')))).status).toBe(400)
   })
 })

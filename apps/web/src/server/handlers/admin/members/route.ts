@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { listMembers } from '@learning-hub/db'
 import { compareMembers, paginateMembers } from '@learning-hub/core/workspace'
 import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -16,6 +17,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { workspaceId, cursor, limit } = readQuery(req, querySchema)
   const members = listMembers(workspaceId).sort(compareMembers)
   const page = paginateMembers(members, { cursor, limit })

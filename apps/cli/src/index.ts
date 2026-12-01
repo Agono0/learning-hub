@@ -21,6 +21,7 @@ import { getPluginContributions, loadPlugins } from '@learning-hub/core'
 import { helpLine, type RegisteredCommand } from './commands/registry'
 import { panel } from './commands/ui'
 import { captureCommands } from './commands/capture'
+import { authCommands } from './commands/auth'
 import { focusCommands } from './commands/focus-pomodoro'
 import { exposureCommands } from './commands/exposure'
 import { goalsCommands } from './commands/goals'
@@ -102,6 +103,7 @@ const [cmd, ...args] = scriptArgs
 
 const builtinCommands: RegisteredCommand[] = [
   ...captureCommands,
+  ...authCommands,
   ...todayStatsCommands,
   ...reviewCommands,
   ...focusCommands,
