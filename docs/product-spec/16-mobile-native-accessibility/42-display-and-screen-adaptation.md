@@ -25,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Five devices checked.
 - **Test plan:** emulator test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the arithmetic is now owned by `packages/core/src/display/safe-area.ts` (verified by running, 5 cases in `packages/core/tests/safe-area.test.ts`): `contentPadding` pads by the insets and drops the bar padding in full screen while keeping the sides, `BACKGROUND_EXTENDS` records that backgrounds cover the bars, `landscapeCutoutSide` finds the side a cutout is on, `avoidHinge` pushes content clear of a foldable hinge instead of padding one edge, and `showsExitAffordance` is true whenever full screen hides the bars. Still open: no screen uses the environment insets through this, and the five device screenshot check is manual.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DSP-002 Dynamic type and text scaling on native
