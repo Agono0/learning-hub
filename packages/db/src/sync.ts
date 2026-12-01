@@ -54,12 +54,27 @@ export interface MergeOptions {
   onConflict?: (conflict: MergeConflict) => void
 }
 
+/**
+ * One table's merge breakdown (HIS-049): rows received as inserts and updates, tombstones
+ * applied, conflicts recorded and how long the table took. Counts and timing only.
+ */
+export interface MergeTableStat {
+  table: string
+  inserted: number
+  updated: number
+  tombstoned: number
+  conflicts: number
+  durationMs: number
+}
+
 export interface MergeResult {
   tablesProcessed: number
   inserted: number
   updated: number
   tombstoned: number
   rescheduledCards: number
+  /** Per-table breakdown in merge order; only tables with activity appear. */
+  tables: MergeTableStat[]
 }
 
 const APPEND_ONLY_TABLES = new Set([
@@ -673,6 +688,21 @@ export async function mergeBackup(
         c !== 'updated_at' &&
         normalizeBackupValue(a[c] as never) !== normalizeBackupValue(b[c] as never),
     )
+  // Per-table breakdown for sync diagnostics (HIS-049). The merge loop is fully synchronous
+  // inside one transaction, so a table's duration is the gap between its start and the next
+  // table's start. Counts are attributed through bump() and noteConflict().
+  const statsByTable = new Map<string, MergeTableStat>()
+  const statFor = (table: string): MergeTableStat => {
+    let s = statsByTable.get(table)
+    if (!s) {
+      s = { table, inserted: 0, updated: 0, tombstoned: 0, conflicts: 0, durationMs: 0 }
+      statsByTable.set(table, s)
+    }
+    return s
+  }
+  const tableStarts: { table: string; at: number }[] = []
+  let activeTable: string | null = null
+
   const noteConflict = (
     table: string,
     cols: readonly string[],
@@ -680,9 +710,12 @@ export async function mergeBackup(
     local: Record<string, unknown>,
     incomingWins: boolean,
   ): void => {
-    if (!options.onConflict) return
     const columns = differingColumns(cols, incoming, local)
     if (columns.length === 0) return
+    // Counted even without an onConflict callback: the per-table breakdown (HIS-049)
+    // reports every settled conflict, not only the ones a listener asked for.
+    statFor(table).conflicts += 1
+    if (!options.onConflict) return
     options.onConflict({
       table,
       winner: incomingWins ? 'incoming' : 'local',
@@ -720,6 +753,14 @@ export async function mergeBackup(
     let tombstoned = 0
     let tablesProcessed = 0
 
+    /** Increment an aggregate counter and attribute it to the table being merged. */
+    const bump = (field: 'inserted' | 'updated' | 'tombstoned'): void => {
+      if (field === 'inserted') inserted = inserted + 1
+      else if (field === 'updated') updated = updated + 1
+      else tombstoned = tombstoned + 1
+      if (activeTable) statFor(activeTable)[field] += 1
+    }
+
     // 1a. Union-merge sync_tombstones first
     const tombstoneMap = new Map<string, string>() // `${table}::${recordKey}` -> deletedAt
     if (presentSet.has('sync_tombstones')) {
@@ -752,6 +793,8 @@ export async function mergeBackup(
 
     for (const table of order) {
       if (SKIP_TABLES.has(table) || table === 'sync_tombstones') continue
+      activeTable = table
+      tableStarts.push({ table, at: Date.now() })
       const incomingRows = incomingTables[table]
       const hasIncoming = Boolean(incomingRows && incomingRows.length > 0)
 
@@ -772,7 +815,7 @@ export async function mergeBackup(
               const deletedAt = tombstoneMap.get(`${table}::${nk}`)
               if (deletedAt && deletedAt > (rowTimestamp(lr) || '0')) {
                 delStmt.run(Number(lr['id']))
-                tombstoned += 1
+                bump('tombstoned')
               }
             }
           }
@@ -814,7 +857,7 @@ export async function mergeBackup(
           )
           const fresh: Record<string, unknown> = { ...inc, ...aiSettingsOverlay(undefined) }
           insertStmt.run(...columns.map((c) => normalizeBackupValue(fresh[c] as never)))
-          inserted += 1
+          bump('inserted')
         } else if (str(inc['updated_at']) > str(local['updated_at'])) {
           noteConflict(table, columns, inc, local, true)
           // Snapshot AI key/headers are ignored; a local key pins its endpoint (see aiSettingsOverlay).
@@ -833,7 +876,7 @@ export async function mergeBackup(
               ...updateCols.map((c) => normalizeBackupValue(merged[c] as never)),
               local['id'] as string,
             )
-          updated += 1
+          bump('updated')
         } else {
           noteConflict(table, columns, inc, local, false)
         }
@@ -854,7 +897,7 @@ export async function mergeBackup(
                VALUES (${nonId.map(() => '?').join(', ')})`,
             )
             .run(...nonId.map((c) => normalizeBackupValue(inc[c] as never)))
-          inserted += 1
+          bump('inserted')
         } else {
           const best = Math.max(Number(local['best'] ?? 0), Number(inc['best'] ?? 0))
           const incNewer =
@@ -877,7 +920,7 @@ export async function mergeBackup(
                 str(winner['updated_at']) || new Date().toISOString(),
                 Number(local['id']),
               )
-            updated += 1
+            bump('updated')
           }
         }
         continue
@@ -899,7 +942,7 @@ export async function mergeBackup(
                  VALUES (${nonId.map(() => '?').join(', ')})`,
               )
               .run(...nonId.map((c) => normalizeBackupValue(inc[c] as never)))
-            inserted += 1
+            bump('inserted')
             continue
           }
           const merged = mergeStudyDay(
@@ -913,7 +956,7 @@ export async function mergeBackup(
               `UPDATE "study_days" SET ${changed.map((c) => `"${c}" = ?`).join(', ')} WHERE day = ?`,
             )
             .run(...changed.map((c) => normalizeBackupValue(merged[c] as never)), day)
-          updated += 1
+          bump('updated')
         }
         continue
       }
@@ -988,7 +1031,7 @@ export async function mergeBackup(
             delStmt.run(Number(lr['id']))
             localById.delete(Number(lr['id']))
             localByNaturalKey.delete(nk)
-            tombstoned += 1
+            bump('tombstoned')
           }
         }
       }
@@ -1060,7 +1103,7 @@ export async function mergeBackup(
         if (!APPEND_ONLY_TABLES.has(table) && nk) {
           const deletedAt = tombstoneMap.get(`${table}::${nk}`)
           if (deletedAt && deletedAt >= (rowTimestamp(remapped) || '0')) {
-            tombstoned += 1
+            bump('tombstoned')
             continue
           }
         }
@@ -1143,7 +1186,7 @@ export async function mergeBackup(
             if (typeof remapped['card_id'] === 'number') {
               touchedCardIds.add(remapped['card_id'])
             }
-            inserted += 1
+            bump('inserted')
           } else {
             const incId = typeof remapped['id'] === 'number' ? remapped['id'] : null
             if (incId !== null && !localById.has(incId)) {
@@ -1166,7 +1209,7 @@ export async function mergeBackup(
             if (table === 'revlog_undos' && typeof remapped['card_id'] === 'number') {
               touchedCardIds.add(remapped['card_id'])
             }
-            inserted += 1
+            bump('inserted')
           }
           continue
         }
@@ -1197,7 +1240,7 @@ export async function mergeBackup(
             )
             .run(...updateCols.map((c) => normalizeBackupValue(merged[c] as never)), cardId)
           Object.assign(matchedLocal, merged)
-          updated += 1
+          bump('updated')
           continue
         }
 
@@ -1215,7 +1258,7 @@ export async function mergeBackup(
               )
               .run(...updateCols.map((c) => normalizeBackupValue(remapped[c] as never)), palaceId)
             Object.assign(matchedLocal, { ...remapped, palace_id: palaceId })
-            updated += 1
+            bump('updated')
           }
           continue
         }
@@ -1231,7 +1274,7 @@ export async function mergeBackup(
               )
               .run(...updateCols.map((c) => normalizeBackupValue(remapped[c] as never)), factId)
             Object.assign(matchedLocal, { ...remapped, fact_id: factId })
-            updated += 1
+            bump('updated')
           }
           continue
         }
@@ -1252,7 +1295,7 @@ export async function mergeBackup(
                 localId,
               )
               Object.assign(matchedLocal, merged)
-              updated += 1
+              bump('updated')
             }
             continue
           }
@@ -1279,7 +1322,7 @@ export async function mergeBackup(
                 localId,
               )
               Object.assign(matchedLocal, merged)
-              updated += 1
+              bump('updated')
             }
             continue
           }
@@ -1293,7 +1336,7 @@ export async function mergeBackup(
               localId,
             )
             Object.assign(matchedLocal, { ...remapped, id: localId })
-            updated += 1
+            bump('updated')
           }
           continue
         }
@@ -1307,7 +1350,7 @@ export async function mergeBackup(
             localRows.push(remapped)
             if (nk) localByNaturalKey.set(nk, remapped)
             if (typeof rawInc['id'] === 'number') idMap.set(rawInc['id'], desiredId)
-            inserted += 1
+            bump('inserted')
           } else if (insertAutoId) {
             const info = insertAutoId.run(
               ...nonIdCols.map((c) => normalizeBackupValue(remapped[c] as never)),
@@ -1318,7 +1361,7 @@ export async function mergeBackup(
             localRows.push(created)
             if (nk) localByNaturalKey.set(nk, created)
             if (typeof rawInc['id'] === 'number') idMap.set(rawInc['id'], newId)
-            inserted += 1
+            bump('inserted')
           }
         } else {
           // Composite PK or text PK table
@@ -1329,7 +1372,7 @@ export async function mergeBackup(
           const res = insertOrIgnore.run(
             ...columns.map((c) => normalizeBackupValue(remapped[c] as never)),
           )
-          if (res.changes > 0) inserted += 1
+          if (res.changes > 0) bump('inserted')
         }
       }
     }
@@ -1398,7 +1441,16 @@ export async function mergeBackup(
       }
     }
 
-    return { tablesProcessed, inserted, updated, tombstoned, cardsToReplay }
+    const mergeEnd = Date.now()
+    for (let i = 0; i < tableStarts.length; i++) {
+      const stat = statsByTable.get(tableStarts[i]!.table)
+      if (!stat) continue
+      const next = tableStarts[i + 1]
+      stat.durationMs = Math.max(0, (next ? next.at : mergeEnd) - tableStarts[i]!.at)
+    }
+    const tableStats = order.filter((t) => statsByTable.has(t)).map((t) => statsByTable.get(t)!)
+
+    return { tablesProcessed, inserted, updated, tombstoned, cardsToReplay, tableStats }
   })()
 
   // Step 2: Async FSRS-6 history replay outside SQLite transaction (Hard Rule #6)
@@ -1448,6 +1500,7 @@ export async function mergeBackup(
     updated: syncOutcome.updated,
     tombstoned: syncOutcome.tombstoned,
     rescheduledCards,
+    tables: syncOutcome.tableStats,
   }
 }
 

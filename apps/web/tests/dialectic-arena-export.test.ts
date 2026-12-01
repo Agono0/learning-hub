@@ -9,6 +9,9 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+const authed = (url: string, init?: RequestInit) =>
+  new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init?.headers ?? {}) } })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-debate-export-test-')), 'debates.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -54,7 +57,7 @@ beforeAll(async () => {
 })
 
 async function get(id: number | string): Promise<Response> {
-  return M.exportRoute.GET(new Request(`http://localhost/api/dialectic/arena/export?id=${id}`))
+  return M.exportRoute.GET(authed(`http://localhost/api/dialectic/arena/export?id=${id}`))
 }
 
 describe('GET /api/dialectic/arena/export (DIA-708)', () => {

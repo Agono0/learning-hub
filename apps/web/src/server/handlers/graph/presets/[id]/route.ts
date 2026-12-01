@@ -10,6 +10,7 @@ import { deleteGraphPreset, getGraphPreset, updateGraphPreset } from '@learning-
 import { readJson, withRoute } from '@/lib/api'
 import { routeId, type IdContext } from '../../../pages/_collab'
 import { GRAPH_ACTOR_ID, mapProblem, pageScope } from '../../_shared'
+import { requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z
   .object({
@@ -24,6 +25,7 @@ const bodySchema = z
   .strict()
 
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   pageScope(req) // validates the workspace scope like the sibling routes
   const id = await routeId(ctx)
   const body = await readJson(req, bodySchema)
@@ -36,6 +38,7 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   pageScope(req)
   const id = await routeId(ctx)
   try {

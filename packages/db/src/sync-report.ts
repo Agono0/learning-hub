@@ -7,7 +7,7 @@
  */
 import { randomUUID } from 'node:crypto'
 import { getRawDb, type RawSqliteHandle } from './index'
-import { mergeBackup, type MergeConflict, type MergeResult } from './sync'
+import { mergeBackup, type MergeConflict, type MergeResult, type MergeTableStat } from './sync'
 
 export type MergeReportSource = 'restore-merge' | 'cloud-pull' | 'cloud-sync'
 
@@ -22,6 +22,8 @@ export interface MergeReport {
   tombstoned: number
   rescheduledCards: number
   error: string | null
+  /** Per-table breakdown of the merge (HIS-049); null on rows from before migration 217. */
+  details: MergeTableStat[] | null
 }
 
 /** Newest rows kept; older ones are pruned on every write. */
@@ -40,6 +42,7 @@ interface ReportRow {
   tombstoned: number
   rescheduled_cards: number
   error: string | null
+  details: string | null
 }
 
 function toReport(r: ReportRow): MergeReport {
@@ -54,6 +57,21 @@ function toReport(r: ReportRow): MergeReport {
     tombstoned: r.tombstoned,
     rescheduledCards: r.rescheduled_cards,
     error: r.error,
+    details: parseDetails(r.details),
+  }
+}
+
+function parseDetails(raw: string | null): MergeTableStat[] | null {
+  if (!raw) return null
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return null
+    return parsed.filter(
+      (s): s is MergeTableStat =>
+        typeof s === 'object' && s !== null && typeof (s as { table?: unknown }).table === 'string',
+    )
+  } catch {
+    return null
   }
 }
 
@@ -74,8 +92,8 @@ export function recordMergeReport(
   raw
     .prepare(
       `INSERT INTO "sync_merge_reports"
-       ("id","at","source","ok","tables_processed","inserted","updated","tombstoned","rescheduled_cards","error")
-       VALUES (?,?,?,?,?,?,?,?,?,?)`,
+       ("id","at","source","ok","tables_processed","inserted","updated","tombstoned","rescheduled_cards","error","details")
+       VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
     )
     .run(
       id,
@@ -88,6 +106,7 @@ export function recordMergeReport(
       r?.tombstoned ?? 0,
       r?.rescheduledCards ?? 0,
       error,
+      r ? JSON.stringify(r.tables) : null,
     )
   raw
     .prepare(
@@ -106,6 +125,7 @@ export function recordMergeReport(
     tombstoned: r?.tombstoned ?? 0,
     rescheduledCards: r?.rescheduledCards ?? 0,
     error,
+    details: r?.tables ?? null,
   }
 }
 

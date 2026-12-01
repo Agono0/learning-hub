@@ -1,3 +1,11 @@
+import {
+  createVerifiedSession,
+  getOwnerActorId,
+  initDb,
+  issuePairing,
+  redeemPairing,
+} from '@learning-hub/db'
+
 export interface ApiRequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   path?: string
@@ -5,6 +13,49 @@ export interface ApiRequestOptions {
   params?: Record<string, string>
   query?: Record<string, string | number>
   headers?: Record<string, string>
+  /**
+   * Send the request with no credentials, to assert a route refuses an anonymous caller.
+   * Default is authenticated as the install owner through the real pairing code.
+   */
+  anonymous?: boolean
+}
+
+let cachedAuth: { dbPath: string | undefined; headers: Record<string, string> } | null = null
+
+/**
+ * Same-origin owner credentials for the per-file database the E2E setup clones, paired once per
+ * database file through the real pairing code (never a stub). The routes these suites call now sit
+ * behind `requirePrincipal`, so a bare request would be refused with 401.
+ */
+export async function ownerAuthHeaders(): Promise<Record<string, string>> {
+  const dbPath = process.env.LEARNING_HUB_DB
+  if (cachedAuth && cachedAuth.dbPath === dbPath) return cachedAuth.headers
+  const db = await initDb({ path: dbPath })
+  let token: string
+  const existingOwner = getOwnerActorId({ db })
+  if (existingOwner) {
+    // A local database that already has an owner: the pairing code is refused by design once one
+    // exists, so mint the owner's browser session the same way a paired client would.
+    token = createVerifiedSession(
+      { actorId: existingOwner, kind: 'browser', deviceLabel: 'e2e' },
+      { db },
+    ).token
+  } else {
+    const issued = issuePairing({ owner: { mode: 'fresh' }, issuedVia: 'cli' }, { db })
+    const redeemed = redeemPairing(
+      { secret: issued.secret, kind: 'browser', deviceLabel: 'e2e' },
+      { db },
+    )
+    if (!redeemed.ok) throw new Error(`e2e owner pairing failed: ${redeemed.refusal}`)
+    token = redeemed.token
+  }
+  const headers = {
+    cookie: `lh_session=${encodeURIComponent(token)}`,
+    host: 'localhost:3000',
+    'sec-fetch-site': 'same-origin',
+  }
+  cachedAuth = { dbPath, headers }
+  return headers
 }
 
 export interface ApiResponse<T = unknown> {
@@ -47,6 +98,11 @@ export async function callRoute<T = unknown>(
   }
 
   const reqHeaders = new Headers(options.headers)
+  if (!options.anonymous && !reqHeaders.has('cookie') && !reqHeaders.has('authorization')) {
+    for (const [name, value] of Object.entries(await ownerAuthHeaders())) {
+      if (!reqHeaders.has(name)) reqHeaders.set(name, value)
+    }
+  }
   let bodyValue: BodyInit | undefined = undefined
 
   if (options.body !== undefined && method !== 'GET') {

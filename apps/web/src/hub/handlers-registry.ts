@@ -1179,6 +1179,13 @@ import * as tagsRoute from '../server/handlers/tags/route'
 import * as tagsIdRoute from '../server/handlers/tags/[id]/route'
 add('tags', tagsRoute)
 add('tags/[id]', tagsIdRoute)
+// L2: graph history (spec 05).
+import * as graphHistoryAt from '../server/handlers/graph/history/at/route'
+import * as graphHistoryClusters from '../server/handlers/graph/history/clusters/route'
+import * as graphHistoryStats from '../server/handlers/graph/history/stats/route'
+add('graph/history/at', graphHistoryAt)
+add('graph/history/clusters', graphHistoryClusters)
+add('graph/history/stats', graphHistoryStats)
 // L2: canvas saved views (spec 05, migration 195).
 import * as canvasViewsRoute from '../server/handlers/canvas/[id]/views/route'
 import * as canvasViewsIdRoute from '../server/handlers/canvas/[id]/views/[viewId]/route'

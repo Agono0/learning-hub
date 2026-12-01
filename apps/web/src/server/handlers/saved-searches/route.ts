@@ -17,17 +17,20 @@
 import { z } from 'zod'
 import { savedSearchesRepo } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const postSchema = z.object({
   name: z.string().max(200),
   query: z.string().max(400),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({ searches: savedSearchesRepo.listSavedSearches() })
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, postSchema)
   const result = savedSearchesRepo.addSavedSearch(body)
   if (!result.ok) {

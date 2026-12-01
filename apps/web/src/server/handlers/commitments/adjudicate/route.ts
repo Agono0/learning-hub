@@ -8,8 +8,10 @@
  */
 import { adjudicateCommitments } from '@learning-hub/db'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const tzOffset = tzOffsetFromQuery(req)
   const adjudications = adjudicateCommitments({ tzOffset })
   return Response.json({

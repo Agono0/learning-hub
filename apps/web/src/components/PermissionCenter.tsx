@@ -33,7 +33,6 @@ import {
   isActionable,
   isSettled,
   permissionReadiness,
-  permissionSummaryLine,
   type PermissionId,
   type PermissionStatus,
 } from '@learning-hub/core/permissions'
@@ -43,6 +42,7 @@ import {
   usePermissionPrefs,
   usePermissionSnapshot,
 } from '@/lib/use-permissions'
+import { usePermissionCopy } from '@/lib/permission-copy'
 import { currentPlatform, sendTestNotification } from '@/platform/permissions'
 
 /** Status → badge tone, icon and text (icon+text so color is never the only signal). Exported for the wiring-contract test. */
@@ -61,6 +61,8 @@ export function PermissionCenter() {
   const snapshot = usePermissionSnapshot()
   const { prefs, decide, claim, reset } = usePermissionPrefs()
   const requestPermission = useRequestPermission()
+  const pc = usePermissionCopy()
+  const { t } = pc
 
   const [pendingId, setPendingId] = useState<PermissionId | null>(null)
   const [stepsFor, setStepsFor] = useState<PermissionId | null>(null)
@@ -75,6 +77,26 @@ export function PermissionCenter() {
     [snapshot.data],
   )
 
+  const summaryLine = useMemo(() => {
+    if (!readiness) return ''
+    if (readiness.applicableCount === 0) return t('permission.center.readiness.none')
+    if (readiness.grantedCount === readiness.applicableCount)
+      return t('permission.center.readiness.all')
+    const params = { granted: readiness.grantedCount, total: readiness.applicableCount }
+    if (readiness.actionable.length === 0) return t('permission.center.readiness.partial', params)
+    return t('permission.center.readiness.pending', {
+      ...params,
+      pending: readiness.actionable.map((id) => pc.title(id).toLowerCase()).join(', '),
+    })
+  }, [readiness, t])
+  const limitedFeatures = readiness
+    ? PERMISSION_IDS.filter(
+        (id) => snapshot.data?.[id] !== 'unsupported' && snapshot.data?.[id] !== 'granted',
+      )
+        .flatMap((id) => pc.enables(id))
+        .join(', ')
+    : ''
+
   // Announce status transitions politely (e.g. after returning from OS settings).
   useEffect(() => {
     if (!snapshot.data) return
@@ -82,10 +104,14 @@ export function PermissionCenter() {
       const next = snapshot.data[id]
       const prev = prevStatuses.current[id]
       if (next && prev && prev !== next) {
+        const name = pc.title(id)
         setAnnounce(
           next === 'granted'
-            ? `${PERMISSION_CATALOG[id].title} granted.`
-            : `${PERMISSION_CATALOG[id].title} is now ${STATUS_PRESENTATION[next].label.toLowerCase()}.`,
+            ? t('permission.center.announce.granted', { name })
+            : t('permission.center.announce.now', {
+                name,
+                status: pc.status(next, STATUS_PRESENTATION[next].label).toLowerCase(),
+              }),
         )
       }
       prevStatuses.current[id] = next
@@ -97,12 +123,13 @@ export function PermissionCenter() {
     try {
       decide(id, 'ask_now')
       const status = await requestPermission(id)
+      const name = pc.title(id)
       setAnnounce(
         status === 'granted'
-          ? `${PERMISSION_CATALOG[id].title} granted.`
+          ? t('permission.center.announce.granted', { name })
           : status === 'denied'
-            ? `${PERMISSION_CATALOG[id].title} was not granted — you can allow it in your system settings.`
-            : `${PERMISSION_CATALOG[id].title} needs to be granted in your system settings.`,
+            ? t('permission.center.announce.notGranted', { name })
+            : t('permission.center.announce.needsGrant', { name }),
       )
     } finally {
       setPendingId(null)
@@ -113,7 +140,9 @@ export function PermissionCenter() {
     setTesting(true)
     try {
       const ok = await sendTestNotification()
-      setAnnounce(ok ? 'Test notification sent.' : 'Could not deliver the test notification.')
+      setAnnounce(
+        ok ? t('permission.center.announce.testSent') : t('permission.center.announce.testFailed'),
+      )
     } finally {
       setTesting(false)
     }
@@ -121,9 +150,8 @@ export function PermissionCenter() {
 
   if (snapshot.isError) {
     return (
-      <Callout tone="danger" title="Couldn't read device permissions">
-        Your browser or webview blocked the permission query. Reload the page to try again — your
-        data is unaffected.
+      <Callout tone="danger" title={t('permission.center.loadError.title')}>
+        {t('permission.center.loadError.body')}
       </Callout>
     )
   }
@@ -141,9 +169,9 @@ export function PermissionCenter() {
           <>
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-semibold">Device readiness</h2>
+                <h2 className="text-sm font-semibold">{t('permission.center.readiness.title')}</h2>
                 <p className="mt-0.5 text-xs text-tertiary" suppressHydrationWarning>
-                  {permissionSummaryLine(snapshot.data!)}
+                  {summaryLine}
                 </p>
               </div>
               <ShieldCheck
@@ -158,11 +186,14 @@ export function PermissionCenter() {
                   : 1
               }
               className="mt-3"
-              label={`${readiness.grantedCount} of ${readiness.applicableCount} permissions granted`}
+              label={t('permission.center.readiness.progress', {
+                granted: readiness.grantedCount,
+                total: readiness.applicableCount,
+              })}
             />
             {readiness.blockedFeatures.length > 0 && (
               <p className="mt-2 text-xs text-tertiary">
-                Currently limited: {readiness.blockedFeatures.join(', ')}.
+                {t('permission.center.readiness.limited', { features: limitedFeatures })}
               </p>
             )}
           </>
@@ -193,31 +224,34 @@ export function PermissionCenter() {
                   id={`perm-${id}-title`}
                   className="flex items-center gap-2 text-sm font-semibold"
                 >
-                  {def.title}
+                  {pc.title(id)}
                   <Badge
                     tone={presentation.tone}
                     icon={<presentation.icon className="h-3.5 w-3.5" aria-hidden />}
                   >
-                    {presentation.label}
+                    {pc.status(status, presentation.label)}
                   </Badge>
                   {blockedBy && (
                     <Badge tone="warning">
-                      Needs {PERMISSION_CATALOG[blockedBy].title.toLowerCase()}
+                      {t('permission.center.needs', {
+                        name: pc.title(blockedBy).toLowerCase(),
+                      })}
                     </Badge>
                   )}
                 </h3>
-                <p className="mt-1 text-sm text-body">{def.summary}</p>
+                <p className="mt-1 text-sm text-body">{pc.summary(id)}</p>
               </div>
             </div>
 
             <div className="panel-inset mt-3 px-3 py-2 text-xs text-secondary dark:text-secondary">
-              <span className="font-medium">Without it:</span> {def.deniedImpact.join(' · ')}
+              <span className="font-medium">{t('permission.center.without')}</span>{' '}
+              {pc.denied(id).join(' · ')}
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {status === 'undetermined' && def.canRequest && !blockedBy && (
                 <Button variant="primary" loading={busy} onClick={() => void grant(id)}>
-                  Grant access
+                  {t('permission.center.grant')}
                 </Button>
               )}
               {status === 'granted' && id === 'notifications' && (
@@ -226,7 +260,7 @@ export function PermissionCenter() {
                   loading={testing}
                   onClick={() => void runTestNotification()}
                 >
-                  Send test notification
+                  {t('permission.center.sendTest')}
                 </Button>
               )}
               {isActionable(id, status) && (
@@ -235,7 +269,7 @@ export function PermissionCenter() {
                   onClick={() => setStepsFor(id)}
                   icon={<ExternalLink aria-hidden />}
                 >
-                  How to allow
+                  {t('permission.center.howTo')}
                 </Button>
               )}
               {status === 'undetermined' && def.canRequest && !decision && (
@@ -244,7 +278,7 @@ export function PermissionCenter() {
                   onClick={() => decide(id, 'later')}
                   icon={<Clock aria-hidden />}
                 >
-                  Ask me later
+                  {t('permission.center.askLater')}
                 </Button>
               )}
               {status === 'manual' && (
@@ -252,13 +286,13 @@ export function PermissionCenter() {
                   variant="secondary"
                   onClick={() => {
                     claim(id)
-                    setAnnounce(
-                      `${def.title}: recorded that you turned it on. We cannot check it from here, so the row keeps saying to check in OS settings.`,
-                    )
+                    setAnnounce(t('permission.center.announce.claimed', { name: pc.title(id) }))
                   }}
                   icon={<CheckCircle2 aria-hidden />}
                 >
-                  {manualClaimAt(prefs, id) ? 'Claimed, check again' : 'I turned it on'}
+                  {manualClaimAt(prefs, id)
+                    ? t('permission.center.claimed')
+                    : t('permission.center.turnedOn')}
                 </Button>
               )}
               {status === 'undetermined' && !def.canRequest && (
@@ -267,21 +301,18 @@ export function PermissionCenter() {
                   onClick={() => setStepsFor(id)}
                   icon={<ExternalLink aria-hidden />}
                 >
-                  Open OS settings
+                  {t('permission.center.openOs')}
                 </Button>
               )}
               {status === 'unsupported' && (
                 <span className="text-xs text-tertiary">
-                  Not available on {platform === 'web' ? 'this browser' : platform}.
+                  {t('permission.center.notAvailable', { platform: pc.platform(platform) })}
                 </span>
               )}
             </div>
 
             {decision === 'never' && isActionable(id, status) && (
-              <p className="mt-2 text-xs text-tertiary">
-                You asked not to be prompted for this. Nothing will nag you — grant it anytime from
-                here.
-              </p>
+              <p className="mt-2 text-xs text-tertiary">{t('permission.center.never')}</p>
             )}
           </section>
         )
@@ -290,7 +321,7 @@ export function PermissionCenter() {
       {/* Reset guidance (visible only when any decision exists) */}
       {PERMISSION_IDS.some((id) => prefs.decisions[id]) && (
         <Button variant="ghost" onClick={reset}>
-          Reset all guidance (allow prompts again)
+          {t('permission.center.reset')}
         </Button>
       )}
 
@@ -298,28 +329,23 @@ export function PermissionCenter() {
       <Sheet
         open={stepsFor !== null}
         onClose={() => setStepsFor(null)}
-        title={stepsFor ? `Allow ${PERMISSION_CATALOG[stepsFor].title}` : ''}
+        title={stepsFor ? t('permission.center.sheet.title', { name: pc.title(stepsFor) }) : ''}
         footer={
           <Button variant="primary" onClick={() => setStepsFor(null)}>
-            Done
+            {t('permission.center.sheet.done')}
           </Button>
         }
       >
         {stepsFor && (
           <div className="space-y-3">
             <Callout tone="accent">
-              This permission can&apos;t be requested from inside the app — it lives in your device
-              settings.{' '}
+              {t('permission.center.sheet.callout')}{' '}
               {isSettled(snapshot.data?.[stepsFor] ?? 'undetermined')
                 ? ''
-                : 'Status refreshes automatically when you return.'}
+                : t('permission.center.sheet.refresh')}
             </Callout>
             <ol className="space-y-2">
-              {(
-                PERMISSION_CATALOG[stepsFor].grantSteps[platform] ??
-                PERMISSION_CATALOG[stepsFor].grantSteps.web ??
-                []
-              ).map((step, i) => (
+              {pc.steps(stepsFor, platform).map((step, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm">
                   <span
                     aria-hidden

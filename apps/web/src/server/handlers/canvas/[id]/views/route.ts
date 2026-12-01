@@ -6,6 +6,7 @@
 import { z } from 'zod'
 import { CanvasViewError, createCanvasView, listCanvasViews } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 type Ctx = { params: Promise<{ id: string }> }
 
@@ -34,6 +35,7 @@ export const GET = withRoute(async (_req: Request, ctx: Ctx) => {
 })
 
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
+  requirePrincipal(req)
   const id = canvasId((await ctx.params).id)
   if (id === null) return Response.json({ error: 'Invalid canvas id' }, { status: 400 })
   const body = await readJson(req, createSchema)
