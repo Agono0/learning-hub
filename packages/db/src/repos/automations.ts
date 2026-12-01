@@ -121,6 +121,32 @@ export function listRulesForEvent(event: string, db: LearningHubDB = getDb()): A
 }
 
 /** Enabled schedule rules, for the scheduler tick. */
+/**
+ * Enabled, unpaused form-submission rules that hear one form (AUE-002): the ones naming it,
+ * plus workspace rules that listen to every form (no formId). The live dispatch and the
+ * backfill read the same set, so a rule never fires in one path and hides in the other.
+ */
+export function listRulesForForm(
+  formId: string,
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+): AutomationRuleRow[] {
+  return db
+    .select()
+    .from(automationRules)
+    .where(
+      and(
+        eq(automationRules.workspaceId, workspaceId),
+        eq(automationRules.triggerKind, 'form_submitted'),
+        eq(automationRules.enabled, true),
+        isNull(automationRules.pausedReason),
+        isNull(automationRules.deletedAt),
+        sql`(json_extract(${automationRules.trigger}, '$.formId') is null or json_extract(${automationRules.trigger}, '$.formId') = ${formId})`,
+      ),
+    )
+    .all()
+}
+
 export function listScheduleRules(db: LearningHubDB = getDb()): AutomationRuleRow[] {
   return db
     .select()
