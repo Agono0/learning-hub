@@ -53,7 +53,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Queued writes are never dropped.
 - **Test plan:** unit on the rule, manual with a simulated low battery, plug and unplug check.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no battery rule exists.
+- **Baseline:** `[~]` the rule is now owned by `packages/core/src/device/battery.ts` (verified by running, 7 cases in `packages/core/tests/battery-rule.test.ts`): `batteryRule` reduces background work at `LOW_BATTERY_THRESHOLD` (15) and only when unplugged, does nothing while charging and nothing when the platform will not say, `clampThreshold` keeps a chosen threshold between 10 and 30, `PAUSED_ON_LOW_BATTERY` names the work that pauses, `ALWAYS_WORKS` names reading, ink, capture, review and offline as never pausing, and the reduction is always resumable. Still open: the settings line and the resume action are not built, and nothing calls the rule yet.
 - **Arabic and RTL:** the line follows interface language.
 
 ### BTH-003 Thermal pressure
