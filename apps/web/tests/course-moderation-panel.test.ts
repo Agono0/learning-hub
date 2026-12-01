@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   CourseModerationPanel,
+  ModerationBoundary,
   SecondMarkNote,
   moderationErrorKey,
   type ModerationView,
@@ -43,7 +44,7 @@ describe('SecondMarkNote', () => {
 })
 
 describe('CourseModerationPanel', () => {
-  it('renders nothing without a target, states the boundary, and mirrors in Arabic', () => {
+  it('renders nothing without a target, holds every control back until the server answers', () => {
     expect(
       html(React.createElement(CourseModerationPanel, { submissionId: null, assignmentId: null })),
     ).toBe('')
@@ -51,19 +52,24 @@ describe('CourseModerationPanel', () => {
       React.createElement(CourseModerationPanel, { submissionId: 1, assignmentId: 2 }),
     )
     expect(out).toContain(t.t('l9.mod.title'))
-    expect(out).toContain(t.t('l9.mod.noAuthority'))
-    // No release, hold, mark or schedule control is rendered while the server cannot verify a caller.
+    expect(out).toContain(t.t('l9.mod.loading'))
+    // No release, hold, mark or schedule control is rendered before the server verifies a caller.
     expect(out).not.toContain(t.t('l9.mod.releaseNow'))
     expect(out).not.toContain(t.t('l9.mod.saveSchedule'))
     expect(out).not.toContain(t.t('l9.mod.mode.scheduled'))
+  })
+})
+
+describe('ModerationBoundary', () => {
+  it('states the boundary and offers no control when the server refuses the caller', () => {
+    const out = html(React.createElement(ModerationBoundary, {}))
+    expect(out).toContain(t.t('l9.mod.title'))
+    expect(out).toContain(t.t('l9.mod.noAuthority'))
+    expect(out).not.toContain(t.t('l9.mod.releaseNow'))
+    expect(out).not.toContain(t.t('l9.mod.saveSchedule'))
     expect(out).not.toContain(t.t('l9.mod.loading'))
-    const ar = html(
-      React.createElement(CourseModerationPanel, {
-        submissionId: 1,
-        assignmentId: 2,
-        locale: 'ar',
-      }),
-    )
+    const ar = html(React.createElement(ModerationBoundary, { locale: 'ar' }))
     expect(ar).toContain('dir="rtl"')
+    expect(ar).toContain(createTranslator('ar').t('l9.mod.noAuthority'))
   })
 })
