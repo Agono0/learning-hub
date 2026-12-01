@@ -5,6 +5,7 @@
 import { z } from 'zod'
 import { automationsRepo } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const schema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -12,6 +13,7 @@ const schema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const body = await readJson(req, schema)
   const cur = automationsRepo.getRule(id)

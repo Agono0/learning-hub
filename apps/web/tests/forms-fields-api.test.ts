@@ -6,6 +6,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-forms-fields-')), 'forms.db')
 
@@ -36,7 +43,7 @@ const properties = [
 async function formWithTwoFields() {
   const form = await readJson(
     await H.forms.POST(
-      new Request(
+      Req(
         url('/api/forms'),
         json('POST', {
           databaseId: 'db-f',
@@ -51,10 +58,7 @@ async function formWithTwoFields() {
   const add = async (propertyId: string, propertyType: string, label: string) =>
     (await readJson(
       await H.fields.POST(
-        new Request(
-          url(`/api/forms/${form.id}/fields`),
-          json('POST', { propertyId, propertyType, label }),
-        ),
+        Req(url(`/api/forms/${form.id}/fields`), json('POST', { propertyId, propertyType, label })),
       ),
     )) as { id: string }
   const a = await add('p1', 'text', 'Name')
@@ -66,7 +70,7 @@ describe('PATCH field', () => {
   it('edits label and rules', async () => {
     const { formId, a } = await formWithTwoFields()
     const res = await H.one.PATCH(
-      new Request(
+      Req(
         url(`/api/forms/${formId}/fields/${a}`),
         json('PATCH', { label: 'Full name', required: true, rules: { maxChars: 10 } }),
       ),
@@ -79,14 +83,14 @@ describe('PATCH field', () => {
   it('refuses a property or type change', async () => {
     const { formId, a } = await formWithTwoFields()
     const res = await H.one.PATCH(
-      new Request(url(`/api/forms/${formId}/fields/${a}`), json('PATCH', { propertyId: 'p2' })),
+      Req(url(`/api/forms/${formId}/fields/${a}`), json('PATCH', { propertyId: 'p2' })),
     )
     expect(res.status).toBe(400)
   })
   it('404s for an unknown field', async () => {
     const { formId } = await formWithTwoFields()
     const res = await H.one.PATCH(
-      new Request(url(`/api/forms/${formId}/fields/nope`), json('PATCH', { label: 'x' })),
+      Req(url(`/api/forms/${formId}/fields/nope`), json('PATCH', { label: 'x' })),
     )
     expect(res.status).toBe(404)
   })
@@ -96,7 +100,7 @@ describe('POST order', () => {
   it('reorders with the exact id set', async () => {
     const { formId, a, b } = await formWithTwoFields()
     const res = await H.order.POST(
-      new Request(url(`/api/forms/${formId}/fields/order`), json('POST', { ids: [b, a] })),
+      Req(url(`/api/forms/${formId}/fields/order`), json('POST', { ids: [b, a] })),
     )
     expect(res.status).toBe(200)
     const body = await readJson(res)
@@ -106,11 +110,11 @@ describe('POST order', () => {
     const { formId, a, b } = await formWithTwoFields()
     for (const ids of [[a], [a, a], [a, 'zzz']]) {
       const res = await H.order.POST(
-        new Request(url(`/api/forms/${formId}/fields/order`), json('POST', { ids })),
+        Req(url(`/api/forms/${formId}/fields/order`), json('POST', { ids })),
       )
       expect(res.status).toBe(400)
     }
-    const list = await readJson(await H.form.GET(new Request(url(`/api/forms/${formId}`))))
+    const list = await readJson(await H.form.GET(Req(url(`/api/forms/${formId}`))))
     const got = list.fields.map((f: { id: string }) => f.id)
     expect(got).toEqual([a, b])
   })

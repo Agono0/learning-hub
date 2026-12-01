@@ -9,6 +9,7 @@
  * the curriculum/course + ai/generate cloze transaction sweeps, and tzOffset
  * day bucketing. Run from apps/web: `npx vitest run`.
  */
+import { ownerHeaders } from './helpers/principal'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import Database from 'better-sqlite3'
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs'
@@ -115,14 +116,17 @@ let M: Modules
 function post(url: string, body: unknown, headers?: Record<string, string>): Request {
   return new Request(`http://localhost${url}`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', ...headers },
+    headers: { ...ownerHeaders(), 'content-type': 'application/json', ...headers },
     body: JSON.stringify(body),
   })
 }
 function req(method: string, url: string, body?: unknown): Request {
   return new Request(`http://localhost${url}`, {
     method,
-    headers: body !== undefined ? { 'content-type': 'application/json' } : undefined,
+    headers: {
+      ...ownerHeaders(),
+      ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
+    },
     body: body !== undefined ? JSON.stringify(body) : undefined,
   })
 }
@@ -470,7 +474,9 @@ describe('reading highlights (item 7)', () => {
       .all()
 
     const res = await M.highlights.GET(
-      new Request('http://localhost/api/reading/highlights?mode=resurface&limit=10'),
+      new Request('http://localhost/api/reading/highlights?mode=resurface&limit=10', {
+        headers: ownerHeaders(),
+      }),
     )
     expect(res.status).toBe(200)
     const body = (await res.json()) as { resurface: { id: number; sourceTitle: string | null }[] }
