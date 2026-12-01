@@ -1317,8 +1317,12 @@ import * as plannerBlocksRoute from '../server/handlers/planner/blocks/route'
 import * as examPrepAcceptRoute from '../server/handlers/exam-prep/accept/route'
 import * as examPrepPlanRoute from '../server/handlers/exam-prep/plan/route'
 import * as settingsCapacityRoute from '../server/handlers/settings/capacity/route'
+import * as examPrepPlanDriftRoute from '../server/handlers/exam-prep/plan/drift/route'
+import * as examPrepPlanRegenerateRoute from '../server/handlers/exam-prep/plan/regenerate/route'
 add('curriculum/import/bundle', curriculumImportBundleRoute)
 add('planner/blocks', plannerBlocksRoute)
 add('exam-prep/accept', examPrepAcceptRoute)
 add('exam-prep/plan', examPrepPlanRoute)
 add('settings/capacity', settingsCapacityRoute)
+add('exam-prep/plan/drift', examPrepPlanDriftRoute)
+add('exam-prep/plan/regenerate', examPrepPlanRegenerateRoute)

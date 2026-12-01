@@ -86,7 +86,16 @@ export const POST = withRoute(async (req: Request) => {
   })
   if (!run.ok) return fail(run.status, { error: run.error })
 
+  // The inputs drift is measured on, stored with the plan so a later read can compare them
+  // (PLN-125 rule 1: seen cards, mean exam-day recall, days left, the per-day limit).
+  const inputs = {
+    seenCards: run.value.plan.summary.seenCards,
+    meanExamRecall: run.value.plan.summary.planned,
+    daysLeft: run.value.plan.days.filter((d) => !d.rest).length,
+    perDay: body.perDay,
+  }
   const assumptions = {
+    inputs,
     target: body.target,
     perDay: body.perDay,
     minGain: body.minGain,

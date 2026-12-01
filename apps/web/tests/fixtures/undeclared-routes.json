@@ -211,6 +211,8 @@
     "api/exam-prep",
     "api/exam-prep/accept",
     "api/exam-prep/plan",
+    "api/exam-prep/plan/drift",
+    "api/exam-prep/plan/regenerate",
     "api/exam-profiles",
     "api/exam-profiles/[id]",
     "api/exam-profiles/[id]/attempts",
