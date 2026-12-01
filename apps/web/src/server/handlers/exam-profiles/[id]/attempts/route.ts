@@ -1,0 +1,66 @@
+/**
+ * Sittings of one exam profile (spec 24/03 ARE-020 to ARE-026).
+ *
+ * GET  /api/exam-profiles/[id]/attempts - recent sittings of this profile.
+ * POST /api/exam-profiles/[id]/attempts - assemble a paper from the chosen
+ *      decks and open a sitting. The response carries the questions only:
+ *      the answer key never leaves the server.
+ */
+import { examProfilesRepo } from '@learning-hub/db'
+import { publicPaper } from '@learning-hub/core/exam-profiles'
+import { ApiError, readJson, withRoute } from '@/lib/api'
+import { examProfileId, type IdContext } from '../../_shared'
+import { startAttemptSchema } from '../../schema'
+
+/** GET /api/exam-profiles/[id]/attempts. */
+export async function GET(_req: Request, ctx: IdContext) {
+  const id = await examProfileId(ctx)
+  if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
+  return Response.json({
+    attempts: examProfilesRepo.listExamAttempts(id).map((a) => ({
+      id: a.id,
+      status: a.status,
+      startedAt: a.startedAt,
+      submittedAt: a.submittedAt,
+      fraction: a.score?.fraction ?? null,
+      passed: a.passed,
+    })),
+  })
+}
+
+/** POST /api/exam-profiles/[id]/attempts { deckIds, seed?, smallPool?, minutes? }. */
+export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  const id = await examProfileId(ctx)
+  if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
+  const profile = examProfilesRepo.getExamProfile(id)
+  if (!profile) return Response.json({ error: 'Exam profile not found' }, { status: 404 })
+  const body = await readJson(req, startAttemptSchema)
+  const minutes = body.minutes ?? profile.config.timing.totalMinutes
+  const seed = body.seed ?? Math.floor(Math.random() * 2_147_483_647)
+  try {
+    const { attempt, paper } = examProfilesRepo.startExamAttempt({
+      profileId: id,
+      deckIds: body.deckIds,
+      seed,
+      endsAtMs: Date.now() + minutes * 60_000,
+      smallPool: body.smallPool,
+    })
+    return Response.json(
+      {
+        attempt: {
+          id: attempt.id,
+          startedAt: attempt.startedAt,
+          endsAt: attempt.endsAt,
+          profileVersion: attempt.profileVersion,
+        },
+        paper: publicPaper(paper),
+      },
+      { status: 201 },
+    )
+  } catch (err) {
+    // A pool that cannot fill the paper is a client-fixable refusal, not a crash.
+    const message = err instanceof Error ? err.message : ''
+    if (message.startsWith('Assembly failed')) throw new ApiError(409, message)
+    throw err
+  }
+})

@@ -241,7 +241,7 @@ export function CommandPalette() {
                     <Highlight text={row.title} indices={row.indices} />
                   </span>
                   {row.hotkey && (
-                    <kbd className="ml-2 shrink-0 rounded border border-neutral-200 px-1.5 py-0.5 font-mono text-[10px] text-tertiary dark:border-(--hub-border)">
+                    <kbd className="ms-2 shrink-0 rounded border border-neutral-200 px-1.5 py-0.5 font-mono text-[10px] text-tertiary dark:border-(--hub-border)">
                       {row.hotkey}
                     </kbd>
                   )}
@@ -299,7 +299,7 @@ export function CommandPalette() {
                       <span className="block truncate text-xs text-tertiary">{hit.snippet}</span>
                     )}
                   </span>
-                  <span className="ml-2 shrink-0 text-[10px] uppercase text-faint">
+                  <span className="ms-2 shrink-0 text-[10px] uppercase text-faint">
                     {KIND_LABEL[hit.kind]}
                   </span>
                 </Command.Item>

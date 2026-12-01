@@ -87,7 +87,7 @@ export const POST = withRoute(async (req: Request) => {
           {
             ok: false,
             code: 'pin_rate_limited',
-            error: `Too many failed PIN attempts — try again in ${lockInfo.retryAfterSec}s.`,
+            error: `That was too many PIN attempts. Try again in ${lockInfo.retryAfterSec}s.`,
             retryAfterSec: lockInfo.retryAfterSec,
           },
           { status: 429, headers: { 'retry-after': String(lockInfo.retryAfterSec) } },
@@ -103,7 +103,7 @@ export const POST = withRoute(async (req: Request) => {
         })
         throw new ApiError(
           401,
-          'Incorrect PIN — the exit stays locked.',
+          'That PIN did not match. The exit stays locked.',
           undefined,
           'pin_incorrect',
         )
