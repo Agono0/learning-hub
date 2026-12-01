@@ -16,7 +16,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
-import { Archive, ClipboardList, Pencil, Play, Plus } from 'lucide-react'
+import { Archive, ClipboardList, Pencil, Play, Plus, Download } from 'lucide-react'
 import { createTranslator } from '@learning-hub/core'
 import {
   EXAM_PROFILE_PRESETS,
@@ -158,6 +158,20 @@ export function ExamProfilesStudio() {
     },
     onError: (err) =>
       setStartError(err instanceof Error ? err.message : t('exam.sitting.saveFailed')),
+  })
+
+  const downloadPack = useMutation({
+    mutationFn: (input: { profileId: number; deckIds: number[] }) =>
+      apiSend<{ pack: { id: number } }>('/api/exam-packs', 'POST', {
+        profileId: input.profileId,
+        deckIds: input.deckIds,
+      }),
+    onSuccess: () => {
+      setStarting(null)
+      router.push('/exam-sim/packs')
+    },
+    onError: (err) =>
+      setStartError(err instanceof Error ? err.message : t('exam.packs.offlineRefused')),
   })
 
   const name = (p: ExamProfile) => (arabicUi ? p.nameAr : p.nameEn)
@@ -664,6 +678,14 @@ export function ExamProfilesStudio() {
               disabled={deckIds.length === 0 || start.isPending}
             >
               {t('exam.sitting.start')}
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => starting && downloadPack.mutate({ profileId: starting.id, deckIds })}
+              disabled={deckIds.length === 0 || downloadPack.isPending}
+              title={t('exam.packs.offlineNote')}
+            >
+              <Download className="me-1 size-4" aria-hidden /> {t('exam.packs.download')}
             </Button>
           </div>
         }

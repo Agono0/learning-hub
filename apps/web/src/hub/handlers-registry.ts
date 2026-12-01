@@ -1309,3 +1309,8 @@ add('nearby/peers', nearbyPeersRoute)
 // A11: saved SRL sessions and the maturity trend (spec 46.01 MTC-107).
 import * as srlSessionsRoute from '../server/handlers/srl/sessions/route'
 add('srl/sessions', srlSessionsRoute)
+
+import * as examPacks from '../server/handlers/exam-packs/route'
+import * as examPack from '../server/handlers/exam-packs/[id]/route'
+add('exam-packs', examPacks)
+add('exam-packs/[id]', examPack)
