@@ -28,7 +28,12 @@ import * as l8d from './l8d-platform'
 import * as a15 from './a15-settings-a11y'
 import * as a15t from './a15-route-titles'
 import * as a6 from './a6-ambient-blocklist'
+import * as l11bg from './l11b-daily-goal'
+import * as l11bv from './l11b-card-versions'
 import * as l11bp from './l11b-deck-pause'
+import * as l7rf from './l7-review-flow'
+import * as l11b from './l11b-calendar-feed'
+import * as l11br from './l11b-card-replace'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -55,7 +60,12 @@ export const LANE_FILES = {
   'a15-settings-a11y': a15,
   'a15-route-titles': a15t,
   'a6-ambient-blocklist': a6,
+  'l11b-card-replace': l11br,
+  'l11b-card-versions': l11bv,
+  'l11b-daily-goal': l11bg,
   'l11b-deck-pause': l11bp,
+  'l7-review-flow': l7rf,
+  'l11b-calendar-feed': l11b,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

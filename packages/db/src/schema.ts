@@ -142,11 +142,36 @@ export const decks = table(
      * calendar, or null when the deck is not paused. A pause is a filter: no card row changes.
      */
     pausedUntil: text('paused_until'),
+    /**
+     * The learner's own daily review target for this deck (spec 10.110 DGT-001), or null when the
+     * deck has none. Aspirational: it never raises the day's work and missing it changes nothing.
+     */
+    dailyGoal: integer('daily_goal'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
   (t) => [uniqueIndex('decks_name_idx').on(t.name)],
+)
+
+/**
+ * What a card used to say (spec 10.106 CVH-001): the content an edit replaced, its format, who
+ * changed it and why. Never scheduling state; deletes with the card.
+ */
+export const cardContentVersions = table(
+  'card_content_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    cardId: integer('card_id')
+      .notNull()
+      .references(() => cards.id, { onDelete: 'cascade' }),
+    author: text('author'),
+    content: text('content', { mode: 'json' }).notNull(),
+    format: text('format').notNull(),
+    source: text('source').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [index('card_content_versions_card_idx').on(t.cardId, t.createdAt)],
 )
 
 /** Reviewable cards with their full FSRS-6 memory state. */
@@ -193,6 +218,21 @@ export const cards = table(
 )
 
 /** Anki-compatible append-only review log. id = epoch ms of the review. */
+/**
+ * The undo journal for find and replace across cards (spec 10.99 FNR-001.4): one row per replacement,
+ * holding the field and, per card, the content it had before. Undo replays the row, so a bulk text
+ * replacement is one reversible step. `log_line` is the change-log entry by shape, never the strings.
+ */
+export const cardReplaceUndos = table('card_replace_undos', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  field: text('field').notNull(),
+  count: integer('count').notNull(),
+  logLine: text('log_line').notNull(),
+  payload: text('payload').notNull(),
+  createdAt: text('created_at').notNull(),
+  undoneAt: text('undone_at'),
+})
+
 export const revlog = table(
   'revlog',
   {
@@ -5486,6 +5526,22 @@ export const pageTemplateVersions = table(
   ],
 )
 export type PageTemplateVersionRow = typeof pageTemplateVersions.$inferSelect
+/** Favorites (spec 04 PGS-089, PGS-270, migration 284): pages an actor pinned, in their order. */
+export const navPins = table(
+  'nav_pins',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    actorId: text('actor_id').notNull(),
+    pageId: text('page_id').notNull(),
+    position: integer('position').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.actorId, t.pageId] }),
+    index('nav_pins_actor_idx').on(t.workspaceId, t.actorId, t.position),
+  ],
+)
+export type NavPinRow = typeof navPins.$inferSelect
 /** The last template applied to a page, for tracing a bad apply (spec 04 PGS-262, migration 285). */
 export const pageTemplateApplications = table('page_template_applications', {
   pageId: text('page_id').primaryKey(),
@@ -8528,6 +8584,27 @@ export const siteEditors = table(
   (t) => [primaryKey({ columns: [t.siteId, t.principalId] })],
 )
 export type SiteEditorRow = typeof siteEditors.$inferSelect
+
+/**
+ * Subscribable calendar feed addresses (spec 10.54, token signed). Only the address's sha256 is
+ * stored: the address is shown once when it is made, and rotating replaces it. A revoked row stays
+ * so the owner's list keeps its history. Device-local, like the other per-install settings.
+ */
+export const calendarFeedTokens = table(
+  'calendar_feed_tokens',
+  {
+    id: text('id').primaryKey(),
+    tokenHash: text('token_hash').notNull(),
+    label: text('label').notNull(),
+    /** Which parts of the calendar the address may read: exams, plan, due. */
+    scopes: text('scopes', { mode: 'json' }).$type<string[]>().notNull().default(['exams']),
+    createdAt: integer('created_at').notNull(),
+    lastUsedAt: integer('last_used_at'),
+    revokedAt: integer('revoked_at'),
+    rotatedFromHash: text('rotated_from_hash'),
+  },
+  (t) => [uniqueIndex('calendar_feed_tokens_hash_uq').on(t.tokenHash)],
+)
 /**
  * Page presence (migration 391, spec 09 COL-002). One row per open tab. Epoch milliseconds. Short
  * lived and device-local: on the sync skip list.
