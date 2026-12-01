@@ -32,9 +32,7 @@ interface CardRow {
 function Face({ face }: { face: PrintCard['front'] }) {
   return (
     <div className="min-w-0 break-words" dir="auto">
-      {face.image ? (
-        <img src={face.image} alt="" className="max-h-40 max-w-full" />
-      ) : null}
+      {face.image ? <img src={face.image} alt="" className="max-h-40 max-w-full" /> : null}
       {face.text ? <span className="whitespace-pre-wrap">{face.text}</span> : null}
       {face.audio ? (
         <span className="ms-1 text-xs text-neutral-500">♪ {face.audio.split('/').pop()}</span>
@@ -58,6 +56,7 @@ export default function PrintPage() {
   const [deckName, setDeckName] = useState<string | null>(null)
   const [layout, setLayout] = useState<PrintLayout>('pairs')
   const [error, setError] = useState<string | null>(null)
+  const [refused, setRefused] = useState(false)
 
   const params = useMemo(
     () =>
@@ -85,8 +84,13 @@ export default function PrintPage() {
         const res = await apiGet<{ cards: CardRow[] }>('/api/cards', query)
         setCards(res.cards)
         if (deckId) {
-          const decksRes = await apiGet<{ decks: { id: number; name: string }[] }>('/api/decks')
-          setDeckName(decksRes.decks.find((deck) => String(deck.id) === deckId)?.name ?? null)
+          const decksRes = await apiGet<{
+            decks: { id: number; name: string; exportable?: boolean | null }[]
+          }>('/api/decks')
+          const found = decksRes.decks.find((deck) => String(deck.id) === deckId)
+          setDeckName(found?.name ?? null)
+          // PRK-002: a deck that may not be exported does not print as a sheet either.
+          setRefused(found?.exportable === false)
         }
       } catch {
         setError(t.t('l11b.print.err'))
@@ -97,6 +101,11 @@ export default function PrintPage() {
 
   if (error) {
     return <p className="p-6 text-sm text-neutral-700">{error}</p>
+  }
+  if (refused) {
+    return (
+      <p className="mx-auto max-w-2xl p-6 text-sm text-neutral-700">{t.t('l11b.print.refused')}</p>
+    )
   }
   if (!cards) return null
 

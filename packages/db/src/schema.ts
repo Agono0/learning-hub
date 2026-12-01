@@ -126,6 +126,8 @@ export const decks = table(
      * start of the next session. Off by default.
      */
     delayedFeedback: integer('delayed_feedback', { mode: 'boolean' }).notNull().default(false),
+    // A deck that arrived from a channel forbidding re-export keeps that refusal here (PRK-002).
+    exportable: integer('exportable', { mode: 'boolean' }).notNull().default(true),
     /** Optional per-deck 21-parameter FSRS-6 weight vector; null inherits global weights. */
     fsrsWeights: text('fsrs_weights', { mode: 'json' }).$type<number[]>(),
     /** Deck options (spec 10, migration 094). See core deck-options for each rule. */

@@ -29,6 +29,7 @@ const patchDeckSchema = z.object({
   options: z.record(z.string(), z.unknown()).optional(),
   /** A palette id from core DECK_COLORS, or null for none (spec 10.100 DCL-001). No custom hex. */
   color: z.string().nullable().optional(),
+  exportable: z.boolean().optional(),
 })
 
 function parseId(id: string): number {
@@ -73,6 +74,7 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
     return Response.json({ error: 'colour must come from the palette' }, { status: 400 })
   }
   const color = body.color === undefined ? existing.color : body.color
+  const exportable = body.exportable === undefined ? existing.exportable : body.exportable
   const [deck] = await db
     .update(decks)
     .set({
@@ -83,6 +85,7 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
       delayedFeedback,
       fsrsWeights,
       color,
+      exportable,
       ...optionColumns,
     })
     .where(eq(decks.id, deckId))
