@@ -132,7 +132,6 @@ export * from './auth-sessions'
 export * from './step-up'
 export * from './file-scans'
 export * from './agenda-skips'
-export * from './journal-reflections'
 export * as automationsRepo from './automations'
 export * as webhooksRepo from './webhooks'
 export * as apiKeysRepo from './api-keys'
@@ -155,3 +154,7 @@ export * as automationMessagesRepo from './automation-messages'
 export * from './template-builder'
 
 export * as studyDaysRepo from './study-days'
+
+// ==== lane B3 / spec 33 additions (append-only region) ==========================
+export * from './journal-reflections'
+// ==== end lane B3 / spec 33 additions ==========================================
