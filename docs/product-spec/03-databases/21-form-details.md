@@ -207,6 +207,19 @@ These entries expand DBS-208 (form view details: settings shape, required valida
 - **Sources:** proposal.
 - **Baseline:** [ ] new.
 - **Arabic and RTL:** the report localizes and mirrors.
+- **Shipped (DBS-303 rule 2, partial):** `submissionReport` in `packages/core/src/forms/report.ts`
+  answers the total, counts per UTC day and the first and last times. Two things are deliberately
+  absent. The via-form marker needs no field: the report is built over form submissions, so "via
+  form" is definitional for every row in it, and the marker itself exists for the other direction,
+  a row panel asking whether a database row came from a form, which the row page's properties bag
+  answers. A per-submission marker would need a submission-to-row link, and that join buys nothing
+  yet. The spam-filtered count answers `null` rather than `0` until a counter exists, because a zero
+  would assert that nothing was filtered, which the data cannot support.
+- **Rejected alternative (recorded so it is not re-derived):** reading the marker per submission by
+  joining `formSubmissions.id` to the database row. The ids are not the same id space, a submission
+  is `newId('sub')` and the mirrored row gets its own id from `createStoredDatabaseRow`, and nothing
+  stores the link, so the join returns no marker. That attempt was written, caught by its own test
+  and removed.
 
 ### DBS-304 Public form page localization and direction
 
