@@ -6,7 +6,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { ownerHeaders } from './helpers/principal'
+import { ownerHeaders, ownerActorId } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-noscript-')), 'ns.db')
 
@@ -41,7 +41,7 @@ beforeAll(async () => {
     owner('/api/forms', {
       databaseId: 'db-ns',
       workspaceId: 'ws-ns',
-      ownerId: 'u-ns',
+      ownerId: ownerActorId(),
       title: 'Plain form',
       properties: [
         { id: 'p1', name: 'Name', type: 'text', config: {}, position: 'a', deletedAt: null },
@@ -58,7 +58,9 @@ beforeAll(async () => {
     }),
   )
   nameField = ((await field.json()) as { id: string }).id
-  const pub = await h.publish.POST(owner(`/api/forms/${form.id}/publish`, { actorId: 'u-ns' }))
+  const pub = await h.publish.POST(
+    owner(`/api/forms/${form.id}/publish`, { actorId: ownerActorId() }),
+  )
   publicId = ((await pub.json()) as { publicId: string }).publicId
 })
 

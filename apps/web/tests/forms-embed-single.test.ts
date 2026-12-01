@@ -11,7 +11,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { ownerHeaders } from './helpers/principal'
+import { ownerHeaders, ownerActorId } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-embed-q-')), 'embedq.db')
 
@@ -70,7 +70,7 @@ beforeAll(async () => {
     owner('/api/forms', {
       databaseId: 'db-eq',
       workspaceId: 'ws-eq',
-      ownerId: 'u-eq',
+      ownerId: ownerActorId(),
       title: 'Survey',
       properties: [
         { id: 'p1', name: 'Name', type: 'text', config: {}, position: 'a', deletedAt: null },
@@ -109,7 +109,9 @@ beforeAll(async () => {
     }),
   )
   conditionalField = ((await conditional.json()) as { id: string }).id
-  const pub = await h.publish.POST(owner(`/api/forms/${formId}/publish`, { actorId: 'u-eq' }))
+  const pub = await h.publish.POST(
+    owner(`/api/forms/${formId}/publish`, { actorId: ownerActorId() }),
+  )
   publicId = ((await pub.json()) as { publicId: string }).publicId
   await h.embed.PATCH(
     patch(`/api/forms/${formId}/embed`, { mode: 'restricted', origins: ['https://a.example'] }),

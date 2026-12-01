@@ -8,7 +8,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { ownerHeaders } from './helpers/principal'
+import { ownerHeaders, ownerActorId } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-embed-')), 'embed.db')
 
@@ -66,7 +66,7 @@ beforeAll(async () => {
     owner('/api/forms', {
       databaseId: 'db-emb',
       workspaceId: 'ws-emb',
-      ownerId: 'u-emb',
+      ownerId: ownerActorId(),
       title: 'Survey',
       properties: [
         { id: 'p1', name: 'Name', type: 'text', config: {}, position: 'a', deletedAt: null },
@@ -83,7 +83,9 @@ beforeAll(async () => {
     }),
   )
   nameField = ((await field.json()) as { id: string }).id
-  const pub = await h.publish.POST(owner(`/api/forms/${formId}/publish`, { actorId: 'u-emb' }))
+  const pub = await h.publish.POST(
+    owner(`/api/forms/${formId}/publish`, { actorId: ownerActorId() }),
+  )
   publicId = ((await pub.json()) as { publicId: string }).publicId
 })
 
@@ -232,7 +234,7 @@ describe('a form that collects files', () => {
       owner('/api/forms', {
         databaseId: 'db-emb',
         workspaceId: 'ws-emb',
-        ownerId: 'u-emb',
+        ownerId: ownerActorId(),
         title: 'Files',
         properties: [
           { id: 'pf', name: 'CV', type: 'file', config: {}, position: 'a', deletedAt: null },
@@ -255,7 +257,7 @@ describe('a form that collects files', () => {
     )
     expect(patched.status).toBe(200)
     const pub = await h.publish.POST(
-      owner(`/api/forms/${fileFormId}/publish`, { actorId: 'u-emb' }),
+      owner(`/api/forms/${fileFormId}/publish`, { actorId: ownerActorId() }),
     )
     const filePublicId = ((await pub.json()) as { publicId: string }).publicId
     const res = await h.embed.PATCH(
