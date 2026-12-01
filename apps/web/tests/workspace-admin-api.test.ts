@@ -11,6 +11,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { createWorkspace } from '@learning-hub/db'
+import { makeTestOwner } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-ws-admin-api-')), 'ws.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -42,8 +44,11 @@ type Handlers = {
 }
 
 let H: Handlers
+let asOwner: Awaited<ReturnType<typeof makeTestOwner>>
+const Req = (u: string, init?: RequestInit) => asOwner.request(u, init)
 
 beforeAll(async () => {
+  asOwner = await makeTestOwner({ origin: 'http://localhost' })
   H = {
     workspaces: await import('@/server/handlers/workspaces/route'),
     slugAvailable: await import('@/server/handlers/workspaces/slug-available/route'),
@@ -64,23 +69,20 @@ const readJson = async (res: Response) => (await res.json()) as Record<string, u
 let seq = 0
 async function makeWorkspace() {
   seq += 1
-  const res = await H.workspaces.POST(
-    new Request(
-      url('/api/workspaces'),
-      post({
-        action: 'create-tenant',
-        name: 'Team',
-        slug: `team-api-${seq}-${Math.random().toString(36).slice(2, 6)}`,
-        creatorId: `u-api-${seq}`,
-        creatorEmail: 'owner@team.com',
-        creatorLanguage: 'en',
-      }),
-    ),
-  )
+  // Direct repo call: the route now pins the creator to the one owner, whose daily creation limit
+  // would stop a suite that needs many workspaces. The route itself is covered below.
+  const created = createWorkspace({
+    name: 'Team',
+    slug: `team-api-${seq}-${Math.random().toString(36).slice(2, 6)}`,
+    creatorId: `u-api-${seq}`,
+    creatorEmail: 'owner@team.com',
+    creatorLanguage: 'en',
+  })
+  const res = Response.json(created, { status: 201 })
   expect(res.status).toBe(201)
   const body = await readJson(res)
   const membersRes = await H.members.GET(
-    new Request(url(`/api/admin/members?workspaceId=${body.workspaceId}`)),
+    Req(url(`/api/admin/members?workspaceId=${body.workspaceId}`)),
   )
   const membersBody = await readJson(membersRes)
   const owner = (membersBody.members as { id: string; role: string }[]).find(
@@ -95,13 +97,13 @@ describe('POST /api/workspaces (WCR-001)', () => {
     expect(workspaceId).toBeTruthy()
     expect(slug).toMatch(/^team-api-/)
     const res = await H.workspaces.POST(
-      new Request(
+      Req(
         url('/api/workspaces'),
         post({
           action: 'create-tenant',
           name: 'Bad',
           slug: 'api',
-          creatorId: 'u-x',
+          creatorId: asOwner.actorId,
           creatorEmail: 'x@y.com',
           creatorLanguage: 'en',
         }),
@@ -113,12 +115,12 @@ describe('POST /api/workspaces (WCR-001)', () => {
 
   it('asks for a slug when the name is Arabic (WCR-002 rule 1)', async () => {
     const res = await H.workspaces.POST(
-      new Request(
+      Req(
         url('/api/workspaces'),
         post({
           action: 'create-tenant',
           name: 'فريق العمل',
-          creatorId: 'u-ar',
+          creatorId: asOwner.actorId,
           creatorEmail: 'ar@y.com',
           creatorLanguage: 'ar',
         }),
@@ -133,18 +135,16 @@ describe('GET /api/workspaces/slug-available (WCR-002)', () => {
   it('reports taken, reserved and free slugs', async () => {
     const { slug } = await makeWorkspace()
     const taken = await readJson(
-      await H.slugAvailable.GET(new Request(url(`/api/workspaces/slug-available?slug=${slug}`))),
+      await H.slugAvailable.GET(Req(url(`/api/workspaces/slug-available?slug=${slug}`))),
     )
     expect(taken.available).toBe(false)
     const reserved = await readJson(
-      await H.slugAvailable.GET(new Request(url('/api/workspaces/slug-available?slug=admin'))),
+      await H.slugAvailable.GET(Req(url('/api/workspaces/slug-available?slug=admin'))),
     )
     expect(reserved).toMatchObject({ available: false })
     expect(reserved.reason).toMatch(/reserved/)
     const free = await readJson(
-      await H.slugAvailable.GET(
-        new Request(url('/api/workspaces/slug-available?slug=a-free-slug-1')),
-      ),
+      await H.slugAvailable.GET(Req(url('/api/workspaces/slug-available?slug=a-free-slug-1'))),
     )
     expect(free.available).toBe(true)
   })
@@ -154,7 +154,7 @@ describe('the invite round trip (INV-001/002)', () => {
   it('creates, accepts, and refuses a second use (rules 2 and 8)', async () => {
     const { workspaceId, ownerId } = await makeWorkspace()
     const created = await H.invites.POST(
-      new Request(
+      Req(
         url('/api/workspaces/invites'),
         post({ workspaceId, actorId: ownerId, email: 'new@x.com', role: 'editor' }),
       ),
@@ -163,7 +163,7 @@ describe('the invite round trip (INV-001/002)', () => {
     const { token } = await readJson(created)
     expect(typeof token).toBe('string')
     const accepted = await H.accept.POST(
-      new Request(
+      Req(
         url('/api/invites/accept'),
         post({ token, signedInEmail: 'new@x.com', acceptedBy: 'new@x.com' }),
       ),
@@ -174,7 +174,7 @@ describe('the invite round trip (INV-001/002)', () => {
       outcome: 'joined-existing-account',
     })
     const second = await H.accept.POST(
-      new Request(
+      Req(
         url('/api/invites/accept'),
         post({ token, signedInEmail: 'new@x.com', acceptedBy: 'new@x.com' }),
       ),
@@ -182,7 +182,7 @@ describe('the invite round trip (INV-001/002)', () => {
     expect(second.status).toBe(400)
     expect((await readJson(second)).error).toMatch(/already used/)
     const members = await readJson(
-      await H.members.GET(new Request(url(`/api/admin/members?workspaceId=${workspaceId}`))),
+      await H.members.GET(Req(url(`/api/admin/members?workspaceId=${workspaceId}`))),
     )
     expect((members.members as unknown[]).length).toBe(2)
   })
@@ -190,7 +190,7 @@ describe('the invite round trip (INV-001/002)', () => {
   it('refuses an owner invite (INV-001 rule 6)', async () => {
     const { workspaceId, ownerId } = await makeWorkspace()
     const res = await H.invites.POST(
-      new Request(
+      Req(
         url('/api/workspaces/invites'),
         post({ workspaceId, actorId: ownerId, email: 'o@x.com', role: 'owner' }),
       ),
@@ -204,7 +204,7 @@ describe('member admin (ADX-001)', () => {
   it('refuses a self role change and an unknown role', async () => {
     const { workspaceId, ownerId } = await makeWorkspace()
     const self = await H.memberRole.POST(
-      new Request(
+      Req(
         url('/api/admin/members/role'),
         post({ workspaceId, actorId: ownerId, memberId: ownerId, newRole: 'admin' }),
       ),
@@ -218,25 +218,25 @@ describe('admin settings (ADX-005)', () => {
   it('serves the registry, writes valid values and refuses invalid ones (rules 1 and 10)', async () => {
     const { workspaceId, ownerId } = await makeWorkspace()
     const get = await readJson(
-      await H.settings.GET(new Request(url(`/api/admin/settings?workspaceId=${workspaceId}`))),
+      await H.settings.GET(Req(url(`/api/admin/settings?workspaceId=${workspaceId}`))),
     )
     expect(Array.isArray(get.registry)).toBe(true)
     const ok = await H.settings.PATCH(
-      new Request(
+      Req(
         url('/api/admin/settings'),
         patch({ workspaceId, actorId: ownerId, key: 'weekStart', value: 'saturday' }),
       ),
     )
     expect(ok.status).toBe(200)
     const bad = await H.settings.PATCH(
-      new Request(
+      Req(
         url('/api/admin/settings'),
         patch({ workspaceId, actorId: ownerId, key: 'weekStart', value: 'funday' }),
       ),
     )
     expect(bad.status).toBe(400)
     const shortening = await H.settings.PATCH(
-      new Request(
+      Req(
         url('/api/admin/settings'),
         patch({ workspaceId, actorId: ownerId, key: 'retentionTrashDays', value: 10 }),
       ),
@@ -250,7 +250,7 @@ describe('custom roles (ADX-002)', () => {
   it('creates a subset role and refuses escalation (rule 2)', async () => {
     const { workspaceId, ownerId } = await makeWorkspace()
     const ok = await H.roles.POST(
-      new Request(
+      Req(
         url('/api/admin/roles'),
         post({
           workspaceId,
@@ -263,7 +263,7 @@ describe('custom roles (ADX-002)', () => {
     )
     expect(ok.status).toBe(201)
     const escalation = await H.roles.POST(
-      new Request(
+      Req(
         url('/api/admin/roles'),
         post({
           workspaceId,
@@ -282,7 +282,7 @@ describe('domains (INV-004)', () => {
   it('refuses a public domain and an unverified join (rules 2 and 3)', async () => {
     const { workspaceId, ownerId } = await makeWorkspace()
     const pub = await H.domains.POST(
-      new Request(
+      Req(
         url('/api/workspaces/domains'),
         post({ workspaceId, actorId: ownerId, domain: 'gmail.com' }),
       ),
@@ -290,7 +290,7 @@ describe('domains (INV-004)', () => {
     expect(pub.status).toBe(400)
     expect((await readJson(pub)).error).toMatch(/public email provider/)
     const unverifiedJoin = await H.join.POST(
-      new Request(
+      Req(
         url('/api/workspaces/domains/join'),
         post({ workspaceId, email: 'p@team.com', confirmedByJoiner: true }),
       ),
@@ -303,14 +303,14 @@ describe('the empty delete (WCR-004)', () => {
   it('deletes an empty workspace in one step and frees the slug', async () => {
     const { workspaceId, slug, ownerId } = await makeWorkspace()
     const res = await H.deleteEmpty.POST(
-      new Request(
+      Req(
         url('/api/workspaces/delete-empty'),
         post({ workspaceId, actorId: ownerId, typedName: 'Team' }),
       ),
     )
     expect(res.status).toBe(200)
     const free = await readJson(
-      await H.slugAvailable.GET(new Request(url(`/api/workspaces/slug-available?slug=${slug}`))),
+      await H.slugAvailable.GET(Req(url(`/api/workspaces/slug-available?slug=${slug}`))),
     )
     expect(free.available).toBe(true)
   })

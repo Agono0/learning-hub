@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { focusSessions, habitLogs, journalEntries } from '@learning-hub/db'
 import { dayKey, aggregateWeek, type DailyReviewsRow, type XpDailyRow } from '@learning-hub/core'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 function mondayOf(date: Date, tzOffsetMinutes = 0): string {
   const key = dayKey(date, tzOffsetMinutes)
@@ -14,6 +15,7 @@ function mondayOf(date: Date, tzOffsetMinutes = 0): string {
 
 /** GET /api/journal/weekly?weekStart=YYYY-MM-DD&tzOffset=N — the honest weekly review from real data. */
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const weekStartParam = url.searchParams.get('weekStart')
