@@ -307,6 +307,8 @@
     "api/leagues/remote",
     "api/link-index/diagnostics",
     "api/marketplace",
+    "api/marketplace/moderate",
+    "api/marketplace/reports",
     "api/metrics/focus",
     "api/metrics/streak",
     "api/mindmaps",
