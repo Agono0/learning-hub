@@ -6,6 +6,7 @@
 import { z } from 'zod'
 import { exportRoster } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
 
 const querySchema = z.object({
@@ -14,6 +15,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { workspaceId, actorId } = readQuery(req, querySchema)
   const out = l7Guard(() => exportRoster(workspaceId, actorId))
   return new Response(out.csv, {

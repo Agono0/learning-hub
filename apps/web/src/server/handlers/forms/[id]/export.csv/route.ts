@@ -11,6 +11,7 @@ import { z } from 'zod'
 import { getForm, listFormFields, listSubmissions } from '@learning-hub/db'
 import { responsesToCsv, type ExportRow } from '@learning-hub/core/forms'
 import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { formParams, notFound } from '../../guard'
 
 /** Hard cap so a huge form cannot exhaust memory in one request. */
@@ -22,6 +23,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { id } = formParams(req)
   const form = getForm(id)
   if (!form) return notFound()
