@@ -295,7 +295,16 @@ export function evaluateReflectiveEquilibrium(
   }
 
   const normalizedCoherence = Math.min(100, Math.max(0, baseHarmony))
-  const brierMetrics = calculateBrierCalibration(sessionState.recordedPredictions)
+  // A confidence adjustment is the learner's own revision after seeing the tension, so
+  // it replaces that prediction's stated confidence before calibration. Without this the
+  // field was accepted, stored and never read, and revising a confidence moved nothing.
+  const adjustedPredictions = sessionState.recordedPredictions.map((prediction) => {
+    const adjustment = sessionState.activeAdjustments[prediction.propositionId]
+    return adjustment
+      ? { ...prediction, subjectiveConfidence: adjustment.adjustedConfidence }
+      : prediction
+  })
+  const brierMetrics = calculateBrierCalibration(adjustedPredictions)
 
   // Composite epistemic score combines 60% coherence harmony with 40% calibration precision
   const compositeScore = Math.round(
