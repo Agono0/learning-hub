@@ -151,6 +151,7 @@ import { graphPresetsMigration } from './193-graph-presets'
 import { linkEventsMigration } from './194-link-events'
 import { canvasViewsMigration } from './195-canvas-views'
 import { tagsRegistryMigration } from './196-tags-registry'
+import { bookmarksMigration } from './197-bookmarks'
 import { examProfilesMigration } from './199-exam-profiles'
 import { examDatesMigration } from './200-exam-dates'
 import { academicCalendarsMigration } from './201-academic-calendars'
@@ -158,6 +159,7 @@ import { examPacksMigration } from './202-exam-packs'
 import { designMarketplaceMigration } from './205-design-marketplace'
 import { pageDesignerLayoutMigration } from './207-page-designer-layout'
 import { courseAnnouncementsMigration } from './211-course-announcements'
+import { completionAuditsMigration } from './212-completion-audits'
 import { learnerRecordNoticesMigration } from './213-learner-record-notices'
 import { courseExamSettingsMigration } from './214-course-exam-settings'
 import { syncStatusMigration } from './217-sync-status'
@@ -167,6 +169,11 @@ import { automationRunKindMigration } from './224-automation-run-kind'
 import { savedSearchesMigration } from './229-saved-searches'
 import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
+import { pageTemplateVersionsMigration } from './283-page-template-versions'
+import { historyRetentionMigration } from './307-history-retention'
+import { planChangeRequestsMigration } from './319-plan-change-requests'
+import { practiceStudioSessionsMigration } from './337-practice-studio-sessions'
+import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
 import { trustedPeersMigration } from './219-trusted-peers'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
@@ -191,6 +198,7 @@ import { journalReflectionsMigration } from './259-journal-reflections'
 import { journalAiConsentMigration } from './260-journal-ai-consent'
 import { quoteSourceRotationMigration } from './261-quote-source-rotation'
 import { analogyApprenticeshipProgressMigration } from './265-analogy-apprenticeship-progress'
+import { quoteOfDayMigration } from './363-quote-of-day'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -351,6 +359,7 @@ export const MIGRATIONS: readonly Migration[] = [
   linkEventsMigration,
   canvasViewsMigration,
   tagsRegistryMigration,
+  bookmarksMigration,
   examProfilesMigration,
   examDatesMigration,
   academicCalendarsMigration,
@@ -358,6 +367,7 @@ export const MIGRATIONS: readonly Migration[] = [
   designMarketplaceMigration,
   pageDesignerLayoutMigration,
   courseAnnouncementsMigration,
+  completionAuditsMigration,
   learnerRecordNoticesMigration,
   courseExamSettingsMigration,
   syncStatusMigration,
@@ -372,6 +382,12 @@ export const MIGRATIONS: readonly Migration[] = [
   journalAiConsentMigration,
   quoteSourceRotationMigration,
   analogyApprenticeshipProgressMigration,
+  pageTemplateVersionsMigration,
+  historyRetentionMigration,
+  planChangeRequestsMigration,
+  practiceStudioSessionsMigration,
+  practiceStudioAttemptsMigration,
+  quoteOfDayMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

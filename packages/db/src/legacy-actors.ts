@@ -45,6 +45,13 @@ export const LEGACY_ACTOR_COLUMNS: LegacyActorColumn[] = [
   },
   { table: 'course_announcements', column: 'author_id', note: 'who posted a course announcement' },
   { table: 'course_exam_settings', column: 'updated_by', note: 'who set the exam retake rules' },
+  { table: 'completion_audits', column: 'ran_by', note: 'who ran a completion audit' },
+  {
+    table: 'certificate_audit_log',
+    column: 'actor_id',
+    note: 'who acted on a completion rule or audit',
+  },
+  { table: 'course_completion_rules', column: 'updated_by', note: 'who set a completion rule' },
   { table: 'learner_record_notices', column: 'user_id', note: "a learner's record warning" },
   { table: 'grade_changes', column: 'actor_id', note: 'who changed a grade' },
   { table: 'gradebook_exports', column: 'actor_id', note: 'who exported a gradebook' },
