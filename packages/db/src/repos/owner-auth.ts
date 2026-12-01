@@ -73,6 +73,41 @@ export function issuePairing(
   return { secret, id: record.id, expiresAt: record.expiresAt }
 }
 
+/**
+ * Pair one more browser or device for the SAME owner. Needs an owner to exist; the caller proves
+ * it is the owner first (an authenticated session route, or the local CLI with DB access). Same
+ * 256-bit hashed one-time secret and TTL as the first pairing. It can only ever open a session
+ * for the existing owner actor: redeeming it never creates or changes an owner.
+ */
+export function issueDevicePairing(
+  input: { issuedVia: PairingRecord['issuedVia'] },
+  opts: Opts = {},
+): { secret: string; id: string; expiresAt: string } {
+  const db = opts.db ?? getDb()
+  const owner = getOwnerActorId({ db })
+  if (!owner) throw new Error('pair an owner first')
+  const nowMs = opts.now ?? Date.now()
+  const { secret, record } = newPairing({
+    id: randomUUID(),
+    nowMs,
+    owner: { mode: 'adopt', actorId: owner },
+    issuedVia: input.issuedVia,
+  })
+  db.insert(ownerPairings)
+    .values({
+      id: record.id,
+      codeHash: record.codeHash,
+      createdAt: record.createdAt,
+      expiresAt: record.expiresAt,
+      consumedAt: null,
+      ownerMode: 'device',
+      adoptActorId: owner,
+      issuedVia: record.issuedVia,
+    })
+    .run()
+  return { secret, id: record.id, expiresAt: record.expiresAt }
+}
+
 function toRecord(r: typeof ownerPairings.$inferSelect): PairingRecord {
   return {
     id: r.id,
@@ -81,7 +116,7 @@ function toRecord(r: typeof ownerPairings.$inferSelect): PairingRecord {
     expiresAt: r.expiresAt,
     consumedAt: r.consumedAt,
     owner:
-      r.ownerMode === 'adopt' && r.adoptActorId
+      (r.ownerMode === 'adopt' || r.ownerMode === 'device') && r.adoptActorId
         ? { mode: 'adopt', actorId: r.adoptActorId }
         : { mode: 'fresh' },
     issuedVia: r.issuedVia,
@@ -125,6 +160,45 @@ export function redeemPairing(
       .all()
       .filter((r) => r.consumedAt !== null)
       .map(toRecord)
+    const ownerRow = t.select().from(ownerIdentity).get()
+    if (ownerRow) {
+      // An owner exists: only a device pairing for that same owner can open a session.
+      const deviceRows = t
+        .select()
+        .from(ownerPairings)
+        .all()
+        .filter((r) => r.ownerMode === 'device' && r.adoptActorId === ownerRow.actorId)
+        .map(toRecord)
+      const dd = decidePairing({
+        presented: input.secret,
+        candidates: deviceRows,
+        failureTimesMs: failures,
+        ownerExists: false,
+        nowMs,
+      })
+      if (!dd.ok) {
+        if (dd.refusal !== 'locked') t.insert(ownerPairingFailures).values({ at: nowMs }).run()
+        return {
+          ok: false,
+          refusal: dd.refusal === 'locked' ? 'locked' : 'owner_exists',
+          retryAfterSeconds: dd.retryAfterSeconds,
+        }
+      }
+      t.update(ownerPairings)
+        .set({ consumedAt: new Date(nowMs).toISOString() })
+        .where(and(eq(ownerPairings.id, dd.record.id), isNull(ownerPairings.consumedAt)))
+        .run()
+      const ds = createVerifiedSession(
+        {
+          actorId: ownerRow.actorId,
+          kind: input.kind,
+          deviceLabel: input.deviceLabel,
+          region: input.region,
+        },
+        { db: t, now: nowMs },
+      )
+      return { ok: true, actorId: ownerRow.actorId, ...ds }
+    }
     const decision = decidePairing({
       presented: input.secret,
       candidates: [...candidates, ...consumed],

@@ -14,6 +14,7 @@ import {
 import {
   getOwnerActorId,
   initDb,
+  issueDevicePairing,
   issuePairing,
   principalLookup,
   redeemPairing,
@@ -124,5 +125,36 @@ describe('the resolver over real rows', () => {
       ok: false,
       refusal: 'owner_uninitialized',
     })
+  })
+})
+
+describe('device pairing (same owner only)', () => {
+  it('needs an owner first', () => {
+    expect(() => issueDevicePairing({ issuedVia: 'cli' }, { db })).toThrow(/pair an owner/)
+  })
+  it('opens a session for the same owner once, never a new owner', () => {
+    const first = issuePairing({ owner: { mode: 'fresh' }, issuedVia: 'cli' }, { db })
+    const r1 = redeemPairing({ secret: first.secret, kind: 'browser', deviceLabel: 'a' }, { db })
+    if (!r1.ok) throw new Error('first pairing failed')
+    const dev = issueDevicePairing({ issuedVia: 'cli' }, { db })
+    const r2 = redeemPairing({ secret: dev.secret, kind: 'browser', deviceLabel: 'b' }, { db })
+    expect(r2.ok && r2.actorId).toBe(r1.actorId)
+    expect(r2.ok && r2.token).not.toBe(r1.token)
+    const again = redeemPairing({ secret: dev.secret, kind: 'browser', deviceLabel: 'c' }, { db })
+    expect(again.ok).toBe(false)
+  })
+  it('a wrong secret after the owner exists is refused and counts toward lockout', () => {
+    const first = issuePairing({ owner: { mode: 'fresh' }, issuedVia: 'cli' }, { db })
+    redeemPairing({ secret: first.secret, kind: 'browser', deviceLabel: 'a' }, { db })
+    issueDevicePairing({ issuedVia: 'cli' }, { db })
+    let last: { ok: boolean; refusal?: string } = { ok: true }
+    for (let i = 0; i < 9; i++) {
+      last = redeemPairing(
+        { secret: 'lhp_' + 'A'.repeat(43), kind: 'browser', deviceLabel: 'x' },
+        { db },
+      )
+    }
+    expect(last.ok).toBe(false)
+    expect((last as { refusal: string }).refusal).toBe('locked')
   })
 })

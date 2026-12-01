@@ -18,6 +18,7 @@ import * as l5AuthSessionsRevokeOthersRoute from '../server/handlers/auth/sessio
 import * as l5AuthSessionsTouchRoute from '../server/handlers/auth/sessions/touch/route'
 import * as l5AuthSessionsPersistentRoute from '../server/handlers/auth/sessions/persistent/route'
 import * as l5AuthPairRoute from '../server/handlers/auth/pair/route'
+import * as l5AuthPairDeviceRoute from '../server/handlers/auth/pair-device/route'
 import * as l5AuthSetupRoute from '../server/handlers/auth/setup/route'
 import * as l5SecurityQuarantineRoute from '../server/handlers/security/quarantine/route'
 import * as l5SecurityQuarantineQueueRoute from '../server/handlers/security/quarantine/queue/route'
@@ -1120,6 +1121,7 @@ add('auth/sessions/revoke-others', l5AuthSessionsRevokeOthersRoute)
 add('auth/sessions/touch', l5AuthSessionsTouchRoute)
 add('auth/sessions/persistent', l5AuthSessionsPersistentRoute)
 add('auth/pair', l5AuthPairRoute)
+add('auth/pair-device', l5AuthPairDeviceRoute)
 add('auth/setup', l5AuthSetupRoute)
 add('security/quarantine', l5SecurityQuarantineRoute)
 add('security/quarantine/queue', l5SecurityQuarantineQueueRoute)
