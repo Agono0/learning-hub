@@ -209,10 +209,13 @@ present. The app builds. Nothing here is a P0.
 
 **What is missing is the number.** Whether those three async chunks cost a
 client anything needs a real Next production build's chunk report. That cannot
-be produced in this workspace (2 GB box, the Next build OOMs) and CI is parked
-(workflows removed in `e0ee169d`, restore branch `ci-parked`). An esbuild probe
-on the i18n subpath entry measured 1,550,876 raw / 280,162 gzip — indicative of
-the subpath only, **not** a Next build and not attributable to these edges.
+be produced in this workspace (2 GB box, the Next build OOMs). CI is back on
+push to main only (`0929d3bf`: no `pull_request` trigger), so the
+`Production build` job runs after a merge rather than on a PR head, and its log
+is where a real chunk report would come from if the job printed one. An esbuild
+probe on the i18n subpath entry measured 1,550,876 raw / 280,162 gzip,
+indicative of that subpath only, **not** a Next build and not attributable to
+these edges.
 
 **Trigger to start the work:** a measured client chunk for `@learning-hub/db`,
 `better-sqlite3` or `node:fs` in a real build, large enough to matter. Until
