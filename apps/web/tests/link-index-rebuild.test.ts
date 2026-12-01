@@ -103,3 +103,32 @@ it('indexes a page again after its body changes', async () => {
   expect(third.summary.changed).toBe(1)
   expect(third.changed).toBe(1)
 })
+
+it('indexes a page edited in the block editor from the rows it writes', async () => {
+  const { scope, workspaceId } = await setup('Edited body')
+  const store = await import('@learning-hub/db')
+  const blocks = await import('@/server/handlers/pages/[id]/blocks/route')
+  // A page whose only link is written in the editor: its JSON copy stays empty, so an index built
+  // from that copy has no link at all.
+  const created = await (
+    await H.pages.POST(req(`pages?${scope}`, 'POST', { title: 'Editor page' }))
+  ).json()
+  const patched = await blocks.PATCH(
+    req(`pages/${created.page.id}/blocks?${scope}`, 'PATCH', {
+      ops: [
+        {
+          kind: 'insert',
+          type: 'paragraph',
+          text: [{ t: '\ufffc', ref: { kind: 'page', title: 'Target' } }],
+        },
+      ],
+    }),
+    { params: Promise.resolve({ id: created.page.id }) },
+  )
+  expect(patched.status).toBe(200)
+
+  const res = await rebuild(scope)
+  expect(res.status).toBe(200)
+  const rows = store.listPageLinkRows({ workspaceId, pageId: created.page.id }, {})
+  expect(rows.map((row) => row.displayText ?? '')).toContain('Target')
+})

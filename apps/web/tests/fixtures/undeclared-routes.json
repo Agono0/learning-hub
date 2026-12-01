@@ -264,6 +264,7 @@
     "api/journal/ai",
     "api/journal/weekly",
     "api/knowledge-space",
+    "api/layouts",
     "api/leagues",
     "api/leagues/remote",
     "api/link-index/diagnostics",

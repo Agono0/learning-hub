@@ -6,7 +6,7 @@ const lock = (endsAt: string | null, active = true) => ({
   active,
   endsAt,
   domains: [],
-  source: 'loopback' as const,
+  source: 'fallback-verified' as const,
 })
 const base = { appOrigin: 'https://app.example.org', now: NOW }
 
