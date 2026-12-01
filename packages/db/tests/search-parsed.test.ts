@@ -87,7 +87,7 @@ beforeAll(async () => {
 
   const [source] = await db
     .insert(sources)
-    .values({ kind: 'book', title: 'verbs reading source', content: 'reading about verbs' })
+    .values({ kind: 'article', title: 'verbs reading source', content: 'reading about verbs' })
     .returning()
   await db
     .insert(highlights)
