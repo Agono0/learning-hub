@@ -5,7 +5,8 @@
     "api/f/[publicId]/submit",
     "api/f/[publicId]/upload",
     "api/auth/pair",
-    "api/auth/setup"
+    "api/auth/setup",
+    "api/s/[publicId]"
   ],
   "undeclared": [
     "api/academic-calendars",
@@ -588,7 +589,14 @@
     "api/world/state",
     "api/world/verify/focus",
     "api/world/verify/review",
-    "api/zpd"
+    "api/zpd",
+    "api/sites",
+    "api/sites/[id]",
+    "api/sites/[id]/pages",
+    "api/sites/[id]/pages/[pageId]/verify",
+    "api/sites/[id]/publish",
+    "api/sites/[id]/rotate",
+    "api/sites/[id]/unpublish"
   ],
   "pending": []
 }

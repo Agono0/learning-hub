@@ -1301,3 +1301,21 @@ import * as nearbyPairingRoute from '../server/handlers/nearby/pairing/route'
 import * as nearbyPeersRoute from '../server/handlers/nearby/peers/route'
 add('nearby/pairing', nearbyPairingRoute)
 add('nearby/peers', nearbyPeersRoute)
+
+// L7c: public sites (spec 14.4 SIT-001 to SIT-008, migration 397).
+import * as sitesRoute from '../server/handlers/sites/route'
+import * as sitesIdRoute from '../server/handlers/sites/[id]/route'
+import * as sitesIdPagesRoute from '../server/handlers/sites/[id]/pages/route'
+import * as sitesIdPublishRoute from '../server/handlers/sites/[id]/publish/route'
+import * as sitesIdUnpublishRoute from '../server/handlers/sites/[id]/unpublish/route'
+import * as sitesIdRotateRoute from '../server/handlers/sites/[id]/rotate/route'
+import * as sitesPageVerifyRoute from '../server/handlers/sites/[id]/pages/[pageId]/verify/route'
+import * as publicSiteRoute from '../server/handlers/s/[publicId]/route'
+add('sites', sitesRoute)
+add('sites/[id]', sitesIdRoute)
+add('sites/[id]/pages', sitesIdPagesRoute)
+add('sites/[id]/publish', sitesIdPublishRoute)
+add('sites/[id]/unpublish', sitesIdUnpublishRoute)
+add('sites/[id]/rotate', sitesIdRotateRoute)
+add('sites/[id]/pages/[pageId]/verify', sitesPageVerifyRoute)
+add('s/[publicId]', publicSiteRoute)

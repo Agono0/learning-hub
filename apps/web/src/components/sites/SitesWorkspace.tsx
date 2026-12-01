@@ -1,0 +1,195 @@
+'use client'
+
+/**
+ * The sites workspace (spec 14.4 SIT-001 to SIT-008): the owner's list, the publish sheet with the
+ * page ticks, the access mode, the indexing switch, the link actions and the wiki markers.
+ *
+ * The sheet never claims more than the server did: a page that is not ticked is listed as not
+ * published, and the count of pages added since the last publish is the server's own number.
+ */
+import React, { useCallback, useEffect, useState } from 'react'
+import type { Translator } from '@learning-hub/core/i18n/index'
+import { Badge, Button, Callout, EmptyState, SelectField, Sheet, TextField, Toggle } from '@/ui'
+import { sitesApi, type SiteSummaryView, type SiteView } from '@/lib/sites-api'
+
+export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspaceId: string }) {
+  const [list, setList] = useState<SiteSummaryView[] | null>(null)
+  const [error, setError] = useState(false)
+  const [open, setOpen] = useState<SiteView | null>(null)
+  const [creating, setCreating] = useState(false)
+  const [rootPageId, setRootPageId] = useState('')
+  const [title, setTitle] = useState('')
+
+  const load = useCallback(() => {
+    sitesApi.list(workspaceId).then(setList, () => setError(true))
+  }, [workspaceId])
+  useEffect(load, [load])
+
+  const refresh = (site: SiteView) => {
+    setOpen(site)
+    load()
+  }
+
+  const create = async () => {
+    const site = await sitesApi.create({ workspaceId, rootPageId: rootPageId.trim(), title })
+    setCreating(false)
+    setRootPageId('')
+    setTitle('')
+    refresh(site)
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        <Button onClick={() => setCreating(true)}>{t('l7.sites.new')}</Button>
+      </div>
+      {error && <Callout tone="danger">{t('l7.common.error')}</Callout>}
+      {list === null && !error && <p className="text-sm text-tertiary">{t('l7.common.loading')}</p>}
+      {list !== null && list.length === 0 && (
+        <EmptyState title={t('l7.sites.empty.title')}>{t('l7.sites.empty.body')}</EmptyState>
+      )}
+      <ul className="space-y-2">
+        {(list ?? []).map((site) => (
+          <li key={site.id}>
+            <button
+              type="button"
+              className="flex w-full items-center justify-between rounded-xl border border-subtle p-3 text-start"
+              onClick={() => sitesApi.detail(site.id).then(refresh, () => setError(true))}
+            >
+              <span className="space-y-1">
+                <span className="block font-medium">{site.title}</span>
+                <span className="block text-xs text-tertiary">
+                  {site.publicId ? `/s/${site.publicId}` : t('l7.sites.unpublish')} ·{' '}
+                  {site.pageCount} {t('l7.sites.pages.label')}
+                </span>
+              </span>
+              <Badge>{t(`l7.sites.mode.${site.mode}`)}</Badge>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <Sheet
+        open={creating}
+        onClose={() => setCreating(false)}
+        title={t('l7.sites.new')}
+        footer={
+          <Button
+            onClick={create}
+            disabled={rootPageId.trim().length === 0 || title.trim().length === 0}
+          >
+            {t('l7.common.create')}
+          </Button>
+        }
+      >
+        <div className="space-y-3">
+          <TextField label={t('l7.sites.title.label')} value={title} onChange={setTitle} />
+          <TextField
+            label={t('l7.sites.root.label')}
+            description={t('l7.sites.root.hint')}
+            value={rootPageId}
+            onChange={setRootPageId}
+          />
+        </div>
+      </Sheet>
+
+      <Sheet
+        open={open !== null}
+        onClose={() => setOpen(null)}
+        title={open?.title ?? ''}
+        footer={
+          open ? (
+            <div className="flex flex-wrap gap-2">
+              {open.publicId === null ? (
+                <Button onClick={() => sitesApi.publish(open.id).then((r) => refresh(r.site))}>
+                  {t('l7.sites.publish')}
+                </Button>
+              ) : (
+                <>
+                  <Button onClick={() => navigator.clipboard?.writeText(`/s/${open.publicId}`)}>
+                    {t('l7.sites.link.copy')}
+                  </Button>
+                  <Button onClick={() => sitesApi.rotate(open.id).then((r) => refresh(r.site))}>
+                    {t('l7.sites.rotate')}
+                  </Button>
+                  <Button onClick={() => sitesApi.unpublish(open.id).then(refresh)}>
+                    {t('l7.sites.unpublish')}
+                  </Button>
+                </>
+              )}
+            </div>
+          ) : null
+        }
+      >
+        {open && (
+          <div className="space-y-4">
+            {open.publicId && <p className="text-xs text-tertiary">/s/{open.publicId}</p>}
+            <SelectField
+              label={t('l7.sites.mode.label')}
+              value={open.mode}
+              onChange={(mode) =>
+                sitesApi
+                  .update(open.id, { mode: mode as SiteView['mode'] })
+                  .then(refresh, () => setError(true))
+              }
+              options={[
+                { value: 'view', label: t('l7.sites.mode.view') },
+                { value: 'play', label: t('l7.sites.mode.play') },
+                { value: 'edit', label: t('l7.sites.mode.edit') },
+              ]}
+            />
+            <Toggle
+              label={t('l7.sites.index.label')}
+              description={t(open.indexable ? 'l7.sites.index.on.warn' : 'l7.sites.index.off.note')}
+              checked={open.indexable}
+              onChange={(next) => sitesApi.update(open.id, { indexable: next }).then(refresh)}
+            />
+            <section className="space-y-2">
+              <h3 className="text-sm font-medium">{t('l7.sites.pages.label')}</h3>
+              <p className="text-xs text-tertiary">{t('l7.sites.pages.hint')}</p>
+              {open.newPages > 0 && (
+                <p className="text-xs text-secondary">
+                  {open.newPages} {t('l7.sites.pages.new')}
+                </p>
+              )}
+              <ul className="space-y-1">
+                {open.pages.map((page) => (
+                  <li key={page.pageId} className="flex items-center justify-between gap-2 text-sm">
+                    <span style={{ paddingInlineStart: page.depth * 12 }}>{page.title}</span>
+                    <Button
+                      variant="ghost"
+                      onClick={() =>
+                        sitesApi
+                          .verify(open.id, page.pageId)
+                          .then(() => sitesApi.detail(open.id).then(refresh))
+                          .catch(() => setError(true))
+                      }
+                    >
+                      {t('l7.sites.verify')}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section className="space-y-2">
+              <h3 className="text-sm font-medium">{t('l7.sites.editors.label')}</h3>
+              <p className="text-xs text-tertiary">{t('l7.sites.editors.hint')}</p>
+              <p className="text-xs text-secondary">{open.editors.join(', ') || '—'}</p>
+            </section>
+            <Button
+              variant="danger"
+              onClick={() =>
+                sitesApi.remove(open.id).then(() => {
+                  setOpen(null)
+                  load()
+                })
+              }
+            >
+              {t('l7.common.delete')}
+            </Button>
+          </div>
+        )}
+      </Sheet>
+    </div>
+  )
+}

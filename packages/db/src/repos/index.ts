@@ -207,3 +207,5 @@ export * from './link-events'
 
 export * as trustedPeersRepo from './trusted-peers'
 export * as captureRulesRepo from './capture-rules'
+
+export * as sitesRepo from './sites'
