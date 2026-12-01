@@ -10,6 +10,7 @@ import {
   decidePrincipalMerge,
   emailAuditToken,
   isCacheFresh,
+  isDowngrade,
   limitsForPlan,
   memberUsage,
   normalizeEmail,
@@ -228,6 +229,12 @@ describe('PRM-102 access cache', () => {
     expect(isCacheFresh(entry, 1_500, 4)).toBe(true)
     expect(isCacheFresh(entry, 1_500, 5)).toBe(false)
     expect(isCacheFresh(entry, 1_000 + ACCESS_CACHE_TTL_MS, 4)).toBe(false)
+  })
+
+  it('tells a downgrade from a promotion', () => {
+    expect(isDowngrade('editor', 'viewer', roleRank)).toBe(true)
+    expect(isDowngrade('viewer', 'editor', roleRank)).toBe(false)
+    expect(isDowngrade('editor', 'editor', roleRank)).toBe(false)
   })
 
   it('ranks roles so a downgrade can be told from a promotion', () => {

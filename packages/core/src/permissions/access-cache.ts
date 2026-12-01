@@ -60,7 +60,8 @@ export function isDowngrade(
   nextRole: string,
   rank: (role: string) => number,
 ): boolean {
-  return rank(nextRole) > rank(previousRole)
+  // `rank` is wider-is-higher, so a downgrade is a LOWER rank than before.
+  return rank(nextRole) < rank(previousRole)
 }
 
 /**
