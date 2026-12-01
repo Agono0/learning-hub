@@ -158,7 +158,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A removed path redirects for two releases.
 - **Test plan:** unit on the coverage fixture and the fallback, review of the redirect list each release.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no map exists.
+- **Baseline:** `[~]` the map is now owned by `packages/core/src/deep-links/map.ts` (verified by running, 4 cases in `packages/core/tests/deep-link-map.test.ts`): `LINK_MAP_VERSION` versions the contract, `LINK_KINDS` and `LINK_ROUTES` give every kind its route, `routeFor` builds the route for an id, and an unknown kind resolves to null rather than a guess. The spec puts this in `packages/core/src/links/`, which is already the internal page-link owner (ambiguity and unlinked scan), so the deep-link work lives in `packages/core/src/deep-links/` instead of forking that name. Still open: native registration of the host, and the route map is not used by any route yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DPL-007 Do not hijack a session in progress
