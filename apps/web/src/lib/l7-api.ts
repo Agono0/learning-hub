@@ -43,11 +43,20 @@ export interface RuleView {
   conditions: { path: string; operator: string; value?: unknown }[]
   actions: { type: string; params: Record<string, unknown> }[]
 }
+/** One action's line in a run log: what ran, how it ended, and what it made. */
+export interface RunStepView {
+  index: number
+  type: string
+  outcome: 'ok' | 'failed' | 'not-run'
+  message?: string
+  output?: Record<string, unknown>
+}
 export interface RunView {
   id: string
   status: string
   startedAt: number
   error: string | null
+  steps?: RunStepView[]
 }
 export interface EndpointView {
   id: string
