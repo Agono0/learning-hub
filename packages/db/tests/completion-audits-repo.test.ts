@@ -13,7 +13,7 @@ let schema: typeof Schema
 let repo: typeof Repo
 let courseId = 0
 let emptyId = 0
-let lessonIds: number[] = []
+const lessonIds: number[] = []
 const me = { id: 'owner', role: 'publisher' }
 const RULE = {
   minLessonCompletion: 1,
