@@ -223,7 +223,7 @@ export function SessionsStudio() {
                 </option>
               ))}
             </select>
-            <span id="sessions-member-hint" className="block text-xs text-muted">
+            <span id="sessions-member-hint" className="block text-xs text-faint">
               {t('sessions.pick.memberHint')}
             </span>
           </label>
@@ -283,7 +283,7 @@ export function SessionsStudio() {
         ) : (
           <>
             {capNoteKey(list?.capped ?? false) && (
-              <p className="text-xs text-muted">{t('sessions.capped', { n: list?.total ?? 0 })}</p>
+              <p className="text-xs text-faint">{t('sessions.capped', { n: list?.total ?? 0 })}</p>
             )}
             <ul className="space-y-2">
               {rows.map((row) => {
@@ -301,10 +301,10 @@ export function SessionsStudio() {
                           {t(`sessions.badge.${badge}`)}
                         </Badge>
                       )}
-                      <span className="text-xs text-muted">{t(kindKey(row.kind))}</span>
-                      {row.region && <span className="text-xs text-muted">{row.region}</span>}
+                      <span className="text-xs text-faint">{t(kindKey(row.kind))}</span>
+                      {row.region && <span className="text-xs text-faint">{row.region}</span>}
                     </div>
-                    <dl className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+                    <dl className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-faint">
                       <div className="flex gap-1">
                         <dt>{t('sessions.field.created')}</dt>
                         <dd>{fmt.date(new Date(row.createdAt), { dateStyle: 'medium' })}</dd>
@@ -326,7 +326,7 @@ export function SessionsStudio() {
                       )}
                     </dl>
                     {ended && (
-                      <p className="mt-2 text-xs text-muted">{t(ended.key, ended.params)}</p>
+                      <p className="mt-2 text-xs text-faint">{t(ended.key, ended.params)}</p>
                     )}
                     {warn && (
                       <p className="mt-2 flex items-center gap-1 text-xs text-warning">
@@ -357,7 +357,7 @@ export function SessionsStudio() {
         )}
       </section>
 
-      <p className="text-xs text-muted">{t('sessions.scope.note')}</p>
+      <p className="text-xs text-faint">{t('sessions.scope.note')}</p>
     </div>
   )
 }
