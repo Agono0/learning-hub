@@ -171,6 +171,7 @@ import { savedSearchesMigration } from './229-saved-searches'
 import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
 import { pageTemplateVersionsMigration } from './283-page-template-versions'
+import { navPinsMigration } from './284-nav-pins'
 import { pageTemplateApplicationsMigration } from './285-page-template-applications'
 import { historyRetentionMigration } from './307-history-retention'
 import { vaultKeyRecordsMigration } from './313-vault-key-records'
@@ -234,6 +235,7 @@ import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
+import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { cardReplaceUndoMigration } from './450-card-replace-undo'
 import { deckDailyGoalMigration } from './451-deck-daily-goal'
 
@@ -421,6 +423,7 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteSourceRotationMigration,
   analogyApprenticeshipProgressMigration,
   pageTemplateVersionsMigration,
+  navPinsMigration,
   pageTemplateApplicationsMigration,
   mentionIgnoresMigration,
   linkStatsCacheMigration,
@@ -459,6 +462,7 @@ export const MIGRATIONS: readonly Migration[] = [
   sitesMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
+  calendarFeedTokensMigration,
   deckPauseMigration,
   vacationMigration,
   cardReplaceUndoMigration,
