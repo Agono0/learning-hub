@@ -1,3 +1,4 @@
+import { validateRollup } from './rollup'
 import { validateView } from './views'
 import {
   databaseId,
@@ -46,6 +47,11 @@ export function validateDatabase(state: DatabaseState): void {
     'A database needs between 1 and 50 views',
   )
   state.properties.forEach(validateProperty)
+  // A rollup is checked against the database that holds it: it needs a relation property it can
+  // read, and a target property for anything but a plain count (DBS-021).
+  state.properties
+    .filter((p) => p.type === 'rollup' && p.deletedAt === null)
+    .forEach((p) => validateRollup(state, p))
   dbAssert(
     state.properties.filter((p) => p.type === 'title' && p.deletedAt === null).length === 1,
     'title_invariant',
