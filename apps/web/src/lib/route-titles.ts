@@ -30,6 +30,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/causal': 'shell.nav.causal',
   '/cognitive-load': 'shell.nav.cognitive-load',
   '/collaborative': 'shell.nav.collaborative',
+  '/comments': 'route.title.comments',
   '/complex-problem-solving': 'shell.nav.complex-problem-solving',
   '/conceptual-change': 'shell.nav.conceptual-change',
   '/constellation': 'shell.nav.constellation',

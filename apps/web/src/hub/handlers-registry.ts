@@ -1449,3 +1449,7 @@ import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+import * as commentsInboxRoute from '../server/handlers/comments/inbox/route'
+add('comments/inbox', commentsInboxRoute)
+import * as commentsInboxReadRoute from '../server/handlers/comments/inbox/read/route'
+add('comments/inbox/read', commentsInboxReadRoute)

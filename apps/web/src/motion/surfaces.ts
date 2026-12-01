@@ -108,6 +108,11 @@ export const MOTION_SURFACES = {
     note: 'Hero storytelling: scroll-scrubbed, GPU-only, off under reduced motion and below the high tier.',
     tier: 'high-only',
   },
+  'comments.inbox': {
+    archetype: 'list-stagger',
+    purpose: 'explain hierarchy',
+    note: 'Inbox rows land once on first paint; a re-filter or a new reply does not replay it.',
+  },
 } as const satisfies Record<string, MotionSurfaceSpec>
 
 /** Every registered surface id. Using an unregistered id is a type error. */
