@@ -5,9 +5,11 @@
  */
 import { getForm, rotateFormLink } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { formParams, notFound } from '../../guard'
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { id } = formParams(req)
   if (!getForm(id)) return notFound()
   return Response.json({ publicId: rotateFormLink(id) })

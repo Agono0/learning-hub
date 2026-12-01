@@ -10,6 +10,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, ChevronDown, ChevronRight, Circle } from 'lucide-react'
 import { useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { createTranslator } from '@learning-hub/core'
+import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 
 export interface DetoxWizardProps {
@@ -33,6 +35,7 @@ interface DetoxResponse {
  * one POST (merge into the JSON state); progress = completed/total.
  */
 export function DetoxWizard({ className }: DetoxWizardProps) {
+  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
   const [open, setOpen] = useState(false)
   const qc = useQueryClient()
 
@@ -56,18 +59,24 @@ export function DetoxWizard({ className }: DetoxWizardProps) {
   const steps = q.data?.steps ?? []
   const state = q.data?.state ?? {}
   const completed = steps.filter((s) => state[s.id] === true).length
+  /** Step copy by id from the catalog; the server text stays as the fallback for unknown ids. */
+  const stepText = (id: string, part: 'label' | 'detail', fallback: string) => {
+    const key = `detox.step.${id}.${part}`
+    const v = t(key)
+    return v === key ? fallback : v
+  }
 
   return (
     <div className={cx('panel', className)} data-testid="detox-wizard">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between gap-2 text-left"
+        className="flex w-full items-center justify-between gap-2 text-start"
         aria-expanded={open}
       >
         <span className="flex items-center gap-2 text-sm font-semibold text-neutral-800 dark:text-neutral-100">
           {open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-          Focus onboarding — dopamine detox
+          {t('detox.title')}
         </span>
         <span
           className={cx(
@@ -77,7 +86,9 @@ export function DetoxWizard({ className }: DetoxWizardProps) {
               : 'border-neutral-300 text-tertiary dark:border-(--hub-border) dark:text-faint',
           )}
         >
-          {completed}/{steps.length || 10}
+          <span dir="ltr">
+            {completed}/{steps.length || 10}
+          </span>
         </span>
       </button>
 
@@ -86,15 +97,10 @@ export function DetoxWizard({ className }: DetoxWizardProps) {
           {q.isLoading ? (
             <div className="h-24 animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-800" />
           ) : q.isError ? (
-            <p className="text-xs text-danger-text dark:text-danger-text">
-              Could not load the wizard.
-            </p>
+            <p className="text-xs text-danger-text dark:text-danger-text">{t('detox.loadError')}</p>
           ) : (
             <>
-              <p className="text-xs text-tertiary dark:text-faint">
-                One-time setup that makes every later focus session easier. Steps persist here — no
-                streaks, no shame if a step waits a day.
-              </p>
+              <p className="text-xs text-tertiary dark:text-faint">{t('detox.intro')}</p>
               <ol className="space-y-1.5">
                 {steps.map((s, i) => {
                   const isDone = state[s.id] === true
@@ -105,7 +111,7 @@ export function DetoxWizard({ className }: DetoxWizardProps) {
                         onClick={() => toggle.mutate(s.id)}
                         disabled={toggle.isPending}
                         className={cx(
-                          'flex w-full items-start gap-2.5 rounded-xl border p-3 text-left transition-colors',
+                          'flex w-full items-start gap-2.5 rounded-xl border p-3 text-start transition-colors',
                           isDone
                             ? 'border-emerald-500/30 bg-emerald-500/5'
                             : 'border-neutral-200 hover:border-indigo-300 dark:border-(--hub-border)',
@@ -126,10 +132,10 @@ export function DetoxWizard({ className }: DetoxWizardProps) {
                                 : 'text-neutral-800 dark:text-neutral-100',
                             )}
                           >
-                            {i + 1}. {s.label}
+                            {i + 1}. {stepText(s.id, 'label', s.label)}
                           </span>
                           <span className="mt-0.5 block text-[11px] leading-snug text-tertiary dark:text-faint">
-                            {s.detail}
+                            {stepText(s.id, 'detail', s.detail)}
                           </span>
                         </span>
                       </button>

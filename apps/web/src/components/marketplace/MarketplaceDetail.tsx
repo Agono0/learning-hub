@@ -1,0 +1,451 @@
+'use client'
+
+/**
+ * Marketplace item page (MKT-301, MKT-302): facts, a live preview in an isolated root with direction and digit
+ * switches, the contrast report with failing pairs first, what install changes, and the actions for the item's
+ * state (Install, Update, Installed, Remove, Rollback, Unpublish). Installing never activates by itself.
+ */
+import React, { useCallback, useEffect, useState } from 'react'
+import { ArrowLeft, Download, History, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
+import { Badge, Button, Callout, Modal, Panel, SelectField, Skeleton, useToast } from '@/ui'
+import { apiGet, apiSend } from '@/lib/transport'
+import type { DetailResponse } from '@/lib/marketplace-client'
+
+type T = (key: string, params?: Record<string, string | number>) => string
+
+function formatBytes(n: number): string {
+  return n < 1024 ? `${n} B` : `${(n / 1024).toFixed(1)} KB`
+}
+
+/**
+ * The preview applies the design's tokens as custom properties on one wrapper, so nothing leaks to the app.
+ * Surfaces are mode-aware: the `--hub-*` tokens are the dark surfaces (they keep their dark values in the
+ * light token map too, mirroring globals.css), so light mode reads the neutral ramp and a white card, and
+ * dark mode reads the `--hub-*` surfaces. Text is always the mode's `--text-*` ramp, and the primary chip is
+ * white on `--ac-strong`, the pair the contrast gate checks (`white-on-ac-strong`).
+ */
+function PreviewRoot({
+  tokens,
+  mode,
+  dir,
+  digits,
+  t,
+}: {
+  tokens: Record<string, string>
+  mode: 'light' | 'dark'
+  dir: 'ltr' | 'rtl'
+  digits: 'latn' | 'arab'
+  t: T
+}) {
+  const style = tokens as React.CSSProperties
+  const page = mode === 'light' ? 'var(--n-50)' : 'var(--hub-bg)'
+  const card = mode === 'light' ? '#ffffff' : 'var(--hub-panel)'
+  const num = (n: number) =>
+    new Intl.NumberFormat(digits === 'arab' ? 'ar-EG-u-nu-arab' : 'en-US-u-nu-latn').format(n)
+  return (
+    <div
+      dir={dir}
+      lang={dir === 'rtl' ? 'ar' : 'en'}
+      style={{ ...style, background: page, color: 'var(--text-strong)' }}
+      className="space-y-3 rounded-[20px] border border-black/5 p-4 dark:border-white/10"
+      data-testid="marketplace-preview"
+    >
+      <div
+        style={{ background: card, color: 'var(--text-body)' }}
+        className="space-y-1 rounded-2xl p-3"
+      >
+        <p className="text-sm font-semibold" style={{ color: 'var(--text-strong)' }}>
+          {t('marketplace.preview.card')}
+        </p>
+        <p className="text-xs opacity-80">{t('marketplace.preview.body', { n: num(12) })}</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <span
+          style={{ background: 'var(--ac-strong)', color: '#fff' }}
+          className="rounded-full px-3 py-1 text-xs font-semibold"
+        >
+          {t('marketplace.preview.primary')}
+        </span>
+        <span
+          style={{ background: card, color: 'var(--text-body)' }}
+          className="rounded-full px-3 py-1 text-xs"
+        >
+          {t('marketplace.preview.secondary')} · {num(2026)}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack: () => void }) {
+  const { toast } = useToast()
+  const [data, setData] = useState<DetailResponse | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [dialog, setDialog] = useState<null | 'install' | 'update' | 'remove' | 'unpublish'>(null)
+  // Default the preview to the app's current theme (lh-theme, see ThemeSync); the selector overrides it.
+  const [mode, setMode] = useState<'light' | 'dark'>(() =>
+    typeof window !== 'undefined' && window.localStorage.getItem('lh-theme') === 'dark'
+      ? 'dark'
+      : 'light',
+  )
+  const [dir, setDir] = useState<'ltr' | 'rtl'>('ltr')
+  const [digits, setDigits] = useState<'latn' | 'arab'>('latn')
+  const [rollback, setRollback] = useState('')
+  const [offline, setOffline] = useState(false)
+
+  const load = useCallback(async () => {
+    try {
+      setData(await apiGet<DetailResponse>(`/api/marketplace?id=${encodeURIComponent(id)}`))
+      setError(null)
+      setOffline(false)
+    } catch (e) {
+      setOffline(typeof navigator !== 'undefined' && !navigator.onLine)
+      setError(e instanceof Error ? e.message : String(e))
+    }
+  }, [id])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  async function act(body: Record<string, unknown>, done: string) {
+    setBusy(true)
+    try {
+      await apiSend('/api/marketplace', 'POST', body)
+      toast({ tone: 'success', title: done })
+      setDialog(null)
+      await load()
+    } catch (e) {
+      toast({
+        tone: 'danger',
+        title: t('marketplace.action.failed'),
+        description: e instanceof Error ? e.message : String(e),
+      })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const back = (
+    <Button
+      variant="ghost"
+      icon={<ArrowLeft size={16} className="rtl:rotate-180" aria-hidden />}
+      onClick={onBack}
+    >
+      {t('marketplace.back')}
+    </Button>
+  )
+
+  if (error && !data) {
+    return (
+      <div className="space-y-3">
+        {back}
+        <Callout tone="warning" title={t('marketplace.detail.unavailable')}>
+          {offline ? t('marketplace.stale.installOff') : t('marketplace.detail.missing')}
+        </Callout>
+      </div>
+    )
+  }
+  if (!data)
+    return (
+      <div className="space-y-3">
+        {back}
+        <Skeleton className="h-72" />
+      </div>
+    )
+
+  const { listing, state, installed, update, history, withdrawn } = data
+  const canAct = !offline && !withdrawn
+
+  return (
+    <div className="space-y-4">
+      {back}
+      {withdrawn && <Callout tone="warning">{t('marketplace.detail.withdrawn')}</Callout>}
+      {state.notRecommended && (
+        <Callout tone="danger" title={t('marketplace.detail.notRecommended')}>
+          {t('marketplace.detail.notRecommendedBody')}
+        </Callout>
+      )}
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Panel
+          title={t('marketplace.preview.title')}
+          actions={
+            <div className="flex flex-wrap gap-2">
+              <SelectField
+                label={t('marketplace.preview.mode')}
+                value={mode}
+                onChange={(e) => setMode(e.target.value as 'light' | 'dark')}
+              >
+                <option value="light">{t('marketplace.preview.light')}</option>
+                <option value="dark">{t('marketplace.preview.dark')}</option>
+              </SelectField>
+              <SelectField
+                label={t('marketplace.preview.direction')}
+                value={dir}
+                onChange={(e) => setDir(e.target.value as 'ltr' | 'rtl')}
+              >
+                <option value="ltr">LTR</option>
+                <option value="rtl">RTL</option>
+              </SelectField>
+              <SelectField
+                label={t('marketplace.preview.digits')}
+                value={digits}
+                onChange={(e) => setDigits(e.target.value as 'latn' | 'arab')}
+              >
+                <option value="latn">123</option>
+                <option value="arab">١٢٣</option>
+              </SelectField>
+            </div>
+          }
+        >
+          <PreviewRoot tokens={data.preview[mode]} mode={mode} dir={dir} digits={digits} t={t} />
+        </Panel>
+
+        <Panel title={listing.name}>
+          <p className="text-sm text-secondary" dir="auto">
+            {listing.description || t('marketplace.detail.noDescription')}
+          </p>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+            <dt className="text-secondary">{t('marketplace.fact.type')}</dt>
+            <dd>{t('marketplace.type.theme')}</dd>
+            <dt className="text-secondary">{t('marketplace.fact.version')}</dt>
+            <dd>{listing.version}</dd>
+            <dt className="text-secondary">{t('marketplace.fact.updated')}</dt>
+            <dd>{new Date(listing.updatedAt).toLocaleDateString()}</dd>
+            <dt className="text-secondary">{t('marketplace.fact.size')}</dt>
+            <dd>{formatBytes(listing.sizeBytes)}</dd>
+            <dt className="text-secondary">{t('marketplace.fact.license')}</dt>
+            <dd>{t(`marketplace.license.${listing.license}`)}</dd>
+            <dt className="text-secondary">{t('marketplace.fact.author')}</dt>
+            <dd dir="auto">{listing.author || t('marketplace.author.unknown')}</dd>
+            <dt className="text-secondary">{t('marketplace.fact.source')}</dt>
+            <dd>{t(`marketplace.source.${listing.source}`)}</dd>
+            <dt className="text-secondary">{t('marketplace.fact.installs')}</dt>
+            <dd>{listing.installCount}</dd>
+          </dl>
+          <div className="flex flex-wrap gap-1.5">
+            {listing.passesAA ? (
+              <Badge tone="success" icon={<ShieldCheck size={12} aria-hidden />}>
+                {t('marketplace.badge.aa')}
+              </Badge>
+            ) : (
+              <Badge tone="warning" icon={<ShieldAlert size={12} aria-hidden />}>
+                {t('marketplace.badge.notRecommended')}
+              </Badge>
+            )}
+            {listing.supportsArabic && <Badge tone="cyan">{t('marketplace.badge.arabic')}</Badge>}
+            {listing.tags.map((tag) => (
+              <Badge key={tag}>{tag}</Badge>
+            ))}
+          </div>
+          {listing.failingPairs.length > 0 && (
+            <div>
+              <h3 className="text-xs font-semibold uppercase text-secondary">
+                {t('marketplace.contrast.failing')}
+              </h3>
+              <ul className="mt-1 list-disc ps-5 text-xs">
+                {listing.failingPairs.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <p className="text-sm text-secondary">{t('marketplace.detail.changes.theme')}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            {state.primary === 'install' && (
+              <Button
+                icon={<Download size={16} aria-hidden />}
+                disabled={!canAct}
+                onClick={() => setDialog('install')}
+              >
+                {t('marketplace.action.install')}
+              </Button>
+            )}
+            {state.primary === 'update' && (
+              <Button disabled={!canAct} onClick={() => setDialog('update')}>
+                {t('marketplace.action.update', { version: listing.version })}
+              </Button>
+            )}
+            {state.primary === 'installed' && (
+              <Badge tone="success">{t('marketplace.badge.installed')}</Badge>
+            )}
+            {installed && (
+              <Button
+                variant="ghost"
+                icon={<Trash2 size={16} aria-hidden />}
+                disabled={busy}
+                onClick={() => setDialog('remove')}
+              >
+                {t('marketplace.action.remove')}
+              </Button>
+            )}
+            {listing.source === 'own' && !withdrawn && (
+              <Button variant="ghost" disabled={busy} onClick={() => setDialog('unpublish')}>
+                {t('marketplace.action.unpublish')}
+              </Button>
+            )}
+          </div>
+          {offline && <p className="text-xs text-secondary">{t('marketplace.stale.installOff')}</p>}
+          {installed && history.length > 1 && (
+            <div className="flex flex-wrap items-end gap-2">
+              <SelectField
+                label={t('marketplace.rollback.label')}
+                value={rollback}
+                onChange={(e) => setRollback(e.target.value)}
+              >
+                <option value="">{t('marketplace.rollback.pick')}</option>
+                {history
+                  .filter((h) => h.version !== installed.version)
+                  .map((h) => (
+                    <option key={h.version} value={h.version}>
+                      {t('marketplace.rollback.option', {
+                        version: h.version,
+                        date: new Date(h.savedAt).toLocaleDateString(),
+                      })}
+                    </option>
+                  ))}
+              </SelectField>
+              <Button
+                variant="secondary"
+                icon={<History size={16} aria-hidden />}
+                disabled={!rollback || busy}
+                onClick={() =>
+                  void act(
+                    { action: 'rollback', id, version: Number(rollback) },
+                    t('marketplace.rollback.done'),
+                  )
+                }
+              >
+                {t('marketplace.rollback.apply')}
+              </Button>
+            </div>
+          )}
+        </Panel>
+      </div>
+
+      <Modal
+        open={dialog === 'install'}
+        onClose={() => setDialog(null)}
+        title={t('marketplace.install.title', { name: listing.name })}
+        description={t('marketplace.detail.changes.theme')}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDialog(null)}>
+              {t('marketplace.cancel')}
+            </Button>
+            <Button
+              variant="secondary"
+              loading={busy}
+              onClick={() => void act({ action: 'install', id }, t('marketplace.install.done'))}
+            >
+              {t('marketplace.install.only')}
+            </Button>
+            <Button
+              loading={busy}
+              disabled={!state.canActivate}
+              onClick={() =>
+                void act(
+                  { action: 'install', id, activate: true },
+                  t('marketplace.install.doneActive'),
+                )
+              }
+            >
+              {t('marketplace.install.use')}
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-secondary">{t('marketplace.install.note')}</p>
+      </Modal>
+
+      <Modal
+        open={dialog === 'update'}
+        onClose={() => setDialog(null)}
+        title={t('marketplace.update.title', { from: update?.from ?? 0, to: update?.to ?? 0 })}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDialog(null)}>
+              {t('marketplace.cancel')}
+            </Button>
+            <Button
+              loading={busy}
+              onClick={() =>
+                void act(
+                  { action: 'update', id, saveAsNew: update?.editedLocally },
+                  update?.editedLocally
+                    ? t('marketplace.update.doneNew')
+                    : t('marketplace.update.done'),
+                )
+              }
+            >
+              {update?.editedLocally
+                ? t('marketplace.update.saveNew')
+                : t('marketplace.update.apply')}
+            </Button>
+          </>
+        }
+      >
+        {update?.editedLocally && (
+          <Callout tone="warning">{t('marketplace.update.edited')}</Callout>
+        )}
+        {update && (
+          <ul className="mt-2 space-y-1 text-sm">
+            <li>{t('marketplace.update.seeds', { n: update.summary.seeds.length })}</li>
+            <li>{t('marketplace.update.tokens', { n: update.summary.tokens.length })}</li>
+            <li>{t('marketplace.update.fonts', { n: update.summary.fonts.length })}</li>
+            <li>{t('marketplace.update.shape', { n: update.summary.shape.length })}</li>
+          </ul>
+        )}
+        <p className="mt-2 text-xs text-secondary">{t('marketplace.update.keeps')}</p>
+      </Modal>
+
+      <Modal
+        open={dialog === 'remove'}
+        onClose={() => setDialog(null)}
+        title={t('marketplace.remove.title', { name: listing.name })}
+        role="alertdialog"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDialog(null)}>
+              {t('marketplace.cancel')}
+            </Button>
+            <Button
+              variant="danger"
+              loading={busy}
+              onClick={() => void act({ action: 'remove', id }, t('marketplace.remove.done'))}
+            >
+              {t('marketplace.action.remove')}
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-secondary">{t('marketplace.remove.body')}</p>
+      </Modal>
+
+      <Modal
+        open={dialog === 'unpublish'}
+        onClose={() => setDialog(null)}
+        title={t('marketplace.unpublish.title', { name: listing.name })}
+        role="alertdialog"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDialog(null)}>
+              {t('marketplace.cancel')}
+            </Button>
+            <Button
+              variant="danger"
+              loading={busy}
+              onClick={() => void act({ action: 'unpublish', id }, t('marketplace.unpublish.done'))}
+            >
+              {t('marketplace.action.unpublish')}
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-secondary">{t('marketplace.unpublish.body')}</p>
+      </Modal>
+    </div>
+  )
+}
