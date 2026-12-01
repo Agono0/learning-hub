@@ -107,6 +107,7 @@ import { synthesisDismissalsMigration } from './162-synthesis-dismissals'
 import { indexVersionMigration } from './163-index-version'
 import { indexQuarantineMigration } from './164-index-quarantine'
 import { studyDaysMigration } from './186-study-days'
+import { designMarketplaceMigration } from './205-design-marketplace'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -242,6 +243,7 @@ export const MIGRATIONS: readonly Migration[] = [
   indexVersionMigration,
   indexQuarantineMigration,
   studyDaysMigration,
+  designMarketplaceMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
