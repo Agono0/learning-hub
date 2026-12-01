@@ -458,9 +458,9 @@ export const MIGRATIONS: readonly Migration[] = [
   sitesMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
+  calendarFeedTokensMigration,
   deckPauseMigration,
   vacationMigration,
-  calendarFeedTokensMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
