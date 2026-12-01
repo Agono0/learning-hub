@@ -296,9 +296,30 @@ describe('layer items in a range', () => {
   it('keeps the items that touch the window, earliest first, and drops the rest', () => {
     const feed = { id: 7, color: '#3366ff' }
     const items = [
-      { uid: 'c', title: 'Later', start: '2026-03-20T09:00:00Z', end: null, allDay: false, status: 'confirmed' },
-      { uid: 'a', title: 'Earlier', start: '2026-03-02T09:00:00Z', end: null, allDay: false, status: 'confirmed' },
-      { uid: 'b', title: 'Outside', start: '2026-04-10T09:00:00Z', end: null, allDay: false, status: 'confirmed' },
+      {
+        uid: 'c',
+        title: 'Later',
+        start: '2026-03-20T09:00:00Z',
+        end: null,
+        allDay: false,
+        status: 'confirmed',
+      },
+      {
+        uid: 'a',
+        title: 'Earlier',
+        start: '2026-03-02T09:00:00Z',
+        end: null,
+        allDay: false,
+        status: 'confirmed',
+      },
+      {
+        uid: 'b',
+        title: 'Outside',
+        start: '2026-04-10T09:00:00Z',
+        end: null,
+        allDay: false,
+        status: 'confirmed',
+      },
     ].map((e) => toLayerItem(feed, e as never))
     expect(layerItemsInRange(items, '2026-03-01', '2026-03-31').map((i) => i.title)).toEqual([
       'Earlier',
