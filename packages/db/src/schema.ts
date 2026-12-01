@@ -1,20 +1,5 @@
-import type { LearnerProfile } from '@learning-hub/core'
-/**
- * Learning HUB — complete SQLite schema (Drizzle ORM).
- * Dates are ISO-8601 strings; JSON payloads use text({ mode: 'json' }).
- * Append-only event tables are NEVER mutated — stats derive via SQL views.
- */
-import {
-  index,
-  integer,
-  primaryKey,
-  real,
-  sqliteTable as table,
-  text,
-  uniqueIndex,
-} from 'drizzle-orm/sqlite-core'
-import { sql } from 'drizzle-orm'
 import type {
+  LearnerProfile,
   Scene,
   AIProvider,
   BinauralMode,
@@ -34,7 +19,18 @@ import type {
   SpatialLocus,
   TmrEarcon,
   XPSource,
+  SyncMode,
 } from '@learning-hub/core'
+import {
+  index,
+  integer,
+  primaryKey,
+  real,
+  sqliteTable as table,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
+import { sql } from 'drizzle-orm'
 import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
 import type { RememberedColumn } from '@learning-hub/core/databases/import-mapping-memory'
 import type {
@@ -43,6 +39,9 @@ import type {
   ExamQuestionPayload,
   ExamQuestionType,
   ExamTextDirection,
+  ExamPassageAtVersion,
+  ExamPassageFootnote,
+  ExamPassageLanguage,
 } from '@learning-hub/core/exam-corpus'
 import type { CanvasDoc } from '@learning-hub/core/vault/canvas-model'
 import type {
@@ -8826,16 +8825,6 @@ export const peerIdentity = table('peer_identity', {
     .$defaultFn(() => new Date().toISOString()),
 })
 export type PeerIdentityRow = typeof peerIdentity.$inferSelect
-import type {
-  ExamPassageAtVersion,
-  ExamPassageFootnote,
-  ExamPassageLanguage,
-  ExamQuestionAtVersion,
-  ExamQuestionLevel,
-  ExamQuestionPayload,
-  ExamQuestionType,
-  ExamTextDirection,
-} from '@learning-hub/core/exam-corpus'
 /**
  * An authored exam passage (spec 24/09 ARE-129): the text a set of questions
  * reads from, with its declared language and direction and its glossary
@@ -9656,28 +9645,6 @@ export const inviteRateCounters = table(
   },
   (t) => [uniqueIndex('invite_rate_counters_pk').on(t.scope, t.scopeId, t.windowStart)],
 )
-import type {
-  Scene,
-  AIProvider,
-  BinauralMode,
-  CardContent,
-  CardFormat,
-  Confidence,
-  DebateTurn,
-  FrictionTrigger,
-  HandsFreeGradeEvent,
-  HighlightTriage,
-  IdeaLinkType,
-  IdeaStage,
-  NoteLinkType,
-  PARStatus,
-  QuestItem,
-  SourceKind,
-  SpatialLocus,
-  SyncMode,
-  TmrEarcon,
-  XPSource,
-} from '@learning-hub/core'
 /**
  * Who teaches a course (LMS-056 roles, LMS-205 a record that survives the teacher leaving). A row is
  * added when a teacher joins and stays when they leave: `removed_at` records the leaving and deletes
