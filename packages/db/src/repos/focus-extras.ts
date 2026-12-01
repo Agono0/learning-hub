@@ -245,12 +245,14 @@ export function updateRoutineStep(
   if (patch.minutes !== undefined) values.minutes = patch.minutes
   if (patch.order !== undefined) values.order = patch.order
 
+  const commitKeyChange = pendingKeyChangeTombstone('routine_steps', id, db.$client)
   const [updated] = db
     .update(routineSteps)
     .set(values)
     .where(eq(routineSteps.id, id))
     .returning()
     .all()
+  if (updated) commitKeyChange()
   return updated ?? null
 }
 

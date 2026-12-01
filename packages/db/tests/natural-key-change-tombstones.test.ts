@@ -17,7 +17,12 @@ import { setDb, type RawSqliteHandle, type LearningHubDB } from '../src/index'
 import { createQuote, updateQuote } from '../src/repos/quotes'
 import { createHabit, updateHabit } from '../src/repos/habits'
 import { createNote, updateNote } from '../src/repos/notes'
-import { createRoutine, updateRoutine } from '../src/repos/focus-extras'
+import {
+  addRoutineStep,
+  createRoutine,
+  updateRoutine,
+  updateRoutineStep,
+} from '../src/repos/focus-extras'
 import { createCanvas, updateCanvas } from '../src/repos/canvas'
 import { createSource, updateSource } from '../src/repos/reading'
 import { createIfThenPlan, updateIfThenPlan } from '../src/repos/goals'
@@ -114,6 +119,16 @@ const EDITABLE_KEY_TABLES: {
       const row = createIdea({ title: 'Original idea' } as never, { db })
       const oldKey = storedKey(db, 'ideas', row.id)
       updateIdea(row.id, { title: 'Renamed idea' }, { db })
+      return { oldKey }
+    },
+  },
+  {
+    table: 'routine_steps',
+    edit: (db) => {
+      const routine = createRoutine({ name: 'Morning' } as never, { db })
+      const step = addRoutineStep(routine.id, { name: 'Stretch' } as never, { db })
+      const oldKey = storedKey(db, 'routine_steps', step.id)
+      updateRoutineStep(step.id, { name: 'Stretch and breathe' }, { db })
       return { oldKey }
     },
   },
