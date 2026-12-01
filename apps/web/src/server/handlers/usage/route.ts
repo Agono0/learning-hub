@@ -14,6 +14,7 @@ import { getLimit, serializeLimitValue } from '@learning-hub/core/plans'
 import { METERS, meterReading, windowFor } from '@learning-hub/core/usage'
 import { readMeter, resolveWorkspaceEntitlements } from '@learning-hub/db'
 import { ApiError, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 function validTimeZone(tz: string): boolean {
   try {
@@ -25,6 +26,7 @@ function validTimeZone(tz: string): boolean {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const tz = new URL(req.url).searchParams.get('tz') ?? 'UTC'
   if (!validTimeZone(tz)) {
     throw new ApiError(400, `invalid timezone "${tz}"; pass an IANA name such as Africa/Cairo`)

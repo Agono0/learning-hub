@@ -10,6 +10,7 @@ import { z } from 'zod'
 import { skipAgendaKind, unskipAgendaKind } from '@learning-hub/db'
 import { dayKey, isSkippableAgendaKind } from '@learning-hub/core'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const body = z.object({ kind: z.string().min(1).max(32) }).strict()
 
@@ -21,6 +22,7 @@ function skippableKind(kind: string): string {
 }
 
 export const POST = withRoute(async (req: Request): Promise<Response> => {
+  requirePrincipal(req)
   const { kind } = await readJson(req, body)
   const day = dayKey(new Date())
   skipAgendaKind(day, skippableKind(kind))
@@ -28,6 +30,7 @@ export const POST = withRoute(async (req: Request): Promise<Response> => {
 })
 
 export const DELETE = withRoute(async (req: Request): Promise<Response> => {
+  requirePrincipal(req)
   const { kind } = await readJson(req, body)
   const day = dayKey(new Date())
   const removed = unskipAgendaKind(day, skippableKind(kind))

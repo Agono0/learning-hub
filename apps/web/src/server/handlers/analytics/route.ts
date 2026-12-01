@@ -16,9 +16,11 @@ import {
   type DailyReviewsRow,
 } from '@learning-hub/core'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/analytics?tzOffset=N — every chart dataset in one call, computed from real rows. */
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const tz = tzOffsetFromQuery(req)
   const today = dayKey(new Date(), tz)
   const weekAgo = dayKey(new Date(Date.now() - 7 * 86_400_000), tz)

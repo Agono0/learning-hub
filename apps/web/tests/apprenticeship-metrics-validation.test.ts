@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CALIBRATED_APPRENTICESHIP_SUITES } from '@learning-hub/core/apprenticeship/cognitive-apprenticeship-engine'
 import { POST } from '../src/server/handlers/apprenticeship/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 const suite = Object.values(CALIBRATED_APPRENTICESHIP_SUITES)[0]!
 const metrics = (extra: Record<string, unknown>) =>

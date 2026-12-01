@@ -18,6 +18,7 @@ import {
   STREAK_MINIMUM_MINUTES_DEFAULT,
 } from '@learning-hub/core'
 import { readQuery, tzOffsetFromQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   minimumMinutes: z.coerce
@@ -38,6 +39,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const q = readQuery(req, querySchema)
   const tz = tzOffsetFromQuery(req)
   const todayKey = dayKey(new Date(), tz)

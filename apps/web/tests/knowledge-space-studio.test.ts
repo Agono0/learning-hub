@@ -10,6 +10,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { GET, POST } from '../src/server/handlers/knowledge-space/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 function createJsonRequest(body: unknown, method: string = 'POST'): Request {
   return new Request('http://localhost/api/knowledge-space', {

@@ -24,6 +24,7 @@ import {
   AdaptiveAssessmentSessionSchema,
 } from '@learning-hub/core/knowledge-space'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const KstActionSchema = z.object({
   action: z
@@ -70,7 +71,8 @@ const KstActionSchema = z.object({
     .optional(),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const spaces = getCanonicalKnowledgeSpaces()
 
   return Response.json({
@@ -89,6 +91,7 @@ export const GET = withRoute(async () => {
 })
 
 export const POST = withRoute(async (req) => {
+  requirePrincipal(req)
   const body = await readJson(req, KstActionSchema)
   const canonicalSpaces = getCanonicalKnowledgeSpaces()
   const structure = canonicalSpaces.find((s) => s.domainId === body.domainId) || canonicalSpaces[0]!
