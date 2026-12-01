@@ -25,17 +25,20 @@ import {
 import { orphanPages } from '@learning-hub/core/pages/link-graph'
 import { withRoute } from '@/lib/api'
 import { pageScope } from '../../_collab'
+import { cachedGraphCompute } from '../_compute'
 import { graphFacts } from '../insights/route'
 
 export const GET = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
-  const graph = storedLinkGraph(workspaceId)
-  const title = new Map(graph.nodes.map((n) => [n.id, n.title]))
-  const labels = detectClusters(graph)
-  const clusters = buildClusters(graph, labels)
-  const bridges = bridgePages(graph)
-  const facts = graphFacts(workspaceId)
-  return Response.json({
+  // KNW-209: served from the compute cache while the stored graph is unchanged.
+  const { payload, cached } = cachedGraphCompute(workspaceId, 'metrics', 'workspace', () => {
+    const graph = storedLinkGraph(workspaceId)
+    const title = new Map(graph.nodes.map((n) => [n.id, n.title]))
+    const labels = detectClusters(graph)
+    const clusters = buildClusters(graph, labels)
+    const bridges = bridgePages(graph)
+    const facts = graphFacts(workspaceId)
+    return {
     metrics: graphMetrics(graph),
     densityText:
       graphMetrics(graph).density === null
@@ -65,5 +68,7 @@ export const GET = withRoute(async (req: Request) => {
       b: title.get(p.b) ?? p.b,
       shared: p.shared,
     })),
+    }
   })
+  return Response.json({ ...payload, cached })
 })
