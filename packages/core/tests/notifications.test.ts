@@ -320,3 +320,35 @@ describe('channel mapping (NTI-152)', () => {
     expect(notificationChannelFor('something-new')).toBeNull()
   })
 })
+
+describe('NTI-141 exam ids', () => {
+  const base = {
+    dueCount: 0,
+    streak: { current: 0, atRisk: false },
+    today: '2026-12-02',
+    isWeekendDay: false,
+    openLessons: [],
+  }
+
+  it('uses the exam row id when the fact carries one', () => {
+    const items = buildNotifications({
+      ...base,
+      exams: [
+        { id: 41, title: 'Midterm', daysLeft: 2 },
+        { id: 42, title: 'Midterm', daysLeft: 3 },
+      ],
+    })
+    expect(items.map((i) => i.id)).toEqual(['exam:41', 'exam:42'])
+  })
+
+  it('still keeps two title-only exams distinct, with a suffix', () => {
+    const items = buildNotifications({
+      ...base,
+      exams: [
+        { title: 'Midterm', daysLeft: 2 },
+        { title: 'Midterm', daysLeft: 3 },
+      ],
+    })
+    expect(items.map((i) => i.id)).toEqual(['exam:Midterm', 'exam:Midterm#2'])
+  })
+})
