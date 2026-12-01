@@ -49,7 +49,7 @@ Header: derived from `packages/core/src/notifications.ts` and `apps/web/src/comp
   - [ ] A test pins the day key against a UTC offset of plus 3 hours.
 - **Test plan:** component test with a mocked adapter; manual: toggle on, deny permission, confirm no day is consumed.
 - **Sources:** `apps/web/src/components/NotificationBell.tsx`, `apps/web/src/platform/permissions.ts` (read).
-- **Baseline:** [~] works in the bell; bypasses the delivery gate (see NTI-151) and is untested.
+- **Baseline:** [~] built in the bell; the reminder now goes through the delivery gate via `planDailyReminder` in `daily-reminder.ts` (NTI-151); no test of the gated path in the bell.
 - **Arabic and RTL:** the notification title and body are English literals and need translation. Digits follow the numeral setting.
 
 ### NTI-104 Two bell instances and a double daily reminder
@@ -74,5 +74,5 @@ Header: derived from `packages/core/src/notifications.ts` and `apps/web/src/comp
   - [ ] Two tabs open together send one notification.
 - **Test plan:** component test mounting two bells with a mocked adapter; manual with two tabs.
 - **Sources:** `apps/web/src/components/NotificationBell.tsx` (reminder effect, read), `apps/web/src/components/AppShell.tsx` (two bell references, read).
-- **Baseline:** [ ] not guarded; found by reading, not reproduced at runtime.
+- **Baseline:** [x] guarded: the bell calls `claimDailyReminder(localStorage, today)` before it fires, so a second instance the same day does not repeat it.
 - **Arabic and RTL:** no direction-specific behavior.

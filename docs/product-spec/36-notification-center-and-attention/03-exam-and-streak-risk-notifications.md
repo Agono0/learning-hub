@@ -49,7 +49,7 @@ Header: derived from `packages/core/src/notifications.ts` and the exam and strea
   - [ ] A test covers one near and one far exam together.
 - **Test plan:** unit test with exams at 2 and 120 days; manual: add an exam 4 months out and compare bell and Today.
 - **Sources:** `apps/web/src/server/handlers/dashboard/route.ts` (query without upper bound, read), `packages/core/src/notifications.ts` (read).
-- **Baseline:** [ ] not built; no horizon in either file.
+- **Baseline:** [x] built: `NOTIFICATION_EXAM_HORIZON_DAYS = 14` in `packages/core/src/notifications.ts`, and exams past it are filtered out of `notifications`.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### NTI-124 Exam item links to the course list, not the exam
@@ -74,7 +74,7 @@ Header: derived from `packages/core/src/notifications.ts` and the exam and strea
   - [ ] A deleted course shows a clear message on the target page.
 - **Test plan:** unit tests for both link shapes; manual: tap the item.
 - **Sources:** `packages/core/src/notifications.ts` (fixed href value `/courses`, an in-app link target and not a file path), `apps/web/src/server/handlers/dashboard/route.ts` (`openLoops` exam href, read).
-- **Baseline:** [ ] not built; bell exam href is fixed.
+- **Baseline:** [x] built: the dashboard route sets `href` to `/courses/exam?id=<courseId>` when the exam has a course and `AGENDA_HREFS.exam` when it has none.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### NTI-122 Streak at risk item
@@ -124,5 +124,5 @@ Header: derived from `packages/core/src/notifications.ts` and the exam and strea
   - [ ] The amulet case follows the streak rules and has a test.
 - **Test plan:** unit tests over freezes 0 and 2 and the amulet; manual with a seeded streak row.
 - **Sources:** `apps/web/src/server/handlers/dashboard/route.ts` (streak fields and `streakState`, read), `packages/core/src/notifications.ts` (read).
-- **Baseline:** [ ] not built.
+- **Baseline:** [x] built: the streak risk reads `freezes` and `weekendAmulet` and stays quiet when either covers the day (`notifications.ts`).
 - **Arabic and RTL:** no direction-specific behavior.

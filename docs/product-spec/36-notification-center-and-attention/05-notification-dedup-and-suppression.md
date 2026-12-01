@@ -49,5 +49,5 @@ Header: derived from `packages/core/src/notifications.ts`, `packages/core/tests/
   - [ ] A danger exam item inside one day cannot be dismissed.
 - **Test plan:** component test with a fixed clock across two days; manual dismiss and reload.
 - **Sources:** `apps/web/src/components/NotificationBell.tsx` and `packages/core/src/notifications.ts` (no dismiss state found when read).
-- **Baseline:** [ ] not built.
+- **Baseline:** [x] built: dismiss and seen state in the bell (`readDismissed`, `writeDismissed`, `applyDismissed`), and an exam due today or tomorrow carries `dismissible: false` so it cannot be hidden.
 - **Arabic and RTL:** the dismiss control sits at the logical end of the row, which flips in RTL.
