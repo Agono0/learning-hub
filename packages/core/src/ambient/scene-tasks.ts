@@ -129,7 +129,7 @@ export function nextCurrentTask(
 }
 
 /** Trims a title to the strip's width without cutting a word in half. */
-export function truncateTitle(title: string, max = SCENE_TASK_LIMITS.titleMax): string {
+export function truncateTitle(title: string, max: number = SCENE_TASK_LIMITS.titleMax): string {
   const clean = title.replace(/\s+/g, ' ').trim()
   if (clean.length <= max) return clean
   const cut = clean.slice(0, max - 1)
