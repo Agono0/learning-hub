@@ -1,5 +1,5 @@
 /**
- * 325, one time secrets (lane A8, spec 27.55 and 27.99, ENC-540 to ENC-549).
+ * 329, one time secrets (lane A8, spec 27.55 and 27.99, ENC-540 to ENC-549).
  *
  * The header of a one time secret: its read limit and count, its expiry, and when it was revoked or
  * last read. The content is opaque ciphertext, because the item key lives in the link fragment and the
@@ -8,7 +8,7 @@
 import type { Migration } from './runner'
 
 export const oneTimeSecretsMigration: Migration = {
-  id: 325,
+  id: 329,
   name: 'one-time-secrets',
   up(ctx) {
     ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "one_time_secrets" (

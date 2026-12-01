@@ -1,10 +1,10 @@
-/** One time secrets (spec 27.55 and 27.99, ENC-540 to ENC-549): migration 325 and the repository. */
+/** One time secrets (spec 27.55 and 27.99, ENC-540 to ENC-549): migration 329 and the repository. */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { MIGRATIONS, assertMigrationOrder } from '../src/migrations'
-import { oneTimeSecretsMigration } from '../src/migrations/325-one-time-secrets'
+import { oneTimeSecretsMigration } from '../src/migrations/329-one-time-secrets'
 import {
   claimOneTimeRead,
   createOneTimeSecret,
@@ -22,11 +22,11 @@ async function setup() {
   return initDb({ path: join(mkdtempSync(join(tmpdir(), 'onetimesecrets-')), 'db.sqlite') })
 }
 
-describe('migration 325', () => {
+describe('migration 329', () => {
   it('is registered and in order', () => {
     expect(() => assertMigrationOrder(MIGRATIONS)).not.toThrow()
     expect(MIGRATIONS).toContain(oneTimeSecretsMigration)
-    expect(oneTimeSecretsMigration.id).toBe(325)
+    expect(oneTimeSecretsMigration.id).toBe(329)
   })
 })
 
