@@ -94,9 +94,8 @@ export function Bookmarks() {
       .then(async (ws) => {
         if (!ws) throw new Error('no-workspace')
         if (alive) setWorkspaceId(ws)
-        const suffix = `?workspaceId=${encodeURIComponent(ws)}`
         const [list, pageList] = await Promise.all([
-          apiGet<BookmarksResponse>(`/api/bookmarks${suffix}`),
+          apiGet<BookmarksResponse>(`/api/bookmarks?workspaceId=${encodeURIComponent(ws)}`),
           pagesRequest<{ pages: PageOption[] }>('pages', ws).catch(() => ({ pages: [] })),
         ])
         if (!alive) return
