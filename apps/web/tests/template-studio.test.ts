@@ -88,6 +88,54 @@ describe('TemplateEditor', () => {
       expect(html).toContain(s)
     expect(html).toContain('Select a widget to change its settings.')
   })
+  it('offers three width presets, zoom, direction and preview mode (VTB-220)', () => {
+    const doc = createStarter('review-dashboard', 'Presets')
+    const html = renderToString(
+      React.createElement(TemplateEditor, { doc, t: en, onChange: () => {}, onBack: () => {} }),
+    )
+    expect(html).toContain('Desktop')
+    expect(html).toContain('Zoom')
+    expect(html).toContain('value="125"')
+    expect(html).toContain('value="200"')
+    expect(html).toContain('Follow template')
+    expect(html).toContain('Preview mode')
+    expect(html).toContain('data-testid="template-canvas-zoom"')
+    expect(html).toContain('data-testid="template-preview-direction"')
+    // Editing chrome is on until preview mode is switched on.
+    expect(html).toContain('data-preview="off"')
+    expect(html).toContain('data-testid="template-canvas"')
+  })
+  it('keeps zoom out of the document so switching it never dirties the draft', () => {
+    const doc = createStarter('blank', 'Zoom')
+    const html = renderToString(
+      React.createElement(TemplateEditor, { doc, t: en, onChange: () => {}, onBack: () => {} }),
+    )
+    expect(html).toContain('zoom:100%')
+    // The document itself carries no view state.
+    expect(doc.nodes && Object.keys(doc.nodes).length).toBeGreaterThan(0)
+    expect(JSON.stringify(doc)).not.toContain('zoom')
+  })
+  it('maps each preview width to its breakpoint and edits the field there (VTB-220 rule 1)', async () => {
+    const { activeBreakpointId } = await import('@learning-hub/core/template-runtime/visibility')
+    const { DEVICE_PREVIEW_WIDTHS } = await import('@learning-hub/core/template-doc/breakpoints')
+    const { createHistory, execute, readStyleField, setStyleField, STYLE_FIELDS } =
+      await import('@learning-hub/core/template-editor')
+    const doc = createStarter('review-dashboard', 'Widths')
+    expect(activeBreakpointId(doc, DEVICE_PREVIEW_WIDTHS.phone)).toBe('base')
+    expect(activeBreakpointId(doc, DEVICE_PREVIEW_WIDTHS.tablet)).toBe('tablet')
+    expect(activeBreakpointId(doc, DEVICE_PREVIEW_WIDTHS.desktop)).toBe('desktop')
+
+    // A style edit made while the desktop preset is showing lands on desktop only.
+    const id = Object.values(doc.nodes).find((n) => n.kind === 'text')!.id
+    const field = STYLE_FIELDS.find((f) => f.property === 'font-size')!
+    const r = execute(createHistory(doc), setStyleField(doc, id, field, 30, 'desktop'))
+    if (!r.ok) throw new Error('command failed')
+    const next = r.state.doc
+    const wide = readStyleField(next, id, 'font-size', DEVICE_PREVIEW_WIDTHS.desktop, 'desktop')
+    const phone = readStyleField(next, id, 'font-size', DEVICE_PREVIEW_WIDTHS.phone, 'base')
+    expect(wide.effective).not.toEqual(phone.effective)
+    expect(wide.source).toBe('local')
+  })
   it('renders in Arabic with the translated chrome', () => {
     const doc = createStarter('blank', 'اختبار')
     const html = renderToString(

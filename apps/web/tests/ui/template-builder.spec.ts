@@ -96,6 +96,35 @@ for (const look of LOOKS) {
     await page.screenshot({ path: shotPath('template-editor', 'phone', look), fullPage: true })
   })
 
+  test(`template editor: width presets, zoom and preview mode (${name})`, async ({ page }) => {
+    await prepare(page, look)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await openEditor(page)
+    await applyLook(page, look)
+
+    // The desktop preset widens the canvas past the phone frame.
+    await page.getByRole('tab', { name: /Desktop|سطح المكتب/i }).click()
+    const wide = await canvas(page).boundingBox()
+    expect(wide?.width ?? 0).toBeGreaterThan(700)
+
+    // Zoom is view state: it changes the frame, not the draft.
+    await page.getByTestId('template-canvas-zoom').selectOption('150')
+    await expect(canvas(page)).toHaveAttribute('style', /zoom:\s*150%/)
+
+    // Preview mode swaps the editing chrome for the page the learner sees.
+    const toggle = page.getByRole('button', { name: /Preview mode|وضع المعاينة/i })
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    await toggle.click()
+    await expect(canvas(page)).toHaveAttribute('data-preview', 'on')
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    await expect(canvas(page)).toContainText(/Ten calm minutes|عشر دقائق/i)
+
+    await page.screenshot({ path: shotPath('template-editor', 'preview', look), fullPage: true })
+
+    await toggle.click()
+    await expect(canvas(page)).toHaveAttribute('data-preview', 'off')
+  })
+
   test(`template editor: copy and paste a node (${name})`, async ({ page }) => {
     await prepare(page, look)
     await page.setViewportSize({ width: 1440, height: 900 })

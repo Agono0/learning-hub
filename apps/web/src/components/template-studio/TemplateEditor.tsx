@@ -84,11 +84,12 @@ import {
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { ReleasePanel } from './ReleasePanel'
 import { StyleSection } from './StyleSection'
+import { TemplateActionHost } from '../template-runtime/TemplateActionHost'
 import { TemplateRender } from '../template-runtime/TemplateRender'
 import { useWindowedList } from '@/lib/use-windowed-list'
 
 type Pane = 'structure' | 'preview' | 'settings'
-type Size = 'phone' | 'tablet'
+type Size = 'phone' | 'tablet' | 'desktop'
 const GROUPS: WidgetGroup[] = ['layout', 'content', 'study', 'progress']
 
 export interface TemplateEditorProps {
@@ -311,6 +312,12 @@ export function TemplateEditor({
   const [size, setSize] = useState<Size>('phone')
   /** Sample learner data for the preview; fixtures only, never the creator's own data (VTB-220 rule 4). */
   const [sample, setSample] = useState<SampleProfileId | 'none'>('none')
+  /** Zoom is view state only, never stored in the document (VTB-220 rule 2). */
+  const [zoom, setZoom] = useState(100)
+  /** Preview mode hides editor outlines and runs the page's own actions (VTB-220 rule 3). */
+  const [previewMode, setPreviewMode] = useState(false)
+  /** The creator can override the template's direction in the preview (VTB-220 rule 5). */
+  const [previewDir, setPreviewDir] = useState<'auto' | 'ltr' | 'rtl'>('auto')
   const [pane, setPane] = useState<Pane>('preview')
   const [notice, setNotice] = useState<string | null>(null)
   const [labelDraft, setLabelDraft] = useState('')
@@ -694,8 +701,45 @@ export function TemplateEditor({
             items={[
               { key: 'phone', label: t('template.canvas.phone') },
               { key: 'tablet', label: t('template.canvas.tablet') },
+              { key: 'desktop', label: t('template.canvas.desktop') },
             ]}
           />
+          <label className="flex items-center gap-1.5 text-xs text-tertiary">
+            <span>{t('template.canvas.zoom')}</span>
+            <select
+              className="rounded-lg border border-(--hub-border) bg-transparent px-1.5 py-0.5 text-xs"
+              value={zoom}
+              onChange={(e) => setZoom(Number(e.target.value))}
+              data-testid="template-canvas-zoom"
+            >
+              {[25, 50, 75, 100, 125, 150, 200].map((z) => (
+                <option key={z} value={z}>
+                  {z}%
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-1.5 text-xs text-tertiary">
+            <span>{t('template.canvas.dir')}</span>
+            <select
+              className="rounded-lg border border-(--hub-border) bg-transparent px-1.5 py-0.5 text-xs"
+              value={previewDir}
+              onChange={(e) => setPreviewDir(e.target.value as 'auto' | 'ltr' | 'rtl')}
+              data-testid="template-preview-direction"
+            >
+              <option value="auto">{t('template.canvas.dir.auto')}</option>
+              <option value="ltr">{t('template.canvas.dir.ltr')}</option>
+              <option value="rtl">{t('template.canvas.dir.rtl')}</option>
+            </select>
+          </label>
+          <Button
+            variant={previewMode ? 'primary' : 'secondary'}
+            aria-pressed={previewMode}
+            onClick={() => setPreviewMode((v) => !v)}
+            className="!px-3 !py-1 !text-xs"
+          >
+            {t('template.canvas.previewToggle')}
+          </Button>
         </div>
       }
       className="min-w-0"
@@ -703,23 +747,35 @@ export function TemplateEditor({
       <div className="overflow-x-auto rounded-2xl bg-(--hub-sunken) p-3 sm:p-5">
         <div
           data-testid="template-canvas"
+          data-preview={previewMode ? 'on' : 'off'}
+          dir={previewDir === 'auto' ? undefined : previewDir}
           onClick={() => setSelected(null)}
-          style={{ width, maxWidth: '100%' }}
+          style={{ width, maxWidth: '100%', zoom: `${zoom}%` }}
           className="mx-auto min-h-48 rounded-2xl border border-(--hub-border) bg-(--hub-panel) p-4 transition-[width] duration-300 motion-reduce:transition-none"
         >
           {rows.length <= 1 ? (
             <p className="py-10 text-center text-sm text-tertiary">{t('template.canvas.empty')}</p>
           ) : null}
-          <TemplateRender
-            doc={state.doc}
-            width={width}
-            selectedId={selected}
-            onSelect={setSelected}
-            t={t}
-            reducedMotion={reducedMotion}
-            showBindingErrors
-            data={sample === 'none' ? undefined : { source: sampleSource(sample) }}
-          />
+          {previewMode ? (
+            <TemplateActionHost
+              doc={state.doc}
+              width={width}
+              t={t}
+              reducedMotion={reducedMotion}
+              data={sample === 'none' ? undefined : { source: sampleSource(sample) }}
+            />
+          ) : (
+            <TemplateRender
+              doc={state.doc}
+              width={width}
+              selectedId={selected}
+              onSelect={setSelected}
+              t={t}
+              reducedMotion={reducedMotion}
+              showBindingErrors
+              data={sample === 'none' ? undefined : { source: sampleSource(sample) }}
+            />
+          )}
         </div>
       </div>
     </Panel>

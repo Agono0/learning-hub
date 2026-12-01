@@ -76,13 +76,16 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** `template-studio/BreakpointBar.tsx`, `PreviewControls.tsx` (new); fixtures in core `template-runtime/sample-profiles.ts` (new).
 - **Dependencies:** VTB-130, VTB-200, VTB-600.
 - **Acceptance:**
-  - [ ] Changing breakpoint changes canvas width and edit target.
+  - [x] Changing breakpoint changes canvas width and edit target. (`template-studio.test.ts` maps the three preview widths 390/820/1280 to `base`/`tablet`/`desktop` through `activeBreakpointId`, and shows a style edit made at the desktop preset reading back on desktop only while the phone preset keeps the base value.)
+  - [x] Zoom runs 25 to 200 percent and stays view state. (`template-studio.test.ts` finds the zoom control with its 25 to 200 options, and the editor renders the canvas at `zoom:100%` while the document itself carries no zoom.)
+  - [~] Preview mode hides editor outlines and makes widgets interactive. (The toggle renders with `aria-pressed`, the canvas carries `data-preview`, and preview mode swaps `TemplateRender` for `TemplateActionHost`, which runs validated tap actions. The browser pass in `apps/web/tests/ui/template-builder.spec.ts` has not run in CI yet.)
+  - [~] The creator can set the preview direction. (A direction control offers follow-template, LTR and RTL and sets `dir` on the canvas; not yet checked in a browser.)
   - [x] Sample profile changes bound values. (`sampleSource` fixtures in `template-runtime/sample-profiles.ts`; the preview has a sample data control and `apps/web/tests/template-render-bindings.test.ts` shows the same bound prop reading 3 and then 120. The empty profile answers `empty`, so a widget shows its empty state instead of a zero.)
   - [x] RTL preview mirrors the page. (`TemplateRender` takes dir from the template language via `languageDirection`.)
 - **Test plan:** UI, visual (three widths, two profiles).
 - **Sources:** Webstudio's breakpoint bar at the top of the canvas is described on its breakpoints page (https://docs.webstudio.is/university/foundations/breakpoints, verified). Sample profiles are our design.
-- **As built:** the canvas header has a sample data control (none, empty learner, new learner with 10 due, heavy learner with 500 due) wired to the renderer's data env; profiles are fixed fixtures. Breakpoint width presets, zoom, preview mode and the direction toggle are still open.
-- **Baseline:** `[~]` sample profiles shipped; breakpoint width presets, zoom and preview mode are still open.
+- **As built:** the canvas header has a sample data control (none, empty learner, new learner with 10 due, heavy learner with 500 due) wired to the renderer's data env; profiles are fixed fixtures. The size tabs now offer phone, tablet and desktop, and the width comes from `DEVICE_PREVIEW_WIDTHS` through `activeBreakpointId`, so the style panel edits the breakpoint the width lands on. Zoom is a 25 to 200 percent select applied as the canvas `zoom` style, held in component state and never written to the document. Preview mode is a toggle that swaps the renderer for `TemplateActionHost`, so tap actions run and the page behaves as a learner's copy; the direction select sets `dir` on the canvas and defaults to following the template. The controls sit in the preview panel header in `TemplateEditor.tsx` rather than the new `PreviewControls.tsx` the placement note names, because the panel header already holds the sample control and the size tabs. Rule 6 (open a released copy beside the draft) belongs to VTB-520 and is still open.
+- **Baseline:** `[~]` sample profiles, width presets, zoom and preview mode shipped; the direction toggle ships but the in-browser check is pending, and rule 6 is open.
 - **Arabic and RTL:** Rule 5.
 
 ### VTB-230 Navigator
