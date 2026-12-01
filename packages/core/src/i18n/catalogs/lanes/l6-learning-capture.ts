@@ -225,6 +225,13 @@ export const en: Record<string, string> = {
   'l6.reader.eink.switch': 'E-ink mode',
   'l6.reader.eink.switchHint': 'No animation, black on white, patterns instead of colours.',
   'l6.reader.eink.dither': 'Dither images',
+  // Annotations in the accessibility tree (spec 18/07 RAX-004).
+  'l6.reader.a11y.count': '{n, plural, one {# annotation} other {# annotations}}',
+  'l6.reader.a11y.deleted': 'Annotation deleted.',
+  'l6.reader.a11y.undoDelete': 'Undo',
+  'l6.reader.a11y.create': 'Highlight the selection',
+  'l6.reader.a11y.delete': 'Delete annotation',
+  'l6.reader.a11y.editNote': 'Edit note',
 }
 
 export const ar: Record<string, string> = {
@@ -443,4 +450,11 @@ export const ar: Record<string, string> = {
   'l6.reader.eink.switch': 'وضع الحبر الإلكتروني',
   'l6.reader.eink.switchHint': 'بلا حركة، أسود على أبيض، أنماط بدل الألوان.',
   'l6.reader.eink.dither': 'تنقيط الصور',
+  // التعليقات في شجرة الوصول (المواصفة 18/07).
+  'l6.reader.a11y.count': '{n, plural, one {تعليق واحد} other {# تعليقات}}',
+  'l6.reader.a11y.deleted': 'حُذف التعليق.',
+  'l6.reader.a11y.undoDelete': 'تراجع',
+  'l6.reader.a11y.create': 'ظلّل التحديد',
+  'l6.reader.a11y.delete': 'احذف التعليق',
+  'l6.reader.a11y.editNote': 'حرّر الملاحظة',
 }
