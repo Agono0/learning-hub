@@ -28,8 +28,28 @@ import { apiSend } from '@/lib/transport'
 import { ArgumentationHUD, Badge, Button, Panel, Tabs } from '@/ui'
 import { FileCheck, Flame, Layers, RotateCcw, Scale, Sparkles, Swords, Target } from 'lucide-react'
 
+/**
+ * Every case opens the same way (DIA-920): its first claim selected with the
+ * claim text in the box, its first evidence item and first principle ticked, and
+ * the three free-text answers empty. The first case used to open pre-filled with
+ * AMOC sentences, so it scored high before the learner typed while every other
+ * case started empty. Reset uses this same state.
+ */
+function startStateFor(debate: ScientificDebateCase) {
+  return {
+    selectedClaimId: debate.competingClaims[0]!.id,
+    claimStatement: debate.competingClaims[0]!.claim,
+    selectedEvidenceIds: [debate.evidencePool[0]!.id],
+    userEvidenceSynthesis: '',
+    selectedPrincipleIds: [debate.scientificPrinciples[0]!.id],
+    userReasoningStatement: '',
+    userRebuttalStatement: '',
+  }
+}
+
 export function ArgumentationStudio() {
   const debates = CANONICAL_SCIENTIFIC_DEBATES
+  const initial = startStateFor(debates[0]!)
   const [selectedDebateId, setSelectedDebateId] = useState<string>(debates[0]!.id)
   const currentDebate: ScientificDebateCase =
     debates.find((d) => d.id === selectedDebateId) ?? debates[0]!
@@ -40,26 +60,22 @@ export function ArgumentationStudio() {
   )
 
   // User Argumentation State
-  const [selectedClaimId, setSelectedClaimId] = useState<string>(
-    currentDebate.competingClaims[0]!.id,
+  const [selectedClaimId, setSelectedClaimId] = useState<string>(initial.selectedClaimId)
+  const [claimStatement, setClaimStatement] = useState<string>(initial.claimStatement)
+  const [selectedEvidenceIds, setSelectedEvidenceIds] = useState<string[]>(
+    initial.selectedEvidenceIds,
   )
-  const [claimStatement, setClaimStatement] = useState<string>(
-    currentDebate.competingClaims[0]!.claim,
-  )
-  const [selectedEvidenceIds, setSelectedEvidenceIds] = useState<string[]>([
-    currentDebate.evidencePool[0]!.id,
-  ])
   const [userEvidenceSynthesis, setUserEvidenceSynthesis] = useState<string>(
-    'Subpolar North Atlantic SST fingerprints exhibit critical slowing down with increased variance, indicating loss of dynamic resilience.',
+    initial.userEvidenceSynthesis,
   )
-  const [selectedPrincipleIds, setSelectedPrincipleIds] = useState<string[]>([
-    currentDebate.scientificPrinciples[0]!.id,
-  ])
+  const [selectedPrincipleIds, setSelectedPrincipleIds] = useState<string[]>(
+    initial.selectedPrincipleIds,
+  )
   const [userReasoningStatement, setUserReasoningStatement] = useState<string>(
-    'According to Stommel salt-advection feedback, high-latitude freshening lowers surface density; consequently, deep convection decelerates, creating runaway positive feedback.',
+    initial.userReasoningStatement,
   )
   const [userRebuttalStatement, setUserRebuttalStatement] = useState<string>(
-    'Opponents cite the 2004–2022 RAPID-MOCHA mooring array as evidence of stability; however, this rebuttal is flawed because 18 years of instrumental data is statistically insufficient to disentangle multi-decadal variability from long-term centennial deceleration.',
+    initial.userRebuttalStatement,
   )
 
   // Calibrated Deck State
@@ -105,13 +121,14 @@ export function ArgumentationStudio() {
   const handleDebateChange = (newDebateId: string) => {
     setSelectedDebateId(newDebateId)
     const newDebate = debates.find((d) => d.id === newDebateId) ?? debates[0]!
-    setSelectedClaimId(newDebate.competingClaims[0]!.id)
-    setClaimStatement(newDebate.competingClaims[0]!.claim)
-    setSelectedEvidenceIds([newDebate.evidencePool[0]!.id])
-    setUserEvidenceSynthesis('')
-    setSelectedPrincipleIds([newDebate.scientificPrinciples[0]!.id])
-    setUserReasoningStatement('')
-    setUserRebuttalStatement('')
+    const next = startStateFor(newDebate)
+    setSelectedClaimId(next.selectedClaimId)
+    setClaimStatement(next.claimStatement)
+    setSelectedEvidenceIds(next.selectedEvidenceIds)
+    setUserEvidenceSynthesis(next.userEvidenceSynthesis)
+    setSelectedPrincipleIds(next.selectedPrincipleIds)
+    setUserReasoningStatement(next.userReasoningStatement)
+    setUserRebuttalStatement(next.userRebuttalStatement)
     setCalibratedDeck(null)
   }
 

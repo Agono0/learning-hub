@@ -1,0 +1,322 @@
+import { expect, test, type Page } from '@playwright/test'
+import { LOOKS, applyLook, fitsViewport, prepare, shotPath } from './studios-shots-helpers'
+
+/**
+ * The exam papers screens, rendered: the paper list and editor
+ * (/exam-sim/profiles) and one sitting plus its result (/exam-sim/sitting), in
+ * English and in Arabic RTL.
+ *
+ * The API is mocked in the browser, so these screenshots show the real client
+ * UI over fixture data, not a live database. The domain rules behind the same
+ * screens (validation, assembly, scoring, expiry) are covered by the core and
+ * repo tests; what is checked here is that the screens render, read in both
+ * directions, and fit the viewport.
+ */
+
+const sourceNote =
+  'Editable starting point, not an official exam format. Check the exam board’s current published rules before relying on these numbers.'
+
+const presets = [
+  {
+    id: 'proposal-arabic-mcq',
+    nameEn: 'Arabic multiple-choice paper',
+    nameAr: 'ورقة اختيار من متعدد بالعربية',
+    regionTag: 'any',
+    language: 'ar',
+    sourceNote,
+    config: {
+      timing: { totalMinutes: 30, allowPause: false, randomSectionOrder: false },
+      scoring: {
+        pointsPerQuestion: 1,
+        negativeFraction: 0,
+        partialCredit: 'none',
+        sectionWeights: null,
+        passFraction: null,
+        bands: [],
+      },
+      sections: [
+        {
+          id: 'mcq',
+          nameEn: 'Multiple choice',
+          nameAr: 'اختيار من متعدد',
+          count: 20,
+          minutes: null,
+          mix: [{ type: 'mcq', weight: 1 }],
+          lockOnLeave: false,
+        },
+      ],
+    },
+  },
+  {
+    id: 'proposal-timed-sections',
+    nameEn: 'Two timed sections',
+    nameAr: 'قسمان بتوقيت مستقل',
+    regionTag: 'any',
+    language: 'en',
+    sourceNote,
+    config: {
+      timing: { totalMinutes: 60, allowPause: false, randomSectionOrder: false },
+      scoring: {
+        pointsPerQuestion: 2,
+        negativeFraction: 0.25,
+        partialCredit: 'none',
+        sectionWeights: { choice: 0.5, written: 0.5 },
+        passFraction: 0.6,
+        bands: [
+          { nameEn: 'Below', nameAr: 'أقل من المستوى', from: 0, to: 0.6 },
+          { nameEn: 'Pass', nameAr: 'ناجح', from: 0.6, to: 1 },
+        ],
+      },
+      sections: [
+        {
+          id: 'choice',
+          nameEn: 'Choice',
+          nameAr: 'اختيار',
+          count: 15,
+          minutes: 25,
+          mix: [{ type: 'mcq', weight: 1 }],
+          lockOnLeave: false,
+        },
+        {
+          id: 'written',
+          nameEn: 'Written',
+          nameAr: 'كتابي',
+          count: 5,
+          minutes: 35,
+          mix: [{ type: 'typein', weight: 1 }],
+          lockOnLeave: true,
+        },
+      ],
+    },
+  },
+]
+
+const profile = {
+  id: 12,
+  version: 3,
+  origin: 'preset',
+  presetId: 'proposal-timed-sections',
+  archivedAt: null,
+  createdAt: '2026-11-28T09:00:00.000Z',
+  updatedAt: '2026-11-30T18:20:00.000Z',
+  nameEn: 'Arabic reading paper',
+  nameAr: 'ورقة القراءة العربية',
+  regionTag: 'eg',
+  language: 'ar',
+  sourceNote,
+  config: presets[1]!.config,
+}
+
+const sections = [
+  { id: 'choice', nameEn: 'Choice', nameAr: 'اختيار', lockOnLeave: false },
+  { id: 'written', nameEn: 'Written', nameAr: 'كتابي', lockOnLeave: true },
+]
+
+const paper = {
+  seed: 4242,
+  order: ['choice', 'written'],
+  sections: [
+    {
+      id: 'choice',
+      questions: [
+        {
+          cardId: 101,
+          sectionId: 'choice',
+          type: 'mcq',
+          prompt: 'أي الكلمات التالية اسم فاعل؟',
+          options: ['كاتب', 'مكتوب', 'كتابة', 'يكتب'],
+        },
+        {
+          cardId: 102,
+          sectionId: 'choice',
+          type: 'mcq',
+          prompt: 'ما إعراب كلمة «الطالبُ» في الجملة: نجح الطالبُ؟',
+          options: ['فاعل مرفوع', 'مفعول به', 'خبر مقدم', 'مبتدأ'],
+        },
+        {
+          cardId: 103,
+          sectionId: 'choice',
+          type: 'mcq',
+          prompt: 'What is the plural of «كتاب»?',
+          options: ['كتب', 'كاتبون', 'مكتبات', 'كتابات'],
+        },
+      ],
+    },
+    {
+      id: 'written',
+      questions: [
+        {
+          cardId: 201,
+          sectionId: 'written',
+          type: 'typein',
+          prompt: 'اكتب مرادف كلمة «سريع».',
+        },
+        { cardId: 202, sectionId: 'written', type: 'typein', prompt: 'اكتب مضاد كلمة «كبير».' },
+      ],
+    },
+  ],
+  report: {},
+}
+
+const runningAttempt = {
+  id: 1,
+  profileId: 12,
+  profileVersion: 3,
+  status: 'running',
+  startedAt: new Date(Date.now() - 12 * 60_000).toISOString(),
+  endsAt: new Date(Date.now() + 18 * 60_000).toISOString(),
+  submittedAt: null,
+  score: null,
+  passed: null,
+  bandNameEn: null,
+  bandNameAr: null,
+  answers: [],
+}
+
+const score = {
+  perSection: [
+    { id: 'choice', score: 6, max: 8, fraction: 0.75, gross: 6, deductions: 0 },
+    { id: 'written', score: 2, max: 4, fraction: 0.5, gross: 2, deductions: 0 },
+  ],
+  points: 8,
+  maxPoints: 12,
+  fraction: 0.667,
+  band: { nameEn: 'Pass', nameAr: 'ناجح', from: 0.6, to: 1 },
+  passed: true,
+}
+
+const closedAttempt = {
+  ...runningAttempt,
+  id: 2,
+  status: 'submitted',
+  submittedAt: new Date().toISOString(),
+  score,
+  passed: true,
+  bandNameEn: 'Pass',
+  bandNameAr: 'ناجح',
+  answers: [{ cardId: 101, value: 0, savedAtMs: Date.now() - 600_000 }],
+}
+
+async function mock(page: Page) {
+  await page.route('**/api/exam-profiles**', (route) => {
+    const { pathname } = new URL(route.request().url())
+    if (pathname.endsWith('/attempts')) return route.fulfill({ json: { attempt: { id: 1 } } })
+    if (pathname !== '/api/exam-profiles') return route.fulfill({ json: {} })
+    return route.fulfill({
+      json: {
+        profiles: [profile],
+        presets,
+        disclaimerKey: 'exam.profile.presetDisclaimer',
+      },
+    })
+  })
+  await page.route('**/api/decks', (route) =>
+    route.fulfill({
+      json: {
+        decks: [
+          { id: 1, name: 'Arabic vocabulary' },
+          { id: 2, name: 'Reading comprehension' },
+        ],
+      },
+    }),
+  )
+  await page.route('**/api/exam-attempts**', (route) => {
+    const url = new URL(route.request().url())
+    const method = route.request().method()
+    if (method === 'PATCH') return route.fulfill({ json: { saved: 1 } })
+    if (method === 'POST')
+      return route.fulfill({
+        json: {
+          attempt: {
+            id: 1,
+            status: 'submitted',
+            score,
+            passed: true,
+            bandNameEn: 'Pass',
+            bandNameAr: 'ناجح',
+          },
+          lines: paper.sections.flatMap((s) =>
+            s.questions.map((q) => ({
+              cardId: q.cardId,
+              sectionId: s.id,
+              answered: true,
+              correct: q.cardId % 2 === 1,
+            })),
+          ),
+          excludedCardIds: [],
+        },
+      })
+    const id = Number(url.searchParams.get('id') ?? '1')
+    const attempt = id === 2 ? closedAttempt : runningAttempt
+    return route.fulfill({
+      json: {
+        attempt,
+        profile: { nameEn: profile.nameEn, nameAr: profile.nameAr, language: profile.language },
+        sections,
+        paper,
+      },
+    })
+  })
+}
+
+// Light theme in both directions: the point of these shots is the copy and the
+// layout in English and Arabic, not the palette (the studios spec covers themes).
+const SHOT_LOOKS = LOOKS.filter((look) => look.theme === 'light')
+
+for (const look of SHOT_LOOKS) {
+  const label = look.rtl ? 'ar' : 'en'
+
+  test(`exam papers list and editor (${label})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await prepare(page, look)
+    await mock(page)
+    await page.goto('/exam-sim/profiles')
+    await applyLook(page, look)
+    if (look.rtl) await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+
+    const studio = page.getByTestId('exam-profiles-studio')
+    await expect(studio).toBeVisible({ timeout: 60_000 })
+    // The paper row, the disclaimer and the preset cards are all real copy, not keys.
+    await expect(studio).not.toContainText('exam.')
+    // Each row shows the name that matches the interface language.
+    await expect(studio).toContainText(look.rtl ? 'ورقة القراءة العربية' : 'Arabic reading paper')
+    expect(await fitsViewport(page)).toBe(true)
+    await page.screenshot({ path: shotPath('exam-papers', 'list', look), fullPage: true })
+  })
+
+  test(`exam sitting (${label})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await prepare(page, look)
+    await mock(page)
+    await page.goto('/exam-sim/sitting?attempt=1')
+    await applyLook(page, look)
+    if (look.rtl) await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+
+    const sitting = page.getByTestId('exam-sitting')
+    await expect(sitting).toBeVisible({ timeout: 60_000 })
+    // The countdown runs off the server's end instant.
+    await expect(page.getByRole('timer')).toHaveText(/\d{2}:\d{2}/)
+    await expect(sitting).not.toContainText('exam.')
+    // Answering the first question saves it through PATCH and says so.
+    await sitting.getByRole('radio').first().check()
+    await expect(sitting).toContainText(look.rtl ? 'محفوظة' : 'Saved')
+    expect(await fitsViewport(page)).toBe(true)
+    await page.screenshot({ path: shotPath('exam-sitting', 'running', look), fullPage: true })
+  })
+
+  test(`exam result (${label})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await prepare(page, look)
+    await mock(page)
+    await page.goto('/exam-sim/sitting?attempt=2')
+    await applyLook(page, look)
+
+    const result = page.getByTestId('exam-result')
+    await expect(result).toBeVisible({ timeout: 60_000 })
+    await expect(result).toContainText('67%')
+    await expect(result).toContainText(look.rtl ? 'ناجح' : 'Pass')
+    await expect(result).not.toContainText('exam.')
+    expect(await fitsViewport(page)).toBe(true)
+    await page.screenshot({ path: shotPath('exam-sitting', 'result', look), fullPage: true })
+  })
+}

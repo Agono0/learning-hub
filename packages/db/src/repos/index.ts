@@ -154,3 +154,6 @@ export * as automationMessagesRepo from './automation-messages'
 export * from './template-builder'
 
 export * as studyDaysRepo from './study-days'
+export * as examProfilesRepo from './exam-profiles'
+export * as examDatesRepo from './exam-dates'
+export * as savedSearchesRepo from './saved-searches'
