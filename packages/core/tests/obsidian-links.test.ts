@@ -152,7 +152,7 @@ it('builds the link graph, a local graph and the orphan list', () => {
     embed: false,
   })
   const g = buildLinkGraph(map.values(), [link(a, b), link(a, b), link(b, b), link(a, null)], w)
-  expect(g.edges).toEqual([{ from: a, to: b, weight: 2 }])
+  expect(g.edges).toEqual([{ from: a, to: b, weight: 2, kinds: ['page'] }])
   expect(g.nodes.find((n) => n.id === a)?.degree).toBe(1)
   expect(orphanPages(g).map((n) => n.id)).toEqual([c])
   expect(
