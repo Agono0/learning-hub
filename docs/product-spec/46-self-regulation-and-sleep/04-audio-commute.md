@@ -101,10 +101,10 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Acceptance:**
   - [ ] Next track while a card is in grading records grade 3 with input type `earbud_media_key`.
   - [ ] Grading the last card sends exactly one POST.
-  - [ ] Grading 3 of 12 cards and closing the tab sends nothing.
+  - [x] Grading 3 of 12 cards and closing the tab sends those 3, as a partial round.
 - **Test plan:** component test with mocked speech and a stubbed Media Session.
 - **Sources:** `apps/web/app/audio-commute/page.tsx`; read.
-- **Baseline:** [x] `apps/web/app/audio-commute/page.tsx`; [~] no partial save.
+- **Baseline:** [x] `apps/web/app/audio-commute/page.tsx`; partial save built: an abandoned round sends only the grades no POST has carried, on `pagehide`, on `visibilitychange` to hidden, and when the learner starts another round. The route already accepted a partial `handsFreeInputs` list; the page now sends one. A grade is never sent twice, so the finished round stays a single POST.
 - **Arabic and RTL:** Speech output uses the language detected from the card text, so Arabic cards are spoken; the countdown and the four grade buttons are English labels with no mirrored layout rule.
 
 ### MTC-405 Voice studio: spoken commands and answer match
