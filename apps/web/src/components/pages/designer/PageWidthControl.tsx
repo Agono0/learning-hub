@@ -55,7 +55,7 @@ export function PageWidthControl({
               className={cx(
                 'rounded-xl px-2 py-1 text-xs focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none',
                 step === s.id
-                  ? 'bg-neutral-900/10 text-primary dark:bg-white/10'
+                  ? 'bg-neutral-900/10 text-strong dark:bg-white/10'
                   : 'text-tertiary hover:bg-neutral-900/5 dark:hover:bg-white/5',
               )}
             >
