@@ -420,24 +420,38 @@ interface FilterCaps {
   linkColumn?: string
   /** highlights join key: card_id for cards, source_id for reading sources */
   highlightRef?: 'card_id' | 'source_id'
+  /** SQL fragment for the display title, matched against the base table */
+  titleExpr?: string
+  /** FSRS due column (cards only) */
+  due?: boolean
 }
 
 const CAPS: Partial<Record<SearchKind, FilterCaps>> = {
-  note: { createdAt: true, linkColumn: 'content' },
+  note: { createdAt: true, linkColumn: 'content', titleExpr: 'title' },
   card: {
     tags: true,
     source: true,
     createdAt: true,
     linkColumn: 'content',
     highlightRef: 'card_id',
+    due: true,
+    titleExpr: `coalesce(json_extract(content, '$.basic.front'), json_extract(content, '$.cloze.text'), json_extract(content, '$.mcq.question'), json_extract(content, '$.typein.question'), json_extract(content, '$.grammar.sentence'), 'Card')`,
   },
-  lesson: { createdAt: true, linkColumn: 'content' },
-  highlight: { createdAt: true },
-  idea: { tags: true, createdAt: true, linkColumn: 'content' },
-  journal: { createdAt: true },
-  quote: { tags: true, createdAt: true },
-  source: { highlightRef: 'source_id', linkColumn: 'content' },
-  capture: { tags: true, createdAt: true, linkColumn: 'text' },
+  lesson: { createdAt: true, linkColumn: 'content', titleExpr: 'title' },
+  highlight: { createdAt: true, titleExpr: 'text' },
+  idea: { tags: true, createdAt: true, linkColumn: 'content', titleExpr: 'title' },
+  journal: { createdAt: true, titleExpr: `'Journal — ' || date` },
+  quote: { tags: true, createdAt: true, titleExpr: 'text' },
+  source: { highlightRef: 'source_id', linkColumn: 'content', titleExpr: 'title' },
+  project: { titleExpr: 'title' },
+  mindmap: { titleExpr: 'title' },
+  canvas: { titleExpr: 'title' },
+  palace: { titleExpr: 'name' },
+  goal: { titleExpr: 'wish' },
+  habit: { titleExpr: 'name' },
+  capture: { tags: true, createdAt: true, linkColumn: 'text', titleExpr: 'text' },
+  sq3r: { titleExpr: 'questions' },
+  chat: { titleExpr: 'title' },
 }
 
 /**
@@ -451,12 +465,68 @@ export const SUPPORTED_SEARCH_FILTERS: readonly string[] = [
   'before',
   'after',
   'has',
+  'title',
+  'due',
+  'created',
 ]
+
+/**
+ * QRY-002 extra operators this executor answers with real columns (the rest
+ * are reported as not applied). The route and the help sheet read this list.
+ */
+export const APPLIED_EXTRA_FILTERS = ['title', 'due', 'created'] as const
+
+/**
+ * Bounds for a date expression (`<7d`, `>2026-01-01`, or a plain day). A
+ * past-looking column (created_at) reads `<7d` as "within the last 7 days"; a
+ * future-looking column (due) reads it as "due within the next 7 days". A
+ * plain date means that whole day. `<` and `<=` agree at day granularity.
+ */
+function dateBounds(
+  expr: string,
+  now: number,
+  direction: 'past' | 'future',
+): { ge?: string; lt?: string } | null {
+  const DAY = 24 * 60 * 60 * 1000
+  const iso = (t: number) => new Date(t).toISOString()
+  const nextDay = (d: string) => iso(Date.parse(`${d}T00:00:00.000Z`) + DAY)
+  const rel = /^(?:<=|<|>=|>)(\d{1,4})d$/.exec(expr)
+  if (rel) {
+    const n = Number(rel[1])
+    if (n <= 0) return null
+    const under = expr.startsWith('<')
+    if (direction === 'past') {
+      const bound = iso(now - n * DAY)
+      return under ? { ge: bound } : { lt: bound }
+    }
+    const bound = iso(now + n * DAY)
+    return under ? { lt: bound } : { ge: bound }
+  }
+  const cmp = /^(<=|>=|<|>)(\d{4}-\d{2}-\d{2})$/.exec(expr)
+  if (cmp) {
+    const [, op, d] = cmp
+    if (op === '>') return { ge: nextDay(d) }
+    if (op === '>=') return { ge: d }
+    if (op === '<') return { lt: d }
+    return { lt: nextDay(d) }
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(expr)) return { ge: expr, lt: nextDay(expr) }
+  return null
+}
+
+const boundsSql = (column: ReturnType<typeof sql.raw>, bounds: { ge?: string; lt?: string }) => {
+  const parts = [
+    bounds.ge ? sql`${column} >= ${bounds.ge}` : null,
+    bounds.lt ? sql`${column} < ${bounds.lt}` : null,
+  ].filter((part): part is NonNullable<typeof part> => part !== null)
+  return sql.join(parts, sql` AND `)
+}
 
 /** The SQL predicate for one filter on one kind, or null when the kind cannot answer it. */
 function filterPredicate(
   spec: KindSpec,
-  filter: { key: string; value: string },
+  filter: { key: string; value: string; negated?: boolean },
+  now: number,
 ): ReturnType<typeof sql> | null {
   const caps = CAPS[spec.kind]
   if (!caps) return null
@@ -490,6 +560,29 @@ function filterPredicate(
         return sql`EXISTS (SELECT 1 FROM highlights h WHERE h.${ref} = ${table}.id)`
       }
       return null
+    case 'title': {
+      if (!caps.titleExpr) return null
+      const expr = sql.raw(caps.titleExpr)
+      const needle = value.replace(/[%_]/g, '')
+      if (!needle) return null
+      return filter.negated
+        ? sql`${expr} NOT LIKE ${`%${needle}%`}`
+        : sql`${expr} LIKE ${`%${needle}%`}`
+    }
+    case 'due': {
+      if (!caps.due) return null
+      const bounds = dateBounds(value, now, 'future')
+      if (!bounds) return null
+      const clause = boundsSql(sql.raw(`${spec.table}.due`), bounds)
+      return filter.negated ? sql`NOT (${clause})` : clause
+    }
+    case 'created': {
+      if (!caps.createdAt) return null
+      const bounds = dateBounds(value, now, 'past')
+      if (!bounds) return null
+      const clause = boundsSql(sql.raw(`${spec.table}.created_at`), bounds)
+      return filter.negated ? sql`NOT (${clause})` : clause
+    }
     default:
       return null
   }
@@ -504,8 +597,15 @@ export function searchAllParsed(
     filters: { key: string; value: string }[]
   },
   limit = 24,
-  options?: { extraUnsupported?: readonly string[] },
+  options?: {
+    extraUnsupported?: readonly string[]
+    /** PGS-041-only operators the route applies here (title, due, created). */
+    extraFilters?: readonly { key: string; value: string; negated?: boolean }[]
+    /** Clock for relative date expressions; tests pin it. */
+    now?: number
+  },
 ): ParsedSearchResult {
+  const now = options?.now ?? Date.now()
   const text = [...parsed.phrases.map((p) => `"${p}"`), ...parsed.terms].join(' ')
   const match = ftsExpressionFor(parsed)
   const kinds = parsed.filters
@@ -517,17 +617,19 @@ export function searchAllParsed(
   // Per filter: which kinds answer it. Unanswered kinds are excluded from its
   // results and disclosed, never silently dropped.
   const unsupported: string[] = []
-  const active: { key: string; value: string }[] = []
-  for (const filter of parsed.filters) {
+  const active: { key: string; value: string; negated?: boolean }[] = []
+  const allFilters = [...parsed.filters, ...(options?.extraFilters ?? [])]
+  for (const filter of allFilters) {
     if (filter.key === 'kind') continue
-    const answered = specs.filter((spec) => filterPredicate(spec, filter) !== null)
+    const answered = specs.filter((spec) => filterPredicate(spec, filter, now) !== null)
+    const label = `${filter.negated ? '-' : ''}${filter.key}:${filter.value}`
     if (answered.length === 0) {
-      unsupported.push(`${filter.key}:${filter.value}`)
+      unsupported.push(label)
     } else {
       active.push(filter)
       const excluded = specs.filter((spec) => !answered.includes(spec)).map((spec) => spec.kind)
       if (excluded.length > 0 && excluded.length < specs.length)
-        unsupported.push(`${filter.key}:${filter.value} (no data on: ${excluded.join(', ')})`)
+        unsupported.push(`${label} (no data on: ${excluded.join(', ')})`)
     }
   }
   for (const extra of options?.extraUnsupported ?? []) unsupported.push(extra)
@@ -535,7 +637,7 @@ export function searchAllParsed(
   const idClause = (spec: KindSpec, alias: string) => {
     if (active.length === 0) return null
     const parts = active
-      .map((filter) => filterPredicate(spec, filter))
+      .map((filter) => filterPredicate(spec, filter, now))
       .filter((part): part is NonNullable<typeof part> => part !== null)
     // A kind that cannot answer every active filter cannot satisfy the query,
     // so it matches nothing; the disclosure in `unsupported` names it.

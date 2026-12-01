@@ -12,6 +12,7 @@ import {
   searchAllParsed,
   SEARCH_KINDS,
   SUPPORTED_SEARCH_FILTERS,
+  APPLIED_EXTRA_FILTERS,
   type SearchKind,
 } from '@learning-hub/db'
 import { searchTasks, taskToSearchDoc } from '@learning-hub/core'
@@ -48,14 +49,20 @@ export const GET = withRoute(async (req: Request) => {
   // ranges so the page underlines them instead of re-parsing a message.
   const operatorParsed = parseOperatorQuery(q)
   const parsedQuery = toParsedQuery(operatorParsed)
-  const extraOperators = operatorParsed.ast.groups
+  const extraTerms = operatorParsed.ast.groups
     .flatMap((group) => group.terms)
     .filter(
-      (term) =>
+      (term): term is Extract<typeof term, { type: 'operator' }> =>
         term.type === 'operator' &&
         !['tag', 'kind', 'source', 'before', 'after', 'has'].includes(term.name),
     )
-    .map((term) => (term.type === 'operator' ? `${term.name}:${term.value}` : ''))
+  // The extras this executor answers (real columns); the rest are reported.
+  const extraFilters = extraTerms
+    .filter((term) => (APPLIED_EXTRA_FILTERS as readonly string[]).includes(term.name))
+    .map((term) => ({ key: term.name, value: term.value, negated: term.negated }))
+  const extraOperators = extraTerms
+    .filter((term) => !(APPLIED_EXTRA_FILTERS as readonly string[]).includes(term.name))
+    .map((term) => `${term.negated ? '-' : ''}${term.name}:${term.value}`)
   const usesOperators =
     parsedQuery.filters.length > 0 ||
     parsedQuery.excluded.length > 0 ||
@@ -65,7 +72,10 @@ export const GET = withRoute(async (req: Request) => {
     kind === 'task'
       ? { hits: [], mode: 'fts5' as const, unsupported: [] as string[] }
       : usesOperators
-        ? searchAllParsed(db, parsedQuery, limit, { extraUnsupported: extraOperators })
+        ? searchAllParsed(db, parsedQuery, limit, {
+            extraUnsupported: extraOperators,
+            extraFilters,
+          })
         : {
             ...searchAll(db, q, limit, scoped ? { kind: kind as SearchKind, offset } : undefined),
             unsupported: [] as string[],
@@ -109,7 +119,7 @@ export const GET = withRoute(async (req: Request) => {
     // Additive: operator-aware clients underline `errors`, render `filters`
     // as chips, and say which filters this index did not apply.
     errors: operatorParsed.errors,
-    filters: parsedQuery.filters,
+    filters: [...parsedQuery.filters, ...extraFilters],
     unsupported: result.unsupported,
     // The page builds its operator help from these, so the sheet can never
     // advertise a filter the executor does not apply.

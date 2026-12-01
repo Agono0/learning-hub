@@ -66,9 +66,13 @@ it('advertises only what the executor applies', async () => {
     'before',
     'after',
     'has',
+    'title',
+    'due',
+    'created',
   ])
+  // Recognized by the grammar but with no real column yet: disclosed, not applied.
   expect(body.operatorSupport.recognized).toContain('path')
-  expect(body.operatorSupport.recognized).toContain('due')
+  expect(body.operatorSupport.recognized).toContain('in')
 })
 
 it('keeps the plain path unchanged for a query without operators', async () => {

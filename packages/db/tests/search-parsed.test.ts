@@ -19,6 +19,7 @@ import {
   highlights,
   searchAll,
   searchAllParsed,
+  APPLIED_EXTRA_FILTERS,
   setDb,
   type LearningHubDB,
 } from '../src/index'
@@ -28,8 +29,22 @@ let db: LearningHubDB
 let tmp: string
 
 const parsed = (q: string) => toParsedQuery(parseOperatorQuery(q))
+const NOW = Date.parse('2026-07-15T00:00:00.000Z')
+// Same extraction the route performs for QRY-002 extra operators.
+const appliedExtras = (q: string) =>
+  parseOperatorQuery(q)
+    .ast.groups.flatMap((group) => group.terms)
+    .filter(
+      (term) =>
+        term.type === 'operator' &&
+        (APPLIED_EXTRA_FILTERS as readonly string[]).includes((term as { name: string }).name),
+    )
+    .map((term) => {
+      const op = term as { name: string; value: string; negated: boolean }
+      return { key: op.name, value: op.value, negated: op.negated }
+    })
 const titles = (q: string) =>
-  searchAllParsed(db, parsed(q), 24)
+  searchAllParsed(db, parsed(q), 24, { now: NOW, extraFilters: appliedExtras(q) })
     .hits.map((h) => h.title)
     .sort()
 
@@ -53,10 +68,10 @@ beforeAll(async () => {
     .run()
 
   const [deck] = await db.insert(decks).values({ name: 'filters-deck' }).returning()
-  const card = (tags: string[], source: string, front: string) => ({
+  const card = (tags: string[], source: string, front: string, due: string) => ({
     deckId: deck.id,
     type: 'basic' as const,
-    due: NEW,
+    due,
     content: { basic: { front, back: 'back' } },
     tags,
     source,
@@ -64,9 +79,9 @@ beforeAll(async () => {
   const inserted = await db
     .insert(cards)
     .values([
-      card(['bio'], 'pdf', 'verbs biology card'),
-      card(['bio/cells'], 'pdf', 'verbs cells card'),
-      card(['art'], 'manual', 'verbs art card'),
+      card(['bio'], 'pdf', 'verbs biology card', '2026-06-20T00:00:00.000Z'),
+      card(['bio/cells'], 'pdf', 'verbs cells card', '2027-01-01T00:00:00.000Z'),
+      card(['art'], 'manual', 'verbs art card', NEW),
     ])
     .returning()
 
@@ -153,6 +168,28 @@ describe('searchAllParsed', () => {
       extraUnsupported: ['path:Courses/'],
     })
     expect(hits.unsupported).toContain('path:Courses/')
+  })
+
+  it('title: narrows on the display title of every kind', () => {
+    expect(titles('verbs title:biology')).toEqual(['verbs biology card'])
+    expect(titles('verbs title:note')).toEqual(['New plain note', 'Old linked note'])
+  })
+
+  it('-title: excludes by title', () => {
+    expect(titles('verbs kind:card -title:art')).toEqual(['verbs biology card', 'verbs cells card'])
+  })
+
+  it('created: narrows by created_at with comparisons and relative windows', () => {
+    expect(titles('verbs kind:note created:>2026-06-01')).toEqual(['New plain note'])
+    expect(titles('verbs kind:note created:2026-01-01')).toEqual(['Old linked note'])
+    // NOW is pinned to 2026-07-15: the last week holds no note.
+    expect(titles('verbs kind:note created:<7d')).toEqual([])
+    expect(titles('verbs kind:note created:<200d')).toEqual(['New plain note', 'Old linked note'])
+  })
+
+  it('due: narrows cards by their FSRS due date', () => {
+    expect(titles('verbs kind:card due:<30d')).toEqual(['verbs art card', 'verbs biology card'])
+    expect(titles('verbs kind:card due:>150d')).toEqual(['verbs cells card'])
   })
 
   it('returns nothing for an empty query', () => {
