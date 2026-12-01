@@ -3943,6 +3943,51 @@ export const auditSavedFilters = table(
   },
   (t) => [uniqueIndex('audit_saved_filters_name_uq').on(t.workspaceId, t.principalId, t.name)],
 )
+/** Page access grants (PRM-004 to PRM-008): who holds which role on a page or its tree. */
+export const accessGrants = table(
+  'access_grants',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    pageId: text('page_id').notNull(),
+    scope: text('scope').notNull().default('page'),
+    principalKind: text('principal_kind').notNull().default('user'),
+    principalId: text('principal_id').notNull(),
+    role: text('role').notNull(),
+    effect: text('effect').notNull().default('allow'),
+    expiresAtMs: integer('expires_at_ms'),
+    createdBy: text('created_by').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('access_grants_principal_uq').on(
+      t.workspaceId,
+      t.pageId,
+      t.principalKind,
+      t.principalId,
+    ),
+    index('access_grants_page_idx').on(t.workspaceId, t.pageId),
+  ],
+)
+/** Share links (PRM-010): the token is never stored, only its SHA-256. */
+export const accessLinks = table(
+  'access_links',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    pageId: text('page_id').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    role: text('role').notNull(),
+    expiresAtMs: integer('expires_at_ms'),
+    revokedAtMs: integer('revoked_at_ms'),
+    createdBy: text('created_by').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('access_links_hash_uq').on(t.tokenHash),
+    index('access_links_page_idx').on(t.workspaceId, t.pageId),
+  ],
+)
 // ─── Forms (bundle 9 slice 9b) ──────────────────────────────────────────────
 
 /**

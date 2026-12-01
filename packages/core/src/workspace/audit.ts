@@ -22,6 +22,10 @@
 /** Actions this slice records. Stable strings, never reused (same rule as capability names). */
 export const WORKSPACE_AUDIT_ACTIONS = [
   'workspace.created',
+  'grant.created',
+  'grant.removed',
+  'link.created',
+  'link.revoked',
   'workspace.slug.changed',
   'workspace.settings.changed',
   'workspace.delete.scheduled',

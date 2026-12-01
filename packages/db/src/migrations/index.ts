@@ -164,6 +164,7 @@ import { savedSearchesMigration } from './229-saved-searches'
 import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
 import { auditChainMigration } from './415-audit-chain'
+import { accessGrantsMigration } from './416-access-grants'
 import { trustedPeersMigration } from './219-trusted-peers'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
@@ -358,6 +359,7 @@ export const MIGRATIONS: readonly Migration[] = [
   captureRulesMigration,
   pairedDevicesMigration,
   auditChainMigration,
+  accessGrantsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

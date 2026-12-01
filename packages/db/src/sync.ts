@@ -204,6 +204,8 @@ export const SKIP_TABLES = new Set([
   'workspace_deletions',
   'workspace_audit_log',
   'audit_saved_filters',
+  'access_grants',
+  'access_links',
   'workspace_entitlements',
   'usage_meters',
   'usage_corrections',

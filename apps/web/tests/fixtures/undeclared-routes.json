@@ -11,6 +11,8 @@
     "api/academic-calendars",
     "api/academic-calendars/[id]",
     "api/achievements",
+    "api/access/grants",
+    "api/access/links",
     "api/admin/audit",
     "api/admin/audit-export",
     "api/admin/audit/export",
