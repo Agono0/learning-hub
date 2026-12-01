@@ -8,13 +8,16 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
+const authed = (url: string, init?: RequestInit) =>
+  new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init?.headers ?? {}) } })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'searchops-')), 'db.sqlite')
 
 let GET: (typeof import('@/server/handlers/search/route'))['GET']
 
 const get = (q: string, extra = '') =>
-  GET(new Request(`http://localhost/api/search?q=${encodeURIComponent(q)}${extra}`))
+  GET(authed(`http://localhost/api/search?q=${encodeURIComponent(q)}${extra}`))
 
 beforeAll(async () => {
   GET = (await import('@/server/handlers/search/route')).GET

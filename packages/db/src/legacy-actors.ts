@@ -22,7 +22,34 @@ export interface LegacyActorColumn {
 }
 
 /** Lanes append here. Names are checked against the live schema before anything is touched. */
-export const LEGACY_ACTOR_COLUMNS: LegacyActorColumn[] = []
+export const LEGACY_ACTOR_COLUMNS: LegacyActorColumn[] = [
+  // Courses and social (lane L9): learner and actor ids the pre-auth routes filed under
+  // 'default' or a client-sent id. Aliases (guild_members.alias and friends) are display handles,
+  // not actor ids, and are not rewritten.
+  { table: 'enrollments', column: 'user_id', note: "a learner's enrolment in a course" },
+  { table: 'submissions', column: 'user_id', note: 'who submitted work' },
+  { table: 'extensions', column: 'user_id', note: "a learner's deadline extension" },
+  { table: 'accommodations', column: 'user_id', note: "a learner's accommodation" },
+  { table: 'attempt_runs', column: 'user_id', note: "a learner's timed attempt" },
+  { table: 'track_course_skips', column: 'user_id', note: "a learner's skipped course in a track" },
+  { table: 'course_access_notices', column: 'user_id', note: 'an access notice sent to a learner' },
+  {
+    table: 'course_notices_sent',
+    column: 'user_id',
+    note: 'a once-only course notice sent to a learner',
+  },
+  {
+    table: 'course_prerequisite_exceptions',
+    column: 'user_id',
+    note: 'a learner excused from a prerequisite',
+  },
+  { table: 'course_announcements', column: 'author_id', note: 'who posted a course announcement' },
+  { table: 'grade_changes', column: 'actor_id', note: 'who changed a grade' },
+  { table: 'gradebook_exports', column: 'actor_id', note: 'who exported a gradebook' },
+  { table: 'grade_history', column: 'actor_id', note: 'who changed a gradebook entry' },
+  { table: 'mark_corrections', column: 'actor_id', note: 'who corrected a mark' },
+  { table: 'moderation_log', column: 'actor_id', note: 'who acted in the moderation log' },
+]
 
 export interface AdoptReport {
   from: string

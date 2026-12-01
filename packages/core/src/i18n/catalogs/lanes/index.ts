@@ -12,6 +12,7 @@ import * as l3m from './l3-design-marketplace'
 import * as l3l from './l3-page-designer-layout'
 import * as l4 from './l4-sync-collab'
 import * as l5 from './l5-security-vault'
+import * as l5o from './l5-owner-auth'
 import * as l6 from './l6-learning-capture'
 import * as l7 from './l7-forms-export'
 import * as l8 from './l8-platform-a11y'
@@ -21,6 +22,7 @@ import * as l10B from './l10b-inbox-insights'
 import * as l10C from './l10c-studios'
 import * as l11 from './l11-template-builder'
 import * as l12 from './l12-device-discovery'
+import * as a15 from './a15-settings-a11y'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -31,6 +33,7 @@ export const LANE_FILES = {
   'l3-page-designer-layout': l3l,
   'l4-sync-collab': l4,
   'l5-security-vault': l5,
+  'l5-owner-auth': l5o,
   'l6-learning-capture': l6,
   'l7-forms-export': l7,
   'l8-platform-a11y': l8,
@@ -40,6 +43,7 @@ export const LANE_FILES = {
   'l10c-studios': l10C,
   'l11-template-builder': l11,
   'l12-device-discovery': l12,
+  'a15-settings-a11y': a15,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

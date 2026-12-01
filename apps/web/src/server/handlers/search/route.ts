@@ -21,11 +21,28 @@ import {
   parseOperatorQuery,
   toParsedQuery,
 } from '@learning-hub/core/search/query-parser'
+import { resolveTagChips } from '@learning-hub/core/search/tag-chips'
 import { db } from '@/lib/db'
+import { liveTagRegistry } from '@/lib/tag-registry'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/search?q=… — top hits across every knowledge surface + tasks. */
+function tagChips(parsed: ReturnType<typeof parseOperatorQuery>) {
+  const registry = liveTagRegistry()
+  if (!registry) return []
+  const filters = parsed.ast.groups
+    .flatMap((group) => group.terms)
+    .flatMap((term) =>
+      term.type === 'operator'
+        ? [{ key: term.name, value: term.value, negated: term.negated }]
+        : [],
+    )
+  return resolveTagChips(filters, registry)
+}
+
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const q = (url.searchParams.get('q') ?? '').slice(0, 200)
   const kind = url.searchParams.get('kind') ?? 'all'
@@ -119,6 +136,9 @@ export const GET = withRoute(async (req: Request) => {
     // Additive: operator-aware clients underline `errors`, render `filters`
     // as chips, and say which filters this index did not apply.
     errors: operatorParsed.errors,
+    // PGS-041 rule 6: one chip per tag operator; a deleted tag is `dead` and
+    // the rest of the query still ran.
+    tagChips: tagChips(operatorParsed),
     filters: [...parsedQuery.filters, ...extraFilters],
     unsupported: result.unsupported,
     // The page builds its operator help from these, so the sheet can never

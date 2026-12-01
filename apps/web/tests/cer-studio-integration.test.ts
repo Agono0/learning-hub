@@ -5,6 +5,9 @@
 
 import React from 'react'
 import { renderToString } from 'react-dom/server'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   CANONICAL_SCIENTIFIC_DEBATES,
@@ -16,6 +19,10 @@ import { ArgumentationStudio } from '../src/components/ArgumentationStudio'
 import ArgumentationPage from '../app/argumentation/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/argumentation/route'
+import { ownerHeaders } from './helpers/principal'
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'cer-studio-')), 'db.sqlite')
+const authed = (url: string, init?: RequestInit) =>
+  new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init?.headers ?? {}) } })
 
 describe('Epistemic Argumentation & CER Web Integration', () => {
   it('renders ArgumentationHUD correctly in server context', () => {
@@ -78,7 +85,7 @@ describe('Epistemic Argumentation & CER Web Integration', () => {
   })
 
   it('serves GET /api/argumentation with all 5 canonical scientific debate cases', async () => {
-    const res = await GET(new Request('http://localhost/api/argumentation'))
+    const res = await GET(authed('http://localhost/api/argumentation'))
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.success).toBe(true)
@@ -105,7 +112,7 @@ describe('Epistemic Argumentation & CER Web Integration', () => {
     }
 
     const res = await POST(
-      new Request('http://localhost/api/argumentation', {
+      authed('http://localhost/api/argumentation', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(payload),
@@ -124,7 +131,7 @@ describe('Epistemic Argumentation & CER Web Integration', () => {
   it('serves POST /api/argumentation with counter_argue and generate_deck', async () => {
     // 1. Counter argue
     const counterRes = await POST(
-      new Request('http://localhost/api/argumentation', {
+      authed('http://localhost/api/argumentation', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -142,7 +149,7 @@ describe('Epistemic Argumentation & CER Web Integration', () => {
 
     // 2. FSRS deck
     const deckRes = await POST(
-      new Request('http://localhost/api/argumentation', {
+      authed('http://localhost/api/argumentation', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -168,7 +175,7 @@ describe('Epistemic Argumentation & CER Web Integration', () => {
   })
   it('rejects an unknown debate id instead of falling back to the first case (DIA-918)', async () => {
     const res = await POST(
-      new Request('http://localhost/api/argumentation', {
+      authed('http://localhost/api/argumentation', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ action: 'evaluate_argument', debateId: 'debate-does-not-exist' }),
@@ -179,7 +186,7 @@ describe('Epistemic Argumentation & CER Web Integration', () => {
 
   it('validates the flat and nested submission shapes the same way (DIA-918)', async () => {
     const flat = await POST(
-      new Request('http://localhost/api/argumentation', {
+      authed('http://localhost/api/argumentation', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -197,7 +204,7 @@ describe('Epistemic Argumentation & CER Web Integration', () => {
     expect(flat.status).toBe(400)
 
     const nested = await POST(
-      new Request('http://localhost/api/argumentation', {
+      authed('http://localhost/api/argumentation', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -220,7 +227,7 @@ describe('Epistemic Argumentation & CER Web Integration', () => {
 
   it('answers generate_deck with the same envelope as every other action (DIA-918)', async () => {
     const res = await POST(
-      new Request('http://localhost/api/argumentation', {
+      authed('http://localhost/api/argumentation', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({

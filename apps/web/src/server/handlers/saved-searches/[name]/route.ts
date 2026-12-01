@@ -14,6 +14,7 @@
 import { z } from 'zod'
 import { savedSearchesRepo } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 type Ctx = { params: Promise<{ name: string }> }
 
@@ -27,6 +28,7 @@ const patchSchema = z
   })
 
 export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
+  requirePrincipal(req)
   const current = decodeURIComponent((await ctx.params).name)
   const body = await readJson(req, patchSchema)
   const result = savedSearchesRepo.updateSavedSearch(current, body)

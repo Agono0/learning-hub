@@ -8,6 +8,9 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+const authed = (url: string, init?: RequestInit) =>
+  new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init?.headers ?? {}) } })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-commit-adjudicate-')), 'adjudicate.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -55,7 +58,7 @@ describe('GET /api/commitments leaves the rows unchanged (ECO-1006)', () => {
       endsAt: '2026-04-01',
     })
 
-    const res = await M.commitments.GET(new Request('http://localhost/api/commitments'))
+    const res = await M.commitments.GET(authed('http://localhost/api/commitments'))
     expect(res.status).toBe(200)
     const body = (await res.json()) as ListBody
     const mine = body.adjudications.find((a) => a.id === row.id)!
@@ -79,7 +82,7 @@ describe('POST /api/commitments/adjudicate persists and is idempotent', () => {
     expect(statusOf(row.id)).toBe('active')
 
     const first = await M.adjudicate.POST(
-      new Request('http://localhost/api/commitments/adjudicate', { method: 'POST' }),
+      authed('http://localhost/api/commitments/adjudicate', { method: 'POST' }),
     )
     expect(first.status).toBe(200)
     const firstBody = (await first.json()) as AdjudicateBody
@@ -88,7 +91,7 @@ describe('POST /api/commitments/adjudicate persists and is idempotent', () => {
     expect(statusOf(row.id)).toBe('broken')
 
     const second = await M.adjudicate.POST(
-      new Request('http://localhost/api/commitments/adjudicate', { method: 'POST' }),
+      authed('http://localhost/api/commitments/adjudicate', { method: 'POST' }),
     )
     const secondBody = (await second.json()) as AdjudicateBody
     expect(secondBody.changed).toBe(0)

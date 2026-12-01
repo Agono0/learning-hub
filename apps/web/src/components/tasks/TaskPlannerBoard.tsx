@@ -247,14 +247,20 @@ export function TaskPlannerBoard() {
       </div>
 
       {loading ? (
-        <div className="mt-3 flex gap-2 overflow-hidden pb-2" aria-hidden>
-          {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} className="h-56 w-44 shrink-0 rounded-xl" />
+        <div
+          className="mt-3 flex gap-2 overflow-hidden pb-2 lg:grid lg:grid-cols-[repeat(7,minmax(0,1fr))]"
+          aria-hidden
+        >
+          {Array.from({ length: 7 }, (_, i) => (
+            <Skeleton
+              key={i}
+              className={cx('h-56 w-44 shrink-0 rounded-xl lg:w-auto', i > 3 && 'max-lg:hidden')}
+            />
           ))}
         </div>
       ) : (
         <div
-          className="scroll-x mt-3 flex gap-2 pb-2"
+          className="scroll-x mt-3 flex gap-2 pb-2 max-lg:[mask-image:linear-gradient(to_right,black_calc(100%_-_2.5rem),transparent)] max-lg:rtl:[mask-image:linear-gradient(to_left,black_calc(100%_-_2.5rem),transparent)] lg:grid lg:grid-cols-[repeat(7,minmax(0,1fr))]"
           role="region"
           aria-label="Planner days"
           tabIndex={0}
@@ -270,7 +276,7 @@ export function TaskPlannerBoard() {
                 onClick={() => dropOn(col.day)}
                 aria-label={`Day ${col.day} — drop or tap a selected task here to schedule`}
                 className={cx(
-                  'panel flex w-44 shrink-0 flex-col gap-1.5 rounded-xl px-2.5 py-2',
+                  'panel flex w-44 min-w-0 shrink-0 flex-col gap-1.5 rounded-xl px-2.5 py-2 lg:w-auto',
                   draggingTaskId !== null && 'ring-1 ring-(--ac-strong)',
                   col.day === today && 'border-2 border-(--ac-strong)',
                 )}

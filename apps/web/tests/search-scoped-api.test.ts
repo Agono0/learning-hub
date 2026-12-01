@@ -2,6 +2,9 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+const authed = (url: string, init?: RequestInit) =>
+  new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init?.headers ?? {}) } })
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-scoped-api-')), 'db.sqlite')
 let GET: typeof import('../src/server/handlers/search/route').GET
 beforeAll(async () => {
@@ -20,15 +23,24 @@ beforeAll(async () => {
   for (let i = 0; i < 12; i++) db.createTaskItem({ title: `apiscopetoken task ${i}` })
 })
 async function get(query: string) {
-  const res = await GET(new Request(`http://localhost/api/search?${query}`))
+  const res = await GET(authed(`http://localhost/api/search?${query}`))
   return { status: res.status, body: await res.json() }
 }
 describe('scoped search handler', () => {
   it('preserves the old no-options envelope and task precedence', async () => {
     const { body } = await get('q=apiscopetoken')
-    // PGS-041 widened the envelope with operator metadata; the old keys remain.
+    // PGS-041 widened the envelope with operator metadata and tag chips; the old keys remain.
     expect(Object.keys(body).sort()).toEqual(
-      ['errors', 'filters', 'hits', 'mode', 'ok', 'operatorSupport', 'unsupported'].sort(),
+      [
+        'errors',
+        'filters',
+        'hits',
+        'mode',
+        'ok',
+        'operatorSupport',
+        'tagChips',
+        'unsupported',
+      ].sort(),
     )
     expect(body.hits[0].kind).toBe('task')
     expect(body.hits.filter((h: { kind: string }) => h.kind === 'task')).toHaveLength(8)

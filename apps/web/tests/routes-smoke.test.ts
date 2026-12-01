@@ -9,6 +9,7 @@
  * the curriculum/course + ai/generate cloze transaction sweeps, and tzOffset
  * day bucketing. Run from apps/web: `npx vitest run`.
  */
+import { updateOnlineIdentity } from '@learning-hub/db'
 import { ownerHeaders } from './helpers/principal'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import Database from 'better-sqlite3'
@@ -507,10 +508,9 @@ describe('reading highlights (item 7)', () => {
 })
 
 describe('journal/ai (item 6)', () => {
-  it('upserts the paid-for insight onto an unjournaled date', async () => {
+  it('reflects the entry the learner chose, and only after they opt in', async () => {
     const today = M.core.dayKey(new Date(), 0)
     const tomorrow = M.core.dayKey(new Date(Date.now() + 86_400_000), 0)
-    // need at least one entry in the trailing week
     M.db.db
       .insert(M.db.journalEntries)
       .values({ date: today, mood: 4, smallWins: 'shipped the test suite' })
@@ -520,30 +520,40 @@ describe('journal/ai (item 6)', () => {
       generateText: async () =>
         'You shipped a test suite — pattern: verification first. Tiny next action: write one more.',
     }
-    const res = await M.journalAi.POST(post('/api/journal/ai', { date: tomorrow }))
+
+    // JRA-502: with consent off nothing leaves the device, and the route says so.
+    const blocked = await M.journalAi.POST(post('/api/journal/ai', { date: today }))
+    expect(blocked.status).toBe(200)
+    expect((await blocked.json()) as { ok: boolean; mode: string }).toMatchObject({
+      ok: false,
+      mode: 'consent_required',
+    })
+
+    const optedIn = await M.journalAi.PUT(req('PUT', '/api/journal/ai', { journalText: true }))
+    expect(optedIn.status).toBe(200)
+
+    const res = await M.journalAi.POST(post('/api/journal/ai', { date: today }))
     expect(res.status).toBe(200)
-    const body = (await res.json()) as { ok: boolean; insight: string }
+    const body = (await res.json()) as { ok: boolean; insight: string; mode: string }
     expect(body.ok).toBe(true)
+    expect(body.mode).toBe('ai')
 
-    // the unjournaled date now HAS a row carrying the insight
-    const entry = M.db.db
-      .select()
-      .from(M.db.journalEntries)
-      .all()
-      .find((e) => e.date === tomorrow)
-    expect(entry).toMatchObject({ aiInsight: body.insight })
-
-    // a journaled date gets the insight on the existing row
-    const res2 = await M.journalAi.POST(post('/api/journal/ai', { date: today }))
-    const body2 = (await res2.json()) as { ok: boolean }
-    expect(body2.ok).toBe(true)
+    // the insight lands on that day's row and the entry's own fields survive
     const row = M.db.db
       .select()
       .from(M.db.journalEntries)
       .all()
       .find((e) => e.date === today)
-    expect(row?.mood).toBe(4) // original fields intact
+    expect(row?.mood).toBe(4)
     expect(row?.aiInsight).toEqual(expect.any(String))
+
+    // JRA-502: only the chosen entry's words travel, so a day with no entry has
+    // nothing to analyse; the old "reflect on the last 7 days onto any date" is gone.
+    const empty = await M.journalAi.POST(post('/api/journal/ai', { date: tomorrow }))
+    expect((await empty.json()) as { ok: boolean; mode: string }).toMatchObject({
+      ok: false,
+      mode: 'nothing_to_analyse',
+    })
   })
 
   it('provider none → manual reflection prompts stored as the insight (never dead-ends)', async () => {
@@ -1581,6 +1591,8 @@ describe('max focus mode (milestone 6)', () => {
   })
 
   it('multiplayer guilds, 1v1 duels & seasonal study pass routes', async () => {
+    // The person at this install plays as Marie; a body naming another handle is refused (403).
+    updateOnlineIdentity({ alias: 'Marie' })
     // 1. Guilds: create clan, list clans, contribute pooled XP
     const createGuildRes = await M.socialGuilds.POST(
       post('/api/social/guilds', {
@@ -1628,12 +1640,12 @@ describe('max focus mode (milestone 6)', () => {
         action: 'create',
         name: 'Curie Laboratory',
         tag: 'DUP',
-        leaderAlias: 'X',
+        leaderAlias: 'Marie',
       }),
     )
     expect(dup.status).toBe(409)
     const missingJoin = await M.socialGuilds.POST(
-      post('/api/social/guilds', { action: 'join', guildId: 999_999, alias: 'Pierre' }),
+      post('/api/social/guilds', { action: 'join', guildId: 999_999, alias: 'Marie' }),
     )
     expect(missingJoin.status).toBe(404)
     const outsider = await M.socialGuilds.POST(

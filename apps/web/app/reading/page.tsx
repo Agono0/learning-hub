@@ -13,7 +13,7 @@ import React from 'react'
  * CLIENT component — uses `@/lib/transport` and `<Markdown>` exclusively (Hard Rules #1, #11).
  */
 import Link from 'next/link'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   BookOpen,
@@ -31,10 +31,23 @@ import {
   Video,
   X,
 } from 'lucide-react'
-import { extractIncidentalGlossTokens } from '@learning-hub/core'
+import {
+  createTranslator,
+  extractIncidentalGlossTokens,
+  noteReaderActivity,
+  readingSessionSummary,
+  resolveReadingGap,
+  startReadingSession,
+  tickReadingSession,
+  type IdleClassification,
+  type ReadingSession,
+} from '@learning-hub/core'
 import { tokenizeText } from '@learning-hub/core/exposure'
 import { useAiStatus } from '@/components/TransportPanel'
 import { CardMinerSheet } from '@/components/CardMinerSheet'
+import { IdleClassifyDialog } from '@/components/tasks/IdleClassifyDialog'
+import { useReaderActivity } from '@/lib/reading-activity'
+import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend, apiUpload } from '@/lib/transport'
 import { Badge, Button, Markdown, PageHeader, Sheet, Slider, Tabs } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
@@ -134,6 +147,52 @@ export default function ReadingPage() {
   const qc = useQueryClient()
   const { data: aiStatus } = useAiStatus()
   const manual = aiStatus?.configured === false
+
+  // Reading session idle handling (spec 18.70, IDG-002/003): the session runs while the studio
+  // is open, the in-page activity signal feeds it (the OS idle reader is Windows-only), and the
+  // shared idle dialog — reused read-only, no tasks-file edits — asks about real gaps on return.
+  const locale = useStoredSetting<string>('language.locale')
+  const { t: tIdle } = useMemo(() => createTranslator(locale), [locale])
+  const [readingSession, setReadingSession] = useState<ReadingSession | null>(null)
+  const [idlePrompt, setIdlePrompt] = useState<IdleClassification | null>(null)
+  const sessionRef = useRef<ReadingSession | null>(null)
+  sessionRef.current = readingSession
+  // The Max Focus lock suppresses the idle question (rule 5); same query key as the notifier.
+  const focusLock = useQuery({
+    queryKey: ['focus-max-lock'],
+    queryFn: () =>
+      apiGet<{ ok: boolean; lock: { active: boolean; mode: string } | null }>('/api/focus/max'),
+    refetchInterval: 30_000,
+  })
+  const maxFocusActive = focusLock.data?.lock?.active === true && focusLock.data.lock.mode === 'max'
+  useEffect(() => {
+    setReadingSession(startReadingSession(new Date()))
+  }, [])
+  useReaderActivity(
+    useCallback(() => {
+      const s = sessionRef.current
+      if (!s) return
+      if (s.pending) {
+        // The question was left open via "Later"; the next activity raises it again (rule 4).
+        setIdlePrompt(s.pending.classification)
+        return
+      }
+      const res = noteReaderActivity(s, new Date(), { maxFocusActive })
+      if (res.session !== s) setReadingSession(res.session)
+      if (res.prompted) setIdlePrompt(res.prompted)
+    }, [maxFocusActive]),
+  )
+  // The 30-minute unanswered timeout (rule 6) advances on a slow tick.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const s = sessionRef.current
+      if (!s) return
+      const next = tickReadingSession(s, new Date())
+      if (next !== s) setReadingSession(next)
+    }, 30_000)
+    return () => clearInterval(timer)
+  }, [])
+  const idleSummary = readingSession ? readingSessionSummary(readingSession) : null
 
   const [libraryScope, setLibraryScope] = useState<LibraryScope>({
     query: '',
@@ -598,6 +657,18 @@ export default function ReadingPage() {
           }
         />
       </ClayIn>
+
+      {idleSummary && (idleSummary.countedMin > 0 || idleSummary.removedMin > 0) && (
+        <p className="text-xs text-tertiary">
+          {readingSession?.autoEnded ? `${tIdle('l6.idle.autoEnded')} ` : ''}
+          {idleSummary.removedMin > 0
+            ? tIdle('l6.idle.summary', {
+                counted: idleSummary.countedMin,
+                removed: idleSummary.removedMin,
+              })
+            : tIdle('l6.idle.summaryNoRemoved', { counted: idleSummary.countedMin })}
+        </p>
+      )}
 
       {feedback && (
         <div
@@ -1497,6 +1568,21 @@ export default function ReadingPage() {
         open={mineText !== null}
         initialText={mineText ?? ''}
         onClose={() => setMineText(null)}
+      />
+
+      {/* IDG-001/003: the shared idle dialog, reused read-only; the question only ever suggests. */}
+      <IdleClassifyDialog
+        open={idlePrompt !== null}
+        onClose={() => setIdlePrompt(null)}
+        classification={
+          idlePrompt ?? { verdict: 'active', idleMs: 0, subtractMs: 0, suppressedBy: null }
+        }
+        taskTitle={tIdle('l6.idle.sessionTitle')}
+        onResolve={(action) => {
+          const s = sessionRef.current
+          if (s) setReadingSession(resolveReadingGap(s, action))
+          setIdlePrompt(null)
+        }}
       />
     </div>
   )

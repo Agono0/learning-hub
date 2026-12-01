@@ -19,6 +19,8 @@ describe('Tier 1: task tags, projects, sections and counters over CLI and MCP', 
 
   const cli = (...a: string[]) => runCli(a, getActiveDbPath())
 
+  // These CLI-invoking tests spawn the binary many times; under CI load they
+  // exceed the default 30s testTimeout (observed 27-30s on green-but-slow runs).
   it('CLI tags: add, list, duplicate, set on a task, rm, and bad input', async () => {
     const add = await cli('task-tags', 'add', 'urgent-cli', '--color', 'red')
     expect(add.exitCode).toBe(0)
@@ -43,7 +45,7 @@ describe('Tier 1: task tags, projects, sections and counters over CLI and MCP', 
     expect((await cli('task-tags', 'rm', 'abc')).exitCode).toBe(2)
     expect((await cli('task-tags', 'add', '')).exitCode).toBe(2)
     expect((await cli('task-tags', 'bogus')).exitCode).toBe(2)
-  })
+  }, 120000)
 
   it('CLI projects and sections', async () => {
     const add = await cli('task-projects', 'add', 'Thesis', '--backlog')
@@ -64,7 +66,7 @@ describe('Tier 1: task tags, projects, sections and counters over CLI and MCP', 
     expect((await cli('task-sections', 'set', tid, 'x')).exitCode).toBe(2)
     expect((await cli('task-sections', 'rm', sid)).exitCode).toBe(0)
     expect((await cli('task-sections', 'rm', sid)).exitCode).toBe(1)
-  })
+  }, 120000)
 
   it('CLI counters: tap accumulates and rejects bad --by and --day', async () => {
     const add = await cli('counters', 'add', 'water')

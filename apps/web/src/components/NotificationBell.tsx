@@ -16,9 +16,15 @@ import { deliverLocalNotification, requestPermission } from '@/platform/permissi
 import { IconButton } from '@/ui'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'
-import { claimDailyReminder, releaseDailyReminder } from '@/lib/daily-reminder'
+import {
+  claimDailyReminder,
+  planDailyReminder,
+  releaseDailyReminder,
+  type ReminderReason,
+} from '@/lib/daily-reminder'
 import { useStoredSetting } from '@/lib/settings-store'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import type { NotificationPrefs } from '@learning-hub/core/notification-center'
 import {
   applyDismissed,
   readDismissed,
@@ -45,6 +51,8 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
   const [reminders, setReminders] = useState(false)
   const [dismissed, setDismissed] = useState<string[]>([])
   const [showDismissed, setShowDismissed] = useState(false)
+  // Why the OS reminder did not go out, when the shared delivery gate stopped it (NTI-151).
+  const [reminderReason, setReminderReason] = useState<ReminderReason | null>(null)
   const wrapRef = useRef<HTMLDivElement | null>(null)
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useMemo(() => createTranslator(locale), [locale])
@@ -53,6 +61,14 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
   const { data, isPending, isError, refetch } = useQuery<DashboardData>({
     queryKey: queryKeys.dashboard,
     queryFn: () => apiGet<DashboardData>('/api/dashboard'),
+  })
+  // The same policy every other notification passes: master switch, do-not-disturb, channel
+  // switches, quiet hours and the daily cap. The bell's own switch is only the device opt-in.
+  const prefsQ = useQuery<{ prefs: NotificationPrefs; deliveredToday: number }>({
+    queryKey: ['notifications', 'prefs'],
+    queryFn: () =>
+      apiGet<{ prefs: NotificationPrefs; deliveredToday: number }>('/api/notifications/prefs'),
+    staleTime: 60 * 1000,
   })
   const all = data?.notifications ?? []
   const items = showDismissed ? all : applyDismissed(all, dismissed)
@@ -83,6 +99,21 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
     const due = data.dueCount
     const exam = data.notifications.find((n) => n.id.startsWith('exam:'))
     if (due === 0 && !exam) return
+    // The reminder is a real delivery, so it asks the shared gate before anything is claimed:
+    // a suppressed reminder must not use up the day, or turning quiet hours off would leave
+    // the learner with silence and no second chance.
+    const prefs = prefsQ.data?.prefs
+    if (prefs) {
+      const plan = planDailyReminder({
+        optIn: true,
+        channel: exam ? 'exam_countdown' : 'review_due',
+        prefs,
+        now: new Date(),
+        deliveredToday: prefsQ.data?.deliveredToday ?? 0,
+      })
+      setReminderReason(plan.reason)
+      if (!plan.send) return
+    }
     // Claim the day before the async delivery so a second bell instance (or
     // a re-run of this effect) cannot send it twice; give it back on failure
     // so a revoked permission does not silently consume the daily reminder.
@@ -101,7 +132,7 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
       }
       if (!ok) releaseDailyReminder(localStorage, today)
     })()
-  }, [reminders, data])
+  }, [reminders, data, prefsQ.data])
 
   // close on outside click
   useEffect(() => {
@@ -165,6 +196,14 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
               {reminders ? t('notifications.reminders.on') : t('notifications.reminders.off')}
             </button>
           </div>
+          {reminders &&
+            reminderReason &&
+            reminderReason !== 'deliver' &&
+            reminderReason !== 'opted_out' && (
+              <p role="status" className="px-2 pb-2 text-xs text-tertiary">
+                {t(`notifications.gate.${reminderReason}`)}
+              </p>
+            )}
           {isError ? (
             <div className="px-2 pb-2 text-sm text-tertiary" role="alert">
               <p>{t('notifications.error')}</p>
