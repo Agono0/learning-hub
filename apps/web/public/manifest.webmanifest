@@ -26,5 +26,17 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
+  ],
+  "lang": "en",
+  "dir": "ltr",
+  "shortcuts": [
+    {
+      "name": "New capture",
+      "url": "/capture/new"
+    },
+    {
+      "name": "Continue reading",
+      "url": "/reading/continue"
+    }
   ]
 }
