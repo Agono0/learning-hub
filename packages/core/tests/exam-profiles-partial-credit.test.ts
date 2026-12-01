@@ -12,14 +12,16 @@
  *    so the guard is what refused, not the pool;
  *  - it fires before assembly runs, so a paper that could not be filled either way
  *    reports the profile's rule and not the pool's shortfall;
- *  - grading a hand-built paper under `per_part` scores exactly as `none` does,
- *    which is the defect the refusal stands in front of. When partial credit is
- *    implemented, that third case fails and has to be replaced.
+ *  - grading a hand-built paper under `per_part` throws a typed refusal rather
+ *    than scoring it all-or-nothing: no production path builds its own paper, so
+ *    this is a programming error, and a fixture or migration that does will fail
+ *    loudly at the first grade.
  */
 import { describe, expect, it } from 'vitest'
 import {
   buildPaper,
   gradePaper,
+  PartialCreditNotImplementedError,
   type ExamAnswerRecord,
   type ExamPoolCard,
   type ExamProfileConfig,
@@ -110,7 +112,7 @@ describe('a per-part profile is refused, not graded all-or-nothing', () => {
     )
   })
 
-  it('scores a hand-built paper the same under per_part as under none: the gap itself', () => {
+  it('throws a typed refusal when a hand-built paper is graded under per_part', () => {
     const paper = buildPaper(profile('none'), pool, { seed: 7, sourceCount: 1 })
     const answers = [
       answer(paper.sections[0].questions[0].cardId, 1),
@@ -118,11 +120,22 @@ describe('a per-part profile is refused, not graded all-or-nothing', () => {
       answer(paper.sections[1].questions[0].cardId, 'الكتاب'),
     ]
     const opts = { endsAtMs: 1_000_000, deckPolicy: 'strict' as const }
-    const underNone = gradePaper(profile('none'), paper, answers, opts)
-    const underPerPart = gradePaper(profile('per_part'), paper, answers, opts)
 
-    expect(underPerPart.score).toEqual(underNone.score)
-    expect(underPerPart.score.points).toBe(underNone.score.points)
-    expect(underPerPart.lines).toEqual(underNone.lines)
+    expect(() => gradePaper(profile('per_part'), paper, answers, opts)).toThrow(
+      PartialCreditNotImplementedError,
+    )
+
+    let caught: unknown
+    try {
+      gradePaper(profile('per_part'), paper, answers, opts)
+    } catch (err) {
+      caught = err
+    }
+    expect((caught as PartialCreditNotImplementedError).code).toBe('partial_credit_not_implemented')
+    expect((caught as Error).message).toMatch(/partial_credit_not_implemented/)
+
+    // Control: the same paper under none still grades, so the throw is the config.
+    const graded = gradePaper(profile('none'), paper, answers, opts)
+    expect(graded.score.points).toBe(2)
   })
 })
