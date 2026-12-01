@@ -2,6 +2,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries record how the shared web controls behave today and what is missing, grounded in `apps/web/src/ui/Toggle.tsx`, `Tabs.tsx`, `Slider.tsx` and `apps/web/src/lib/useReducedMotion.ts` (all read in full). Core accessibility is 16.1.
 
+A spec that names a file the implementation consolidated is a docs problem, not a set of missing features: this folder's four entries were read as open gaps while `control-a11y.ts` and the components already carried the behaviour. The baselines below were corrected against the code, by running its tests, not by the file names.
+
 ### UIK-001 Toggle switch
 
 - **Parent / sub-features:** UIK-000 shared form controls. Children UIK-002 to UIK-004.
@@ -27,7 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Space and Enter both toggle.
 - **Test plan:** No test file for this component was found in `apps/web/tests` (searched by name). New: `toggle_role_switch_aria_checked`, `toggle_label_click_toggles`, `toggle_disabled_no_change`, `toggle_describedby_only_with_description`, `toggle_state_word_present_after_fix`, `toggle_rtl_thumb_position_after_fix`, `toggle_target_44px`.
 - **Sources:** `apps/web/src/ui/Toggle.tsx` (read in full).
-- **Baseline:** `[~]` the switch with role, name, description and 44 pixel target exists (`apps/web/src/ui/Toggle.tsx`, verified). State words and RTL thumb are `[ ]`.
+- **Baseline:** `[x]` the switch, its state word and its direction-correct thumb are built: `apps/web/src/ui/Toggle.tsx` renders role switch, aria-checked, a conditional aria-describedby and a 44 px target, and takes the On/Off word from `toggleStateKey` and the thumb class from `toggleThumbClass` in `apps/web/src/lib/control-a11y.ts`. Pinned by `apps/web/tests/toggle-control.test.ts` (6 tests, verified by running).
 - **Arabic and RTL:** The thumb direction is wrong in RTL today (physical translate), see Gap 2.
 
 ### UIK-002 Tabs
@@ -55,7 +57,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Tab key leaves the tablist and lands on the panel.
 - **Test plan:** No test file for this component was found in `apps/web/tests` (searched by name). New: `tabs_roving_tabindex`, `tabs_arrow_right_wraps`, `tabs_home_end_after_fix`, `tabs_rtl_arrow_direction_after_fix`, `tabs_aria_controls_valid_after_fix`, `tabs_reduced_motion_no_transition_after_fix`, `tabs_validator_passes` (using `validateAriaAttributes`).
 - **Sources:** `apps/web/src/ui/Tabs.tsx` (read in full) and `packages/core/src/a11y/wcag.ts` (read).
-- **Baseline:** `[~]` tablist, roving tabindex and arrow keys exist (`apps/web/src/ui/Tabs.tsx`, verified). `aria-controls`, Home and End, RTL and reduced motion are `[ ]`.
+- **Baseline:** `[x]` the tablist, its roving tabindex and its panel link are built: `apps/web/src/ui/Tabs.tsx` takes `idPrefix` and sets each tab's id and aria-controls from `tabDomId`/`tabPanelDomId`, and reads `useReducedMotion` for the pill. Pinned by `apps/web/tests/tabs-control.test.ts` (5 tests, verified by running). One deviation left as a decision, not a defect fix: a disabled tab is a native disabled button, so it is skipped by Tab; the ARIA practices prefer aria-disabled on a focusable tab.
 - **Arabic and RTL:** Arrow direction is physical today; fix per Gap 3.
 
 ### UIK-003 Slider
@@ -82,7 +84,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The optional number field and the slider always hold the same value.
 - **Test plan:** No test file for this component was found in `apps/web/tests` (searched by name). New: `slider_valuetext_uses_format`, `slider_aria_values_match_props`, `slider_onchange_number`, `slider_disabled_blocks_input`, `slider_keyboard_step`, `slider_number_field_sync_after_add`.
 - **Sources:** `apps/web/src/ui/Slider.tsx` (read in full).
-- **Baseline:** `[x]` the slider with labels and aria values exists (`apps/web/src/ui/Slider.tsx`, verified). The number field is `[ ]`.
+- **Baseline:** `[x]` the slider and its typed field are built: `apps/web/src/ui/Slider.tsx` carries its own aria values and the caller's unit, and now takes `allowTyping` and `numberLabel` to show a number field bound to the same value; the arithmetic lives in `apps/web/src/lib/slider-value.ts` (clamp, snap to step, refuse unreadable text). Pinned by `apps/web/tests/slider-control.test.ts` (7 tests) and `apps/web/tests/slider-value.test.ts` (6 tests), verified by running.
 - **Arabic and RTL:** The native range input mirrors by direction; this is browser behavior and not verified here.
 
 ### UIK-004 Reduced motion hook
@@ -108,5 +110,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The tab pill and modal open do not animate under reduced motion.
 - **Test plan:** No test file for this component was found in `apps/web/tests` (searched by name). New: `hook_false_on_server_render`, `hook_true_when_media_matches`, `hook_updates_on_change_event`, `hook_cleans_up_listener`, `app_setting_overrides_to_true`, `modal_no_scale_animation_when_reduced`.
 - **Sources:** `apps/web/src/lib/useReducedMotion.ts` (read in full).
-- **Baseline:** `[x]` the hook exists (`apps/web/src/lib/useReducedMotion.ts`, verified). The app override and component usage audit are `[ ]`.
+- **Baseline:** `[x]` the hook is built (`apps/web/src/lib/useReducedMotion.ts`), the app-setting override already exists in core as `resolveMotion(reducedMotion, os)` in `packages/core/src/settings/appearance.ts`, and the server half is pinned by `apps/web/tests/reduced-motion-hook.test.ts` (1 test, verified by running). The media-query half needs a DOM harness this repo does not use for component tests.
 - **Arabic and RTL:** No direction handling.
