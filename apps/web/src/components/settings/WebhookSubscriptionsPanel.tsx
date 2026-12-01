@@ -169,7 +169,7 @@ export function WebhookSubscriptionsPanel() {
         if (rows[0] && !workspaceId) setWorkspaceId(rows[0].id)
       })
       .catch(() => setFailed(true))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Mount-only load: the workspace list does not change under this panel.
   }, [])
 
   const load = useCallback(() => {
