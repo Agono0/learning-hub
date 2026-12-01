@@ -45,8 +45,8 @@ Grounded in `apps/extension/src/{capture,friction,state,sync,service-worker}.ts`
 - **Rules:**
   - `chrome.storage` hands back untyped data (stale from an older version or edited by hand), so nothing is trusted without checking its shape (`parseStoredState`).
   - The native loopback bridge defaults to port 47615 (`DEFAULT_PORT`).
-  - Cached locks carry a provenance label: `loopback` (the bridge response is unauthenticated: the token goes to whichever process owns the port), `fallback-verified` (a web response whose nonce-bound HMAC proof verified), or `legacy` (written before provenance existed, may have come from an unsigned web response, and is never relabeled as verified).
-  - Provenance is descriptive, not a security assurance for loopback; the labels drive trust decisions only for the web fallback.
+  - Cached locks carry a provenance label: `loopback-verified` (a native bridge reply whose nonce-bound HMAC proof verified), `fallback-verified` (a web response whose nonce-bound HMAC proof verified), or `legacy` (written before provenance existed, may have come from an unsigned web response, and is never relabeled as verified). The label set is `apps/extension/src/state.ts:42`.
+  - Both verified labels mean the reply's proof checked out against a fresh nonce under the pairing token; an entry older versions labeled `loopback` came from an unauthenticated reply and reads back as `legacy` (`apps/extension/src/state.ts:59-63`). A label says how the entry arrived, not that the local process that served it is trustworthy on its own: possession of the port is still not authentication of the bridge binary.
   - One reader for both consumers: the service worker and the popup never parse state independently.
 - **Acceptance:**
   - [ ] Hand-edited storage fails parsing and reads as defaults.
@@ -62,7 +62,7 @@ Grounded in `apps/extension/src/{capture,friction,state,sync,service-worker}.ts`
 - **Repo placement:** `apps/extension/src/sync.ts`.
 - **Rules:**
   - Source order: native loopback bridge, then the web fallback (accepted only with a verified HMAC proof via core's `verifyLockProof` and `isValidNonce`), then the cached lock.
-  - This hardens the WEB FALLBACK only: the native loopback path is unchanged and not authenticated by this design; the bearer token goes to whichever local process owns the port.
+  - Both sources are proof-checked, and the loopback reply is read only when its proof verifies (`apps/extension/src/sync.ts:126-152`, where a failed proof returns `unverified` and nothing is applied). What remains unchanged is the bridge's own trust boundary: the bearer token still goes to whichever local process owns the port, so a verified reply proves the process holds the token, not that it is the Learning HUB app.
   - A fallback response that does not verify never touches the DNR rules or the cache: it is treated exactly like a failed fetch, so the cached-lock decision runs.
   - Bounds: `MAX_RESPONSE_BYTES` 64 KiB and `FETCH_TIMEOUT_MS` 5,000 on the fallback fetch; lock horizons respect core's `MAX_LOCK_HORIZON_MS`.
   - Every side effect (fetch, storage, clock) is injected; the orchestration itself is a pure decision flow.
