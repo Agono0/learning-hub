@@ -220,8 +220,10 @@ describe('Headless REST Server Cognitive Routes', () => {
     })
     expect(res.status).toBe(404)
     const data = await res.json()
-    expect(data.ok).toBe(false)
-    expect(String(data.error)).toContain('military_raids')
+    // The route's 404 body is the server error envelope ({ error }), not an ok-shaped payload.
+    expect(typeof data.error).toBe('string')
+    expect(data.error).toContain('military_raids')
+    expect(data.telemetry).toBeUndefined()
   })
 
   it('POST /cognitive/flexibility evaluates criss-cross attempts', async () => {
