@@ -10,7 +10,7 @@
  * link", and this route only reads it. There is no second permission system, and the refusal names
  * the catalog key the dialog shows, so the server and the dialog read the same sentence.
  *
- * The address is a random 12 character token. It is kept when the page is taken down, so turning
+ * The address is a random 26 character token (130 bits). It is kept when the page is taken down, so turning
  * publish back on restores the same address and a retired address never points at another page.
  */
 import { z } from 'zod'

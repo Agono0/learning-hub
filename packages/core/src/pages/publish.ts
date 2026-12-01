@@ -36,11 +36,22 @@ export function isValidPublishToken(value: unknown): value is string {
 }
 
 /**
+ * One uniform draw from the platform CSPRNG, as [0, 1). The default for `newPublishToken`: an
+ * address is a credential, so it must never come from `Math.random`, whose stream is predictable
+ * from a few outputs.
+ */
+function cryptoUnit(): number {
+  const byte = new Uint8Array(1)
+  globalThis.crypto.getRandomValues(byte)
+  return byte[0]! / 256
+}
+
+/**
  * A fresh address. `random` returns [0, 1); the byte is rejected above 223 so every character is
  * equally likely (256 is not a multiple of 32, and taking the remainder would favour the first 32
  * values). Nothing about the page reaches the token.
  */
-export function newPublishToken(random: () => number = Math.random): string {
+export function newPublishToken(random: () => number = cryptoUnit): string {
   const size = PUBLISH_TOKEN_ALPHABET.length
   let out = ''
   while (out.length < PUBLISH_TOKEN_LENGTH) {

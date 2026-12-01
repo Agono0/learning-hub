@@ -18,6 +18,7 @@
  * bypassed by forgetting a query.
  */
 import { safeHref } from '../blocks/links'
+import { hmacSha256, toHex, utf8 } from '../crypto-sync'
 import { type Marks, type Run, type Runs } from '../blocks/text'
 
 /** A stored block, as much of it as the public render reads. */
@@ -390,16 +391,11 @@ export const REPORTS_PER_HOUR = 3
 export const REPORT_WINDOW_MS = 60 * 60 * 1000
 
 /**
- * A stable, non-reversible key for a reporting address: a 32 bit FNV-1a of the address and a fixed
- * salt, as hex. The rate limit needs to recognise the same visitor; the install never needs to know
- * who they were, so no address is stored.
+ * A stable, non-reversible key for a reporting address: HMAC-SHA-256 under the install's own secret,
+ * truncated to 128 bits, as hex. The rate limit needs to recognise the same visitor; the install
+ * never needs to know who they were, so no address is stored. A truncated key with a secret behind
+ * it cannot be brute forced back to an address the way a bare 32 bit checksum could.
  */
-export function reporterKey(address: string): string {
-  const input = `lh-public-report:${address}`
-  let hash = 0x811c9dc5
-  for (let i = 0; i < input.length; i += 1) {
-    hash ^= input.charCodeAt(i)
-    hash = Math.imul(hash, 0x01000193) >>> 0
-  }
-  return hash.toString(16).padStart(8, '0')
+export function reporterKey(secret: string, address: string): string {
+  return toHex(hmacSha256(utf8(secret), utf8(`lh-public-report:${address}`))).slice(0, 32)
 }

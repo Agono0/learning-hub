@@ -121,7 +121,6 @@ export const GET = withRoute(async (_req: Request, ctx: TokenContext) => {
       meta,
       children,
       searchIndex: record.searchIndex,
-      updatedAt: page.updatedAt,
     },
     {
       headers: {

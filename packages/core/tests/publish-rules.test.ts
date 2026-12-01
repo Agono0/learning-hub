@@ -430,9 +430,54 @@ describe('which pages answer', () => {
 
 describe('reporter keys', () => {
   it('are stable for one address and do not contain it', () => {
-    const key = reporterKey('203.0.113.7')
-    expect(key).toBe(reporterKey('203.0.113.7'))
-    expect(key).not.toBe(reporterKey('203.0.113.8'))
+    const key = reporterKey('test-secret', '203.0.113.7')
+    expect(key).toBe(reporterKey('test-secret', '203.0.113.7'))
+    expect(key).not.toBe(reporterKey('test-secret', '203.0.113.8'))
     expect(key).not.toContain('203.0.113')
+  })
+
+  it('are 128 bits of HMAC under the install secret, not a checksum', () => {
+    const key = reporterKey('install-secret-a', '203.0.113.7')
+    expect(key).toMatch(/^[0-9a-f]{32}$/)
+    // A different install secret gives a different key for the same address, so a key cannot be
+    // reproduced without the secret.
+    expect(key).not.toBe(reporterKey('install-secret-b', '203.0.113.7'))
+  })
+})
+
+describe('the address is drawn from the CSPRNG', () => {
+  it('never touches Math.random', () => {
+    const original = Math.random
+    let touched = false
+    Math.random = () => {
+      touched = true
+      return 0.5
+    }
+    try {
+      const token = newPublishToken()
+      expect(token).toMatch(/^[0-9A-HJKMNP-TV-Z]{26}$/)
+      expect(touched).toBe(false)
+    } finally {
+      Math.random = original
+    }
+  })
+
+  it('draws its bytes from crypto.getRandomValues', () => {
+    const original = globalThis.crypto.getRandomValues.bind(globalThis.crypto)
+    let calls = 0
+    // Every draw returns byte 0, so the token must be the first character of the alphabet.
+    const stub = <T extends ArrayBufferView | null>(array: T): T => {
+      calls += 1
+      if (array && 'fill' in array) (array as unknown as Uint8Array).fill(0)
+      return array
+    }
+    ;(globalThis.crypto as unknown as { getRandomValues: typeof stub }).getRandomValues = stub
+    try {
+      expect(newPublishToken()).toBe('0'.repeat(26))
+      expect(calls).toBeGreaterThan(0)
+    } finally {
+      ;(globalThis.crypto as unknown as { getRandomValues: typeof original }).getRandomValues =
+        original
+    }
   })
 })

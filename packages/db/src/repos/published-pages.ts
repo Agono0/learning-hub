@@ -9,7 +9,7 @@
 import { and, eq, gte, isNull, lte, sql } from 'drizzle-orm'
 import { publishTokenHash, type PublishedPageRecord } from '@learning-hub/core/pages/publish'
 import { getDb, type LearningHubDB } from '../index'
-import { pageReports, publishedPages, publishedPageTokens } from '../schema'
+import { installSecrets, pageReports, publishedPages, publishedPageTokens } from '../schema'
 
 type Row = typeof publishedPages.$inferSelect
 
@@ -44,6 +44,26 @@ export function getPublishedPage(
 }
 
 /** The row an address points at. A retired address keeps its row, so the caller checks liveness. */
+/**
+ * The install's own key for the visitor-report key (PGS-294 rule 8). One random 32 byte value per
+ * install, created on first use, so a reporter key is an HMAC rather than a checksum and cannot be
+ * walked back to an address. It never leaves the install and is not synced.
+ */
+export function publicReportKey(db: LearningHubDB = getDb()): string {
+  const name = 'public-report-key'
+  const found = db.select().from(installSecrets).where(eq(installSecrets.name, name)).get()
+  if (found) return found.value
+  const fresh = Array.from(globalThis.crypto.getRandomValues(new Uint8Array(32)), (b) =>
+    b.toString(16).padStart(2, '0'),
+  ).join('')
+  db.insert(installSecrets)
+    .values({ name, value: fresh, createdAt: Date.now() })
+    .onConflictDoNothing()
+    .run()
+  const again = db.select().from(installSecrets).where(eq(installSecrets.name, name)).get()
+  return again?.value ?? fresh
+}
+
 export function getPublishedPageByToken(
   token: string,
   db: LearningHubDB = getDb(),

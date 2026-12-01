@@ -17,6 +17,7 @@ import {
   countRecentReportsFromReporter,
   expirePublishedPages,
   getPublishedPageByToken,
+  publicReportKey,
   recordPageReport,
 } from '@learning-hub/db'
 import { isPublishedLive, isValidPublishToken } from '@learning-hub/core/pages/publish'
@@ -71,7 +72,7 @@ export const POST = withRoute(async (req: Request, ctx: TokenContext) => {
   if (Number.isFinite(declared) && declared > MAX_REPORT_BYTES)
     throw new ApiError(413, 'Report is too large', undefined, 'report_too_large')
 
-  const input = await readJson(req, reportSchema)
+  const input = await readJson(req, reportSchema, { maxBytes: MAX_REPORT_BYTES })
   const now = Date.now()
   expirePublishedPages(now)
 
@@ -79,7 +80,7 @@ export const POST = withRoute(async (req: Request, ctx: TokenContext) => {
   if (!record || !isPublishedLive(record, now)) return gone()
 
   const since = now - REPORT_WINDOW_MS
-  const key = reporterKey(reportingAddress(req))
+  const key = reporterKey(publicReportKey(), reportingAddress(req))
   const fromAddress = countRecentReportsFromReporter({ reporterKey: key, sinceMs: since })
   const fromAddressAboutPage = countRecentReports({ token, reporterKey: key, sinceMs: since })
   const aboutPage = countRecentReportsForToken({ token, sinceMs: since })
