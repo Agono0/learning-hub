@@ -17,7 +17,7 @@ import { requirePrincipal } from '@/lib/auth'
 const pauseSchema = z
   .object({
     /** The day the deck comes back, `YYYY-MM-DD` in the caller's own calendar. */
-    until: z.string().min(1).max(10),
+    until: z.string().max(10),
     /** The caller's today, so the check uses the owner's day boundary rather than the server's. */
     today: z.string().max(10).optional(),
   })

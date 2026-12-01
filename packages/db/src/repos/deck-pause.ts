@@ -5,7 +5,7 @@
  * A pause writes nothing to a card: `decks.paused_until` is the whole state, and the queue filters on
  * it. That is why unpausing restores exactly what was there.
  */
-import { and, eq, gte, sql } from 'drizzle-orm'
+import { and, eq, gt, sql } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../index'
 import { cards, decks } from '../schema'
 
@@ -58,7 +58,7 @@ export function pausedDecks(today: string, db: LearningHubDB = getDb()): DeckPau
   return db
     .select({ id: decks.id, name: decks.name, pausedUntil: decks.pausedUntil })
     .from(decks)
-    .where(and(gte(decks.pausedUntil, today), sql`${decks.pausedUntil} IS NOT NULL`))
+    .where(and(gt(decks.pausedUntil, today), sql`${decks.pausedUntil} IS NOT NULL`))
     .all()
     .map(toRow)
 }
@@ -80,10 +80,10 @@ export function pauseSize(
   void ids
   const row = db.all<{ decks: number; cards: number }>(sql`
     SELECT
-      (SELECT count(*) FROM decks WHERE paused_until IS NOT NULL AND paused_until >= ${today}) AS decks,
+      (SELECT count(*) FROM decks WHERE paused_until IS NOT NULL AND paused_until > ${today}) AS decks,
       (SELECT count(*) FROM cards
         JOIN decks d ON d.id = cards.deck_id
-        WHERE d.paused_until IS NOT NULL AND d.paused_until >= ${today}
+        WHERE d.paused_until IS NOT NULL AND d.paused_until > ${today}
           AND cards.suspended = 0 AND cards.due <= ${new Date().toISOString()}) AS cards
   `)[0]
   void cards
