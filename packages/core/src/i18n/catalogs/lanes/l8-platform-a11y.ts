@@ -33,7 +33,7 @@ export const en: Record<string, string> = {
   'exam.profiles.new': 'New paper',
   'exam.profiles.presets.title': 'Starting points',
   'exam.profiles.presets.use': 'Use this',
-  'exam.profiles.presetDisclaimer':
+  'exam.profile.presetDisclaimer':
     'These are editable starting points, not official exam formats. Check your exam board’s current published rules before relying on the numbers.',
   'exam.profiles.questions': '{count} questions',
   'exam.profiles.minutes': '{minutes} min',
@@ -158,7 +158,7 @@ export const ar: Record<string, string> = {
   'exam.profiles.new': 'ورقة جديدة',
   'exam.profiles.presets.title': 'نقاط بداية',
   'exam.profiles.presets.use': 'استخدم هذا',
-  'exam.profiles.presetDisclaimer':
+  'exam.profile.presetDisclaimer':
     'هذه نقاط بداية قابلة للتعديل وليست صيغ امتحانات رسمية. تحقق من القواعد المنشورة الحالية لجهة امتحانك قبل الاعتماد على الأرقام.',
   'exam.profiles.questions': '{count} سؤالا',
   'exam.profiles.minutes': '{minutes} دقيقة',

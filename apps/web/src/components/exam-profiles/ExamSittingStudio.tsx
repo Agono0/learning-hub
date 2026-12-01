@@ -327,7 +327,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
     const perSection = finalScore?.perSection ?? []
 
     return (
-      <div className="container max-w-3xl space-y-5 py-6">
+      <div className="container max-w-3xl space-y-5 py-6" data-testid="exam-result">
         <PageHeader title={t('exam.result.title')} subtitle={profileName || undefined} />
 
         <Panel className="space-y-3 p-6 text-center">
@@ -405,7 +405,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const answer = answers[current.cardId]
 
   return (
-    <div className="container max-w-3xl space-y-4 py-4">
+    <div className="container max-w-3xl space-y-4 py-4" data-testid="exam-sitting">
       <PageHeader
         title={profileName || t('exam.sitting.title')}
         subtitle={t('exam.sitting.answered', { answered: answeredCount })}
