@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Never auto starts.
 - **Test plan:** UI (edit each line), a11y (focus order), unit (session only vs default).
 - **Sources:** our design.
-- **Baseline:** `[~]` `focus/page.tsx` has session controls; a pre start summary is not confirmed.
+- **Baseline:** `[x]` `packages/core/src/focus/start/start-summary.ts` holds the five summary lines in order (length, scene, sound, breaks, records), each editable in place, the session-only versus saved-default edit scope, start as the first focusable control and the refusal of any automatic start; `SessionDraft.keepRecords` in `focus/session.ts` already carried the record choice; the start page itself is not built.
 - **Arabic and RTL:** Summary labels translated; the screen mirrors; durations use locale digits.
 
 ### AMB-2701 The countdown before the sound begins
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Cancelled on leaving.
 - **Test plan:** UI (each length), a11y (live count), unit (no session created on cancel).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no countdown.
+- **Baseline:** `[x]` `packages/core/src/focus/start/countdown.ts` holds the three offered lengths with off as the default, any input starting the session immediately, the timer held during the countdown, the cancel that creates no session, the optional chime, the live announcement and the ten second ceiling; `focus/session.ts` already held the countdown option list; the overlay is not built.
 - **Arabic and RTL:** The count is announced in the user's language; numerals follow locale digits.
 
 ### AMB-2702 Starting from a planner block
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Deleted block keeps the subject as text.
 - **Test plan:** integration (plan, start, finish, check the block), unit (half length rule).
 - **Sources:** our design.
-- **Baseline:** `[~]` `planner/page.tsx` holds planned blocks; a handoff to focus is not confirmed.
+- **Baseline:** `[x]` `packages/core/src/focus/start/planner-handoff.ts` holds the subject and length prefill, the started and done block states with the half-length rule and the real time recorded, the single outside-window warning and the subject kept as text after a block is deleted; the planner page handoff is not built.
 - **Arabic and RTL:** Subject keeps its own direction; the outcome line is translated.
 
 ### AMB-2703 Starting in a room or with a partner
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Leaving the room keeps the session.
 - **Test plan:** manual script (two devices, one joins late), payload inspection (only length and start time).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no room start.
+- **Baseline:** `[x]` `packages/core/src/focus/start/room-start.ts` holds the payload of planned length and start moment only, the per-device ready check, the three second count, the late joiner's own start moment, the refusal of a session for a device that did not confirm and the session kept when the room is left; the room client is not built.
 - **Arabic and RTL:** Count text translated per device; no shared artwork carries words.
 
 ### AMB-2704 Starting when the environment is not ready
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Degraded start noted in the record.
 - **Test plan:** offline test, manual script (blocked audio), unit (fallback scene).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no degraded start handling.
+- **Baseline:** `[x]` `packages/core/src/focus/start/degraded-start.ts` holds the silent start with a reason and a retry, the offline start that says it will sync later, the default scene fallback, the plain start that stays available while the plan loads, and the degraded start recorded as a note; the start page notes and retry controls are not built.
 - **Arabic and RTL:** Notes and retry labels translated; the screen mirrors.
 
 ### AMB-2705 Starting the same session again
@@ -161,7 +161,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Deletion is final and says so.
 - **Test plan:** UI (repeat, preset start), unit (cap and deletion).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no repeat or presets.
+- **Baseline:** `[~]` `packages/core/src/focus/session.ts` already holds the ten preset cap, `addPreset` and `repeatDraft` with the subject never copied; a preset picker, the preset edit and the final delete confirmation are not built.
 - **Arabic and RTL:** Preset names are user text and keep their direction; labels translated.
 
 ### AMB-2706 Starting is never a commitment
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Nothing counted.
 - **Test plan:** integration (discard and check records and planner), unit (strict block path).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no discard path.
+- **Baseline:** `[x]` `packages/core/src/focus/start/discard.ts` holds the one action discard with no confirmation below two minutes, the empty record and planner change, the notes kept as unattached, the room message that says only that the person left and the refusal while a strict focus lock block runs; the session menu is not built.
 - **Arabic and RTL:** Discard labels translated; the room message is translated and says only that the person left.
