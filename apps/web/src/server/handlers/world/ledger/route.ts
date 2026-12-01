@@ -11,6 +11,7 @@ import { z } from 'zod'
 import { getCoinTransactions } from '@learning-hub/db'
 import { verifyLedgerChain } from '@learning-hub/core'
 import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 // getCoinTransactions caps its limit at the repository's MAX_ROW_LIMIT (10 000).
 const EXPORT_LIMIT = 10_000
@@ -22,6 +23,7 @@ const ledgerQuerySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { limit, offset } = readQuery(req, ledgerQuerySchema)
 
   if (limit !== undefined || offset !== undefined) {

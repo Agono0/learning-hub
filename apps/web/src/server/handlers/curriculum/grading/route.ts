@@ -27,6 +27,7 @@ import {
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCourseActor } from '@/server/curriculum-identity'
+import { requirePrincipal } from '@/lib/auth'
 
 /** This app is single-user: the learner is the local account and the teacher is the operator. */
 const id = z.number().int().positive()
@@ -77,6 +78,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const raw = url.searchParams.get('submissionId')
   if (raw === null) return Response.json({ ok: false, error: 'pass submissionId' }, { status: 400 })
@@ -99,6 +101,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   await bindCourseActor(req, body)
   const now = Date.now()

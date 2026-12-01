@@ -34,6 +34,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { bindCourseActor } from '@/server/curriculum-identity'
 import { callerRefusal } from '@/server/authority'
 import { courseDeleteResponse } from '@/server/course-delete'
+import { requirePrincipal } from '@/lib/auth'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = {
@@ -93,6 +94,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const params = new URL(req.url).searchParams
   // The management reads (limits, the workspace list with learner counts, a course's record counts)
   // belong to the same privileged surface as the changes, so they refuse the same way.
@@ -160,6 +162,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   await bindCourseActor(req, body) // Every action below is a privileged course change: none of them runs without a verified caller.
   const refusal = callerRefusal(req)
@@ -216,6 +219,7 @@ export const POST = withRoute(async (req: Request) => {
  * certificate, a submission or an exam attempt, and names every reason in the refusal.
  */
 export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const courseId = Number(new URL(req.url).searchParams.get('courseId') ?? Number.NaN)
   return courseDeleteResponse(req, courseId)
 })

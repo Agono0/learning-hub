@@ -12,6 +12,7 @@ import { SOCRATIC_SYSTEM } from '@learning-hub/core/ai'
 import { evaluateSocraticTurn, type SocraticCardContext } from '@learning-hub/core'
 import { requireAI } from '@/lib/ai'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const voiceTurnSchema = z.object({
   action: z.enum(['start', 'turn']).default('turn'),
@@ -82,7 +83,8 @@ async function resolveGroundedContext(
   }
 }
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({
     ok: true,
     supportedRungs: [
@@ -112,6 +114,7 @@ export const GET = withRoute(async () => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, voiceTurnSchema)
   const isHintRequest = HINT_REGEX.test(body.userTranscript)
   const context = await resolveGroundedContext(body)

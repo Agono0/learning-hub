@@ -9,6 +9,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { ownerInit } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-rp-settings-')), 'rp.db')
 
@@ -17,11 +18,14 @@ let plannerRoute: typeof import('@/server/handlers/retention-planner/route')
 let dbm: typeof import('@learning-hub/db')
 
 const req = (method: string, body?: unknown) =>
-  new Request('http://x/api', {
-    method,
-    headers: { 'content-type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
+  new Request(
+    'http://x/api',
+    ownerInit({
+      method,
+      headers: { 'content-type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }),
+  )
 const put = (body: unknown) => settingsRoute.PUT(req('PUT', body))
 const live = async () =>
   ((await (await settingsRoute.GET()).json()) as { settings: { desiredRetention: number } })
