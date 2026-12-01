@@ -15,6 +15,8 @@ import { ACHIEVEMENTS } from '@learning-hub/core'
 import { ARABIC_CURATED_QUOTES, DEFAULT_MNEMONICS } from './starter-catalog'
 import { computeRecordNaturalKey } from './sync'
 import { listTombstones } from './repos/sync-meta'
+import { resolveDbPath } from './paths'
+import { SEED_PRODUCTION_OVERRIDE, seedGuard } from './seed-guard'
 
 // ─── Curated quotes (~100) ──────────────────────────────────────────────────
 // [text, author, context, tags] — tags ⊂ discipline|learning|persistence|focus|mastery|curiosity
@@ -756,6 +758,16 @@ const DEFAULT_DISTRACTIONS: { name: string; kind: string }[] = [
 // ─── Seed (idempotent) ──────────────────────────────────────────────────────
 
 function main() {
+  const guard = seedGuard({
+    databasePath: resolveDbPath(),
+    nodeEnv: process.env.NODE_ENV,
+    override: process.env[SEED_PRODUCTION_OVERRIDE],
+  })
+  if (!guard.allowed) {
+    console.error(guard.message)
+    process.exit(1)
+  }
+
   // 1. Curated quotes — add only the ones whose exact text is missing and that were not deleted.
   const existingTexts = new Set(
     db
