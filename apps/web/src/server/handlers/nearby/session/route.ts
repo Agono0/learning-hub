@@ -35,7 +35,12 @@ import type {
   SessionSummary,
   SyncSessionRecord,
 } from '@learning-hub/core'
-import { createMergeBackupExecutor, backupAll, trustedPeersRepo } from '@learning-hub/db'
+import {
+  backupAll,
+  createMergeBackupExecutor,
+  syncSessionsRepo,
+  trustedPeersRepo,
+} from '@learning-hub/db'
 import { createLanBridge, type LanBridge } from '@/server/nearby/lan-bridge'
 import {
   createHostSession,
@@ -59,12 +64,9 @@ const registry = new SessionRegistry()
 const sessionsById = new Map<string, SyncSession>()
 const TERMINAL_SESSION_GRACE_MS = 10 * 60_000
 
-/**
- * Terminal records, newest first. The `sync_sessions` table (migration 220) replaces this
- * ring; the read shape below already matches the row shape so the UI does not change.
- */
-const recentRecords: PresentedRecord[] = []
+/** How much history the sheet reads back, and how long records are kept. */
 const RECENT_RECORDS_LIMIT = 50
+const RECORD_RETENTION_MS = 30 * 24 * 60 * 60_000
 
 /** Completion counts from the `done` event, kept for the success notice (LSYN-037 rule 1). */
 const doneSummaries = new Map<string, SessionSummary>()
@@ -79,17 +81,67 @@ interface PresentedRecord extends SyncSessionRecord {
   summary?: SessionSummary
 }
 
+/** Terminal records, newest first, from the `sync_sessions` table (migration 423). */
+function recentRecords(): PresentedRecord[] {
+  syncSessionsRepo.pruneSyncSessions({ before: Date.now() - RECORD_RETENTION_MS })
+  return syncSessionsRepo.listSyncSessions({ limit: RECENT_RECORDS_LIMIT }).map((row) => ({
+    id: row.id,
+    peerId: row.peerId,
+    transport: row.transport,
+    role: row.role,
+    state: row.state,
+    startedAt: row.startedAt,
+    endedAt: row.endedAt,
+    bytesIn: row.bytesIn,
+    bytesOut: row.bytesOut,
+    lastAckedChunk: row.lastAckedChunk,
+    lastError: row.lastErrorCode
+      ? {
+          code: row.lastErrorCode as NonNullable<SyncSessionRecord['lastError']>['code'],
+          message: row.lastErrorMessage ?? undefined,
+        }
+      : null,
+    peerLabel: labelFor(row.peerId),
+    summary:
+      row.state === 'done'
+        ? {
+            inserted: row.inserted,
+            updated: row.updated,
+            tombstoned: row.tombstoned,
+            cardsToReplay: row.cardsToReplay,
+            bytesIn: row.bytesIn,
+            bytesOut: row.bytesOut,
+          }
+        : undefined,
+  }))
+}
+
 const recorder: SessionRecorder = {
   record(entry) {
     if (entry.state === 'done') {
       // A finished sync updates the device list's "last synced" line immediately.
       trustedPeersRepo.markPeerSynced(entry.peerId, entry.endedAt)
     }
-    const presented: PresentedRecord = { ...entry, peerLabel: labelFor(entry.peerId) }
+    // One row per terminal session, so the history outlives this process (LSYN-002 rule 2).
     const summary = doneSummaries.get(entry.id)
-    if (summary) presented.summary = summary
-    recentRecords.unshift(presented)
-    if (recentRecords.length > RECENT_RECORDS_LIMIT) recentRecords.pop()
+    syncSessionsRepo.recordSyncSession({
+      id: entry.id,
+      peerId: entry.peerId,
+      transport: entry.transport,
+      role: entry.role,
+      state: entry.state,
+      startedAt: entry.startedAt,
+      endedAt: entry.endedAt,
+      bytesIn: entry.bytesIn,
+      bytesOut: entry.bytesOut,
+      lastAckedChunk: entry.lastAckedChunk,
+      lastErrorCode: entry.lastError?.code ?? null,
+      lastErrorMessage: entry.lastError?.message ?? null,
+      inserted: summary?.inserted ?? 0,
+      updated: summary?.updated ?? 0,
+      tombstoned: summary?.tombstoned ?? 0,
+      cardsToReplay: summary?.cardsToReplay ?? 0,
+    })
   },
 }
 
@@ -190,7 +242,7 @@ function isLocalNetworkHost(host: string): boolean {
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   pruneTerminal(Date.now())
-  return Response.json({ ok: true, sessions: activeSessions(), records: recentRecords })
+  return Response.json({ ok: true, sessions: activeSessions(), records: recentRecords() })
 })
 
 export const POST = withRoute(async (req: Request) => {

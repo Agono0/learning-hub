@@ -267,4 +267,5 @@ export * from './link-ambiguity'
 // ==== lane L26 / spec 26 discovery additions (append-only region) ================
 export * as discoveredPeersRepo from './discovered-peers'
 export * as peerIdentityRepo from './peer-identity'
+export * as syncSessionsRepo from './sync-sessions'
 // ==== end lane L26 / spec 26 discovery additions ================================
