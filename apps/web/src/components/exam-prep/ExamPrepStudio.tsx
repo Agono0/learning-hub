@@ -11,6 +11,7 @@ import { useQuery } from '@tanstack/react-query'
 import { apiGet } from '@/lib/transport'
 import { Button, Badge, Callout, EmptyState, Panel, SelectField, TextField } from '@/ui'
 import { AssumptionsBlock } from '@/components/readiness/AssumptionsBlock'
+import { cramLine, cramWindowHint } from '@/lib/cram-line'
 import { PrepDay } from './PrepDay'
 import { ExamPrepWizard } from './ExamPrepWizard'
 import { headline, pct, type ExamPrepResponse } from './types'
@@ -52,6 +53,8 @@ function AdvancedPrepStudio() {
   const [perDay, setPerDay] = useState('30')
   const [target, setTarget] = useState('85')
   const [rest, setRest] = useState<number[]>([])
+  const [cram, setCram] = useState(false)
+  const [cramWindow, setCramWindow] = useState('3')
 
   const exams = useQuery({
     queryKey: ['exam-prep', 'exams'],
@@ -61,9 +64,10 @@ function AdvancedPrepStudio() {
   const chosen = examId !== '' || date !== ''
   const perDayN = Math.min(100, Math.max(0, Math.floor(Number(perDay) || 0)))
   const targetN = Math.min(99, Math.max(50, Math.floor(Number(target) || 85)))
+  const cramWindowN = Math.min(14, Math.max(1, Math.floor(Number(cramWindow) || 3)))
 
   const prep = useQuery({
-    queryKey: ['exam-prep', 'plan', examId, date, perDayN, targetN, rest],
+    queryKey: ['exam-prep', 'plan', examId, date, perDayN, targetN, rest, cram, cramWindowN],
     enabled: chosen,
     queryFn: () =>
       apiGet<ExamPrepResponse>('/api/exam-prep', {
@@ -71,6 +75,7 @@ function AdvancedPrepStudio() {
         perDay: perDayN,
         target: targetN / 100,
         ...(rest.length ? { rest: rest.join(',') } : {}),
+        ...(cram ? { mode: 'cram', cramWindow: cramWindowN } : {}),
       }),
   })
 
@@ -140,6 +145,28 @@ function AdvancedPrepStudio() {
             ))}
           </div>
         </fieldset>
+        <fieldset className="mt-3" data-testid="prep-cram">
+          <legend className="text-sm font-medium">Cram mode</legend>
+          <label className="mt-1 inline-flex min-h-11 items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={cram}
+              onChange={(e) => setCram(e.target.checked)}
+              data-testid="prep-cram-toggle"
+            />
+            Rank what is left by gain per minute
+          </label>
+          <div className="mt-2 max-w-56">
+            <TextField
+              label="Cram window (days before the exam)"
+              inputMode="numeric"
+              value={cramWindow}
+              onChange={(e) => setCramWindow(e.target.value)}
+              data-testid="prep-cram-window"
+            />
+          </div>
+          <p className="mt-1 text-xs opacity-70">{cramWindowHint(cramWindowN)}</p>
+        </fieldset>
         <p className="mt-2 text-xs opacity-70">
           A date counts through the end of that day. The schedule is a suggestion from a model. It
           does not review anything for you.
@@ -153,7 +180,11 @@ function AdvancedPrepStudio() {
       )}
       {chosen && prep.isLoading && <Callout tone="neutral">Working it out…</Callout>}
       {chosen && prep.isError && (
-        <Callout tone="danger">Could not build the schedule. Check the date and try again.</Callout>
+        <Callout tone="danger">
+          {cram && prep.error instanceof Error
+            ? prep.error.message
+            : 'Could not build the schedule. Check the date and try again.'}
+        </Callout>
       )}
 
       {prep.data && <PrepPreview result={prep.data} />}
@@ -163,6 +194,7 @@ function AdvancedPrepStudio() {
 
 function PrepPreview({ result }: { result: ExamPrepResponse }) {
   const plan = result.plan
+  const cram = cramLine(plan)
   const examDay = plan?.exam.slice(0, 10) ?? ''
   const todayKey = plan?.from ?? ''
   return (
@@ -235,6 +267,14 @@ function PrepPreview({ result }: { result: ExamPrepResponse }) {
               </div>
             )}
           </Panel>
+
+          {cram && (
+            <Panel title="Cram mode" data-testid="prep-cram-line">
+              <p className="text-sm">{cram.text}</p>
+              <p className="mt-1 text-xs opacity-70">{cram.detail}</p>
+              <Callout tone="neutral">{cram.honestLine}</Callout>
+            </Panel>
+          )}
 
           <AssumptionsBlock items={plan.assumptions} confidence={plan.confidence} />
 

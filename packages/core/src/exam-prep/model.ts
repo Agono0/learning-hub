@@ -21,6 +21,35 @@ export interface PrepOptions {
   /** Learner's desired retention for the simulated scheduler. */
   desiredRetention?: number
   weights?: readonly number[] | null
+  /**
+   * Order candidates by exam-day gain per minute of review time instead of raw gain. Default 'gain'.
+   * Cram mode (PLN-124) is the only caller that changes it.
+   */
+  rankBy?: 'gain' | 'gainPerMinute'
+  /**
+   * Median answer seconds per card id, used by 'gainPerMinute'. A card with no entry is ranked as if
+   * its review took one minute, so the order falls back to raw gain for that card.
+   */
+  answerSeconds?: Readonly<Record<number, number>>
+  /**
+   * Seconds used for a card with no entry in `answerSeconds`. Cram mode passes the overall median of
+   * the measured cards, so an unmeasured card is ranked on a real speed, not a made-up one.
+   */
+  answerFallbackSeconds?: number
+}
+
+/** How a cram plan was ranked, and what it will not promise (PLN-124). */
+export interface CramSummary {
+  windowDays: number
+  daysToExam: number | null
+  rankedBy: 'gain-per-minute'
+  /** Cards with no usable review time, ranked on the overall median instead. */
+  estimatedCards: number
+  /** The median those cards used, in seconds. */
+  fallbackSeconds: number
+  /** The per-day ceiling the plan used. Cram mode never raises it. */
+  perDay: number
+  honestLine: string
 }
 
 export const PREP_DEFAULTS = {
@@ -94,6 +123,9 @@ export interface PrepPlan {
   /** True when the exam date is today or past: there is nothing to plan. */
   expired: boolean
   assumptions: string[]
+  /** Absent on a normal plan. 'cram' when planCramPrep built it. */
+  mode?: 'normal' | 'cram'
+  cram?: CramSummary
 }
 
 export const PREP_ASSUMPTIONS: readonly string[] = [

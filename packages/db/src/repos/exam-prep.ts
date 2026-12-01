@@ -3,10 +3,16 @@
  * It loads cards, runs core's pure planner and labels the result. It never
  * writes a review, a schedule or a card.
  */
-import { inArray } from 'drizzle-orm'
-import { parseExamDate, planExamPrep, type PrepPlan } from '@learning-hub/core'
+import { and, desc, inArray, sql } from 'drizzle-orm'
+import {
+  parseExamDate,
+  planCramPrep,
+  planExamPrep,
+  type CramTiming,
+  type PrepPlan,
+} from '@learning-hub/core'
 import { getDb, type LearningHubDB } from '../index'
-import { cards } from '../schema'
+import { cards, revlog } from '../schema'
 import { getReadinessExam, loadReadinessInputs } from './readiness'
 
 export interface ExamPrepQuery {
@@ -19,6 +25,10 @@ export interface ExamPrepQuery {
   maxReviewsPerCard: number
   restWeekdays?: readonly number[]
   deckIds?: readonly number[]
+  /** 'cram' ranks by gain per minute and is refused outside its window (PLN-124). Default 'normal'. */
+  mode?: 'normal' | 'cram'
+  /** The learner's cram window in days. Default 3, capped at 14. */
+  cramWindowDays?: number
 }
 
 export interface LabeledReview {
@@ -100,12 +110,27 @@ export async function runExamPrep(
   }
   const now = opts.now ?? new Date()
   const inputs = loadReadinessInputs({ deckIds: q.deckIds }, db)
-  const plan = await planExamPrep(inputs.cards, now, exam, q.target, {
+  const shared = {
     perDay: q.perDay,
     minGain: q.minGain,
     maxReviewsPerCard: q.maxReviewsPerCard,
     restWeekdays: q.restWeekdays,
-  })
+  }
+  let plan: PrepPlan | null
+  if (q.mode === 'cram') {
+    const crammed = await planCramPrep(inputs.cards, now, exam, q.target, {
+      ...shared,
+      windowDays: q.cramWindowDays,
+      timing: loadCardTiming(
+        inputs.cards.map((c) => c.id),
+        db,
+      ),
+    })
+    if (!crammed.ok) return { ok: false, status: 422, error: crammed.message }
+    plan = crammed.plan
+  } else {
+    plan = await planExamPrep(inputs.cards, now, exam, q.target, shared)
+  }
   if (!plan)
     return { ok: false, status: 422, error: 'exam date is invalid or more than 366 days away' }
 
@@ -128,4 +153,55 @@ export async function runExamPrep(
     })),
   }))
   return { ok: true, value: { title: target.title, plan: { ...plan, days }, note: EXAM_PREP_NOTE } }
+}
+
+/** Median of a list, 0 for an empty one. Local so this repo does not depend on core's export list. */
+function median(values: number[]): number {
+  if (!values.length) return 0
+  const s = [...values].sort((a, b) => a - b)
+  const m = s.length >> 1
+  return s.length % 2 ? s[m]! : Math.round((s[m - 1]! + s[m]!) / 2)
+}
+
+/** Review times core's timing model would keep: 0.5 s to 180 s, undone reviews excluded. */
+const MIN_REVIEW_MS = 500
+const MAX_REVIEW_MS = 180_000
+/** Newest reviews read per batch of cards. Older history is not needed for a median. */
+const TIMING_ROW_LIMIT = 20_000
+
+/**
+ * Median answer seconds per card from the review log, for cram mode's gain-per-minute ranking
+ * (PLN-124 rule 2). A card with no usable time is simply absent, and the planner ranks it on the
+ * overall median and says how many cards that was (rule 3).
+ */
+export function loadCardTiming(
+  cardIds: readonly number[],
+  db: LearningHubDB = getDb(),
+): CramTiming[] {
+  const ids = [...new Set(cardIds)]
+  const out: CramTiming[] = []
+  if (!ids.length) return out
+  const byCard = new Map<number, number[]>()
+  for (let i = 0; i < ids.length; i += 500) {
+    const rows = db
+      .select({ cardId: revlog.cardId, timeMs: revlog.timeMs })
+      .from(revlog)
+      .where(
+        and(
+          inArray(revlog.cardId, ids.slice(i, i + 500)),
+          sql`NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = ${revlog.id})`,
+        ),
+      )
+      .orderBy(desc(revlog.id))
+      .limit(TIMING_ROW_LIMIT)
+      .all()
+    for (const r of rows) {
+      if (r.timeMs < MIN_REVIEW_MS || r.timeMs > MAX_REVIEW_MS) continue
+      const list = byCard.get(r.cardId)
+      if (list) list.push(r.timeMs)
+      else byCard.set(r.cardId, [r.timeMs])
+    }
+  }
+  for (const [cardId, times] of byCard) out.push({ cardId, medianSeconds: median(times) / 1000 })
+  return out
 }
