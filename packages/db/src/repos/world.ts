@@ -711,6 +711,62 @@ export function claimDailyStudyGoal(dateKey: string, userId = 'default'): DailyS
   }
 }
 
+/**
+ * Forest growth stages (spec 31/ECO-603). The `withered` stage was declared in
+ * the schema but nothing ever wrote it, so a plot sat on its insert default for
+ * ever. A plot grows with its age, and the whole forest withers once the user
+ * has planted nothing for a long while, which is the only idle signal the plot
+ * rows carry. `sweepForestPlotStages` is the writer and is idempotent.
+ */
+export const FOREST_GROWING_AFTER_DAYS = 1
+export const FOREST_MATURE_AFTER_DAYS = 7
+export const FOREST_WITHER_IDLE_DAYS = 14
+
+export function forestStageFor(
+  ageDays: number,
+  idleDays: number,
+): 'sapling' | 'growing' | 'mature' | 'withered' {
+  if (idleDays >= FOREST_WITHER_IDLE_DAYS) return 'withered'
+  if (ageDays >= FOREST_MATURE_AFTER_DAYS) return 'mature'
+  if (ageDays >= FOREST_GROWING_AFTER_DAYS) return 'growing'
+  return 'sapling'
+}
+
+export interface ForestStageSweepResult {
+  checked: number
+  changed: number
+  withered: number
+}
+
+export function sweepForestPlotStages(
+  userId = 'default',
+  now: Date = new Date(),
+): ForestStageSweepResult {
+  const db = getDb()
+  const plots = db.select().from(forestPlots).where(eq(forestPlots.userId, userId)).all()
+  if (!plots.length) return { checked: 0, changed: 0, withered: 0 }
+
+  const DAY = 86_400_000
+  const newest = plots.reduce(
+    (max, plot) => Math.max(max, Date.parse(plot.createdAt)),
+    Number.NEGATIVE_INFINITY,
+  )
+  const idleDays = (now.getTime() - newest) / DAY
+  let changed = 0
+  let withered = 0
+
+  for (const plot of plots) {
+    const ageDays = (now.getTime() - Date.parse(plot.createdAt)) / DAY
+    const stage = forestStageFor(ageDays, idleDays)
+    if (stage === 'withered') withered += 1
+    if (stage === plot.growthStage) continue
+    db.update(forestPlots).set({ growthStage: stage }).where(eq(forestPlots.id, plot.id)).run()
+    changed += 1
+  }
+
+  return { checked: plots.length, changed, withered }
+}
+
 export interface WorldSettingsRow {
   userId: string
   viewMode: string

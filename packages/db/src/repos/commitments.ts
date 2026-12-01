@@ -139,6 +139,67 @@ export function listCommitments(
   return { commitments: rows, report, week: { start: weekStart, end: weekEnd } }
 }
 
+/** The statuses a commitment can be adjudicated into (spec 31/ECO-1006). */
+export type CommitmentStatus = 'active' | 'kept' | 'broken' | 'cancelled'
+
+export interface CommitmentAdjudication {
+  id: number
+  title: string
+  previousStatus: CommitmentStatus
+  status: CommitmentStatus
+  value: number
+  threshold: number
+  met: boolean
+  changed: boolean
+}
+
+/**
+ * Adjudicate the weekly report into a status (spec 31/ECO-1006). The weekly
+ * report used to be read-only, so `status` never left `active` and `endsAt` was
+ * never compared with anything. A commitment is kept as soon as the week's
+ * measured value reaches the threshold, and broken when its end date has passed
+ * without reaching it. Cancelled rows are left alone. Idempotent: running it
+ * twice changes nothing the second time.
+ */
+export function adjudicateCommitments(
+  opts: { tzOffset?: number; now?: Date; db?: LearningHubDB } = {},
+): CommitmentAdjudication[] {
+  const db = opts.db ?? getDb()
+  const tz = opts.tzOffset ?? 0
+  const nowDate = opts.now ?? new Date()
+  const weekStart = mondayOf(nowDate, tz)
+  const weekEnd = dayKey(new Date(Date.parse(weekStart + 'T00:00:00Z') + 6 * 86_400_000))
+  const rows = db.select().from(commitments).all()
+  const out: CommitmentAdjudication[] = []
+
+  for (const row of rows) {
+    const previousStatus = row.status as CommitmentStatus
+    if (previousStatus !== 'active') continue
+    const isKnownMetric = (COMMITMENT_METRICS as readonly string[]).includes(row.metric)
+    const value = isKnownMetric
+      ? weeklyMetricValue(row.metric as CommitmentMetric, weekStart, weekEnd, tz, db)
+      : 0
+    const met = isKnownMetric && value >= row.threshold
+    const ended = row.endsAt ? Date.parse(row.endsAt) <= nowDate.getTime() : false
+    const status: CommitmentStatus = met ? 'kept' : ended ? 'broken' : 'active'
+    if (status !== previousStatus) {
+      db.update(commitments).set({ status }).where(eq(commitments.id, row.id)).run()
+    }
+    out.push({
+      id: row.id,
+      title: row.title,
+      previousStatus,
+      status,
+      value,
+      threshold: row.threshold,
+      met,
+      changed: status !== previousStatus,
+    })
+  }
+
+  return out
+}
+
 /**
  * Create a new commitment contract.
  */
