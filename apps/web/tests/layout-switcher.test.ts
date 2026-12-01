@@ -23,13 +23,35 @@ const t = createTranslator('en').t
 
 describe('layout switcher model (DSG-007, DSG-008)', () => {
   it('offers the six starter templates in spec order, labelled', () => {
-    expect(templateChoices(t).map((c) => c.id)).toEqual(['minimal', 'focus', 'exam-prep', 'reading', 'gamer', 'planner'])
+    expect(templateChoices(t).map((c) => c.id)).toEqual([
+      'minimal',
+      'focus',
+      'exam-prep',
+      'reading',
+      'gamer',
+      'planner',
+    ])
     expect(templateChoices(t)[1]!.label).toBe('Focus')
     expect(createTranslator('ar').t('designer.layout.template.focus')).toBe('تركيز')
   })
 
+  it('pluralizes the widget count in both languages', () => {
+    const en = createTranslator('en').t
+    const ar = createTranslator('ar').t
+    expect(en('designer.layout.switcher.items', { n: 1 })).toBe('1 widget')
+    expect(en('designer.layout.switcher.items', { n: 3 })).toBe('3 widgets')
+    expect(ar('designer.layout.switcher.items', { n: 0 })).toBe('لا عناصر')
+    expect(ar('designer.layout.switcher.items', { n: 1 })).toBe('عنصر واحد')
+    expect(ar('designer.layout.switcher.items', { n: 2 })).toBe('عنصران')
+    expect(ar('designer.layout.switcher.items', { n: 5 })).toBe('5 عناصر')
+    expect(ar('designer.layout.switcher.items', { n: 11 })).toBe('11 عنصرًا')
+  })
+
   it('lists saved dashboards in switcher order and names the unnamed ones', () => {
-    const choices = layoutChoices([row('b', 'Exam week', 2), row('a', 'Morning', 1), row('c', '   ', 3)], t)
+    const choices = layoutChoices(
+      [row('b', 'Exam week', 2), row('a', 'Morning', 1), row('c', '   ', 3)],
+      t,
+    )
     expect(choices.map((c) => c.label)).toEqual(['Morning', 'Exam week', 'Untitled dashboard'])
   })
 
@@ -65,10 +87,12 @@ describe('dashboard layout copy (EN and AR)', () => {
   const used = new Set<string>()
   for (const file of sources) {
     const src = readFileSync(join(WEB, file), 'utf8')
-    for (const match of src.matchAll(/['"`](designer\.layout\.[A-Za-z0-9_.]+)['"`]/g)) used.add(match[1]!)
+    for (const match of src.matchAll(/['"`](designer\.layout\.[A-Za-z0-9_.]+)['"`]/g))
+      used.add(match[1]!)
   }
   // Template labels are resolved from the template id, so they appear as a prefix rather than a literal.
-  for (const id of ['minimal', 'focus', 'exam-prep', 'reading', 'gamer', 'planner']) used.add(`designer.layout.template.${id}`)
+  for (const id of ['minimal', 'focus', 'exam-prep', 'reading', 'gamer', 'planner'])
+    used.add(`designer.layout.template.${id}`)
 
   it('finds the keys the layout components use', () => {
     expect(used.size).toBeGreaterThan(40)
