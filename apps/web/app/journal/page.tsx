@@ -1,10 +1,11 @@
 'use client'
 
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bot, Calendar, PenLine, Sparkles } from 'lucide-react'
 import { dayKey } from '@learning-hub/core/src/streaks'
+import { journalRollover } from '@learning-hub/core/src/journal'
 import { useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend } from '@/lib/transport'
 import { PageHeader } from '@/ui'
@@ -41,6 +42,22 @@ interface WeekResponse {
   weekEnd: string
 }
 
+/** One stored answer to a weekly reflection prompt (JRA-602). */
+interface Reflection {
+  id: number
+  weekStart: string
+  promptIndex: number
+  promptText: string
+  answer: string
+  updatedAt: string
+}
+
+interface ReflectionsResponse {
+  weekStart: string
+  prompts: string[]
+  reflections: Reflection[]
+}
+
 const MOODS = ['😞', '🙁', '😐', '🙂', '😄'] as const
 
 function mondayOf(d: Date, tzOffsetMinutes = 0): string {
@@ -72,9 +89,29 @@ function JournalPageInner() {
   const manual = aiStatus?.configured === false
   // same offset the API expects: new Date().getTimezoneOffset() (negative east of UTC)
   const tz = new Date().getTimezoneOffset()
-  const today = dayKey(new Date(), tz)
-  const weekStart = mondayOf(new Date(), tz)
 
+  // The clock is state, not a value read during render (JRA-801): a page left open across
+  // local midnight has to notice the day moved on, and a render-time read only notices when
+  // something else happens to re-render.
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const tick = () => setNow(new Date())
+    const id = setInterval(tick, 30_000)
+    window.addEventListener('focus', tick)
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      clearInterval(id)
+      window.removeEventListener('focus', tick)
+      document.removeEventListener('visibilitychange', tick)
+    }
+  }, [])
+  const today = dayKey(now, tz)
+  const weekStart = mondayOf(now, tz)
+
+  // The day the form belongs to. It starts as today and only moves when the learner says so
+  // or when the form is empty, so text written before midnight is never posted to the new date.
+  const [formDate, setFormDate] = useState(today)
+  const [dirty, setDirty] = useState(false)
   const [mood, setMood] = useState<number | null>(null)
   const [smallWins, setSmallWins] = useState('')
   const [gratitude, setGratitude] = useState('')
@@ -84,6 +121,7 @@ function JournalPageInner() {
   const [aiResult, setAiResult] = useState<{ ok: boolean; text: string } | null>(null)
   const searchParams = useSearchParams()
   const [viewMode, setViewMode] = useState<ViewMode>(() => viewFromTab(searchParams.get('tab')))
+  const smallWinsRef = useRef<HTMLTextAreaElement | null>(null)
 
   const entryQ = useQuery({
     queryKey: ['journal', 'range', weekStart, today],
@@ -97,40 +135,84 @@ function JournalPageInner() {
     queryFn: () =>
       apiGet<WeekResponse>(`/api/journal/weekly?weekStart=${weekStart}&tzOffset=${tz}`),
   })
+  const reflections = useQuery({
+    queryKey: ['journal', 'reflections', weekStart],
+    queryFn: () => apiGet<ReflectionsResponse>(`/api/journal/reflections?weekStart=${weekStart}`),
+  })
 
-  const existingToday = entryQ.data?.entries.find((e) => e.date === today)
+  const entryForFormDate = entryQ.data?.entries.find((e) => e.date === formDate)
 
-  // prefill from the stored entry once loaded (only while the form is untouched)
-  const untouched = mood == null && smallWins === '' && gratitude === '' && worryDump === ''
+  const clearForm = useCallback(() => {
+    setMood(null)
+    setSmallWins('')
+    setGratitude('')
+    setWorryDump('')
+    setDirty(false)
+    setAiResult(null)
+  }, [])
+
+  // Prefill the stored entry of the day the form belongs to, while it holds nothing of its own.
   useEffect(() => {
-    if (!existingToday || !untouched) return
-    setMood(existingToday.mood)
-    setSmallWins(existingToday.smallWins ?? '')
-    setGratitude(existingToday.gratitude ?? '')
-    setWorryDump(existingToday.worryDump ?? '')
-  }, [existingToday, untouched])
+    if (dirty || !entryQ.data) return
+    const stored = entryQ.data.entries.find((e) => e.date === formDate)
+    setMood(stored?.mood ?? null)
+    setSmallWins(stored?.smallWins ?? '')
+    setGratitude(stored?.gratitude ?? '')
+    setWorryDump(stored?.worryDump ?? '')
+  }, [dirty, entryQ.data, formDate])
+
+  const rollover = journalRollover({ formDate, today, dirty })
+
+  // The day moved on while nothing was typed: the form belongs to the new day again.
+  useEffect(() => {
+    if (rollover !== 'reload') return
+    setFormDate(today)
+    clearForm()
+  }, [rollover, today, clearForm])
+
+  // A link that says "log a small win" opens the daily tab with that box focused (JRA-803).
+  useEffect(() => {
+    if (searchParams.get('focus') !== 'smallWins') return
+    if (viewMode !== 'daily') setViewMode('daily')
+    const id = setTimeout(() => smallWinsRef.current?.focus(), 50)
+    return () => clearTimeout(id)
+  }, [searchParams, viewMode])
 
   const save = useMutation({
-    mutationFn: () =>
+    // Always the form's own day: a save after midnight updates the evening it was written on
+    // instead of silently creating the next day's entry (JRA-801).
+    mutationFn: (date: string) =>
       apiSend<{ created: boolean; xpAwarded: number }>('/api/journal', 'POST', {
-        date: today,
+        date,
         mood,
         smallWins,
         gratitude,
         worryDump,
         tzOffset: tz,
       }),
-    onSuccess: (res) => {
+    onSuccess: (res, date) => {
       setSaveFailed(false)
       setSavedMsg(res.created ? `Saved · +${res.xpAwarded} XP` : 'Updated')
       setTimeout(() => setSavedMsg(null), 3000)
+      setDirty(false)
       void qc.invalidateQueries({ queryKey: ['journal'] })
+      // Saving the evening's text for yesterday leaves the form free for the new day.
+      if (date !== today) {
+        setFormDate(today)
+        clearForm()
+      }
     },
     onError: (err) => {
       setSaveFailed(true)
       setSavedMsg(err instanceof Error && err.message ? err.message : 'Could not save. Try again.')
-      setTimeout(() => setSavedMsg(null), 3000)
+      setTimeout(() => setSavedMsg(null), 5000)
     },
+  })
+
+  const saveAnswer = useMutation({
+    mutationFn: (input: { promptIndex: number; promptText: string; answer: string }) =>
+      apiSend('/api/journal/reflections', 'PUT', { weekStart, ...input }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['journal', 'reflections'] }),
   })
 
   const aiCoach = useMutation({
@@ -140,7 +222,7 @@ function JournalPageInner() {
       apiSend<{ ok: boolean; insight?: string; mode?: string; error?: string; hint?: string }>(
         '/api/journal/ai',
         'POST',
-        { date: today, tzOffset: tz },
+        { date: formDate, tzOffset: tz },
       ),
     onSuccess: (res) => {
       if (res.ok && res.insight)
@@ -162,11 +244,17 @@ function JournalPageInner() {
   })
 
   // prefill from existing entry once loaded
-  const shownMood = mood ?? existingToday?.mood ?? null
+  const shownMood = mood ?? entryForFormDate?.mood ?? null
 
   // GSAP reveal (per-page motion mandate): the view switcher's buttons rise in
   // on scroll — motionOK-gated; SSR/tests keep the static content.
   const switcherRef = useGsapReveal<HTMLDivElement>()
+
+  const answersByPrompt = useMemo(() => {
+    const map = new Map<number, Reflection>()
+    for (const r of reflections.data?.reflections ?? []) map.set(r.promptIndex, r)
+    return map
+  }, [reflections.data])
 
   return (
     <ClayIn as="div" className="space-y-5">
@@ -248,7 +336,7 @@ function JournalPageInner() {
             const updated = smallWins ? `${smallWins}\n\n${text}` : text
             setSmallWins(updated)
             await apiSend('/api/journal', 'POST', {
-              date: today,
+              date: formDate,
               mood,
               smallWins: updated,
               gratitude,
@@ -269,10 +357,10 @@ function JournalPageInner() {
           }}
         />
       ) : viewMode === 'daily' ? (
-        /* today's entry */
+        /* the day's entry */
         <div className="panel space-y-3">
           <div className="flex items-center justify-between">
-            <p className="label">{today}</p>
+            <p className="label">{formDate}</p>
             {savedMsg && (
               <span
                 role={saveFailed ? 'alert' : 'status'}
@@ -283,6 +371,48 @@ function JournalPageInner() {
             )}
           </div>
 
+          {rollover === 'ask' && (
+            <div
+              role="alert"
+              className="space-y-2 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-sm text-status-warning-text"
+            >
+              <p>
+                The date changed to {today} while this entry was open. This text was written for{' '}
+                {formDate}.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className="btn-ghost text-xs"
+                  onClick={() => save.mutate(formDate)}
+                  disabled={save.isPending}
+                >
+                  Save it to {formDate}
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost text-xs"
+                  onClick={() => {
+                    setFormDate(today)
+                    setDirty(false)
+                  }}
+                >
+                  Keep it and move to {today}
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost text-xs"
+                  onClick={() => {
+                    setFormDate(today)
+                    clearForm()
+                  }}
+                >
+                  Discard it
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="flex items-center gap-2">
             {MOODS.map((emoji, i) => (
               <button
@@ -292,7 +422,10 @@ function JournalPageInner() {
                     ? 'bg-indigo-600/30 ring-2 ring-indigo-400'
                     : 'hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'
                 }`}
-                onClick={() => setMood(i + 1)}
+                onClick={() => {
+                  setMood(i + 1)
+                  setDirty(true)
+                }}
                 aria-label={`mood ${i + 1}`}
               >
                 {emoji}
@@ -301,22 +434,33 @@ function JournalPageInner() {
           </div>
 
           <textarea
+            id="small-wins"
+            ref={smallWinsRef}
             className="input min-h-20"
             placeholder="Small wins — even tiny ones, especially tiny ones"
             value={smallWins}
-            onChange={(e) => setSmallWins(e.target.value)}
+            onChange={(e) => {
+              setSmallWins(e.target.value)
+              setDirty(true)
+            }}
           />
           <textarea
             className="input min-h-16"
             placeholder="Gratitude — one specific thing"
             value={gratitude}
-            onChange={(e) => setGratitude(e.target.value)}
+            onChange={(e) => {
+              setGratitude(e.target.value)
+              setDirty(true)
+            }}
           />
           <textarea
             className="input min-h-16"
             placeholder="Worry dump — exam expressive writing empties working memory"
             value={worryDump}
-            onChange={(e) => setWorryDump(e.target.value)}
+            onChange={(e) => {
+              setWorryDump(e.target.value)
+              setDirty(true)
+            }}
           />
 
           <div className="flex items-center justify-between">
@@ -328,7 +472,7 @@ function JournalPageInner() {
               <Bot className="h-4 w-4" />{' '}
               {manual ? 'Weekly reflection (offline)' : 'AI coach reflection'}
             </button>
-            <button className="btn" onClick={() => save.mutate()} disabled={save.isPending}>
+            <button className="btn" onClick={() => save.mutate(formDate)} disabled={save.isPending}>
               Save entry
             </button>
           </div>
@@ -379,17 +523,39 @@ function JournalPageInner() {
                 },
               ]}
             />
-            <ul className="space-y-1.5">
-              {/* static server-derived prompt list for the week — never mutated, index keys are safe */}
-              {weekly.data?.prompts.map((p, i) => (
-                <li
-                  key={i}
-                  className="rounded-lg bg-neutral-100 px-3 py-2 text-sm text-neutral-600 dark:bg-(--hub-sunken) dark:text-secondary"
-                >
-                  {p}
-                </li>
-              ))}
+            <ul className="space-y-2">
+              {/* One answerable prompt per row: the answer is stored against this week and this
+                  prompt, so it never mixes into the day's other writing (JRA-602). */}
+              {(weekly.data?.prompts ?? []).map((p, i) => {
+                const stored = answersByPrompt.get(i)
+                return (
+                  <li key={`${weekly.data?.weekStart ?? weekStart}:${i}`} className="space-y-1.5">
+                    <p
+                      dir="auto"
+                      className="rounded-lg bg-neutral-100 px-3 py-2 text-sm text-neutral-600 dark:bg-(--hub-sunken) dark:text-secondary"
+                    >
+                      {p}
+                    </p>
+                    <textarea
+                      dir="auto"
+                      className="input min-h-16 text-sm"
+                      placeholder="Your answer — leave it empty to skip this prompt"
+                      defaultValue={stored?.answer ?? ''}
+                      onBlur={(e) => {
+                        const answer = e.target.value
+                        if (answer === (stored?.answer ?? '')) return
+                        saveAnswer.mutate({ promptIndex: i, promptText: p, answer })
+                      }}
+                    />
+                  </li>
+                )
+              })}
             </ul>
+            {saveAnswer.isError && (
+              <p role="alert" className="text-xs text-status-warning-text">
+                Could not save that answer. It stays in the box — try again.
+              </p>
+            )}
           </div>
         </>
       )}
