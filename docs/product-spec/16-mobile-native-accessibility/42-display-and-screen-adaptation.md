@@ -51,7 +51,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] One column switch.
 - **Test plan:** manual.
 - **Sources:** platform text scaling (unverified, not fetched).
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the arithmetic is now owned by `packages/core/src/display/dynamic-type.ts` (verified by running, 5 cases in `packages/core/tests/dynamic-type.test.ts`): `clampTextScale` honours up to `MAX_TEXT_SCALE` (2) and never below one, `scaledPx` and `iconSize` scale to whole pixels so icons grow with the text beside them, `needsSingleColumn` switches the layout at `SINGLE_COLUMN_SCALE` (1.6) or below `SINGLE_COLUMN_WIDTH_PX` (420), and `revealsFullTextOnFocus` is true for a truncated line. Still open: the screens use their own pixel sizes, so nothing scales through this yet, and the ten screen largest size check is manual.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DSP-003 Display zoom and density
