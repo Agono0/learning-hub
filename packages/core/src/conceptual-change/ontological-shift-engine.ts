@@ -305,6 +305,10 @@ export function generateFSRSConceptualShiftCards(
   scenario.attributeContrasts.forEach((pair, idx) => {
     const directMeta = CANONICAL_ATTRIBUTE_CATALOG[pair.directAttribute]
     const emergentMeta = CANONICAL_ATTRIBUTE_CATALOG[pair.emergentAttribute]
+    // A scenario with no recorded anomaly used to print the word "undefined" into the card answer.
+    const refutation =
+      scenario.refutationalAnomalies[0] ??
+      'No refutational anomaly is recorded for this scenario yet.'
 
     cards.push({
       id: `${scenario.id}_shift_card_${idx + 1}`,
@@ -312,7 +316,7 @@ export function generateFSRSConceptualShiftCards(
       attributeDimension: pair.dimension,
       prompt: `[${scenario.title}] In terms of ${pair.dimension.toUpperCase()}, why is this phenomenon NOT a "${directMeta.label}"?`,
       naiveTrap: `Naive Intuition (${directMeta.label}): ${pair.directDescription}`,
-      answer: `Ontological Category Shift:\nThis is an EMERGENT PROCESS characterized by "${emergentMeta.label}".\n\nMechanism:\n${pair.emergentDescription}\n\nRefutation of Direct Model:\n${scenario.refutationalAnomalies[0]}`,
+      answer: `Ontological Category Shift:\nThis is an EMERGENT PROCESS characterized by "${emergentMeta.label}".\n\nMechanism:\n${pair.emergentDescription}\n\nRefutation of Direct Model:\n${refutation}`,
       ontologicalShiftRule: `Chi Ontological Contrast: Shift from [Direct: ${directMeta.label}] to [Emergent: ${emergentMeta.label}].`,
       posnerMechanism: `Posner Accommodation: Resolves dissatisfaction with ${scenario.dominantPPrim} through decentralized emergence.`,
     })
