@@ -19,6 +19,7 @@ import { createHabit, updateHabit } from '../src/repos/habits'
 import { createNote, updateNote } from '../src/repos/notes'
 import { createRoutine, updateRoutine } from '../src/repos/focus-extras'
 import { createCanvas, updateCanvas } from '../src/repos/canvas'
+import { createSource, updateSource } from '../src/repos/reading'
 import { computeRecordNaturalKey } from '../src/sync'
 
 function freshDb(): LearningHubDB {
@@ -84,6 +85,15 @@ const EDITABLE_KEY_TABLES: {
       const row = createCanvas({ title: 'Original board' } as never, { db })
       const oldKey = storedKey(db, 'canvases', row.id)
       updateCanvas(row.id, { title: 'Renamed board' }, { db })
+      return { oldKey }
+    },
+  },
+  {
+    table: 'sources',
+    edit: (db) => {
+      const row = createSource({ title: 'Original source', content: 'Body' }, { db })
+      const oldKey = storedKey(db, 'sources', row.id)
+      updateSource(row.id, { title: 'Renamed source' }, { db })
       return { oldKey }
     },
   },
