@@ -350,6 +350,8 @@ export interface HistoryVersion {
   title: string
   bytes: number
   authorId: string
+  /** False when this row is damaged, so the list can say so before the user clicks (HIS-021 rule 9). */
+  restorable: boolean
 }
 
 export interface ReadVersion {
@@ -432,6 +434,12 @@ export function listStoredPageHistory(
     .all()
   // One extra row tells the list whether a Load more action is worth showing.
   const page = limit > 0 ? rows.slice(0, limit) : rows
+  // Decoding once tells every row whether its own snapshot still reads; a damaged row is listed
+  // but cannot be restored or exported, and the panel says so before the click. Deltas only read
+  // in version order, and this query is newest first, so the pass runs oldest first.
+  const oldestFirst = [...rows].sort((a, b) => a.version - b.version)
+  const states = loadStates(oldestFirst)
+  const readable = new Map(oldestFirst.map((r, i) => [r.version, states[i] != null]))
   return {
     hasMore: limit > 0 ? rows.length > limit : false,
     versions: page.map((r) => {
@@ -451,6 +459,7 @@ export function listStoredPageHistory(
         title,
         bytes: r.bytes,
         authorId: r.authorId,
+        restorable: readable.get(r.version) === true,
       }
     }),
   }
