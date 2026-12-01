@@ -3833,7 +3833,7 @@ export const databaseViews = table(
       .references(() => databases.id),
     name: text('name').notNull(),
     layout: text('layout')
-      .$type<'table' | 'board' | 'calendar' | 'timeline' | 'chart' | 'list'>()
+      .$type<import('@learning-hub/core/databases/index').ViewLayout>()
       .notNull(),
     config: text('config', { mode: 'json' })
       .$type<import('@learning-hub/core/databases/index').ViewConfig>()
