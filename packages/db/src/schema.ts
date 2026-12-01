@@ -8605,3 +8605,25 @@ export const collabOps = table(
   ],
 )
 export type CollabOpRow = typeof collabOps.$inferSelect
+
+/**
+ * Weakness snapshots (migration 334, spec 46.06 MTC-605). One row per owner per calendar day with the
+ * counts the weakness page derives, so a trend can be read back. `owner_id` is the verified principal's
+ * actor id, set by the route and never read from a request body; a second snapshot on the same day
+ * replaces the first (`weakness_snapshots_owner_day_idx`).
+ */
+export const weaknessSnapshots = table(
+  'weakness_snapshots',
+  {
+    id: text('id').primaryKey(),
+    ownerId: text('owner_id').notNull(),
+    day: text('day').notNull(),
+    takenAt: text('taken_at').notNull(),
+    totalCards: integer('total_cards').notNull(),
+    leechCount: integer('leech_count').notNull(),
+    overconfidentCards: integer('overconfident_cards').notNull(),
+    leechThreshold: integer('leech_threshold').notNull(),
+  },
+  (t) => [uniqueIndex('weakness_snapshots_owner_day_idx').on(t.ownerId, t.day)],
+)
+export type WeaknessSnapshotRow = typeof weaknessSnapshots.$inferSelect
