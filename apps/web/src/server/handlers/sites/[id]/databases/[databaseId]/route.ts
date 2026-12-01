@@ -7,7 +7,7 @@ import { sitesRepo } from '@learning-hub/db'
 import { SITE_DATABASE_LIMITS } from '@learning-hub/core/sites'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../../guard'
+import { assertSiteWorkspace, guardSiteError, notFound } from '../../../guard'
 import { emitSiteEvent } from '../../../events'
 
 const patchSchema = z.object({

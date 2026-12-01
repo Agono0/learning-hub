@@ -11,7 +11,10 @@ import { siteCsp, siteMeta } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
 import { notFound, publicSiteIdParam } from '../../sites/guard'
 
-function publicHeaders(indexable: boolean, embedDomains: readonly string[]): Record<string, string> {
+function publicHeaders(
+  indexable: boolean,
+  embedDomains: readonly string[],
+): Record<string, string> {
   return {
     'referrer-policy': 'no-referrer',
     // SIT-004 rule 6: script from the site's own origin only, so a pasted block cannot phone
@@ -40,5 +43,8 @@ export const GET = withRoute(async (req: Request) => {
     canonicalUrl: canonical,
     imageUrl: null,
   })
-  return Response.json({ site, meta }, { headers: publicHeaders(site.indexable, site.embedDomains) })
+  return Response.json(
+    { site, meta },
+    { headers: publicHeaders(site.indexable, site.embedDomains) },
+  )
 })

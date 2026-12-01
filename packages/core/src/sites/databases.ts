@@ -111,7 +111,10 @@ export function assertPublishableDatabase(state: DatabaseState, config: SiteData
     throw new SiteError('invalid', 'A ticked column is not part of this database')
   const maxRows = config.maxRows ?? SITE_DATABASE_LIMITS.maxRows
   if (!Number.isSafeInteger(maxRows) || maxRows < 1 || maxRows > SITE_DATABASE_LIMITS.maxRows)
-    throw new SiteError('invalid', `A published view serves at most ${SITE_DATABASE_LIMITS.maxRows} rows`)
+    throw new SiteError(
+      'invalid',
+      `A published view serves at most ${SITE_DATABASE_LIMITS.maxRows} rows`,
+    )
 }
 
 /** Warnings the publish sheet lists. A missing view or column is listed, never silently fixed. */
@@ -197,7 +200,9 @@ export function buildPublishedTable(
   const formulas = computeFormulaTable(state, window, { now: opts.now, locale })
   const body = window.map((row) =>
     columns.map((p) =>
-      p.type === 'formula' ? formulaCellText(formulas.get(row.id)?.[p.id]) : cellText(row, p, locale),
+      p.type === 'formula'
+        ? formulaCellText(formulas.get(row.id)?.[p.id])
+        : cellText(row, p, locale),
     ),
   )
   return {
