@@ -8,7 +8,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-invites-api-')), 'invites.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -38,20 +38,29 @@ beforeAll(async () => {
     extend: await import('@/server/handlers/workspaces/invites/extend/route'),
     link: await import('@/server/handlers/invites/[token]/route'),
   }
+  // main's member-actor link (migration 431) ties a member row to an actor, and the
+  // invites route now asserts that claim, so the workspace is created BY the paired
+  // owner whose session the requests carry.
   const created = db.createWorkspace({
     name: 'Team',
     slug: `inv-${Math.random().toString(36).slice(2, 8)}`,
-    creatorId: 'owner-1',
+    creatorId: ownerActorId(),
     creatorEmail: 'owner@team.com',
     creatorLanguage: 'en',
   })
   workspaceId = created.workspaceId
-  ownerId = db
+  const ownerRow = db
     .getDb()
-    .select({ id: db.workspaceMembers.id, workspaceId: db.workspaceMembers.workspaceId })
+    .select()
     .from(db.workspaceMembers)
     .all()
-    .find((m) => m.workspaceId === workspaceId)!.id
+    .find((m) => m.workspaceId === workspaceId)!
+  ownerId = ownerRow.id
+  // main's migration 431 links a member row to an actor and the invites route asserts
+  // that claim, so the row is linked to the paired owner the requests carry.
+  if (ownerRow.actorId === null) {
+    db.getDb().update(db.workspaceMembers).set({ actorId: ownerActorId() }).run()
+  }
 })
 
 describe('workspace invite routes', () => {
