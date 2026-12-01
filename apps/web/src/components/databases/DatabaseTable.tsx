@@ -6,13 +6,17 @@ import {
   presentationWindow,
   presentationColumns,
   cellText,
+  cellValue,
   computeFormulaTable,
+  computeRollupTable,
   formulaCellText,
   gridCopyTsv,
   groupedGridRows,
   groupId,
   groupCellValue,
+  localLookup,
   isBoardDropTarget,
+  relationLabels,
   type DatabaseProperty,
   type DatabaseRow,
   type DatabaseState,
@@ -32,6 +36,14 @@ import type { GridAnchor } from '@/lib/database-grid-ui'
 
 function formulaTitle(cell: FormulaCell | undefined): string | undefined {
   return cell && !cell.ok ? cell.error.message : undefined
+}
+
+/** Rollup values are read-only numbers, dates or lists; nothing to edit in the cell (DBS-150). */
+function rollupText(value: CellValue | undefined): string {
+  if (value === null || value === undefined) return ''
+  if (Array.isArray(value)) return value.join(', ')
+  if (typeof value === 'object') return ''
+  return String(value)
 }
 
 /** A checkbox or a select is its own control; text, number and date cells open an editor on use. */
@@ -86,6 +98,15 @@ export function DatabaseTable({
   const formulaTable = useMemo(
     () => computeFormulaTable(database, result.rows, { locale: 'en' }),
     [database, result.rows],
+  )
+  // Rollups aggregate the related rows of the visible window (DBS-150).
+  const rollupTable = useMemo(
+    () => computeRollupTable(database, result.rows, localLookup(database)),
+    [database, result.rows],
+  )
+  const rowTitles = useMemo(
+    () => new Map(database.rows.map((r) => [r.id, r.title || r.id])),
+    [database.rows],
   )
   // DBS-228: the focused cell is where a range paste starts and a fill copies from.
   const [anchor, setAnchor] = useState<GridAnchor | null>(null)
@@ -338,8 +359,18 @@ export function DatabaseTable({
                   {formulaCellText(formulaTable.get(row.id)?.[p.id])}
                 </span>
               )}
+              {p.type === 'rollup' && (
+                <span
+                  data-rollup-cell={`${row.id}:${p.id}`}
+                  dir="auto"
+                  className="block min-h-6 w-full break-words py-1"
+                >
+                  {rollupText(rollupTable.values.get(`${row.id}:${p.id}`))}
+                </span>
+              )}
               {p.type !== 'title' &&
                 p.type !== 'formula' &&
+                p.type !== 'rollup' &&
                 (inlineControl(p) ? (
                   <DatabaseCellEditor
                     key={`${row.updatedAt}:${p.id}`}
@@ -371,7 +402,11 @@ export function DatabaseTable({
                     })}
                     onClick={() => setEditing({ rowId: row.id, propertyId: p.id })}
                   >
-                    {cellText(row, p, locale, fmt.numerals, cellDate)}
+                    {p.type === 'relation'
+                      ? relationLabels(cellValue(row, p), rowTitles)
+                          .map((ref) => ref.label || t('database.views.relationMissing'))
+                          .join(', ')
+                      : cellText(row, p, locale, fmt.numerals, cellDate)}
                   </button>
                 ))}
             </div>

@@ -6,8 +6,10 @@
 import { completionOf, learnerResult } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
+import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const raw = url.searchParams.get('submissionId')
   if (raw === null) return Response.json({ ok: false, error: 'pass submissionId' }, { status: 400 })

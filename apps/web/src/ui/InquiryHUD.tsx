@@ -181,7 +181,7 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
             </span>
           </div>
         </div>
-        <ProgressBar value={metrics.sddsSearchEfficiencyRatio * 100} className="h-2" />
+        <ProgressBar value={metrics.sddsSearchEfficiencyRatio} className="h-2" />
       </div>
 
       {/* Qualitative Diagnostic & Pedagogical Advice */}

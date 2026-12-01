@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs'
 import http from 'node:http'
+import path from 'node:path'
 import { expect, test } from '@playwright/test'
 
 /**
@@ -38,10 +40,36 @@ function send(opts: {
 
 const json = { 'Content-Type': 'application/json' }
 
+// focus routes now require the paired owner principal; the smoke server pairs one and writes
+// its storageState next to the DB clone before booting, so reuse that session cookie here.
+const ownerCookie = ((): string | null => {
+  try {
+    const statePath = path.join(
+      __dirname,
+      '..',
+      '..',
+      '..',
+      '..',
+      'data',
+      'test-dbs',
+      `ui-owner-${PORT}.json`,
+    )
+    const state = JSON.parse(readFileSync(statePath, 'utf8')) as {
+      cookies: { name: string; value: string }[]
+    }
+    const c = state.cookies.find((cookie) => cookie.name === 'lh_session')
+    return c ? `lh_session=${c.value}` : null
+  } catch {
+    return null
+  }
+})()
+const auth: Record<string, string> = ownerCookie ? { Cookie: ownerCookie } : {}
+
 test('allowed Host serves /api normally', async () => {
-  expect((await send({ path: '/api/focus/max' })).status).toBe(200)
+  expect((await send({ path: '/api/focus/max', headers: { ...auth } })).status).toBe(200)
   expect(
-    (await send({ path: '/api/focus/max', headers: { Host: `127.0.0.1:${PORT}` } })).status,
+    (await send({ path: '/api/focus/max', headers: { ...auth, Host: `127.0.0.1:${PORT}` } }))
+      .status,
   ).toBe(200)
 })
 
@@ -58,7 +86,10 @@ test('a rebound or unknown Host is refused with 421', async () => {
 })
 
 test('a configured LAN/custom host is allowed', async () => {
-  const r = await send({ path: '/api/focus/max', headers: { Host: `lan-test.invalid:${PORT}` } })
+  const r = await send({
+    path: '/api/focus/max',
+    headers: { ...auth, Host: `lan-test.invalid:${PORT}` },
+  })
   expect(r.status).toBe(200)
 })
 
@@ -86,7 +117,7 @@ test('a mutating request from a foreign origin is refused with 403', async () =>
   const same = await send({
     method: 'POST',
     path: '/api/focus/bridge',
-    headers: { ...json, Origin: `http://localhost:${PORT}` },
+    headers: { ...json, ...auth, Origin: `http://localhost:${PORT}` },
     body,
   })
   expect(same.status).toBe(200)
@@ -110,7 +141,7 @@ test('the pairing-token route is refused cross-origin, including for extensions 
   }
   const same = await send({
     path: '/api/focus/bridge',
-    headers: { Origin: `http://localhost:${PORT}`, 'Sec-Fetch-Site': 'same-origin' },
+    headers: { ...auth, Origin: `http://localhost:${PORT}`, 'Sec-Fetch-Site': 'same-origin' },
   })
   expect(same.status).toBe(200)
 })

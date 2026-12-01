@@ -3,6 +3,11 @@ import React, { useEffect, useState } from 'react'
 import { pagesRequest } from '@/lib/pages-api'
 import { commandBus } from '@/lib/command-bus'
 
+/** Enter and Space open a graph node, as on any button (spec 70 OLG-005 baseline). */
+export function isGraphActivationKey(key: string): boolean {
+  return key === 'Enter' || key === ' ' || key === 'Spacebar'
+}
+
 interface OutgoingLink {
   sourceBlockId: string
   occurrence: number
@@ -253,7 +258,7 @@ export function LinksPanel({
         </div>
         {graph.nodes.length > 1 ? (
           <svg
-            role="img"
+            role="group"
             aria-label="Pages linked to this page"
             viewBox={`0 0 ${SIZE} ${SIZE}`}
             className="mt-2 w-full max-w-xs"
@@ -279,8 +284,21 @@ export function LinksPanel({
               return (
                 <g
                   key={n.id}
+                  {...(n.id === pageId
+                    ? {}
+                    : {
+                        role: 'button',
+                        tabIndex: 0,
+                        'aria-label': n.title || 'Untitled',
+                        onKeyDown: (e: React.KeyboardEvent) => {
+                          if (isGraphActivationKey(e.key)) {
+                            e.preventDefault()
+                            onOpen(n.id)
+                          }
+                        },
+                      })}
                   onClick={() => n.id !== pageId && onOpen(n.id)}
-                  className="cursor-pointer"
+                  className="cursor-pointer focus-visible:outline focus-visible:outline-2"
                 >
                   <circle
                     cx={p.x}
@@ -289,7 +307,14 @@ export function LinksPanel({
                     fill="currentColor"
                     opacity={n.id === pageId ? 1 : 0.6}
                   />
-                  <text x={p.x} y={p.y + 18} fontSize="8" textAnchor="middle" fill="currentColor">
+                  <text
+                    x={p.x}
+                    y={p.y + 18}
+                    fontSize="8"
+                    textAnchor="middle"
+                    fill="currentColor"
+                    style={{ unicodeBidi: 'plaintext' }}
+                  >
                     {n.title.length > 14 ? `${n.title.slice(0, 13)}…` : n.title}
                   </text>
                 </g>
