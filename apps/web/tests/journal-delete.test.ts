@@ -6,6 +6,7 @@ import {
   deleteOutcomeCopy,
   journalDeletePath,
   nextDeleteStage,
+  withoutDay,
   type DeletableDay,
 } from '../src/lib/journal-delete'
 
@@ -38,7 +39,9 @@ describe('journalDeletePath', () => {
 describe('deleteConfirmCopy', () => {
   it('names today as today and another day by its date', () => {
     expect(deleteConfirmCopy('2026-12-02', '2026-12-02')).toContain("Delete today's entry?")
-    expect(deleteConfirmCopy('2026-11-29', '2026-12-02')).toContain('Delete the entry for 2026-11-29?')
+    expect(deleteConfirmCopy('2026-11-29', '2026-12-02')).toContain(
+      'Delete the entry for 2026-11-29?',
+    )
   })
 
   it('says what survives, so nobody deletes believing the XP goes with it', () => {
@@ -71,18 +74,39 @@ describe('nextDeleteStage', () => {
 describe('deleteOutcomeCopy', () => {
   it('says the day is blank again', () => {
     expect(deleteOutcomeCopy('2026-12-02', '2026-12-02')).toBe('Deleted · today is blank again')
-    expect(deleteOutcomeCopy('2026-11-29', '2026-12-02')).toBe('Deleted · 2026-11-29 is blank again')
+    expect(deleteOutcomeCopy('2026-11-29', '2026-12-02')).toBe(
+      'Deleted · 2026-11-29 is blank again',
+    )
   })
 })
 
 describe('deleteFailedCopy', () => {
   it('reads a cleared day as an answer, not a failure', () => {
-    expect(deleteFailedCopy('No entry for that date.')).toBe('That day has nothing saved to delete.')
+    expect(deleteFailedCopy('No entry for that date.')).toBe(
+      'That day has nothing saved to delete.',
+    )
   })
 
   it('passes a real message through and falls back when there is none', () => {
     expect(deleteFailedCopy('Network error')).toBe('Network error')
     expect(deleteFailedCopy('   ')).toBe('Could not delete. Try again.')
     expect(deleteFailedCopy()).toBe('Could not delete. Try again.')
+  })
+})
+
+describe('withoutDay', () => {
+  const rows = [
+    { date: '2026-12-02', id: 3 },
+    { date: '2026-12-01', id: 2 },
+    { date: '2026-11-30', id: 1 },
+  ]
+
+  it('drops only the deleted day and keeps the rest in order', () => {
+    expect(withoutDay(rows, '2026-12-01').map((r) => r.date)).toEqual(['2026-12-02', '2026-11-30'])
+  })
+
+  it('leaves a list that never held the day alone', () => {
+    expect(withoutDay(rows, '2026-11-01')).toHaveLength(3)
+    expect(withoutDay([], '2026-12-02')).toEqual([])
   })
 })
