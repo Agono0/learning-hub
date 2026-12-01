@@ -11,6 +11,9 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+const authed = (url: string, init?: RequestInit) =>
+  new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init?.headers ?? {}) } })
 
 // single test file → single module registry; the db module reads this at import time
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-goals-ifthen-')), 'goals.db')
@@ -25,7 +28,7 @@ type Modules = {
 let M: Modules
 
 function post(url: string, body: unknown): Request {
-  return new Request(`http://localhost${url}`, {
+  return authed(`http://localhost${url}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
@@ -33,7 +36,7 @@ function post(url: string, body: unknown): Request {
 }
 
 function patch(url: string, body: unknown): Request {
-  return new Request(`http://localhost${url}`, {
+  return authed(`http://localhost${url}`, {
     method: 'PATCH',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),

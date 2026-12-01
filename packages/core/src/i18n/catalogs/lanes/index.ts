@@ -12,6 +12,7 @@ import * as l3m from './l3-design-marketplace'
 import * as l3l from './l3-page-designer-layout'
 import * as l4 from './l4-sync-collab'
 import * as l5 from './l5-security-vault'
+import * as l5o from './l5-owner-auth'
 import * as l6 from './l6-learning-capture'
 import * as l7 from './l7-forms-export'
 import * as l8 from './l8-platform-a11y'
@@ -30,6 +31,7 @@ export const LANE_FILES = {
   'l3-page-designer-layout': l3l,
   'l4-sync-collab': l4,
   'l5-security-vault': l5,
+  'l5-owner-auth': l5o,
   'l6-learning-capture': l6,
   'l7-forms-export': l7,
   'l8-platform-a11y': l8,
