@@ -27,7 +27,6 @@ import * as l13 from './l13-a2-databases'
 import * as a3 from './a3-pages-workspace'
 import * as l8d from './l8d-platform'
 import * as a15 from './a15-settings-a11y'
-import * as a16w from './a16-watched-folders'
 import * as a15t from './a15-route-titles'
 import * as a6 from './a6-ambient-blocklist'
 import * as l11bg from './l11b-daily-goal'
@@ -37,6 +36,7 @@ import * as l11bp from './l11b-deck-pause'
 import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
 import * as l11br from './l11b-card-replace'
+import * as a16captureaccessibi from './a16-capture-accessibility'
 import * as a16captureclipper from './a16-capture-clipper'
 import * as a16captureocr from './a16-capture-ocr'
 import * as a16capturequick from './a16-capture-quick'
@@ -45,6 +45,9 @@ import * as a16capturerouting from './a16-capture-routing'
 import * as a16capturesettings from './a16-capture-settings'
 import * as a16captureshare from './a16-capture-share'
 import * as a16capturetemplates from './a16-capture-templates'
+import * as a16conversionfideli from './a16-conversion-fidelity'
+import * as a16siteaccess from './a16-site-access'
+import * as a16watchedfolders from './a16-watched-folders'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -70,7 +73,6 @@ export const LANE_FILES = {
   'a3-pages-workspace': a3,
   'l8d-platform': l8d,
   'a15-settings-a11y': a15,
-  'a16-watched-folders': a16w,
   'a15-route-titles': a15t,
   'a6-ambient-blocklist': a6,
   'l11b-card-replace': l11br,
@@ -80,6 +82,7 @@ export const LANE_FILES = {
   'l11b-deck-pause': l11bp,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'a16-capture-accessibility': a16captureaccessibi,
   'a16-capture-clipper': a16captureclipper,
   'a16-capture-ocr': a16captureocr,
   'a16-capture-quick': a16capturequick,
@@ -88,6 +91,9 @@ export const LANE_FILES = {
   'a16-capture-settings': a16capturesettings,
   'a16-capture-share': a16captureshare,
   'a16-capture-templates': a16capturetemplates,
+  'a16-conversion-fidelity': a16conversionfideli,
+  'a16-site-access': a16siteaccess,
+  'a16-watched-folders': a16watchedfolders,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
