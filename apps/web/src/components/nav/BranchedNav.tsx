@@ -152,7 +152,7 @@ function BranchGroup({
       <div className="relative" style={{ height }}>
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 [html[dir='rtl']_&]:-scale-x-100"
+          className="pointer-events-none absolute inset-y-0 start-0 w-7 rtl:-scale-x-100"
         >
           <svg width={INDENT} height={height} className="overflow-visible" aria-hidden="true">
             <path
@@ -301,7 +301,7 @@ export function BranchedNav({
       <span
         ref={marker}
         aria-hidden="true"
-        className="absolute start-0 z-[1] w-0.5 rounded-[1px] opacity-0 [html[dir='rtl']_&]:end-0 [html[dir='rtl']_&]:start-auto"
+        className="absolute start-0 z-[1] w-0.5 rounded-[1px] opacity-0"
         style={{
           height: MARK_H,
           background: 'var(--ac-mid)',
