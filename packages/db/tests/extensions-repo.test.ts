@@ -44,8 +44,8 @@ beforeAll(async () => {
       dueAt: now + 2 * DAY,
       pointsMax: 100,
       state: 'published',
-      createdAt: '',
-      updatedAt: '',
+      createdAt: 0,
+      updatedAt: 0,
     })
     .returning({ id: schema.assignments.id })
     .all()[0]!.id
