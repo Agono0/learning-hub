@@ -1127,3 +1127,9 @@ add('curriculum/pace', curriculumPace)
 // L6: per study day focus and review totals in the learner zone (spec 19.4).
 import * as studyDays from '../server/handlers/study-days/route'
 add('study-days', studyDays)
+
+// L4: nearby pairing and trusted devices (spec 26-local-sync DISC-031..035).
+import * as nearbyPairingRoute from '../server/handlers/nearby/pairing/route'
+import * as nearbyPeersRoute from '../server/handlers/nearby/peers/route'
+add('nearby/pairing', nearbyPairingRoute)
+add('nearby/peers', nearbyPeersRoute)
