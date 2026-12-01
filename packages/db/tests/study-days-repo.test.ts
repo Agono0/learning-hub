@@ -25,7 +25,10 @@ const rowFor = (day: string) => studyDaysRepo.listStudyDays(day, { db }).find((r
 it('186 is registered once, in order, after the existing ids', () => {
   expect(() => assertMigrationOrder(MIGRATIONS)).not.toThrow()
   expect(MIGRATIONS.filter((m) => m.id === 186)).toHaveLength(1)
-  expect(MIGRATIONS[MIGRATIONS.length - 1]?.id).toBe(186)
+  // 186 must sit after every pre-186 id, but newer migrations may follow it.
+  const at = MIGRATIONS.findIndex((m) => m.id === 186)
+  expect(at).toBeGreaterThanOrEqual(0)
+  expect(MIGRATIONS.slice(0, at).every((m) => m.id < 186)).toBe(true)
 })
 
 describe('numbers', () => {
