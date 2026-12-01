@@ -3791,6 +3791,10 @@ export const workspaceMembers = table(
     removedAt: text('removed_at'),
     /** 'transfer' | 'archive' | 'delete' once removed (ADX-003). */
     removalBranch: text('removal_branch'),
+    /** Set while the member is deactivated (DAC-001): state is 'suspended' and these say why and by whom. */
+    deactivatedAt: text('deactivated_at'),
+    deactivatedBy: text('deactivated_by'),
+    deactivationReason: text('deactivation_reason'),
   },
   (t) => [
     uniqueIndex('workspace_members_ws_email_idx').on(t.workspaceId, t.email),

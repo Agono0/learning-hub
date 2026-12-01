@@ -21,6 +21,8 @@
     "api/admin/export-schedule",
     "api/admin/members",
     "api/admin/members-export",
+    "api/admin/members/deactivate",
+    "api/admin/members/reactivate",
     "api/admin/members/remove",
     "api/admin/members/role",
     "api/admin/ownership/transfer",

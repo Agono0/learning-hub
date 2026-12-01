@@ -1056,6 +1056,11 @@ add('invites/accept', invitesAcceptRoute)
 add('admin/members', adminMembersRoute)
 add('admin/members/role', adminMembersRoleRoute)
 add('admin/members/remove', adminMembersRemoveRoute)
+// A9: deactivating a member (spec 15.55).
+import * as adminMembersDeactivateRoute from '../server/handlers/admin/members/deactivate/route'
+import * as adminMembersReactivateRoute from '../server/handlers/admin/members/reactivate/route'
+add('admin/members/deactivate', adminMembersDeactivateRoute)
+add('admin/members/reactivate', adminMembersReactivateRoute)
 add('admin/roles', adminRolesRoute)
 add('admin/ownership/transfer', adminOwnershipTransferRoute)
 add('admin/settings', adminSettingsRoute)

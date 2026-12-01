@@ -30,6 +30,8 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   'workspace.deleted',
   'member.role.changed',
   'member.removed',
+  'member.deactivated',
+  'member.reactivated',
   'member.joined',
   'member.content.transferred',
   'member.content.archived',

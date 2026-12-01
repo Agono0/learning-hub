@@ -215,3 +215,6 @@ export * from './insights'
 export * from './journal-ai-consent'
 // ==== end lane B3 / spec 33 additions ==========================================
 export * as examPacksRepo from './exam-packs'
+// ==== lane A9 / spec 15 deactivation ============================================
+export * from './member-deactivation'
+// ==== end lane A9 / spec 15 deactivation ========================================
