@@ -3,6 +3,7 @@ import {
   GET as generationGet,
   POST as generationPost,
 } from '../src/server/handlers/cognitive/generation/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Cognitive Generation Effect API Endpoint', () => {
   it('GET returns sample generation ladder with masked stems', async () => {

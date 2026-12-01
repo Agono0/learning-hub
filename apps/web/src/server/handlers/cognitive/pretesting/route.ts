@@ -26,6 +26,7 @@ import {
 import { db } from '@/lib/db'
 import { cards } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const pretestInputSchema = z.object({
   /** Card protocol states built by the studio (attempts + study episodes) */
@@ -70,7 +71,8 @@ function frontBackOf(content: unknown): { front: string; back: string } | null {
 }
 
 /** GET /api/cognitive/pretesting — real candidates + built questions. */
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const rows: CandidateRow[] = db
     .select({
       id: cards.id,
@@ -131,6 +133,7 @@ export const GET = withRoute(async () => {
 
 /** POST /api/cognitive/pretesting — evaluate explicit protocol trials. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, pretestInputSchema)
   const states: PretestCardState[] = body.cards.map((c) => ({
     cardId: c.cardId,

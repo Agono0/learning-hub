@@ -22,6 +22,7 @@ import {
 } from '@learning-hub/core'
 import { getRevlogTrialRows, reconstructCorrectionTrials } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const hypercorrectionInputSchema = z.object({
   corrections: z.array(correctionTrialSchema),
@@ -37,7 +38,8 @@ const hypercorrectionInputSchema = z.object({
 })
 
 /** GET /api/cognitive/hypercorrection — crucible report + relearn queue from revlog. */
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   // Shared repo query: undone reviews excluded, cards joined for FSRS state;
   // reconstruction goes through the canonical core walk (one definition for
   // web, the headless server and MCP — see packages/db repos/cognitive-trials).
@@ -58,6 +60,7 @@ export const GET = withRoute(async () => {
 
 /** POST /api/cognitive/hypercorrection — evaluate explicit crucible trials. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { corrections, candidates } = await readJson(req, hypercorrectionInputSchema)
   const normalized: RelearnCandidate[] = candidates.map((c) => ({
     ...c,

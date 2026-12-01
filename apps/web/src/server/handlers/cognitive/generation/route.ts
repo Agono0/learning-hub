@@ -12,6 +12,7 @@ import {
   generationTrialInputSchema,
 } from '@learning-hub/core'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const createLadderInputSchema = z.object({
   concept: z.string().min(1),
@@ -30,7 +31,8 @@ function invalidBody(error: z.ZodError): ApiError {
   )
 }
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const ladder = createGenerationLadder(
     'Active Recall',
     'Retrieving memories strengthens synaptic connections and reduces forgetting curve decay',
@@ -40,6 +42,7 @@ export const GET = withRoute(async () => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   // Read the body once through readJson (400 on malformed JSON), then pick the schema.
   const json = await readJson(req, z.record(z.string(), z.unknown()))
   const isTrial = 'userAttempt' in json && 'expectedAnswer' in json

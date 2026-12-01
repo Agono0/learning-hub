@@ -7,6 +7,7 @@
 import { z } from 'zod'
 import { evaluateFlowState, sessionTelemetrySchema } from '@learning-hub/core'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const flowQuerySchema = z.object({
   elapsedMinutes: z.coerce.number().min(0).default(0),
@@ -14,6 +15,7 @@ const flowQuerySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { elapsedMinutes, accuracy } = readQuery(req, flowQuerySchema)
   const evaluation = evaluateFlowState({
     accuracy,
@@ -27,6 +29,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, sessionTelemetrySchema)
   const evaluation = evaluateFlowState(body)
 

@@ -28,6 +28,7 @@ import {
 import { db } from '@/lib/db'
 import { cards } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const consolidationCandidateInputSchema = z.object({
   cardId: z.number().int().positive(),
@@ -89,7 +90,8 @@ export function selectVulnerableCandidates(limit = 12): ConsolidationCandidate[]
 }
 
 /** GET /api/cognitive/tmr — vulnerable FSRS candidates + tonight's default plan. */
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const candidates = selectVulnerableCandidates(12)
   const plan: TonightPlan = buildTonightPlan({ ...DEFAULT_SLEEP_PROFILE }, candidates)
   // Legacy contract (plan.swsWindows / forecastedRetentionGain) stays present
@@ -123,6 +125,7 @@ export const GET = withRoute(async () => {
 
 /** POST /api/cognitive/tmr — plan an explicit or auto-selected night. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, tonightPlanInputSchema)
   const { cards: explicit, maxCuesPerBlock, ...profile } = body
 

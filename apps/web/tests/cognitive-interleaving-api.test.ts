@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GET, POST } from '../src/server/handlers/cognitive/interleaving/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 describe('/api/cognitive/interleaving endpoint', () => {
   it('GET returns sample interleaving optimization schedule', async () => {
