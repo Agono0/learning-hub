@@ -62,7 +62,7 @@ export interface BundleUnitPreview {
 }
 
 /** What the author sees before anything is created (rule 2). */
-export interface BundlePreview {
+export interface CourseBundlePreview {
   manifestName: string
   slug: string
   title: string
@@ -83,7 +83,7 @@ export interface BundleIssue extends Issue {
 }
 
 export type BundleParseResult =
-  | { ok: true; course: LhcfCourse; preview: BundlePreview; warnings: Issue[]; fixes: Fix[] }
+  | { ok: true; course: LhcfCourse; preview: CourseBundlePreview; warnings: Issue[]; fixes: Fix[] }
   | { ok: false; errors: BundleIssue[]; warnings: Issue[]; fixes: Fix[] }
 
 const courseMetaSchema = z.object({
@@ -429,7 +429,7 @@ export function parseCourseBundle(files: readonly BundleFile[]): BundleParseResu
   }
 
   const course = validated.course
-  const preview: BundlePreview = {
+  const preview: CourseBundlePreview = {
     manifestName: manifestFile.name,
     slug: course.slug,
     title: course.title,

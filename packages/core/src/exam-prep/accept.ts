@@ -37,7 +37,7 @@ export interface AcceptedBlock {
   label: string
 }
 
-export interface AcceptPreview {
+export interface ExamAcceptPreview {
   /** Blocks that would be created, in date order. */
   blocks: AcceptedBlock[]
   /** Total minutes across the plan. */
@@ -56,7 +56,7 @@ export type AcceptRefusal = {
   detail: string
 }
 
-export type AcceptDecision = { ok: true; preview: AcceptPreview } | AcceptRefusal
+export type ExamAcceptDecision = { ok: true; preview: ExamAcceptPreview } | AcceptRefusal
 
 /** Minutes a day of `reviews` reviews becomes: rounded up, never below the minimum, split when long. */
 export function minutesForReviews(reviews: number): number {
@@ -77,7 +77,7 @@ export function previewAccept(
   opts: { examTitle: string; alreadyAcceptedAt?: string | null; examId?: number | null } = {
     examTitle: 'exam',
   },
-): AcceptDecision {
+): ExamAcceptDecision {
   if (plan.expired) {
     return {
       ok: false,
