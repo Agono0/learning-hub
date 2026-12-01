@@ -143,7 +143,7 @@ for (const size of SIZES)
       })
 
       // One collection: the ordered notes, the add picker and the list share.
-      await page.goto(`/collections/${collectionId}`, { waitUntil: 'domcontentloaded' })
+      await page.goto(`/collections?id=${collectionId}`, { waitUntil: 'domcontentloaded' })
       await applyLook(page, look)
       await expect(
         page.getByRole('heading', { name: TEXT.en.collection, exact: true }),

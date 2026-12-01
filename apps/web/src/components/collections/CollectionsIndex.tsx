@@ -232,7 +232,7 @@ export function CollectionsIndex() {
                     ) : (
                       <>
                         <Link
-                          href={`/collections/${encodeURIComponent(row.id)}`}
+                          href={`/collections?id=${encodeURIComponent(row.id)}`}
                           className="truncate text-sm font-medium hover:underline"
                         >
                           {row.icon ? `${row.icon} ` : ''}

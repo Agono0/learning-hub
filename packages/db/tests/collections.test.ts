@@ -78,7 +78,7 @@ describe('collections repository', () => {
   const trash = (id: string) =>
     db
       .update(workspacePages)
-      .set({ deletedAt: new Date().toISOString() })
+      .set({ deletedAt: Date.now() })
       .where(eq(workspacePages.id, id))
       .run()
 
