@@ -214,3 +214,7 @@ export * from './journal-reflections'
 export * from './insights'
 export * from './journal-ai-consent'
 // ==== end lane B3 / spec 33 additions ==========================================
+
+// ==== lane A17 / spec 24 corpus additions (append-only region) ==================
+export * from './exam-corpus'
+// ==== end lane A17 / spec 24 corpus additions ==================================

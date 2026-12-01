@@ -187,6 +187,8 @@ import { notificationSnoozesMigration } from './079-notification-snoozes'
 import { journalReflectionsMigration } from './259-journal-reflections'
 import { journalAiConsentMigration } from './260-journal-ai-consent'
 import { quoteSourceRotationMigration } from './261-quote-source-rotation'
+import { examCorpusMigration } from './367-exam-corpus'
+import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -364,6 +366,8 @@ export const MIGRATIONS: readonly Migration[] = [
   journalReflectionsMigration,
   journalAiConsentMigration,
   quoteSourceRotationMigration,
+  examCorpusMigration,
+  examProfileVersionCorpusMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
