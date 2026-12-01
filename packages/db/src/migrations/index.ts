@@ -388,11 +388,11 @@ export const MIGRATIONS: readonly Migration[] = [
   planChangeRequestsMigration,
   practiceStudioSessionsMigration,
   practiceStudioAttemptsMigration,
-  quoteOfDayMigration,
   courseImportsMigration,
   plannedBlocksMigration,
   examPlanAcceptsMigration,
   savedExamPlansMigration,
+  quoteOfDayMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
