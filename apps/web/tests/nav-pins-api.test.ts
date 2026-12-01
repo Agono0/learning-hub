@@ -27,11 +27,8 @@ it('pins, orders and unpins for the verified owner, and refuses anonymous caller
   ).json()
   const scope = `nav/pins?workspaceId=${w.workspace.id}`
   const mk = async (title: string) =>
-    (
-      await (
-        await pages.POST(req(`pages?workspaceId=${w.workspace.id}`, 'POST', { title, kind: 'doc' }))
-      ).json()
-    ).page.id as string
+    (await (await pages.POST(req(`pages?workspaceId=${w.workspace.id}`, 'POST', { title }))).json())
+      .page.id as string
   const a = await mk('A')
   const b = await mk('B')
   expect((await pins.GET(req(scope, 'GET', undefined, true))).status).toBe(401)
