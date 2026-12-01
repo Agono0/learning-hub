@@ -1043,6 +1043,9 @@ add('scaffolding', scaffolding)
 add('share-channels', shareChannels)
 add('update/notes', updateNotes)
 add('workspaces/slug-available', workspacesSlugAvailableRoute)
+// A9: per-member usage view (spec 15.38).
+import * as workspacesUsageMembersRoute from '../server/handlers/workspaces/usage-members/route'
+add('workspaces/usage-members', workspacesUsageMembersRoute)
 add('workspaces/slug', workspacesSlugRoute)
 add('workspaces/delete-empty', workspacesDeleteEmptyRoute)
 add('workspaces/invites', workspacesInvitesRoute)

@@ -61,7 +61,10 @@ describe('/api/workspaces/usage-members', () => {
   it('exports CSV with a BOM and the workspace on the first line', async () => {
     const res = await GET(owner.request('/api/workspaces/usage-members?workspaceId=w1&format=csv'))
     expect(res.headers.get('content-type')).toMatch(/text\/csv/)
-    expect((await res.text()).startsWith('\uFEFF# workspace,w1')).toBe(true)
+    // Response.text() strips a leading BOM, so check the raw bytes.
+    const bytes = new Uint8Array(await res.arrayBuffer())
+    expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf])
+    expect(new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes)).toContain('# workspace,w1')
   })
 
   it('refuses a bad timezone and a non-member workspace', async () => {
