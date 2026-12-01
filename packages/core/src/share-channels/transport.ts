@@ -254,6 +254,11 @@ export interface HttpChannelTransportOptions {
    * Off by default; never enables LAN or private addresses.
    */
   allowHttpLoopback?: boolean
+  /**
+   * Admit LAN destinations for one paired local-sync session (LSYN-001 rule 1). Set only by
+   * `LanTransport`, which hardcodes it; never from request input. TLS stays required.
+   */
+  allowPairedLan?: boolean
   /** Max response body bytes (default MAX_MANIFEST_BODY_BYTES). */
   maxBodyBytes?: number
 }
@@ -280,7 +285,10 @@ export class HttpChannelTransport implements ChannelTransport {
     this.maxAttempts = Math.max(1, opts.maxAttempts ?? 3)
     this.backoffBaseMs = opts.backoffBaseMs ?? 250
     this.sleepFn = opts.sleepFn ?? ((ms) => new Promise((r) => setTimeout(r, ms)))
-    this.policy = { allowHttpLoopback: opts.allowHttpLoopback === true }
+    this.policy = {
+      allowHttpLoopback: opts.allowHttpLoopback === true,
+      allowPairedLan: opts.allowPairedLan === true,
+    }
     this.maxBodyBytes = opts.maxBodyBytes ?? MAX_MANIFEST_BODY_BYTES
   }
 
