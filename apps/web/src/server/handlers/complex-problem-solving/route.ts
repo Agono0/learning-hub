@@ -60,6 +60,16 @@ export const GET = withRoute(async (req) => {
 export const POST = withRoute(async (req) => {
   const body = await readJson(req, postCPSBodySchema)
 
+  // A mistyped scenario id used to be evaluated against the first canonical
+  // scenario, so a learner could be graded on a world they never saw (CPX-101).
+  const scenario = getMicroWorldScenario(body.scenarioId)
+  if (!scenario) {
+    return Response.json(
+      { ok: false, error: `Unknown micro-world scenario: ${body.scenarioId}` },
+      { status: 404 },
+    )
+  }
+
   if (body.action === 'step') {
     const result = simulateMicroWorldStep(
       body.scenarioId,
@@ -67,7 +77,7 @@ export const POST = withRoute(async (req) => {
       body.selectedPolicyIds,
       body.inspectedVariableIds || [],
     )
-    return Response.json({ ok: true, result })
+    return Response.json({ ok: true, scenarioId: scenario.id, result })
   }
 
   if (body.action === 'evaluate') {
@@ -75,6 +85,7 @@ export const POST = withRoute(async (req) => {
     const deck = generateCPSFSRSDeck(body.scenarioId, evaluation)
     return Response.json({
       ok: true,
+      scenarioId: scenario.id,
       evaluation,
       deck,
     })
@@ -84,6 +95,7 @@ export const POST = withRoute(async (req) => {
     const deck = generateCPSFSRSDeck(body.scenarioId, body.evaluation)
     return Response.json({
       ok: true,
+      scenarioId: scenario.id,
       deck,
     })
   }

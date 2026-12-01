@@ -18,8 +18,10 @@ import { PLAN_IDS, RESOLVE_CACHE_WINDOW_SECONDS, type PlanId } from '@learning-h
 import { resolveWorkspaceEntitlements } from '@learning-hub/db'
 import { currentUsageByLimit } from '@/server/usage-readings'
 import { ApiError, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const to = new URL(req.url).searchParams.get('to')
   if (!to || !(PLAN_IDS as readonly string[]).includes(to)) {
     throw new ApiError(400, `pass ?to=${PLAN_IDS.join('|')}`)

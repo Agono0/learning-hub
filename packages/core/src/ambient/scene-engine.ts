@@ -86,7 +86,7 @@ export interface SceneTransition {
   totalMs: number
 }
 
-export interface PlanOptions {
+export interface ScenePlanOptions {
   /**
    * Whether a generator can start on this device. Defaults to every sound
    * being available; the caller passes the registry check plus any runtime
@@ -122,7 +122,7 @@ export function mixerFromScene(scene: Scene): MixerState {
 export function planSceneTransition(
   current: MixerState,
   scene: Scene,
-  options: PlanOptions = {},
+  options: ScenePlanOptions = {},
 ): SceneTransition {
   const crossfadeMs = Math.max(
     MIXER_LIMITS.minToggleRampMs,
@@ -258,7 +258,7 @@ export function applySceneTransition(
 export function switchScene(
   current: MixerState,
   scene: Scene,
-  options: PlanOptions = {},
+  options: ScenePlanOptions = {},
 ): { state: MixerState; transition: SceneTransition } {
   const transition = planSceneTransition(current, scene, options)
   return { state: applySceneTransition(current, scene, transition), transition }

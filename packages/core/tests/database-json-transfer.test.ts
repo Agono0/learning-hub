@@ -62,7 +62,7 @@ describe('JSON document', () => {
     expect(() => parseDatabaseJson(base({ format: 'x' }))).toThrow(/not a Learning Hub/)
     expect(() =>
       parseDatabaseJson(
-        base({ properties: [{ id: 'a', name: 'X', type: 'relation', config: {} }] }),
+        base({ properties: [{ id: 'a', name: 'X', type: 'nonsense', config: {} }] }),
       ),
     ).toThrow(/unsupported type/)
   })

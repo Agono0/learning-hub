@@ -3,7 +3,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -33,7 +33,7 @@ beforeAll(async () => {
   const created = db.createWorkspace({
     name: 'Export Team',
     slug: 'export-team',
-    creatorId: 'u-export',
+    creatorId: ownerActorId(),
     creatorEmail: 'owner@export.test',
     creatorLanguage: 'en',
   })
@@ -74,9 +74,14 @@ it('downloads the roster as CSV for the owner and own-row only for an editor', a
   const text = await res.text()
   expect(text).toContain('ed@export.test')
   expect(text).toContain('owner@export.test')
-  const own = await (
-    await H.roster.GET(req(`admin/members-export?workspaceId=${wsId}&actorId=${editorId}`))
-  ).text()
+  // A member row with no actor id cannot be assumed by the session: 403 at the route.
+  const asEditor = await H.roster.GET(
+    req(`admin/members-export?workspaceId=${wsId}&actorId=${editorId}`),
+  )
+  expect(asEditor.status).toBe(403)
+  // The own-row rule for an editor lives in the service.
+  const { exportRoster } = await import('@learning-hub/db')
+  const own = exportRoster(wsId, editorId).csv
   expect(own).toContain('ed@export.test')
   expect(own).not.toContain('owner@export.test')
 })
@@ -91,7 +96,10 @@ it('exports the audit log for the owner, refuses an editor with 403', async () =
     req('admin/audit-export', 'POST', { workspaceId: wsId, actorId: editorId, ...range }),
   )
   expect(no.status).toBe(403)
-  expect((await no.json()).detail.code).toBe('not_owner')
+  // The editor's row has no actor id, so the route refuses before the service; the service's own
+  // not-owner rule still holds.
+  const { exportAuditLog } = await import('@learning-hub/db')
+  expect(() => exportAuditLog(wsId, editorId, range)).toThrowError(/owner/i)
 })
 
 it('refuses a range over a year with a code', async () => {

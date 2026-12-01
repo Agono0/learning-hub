@@ -25,7 +25,7 @@ Covers the join between motivational quotes and WOOP goals. Goal creation, WOOP 
   - [ ] A sync apply of a pin with a missing quote is deferred, not inserted.
 - **Test plan:** Existing repo test covers link, list and goal-delete cascade; add tests for duplicate link and quote delete once cleanup is built.
 - **Sources:** `packages/db/src/repos/goals.ts` (read); `packages/db/src/schema.ts` (read); `packages/db/src/sync.ts` (read, lines for natural key and parent map); `packages/db/tests/goals-quests-repo.test.ts` (read).
-- **Baseline:** [~] `packages/db/src/repos/goals.ts` implements link, unlink and list; no user-facing surface calls them.
+- **Baseline:** [x] implemented: `listQuotesForGoal`, `GET/POST/DELETE /api/goals/[id]/quotes` (`apps/web/src/server/handlers/goals/[id]/quotes/route.ts`) and `GoalQuotePins.tsx`.
 - **Arabic and RTL:** No direction-specific behavior at the data layer. Quotes are stored and shown as written. Text direction is not set on the quote card, so an Arabic quote would inherit the page direction and render mixed with the Latin author line. No direction-specific behavior is built today.
 
 ### QTS-402 Single featured quote on a goal
@@ -73,5 +73,5 @@ Covers the join between motivational quotes and WOOP goals. Goal creation, WOOP 
   - [ ] `listGoalQuotes` never returns an id with no quote row.
 - **Test plan:** Repo test: pin, delete the quote, assert the pin and the featured id are gone.
 - **Sources:** `packages/db/src/repos/quotes.ts` (read); `packages/db/src/repos/goals.ts` (read); `packages/db/src/schema.ts` (read).
-- **Baseline:** [ ] Not built: `deleteQuote` in `packages/db/src/repos/quotes.ts` touches only `quotes`.
+- **Baseline:** [x] implemented: `deleteQuote` removes the quote's `goals_quotes` pins and clears `goals.quote_id` in one transaction (`packages/db/src/repos/quotes.ts`).
 - **Arabic and RTL:** No direction-specific behavior. Quotes are stored and shown as written. Text direction is not set on the quote card, so an Arabic quote would inherit the page direction and render mixed with the Latin author line. No direction-specific behavior is built today.

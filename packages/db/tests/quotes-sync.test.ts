@@ -48,7 +48,7 @@ describe('quote sync (QTS-601)', () => {
     expect(rows(b)).toHaveLength(1)
   })
 
-  it('editing the text on one device does not create a duplicate on the other', async () => {
+  it('editing the text on one device carries the edit to the other as the same row', async () => {
     const a = device()
     const b = device()
     setDb(a.db)
@@ -58,9 +58,9 @@ describe('quote sync (QTS-601)', () => {
     const snap = backupAll(a.raw)
     await mergeBackup(snap, b.raw)
     await mergeBackup(snap, b.raw)
-    // Measured behaviour: one row on the other device, and it still holds the old wording.
-    // The edit does not propagate because the sync key is text plus author. Fixing that needs a
-    // change in sync.ts (shared file) and is not part of this change.
-    expect(rows(b).map((r) => r.text)).toEqual(['Original wording'])
+    // The sync key is text plus author, so an edit abandons the old key. updateQuote tombstones
+    // that key, so the other device drops the stale row and takes the edited one instead of
+    // keeping both (LSYN-006/LSYN-020).
+    expect(rows(b).map((r) => r.text)).toEqual(['Edited wording'])
   })
 })

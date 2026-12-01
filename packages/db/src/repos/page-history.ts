@@ -19,25 +19,42 @@ import {
 } from '@learning-hub/core/blocks/index'
 import { PageError, type Page } from '@learning-hub/core/pages/index'
 import {
+  DIFF_CACHE_TTL_MS,
+  DiffCache,
   HistoryError,
   MAX_NAME_CHARS,
   MAX_PINS,
   applySnapshot,
   contentHash,
+  diffCacheKey,
+  diffSummary,
   diffVersions,
+  isHugeDiff,
+  trimHugeDiff,
   documentOrder,
   encodeSnapshot,
   payloadChecksum,
+  DEFAULT_RETENTION_POLICY,
+  isOutsideWindow,
+  normalizeRetentionPolicy,
   planRetention,
+  type RetentionPolicy,
   shouldSnapshot,
   type SnapshotPageProps,
   type SnapshotPayload,
   type SnapshotReason,
+  type DiffSummary,
   type StoredBlock,
   type VersionDiff,
 } from '@learning-hub/core/history/index'
 import { getDb, type LearningHubDB } from '../index'
-import { historyRestores, pageSnapshots, workspacePages } from '../schema'
+import {
+  historyPurges,
+  historyRestores,
+  noteSystemSettings,
+  pageSnapshots,
+  workspacePages,
+} from '../schema'
 import { withTransaction } from '../transaction'
 import { readPageBlocks } from './blocks'
 
@@ -127,11 +144,49 @@ function writeRow(
     .run()
 }
 
+/** The workspace's retention policy: its stored limits, or the core default. Days 0 means forever. */
+export function getHistoryPolicy(handle: LearningHubDB, workspaceId: string): RetentionPolicy {
+  const row = handle
+    .select()
+    .from(noteSystemSettings)
+    .where(eq(noteSystemSettings.workspaceId, workspaceId))
+    .get()
+  if (!row) return { ...DEFAULT_RETENTION_POLICY }
+  return normalizeRetentionPolicy({
+    maxAgeDays:
+      row.historyRetentionDays === null || row.historyRetentionDays === undefined
+        ? DEFAULT_RETENTION_POLICY.maxAgeDays
+        : row.historyRetentionDays === 0
+          ? null
+          : row.historyRetentionDays,
+    maxVersions: row.historyMaxVersions ?? DEFAULT_RETENTION_POLICY.maxVersions,
+  })
+}
+
+function pageWorkspace(handle: LearningHubDB, pageId: string): string | null {
+  return (
+    handle
+      .select({ workspaceId: workspacePages.workspaceId })
+      .from(workspacePages)
+      .where(eq(workspacePages.id, pageId))
+      .get()?.workspaceId ?? null
+  )
+}
+
 /**
  * Rewrite the rows that follow a deleted row so every remaining chain still rebuilds the same
  * content, then delete the rows the retention plan names.
  */
-function applyRetention(handle: LearningHubDB, pageId: string, now: number) {
+function applyRetention(
+  handle: LearningHubDB,
+  pageId: string,
+  now: number,
+  policy?: RetentionPolicy,
+  cause: 'sweep' | 'settings' = 'sweep',
+): { removed: number; bytesFreed: number } {
+  const workspaceId = pageWorkspace(handle, pageId)
+  const effective =
+    policy ?? (workspaceId ? getHistoryPolicy(handle, workspaceId) : DEFAULT_RETENTION_POLICY)
   const rows = rowsOf(handle, pageId)
   const doomed = new Set(
     planRetention(
@@ -142,9 +197,11 @@ function applyRetention(handle: LearningHubDB, pageId: string, now: number) {
         reason: r.reason,
       })),
       now,
+      effective,
     ),
   )
-  if (doomed.size === 0) return
+  if (doomed.size === 0) return { removed: 0, bytesFreed: 0 }
+  const bytesFreed = rows.filter((r) => doomed.has(r.version)).reduce((n, r) => n + r.bytes, 0)
   const states = loadStates(rows)
   const kept = rows
     .map((row, i) => ({ row, state: states[i] }))
@@ -176,6 +233,52 @@ function applyRetention(handle: LearningHubDB, pageId: string, now: number) {
       .delete(pageSnapshots)
       .where(and(eq(pageSnapshots.pageId, pageId), eq(pageSnapshots.version, version)))
       .run()
+  if (workspaceId)
+    handle
+      .insert(historyPurges)
+      .values({
+        id: newBlockId(),
+        workspaceId,
+        pageId,
+        removedCount: doomed.size,
+        bytesFreed,
+        cause,
+        createdAt: now,
+      })
+      .run()
+  return { removed: doomed.size, bytesFreed }
+}
+
+/** Run the retention rules on one page now, under an explicit policy. Logs the purge. */
+export function sweepPageHistory(
+  handle: LearningHubDB,
+  pageId: string,
+  now: number,
+  policy: RetentionPolicy,
+  cause: 'sweep' | 'settings' = 'settings',
+): { removed: number; bytesFreed: number } {
+  return applyRetention(handle, pageId, now, policy, cause)
+}
+
+/**
+ * Pin a version that a restore just used when it is already outside the age window, so the next
+ * sweep does not delete the version the page now matches (HIS-022 rule 6). A full pin list leaves it
+ * alone: the restore still worked and the limit is the user's.
+ */
+export function pinRestoredVersionIfOld(
+  handle: LearningHubDB,
+  pageId: string,
+  version: number,
+  now: number,
+): boolean {
+  const workspaceId = pageWorkspace(handle, pageId)
+  const policy = workspaceId ? getHistoryPolicy(handle, workspaceId) : DEFAULT_RETENTION_POLICY
+  const rows = rowsOf(handle, pageId)
+  const row = rows.find((r) => r.version === version)
+  if (!row || row.pinned === 1 || !isOutsideWindow(row.createdAt, now, policy)) return false
+  if (rows.filter((r) => r.pinned === 1).length >= MAX_PINS) return false
+  handle.update(pageSnapshots).set({ pinned: 1 }).where(eq(pageSnapshots.id, row.id)).run()
+  return true
 }
 
 /**
@@ -241,6 +344,7 @@ export function recordPageBodySnapshot(
     now: input.now,
   })
   applyRetention(handle, input.pageId, input.now)
+  diffCache.dropPage(input.pageId)
   return version
 }
 
@@ -254,6 +358,8 @@ export interface HistoryVersion {
   title: string
   bytes: number
   authorId: string
+  /** False when this row is damaged, so the list can say so before the user clicks (HIS-021 rule 9). */
+  restorable: boolean
 }
 
 export interface ReadVersion {
@@ -336,6 +442,12 @@ export function listStoredPageHistory(
     .all()
   // One extra row tells the list whether a Load more action is worth showing.
   const page = limit > 0 ? rows.slice(0, limit) : rows
+  // Decoding once tells every row whether its own snapshot still reads; a damaged row is listed
+  // but cannot be restored or exported, and the panel says so before the click. Deltas only read
+  // in version order, and this query is newest first, so the pass runs oldest first.
+  const oldestFirst = [...rows].sort((a, b) => a.version - b.version)
+  const states = loadStates(oldestFirst)
+  const readable = new Map(oldestFirst.map((r, i) => [r.version, states[i] != null]))
   return {
     hasMore: limit > 0 ? rows.length > limit : false,
     versions: page.map((r) => {
@@ -355,6 +467,7 @@ export function listStoredPageHistory(
         title,
         bytes: r.bytes,
         authorId: r.authorId,
+        restorable: readable.get(r.version) === true,
       }
     }),
   }
@@ -392,23 +505,63 @@ export function getStoredPageVersion(
 }
 
 /** Compare two versions by block id. Without `to`, `from` is compared with the page body now. */
+const diffCache = new DiffCache<{ diff: VersionDiff; notice?: string }>({
+  ttlMs: DIFF_CACHE_TTL_MS,
+})
+
+/** Drop the ten-minute diff cache. Tests call it between cases; nothing else needs to. */
+export function clearStoredPageDiffCache(): void {
+  diffCache.clear()
+}
+
+function renderedDiff(
+  diff: VersionDiff,
+  full = false,
+): { diff: VersionDiff; summary: DiffSummary; truncated: boolean } {
+  // A download asks for the entries a rendered diff would have left out.
+  return full
+    ? { diff, summary: diffSummary(diff), truncated: isHugeDiff(diff) }
+    : trimHugeDiff(diff)
+}
+
 export function diffStoredPageVersions(
   pageId: string,
   workspaceId: string,
   from: number,
   to: number | null,
   db: LearningHubDB = getDb(),
-): { from: number; to: number | null; diff: VersionDiff; notice?: string } {
+  opts: { full?: boolean } = {},
+): {
+  from: number
+  to: number | null
+  diff: VersionDiff
+  summary: DiffSummary
+  truncated: boolean
+  notice?: string
+} {
   assertHistoryPage(db, pageId, workspaceId)
+  // Only a pair of stored versions is cached: a diff against the body now changes on every save.
+  const key = to === null ? null : diffCacheKey({ pageId, from, to })
+  const cached = key === null ? undefined : diffCache.get(key)
+  if (cached)
+    return {
+      from,
+      to,
+      ...renderedDiff(cached.diff, opts.full),
+      ...(cached.notice === undefined ? {} : { notice: cached.notice }),
+    }
   const older = readHistoryVersion(db, pageId, from)
   const newer = to === null ? null : readHistoryVersion(db, pageId, to)
   const current =
     newer === null ? (readPageBlocks(pageId, db).map((b) => ({ ...b })) as StoredBlock[]) : null
+  const diff = diffVersions(older.blocks, newer ? newer.blocks : current!)
+  const notice = older.notice ?? newer?.notice
+  if (key !== null) diffCache.set(key, notice === undefined ? { diff } : { diff, notice })
   return {
     from: older.version,
     to: newer ? newer.version : null,
-    diff: diffVersions(older.blocks, newer ? newer.blocks : current!),
-    notice: older.notice ?? newer?.notice,
+    ...renderedDiff(diff, opts.full),
+    ...(notice === undefined ? {} : { notice }),
   }
 }
 
@@ -471,6 +624,8 @@ export function recordPageRestore(
     blocks: StoredBlock[]
     props: SnapshotPageProps
     now: number
+    /** Set for a block-scoped restore: the ids the user chose. Absent means the whole page. */
+    scope?: { blockIds: readonly string[] }
   },
 ): number {
   const rows = rowsOf(handle, input.pageId)
@@ -494,11 +649,16 @@ export function recordPageRestore(
       pageId: input.pageId,
       fromVersion: input.fromVersion,
       toVersion: version,
-      scopeJson: JSON.stringify(['body', 'title', 'icon', 'cover', 'properties']),
+      scopeJson: JSON.stringify(
+        input.scope
+          ? { blocks: input.scope.blockIds }
+          : ['body', 'title', 'icon', 'cover', 'properties'],
+      ),
       createdAt: input.now,
     })
     .run()
   applyRetention(handle, input.pageId, input.now)
+  diffCache.dropPage(input.pageId)
   return version
 }
 
@@ -522,6 +682,7 @@ export function planStoredPageRetention(
       reason: r.reason,
     })),
     now,
+    getHistoryPolicy(db, workspaceId),
   )
   return { remove, kept: rows.length - remove.length, total: rows.length }
 }
@@ -534,12 +695,15 @@ export function applyStoredPageRetention(
   db: LearningHubDB = getDb(),
 ): { removed: number[]; kept: number } {
   const plan = planStoredPageRetention(pageId, workspaceId, now, db)
-  if (plan.remove.length > 0)
+  if (plan.remove.length > 0) {
     withTransaction((tx) => {
       for (const version of plan.remove)
         tx.delete(pageSnapshots)
           .where(and(eq(pageSnapshots.pageId, pageId), eq(pageSnapshots.version, version)))
           .run()
     }, db)
+    // A purged version must not keep answering from the cache.
+    diffCache.dropPage(pageId)
+  }
   return { removed: plan.remove, kept: plan.kept }
 }

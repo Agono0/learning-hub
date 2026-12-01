@@ -15,7 +15,7 @@ import {
   listGuilds,
 } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { bindCaller, callerAlias } from '@/server/social/identity'
+import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 import { guardWrite, suspensionRefusal } from '@/server/social/write-guard'
 
 const guildActionSchema = z.discriminatedUnion('action', [
@@ -68,7 +68,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readJson(req, guildActionSchema)
+  const body = await readJson(await withSessionAlias(req), guildActionSchema)
   const caller = await bindCaller(req, body)
   if (body.action === 'create') {
     // The person who founds a guild is the caller; a leader alias is not something to choose.

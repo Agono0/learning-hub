@@ -12,6 +12,59 @@ export interface DiffEntry {
   before?: string
   /** Plain text of the block in the newer version (absent for a removed block). */
   after?: string
+  /** Changed blocks only: the visible text is equal, so only formatting or props differ. */
+  formattingOnly?: boolean
+  /** Changed blocks with different text: word-level spans between before and after. */
+  words?: WordSpan[]
+}
+
+export interface WordSpan {
+  op: 'same' | 'add' | 'remove'
+  text: string
+}
+
+/**
+ * Word-level diff of two strings. Words come from Intl.Segmenter (grapheme-safe, so an Arabic
+ * cluster is never split) and fall back to whitespace splitting where it is missing. The
+ * result is a longest-common-subsequence walk, capped so a very long block stays cheap.
+ */
+export function wordDiff(before: string, after: string): WordSpan[] {
+  const split = (text: string): string[] => {
+    const Seg = (Intl as { Segmenter?: typeof Intl.Segmenter }).Segmenter
+    if (Seg)
+      return [...new Seg(undefined, { granularity: 'word' }).segment(text)].map((x) => x.segment)
+    return text.split(/(\s+)/).filter((x) => x !== '')
+  }
+  const a = split(before)
+  const b = split(after)
+  if (a.length * b.length > 250_000)
+    return [
+      ...(before ? [{ op: 'remove' as const, text: before }] : []),
+      ...(after ? [{ op: 'add' as const, text: after }] : []),
+    ]
+  const dp: number[][] = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0))
+  for (let i = a.length - 1; i >= 0; i--)
+    for (let j = b.length - 1; j >= 0; j--)
+      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1])
+  const out: WordSpan[] = []
+  const push = (op: WordSpan['op'], text: string) => {
+    const last = out[out.length - 1]
+    if (last && last.op === op) last.text += text
+    else out.push({ op, text })
+  }
+  let i = 0
+  let j = 0
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      push('same', a[i])
+      i++
+      j++
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) push('remove', a[i++])
+    else push('add', b[j++])
+  }
+  while (i < a.length) push('remove', a[i++])
+  while (j < b.length) push('add', b[j++])
+  return out
 }
 
 export interface VersionDiff {
@@ -25,6 +78,10 @@ export interface VersionDiff {
 }
 
 const PREVIEW_CHARS = 200
+
+function fullText(block: StoredBlock): string {
+  return Array.isArray(block.text) ? toPlainText(block.text as never) : ''
+}
 
 function preview(block: StoredBlock): string {
   const text = Array.isArray(block.text) ? toPlainText(block.text as never) : ''
@@ -63,11 +120,69 @@ export function diffVersions(
       after: preview(block),
     }
     if (moved) diff.moved.push(entry)
-    if (changed) diff.changed.push(entry)
+    if (changed) {
+      const plainBefore = fullText(old)
+      const plainAfter = fullText(block)
+      const sameText = plainBefore === plainAfter
+      diff.changed.push({
+        ...entry,
+        ...(sameText ? { formattingOnly: true } : { words: wordDiff(plainBefore, plainAfter) }),
+      })
+    }
     if (!moved && !changed) diff.unchanged++
   }
   for (const block of a)
     if (!after.has(block.id))
       diff.removed.push({ id: block.id, type: String(block.type ?? ''), before: preview(block) })
   return diff
+}
+
+/** Past this many touched blocks a diff is summarized instead of rendered (HIS-025 rule 7). */
+export const MAX_RENDERED_DIFF_BLOCKS = 5000
+
+export interface DiffSummary {
+  added: number
+  removed: number
+  moved: number
+  changed: number
+  unchanged: number
+  /** Changed blocks whose visible text is equal, so only formatting or props differ. */
+  formattingOnly: number
+  /** Added + removed + changed: every block the two versions do not share. */
+  touched: number
+}
+
+export function diffSummary(diff: VersionDiff): DiffSummary {
+  const formattingOnly = diff.changed.filter((entry) => entry.formattingOnly === true).length
+  return {
+    added: diff.added.length,
+    removed: diff.removed.length,
+    moved: diff.moved.length,
+    changed: diff.changed.length,
+    unchanged: diff.unchanged,
+    formattingOnly,
+    touched: diff.added.length + diff.removed.length + diff.changed.length,
+  }
+}
+
+export function isHugeDiff(diff: VersionDiff): boolean {
+  return diffSummary(diff).touched > MAX_RENDERED_DIFF_BLOCKS
+}
+
+/**
+ * HIS-025 rule 7: over the limit the caller gets complete counts and a download instead of the
+ * entries. Only the per-block entries are dropped, and `truncated` says that they were.
+ */
+export function trimHugeDiff(diff: VersionDiff): {
+  diff: VersionDiff
+  summary: DiffSummary
+  truncated: boolean
+} {
+  const summary = diffSummary(diff)
+  if (summary.touched <= MAX_RENDERED_DIFF_BLOCKS) return { diff, summary, truncated: false }
+  return {
+    diff: { added: [], removed: [], moved: [], changed: [], unchanged: diff.unchanged },
+    summary,
+    truncated: true,
+  }
 }

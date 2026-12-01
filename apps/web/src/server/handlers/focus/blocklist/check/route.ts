@@ -9,7 +9,7 @@
  * append-only decision row (so it can be explained later).
  */
 import { z } from 'zod'
-import { BLOCKLIST_LIMITS, decideNavigation } from '@learning-hub/core/focus-lock'
+import { BLOCKLIST_LIMITS, decideNavigation, normalizeDomain } from '@learning-hub/core/focus-lock'
 import {
   getActiveFocusLock,
   listBlockRules,
@@ -31,16 +31,20 @@ export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const body = await readJson(req, checkSchema)
   const lock = getActiveFocusLock()
+  // Store the host in the same normalized form the block list uses: a hit
+  // recorded as "https://news.example.org/story" ranks and reads wrong in the
+  // editor, which groups by host (LOK-102 normalization).
+  const host = normalizeDomain(body.host)
   const decision = decideNavigation({
-    host: body.host,
+    host,
     lock: { active: lock.active, domains: lock.allowlist.domains },
     blocklist: listBlockRules(),
   })
   if (decision.outcome === 'block') {
     const pattern = decision.matched?.pattern ?? null
-    recordBlockHit({ host: body.host, pattern })
+    recordBlockHit({ host, pattern })
     recordNavigationDecision({
-      host: body.host,
+      host,
       outcome: 'block',
       reason: decision.reason,
       pattern,

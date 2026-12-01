@@ -16,6 +16,7 @@ import Database from 'better-sqlite3'
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { ownerInit } from './helpers/principal'
 
 // find the workspace root the same way packages/db/src/paths.ts resolveDbPath does
 function findRepoRoot(): string {
@@ -115,21 +116,27 @@ type Modules = {
 let M: Modules
 
 function post(url: string, body: unknown, headers?: Record<string, string>): Request {
-  return new Request(`http://localhost${url}`, {
-    method: 'POST',
-    headers: { ...ownerHeaders(), 'content-type': 'application/json', ...headers },
-    body: JSON.stringify(body),
-  })
+  return new Request(
+    `http://localhost${url}`,
+    ownerInit({
+      method: 'POST',
+      headers: { ...ownerHeaders(), 'content-type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+    }),
+  )
 }
 function req(method: string, url: string, body?: unknown): Request {
-  return new Request(`http://localhost${url}`, {
-    method,
-    headers: {
-      ...ownerHeaders(),
-      ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
-    },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  })
+  return new Request(
+    `http://localhost${url}`,
+    ownerInit({
+      method,
+      headers: {
+        ...ownerHeaders(),
+        ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    }),
+  )
 }
 
 // controllable fake AI client — null = not configured; provider mirrors user_settings.aiProvider
@@ -222,11 +229,14 @@ describe('quests (items 1, 3, 11)', () => {
   })
 
   it('POST with malformed JSON returns 400 (was an uncaught 500)', async () => {
-    const bad = new Request('http://localhost/api/quests', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: '{index: broken',
-    })
+    const bad = new Request(
+      'http://localhost/api/quests',
+      ownerInit({
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{index: broken',
+      }),
+    )
     const res = await M.quests.POST(bad)
     expect(res.status).toBe(400)
     const body = (await res.json()) as { error: string }
@@ -475,9 +485,12 @@ describe('reading highlights (item 7)', () => {
       .all()
 
     const res = await M.highlights.GET(
-      new Request('http://localhost/api/reading/highlights?mode=resurface&limit=10', {
-        headers: ownerHeaders(),
-      }),
+      new Request(
+        'http://localhost/api/reading/highlights?mode=resurface&limit=10',
+        ownerInit({
+          headers: ownerHeaders(),
+        }),
+      ),
     )
     expect(res.status).toBe(200)
     const body = (await res.json()) as { resurface: { id: number; sourceTitle: string | null }[] }
@@ -775,11 +788,14 @@ describe('AI error sanitization + transaction sweeps (items 8, 9)', () => {
   })
 
   it('ai/generate with malformed JSON → 400, not 500', async () => {
-    const bad = new Request('http://localhost/api/ai/generate', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: 'nope{',
-    })
+    const bad = new Request(
+      'http://localhost/api/ai/generate',
+      ownerInit({
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: 'nope{',
+      }),
+    )
     const res = await M.aiGenerate.POST(bad)
     expect(res.status).toBe(400)
   })
@@ -805,7 +821,7 @@ describe('google provider & ai/rubric (milestone 5)', () => {
       }),
     )
     expect(putRes.status).toBe(200)
-    const getRes = await M.settings.GET()
+    const getRes = await M.settings.GET(req('GET', '/api/settings'))
     const body = (await getRes.json()) as {
       settings: { aiProvider: string; aiModel: string }
     }
@@ -1222,7 +1238,9 @@ describe('max focus mode (milestone 6)', () => {
       data,
       checksum: 'xxxx',
     })
-    const deckCountBefore = (await (await M.decks.GET()).json()).decks.length
+    const deckCountBefore = (
+      await (await M.decks.GET(new Request('http://localhost/api/decks', ownerInit()))).json()
+    ).decks.length
     const badDeck = await M.shareImport.POST(
       post('/api/share/import', {
         payload: envelope('deck', {
@@ -1240,7 +1258,10 @@ describe('max focus mode (milestone 6)', () => {
       expect.arrayContaining(['cards.1.type', 'cards.2.content']),
     )
     // atomic: not even the valid first card's deck was created
-    expect((await (await M.decks.GET()).json()).decks.length).toBe(deckCountBefore)
+    expect(
+      (await (await M.decks.GET(new Request('http://localhost/api/decks', ownerInit()))).json())
+        .decks.length,
+    ).toBe(deckCountBefore)
 
     const badCourse = await M.shareImport.POST(
       post('/api/share/import', { payload: envelope('course', { course: { title: 'no slug' } }) }),
