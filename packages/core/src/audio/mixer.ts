@@ -61,6 +61,18 @@ export interface MixerState {
   duckingEnabled: boolean
 }
 
+/**
+ * Rule 6: constant power pan gains for a pan position from -1 (left) to 1
+ * (right). The two gains always satisfy left^2 + right^2 = 1, so moving a
+ * channel across the stereo field keeps its loudness instead of dipping in
+ * the middle the way a linear pan does.
+ */
+export function panGains(pan: number): { left: number; right: number } {
+  const position = Number.isFinite(pan) ? Math.max(-1, Math.min(1, pan)) : 0
+  const angle = ((position + 1) / 2) * (Math.PI / 2)
+  return { left: Math.cos(angle), right: Math.sin(angle) }
+}
+
 /** Reason a channel cannot start playing (AMB-100 rule 5). */
 export interface ChannelFailure {
   sound: string

@@ -7,6 +7,7 @@ import {
   estimatePeakGain,
   gainToVolume,
   headroomScale,
+  panGains,
   removeChannel,
   replaceChannel,
   reseedChannels,
@@ -123,5 +124,32 @@ describe('audio mixer model (AMB-020, AMB-100)', () => {
     const applied = applyPreset(louder, preset)
     expect(applied.masterVolume).toBe(0.3)
     expect(applied.channels.map((c) => c.sound)).toEqual(['wind'])
+  })
+})
+
+describe('panGains (AMB-100 rule 6)', () => {
+  it('keeps the power constant across the field', () => {
+    for (const pan of [-1, -0.5, 0, 0.5, 1]) {
+      const { left, right } = panGains(pan)
+      expect(left * left + right * right).toBeCloseTo(1, 10)
+    }
+  })
+
+  it('centres at equal gains and hard pans to one side', () => {
+    const centre = panGains(0)
+    expect(centre.left).toBeCloseTo(Math.SQRT1_2, 10)
+    expect(centre.right).toBeCloseTo(Math.SQRT1_2, 10)
+    const left = panGains(-1)
+    expect(left.left).toBeCloseTo(1, 10)
+    expect(left.right).toBeCloseTo(0, 10)
+    const right = panGains(1)
+    expect(right.left).toBeCloseTo(0, 10)
+    expect(right.right).toBeCloseTo(1, 10)
+  })
+
+  it('clamps an out of range or unusable pan instead of throwing', () => {
+    expect(panGains(4)).toEqual(panGains(1))
+    expect(panGains(-9)).toEqual(panGains(-1))
+    expect(panGains(Number.NaN)).toEqual(panGains(0))
   })
 })
