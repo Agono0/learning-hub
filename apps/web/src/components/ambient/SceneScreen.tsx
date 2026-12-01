@@ -19,9 +19,9 @@
  * is not wired yet.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
-import { formatNumber, type Scene } from '@learning-hub/core'
+import { createTranslator, formatNumber, type Scene } from '@learning-hub/core'
 import { ambientEngine } from '@/lib/ambient-engine'
 import { SceneAudioControl } from '@/components/ambient/SceneAudioControl'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -93,6 +93,9 @@ export function SceneScreen({
     return () => clearInterval(interval)
   }, [running])
 
+  // One translator per locale; the callbacks below list it, so it must be stable.
+  const { t } = useMemo(() => createTranslator(locale), [locale])
+
   const announce = useCallback((text: string) => setAnnouncement(text), [])
 
   const toggleFullscreen = useCallback(() => {
@@ -112,17 +115,17 @@ export function SceneScreen({
         ...scene.mixer,
         masterVolume: next ? 0 : scene.mixer.masterVolume || 0.5,
       })
-      announce(next ? 'Mixer muted' : 'Mixer unmuted')
+      announce(next ? t('ambient.screen.mixerMuted') : t('ambient.screen.mixerUnmuted'))
       return next
     })
-  }, [scene, announce])
+  }, [scene, announce, t])
 
   const toggleRunning = useCallback(() => {
     setRunning((r) => {
-      announce(r ? 'Timer paused' : 'Timer running')
+      announce(r ? t('ambient.screen.timerPaused') : t('ambient.screen.timerRunning'))
       return !r
     })
-  }, [announce])
+  }, [announce, t])
 
   // Keyboard shortcuts (AMB-002.2). Esc exits; the rest mirror the buttons.
   useEffect(() => {
@@ -143,11 +146,15 @@ export function SceneScreen({
   const done = totalSeconds !== undefined && remaining === 0
 
   useEffect(() => {
-    if (done) announce('Focus block complete')
-  }, [done, announce])
+    if (done) announce(t('ambient.screen.complete'))
+  }, [done, announce, t])
 
   return (
-    <div className="fixed inset-0 z-50 bg-black" role="dialog" aria-label={scene.name}>
+    <div
+      className="fixed inset-0 z-50 bg-black"
+      role="dialog"
+      aria-label={t('ambient.screen.dialog', { name: scene.name })}
+    >
       <SceneBackgroundView
         background={scene.background}
         onlineScenesEnabled={onlineScenesEnabled}
@@ -183,21 +190,23 @@ export function SceneScreen({
         {(
           [
             {
-              label: running ? 'Pause' : 'Play',
+              label: running ? t('ambient.screen.pause') : t('ambient.screen.play'),
               icon: running ? Pause : Play,
               onClick: toggleRunning,
             },
             {
-              label: muted ? 'Unmute' : 'Mute',
+              label: muted ? t('ambient.screen.unmute') : t('ambient.screen.mute'),
               icon: muted ? VolumeX : Volume2,
               onClick: toggleMute,
             },
             {
-              label: fullscreen ? 'Exit fullscreen' : 'Fullscreen',
+              label: fullscreen
+                ? t('ambient.screen.exitFullscreen')
+                : t('ambient.screen.fullscreen'),
               icon: fullscreen ? Minimize : Maximize,
               onClick: toggleFullscreen,
             },
-            { label: 'Exit scene', icon: X, onClick: onExit },
+            { label: t('ambient.screen.exit'), icon: X, onClick: onExit },
           ] as const
         ).map(({ label, icon: Icon, onClick }) => (
           <button

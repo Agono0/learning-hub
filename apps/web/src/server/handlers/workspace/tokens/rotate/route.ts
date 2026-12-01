@@ -6,6 +6,7 @@
 import { z } from 'zod'
 import { rotateApiToken } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -13,6 +14,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   return Response.json(await rotateApiToken(body))
 })

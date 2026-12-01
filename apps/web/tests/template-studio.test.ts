@@ -88,6 +88,66 @@ describe('TemplateEditor', () => {
       expect(html).toContain(s)
     expect(html).toContain('Select a widget to change its settings.')
   })
+  it('offers three width presets, zoom, direction and preview mode (VTB-220)', () => {
+    const doc = createStarter('review-dashboard', 'Presets')
+    const html = renderToString(
+      React.createElement(TemplateEditor, { doc, t: en, onChange: () => {}, onBack: () => {} }),
+    )
+    expect(html).toContain('Desktop')
+    expect(html).toContain('Zoom')
+    expect(html).toContain('value="125"')
+    expect(html).toContain('value="200"')
+    expect(html).toContain('Follow template')
+    expect(html).toContain('Preview mode')
+    expect(html).toContain('data-testid="template-canvas-zoom"')
+    expect(html).toContain('data-testid="template-preview-direction"')
+    // Editing chrome is on until preview mode is switched on.
+    expect(html).toContain('data-preview="off"')
+    expect(html).toContain('data-testid="template-canvas"')
+  })
+  it('keeps zoom out of the document so switching it never dirties the draft', () => {
+    const doc = createStarter('blank', 'Zoom')
+    const html = renderToString(
+      React.createElement(TemplateEditor, { doc, t: en, onChange: () => {}, onBack: () => {} }),
+    )
+    expect(html).toContain('zoom:100%')
+    // The document itself carries no view state.
+    expect(doc.nodes && Object.keys(doc.nodes).length).toBeGreaterThan(0)
+    expect(JSON.stringify(doc)).not.toContain('zoom')
+  })
+  it('maps each preview width to its breakpoint and edits the field there (VTB-220 rule 1)', async () => {
+    const { activeBreakpointId } = await import('@learning-hub/core/template-runtime/visibility')
+    const { DEVICE_PREVIEW_WIDTHS } = await import('@learning-hub/core/template-doc/breakpoints')
+    const { createHistory, execute, readStyleField, setStyleField, STYLE_FIELDS } =
+      await import('@learning-hub/core/template-editor')
+    const doc = createStarter('review-dashboard', 'Widths')
+    expect(activeBreakpointId(doc, DEVICE_PREVIEW_WIDTHS.phone)).toBe('base')
+    expect(activeBreakpointId(doc, DEVICE_PREVIEW_WIDTHS.tablet)).toBe('tablet')
+    expect(activeBreakpointId(doc, DEVICE_PREVIEW_WIDTHS.desktop)).toBe('desktop')
+
+    // A style edit made while the desktop preset is showing lands on desktop only.
+    const id = Object.values(doc.nodes).find((n) => n.kind === 'text')!.id
+    const field = STYLE_FIELDS.find((f) => f.property === 'font-size')!
+    const r = execute(createHistory(doc), setStyleField(doc, id, field, 30, 'desktop'))
+    if (!r.ok) throw new Error('command failed')
+    const next = r.state.doc
+    const wide = readStyleField(next, id, 'font-size', DEVICE_PREVIEW_WIDTHS.desktop, 'desktop')
+    const phone = readStyleField(next, id, 'font-size', DEVICE_PREVIEW_WIDTHS.phone, 'base')
+    expect(wide.effective).not.toEqual(phone.effective)
+    expect(wide.source).toBe('local')
+  })
+  it('puts a search box over the navigator and names the empty result', async () => {
+    const doc = createStarter('review-dashboard', 'Search')
+    const html = renderToString(
+      React.createElement(TemplateEditor, { doc, t: en, onChange: () => {}, onBack: () => {} }),
+    )
+    expect(html).toContain('data-testid="nav-search"')
+    expect(html).toContain('Search the page')
+    // The tree still lists every row while the box is empty.
+    expect(html).toContain('role="tree"')
+    expect(html).toContain('Ten calm minutes')
+    expect(html).not.toContain('Nothing on this page matches.')
+  })
   it('renders in Arabic with the translated chrome', () => {
     const doc = createStarter('blank', 'اختبار')
     const html = renderToString(
@@ -125,6 +185,131 @@ describe('StyleSection', () => {
       'Text size',
     ])
       expect(html).toContain(s)
+  })
+})
+
+describe('StyleSection sources and effective style (VTB-241)', () => {
+  it('lists the layers in merge order, marks the edit target and offers a token', async () => {
+    const { StyleSection } = await import('../src/components/template-studio/StyleSection')
+    const { applyPatch, setStyleField, STYLE_FIELDS } =
+      await import('@learning-hub/core/template-editor')
+    const base = createStarter('review-dashboard', 'S')
+    const id = Object.values(base.nodes).find((n) => n.kind === 'text')!.id
+    const field = STYLE_FIELDS.find((f) => f.property === 'font-size')!
+    const doc = applyPatch(base, setStyleField(base, id, field, 22, 'base').patch).doc
+    const html = renderToString(
+      React.createElement(StyleSection, {
+        doc,
+        nodeId: id,
+        width: 390,
+        breakpointId: 'base',
+        sizeLabel: 'Phone',
+        run: () => false,
+        t: en,
+      }),
+    )
+    expect(html).toContain('data-testid="style-sources"')
+    expect(html).toContain('Style sources')
+    expect(html).toContain('editing here')
+    expect(html).toContain('Token name')
+    expect(html).toContain('Make token')
+    expect(html).toContain('Show effective style')
+  })
+  it('names the winning token layer in the effective style view', async () => {
+    const { StyleSection } = await import('../src/components/template-studio/StyleSection')
+    const { applyPatch, setStyleField, tokenizeLocalLayer, STYLE_FIELDS } =
+      await import('@learning-hub/core/template-editor')
+    const base = createStarter('review-dashboard', 'S')
+    const id = Object.values(base.nodes).find((n) => n.kind === 'text')!.id
+    const field = STYLE_FIELDS.find((f) => f.property === 'font-size')!
+    const withLocal = applyPatch(base, setStyleField(base, id, field, 22, 'base').patch).doc
+    const doc = applyPatch(withLocal, tokenizeLocalLayer(withLocal, id, 'Body').patch).doc
+    // The source chip shows the token name, and no layer is the edit target any more.
+    const html = renderToString(
+      React.createElement(StyleSection, {
+        doc,
+        nodeId: id,
+        width: 390,
+        breakpointId: 'base',
+        sizeLabel: 'Phone',
+        run: () => false,
+        t: en,
+      }),
+    )
+    expect(html).toContain('>Body<')
+    // The token layer is now the layer an edit goes to, and the field reads as set there.
+    expect(html).toContain('editing here')
+    expect(html).toContain('Set here')
+    expect(html).toContain('data-testid="style-source"')
+  })
+  it('offers a unit select on length fields and a token picker once a token exists', async () => {
+    const { StyleSection } = await import('../src/components/template-studio/StyleSection')
+    const { applyPatch, setStyleField, tokenizeLocalLayer, STYLE_FIELDS } =
+      await import('@learning-hub/core/template-editor')
+    const base = createStarter('review-dashboard', 'S')
+    const id = Object.values(base.nodes).find((n) => n.kind === 'text')!.id
+    const field = STYLE_FIELDS.find((f) => f.property === 'font-size')!
+    const withLocal = applyPatch(base, setStyleField(base, id, field, 22, 'base').patch).doc
+    const doc = applyPatch(withLocal, tokenizeLocalLayer(withLocal, id, 'Body').patch).doc
+    const html = renderToString(
+      React.createElement(StyleSection, {
+        doc,
+        nodeId: id,
+        width: 390,
+        breakpointId: 'base',
+        sizeLabel: 'Phone',
+        run: () => false,
+        t: en,
+      }),
+    )
+    expect(html).toContain('data-testid="style-unit"')
+    expect(html).toContain('data-testid="style-token"')
+    expect(html).toContain('Use token')
+    expect(html).toContain('>Body<')
+  })
+  it('shows the token a field points at instead of a number', async () => {
+    const { StyleSection } = await import('../src/components/template-studio/StyleSection')
+    const { applyPatch, setStyleFieldValue, tokenizeLocalLayer, setStyleField, STYLE_FIELDS } =
+      await import('@learning-hub/core/template-editor')
+    const base = createStarter('review-dashboard', 'S')
+    const id = Object.values(base.nodes).find((n) => n.kind === 'text')!.id
+    const field = STYLE_FIELDS.find((f) => f.property === 'font-size')!
+    const withLocal = applyPatch(base, setStyleField(base, id, field, 22, 'base').patch).doc
+    const withToken = applyPatch(withLocal, tokenizeLocalLayer(withLocal, id, 'Body').patch).doc
+    const doc = applyPatch(
+      withToken,
+      setStyleFieldValue(withToken, id, field, { type: 'token', ref: 'Body' }, 'base').patch,
+    ).doc
+    const html = renderToString(
+      React.createElement(StyleSection, {
+        doc,
+        nodeId: id,
+        width: 390,
+        breakpointId: 'base',
+        sizeLabel: 'Phone',
+        run: () => false,
+        t: en,
+      }),
+    )
+    expect(html).toContain('Token: Body')
+  })
+  it('speaks Arabic in the source bar', async () => {
+    const { StyleSection } = await import('../src/components/template-studio/StyleSection')
+    const base = createStarter('blank', 'S')
+    const id = base.pages[0].root
+    const html = renderToString(
+      React.createElement(StyleSection, {
+        doc: base,
+        nodeId: id,
+        width: 390,
+        breakpointId: 'base',
+        sizeLabel: 'هاتف',
+        run: () => false,
+        t: ar,
+      }),
+    )
+    expect(html).toContain('مصادر التنسيق')
+    expect(html).toContain('إظهار التنسيق الفعلي')
   })
 })
 

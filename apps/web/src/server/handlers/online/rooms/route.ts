@@ -1,8 +1,12 @@
 /**
  * /api/online/rooms — Study Room proxy and room code generator.
+ *
+ * The worker owns every room. This route never invents one: a code no room was ever created under
+ * is a 404 `room_not_found`, and an unreachable or unhappy worker is a 502 `server_unreachable`.
+ * An earlier version answered both with a fabricated empty room, so a mistyped code or an outage
+ * looked like a real room with nobody in it.
  */
 import { z } from 'zod'
-import { makeRoomCode } from '@learning-hub/core/online'
 import { getDefaultOnlineServer, getOnlineIdentity } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { remoteFetch } from '@/server/net'
@@ -15,6 +19,20 @@ const createRoomSchema = z.object({
   pomodoroBreakMinutes: z.number().int().positive().default(5),
 })
 
+/** The two failure kinds a caller can act on. Anything else is a server problem, not a missing room. */
+function roomNotFound(): Response {
+  return Response.json({ ok: false, error: 'room_not_found' }, { status: 404 })
+}
+
+function serverUnreachable(): Response {
+  return Response.json({ ok: false, error: 'server_unreachable' }, { status: 502 })
+}
+
+/** The worker's room-info reply. The room has to carry a code: the join assertion is bound to it. */
+const roomInfoSchema = z.object({
+  room: z.record(z.string(), z.unknown()),
+})
+
 export const GET = withRoute(async (req: Request) => {
   const url = new URL(req.url)
   const code = url.searchParams.get('code')?.toUpperCase()
@@ -24,37 +42,30 @@ export const GET = withRoute(async (req: Request) => {
     return Response.json({ ok: true, server })
   }
 
+  let res: Response
   try {
     // remoteFetch → native HTTP bridge under Tauri (webview CORS-free).
-    const res = await remoteFetch(`${server}/api/v1/rooms/${code}/info`, {
+    res = await remoteFetch(`${server}/api/v1/rooms/${code}/info`, {
       signal: AbortSignal.timeout(4000),
     })
-    if (res.ok) {
-      const data = await res.json()
-      // A single-use, short-lived proof that this device owns its key, bound to this worker and
-      // this room. The browser only forwards it; the private key stays on the server.
-      const roomCode = typeof data?.room?.code === 'string' ? data.room.code : code
-      const joinAssertion = await makeJoinAssertion(server, roomCode)
-      return Response.json({ ok: true, ...data, server, joinAssertion })
-    }
   } catch {
-    // Worker offline fallback
+    return serverUnreachable()
   }
 
-  // Graceful offline fallback room
-  return Response.json({
-    ok: true,
-    server,
-    room: {
-      code,
-      title: 'Study Room',
-      timerMode: 'pomodoro',
-      pomodoroWorkMinutes: 25,
-      pomodoroBreakMinutes: 5,
-      isBreak: false,
-      participants: [],
-    },
-  })
+  if (res.status === 404) return roomNotFound()
+  if (!res.ok) return serverUnreachable()
+
+  const data = await res.json().catch(() => null)
+  const parsed = roomInfoSchema.safeParse(data)
+  const reported = parsed.success ? parsed.data.room.code : undefined
+  if (!parsed.success || typeof reported !== 'string' || reported.length === 0) {
+    return serverUnreachable()
+  }
+
+  // A single-use, short-lived proof that this device owns its key, bound to this worker and this
+  // room. The browser only forwards it; the private key stays on the server.
+  const joinAssertion = await makeJoinAssertion(server, reported)
+  return Response.json({ ok: true, ...parsed.data, server, joinAssertion })
 })
 
 /**
@@ -72,55 +83,31 @@ export const POST = withRoute(async (req: Request) => {
   const server = getDefaultOnlineServer()
   const identity = getOnlineIdentity()
 
+  let res: Response
   try {
-    const res = await remoteFetch(`${server}/api/v1/rooms/create`, {
+    res = await remoteFetch(`${server}/api/v1/rooms/create`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(5000),
     })
-
-    const parsed = res.ok ? remoteRoomSchema.safeParse(await res.json()) : null
-    if (parsed?.success) {
-      const data = parsed.data
-      const wsUrl = `${server.replace(/^http/, 'ws')}/api/v1/rooms/${data.code}/ws`
-      return Response.json({
-        ok: true,
-        code: data.code,
-        room: data.room,
-        wsUrl,
-        userAlias: identity.alias,
-        joinAssertion: await makeJoinAssertion(server, data.code),
-      })
-    }
   } catch {
-    // Fallback to a local room code if the worker is unreachable or replied garbage
+    return serverUnreachable()
   }
 
-  const localCode = makeRoomCode()
+  if (!res.ok) return serverUnreachable()
+
+  const parsed = remoteRoomSchema.safeParse(await res.json().catch(() => null))
+  if (!parsed.success) return serverUnreachable()
+
+  const data = parsed.data
+  const wsUrl = `${server.replace(/^http/, 'ws')}/api/v1/rooms/${data.code}/ws`
   return Response.json({
     ok: true,
-    code: localCode,
-    room: {
-      code: localCode,
-      title: body.title,
-      topic: body.topic,
-      timerMode: 'pomodoro',
-      pomodoroWorkMinutes: body.pomodoroWorkMinutes,
-      pomodoroBreakMinutes: body.pomodoroBreakMinutes,
-      isBreak: false,
-      participants: [
-        {
-          id: identity.userId,
-          alias: identity.alias,
-          status: 'studying',
-          streak: 1,
-          cardsReviewed: 0,
-          joinedAt: new Date().toISOString(),
-        },
-      ],
-    },
-    wsUrl: `${server.replace(/^http/, 'ws')}/api/v1/rooms/${localCode}/ws`,
+    code: data.code,
+    room: data.room,
+    wsUrl,
     userAlias: identity.alias,
+    joinAssertion: await makeJoinAssertion(server, data.code),
   })
 })

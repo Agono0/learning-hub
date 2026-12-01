@@ -18,6 +18,7 @@ import * as l5AuthSessionsRevokeOthersRoute from '../server/handlers/auth/sessio
 import * as l5AuthSessionsTouchRoute from '../server/handlers/auth/sessions/touch/route'
 import * as l5AuthSessionsPersistentRoute from '../server/handlers/auth/sessions/persistent/route'
 import * as l5AuthPairRoute from '../server/handlers/auth/pair/route'
+import * as l5AuthPairDeviceRoute from '../server/handlers/auth/pair-device/route'
 import * as l5AuthSetupRoute from '../server/handlers/auth/setup/route'
 import * as l5SecurityQuarantineRoute from '../server/handlers/security/quarantine/route'
 import * as l5SecurityQuarantineQueueRoute from '../server/handlers/security/quarantine/queue/route'
@@ -209,6 +210,8 @@ import * as captureItemAccept from '../server/handlers/capture/items/[id]/accept
 import * as captureItemDefer from '../server/handlers/capture/items/[id]/defer/route'
 import * as captureItemDiscard from '../server/handlers/capture/items/[id]/discard/route'
 import * as captureItemRestore from '../server/handlers/capture/items/[id]/restore/route'
+import * as savedSearchesRoute from '../server/handlers/saved-searches/route'
+import * as savedSearchesNameRoute from '../server/handlers/saved-searches/[name]/route'
 import * as hudQuickReview from '../server/handlers/hud/quick-review/route'
 import * as ideasBrainwrite from '../server/handlers/ideas/brainwrite/route'
 import * as ideasCouncil from '../server/handlers/ideas/council/route'
@@ -396,6 +399,9 @@ import * as worldVerifyReview from '../server/handlers/world/verify/review/route
 import * as worldVerifyFocus from '../server/handlers/world/verify/focus/route'
 import * as worldSettings from '../server/handlers/world/settings/route'
 import * as worldLedger from '../server/handlers/world/ledger/route'
+import * as worldMarketRefund from '../server/handlers/world/market/refund/route'
+import * as worldDailyGoal from '../server/handlers/world/daily-goal/route'
+import * as commitmentsAdjudicate from '../server/handlers/commitments/adjudicate/route'
 import * as curriculumImport from '../server/handlers/curriculum/import/route'
 import * as curriculumPrompt from '../server/handlers/curriculum/prompt/route'
 import * as curriculumAssignments from '../server/handlers/curriculum/assignments/route'
@@ -515,6 +521,7 @@ import * as usageRoute from '../server/handlers/usage/route'
 import * as calendarImport from '../server/handlers/calendar/import/route'
 import * as embodiedLearningRoute from '../server/handlers/embodied-learning/route'
 import * as designsRoute from '../server/handlers/designs/route'
+import * as layoutsRoute from '../server/handlers/layouts/route'
 import * as implementationIntentionsRoute from '../server/handlers/implementation-intentions/route'
 import * as feedbackStudioRoute from '../server/handlers/feedback-studio/route'
 import * as elaborativeInterrogationRoute from '../server/handlers/elaborative-interrogation/route'
@@ -530,6 +537,9 @@ import * as l7AutomationsIdRuns from '../server/handlers/automations/[id]/runs/r
 import * as l7AutomationsDateSources from '../server/handlers/automations/date-sources/route'
 import * as l7AutomationsIdUpcoming from '../server/handlers/automations/[id]/upcoming/route'
 import * as l7AutomationsDryRun from '../server/handlers/automations/dry-run/route'
+import * as l7AutomationsTemplates from '../server/handlers/automations/templates/route'
+import * as l7AutomationsFromTemplate from '../server/handlers/automations/from-template/route'
+import * as l7AutomationsIdBackfill from '../server/handlers/automations/[id]/backfill/route'
 import * as l7Webhooks from '../server/handlers/webhooks/route'
 import * as l7WebhooksId from '../server/handlers/webhooks/[id]/route'
 import * as l7WebhooksIdRotate from '../server/handlers/webhooks/[id]/rotate/route'
@@ -725,6 +735,9 @@ add('capture/items/[id]/accept', captureItemAccept)
 add('capture/items/[id]/defer', captureItemDefer)
 add('capture/items/[id]/discard', captureItemDiscard)
 add('capture/items/[id]/restore', captureItemRestore)
+// L6: saved searches, sync-backed (spec 17.22, QRY-001; migration 229).
+add('saved-searches', savedSearchesRoute)
+add('saved-searches/[name]', savedSearchesNameRoute)
 add('hud/quick-review', hudQuickReview)
 add('ideas', ideas)
 add('ideas/[id]', ideasId)
@@ -795,6 +808,9 @@ add('automations/[id]/runs', l7AutomationsIdRuns)
 add('automations/dry-run', l7AutomationsDryRun)
 add('automations/date-sources', l7AutomationsDateSources)
 add('automations/[id]/upcoming', l7AutomationsIdUpcoming)
+add('automations/templates', l7AutomationsTemplates)
+add('automations/from-template', l7AutomationsFromTemplate)
+add('automations/[id]/backfill', l7AutomationsIdBackfill)
 add('webhooks', l7Webhooks)
 add('webhooks/[id]', l7WebhooksId)
 add('webhooks/[id]/rotate', l7WebhooksIdRotate)
@@ -931,6 +947,9 @@ add('world/verify/review', worldVerifyReview)
 add('world/verify/focus', worldVerifyFocus)
 add('world/settings', worldSettings)
 add('world/ledger', worldLedger)
+add('world/market/refund', worldMarketRefund)
+add('world/daily-goal', worldDailyGoal)
+add('commitments/adjudicate', commitmentsAdjudicate)
 add('audio/circadian/commute', audioCircadianCommute)
 add('audio/tmr/cues', audioTmrCues)
 add('cognitive/dual-coding', cognitiveDualCoding)
@@ -1032,6 +1051,7 @@ add('usage/warnings/dismiss', usageWarningsDismissRoute)
 add('calendar/import', calendarImport)
 add('embodied-learning', embodiedLearningRoute)
 add('designs', designsRoute)
+add('layouts', layoutsRoute)
 add('implementation-intentions', implementationIntentionsRoute)
 add('feedback-studio', feedbackStudioRoute)
 add('elaborative-interrogation', elaborativeInterrogationRoute)
@@ -1186,6 +1206,7 @@ add('auth/sessions/revoke-others', l5AuthSessionsRevokeOthersRoute)
 add('auth/sessions/touch', l5AuthSessionsTouchRoute)
 add('auth/sessions/persistent', l5AuthSessionsPersistentRoute)
 add('auth/pair', l5AuthPairRoute)
+add('auth/pair-device', l5AuthPairDeviceRoute)
 add('auth/setup', l5AuthSetupRoute)
 add('security/quarantine', l5SecurityQuarantineRoute)
 add('security/quarantine/queue', l5SecurityQuarantineQueueRoute)
@@ -1197,3 +1218,51 @@ add('curriculum/pace', curriculumPace)
 // L6: per study day focus and review totals in the learner zone (spec 19.4).
 import * as studyDays from '../server/handlers/study-days/route'
 add('study-days', studyDays)
+
+// L2: tags registry (spec 04.02 PGS-050).
+import * as tagsRoute from '../server/handlers/tags/route'
+import * as tagsIdRoute from '../server/handlers/tags/[id]/route'
+add('tags', tagsRoute)
+add('tags/[id]', tagsIdRoute)
+// L2: canvas saved views (spec 05, migration 195).
+import * as canvasViewsRoute from '../server/handlers/canvas/[id]/views/route'
+import * as canvasViewsIdRoute from '../server/handlers/canvas/[id]/views/[viewId]/route'
+add('canvas/[id]/views', canvasViewsRoute)
+add('canvas/[id]/views/[viewId]', canvasViewsIdRoute)
+// L2: local graph, saved filters and presets (spec 05.22 KNW-360, migration 193).
+import * as graphFiltersRoute from '../server/handlers/graph/filters/route'
+import * as graphFiltersIdRoute from '../server/handlers/graph/filters/[id]/route'
+add('graph/filters', graphFiltersRoute)
+add('graph/filters/[id]', graphFiltersIdRoute)
+import * as graphLocalRoute from '../server/handlers/graph/local/route'
+import * as graphPresetsRoute from '../server/handlers/graph/presets/route'
+import * as graphPresetsIdRoute from '../server/handlers/graph/presets/[id]/route'
+import * as graphPresetsIdCopyRoute from '../server/handlers/graph/presets/[id]/copy/route'
+import * as graphPresetsIdDefaultRoute from '../server/handlers/graph/presets/[id]/default/route'
+import * as graphPresetsIdScopeRoute from '../server/handlers/graph/presets/[id]/scope/route'
+import * as graphQueryRoute from '../server/handlers/graph/query/route'
+add('graph/local', graphLocalRoute)
+add('graph/presets', graphPresetsRoute)
+add('graph/presets/[id]', graphPresetsIdRoute)
+add('graph/presets/[id]/copy', graphPresetsIdCopyRoute)
+add('graph/presets/[id]/default', graphPresetsIdDefaultRoute)
+add('graph/presets/[id]/scope', graphPresetsIdScopeRoute)
+add('graph/query', graphQueryRoute)
+
+// L8: exam system profiles and their sittings (spec 24/01, 24/03).
+import * as examProfiles from '../server/handlers/exam-profiles/route'
+import * as examProfile from '../server/handlers/exam-profiles/[id]/route'
+import * as examProfileAttempts from '../server/handlers/exam-profiles/[id]/attempts/route'
+import * as examAttempts from '../server/handlers/exam-attempts/route'
+add('exam-profiles', examProfiles)
+add('exam-profiles/[id]', examProfile)
+add('exam-profiles/[id]/attempts', examProfileAttempts)
+add('exam-attempts', examAttempts)
+import * as examDates from '../server/handlers/exam-dates/route'
+import * as examDate from '../server/handlers/exam-dates/[id]/route'
+import * as academicCalendars from '../server/handlers/academic-calendars/route'
+import * as academicCalendar from '../server/handlers/academic-calendars/[id]/route'
+add('exam-dates', examDates)
+add('exam-dates/[id]', examDate)
+add('academic-calendars', academicCalendars)
+add('academic-calendars/[id]', academicCalendar)

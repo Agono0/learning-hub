@@ -38,23 +38,14 @@ import {
 } from '@/lib/updates'
 import { UpdateChangelog } from '@/components/UpdateChangelog'
 import { Badge, Button, Callout, SelectField, Toggle } from '@/ui'
+import { createTranslator } from '@learning-hub/core'
+import { useStoredSetting } from '@/lib/settings-store'
 
 /** Channel options in stable SP-parity order (most volatile first). */
-const CHANNEL_OPTIONS: Array<{ value: UpdateChannel; label: string }> = [
-  { value: 'nightly', label: 'Nightly' },
-  { value: 'beta', label: 'Beta' },
-  { value: 'stable', label: 'Stable' },
-]
+const CHANNEL_OPTIONS: UpdateChannel[] = ['nightly', 'beta', 'stable']
 
 /** Check cadence options (hours; 168 = weekly). Mirrors core's 1–168 range. */
-const INTERVAL_OPTIONS: Array<{ value: number; label: string }> = [
-  { value: 1, label: 'Every hour' },
-  { value: 6, label: 'Every 6 hours' },
-  { value: 12, label: 'Every 12 hours' },
-  { value: 24, label: 'Daily' },
-  { value: 72, label: 'Every 3 days' },
-  { value: 168, label: 'Weekly' },
-]
+const INTERVAL_OPTIONS: number[] = [1, 6, 12, 24, 72, 168]
 
 /**
  * Calm defaults used for the first (SSR + hydration) render — the effect then
@@ -73,6 +64,7 @@ type ManualCheckState = 'idle' | 'checking' | 'up-to-date' | 'available' | 'unav
  * `<section id="settings-updates">` panel so the page only composes it.
  */
 export function UpdatesSettingsSection(): React.ReactElement {
+  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
   const [settings, setSettings] = useState<UpdateSettings>(DEFAULTS)
   const [isAndroid, setIsAndroid] = useState(false)
   const [savedTick, setSavedTick] = useState(0)
@@ -131,61 +123,60 @@ export function UpdatesSettingsSection(): React.ReactElement {
    * terminal state says what happened and what happens next.
    */
   const checkStatusText = (() => {
-    if (checkState === 'checking') return 'Checking for updates…'
-    if (checkState === 'up-to-date') return 'You are on the latest build for this channel.'
+    if (checkState === 'checking') return t('updates.status.checking')
+    if (checkState === 'up-to-date') return t('updates.status.upToDate')
     if (checkState === 'available' && checkVersion)
-      return `${checkVersion} is available — restart after download to apply.`
-    if (checkState === 'unavailable') return 'The channel pointer is unreachable right now.'
-    return 'Automatic checks also run on app start, honoring the interval and Wi-Fi policy above.'
+      return t('updates.status.available', { version: checkVersion })
+    if (checkState === 'unavailable') return t('updates.status.unavailable')
+    return t('updates.status.idle')
   })()
 
   return (
     <section id="settings-updates" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
-      <SectionHeader icon={RefreshCw} title="Updates" />
-      <p className="text-xs text-tertiary">
-        Choose the release channel your app follows. Stored on this device only.
-      </p>
+      <SectionHeader icon={RefreshCw} title={t('updates.title')} />
+      <p className="text-xs text-tertiary">{t('updates.intro')}</p>
 
       <div className="flex flex-wrap items-center gap-2 text-xs text-secondary">
         <Badge tone="accent">{UPDATE_BUILD_FLAVOR}</Badge>
-        <span>Version {activeVersion}</span>
+        <span>{t('updates.version', { version: activeVersion })}</span>
         {!readOnly && settings.lastCheckedAt ? (
-          <span className="text-tertiary">Last check {settings.lastCheckedAt}</span>
+          <span className="text-tertiary">
+            {t('updates.lastCheck', { when: settings.lastCheckedAt })}
+          </span>
         ) : null}
       </div>
 
       {readOnly && (
-        <Callout tone="warning" title="App store build">
-          This copy was installed from an app store, so updates arrive through the store and the
-          settings below are read-only.
+        <Callout tone="warning" title={t('updates.store.title')}>
+          {t('updates.store.body')}
         </Callout>
       )}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <SelectField
-          label="Release channel"
-          hint="Nightly tracks fresh builds; stable changes rarely."
+          label={t('updates.channel.label')}
+          hint={t('updates.channel.hint')}
           value={settings.channel}
           disabled={readOnly}
           onChange={(e) => update({ channel: e.target.value as UpdateChannel })}
         >
-          {CHANNEL_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
+          {CHANNEL_OPTIONS.map((value) => (
+            <option key={value} value={value}>
+              {t(`updates.channel.${value}`)}
             </option>
           ))}
         </SelectField>
 
         <SelectField
-          label="Check interval"
-          hint="How often the app looks for a newer build."
+          label={t('updates.interval.label')}
+          hint={t('updates.interval.hint')}
           value={String(settings.autoCheckIntervalHours)}
           disabled={readOnly}
           onChange={(e) => update({ autoCheckIntervalHours: Number(e.target.value) })}
         >
-          {INTERVAL_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
+          {INTERVAL_OPTIONS.map((value) => (
+            <option key={value} value={value}>
+              {t(`updates.interval.${value}`)}
             </option>
           ))}
         </SelectField>
@@ -198,8 +189,8 @@ export function UpdatesSettingsSection(): React.ReactElement {
           checked={settings.wifiOnly}
           disabled={readOnly}
           onChange={(next) => update({ wifiOnly: next })}
-          label="Download on Wi-Fi only"
-          description="Wait for an unmetered network before downloading updates."
+          label={t('updates.wifi.label')}
+          description={t('updates.wifi.description')}
         />
       )}
 
@@ -207,8 +198,8 @@ export function UpdatesSettingsSection(): React.ReactElement {
         checked={settings.backgroundDownload}
         disabled={readOnly}
         onChange={(next) => update({ backgroundDownload: next })}
-        label="Download updates in the background"
-        description="Only on Wi-Fi or another unmetered network. Updates are downloaded and checked ahead of time so they are ready to start. Nothing installs without your OK."
+        label={t('updates.background.label')}
+        description={t('updates.background.description')}
       />
 
       <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -218,10 +209,10 @@ export function UpdatesSettingsSection(): React.ReactElement {
           loading={checkState === 'checking'}
           onClick={runManualCheck}
         >
-          Check now
+          {t('updates.checkNow')}
         </Button>
         <span className="text-xs text-tertiary">
-          {savedTick > 0 ? 'Saved on this device' : checkStatusText}
+          {savedTick > 0 ? t('updates.saved') : checkStatusText}
         </span>
       </div>
     </section>

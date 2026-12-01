@@ -14,6 +14,7 @@ import { MAX_PATH_STEPS, shortestPath } from '@learning-hub/core/pages/graph-ana
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { pageScope } from '../../_collab'
 import { linkTypeMap, typeOfStep } from '../../_link-types'
+import { cachedGraphCompute } from '../_compute'
 
 const querySchema = z
   .object({
@@ -33,7 +34,13 @@ export const GET = withRoute(async (req: Request) => {
     throw new ApiError(404, 'One of those pages is not in this workspace')
   }
   const types = linkTypeMap(graph.nodes.map((node) => node.id))
-  const result = shortestPath(graph, query.from, query.to, { directed: query.directed === '1' })
+  // KNW-209: repeat path queries on an unchanged graph answer from the cache.
+  const { payload: result, cached } = cachedGraphCompute(
+    workspaceId,
+    'path',
+    `${query.from}>${query.to}:${query.directed === '1' ? 'd' : 'u'}`,
+    () => shortestPath(graph, query.from, query.to, { directed: query.directed === '1' }),
+  )
   const named = (steps: { from: string; to: string; reversed: boolean }[]) =>
     steps.map((step) => ({
       from: step.from,
@@ -65,5 +72,6 @@ export const GET = withRoute(async (req: Request) => {
           : { kind: result.kind },
     from: { id: query.from, title: titles.get(query.from) ?? '' },
     to: { id: query.to, title: titles.get(query.to) ?? '' },
+    cached,
   })
 })

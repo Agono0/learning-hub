@@ -11,6 +11,7 @@ import { z } from 'zod'
 import { exportAuditLog, listAuditExports, listExportContext } from '@learning-hub/db'
 import { wrapExport } from '@learning-hub/core/admin-export'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -26,6 +27,7 @@ const postSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const b = await readJson(req, postSchema)
   const out = l7Guard(() =>
     exportAuditLog(b.workspaceId, b.actorId, {
@@ -65,6 +67,7 @@ export const POST = withRoute(async (req: Request) => {
 const getSchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { workspaceId } = readQuery(req, getSchema)
   // Only a real workspace answers; the list holds facts (who, when, range), never files.
   const known = listExportContext().some((w) => w.id === workspaceId)

@@ -8,14 +8,38 @@
 /** Native app loopback bridge default port. */
 export const DEFAULT_PORT = 47615
 
+/** Where the web app is assumed to run until the user sets an address in the popup. */
+export const DEFAULT_APP_ORIGIN = 'http://localhost:3000'
+
 /**
- * Where a cached lock came from. Descriptive, not a security assurance for loopback: the
- * `loopback` bridge response is unauthenticated (the token goes to whichever process owns the
- * port). `fallback-verified` means a web response whose nonce-bound HMAC proof verified.
- * `legacy` marks an entry written before provenance existed: it may have come from an unsigned
- * web response, so it is never relabeled as verified.
+ * A web app origin from user/storage input, or null. https is accepted for any host; plain http
+ * only for this machine (localhost, 127.0.0.1, [::1]), since the lock proof and pairing traffic
+ * must not cross a network in clear text. Paths, queries and credentials are dropped.
  */
-export type LockSource = 'loopback' | 'fallback-verified' | 'legacy'
+export function normalizeAppOrigin(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const raw = value.trim()
+  if (!raw) return null
+  let url: URL
+  try {
+    url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`)
+  } catch {
+    return null
+  }
+  if (url.username || url.password) return null
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
+  if (url.protocol === 'https:' || (url.protocol === 'http:' && local)) return url.origin
+  return null
+}
+
+/**
+ * Where a cached lock came from. `loopback-verified` means a native bridge reply whose
+ * nonce-bound HMAC proof verified; `fallback-verified` the same from the web app. `legacy`
+ * marks an entry written before replies were verified — including ones older versions labeled
+ * `loopback`, which came from an unauthenticated reply — so it is honored only under the
+ * legacy window rules and is never relabeled as verified.
+ */
+export type LockSource = 'loopback-verified' | 'fallback-verified' | 'legacy'
 
 export interface StoredLock {
   active: boolean
@@ -30,11 +54,13 @@ export interface StoredLock {
 export interface ExtensionState {
   pairingToken?: string
   loopbackPort: number
+  /** Web app origin for the fallback and capture; absent means {@link DEFAULT_APP_ORIGIN}. */
+  appOrigin?: string
   lastKnownLock: StoredLock | null
 }
 
 /** Storage keys this extension owns. */
-export const STATE_KEYS = ['pairingToken', 'loopbackPort', 'lastKnownLock'] as const
+export const STATE_KEYS = ['pairingToken', 'loopbackPort', 'appOrigin', 'lastKnownLock'] as const
 
 /** A valid TCP port (1-65535) from user/storage input, else the default. */
 export function normalizePort(value: unknown): number {
@@ -46,8 +72,10 @@ function parseLock(value: unknown): StoredLock | null {
   if (!value || typeof value !== 'object') return null
   const v = value as Record<string, unknown>
   if (typeof v.active !== 'boolean') return null
+  // Entries written before reply signing may say `loopback`; they were not verified, so they
+  // read back as `legacy` and are honored only under the legacy window rules.
   const source: LockSource =
-    v.source === 'loopback' || v.source === 'fallback-verified' ? v.source : 'legacy'
+    v.source === 'loopback-verified' || v.source === 'fallback-verified' ? v.source : 'legacy'
   return {
     active: v.active,
     endsAt: typeof v.endsAt === 'string' ? v.endsAt : null,
@@ -66,9 +94,11 @@ function parseLock(value: unknown): StoredLock | null {
 /** Validates raw `chrome.storage.local.get(STATE_KEYS)` output. */
 export function parseStoredState(raw: Record<string, unknown>): ExtensionState {
   const token = typeof raw.pairingToken === 'string' ? raw.pairingToken.trim() : ''
+  const appOrigin = normalizeAppOrigin(raw.appOrigin)
   return {
     ...(token ? { pairingToken: token } : {}),
     loopbackPort: normalizePort(raw.loopbackPort),
+    ...(appOrigin ? { appOrigin } : {}),
     lastKnownLock: parseLock(raw.lastKnownLock),
   }
 }
@@ -76,4 +106,9 @@ export function parseStoredState(raw: Record<string, unknown>): ExtensionState {
 /** True while a stored lock is active and has not yet ended at `now`. */
 export function isLockActive(lock: StoredLock | null, now: number): boolean {
   return Boolean(lock?.active && lock.endsAt && new Date(lock.endsAt).getTime() > now)
+}
+
+/** The web app origin to talk to: the saved one, else the default. */
+export function appOriginOf(state: Pick<ExtensionState, 'appOrigin'>): string {
+  return state.appOrigin ?? DEFAULT_APP_ORIGIN
 }
