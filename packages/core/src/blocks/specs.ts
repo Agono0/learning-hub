@@ -203,4 +203,69 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     markdown: { syntaxProps: ['src', 'alt'] },
     toPlainText: (b) => (typeof b.props.alt === 'string' ? b.props.alt : ''),
   },
+  {
+    type: 'table',
+    label: 'Table',
+    icon: 'table',
+    keywords: ['table', 'grid', 'rows', 'columns', 'cells'],
+    // One block for selection, undo and sync: the cells live in the props, never as child blocks
+    // (BLK-398). Limits are enforced by `table.ts`; the schema repeats them as a hard stop.
+    propsSchema: z.object({
+      headerRow: z.boolean(),
+      headerCol: z.boolean(),
+      cells: z
+        .array(z.array(z.string().max(2000)).min(1).max(20))
+        .min(1)
+        .max(200),
+    }),
+    defaultProps: {
+      headerRow: true,
+      headerCol: false,
+      cells: [
+        ['', ''],
+        ['', ''],
+      ],
+    },
+    holdsText: false,
+    allowsChildren: false,
+    markdown: { carrierOnly: true },
+    toPlainText: (b) => {
+      const cells = (b.props as { cells?: unknown }).cells
+      if (!Array.isArray(cells)) return ''
+      return cells.map((row) => (Array.isArray(row) ? row.join('\t') : '')).join('\n')
+    },
+  },
+  {
+    type: 'flashcard',
+    label: 'Flashcards',
+    icon: 'layers',
+    keywords: ['flashcard', 'flashcards', 'card', 'cards', 'deck', 'review', 'study'],
+    // Cards are leaf content with stable ids so review history survives edits (BLK-246).
+    propsSchema: z.object({
+      cards: z
+        .array(
+          z.object({
+            id: z.string().min(1).max(64),
+            front: z.string().max(5000),
+            back: z.string().max(5000),
+            archived: z.boolean().optional(),
+          }),
+        )
+        .max(500),
+    }),
+    defaultProps: { cards: [] },
+    holdsText: false,
+    allowsChildren: false,
+    markdown: { carrierOnly: true },
+    toPlainText: (b) => {
+      const cards = (b.props as { cards?: unknown }).cards
+      if (!Array.isArray(cards)) return ''
+      return cards
+        .map((c) =>
+          c && typeof c === 'object' ? String((c as { front?: unknown }).front ?? '') : '',
+        )
+        .filter(Boolean)
+        .join('\n')
+    },
+  },
 ]
