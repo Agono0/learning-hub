@@ -47,6 +47,7 @@ import {
   type NavTranslate,
 } from '@/components/nav'
 import { useReducedMotion } from '@/lib/useReducedMotion'
+import { MotionSurface } from '@/motion'
 
 /** Geometry of the branch drawing, in CSS pixels. Constant so the SVG can be laid out
  * without measuring: the panel height follows from the row count, not from the DOM. */
@@ -297,7 +298,10 @@ export function BranchedNav({
   })
 
   return (
-    <div className={`relative ${className}`}>
+    <MotionSurface
+      id={variant === 'sheet' ? 'nav.sheet' : 'nav.sidebar'}
+      className={`relative ${className}`}
+    >
       <span
         ref={marker}
         aria-hidden="true"
@@ -368,6 +372,6 @@ export function BranchedNav({
           </div>
         )
       })}
-    </div>
+    </MotionSurface>
   )
 }
