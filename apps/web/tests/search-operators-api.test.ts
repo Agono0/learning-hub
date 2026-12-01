@@ -59,7 +59,14 @@ it('excludes with a leading minus', async () => {
 
 it('advertises only what the executor applies', async () => {
   const body = await (await get('arabic')).json()
-  expect(body.operatorSupport.supported).toEqual(['kind'])
+  expect(body.operatorSupport.supported).toEqual([
+    'kind',
+    'tag',
+    'source',
+    'before',
+    'after',
+    'has',
+  ])
   expect(body.operatorSupport.recognized).toContain('path')
   expect(body.operatorSupport.recognized).toContain('due')
 })
