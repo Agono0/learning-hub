@@ -457,6 +457,10 @@ export function computeRecordNaturalKey(
     // A moderation action is identified by its own slug (migration 297).
     case 'library_actions':
       return `action:${str(row['action_id'])}`
+    case 'template_packs':
+      return `pack:${str(row['pack_id'])}`
+    case 'template_pack_items':
+      return `pack:${str(row['pack_id'])}:item:${str(row['item_id'])}`
 
     // Keys use only fields that never change after creation (created_at, parent ids): a key that
     // included a title, text or name broke on rename (the renamed row stopped matching its twin

@@ -190,6 +190,7 @@ import { quoteSourceRotationMigration } from './261-quote-source-rotation'
 import { widgetPresetsMigration } from './295-widget-presets'
 import { libraryReportsMigration } from './296-library-reports'
 import { libraryActionsMigration } from './297-library-actions'
+import { templatePacksMigration } from './298-template-packs'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -370,6 +371,7 @@ export const MIGRATIONS: readonly Migration[] = [
   widgetPresetsMigration,
   libraryReportsMigration,
   libraryActionsMigration,
+  templatePacksMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

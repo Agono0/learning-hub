@@ -7487,3 +7487,42 @@ export const journalAiConsent = table('journal_ai_consent', {
 })
 export type JournalAiConsentRow = typeof journalAiConsent.$inferSelect
 // ==== end lane B3 / spec 33 additions ==========================================
+
+/** Installed designer template packs (spec 06.05 DSG-400, migration 298). */
+export const templatePacks = table(
+  'template_packs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    packId: text('pack_id').notNull(),
+    version: integer('version').notNull(),
+    installedAt: text('installed_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('template_packs_pack_id_uq').on(t.packId)],
+)
+
+export type TemplatePackRow = typeof templatePacks.$inferSelect
+
+/** Items a pack created, with the local id each became (spec 06.05 DSG-400, migration 298). */
+export const templatePackItems = table(
+  'template_pack_items',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    packId: text('pack_id').notNull(),
+    itemId: text('item_id').notNull(),
+    localId: text('local_id').notNull(),
+    kind: text('kind').notNull(),
+    direction: text('direction').notNull().default('ltr'),
+    installedVersion: integer('installed_version').notNull(),
+    /** 1 once the user edits the item, which makes an update skip it. */
+    editedSinceInstall: integer('edited_since_install').notNull().default(0),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('template_pack_items_pack_item_uq').on(t.packId, t.itemId),
+    index('template_pack_items_local_idx').on(t.localId),
+  ],
+)
