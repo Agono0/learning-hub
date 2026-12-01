@@ -92,7 +92,7 @@ describe('the cap applied by the export-name builder', () => {
     expect(LONE_HALF.test(name)).toBe(false)
   })
 
-  it('adds the uniqueness suffix on top of the capped stem, so a repeat can run past the cap', () => {
+  it('keeps a repeat inside the cap by reserving room for the suffix', () => {
     const input = {
       kind: 'note' as const,
       title: 'a'.repeat(MAX_FILE_NAME_CHARS * 2),
@@ -103,10 +103,34 @@ describe('the cap applied by the export-name builder', () => {
     const second = buildExportFileName({ ...input, taken: [first] }).name
     expect(chars(first)).toBeLessThanOrEqual(MAX_FILE_NAME_CHARS)
     expect(second).not.toBe(first)
-    // KNOWN OVERRUN, pinned rather than hidden: the uniqueness suffix is added after the cap,
-    // so a made-unique name can run past it by the suffix (" (2)" today, " (99)" at worst).
-    expect(chars(second)).toBeGreaterThan(MAX_FILE_NAME_CHARS)
-    expect(chars(second)).toBeLessThanOrEqual(MAX_FILE_NAME_CHARS + ' (99)'.length)
+    // The cap holds for repeats too: the suffix is reserved inside it, not appended past it.
+    expect(chars(second)).toBeLessThanOrEqual(MAX_FILE_NAME_CHARS)
+    expect(second.endsWith(' (2).md')).toBe(true)
+  })
+
+  it('holds the cap through a hundred repeats, two-digit suffix included', () => {
+    // The title alone fills the cap, so a suffix appended after the cap would break it here
+    // and nowhere else. A short title would pass against the bug as well as the fix.
+    const taken: string[] = []
+    const names: string[] = []
+    for (let i = 0; i < 100; i += 1) {
+      const name = buildExportFileName({
+        kind: 'note',
+        title: 'a'.repeat(MAX_FILE_NAME_CHARS * 3),
+        at: '2026-06-01T10:00:00Z',
+        extension: 'md',
+        taken: [...taken],
+      }).name
+      names.push(name)
+      taken.push(name)
+    }
+    expect(new Set(names).size).toBe(100)
+    for (const name of names) {
+      expect(chars(name)).toBeLessThanOrEqual(MAX_FILE_NAME_CHARS)
+      expect(name.endsWith('.md')).toBe(true)
+    }
+    expect(names[1]).toContain(' (2)')
+    expect(names[98]).toContain(' (99)')
   })
 })
 
