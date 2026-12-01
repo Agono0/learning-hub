@@ -18,6 +18,7 @@ import { MotionSurface } from '@/motion/MotionSurface'
 import { Button, SelectField, TextField } from '@/ui'
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { FocusTrap } from '@/ui/FocusTrap'
 
 interface PreviewResponse {
   ok: boolean
@@ -120,133 +121,137 @@ export function BulkReplaceDialog({
           aria-label={t.t('l11b.replace.title')}
           className="space-y-3"
         >
-          <div className="flex items-center gap-2">
-            <Replace className="h-4 w-4" aria-hidden />
-            <h2 className="text-base font-semibold">{t.t('l11b.replace.title')}</h2>
-          </div>
-          <p className="text-xs text-tertiary">{t.t('l11b.replace.scope')}</p>
-          <p className="text-xs text-tertiary">{t.t('l11b.replace.literal')}</p>
+          <FocusTrap className="contents">
+            <div className="flex items-center gap-2">
+              <Replace className="h-4 w-4" aria-hidden />
+              <h2 className="text-base font-semibold">{t.t('l11b.replace.title')}</h2>
+            </div>
+            <p className="text-xs text-tertiary">{t.t('l11b.replace.scope')}</p>
+            <p className="text-xs text-tertiary">{t.t('l11b.replace.literal')}</p>
 
-          <SelectField
-            label={t.t('l11b.replace.field')}
-            value={field}
-            onChange={(e) => {
-              setField(e.target.value)
-              setPreview(null)
-            }}
-          >
-            {REPLACE_TEXT_FIELDS.map((value) => (
-              <option key={value} value={value}>
-                {value}
-              </option>
-            ))}
-          </SelectField>
-
-          <div className="grid gap-2 sm:grid-cols-2">
-            <TextField
-              label={t.t('l11b.replace.find')}
-              value={find}
+            <SelectField
+              label={t.t('l11b.replace.field')}
+              value={field}
               onChange={(e) => {
-                setFind(e.target.value)
+                setField(e.target.value)
                 setPreview(null)
               }}
-            />
-            <TextField
-              label={t.t('l11b.replace.replace')}
-              value={replacement}
-              onChange={(e) => {
-                setReplacement(e.target.value)
-                setPreview(null)
-              }}
-            />
-          </div>
+            >
+              {REPLACE_TEXT_FIELDS.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </SelectField>
 
-          <div className="flex flex-wrap gap-3 text-xs">
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                className="h-4 w-4"
-                checked={caseSensitive}
+            <div className="grid gap-2 sm:grid-cols-2">
+              <TextField
+                label={t.t('l11b.replace.find')}
+                value={find}
                 onChange={(e) => {
-                  setCaseSensitive(e.target.checked)
+                  setFind(e.target.value)
                   setPreview(null)
                 }}
               />
-              {t.t('l11b.replace.case')}
-            </label>
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                className="h-4 w-4"
-                checked={normalizeArabic}
+              <TextField
+                label={t.t('l11b.replace.replace')}
+                value={replacement}
                 onChange={(e) => {
-                  setNormalizeArabic(e.target.checked)
+                  setReplacement(e.target.value)
                   setPreview(null)
                 }}
               />
-              {t.t('l11b.replace.arabic')}
-            </label>
-          </div>
+            </div>
 
-          <p className="text-xs text-tertiary">{t.t('l11b.replace.untouched')}</p>
+            <div className="flex flex-wrap gap-3 text-xs">
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4"
+                  checked={caseSensitive}
+                  onChange={(e) => {
+                    setCaseSensitive(e.target.checked)
+                    setPreview(null)
+                  }}
+                />
+                {t.t('l11b.replace.case')}
+              </label>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4"
+                  checked={normalizeArabic}
+                  onChange={(e) => {
+                    setNormalizeArabic(e.target.checked)
+                    setPreview(null)
+                  }}
+                />
+                {t.t('l11b.replace.arabic')}
+              </label>
+            </div>
 
-          {preview ? (
-            <div className="panel space-y-2 p-3">
-              <p className="text-sm font-semibold">
-                {t.t('l11b.replace.matches', { count: preview.count })}
+            <p className="text-xs text-tertiary">{t.t('l11b.replace.untouched')}</p>
+
+            {preview ? (
+              <div className="panel space-y-2 p-3">
+                <p className="text-sm font-semibold">
+                  {t.t('l11b.replace.matches', { count: preview.count })}
+                </p>
+                <p className="text-xs text-tertiary">
+                  {t.t('l11b.replace.refused', { count: preview.refused.length })}
+                </p>
+                {preview.refused.length > 0 ? (
+                  <p className="text-xs text-secondary">{t.t('l11b.replace.refusedCloze')}</p>
+                ) : null}
+                {preview.sample.length > 0 ? (
+                  <div className="space-y-1">
+                    <span className="text-xs font-semibold text-secondary">
+                      {t.t('l11b.replace.sample')}
+                    </span>
+                    {preview.sample.map((match) => (
+                      <div key={match.cardId} className="text-xs">
+                        <span className="text-tertiary line-through" dir="auto">
+                          {match.before}
+                        </span>{' '}
+                        <span dir="auto">{match.after}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+
+            {ranCount !== null ? (
+              <p className="text-sm text-secondary">
+                {t.t('l11b.replace.ran', { count: ranCount })}
               </p>
-              <p className="text-xs text-tertiary">
-                {t.t('l11b.replace.refused', { count: preview.refused.length })}
+            ) : null}
+            {undone ? <p className="text-sm text-secondary">{t.t('l11b.replace.undone')}</p> : null}
+            {error ? (
+              <p role="alert" className="text-sm text-secondary">
+                {error}
               </p>
-              {preview.refused.length > 0 ? (
-                <p className="text-xs text-secondary">{t.t('l11b.replace.refusedCloze')}</p>
+            ) : null}
+
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="ghost" onClick={onClose}>
+                {t.t('l11b.replace.close')}
+              </Button>
+              <Button variant="secondary" onClick={() => void ask()} loading={busy === 'preview'}>
+                {t.t('l11b.replace.preview')}
+              </Button>
+              {preview && preview.count > 0 && ranCount === null ? (
+                <Button variant="primary" onClick={() => void run()} loading={busy === 'run'}>
+                  {t.t('l11b.replace.run', { count: preview.count })}
+                </Button>
               ) : null}
-              {preview.sample.length > 0 ? (
-                <div className="space-y-1">
-                  <span className="text-xs font-semibold text-secondary">
-                    {t.t('l11b.replace.sample')}
-                  </span>
-                  {preview.sample.map((match) => (
-                    <div key={match.cardId} className="text-xs">
-                      <span className="text-tertiary line-through" dir="auto">
-                        {match.before}
-                      </span>{' '}
-                      <span dir="auto">{match.after}</span>
-                    </div>
-                  ))}
-                </div>
+              {undoId ? (
+                <Button variant="ghost" onClick={() => void undo()} loading={busy === 'undo'}>
+                  {t.t('l11b.replace.undo')}
+                </Button>
               ) : null}
             </div>
-          ) : null}
-
-          {ranCount !== null ? (
-            <p className="text-sm text-secondary">{t.t('l11b.replace.ran', { count: ranCount })}</p>
-          ) : null}
-          {undone ? <p className="text-sm text-secondary">{t.t('l11b.replace.undone')}</p> : null}
-          {error ? (
-            <p role="alert" className="text-sm text-secondary">
-              {error}
-            </p>
-          ) : null}
-
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button variant="ghost" onClick={onClose}>
-              {t.t('l11b.replace.close')}
-            </Button>
-            <Button variant="secondary" onClick={() => void ask()} loading={busy === 'preview'}>
-              {t.t('l11b.replace.preview')}
-            </Button>
-            {preview && preview.count > 0 && ranCount === null ? (
-              <Button variant="primary" onClick={() => void run()} loading={busy === 'run'}>
-                {t.t('l11b.replace.run', { count: preview.count })}
-              </Button>
-            ) : null}
-            {undoId ? (
-              <Button variant="ghost" onClick={() => void undo()} loading={busy === 'undo'}>
-                {t.t('l11b.replace.undo')}
-              </Button>
-            ) : null}
-          </div>
+          </FocusTrap>
         </div>
       </MotionSurface>
     </div>

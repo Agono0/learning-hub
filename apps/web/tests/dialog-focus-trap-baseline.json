@@ -1,3 +1,6 @@
 [
-  "src/components/cards/BulkReplaceDialog.tsx"
+  "src/components/FirstRunGate.tsx",
+  "src/components/TagPane.tsx",
+  "src/components/designer/ConfigInspector.tsx",
+  "src/components/pages/ShareDialog.tsx"
 ]
