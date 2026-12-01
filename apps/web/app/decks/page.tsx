@@ -20,6 +20,7 @@ import { BulkReplaceDialog } from '@/components/cards/BulkReplaceDialog'
 import { CardVersions } from '@/components/cards/CardVersions'
 import { DeckColorPicker } from '@/components/decks/DeckColorPicker'
 import { DeckExportToggle } from '@/components/decks/DeckExportToggle'
+import { GoalRing } from '@/components/decks/GoalRing'
 import { deckColorChip } from '@learning-hub/core/decks/color'
 import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -555,6 +556,11 @@ export default function DecksPage() {
                     className="ml-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-status-warning-text"
                     title={t.t('l11b.goal.rowTitle')}
                   >
+                    <GoalRing
+                      done={d.reviewsToday ?? 0}
+                      goal={d.dailyGoal}
+                      label={t.t('l11b.goal.rowTitle')}
+                    />
                     {d.reviewsToday ?? 0}/{d.dailyGoal}
                   </span>
                 ) : null}
