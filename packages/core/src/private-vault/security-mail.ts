@@ -4,12 +4,16 @@
  * product uses, so the allow list here is the shortest in the folder.
  */
 
-const ok = <T>(value: T): Verdict<T> => ({ ok: true, value })
-const no = <T = never>(denial: SecurityMailDenial): Verdict<T> => ({ ok: false, denial })
+const ok = <T>(value: T): SecurityMailVerdict<T> => ({ ok: true, value })
+const no = <T = never>(denial: SecurityMailDenial): SecurityMailVerdict<T> => ({
+  ok: false,
+  denial,
+})
 
 export type SecurityMailDenial = 'event_not_allowed' | 'field_not_allowed' | 'sign_in_link'
 
-export type Verdict<T> = { ok: true; value: T } | { ok: false; denial: SecurityMailDenial }
+export type SecurityMailVerdict<T> =
+  { ok: true; value: T } | { ok: false; denial: SecurityMailDenial }
 
 /** ENC-406 rule 1: email is used only for these four security events. */
 export type SecurityMailEvent =
@@ -36,7 +40,9 @@ export function isSecurityMailEvent(value: string): value is SecurityMailEvent {
 }
 
 /** A message holding anything outside the allow list is refused, not trimmed. */
-export function buildSecurityMail(input: Record<string, unknown>): Verdict<SecurityMail> {
+export function buildSecurityMail(
+  input: Record<string, unknown>,
+): SecurityMailVerdict<SecurityMail> {
   for (const key of Object.keys(input))
     if (!(SECURITY_MAIL_FIELDS as readonly string[]).includes(key)) return no('field_not_allowed')
   const event = input.event
