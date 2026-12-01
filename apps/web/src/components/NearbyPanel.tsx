@@ -443,6 +443,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
         const result = await apiSend<{
           ok: boolean
           counts?: { inserted: number; updated: number }
+          resumedChunks?: number
           error?: { code: string } | null
         }>(
           '/api/nearby/session',
@@ -452,12 +453,20 @@ export function NearbyPanel({ locale }: { locale?: string }) {
             : { action: 'run', pairId: peer.pairId },
         )
         if (result.ok) {
+          const resumed = result.resumedChunks ?? 0
           setSessionNotice({
             tone: 'success',
-            text: t('nearby.sync.done', {
-              inserted: String(result.counts?.inserted ?? 0),
-              updated: String(result.counts?.updated ?? 0),
-            }),
+            text:
+              resumed > 0
+                ? t('nearby.sync.resumed', {
+                    count: String(resumed),
+                    inserted: String(result.counts?.inserted ?? 0),
+                    updated: String(result.counts?.updated ?? 0),
+                  })
+                : t('nearby.sync.done', {
+                    inserted: String(result.counts?.inserted ?? 0),
+                    updated: String(result.counts?.updated ?? 0),
+                  }),
           })
         } else if (result.error?.code === 'network' || result.error?.code === 'http') {
           // The address answered nothing: the device is off, moved, or not hosting right now.

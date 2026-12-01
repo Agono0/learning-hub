@@ -98,6 +98,8 @@ export const en: Record<string, string> = {
   'nearby.sync.run': 'Sync now',
   'nearby.devices.lastResult': '{count} changes last sync',
   'nearby.sync.done': 'Synced: {inserted} added, {updated} updated.',
+  'nearby.sync.resumed':
+    'Picked up where it stopped: {count} parts reused, {inserted} added, {updated} updated.',
   'nearby.sync.failed': 'The sync did not finish. Try again.',
   'nearby.sync.noKey': 'This device has to pair again before it can sync.',
   'nearby.sync.noAddress': 'No address for that device yet. Scan once, or start a session on it.',
@@ -200,6 +202,8 @@ export const ar: Record<string, string> = {
   'nearby.sync.run': 'زامن الآن',
   'nearby.devices.lastResult': '{count} تغيير في آخر مزامنة',
   'nearby.sync.done': 'تمت المزامنة: {inserted} مضاف، {updated} محدّث.',
+  'nearby.sync.resumed':
+    'أُكملت من حيث توقفت: {count} أجزاء معاد استخدامها، {inserted} مضاف، {updated} محدّث.',
   'nearby.sync.failed': 'لم تكتمل المزامنة. حاول مرة أخرى.',
   'nearby.sync.noKey': 'يجب إعادة اقتران هذا الجهاز قبل المزامنة.',
   'nearby.sync.noAddress': 'لا يوجد عنوان لهذا الجهاز بعد. امسح مرة واحدة أو ابدأ جلسة عليه.',

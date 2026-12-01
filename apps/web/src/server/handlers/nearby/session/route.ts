@@ -45,6 +45,7 @@ import { createLanBridge, type LanBridge } from '@/server/nearby/lan-bridge'
 import {
   createHostSession,
   runGuestSession,
+  type ChunkCache,
   type HostSession,
   type ObservedConflict,
 } from '@/server/nearby/session-runner'
@@ -218,6 +219,22 @@ const bodySchema = z.discriminatedUnion('action', [
   cancelSchema,
 ])
 
+/**
+ * Chunks this device already verified for a peer whose last transfer broke (LSYN-004 rule 4). The
+ * next run against the same device asks only for what is missing. In memory on purpose: a restart
+ * loses the cache and the transfer simply starts over, which is always correct.
+ */
+const resumeCaches = new Map<string, { cache: ChunkCache; at: number }>()
+
+/** A resume cache that has sat this long is dropped: the peer may have changed since. */
+const RESUME_CACHE_TTL_MS = 10 * 60_000
+
+function pruneResumeCaches(now: number): void {
+  for (const [pairId, entry] of resumeCaches) {
+    if (now - entry.at > RESUME_CACHE_TTL_MS) resumeCaches.delete(pairId)
+  }
+}
+
 /** Hosted sessions by id: the listener, the bridge and the host-side handlers. */
 const serving = new Map<
   string,
@@ -350,8 +367,12 @@ export const POST = withRoute(async (req: Request) => {
     }
     track(session)
     const conflicts: ObservedConflict[] = []
+    const nowMs = Date.now()
+    pruneResumeCaches(nowMs)
+    const resume = resumeCaches.get(peer.pairId)?.cache ?? new Map<string, Uint8Array>()
     const result = await runGuestSession({
       session,
+      resume,
       endpoint: {
         host: address.host,
         port: address.port,
@@ -362,8 +383,11 @@ export const POST = withRoute(async (req: Request) => {
       localChangeSet: backupAll(),
       observedConflicts: () => conflicts,
     })
+    if (result.ok) resumeCaches.delete(peer.pairId)
+    else resumeCaches.set(peer.pairId, { cache: resume, at: nowMs })
     return Response.json({
       ok: result.ok,
+      resumedChunks: result.resumedChunks ?? 0,
       session: present(session),
       counts: result.counts,
       surfaced: result.surfaced ?? [],
