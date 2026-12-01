@@ -1532,6 +1532,26 @@ export function pendingTombstone(table: string, id: number, customDb = false): (
   }
 }
 
+// ─── Device-local Cloud Sync config & roster re-exports ─────────────────────
+
+export {
+  SECRET_CONFIG_KEYS,
+  getSyncConfig,
+  saveSyncConfig,
+  upsertSyncDevice,
+  touchSyncDevice,
+  listSyncDevices,
+  recordDeletionTombstone,
+  recordTombstone,
+  listTombstones,
+  deleteTombstone,
+  type SyncProviderKind,
+  type SyncConfigRecord,
+  type SyncDeviceInput,
+  type SyncDeviceRow,
+  type SyncTombstoneRow,
+} from './repos/sync-meta'
+
 /**
  * A key an edited row is about to abandon (spec 26 LSYN-006/LSYN-020): an edit that changes a
  * natural-key field is a delete of the old key plus an insert of the new one, and a peer can only
@@ -1572,23 +1592,3 @@ export function pendingKeyChangeTombstone(
     }
   }
 }
-
-// ─── Device-local Cloud Sync config & roster re-exports ─────────────────────
-
-export {
-  SECRET_CONFIG_KEYS,
-  getSyncConfig,
-  saveSyncConfig,
-  upsertSyncDevice,
-  touchSyncDevice,
-  listSyncDevices,
-  recordDeletionTombstone,
-  recordTombstone,
-  listTombstones,
-  deleteTombstone,
-  type SyncProviderKind,
-  type SyncConfigRecord,
-  type SyncDeviceInput,
-  type SyncDeviceRow,
-  type SyncTombstoneRow,
-} from './repos/sync-meta'
