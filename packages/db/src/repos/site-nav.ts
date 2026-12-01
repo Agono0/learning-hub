@@ -270,3 +270,23 @@ export function setNotFoundText(
     })
     .run()
 }
+
+/** Published page id → its public slug, which is what the menu needs to link a page item. */
+export function publishedSlugMap(
+  siteId: string,
+  db: LearningHubDB = getDb(),
+): Record<string, string> {
+  const site = db.select().from(sites).where(eq(sites.id, siteId)).get()
+  if (!site) return {}
+  const titles = new Map(listStoredPages(site.workspaceId, true, db).map((p) => [p.id, p.title]))
+  const out: Record<string, string> = {}
+  for (const row of db
+    .select()
+    .from(sitePages)
+    .where(eq(sitePages.siteId, siteId))
+    .orderBy(asc(sitePages.position))
+    .all()) {
+    out[row.pageId] = siteSlug(titles.get(row.pageId) ?? '', row.pageId)
+  }
+  return out
+}

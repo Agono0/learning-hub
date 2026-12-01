@@ -1,13 +1,15 @@
 /**
  * GET /api/s/:publicId?path=<slug> — one page of a published site, for a visitor holding the
- * link (spec 14.4 SIT-001, SIT-006). This route is public: the address is the capability.
+ * link (spec 14.4 SIT-001, SIT-006, and spec 14.11 NAV-003/NAV-004). This route is public: the
+ * address is the capability.
  *
  * Every answer carries `no-referrer` and, unless the owner turned indexing on, `noindex` plus a
- * robots header. A page that is not in the site and a site that is gone answer the same not-found
- * body, so a probe learns nothing from the difference.
+ * robots header. A page that is not in the site, a page that is unpublished and a page the visitor
+ * may not open all answer the same not-found body, so a probe learns nothing from the difference;
+ * a path that was renamed answers its stored redirect instead.
  */
-import { sitesRepo } from '@learning-hub/db'
-import { siteCsp, siteMeta } from '@learning-hub/core/sites'
+import { siteNavRepo, sitesRepo } from '@learning-hub/db'
+import { buildNavMenu, siteCsp, siteMeta } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
 import { notFound, publicSiteIdParam } from '../../sites/guard'
 
@@ -27,7 +29,7 @@ export const GET = withRoute(async (req: Request) => {
   const path = url.searchParams.get('path')
   const now = Date.now()
   const site = sitesRepo.readPublicSite(publicId, path && path.length > 0 ? path : null, now)
-  if (!site) return notFound()
+  if (!site) return siteMiss(req, publicId, path)
   const canonical = `${url.origin}/s/${publicId}${path ? `/${path}` : ''}`
   const meta = siteMeta({
     title: site.page.title,
@@ -39,3 +41,37 @@ export const GET = withRoute(async (req: Request) => {
   })
   return Response.json({ site, meta }, { headers: publicHeaders(site.indexable) })
 })
+
+/**
+ * NAV-003 and NAV-004: a path the site does not serve answers one of two ways. A stored redirect
+ * sends the visitor to the page's current address with a 301 and no body, so a crawler follows it
+ * without duplicating content. Anything else answers the site's own not-found page with a real 404
+ * and the site navigation, so a visitor can leave the dead end and a crawler does not index it.
+ */
+function siteMiss(req: Request, publicId: string, path: string | null): Response {
+  const row = sitesRepo.siteByPublicId(publicId)
+  if (!row) return notFound()
+  const wanted = (path ?? '').replace(/^\/+/, '').replace(/\/+$/, '')
+  const redirect =
+    wanted.length > 0
+      ? siteNavRepo.listRedirects(row.id).find((r) => r.fromPath === wanted)
+      : undefined
+  if (redirect) {
+    return new Response(null, {
+      status: 301,
+      headers: {
+        location: '/s/' + publicId + '/' + redirect.toPath,
+        'cache-control': 'no-store',
+        'referrer-policy': 'no-referrer',
+      },
+    })
+  }
+  const published = new Map(Object.entries(siteNavRepo.publishedSlugMap(row.id)))
+  const stored = siteNavRepo.listNavItems(row.id, 'en')
+  const menu = buildNavMenu(stored, { language: 'en', publishedSlugs: published })
+  const text = siteNavRepo.readNotFoundText(row.id) ?? 'This page is not here.'
+  return Response.json(
+    { notFound: { text, menu } },
+    { status: 404, headers: publicHeaders(row.indexable) },
+  )
+}
