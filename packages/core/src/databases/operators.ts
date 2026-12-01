@@ -128,6 +128,9 @@ function textOf(value: CellValue | undefined): string | null {
  * A zero-width-only string counts as empty (DBS-103 rule 2).
  */
 export function isEmptyValue(property: DatabaseProperty, value: CellValue): boolean {
+  // A checkbox has no empty state (DBS-124 rule 1): unchecked is a value, so a cell that was
+  // never written still answers `is unchecked`.
+  if (property.type === 'checkbox') return false
   if (value === null || value === undefined) return true
   switch (property.type) {
     case 'title':
@@ -141,9 +144,6 @@ export function isEmptyValue(property: DatabaseProperty, value: CellValue): bool
     case 'multi_select':
     case 'relation':
       return Array.isArray(value) ? value.length === 0 : true
-    case 'checkbox':
-      // The single exception: a checkbox has no empty state (DBS-124 rule 1).
-      return false
     case 'date':
       return isDateValue(value) ? !value.start : true
     case 'created_time':

@@ -62,7 +62,6 @@ export const en: Record<string, string> = {
   ...Object.fromEntries(
     Object.entries(LABELS).map(([id, [text]]) => [`database.views.op.${id}`, text]),
   ),
-  'database.views.settings': 'View settings',
   'database.views.layout': 'Layout',
   'database.views.gallery': 'Gallery',
   'database.views.feed': 'Feed',
@@ -93,7 +92,6 @@ export const ar: Record<string, string> = {
   ...Object.fromEntries(
     Object.entries(LABELS).map(([id, [, text]]) => [`database.views.op.${id}`, text]),
   ),
-  'database.views.settings': 'إعدادات العرض',
   'database.views.layout': 'التخطيط',
   'database.views.gallery': 'معرض',
   'database.views.feed': 'تدفّق',

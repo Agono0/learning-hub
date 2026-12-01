@@ -40,9 +40,10 @@ export function defaultSortContext(locale = 'en'): SortContext {
 }
 
 function collator(locale: string): Intl.Collator {
-  // Primary-level comparison keeps accents and case out of the main order; numeric collation
-  // puts "item 2" before "item 10" (DBS-131 rule 1).
-  return new Intl.Collator(locale, { numeric: true, sensitivity: 'base' })
+  // Variant-level comparison matches the query engine this replaced, so an accent or case
+  // difference is a real order and not a tie; numeric collation puts "item 2" before "item 10"
+  // (DBS-131 rule 1).
+  return new Intl.Collator(locale, { numeric: true, sensitivity: 'variant' })
 }
 
 function instant(value: CellValue): number | null {
