@@ -170,3 +170,24 @@ describe('presets', () => {
     })
   })
 })
+
+describe('two devices on the same page', () => {
+  it('keeps both first strokes as two rows when their ids differ, and one row when a retry repeats an id', () => {
+    inkRepo.savePageChecked(
+      { ...base, authorId: 'device-a', append: [stroke('s-aaaaaaaaaa-0')] },
+      { now },
+    )
+    inkRepo.savePageChecked(
+      { ...base, authorId: 'device-b', append: [stroke('s-bbbbbbbbbb-0')] },
+      { now },
+    )
+    inkRepo.savePageChecked(
+      { ...base, authorId: 'device-a', append: [stroke('s-aaaaaaaaaa-0')] },
+      { now },
+    )
+    const view = inkRepo.getPage('note', 'n1')!
+    expect(view.strokes.map((s) => s.id).sort()).toEqual(['s-aaaaaaaaaa-0', 's-bbbbbbbbbb-0'])
+    const rows = getRawDb().prepare('SELECT count(*) n FROM ink_strokes').get() as { n: number }
+    expect(rows.n).toBe(2)
+  })
+})

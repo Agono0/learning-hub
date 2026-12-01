@@ -31,6 +31,7 @@ import {
   canRedo,
   canUndo,
   initialInkState,
+  newInkIdPrefix,
   inkReducer,
   type InkTool,
 } from '@learning-hub/core/ink/editor'
@@ -117,7 +118,9 @@ export function VectorInkPad({
   presets: presetsProp,
   onPresetsChange,
 }: VectorInkPadProps) {
-  const [state, dispatch] = useReducer(inkReducer, initialStrokes ?? [], (s) => initialInkState(s))
+  const [state, dispatch] = useReducer(inkReducer, initialStrokes ?? [], (s) =>
+    initialInkState(s, { idPrefix: newInkIdPrefix() }),
+  )
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useMemo(() => createTranslator(locale), [locale])
   const svgRef = useRef<SVGSVGElement | null>(null)

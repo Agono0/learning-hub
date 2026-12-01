@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Download, PenLine, Trash2 } from 'lucide-react'
 import { decodeStroke, encodeStroke, type InkStroke } from '@learning-hub/core/ink/index'
+import { newInkIdPrefix } from '@learning-hub/core/ink/editor'
 import type { InkPreset } from '@learning-hub/core/ink/presets'
 import { Button, Callout, PageHeader, Skeleton } from '@/ui'
 import { VectorInkPad, inkToSvg } from '@/ui/VectorInkPad'
@@ -30,13 +31,16 @@ const RETRY_DELAY_MS = 3000
 type SaveState = 'saved' | 'saving' | 'error'
 
 function readLegacy(): InkStroke[] {
+  // A page drawn before this version has ids s0, s1, ...: give them unique ones so a second device
+  // migrating its own old page cannot collide with them.
+  const prefix = newInkIdPrefix().replace('s-', 'l-')
   try {
     const raw = localStorage.getItem(LEGACY_KEY)
     const list: unknown = raw ? JSON.parse(raw) : []
     const out: InkStroke[] = []
     if (Array.isArray(list)) {
       list.forEach((item, i) => {
-        const s = decodeStroke(`s${i}`, item)
+        const s = decodeStroke(`${prefix}${i}`, item)
         if (s) out.push(s)
       })
     }
