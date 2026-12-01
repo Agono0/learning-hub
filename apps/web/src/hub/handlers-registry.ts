@@ -1391,3 +1391,20 @@ add('sites/[id]/pages/[pageId]/verify', sitesPageVerifyRoute)
 add('s/[publicId]', publicSiteRoute)
 import * as publicSiteSitemapRoute from '../server/handlers/s/[publicId]/sitemap.xml/route'
 add('s/[publicId]/sitemap.xml', publicSiteSitemapRoute)
+// A4: link analytics, graph queries and mention scan (spec 05 KNW-160, 161, 310, 311, 362).
+import * as a4LinksStats from '../server/handlers/links/stats/route'
+import * as a4LinksStatsVault from '../server/handlers/links/stats/vault/route'
+import * as a4LinksBacklinks from '../server/handlers/links/backlinks/route'
+import * as a4LinksHealth from '../server/handlers/links/health/route'
+import * as a4LinksQuery from '../server/handlers/links/query/route'
+import * as a4LinksCommon from '../server/handlers/links/common/route'
+import * as a4PagesIdMentionsScan from '../server/handlers/pages/[id]/mentions/scan/route'
+import * as a4MentionsIgnore from '../server/handlers/mentions/ignore/route'
+add('links/stats', a4LinksStats)
+add('links/stats/vault', a4LinksStatsVault)
+add('links/backlinks', a4LinksBacklinks)
+add('links/health', a4LinksHealth)
+add('links/query', a4LinksQuery)
+add('links/common', a4LinksCommon)
+add('pages/[id]/mentions/scan', a4PagesIdMentionsScan)
+add('mentions/ignore', a4MentionsIgnore)

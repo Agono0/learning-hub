@@ -177,6 +177,8 @@ import { planChangeRequestsMigration } from './319-plan-change-requests'
 import { practiceStudioSessionsMigration } from './337-practice-studio-sessions'
 import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
 import { sitesMigration } from './397-sites'
+import { mentionIgnoresMigration } from './289-mention-ignores'
+import { linkStatsCacheMigration } from './290-link-stats-cache'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
@@ -399,6 +401,8 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteSourceRotationMigration,
   analogyApprenticeshipProgressMigration,
   pageTemplateVersionsMigration,
+  mentionIgnoresMigration,
+  linkStatsCacheMigration,
   historyRetentionMigration,
   vaultKeyRecordsMigration,
   vaultSecuritySettingsMigration,
