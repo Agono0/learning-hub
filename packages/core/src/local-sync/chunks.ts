@@ -73,7 +73,7 @@ function subtle(): SubtleCrypto {
 }
 
 /** SHA-256 of the given bytes, lowercase hex. Used for wire payloads and plaintext records. */
-export async function sha256Hex(bytes: Uint8Array): Promise<string> {
+export async function sha256HexBytes(bytes: Uint8Array): Promise<string> {
   const digest = await subtle().digest('SHA-256', bytes as BufferSource)
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
 }
@@ -158,7 +158,7 @@ export async function verifyAndDecodeChunk(
       `chunk ${header.index} payload length ${payload.length} != header ${header.byteLength}`,
     )
   }
-  const digest = await sha256Hex(payload)
+  const digest = await sha256HexBytes(payload)
   if (digest !== header.sha256) {
     throw new ChunkError('bad_chunk', `chunk ${header.index} checksum mismatch`)
   }
@@ -210,7 +210,7 @@ export async function splitRecords(
         plainLength: slice.length,
         encoding,
         byteLength: payload.length,
-        sha256: await sha256Hex(payload),
+        sha256: await sha256HexBytes(payload),
       })
       payloads.push(payload)
       index++

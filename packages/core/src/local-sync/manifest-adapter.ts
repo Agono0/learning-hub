@@ -16,7 +16,7 @@ import {
   CHUNK_ENCODINGS,
   ChunkError,
   LAN_CHUNK_CAP_BYTES,
-  sha256Hex,
+  sha256HexBytes,
   splitRecords,
   type ChunkHeader,
 } from './chunks'
@@ -70,7 +70,7 @@ export async function buildSessionManifest(
     recordEntries.push({
       index,
       byteLength: records[index].length,
-      sha256: await sha256Hex(records[index]),
+      sha256: await sha256HexBytes(records[index]),
     })
   }
   const chunkEntries: ChunkManifestEntry[] = headers.map((h: ChunkHeader) => ({

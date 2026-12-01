@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ChunkError, LAN_CHUNK_CAP_BYTES, sha256Hex } from '../src/local-sync/chunks'
+import { ChunkError, LAN_CHUNK_CAP_BYTES, sha256HexBytes } from '../src/local-sync/chunks'
 import {
   buildSessionManifest,
   diffManifestForResume,
@@ -31,7 +31,7 @@ describe('buildSessionManifest', () => {
     expect(validateSessionManifest(manifest)).toEqual(manifest)
     expect(manifest.records).toHaveLength(2)
     for (let i = 0; i < records.length; i++) {
-      expect(manifest.records[i].sha256).toBe(await sha256Hex(records[i]))
+      expect(manifest.records[i].sha256).toBe(await sha256HexBytes(records[i]))
       expect(manifest.records[i].byteLength).toBe(records[i].length)
     }
     expect(payloads).toHaveLength(manifest.chunks.length)
