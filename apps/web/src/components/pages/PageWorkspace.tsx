@@ -21,6 +21,7 @@ import { ShareDialog } from './ShareDialog'
 import { SuggestionPanel } from './SuggestionPanel'
 import { ThreadPanel } from './ThreadPanel'
 import { AccessRequestPanel } from './AccessRequestPanel'
+import { PagePresencePanel } from '../collab/PresencePanel'
 import { GuestPanel } from './GuestPanel'
 import { ShortcutHelpOverlay } from './ShortcutHelpOverlay'
 import { BackupPlanPanel } from './BackupPlanPanel'
@@ -1201,6 +1202,12 @@ export function PageWorkspace() {
                   <GuestPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <PagePresencePanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    canEdit={!readOnly}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <AccessRequestPanel

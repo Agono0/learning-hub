@@ -238,6 +238,8 @@ export * as tutorPracticeSessionsRepo from './tutor-practice-sessions'
 export * from './exam-corpus'
 // ==== end lane A17 / spec 24 corpus additions ==================================
 export * as sitesRepo from './sites'
+export * as pagePresenceRepo from './page-presence'
+export * as collabOpsRepo from './collab-ops'
 // ==== lane L26 / spec 26 discovery additions (append-only region) ================
 export * as discoveredPeersRepo from './discovered-peers'
 export * as peerIdentityRepo from './peer-identity'

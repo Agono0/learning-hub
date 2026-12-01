@@ -160,6 +160,10 @@ export const SKIP_TABLES = new Set([
   // Link analytics lane (migrations 289, 290): both describe the page projection, which is not synced.
   'mention_ignores',
   'link_stats_cache',
+  // Page presence (migration 391): who is on a page right now. Short lived, meaningless on another device.
+  'presence_sessions',
+  // Collab op log (migration 392): ops travel through the collab transport; a snapshot merge would duplicate them.
+  'collab_ops',
   'focus_bridge',
   // Device-local key pair: never merged in from another device's snapshot.
   'online_identity',
