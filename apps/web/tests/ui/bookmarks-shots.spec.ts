@@ -3,7 +3,7 @@
  * dark, desktop and phone. Seeds a real workspace, page, two bookmarks and a group through the
  * API, then proofs the localized strings and layout. Screenshots go to ui-screenshots/ for CI.
  */
-import { expect, test } from '@playwright/test'
+import { expect, test, type APIRequestContext } from '@playwright/test'
 import { LOOKS, applyLook, fitsViewport, prepare, shotPath } from './studios-shots-helpers'
 
 /** Owner-session writes must look same-origin; the API request context sends neither Origin nor Sec-Fetch-Site. */
@@ -23,6 +23,63 @@ const TEXT = {
     newGroup: 'مجموعة جديدة',
   },
 }
+let sharedWorkspaceId = ''
+
+/**
+ * Seeds once per file: the registry caps workspaces at 20 and this shard shares
+ * a database with the databases specs, which create their own. Every test then
+ * reads the same populated workspace.
+ */
+async function seed(request: APIRequestContext, stamp: string): Promise<string> {
+  if (sharedWorkspaceId) return sharedWorkspaceId
+  const wsRes = await request.post('/api/workspaces', {
+    headers: SAME_ORIGIN,
+    data: { action: 'create', name: `Shots ${stamp}` },
+  })
+  expect(
+    wsRes.ok(),
+    `workspaces create ${wsRes.status()} ${(await wsRes.text()).slice(0, 300)}`,
+  ).toBeTruthy()
+  const ws = (await wsRes.json()) as { workspace?: { id: string }; id?: string }
+  const workspaceId = ws.workspace?.id ?? ws.id!
+  expect(workspaceId).toBeTruthy()
+  const suffix = `?workspaceId=${encodeURIComponent(workspaceId)}`
+
+  const pageRes = await request.post(`/api/pages${suffix}`, {
+    headers: SAME_ORIGIN,
+    data: { title: 'Shot Page' },
+  })
+  expect(pageRes.ok()).toBeTruthy()
+  const created = (await pageRes.json()) as { page?: { id: string }; id?: string }
+  const pageId = created.page?.id ?? created.id!
+  expect(pageId).toBeTruthy()
+
+  const bm1 = await request.post(`/api/bookmarks${suffix}`, {
+    headers: SAME_ORIGIN,
+    data: { kind: 'page', target: pageId },
+  })
+  expect(bm1.status()).toBe(201)
+  const bm2 = await request.post(`/api/bookmarks${suffix}`, {
+    headers: SAME_ORIGIN,
+    data: { kind: 'url', target: 'https://example.com/spec', title: 'Spec link' },
+  })
+  expect(bm2.status()).toBe(201)
+  const grp = await request.post(`/api/bookmarks/groups${suffix}`, {
+    headers: SAME_ORIGIN,
+    data: { name: 'Reading' },
+  })
+  expect(grp.status()).toBe(201)
+  const groupId = ((await grp.json()) as { group: { id: string } }).group.id
+  const bm2Body = (await bm2.json()) as { bookmark: { id: string } }
+  const moved = await request.patch(`/api/bookmarks/${bm2Body.bookmark.id}${suffix}`, {
+    headers: SAME_ORIGIN,
+    data: { groupId },
+  })
+  expect(moved.ok()).toBeTruthy()
+  sharedWorkspaceId = workspaceId
+  return workspaceId
+}
+
 const SIZES = [
   { name: 'desktop', width: 1280, height: 900 },
   { name: 'phone', width: 390, height: 844 },
@@ -37,50 +94,7 @@ for (const size of SIZES)
       const t = look.rtl ? TEXT.ar : TEXT.en
       const stamp = `${Date.now()}-${look.theme}-${look.rtl ? 'ar' : 'en'}`
 
-      const wsRes = await request.post('/api/workspaces', {
-        headers: SAME_ORIGIN,
-        data: { action: 'create', name: `Shots ${stamp}` },
-      })
-      expect(
-        wsRes.ok(),
-        `workspaces create ${wsRes.status()} ${(await wsRes.text()).slice(0, 300)}`,
-      ).toBeTruthy()
-      const ws = (await wsRes.json()) as { workspace?: { id: string }; id?: string }
-      const workspaceId = ws.workspace?.id ?? ws.id!
-      expect(workspaceId).toBeTruthy()
-      const suffix = `?workspaceId=${encodeURIComponent(workspaceId)}`
-
-      const pageRes = await request.post(`/api/pages${suffix}`, {
-        headers: SAME_ORIGIN,
-        data: { title: 'Shot Page' },
-      })
-      expect(pageRes.ok()).toBeTruthy()
-      const created = (await pageRes.json()) as { page?: { id: string }; id?: string }
-      const pageId = created.page?.id ?? created.id!
-      expect(pageId).toBeTruthy()
-
-      const bm1 = await request.post(`/api/bookmarks${suffix}`, {
-        headers: SAME_ORIGIN,
-        data: { kind: 'page', target: pageId },
-      })
-      expect(bm1.status()).toBe(201)
-      const bm2 = await request.post(`/api/bookmarks${suffix}`, {
-        headers: SAME_ORIGIN,
-        data: { kind: 'url', target: 'https://example.com/spec', title: 'Spec link' },
-      })
-      expect(bm2.status()).toBe(201)
-      const grp = await request.post(`/api/bookmarks/groups${suffix}`, {
-        headers: SAME_ORIGIN,
-        data: { name: 'Reading' },
-      })
-      expect(grp.status()).toBe(201)
-      const groupId = ((await grp.json()) as { group: { id: string } }).group.id
-      const bm2Body = (await bm2.json()) as { bookmark: { id: string } }
-      const moved = await request.patch(`/api/bookmarks/${bm2Body.bookmark.id}${suffix}`, {
-        headers: SAME_ORIGIN,
-        data: { groupId },
-      })
-      expect(moved.ok()).toBeTruthy()
+      const workspaceId = await seed(request, stamp)
 
       await page.setViewportSize({ width: size.width, height: size.height })
       await page.addInitScript(() => localStorage.setItem('lh-onboarding-dismissed', '1'))
