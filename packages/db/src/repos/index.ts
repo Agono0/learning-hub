@@ -215,6 +215,9 @@ export * from './insights'
 export * from './journal-ai-consent'
 // ==== end lane B3 / spec 33 additions ==========================================
 
+export * as analogyProgressRepo from './analogy-progress'
+export * as examPacksRepo from './exam-packs'
+export * from './learner-record'
 // ==== lane L26 / spec 26 discovery additions (append-only region) ================
 export * as discoveredPeersRepo from './discovered-peers'
 export * as peerIdentityRepo from './peer-identity'
