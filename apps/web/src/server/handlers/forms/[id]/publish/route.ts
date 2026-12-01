@@ -9,17 +9,18 @@ import { fieldHealth } from '@learning-hub/core/forms'
 import type { FormField } from '@learning-hub/core/forms'
 import { z } from 'zod'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { assertClaim, requirePrincipal } from '@/lib/auth'
 import { formParams, notFound } from '../../guard'
 
 const bodySchema = z.object({ actorId: z.string().trim().min(1).max(200) })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { id } = formParams(req)
   const form = getForm(id)
   if (!form) return notFound()
   const { actorId } = await readJson(req, bodySchema)
+  assertClaim(principal, actorId)
   const fields = listFormFields(id)
   const properties =
     (form.settings as { properties?: { id: string; type: string; deletedAt: number | null }[] })

@@ -155,6 +155,22 @@ export const decks = table(
 )
 
 /**
+ * A saved custom selection (spec 10.111 FDK-001): the builder's own query parameters under a name.
+ * Membership is recomputed at every open; nothing here holds a card list.
+ */
+export const savedSelections = table(
+  'saved_selections',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    name: text('name').notNull(),
+    query: text('query', { mode: 'json' }).$type<Record<string, string>>().notNull(),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('saved_selections_name_idx').on(t.name)],
+)
+
+/**
  * What a card used to say (spec 10.106 CVH-001): the content an edit replaced, its format, who
  * changed it and why. Never scheduling state; deletes with the card.
  */
@@ -167,7 +183,7 @@ export const cardContentVersions = table(
       .references(() => cards.id, { onDelete: 'cascade' }),
     author: text('author'),
     content: text('content', { mode: 'json' }).notNull(),
-    format: text('format').notNull(),
+    format: text('format').$type<CardFormat>().notNull(),
     source: text('source').notNull(),
     createdAt: text('created_at').notNull(),
   },
@@ -3817,7 +3833,7 @@ export const databaseViews = table(
       .references(() => databases.id),
     name: text('name').notNull(),
     layout: text('layout')
-      .$type<'table' | 'board' | 'calendar' | 'timeline' | 'chart' | 'list'>()
+      .$type<import('@learning-hub/core/databases/index').ViewLayout>()
       .notNull(),
     config: text('config', { mode: 'json' })
       .$type<import('@learning-hub/core/databases/index').ViewConfig>()
@@ -3903,10 +3919,16 @@ export const workspaceMembers = table(
     removedAt: text('removed_at'),
     /** 'transfer' | 'archive' | 'delete' once removed (ADX-003). */
     removalBranch: text('removal_branch'),
+    /**
+     * The account actor this member row may be assumed by. NULL means no session can act as the
+     * row (identity lane, migration 431).
+     */
+    actorId: text('actor_id'),
   },
   (t) => [
     uniqueIndex('workspace_members_ws_email_idx').on(t.workspaceId, t.email),
     index('workspace_members_ws_idx').on(t.workspaceId),
+    index('workspace_members_actor_idx').on(t.workspaceId, t.actorId),
   ],
 )
 
@@ -7990,6 +8012,8 @@ export const sceneSlots = table(
   {
     slot: text('slot').primaryKey(),
     sceneId: text('scene_id'),
+    /** Minutes from local midnight where the slot starts (AMB-1203 rule 1). */
+    startMinute: integer('start_minute').notNull().default(360),
     updatedAt: text('updated_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
