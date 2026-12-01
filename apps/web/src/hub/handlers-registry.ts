@@ -1127,3 +1127,9 @@ add('curriculum/pace', curriculumPace)
 // L6: per study day focus and review totals in the learner zone (spec 19.4).
 import * as studyDays from '../server/handlers/study-days/route'
 add('study-days', studyDays)
+
+// L2: canvas saved views (spec 05, migration 195).
+import * as canvasViewsRoute from '../server/handlers/canvas/[id]/views/route'
+import * as canvasViewsIdRoute from '../server/handlers/canvas/[id]/views/[viewId]/route'
+add('canvas/[id]/views', canvasViewsRoute)
+add('canvas/[id]/views/[viewId]', canvasViewsIdRoute)
