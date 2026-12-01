@@ -32,6 +32,7 @@ import { ExercisePractice } from '@/ui/exercises'
 import { ContentBlock, ContentText } from '@/components/ContentText'
 import { ClayIn, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 type Content = NonNullable<LessonView['lesson']['content']>
 
@@ -207,6 +208,7 @@ function Lesson() {
   })
 
   const complete = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your lesson progress'),
     mutationFn: () => {
       const seconds = pending.current
       pending.current = 0

@@ -53,6 +53,7 @@ import {
 } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface PalaceListResponse {
   palaces: Array<{ palace: { id: number; name: string }; items: unknown[] }>
@@ -139,6 +140,7 @@ export default function Palace3dPage() {
   }, [palaceId, start?.x, start?.y, start?.z, start?.yaw])
 
   const saveLayout = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your 3D palace'),
     mutationFn: () =>
       apiSend('/api/spatial/palace-3d', 'POST', {
         palaceId,

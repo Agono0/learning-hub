@@ -36,6 +36,7 @@ import {
 } from '@/ui'
 import { ClayIn, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 type Mode = 'create' | 'import'
 
@@ -52,7 +53,11 @@ function PromptBuilder() {
   })
   const [prompt, setPrompt] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
-  const build = useMutation({ mutationFn: () => curriculumApi.prompt(form), onSuccess: setPrompt })
+  const build = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your course'),
+    mutationFn: () => curriculumApi.prompt(form),
+    onSuccess: setPrompt,
+  })
   const set = <K extends keyof PromptRequest>(key: K, value: PromptRequest[K]) => {
     setForm((f) => ({ ...f, [key]: value }))
     setPrompt(null)
@@ -316,10 +321,12 @@ function ImportPanel({ step }: { step?: number }) {
   const [checked, setChecked] = useState<ImportResponse | null>(null)
 
   const check = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your course'),
     mutationFn: () => curriculumApi.importText({ text, filename, dryRun: true }),
     onSuccess: setChecked,
   })
   const doImport = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your course'),
     mutationFn: () => curriculumApi.importText({ text, filename }),
     onSuccess: (r) => {
       void qc.invalidateQueries({ queryKey: curriculumKeys.all })

@@ -129,6 +129,7 @@ import { AppearanceSection } from './sections/AppearanceSection'
 import { StudyDefaultsSection } from './sections/StudyDefaultsSection'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 /** One-line live summary of device permission status (linked center holds the detail). */
 function PermissionSummaryLine() {
@@ -575,6 +576,7 @@ export default function SettingsPage() {
   })
 
   const test = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your settings'),
     mutationFn: () =>
       apiSend<{ ok: boolean; reply?: string; error?: string; latencyMs?: number }>(
         '/api/settings',

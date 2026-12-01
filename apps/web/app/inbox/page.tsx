@@ -23,6 +23,7 @@ import {
   useToast,
 } from '@/ui'
 import { ClayIn } from '@/lib/motion'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 type State = 'new' | 'deferred' | 'accepted' | 'discarded'
 
@@ -221,6 +222,7 @@ export default function InboxPage() {
   const refresh = () => qc.invalidateQueries({ queryKey: ['capture-items'] })
 
   const undo = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that restore'),
     mutationFn: (id: number) =>
       apiSend(`/api/capture/items/${id}/restore`, 'POST', { today: localDate() }),
     onSuccess: () => {

@@ -27,6 +27,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface MindmapRow {
   id: number
@@ -129,6 +130,7 @@ export default function MindmapPage() {
 
   // Save mindmap
   const saveMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your mind map'),
     mutationFn: async () => {
       const payload = {
         title: title.trim() || 'Untitled Mind Map',
@@ -155,6 +157,7 @@ export default function MindmapPage() {
 
   // Delete mindmap
   const deleteMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your mind map'),
     mutationFn: async (id: number) => apiSend(`/api/mindmaps/${id}`, 'DELETE'),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['mindmaps'] })

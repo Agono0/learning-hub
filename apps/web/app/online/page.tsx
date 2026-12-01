@@ -100,6 +100,7 @@ import { GuildLeavePanel } from '@/components/GuildLeavePanel'
 import { SubjectReportPanel } from '@/components/SubjectReportPanel'
 import { CopyrightPanel } from '@/components/CopyrightPanel'
 import { queryKeys } from '@/lib/query-keys'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 type OnlineTab = 'rooms' | 'raids' | 'guilds' | 'library' | 'buddies'
 
@@ -602,6 +603,7 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
   const [raidAttempt, setRaidAttempt] = useState<{ n: number; max: number } | null>(null)
 
   const createRaidMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your online action'),
     mutationFn: (bossKey: string) =>
       apiSend<{
         ok: boolean
@@ -907,6 +909,7 @@ function CommunityLibrarySection() {
   })
 
   const importMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your online action'),
     mutationFn: (item: CommunityItem) =>
       apiSend('/api/share/import', 'POST', { payload: item.shareString }),
     onSuccess: (_data, item) => {
@@ -1058,6 +1061,7 @@ function BuddiesInboxSection(_props: { identity?: IdentityResponse['identity'] }
   })
 
   const sendNudgeMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your online action'),
     mutationFn: (data: { action: 'nudge' | 'invite'; targetAlias: string; message: string }) =>
       apiSend('/api/online/buddies', 'POST', data),
     onSuccess: () => {
@@ -1068,6 +1072,7 @@ function BuddiesInboxSection(_props: { identity?: IdentityResponse['identity'] }
   })
 
   const markReadMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your online action'),
     mutationFn: (id: number) => apiSend('/api/online/buddies', 'POST', { action: 'mark_read', id }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['online-inbox'] })
@@ -1212,6 +1217,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
   })
 
   const createMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your online action'),
     mutationFn: () =>
       apiSend('/api/social/guilds', 'POST', {
         action: 'create',
@@ -1230,6 +1236,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
   })
 
   const joinMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your online action'),
     mutationFn: (guildId: number) =>
       apiSend('/api/social/guilds', 'POST', {
         action: 'join',
@@ -1243,6 +1250,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
   })
 
   const contributeMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your online action'),
     mutationFn: (guildId: number) =>
       apiSend('/api/social/guilds', 'POST', {
         action: 'contribute',

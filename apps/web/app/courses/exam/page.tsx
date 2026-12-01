@@ -17,6 +17,7 @@ import { Button, Callout, EmptyState, Markdown, PageHeader, Panel, Skeleton } fr
 import { ExerciseInput, defaultAnswer, isAnswerReady, type AnswerValue } from '@/ui/exercises'
 import { ClayIn, Reveal } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 /**
  * GSAP moment for this page: the exam score counts up from the previous value
@@ -50,6 +51,7 @@ function Exam() {
   const [answers, setAnswers] = useState<(AnswerValue | undefined)[]>([])
   const [result, setResult] = useState<ExamResult | null>(null)
   const submit = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your exam'),
     mutationFn: () =>
       curriculumApi.submitExam(
         id!,

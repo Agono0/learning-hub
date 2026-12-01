@@ -5,8 +5,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Eye, EyeOff, Pencil, Plus, Quote, Search, Star, Trash2 } from 'lucide-react'
 import { QUOTE_TAGS, quoteTagVocabulary } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Button, Callout, EmptyState, IconButton, PageHeader, Skeleton, useToast } from '@/ui'
-import { writeFailureNotice } from '@/lib/write-failure'
+import { Button, Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { ClayIn, Stagger, StaggerItem } from '@/lib/motion'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { SectionHeader } from '@/components/ui/section-header'
@@ -41,14 +41,6 @@ const splitTags = (v: string) =>
 
 export default function QuotesPage() {
   const qc = useQueryClient()
-  const { toast } = useToast()
-  const reportWriteFailure = (err: unknown, what: string) => {
-    const notice = writeFailureNotice(err, {
-      what,
-      online: typeof navigator === 'undefined' ? true : navigator.onLine,
-    })
-    toast({ title: notice.title, description: notice.description, tone: notice.tone })
-  }
   const [tag, setTag] = useState<string | 'all'>('all')
   const [search, setSearch] = useState('')
   const [showFavorites, setShowFavorites] = useState(false)
@@ -89,14 +81,8 @@ export default function QuotesPage() {
       setForm({ text: '', author: '', context: '', tags: '' })
       void qc.invalidateQueries({ queryKey: ['quotes'] })
     },
-    onError: (err) => {
-      // The form keeps its text: a quote that did not save must not be cleared away.
-      const notice = writeFailureNotice(err, {
-        what: 'your quote',
-        online: typeof navigator === 'undefined' ? true : navigator.onLine,
-      })
-      toast({ title: notice.title, description: notice.description, tone: notice.tone })
-    },
+    // The form keeps its text: a quote that did not save must not be cleared away.
+    onError: (err) => reportWriteFailure(err, 'your quote'),
   })
 
   const toggleFavorite = useMutation({
@@ -105,11 +91,7 @@ export default function QuotesPage() {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['quotes'] }),
     onError: (err) => {
       // Refetching alone leaves the star looking flipped; say the change did not land.
-      const notice = writeFailureNotice(err, {
-        what: 'that favourite',
-        online: typeof navigator === 'undefined' ? true : navigator.onLine,
-      })
-      toast({ title: notice.title, description: notice.description, tone: notice.tone })
+      reportWriteFailure(err, 'that favourite')
       void qc.invalidateQueries({ queryKey: ['quotes'] })
     },
   })

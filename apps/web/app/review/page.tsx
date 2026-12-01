@@ -65,7 +65,7 @@ import {
   type SuccessiveState,
 } from '@learning-hub/core/practice'
 import { apiGet, apiSend } from '@/lib/transport'
-import { writeFailureNotice } from '@/lib/write-failure'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { ReviewCapNotice } from '@/components/ReviewCapNotice'
 import { ExercisePractice, type PracticeResponse } from '@/ui/exercises'
 import {
@@ -78,7 +78,6 @@ import {
   PageHeader,
   SelectField,
   Skeleton,
-  useToast,
 } from '@/ui'
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
 import { SectionHeader } from '@/components/ui/section-header'
@@ -276,7 +275,6 @@ export default function ReviewPage() {
 
 function ReviewPageInner() {
   const qc = useQueryClient()
-  const { toast } = useToast()
   // ?courseId=<id> → mixed practice across the whole course (auto-starts)
   const searchParams = useSearchParams()
   const courseIdParam = searchParams.get('courseId')
@@ -553,15 +551,9 @@ function ReviewPageInner() {
         tzOffset: new Date().getTimezoneOffset(),
       })
     },
-    onError: (err) => {
-      // A grade that never reached the server must not look recorded: the card stays
-      // where it is, nothing advances, and the person is told what happened.
-      const notice = writeFailureNotice(err, {
-        what: 'your grade',
-        online: typeof navigator === 'undefined' ? true : navigator.onLine,
-      })
-      toast({ title: notice.title, description: notice.description, tone: notice.tone })
-    },
+    // A grade that never reached the server must not look recorded: the card stays
+    // where it is, nothing advances, and the person is told what happened.
+    onError: (err) => reportWriteFailure(err, 'your grade'),
     onSuccess: (data, variables) => {
       if (!data.ok || !current) return
       // Haptic texture: a heavy beat for misses (attention), light for passes.
@@ -685,15 +677,9 @@ function ReviewPageInner() {
       // must refetch alongside the deck list.
       void qc.invalidateQueries({ queryKey: queryKeys.dashboard })
     },
-    onError: (err) => {
-      // The undo did not land, so the grade is still committed: say so instead of
-      // letting the button look like it worked.
-      const notice = writeFailureNotice(err, {
-        what: 'that undo',
-        online: typeof navigator === 'undefined' ? true : navigator.onLine,
-      })
-      toast({ title: notice.title, description: notice.description, tone: notice.tone })
-    },
+    // The undo did not land, so the grade is still committed: say so instead of
+    // letting the button look like it worked.
+    onError: (err) => reportWriteFailure(err, 'that undo'),
   })
 
   const handleOralRecall = useCallback(async () => {

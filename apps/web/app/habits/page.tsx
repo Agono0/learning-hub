@@ -30,6 +30,7 @@ import { loadSessionState } from '@/lib/focus-session-store'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { SimpleCounters } from '@/components/tasks/SimpleCounters'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface Habit {
   id: number
@@ -108,6 +109,7 @@ export default function HabitsPage() {
   })
 
   const checkin = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your habit'),
     mutationFn: (habitId: number) =>
       apiSend<{ alreadyDone: boolean }>('/api/habits/checkin', 'POST', {
         habitId,
@@ -145,6 +147,7 @@ export default function HabitsPage() {
   })
 
   const removeHabit = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your habit'),
     mutationFn: (habitId: number) => apiSend(`/api/habits/${habitId}`, 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['habits'] }),
   })

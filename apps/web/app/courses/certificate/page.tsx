@@ -17,6 +17,7 @@ import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { ClayIn, staggerDelay } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { PartyPopper } from 'lucide-react'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 /**
  * GSAP moment for this page: the lessons count on the issued certificate
@@ -37,6 +38,7 @@ function Certificate() {
     enabled: id !== null,
   })
   const claim = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your certificate'),
     mutationFn: () => curriculumApi.issueCertificate(id!),
     onSuccess: () => qc.invalidateQueries({ queryKey: curriculumKeys.all }),
   })

@@ -26,6 +26,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { loadFeedCache, loadSubscriptions, type CalendarFeedCache } from '@/lib/calendar-feeds'
 import { Badge, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { cx } from '@/ui/cx'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface ScheduleBlock {
   id: number
@@ -99,6 +100,7 @@ export default function SchedulePage() {
   }
 
   const scheduleM = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your schedule change'),
     mutationFn: (args: { id: number; due: string }) =>
       apiSend(`/api/tasks/${args.id}`, 'PATCH', { due: args.due, dueWithTime: false }),
     onSuccess: invalidate,

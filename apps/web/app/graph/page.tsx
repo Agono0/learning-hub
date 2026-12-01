@@ -39,6 +39,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { SchemaDistillationStudio } from '@/components/SchemaDistillationStudio'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 const ForceGraph2D = dynamic(() => import('react-force-graph-2d'), { ssr: false })
 
@@ -96,6 +97,7 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
   const router = useRouter()
   const [concept, setConcept] = useState('')
   const check = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your dependency change'),
     mutationFn: (target: string) =>
       apiGet<RemedialResponse>(
         `/api/curriculum/graph/remedial?conceptId=${encodeURIComponent(target)}`,
@@ -242,6 +244,7 @@ export default function GraphPage() {
   })
 
   const deleteEdgeMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your dependency change'),
     mutationFn: async (id: number) =>
       apiSend<{ ok: boolean }>(`/api/curriculum/graph/dependencies?id=${id}`, 'DELETE'),
     onSuccess: () => {

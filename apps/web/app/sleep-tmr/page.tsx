@@ -32,6 +32,7 @@ import {
 } from '@/ui'
 import { ClayIn, Reveal, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface TmrCueItem {
   cardId: number
@@ -70,6 +71,7 @@ export default function SleepTmrPage() {
   const cues = data?.cues ?? []
 
   const mintRecent = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your TMR cues'),
     mutationFn: () =>
       apiSend<{ ok: boolean; minted: number }>('/api/audio/tmr/cues', 'POST', {
         action: 'mint_recent',

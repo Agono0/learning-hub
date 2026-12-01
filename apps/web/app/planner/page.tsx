@@ -36,6 +36,7 @@ import { CatchUpCard } from '@/components/planner/CatchUpCard'
 import { ExamPaceLines, type CoursePaceView } from '@/components/planner/ExamPaceLines'
 import { CalendarSubscriptions } from '@/components/CalendarSubscriptions'
 import { TaskPlannerBoard } from '@/components/tasks/TaskPlannerBoard'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface PlannerData {
   savedPlan: WeeklyPlanShape | null
@@ -83,6 +84,7 @@ export default function PlannerPage() {
   }, [data, touched])
 
   const buildMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your study plan'),
     mutationFn: () =>
       apiSend<{ ok: boolean; plan: WeeklyPlanShape }>('/api/study-plan', 'POST', {
         weeklyMinutes,
@@ -92,6 +94,7 @@ export default function PlannerPage() {
   })
 
   const removeMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your study plan'),
     mutationFn: () => apiSend('/api/study-plan', 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['study-plan'] }),
   })
