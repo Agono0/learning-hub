@@ -21,7 +21,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Every delete maps to a class.
 - **Test plan:** Review of action table.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the table and the patterns are now owned by `packages/core/src/destructive/classes.ts` (verified by running, 6 cases in `packages/core/tests/classes.test.ts`): `ACTION_CLASSES` sorts the actions the app performs into reversible, recoverable and permanent; `classFor` treats an action nobody classified as permanent, which is the safe answer; `patternFor` gives each class its pattern (undo toast, trash, typed confirm); `needsConfirmation` is true whenever there is no undo; and `shortcutMaySkipPattern` is false for every action, so a keyboard shortcut asks the same question. Still open: no call site asks this module yet, so the dialogs and the undo toasts are still hand written per screen.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CNF-002 Confirm dialog wording
