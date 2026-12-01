@@ -273,3 +273,4 @@ export * from './link-ambiguity'
 export * from './card-replace'
 export * from './deck-daily-goal'
 // ==== end lane 11b / spec 10.99 additions ===================================================
+export * from './card-versions'
