@@ -1147,6 +1147,26 @@ add('curriculum/pace', curriculumPace)
 import * as studyDays from '../server/handlers/study-days/route'
 add('study-days', studyDays)
 
+// L2: local graph, saved filters and presets (spec 05.22 KNW-360, migration 193).
+import * as graphFiltersRoute from '../server/handlers/graph/filters/route'
+import * as graphFiltersIdRoute from '../server/handlers/graph/filters/[id]/route'
+add('graph/filters', graphFiltersRoute)
+add('graph/filters/[id]', graphFiltersIdRoute)
+import * as graphLocalRoute from '../server/handlers/graph/local/route'
+import * as graphPresetsRoute from '../server/handlers/graph/presets/route'
+import * as graphPresetsIdRoute from '../server/handlers/graph/presets/[id]/route'
+import * as graphPresetsIdCopyRoute from '../server/handlers/graph/presets/[id]/copy/route'
+import * as graphPresetsIdDefaultRoute from '../server/handlers/graph/presets/[id]/default/route'
+import * as graphPresetsIdScopeRoute from '../server/handlers/graph/presets/[id]/scope/route'
+import * as graphQueryRoute from '../server/handlers/graph/query/route'
+add('graph/local', graphLocalRoute)
+add('graph/presets', graphPresetsRoute)
+add('graph/presets/[id]', graphPresetsIdRoute)
+add('graph/presets/[id]/copy', graphPresetsIdCopyRoute)
+add('graph/presets/[id]/default', graphPresetsIdDefaultRoute)
+add('graph/presets/[id]/scope', graphPresetsIdScopeRoute)
+add('graph/query', graphQueryRoute)
+
 // L8: exam system profiles and their sittings (spec 24/01, 24/03).
 import * as examProfiles from '../server/handlers/exam-profiles/route'
 import * as examProfile from '../server/handlers/exam-profiles/[id]/route'

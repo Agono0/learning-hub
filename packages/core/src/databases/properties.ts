@@ -132,6 +132,14 @@ const specs: PropertySpec[] = [
       if (typeof value !== 'boolean') invalid('Checkbox must be boolean')
     },
   },
+  {
+    type: 'formula',
+    computed: true,
+    operators: [],
+    validate() {
+      invalid('A formula is computed and cannot be written as a cell')
+    },
+  },
   ...(['created_time', 'edited_time'] as const).map((type) => ({
     type,
     computed: true,
@@ -157,7 +165,9 @@ export function validatePropertyConfig(type: PropertyType, config: PropertyConfi
       ? ['format', 'decimals', 'currency']
       : ['select', 'multi_select'].includes(type)
         ? ['options']
-        : []
+        : type === 'formula'
+          ? ['formula']
+          : []
   if (Object.keys(config).some((k) => !allowed.includes(k)))
     invalid('Config is not valid for this property type')
   if (type === 'select' || type === 'multi_select') {
@@ -180,6 +190,10 @@ export function validatePropertyConfig(type: PropertyType, config: PropertyConfi
         invalid('Invalid or duplicate select option')
       ids.add(o.id)
     }
+  }
+  if (type === 'formula') {
+    if (typeof config.formula !== 'string' || config.formula.length > 100_000)
+      invalid('Formula config needs formula text of at most 100000 characters')
   }
   if (type === 'number') {
     if (config.format !== undefined && !['plain', 'percent', 'currency'].includes(config.format))

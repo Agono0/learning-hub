@@ -1,3 +1,4 @@
+import { assertNoFormulaCycles, renameFormulaReferences } from './formula-bridge'
 import { between, rebalancedPositions } from '../blocks/order'
 import { propertySpec, validateCell } from './properties'
 import { defaultViewConfig, validateView } from './views'
@@ -85,12 +86,18 @@ export function addProperty(
   const property: DatabaseProperty = {
     ...input,
     config: structuredClone(
-      input.config ?? (['select', 'multi_select'].includes(input.type) ? { options: [] } : {}),
+      input.config ??
+        (['select', 'multi_select'].includes(input.type)
+          ? { options: [] }
+          : input.type === 'formula'
+            ? { formula: '' }
+            : {}),
     ),
     deletedAt: null,
     position: between(active.at(-1)?.position ?? null, null),
   }
   validateProperty(property)
+  assertNoFormulaCycles([...state.properties, property])
   return {
     ...state,
     properties: [...state.properties, property],
@@ -108,9 +115,16 @@ export function addProperty(
   }
 }
 export function renameProperty(state: DatabaseState, id: string, name: string): DatabaseState {
-  activeProperty(state, id)
+  const before = activeProperty(state, id)
   databaseName(name)
-  return { ...state, properties: state.properties.map((p) => (p.id === id ? { ...p, name } : p)) }
+  return {
+    ...state,
+    properties: renameFormulaReferences(
+      state.properties.map((p) => (p.id === id ? { ...p, name } : p)),
+      before.name,
+      name,
+    ),
+  }
 }
 export function reorderProperties(state: DatabaseState, ids: string[]): DatabaseState {
   const active = state.properties.filter((p) => p.deletedAt === null)
@@ -300,6 +314,7 @@ export function configureProperty(
   const p = activeProperty(state, id),
     changed = { ...p, config: structuredClone(config) }
   validateProperty(changed)
+  assertNoFormulaCycles(state.properties.map((p) => (p.id === id ? changed : p)))
   for (const row of state.rows)
     if (Object.hasOwn(row.values, id)) validateCell(changed, row.values[id])
   return { ...state, properties: state.properties.map((p) => (p.id === id ? changed : p)) }
