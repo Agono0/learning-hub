@@ -51,6 +51,8 @@ test.describe.serial('l1c editor surface', () => {
     const created = patched(page)
     await page.keyboard.press('Enter')
     await created
+    // The first Enter makes block one; the second splits a new row off its end.
+    await page.keyboard.press('Enter')
   })
 
   test.afterAll(async () => {
