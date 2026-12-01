@@ -30,6 +30,7 @@ import * as a15t from './a15-route-titles'
 import * as a6 from './a6-ambient-blocklist'
 import * as l11bp from './l11b-deck-pause'
 import * as a16 from './a16-offline-stale'
+import * as l11b from './l11b-calendar-feed'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -58,6 +59,7 @@ export const LANE_FILES = {
   'a6-ambient-blocklist': a6,
   'l11b-deck-pause': l11bp,
   'a16-offline-stale': a16,
+  'l11b-calendar-feed': l11b,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
