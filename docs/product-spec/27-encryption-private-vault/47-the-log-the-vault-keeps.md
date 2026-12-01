@@ -179,7 +179,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] No separate excerpts are stored.
 - **Test plan:** an endpoint absence test, a retention test with a fake clock.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no case attachment module exists.
+- **Baseline:** `[x]` in `packages/core/src/support/case-attachments.ts`: `caseAttachment` (no remote read path, the file on the case, the line count shown, no separate excerpt), `retention` (ninety days, or earlier on request, and the deletion is recorded) and `sessionLines` (a start and an end line, nothing per action); five tests in `tests/support-case-attachments.test.ts`. `[~]` the case record itself is not built, so this is the policy the case module must call rather than a wired path.
 - **Arabic and RTL:** The case view is Arabic and the file name stays as the person named it.
 
 ### ENC-466 Logs when the vault cannot unlock

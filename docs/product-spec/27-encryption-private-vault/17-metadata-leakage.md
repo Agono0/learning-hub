@@ -196,7 +196,7 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
   - [ ] The size test exists.
 - **Test plan:** the size test in CI, manual script (encrypt a repetitive and a random payload).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no compression.
+- **Baseline:** `[x]` as rules in `packages/core/src/vault/padding.ts`: `payloadOrder` (pad, compress, encrypt), `compressDecision` (no compression below 512 bytes, and a payload that grew is stored raw), `payloadFlag` (the flag is inside the payload, invisible to the server) and `storedSizeInBucket`; five tests in `tests/vault-padding-compression.test.ts`, one per rule. `[~]` rule 3 is recorded but not wired: no compressor is called on a padded body yet, and random filler does not compress, so the order as written makes compression a near no-op. Whether compression should run before padding is a product decision and is left open in the module comment.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-167 Presence is not derived from vault activity
