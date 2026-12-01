@@ -52,7 +52,7 @@ interface TableConfigLike {
     onDelete?: string
   }[]
   indexes: {
-    config: { name?: string; columns: ColumnLike[]; unique?: boolean }
+    config: { name?: string; columns: ColumnLike[]; unique?: boolean; where?: SQL }
   }[]
 }
 
