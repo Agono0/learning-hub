@@ -24,6 +24,7 @@ import {
   TONAL_DISCLOSURE_KEYS,
   TONAL_VOLUME_CAP,
   addChannel,
+  applyPreset,
   createDefaultScene,
   createMixerState,
   createTranslator,
@@ -46,6 +47,7 @@ import {
   type MixerState,
   type SoundFamily,
 } from '@learning-hub/core'
+import { MixerPresetBar } from '@/components/ambient/MixerPresetBar'
 import { ambientEngine } from '@/lib/ambient-engine'
 import {
   detectOutputKind,
@@ -228,6 +230,13 @@ export function MixerPanel({ className = '' }: { className?: string }) {
       role="group"
       aria-label={t('audio.mixer.title')}
     >
+      {/* Saved presets (AMB-103): one tap to bring a whole mix back. */}
+      <MixerPresetBar
+        mixer={mixer}
+        onApply={(preset) => update(applyPreset(mixer, preset))}
+        className="mb-3 border-b border-neutral-200 pb-3 dark:border-neutral-700"
+      />
+
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Waves

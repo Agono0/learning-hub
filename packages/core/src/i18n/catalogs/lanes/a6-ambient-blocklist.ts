@@ -90,6 +90,16 @@ export const en: Record<string, string> = {
   'ambient.slots.name.day': 'Day',
   'ambient.slots.name.evening': 'Evening',
   'ambient.slots.name.night': 'Night',
+  'ambient.presets.saveSubmit': 'Save preset',
+  'ambient.presets.cancel': 'Cancel',
+  'ambient.presets.search': 'Search presets',
+  'ambient.presets.loading': 'Loading presets',
+  'ambient.presets.error': 'Could not load your presets.',
+  'ambient.presets.noMatch': 'No preset matches that search.',
+  'ambient.presets.rename': 'Rename {name}',
+  'ambient.presets.renameLabel': 'New name for {name}',
+  'ambient.presets.renameSubmit': 'Save name',
+  'ambient.presets.channelCount': '{count} sounds',
 }
 
 export const ar: Record<string, string> = {
@@ -177,4 +187,14 @@ export const ar: Record<string, string> = {
   'ambient.slots.name.day': 'النهار',
   'ambient.slots.name.evening': 'المساء',
   'ambient.slots.name.night': 'الليل',
+  'ambient.presets.saveSubmit': 'حفظ الإعداد',
+  'ambient.presets.cancel': 'إلغاء',
+  'ambient.presets.search': 'ابحث في الإعدادات',
+  'ambient.presets.loading': 'جارٍ تحميل الإعدادات',
+  'ambient.presets.error': 'تعذر تحميل إعداداتك.',
+  'ambient.presets.noMatch': 'لا يوجد إعداد يطابق هذا البحث.',
+  'ambient.presets.rename': 'إعادة تسمية {name}',
+  'ambient.presets.renameLabel': 'اسم جديد لـ {name}',
+  'ambient.presets.renameSubmit': 'حفظ الاسم',
+  'ambient.presets.channelCount': '{count} أصوات',
 }
