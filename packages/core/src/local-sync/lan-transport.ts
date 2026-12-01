@@ -23,8 +23,8 @@
  * The listener side (`lan-server.ts`, LSYN-017) and the platform socket bridges land with the
  * native shell; this module is runtime-neutral and testable over any injected fetch.
  */
+import type { ChannelManifest } from '../share-channels/engine'
 import type {
-  ChannelManifest,
   ChannelTransport,
   FetchLike,
   FetchManifestOptions,
