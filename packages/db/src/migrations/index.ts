@@ -169,6 +169,7 @@ import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
 import { pageTemplateVersionsMigration } from './283-page-template-versions'
 import { historyRetentionMigration } from './307-history-retention'
+import { planChangeRequestsMigration } from './319-plan-change-requests'
 import { trustedPeersMigration } from './219-trusted-peers'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
@@ -376,6 +377,7 @@ export const MIGRATIONS: readonly Migration[] = [
   analogyApprenticeshipProgressMigration,
   pageTemplateVersionsMigration,
   historyRetentionMigration,
+  planChangeRequestsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -1049,6 +1049,13 @@ add('update/notes', updateNotes)
 add('workspaces/slug-available', workspacesSlugAvailableRoute)
 add('workspaces/slug', workspacesSlugRoute)
 add('workspaces/delete-empty', workspacesDeleteEmptyRoute)
+// A9: plan-change requests (spec 15.36).
+import * as workspacesPlanRequestsRoute from '../server/handlers/workspaces/plan-requests/route'
+import * as workspacesPlanRequestsApproveRoute from '../server/handlers/workspaces/plan-requests/approve/route'
+import * as workspacesPlanRequestsDeclineRoute from '../server/handlers/workspaces/plan-requests/decline/route'
+add('workspaces/plan-requests', workspacesPlanRequestsRoute)
+add('workspaces/plan-requests/approve', workspacesPlanRequestsApproveRoute)
+add('workspaces/plan-requests/decline', workspacesPlanRequestsDeclineRoute)
 add('workspaces/invites', workspacesInvitesRoute)
 add('workspaces/invites/resend', workspacesInvitesResendRoute)
 add('workspaces/invites/revoke', workspacesInvitesRevokeRoute)
