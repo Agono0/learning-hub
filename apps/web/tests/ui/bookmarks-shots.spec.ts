@@ -6,6 +6,9 @@
 import { expect, test } from '@playwright/test'
 import { LOOKS, applyLook, fitsViewport, prepare, shotPath } from './studios-shots-helpers'
 
+/** Owner-session writes must look same-origin; the API request context sends neither Origin nor Sec-Fetch-Site. */
+const SAME_ORIGIN = { Origin: `http://localhost:${process.env.UI_SMOKE_PORT ?? 3100}` }
+
 const TEXT = {
   en: {
     heading: 'Bookmarks',
@@ -35,6 +38,7 @@ for (const size of SIZES)
       const stamp = `${Date.now()}-${look.theme}-${look.rtl ? 'ar' : 'en'}`
 
       const wsRes = await request.post('/api/workspaces', {
+        headers: SAME_ORIGIN,
         data: { action: 'create', name: `Shots ${stamp}` },
       })
       expect(
@@ -47,6 +51,7 @@ for (const size of SIZES)
       const suffix = `?workspaceId=${encodeURIComponent(workspaceId)}`
 
       const pageRes = await request.post(`/api/pages${suffix}`, {
+        headers: SAME_ORIGIN,
         data: { title: 'Shot Page' },
       })
       expect(pageRes.ok()).toBeTruthy()
@@ -55,20 +60,24 @@ for (const size of SIZES)
       expect(pageId).toBeTruthy()
 
       const bm1 = await request.post(`/api/bookmarks${suffix}`, {
+        headers: SAME_ORIGIN,
         data: { kind: 'page', target: pageId },
       })
       expect(bm1.status()).toBe(201)
       const bm2 = await request.post(`/api/bookmarks${suffix}`, {
+        headers: SAME_ORIGIN,
         data: { kind: 'url', target: 'https://example.com/spec', title: 'Spec link' },
       })
       expect(bm2.status()).toBe(201)
       const grp = await request.post(`/api/bookmarks/groups${suffix}`, {
+        headers: SAME_ORIGIN,
         data: { name: 'Reading' },
       })
       expect(grp.status()).toBe(201)
       const groupId = ((await grp.json()) as { group: { id: string } }).group.id
       const bm2Body = (await bm2.json()) as { bookmark: { id: string } }
       const moved = await request.patch(`/api/bookmarks/${bm2Body.bookmark.id}${suffix}`, {
+        headers: SAME_ORIGIN,
         data: { groupId },
       })
       expect(moved.ok()).toBeTruthy()
