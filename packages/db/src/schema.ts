@@ -183,7 +183,7 @@ export const cardContentVersions = table(
       .references(() => cards.id, { onDelete: 'cascade' }),
     author: text('author'),
     content: text('content', { mode: 'json' }).notNull(),
-    format: text('format').notNull(),
+    format: text('format').$type<CardFormat>().notNull(),
     source: text('source').notNull(),
     createdAt: text('created_at').notNull(),
   },
@@ -4914,7 +4914,7 @@ export type BuddyPeerCheckRow = typeof buddyPeerChecks.$inferSelect
 export const syncMergeReports = table('sync_merge_reports', {
   id: text('id').primaryKey(),
   at: integer('at').notNull(),
-  /** restore-merge (file), cloud-pull or cloud-sync. */
+  /** restore-merge (file), cloud-pull, cloud-sync or local-session. */
   source: text('source').notNull(),
   ok: integer('ok', { mode: 'boolean' }).notNull(),
   tablesProcessed: integer('tables_processed').notNull().default(0),
