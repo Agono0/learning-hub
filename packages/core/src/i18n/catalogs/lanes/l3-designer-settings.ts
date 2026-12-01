@@ -4,6 +4,8 @@
  * catalog. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  'dashboard.header.title': 'Today',
+  'dashboard.header.subtitle': '{date} · Level {level} · {xp} XP earned today',
   'maxfocus.history.title': 'Max Focus history',
   'maxfocus.history.loadError': "Couldn't load Max Focus history",
   'maxfocus.history.retry': 'Please try again in a moment.',
@@ -685,6 +687,8 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
+  'dashboard.header.title': 'اليوم',
+  'dashboard.header.subtitle': '{date} · المستوى {level} · {xp} نقطة خبرة اليوم',
   'maxfocus.history.title': 'سجل التركيز الأقصى',
   'maxfocus.history.loadError': 'تعذّر تحميل سجل التركيز الأقصى',
   'maxfocus.history.retry': 'حاول مرة أخرى بعد قليل.',
