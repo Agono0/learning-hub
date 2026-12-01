@@ -57,8 +57,7 @@ describe('the owner routes need a session', () => {
     expect((await H.list.GET(bare('/api/calendar-feed-tokens', 'GET'))).status).toBe(401)
     expect((await H.list.POST(bare('/api/calendar-feed-tokens', 'POST'))).status).toBe(401)
     expect(
-      (await H.rotate.POST(bare('/api/calendar-feed-tokens/x/rotate', 'POST'), byId('x')))
-        .status,
+      (await H.rotate.POST(bare('/api/calendar-feed-tokens/x/rotate', 'POST'), byId('x'))).status,
     ).toBe(401)
     expect(
       (await H.revoke.DELETE(bare('/api/calendar-feed-tokens/x', 'DELETE'), byId('x'))).status,
