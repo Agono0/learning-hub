@@ -184,6 +184,20 @@ export { GEDANKEN_SCENARIOS } from './content'
  * Extreme Case Diagnostic Index (ECDI in [0, 100])
  * Evaluates learner's selection and predictive accuracy on limiting parameters.
  */
+/**
+ * Whole-word match for a conceptual keyword. Substring matching let "same" fire
+ * on "somebody" and "zero" on "zeroesque", so padded text scored as insight
+ * (RSN-171).
+ */
+function hasWord(text: string, word: string): boolean {
+  return new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(text)
+}
+
+/** Word-start match, so "symmetry" also matches "symmetries". */
+function hasWordStem(text: string, stem: string): boolean {
+  return new RegExp(`\\b${stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(text)
+}
+
 export function calculateExtremeCaseScore(
   scenario: GedankenScenario,
   selectedExtremeCaseIds: string[],
@@ -216,7 +230,7 @@ export function calculateExtremeCaseScore(
           'infinite',
           'loop',
         ]
-        const matched = keywords.some((kw) => userPrediction.includes(kw))
+        const matched = keywords.some((kw) => hasWord(userPrediction, kw))
         score += matched ? 0.5 : 0.25
       }
     }
@@ -240,10 +254,13 @@ export function calculateAnimationFidelityScore(
 
   let orderScore = 0
   const canonicalSteps = scenario.simulativeSteps.map((s) => s.id)
+  // A step listed twice is one step: repeats earned extra credit before, so a
+  // padded order could beat a correct one (RSN-171).
+  const uniqueStepOrder = [...new Set(stepOrder)]
 
   // 1. Sequence fidelity: check relative order preservation
-  for (let i = 0; i < stepOrder.length; i++) {
-    const canonicalIndex = canonicalSteps.indexOf(stepOrder[i])
+  for (let i = 0; i < uniqueStepOrder.length; i++) {
+    const canonicalIndex = canonicalSteps.indexOf(uniqueStepOrder[i])
     if (canonicalIndex !== -1) {
       // Bonus if within 1 position of canonical step
       const distance = Math.abs(canonicalIndex - i)
@@ -299,7 +316,7 @@ export function calculateBridgingAnalogyScore(
       'sieve',
       'erasure',
     ]
-    const hasAnchorWord = words.some((w) => text.includes(w))
+    const hasAnchorWord = words.some((w) => hasWord(text, w))
     if (hasAnchorWord) score += 25
   }
 
@@ -327,7 +344,7 @@ export function calculateModelModificationScore(
   let principleHits = 0
   for (const principle of principles) {
     const tokens = principle.split(/\s+/).filter((t) => t.length > 4)
-    if (tokens.some((token) => text.includes(token))) {
+    if (tokens.some((token) => hasWordStem(text, token))) {
       principleHits++
     }
   }
