@@ -238,6 +238,7 @@ import { vacationMigration } from './430-vacation-mode'
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { cardReplaceUndoMigration } from './450-card-replace-undo'
 import { deckDailyGoalMigration } from './451-deck-daily-goal'
+import { cardContentVersionsMigration } from './452-card-content-versions'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -467,6 +468,7 @@ export const MIGRATIONS: readonly Migration[] = [
   vacationMigration,
   cardReplaceUndoMigration,
   deckDailyGoalMigration,
+  cardContentVersionsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
