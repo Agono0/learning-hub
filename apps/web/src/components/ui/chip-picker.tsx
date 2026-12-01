@@ -25,7 +25,7 @@
  */
 
 import React from 'react'
-import { motion } from 'framer-motion'
+import { motion } from '@/motion'
 import { motionOK } from '@/lib/motion'
 import { cn } from './lib'
 

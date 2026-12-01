@@ -16,10 +16,16 @@
 
 import React from 'react'
 import { Tooltip as TooltipPrimitive } from 'radix-ui'
-import { motion } from 'framer-motion'
-import { motionOK, claySpring } from '@/lib/motion'
+import { duration, ease, motion } from '@/motion'
+
+import { motionOK } from '@/lib/motion'
 import { cn } from './lib'
 
+/** Physics contract (blueprint §3): tokens only, never ad-hoc numbers. */
+const settleEase: [number, number, number, number] = [...ease.settle]
+const enterEase: [number, number, number, number] = [...ease.enter]
+const exitEase: [number, number, number, number] = [...ease.exit]
+const popTransition = { duration: duration.instant / 1000, ease: settleEase }
 /** Props for {@link TooltipProvider} — Radix Tooltip.Provider passthrough. */
 export type TooltipProviderProps = React.ComponentProps<typeof TooltipPrimitive.Provider>
 
@@ -99,7 +105,7 @@ export function TooltipContent({
         <motion.div
           initial={motionAllowed ? { opacity: 0, y: 4 } : false}
           animate={{ opacity: 1, y: 0 }}
-          transition={claySpring}
+          transition={popTransition}
         >
           {children}
         </motion.div>

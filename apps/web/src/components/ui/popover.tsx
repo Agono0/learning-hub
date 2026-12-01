@@ -16,10 +16,16 @@
 
 import React from 'react'
 import { Popover as PopoverPrimitive } from 'radix-ui'
-import { motion } from 'framer-motion'
-import { motionOK, claySpring } from '@/lib/motion'
+import { duration, ease, motion } from '@/motion'
+
+import { motionOK } from '@/lib/motion'
 import { cn } from './lib'
 
+/** Physics contract (blueprint §3): tokens only, never ad-hoc numbers. */
+const settleEase: [number, number, number, number] = [...ease.settle]
+const enterEase: [number, number, number, number] = [...ease.enter]
+const exitEase: [number, number, number, number] = [...ease.exit]
+const popTransition = { duration: duration.instant / 1000, ease: settleEase }
 /** Props for {@link Popover} — Radix Popover.Root passthrough. */
 export type PopoverProps = React.ComponentProps<typeof PopoverPrimitive.Root>
 
@@ -76,7 +82,7 @@ export function PopoverContent({
         <motion.div
           initial={motionAllowed ? { opacity: 0, scale: 0.96 } : false}
           animate={{ opacity: 1, scale: 1 }}
-          transition={claySpring}
+          transition={popTransition}
         >
           {children}
         </motion.div>

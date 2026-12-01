@@ -57,17 +57,23 @@
  * in a layout effect), so SSR renders nothing for a closed dialog.
  *
  * Motion law: transform/opacity only, entrance on the kit clay spring
- * (`claySpring` from `@/lib/motion`), faster exit, and the JS animation is
+ * (the settle transition from `@/motion`), faster exit, and the JS animation is
  * gated by {@link motionOK} — with reduced motion or the e-ink theme the layer
  * appears and disappears instantly.
  */
 
-import { AnimatePresence, motion } from 'framer-motion'
+import { duration, ease, AnimatePresence, motion } from '@/motion'
+
 import { AlertDialog as AlertDialogPrimitive } from 'radix-ui'
 import React, { type ComponentProps, type ReactNode } from 'react'
-import { claySpring, motionOK } from '@/lib/motion'
+import { motionOK } from '@/lib/motion'
 import { cn } from './lib'
 
+/** Physics contract (blueprint §3): tokens only, never ad-hoc numbers. */
+const settleEase: [number, number, number, number] = [...ease.settle]
+const enterEase: [number, number, number, number] = [...ease.enter]
+const exitEase: [number, number, number, number] = [...ease.exit]
+const settleTransition = { duration: duration.base / 1000, ease: settleEase }
 /**
  * Open-state context filled by {@link AlertDialog} so
  * {@link AlertDialogContent} can drive the `AnimatePresence` lifecycle without
@@ -324,10 +330,13 @@ export function AlertDialogContent({
               animate={{ opacity: 1 }}
               exit={
                 animated
-                  ? { opacity: 0, transition: { duration: 0.15, ease: 'easeOut' } }
+                  ? {
+                      opacity: 0,
+                      transition: { duration: duration.instant / 1000, ease: exitEase },
+                    }
                   : undefined
               }
-              transition={{ duration: 0.2, ease: 'easeOut' }}
+              transition={{ duration: duration.base / 1000, ease: enterEase }}
             />
             <div className="absolute inset-0 grid place-items-center p-4 sm:p-6">
               <MotionAlertDialogContent
@@ -341,10 +350,14 @@ export function AlertDialogContent({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={
                   animated
-                    ? { opacity: 0, scale: 0.98, transition: { duration: 0.12, ease: 'easeOut' } }
+                    ? {
+                        opacity: 0,
+                        scale: 0.98,
+                        transition: { duration: duration.instant / 1000, ease: exitEase },
+                      }
                     : undefined
                 }
-                transition={claySpring}
+                transition={settleTransition}
               >
                 {title != null && (
                   <AlertDialogPrimitive.Title className="sr-only">
