@@ -85,16 +85,16 @@ beforeAll(async () => {
 describe('the moderation reads', () => {
   it('refuse a submission view, because it carries marks and a second-marker view', async () => {
     const res = await R.GET(new Request(`http://x/api?submissionId=${submissionId}`))
-    expect(res.status).toBe(403)
+    expect(res.status).toBe(401)
     const body = (await res.json()) as { error: string; detail: { code: string } }
-    expect(body.error).toBe('authority_unavailable')
-    expect(body.detail.code).toBe('authority_unavailable')
+    expect(body.error).toBe('auth_required')
+    expect(body.detail.code).toBe('auth_required')
   })
 
   it('refuse a release view, because it carries holds', async () => {
     const res = await R.GET(new Request(`http://x/api?assignmentId=${assignmentId}`))
-    expect(res.status).toBe(403)
-    expect(((await res.json()) as { error: string }).error).toBe('authority_unavailable')
+    expect(res.status).toBe(401)
+    expect(((await res.json()) as { error: string }).error).toBe('auth_required')
   })
 })
 
@@ -133,8 +133,8 @@ describe('the moderation writes', () => {
   for (const [name, body] of writes) {
     it(`refuse ${name} with the same answer`, async () => {
       const res = await R.POST(req(body()))
-      expect(res.status).toBe(403)
-      expect(((await res.json()) as { error: string }).error).toBe('authority_unavailable')
+      expect(res.status).toBe(401)
+      expect(((await res.json()) as { error: string }).error).toBe('auth_required')
     })
   }
 

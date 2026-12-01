@@ -9,7 +9,7 @@ import { z } from 'zod'
 import { canReadLog, logForAccount, logForGuild, readSnapshot } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, callerAlias } from '@/server/social/identity'
-import { authorityRefusal, callerVerified } from '@/server/authority'
+import { callerRefusal } from '@/server/authority'
 
 const alias = z.string().trim().min(1).max(60)
 const guildId = z.number().int().positive()
@@ -40,7 +40,8 @@ function newId(): string {
 
 export const GET = withRoute(async (req: Request) => {
   // The log carries other people's moderation records, and the alias is not a verified identity.
-  if (!callerVerified(req)) return authorityRefusal('Reading the moderation log')
+  const refusal = callerRefusal(req, 'Reading the moderation log')
+  if (refusal) return refusal
   const url = new URL(req.url)
   const gid = Number(url.searchParams.get('guildId'))
   const who = await callerAlias(req)
@@ -58,7 +59,8 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
-  if (!callerVerified(req)) return authorityRefusal('Reading a reported snapshot')
+  const snapshotRefusal = callerRefusal(req, 'Reading a reported snapshot')
+  if (snapshotRefusal) return snapshotRefusal
   await bindCaller(req, body)
   const res = readSnapshot({ ...body, id: newId(), actorId: body.alias }, Date.now())
   return res.ok

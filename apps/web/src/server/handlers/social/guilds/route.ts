@@ -15,6 +15,7 @@ import {
   listGuilds,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { bindCaller } from '@/server/social/identity'
 import { guardWrite, suspensionRefusal } from '@/server/social/write-guard'
 
@@ -41,6 +42,8 @@ const guildActionSchema = z.discriminatedUnion('action', [
 ])
 
 export const GET = withRoute(async (req: Request) => {
+  // A guild list and roster are not public: the caller is the install's owner, always.
+  await requirePrincipal(req)
   const url = new URL(req.url)
   const id = url.searchParams.get('id')
 

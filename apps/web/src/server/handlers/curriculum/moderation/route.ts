@@ -19,7 +19,7 @@ import {
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCourseActor } from '@/server/curriculum-identity'
-import { authorityRefusal, callerVerified } from '@/server/authority'
+import { callerRefusal } from '@/server/authority'
 
 const id = z.number().int().positive()
 
@@ -76,7 +76,8 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  if (!callerVerified(req)) return authorityRefusal('Reading moderation')
+  const readRefusal = callerRefusal(req, 'Reading moderation')
+  if (readRefusal) return readRefusal
   const url = new URL(req.url)
   const submission = url.searchParams.get('submissionId')
   const assignment = url.searchParams.get('assignmentId')
@@ -102,7 +103,8 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
   await bindCourseActor(req, body)
-  if (!callerVerified(req)) return authorityRefusal('Moderation')
+  const moderationRefusal = callerRefusal(req, 'Moderation')
+  if (moderationRefusal) return moderationRefusal
   const fail = (error: { code: string; detail?: string; blockers?: string[] }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },

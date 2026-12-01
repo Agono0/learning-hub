@@ -94,8 +94,8 @@ describe('the management reads refuse without a verified caller', () => {
   for (const query of ['records=1', 'workspace=1', 'limits=1']) {
     it(`refuses ${query}`, async () => {
       const res = await R.GET(new Request(`http://x/api?courseId=${courseId}&${query}`))
-      expect(res.status).toBe(403)
-      expect(((await res.json()) as { error: string }).error).toBe('authority_unavailable')
+      expect(res.status).toBe(401)
+      expect(((await res.json()) as { error: string }).error).toBe('auth_required')
     })
   }
 })
@@ -118,10 +118,10 @@ describe('every privileged change fails closed and changes nothing', () => {
   for (const [name, body] of changes) {
     it(`refuses ${name} with the same answer`, async () => {
       const res = await R.POST(req(body()))
-      expect(res.status).toBe(403)
+      expect(res.status).toBe(401)
       const answer = (await res.json()) as { error: string; detail: { code: string; line: string } }
-      expect(answer.error).toBe('authority_unavailable')
-      expect(answer.detail.code).toBe('authority_unavailable')
+      expect(answer.error).toBe('auth_required')
+      expect(answer.detail.code).toBe('auth_required')
       expect(answer.detail.line.length).toBeGreaterThan(0)
     })
   }
@@ -148,13 +148,13 @@ describe('every privileged change fails closed and changes nothing', () => {
         method: 'DELETE',
       }),
     )
-    expect(a.status).toBe(403)
+    expect(a.status).toBe(401)
     const R2 = await import('../src/server/handlers/courses/[id]/route')
     const b = await R2.DELETE(new Request('http://x/api/courses/1', { method: 'DELETE' }), {
       params: { id: '1' },
     })
-    expect(b.status).toBe(403)
-    expect(((await b.json()) as { error: string }).error).toBe('authority_unavailable')
+    expect(b.status).toBe(401)
+    expect(((await b.json()) as { error: string }).error).toBe('auth_required')
   })
 })
 

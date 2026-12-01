@@ -5,10 +5,11 @@
  */
 import { courseRecords, deleteCourse, listCoursePrerequisites, lifecycleOf } from '@learning-hub/db'
 import { canDeleteCourse, deleteGuard } from '@learning-hub/core/courses'
-import { authorityRefusal, callerVerified } from '@/server/authority'
+import { callerRefusal } from '@/server/authority'
 
 export async function courseDeleteResponse(req: Request, courseId: number): Promise<Response> {
-  if (!callerVerified(req)) return authorityRefusal()
+  const refusal = callerRefusal(req)
+  if (refusal) return refusal
   if (!Number.isInteger(courseId) || courseId <= 0) {
     return Response.json({ ok: false, error: 'bad_request' }, { status: 400 })
   }

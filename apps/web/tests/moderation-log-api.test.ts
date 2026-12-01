@@ -34,17 +34,17 @@ beforeAll(async () => {
 describe('the moderation log read', () => {
   it('refuses the guild log even for a leader alias', async () => {
     const res = await R.GET(new Request(`http://x/api?guildId=${gid}&alias=lea`))
-    expect(res.status).toBe(403)
+    expect(res.status).toBe(401)
     const body = (await res.json()) as { error: string; detail: { code: string; line: string } }
-    expect(body.error).toBe('authority_unavailable')
-    expect(body.detail.code).toBe('authority_unavailable')
+    expect(body.error).toBe('auth_required')
+    expect(body.detail.code).toBe('auth_required')
     expect(body.detail.line.length).toBeGreaterThan(0)
   })
 
   it('refuses the same way for a plain member and for no alias at all', async () => {
     for (const query of [`guildId=${gid}&alias=ann`, '', '?guildId=1&alias=x']) {
       const res = await R.GET(new Request(`http://x/api${query ? `?${query}` : ''}`))
-      expect(res.status).toBe(403)
+      expect(res.status).toBe(401)
     }
   })
 })
@@ -62,8 +62,8 @@ describe('the snapshot read', () => {
         targetId: 'msg-1',
       }),
     )
-    expect(res.status).toBe(403)
-    expect(((await res.json()) as { error: string }).error).toBe('authority_unavailable')
+    expect(res.status).toBe(401)
+    expect(((await res.json()) as { error: string }).error).toBe('auth_required')
     expect(db.getDb().select().from(db.moderationLog).all().length).toBe(before)
   })
 
@@ -77,7 +77,7 @@ describe('the snapshot read', () => {
         targetId: 'msg-1',
       }),
     )
-    expect(res.status).toBe(403)
-    expect(((await res.json()) as { error: string }).error).toBe('authority_unavailable')
+    expect(res.status).toBe(401)
+    expect(((await res.json()) as { error: string }).error).toBe('auth_required')
   })
 })

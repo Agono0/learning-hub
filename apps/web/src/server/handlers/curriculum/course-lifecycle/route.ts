@@ -32,7 +32,7 @@ import {
 } from '@learning-hub/core/courses'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCourseActor } from '@/server/curriculum-identity'
-import { authorityRefusal, callerVerified } from '@/server/authority'
+import { callerRefusal } from '@/server/authority'
 import { courseDeleteResponse } from '@/server/course-delete'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
@@ -98,7 +98,10 @@ export const GET = withRoute(async (req: Request) => {
   // belong to the same privileged surface as the changes, so they refuse the same way.
   const managementRead =
     params.get('limits') === '1' || params.get('workspace') === '1' || params.get('records') === '1'
-  if (managementRead && !callerVerified(req)) return authorityRefusal()
+  if (managementRead) {
+    const readRefusal = callerRefusal(req)
+    if (readRefusal) return readRefusal
+  }
   if (params.get('limits') === '1') {
     return Response.json({ ok: true, operations: NO_COURSE_OPERATIONS, bulk: false })
   }
@@ -159,7 +162,8 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
   await bindCourseActor(req, body) // Every action below is a privileged course change: none of them runs without a verified caller.
-  if (!callerVerified(req)) return authorityRefusal()
+  const refusal = callerRefusal(req)
+  if (refusal) return refusal
   const fail = (error: { code: string; detail?: string }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },
