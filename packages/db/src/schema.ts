@@ -4579,6 +4579,28 @@ export const syncMergeConflicts = table('sync_merge_conflicts', {
   localAt: text('local_at').notNull(),
 })
 export type SyncMergeConflictRow = typeof syncMergeConflicts.$inferSelect
+
+/**
+ * One row per deletion the user may want back (spec 12-history-sync HIS-073). Type, title, time
+ * and the trash entry when one exists; never content. Rows rotate out after 30 days to match
+ * trash retention, so a row always points at something still restorable. Device-local (the sync
+ * skip list is extended by the integrator).
+ */
+export const deletionLog = table('deletion_log', {
+  id: text('id').primaryKey(),
+  /** What was deleted: 'page', 'deck', 'note', 'canvas', ... */
+  itemType: text('item_type').notNull(),
+  /** The deleted row's id, as text. Lets a future restore action find the trash entry. */
+  itemId: text('item_id').notNull(),
+  /** The title only, never content (HIS-073 rule 6). */
+  title: text('title').notNull(),
+  deletedAt: integer('deleted_at').notNull(),
+  /** The restorable trash entry when the delete was a trash move; null on a permanent delete. */
+  trashEntryId: text('trash_entry_id'),
+  /** True when nothing restorable was kept (HIS-073 rule 5). */
+  permanent: integer('permanent', { mode: 'boolean' }).notNull().default(false),
+})
+export type DeletionLogRow = typeof deletionLog.$inferSelect
 // ─── Automations, webhooks and API keys (lane L7, migrations 100-102) ────────
 // All of these are device-local (sync.ts SKIP_TABLES): rules and runs belong to the
 // server that runs them, and secrets and key hashes must never travel in a sync bundle.
@@ -4695,6 +4717,60 @@ export const automationNotices = table(
 )
 export type AutomationNoticeRow = typeof automationNotices.$inferSelect
 
+/** A workspace export bundle (15.84). The zip lives in `bytesB64` until the download expires. */
+export const exportBundles = table(
+  'export_bundles',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    createdBy: text('created_by').notNull(),
+    kind: text('kind').$type<'manual' | 'scheduled'>().notNull(),
+    createdAt: integer('created_at').notNull(),
+    expiresAt: integer('expires_at').notNull(),
+    expiredAt: integer('expired_at'),
+    pinned: integer('pinned', { mode: 'boolean' }).notNull().default(false),
+    sizeBytes: integer('size_bytes').notNull(),
+    manifest: text('manifest', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    bytesB64: text('bytes_b64'),
+  },
+  (t) => [index('export_bundles_workspace_idx').on(t.workspaceId, t.createdAt)],
+)
+export type ExportBundleRow = typeof exportBundles.$inferSelect
+
+/** The one schedule of a workspace's full export (15.84 SCX-001). */
+export const exportSchedules = table('export_schedules', {
+  workspaceId: text('workspace_id').primaryKey(),
+  cadence: text('cadence').$type<'weekly' | 'monthly'>().notNull(),
+  weekday: integer('weekday'),
+  dayOfMonth: integer('day_of_month'),
+  hour: integer('hour').notNull(),
+  timeZone: text('time_zone').notNull(),
+  enabled: integer('enabled', { mode: 'boolean' }).notNull(),
+  armedAt: integer('armed_at').notNull(),
+  lastSlotAt: integer('last_slot_at'),
+  consecutiveFailedRuns: integer('consecutive_failed_runs').notNull().default(0),
+  pausedReason: text('paused_reason'),
+  createdBy: text('created_by').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type ExportScheduleRow = typeof exportSchedules.$inferSelect
+
+/** One handled slot of a schedule: ok with its bundle, or failed with a reason class. */
+export const exportScheduleRuns = table(
+  'export_schedule_runs',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    slotAt: integer('slot_at').notNull(),
+    ranAt: integer('ran_at').notNull(),
+    status: text('status').$type<'ok' | 'failed'>().notNull(),
+    attempts: integer('attempts').notNull(),
+    bundleId: text('bundle_id'),
+    reasonClass: text('reason_class'),
+  },
+  (t) => [index('export_schedule_runs_ws_idx').on(t.workspaceId, t.slotAt)],
+)
+export type ExportScheduleRunRow = typeof exportScheduleRuns.$inferSelect
 /**
  * An in-app message from a rule's `send_notification` step. Kept until the owner dismisses
  * it. Title and body are the rendered text the author wrote, capped before they are stored.
@@ -5802,6 +5878,27 @@ export const tagLinks = table(
   ],
 )
 export type TagLinkRow = typeof tagLinks.$inferSelect
+
+/**
+ * Paired devices (migration 241, spec 26). One row per peer install this device paired with. Device-local:
+ * on the sync skip list. A paired device is a sync peer, never an owner.
+ */
+export const pairedDevices = table(
+  'paired_devices',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    deviceId: text('device_id').notNull(),
+    name: text('name').notNull(),
+    platform: text('platform').notNull(),
+    appVersion: text('app_version').notNull(),
+    fingerprint: text('fingerprint').notNull(),
+    pairedAt: text('paired_at').notNull(),
+    lastSeenAt: text('last_seen_at'),
+    revokedAt: text('revoked_at'),
+  },
+  (t) => [uniqueIndex('paired_devices_device_uq').on(t.deviceId)],
+)
+export type PairedDeviceRow = typeof pairedDevices.$inferSelect
 
 /**
  * Bookmarks (spec 04.02 PGS-051, migration 197): a bookmark stores a REF
