@@ -1097,7 +1097,7 @@ function ReviewPageInner() {
                   }`}
                 >
                   📚 All decks
-                  <span className="ml-2 text-xs text-tertiary">
+                  <span className="ms-2 text-xs text-tertiary">
                     {(decksData?.decks ?? []).reduce((acc, d) => acc + d.due, 0)} due
                   </span>
                 </button>
@@ -1113,7 +1113,7 @@ function ReviewPageInner() {
                     }`}
                   >
                     {d.emoji} {d.name}
-                    <span className="ml-2 text-xs text-tertiary">{d.due} due</span>
+                    <span className="ms-2 text-xs text-tertiary">{d.due} due</span>
                   </button>
                 ))}
               </div>
@@ -1140,7 +1140,7 @@ function ReviewPageInner() {
                       >
                         {isSelected ? '✓ ' : ''}
                         {d.emoji} {d.name}
-                        <span className="ml-2 text-xs text-tertiary">{d.due} due</span>
+                        <span className="ms-2 text-xs text-tertiary">{d.due} due</span>
                       </button>
                     )
                   })}
@@ -1761,7 +1761,7 @@ function ReviewPageInner() {
                       graded blind — corrections at your next session
                     </span>
                   )}
-                  <div className="ml-auto flex items-center gap-1 text-xs">
+                  <div className="ms-auto flex items-center gap-1 text-xs">
                     <span className="text-tertiary">confidence</span>
                     <button
                       onClick={() => setConfidence(1)}
@@ -1847,7 +1847,7 @@ function ReviewPageInner() {
         </Button>
         <Button
           variant="secondary"
-          className="ml-auto"
+          className="ms-auto"
           onClick={() => {
             setStarted(false)
             setFinishedAt(null)
@@ -2267,7 +2267,7 @@ function CardFront(props: {
                 <button
                   key={i}
                   onClick={() => props.setMcqPick(i)}
-                  className={`block w-full rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
+                  className={`block w-full rounded-lg border px-3 py-2 text-start text-sm transition-colors ${
                     show && isCorrect
                       ? 'border-emerald-600 bg-emerald-600/10 text-status-success-text'
                       : picked
@@ -2518,7 +2518,7 @@ function SketchView({ card, revealed }: { card: CardRow; revealed: boolean }) {
           {sketch.rubric && sketch.rubric.length > 0 && (
             <div className="space-y-1 pt-1">
               <div className="text-xs font-medium text-faint">Recall check:</div>
-              <ul className="list-disc pl-5 text-xs text-secondary space-y-0.5">
+              <ul className="list-disc ps-5 text-xs text-secondary space-y-0.5">
                 {sketch.rubric.map((item, i) => (
                   <li key={i}>{item}</li>
                 ))}
