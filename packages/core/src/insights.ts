@@ -38,6 +38,25 @@ export interface Insight {
    * computed. Surfaces use it to decide which insights to promote.
    */
   reliable: boolean
+  /**
+   * Two-sided p for r, from the Fisher z approximation (`fisherPValue`).
+   * null when r is null. A p value is not proof of anything — it only says how
+   * easily n days of noise could produce this r, which is exactly what the
+   * strength word on its own cannot say.
+   */
+  pValue: number | null
+  /**
+   * Sample-size-aware confidence, so a strong r at n=12 is not shown with the
+   * same weight as a strong r at n=55. Wording of `statement` is unchanged:
+   * this is a separate field for surfaces to use.
+   */
+  confidence: 'low' | 'moderate' | 'high'
+  /** Rank (Spearman) correlation of the same pairs: steadier when one day is extreme. */
+  rankR: number | null
+  /** true when dropping any single day moves |r| by more than OUTLIER_R_SHIFT. */
+  outlierSensitive: boolean
+  /** Days the pair was shifted by before matching: 0 for same-day, 1 for "night before". */
+  lagDays: number
 }
 
 /**
@@ -51,7 +70,33 @@ export interface InsightsReport {
   insights: Insight[]
   /** days with enough joined data — surfaced so the UI can be honest */
   daysWithRetention: number
+  /** One fixed sentence saying how days were paired. Every surface shows it verbatim. */
+  pairingNote: string
+  /** How many pairs were tested in this one report (a chance finding gets likelier with each). */
+  comparisonsTested: number
+  /** One fixed sentence about the rank check, the outlier check and the multiple-comparison limit. */
+  methodNote: string
 }
+
+export interface InsightsOptions {
+  /**
+   * Add the one-day-shifted pair `sleep-retention-next-day`: sleep logged for a
+   * night against the NEXT day's retention. Off by default so the six existing
+   * ids and their numbers stay exactly as they were.
+   */
+  includeNextDaySleep?: boolean
+}
+
+/** Fixed sentence: same-day pairing, stated on every surface. */
+export const SAME_DAY_PAIRING_NOTE =
+  "Each pair uses the same local day: sleep, exercise and mood logged for a day are matched with that day's reviews, never the next day's."
+
+/** Fixed sentence about the extra checks and their limits. */
+export const METHOD_NOTE =
+  'Every pair is checked three ways: Pearson r, a rank correlation that ignores how extreme a day is, and a p value that accounts for how many days you have. All pairs are tested at once, so one of them can look notable by chance.'
+
+/** How far a single dropped day has to move |r| before a pair is called outlier-sensitive. */
+export const OUTLIER_R_SHIFT = 0.15
 
 /**
  * Pearson correlation of the paired (non-null) samples.
@@ -102,19 +147,126 @@ export function strengthOf(r: number): 'strong' | 'notable' | 'weak' {
   return 'weak'
 }
 
-function alignByDate(
+/**
+ * Pairs each primary day with the secondary value on the same date, or on the
+ * date `lagDays` later when a lag is asked for. A lag pairs a behaviour with
+ * what followed it; the six same-day pairs never pass a lag.
+ */
+export function alignByDate(
   primary: DailyMetric[],
   secondary: DailyMetric[],
+  lagDays = 0,
 ): Array<[number | null, number | null]> {
   const byDate = new Map(secondary.map((d) => [d.date, d.value]))
-  return primary.map((d) => [d.value, byDate.get(d.date) ?? null])
+  return primary.map((d) => [
+    d.value,
+    byDate.get(lagDays === 0 ? d.date : addDays(d.date, lagDays)) ?? null,
+  ])
+}
+
+/** YYYY-MM-DD plus a whole number of days, on the calendar, not on a timestamp. */
+function addDays(date: string, days: number): string {
+  const [y, m, d] = date.split('-').map(Number)
+  const shifted = new Date(Date.UTC(y!, m! - 1, d!))
+  shifted.setUTCDate(shifted.getUTCDate() + days)
+  return shifted.toISOString().slice(0, 10)
+}
+
+/** Average ranks with ties sharing their mean rank — the input to a rank correlation. */
+function ranks(values: number[]): number[] {
+  const order = values.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v)
+  const out = new Array<number>(values.length)
+  let i = 0
+  while (i < order.length) {
+    let j = i
+    while (j + 1 < order.length && order[j + 1]!.v === order[i]!.v) j++
+    const meanRank = (i + j) / 2 + 1
+    for (let k = i; k <= j; k++) out[order[k]!.i] = meanRank
+    i = j + 1
+  }
+  return out
+}
+
+/**
+ * Spearman rank correlation: Pearson r on ranks. One 14-hour sleep entry can
+ * move a plain r a long way; its rank barely moves. Returns null on the same
+ * terms as `pearson`.
+ */
+export function spearman(
+  a: Array<number | null>,
+  b: Array<number | null>,
+): { r: number | null; n: number } {
+  const pairs: Array<[number, number]> = []
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    const x = a[i]
+    const y = b[i]
+    if (x != null && y != null) pairs.push([x, y])
+  }
+  if (pairs.length < 3) return { r: null, n: pairs.length }
+  const { r } = pearson(ranks(pairs.map(([x]) => x)), ranks(pairs.map(([, y]) => y)))
+  return { r, n: pairs.length }
+}
+
+/** Standard normal CDF, from the Abramowitz and Stegun 7.1.26 erf approximation. */
+function normalCdf(z: number): number {
+  const sign = z < 0 ? -1 : 1
+  // The series is erf(z / sqrt 2); the approximation below is for erf itself.
+  const x = Math.abs(z) / Math.SQRT2
+  const t = 1 / (1 + 0.3275911 * x)
+  const erf =
+    sign *
+    (1 -
+      ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) *
+        t *
+        Math.exp(-x * x))
+  return 0.5 * (1 + erf)
+}
+
+/**
+ * Two-sided p for a correlation of n days, using the Fisher z transform with
+ * its usual standard error of 1/sqrt(n-3). It is an approximation, and it is
+ * reported as a number with the caveat beside it, never as a verdict.
+ */
+export function fisherPValue(r: number, n: number): number | null {
+  if (n < 4) return null
+  const clamped = Math.max(-0.999999, Math.min(0.999999, r))
+  const z = 0.5 * Math.log((1 + clamped) / (1 - clamped)) * Math.sqrt(n - 3)
+  const p = 2 * (1 - normalCdf(Math.abs(z)))
+  return Math.max(0, Math.min(1, p))
+}
+
+/** true when dropping any single day moves |r| by more than OUTLIER_R_SHIFT. */
+export function outlierSensitive(a: number[], b: number[]): boolean {
+  if (a.length < 4 || a.length !== b.length) return false
+  const full = pearson(a, b).r
+  if (full == null) return false
+  for (let drop = 0; drop < a.length; drop++) {
+    const { r } = pearson(
+      a.filter((_, i) => i !== drop),
+      b.filter((_, i) => i !== drop),
+    )
+    if (r != null && Math.abs(r - full) > OUTLIER_R_SHIFT) return true
+  }
+  return false
+}
+
+/** Sample-size-aware confidence. Wording of `statement` is untouched. */
+export function confidenceOf(r: number | null, n: number): 'low' | 'moderate' | 'high' {
+  if (r == null) return 'low'
+  const p = fisherPValue(r, n)
+  if (n >= MIN_RELIABLE_N && p != null && p < 0.05) return 'high'
+  if (n >= MIN_RELIABLE_N) return 'moderate'
+  return 'low'
 }
 
 /**
  * Computes the cross-metric insight list. Every insight pairs one behaviour
  * metric with one learning outcome (retention first, review volume second).
  */
-export function computeLearningInsights(input: InsightInput): InsightsReport {
+export function computeLearningInsights(
+  input: InsightInput,
+  options: InsightsOptions = {},
+): InsightsReport {
   const defs: Array<{
     id: string
     label: string
@@ -122,6 +274,8 @@ export function computeLearningInsights(input: InsightInput): InsightsReport {
     against: DailyMetric[]
     unit: string
     againstLabel: string
+    /** Days to shift the outcome side by before matching. 0 is same-day. */
+    lagDays?: number
   }> = [
     {
       id: 'sleep-retention',
@@ -173,15 +327,30 @@ export function computeLearningInsights(input: InsightInput): InsightsReport {
     },
   ]
 
+  if (options.includeNextDaySleep) {
+    defs.push({
+      id: 'sleep-retention-next-day',
+      label: 'Sleep duration the night before',
+      metric: input.sleep,
+      against: input.retention,
+      unit: 'h',
+      againstLabel: "next day's retention",
+      lagDays: 1,
+    })
+  }
+
   const insights: Insight[] = []
   const daysWithRetention = input.retention.filter((d) => d.value != null).length
 
   for (const def of defs) {
-    const pairs = alignByDate(def.metric, def.against)
-    const { r, n } = pearson(
-      pairs.map(([a]) => a),
-      pairs.map(([, b]) => b),
-    )
+    const lagDays = def.lagDays ?? 0
+    const pairs = alignByDate(def.metric, def.against, lagDays)
+    const xs = pairs.map(([a]) => a)
+    const ys = pairs.map(([, b]) => b)
+    const { r, n } = pearson(xs, ys)
+    const rank = spearman(xs, ys)
+    const pairedXs = xs.filter((x): x is number => x != null)
+    const pairedYs = ys.filter((y): y is number => y != null)
     let direction: Insight['direction'] = 'none'
     let statement: string
     if (r == null) {
@@ -207,8 +376,31 @@ export function computeLearningInsights(input: InsightInput): InsightsReport {
           : 'Correlation is not causation — but with n=' + n + ' it is worth noticing.'
     const reliable = r != null && n >= MIN_RELIABLE_N
 
-    insights.push({ id: def.id, label: def.label, r, n, direction, statement, caveat, reliable })
+    insights.push({
+      id: def.id,
+      label: def.label,
+      r,
+      n,
+      direction,
+      statement,
+      caveat,
+      reliable,
+      pValue: r == null ? null : fisherPValue(r, n),
+      confidence: confidenceOf(r, n),
+      rankR: rank.r,
+      outlierSensitive:
+        pairedXs.length === n && pairedYs.length === n && outlierSensitive(pairedXs, pairedYs),
+      lagDays,
+    })
   }
 
-  return { insights, daysWithRetention }
+  return {
+    insights,
+    daysWithRetention,
+    pairingNote: options.includeNextDaySleep
+      ? `${SAME_DAY_PAIRING_NOTE} The one exception is the night-before pair, which is labelled as such.`
+      : SAME_DAY_PAIRING_NOTE,
+    comparisonsTested: insights.length,
+    methodNote: METHOD_NOTE,
+  }
 }

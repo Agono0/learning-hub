@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   applyDismissed,
   buildNotifications,
+  notificationChannelFor,
+  NOTIFICATION_EXAM_HORIZON_DAYS,
   readDismissed,
   writeDismissed,
   type NotificationsInput,
@@ -124,7 +126,9 @@ describe('buildNotifications', () => {
     ]
     const items = buildNotifications({ ...base, exams })
     expect(items.map((i) => i.id)).toEqual(['exam:7', 'exam:8'])
-    expect(items.map((i) => i.href)).toEqual(['/courses/exam?id=3', '/courses'])
+    // NTI-124: the link names the exam as well as the course, so the page can highlight it;
+    // with no exam id there is only the course link, and with no course the agenda default.
+    expect(items.map((i) => i.href)).toEqual(['/courses/exam?id=3&exam=7', '/courses'])
   })
 })
 
@@ -161,5 +165,158 @@ describe('dismiss (NTI-142)', () => {
     const due = items.find((i) => i.id === 'due')!
     expect(due.titleKey).toBe('notifications.due.title')
     expect(due.titleParams).toEqual({ n: 2 })
+  })
+})
+
+describe('exam horizon (NTI-123)', () => {
+  it('keeps an exam inside the horizon and drops one beyond it', () => {
+    const items = buildNotifications({
+      ...base,
+      exams: [
+        { title: 'Soon', daysLeft: 2 },
+        { title: 'Months away', daysLeft: 120 },
+      ],
+    })
+    expect(items.map((i) => i.title)).toEqual(['Soon'])
+  })
+
+  it('the horizon edge itself still shows, one day past it does not', () => {
+    const atEdge = buildNotifications({
+      ...base,
+      exams: [{ title: 'Edge', daysLeft: NOTIFICATION_EXAM_HORIZON_DAYS }],
+    })
+    expect(atEdge).toHaveLength(1)
+    const past = buildNotifications({
+      ...base,
+      exams: [{ title: 'Past', daysLeft: NOTIFICATION_EXAM_HORIZON_DAYS + 1 }],
+    })
+    expect(past).toEqual([])
+  })
+
+  it('a far exam does not take a slot from a nearer one fetched behind it', () => {
+    const items = buildNotifications({
+      ...base,
+      exams: [
+        { title: 'Near', daysLeft: 1 },
+        { title: 'Far', daysLeft: 90 },
+        { title: 'Nearer', daysLeft: 3 },
+      ],
+    })
+    expect(items.map((i) => i.title)).toEqual(['Near', 'Nearer'])
+  })
+
+  it('ignores a NaN day count instead of showing it', () => {
+    const items = buildNotifications({
+      ...base,
+      exams: [{ title: 'Broken', daysLeft: Number.NaN }],
+    })
+    expect(items).toEqual([])
+  })
+})
+
+describe('streak protections (NTI-125)', () => {
+  const atRisk = { current: 6, lastActiveDate: '2026-11-04' }
+
+  it('a freeze turns the row into a covered, non-badge note', () => {
+    const items = buildNotifications({
+      ...base,
+      today: '2026-11-05',
+      streak: { ...atRisk, freezes: 2 },
+    })
+    const streak = items.find((i) => i.id === 'streak')!
+    expect(streak.tone).toBe('info')
+    expect(streak.detailKey).toBe('notifications.streak.covered')
+    expect(streak.title).toContain('6-day streak at risk')
+  })
+
+  it('no freeze keeps the warning exactly as before', () => {
+    const items = buildNotifications({
+      ...base,
+      today: '2026-11-05',
+      streak: { ...atRisk, freezes: 0 },
+    })
+    const streak = items.find((i) => i.id === 'streak')!
+    expect(streak.tone).toBe('warning')
+    expect(streak.detailKey).toBe('notifications.streak.detail')
+  })
+
+  it('a weekend amulet on a weekend day cannot lose anything, so no row appears', () => {
+    const items = buildNotifications({
+      ...base,
+      today: '2026-11-07', // a Saturday
+      isWeekendDay: true,
+      streak: { current: 6, lastActiveDate: '2026-11-06', weekendAmulet: true },
+    })
+    expect(items.find((i) => i.id === 'streak')).toBeUndefined()
+  })
+
+  it('the amulet on a weekday does not silence the row', () => {
+    const items = buildNotifications({
+      ...base,
+      today: '2026-11-05',
+      isWeekendDay: false,
+      streak: { ...atRisk, weekendAmulet: true },
+    })
+    expect(items.find((i) => i.id === 'streak')?.tone).toBe('warning')
+  })
+})
+
+describe('unfinished lesson aging (NTI-132)', () => {
+  it('says how long a lesson has been paused once it passes the threshold', () => {
+    const items = buildNotifications({
+      ...base,
+      today: '2026-11-30',
+      openLessons: [{ lessonId: 4, title: 'L', startedAt: '2026-10-31T09:00:00.000Z' }],
+    })
+    const lesson = items.find((i) => i.id === 'lesson:4')!
+    expect(lesson.ageDays).toBe(30)
+    expect(lesson.detailKey).toBe('notifications.lesson.age')
+    expect(lesson.detailParams).toEqual({ days: 30 })
+    expect(lesson.detail).toBe('paused for 30 days')
+  })
+
+  it('keeps the plain wording below the threshold', () => {
+    const items = buildNotifications({
+      ...base,
+      today: '2026-11-30',
+      openLessons: [{ lessonId: 5, title: 'L', startedAt: '2026-11-29T09:00:00.000Z' }],
+    })
+    const lesson = items.find((i) => i.id === 'lesson:5')!
+    expect(lesson.ageDays).toBe(1)
+    expect(lesson.detailKey).toBe('notifications.lesson.detail')
+  })
+
+  it('a lesson with no start date shows no age rather than a guess', () => {
+    const items = buildNotifications({
+      ...base,
+      openLessons: [{ lessonId: 6, title: 'L', startedAt: null }],
+    })
+    expect(items.find((i) => i.id === 'lesson:6')!.ageDays).toBeUndefined()
+  })
+})
+
+describe('channel mapping (NTI-152)', () => {
+  it('names a channel for every id the builder can emit', () => {
+    const items = buildNotifications({
+      dueCount: 1,
+      exams: [{ title: 'E', daysLeft: 2, id: 1, courseId: null }],
+      streak: { current: 3, lastActiveDate: '2026-11-04' },
+      today: '2026-11-05',
+      openLessons: [{ lessonId: 8, title: 'L' }],
+    })
+    expect(items.map((i) => i.id)).toEqual(['exam:1', 'due', 'streak', 'lesson:8'])
+    for (const item of items) {
+      expect(notificationChannelFor(item.id), item.id).not.toBeNull()
+    }
+    expect(items.map((i) => notificationChannelFor(i.id))).toEqual([
+      'exam_countdown',
+      'review_due',
+      'streak_saver',
+      'curriculum_nudge',
+    ])
+  })
+
+  it('an unknown id has no channel instead of borrowing one', () => {
+    expect(notificationChannelFor('something-new')).toBeNull()
   })
 })
