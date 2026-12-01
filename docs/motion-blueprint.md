@@ -23,12 +23,12 @@ know about each other; the system below makes them one contract without rewritin
 
 Already the source of truth for timing and has real discipline:
 
-| Kind        | Tokens                                                                                                                                                                                 |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Easings     | `--ease-clay` (expo-out, the default settle), `--ease-enter` (ease-out-quart), `--ease-move`, `--ease-drawer` (iOS sheet), `--ease-exit` (motivated exits only)                          |
-| Durations   | `--duration-fast: 150ms`, `--duration-base: 240ms`, `--duration-slow: 400ms`                                                                                                            |
-| Keyframes   | `fade-in`, `fade-in-up`, `scale-in`, `pop-in`, `sheet-up`, `page-enter`, `breathe`, `glow-pulse`, `shimmer`                                                                             |
-| Utilities   | `.page-enter`, `.celebrate`, `.breathe`, `.shimmer-text`, `.animate-*`, `lh-motion-fadeIn/slideInStart/countUp`                                                                          |
+| Kind        | Tokens                                                                                                                                                                      |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Easings     | `--ease-clay` (expo-out, the default settle), `--ease-enter` (ease-out-quart), `--ease-move`, `--ease-drawer` (iOS sheet), `--ease-exit` (motivated exits only)             |
+| Durations   | `--duration-fast: 150ms`, `--duration-base: 240ms`, `--duration-slow: 400ms`                                                                                                |
+| Keyframes   | `fade-in`, `fade-in-up`, `scale-in`, `pop-in`, `sheet-up`, `page-enter`, `breathe`, `glow-pulse`, `shimmer`                                                                 |
+| Utilities   | `.page-enter`, `.celebrate`, `.breathe`, `.shimmer-text`, `.animate-*`, `lh-motion-fadeIn/slideInStart/countUp`                                                             |
 | Kill switch | `@media (prefers-reduced-motion: reduce)` sets animation/transition duration to `0.01ms` on `*`; `html.theme-e-ink` sets `animation/transition: none` on the whole document |
 
 ### 1.2 JS layer
@@ -56,15 +56,15 @@ framer-motion; `Toast` composes its own choreography. Fourteen components import
 
 ### 1.4 Gaps this blueprint closes
 
-| #   | Gap                                                                                                        | Evidence                                                                                  |
-| --- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| G1  | **No single entry point.** A new component has to know about `lib/motion`, `lib/gsap`, `globals.css` and `Providers` separately. | 747 `.tsx` files, three motion homes, no index.                                            |
-| G2  | **No device tiering.** Nothing reads `pointer: coarse`, `hardwareConcurrency`, `saveData` or device memory; a low-end Android phone runs the same choreography as a desktop. | `rg hardwareConcurrency\|saveData\|pointer: coarse src app` → 0 motion hits.               |
-| G3  | **No registration.** Nothing links a surface to the motion decision that surface made, so "why does this animate?" is unanswerable from the code. | No registry file; motion props are ad hoc per component.                                   |
-| G4  | **`transition-all` sprawl.** The motion law bans `transition: all`; the codebase still has **304** occurrences across 60+ files. | `rg -o transition-all -g '*.tsx' apps/web` → 304.                                          |
-| G5  | **No parity between CSS and JS tokens.** `claySpring`/`clayEase` in `lib/motion.tsx` duplicate `--ease-clay` by hand; the CSS token already drifted once (springy overshoot → expo-out) and the JS mirror still claims the old overshoot. | `clayEase = [0.34, 1.56, 0.64, 1]` vs `--ease-clay: cubic-bezier(0.16, 1, 0.3, 1)`.        |
-| G6  | **Missing calm primitives:** masked block reveal, magnetic primary CTA, shared-layout helper, opt-in scroll scrub, rAF scroll progress. | Not present anywhere.                                                                      |
-| G7  | **No measured budget.** Nobody knows what motion costs in bytes or milliseconds.                            | No bundle check, no CLS check.                                                             |
+| #   | Gap                                                                                                                                                                                                                                       | Evidence                                                                            |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| G1  | **No single entry point.** A new component has to know about `lib/motion`, `lib/gsap`, `globals.css` and `Providers` separately.                                                                                                          | 747 `.tsx` files, three motion homes, no index.                                     |
+| G2  | **No device tiering.** Nothing reads `pointer: coarse`, `hardwareConcurrency`, `saveData` or device memory; a low-end Android phone runs the same choreography as a desktop.                                                              | `rg hardwareConcurrency\|saveData\|pointer: coarse src app` → 0 motion hits.        |
+| G3  | **No registration.** Nothing links a surface to the motion decision that surface made, so "why does this animate?" is unanswerable from the code.                                                                                         | No registry file; motion props are ad hoc per component.                            |
+| G4  | **`transition-all` sprawl.** The motion law bans `transition: all`; the codebase still has **304** occurrences across 60+ files.                                                                                                          | `rg -o transition-all -g '*.tsx' apps/web` → 304.                                   |
+| G5  | **No parity between CSS and JS tokens.** `claySpring`/`clayEase` in `lib/motion.tsx` duplicate `--ease-clay` by hand; the CSS token already drifted once (springy overshoot → expo-out) and the JS mirror still claims the old overshoot. | `clayEase = [0.34, 1.56, 0.64, 1]` vs `--ease-clay: cubic-bezier(0.16, 1, 0.3, 1)`. |
+| G6  | **Missing calm primitives:** masked block reveal, magnetic primary CTA, shared-layout helper, opt-in scroll scrub, rAF scroll progress.                                                                                                   | Not present anywhere.                                                               |
+| G7  | **No measured budget.** Nobody knows what motion costs in bytes or milliseconds.                                                                                                                                                          | No bundle check, no CLS check.                                                      |
 
 ---
 
@@ -110,26 +110,26 @@ refused.
 Every number the system may use. Values are the _only_ legal ones; the registry rejects
 anything else and `src/motion/tokens.ts` mirrors `globals.css` (parity is unit-tested).
 
-| Token                     | Value                                    | Use                                                |
-| ------------------------- | ---------------------------------------- | -------------------------------------------------- |
-| `duration.instant`        | 120ms                                    | press feedback, hover, toggle, ephemeral popovers   |
-| `duration.micro`          | 160ms                                    | icon swaps, chip state, tab pill                    |
-| `duration.base`           | 240ms                                    | entrances, reveals, progress fills, sheet body      |
-| `duration.slow`           | 400ms                                    | large surfaces and world entrances only             |
-| `ease.settle`             | `cubic-bezier(0.16, 1, 0.3, 1)`          | the default for everything that lands               |
-| `ease.enter`              | `cubic-bezier(0.22, 1, 0.36, 1)`         | standard entrance, progress semantics               |
-| `ease.move`               | `cubic-bezier(0.25, 1, 0.5, 1)`          | slides, drawers, shared-layout moves                |
-| `ease.drawer`             | `cubic-bezier(0.32, 0.72, 0, 1)`         | phone sheets                                        |
-| `ease.exit`               | `cubic-bezier(0.4, 0, 1, 1)`             | exits (always faster than their entrance)           |
-| `travel.reveal`           | 12px                                     | the default entrance offset                         |
-| `travel.revealMax`        | 24px                                     | hero-scale blocks only                              |
-| `scale.enter`             | 0.97 → 1                                 | cards and panels                                    |
-| `scale.press`             | 0.98                                     | tactile press                                       |
-| `stagger.step`            | 40ms                                     | per-child step                                      |
-| `stagger.cap`             | 260ms                                    | hard cap on any single child's delay                |
-| `magnetic.pull`           | 6px (max 10px)                           | primary CTAs, fine pointers only                    |
-| `ambient.cycle`           | ≥18s                                     | background loops, ultra-low contrast, paused off-screen |
-| `scrub.smooth`            | 1.2 (GSAP `scrub`)                       | opt-in scroll-scrubbed story surfaces only          |
+| Token              | Value                            | Use                                                     |
+| ------------------ | -------------------------------- | ------------------------------------------------------- |
+| `duration.instant` | 120ms                            | press feedback, hover, toggle, ephemeral popovers       |
+| `duration.micro`   | 160ms                            | icon swaps, chip state, tab pill                        |
+| `duration.base`    | 240ms                            | entrances, reveals, progress fills, sheet body          |
+| `duration.slow`    | 400ms                            | large surfaces and world entrances only                 |
+| `ease.settle`      | `cubic-bezier(0.16, 1, 0.3, 1)`  | the default for everything that lands                   |
+| `ease.enter`       | `cubic-bezier(0.22, 1, 0.36, 1)` | standard entrance, progress semantics                   |
+| `ease.move`        | `cubic-bezier(0.25, 1, 0.5, 1)`  | slides, drawers, shared-layout moves                    |
+| `ease.drawer`      | `cubic-bezier(0.32, 0.72, 0, 1)` | phone sheets                                            |
+| `ease.exit`        | `cubic-bezier(0.4, 0, 1, 1)`     | exits (always faster than their entrance)               |
+| `travel.reveal`    | 12px                             | the default entrance offset                             |
+| `travel.revealMax` | 24px                             | hero-scale blocks only                                  |
+| `scale.enter`      | 0.97 → 1                         | cards and panels                                        |
+| `scale.press`      | 0.98                             | tactile press                                           |
+| `stagger.step`     | 40ms                             | per-child step                                          |
+| `stagger.cap`      | 260ms                            | hard cap on any single child's delay                    |
+| `magnetic.pull`    | 6px (max 10px)                   | primary CTAs, fine pointers only                        |
+| `ambient.cycle`    | ≥18s                             | background loops, ultra-low contrast, paused off-screen |
+| `scrub.smooth`     | 1.2 (GSAP `scrub`)               | opt-in scroll-scrubbed story surfaces only              |
 
 Rules that follow from the table: micro-interactions 120–240ms, section entrances 240–400ms,
 stagger totals under 300ms, exits ≤ their entrance, `viewport={{ once: true, amount: 0.2 }}`
@@ -144,12 +144,12 @@ size (only `transform`, `opacity`, `clip-path`).
 the first client frame after hydration, and re-resolves on the media-query changes that
 matter (`prefers-reduced-motion`, pointer type, `saveData`, tab visibility).
 
-| Tier | Condition                                                                                                                                        | Behaviour                                                                                                                   |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `off` | `prefers-reduced-motion: reduce`, or `html.theme-e-ink`                                                                                            | No spatial travel, no parallax, no scrub, no magnetic pull, no smooth scroll. Entrances become an instant swap (or a ≤120ms opacity fade where the swap would be jarring). Loops stop. |
-| `low` | `navigator.hardwareConcurrency ≤ 4`, or `deviceMemory ≤ 4`, or `saveData`, or a coarse pointer on a ≤480px viewport                               | Single-shot entrances only, no stagger chains longer than 4 children, no magnetic/spotlight, no canvas/3D scene (static composition instead), no scrub, reduced ambient (static gradient). |
-| `std` | everything else on a coarse pointer or a small viewport                                                                                           | Full primitives, no cursor-reactive effects (there is no cursor), magnetic disabled.                                        |
-| `high` | fine pointer and a viewport ≥1024px and no constrained signals                                                                                    | Everything, including cursor-reactive spotlights, magnetic pull, and 3D/canvas entrances.                                    |
+| Tier   | Condition                                                                                                           | Behaviour                                                                                                                                                                                  |
+| ------ | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `off`  | `prefers-reduced-motion: reduce`, or `html.theme-e-ink`                                                             | No spatial travel, no parallax, no scrub, no magnetic pull, no smooth scroll. Entrances become an instant swap (or a ≤120ms opacity fade where the swap would be jarring). Loops stop.     |
+| `low`  | `navigator.hardwareConcurrency ≤ 4`, or `deviceMemory ≤ 4`, or `saveData`, or a coarse pointer on a ≤480px viewport | Single-shot entrances only, no stagger chains longer than 4 children, no magnetic/spotlight, no canvas/3D scene (static composition instead), no scrub, reduced ambient (static gradient). |
+| `std`  | everything else on a coarse pointer or a small viewport                                                             | Full primitives, no cursor-reactive effects (there is no cursor), magnetic disabled.                                                                                                       |
+| `high` | fine pointer and a viewport ≥1024px and no constrained signals                                                      | Everything, including cursor-reactive spotlights, magnetic pull, and 3D/canvas entrances.                                                                                                  |
 
 Reduced motion is **never** fought with JS: the CSS kill switch stays as the last line, and
 `motionOK()` (kept, re-exported) remains the synchronous gate for code that cannot wait for a
@@ -162,23 +162,23 @@ hook.
 Purpose ∈ {guide attention, explain hierarchy, confirm interaction, reward}. If a surface
 does not have one of those four, it is `static`.
 
-| Surface (file)                                                                  | Purpose            | Archetype                          | Trigger & physics                                              | Mobile / low-end fallback                              |
-| ------------------------------------------------------------------------------- | ------------------ | ---------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------ |
-| Route transition (`app/template.tsx`)                                            | continuity         | Turn (single axis, opacity)        | state transition, `duration.base` / `ease.enter`                | opacity only, no transform; `off` → instant            |
-| Today dashboard (`app/page.tsx`)                                                | explain hierarchy  | Settle (staggered entrance)        | mount-once, slots 40ms apart, capped 260ms                     | first 4 blocks stagger, rest instant                   |
-| Review card reveal (`app/review`)                                               | guide attention    | **signature** Turn                 | state transition, 200ms question→answer on one axis            | fade + 8px on `low`; instant on `off`                  |
-| Grade commit (`app/review`)                                                     | confirm            | **signature** Settle               | state transition, chip travel ~300ms arc, one haptic           | chip cross-fades in place, no travel                   |
-| Session complete (`app/review`)                                                 | reward             | **signature** Settle + count-up    | once per session, ≤1.5s total ceiling                          | `.celebrate` static, count-up jumps to final value      |
-| Tabs / segmented control (`src/ui/Tabs.tsx`)                                    | confirm            | shared-layout move                 | state transition, `duration.micro` / `ease.move`                | instant swap under `off`                               |
-| Sheets, dialogs, menus (`src/ui/*`)                                             | continuity         | Turn (drawer / scale)              | state transition, `ease.drawer`, 0.96→1 dialogs                 | `off` → instant; `low` keeps the slide, drops the body stagger |
-| Toast (`src/ui/Feedback`)                                                       | confirm            | Turn (slide + collapse)            | state transition, exit faster than entry                        | `off` → instant                                        |
-| Command palette (`src/components/CommandPalette.tsx`)                           | guide attention    | Settle (150ms open, 30ms results)  | state transition                                                | no result stagger                                      |
-| First-run gate / onboarding (`src/components/FirstRunGate.tsx`)                 | explain hierarchy  | Turn (horizontal step)             | state transition                                                | instant step change                                    |
-| Focus timer / friction gate (`.breathe`)                                        | confirm            | ambient (only sanctioned loop)     | continuous, ≥18s, paused when hidden or off-screen              | static ring under `off`; no loop under `low`           |
-| Progress fills, XP, streak, interval chips                                      | confirm            | Settle (one fill family)           | state transition, `ease.enter`                                  | same, shorter duration                                 |
-| 3D / canvas surfaces (`palace-3d`, `arena-3d`, `knowledge-space`, `graph`)      | guide attention    | Settle (camera dolly / node stagger) | data-load once, 150–300ms                                     | static poster frame; lazy-loaded only                  |
-| Empty → content, skeleton → content                                             | continuity         | Settle (crossfade, 2px blur guard) | data state                                                      | instant crossfade                                      |
-| Future story/Persuade surfaces (none exist today)                                | explain hierarchy  | **opt-in** scroll scrub            | `ScrollScrub` only, `scrub: 1.2`, never on product routes        | static; disabled under `low`/`off`                     |
+| Surface (file)                                                             | Purpose           | Archetype                            | Trigger & physics                                         | Mobile / low-end fallback                                      |
+| -------------------------------------------------------------------------- | ----------------- | ------------------------------------ | --------------------------------------------------------- | -------------------------------------------------------------- |
+| Route transition (`app/template.tsx`)                                      | continuity        | Turn (single axis, opacity)          | state transition, `duration.base` / `ease.enter`          | opacity only, no transform; `off` → instant                    |
+| Today dashboard (`app/page.tsx`)                                           | explain hierarchy | Settle (staggered entrance)          | mount-once, slots 40ms apart, capped 260ms                | first 4 blocks stagger, rest instant                           |
+| Review card reveal (`app/review`)                                          | guide attention   | **signature** Turn                   | state transition, 200ms question→answer on one axis       | fade + 8px on `low`; instant on `off`                          |
+| Grade commit (`app/review`)                                                | confirm           | **signature** Settle                 | state transition, chip travel ~300ms arc, one haptic      | chip cross-fades in place, no travel                           |
+| Session complete (`app/review`)                                            | reward            | **signature** Settle + count-up      | once per session, ≤1.5s total ceiling                     | `.celebrate` static, count-up jumps to final value             |
+| Tabs / segmented control (`src/ui/Tabs.tsx`)                               | confirm           | shared-layout move                   | state transition, `duration.micro` / `ease.move`          | instant swap under `off`                                       |
+| Sheets, dialogs, menus (`src/ui/*`)                                        | continuity        | Turn (drawer / scale)                | state transition, `ease.drawer`, 0.96→1 dialogs           | `off` → instant; `low` keeps the slide, drops the body stagger |
+| Toast (`src/ui/Feedback`)                                                  | confirm           | Turn (slide + collapse)              | state transition, exit faster than entry                  | `off` → instant                                                |
+| Command palette (`src/components/CommandPalette.tsx`)                      | guide attention   | Settle (150ms open, 30ms results)    | state transition                                          | no result stagger                                              |
+| First-run gate / onboarding (`src/components/FirstRunGate.tsx`)            | explain hierarchy | Turn (horizontal step)               | state transition                                          | instant step change                                            |
+| Focus timer / friction gate (`.breathe`)                                   | confirm           | ambient (only sanctioned loop)       | continuous, ≥18s, paused when hidden or off-screen        | static ring under `off`; no loop under `low`                   |
+| Progress fills, XP, streak, interval chips                                 | confirm           | Settle (one fill family)             | state transition, `ease.enter`                            | same, shorter duration                                         |
+| 3D / canvas surfaces (`palace-3d`, `arena-3d`, `knowledge-space`, `graph`) | guide attention   | Settle (camera dolly / node stagger) | data-load once, 150–300ms                                 | static poster frame; lazy-loaded only                          |
+| Empty → content, skeleton → content                                        | continuity        | Settle (crossfade, 2px blur guard)   | data state                                                | instant crossfade                                              |
+| Future story/Persuade surfaces (none exist today)                          | explain hierarchy | **opt-in** scroll scrub              | `ScrollScrub` only, `scrub: 1.2`, never on product routes | static; disabled under `low`/`off`                             |
 
 ---
 
@@ -254,16 +254,16 @@ Rules for lanes:
 
 ## 8. Libraries — what is installed and what is refused
 
-| Package                 | Decision                | Why                                                                                                                                                                                                                     |
-| ----------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `framer-motion@14.14.0` | **Keep** (already installed) | 14 components and the whole `src/ui` kit depend on it; it is the spring/layout/gesture engine the signature's card-reveal and tab-pill recipes assume.                                                                     |
-| `motion@14.14.0`        | **Refuse**              | Same engine, same version, new package name. Installing it would ship a second copy of the same runtime (~40 kB gzip) for a rename, and rewrite 14 imports in files that 60+ open PRs are touching. Revisit as a mechanical rename in one batch, never piecemeal. |
-| `gsap@3.15.1`           | **Keep** (already installed, lazily loaded) | Coordinated multi-beat sequences (grade commit, session complete), count-up, canvas/3D. Already code-split behind `loadGsap()`; 3.15.1 ships ScrollTrigger, ScrollSmoother, SplitText, Flip, Observer and CustomEase in the public package. |
-| `@gsap/react`           | **Refuse**              | It exists to give `useGSAP()` cleanup. This repo already has that pattern (`gsap.context(...).revert()` inside an effect, documented in `useGsapReveal`). One dependency for a 30-line hook is not justified.               |
-| `lenis`                 | **Refuse for now**      | The app is a 164-route tool with sticky review sessions, focus timers and scrollable inner panes. Smooth-scroll hijacking breaks keyboard/AT scrolling, fights nested scrollers and adds a rAF loop to every route. Native scroll + token-driven `scroll-behavior` stays. The primitive slot exists (`ScrollScrub`) for a future story surface. |
-| `rive-react`            | **Refuse**              | No vector state-machine art in the product; adding a runtime for it is speculative.                                                                                                                                      |
-| `@react-three/fiber`    | **Refuse**              | `three` is already installed and the 3D surfaces are hand-rolled; a second renderer would double the WebGL payload for nothing.                                                                                          |
-| GSAP `SplitText`        | **Refuse**              | Splitting text into lines/words breaks Arabic shaping and RTL ordering in a bilingual product, and the signature bans per-letter jitter. Masked **block** reveals give the same calm effect with no DOM text surgery.     |
+| Package                 | Decision                                    | Why                                                                                                                                                                                                                                                                                                                                             |
+| ----------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `framer-motion@14.14.0` | **Keep** (already installed)                | 14 components and the whole `src/ui` kit depend on it; it is the spring/layout/gesture engine the signature's card-reveal and tab-pill recipes assume.                                                                                                                                                                                          |
+| `motion@14.14.0`        | **Refuse**                                  | Same engine, same version, new package name. Installing it would ship a second copy of the same runtime (~40 kB gzip) for a rename, and rewrite 14 imports in files that 60+ open PRs are touching. Revisit as a mechanical rename in one batch, never piecemeal.                                                                               |
+| `gsap@3.15.1`           | **Keep** (already installed, lazily loaded) | Coordinated multi-beat sequences (grade commit, session complete), count-up, canvas/3D. Already code-split behind `loadGsap()`; 3.15.1 ships ScrollTrigger, ScrollSmoother, SplitText, Flip, Observer and CustomEase in the public package.                                                                                                     |
+| `@gsap/react`           | **Refuse**                                  | It exists to give `useGSAP()` cleanup. This repo already has that pattern (`gsap.context(...).revert()` inside an effect, documented in `useGsapReveal`). One dependency for a 30-line hook is not justified.                                                                                                                                   |
+| `lenis`                 | **Refuse for now**                          | The app is a 164-route tool with sticky review sessions, focus timers and scrollable inner panes. Smooth-scroll hijacking breaks keyboard/AT scrolling, fights nested scrollers and adds a rAF loop to every route. Native scroll + token-driven `scroll-behavior` stays. The primitive slot exists (`ScrollScrub`) for a future story surface. |
+| `rive-react`            | **Refuse**                                  | No vector state-machine art in the product; adding a runtime for it is speculative.                                                                                                                                                                                                                                                             |
+| `@react-three/fiber`    | **Refuse**                                  | `three` is already installed and the 3D surfaces are hand-rolled; a second renderer would double the WebGL payload for nothing.                                                                                                                                                                                                                 |
+| GSAP `SplitText`        | **Refuse**                                  | Splitting text into lines/words breaks Arabic shaping and RTL ordering in a bilingual product, and the signature bans per-letter jitter. Masked **block** reveals give the same calm effect with no DOM text surgery.                                                                                                                           |
 
 Net change to `package.json`: **zero new dependencies.**
 
@@ -317,15 +317,15 @@ one registry entry plus a `ScrollScrub` wrapper.
 
 ## 11. Rollout
 
-| Batch | Scope                                                                                                        |
-| ----- | ------------------------------------------------------------------------------------------------------------ |
-| 0     | This blueprint.                                                                                              |
-| 1     | `src/motion/` (tokens, capability, registry, primitives), the guard, the two tests, this doc's companion.     |
-| 2     | Wire the route transition and the Today dashboard to the registry; replace `ClayIn`/`Stagger` call sites.     |
-| 3     | The three signature moments (card reveal, grade commit, session complete) rebuilt on the primitives.           |
-| 4     | Kit migration (`src/ui/*`): shared-layout tabs, sheet/dialog physics, toast.                                   |
-| 5     | `transition-all` → named properties, file by file, guarded by `check:motion --strict`.                         |
-| 6     | 3D/canvas surfaces: poster-first, tier-gated, lazy.                                                            |
+| Batch | Scope                                                                                                     |
+| ----- | --------------------------------------------------------------------------------------------------------- |
+| 0     | This blueprint.                                                                                           |
+| 1     | `src/motion/` (tokens, capability, registry, primitives), the guard, the two tests, this doc's companion. |
+| 2     | Wire the route transition and the Today dashboard to the registry; replace `ClayIn`/`Stagger` call sites. |
+| 3     | The three signature moments (card reveal, grade commit, session complete) rebuilt on the primitives.      |
+| 4     | Kit migration (`src/ui/*`): shared-layout tabs, sheet/dialog physics, toast.                              |
+| 5     | `transition-all` → named properties, file by file, guarded by `check:motion --strict`.                    |
+| 6     | 3D/canvas surfaces: poster-first, tier-gated, lazy.                                                       |
 
 Batches 2–6 are separate PRs. Batch 1 is additive: it changes no existing surface and
 conflicts with nothing in flight.
