@@ -40,7 +40,9 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Pushes to main queue behind each other instead of cancelling: with many merges a day, a
+  # cancelling group meant no main commit ever finished a full run.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # onnxruntime-node (via @huggingface/transformers) has a postinstall that
@@ -422,11 +424,11 @@ jobs:
 
       - name: Install Playwright browsers
         if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
+        run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
 
       - name: Install Playwright system deps (browsers cached)
         if: steps.pw-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
+        run: bash scripts/ci-retry.sh npx playwright install-deps chromium
 
       - name: Download Next.js production build
         uses: actions/download-artifact@v7
@@ -511,8 +513,24 @@ jobs:
           npm run db:push
           npm run db:seed
 
+      - name: Get Playwright version
+        id: pw
+        run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
+
+      - name: Install Playwright system deps (browsers cached)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: bash scripts/ci-retry.sh npx playwright install-deps chromium
 
       - name: Share wizard publish and join (dev mode)
         run: npm run test:ui --workspace @learning-hub/web -- tests/ui/share-wizard-publish-join.spec.ts
@@ -557,8 +575,24 @@ jobs:
         run: npm ci --prefer-offline --no-audit --no-fund
       - name: Create database schema + seed
         run: npm run db:push && npm run db:seed
+      - name: Get Playwright version
+        id: pw
+        run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
+
+      - name: Install Playwright system deps (browsers cached)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: bash scripts/ci-retry.sh npx playwright install-deps chromium
       - name: Run every available accessibility fixture spec in development
         run: npm run test:ui --workspace @learning-hub/web -- --config playwright.a11y-dev.config.ts
       - name: Upload accessibility evidence
@@ -610,11 +644,11 @@ jobs:
 
       - name: Install Playwright browsers
         if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
+        run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
 
       - name: Install Playwright system deps (browsers cached)
         if: steps.pw-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
+        run: bash scripts/ci-retry.sh npx playwright install-deps chromium
 
       - name: Download Next.js production build
         uses: actions/download-artifact@v7

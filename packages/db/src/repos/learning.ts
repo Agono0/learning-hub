@@ -18,11 +18,13 @@ import {
   type LessonStatus,
   type LhcfCourse,
 } from '@learning-hub/core/curriculum'
+import { expiryFrom } from '@learning-hub/core/courses'
 import type { Exercise } from '@learning-hub/core/practice'
 import { getDb, type LearningHubDB } from '../index'
 import {
   cards,
   certificates,
+  courseCertificateValidity,
   courseExamAttempts,
   courseProjectStages,
   courses,
@@ -587,13 +589,20 @@ export function issueCertificate(
   if (!overview) return { issued: null, missing: ['Course not found'] }
   if (overview.certificate.issued) return { issued: overview.certificate.issued, missing: [] }
   if (!overview.certificate.eligible) return { issued: null, missing: overview.certificate.missing }
+  const issuedAtNow = now()
+  const validity = db
+    .select({ months: courseCertificateValidity.months })
+    .from(courseCertificateValidity)
+    .where(eq(courseCertificateValidity.courseId, courseId))
+    .all()[0]
   const issued = withTransaction((tx) => {
     const [row] = tx
       .insert(certificates)
       .values({
         courseId,
         code: certificateCode(),
-        issuedAt: now(),
+        issuedAt: issuedAtNow,
+        expiresAt: expiryFrom(issuedAtNow, validity?.months ?? null),
         snapshot: {
           title: overview.course.title,
           level: overview.course.level,

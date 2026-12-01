@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "The research-backed self-learning system: FSRS spaced repetition, curriculum, motivation, addiction defense, ideas — all AI-agent accessible via MCP",
+  "description": "The research-backed self-learning system: FSRS spaced repetition, curriculum, motivation, addiction defense, ideas \u2014 all AI-agent accessible via MCP",
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -49,6 +49,7 @@
     "check:perf": "node scripts/check-perf-budgets.mjs",
     "check:deps": "node scripts/check-supply-chain.mjs",
     "perf:measure": "node scripts/measure-web-perf.mjs",
+    "check:motion": "node scripts/check-motion-adoption.mjs",
     "ci:changes": "node scripts/ci-changes.mjs",
     "ci:changes:test": "node --test scripts/ci-changes.test.mjs"
   },
