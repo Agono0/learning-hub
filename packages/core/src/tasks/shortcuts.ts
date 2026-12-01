@@ -22,7 +22,7 @@ export interface ShortcutBinding {
   /** Human label for the cheat sheet + settings rows. */
   label: string
   /** Where the binding applies (the page gates on this). */
-  surface: 'task-list' | 'page' | 'global'
+  surface: 'task-list' | 'page' | 'global' | 'reader'
 }
 
 /** The shipped defaults (S3-73's page behavior, promoted to the map). */
@@ -54,6 +54,49 @@ export const DEFAULT_SHORTCUTS: readonly ShortcutBinding[] = [
     surface: 'global',
   },
   { id: 'app.cancel', defaultCombo: 'escape', label: 'Cancel the held action', surface: 'global' },
+  // The reader's own surface (spec 18/07 RAX-001): the same letters as the task list are fine because the
+  // page gates on the surface, and the conflict check only compares bindings that can be active together.
+  { id: 'reader.line-down', defaultCombo: 'j', label: 'Read the next line', surface: 'reader' },
+  { id: 'reader.line-up', defaultCombo: 'k', label: 'Read the previous line', surface: 'reader' },
+  {
+    id: 'reader.screen-down',
+    defaultCombo: 'space',
+    label: 'Read the next screen',
+    surface: 'reader',
+  },
+  {
+    id: 'reader.screen-up',
+    defaultCombo: 'shift+space',
+    label: 'Read the previous screen',
+    surface: 'reader',
+  },
+  {
+    id: 'reader.heading-next',
+    defaultCombo: ']',
+    label: 'Go to the next heading',
+    surface: 'reader',
+  },
+  {
+    id: 'reader.heading-previous',
+    defaultCombo: '[',
+    label: 'Go to the previous heading',
+    surface: 'reader',
+  },
+  {
+    id: 'reader.annotation-next',
+    defaultCombo: 'n',
+    label: 'Go to the next annotation',
+    surface: 'reader',
+  },
+  {
+    id: 'reader.annotation-previous',
+    defaultCombo: 'p',
+    label: 'Go to the previous annotation',
+    surface: 'reader',
+  },
+  { id: 'reader.go-to', defaultCombo: 'g', label: 'Go to a page or heading', surface: 'reader' },
+  { id: 'reader.start', defaultCombo: 'home', label: 'Go to the start', surface: 'reader' },
+  { id: 'reader.end', defaultCombo: 'end', label: 'Go to the end', surface: 'reader' },
   {
     id: 'designer.add-block',
     defaultCombo: 'ctrl+enter',
