@@ -25,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Honest test status.
 - **Test plan:** manual with OS tools (unverified until run).
 - **Sources:** platform braille support (unverified, not fetched).
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the table and its readers are built in `packages/core/src/a11y/error-prevention.ts` with `packages/core/tests/error-prevention.test.ts` (15 cases, verified by running): ten destructive actions, each with the protection it needs (trash, one confirmation, a typed confirmation, or a hold), whether it is reversible, whether a delete that reaches another device warns once, and the catalog key for its own name so the table carries no English. An action nobody registered reads as the strictest protection rather than the loosest. `auditProtections` turns rule 6 into a check, and the undo window is ten seconds, the number the note editor already uses. Still open: no screen calls these readers yet, the `destructive.*` catalog keys do not exist, and the undo toast with its keyboard path is not built, so rules 1, 4 and 5 are stated in data and not yet visible in the product.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BRL-002 Captions and transcripts for audio
