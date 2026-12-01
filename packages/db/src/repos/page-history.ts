@@ -9,7 +9,7 @@
  * repos/page-note-bridge.ts and the block operations in repos/blocks.ts. A change that exposes block
  * operations to a caller, or edits one of those writers, must hook versioning in the same change.
  */
-import { and, asc, desc, eq } from 'drizzle-orm'
+import { and, asc, desc, eq, lt } from 'drizzle-orm'
 import {
   defaultRegistry,
   exportMarkdown,
@@ -320,16 +320,25 @@ export function listStoredPageHistory(
   pageId: string,
   workspaceId: string,
   db: LearningHubDB = getDb(),
-): { versions: HistoryVersion[] } {
+  options: { limit?: number; before?: number } = {},
+): { versions: HistoryVersion[]; hasMore: boolean } {
   assertHistoryPage(db, pageId, workspaceId)
+  const limit = options.limit ?? 0
   const rows = db
     .select()
     .from(pageSnapshots)
-    .where(eq(pageSnapshots.pageId, pageId))
+    .where(
+      options.before === undefined
+        ? eq(pageSnapshots.pageId, pageId)
+        : and(eq(pageSnapshots.pageId, pageId), lt(pageSnapshots.version, options.before)),
+    )
     .orderBy(desc(pageSnapshots.version))
     .all()
+  // One extra row tells the list whether a Load more action is worth showing.
+  const page = limit > 0 ? rows.slice(0, limit) : rows
   return {
-    versions: rows.map((r) => {
+    hasMore: limit > 0 ? rows.length > limit : false,
+    versions: page.map((r) => {
       let title = ''
       try {
         title = String((JSON.parse(r.propsJson) as { title?: unknown }).title ?? '')
@@ -491,4 +500,46 @@ export function recordPageRestore(
     .run()
   applyRetention(handle, input.pageId, input.now)
   return version
+}
+
+/**
+ * Which stored versions the retention rules would delete, and what would stay. Pinned versions,
+ * version 1, a baseline and the newest version are never in the list (core/history/retention).
+ */
+export function planStoredPageRetention(
+  pageId: string,
+  workspaceId: string,
+  now: number = Date.now(),
+  db: LearningHubDB = getDb(),
+): { remove: number[]; kept: number; total: number } {
+  assertHistoryPage(db, pageId, workspaceId)
+  const rows = db.select().from(pageSnapshots).where(eq(pageSnapshots.pageId, pageId)).all()
+  const remove = planRetention(
+    rows.map((r) => ({
+      version: r.version,
+      createdAt: r.createdAt,
+      pinned: r.pinned === 1,
+      reason: r.reason,
+    })),
+    now,
+  )
+  return { remove, kept: rows.length - remove.length, total: rows.length }
+}
+
+/** Delete the versions the retention rules name, in one transaction. Returns what went. */
+export function applyStoredPageRetention(
+  pageId: string,
+  workspaceId: string,
+  now: number = Date.now(),
+  db: LearningHubDB = getDb(),
+): { removed: number[]; kept: number } {
+  const plan = planStoredPageRetention(pageId, workspaceId, now, db)
+  if (plan.remove.length > 0)
+    withTransaction((tx) => {
+      for (const version of plan.remove)
+        tx.delete(pageSnapshots)
+          .where(and(eq(pageSnapshots.pageId, pageId), eq(pageSnapshots.version, version)))
+          .run()
+    }, db)
+  return { removed: plan.remove, kept: plan.kept }
 }

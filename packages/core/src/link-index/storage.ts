@@ -1,3 +1,4 @@
+import type { ResolvedKind } from './resolve'
 /**
  * Link index row shape, size budget and pruning (spec KNW-242).
  *
@@ -27,6 +28,10 @@ export interface IndexRow {
   line: number
   /** Hash of the page body this row was parsed from, for the incremental pass. */
   contentHash: string
+  /** Which step resolved this row (KNW-247); null when nothing matched. */
+  resolvedKind?: ResolvedKind | null
+  /** The text the person typed, kept so a rename needs no re-parse. */
+  typedTarget?: string | null
 }
 
 /** Field names a stored row has. Anything else, such as a body, is a bug. */

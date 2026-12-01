@@ -1,6 +1,7 @@
+import { z } from 'zod'
 import { HistoryError } from '@learning-hub/core/history/index'
 import { listStoredPageHistory } from '@learning-hub/db'
-import { ApiError, withRoute } from '@/lib/api'
+import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../route'
 
 /** History errors keep their code; page errors go through the shared page mapping. */
@@ -28,7 +29,18 @@ export function parseVersion(raw: string | null): number {
   return version
 }
 
+const query = z
+  .object({
+    workspaceId: z.string().optional(),
+    limit: z.coerce.number().int().min(1).max(200).optional(),
+    before: z.coerce.number().int().min(1).optional(),
+  })
+  .strict()
+
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const { id } = await ctx.params
-  return historyAction(() => Response.json(listStoredPageHistory(id, pageScope(req))))
+  const { limit, before } = readQuery(req, query)
+  return historyAction(() =>
+    Response.json(listStoredPageHistory(id, pageScope(req), undefined, { limit, before })),
+  )
 })

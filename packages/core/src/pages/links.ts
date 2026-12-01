@@ -16,7 +16,14 @@ export interface PageLink {
   targetHeading: string | null
   /** True for `![[Page]]` embeds. */
   embed: boolean
+  /**
+   * Which step of the fixed order matched this link (spec 05 KNW-247), or null when nothing did.
+   * The order is page id, block id, heading id, alias, then exact title.
+   */
+  resolvedBy?: LinkResolvedBy | null
 }
+
+export type LinkResolvedBy = 'page-id' | 'block-id' | 'heading-id' | 'alias' | 'title'
 export interface PageAlias {
   workspaceId: string
   pageId: string
@@ -141,6 +148,24 @@ export function extractPageLinks(
         ref.kind === 'page' && targetPageId && (ref.heading || ref.blockId)
           ? resolveFragment(blocks, targetPageId, fragment)
           : null
+      // The kind that matched, in the order KNW-247 fixes, so a later rename can be explained.
+      let resolvedBy: LinkResolvedBy | null = null
+      if (ref.kind === 'block') resolvedBy = targetBlockId ? 'block-id' : null
+      else if (ref.blockId) resolvedBy = fragmentBlock ? 'block-id' : null
+      else if (ref.heading) resolvedBy = fragmentBlock ? 'heading-id' : null
+      else if (ref.pageId) resolvedBy = targetPageId ? 'page-id' : null
+      else if (rawTarget === '') resolvedBy = targetPageId ? 'page-id' : null
+      else if (targetPageId) {
+        const normalized = normalizePageTarget(rawTarget)
+        resolvedBy = aliases.some(
+          (a) =>
+            a.workspaceId === workspaceId &&
+            a.pageId === targetPageId &&
+            normalizePageTarget(a.alias) === normalized,
+        )
+          ? 'alias'
+          : 'title'
+      }
       rows.push({
         sourcePageId,
         sourceBlockId: block.id,
@@ -151,6 +176,7 @@ export function extractPageLinks(
         rawTarget,
         targetHeading: ref.kind === 'page' ? (ref.heading ?? null) : null,
         embed: ref.kind === 'page' && ref.embed === true,
+        resolvedBy,
       })
     }
   }
