@@ -22,6 +22,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
 import { createTranslator, formatNumber, type Scene } from '@learning-hub/core'
+import { contentName } from '@learning-hub/core/ambient/content-names'
 import { ambientEngine } from '@/lib/ambient-engine'
 import { SceneAudioControl } from '@/components/ambient/SceneAudioControl'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -62,6 +63,9 @@ export function SceneScreen({
   const [announcement, setAnnouncement] = useState('')
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const locale = useStoredSetting<string>('language.locale')
+  // The scene document carries the English name; the reviewed Arabic name and
+  // the English fallback come from the content-name table (AMB-956).
+  const sceneLabel = contentName(scene.id, locale).name || scene.name
 
   // Audio starts only from the play control (AMB-104 rule 1: no autoplay,
   // a deep-linked scene shows a play button instead). SceneAudioControl owns
@@ -153,7 +157,7 @@ export function SceneScreen({
     <div
       className="fixed inset-0 z-50 bg-black"
       role="dialog"
-      aria-label={t('ambient.screen.dialog', { name: scene.name })}
+      aria-label={t('ambient.screen.dialog', { name: sceneLabel })}
     >
       <SceneBackgroundView
         background={scene.background}
@@ -172,7 +176,7 @@ export function SceneScreen({
           {formatNumber(Math.floor(remaining / 60), locale)}:
           {String(remaining % 60).padStart(2, '0')}
         </p>
-        <p className="mt-1 text-xs uppercase tracking-widest text-white/70">{scene.name}</p>
+        <p className="mt-1 text-xs uppercase tracking-widest text-white/70">{sceneLabel}</p>
       </div>
 
       {/* Screen reader announcements without scene noise (acceptance 3). */}
