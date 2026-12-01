@@ -5,12 +5,14 @@ import {
   setCell,
   setRowDeleted,
   queryDatabase,
+  isIdProperty,
+  nextAutoNumber,
   type ViewConfig,
   dbAssert,
   type CellValue,
 } from '@learning-hub/core/databases/index'
 import { getDb, type LearningHubDB } from '../index'
-import { databaseRows, databaseValues } from '../schema'
+import { databaseRows, databaseValues, dbAutoCounters } from '../schema'
 import { withTransaction } from '../transaction'
 import { createStoredPage, updateStoredPage, changeStoredPageTree } from './pages'
 import { getStoredDatabase, assertDatabaseEditable } from './databases'
@@ -63,9 +65,28 @@ export function createStoredDatabaseRow(
       handle,
     )
     const rowId = newBlockId()
+    // Auto-number and unique-id cells are assigned here, inside the transaction, so a failed
+    // insert never consumes a number (DBS-191 rule 2) and a deleted row keeps its number (rule 3).
+    // A client-supplied value for these types is ignored, never trusted.
+    const values = { ...input.values }
+    for (const property of state.properties) {
+      if (property.deletedAt !== null || !isIdProperty(property.type)) continue
+      const counter = handle
+        .select()
+        .from(dbAutoCounters)
+        .where(eq(dbAutoCounters.databaseId, id))
+        .get()
+      const value = nextAutoNumber(counter?.lastValue ?? 0)
+      values[property.id] = value
+      handle
+        .insert(dbAutoCounters)
+        .values({ databaseId: id, lastValue: value })
+        .onConflictDoUpdate({ target: dbAutoCounters.databaseId, set: { lastValue: value } })
+        .run()
+    }
     const after = addRow(
       state,
-      { id: rowId, pageId: page.id, title: page.title, values: input.values },
+      { id: rowId, pageId: page.id, title: page.title, values },
       page.createdAt,
     )
     const row = after.rows.find((r) => r.id === rowId)!
