@@ -8,7 +8,6 @@
  */
 import { and, desc, eq } from 'drizzle-orm'
 import {
-  PLAN_REQUEST_ASK_CAPABILITY,
   PLAN_REQUEST_DECIDE_CAPABILITY,
   NO_PRICE_FACTS,
   canSeeRequest,
@@ -106,10 +105,8 @@ export function askForPlanChange(
   const now = opts.now ?? new Date().toISOString()
   return db.transaction((tx) => {
     const t = tx as unknown as LearningHubDB
-    const member = activeMember(t, input.workspaceId, input.memberId)
-    if (!can(member.role, PLAN_REQUEST_ASK_CAPABILITY)) {
-      throw new ValidationError(`your role does not include "${PLAN_REQUEST_ASK_CAPABILITY}"`)
-    }
+    // Any active member may ask: the ask is for people who cannot change the plan themselves (PLC-001 rule 1).
+    activeMember(t, input.workspaceId, input.memberId)
     const ws = t.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
     if (!ws) throw new ValidationError('no such workspace')
     const existing = t

@@ -17,8 +17,7 @@ export const PLAN_REQUEST_TTL_DAYS = 14
 export const PLAN_REQUEST_REASON_MAX = 280
 export const PLAN_REQUEST_NOTE_MAX = 280
 
-/** Capability that may ask, and the one that may decide (PLC-001 rule 1). */
-export const PLAN_REQUEST_ASK_CAPABILITY = 'billing.view'
+/** Any active member may ask; this capability is the one that may decide (PLC-001 rule 1, PLC-002). */
 export const PLAN_REQUEST_DECIDE_CAPABILITY = 'billing.manage'
 
 /**
