@@ -40,7 +40,7 @@ export function normalizeUnique(property: DatabaseProperty, value: CellValue): s
   return normalizeText(value)
 }
 
-export interface DuplicateGroup {
+export interface UniqueValueGroup {
   propertyId: string
   value: string
   rowIds: string[]
@@ -53,8 +53,8 @@ export interface DuplicateGroup {
 export function duplicateGroups(
   properties: readonly DatabaseProperty[],
   rows: readonly DatabaseRow[],
-): DuplicateGroup[] {
-  const groups: DuplicateGroup[] = []
+): UniqueValueGroup[] {
+  const groups: UniqueValueGroup[] = []
   for (const property of properties) {
     if (property.deletedAt !== null || property.config.unique !== true) continue
     if (!supportsUnique(property.type)) continue
