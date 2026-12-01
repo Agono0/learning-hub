@@ -1,0 +1,28 @@
+import type { Migration } from './runner'
+
+/**
+ * 229, saved searches (lane L6, spec 17 file 22, QRY-001 rule 6: saved searches sync; the spec's
+ * migration `070` was a placeholder, the integrator's L6 allocation is 229-234).
+ *
+ * One row per saved search, keyed by the lowercased name so the same search merges across devices
+ * (sync.ts `computeRecordNaturalKey` case `saved_searches` -> `name:<lowercase>`, added by the
+ * integrator with the rest of the shared registration). Only the typed query string is stored,
+ * never results, so deleting a row deletes no captures. Additive and idempotent.
+ */
+export const savedSearchesMigration: Migration = {
+  id: 229,
+  name: 'saved-searches',
+  up(ctx) {
+    ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "saved_searches" (
+      "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+      "name" TEXT NOT NULL,
+      "name_key" TEXT NOT NULL,
+      "query" TEXT NOT NULL,
+      "created_at" TEXT NOT NULL,
+      "updated_at" TEXT NOT NULL
+    );`)
+    ctx.raw.exec(
+      `CREATE UNIQUE INDEX IF NOT EXISTS "saved_searches_name_key_uq" ON "saved_searches" ("name_key");`,
+    )
+  },
+}

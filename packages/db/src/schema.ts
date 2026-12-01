@@ -4879,3 +4879,31 @@ export const studyDays = table(
   (t) => [uniqueIndex('study_days_day_uq').on(t.day)],
 )
 export type StudyDayRow = typeof studyDays.$inferSelect
+
+// ─── Capture: saved searches (L6, spec 17.22 QRY-001, migration 229) ────────
+
+/**
+ * One saved search per case-insensitive name (rule 2 caps names at 60 characters, enforced by the
+ * core rules before a row is written). A row stores the typed query string and nothing else, never
+ * results (rule 1), so deleting a row deletes no captures (rule 5). `nameKey` is the lowercased
+ * name: it backs the unique index and the sync natural key `name:<lowercase>` so the same saved
+ * search merges across devices (rule 6). `updatedAt` is the last-write-wins clock.
+ */
+export const savedSearches = table(
+  'saved_searches',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    name: text('name').notNull(),
+    /** Lowercased name: the uniqueness and sync-merge key. */
+    nameKey: text('name_key').notNull(),
+    query: text('query').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('saved_searches_name_key_uq').on(t.nameKey)],
+)
+export type SavedSearchRow = typeof savedSearches.$inferSelect

@@ -136,3 +136,5 @@ export * as automationMessagesRepo from './automation-messages'
 export * from './template-builder'
 
 export * as studyDaysRepo from './study-days'
+
+export * as savedSearchesRepo from './saved-searches'
