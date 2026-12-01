@@ -27,7 +27,7 @@ A restore puts an older version back. If a member is typing in that page at the 
   - [ ] The restore and version writes share one transaction.
 - **Test plan:** unit tests per choice; a queued-change test; a transaction test.
 - **Sources:** none external.
-- **Baseline:** [~] Restore applies atomically to the page; it does not look at queued changes.
+- **Baseline:** [~] Restore applies atomically through `restoreStoredPageVersion` and `recordPageRestore` (`packages/db/src/repos/page-history.ts`), and it does not look at queued changes: the queue model exists as `QueuedChange`, `enqueue` and `queueBytes` in `packages/core/src/pages/offline-queue.ts`, and no restore path reads it.
 - **Arabic and RTL:** The dialog sentence is Arabic-ready with Western digits for the counts.
 
 ### HIS-341 A member typing when a restore lands
@@ -53,7 +53,7 @@ A restore puts an older version back. If a member is typing in that page at the 
   - [ ] An untouched draft is removed after 7 days and logged.
 - **Test plan:** editor tests with a restore mid-typing; a draft test; a cleanup test.
 - **Sources:** none external; the 7-day draft window is our proposal.
-- **Baseline:** [ ] A remote restore replaces the block with no draft kept for the typing member.
+- **Baseline:** [ ] A remote restore replaces the block and keeps no draft for the typing member. Searched by behaviour, not by the path this entry proposes: there is no `packages/core/src/restore/` directory at all, and no draft or per-member scratch model under `packages/core/src/pages/` or in the page repos.
 - **Arabic and RTL:** The draft line is Arabic-ready; draft text keeps its own direction.
 
 ### HIS-342 Restoring a version that predates a member
