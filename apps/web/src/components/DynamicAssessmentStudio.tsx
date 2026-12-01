@@ -212,7 +212,7 @@ export function DynamicAssessmentStudio() {
                   setSelectedScenarioId(sc.id)
                   handleResetWorkbench()
                 }}
-                className={`flex flex-col items-start p-3 rounded-lg border text-left transition-all min-h-[44px] ${
+                className={`flex flex-col items-start p-3 rounded-lg border text-start transition-all min-h-[44px] ${
                   isSelected
                     ? 'border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/20 text-strong ring-1 ring-indigo-500'
                     : 'border-neutral-200 dark:border-(--hub-border) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2) text-secondary'
@@ -284,7 +284,7 @@ export function DynamicAssessmentStudio() {
                 </span>
                 <span>Pre-Test (ADL Baseline)</span>
                 {preTestSubmitted && (
-                  <CheckCircle2 className="w-3.5 h-3.5 ml-1 text-status-success-text" />
+                  <CheckCircle2 className="w-3.5 h-3.5 ms-1 text-status-success-text" />
                 )}
               </button>
 
@@ -304,7 +304,7 @@ export function DynamicAssessmentStudio() {
                 </span>
                 <span>Graduated Mediation (MLE)</span>
                 {mediatedSubmitted && (
-                  <CheckCircle2 className="w-3.5 h-3.5 ml-1 text-status-success-text" />
+                  <CheckCircle2 className="w-3.5 h-3.5 ms-1 text-status-success-text" />
                 )}
               </button>
 
@@ -324,7 +324,7 @@ export function DynamicAssessmentStudio() {
                 </span>
                 <span>Post-Test (PDL Gain)</span>
                 {postTestSubmitted && (
-                  <CheckCircle2 className="w-3.5 h-3.5 ml-1 text-status-success-text" />
+                  <CheckCircle2 className="w-3.5 h-3.5 ms-1 text-status-success-text" />
                 )}
               </button>
             </div>
@@ -334,7 +334,7 @@ export function DynamicAssessmentStudio() {
               onClick={handleResetWorkbench}
               className="text-xs px-2.5 py-1 text-secondary hover:text-strong"
             >
-              <RotateCcw className="w-3.5 h-3.5 mr-1" />
+              <RotateCcw className="w-3.5 h-3.5 me-1" />
               Reset Workbench
             </Button>
           </div>
@@ -412,13 +412,13 @@ export function DynamicAssessmentStudio() {
                       aria-checked={isSelected}
                       disabled={preTestSubmitted}
                       onClick={() => setPreTestAnswer(idx)}
-                      className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-left text-xs transition-all min-h-[44px] ${optionClass}`}
+                      className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-start text-xs transition-all min-h-[44px] ${optionClass}`}
                     >
                       <span className="font-mono font-bold w-5 h-5 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2) flex items-center justify-center shrink-0 text-strong">
                         {optionLetter(idx)}
                       </span>
                       <span className="text-strong leading-normal">{opt}</span>
-                      <span className="ml-auto shrink-0 text-[10px] font-bold uppercase tracking-wider">
+                      <span className="ms-auto shrink-0 text-[10px] font-bold uppercase tracking-wider">
                         {resultText}
                       </span>
                     </button>
@@ -610,13 +610,13 @@ export function DynamicAssessmentStudio() {
                         aria-checked={isSelected}
                         disabled={mediatedSubmitted}
                         onClick={() => setMediatedAnswer(idx)}
-                        className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-left text-xs transition-all min-h-[44px] ${optionClass}`}
+                        className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-start text-xs transition-all min-h-[44px] ${optionClass}`}
                       >
                         <span className="font-mono font-bold w-5 h-5 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2) flex items-center justify-center shrink-0 text-strong">
                           {optionLetter(idx)}
                         </span>
                         <span className="text-strong leading-normal">{opt}</span>
-                        <span className="ml-auto shrink-0 text-[10px] font-bold uppercase tracking-wider">
+                        <span className="ms-auto shrink-0 text-[10px] font-bold uppercase tracking-wider">
                           {resultText}
                         </span>
                       </button>
@@ -743,13 +743,13 @@ export function DynamicAssessmentStudio() {
                       aria-checked={isSelected}
                       disabled={postTestSubmitted}
                       onClick={() => setPostTestAnswer(idx)}
-                      className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-left text-xs transition-all min-h-[44px] ${optionClass}`}
+                      className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-start text-xs transition-all min-h-[44px] ${optionClass}`}
                     >
                       <span className="font-mono font-bold w-5 h-5 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2) flex items-center justify-center shrink-0 text-strong">
                         {optionLetter(idx)}
                       </span>
                       <span className="text-strong leading-normal">{opt}</span>
-                      <span className="ml-auto shrink-0 text-[10px] font-bold uppercase tracking-wider">
+                      <span className="ms-auto shrink-0 text-[10px] font-bold uppercase tracking-wider">
                         {resultText}
                       </span>
                     </button>
@@ -996,15 +996,15 @@ export function DynamicAssessmentStudio() {
 
             {/* The same five figures as text, for a learner who cannot see the zones (DAS-003). */}
             <table className="w-full text-xs border-collapse">
-              <caption className="text-left text-xs font-bold uppercase tracking-wider text-secondary pb-2">
+              <caption className="text-start text-xs font-bold uppercase tracking-wider text-secondary pb-2">
                 ZPD radar numbers
               </caption>
               <thead>
-                <tr className="text-left text-tertiary">
-                  <th scope="col" className="py-1 pr-3 font-semibold">
+                <tr className="text-start text-tertiary">
+                  <th scope="col" className="py-1 pe-3 font-semibold">
                     Measure
                   </th>
-                  <th scope="col" className="py-1 pr-3 font-semibold">
+                  <th scope="col" className="py-1 pe-3 font-semibold">
                     Value
                   </th>
                   <th scope="col" className="py-1 font-semibold">
@@ -1018,10 +1018,10 @@ export function DynamicAssessmentStudio() {
                     key={row.key}
                     className="border-t border-neutral-200 dark:border-(--hub-border)"
                   >
-                    <th scope="row" className="py-1.5 pr-3 text-left font-semibold text-strong">
+                    <th scope="row" className="py-1.5 pe-3 text-start font-semibold text-strong">
                       {row.label}
                     </th>
-                    <td className="py-1.5 pr-3 font-mono text-strong">{row.value}</td>
+                    <td className="py-1.5 pe-3 font-mono text-strong">{row.value}</td>
                     <td className="py-1.5 text-secondary">{row.note}</td>
                   </tr>
                 ))}
@@ -1191,13 +1191,13 @@ export function DynamicAssessmentStudio() {
                             onClick={() =>
                               setTransferAnswers((prev) => ({ ...prev, [probe.id]: optIdx }))
                             }
-                            className={`w-full flex items-start gap-3 p-3 rounded-lg border text-left text-xs transition-all min-h-[44px] ${optStyle}`}
+                            className={`w-full flex items-start gap-3 p-3 rounded-lg border text-start text-xs transition-all min-h-[44px] ${optStyle}`}
                           >
                             <span className="font-mono font-bold w-5 h-5 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2) flex items-center justify-center shrink-0 text-strong">
                               {optionLetter(optIdx)}
                             </span>
                             <span className="text-strong leading-normal">{opt}</span>
-                            <span className="ml-auto shrink-0 text-[10px] font-bold uppercase tracking-wider">
+                            <span className="ms-auto shrink-0 text-[10px] font-bold uppercase tracking-wider">
                               {resultText}
                             </span>
                           </button>
