@@ -159,6 +159,7 @@ export * from './template-builder'
 export * as studyDaysRepo from './study-days'
 
 export * as tagsRepo from './tags'
+export * from './link-events'
 export * from './canvas-views'
 export * from './graph-presets'
 export * from './graph-facts'
