@@ -11,8 +11,10 @@ import { awardXp, completeLesson, getLessonView, reopenLesson, startLesson } fro
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../_shared'
+import { requirePrincipal } from '@/lib/auth'
 
-export const GET = withRoute(async (_req: Request, ctx: IdContext) => {
+export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   const view = id ? getLessonView(id) : null
   return view ? Response.json(view) : notFound('lesson')
@@ -30,6 +32,7 @@ const actionSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   const view = id ? getLessonView(id) : null
   if (!id || !view) return notFound('lesson')

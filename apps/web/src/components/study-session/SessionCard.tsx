@@ -11,9 +11,9 @@ export function SessionCard({ card }: { card: SessionCardDto }) {
     >
       <span className="min-w-0 break-words">
         {card.label}
-        <span className="ml-2 text-xs opacity-60">{card.deck}</span>
+        <span className="ms-2 text-xs opacity-60">{card.deck}</span>
         {card.tags.length > 0 && (
-          <span className="ml-2 text-xs opacity-60">{card.tags.map((t) => `#${t}`).join(' ')}</span>
+          <span className="ms-2 text-xs opacity-60">{card.tags.map((t) => `#${t}`).join(' ')}</span>
         )}
       </span>
       <span className="flex flex-wrap items-center gap-2 text-xs tabular-nums">

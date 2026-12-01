@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { ownerHeaders } from './helpers/principal'
+import { ownerHeaders, ownerActorId } from './helpers/principal'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -48,7 +48,7 @@ async function formWithTwoFields() {
         json('POST', {
           databaseId: 'db-f',
           workspaceId: 'ws-f',
-          ownerId: 'u',
+          ownerId: ownerActorId(),
           title: 'T',
           properties,
         }),
