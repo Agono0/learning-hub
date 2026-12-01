@@ -194,6 +194,19 @@ export const en: Record<string, string> = {
   'l6.importUndo.errGeneric': 'Could not undo the import. Try again in a moment.',
   'l6.importUndo.loadError': 'Could not check this import. Try again in a moment.',
   'l6.importUndo.retry': 'Try again',
+  // 18.16 shelf state, filters and sort (SHE-002 to SHE-005).
+  'l6.shelf.state.unread': 'Unread',
+  'l6.shelf.state.reading': 'Reading',
+  'l6.shelf.state.finished': 'Finished',
+  'l6.shelf.state.paused': 'Paused',
+  'l6.shelf.filter.clearAll': 'Clear all filters',
+  'l6.shelf.filter.empty': 'Nothing matches these filters.',
+  'l6.shelf.tag.dropped': 'One tag is no longer used and was dropped from the filter.',
+  'l6.shelf.sort.lastRead': 'Last read',
+  'l6.shelf.sort.added': 'Date added',
+  'l6.shelf.sort.title': 'Title',
+  'l6.shelf.sort.progress': 'Progress',
+  'l6.shelf.sort.size': 'Length',
 }
 
 export const ar: Record<string, string> = {
@@ -381,4 +394,16 @@ export const ar: Record<string, string> = {
   'l6.importUndo.errGeneric': 'تعذّر التراجع عن الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.loadError': 'تعذّر فحص هذا الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.retry': 'حاول مجددًا',
+  'l6.shelf.state.unread': 'غير مقروء',
+  'l6.shelf.state.reading': 'قيد القراءة',
+  'l6.shelf.state.finished': 'منتهٍ',
+  'l6.shelf.state.paused': 'متوقف',
+  'l6.shelf.filter.clearAll': 'امسح كل عوامل التصفية',
+  'l6.shelf.filter.empty': 'لا شيء يطابق عوامل التصفية هذه.',
+  'l6.shelf.tag.dropped': 'لم يعد هناك وسم مستخدم، فأُزيل من التصفية.',
+  'l6.shelf.sort.lastRead': 'آخر قراءة',
+  'l6.shelf.sort.added': 'تاريخ الإضافة',
+  'l6.shelf.sort.title': 'العنوان',
+  'l6.shelf.sort.progress': 'التقدم',
+  'l6.shelf.sort.size': 'الطول',
 }
