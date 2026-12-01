@@ -13,6 +13,7 @@ import {
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
+import { sql } from 'drizzle-orm'
 import type {
   Scene,
   AIProvider,
@@ -5304,7 +5305,14 @@ export const savedSearches = table(
     updatedAt: text('updated_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
+    /** Tombstone: set when the search is deleted, so sync carries the deletion across devices. */
+    deletedAt: text('deleted_at'),
   },
-  (t) => [uniqueIndex('saved_searches_name_key_uq').on(t.nameKey)],
+  // Partial: only live rows hold the name, so a tombstoned search's name can be saved again.
+  (t) => [
+    uniqueIndex('saved_searches_name_key_uq')
+      .on(t.nameKey)
+      .where(sql`"deleted_at" IS NULL`),
+  ],
 )
 export type SavedSearchRow = typeof savedSearches.$inferSelect

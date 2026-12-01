@@ -10,7 +10,7 @@
  * The client-facing record carries no database id: the name is the identity (the web UIs were
  * name-keyed when they were device-local, and the spec names the name as the unique handle).
  */
-import { asc, eq } from 'drizzle-orm'
+import { and, asc, eq, isNull } from 'drizzle-orm'
 import {
   addSavedSearch as coreAdd,
   removeSavedSearch as coreRemove,
@@ -45,11 +45,17 @@ const toCoreList = (rows: SavedSearchRow[]) =>
 /** All saved searches, oldest first (the core rules return newest-first lists, storage stays neutral). */
 export function listSavedSearches(opts: Opts = {}): SavedSearchRecord[] {
   const db = opts.db ?? getDb()
-  return db.select().from(savedSearches).orderBy(asc(savedSearches.createdAt)).all().map(toRecord)
+  return allRows(db).map(toRecord)
 }
 
+/** Live rows only: tombstoned searches (deleted_at set) exist so sync can carry the deletion. */
 function allRows(db: LearningHubDB): SavedSearchRow[] {
-  return db.select().from(savedSearches).orderBy(asc(savedSearches.createdAt)).all()
+  return db
+    .select()
+    .from(savedSearches)
+    .where(isNull(savedSearches.deletedAt))
+    .orderBy(asc(savedSearches.createdAt))
+    .all()
 }
 
 /** Validate and insert a new saved search. A duplicate name (any case) is refused, never merged. */
@@ -112,18 +118,26 @@ export function updateSavedSearch(
       query: probe.saved.query,
       updatedAt: at,
     })
-    .where(eq(savedSearches.nameKey, key))
+    .where(and(eq(savedSearches.nameKey, key), isNull(savedSearches.deletedAt)))
     .returning()
     .get()
   return { ok: true, search: toRecord(row) }
 }
 
-/** Delete by name (any case). Returns whether a row was there; deleting frees no capture (rule 5). */
+/**
+ * Delete by name (any case) as a TOMBSTONE: the row stays with `deleted_at`/`updated_at` set so the
+ * sync engine carries the deletion to other devices; the partial unique index frees the name for a
+ * fresh save. Returns whether a live row was there; deleting frees no capture (rule 5).
+ */
 export function removeSavedSearch(currentName: string, opts: Opts = {}): boolean {
   const db = opts.db ?? getDb()
   const key = currentName.toLocaleLowerCase()
   const rows = allRows(db)
   if (coreRemove(toCoreList(rows), key).length === rows.length) return false
-  db.delete(savedSearches).where(eq(savedSearches.nameKey, key)).run()
+  const at = (opts.now ?? new Date()).toISOString()
+  db.update(savedSearches)
+    .set({ deletedAt: at, updatedAt: at })
+    .where(and(eq(savedSearches.nameKey, key), isNull(savedSearches.deletedAt)))
+    .run()
   return true
 }
