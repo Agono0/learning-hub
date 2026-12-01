@@ -37,8 +37,11 @@ function makePlan(overrides: Partial<Parameters<typeof IfThenPlanSchema.parse>[0
 }
 
 function days(n: number, performedEvery = 1): AdherenceDay[] {
+  // Distinct calendar dates: the projection counts one entry per date, so a
+  // fixture that cycles 28 dates is not n days of adherence.
+  const start = Date.UTC(2026, 0, 1)
   return Array.from({ length: n }, (_, i) => ({
-    date: `2026-01-${String((i % 28) + 1).padStart(2, '0')}`,
+    date: new Date(start + i * 86_400_000).toISOString().slice(0, 10),
     performed: i % performedEvery === 0,
   }))
 }

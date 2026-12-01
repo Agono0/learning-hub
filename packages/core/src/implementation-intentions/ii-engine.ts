@@ -168,8 +168,30 @@ const SPECIFIC_ACTION_MARKERS = [
   'put',
   'set',
 ]
-const TIME_MARKERS = ['am', 'pm', ':', "o'clock", 'morning', 'evening', 'noon']
 const EVENT_MARKERS = ['after', 'before', 'when i', 'once i', 'as soon as']
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/** True when `phrase` appears as a whole word or phrase, never inside a longer word. */
+function containsPhrase(text: string, phrase: string): boolean {
+  const start = /^\w/.test(phrase) ? '\\b' : ''
+  const end = /\w$/.test(phrase) ? '\\b' : ''
+  return new RegExp(`${start}${escapeRegExp(phrase)}${end}`).test(text)
+}
+
+/** True when a word in `text` begins with `stem`, so "open" also matches "opening". */
+function containsStem(text: string, stem: string): boolean {
+  return new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRegExp(stem)}`, 'u').test(text)
+}
+
+/**
+ * Clock-time evidence in a trigger. Substring matching on "am" scored "I am" and
+ * "the same" as a time cue; a time word has to be a word, and a bare colon still
+ * counts because "6:30" carries no letters to anchor to.
+ */
+const TIME_MARKER_PATTERN = /:|\b(?:am|pm|noon|midnight|morning|evening|afternoon)\b/
 
 function clamp100(n: number): number {
   return Math.max(0, Math.min(100, Math.round(n)))
@@ -192,8 +214,8 @@ export function evaluatePlanQuality(plan: IfThenPlan): PlanQuality {
   let triggerSpecificity = 30
   if (trigger.length >= 15) triggerSpecificity += 20
   if (trigger.length >= 35) triggerSpecificity += 10
-  if (TIME_MARKERS.some((m) => trigger.includes(m))) triggerSpecificity += 20
-  if (EVENT_MARKERS.some((m) => trigger.includes(m))) triggerSpecificity += 20
+  if (TIME_MARKER_PATTERN.test(trigger)) triggerSpecificity += 20
+  if (EVENT_MARKERS.some((m) => containsPhrase(trigger, m))) triggerSpecificity += 20
   triggerSpecificity = clamp100(triggerSpecificity)
   rationales.push(
     triggerSpecificity >= 70
@@ -203,8 +225,8 @@ export function evaluatePlanQuality(plan: IfThenPlan): PlanQuality {
 
   // Action operationality: penalize vague verbs, reward concrete ones.
   let actionOperationality = 50
-  if (VAGUE_ACTION_WORDS.some((m) => action.includes(m))) actionOperationality -= 30
-  if (SPECIFIC_ACTION_MARKERS.some((m) => action.includes(m))) actionOperationality += 30
+  if (VAGUE_ACTION_WORDS.some((m) => containsStem(action, m))) actionOperationality -= 30
+  if (SPECIFIC_ACTION_MARKERS.some((m) => containsStem(action, m))) actionOperationality += 30
   if (action.length >= 20) actionOperationality += 10
   actionOperationality = clamp100(actionOperationality)
   rationales.push(
@@ -275,14 +297,22 @@ export function projectAutomaticity(
   complexityFactor = 1,
 ): AutomaticityProjection {
   const { asymptote } = AUTOMATICITY_CURVE_DEFAULTS
+  // One entry per calendar date: a date logged twice is the same day, not a
+  // second performed day (IMI-101). A performed duplicate wins over a miss.
+  const byDate = new Map<string, AdherenceDay>()
+  for (const day of days) {
+    const seen = byDate.get(day.date)
+    if (!seen || (day.performed && !seen.performed)) byDate.set(day.date, day)
+  }
+  const uniqueDays = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date))
   // k chosen so that perfect adherence hits 95% at LALLY_MEDIAN_DAYS:
   // 95 = 100 * (1 - e^{-k*66})  =>  k = -ln(0.05)/66
   const baseK = -Math.log(1 - 0.95) / LALLY_MEDIAN_DAYS
   const k = baseK / Math.max(0.25, complexityFactor)
 
   let performed = 0
-  for (const d of days) if (d.performed) performed += 1
-  const adherenceRate = days.length === 0 ? 0 : performed / days.length
+  for (const d of uniqueDays) if (d.performed) performed += 1
+  const adherenceRate = uniqueDays.length === 0 ? 0 : performed / uniqueDays.length
 
   const currentStrength = Math.min(100, asymptote * (1 - Math.exp(-k * performed)))
 
@@ -293,12 +323,12 @@ export function projectAutomaticity(
       ? 0
       : Math.ceil(-Math.log(1 - targetStrength / asymptote) / k) - performed
   // Convert needed performed days into calendar days at current adherence.
-  const effectiveRate = Math.max(0.05, days.length === 0 ? 0.5 : adherenceRate)
+  const effectiveRate = Math.max(0.05, uniqueDays.length === 0 ? 0.5 : adherenceRate)
   const daysToAutomaticity = Math.max(0, Math.ceil(neededPerformedDays / effectiveRate))
 
   let currentStreak = 0
-  for (let i = days.length - 1; i >= 0; i--) {
-    if (days[i].performed) currentStreak += 1
+  for (let i = uniqueDays.length - 1; i >= 0; i--) {
+    if (uniqueDays[i].performed) currentStreak += 1
     else break
   }
 

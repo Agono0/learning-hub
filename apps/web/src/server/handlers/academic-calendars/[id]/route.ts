@@ -12,11 +12,13 @@
 import { examDatesRepo } from '@learning-hub/db'
 import { validateAcademicCalendar } from '@learning-hub/core/exam-dates'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { routeId, type IdContext } from '../../exam-dates/_shared'
 import { upsertAcademicCalendarSchema } from '../../exam-dates/schema'
 
 /** GET /api/academic-calendars/[id]. */
-export async function GET(_req: Request, ctx: IdContext) {
+export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const found = examDatesRepo.getAcademicCalendar(id)
@@ -25,10 +27,11 @@ export async function GET(_req: Request, ctx: IdContext) {
     ...found,
     versions: examDatesRepo.listAcademicCalendarVersions(id),
   })
-}
+})
 
 /** PATCH /api/academic-calendars/[id] { draft }. */
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const { draft } = await readJson(req, upsertAcademicCalendarSchema)
@@ -42,7 +45,8 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 /** DELETE /api/academic-calendars/[id]. */
-export const DELETE = withRoute(async (_req: Request, ctx: IdContext) => {
+export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!examDatesRepo.deleteAcademicCalendar(id)) {
