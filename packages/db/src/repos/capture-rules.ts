@@ -23,6 +23,7 @@ import {
 } from '@learning-hub/core/capture/rules'
 import { getDb, type LearningHubDB } from '../index'
 import { captureRuleLog, captureRules, quickCaptures, type CaptureRuleRow } from '../schema'
+import { applyAutoTags } from './capture-auto-tags'
 import { withTransaction, type Transaction } from '../transaction'
 
 type Opts = { db?: LearningHubDB; now?: Date }
@@ -144,6 +145,13 @@ export function applyRulesToCapture(
 ): { applied: number; runId: string | null } {
   const db = options.db ?? getDb()
   const now = options.now ?? new Date()
+  // Auto tags first (RLS-003), so a rule such as `has-tag` can see them. Pure pattern matching;
+  // a failure here must not stop the rules or lose the capture.
+  try {
+    applyAutoTags(captureId, options)
+  } catch (e) {
+    console.error('[db] auto tags failed for a capture:', e)
+  }
   const capture = db.select().from(quickCaptures).where(eq(quickCaptures.id, captureId)).get()
   if (!capture) return { applied: 0, runId: null }
   const run = applyRules(
