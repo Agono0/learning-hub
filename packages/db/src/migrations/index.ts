@@ -161,6 +161,7 @@ import { pageDesignerLayoutMigration } from './207-page-designer-layout'
 import { courseAnnouncementsMigration } from './211-course-announcements'
 import { completionAuditsMigration } from './212-completion-audits'
 import { learnerRecordNoticesMigration } from './213-learner-record-notices'
+import { courseExamSettingsMigration } from './214-course-exam-settings'
 import { certificateLifecycleMigration } from './215-certificate-lifecycle'
 import { syncStatusMigration } from './217-sync-status'
 import { deletionLogMigration } from './218-deletion-log'
@@ -170,6 +171,7 @@ import { savedSearchesMigration } from './229-saved-searches'
 import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
 import { pageTemplateVersionsMigration } from './283-page-template-versions'
+import { pageTemplateApplicationsMigration } from './285-page-template-applications'
 import { historyRetentionMigration } from './307-history-retention'
 import { vaultKeyRecordsMigration } from './313-vault-key-records'
 import { vaultSecuritySettingsMigration } from './314-vault-security-settings'
@@ -217,6 +219,10 @@ import { journalReflectionsMigration } from './259-journal-reflections'
 import { journalAiConsentMigration } from './260-journal-ai-consent'
 import { quoteSourceRotationMigration } from './261-quote-source-rotation'
 import { analogyApprenticeshipProgressMigration } from './265-analogy-apprenticeship-progress'
+import { widgetPresetsMigration } from './295-widget-presets'
+import { libraryReportsMigration } from './296-library-reports'
+import { libraryActionsMigration } from './297-library-actions'
+import { templatePacksMigration } from './298-template-packs'
 import { tutorPracticeSessionsMigration } from './333-tutor-practice-sessions'
 import { quoteOfDayMigration } from './363-quote-of-day'
 
@@ -398,6 +404,7 @@ export const MIGRATIONS: readonly Migration[] = [
   courseAnnouncementsMigration,
   completionAuditsMigration,
   learnerRecordNoticesMigration,
+  courseExamSettingsMigration,
   certificateLifecycleMigration,
   syncStatusMigration,
   deletionLogMigration,
@@ -412,8 +419,13 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteSourceRotationMigration,
   analogyApprenticeshipProgressMigration,
   pageTemplateVersionsMigration,
+  pageTemplateApplicationsMigration,
   mentionIgnoresMigration,
   linkStatsCacheMigration,
+  widgetPresetsMigration,
+  libraryReportsMigration,
+  libraryActionsMigration,
+  templatePacksMigration,
   focusBlocklistMigration,
   focusBlocklistHitsMigration,
   sceneOrderMigration,
