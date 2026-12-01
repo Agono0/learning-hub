@@ -162,23 +162,23 @@ hook.
 Purpose ∈ {guide attention, explain hierarchy, confirm interaction, reward}. If a surface
 does not have one of those four, it is `static`.
 
-| Surface (file)                                                             | Purpose           | Archetype                            | Trigger & physics                                         | Mobile / low-end fallback                                      |
-| -------------------------------------------------------------------------- | ----------------- | ------------------------------------ | --------------------------------------------------------- | -------------------------------------------------------------- |
-| Route transition (`app/template.tsx`)                                      | continuity        | Turn (single axis, opacity)          | state transition, `duration.base` / `ease.enter`          | opacity only, no transform; `off` → instant                    |
-| Today dashboard (`app/page.tsx`)                                           | explain hierarchy | Settle (staggered entrance)          | mount-once, slots 40ms apart, capped 260ms                | first 4 blocks stagger, rest instant                           |
-| Review card reveal (`app/review`)                                          | guide attention   | **signature** Turn                   | state transition, 200ms question→answer on one axis       | fade + 8px on `low`; instant on `off`                          |
-| Grade commit (`app/review`)                                                | confirm           | **signature** Settle                 | state transition, chip travel ~300ms arc, one haptic      | chip cross-fades in place, no travel                           |
-| Session complete (`app/review`)                                            | reward            | **signature** Settle + count-up      | once per session, ≤1.5s total ceiling                     | `.celebrate` static, count-up jumps to final value             |
-| Tabs / segmented control (`src/ui/Tabs.tsx`)                               | confirm           | shared-layout move                   | state transition, `duration.micro` / `ease.move`          | instant swap under `off`                                       |
-| Sheets, dialogs, menus (`src/ui/*`)                                        | continuity        | Turn (drawer / scale)                | state transition, `ease.drawer`, 0.96→1 dialogs           | `off` → instant; `low` keeps the slide, drops the body stagger |
-| Toast (`src/ui/Feedback`)                                                  | confirm           | Turn (slide + collapse)              | state transition, exit faster than entry                  | `off` → instant                                                |
-| Command palette (`src/components/CommandPalette.tsx`)                      | guide attention   | Settle (150ms open, 30ms results)    | state transition                                          | no result stagger                                              |
-| First-run gate / onboarding (`src/components/FirstRunGate.tsx`)            | explain hierarchy | Turn (horizontal step)               | state transition                                          | instant step change                                            |
-| Focus timer / friction gate (`.breathe`)                                   | confirm           | ambient (only sanctioned loop)       | continuous, ≥18s, paused when hidden or off-screen        | static ring under `off`; no loop under `low`                   |
-| Progress fills, XP, streak, interval chips                                 | confirm           | Settle (one fill family)             | state transition, `ease.enter`                            | same, shorter duration                                         |
-| 3D / canvas surfaces (`palace-3d`, `arena-3d`, `knowledge-space`, `graph`) | guide attention   | Settle (camera dolly / node stagger) | data-load once, 150–300ms                                 | static poster frame; lazy-loaded only                          |
-| Empty → content, skeleton → content                                        | continuity        | Settle (crossfade, 2px blur guard)   | data state                                                | instant crossfade                                              |
-| Future story/Persuade surfaces (none exist today)                          | explain hierarchy | **opt-in** scroll scrub              | `ScrollScrub` only, `scrub: 1.2`, never on product routes | static; disabled under `low`/`off`                             |
+| Surface (file)                                                             | Purpose           | Archetype                            | Trigger & physics                                      | Mobile / low-end fallback                                      |
+| -------------------------------------------------------------------------- | ----------------- | ------------------------------------ | ------------------------------------------------------ | -------------------------------------------------------------- |
+| Route transition (`app/template.tsx`)                                      | continuity        | Turn (single axis, opacity)          | state transition, `duration.base` / `ease.enter`       | opacity only, no transform; `off` → instant                    |
+| Today dashboard (`app/page.tsx`)                                           | explain hierarchy | Settle (staggered entrance)          | mount-once, slots 40ms apart, capped 260ms             | first 4 blocks stagger, rest instant                           |
+| Review card reveal (`app/review`)                                          | guide attention   | **signature** Turn                   | state transition, 200ms question→answer on one axis    | fade + 8px on `low`; instant on `off`                          |
+| Grade commit (`app/review`)                                                | confirm           | **signature** Settle                 | state transition, chip travel ~300ms arc, one haptic   | chip cross-fades in place, no travel                           |
+| Session complete (`app/review`)                                            | reward            | **signature** Settle + count-up      | once per session, ≤1.5s total ceiling                  | `.celebrate` static, count-up jumps to final value             |
+| Tabs / segmented control (`src/ui/Tabs.tsx`)                               | confirm           | shared-layout move                   | state transition, `duration.micro` / `ease.move`       | instant swap under `off`                                       |
+| Sheets, dialogs, menus (`src/ui/*`)                                        | continuity        | Turn (drawer / scale)                | state transition, `ease.drawer`, 0.96→1 dialogs        | `off` → instant; `low` keeps the slide, drops the body stagger |
+| Toast (`src/ui/Feedback`)                                                  | confirm           | Turn (slide + collapse)              | state transition, exit faster than entry               | `off` → instant                                                |
+| Command palette (`src/components/CommandPalette.tsx`)                      | guide attention   | Settle (150ms open, 30ms results)    | state transition                                       | no result stagger                                              |
+| First-run gate / onboarding (`src/components/FirstRunGate.tsx`)            | explain hierarchy | Turn (horizontal step)               | state transition                                       | instant step change                                            |
+| Focus timer / friction gate (`.breathe`)                                   | confirm           | ambient (only sanctioned loop)       | continuous, ≥18s, paused when hidden or off-screen     | static ring under `off`; no loop under `low`                   |
+| Progress fills, XP, streak, interval chips                                 | confirm           | Settle (one fill family)             | state transition, `ease.enter`                         | same, shorter duration                                         |
+| 3D / canvas surfaces (`palace-3d`, `arena-3d`, `knowledge-space`, `graph`) | guide attention   | Settle (camera dolly / node stagger) | data-load once, 150–300ms                              | static poster frame; lazy-loaded only                          |
+| Empty → content, skeleton → content                                        | continuity        | Settle (crossfade, 2px blur guard)   | data state                                             | instant crossfade                                              |
+| Story surfaces (hero / key narrative sections)                             | explain hierarchy | scroll scrub + `SmoothScroll`        | scroll position, `scrub: 1.2` max, GPU-only properties | final composed state; Lenis and scrub off under `low`/`off`    |
 
 ---
 
@@ -252,22 +252,25 @@ Rules for lanes:
 
 ---
 
-## 8. Libraries — what is installed and what is refused
+## 8. Libraries — what is installed, and the one migration still to run
 
-| Package                 | Decision                                    | Why                                                                                                                                                                                                                                                                                                                                             |
-| ----------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `framer-motion@14.14.0` | **Keep** (already installed)                | 14 components and the whole `src/ui` kit depend on it; it is the spring/layout/gesture engine the signature's card-reveal and tab-pill recipes assume.                                                                                                                                                                                          |
-| `motion@14.14.0`        | **Refuse**                                  | Same engine, same version, new package name. Installing it would ship a second copy of the same runtime (~40 kB gzip) for a rename, and rewrite 14 imports in files that 60+ open PRs are touching. Revisit as a mechanical rename in one batch, never piecemeal.                                                                               |
-| `gsap@3.15.1`           | **Keep** (already installed, lazily loaded) | Coordinated multi-beat sequences (grade commit, session complete), count-up, canvas/3D. Already code-split behind `loadGsap()`; 3.15.1 ships ScrollTrigger, ScrollSmoother, SplitText, Flip, Observer and CustomEase in the public package.                                                                                                     |
-| `@gsap/react`           | **Refuse**                                  | It exists to give `useGSAP()` cleanup. This repo already has that pattern (`gsap.context(...).revert()` inside an effect, documented in `useGsapReveal`). One dependency for a 30-line hook is not justified.                                                                                                                                   |
-| `lenis`                 | **Refuse for now**                          | The app is a 164-route tool with sticky review sessions, focus timers and scrollable inner panes. Smooth-scroll hijacking breaks keyboard/AT scrolling, fights nested scrollers and adds a rAF loop to every route. Native scroll + token-driven `scroll-behavior` stays. The primitive slot exists (`ScrollScrub`) for a future story surface. |
-| `rive-react`            | **Refuse**                                  | No vector state-machine art in the product; adding a runtime for it is speculative.                                                                                                                                                                                                                                                             |
-| `@react-three/fiber`    | **Refuse**                                  | `three` is already installed and the 3D surfaces are hand-rolled; a second renderer would double the WebGL payload for nothing.                                                                                                                                                                                                                 |
-| GSAP `SplitText`        | **Refuse**                                  | Splitting text into lines/words breaks Arabic shaping and RTL ordering in a bilingual product, and the signature bans per-letter jitter. Masked **block** reveals give the same calm effect with no DOM text surgery.                                                                                                                           |
+The owner's brief supersedes the older signature's refusals (see §10), so the libraries it
+names are adopted. Every one of them stays behind `@/motion`, so no app component imports a
+motion package directly.
 
-Net change to `package.json`: **zero new dependencies.**
+| Package                 | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gsap@3.15.1`           | **Keep** (already installed). Core for multi-beat sequences, count-ups, canvas/3D and scroll-scrubbed story surfaces. 3.15.1 ships ScrollTrigger, ScrollSmoother, SplitText, Flip, Observer and CustomEase in the public package. Loaded lazily through the cached loader, so it is code-split out of the initial chunk.                                                                                                                                                                                                                                                     |
+| `@gsap/react`           | **Install.** `useGSAP()` gives automatic `gsap.context()` cleanup and revert. Used inside the story-surface module only, which is itself dynamically imported, so GSAP never enters the initial chunk.                                                                                                                                                                                                                                                                                                                                                                       |
+| `lenis`                 | **Install, story surfaces only.** `SmoothScroll` wraps a story surface, is destroyed on unmount, and refuses to run under `prefers-reduced-motion: reduce`, e-ink or the low tier — those users get native scroll. Never a global app setting: the app is a 164-route tool with nested scrollers, focus timers and sticky review sessions.                                                                                                                                                                                                                                   |
+| `motion`                | **Adopt as the import target, in one dedicated migration PR.** `motion@14.14.0` is the current name of the same engine as `framer-motion@14.14.0`; installing it today alongside `framer-motion` would ship two copies of the runtime (~40 kB gzip) for a rename. The migration PR installs `motion`, codemods the 14 direct imports plus the `src/ui` kit, and removes `framer-motion` — one mechanical PR, no behaviour change. Until it lands, `src/motion/` imports `framer-motion` and re-exports it, so the migration touches one file plus a codemod and no consumer. |
+| `framer-motion@14.14.0` | **Keep for now** (14 components and the kit depend on it), removed by the migration above.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `rive-react`            | **Not adopted.** No vector state-machine art exists in the product; the brief marks it optional and nothing needs it yet.                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `@react-three/fiber`    | **Not adopted.** `three` is already installed and the 3D surfaces are hand-rolled; a second renderer would double the WebGL payload. The brief allows it "only if the hero warrants it" — no current hero does.                                                                                                                                                                                                                                                                                                                                                              |
+| GSAP `SplitText`        | **Adopted with a hard restriction.** Kinetic type is Latin-only: the primitive refuses to split when the active locale is Arabic or the element resolves to RTL, and falls back to a line/word **mask** (no DOM text surgery), because splitting breaks Arabic shaping and RTL ordering. Body copy is never split at all.                                                                                                                                                                                                                                                    |
 
----
+Net `package.json` change: `+@gsap/react`, `+lenis`, and the `check:motion` script. `motion`
+follows in its own PR.
 
 ## 9. Guard, verification and budget
 
@@ -289,43 +292,44 @@ Net change to `package.json`: **zero new dependencies.**
 
 ---
 
-## 10. Conflicts between this brief and the repo's own law
+## 10. Where the brief and the older UI signature disagreed — and how it was resolved
 
-The mission brief asked for Apple-style scrollytelling, GSAP `ScrollTrigger` with
-`scrub: 1.2`, `SplitText` kinetic type and `Lenis` smooth scrolling. The repo's signature
-(`docs/ui-design-signature.md` §5.5, §5.7) says: _"no mount-on-load choreography for product
-pages — no scroll reveals on product surfaces at all"_ and lists scroll-scrubbed art as
-allowed only on _future Persuade surfaces — none of which scroll-jack_.
+The first draft of this blueprint refused scrollytelling, `Lenis`, `@gsap/react`, `SplitText`
+and the `motion` package, because `docs/ui-design-signature.md` said _"no mount-on-load
+choreography for product pages — no scroll reveals on product surfaces at all"_ (§5.5) and
+listed scroll-scrubbed art only for surfaces that did not exist yet (§5.7).
 
-Resolved this way, and flagged in the PR:
+**The owner has since ruled that the brief wins** (2026-12-01), and the signature was amended
+in this PR: §1 and §5 now name **story surfaces** as the one place scroll may drive motion, and
+a new §5.8 carries the guards. The brief's motion is therefore adopted as asked:
 
-1. **Scroll scrubbing is built as an opt-in primitive, not applied.** `ScrollScrub` exists,
-   is registered as an archetype, refuses to run unless a surface is registered as
-   `scrub-story`, and no product route is registered as one (there is no marketing surface
-   in this app yet).
-2. **`Lenis` is refused** (§8) — it is the one item in the brief whose whole purpose is to
-   take over scrolling, which the signature bans outright.
-3. **`SplitText` / per-word kinetic type is refused** in favour of masked block reveals, for
-   RTL/Arabic correctness and the signature's ban on letter jitter.
-4. Everything else in the brief (tokens, primitives, tiering, reduced motion, GPU-only
-   properties, cleanup, self-verification, docs) is implemented as asked.
+1. **Scroll-driven storytelling** is allowed on **story surfaces** (a hero or key narrative
+   section). Product surfaces — dashboard, review queue, notes, forms, tables, in-progress
+   assessments — stay in operate mode and stay static.
+2. **`Lenis`** is installed and allowed as a story-surface wrapper, off by default, destroyed
+   on unmount, and disabled under reduced motion, e-ink and the low tier.
+3. **`@gsap/react`** is installed; `useGSAP()` supplies the cleanup contract.
+4. **`motion`** is the import target, migrated in one dedicated PR so the 60+ in-flight PRs are
+   not touched by a rename.
+5. **`SplitText`** is available, Latin-only, with a line/word mask fallback for Arabic.
 
-If the user wants scrollytelling on a real surface, the primitive is ready and the change is
-one registry entry plus a `ScrollScrub` wrapper.
-
----
+The brief's engineering guards survive as review-gate items and are implemented, not just
+documented: reduced motion is an **off-switch** for scrub and Lenis (final composed state, not
+a fade), no scroll trapping or wheel-eating, every trigger killed on unmount, device tiering
+drops story effects first, and only `transform`/`opacity`/`clip-path` are animated.
 
 ## 11. Rollout
 
-| Batch | Scope                                                                                                     |
-| ----- | --------------------------------------------------------------------------------------------------------- |
-| 0     | This blueprint.                                                                                           |
-| 1     | `src/motion/` (tokens, capability, registry, primitives), the guard, the two tests, this doc's companion. |
-| 2     | Wire the route transition and the Today dashboard to the registry; replace `ClayIn`/`Stagger` call sites. |
-| 3     | The three signature moments (card reveal, grade commit, session complete) rebuilt on the primitives.      |
-| 4     | Kit migration (`src/ui/*`): shared-layout tabs, sheet/dialog physics, toast.                              |
-| 5     | `transition-all` → named properties, file by file, guarded by `check:motion --strict`.                    |
-| 6     | 3D/canvas surfaces: poster-first, tier-gated, lazy.                                                       |
+| Batch | Scope                                                                                                                                                                 |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0     | This blueprint.                                                                                                                                                       |
+| 1     | `src/motion/` (tokens, capability, registry, primitives incl. `ScrollScrub`/`SmoothScroll`), `+lenis`/`+@gsap/react`, the guard, the two tests, this doc's companion. |
+| 2     | Wire the route transition and the Today dashboard to the registry; replace `ClayIn`/`Stagger` call sites.                                                             |
+| 3     | The three signature moments (card reveal, grade commit, session complete) rebuilt on the primitives.                                                                  |
+| 4     | Kit migration (`src/ui/*`): shared-layout tabs, sheet/dialog physics, toast.                                                                                          |
+| 5     | `transition-all` → named properties, file by file, guarded by `check:motion --strict`.                                                                                |
+| 6     | 3D/canvas surfaces: poster-first, tier-gated, lazy.                                                                                                                   |
+| 7     | `framer-motion` -> `motion` import migration, one mechanical PR.                                                                                                      |
 
 Batches 2–6 are separate PRs. Batch 1 is additive: it changes no existing surface and
 conflicts with nothing in flight.
