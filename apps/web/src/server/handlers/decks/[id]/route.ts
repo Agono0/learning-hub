@@ -15,6 +15,7 @@ import {
   withTransaction,
 } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const patchDeckSchema = z.object({
   name: z.string().optional(),
@@ -35,6 +36,7 @@ function parseId(id: string): number {
 }
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const deckId = parseId(id)
   const body = await readJson(req, patchDeckSchema)
@@ -82,7 +84,8 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   return Response.json({ ok: true, deck })
 })
 
-export const DELETE = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const deckId = parseId(id)
 

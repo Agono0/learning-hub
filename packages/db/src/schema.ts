@@ -5510,6 +5510,22 @@ export const pageTemplateVersions = table(
   ],
 )
 export type PageTemplateVersionRow = typeof pageTemplateVersions.$inferSelect
+/** Favorites (spec 04 PGS-089, PGS-270, migration 284): pages an actor pinned, in their order. */
+export const navPins = table(
+  'nav_pins',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    actorId: text('actor_id').notNull(),
+    pageId: text('page_id').notNull(),
+    position: integer('position').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.actorId, t.pageId] }),
+    index('nav_pins_actor_idx').on(t.workspaceId, t.actorId, t.position),
+  ],
+)
+export type NavPinRow = typeof navPins.$inferSelect
 /** The last template applied to a page, for tracing a bad apply (spec 04 PGS-262, migration 285). */
 export const pageTemplateApplications = table('page_template_applications', {
   pageId: text('page_id').primaryKey(),
@@ -8552,6 +8568,27 @@ export const siteEditors = table(
   (t) => [primaryKey({ columns: [t.siteId, t.principalId] })],
 )
 export type SiteEditorRow = typeof siteEditors.$inferSelect
+
+/**
+ * Subscribable calendar feed addresses (spec 10.54, token signed). Only the address's sha256 is
+ * stored: the address is shown once when it is made, and rotating replaces it. A revoked row stays
+ * so the owner's list keeps its history. Device-local, like the other per-install settings.
+ */
+export const calendarFeedTokens = table(
+  'calendar_feed_tokens',
+  {
+    id: text('id').primaryKey(),
+    tokenHash: text('token_hash').notNull(),
+    label: text('label').notNull(),
+    /** Which parts of the calendar the address may read: exams, plan, due. */
+    scopes: text('scopes', { mode: 'json' }).$type<string[]>().notNull().default(['exams']),
+    createdAt: integer('created_at').notNull(),
+    lastUsedAt: integer('last_used_at'),
+    revokedAt: integer('revoked_at'),
+    rotatedFromHash: text('rotated_from_hash'),
+  },
+  (t) => [uniqueIndex('calendar_feed_tokens_hash_uq').on(t.tokenHash)],
+)
 /**
  * Page presence (migration 391, spec 09 COL-002). One row per open tab. Epoch milliseconds. Short
  * lived and device-local: on the sync skip list.

@@ -8,6 +8,7 @@ import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { cards, courses, lessons, units } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 export interface GlossaryEntry {
   term: string
@@ -20,6 +21,7 @@ export interface GlossaryEntry {
 
 /** GET — the glossary for one course, alphabetical. */
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const courseId = queryId(url.searchParams, 'courseId')
   if (courseId === null) {
