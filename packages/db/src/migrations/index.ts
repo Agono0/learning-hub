@@ -416,9 +416,9 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteOfDayMigration,
   examCorpusMigration,
   examProfileVersionCorpusMigration,
+  sitesMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
-  sitesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
