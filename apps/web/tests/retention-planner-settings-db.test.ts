@@ -9,6 +9,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { OwnerRequest as Request } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-rp-settings-')), 'rp.db')
 
@@ -24,7 +25,7 @@ const req = (method: string, body?: unknown) =>
   })
 const put = (body: unknown) => settingsRoute.PUT(req('PUT', body))
 const live = async () =>
-  ((await (await settingsRoute.GET()).json()) as { settings: { desiredRetention: number } })
+  ((await (await settingsRoute.GET(new Request('http://localhost/api/x'))).json()) as { settings: { desiredRetention: number } })
     .settings.desiredRetention
 const fp = async () =>
   (
@@ -81,7 +82,7 @@ describe('retention planner with the real settings handler (temp DB)', () => {
   it('PUT is partial: only desiredRetention changes and other fields are kept', async () => {
     expect((await put({ theme: 'light' })).status).toBe(200)
     expect((await put({ desiredRetention: 0.93 })).status).toBe(200)
-    const body = (await (await settingsRoute.GET()).json()) as {
+    const body = (await (await settingsRoute.GET(new Request('http://localhost/api/x'))).json()) as {
       settings: { desiredRetention: number; theme: string }
     }
     expect(body.settings.desiredRetention).toBe(0.93)
