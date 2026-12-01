@@ -1,4 +1,4 @@
-/** Migrations 388, 389 and 390 and the reading state repository (spec 18/02 PDF-001, PDF-002, PDF-004). */
+/** Migrations 388-390 and 411 and the reading state repository (spec 18/02 PDF-001, PDF-002, PDF-004). */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -7,6 +7,7 @@ import { createMigrationContext } from '../src/migrations'
 import { readingPositionsMigration } from '../src/migrations/388-reading-positions'
 import { readingBookmarksMigration } from '../src/migrations/389-reading-bookmarks'
 import { pdfPagesMigration } from '../src/migrations/390-pdf-pages'
+import { pdfOutlineMigration } from '../src/migrations/411-pdf-outline'
 import { getRawDb, initDb, readingStateRepo, setDb, type LearningHubDB } from '../src/index'
 
 let db: LearningHubDB
@@ -16,7 +17,12 @@ const later = (s: number) => new Date(now.getTime() + s * 1000)
 beforeEach(async () => {
   db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'rd-')), 'db.sqlite') })
   setDb(db)
-  for (const m of [readingPositionsMigration, readingBookmarksMigration, pdfPagesMigration]) {
+  for (const m of [
+    readingPositionsMigration,
+    readingBookmarksMigration,
+    pdfPagesMigration,
+    pdfOutlineMigration,
+  ]) {
     m.up(createMigrationContext(getRawDb()))
     // Idempotent: a second run changes nothing and does not throw.
     m.up(createMigrationContext(getRawDb()))
@@ -159,5 +165,46 @@ describe('page text', () => {
     readingStateRepo.savePages(2, [{ page: 1, words: [word('other', 0.1, 0.1)] }])
     expect(readingStateRepo.listPages(1).map((p) => p.page)).toEqual([1, 3])
     expect(readingStateRepo.listPages(2).map((p) => p.text)).toEqual(['other'])
+  })
+})
+
+describe('document outline', () => {
+  it('has no outline before one is stored', () => {
+    expect(readingStateRepo.getOutline(1)).toBeNull()
+  })
+
+  it('stores the tree with its page count and reloads it', () => {
+    readingStateRepo.saveOutline(
+      {
+        documentId: 1,
+        nodes: [
+          { title: 'One', page: 1, children: [{ title: 'One A', page: 2 }] },
+          { title: 'Broken' },
+        ],
+        pageCount: 12,
+      },
+      { now },
+    )
+    const stored = readingStateRepo.getOutline(1)
+    expect(stored?.pageCount).toBe(12)
+    expect(stored?.nodes).toHaveLength(2)
+    expect(stored?.nodes[0]?.children?.[0]?.title).toBe('One A')
+    expect(stored?.nodes[1]?.page).toBeUndefined()
+  })
+
+  it('replaces the tree on re-ingest instead of stacking a second one', () => {
+    readingStateRepo.saveOutline({ documentId: 1, nodes: [{ title: 'Old', page: 1 }] }, { now })
+    readingStateRepo.saveOutline(
+      { documentId: 1, nodes: [{ title: 'New', page: 3 }], pageCount: 9 },
+      { now: later(5) },
+    )
+    const stored = readingStateRepo.getOutline(1)
+    expect(stored?.nodes).toHaveLength(1)
+    expect(stored?.nodes[0]?.title).toBe('New')
+  })
+
+  it('keeps documents apart', () => {
+    readingStateRepo.saveOutline({ documentId: 1, nodes: [{ title: 'One', page: 1 }] })
+    expect(readingStateRepo.getOutline(2)).toBeNull()
   })
 })

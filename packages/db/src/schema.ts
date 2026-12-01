@@ -7764,6 +7764,20 @@ export const pdfPages = table(
 )
 export type PdfPageRow = typeof pdfPages.$inferSelect
 
+/** PDF document outline (migration 411, spec 18/02 PDF-004): the file's own tree, copied in at ingest. */
+export const pdfOutline = table(
+  'pdf_outline',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    documentId: integer('document_id').notNull(),
+    nodesJson: text('nodes_json').notNull().default('[]'),
+    pageCount: integer('page_count'),
+    extractedAt: text('extracted_at').notNull(),
+  },
+  (t) => [uniqueIndex('pdf_outline_doc_uq').on(t.documentId)],
+)
+export type PdfOutlineRow = typeof pdfOutline.$inferSelect
+
 // ==== lane B3 / spec 33 additions (append-only region) ==========================
 // Kept at the tail on purpose: additive only, no edits above this line, so a
 // forward merge of main never conflicts with other lanes' schema work.

@@ -8,7 +8,7 @@
  */
 import { and, asc, desc, eq, isNull } from 'drizzle-orm'
 import { clampPosition, type ReadingPosition } from '@learning-hub/core/pdf/document'
-import { sortBookmarks, type Bookmark } from '@learning-hub/core/pdf/outline'
+import { sortBookmarks, type Bookmark, type OutlineNode } from '@learning-hub/core/pdf/outline'
 import {
   pageText,
   textConfidence,
@@ -17,7 +17,7 @@ import {
   type TextLayerState,
 } from '@learning-hub/core/pdf/text'
 import { getDb, type LearningHubDB } from '../index'
-import { pdfPages, readingBookmarks, readingPositions } from '../schema'
+import { pdfOutline, pdfPages, readingBookmarks, readingPositions } from '../schema'
 
 type Opts = { db?: LearningHubDB; now?: Date }
 
@@ -307,4 +307,53 @@ export function listPages(documentId: number, opts: Opts = {}): PageRecord[] {
     .orderBy(asc(pdfPages.page))
     .all()
     .map(toPageRecord)
+}
+
+export interface StoredOutline {
+  documentId: number
+  nodes: OutlineNode[]
+  pageCount: number | null
+  extractedAt: string
+}
+
+function toStoredOutline(row: typeof pdfOutline.$inferSelect): StoredOutline {
+  let nodes: OutlineNode[] = []
+  try {
+    const parsed = JSON.parse(row.nodesJson) as unknown
+    if (Array.isArray(parsed)) nodes = parsed as OutlineNode[]
+  } catch {
+    nodes = []
+  }
+  return {
+    documentId: row.documentId,
+    nodes,
+    pageCount: row.pageCount,
+    extractedAt: row.extractedAt,
+  }
+}
+
+/** Copy the file's own outline in. Re-ingesting the same document replaces the tree rather than stacking. */
+export function saveOutline(
+  input: { documentId: number; nodes: readonly OutlineNode[]; pageCount?: number | null },
+  opts: Opts = {},
+): StoredOutline {
+  const db = opts.db ?? getDb()
+  const at = (opts.now ?? new Date()).toISOString()
+  const nodesJson = JSON.stringify(input.nodes)
+  const pageCount = input.pageCount ?? null
+  db.insert(pdfOutline)
+    .values({ documentId: input.documentId, nodesJson, pageCount, extractedAt: at })
+    .onConflictDoUpdate({
+      target: [pdfOutline.documentId],
+      set: { nodesJson, pageCount, extractedAt: at },
+    })
+    .run()
+  return { documentId: input.documentId, nodes: [...input.nodes], pageCount, extractedAt: at }
+}
+
+/** The stored outline, or null when the file carried none (a scan, or a PDF without a tree). */
+export function getOutline(documentId: number, opts: Opts = {}): StoredOutline | null {
+  const db = opts.db ?? getDb()
+  const row = db.select().from(pdfOutline).where(eq(pdfOutline.documentId, documentId)).get()
+  return row ? toStoredOutline(row) : null
 }

@@ -519,6 +519,8 @@ export function computeRecordNaturalKey(
       return `rp:${str(row['document_id'])}:${str(row['actor_id'])}`
     case 'pdf_pages':
       return `pp:${str(row['document_id'])}:${str(row['page'])}`
+    case 'pdf_outline':
+      return `po:${str(row['document_id'])}`
     case 'ink_presets':
       return `user:${str(row['user_id'])}:preset:${str(row['preset_key'])}`
     case 'concept_dependencies':

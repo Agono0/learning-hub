@@ -15,6 +15,7 @@ import {
 } from '@learning-hub/db'
 import { htmlLimitError } from '@/lib/html-limit'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { outlineFromPdf, type PdfOutlineSource } from '@/server/pdf-outline'
 
 /** Upload cap per file, matching the 50 MB apkg import contract. */
 const MAX_UPLOAD_BYTES = 50 * 1024 * 1024
@@ -88,15 +89,25 @@ export const POST = withRoute(async (req: Request) => {
         pages.length > 0
           ? readingStateRepo.savePages(
               source.id,
-              pages.map((pageText, i) => ({ page: i + 1, text: pageText })),
+              pages.map((pageText, i) => ({ page: i + 1, text: pageText, words: null })),
             )
           : 0
+      // The file's own outline, copied in once so the panel can show it above the reader's own bookmarks.
+      const outlineNodes = await outlineFromPdf(pdf as unknown as PdfOutlineSource)
+      if (outlineNodes.length > 0) {
+        readingStateRepo.saveOutline({
+          documentId: source.id,
+          nodes: outlineNodes,
+          pageCount: merged.totalPages,
+        })
+      }
       return Response.json({
         ok: true,
         source,
         characters: text.length,
         pages: saved,
         pageCount: merged.totalPages,
+        outlineNodes: outlineNodes.length,
       })
     }
 

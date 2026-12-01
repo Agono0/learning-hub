@@ -17,6 +17,7 @@ import {
   ChevronRight,
   Highlighter,
   Layers,
+  ListTree,
   PenLine,
   Search,
   Trash2,
@@ -35,7 +36,13 @@ import {
   thumbnailRange,
   type ZoomStep,
 } from '@learning-hub/core/pdf/document'
-import { bookmarkLabel, sortBookmarks, type Bookmark as Mark } from '@learning-hub/core/pdf/outline'
+import {
+  bookmarkLabel,
+  flattenOutline,
+  sortBookmarks,
+  type Bookmark as Mark,
+  type OutlineNode,
+} from '@learning-hub/core/pdf/outline'
 import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -89,6 +96,9 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
   const [color, setColor] = useState<HighlightColor>('yellow')
   const [inkOpen, setInkOpen] = useState(false)
   const [showAnnotations, setShowAnnotations] = useState(true)
+  const [outline, setOutline] = useState<{ nodes: OutlineNode[]; pageCount: number | null } | null>(
+    null,
+  )
   const [inkStrokes, setInkStrokes] = useState<InkStroke[]>([])
   const [selection, setSelection] = useState<{ start: number; end: number } | null>(null)
   const textRef = useRef<HTMLParagraphElement | null>(null)
@@ -97,23 +107,30 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
   const pageCount = pages.length > 0 ? Math.max(...pages.map((p) => p.page)) : 0
   const current = pages.find((p) => p.page === page) ?? null
   const strokesUrl = `/api/ink/pdf-page/${documentId}-${page}/strokes`
+  // The file's outline is flattened once per render: it decides its own depth against the page count the
+  // file was stored with, so a shorter file version cannot point a heading past the end.
+  const outlineFlat = outline ? flattenOutline(outline.nodes, outline.pageCount ?? pageCount) : null
 
   // The position, the pages, the marks and the highlights all come from the server; none of them is a
   // client-side guess about the file.
   useEffect(() => {
     let live = true
     void (async () => {
-      const [position, pageBody, markBody, highlightBody] = await Promise.all([
+      const [position, pageBody, markBody, highlightBody, outlineBody] = await Promise.all([
         apiGet<{ position: Position | null }>(`/api/reader/documents/${documentId}/position`),
         apiGet<{ pages: PageRecord[] }>(`/api/reader/documents/${documentId}/pages`),
         apiGet<{ bookmarks: Mark[] }>(`/api/reader/documents/${documentId}/bookmarks`),
         apiGet<{ highlights: Highlight[] }>('/api/reader/highlights', { sourceId: documentId }),
-      ]).catch(() => [null, null, null, null] as const)
+        apiGet<{ outline: { nodes: OutlineNode[]; pageCount: number | null } | null }>(
+          `/api/reader/documents/${documentId}/outline`,
+        ),
+      ]).catch(() => [null, null, null, null, null] as const)
       if (!live) return
       if (position?.position) setPage(position.position.page)
       if (pageBody?.pages) setPages(pageBody.pages)
       if (markBody?.bookmarks) setMarks(markBody.bookmarks)
       if (highlightBody?.highlights) setHighlights(highlightBody.highlights)
+      if (outlineBody?.outline?.nodes?.length) setOutline(outlineBody.outline)
       setLoaded(true)
     })()
     return () => {
@@ -519,6 +536,40 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
         </div>
 
         <aside className="flex min-h-0 flex-col gap-3 text-sm">
+          {outline ? (
+            <div data-testid="reader-outline-panel">
+              <h2 className="mb-1 font-medium">{t('l6.reader.outline')}</h2>
+              {outlineFlat?.flattened ? (
+                <p className="mb-1 text-xs opacity-70" data-testid="reader-outline-flattened">
+                  {t('l6.reader.outlineFlattened')}
+                </p>
+              ) : null}
+              <ul className="space-y-1">
+                {(outlineFlat?.items ?? []).map((item, i) => (
+                  <li key={`${item.title}-${i}`} style={{ marginInlineStart: item.depth * 10 }}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        item.broken === null && item.page ? go(item.page) : undefined
+                      }
+                      disabled={item.broken !== null}
+                      aria-disabled={item.broken !== null}
+                      title={item.broken ? t('l6.reader.outlineBroken') : undefined}
+                      className="flex w-full items-center gap-1 text-start disabled:opacity-50"
+                      data-testid="reader-outline-item"
+                    >
+                      <ListTree className="h-3 w-3 shrink-0" aria-hidden />
+                      <span className="me-auto">{item.title}</span>
+                      {item.broken ? (
+                        <span className="text-xs opacity-70">{t('l6.reader.outlineBroken')}</span>
+                      ) : null}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
           <div>
             <h2 className="mb-1 font-medium">{t('l6.reader.highlights')}</h2>
             <label className="mb-2 flex items-center gap-1">

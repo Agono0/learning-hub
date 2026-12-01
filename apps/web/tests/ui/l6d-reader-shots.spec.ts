@@ -38,6 +38,28 @@ const BOOKMARKS = [
   { id: 3, page: 9, fraction: 0, label: 'Appendix', createdAt: '2026-12-01T09:10:00Z' },
 ]
 
+const OUTLINE = [
+  { title: 'Opening', page: 1 },
+  {
+    title: 'Part one',
+    page: 2,
+    children: [
+      {
+        title: 'A',
+        page: 2,
+        children: [
+          {
+            title: 'B',
+            page: 2,
+            children: [{ title: 'C', page: 2, children: [{ title: 'D', page: 2 }] }],
+          },
+        ],
+      },
+    ],
+  },
+  { title: 'Lost heading' },
+]
+
 async function stubReader(page: import('@playwright/test').Page, state: 'text' | 'scanned') {
   await page.route('**/api/reading/7', (route) =>
     route.fulfill({ json: { source: { id: 7, title: 'The Reading Mind' } } }),
@@ -50,6 +72,9 @@ async function stubReader(page: import('@playwright/test').Page, state: 'text' |
   })
   await page.route('**/api/reader/documents/7/bookmarks', (route) =>
     route.fulfill({ json: { bookmarks: BOOKMARKS } }),
+  )
+  await page.route('**/api/reader/documents/7/outline', (route) =>
+    route.fulfill({ json: { outline: { nodes: OUTLINE, pageCount: 2 } } }),
   )
   await page.route('**/api/reader/documents/7/pages', (route) =>
     route.fulfill({
@@ -81,6 +106,9 @@ for (const look of LOOKS) {
         await expect(page.getByTestId('reader-bookmark-list')).toContainText('Opening')
         await expect(page.getByTestId('reader-page-rail')).toContainText('2')
         await expect(page.getByTestId('reader-bookmark-jump').last()).toBeDisabled()
+        await expect(page.getByTestId('reader-outline-panel')).toContainText('Opening')
+        await expect(page.getByTestId('reader-outline-flattened')).toBeVisible()
+        await expect(page.getByTestId('reader-outline-item').last()).toBeDisabled()
         await page.getByTestId('reader-annotations-toggle').click()
         await expect(page.getByTestId('reader-annotations-hidden')).toBeVisible()
         await page.getByTestId('reader-annotations-toggle').click()

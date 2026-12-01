@@ -1422,3 +1422,6 @@ import * as readerPagesRoute from '../server/handlers/reader/documents/[document
 add('reader/documents/[documentId]/position', readerPositionRoute)
 add('reader/documents/[documentId]/bookmarks', readerBookmarksRoute)
 add('reader/documents/[documentId]/pages', readerPagesRoute)
+// L6d: the file's own outline, copied in at ingest (spec 18/02 PDF-004; migration 411).
+import * as readerOutlineRoute from '../server/handlers/reader/documents/[documentId]/outline/route'
+add('reader/documents/[documentId]/outline', readerOutlineRoute)
