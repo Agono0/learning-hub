@@ -18,6 +18,11 @@ export interface GraphEdge {
   to: string
   /** How many individual links back this edge. */
   weight: number
+  /**
+   * Sorted unique link kinds (KNW-530) of the collapsed links, when the
+   * builder recorded them. Optional so older constructors keep compiling.
+   */
+  kinds?: string[]
 }
 export interface LinkGraph {
   nodes: GraphNode[]
@@ -33,6 +38,7 @@ export function buildLinkGraph(
   for (const p of pages)
     if (p.workspaceId === workspaceId && p.deletedAt === null) live.set(p.id, p)
   const edgeMap = new Map<string, GraphEdge>()
+  const kindMap = new Map<string, Set<string>>()
   for (const l of links) {
     if (!l.targetPageId || l.targetPageId === l.sourcePageId) continue
     if (!live.has(l.sourcePageId) || !live.has(l.targetPageId)) continue
@@ -40,6 +46,15 @@ export function buildLinkGraph(
     const e = edgeMap.get(key)
     if (e) e.weight++
     else edgeMap.set(key, { from: l.sourcePageId, to: l.targetPageId, weight: 1 })
+    if (l.kind) {
+      const set = kindMap.get(key) ?? new Set<string>()
+      set.add(l.kind)
+      kindMap.set(key, set)
+    }
+  }
+  for (const [key, e] of edgeMap) {
+    const kinds = kindMap.get(key)
+    if (kinds && kinds.size > 0) e.kinds = [...kinds].sort()
   }
   const edges = [...edgeMap.values()].sort((a, b) =>
     a.from === b.from ? (a.to < b.to ? -1 : 1) : a.from < b.from ? -1 : 1,
