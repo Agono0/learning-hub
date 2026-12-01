@@ -17,7 +17,12 @@ export const QUOTE_TAGS = [
 ] as const
 
 /** Longest context line a quote accepts (QTS-201). Proposal value from the spec, not measured. */
-export const QUOTE_CONTEXT_MAX = 280
+/**
+ * Longest context line on a quote (QTS-201). A context line is one sentence saying who
+ * said it, when or why: 140 characters keeps it a line rather than a paragraph, and the
+ * seed and the edit route both validate against this same number.
+ */
+export const QUOTE_CONTEXT_MAX = 140
 
 /** Most tags one quote may carry (QTS-202). */
 export const QUOTE_TAGS_MAX = 6
