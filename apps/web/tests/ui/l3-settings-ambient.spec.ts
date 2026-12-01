@@ -33,7 +33,7 @@ for (const locale of ['en', 'ar'] as const) {
       await page.setViewportSize({ width: 1280, height: 1000 })
       await seed(page, { locale, theme })
       await page.goto('/settings')
-      await page.waitForLoadState('networkidle')
+      await page.waitForLoadState('load')
       await page.evaluate(
         (t) => document.documentElement.classList.toggle('dark', t === 'dark'),
         theme,
@@ -62,7 +62,7 @@ for (const locale of ['en', 'ar'] as const) {
       await page.setViewportSize({ width: 1280, height: 900 })
       await seed(page, { locale, theme })
       await page.goto('/scene')
-      await page.waitForLoadState('networkidle')
+      await page.waitForLoadState('load')
       await page.waitForTimeout(400)
       await expect(page.locator('html')).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr')
       await page.screenshot({ path: `${OUT}/scene-${locale}-${theme}.png` })
