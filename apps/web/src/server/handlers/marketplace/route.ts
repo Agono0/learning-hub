@@ -42,6 +42,7 @@ import {
   withdrawListing,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { safeMessage } from '../errors'
 
 const bool = (v: string | null) => v === '1' || v === 'true'
@@ -75,6 +76,7 @@ function parseQuery(url: URL): ListingQuery {
 }
 
 export const GET = withRoute(async (request: Request) => {
+  requirePrincipal(request)
   const url = new URL(request.url)
   const id = url.searchParams.get('id')
   if (id) return itemResponse(id)
@@ -181,6 +183,7 @@ function failure(error: unknown): Response {
 }
 
 export const POST = withRoute(async (request: Request) => {
+  requirePrincipal(request)
   const body = await readJson(request, postSchema)
   try {
     switch (body.action) {
