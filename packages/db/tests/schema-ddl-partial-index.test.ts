@@ -24,7 +24,7 @@ describe('createIndexSql', () => {
       ],
     )
     expect(createIndexSql(t)).toEqual([
-      'CREATE UNIQUE INDEX IF NOT EXISTS "widgets_name_key_uq" ON "widgets" ("name_key") WHERE "deleted_at" IS NULL',
+      'CREATE UNIQUE INDEX IF NOT EXISTS `widgets_name_key_uq` ON `widgets` (`name_key`) WHERE "deleted_at" IS NULL',
     ])
   })
 })

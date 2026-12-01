@@ -110,6 +110,7 @@ import { studyDaysMigration } from './186-study-days'
 import { examProfilesMigration } from './199-exam-profiles'
 import { examDatesMigration } from './200-exam-dates'
 import { academicCalendarsMigration } from './201-academic-calendars'
+import { savedSearchesMigration } from './229-saved-searches'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -248,6 +249,7 @@ export const MIGRATIONS: readonly Migration[] = [
   examProfilesMigration,
   examDatesMigration,
   academicCalendarsMigration,
+  savedSearchesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
