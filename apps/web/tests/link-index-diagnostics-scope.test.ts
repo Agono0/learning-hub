@@ -3,6 +3,10 @@
  * workspace the request names. A key pinned to another workspace is refused by `requireWorkspaceMember`
  * with `wrong_workspace`, and the test names that code so a refusal from some other check cannot
  * pass for it. The owner reading the same workspace is the positive control.
+ *
+ * `wrong_workspace` has two throw sites and this test reaches only the one inside
+ * `requireWorkspaceMember`. The other (`lib/auth.ts:148`) fires only when `requirePrincipal` is given
+ * `opts.workspaceId`, and `pageScope` passes no options, so it cannot fire on this route.
  */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'

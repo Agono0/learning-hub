@@ -27,6 +27,8 @@ vi.mock('@learning-hub/db', async (importOriginal) => {
 // so the real pageScope would answer 400 before any side effect and a deleted gate would look
 // harmless. This test is about the gate line, so pageScope is told which workspace the request
 // names; requirePrincipal, the capability check and the handler are the real ones.
+// Drop this mock when principalActive returns true for page workspaces: the api_key path passes
+// allowPage false today (packages/db/src/repos/owner-auth.ts:294, defined at :323).
 vi.mock('@/server/handlers/pages/_collab', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/server/handlers/pages/_collab')>()),
   pageScope: () => scope.workspaceId,
