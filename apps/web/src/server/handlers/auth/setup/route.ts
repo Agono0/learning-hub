@@ -8,7 +8,13 @@
  * (`adoptActorId`); nothing is adopted unless they say so.
  */
 import { z } from 'zod'
-import { getOwnerActorId, issuePairing, redeemPairing } from '@learning-hub/db'
+import {
+  PRE_AUTH_ACTOR_ID,
+  getOwnerActorId,
+  hasExistingData,
+  issuePairing,
+  redeemPairing,
+} from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { isInProcess } from '@/lib/in-process-mark'
 
@@ -18,7 +24,11 @@ const bodySchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   if (!isInProcess(req)) throw new ApiError(403, 'Not available here', undefined, 'in_process_only')
-  return Response.json({ ownerInitialized: getOwnerActorId() !== null })
+  return Response.json({
+    ownerInitialized: getOwnerActorId() !== null,
+    hasExistingData: hasExistingData(),
+    preAuthActorId: PRE_AUTH_ACTOR_ID,
+  })
 })
 
 export const POST = withRoute(async (req: Request) => {

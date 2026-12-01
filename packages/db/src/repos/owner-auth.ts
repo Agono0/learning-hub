@@ -328,3 +328,26 @@ function principalActive(
     .get()
   return m !== undefined && m.state === 'active' && m.removedAt === null
 }
+
+/** Tables whose rows mean "this install already holds the person's own data". */
+const CONTENT_TABLES = ['cards', 'decks', 'tasks', 'goals', 'journal_entries', 'page_workspaces']
+
+/**
+ * True when the database already holds content that was filed before sign-in existed. Used only
+ * to word the first-run screen ("keep my existing data"); it never decides anything by itself and
+ * never assigns an actor. Tables that do not exist are skipped.
+ */
+export function hasExistingData(opts: { db?: LearningHubDB } = {}): boolean {
+  const raw = (opts.db ?? getDb()).$client
+  for (const table of CONTENT_TABLES) {
+    try {
+      if (raw.prepare(`SELECT 1 FROM "${table}" LIMIT 1`).get()) return true
+    } catch {
+      // The table is not part of this schema version.
+    }
+  }
+  return false
+}
+
+/** The actor id the app filed every row under before sign-in existed. */
+export const PRE_AUTH_ACTOR_ID = 'local'
