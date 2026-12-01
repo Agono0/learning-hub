@@ -15,7 +15,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { toPlainText, textToRuns, type Block } from '@learning-hub/core/blocks/index'
+import { editRuns, toPlainText, textToRuns, type Block } from '@learning-hub/core/blocks/index'
 import { fetchPageBlocks, sendBlockOps, type BlockOp } from '@/lib/blocks-api'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -41,9 +41,10 @@ function withVisibleText(
   previousText: string,
 ): Block[] {
   return blocks.map((block) => {
-    if (block.id === id) return { ...block, text: textToRuns(text) }
+    // A row's own edit keeps its runs; the row above only changes when a merge joins into it.
+    if (block.id === id) return { ...block, text: editRuns(block.text ?? [], text) }
     if (previousId !== null && block.id === previousId) {
-      return { ...block, text: textToRuns(previousText) }
+      return { ...block, text: editRuns(block.text ?? [], previousText) }
     }
     return block
   })
@@ -346,7 +347,9 @@ export function BlockEditor({
                 if (!adopted) return
                 const next = event.currentTarget.value
                 if (next === adoptedText) return
-                void save([{ kind: 'update', id: adopted.id, text: textToRuns(next) }])
+                void save([
+                  { kind: 'update', id: adopted.id, text: editRuns(adopted.text ?? [], next) },
+                ])
               }}
             />
           </li>
@@ -364,7 +367,7 @@ export function BlockEditor({
                 <input
                   type="checkbox"
                   checked={checked}
-                  aria-label="Done"
+                  aria-label={t('blocks.editor.label')}
                   className="mt-2"
                   onChange={() => {
                     if (!block) return
@@ -390,7 +393,7 @@ export function BlockEditor({
                   if (block) refs.current[block.id] = el
                   else if (pendingRow) refs.current[pendingRow.key] = el
                 }}
-                aria-label={`${type} block`}
+                aria-label={t('blocks.editor.blockLabel', { type })}
                 rows={1}
                 defaultValue={block ? text : (pendingRow?.text ?? '')}
                 className={`min-w-0 flex-1 resize-none bg-transparent p-1 outline-none ${ROW_TEXT[type] ?? 'text-base'}`}
@@ -402,7 +405,10 @@ export function BlockEditor({
                   const next = event.currentTarget.value
                   // A split already sent the text before the caret; do not send it twice.
                   if (next === text || next === heldText.current[block.id]) return
-                  void save([{ kind: 'update', id: block.id, text: textToRuns(next) }])
+                  // The row's runs survive the edit; only the text that changed is new.
+                  void save([
+                    { kind: 'update', id: block.id, text: editRuns(block.text ?? [], next) },
+                  ])
                 }}
               />
             </li>

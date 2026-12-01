@@ -21,6 +21,7 @@ import {
   setChecklistPageItemChecked,
   toggleChecklistPageItem,
   updatePageBlock,
+  type PageBlockOp,
 } from '@learning-hub/db'
 import {
   BlockOpError,
@@ -300,8 +301,6 @@ const blockOpSchema = z.discriminatedUnion('kind', [
 
 const opsBody = z.object({ ops: z.array(blockOpSchema).min(1).max(200) }).strict()
 
-type BlockOpInput = z.infer<typeof blockOpSchema>
-
 /** PATCH: `{ ops: [...] }` applied in order, answering with the resulting tree. */
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
   const { id } = await ctx.params
@@ -314,7 +313,9 @@ export const PATCH = withRoute(async (req: Request, ctx: Context) => {
     try {
       // One call, one transaction: every op sees the tree the previous one left, and a refusal
       // anywhere leaves the page exactly as it was.
-      applyPageBlockOps(pageId, input.ops)
+      // The wire schema keeps runs loose so a client cannot smuggle a richer object through, and
+      // the repo takes the core run type; they agree on everything the schema lets past.
+      applyPageBlockOps(pageId, input.ops as unknown as PageBlockOp[])
       return Response.json({ blocks: readPageBlocks(pageId) })
     } catch (error) {
       blockError(error)

@@ -39,6 +39,7 @@ import {
   type Runs,
   textToRuns,
 } from '@learning-hub/core/blocks/index'
+import type { Page } from '@learning-hub/core/pages/index'
 import { getDb, type LearningHubDB } from '../index'
 import {
   workspaceBlocks,
@@ -47,6 +48,9 @@ import {
   workspacePageAliases,
 } from '../schema'
 import { withTransaction } from '../transaction'
+import { recordPageBodySnapshot, snapshotProps } from './page-history'
+import { rebuildWorkspacePageLinks } from './page-links'
+import { reindexPageTags } from './note-tag-index'
 
 /** Proposed limits from BLK-008. They are constants here, not measured values. */
 export const MAX_PAGE_BLOCKS = 20_000
@@ -252,6 +256,24 @@ function applyOp(
         .onConflictDoUpdate({ target: [workspaceBlocks.pageId, workspaceBlocks.id], set: row })
         .run()
     }
+    if (result.changed.length) {
+      // A block write is a body write, so the page takes the same three follow-ups a Markdown save
+      // takes (pages.ts updateStoredPage): one history snapshot, rebuilt workspace links and a
+      // reindexed tag table, all inside this transaction so a refusal anywhere leaves no trace.
+      const now = Date.now()
+      const previous = [...before.values()].map(serializeBlock)
+      const blocks = [...result.blocks.values()].map(serializeBlock)
+      recordPageBodySnapshot(handle, {
+        pageId,
+        previous,
+        previousProps: snapshotProps(page as unknown as Page),
+        blocks,
+        props: snapshotProps(page as unknown as Page),
+        now,
+      })
+      rebuildWorkspacePageLinks(handle, page.workspaceId)
+      reindexPageTags(handle, page.workspaceId, pageId)
+    }
     return result.changed
   }, db)
 }
@@ -306,7 +328,10 @@ function applyOneBlockOp(
         opts.now,
       )
     case 'move':
-      return moveBlock(defaultRegistry, blocks, op.id, op.parentId, op.index, opts.maxDepth)
+      return moveBlock(defaultRegistry, blocks, op.id, op.parentId, op.index, {
+        maxDepth: opts.maxDepth,
+        now: opts.now,
+      })
     case 'convert':
       return convertBlock(defaultRegistry, blocks, op.id, op.type, op.props, opts.now)
     case 'delete':
@@ -327,7 +352,7 @@ export function applyPageBlockOps(
   opts: { maxDepth?: number; now?: number; db?: LearningHubDB } = {},
 ): Block[] {
   return applyOp(pageId, opts.db, (blocks) => {
-    let current: BlockMap = blocks
+    let current: Map<string, Block> = new Map(blocks)
     const changed = new Map<string, Block>()
     for (const op of ops) {
       const result = applyOneBlockOp(current, op, pageId, opts)

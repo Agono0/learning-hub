@@ -260,3 +260,67 @@ it('leaves the tree untouched when one op in a batch is refused', async () => {
   // The insert that came first must not survive a refused op later in the same batch.
   expect(await tree(id, scope)).toEqual(before)
 })
+
+it('records one page-history snapshot per block batch (S1)', async () => {
+  const store = await import('@learning-hub/db')
+  const { scope, id, workspaceId } = await setup('Blocks history')
+  const before = store.listStoredPageHistory(id, workspaceId).versions
+  await H.blocks.PATCH(
+    req(`pages/${id}/blocks?${scope}`, 'PATCH', {
+      ops: [{ kind: 'insert', type: 'paragraph', text: [{ t: 'A new line' }] }],
+    }),
+    ctx(id),
+  )
+  const after = store.listStoredPageHistory(id, workspaceId).versions
+  // The block write is a body write, so it leaves exactly one more saved version behind (a first
+  // write also lays down the baseline row, so the total can grow by two).
+  const saves = (versions: { reason: string }[]) =>
+    versions.filter((v) => v.reason === 'save').length
+  expect(saves(after)).toBe(saves(before) + 1)
+  expect(after[0].reason).toBe('save')
+  // A refused batch leaves no version at all, because the snapshot is inside the same transaction.
+  await H.blocks.PATCH(
+    req(`pages/${id}/blocks?${scope}`, 'PATCH', {
+      ops: [
+        { kind: 'insert', type: 'paragraph', text: [{ t: 'ghost' }] },
+        { kind: 'convert', id: '01JABCDEFGHJKMNPQRSTVWXYZ0', type: 'heading' },
+      ],
+    }),
+    ctx(id),
+  )
+  expect(store.listStoredPageHistory(id, workspaceId).versions.length).toBe(after.length)
+})
+
+it('creates a page from an unresolved link and links the mention in one go (S2)', async () => {
+  const { scope, id } = await setup('Blocks from link')
+  const before = await tree(id, scope)
+  const body = before[0].id
+  const fromLink = { blockId: body, index: 0, match: 'Body' }
+
+  const created = await H.pages.POST(req(`pages?${scope}`, 'POST', { title: 'Body', fromLink }))
+  expect(created.status).toBe(201)
+  const answer = await created.json()
+  expect(answer.page.title).toBe('Body')
+  expect(answer.linked.sourcePageId).toBe(id)
+  // The mention became a link to the page that was just made, in the same transaction.
+  const after = await tree(id, scope)
+  // A link run carries the page reference; the text itself is the link marker.
+  expect(after[0].text).toEqual([{ t: '\ufffc', ref: { kind: 'page', title: 'Body' } }])
+
+  // The title is taken now, so a second attempt is refused and changes nothing.
+  const again = await H.pages.POST(req(`pages?${scope}`, 'POST', { title: 'Body', fromLink }))
+  expect(again.status).toBe(400)
+  expect((await again.json()).detail.code).toBe('already_exists')
+
+  // A mention whose block no longer exists is refused too, and leaves no page behind.
+  const stale = await H.pages.POST(
+    req(`pages?${scope}`, 'POST', {
+      title: 'Ghost page',
+      fromLink: { blockId: '01JABCDEFGHJKMNPQRSTVWXYZ0', index: 0, match: 'Ghost' },
+    }),
+  )
+  expect(stale.status).toBe(400)
+  expect((await stale.json()).detail.code).toBe('stale_mention')
+  const pages = await (await H.pages.GET(req(`pages?${scope}`))).json()
+  expect(pages.pages.map((p: { title: string }) => p.title).sort()).toEqual(['Body', 'P'])
+})

@@ -4,6 +4,8 @@
  * catalog. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  'blocks.editor.label': 'Done',
+  'blocks.editor.blockLabel': '{type} block',
   'editor.notes.title': 'Notes',
   'editor.notes.subtitle': 'Markdown notes with supertags, Cornell layouts, and backlinks.',
   'editor.notes.new': 'New note',
@@ -231,6 +233,8 @@ export const ar: Record<string, string> = {
   'blocks.saving': 'جارٍ الحفظ…',
   'database.workspace.invalidView': 'عرض غير صالح',
   'database.grid.addRow': 'إضافة صف',
+  'blocks.editor.label': 'تم',
+  'blocks.editor.blockLabel': 'كتلة {type}',
   'database.grid.copyLink': 'نسخ رابط الصف',
   'database.grid.linkCopied': 'تم نسخ الرابط.',
   'database.grid.copyFailed': 'تعذر النسخ. الرابط هو:',
