@@ -7,7 +7,12 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { checkBudgets, formatReport, readBudgets, readMeasurements } from './check-perf-budgets.mjs'
-import { measureBuild, routeBytes } from './measure-web-perf.mjs'
+import {
+  entryFilesFromClientManifest,
+  measureBuild,
+  routeBytes,
+  routeFromDir,
+} from './measure-web-perf.mjs'
 
 const budgets = {
   version: 1,
@@ -110,7 +115,40 @@ describe('measureBuild', () => {
   })
 
   it('refuses a directory that was never built', () => {
+    assert.throws(() => measureBuild(join(tmpdir(), 'no-such-next-dir-xyz')), /No build in/)
+  })
+
+  it('reads the client reference manifests the current Next.js writes', () => {
     const root = mkdtempSync(join(tmpdir(), 'next-'))
-    assert.throws(() => measureBuild(root), /No app-build-manifest.json/)
+    mkdirSync(join(root, 'static/chunks'), { recursive: true })
+    mkdirSync(join(root, 'server/app/(main)/today'), { recursive: true })
+    writeFileSync(join(root, 'static/chunks/a.js'), 'x'.repeat(2048))
+    writeFileSync(join(root, 'static/chunks/b.js'), 'x'.repeat(1024))
+    writeFileSync(
+      join(root, 'server/app/(main)/today/page_client-reference-manifest.js'),
+      'globalThis.__RSC_MANIFEST = {"x":1,"entryJSFiles":{"app/layout":["static/chunks/a.js"],"app/today/page":["static/chunks/a.js","static/chunks/b.js"]},"y":2}',
+    )
+    const measured = measureBuild(root)
+    assert.equal(measured.source, 'page_client-reference-manifest.js')
+    assert.equal(measured.routes['/today'].routeJsKb, 3)
+    assert.equal(measured.routes['/today'].files, 2)
+  })
+
+  it('says every screen is unmeasured when no manifest lists any route', () => {
+    const root = mkdtempSync(join(tmpdir(), 'next-'))
+    mkdirSync(join(root, 'server/app'), { recursive: true })
+    const measured = measureBuild(root)
+    assert.deepEqual(measured.routes, {})
+    assert.match(measured.note, /unmeasured/)
+    assert.deepEqual(checkBudgets(budgets, measured).unmeasured, ['today', 'decks'])
+  })
+
+  it('maps directories to routes without route groups and parses entry files', () => {
+    assert.equal(routeFromDir('(main)/decks/[id]'), '/decks/[id]')
+    assert.equal(routeFromDir('.'), '/')
+    assert.deepEqual(entryFilesFromClientManifest('no manifest here'), [])
+    assert.deepEqual(entryFilesFromClientManifest('{"entryJSFiles":{"a":["x.js","x.css"]}}'), [
+      'x.js',
+    ])
   })
 })
