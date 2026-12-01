@@ -5,9 +5,9 @@
  * count does not change (rule 7).
  */
 import { z } from 'zod'
-import { transferOwnership } from '@learning-hub/db'
-import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { memberActorId, transferOwnership } from '@learning-hub/db'
+import { ApiError, readJson, withRoute } from '@/lib/api'
+import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -17,7 +17,18 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
+  assertMemberClaim(principal, body.workspaceId, body.actorId)
+  // A workspace must never end up with an owner row no session can assume: the target needs a
+  // linked row first (invite acceptance and domain join are where that link will come from).
+  if (memberActorId(body.workspaceId, body.newOwnerId) === null) {
+    throw new ApiError(
+      400,
+      'The new owner must be linked to an account first',
+      undefined,
+      'new_owner_unlinked',
+    )
+  }
   return Response.json(transferOwnership(body))
 })

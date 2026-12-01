@@ -9,6 +9,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerInit } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-world-refund-test-')), 'refund.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -48,11 +49,14 @@ type FocusBody = {
 
 async function post(path: string, body: unknown, handler: (req: Request) => Promise<Response>) {
   const res = await handler(
-    new Request(`http://localhost${path}`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-    }),
+    new Request(
+      `http://localhost${path}`,
+      ownerInit({
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      }),
+    ),
   )
   return { status: res.status, body: (await res.json()) as never }
 }
