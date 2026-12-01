@@ -303,7 +303,7 @@ export function BlockEditor({
   return (
     <section aria-label={t('blocks.section')} aria-busy={busy} className="min-w-0 space-y-1">
       {error !== null && (
-        <p role="alert" className="rounded border border-rose-300 p-2 text-sm">
+        <p role="alert" className="rounded border border-red-300 p-2 text-sm">
           {error}
         </p>
       )}
