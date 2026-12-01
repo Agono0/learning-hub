@@ -156,3 +156,34 @@ describe('a learner id in a course read is a claim too', () => {
     expect(refusalCode(await res.json())).toBe('actor_mismatch')
   })
 })
+
+describe('a signed-in caller without course staff is refused, not told to sign in', () => {
+  it('refuses a scoped key on the moderation read with 403 authority_unavailable', async () => {
+    const db = await import('@learning-hub/db')
+    // A key is pinned to a workspace, so the fixture needs one the owner holds a seat in.
+    const workspace = db.createWorkspace({
+      name: 'Matrix',
+      creatorId: owner.actorId,
+      creatorEmail: 'owner@example.test',
+      creatorLanguage: 'en',
+    })
+    const key = db.apiKeysRepo.createApiKey({
+      workspaceId: workspace.workspaceId,
+      principalId: owner.actorId,
+      label: 'reader',
+      scopes: ['page:read'],
+    })
+    const moderation = await import('../src/server/handlers/curriculum/moderation/route')
+    const res = await moderation.GET(
+      new Request('http://localhost:3000/api/x?assignmentId=1', {
+        headers: {
+          host: 'localhost:3000',
+          authorization: `Bearer ${key.value}`,
+          'sec-fetch-site': 'same-origin',
+        },
+      }),
+    )
+    expect(res.status).toBe(403)
+    expect(refusalCode(await res.json())).toBe('authority_unavailable')
+  })
+})
