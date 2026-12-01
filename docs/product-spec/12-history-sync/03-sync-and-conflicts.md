@@ -99,7 +99,7 @@ Baseline read at commit 37105ab: `packages/db/src/sync.ts` (`mergeBackup`, `comp
   - [ ] Status is absent from synced tables, checked by the device-local list.
 - **Test plan:** unit tests for the status machine; integration test with a failing provider; table-list assertion.
 - **Sources:** repo `executeCloudSync` result shape (`ok`, `pulled`, `pushed`, `revision`, `syncedAt`).
-- **Baseline:** [~] `executeCloudSync` returns a result object and `GET /api/sync` returns config and devices. No status table, no chip.
+- **Baseline:** [~] The status record and the surface exist. `packages/db/src/sync-status.ts` has `recordSyncAttempt` (:163), `recordSyncSuccess` (:175), `recordSyncFailure` (:212) and `getSyncStatus` (:270) returning a `SyncStatusView`, with `PushStats`, `SyncErrorEntry`, `SYNC_ERROR_KEEP = 20`, `SYNC_ERROR_MESSAGE_MAX = 300` and `classifySyncError` (:37); `apps/web/src/components/pages/SyncStatusBar.tsx` is the chip and `SyncDiagnosticsPanel.tsx` the detail block. [ ] Not audited in this pass: the six-state machine with severity precedence (rule 3) and progress by table count (rule 7), so neither is claimed.
 - **Arabic and RTL:** Error messages are translated where we own them and shown as returned where the provider owns them. Times use locale format.
 
 ### HIS-034 Offline queue and replay
@@ -123,7 +123,7 @@ Baseline read at commit 37105ab: `packages/db/src/sync.ts` (`mergeBackup`, `comp
   - [ ] The warning appears above the threshold.
 - **Test plan:** integration tests with a fake provider that fails and recovers; concurrency test for the pull window.
 - **Sources:** repo `cloud-sync.ts` pull and push flow.
-- **Baseline:** [~] Local-first writes exist. No pending count, no pull-window handling, no warning.
+- **Baseline:** [~] The pending count exists and is computed, not stored: `computePendingChanges` (`packages/db/src/sync-status.ts:307`) derives it from local modification timestamps against the last synced revision and returns null when the device has never synced, which is rule 2's requirement. [ ] Missing: the pull-window re-merge (rule 4), the warning above a row threshold (rule 5), and push backoff (rule 6).
 - **Arabic and RTL:** The warning is translated.
 
 ### HIS-035 Clock skew and ordering
@@ -199,7 +199,7 @@ Baseline read at commit 37105ab: `packages/db/src/sync.ts` (`mergeBackup`, `comp
   - [ ] `corrupt_remote` requires a backup before upload.
 - **Test plan:** completeness unit test; provider stubs per code; manual passphrase test.
 - **Sources:** repo `cloud-sync.ts` error paths.
-- **Baseline:** [ ] No error taxonomy. Errors surface as thrown messages.
+- **Baseline:** [~] A taxonomy exists: `classifySyncError` (`packages/db/src/sync-status.ts:37`) maps a failure message to a class, `recordSyncFailure` stores it as a `SyncErrorEntry` keeping the last 20 with times and a 300 character message cap. [ ] Missing: the recovery actions and states the entry lists beyond classification.
 - **Arabic and RTL:** Sentences are translated; codes stay English.
 
 ### HIS-038 Selective sync scope
@@ -274,7 +274,7 @@ Baseline read at commit 37105ab: `packages/db/src/sync.ts` (`mergeBackup`, `comp
   - [ ] Open conflicts never block other merges.
 - **Test plan:** two-device merge tests per type; search exclusion test; UI compare test.
 - **Sources:** `../research/gap2a-notion-airtable-recovery-conflict-offline.md` (conflict handling described, dated).
-- **Baseline:** [ ] No conflict surface. `mergeBackup` keeps the winner and discards the loser.
+- **Baseline:** [~] The loser is no longer discarded silently. Every last-write-wins decision where two devices held different content writes a `sync_merge_conflicts` row (`packages/db/src/schema.ts:4941`) through `recordMergeConflicts` (`packages/db/src/sync-report.ts:150`), and the merge itself is recorded as a report (`recordMergeReport`, `:78`). The row is metadata only: the table, which side won, the differing column names and both timestamps, never values. [ ] Missing: showing the conflict to the user with both values and a choice, and conflict copies.
 - **Arabic and RTL:** The compare view shows each version in its own direction and mirrors panes under RTL.
 
 ### HIS-041 Cards and review history merge by union
@@ -447,7 +447,7 @@ Baseline read at commit 37105ab: `packages/db/src/sync.ts` (`mergeBackup`, `comp
   - [ ] The log is absent from the synced table set.
 - **Test plan:** merge tests asserting log rows; restore test; table-set assertion.
 - **Sources:** none external.
-- **Baseline:** [ ] No conflict log.
+- **Baseline:** [~] A log exists, narrower than this entry: `sync_merge_conflicts` (`packages/db/src/schema.ts:4941`) stores table, winner, the differing column names and both timestamps, is device-local (in `SKIP_TABLES`), and is pruned to the newest 500 (`MERGE_CONFLICT_KEEP` in `packages/db/src/sync-report.ts:148`); `listMergeConflicts` (`:184`) reads it. [ ] Missing against the rules: both values (rule 1, deliberately not stored), the record key and field per row, filters and 50-row paging (rule 3), the 30-day purge (rule 4), restoring a loser (rule 5), and the log route.
 - **Arabic and RTL:** Values render with `dir="auto"` per field.
 
 ### HIS-048 Device revocation and key rotation
@@ -496,5 +496,5 @@ Baseline read at commit 37105ab: `packages/db/src/sync.ts` (`mergeBackup`, `comp
   - [ ] The panel is absent from normal navigation.
 - **Test plan:** shape test; controlled merge test; navigation grep test.
 - **Sources:** none external.
-- **Baseline:** [ ] No diagnostics report.
+- **Baseline:** [~] The report exists. `getSyncDiagnostics` (`packages/db/src/sync-status.ts:356`) returns `SyncDiagnostics`: generated time, provider, encryption state, key version, revision, last sync time, the status view, computed pending changes, the last push with payload size and per-table counts, the last merge report, and totals of reports, failures and conflicts. Its own comment names HIS-049 and states that a shape test pins the keys, which is rule 3. It is served from `apps/web/src/server/handlers/sync/route.ts` and shown by `SyncDiagnosticsPanel.tsx`, which has copy and download actions (rule 4). [ ] Missing: rows received, tombstones applied and duration per table (rule 1), and the developer-options placement (rule 6) was not audited.
 - **Arabic and RTL:** Developer text stays English.
