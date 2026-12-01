@@ -27,7 +27,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] An EmptyState on an editable screen has an action.
 - **Test plan:** Tests (new, `apps/web/tests/feedback.test.tsx`; none exists by file name): `callout_danger_role_alert`, `callout_success_role_status`, `callout_title_optional`, `skeleton_aria_hidden`, `skeleton_screen_has_loading_status`, `skeleton_no_pulse_reduced_motion` (computed style under the media query), `emptystate_action_rendered`, `emptystate_no_icon_ok`, `emptystate_body_max_width`.
 - **Sources:** `apps/web/src/ui/Feedback.tsx` (read).
-- **Baseline:** `[x]` the three blocks exist (verified); the loading text rule, reduced motion check and a test file are `[ ]`.
+- **Baseline:** `[x]` the three blocks exist (verified); the loading text rule and a test file for these blocks are `[ ]`. The reduced motion check is answered by `apps/web/app/globals.css`, whose `prefers-reduced-motion: reduce` block sets `animation-duration` and `transition-duration` to 0.01 ms for every element, so the Skeleton pulse and every bar transition already stop; a per-component guard would duplicate it.
 - **Arabic and RTL:** Blocks use logical padding and center text, so they mirror correctly.
 
 ### FBK-002 Badge tones and dot
@@ -55,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A status is understandable in grayscale.
 - **Test plan:** Tests (new): `seven_tones_render`, `default_tone_neutral`, `violet_equals_accent_classes`, `dot_is_6px`, `pulse_class_only_when_set`, `pulse_off_reduced_motion`, `testid_passthrough`, `icon_only_requires_name` (lint style check), `grayscale_snapshot_readable`.
 - **Sources:** `apps/web/src/ui/Feedback.tsx` (read).
-- **Baseline:** `[x]` the Badge with 7 tones, dot and pulse exists (verified); the alias note, pulse limit and contrast check are `[ ]`.
+- **Baseline:** `[x]` the Badge with 7 tones, dot and pulse exists (verified); the alias note, the one-pulse-per-screen limit and the contrast check are `[ ]`. The pulse under reduced motion is covered by the global `prefers-reduced-motion` rule in `apps/web/app/globals.css`, not by the Badge.
 - **Arabic and RTL:** The dot sits on the start side of the text in both directions (gap, not margin).
 
 ### FBK-003 StatCard
@@ -64,12 +64,12 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **What it does:** The metric tile used on dashboards: label, value, trend, progress and hint.
 - **Rules and edge cases:**
   1. Verified props: `label`, `value`, optional `icon`, `trend {value, direction 'up'|'down'|'neutral', label}`, `badge`, `progress {value, max (default 1), label}`, `hint`, `variant 'glass'|'elevated'|'standard'` (default glass), `accent` indigo, emerald, amber, rose or neutral (default indigo), `onClick`.
-  2. Verified: the progress percentage is `round(value / max * 100)` clamped to 0 to 100; with `max` 0 the division gives Infinity and the clamp shows 100, a wrong bar (gap: guard max under 1 and show 0).
-  3. Verified: the bar is a plain div with no `role='progressbar'`, no `aria-valuenow` and no name; the percentage text shows only when a progress label is given. Fix (proposal): add `role='progressbar'` with `aria-valuemin` 0, `aria-valuemax` 100, `aria-valuenow` and `aria-label` from the label.
+  2. Verified (before this slice): the percentage was `round(value / max * 100)` clamped to 0 to 100; with `max` 0 the division gave Infinity and the clamp showed 100, a wrong bar. Built: `progressPercent(value, max)` returns 0 when the max is 0, negative, infinite or not a number, treats a non-finite value as 0, and keeps the 0 to 100 clamp; a missing max still means 1, so a fraction is read as a fraction.
+  3. Verified (before this slice): the bar was a plain div with no `role='progressbar'`, no `aria-valuenow` and no name; the percentage text shows only when a progress label is given. Built: the track carries `role='progressbar'`, `aria-valuemin` 0, `aria-valuemax` 100, `aria-valuenow`, `aria-valuetext` as the percent, and an `aria-label` taken from the progress label, then a string tile label, then 'Progress'.
   4. Verified: a tile with `onClick` renders as a real button (type button) with a hover lift of 2 px; without it a div. Rule: the lift is removed under reduced motion; the focus ring must show.
-  5. Verified gap: the trend color treats 'up' as good (green) and 'down' as bad (red) with no way to say a falling number is good (overdue count). Fix (proposal): a `goodDirection` prop defaulting to 'up'.
+  5. Verified gap (before this slice): the trend color treated 'up' as good (green) and 'down' as bad (red) with no way to say a falling number is good (overdue count). Built: `trend.goodDirection` defaults to 'up' and decides the tint, so a falling overdue count shows green and a rise shows red when falling is the win. The arrow still shows the direction of change, and an `sr-only` phrase ('moving the right way', 'moving the wrong way', 'no change') states what the tint means, so the meaning is not carried by color alone.
   6. Verified gap: when both `badge` and `trend` are given they sit in the same row and can crowd a narrow tile; rule: show at most one of them under 160 px width.
-  7. Verified: value text is 24 px bold with tabular numbers; `text-left` and the trend label margin `ml-0.5` are physical, so in Arabic the card text aligns left and the gap sits on the wrong side. Use `text-start` and `ms-0.5` (proposal).
+  7. Verified (before this slice): value text is 24 px bold with tabular numbers; `text-left` and the trend label margin `ml-0.5` were physical, so in Arabic the card text aligned left and the gap sat on the wrong side. Built: `text-start` and `ms-0.5`.
   8. Rule: the bar width change animates 500 ms; under reduced motion it jumps.
 - **Data:** Props as listed; no stored data.
 - **API and events:** No API.
@@ -77,13 +77,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Repo placement:** apps/web/src/ui/StatCard.tsx (exists)
 - **Dependencies:** FBK-001, FBK-002
 - **Acceptance:**
-  - [ ] Value 3 of max 4 shows 75 percent.
-  - [ ] Max 0 shows 0 percent, not 100.
-  - [ ] The bar exposes progressbar semantics with a value.
-  - [ ] A falling overdue count can show green.
-  - [ ] Arabic alignment starts on the right.
+  - [x] Value 3 of max 4 shows 75 percent.
+  - [x] Max 0 shows 0 percent, not 100.
+  - [x] The bar exposes progressbar semantics with a value.
+  - [x] A falling overdue count can show green.
+  - [x] Arabic alignment starts on the right.
   - [ ] Under 160 px only one of badge and trend shows.
-- **Test plan:** Tests (new, `apps/web/tests/stat-card.test.tsx`; none exists by file name): `progress_3_of_4_is_75`, `progress_max_0_shows_0`, `progress_over_max_clamped_100`, `progress_negative_clamped_0`, `progressbar_role_and_valuenow`, `onclick_renders_button_type_button`, `no_onclick_renders_div`, `trend_down_good_direction_green`, `trend_neutral_minus_icon`, `badge_and_trend_narrow_one_only`, `rtl_uses_start_alignment`.
+- **Test plan:** Tests (built, `apps/web/tests/stat-card.test.ts`, 17): `progress_3_of_4_is_75`, `progress_max_0_shows_0`, `progress_over_max_clamped_100`, `progress_negative_clamped_0`, `progress_non_finite_guarded`, `progressbar_role_and_valuenow`, `progressbar_name_from_label_then_tile`, `no_bar_without_progress`, `trend_up_good_by_default`, `trend_down_good_direction_green`, `trend_rise_red_when_falling_is_good`, `trend_meaning_in_text`, `trend_neutral_no_change`, `rtl_uses_start_alignment`, `trend_label_uses_ms`, `onclick_renders_button_type_button`, `no_onclick_renders_div`. Still open: `badge_and_trend_narrow_one_only`.
 - **Sources:** `apps/web/src/ui/StatCard.tsx` (read) and `apps/web/src/ui/Feedback.tsx` (read).
-- **Baseline:** `[x]` the tile, 3 variants, 5 accents, trend, progress and button semantics exist (verified); the zero max guard, progressbar role, good direction and logical alignment are `[ ]`; no test file for it was found by name.
+- **Baseline:** `[x]` the tile, 3 variants, 5 accents, trend, progress and button semantics exist (verified), and the zero max guard, the progressbar role, the good direction and the logical alignment are built (verified by running `apps/web/tests/stat-card.test.ts`, 17 cases). Still `[ ]`: the narrow-tile rule that shows at most one of badge and trend under 160 px, which needs a container query and has no call site that narrow today.
 - **Arabic and RTL:** Digits follow the chosen set (tabular numbers keep widths); the tile mirrors with logical alignment.
