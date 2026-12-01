@@ -120,6 +120,7 @@ export const CEREvaluationSchema = z.object({
   eqi: z.number().min(0).max(100), // Evidence Quality Index
   rdi: z.number().min(0).max(100), // Reasoning Depth Index
   tapLevel: TAPLevelEnum, // 1 to 5
+  evidenceSideFit: z.number().min(0).max(100), // share of genuine picks linked to the chosen claim
   ers: z.number().min(0).max(100), // Epistemic Rigor Score
   masteryBand: z.enum([
     'naive_assertion',
@@ -203,6 +204,7 @@ export function evaluateCERArgument(
   )
 
   let genuineEvidenceCount = 0
+  let genuineOnSideCount = 0
   let pseudoEvidenceCount = 0
   let totalReliability = 0
 
@@ -210,35 +212,68 @@ export function evaluateCERArgument(
     if (ev.isGenuine) {
       genuineEvidenceCount++
       totalReliability += ev.reliabilityScore
+      // DIA-903: a genuine item supports the learner's claim only when the item
+      // is linked to it. Citing the opponent's strongest data is not support.
+      if (ev.supportsClaimId === submission.selectedClaimId) genuineOnSideCount++
     } else {
       pseudoEvidenceCount++
     }
   }
 
-  const _evidenceSynthesisWordCount = submission.userEvidenceSynthesis
-    .split(/\s+/)
-    .filter(Boolean).length
+  // DIA-902: the synthesis is a scored part of the argument, not a free-text box
+  // beside it. It earns up to 15 points once it reaches 30 words, so two
+  // submissions that differ only in the synthesis no longer score the same.
+  const synthesisWordCount = submission.userEvidenceSynthesis.split(/\s+/).filter(Boolean).length
+  const synthesisBonus = Math.min(15, Math.round(synthesisWordCount * 0.5))
+
   const avgReliability =
     selectedEvidence.length > 0 ? totalReliability / selectedEvidence.length : 0
 
-  // EQI penalty for pseudo-evidence, bonus for genuine empirical evidence
+  // EQI penalty for pseudo-evidence, bonus for genuine on-side evidence and for
+  // a synthesis that says what the data show.
   const eqi = Math.max(
     0,
     Math.min(
       100,
       Math.round(
-        avgReliability * 0.7 + Math.min(genuineEvidenceCount * 15, 30) - pseudoEvidenceCount * 45,
+        avgReliability * 0.7 +
+          Math.min(genuineOnSideCount * 15, 30) -
+          pseudoEvidenceCount * 45 +
+          synthesisBonus,
       ),
     ),
   )
+
+  const evidenceSideFit =
+    genuineEvidenceCount > 0 ? Math.round((genuineOnSideCount / genuineEvidenceCount) * 100) : 0
 
   if (pseudoEvidenceCount > 0) {
     vulnerabilities.push(
       'Argument incorporates pseudo-evidence or anecdotal assertions lacking methodological rigor.',
     )
-  } else if (genuineEvidenceCount >= 2) {
+  } else if (genuineOnSideCount >= 2) {
     epistemicStrengths.push(
-      `Robust evidence triangulation: supported by ${genuineEvidenceCount} genuine empirical/experimental sources.`,
+      `Robust evidence triangulation: supported by ${genuineOnSideCount} genuine empirical/experimental sources.`,
+    )
+  }
+
+  if (genuineEvidenceCount > 0 && genuineOnSideCount === 0) {
+    vulnerabilities.push(
+      'Every genuine item you cited supports the opposing claim, so the evidence does not support the position you argue.',
+    )
+  } else if (genuineEvidenceCount > genuineOnSideCount) {
+    vulnerabilities.push(
+      `${genuineEvidenceCount - genuineOnSideCount} of the genuine items you cited support the opposing claim.`,
+    )
+  }
+
+  if (synthesisWordCount >= 20) {
+    epistemicStrengths.push(
+      `Evidence synthesis explains what the cited data show in ${synthesisWordCount} words.`,
+    )
+  } else if (synthesisWordCount < 10) {
+    vulnerabilities.push(
+      'Evidence synthesis is too thin to say what the cited data show or why they matter.',
     )
   }
 
@@ -317,26 +352,30 @@ export function evaluateCERArgument(
   )
 
   // 6. Erduran, Osborne & Simon (2004) TAP 5-Level Rubric
-  // Level 1: Claim vs Counter-claim without data/warrant
-  // Level 2: Claim + Data/Warrant, no rebuttal
+  // Level 1: Claim vs Counter-claim without data
+  // Level 2: Claim + Data, with or without a warrant, no developed rebuttal
   // Level 3: Claim + Data + Warrant + Weak/undeveloped rebuttal
   // Level 4: Claim + Data + Warrant + Clear, reasoned rebuttal
   // Level 5: Extended argument with multi-rebuttal synthesis
+  //
+  // DIA-914: the ladder is monotonic in the evidence. A rebuttal without a
+  // warrant used to fall through every branch and score level 1, which made an
+  // argument score lower than the same argument without its rebuttal. Evidence
+  // is now the floor at level 2, and only a developed rebuttal with a warrant
+  // reaches 3 or above.
   let tapLevel: TAPLevel = 1
-  if (genuineEvidenceCount > 0 && selectedPrinciples.length === 0 && !hasRebuttal) {
+  if (genuineEvidenceCount === 0) {
+    tapLevel = 1
+  } else if (!hasRebuttal || selectedPrinciples.length === 0) {
     tapLevel = 2
-  } else if (genuineEvidenceCount > 0 && selectedPrinciples.length > 0 && !hasRebuttal) {
-    tapLevel = 2 // Data + Warrant, still no rebuttal
-  } else if (genuineEvidenceCount > 0 && selectedPrinciples.length > 0 && hasRebuttal) {
-    if (
-      submission.userRebuttalStatement &&
-      submission.userRebuttalStatement.length > 80 &&
-      causalMarkerCount >= 2
-    ) {
-      tapLevel = genuineEvidenceCount >= 3 ? 5 : 4
-    } else {
-      tapLevel = 3
-    }
+  } else if (
+    submission.userRebuttalStatement &&
+    submission.userRebuttalStatement.length > 80 &&
+    causalMarkerCount >= 2
+  ) {
+    tapLevel = genuineEvidenceCount >= 3 ? 5 : 4
+  } else {
+    tapLevel = 3
   }
 
   // 7. Composite Epistemic Rigor Score (ERS)
@@ -373,6 +412,7 @@ export function evaluateCERArgument(
     eqi,
     rdi,
     tapLevel,
+    evidenceSideFit,
     ers,
     masteryBand,
     feedback,

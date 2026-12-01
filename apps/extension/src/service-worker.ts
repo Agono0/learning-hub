@@ -13,7 +13,13 @@ import {
   sendToFirst,
 } from './capture'
 import { buildFrictionReport, decideFriction } from './friction'
-import { DEFAULT_PORT, STATE_KEYS, parseStoredState, type ExtensionState } from './state'
+import {
+  DEFAULT_PORT,
+  STATE_KEYS,
+  appOriginOf,
+  parseStoredState,
+  type ExtensionState,
+} from './state'
 import { runSync } from './sync'
 
 const ALARM_NAME = 'lh-focus-poll'
@@ -110,7 +116,7 @@ chrome.runtime.onStartup.addListener(() => {
 
 chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
   const state = await getState()
-  const bases = captureEndpoints(state.loopbackPort || DEFAULT_PORT)
+  const bases = captureEndpoints(state.loopbackPort || DEFAULT_PORT, appOriginOf(state))
 
   if (info.menuItemId === 'lh-save-reader') {
     // A link click saves the link target, so only use the tab title for the page itself.
@@ -129,6 +135,15 @@ chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
   }
 })
 
+// Saving the pairing token, port or app address in the popup syncs right away instead of
+// waiting for the next half-minute poll.
+chrome.storage.onChanged?.addListener((changes, area) => {
+  if (area !== 'local') return
+  if ('pairingToken' in changes || 'loopbackPort' in changes || 'appOrigin' in changes) {
+    void syncLockStatus()
+  }
+})
+
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === ALARM_NAME) {
     void syncLockStatus()
@@ -140,11 +155,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, _tab) => {
   if (!changeInfo.url) return
   const url = changeInfo.url.toLowerCase()
 
-  if (
-    url.startsWith('chrome://extensions') ||
-    url.startsWith('edge://extensions') ||
-    url.includes('chrome://settings')
-  ) {
+  if (/^(chrome|edge|brave):\/\/(extensions|settings)/.test(url)) {
     const state = await getState()
     const now = Date.now()
     const isLocked =
@@ -153,7 +164,9 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, _tab) => {
       new Date(state.lastKnownLock.endsAt).getTime() > now
 
     if (isLocked) {
-      chrome.tabs.update(tabId, { url: chrome.runtime.getURL('blocked.html?reason=settings') })
+      void chrome.tabs
+        .update(tabId, { url: chrome.runtime.getURL('blocked.html?reason=settings') })
+        .catch(() => {})
     }
   }
 })
@@ -169,7 +182,11 @@ chrome.webNavigation?.onBeforeNavigate?.addListener((details) => {
       const decision = decideFriction(state.lastKnownLock, details.url, Date.now(), details.frameId)
       if (!decision.record || !decision.payload) return
       const req = buildFrictionReport({ ...decision, record: true, payload: decision.payload })
-      await sendToFirst(fetch, captureEndpoints(state.loopbackPort || DEFAULT_PORT), req)
+      await sendToFirst(
+        fetch,
+        captureEndpoints(state.loopbackPort || DEFAULT_PORT, appOriginOf(state)),
+        req,
+      )
     } catch {
       // Telemetry must never surface as an extension error.
     }

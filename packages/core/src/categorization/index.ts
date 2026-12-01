@@ -31,6 +31,7 @@ export * from './covis-dual-system'
 export * from './gcm-attention'
 export * from './prototype-distance'
 export * from './categorization-fsrs'
+export * from './studio-diagnostics'
 
 // Re-export canonical prototype-exemplar engine and study-plan for complete backwards-compat
 export * from '../prototype-exemplar/index'
