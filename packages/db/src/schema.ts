@@ -7373,9 +7373,10 @@ export const publishedPages = table(
   {
     pageId: text('page_id').primaryKey(),
     workspaceId: text('workspace_id').notNull(),
-    /** The address, kept so its owner can copy it again. Never used to look a page up. */
-    token: text('token').notNull(),
-    /** sha256 of the address: the only column the public route searches. */
+    /**
+     * sha256 of the address. The address itself is never stored: it is shown once when it is made,
+     * and an owner who loses it regenerates rather than recovering it.
+     */
     tokenHash: text('token_hash').notNull(),
     includeChildren: integer('include_children', { mode: 'boolean' }).notNull().default(false),
     searchIndex: integer('search_index', { mode: 'boolean' }).notNull().default(false),

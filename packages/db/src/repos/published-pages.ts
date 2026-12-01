@@ -17,7 +17,8 @@ function toRecord(row: Row): PublishedPageRecord {
   return {
     pageId: row.pageId,
     workspaceId: row.workspaceId,
-    token: row.token,
+    // The address is not stored, so a row read back cannot produce it.
+    token: null,
     includeChildren: row.includeChildren,
     searchIndex: row.searchIndex,
     visibleProperties: Array.isArray(row.visibleProperties) ? row.visibleProperties : [],
@@ -106,11 +107,30 @@ export function savePublishedPage(
   record: PublishedPageRecord,
   db: LearningHubDB = getDb(),
 ): PublishedPageRecord {
+  if (!record.token) {
+    // A row read back has no address, so this is a change to an existing row: the stored hash stays
+    // as it is, because the address it belongs to has not changed.
+    db.update(publishedPages)
+      .set({
+        includeChildren: record.includeChildren,
+        searchIndex: record.searchIndex,
+        visibleProperties: [...record.visibleProperties],
+        parentPublication: record.parentPublication,
+        updatedAt: record.updatedAt,
+        expiresAt: record.expiresAt,
+        revokedAt: record.revokedAt,
+        revokedBy: record.revokedBy,
+        revokedReason: record.revokedReason,
+        reminderSentAt: record.reminderSentAt,
+      })
+      .where(eq(publishedPages.pageId, record.pageId))
+      .run()
+    return record
+  }
   db.insert(publishedPages)
     .values({
       pageId: record.pageId,
       workspaceId: record.workspaceId,
-      token: record.token,
       tokenHash: publishTokenHash(record.token),
       includeChildren: record.includeChildren,
       searchIndex: record.searchIndex,
@@ -128,7 +148,6 @@ export function savePublishedPage(
     .onConflictDoUpdate({
       target: publishedPages.pageId,
       set: {
-        token: record.token,
         tokenHash: publishTokenHash(record.token),
         includeChildren: record.includeChildren,
         searchIndex: record.searchIndex,

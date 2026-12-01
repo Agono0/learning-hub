@@ -69,7 +69,12 @@ export function publishAddress(token: string): string {
 export interface PublishedPageRecord {
   pageId: string
   workspaceId: string
-  token: string
+  /**
+   * The address, and only in the moment it is created or regenerated. A stored row is read back
+   * with `null`: the table holds the address's hash and nothing else, so an address that is lost is
+   * replaced by a new one rather than recovered.
+   */
+  token: string | null
   includeChildren: boolean
   searchIndex: boolean
   visibleProperties: readonly string[]

@@ -91,6 +91,7 @@ function stateOf(record: PublishedPageRecord | null, now: number) {
       status: 'off' as const,
       token: null,
       address: null,
+      addressKnown: false,
       includeChildren: false,
       searchIndex: false,
       visibleProperties: [] as string[],
@@ -102,10 +103,14 @@ function stateOf(record: PublishedPageRecord | null, now: number) {
     }
   }
   const status = publishStatus(record, now)
+  // The address exists only in the response that created or regenerated it; a stored row holds the
+  // hash, so an owner who comes back sees that the page is live and can make a new address.
+  const token = record.token
   return {
     status,
-    token: record.token,
-    address: status === 'live' ? publishAddress(record.token) : null,
+    token,
+    address: status === 'live' && token ? publishAddress(token) : null,
+    addressKnown: token !== null,
     includeChildren: record.includeChildren,
     searchIndex: record.searchIndex,
     visibleProperties: [...record.visibleProperties],

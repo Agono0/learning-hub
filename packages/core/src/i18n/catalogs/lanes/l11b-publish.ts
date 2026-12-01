@@ -22,6 +22,8 @@ export const en: Record<string, string> = {
   'publish.copied': 'Copied',
   'publish.regenerate': 'New address',
   'publish.openReader': 'Open as a visitor',
+  'publish.addressLost':
+    'The address was shown once, when you published this page, and is not stored. Make a new one if you need it again; the old one stops working.',
   'publish.gone': 'This page was taken down. Turning it back on restores the same address.',
   'publish.includeChildren': 'Publish the pages inside this one too',
   'publish.includeChildrenHint':
@@ -91,6 +93,8 @@ export const ar: Record<string, string> = {
   'publish.copied': 'تم النسخ',
   'publish.regenerate': 'عنوان جديد',
   'publish.openReader': 'افتحها كزائر',
+  'publish.addressLost':
+    'ظهر العنوان مرة واحدة عند النشر ولم يُحفظ. أنشئ عنوانًا جديدًا إن احتجته، وسيتوقف القديم عن العمل.',
   'publish.gone': 'أُزيلت هذه الصفحة. وإعادة تشغيلها تُرجع العنوان نفسه.',
   'publish.includeChildren': 'انشر الصفحات الداخلية معها',
   'publish.includeChildrenHint':

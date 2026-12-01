@@ -185,11 +185,21 @@ it('publishes a page, serves it, and takes it down', async () => {
     await publish.GET(req(`pages/${doc.id}/publish?${scope}`), ctx(doc.id))
   ).json()
   expect(after.publish.status).toBe('gone')
+  // Reading the state back never returns an address: the row holds only its hash.
+  expect(after.publish.token).toBeNull()
+  expect(after.publish.address).toBeNull()
+  // The address is shown once and never stored, so a page published again gets a new one and the
+  // address the owner lost stays dead.
   const republished = await publish.POST(
     req(`pages/${doc.id}/publish?${scope}`, 'POST', {}),
     ctx(doc.id),
   )
-  expect((await republished.json()).publish.token).toBe(nextToken)
+  const republishedState = (await republished.json()).publish
+  expect(republishedState.status).toBe('live')
+  expect(republishedState.token).not.toBe(nextToken)
+  expect(
+    (await publicPages.GET(publicReq(`public/pages/${nextToken}`), tokenCtx(nextToken))).status,
+  ).toBe(404)
 
   // 9. An expiry date in the past stops the address on the next read, with the same body.
   const live = db.getPublishedPage(doc.id)

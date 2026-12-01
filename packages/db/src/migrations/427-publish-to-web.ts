@@ -23,7 +23,6 @@ export const publishToWebMigration: Migration = {
     ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "published_pages" (
       "page_id" TEXT PRIMARY KEY NOT NULL,
       "workspace_id" TEXT NOT NULL,
-      "token" TEXT NOT NULL,
       "token_hash" TEXT NOT NULL,
       "include_children" INTEGER NOT NULL DEFAULT 0,
       "search_index" INTEGER NOT NULL DEFAULT 0,

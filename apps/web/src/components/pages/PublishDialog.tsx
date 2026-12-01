@@ -21,6 +21,8 @@ export interface PublishState {
   includeChildren: boolean
   searchIndex: boolean
   visibleProperties: string[]
+  /** True only in the response that created or regenerated the address; the row stores its hash. */
+  addressKnown?: boolean
   publishedAt: number | null
   expiresAt: number | null
   revokedAt: number | null
@@ -299,6 +301,22 @@ export function PublishDialog({
                     {t('publish.openReader')}
                   </a>
                 </div>
+              </div>
+            ) : null}
+
+            {live && !address ? (
+              <div className="space-y-2">
+                <p className="rounded-lg bg-neutral-500/10 px-3 py-2 text-sm">
+                  {t('publish.addressLost')}
+                </p>
+                <button
+                  type="button"
+                  className={btn}
+                  disabled={busy}
+                  onClick={() => void run('POST', { regenerate: true })}
+                >
+                  {t('publish.regenerate')}
+                </button>
               </div>
             ) : null}
 
