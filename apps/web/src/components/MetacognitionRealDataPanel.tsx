@@ -104,8 +104,11 @@ export function MetacognitionRealDataView({
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs text-secondary">
                 <span>{t('mtc.realData.mci')}</span>
+                {/* One text node, not `{n} / 100`: React splits the latter into two text
+                    nodes and inserts a comment between them, so the rendered HTML no longer
+                    reads "84 / 100" to a screen reader, a copy-paste or a test. */}
                 <span className="font-mono text-strong">
-                  {formatIndex(state.data.profile.metacognitiveCalibrationIndex)} / 100
+                  {`${formatIndex(state.data.profile.metacognitiveCalibrationIndex)} / 100`}
                 </span>
               </div>
               <ProgressBar
