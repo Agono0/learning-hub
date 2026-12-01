@@ -21,6 +21,7 @@ const LOAD: Record<string, () => Promise<Record<string, unknown>>> = {
     import('../src/server/handlers/audio/circadian/commute/route'),
   'audio/digest/route': () => import('../src/server/handlers/audio/digest/route'),
   'audio/tmr/cues/route': () => import('../src/server/handlers/audio/tmr/cues/route'),
+  'tasks/route': () => import('../src/server/handlers/tasks/route'),
 }
 
 const CASES: [string, string, string, unknown][] = [
@@ -32,6 +33,8 @@ const CASES: [string, string, string, unknown][] = [
   ['audio/circadian/commute/route', 'POST', '/api/audio/circadian/commute', {}],
   ['audio/tmr/cues/route', 'GET', '/api/audio/tmr/cues', undefined],
   ['audio/tmr/cues/route', 'POST', '/api/audio/tmr/cues', {}],
+  ['tasks/route', 'GET', '/api/tasks', undefined],
+  ['tasks/route', 'POST', '/api/tasks', {}],
 ]
 
 async function call(
