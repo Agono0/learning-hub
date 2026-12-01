@@ -258,7 +258,7 @@ export function WorkspaceAuditStudio() {
                 </Button>
               </>
             ) : (
-              <span className="text-xs text-muted">{t('audit.export.refused')}</span>
+              <span className="text-xs text-faint">{t('audit.export.refused')}</span>
             )}
           </div>
         }
@@ -295,7 +295,7 @@ export function WorkspaceAuditStudio() {
                 </option>
               ))}
             </select>
-            <span id="audit-viewer-hint" className="block text-xs text-muted">
+            <span id="audit-viewer-hint" className="block text-xs text-faint">
               {t('audit.pick.viewerHint')}
             </span>
           </label>
@@ -324,7 +324,7 @@ export function WorkspaceAuditStudio() {
               {t('audit.filter.clear')}
             </Button>
           )}
-          <span className="text-xs text-muted">{t('audit.export.hint')}</span>
+          <span className="text-xs text-faint">{t('audit.export.hint')}</span>
         </div>
 
         {showFilters && (
@@ -364,8 +364,8 @@ export function WorkspaceAuditStudio() {
                       }
                       className={
                         on
-                          ? 'rounded-full bg-accent px-3 py-1 text-xs text-accent-foreground'
-                          : 'rounded-full border border-white/15 px-3 py-1 text-xs text-muted hover:text-foreground'
+                          ? 'rounded-full bg-hub-accent px-3 py-1 text-xs text-ac-text'
+                          : 'rounded-full border border-white/15 px-3 py-1 text-xs text-faint hover:text-body'
                       }
                     >
                       {action}
@@ -430,7 +430,7 @@ export function WorkspaceAuditStudio() {
           </EmptyState>
         ) : (
           <>
-            <p className="text-xs text-muted">
+            <p className="text-xs text-faint">
               {pager.canLoadMore
                 ? t('audit.countMore', { n: countLabel(rows.length, true) })
                 : t('audit.count', { n: rows.length })}
@@ -438,7 +438,7 @@ export function WorkspaceAuditStudio() {
             <div className="space-y-6">
               {grouped.map((group) => (
                 <div key={group.day} className="space-y-2">
-                  <h2 className="text-xs font-medium uppercase tracking-wide text-muted">
+                  <h2 className="text-xs font-medium uppercase tracking-wide text-faint">
                     {dayLabel(group.day)}
                   </h2>
                   <ol className="space-y-2">
@@ -449,7 +449,7 @@ export function WorkspaceAuditStudio() {
                         <li key={row.id} className="glass rounded-2xl p-3 sm:p-4">
                           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                             <time
-                              className="text-xs tabular-nums text-muted"
+                              className="text-xs tabular-nums text-faint"
                               dateTime={row.at}
                               title={row.at}
                             >
@@ -457,17 +457,17 @@ export function WorkspaceAuditStudio() {
                             </time>
                             <span className="text-sm">
                               <span className="font-medium">{verb}</span>{' '}
-                              <span className="text-muted">{area}</span>
+                              <span className="text-faint">{area}</span>
                             </span>
-                            <span className="truncate font-mono text-xs text-muted">
+                            <span className="truncate font-mono text-xs text-faint">
                               {row.target}
                             </span>
-                            <span className="text-xs text-muted">
+                            <span className="text-xs text-faint">
                               {t('audit.row.actor', { actor: memberLabel(row.actor) })}
                             </span>
                           </div>
                           {(delta.before || delta.after) && (
-                            <p className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted">
+                            <p className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[11px] text-faint">
                               <span>
                                 {t('audit.row.before')}: {delta.before ?? t('audit.row.noValue')}
                               </span>
@@ -500,7 +500,7 @@ export function WorkspaceAuditStudio() {
         )}
       </section>
 
-      <p className="text-xs text-muted">{t('audit.scope.note')}</p>
+      <p className="text-xs text-faint">{t('audit.scope.note')}</p>
     </div>
   )
 }
