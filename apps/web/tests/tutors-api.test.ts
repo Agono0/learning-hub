@@ -248,3 +248,33 @@ describe('finding a tutor', () => {
     expect(res.others).toBe(0)
   })
 })
+
+describe('a learner reading a tutor window in their own zone', () => {
+  it('converts the time and names the tutor zone', async () => {
+    seedTutor({
+      alias: 'zoe',
+      windows: [{ weekday: dayOf(1), startMin: 18 * 60, endMin: 19 * 60 }],
+    })
+    const res = await R.GET(me.get('tutor=zoe&zone=Europe/London'))
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as {
+      tutor: { zone: string; label: string; windows: { viewerZone: string; statement: string }[] }
+    }
+    expect(body.tutor.zone).toBe('Africa/Cairo')
+    expect(body.tutor.windows.length).toBeGreaterThan(0)
+    expect(body.tutor.windows[0]!.viewerZone).toBe('Europe/London')
+    expect(body.tutor.windows[0]!.statement).toContain('your time')
+    expect(body.tutor.windows[0]!.statement).toContain('(Africa/Cairo)')
+  })
+
+  it('falls back to the tutor zone when the learner zone is unknown, and 404s a stranger', async () => {
+    const unknown = await R.GET(me.get('tutor=zoe&zone=Mars/Olympus'))
+    expect(unknown.status).toBe(200)
+    const body = (await unknown.json()) as { tutor: { windows: { viewerZone: string }[] } }
+    expect(body.tutor.windows[0]!.viewerZone).toBe('Africa/Cairo')
+
+    const missing = await R.GET(me.get('tutor=nobody-here&zone=Europe/London'))
+    expect(missing.status).toBe(404)
+    expect(((await missing.json()) as { error: string }).error).toBe('not_found')
+  })
+})
