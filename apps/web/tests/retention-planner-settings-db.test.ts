@@ -25,8 +25,11 @@ const req = (method: string, body?: unknown) =>
   })
 const put = (body: unknown) => settingsRoute.PUT(req('PUT', body))
 const live = async () =>
-  ((await (await settingsRoute.GET(new Request('http://localhost/api/x'))).json()) as { settings: { desiredRetention: number } })
-    .settings.desiredRetention
+  (
+    (await (await settingsRoute.GET(new Request('http://localhost/api/x'))).json()) as {
+      settings: { desiredRetention: number }
+    }
+  ).settings.desiredRetention
 const fp = async () =>
   (
     (await (await plannerRoute.POST(req('POST', { fingerprintOnly: true }))).json()) as {
@@ -82,7 +85,9 @@ describe('retention planner with the real settings handler (temp DB)', () => {
   it('PUT is partial: only desiredRetention changes and other fields are kept', async () => {
     expect((await put({ theme: 'light' })).status).toBe(200)
     expect((await put({ desiredRetention: 0.93 })).status).toBe(200)
-    const body = (await (await settingsRoute.GET(new Request('http://localhost/api/x'))).json()) as {
+    const body = (await (
+      await settingsRoute.GET(new Request('http://localhost/api/x'))
+    ).json()) as {
       settings: { desiredRetention: number; theme: string }
     }
     expect(body.settings.desiredRetention).toBe(0.93)
