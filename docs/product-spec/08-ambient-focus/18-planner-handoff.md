@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Works offline from cache.
 - **Test plan:** unit (field projection), manual script (no plan, offline), visual (time formats).
 - **Sources:** our design.
-- **Baseline:** `[~]` `apps/web/app/planner/page.tsx` exists; the ambient screen does not read from it.
+- **Baseline:** `[x]` `packages/core/src/focus/plan-handoff/ambient-read.ts` holds the five fields read, the projection that drops everything else, the five minute refresh constant, the empty next block area when the day has no plan, the rule that an ended block is never current, and the local read that keeps the last plan offline; the ambient screen component and the planner read path are not built.
 - **Arabic and RTL:** Times use locale digits and calendar; the block lines mirror.
 
 ### AMB-1801 Starting a session from a plan block
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Short block handled.
 - **Test plan:** UI (start, end early, edit block meanwhile), unit (duration prefill).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no plan linked start.
+- **Baseline:** `[x]` `packages/core/src/focus/plan-handoff/plan-start.ts` holds the editable prefill from the block title and duration, the five minute floor with its note, in progress at start and done only on a normal end, the partial time kept on an early end, no block created for a session started outside the plan, the values on screen winning with a note when the block changed elsewhere, and one block status when a second session starts; the start action on the block line is not built.
 - **Arabic and RTL:** Block titles keep their own direction; times use locale digits.
 
 ### AMB-1802 Plan changes during a session
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No confirmation prompts during a session.
 - **Test plan:** unit (revision comparison), manual script (edit the plan during a session on another device).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no plan change handling.
+- **Baseline:** `[x]` `packages/core/src/focus/plan-handoff/plan-changes.ts` holds the change found on the refresh rather than pushed, the next block swapping in with no animation and no sound, the shown title following the plan while the session task stays, the session continuing when its block is deleted, an inserted block never starting by itself, nothing asked mid session with the note carried to the wrap up, and a change held while the screen is locked; the live refresh loop is not built.
 - **Arabic and RTL:** Updated lines keep the same direction and formatting.
 
 ### AMB-1803 Suggesting a block when the day has none
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No suggestion under 5 sessions.
 - **Test plan:** unit (suggestion threshold and basis), UI (accept, dismiss twice), copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no suggestion path.
+- **Baseline:** `[x]` `packages/core/src/focus/plan-handoff/suggestion.ts` holds the one line built from the most common block in the user's own recent sessions at that time of day, the basis stated on the line, the five session floor before anything is offered, silence when the day already has a block, hiding after two ignores, no session started by the suggestion, no other user's data and no mention of a missed block, and the off switch remembered per user; the ambient screen copy is not built.
 - **Arabic and RTL:** The suggestion line is translated; times use locale digits.
 
 ### AMB-1804 Session end writing back to the plan
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Failed write back retried.
 - **Test plan:** handler (merge, deleted block, double end), unit (idempotency).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no write back.
+- **Baseline:** `[x]` `packages/core/src/focus/plan-handoff/write-back.ts` holds done or in progress with the actual minutes, planned kept beside actual, the hand edit kept with a merge note, the per block idempotency key that adds nothing when applied twice, a deleted block not recreated with its time going to an unassigned row, block times never changed, and a failed write keeping the record with a pending mark and a retry on open; the planner write path is not built.
 - **Arabic and RTL:** Minutes use locale digits; the block rows mirror.
 
 ### AMB-1805 Weekly view of what was planned versus done
@@ -161,7 +161,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Locale first day respected.
 - **Test plan:** unit (aggregate parity with stats), visual (empty week, busy week).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no weekly comparison view.
+- **Baseline:** `[x]` `packages/core/src/focus/plan-handoff/weekly-view.ts` holds the three numbers per day (planned minutes, focused minutes, completed blocks), unplanned minutes counted and marked inside the total, zeros on a day without a plan, no percentage and no grade, and the week starting on the user's chosen first day; the weekly view screen is not built.
 - **Arabic and RTL:** Bars grow from the start edge; numbers use locale digits.
 
 ### AMB-1806 Reading the plan on the ambient screen when it is long
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] All day events ignored.
 - **Test plan:** UI (busy day, overlapping blocks, minimal mode), unit (cap and filter).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no cap defined.
+- **Baseline:** `[x]` `packages/core/src/focus/plan-handoff/plan-cap.ts` holds the three block cap, the remaining count said in plain words, the cap being a display limit rather than a plan limit, no carousel, and the cap not applying to the planner page; the ambient screen layout is not built.
 - **Arabic and RTL:** The count line is translated with correct plural forms; block lines mirror.
