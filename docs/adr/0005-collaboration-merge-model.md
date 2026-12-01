@@ -52,16 +52,33 @@ and a client decrypts, applies the JSON op and ignores a sequence number it has 
 
 ## Migration from snapshot merge
 
-Not built yet. The plan: pages gain a version column; a page with no op log keeps snapshot merge; the
-first collaborative open seeds the op log from the page's current blocks and text, and from then on
-the op log is the source of truth for that page. A test must show a page merged by both paths ends
-identical before the first page is switched. Until that step ships, nothing in the app reads the op log.
+Shipped for text blocks, behind a flag that is off by default. A page with no op log keeps snapshot
+merge. Turning `collab.live` on for a page workspace seeds the op log once from the page's saved
+blocks (`collab_seeds`, migration 393; the seed reads the blocks inside the write transaction, so a
+page edited while seeding stays consistent; `POST /api/collab/seed` is idempotent and answers
+`seeded: false` for a page that already has one). `collab-seed.test.ts` shows the seeded document
+serializes to the same blocks and text the snapshot holds, which is the both-paths-identical check
+for the seed direction. While the flag is on, text edits dual-write: the op log through
+`useCollabSession`, the saved page through the existing REST path, so the snapshot never falls
+behind by more than the client's persist debounce. Block structure and non-text block types still
+only ever use the snapshot path. The other direction (a page merged live and by snapshot merge
+ending identical over time) is exercised only in the seed test, because live editing is text-only
+and off everywhere unless a workspace turns it on.
 
 ## Rollback
 
-A per-page flag returns a page to snapshot merge. The data loss it accepts is the snapshot rule: on a
-conflicting row one side wins, so a text edit made on the other device while offline is lost. The flag is
-not in code yet; it is added with the transport that first reads the op log.
+The flag is `collab.live` per page workspace (`collab_flags`, migration 394; `GET/PUT
+/api/collab/live`, changing it needs `settings.workspace`). Turning it off stops every live session
+on the page's next sync tick and returns the page to the saved-page REST path and snapshot merge.
+The data loss it accepts: ops still inside a client's persist debounce (under a second of typing per
+row) and ops a client pulled but had not persisted yet never reach the saved page, and from then on
+the snapshot rule applies - on a conflicting row one side wins, so a text edit made on another
+device while offline is lost. The op log itself is kept. Turning the flag back on reconciles it:
+the off-to-on transition emits one batch of corrective ops (`reseedOps`) that patches every
+diverged text and inserts blocks created while off, so replicas converge on the saved page again.
+The reconcile runs only on that transition, never while the flag is on, because a live edit can sit
+inside its REST persist debounce and a reconcile then would revert up to a second of someone's
+typing. Block deletions and reorders made while off are not mirrored into the log.
 
 ## Consequences
 
