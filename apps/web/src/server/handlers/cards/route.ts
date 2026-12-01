@@ -63,20 +63,28 @@ export async function GET(req: Request) {
   const filters: SQL[] = []
   if (deckId) filters.push(eq(cards.deckId, Number(deckId)))
   if (state !== null && state !== '') filters.push(eq(cards.state, Number(state)))
-  let rows = await db
-    .select()
-    .from(cards)
-    .where(filters.length ? and(...filters) : undefined)
-    .orderBy(desc(cards.createdAt))
-    .limit(limit)
-
+  // Tag filtering happens in SQL, not after the limit. Filtering the fetched page in
+  // memory meant a tag search only ever looked at the newest `limit` cards, so a card
+  // that matched but was older simply never came back, and the read pulled whole rows
+  // (content included) that were then thrown away.
   if (tags) {
     const wanted = tags
       .split(',')
       .map((t) => t.trim())
       .filter(Boolean)
-    rows = rows.filter((row) => wanted.every((t) => row.tags.includes(t)))
+    for (const tag of wanted) {
+      filters.push(
+        sql`exists (select 1 from json_each(${cards.tags}) where json_each.value = ${tag})`,
+      )
+    }
   }
+
+  const rows = await db
+    .select()
+    .from(cards)
+    .where(filters.length ? and(...filters) : undefined)
+    .orderBy(desc(cards.createdAt))
+    .limit(limit)
 
   return Response.json({ cards: rows })
 }
