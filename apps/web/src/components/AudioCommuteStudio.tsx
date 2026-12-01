@@ -5,6 +5,7 @@ import { Car, Headphones, Mic, MicOff, Play, SkipForward, Square } from 'lucide-
 import { IconButton } from '@/ui'
 import { hapticLight, hapticWarning } from '../platform/haptics'
 import { cx } from '../ui/cx'
+import { parseSpeechCommand } from '@/lib/speech-command'
 import { detectSpeechLang, spokenMatchPercent } from '@/lib/speech-text'
 
 interface SpeechRecognitionResultItem {
@@ -115,21 +116,29 @@ export function AudioCommuteStudio({
         }
         setTranscript(currentText.trim())
 
-        const lower = currentText.toLowerCase().trim()
-
-        // Voice Command Recognition
-        if (lower.includes('reveal') || lower.includes('flip') || lower.includes('show')) {
-          handleReveal()
-        } else if (lower.includes('easy')) {
-          handleGrade(4)
-        } else if (lower.includes('good')) {
-          handleGrade(3)
-        } else if (lower.includes('hard')) {
-          handleGrade(2)
-        } else if (lower.includes('again') || lower.includes('repeat')) {
-          handleGrade(1)
-        } else if (lower.includes('skip')) {
-          handleNextCard()
+        // Voice Command Recognition: whole words at the start only, so a spoken answer
+        // that contains "good" or "show" grades nothing (MTC-405).
+        switch (parseSpeechCommand(currentText)) {
+          case 'reveal':
+            handleReveal()
+            break
+          case 'grade_easy':
+            handleGrade(4)
+            break
+          case 'grade_good':
+            handleGrade(3)
+            break
+          case 'grade_hard':
+            handleGrade(2)
+            break
+          case 'grade_again':
+            handleGrade(1)
+            break
+          case 'skip':
+            handleNextCard()
+            break
+          default:
+            break
         }
       }
 
