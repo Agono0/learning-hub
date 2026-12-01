@@ -135,23 +135,24 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Parent / sub-features:** child of 46.01.
 - **What it does:** The deck tab builds two cards, one forethought and one self-reflection, with ids `fsrs_srl_<challengeId>_forethought` and `..._reflection`. Each carries a prompt, a tactic rule, a calibration insight, the Zimmerman phase and `recommendedStabilityMultiplier = 1.0 + 0.75 * maturity`. The only action is Copy deck, which writes the JSON array to the clipboard. The cards are not created in any deck.
 - **Rules and edge cases:**
-  - 1. The multiplier is between 1.0 and 1.75 and is not applied to any FSRS state anywhere in the repo; it is advice text only.
-  - 2. Copy uses `navigator.clipboard.writeText` with no permission check or failure handling, so a denied clipboard raises an unhandled rejection and the toast still says copied.
+  - 1. The multiplier is `1.0 + 0.75 * maturity`, clamped to 1.0..1.75 by `srlStabilityMultiplier`, and is not applied to any FSRS state anywhere in the repo; it is advice text only.
+  - 2. Copy goes through `copySrlDeck`, which awaits `navigator.clipboard.writeText` and returns `ok`. The toast says copied only when the write resolved, and otherwise says it could not copy and asks the learner to copy by hand.
   - 3. Card ids are deterministic per challenge, so copying twice yields identical ids.
   - 4. There is no import path: nothing reads the JSON back.
   - 5. The forethought card embeds the learner's goal text, so exports contain whatever the learner typed.
 - **Data:** in-memory `FSRSRegulatoryCard[]`; no row is written to `cards`.
 - **API and events:** none. No API call.
 - **UI:** deck tab with the two card previews and a Copy deck button; toast 'Copied FSRS Regulatory Flashcards to clipboard!'.
-- **Repo placement:** `apps/web/src/components/SelfRegulatedLearningStudio.tsx` (`exportedCards`, `handleCopyDeck`); type in `packages/core/src/srl/self-regulated-learning-engine.ts`.
+- **Repo placement:** `apps/web/src/lib/srl-regulatory-cards.ts` (`buildSrlRegulatoryCards`, `srlStabilityMultiplier`, `srlDeckJson`, `copySrlDeck`); `apps/web/src/components/SelfRegulatedLearningStudio.tsx` (renders the export, picks the toast); type in `packages/core/src/srl/self-regulated-learning-engine.ts`.
 - **Dependencies:** none. A later import would use the card creation API in 08.
 - **Acceptance:**
-  - [ ] The export contains exactly two cards with the phases forethought and self_reflection.
-  - [ ] The multiplier equals 1.0 + 0.75 * the displayed index.
-  - [ ] No `cards` row is created by copying.
+  - [x] The export contains exactly two cards with the phases forethought and self_reflection.
+  - [x] The multiplier equals 1.0 + 0.75 * the displayed index, clamped to 1.0..1.75.
+  - [x] No `cards` row is created by copying; the helper returns JSON and writes nothing.
+  - [x] A refused clipboard reports `ok` false and the failure toast, not the copied toast.
 - **Test plan:** component test with a stubbed clipboard asserting the JSON; test that a rejected clipboard call is surfaced (currently fails, see MTC-107).
 - **Sources:** `apps/web/src/components/SelfRegulatedLearningStudio.tsx`, `packages/core/src/srl/self-regulated-learning-engine.ts`; read.
-- **Baseline:** [~] `apps/web/src/components/SelfRegulatedLearningStudio.tsx` exports; nothing persists or applies the multiplier.
+- **Baseline:** [x] `apps/web/src/lib/srl-regulatory-cards.ts` builds and copies the export, with the multiplier clamped and the clipboard outcome reported. Still open: nothing persists or applies the multiplier, and no import path reads the JSON back.
 - **Arabic and RTL:** exported text is English; JSON keys are ASCII.
 
 ### MTC-107 AS-BUILT gaps: no persistence, unused evaluate schema, unreported clipboard failure
@@ -162,8 +163,8 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
   - 1. No route `/api/srl` exists on web or in `apps/server`; the studio makes no network call.
   - 2. Session state is lost on reload; no row records a session, so the index cannot be trended.
   - 3. `srlEvaluateInputSchema` expects 0..10 while the engine expects 0..1; wiring it as is would silently clamp every score above 1.
-  - 4. Copy deck reports success regardless of the clipboard result (MTC-106).
-  - 5. The studio and the `SelfRegulatedLearningSession` class duplicate the scoring rules, so a change to one does not reach the other.
+  - 4. Closed: copy deck reports the clipboard result (MTC-106 rule 2).
+  - 5. Corrected: the studio calls the core scoring functions (`calculateSRLMaturityIndex`, `evaluateSRLMaturityTier`, `calculateGoalAttainmentScale`), so the rules are not duplicated; the class keeps its own state machine on top of the same functions.
   - 6. The page header mixes author citations into user-facing copy.
 - **Data:** no storage. Proposal only: a `srl_sessions` table would start at the next free migration number (`proposal`).
 - **API and events:** proposal: `POST /api/srl/sessions` and `GET /api/srl/sessions`; not built.
