@@ -196,6 +196,8 @@ import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
 import { tutorWeeklyCapsMigration } from './345-tutor-weekly-caps'
+import { tutorLifecycleMigration } from './346-tutor-lifecycle'
+import { tutorBlocksMigration } from './347-tutor-blocks'
 import { platformIntakeLogMigration } from './409-platform-intake-log'
 import { importManifestsMigration } from './410-import-manifests'
 import type { Migration } from './runner'
@@ -242,6 +244,7 @@ import { cardReplaceUndoMigration } from './450-card-replace-undo'
 import { deckDailyGoalMigration } from './451-deck-daily-goal'
 import { cardContentVersionsMigration } from './452-card-content-versions'
 import { savedSelectionsMigration } from './453-saved-selections'
+import { deckColorMigration } from './454-deck-color'
 import { shareLinksMigration } from './489-share-links'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -454,6 +457,8 @@ export const MIGRATIONS: readonly Migration[] = [
   tutorAttendanceMigration,
   tutorRequestCountersMigration,
   tutorWeeklyCapsMigration,
+  tutorLifecycleMigration,
+  tutorBlocksMigration,
   courseImportsMigration,
   plannedBlocksMigration,
   examPlanAcceptsMigration,
@@ -476,6 +481,7 @@ export const MIGRATIONS: readonly Migration[] = [
   deckDailyGoalMigration,
   cardContentVersionsMigration,
   savedSelectionsMigration,
+  deckColorMigration,
   shareLinksMigration,
 ]
 

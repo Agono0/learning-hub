@@ -14,7 +14,12 @@ import { getRawDb, type RawSqliteHandle } from './index'
 import { presentTables } from './backup'
 import { SKIP_TABLES } from './sync'
 import { getSyncConfig } from './repos/sync-meta'
-import { listMergeReports, listMergeConflicts, type MergeReport } from './sync-report'
+import {
+  listMergeReports,
+  listMergeConflicts,
+  type MergeReport,
+  type StoredMergeConflict,
+} from './sync-report'
 
 export type SyncAction = 'test' | 'pull' | 'push' | 'sync'
 
@@ -346,7 +351,15 @@ export interface SyncDiagnostics {
   /** The last merge into this device with its per-table breakdown. */
   lastMerge: MergeReport | null
   mergeTotals: { reports: number; failures: number; conflicts: number }
+  /**
+   * The newest settled conflicts, metadata only: the table, which side won, the column names that
+   * differed and both timestamps. Never a row value, a record key or user text (rule 3).
+   */
+  recentConflicts: StoredMergeConflict[]
 }
+
+/** How many conflict records the diagnostics view carries. */
+export const CONFLICT_VIEW_LIMIT = 10
 
 /**
  * The sync health report (HIS-049): counts per table, timings, error codes and revisions.
@@ -387,5 +400,6 @@ export function getSyncDiagnostics(raw: RawSqliteHandle = getRawDb()): SyncDiagn
       failures: totals.failures,
       conflicts: listMergeConflicts(500, raw).length,
     },
+    recentConflicts: listMergeConflicts(CONFLICT_VIEW_LIMIT, raw),
   }
 }
