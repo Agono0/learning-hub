@@ -122,3 +122,42 @@ export const DEVICE_LOCK_EVENTS = IMMEDIATE_LOCK_EVENTS
 export function missedEventBackstop(): { coveredByIdle: true; listedInSettings: true } {
   return { coveredByIdle: true, listedInSettings: true }
 }
+
+/** ENC-1057: the open mark is shown while a key is in memory. */
+export function openMark(input: { keyInMemory: boolean }): {
+  shown: boolean
+  hasATextLabel: true
+  shownWhenLocked: false
+} {
+  return { shown: input.keyInMemory, hasATextLabel: true, shownWhenLocked: false }
+}
+
+/** ENC-1058: a workspace maximum caps a member's idle choice from above. */
+export function workspaceIdleCap(input: { choiceMs: number; workspaceMaxMs: number | null }): {
+  effectiveMs: number
+  shorterAlwaysAllowed: true
+  ownerSeesTheIdleState: false
+} {
+  const choice = Math.min(IDLE_MAX_MS, Math.max(IDLE_MIN_MS, Math.round(input.choiceMs)))
+  const capped =
+    input.workspaceMaxMs === null ? choice : Math.min(choice, Math.round(input.workspaceMaxMs))
+  return {
+    effectiveMs: Math.max(IDLE_MIN_MS, capped),
+    shorterAlwaysAllowed: true,
+    ownerSeesTheIdleState: false,
+  }
+}
+
+/** ENC-1059: what locking cannot promise. */
+export const RELOCK_LIMITS = [
+  'cannotClearWhatAScreenRecorderSaw',
+  'cannotClearWhatThePersonCopied',
+  'cannotProtectAnOpenVaultDuringItsIdlePeriod',
+  'cannotCloseAnAppThatIsHung',
+  'cannotTellIfSomeoneElseIsUsingTheDevice',
+  'cannotBeBetterThanThePlatformsMemoryClearing',
+] as const
+
+export function relockLimits(): readonly string[] {
+  return RELOCK_LIMITS
+}
