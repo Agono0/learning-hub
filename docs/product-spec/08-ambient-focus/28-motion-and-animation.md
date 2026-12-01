@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Rate capped by design.
 - **Test plan:** performance test (reference device frame times), unit (layer reduction), manual script (hide the tab).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no scene motion budget.
+- **Baseline:** `[x]` `packages/core/src/motion/budget.ts` holds the three moving layer limit with the dropped layers named, the 16 ms frame budget with a still frame after 3 seconds of misses, the canvas-or-transform paint rule, the pause on a hidden tab, the lower rate on a low battery and the 30 fps design cap with a faster transition allowance; the renderer and the reduction note are not built.
 - **Arabic and RTL:** The reduction note is translated; scenes mirror where the art allows.
 
 ### AMB-2801 Reduced motion is honoured everywhere
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] App setting can only be stricter.
 - **Test plan:** a11y (system preference set, walk the app), unit (no animation test), visual check of a still scene.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no reduced motion handling.
+- **Baseline:** `[x]` `packages/core/src/motion/reduced-motion.ts` holds the system preference read without asking, an app toggle that can only be stricter, the author chosen still frame, the transition shortened to nothing and the rule that every surface including the designer preview honours it; the settings toggle is not built.
 - **Arabic and RTL:** Labels translated; still frames carry no text.
 
 ### AMB-2802 Transitions between scenes
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Skipped on low battery.
 - **Test plan:** visual check (record a transition), unit (interrupt handling).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no transition rules.
+- **Baseline:** `[x]` `packages/core/src/motion/transitions.ts` holds the 600 ms crossfade as the only kind, the refusal of slide, zoom, flash and strobe, the neutral frame across a wide brightness jump, the interrupt that starts from the blended state, and the instant and deferred plans for reduced motion and low battery; the renderer is not built.
 - **Arabic and RTL:** Not applicable; transitions carry no text.
 
 ### AMB-2803 Motion that carries meaning
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Never colour alone.
 - **Test plan:** a11y review against the manifest, screen reader pass, unit (manifest completeness).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no cue manifest.
+- **Baseline:** `[x]` `packages/core/src/motion/cues.ts` holds a manifest pairing each state change with a label or a shape, the rejection of a sound that is the only cue, of a value carried by motion and of a colour-only cue, and the status line a screen reader receives; the component wiring is not built.
 - **Arabic and RTL:** Paired labels translated; no cue relies on a directional word that would mirror incorrectly.
 
 ### AMB-2804 Motion on a low power device
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Audio unaffected.
 - **Test plan:** performance test (throttled device), unit (degradation order), review (manifest check).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no degradation path.
+- **Baseline:** `[x]` `packages/core/src/motion/degradation.ts` holds the three step order from layers to rate to still, the sustained-miss-only trigger, the still frame a scene must declare, the per-session reset, the one line note and the rule that audio never degrades; the frame time measurement is not built.
 - **Arabic and RTL:** The note is translated; it names no device or brand.
 
 ### AMB-2805 Motion in shared and public spaces
@@ -161,7 +161,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No activity responsive motion.
 - **Test plan:** visual check (shared display scene), unit (mode storage), review (no activity binding on shared surfaces).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no shared display motion rules.
+- **Baseline:** `[x]` `packages/core/src/motion/shared-display.ts` holds the lowest motion on a shared display, the still frame in public space mode, the one brightness change per second and one countdown change per minute limits, settings stored with the display, the restore at the next scene change and the refusal of activity-driven motion; the display toggle is not built.
 - **Arabic and RTL:** Text on a shared display is translated for the workspace language; still frames carry no words.
 
 ### AMB-2806 What the app claims about calm
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Statement appears once.
 - **Test plan:** copy review, unit (wording test), review (scene description check).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no statement.
+- **Baseline:** `[x]` `packages/core/src/motion/claims.ts` holds the prohibited term list, the sentence-level description review that names the offending sentence, the statement of scope and its single gallery header placement, and the refusal of a benefit label; the gallery header itself is not built.
 - **Arabic and RTL:** The statement is translated with the same restraint; no benefit is added in translation.
