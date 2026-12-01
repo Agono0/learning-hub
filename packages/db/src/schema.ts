@@ -142,6 +142,11 @@ export const decks = table(
      * calendar, or null when the deck is not paused. A pause is a filter: no card row changes.
      */
     pausedUntil: text('paused_until'),
+    /**
+     * The learner's own daily review target for this deck (spec 10.110 DGT-001), or null when the
+     * deck has none. Aspirational: it never raises the day's work and missing it changes nothing.
+     */
+    dailyGoal: integer('daily_goal'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -193,6 +198,21 @@ export const cards = table(
 )
 
 /** Anki-compatible append-only review log. id = epoch ms of the review. */
+/**
+ * The undo journal for find and replace across cards (spec 10.99 FNR-001.4): one row per replacement,
+ * holding the field and, per card, the content it had before. Undo replays the row, so a bulk text
+ * replacement is one reversible step. `log_line` is the change-log entry by shape, never the strings.
+ */
+export const cardReplaceUndos = table('card_replace_undos', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  field: text('field').notNull(),
+  count: integer('count').notNull(),
+  logLine: text('log_line').notNull(),
+  payload: text('payload').notNull(),
+  createdAt: text('created_at').notNull(),
+  undoneAt: text('undone_at'),
+})
+
 export const revlog = table(
   'revlog',
   {
