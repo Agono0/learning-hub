@@ -67,7 +67,9 @@ export function NoteGraphView() {
           ? pagesRequest<{ nodes: GraphNode[]; edges: GraphEdge[] }>('pages/graph', id)
           : { nodes: [], edges: [] }
       })
-      .then((g) => live && setGraph(g))
+      .then((g) => {
+        if (live && g) setGraph(g)
+      })
       .catch(() => live && setFailed(true))
     return () => {
       live = false

@@ -439,9 +439,8 @@ export function LocalGraph({
                 y1={a.y}
                 x2={b.x}
                 y2={b.y}
-                stroke={e.stub ? '#9ca3af' : '#6b7280'}
-                strokeDasharray={e.stub ? '4 3' : undefined}
-                strokeWidth={e.suggested ? 1 : Math.min(3, 0.75 + e.weight * 0.5)}
+                stroke="#6b7280"
+                strokeWidth={Math.min(3, 0.75 + e.weight * 0.5)}
                 opacity={dim ? DIMMED_OPACITY : 0.8}
               />
             )

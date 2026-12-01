@@ -6,7 +6,7 @@
 import { deleteGraphFilter } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 import { routeId, type IdContext } from '../../../pages/_collab'
-import { GRAPH_ACTOR_ID, mapProblem, pageScope } from '../../../_shared'
+import { GRAPH_ACTOR_ID, mapProblem, pageScope } from '../../_shared'
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   pageScope(req)
