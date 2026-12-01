@@ -2,7 +2,7 @@
  * Quotes repository — motivational quotes (seeded or user-added) with historical context,
  * daily deterministic selection (Ryan & Deci's SDT autonomy/motivation), and favorites.
  */
-import { desc, eq, inArray } from 'drizzle-orm'
+import { desc, eq, inArray, lt } from 'drizzle-orm'
 import {
   dailyQuote,
   dayKey,
@@ -11,9 +11,9 @@ import {
   quoteDuplicateKey,
   type QuoteLike,
 } from '@learning-hub/core'
-import { pendingTombstone } from '../sync'
+import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
 import { getDb, type LearningHubDB } from '../index'
-import { goals, goalsQuotes, quotes } from '../schema'
+import { goals, goalsQuotes, quoteOfDay, quotes } from '../schema'
 import { withTransaction } from '../transaction'
 
 export type QuoteRow = typeof quotes.$inferSelect
@@ -112,6 +112,17 @@ export function getDailyQuote(
   const db = opts.db ?? getDb()
   const date = opts.date ?? dayKey(new Date())
   const requested = Boolean(opts.tag?.trim() || opts.search?.trim())
+  // The plain daily pick is stored per day key (QTS-505), so adding, deleting or syncing a quote
+  // mid-day cannot change it. A filtered or language-scoped request is a different question and
+  // is never stored. A stored quote that was deleted or hidden since is replaced.
+  const plain = !requested && !opts.language?.trim()
+  if (plain) {
+    const [stored] = db.select().from(quoteOfDay).where(eq(quoteOfDay.dayKey, date)).limit(1).all()
+    if (stored) {
+      const kept = getQuote(stored.quoteId, { db })
+      if (kept && !kept.hidden) return { quote: kept, date, filtered: false }
+    }
+  }
   // Hidden quotes never enter the daily pool (QTS-603). A language that matches nothing falls
   // back to the whole visible library, the same way a tag or search with no match does.
   const { quotes: filtered } = listQuotes({
@@ -127,8 +138,22 @@ export function getDailyQuote(
   if (pool.length === 0) return { quote: null, date, filtered: false }
 
   try {
-    const selected = dailyQuote(pool, date)
-    return { quote: (selected as QuoteRow) ?? null, date, filtered: matched }
+    const selected = dailyQuote(pool, date) as QuoteRow | undefined
+    if (plain && selected) {
+      const now = Date.now()
+      db.insert(quoteOfDay)
+        .values({ dayKey: date, quoteId: selected.id, createdAt: now })
+        .onConflictDoUpdate({
+          target: quoteOfDay.dayKey,
+          set: { quoteId: selected.id, createdAt: now },
+        })
+        .run()
+      // A month of picks is plenty for a back-dated lookup; older rows are dropped on write.
+      db.delete(quoteOfDay)
+        .where(lt(quoteOfDay.createdAt, now - 30 * 24 * 60 * 60 * 1000))
+        .run()
+    }
+    return { quote: selected ?? null, date, filtered: matched }
   } catch {
     return { quote: null, date, filtered: false }
   }
@@ -216,7 +241,11 @@ export function updateQuote(
   if (patch.hidden !== undefined) values.hidden = patch.hidden
   if (patch.language !== undefined) values.language = patch.language.trim().toLowerCase() || 'en'
 
+  // An edit that changes the text or the author changes the row's natural key: tombstone the old
+  // key so the other devices follow the edit instead of keeping the stale row (LSYN-006/LSYN-020).
+  const commitKeyChange = pendingKeyChangeTombstone('quotes', id, db.$client)
   const [updated] = db.update(quotes).set(values).where(eq(quotes.id, id)).returning().all()
+  if (updated) commitKeyChange(updated as unknown as Record<string, unknown>)
   return updated ?? null
 }
 
