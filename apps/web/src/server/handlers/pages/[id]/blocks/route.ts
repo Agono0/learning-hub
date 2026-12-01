@@ -20,6 +20,7 @@ import {
   restorePageBlocks,
   setChecklistPageItemChecked,
   toggleChecklistPageItem,
+  recordBlockEdits,
   updatePageBlock,
   type PageBlockOp,
 } from '@learning-hub/db'
@@ -118,6 +119,18 @@ const body = z.discriminatedUnion('op', [
     .strict(),
 ])
 
+/**
+ * Note who edited a block, so the unread markers on a page can tell another member's change from the
+ * reader's own (spec 09 COL-1150 rule 3). A failure here must never fail the edit itself.
+ */
+function recordEdit(pageId: string, blockIds: string[]): void {
+  try {
+    recordBlockEdits({ pageId, blockIds, principalId: 'local' })
+  } catch {
+    // The edit landed; a missing edit row only makes a marker slightly conservative.
+  }
+}
+
 /** A block error is the user's answer, not a crash: one line, with the code the UI keys off. */
 function blockError(error: unknown): never {
   // The checklist cap comes from core, so both refusals map to one answer the UI can key off.
@@ -206,9 +219,13 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
           // DSG-15000: the flag rides in block props. Locking or unlocking changes nothing else.
           if (!tree().some((block) => block.id === input.blockId))
             throw new ApiError(404, 'Block not found')
-          return Response.json({
-            changed: updatePageBlock(pageId, input.blockId, { props: { locked: input.locked } }),
-          })
+          {
+            const changed = updatePageBlock(pageId, input.blockId, {
+              props: { locked: input.locked },
+            })
+            recordEdit(pageId, [input.blockId])
+            return Response.json({ changed })
+          }
         }
         case 'checklist.append':
           return Response.json({
@@ -231,10 +248,11 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
           return Response.json({
             changed: setChecklistPageItemChecked(pageId, input.itemId, input.checked),
           })
-        case 'checklist.text':
-          return Response.json({
-            changed: updatePageBlock(pageId, input.itemId, { text: textToRuns(input.text) }),
-          })
+        case 'checklist.text': {
+          const changed = updatePageBlock(pageId, input.itemId, { text: textToRuns(input.text) })
+          recordEdit(pageId, [input.itemId])
+          return Response.json({ changed })
+        }
         case 'checklist.move':
           return Response.json({
             changed: moveChecklistPageItem(pageId, input.itemId, input.toIndex),

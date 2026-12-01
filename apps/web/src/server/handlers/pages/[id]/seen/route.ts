@@ -1,0 +1,31 @@
+/**
+ * Marking a page seen (spec 09 COL-1150 rule 1). POST records that the member has looked at the page
+ * now, which clears every marker they had. The position is the member's own: nothing here writes
+ * anyone else's state.
+ */
+import { markPageSeen } from '@learning-hub/db'
+import { z } from 'zod'
+import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import {
+  LOCAL_ACTOR_ID,
+  pageAction,
+  pageScope,
+  routeId,
+  scopedPage,
+  type IdContext,
+} from '../../_collab'
+
+const querySchema = z.object({ workspaceId: z.string().optional() }).strict()
+
+export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
+  const pageId = await routeId(ctx)
+  const workspaceId = pageScope(req)
+  readQuery(req, querySchema)
+  return pageAction(() => {
+    const detail = scopedPage(pageId, workspaceId)
+    const state = markPageSeen({ pageId: detail.page.id, principalId: LOCAL_ACTOR_ID })
+    return Response.json({ ok: true, seen: state })
+  })
+})

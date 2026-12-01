@@ -312,6 +312,7 @@ import { pagesNoCopyMigration } from './508-pages-no-copy'
 import { shareLinksMigration } from './517-share-links'
 import { deckExportableMigration } from './518-deck-exportable'
 import { grantExpiryMigration } from './478-grant-expiry'
+import { pageUnreadMigration } from './479-page-unread'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -626,6 +627,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // AMB-501/504/506 planner day store, claimed as 525 in #1456.
   plannerDayStoreMigration,
   grantExpiryMigration,
+  pageUnreadMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

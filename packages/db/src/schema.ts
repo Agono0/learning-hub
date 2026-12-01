@@ -5203,6 +5203,33 @@ export const pageGrantChanges = table('page_grant_changes', {
 
 export type PageGrantChangeRow = typeof pageGrantChanges.$inferSelect
 
+export const pageSeenState = table(
+  'page_seen_state',
+  {
+    pageId: text('page_id').notNull(),
+    principalId: text('principal_id').notNull(),
+    seenAt: integer('seen_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.pageId, t.principalId] })],
+)
+
+export type PageSeenStateRow = typeof pageSeenState.$inferSelect
+
+export const pageBlockEdits = table(
+  'page_block_edits',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id').notNull(),
+    blockId: text('block_id').notNull(),
+    principalId: text('principal_id').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [index('page_block_edits_page_idx').on(t.pageId, t.at)],
+)
+
+export type PageBlockEditRow = typeof pageBlockEdits.$inferSelect
+
 export const pageShareGrants = table(
   'page_share_grants',
   {
