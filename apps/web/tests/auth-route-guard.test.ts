@@ -18,6 +18,7 @@ const FAMILIES = [
   'automations',
   'workspaces',
   'workspace/tokens',
+  'journal',
 ]
 
 /** Intentionally open: the caller holds a respondent token, or the body is static. */
