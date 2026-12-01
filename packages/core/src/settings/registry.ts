@@ -21,6 +21,7 @@
 import { PRACTICE_CITIES, PRACTICE_METHODS } from '../practices/prayer'
 import { L3_SETTING_DEFS } from './l3-definitions'
 import { STUDY_DEFAULT_DEFS } from './study-defaults'
+import { SIMPLE_MODE_SETTING } from '../cognitive/simple'
 
 export const SETTINGS_SECTIONS = [
   'account',
@@ -565,4 +566,6 @@ export const SETTINGS_REGISTRY = defineRegistry([
   },
   ...L3_SETTING_DEFS,
   ...STUDY_DEFAULT_DEFS,
+  // Simple mode (spec 16.67 OBS-008): the switch is declared beside its policy in cognitive/simple.ts.
+  SIMPLE_MODE_SETTING,
 ])
