@@ -2961,6 +2961,8 @@ export const shareChannelManifests = table('share_channel_manifests', {
   channelId: text('channel_id').primaryKey(),
   /** JSON-encoded ChannelManifest (validated on read). */
   manifestJson: text('manifest_json').notNull(),
+  /** 1 = written before publisher update notes existed, 2 = may carry them (spec 10.112). */
+  manifestVersion: integer('manifest_version').notNull().default(1),
   hostedAt: text('hosted_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
