@@ -7,21 +7,33 @@
  * are soft: a tombstone (`deletedAt`) is what sync propagates.
  */
 import { and, asc, eq, isNull } from 'drizzle-orm'
-import { BUILTIN_SCENES, validateScene, type Scene } from '@learning-hub/core'
-import { scenes } from '../schema'
-import { getDb, type LearningHubDB } from '../index'
+import {
+  BUILTIN_SCENES,
+  assignSortOrders,
+  moveScene,
+  validateScene,
+  type Scene,
+  type SceneSlot,
+} from '@learning-hub/core'
+import { scenes, sceneSlots } from '../schema'
+import { getDb, withTransaction, type LearningHubDB } from '../index'
 
 export type SceneRow = typeof scenes.$inferSelect
 
 /** All installed (not deleted) scenes, oldest first so the picker is stable. */
 export function listScenes(database?: LearningHubDB): SceneRow[] {
   const conn = database ?? getDb()
-  return conn
-    .select()
-    .from(scenes)
-    .where(isNull(scenes.deletedAt))
-    .orderBy(asc(scenes.createdAt))
-    .all()
+  return (
+    conn
+      .select()
+      .from(scenes)
+      .where(isNull(scenes.deletedAt))
+      // Catalog order (AMB-1206): the explicit position first, then creation
+      // time. Every row starts at 0, so an install that was never reordered
+      // keeps exactly the old oldest-first list.
+      .orderBy(asc(scenes.sortOrder), asc(scenes.createdAt))
+      .all()
+  )
 }
 
 /** One scene by id, or undefined when missing or deleted. */
@@ -112,4 +124,89 @@ export function deleteScene(id: string, database?: LearningHubDB): boolean {
   if (!existing || existing.builtIn || existing.deletedAt) return false
   conn.update(scenes).set({ deletedAt: new Date().toISOString() }).where(eq(scenes.id, id)).run()
   return true
+}
+
+// ─── Catalog order and time of day (AMB-1203, AMB-1206) ─────────────────────
+
+/**
+ * Writes an explicit catalog order. `ids` is the full list in the order the
+ * user dropped it into; positions are spaced by `SCENE_LIMITS.sortStep` so a
+ * later insert can land between two scenes without renumbering everything.
+ * Unknown ids are ignored, and the whole rewrite is one transaction.
+ */
+export function setSceneOrder(ids: string[], database?: LearningHubDB): void {
+  const conn = database ?? getDb()
+  const order = assignSortOrders(ids)
+  withTransaction((tx) => {
+    for (const [id, sortOrder] of Object.entries(order)) {
+      tx.update(scenes)
+        .set({ sortOrder, updatedAt: new Date().toISOString() })
+        .where(eq(scenes.id, id))
+        .run()
+    }
+  }, conn)
+}
+
+/**
+ * Moves one scene to a new position and returns the resulting id order. The
+ * move is computed by the pure `moveScene` helper so the picker, the API and
+ * the tests agree on clamping and on unknown ids.
+ */
+export function moveSceneTo(id: string, toIndex: number, database?: LearningHubDB): string[] {
+  const conn = database ?? getDb()
+  const current = listScenes(conn).map((row) => row.id)
+  const next = moveScene(current, id, toIndex)
+  setSceneOrder(next, conn)
+  return next
+}
+
+/** Records that the user opened a scene, for the picker's recent row. */
+export function touchScene(
+  id: string,
+  at: string = new Date().toISOString(),
+  database?: LearningHubDB,
+): void {
+  const conn = database ?? getDb()
+  conn.update(scenes).set({ lastUsedAt: at }).where(eq(scenes.id, id)).run()
+}
+
+/** The scene bound to each part of the day, `null` when the slot is empty. */
+export function listSceneSlots(database?: LearningHubDB): Record<SceneSlot, string | null> {
+  const conn = database ?? getDb()
+  const out: Record<SceneSlot, string | null> = {
+    morning: null,
+    day: null,
+    evening: null,
+    night: null,
+  }
+  for (const row of conn.select().from(sceneSlots).all()) {
+    if (
+      row.slot === 'morning' ||
+      row.slot === 'day' ||
+      row.slot === 'evening' ||
+      row.slot === 'night'
+    ) {
+      out[row.slot] = row.sceneId ?? null
+    }
+  }
+  return out
+}
+
+/**
+ * Binds one scene to a part of the day, or clears the slot with `null`. The
+ * scene is not required to exist: a slot may point at a scene the user is
+ * about to restore, and the resolver falls back while it does not.
+ */
+export function setSceneSlot(
+  slot: SceneSlot,
+  sceneId: string | null,
+  database?: LearningHubDB,
+): void {
+  const conn = database ?? getDb()
+  const nowIso = new Date().toISOString()
+  conn
+    .insert(sceneSlots)
+    .values({ slot, sceneId, updatedAt: nowIso })
+    .onConflictDoUpdate({ target: sceneSlots.slot, set: { sceneId, updatedAt: nowIso } })
+    .run()
 }

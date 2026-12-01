@@ -18,6 +18,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createRandom, createTranslator, type SceneBackground } from '@learning-hub/core'
 import { useEmbedAllowed } from '@/lib/embed-policy'
+import { useScenePower } from './useScenePower'
 import { useStoredSetting } from '@/lib/settings-store'
 
 /** Crossfade duration, matching the mixer crossfade (AMB-001 acceptance). */
@@ -98,11 +99,14 @@ function BackgroundLayer({
   onlineScenesEnabled,
   resolveAsset,
   reducedMotion,
+  paused,
 }: {
   background: SceneBackground
   onlineScenesEnabled: boolean
   resolveAsset?: (hash: string) => string | undefined
   reducedMotion: boolean
+  /** True in a hidden tab or on a low battery that is not charging (AMB-002.4). */
+  paused: boolean
 }) {
   // A blocked media category stops the frame itself, not only a button (PRM-057 rule 3).
   const embedAllowed = useEmbedAllowed()
@@ -135,6 +139,9 @@ function BackgroundLayer({
             backgroundImage: `radial-gradient(at 20% 30%, hsl(${hue} 60% 35%) 0%, transparent 55%), radial-gradient(at 75% 65%, hsl(${(hue + 60) % 360} 55% 28%) 0%, transparent 55%), radial-gradient(at 50% 90%, hsl(${(hue + 180) % 360} 50% 22%) 0%, transparent 60%)`,
             backgroundColor: '#0a0d18',
             animation,
+            // Keep the layer exactly where it is instead of animating frames
+            // nobody is looking at (AMB-002.4).
+            animationPlayState: animation && paused ? 'paused' : undefined,
           }}
         />
       )
@@ -225,6 +232,7 @@ export function SceneBackgroundView({
   className?: string
 }) {
   const reducedMotion = useReducedMotion()
+  const power = useScenePower()
   const [layers, setLayers] = useState<Array<{ key: number; background: SceneBackground }>>([
     { key: 0, background },
   ])
@@ -269,6 +277,7 @@ export function SceneBackgroundView({
               onlineScenesEnabled={onlineScenesEnabled}
               resolveAsset={resolveAsset}
               reducedMotion={reducedMotion}
+              paused={power.paused}
             />
           </div>
         )

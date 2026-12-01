@@ -67,3 +67,35 @@ export async function callerAlias(req: Request): Promise<string> {
   }
   return caller.alias
 }
+
+/**
+ * Returns the request with the caller's own handle filled in as `alias` when the body leaves it out
+ * (or leaves it empty), so a page never has to know or send its own handle. A body that does name
+ * an alias is passed through untouched and `bindCaller` still refuses it with 403 when it is not
+ * the caller's. A body that is empty, not JSON or not an object is passed through as it came, so
+ * the usual 400 answers are unchanged. The caller is resolved first, so no session is a 401.
+ */
+export async function withSessionAlias(req: Request): Promise<Request> {
+  const caller = await callerOf(req)
+  const text = await req.text()
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(text)
+  } catch {
+    return rebuilt(req, text)
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return rebuilt(req, text)
+  const rec = parsed as Record<string, unknown>
+  const given = rec['alias']
+  if (given === undefined || (typeof given === 'string' && given.trim() === '')) {
+    rec['alias'] = caller.alias
+    return rebuilt(req, JSON.stringify(rec))
+  }
+  return rebuilt(req, text)
+}
+
+function rebuilt(req: Request, text: string): Request {
+  const headers = new Headers(req.headers)
+  headers.delete('content-length')
+  return new Request(req.url, { method: req.method, headers, body: text })
+}

@@ -40,10 +40,35 @@ export function calculateAudioRecallPauseMs(stability: number, priorLatencyMs?: 
 
 // ─── Targeted Memory Reactivation (TMR) Acoustic Signatures ─────────────────
 
+/**
+ * The one harmonic vocabulary both TMR surfaces share (spec 46.03 gap): the earcon
+ * generator and the tonight-plan builder used to carry two different lists, so one card
+ * could sound one way on the plan screen and another way in the night player.
+ */
+export const HARMONIC_TYPES = [
+  'major_triad',
+  'minor_triad',
+  'perfect_fifth',
+  'octave',
+  'octave_bloom',
+  'subharmonic',
+] as const
+export type HarmonicType = (typeof HARMONIC_TYPES)[number]
+
+/**
+ * Picks the harmonic type deterministically from the card id, so a card has ONE type
+ * everywhere it is played. Negative and fractional ids are folded first: an unguarded
+ * index would run off the table.
+ */
+export function deriveHarmonicType(cardId: number): HarmonicType {
+  const seed = Math.abs(Math.trunc(Number.isFinite(cardId) ? cardId : 0))
+  return HARMONIC_TYPES[seed % HARMONIC_TYPES.length]!
+}
+
 export const tmrEarconSchema = z.object({
   cardId: z.number().int().positive(),
   baseFrequency: z.number().min(120).max(880), // Harmonious vocal/earcon range
-  harmonicType: z.enum(['major_triad', 'minor_triad', 'perfect_fifth', 'octave']),
+  harmonicType: z.enum(HARMONIC_TYPES),
   durationMs: z.number().int().min(150).max(600).default(250),
   targetSleepStage: z.enum(['sws_nrem', 'rem', 'nap']).default('sws_nrem'),
   maxDbSpl: z.number().max(35).default(32), // Safe sub-awakening decibel ceiling
@@ -57,17 +82,12 @@ export type TmrEarcon = z.infer<typeof tmrEarconSchema>
 export function generateTmrEarcon(cardId: number): TmrEarcon {
   // Deterministic pentatonic scale base notes (Hz)
   const PENTATONIC_FREQS = [220.0, 246.94, 277.18, 329.63, 369.99, 440.0, 493.88, 554.37]
-  const HARMONICS: Array<'major_triad' | 'minor_triad' | 'perfect_fifth' | 'octave'> = [
-    'major_triad',
-    'minor_triad',
-    'perfect_fifth',
-    'octave',
-  ]
 
   // Non-negative integer seed: a negative/fractional id would index past the tables.
   const seed = Math.abs(Math.trunc(Number.isFinite(cardId) ? cardId : 0))
   const baseFreq = PENTATONIC_FREQS[seed % PENTATONIC_FREQS.length]!
-  const harmonicType = HARMONICS[Math.floor(seed / 7) % HARMONICS.length]!
+  // Same derivation the tonight-plan builder uses, so one card has one type.
+  const harmonicType = deriveHarmonicType(cardId)
 
   return {
     cardId,
@@ -83,11 +103,15 @@ export function generateTmrEarcon(cardId: number): TmrEarcon {
  * Frequency ratios (just intonation) of each earcon harmonic relative to its base
  * note: major triad 4:5:6, minor triad 10:12:15, perfect fifth 2:3, octave 1:2.
  */
-export const EARCON_HARMONIC_RATIOS: Record<TmrEarcon['harmonicType'], readonly number[]> = {
+export const EARCON_HARMONIC_RATIOS: Record<HarmonicType, readonly number[]> = {
   major_triad: [1, 1.25, 1.5],
   minor_triad: [1, 1.2, 1.5],
   perfect_fifth: [1, 1.5],
   octave: [1, 2],
+  // The two the plan vocabulary added: a fifth and an octave together, and a
+  // half-frequency undertone. Both stay inside the earcon's 120-880 Hz band.
+  octave_bloom: [1, 1.5, 2],
+  subharmonic: [1, 0.5],
 }
 
 /**
@@ -204,9 +228,11 @@ export function extractIncidentalGlossTokens(
 ): GlossToken[] {
   // The capture group keeps separators as their own tokens (so the text can be
   // re-rendered verbatim); split also emits '' between adjacent separators — drop those.
-  const words = text.split(/(\s+|[.,!?;:()[\]{}"])/).filter((t) => t !== '')
+  // Arabic punctuation is a separator too: without it, "كتاب،" arrives with the comma
+  // attached and never matches the card front "كتاب" (MTC-701).
+  const words = text.split(GLOSS_SEPARATOR_PATTERN).filter((t) => t !== '')
   return words.map((token) => {
-    const clean = token.toLowerCase().trim()
+    const clean = normalizeGlossWord(token)
     const target = targetVocabMap.get(clean)
     if (target) {
       return {
@@ -223,6 +249,62 @@ export function extractIncidentalGlossTokens(
       isKnown: true,
     }
   })
+}
+
+/** Whitespace runs plus Latin and Arabic sentence punctuation, kept as tokens. */
+const GLOSS_SEPARATOR_PATTERN = /(\s+|[.,!?;:()[\]{}"]|[\u060C\u061B\u061F\u00AB\u00BB])/
+
+/** Trim and lower-case one token for lookup. Diacritics are NOT folded (MTC-701 rule 5). */
+export function normalizeGlossWord(token: string): string {
+  return token.trim().toLowerCase()
+}
+
+/** How many cards the reader's gloss list considers (MTC-701 rule 2). */
+export const INCIDENTAL_GLOSS_CARD_LIMIT = 200
+
+/** A card front must be longer than this to gloss a word (MTC-701 rule 1). */
+export const INCIDENTAL_GLOSS_MIN_FRONT_LENGTH = 3
+
+export interface IncidentalGlossVocabulary {
+  /** Normalized single-word front → card id and back text. */
+  map: Map<string, { cardId: number; definition: string }>
+  /** How many cards the map was built from (never more than the limit). */
+  consideredCards: number
+  /** True when the card list was longer than the limit, so the list is partial. */
+  truncated: boolean
+}
+
+/**
+ * Build the reader's incidental gloss vocabulary from a card list.
+ *
+ * Only the first `limit` cards are considered, and only a single-word front longer
+ * than two characters with a non-empty back can gloss anything. A phrase front
+ * never matches, because tokens are single words (MTC-701 rules 1 to 4). The
+ * returned `truncated` flag is what lets the reader say the list is partial instead
+ * of silently hiding the rest of the vocabulary.
+ */
+export function buildIncidentalGlossMap(
+  cards: ReadonlyArray<{ id: number; front: string; back: string | null }>,
+  limit: number = INCIDENTAL_GLOSS_CARD_LIMIT,
+): IncidentalGlossVocabulary {
+  const considered = cards.slice(0, Math.max(0, limit))
+  const map = new Map<string, { cardId: number; definition: string }>()
+
+  for (const card of considered) {
+    const front = normalizeGlossWord(card.front)
+    const back = (card.back ?? '').trim()
+    if (front.length < INCIDENTAL_GLOSS_MIN_FRONT_LENGTH) continue
+    if (/\s/.test(front)) continue
+    if (back.length === 0) continue
+    if (map.has(front)) continue
+    map.set(front, { cardId: card.id, definition: back })
+  }
+
+  return {
+    map,
+    consideredCards: considered.length,
+    truncated: cards.length > considered.length,
+  }
 }
 
 export * from './alertness'

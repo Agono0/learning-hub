@@ -154,4 +154,10 @@ export interface ExamQuestionAtVersion {
   promptDirection: ExamTextDirection
   payload: ExamQuestionPayload
   explanation: string
+  /**
+   * The passage the question read from when this version was published
+   * (ARE-129). Kept on the snapshot so a past attempt resolves the passage it
+   * actually showed, even after the question is re-pointed at another one.
+   */
+  passageStableId?: string | null
 }

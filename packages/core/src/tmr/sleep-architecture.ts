@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { HARMONIC_TYPES, deriveHarmonicType, type HarmonicType } from '../circadian/index'
 import {
   calculateDeltaOscillationGain,
   evaluateConsolidationGain,
@@ -87,9 +88,9 @@ export const consolidationCandidateSchema = z.object({
   due: z.string().optional(),
   /** Base frequency in Hz for the earcon (100–2000) */
   baseFrequency: z.number().min(100).max(2000).default(440),
-  harmonicType: z
-    .enum(['major_triad', 'perfect_fifth', 'octave_bloom', 'subharmonic'])
-    .default('major_triad'),
+  // One vocabulary with the earcon generator (spec 46.03): the default stays the
+  // plan's own, but any type the night player can synthesise is accepted.
+  harmonicType: z.enum(HARMONIC_TYPES).default('major_triad'),
   /** Optional human label for the playlist (never the answer text) */
   title: z.string().max(120).optional(),
 })
@@ -344,7 +345,7 @@ export interface ScheduledCue {
   cycleIndex: number
   blockDeltaWeight: number
   baseFrequency: number
-  harmonicType: 'major_triad' | 'perfect_fifth' | 'octave_bloom' | 'subharmonic'
+  harmonicType: HarmonicType
   /** Predicted retention boost percentage for this card (e.g. 14.2) */
   predictedBoostPct: number
   stabilizationTier: 'optimal' | 'moderate' | 'marginal'
@@ -636,15 +637,11 @@ export function deriveBaseFrequency(cardId: number): number {
 }
 
 /**
- * Picks the harmonic type deterministically from the card id so the playlist
- * has tonal variety without randomness (tests stay reproducible).
+ * The card's harmonic type. Re-exported from circadian so the plan builder and the
+ * earcon generator cannot drift apart again: this used to be a second list here, so a
+ * card could be `octave_bloom` on the plan screen and something else in the player.
  */
-export function deriveHarmonicType(
-  cardId: number,
-): 'major_triad' | 'perfect_fifth' | 'octave_bloom' | 'subharmonic' {
-  const options = ['major_triad', 'perfect_fifth', 'octave_bloom', 'subharmonic'] as const
-  return options[cardId % options.length]
-}
+export { deriveHarmonicType }
 
 /**
  * Converts raw card rows (from any host's DB) into validated planner
