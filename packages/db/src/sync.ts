@@ -126,6 +126,8 @@ export const SKIP_TABLES = new Set([
   // Page history (bundle 6a): per device, like the page bodies it snapshots.
   'page_snapshots',
   'history_restores',
+  // Template version history (lane A3, migration 283): composite key, per device like the bodies.
+  'page_template_versions',
   'note_tag_index',
   'note_property_defs',
   'note_system_settings',
