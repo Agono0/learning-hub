@@ -38,7 +38,7 @@ export function Minimap({ t, nodes, view, viewportSize, onPan }: MinimapProps) {
       <button
         type="button"
         onClick={() => setHidden(false)}
-        className="absolute bottom-2 right-2 rounded border border-gray-300 bg-white px-2 py-1 text-xs dark:border-gray-700 dark:bg-gray-900"
+        className="absolute bottom-2 end-2 rounded border border-gray-300 bg-white px-2 py-1 text-xs dark:border-gray-700 dark:bg-gray-900"
       >
         {t('canvas.minimap.show')}
       </button>
@@ -69,7 +69,7 @@ export function Minimap({ t, nodes, view, viewportSize, onPan }: MinimapProps) {
   }
 
   return (
-    <div className="absolute bottom-2 right-2" data-testid="canvas-minimap">
+    <div className="absolute bottom-2 end-2" data-testid="canvas-minimap">
       <div className="mb-1 flex justify-end">
         <button
           type="button"
