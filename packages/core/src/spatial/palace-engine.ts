@@ -576,6 +576,42 @@ export function sampleSplineTour(
 
 // ─── Mnemonic Association & Spatial Retention Bonus ─────────────────────────
 
+/**
+ * Mean distance from each locus to its nearest neighbour, in metres, rounded to centimetres.
+ * This is the spacing the interference rule in `evaluateMnemonicStrength` is about, measured on
+ * the palace's own loci. Returns null with fewer than two loci, because there is no neighbour.
+ */
+export function measureAverageNearestLocusDistance(
+  loci: ReadonlyArray<{ position: readonly [number, number, number] }>,
+): number | null {
+  if (loci.length < 2) return null
+  let sum = 0
+  for (let i = 0; i < loci.length; i++) {
+    let nearest = Infinity
+    for (let j = 0; j < loci.length; j++) {
+      if (i === j) continue
+      const a = loci[i]!.position
+      const b = loci[j]!.position
+      nearest = Math.min(nearest, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]))
+    }
+    sum += nearest
+  }
+  return Math.round((sum / loci.length) * 100) / 100
+}
+
+/**
+ * Share of loci whose title is not repeated by another locus (case and spacing ignored), 0 to 1.
+ * Two loci with the same title are not distinct anchors. Returns null for an empty palace.
+ */
+export function measureLocusDistinctiveness(loci: ReadonlyArray<{ title: string }>): number | null {
+  if (loci.length === 0) return null
+  const counts = new Map<string, number>()
+  const key = (title: string) => title.trim().replace(/\s+/g, ' ').toLowerCase()
+  for (const l of loci) counts.set(key(l.title), (counts.get(key(l.title)) ?? 0) + 1)
+  const distinct = loci.filter((l) => counts.get(key(l.title)) === 1).length
+  return Math.round((distinct / loci.length) * 100) / 100
+}
+
 export interface MnemonicEvaluationInput {
   lociCount: number
   averageInterLocusDistance: number
