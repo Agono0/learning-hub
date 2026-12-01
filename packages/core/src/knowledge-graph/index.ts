@@ -155,6 +155,28 @@ export * from './schema-distillation'
 export * from './insights'
 export * from './compute-cache'
 export * from './insight-export'
+// Explicit re-exports: `monthKey` collides with tasks/worklog's monthKey at
+// the package root (TS2308), so it stays importable only from './events'.
+export {
+  DELETED_ACTOR,
+  LINK_EVENT_RETENTION_MS,
+  GROWTH_STATS_MONTHS,
+  foldExpiredEvents,
+  logStart,
+  graphAt,
+  growthSeries,
+  growthCsv,
+  compareClusters,
+  clusterLabel,
+  type LinkEventKind,
+  type LinkEvent,
+  type MonthlyLinkCount,
+  type HistoricalGraph,
+  type GrowthPoint,
+  type ClusterInfo,
+  type ClusterChangeKind,
+  type ClusterChange,
+} from './events'
 export * from './neighborhood'
 export * from './local'
 export * from './filter'

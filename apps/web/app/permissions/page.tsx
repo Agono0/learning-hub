@@ -13,13 +13,16 @@ import { ShieldCheck } from 'lucide-react'
 import { PermissionCenter } from '@/components/PermissionCenter'
 import { PageHeader } from '@/ui'
 import { ClayIn } from '@/lib/motion'
+import { createTranslator } from '@learning-hub/core'
+import { useStoredSetting } from '@/lib/settings-store'
 
 export default function PermissionsPage() {
+  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
   return (
     <ClayIn as="div" className="space-y-5 pb-8">
       <PageHeader
-        title="Permissions"
-        subtitle="What Learning HUB may ask of this device, why, and what keeps working if you say no."
+        title={t('permission.page.title')}
+        subtitle={t('permission.page.subtitle')}
         icon={<ShieldCheck className="h-5 w-5" />}
       />
       <PermissionCenter />
