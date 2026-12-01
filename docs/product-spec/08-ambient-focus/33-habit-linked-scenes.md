@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Local only.
 - **Test plan:** integration (attach, start from the habit), unit (missing scene fallback).
 - **Sources:** our design.
-- **Baseline:** `[~]` `habits.ts` models habits; a scene attachment is not confirmed.
+- **Baseline:** `[x]` `packages/core/src/focus/habit-link/attachment.ts` holds one scene and one soundscape or none, the attachment that marks nothing and changes no schedule, removal that leaves both sides alone, the default scene fallback that keeps the reference, the attachment staying local to the device and the mode last used settings for a habit with none; the picker is not built.
 - **Arabic and RTL:** Habit names keep their direction; the scene fields are translated.
 
 ### AMB-401 Starting a session from a habit
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Never in a shared view.
 - **Test plan:** integration (tick a habit and start), unit (no offer cases).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no habit start offer.
+- **Baseline:** `[x]` `packages/core/src/focus/habit-link/habit-start.ts` holds the one line offer after a tick, the length from the habit target or the mode default, no offer without a scene, during a session, after a dismissal or in a shared view, the confirmation before any start, the habit name as the session subject and the session that survives an untick; the offer line is not built.
 - **Arabic and RTL:** The offer line is translated; the habit name keeps its direction.
 
 ### AMB-402 A routine that chains a few sessions
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] 6 hour stale close.
 - **Test plan:** integration (run a three step routine), time travel test (leave a routine open 7 hours).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no routines.
+- **Baseline:** `[x]` `packages/core/src/focus/habit-link/routine.ts` holds the three step ceiling with per step validation, each step started by hand with no countdown, skipping that records no reason, the finished sessions kept when a routine ends early, the six hour abandon window and no score or completion percentage; the routine view is not built.
 - **Arabic and RTL:** Runner labels translated; the step list mirrors.
 
 ### AMB-403 When a habit is missed
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Wording tested.
 - **Test plan:** review (no habit state read by the ambient renderer), copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no rules.
+- **Baseline:** `[x]` `packages/core/src/focus/habit-link/missed.ts` holds the empty list of effects on the focus view, the attached scene that reads the same either way, the habit list as the only place a miss appears and the prohibited streak and lapse wording with the shared terms test; no screen reacts, so nothing is wired.
 - **Arabic and RTL:** Not applicable; no text is added to the ambient layer.
 
 ### AMB-404 Habits that share a device
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Defaults only when signed out.
 - **Test plan:** manual script (two accounts on one device), unit (sign out cleanup).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no shared device rules for habits.
+- **Baseline:** `[x]` `packages/core/src/focus/habit-link/shared-device.ts` holds attachments per account with none signed out, the shared device start screen that shows nothing before sign in and defaults only after, no foreign names or counts, the local cache cleared on sign out and the start screen that reads no habit store; the device switch is not wired.
 - **Arabic and RTL:** Not applicable beyond translated sign in prompts.
 
 ### AMB-405 Reviewing habit linked sessions
@@ -161,7 +161,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Rename keeps history.
 - **Test plan:** unit (aggregation and rename), export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no habit session view.
+- **Baseline:** `[x]` `packages/core/src/focus/habit-link/review.ts` holds the thirty day window, time per habit as a duration with private sessions left out and zero for a habit with none, no rate or comparison, the private sessions note, the session records as the only source, the rename that keeps the time and the plain table export; the habits view is not built.
 - **Arabic and RTL:** Durations use locale digits; the row mirrors.
 
 ### AMB-406 What habit linking is not
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No inference about practice or religion.
 - **Test plan:** review (no suggestion path), copy review, unit (wording test).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no statement.
+- **Baseline:** `[x]` `packages/core/src/focus/habit-link/not-linking.ts` holds the refusals: no habit from history, no suggestion, no scene suggestion, nothing started because a habit is due, the prohibited progress wording, the help text that says the link is a display shortcut and the refusal to infer practice or religion; the settings copy is not written.
 - **Arabic and RTL:** The line is translated with the same limits; no suggestion is added in translation.
