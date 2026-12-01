@@ -171,7 +171,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - [ ] The who limit is stated.
 - **Test plan:** a notice test, a clear test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` the wait a person would be told is already computed (`waitAfterWrong` at `:47`, `remainingWaitMs` at `:64`) and there is no notice, copy key or event for a failed try.
+- **Baseline:** `[~]` the wait a person would be told is already computed (`unlock-attempts.ts:47` `waitAfterWrong`, `:64` `remainingWaitMs`) and there is no notice, copy key or event for a failed try.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1050 A program that guesses on the device
@@ -199,7 +199,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - [ ] The root limit is stated.
 - **Test plan:** a gate test, a timing test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` the gate is in-process state (`initialAttemptState` at `:34`, `gateAttempt` at `:79`), so a program that calls the crypto directly is not gated, and nothing states that.
+- **Baseline:** `[~]` the gate is in-process state (`unlock-attempts.ts:34` `initialAttemptState`, `:79` `gateAttempt`), so a program that calls the crypto directly is not gated, and nothing states that.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1051 What this cannot promise
