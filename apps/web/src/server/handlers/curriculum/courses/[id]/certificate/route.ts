@@ -7,8 +7,10 @@
 import { getCourseOverview, issueCertificate } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../_shared'
+import { requirePrincipal } from '@/lib/auth'
 
-export const GET = withRoute(async (_req: Request, ctx: IdContext) => {
+export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   const overview = id ? getCourseOverview(id) : null
   if (!overview) return notFound('course')
@@ -18,7 +20,8 @@ export const GET = withRoute(async (_req: Request, ctx: IdContext) => {
   })
 })
 
-export const POST = withRoute(async (_req: Request, ctx: IdContext) => {
+export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (!id) return notFound('course')
   const result = issueCertificate(id)
