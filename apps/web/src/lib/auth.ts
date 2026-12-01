@@ -159,6 +159,13 @@ export function requirePrincipal(
  * request is refused for its identity (401) before its parameters are judged.
  */
 export function requireWorkspaceMember(principal: Principal, workspaceId: string): Principal {
+  // A key is pinned to one workspace and the pin is the whole of its reach. The seat lookup below
+  // answers for the key's owner, who may hold a seat in many workspaces (and, for the install
+  // owner, every page workspace), so without this a key could act outside the one it was made
+  // for. A key principal always carries a pin; one with none is refused rather than let through.
+  // Sessions carry no pin and are not touched by this.
+  if (principal.via === 'api_key' && principal.workspaceId !== workspaceId)
+    throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   if (!principalLookup().actorOwnsOrBelongs(principal.actorId, workspaceId))
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   return principal
