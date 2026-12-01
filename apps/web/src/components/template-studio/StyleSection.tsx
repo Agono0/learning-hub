@@ -74,7 +74,7 @@ function SourceBar({
             const cls =
               'rounded-xl border px-2 py-1 text-xs transition-colors ' +
               (active
-                ? 'border-(--ac-strong) bg-(--hub-panel-2) font-medium text-strong'
+                ? 'border-(--ac-strong) bg-neutral-100 font-medium text-strong dark:bg-(--hub-panel-2)'
                 : 'border-(--hub-border) text-tertiary')
             return (
               <li key={s.id}>
@@ -84,7 +84,7 @@ function SourceBar({
                     aria-pressed={active}
                     onClick={() => onPick(s.id)}
                     data-testid="style-source"
-                    className={cls + ' hover:bg-(--hub-panel-2)'}
+                    className={cls + ' hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'}
                   >
                     {chip}
                   </button>
@@ -167,7 +167,7 @@ function EffectiveStyle({
                   {t('template.style.winner', { layer: winner, size: bp?.label ?? '' })}
                 </span>
                 {row.missingToken && (
-                  <span className="font-medium text-red-600 dark:text-red-400">
+                  <span className="font-medium text-danger-text">
                     {t('template.style.missingToken')}
                   </span>
                 )}
@@ -270,13 +270,30 @@ function FieldRow({
     control = (
       <label className="block space-y-1">
         <span className="text-sm font-medium">{label}</span>
-        <input
-          type="color"
-          aria-label={label}
-          value={colorToHex(eff) ?? '#000000'}
-          onChange={(e) => apply(e.target.value)}
-          className="block h-9 w-full cursor-pointer rounded-xl border border-(--hub-border) bg-transparent"
-        />
+        <span className="relative block h-9 w-full overflow-hidden rounded-xl border border-(--hub-border)">
+          {colorToHex(eff) === null && (
+            <span
+              aria-hidden="true"
+              data-testid="color-unset"
+              className="pointer-events-none absolute inset-0 bg-white"
+              style={{
+                backgroundImage:
+                  'conic-gradient(#d4d4d8 25%, #ffffff 0 50%, #d4d4d8 0 75%, #ffffff 0)',
+                backgroundSize: '12px 12px',
+              }}
+            />
+          )}
+          <input
+            type="color"
+            aria-label={label}
+            value={colorToHex(eff) ?? '#000000'}
+            onChange={(e) => apply(e.target.value)}
+            className={
+              'absolute inset-0 h-full w-full cursor-pointer border-0 bg-transparent p-0 ' +
+              (colorToHex(eff) === null ? 'opacity-0' : '')
+            }
+          />
+        </span>
       </label>
     )
   else

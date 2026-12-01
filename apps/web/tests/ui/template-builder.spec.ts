@@ -92,6 +92,9 @@ for (const look of LOOKS) {
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)
     await page.getByRole('tab', { name: /Preview|المعاينة/i }).click()
     await expect(canvas(page)).toBeVisible()
+    // The canvas stays inside the 390px viewport instead of widening the page.
+    const canvasBox = await canvas(page).boundingBox()
+    expect((canvasBox?.x ?? 0) + (canvasBox?.width ?? 0)).toBeLessThanOrEqual(390)
 
     await page.screenshot({ path: shotPath('template-editor', 'phone', look), fullPage: true })
   })
@@ -140,6 +143,8 @@ for (const look of LOOKS) {
       .click()
     const sources = page.getByTestId('style-sources')
     await expect(sources).toBeVisible()
+    // An unset colour shows an empty checkerboard swatch, never a black one.
+    await expect(page.getByTestId('color-unset').first()).toBeVisible()
     const size = page.getByLabel(/Text size|حجم النص/i).first()
     // A value past the top of the range is pulled back, and the field says so.
     await size.fill('999')

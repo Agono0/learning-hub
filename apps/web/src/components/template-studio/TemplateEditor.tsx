@@ -693,7 +693,9 @@ export function TemplateEditor({
                 }}
                 style={{ paddingInlineStart: 8 + r.depth * 14 }}
                 className={`flex min-h-11 w-full items-center gap-2 rounded-xl py-1.5 pe-2 text-start text-sm transition-colors duration-150 motion-reduce:transition-none ${
-                  sel ? 'bg-(--ac-deep)/30 text-strong' : 'hover:bg-(--hub-panel-2)'
+                  sel
+                    ? 'bg-(--ac-soft)/50 text-strong dark:bg-(--ac-deep)/30'
+                    : 'hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'
                 } ${
                   dropHint?.id === r.id
                     ? dropHint.position === 'inside'
@@ -764,7 +766,7 @@ export function TemplateEditor({
       </div>
       <p className="text-xs text-tertiary">{t('template.nav.hint')}</p>
       <div className="space-y-1">
-        <label className="inline-flex cursor-pointer items-center rounded-xl border border-(--hub-border) px-3 py-1 text-xs hover:bg-(--hub-panel-2)">
+        <label className="inline-flex cursor-pointer items-center rounded-xl border border-(--hub-border) px-3 py-1 text-xs hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)">
           <span>{t('template.tokens.import')}</span>
           <input
             type="file"
@@ -1295,7 +1297,7 @@ export function TemplateEditor({
               <li key={`${issue.code}:${i}`}>
                 <button
                   type="button"
-                  className="w-full rounded-xl px-2 py-1 text-start text-sm hover:bg-(--hub-panel-2)"
+                  className="w-full rounded-xl px-2 py-1 text-start text-sm hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
                   onClick={() => {
                     if (issue.nodeId) {
                       setSelected(issue.nodeId)
@@ -1402,7 +1404,7 @@ export function TemplateEditor({
           ]}
         />
       </div>
-      <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)_300px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[260px_minmax(0,1fr)_300px]">
         <div className={pane === 'structure' ? '' : 'hidden lg:block'}>{structure}</div>
         <div className={pane === 'preview' ? '' : 'hidden lg:block'}>{preview}</div>
         <div className={pane === 'settings' ? '' : 'hidden lg:block'}>{settings}</div>
