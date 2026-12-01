@@ -135,7 +135,7 @@ export function DesirableDifficultyHUD({
 
             {/* Quadrant Dividers */}
             <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-neutral-200/50 dark:border-(--hub-border)/50" />
-            <div className="absolute inset-y-0 left-1/2 border-l border-dashed border-neutral-200/50 dark:border-(--hub-border)/50" />
+            <div className="absolute inset-y-0 left-1/2 border-s border-dashed border-neutral-200/50 dark:border-(--hub-border)/50" />
 
             {/* Quadrant Labels */}
             <div className="absolute top-2 left-2 text-[8px] font-semibold text-status-success-text/80 dark:text-status-success-text/80">
@@ -143,7 +143,7 @@ export function DesirableDifficultyHUD({
               <br />
               (High SS / Low RS)
             </div>
-            <div className="absolute top-2 right-2 text-right text-[8px] font-semibold text-status-info-text/80 dark:text-status-info-text/80">
+            <div className="absolute top-2 right-2 text-end text-[8px] font-semibold text-status-info-text/80 dark:text-status-info-text/80">
               FLUENT MASTERY
               <br />
               (High SS / High RS)
@@ -153,7 +153,7 @@ export function DesirableDifficultyHUD({
               <br />
               (Low SS / Low RS)
             </div>
-            <div className="absolute bottom-3 right-2 text-right text-[8px] font-semibold text-status-warning-text/80 dark:text-status-warning-text/80">
+            <div className="absolute bottom-3 right-2 text-end text-[8px] font-semibold text-status-warning-text/80 dark:text-status-warning-text/80">
               FLUENCY ILLUSION
               <br />
               (Low SS / High RS)
