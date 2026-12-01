@@ -9,6 +9,7 @@ import {
   markInboxRead,
 } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const buddyActionSchema = z.object({
   action: z.enum(['nudge', 'invite', 'mark_read']),
@@ -17,12 +18,14 @@ const buddyActionSchema = z.object({
   message: z.string().max(280).optional(),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'online.manage' })
   const messages = listInboxMessages(30)
   return Response.json({ ok: true, messages })
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'online.manage' })
   const body = await readJson(req, buddyActionSchema)
   const identity = getOnlineIdentity()
 

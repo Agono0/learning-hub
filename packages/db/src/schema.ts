@@ -7540,6 +7540,44 @@ export const planChangeRequests = table(
 export type PlanChangeRequestRow = typeof planChangeRequests.$inferSelect
 
 /**
+ * Mention ignores (migration 289, spec 05 KNW-311): an unlinked mention the person chose to hide,
+ * by one text (`match`) or for every match of the target on the page (`target`).
+ */
+export const mentionIgnores = table(
+  'mention_ignores',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    sourcePageId: text('source_page_id').notNull(),
+    targetPageId: text('target_page_id').notNull(),
+    scope: text('scope').$type<'match' | 'target'>().notNull(),
+    matchText: text('match_text').notNull().default(''),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('mention_ignores_uq').on(
+      t.workspaceId,
+      t.sourcePageId,
+      t.targetPageId,
+      t.scope,
+      t.matchText,
+    ),
+    index('mention_ignores_source_idx').on(t.workspaceId, t.sourcePageId),
+  ],
+)
+export type MentionIgnoreRow = typeof mentionIgnores.$inferSelect
+
+/** The last vault link report of a workspace (migration 290, spec 05 KNW-160 rule 5). A cache. */
+export const linkStatsCache = table('link_stats_cache', {
+  workspaceId: text('workspace_id').primaryKey(),
+  payload: text('payload').notNull(),
+  indexBuiltAt: integer('index_built_at'),
+  computedAt: integer('computed_at').notNull(),
+})
+export type LinkStatsCacheRow = typeof linkStatsCache.$inferSelect
+
+/**
  * Link events (migration 194, spec 05.23 KNW-370): one row per link add
  * or remove in a workspace, written in the same transaction as the link
  * write (rule 5). Ids only, never link text (rule 6). Local-only: the
@@ -8058,3 +8096,111 @@ export const examQuestionRevisions = table(
 )
 export type ExamQuestionRevisionRow = typeof examQuestionRevisions.$inferSelect
 // ==== end lane A17 / spec 24 corpus additions ==================================
+
+/**
+ * Platform intake diagnostics log (migration 409, spec 25). One row per link, share or import event set
+ * aside. Reason codes and counts only, never content. Device-local: on the sync skip list.
+ */
+export const platformIntakeLog = table(
+  'platform_intake_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    at: text('at').notNull(),
+    kind: text('kind').notNull(),
+    outcome: text('outcome').notNull(),
+    reason: text('reason').notNull(),
+    platform: text('platform').notNull().default('web'),
+    count: integer('count').notNull().default(1),
+  },
+  (t) => [index('platform_intake_log_at_idx').on(t.at)],
+)
+export type PlatformIntakeLogRow = typeof platformIntakeLog.$inferSelect
+
+/**
+ * Import batch manifests (migration 410, spec 25). The manifest JSON is owned by
+ * `@learning-hub/core/platform-intake`. Device-local: on the sync skip list.
+ */
+export const importManifests = table('import_manifests', {
+  batchId: text('batch_id').primaryKey(),
+  manifest: text('manifest').notNull(),
+  startedAt: text('started_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+  finishedAt: text('finished_at'),
+})
+export type ImportManifestRow = typeof importManifests.$inferSelect
+
+/**
+ * Public sites (migration 397, spec 14.4 SIT-001). One row per published page tree: the root
+ * page, the access mode, the head settings and the public address. `public_id` is null while the
+ * site is a draft or after it is unpublished, so an address that is gone stops resolving instead
+ * of answering a stale copy (SIT-005 rule 1).
+ */
+export const sites = table(
+  'sites',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    rootPageId: text('root_page_id').notNull(),
+    title: text('title').notNull(),
+    description: text('description').notNull().default(''),
+    /** view, play or edit (SIT-002). One mode for the whole site. */
+    mode: text('mode').$type<'view' | 'play' | 'edit'>().notNull().default('view'),
+    /** Search engines are told no by default (SIT-006 rule 1). */
+    indexable: integer('indexable', { mode: 'boolean' }).notNull().default(false),
+    /** Review markers on the pages, which is what makes a site a wiki (SIT-008). */
+    wiki: integer('wiki', { mode: 'boolean' }).notNull().default(false),
+    theme: text('theme', { mode: 'json' }).$type<Record<string, unknown> | null>(),
+    publicId: text('public_id'),
+    publishedAt: integer('published_at'),
+    unpublishedAt: integer('unpublished_at'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    deletedAt: integer('deleted_at'),
+  },
+  (t) => [
+    // A public id is unique while it exists; SQLite allows many NULLs, so drafts coexist.
+    uniqueIndex('sites_public_id_uq').on(t.publicId),
+    index('sites_workspace_idx').on(t.workspaceId, t.deletedAt),
+  ],
+)
+export type SiteRow = typeof sites.$inferSelect
+
+/**
+ * The include list (SIT-001): one row per published page, in tree order. `position` is the order
+ * the page holds inside the site, so navigation never depends on the order pages were ticked.
+ * Review columns carry the wiki marker (SIT-008).
+ */
+export const sitePages = table(
+  'site_pages',
+  {
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    pageId: text('page_id').notNull(),
+    position: integer('position').notNull(),
+    includeChildren: integer('include_children', { mode: 'boolean' }).notNull().default(false),
+    reviewState: text('review_state')
+      .$type<'unverified' | 'verified' | 'needs_review'>()
+      .notNull()
+      .default('unverified'),
+    verifiedAt: integer('verified_at'),
+    verifiedBy: text('verified_by'),
+    reviewIntervalDays: integer('review_interval_days').notNull().default(180),
+  },
+  (t) => [primaryKey({ columns: [t.siteId, t.pageId] })],
+)
+export type SitePageRow = typeof sitePages.$inferSelect
+
+/** Named accounts that may edit a site (SIT-002 rule 6: a link is never edit access). */
+export const siteEditors = table(
+  'site_editors',
+  {
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    principalId: text('principal_id').notNull(),
+    addedAt: integer('added_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.siteId, t.principalId] })],
+)
+export type SiteEditorRow = typeof siteEditors.$inferSelect
