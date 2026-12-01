@@ -9,6 +9,7 @@ import { eq } from 'drizzle-orm'
 import { attachDeckToPreset, db, deckSettingsUndos, decks, withTransaction } from '@learning-hub/db'
 import type { DeckOptions } from '@learning-hub/core/deck-options/index'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { latestUndo } from '../route'
 
 const parseId = (raw: string) => {
@@ -16,7 +17,9 @@ const parseId = (raw: string) => {
   return Number.isFinite(id) && id > 0 ? id : null
 }
 
-export const POST = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  // Access: the owner principal, first, before the deck is even looked up.
+  requirePrincipal(req)
   const { id } = await ctx.params
   const deckId = parseId(id)
   if (deckId === null) return Response.json({ error: 'bad id' }, { status: 400 })

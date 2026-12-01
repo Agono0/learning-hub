@@ -21,6 +21,7 @@ import {
   withTransaction,
 } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const UNDO_WINDOW_MS = 10 * 60 * 1000
 
@@ -29,7 +30,9 @@ const parseId = (raw: string) => {
   return Number.isFinite(id) && id > 0 ? id : null
 }
 
-export const POST = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  // Access: the owner principal, first, before the deck is even looked up.
+  requirePrincipal(req)
   const { id } = await ctx.params
   const deckId = parseId(id)
   if (deckId === null) return Response.json({ error: 'bad id' }, { status: 400 })
