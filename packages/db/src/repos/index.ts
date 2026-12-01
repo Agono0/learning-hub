@@ -158,3 +158,4 @@ export * from './canvas-views'
 
 export * as examProfilesRepo from './exam-profiles'
 export * as examDatesRepo from './exam-dates'
+export * as savedSearchesRepo from './saved-searches'
