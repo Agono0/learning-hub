@@ -13,7 +13,7 @@
  */
 import { z } from 'zod'
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
-import { CardNotFoundError, ValidationError } from '@learning-hub/db'
+import { CardNotFoundError, NoSeatError, RateLimitedError, ValidationError } from '@learning-hub/db'
 
 /**
  * Timezone offset in `Date#getTimezoneOffset()` semantics — the client sends
@@ -223,7 +223,8 @@ export async function normalizeRouteContext<C>(context: C): Promise<C> {
 
 /**
  * Wrap a route handler: ApiError → its status, CardNotFoundError → 404,
- * ValidationError → 400, everything else → sanitized 500 (`{error:"Internal error"}`)
+ * ValidationError → 400, RateLimitedError → 429, NoSeatError → 409,
+ * everything else → sanitized 500 (`{error:"Internal error"}`)
  * with the real error logged via console.error. The wrapped handler is a pure
  * Request→Response function (no next/server import), so the same function can
  * serve from a Next.js route OR a non-Node runtime; the 2nd argument is
@@ -249,6 +250,11 @@ export function withRoute<C = unknown>(
       if (err instanceof ApiError) return jsonError(err.status, err.message, err.detail, err.code)
       if (err instanceof CardNotFoundError) return jsonError(404, err.message)
       if (err instanceof ValidationError) return jsonError(400, err.message)
+      // PRM-025 rule 3 / PRM-029 rule 5: the invite guards answer in their own codes.
+      if (err instanceof RateLimitedError) {
+        return jsonError(429, err.message, { retryAfterSeconds: err.retryAfterSeconds })
+      }
+      if (err instanceof NoSeatError) return jsonError(409, err.message, undefined, err.code)
       // Spec 27.101: a route failure is logged as the five fields and a result code, never as the
       // error message, because a message can echo a request body.
       console.error(

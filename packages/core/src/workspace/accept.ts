@@ -59,9 +59,9 @@ export interface AcceptPreview {
 export type AcceptDecision =
   | {
       ok: true
-      outcome: 'joined-existing-account' | 'joined-new-account'
+      outcome: 'joined-existing-account' | 'joined-new-account' | 'already-accepted'
       member: { workspaceId: string; email: string; role: string }
-      audit: { action: 'member.joined' }
+      audit: { action: 'member.joined' } | null
     }
   | { ok: false; reason: string; alreadyJoinedBy?: string }
 
@@ -83,6 +83,16 @@ export function decideInviteAccept(input: {
     return { ok: false, reason: 'this invite was revoked by the workspace' }
   }
   if (invite.acceptedAt) {
+    // PRM-021 rule 5: a second accept by the SAME address is idempotent and
+    // returns the same grant; a second accept by anyone else says who joined.
+    if (input.signedInEmail && input.signedInEmail.toLowerCase() === invite.email.toLowerCase()) {
+      return {
+        ok: true,
+        outcome: 'already-accepted',
+        member: { workspaceId: invite.workspaceId, email: invite.email, role: invite.role },
+        audit: null,
+      }
+    }
     return {
       ok: false,
       reason: `this invite was already used${invite.acceptedBy ? `; ${maskAddress(invite.acceptedBy)} joined with it` : ''}`,
