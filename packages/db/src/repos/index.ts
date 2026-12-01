@@ -218,4 +218,5 @@ export * as examPacksRepo from './exam-packs'
 
 // ==== lane A17 / spec 24 corpus additions (append-only region) ==================
 export * from './exam-corpus'
+export * from './exam-passages'
 // ==== end lane A17 / spec 24 corpus additions ==================================

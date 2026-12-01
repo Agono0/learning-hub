@@ -9,6 +9,7 @@ export type {
   ExamChoiceOption,
   ExamChoicePayload,
   ExamCorpusVersion,
+  ExamMediaRef,
   ExamQuestion,
   ExamQuestionAtVersion,
   ExamQuestionDraft,
@@ -19,6 +20,29 @@ export type {
   ExamTextDirection,
   ExamTypedPayload,
 } from './types'
+export type {
+  ExamPassage,
+  ExamPassageAtVersion,
+  ExamPassageDraft,
+  ExamPassageFootnote,
+  ExamPassageLanguage,
+  ExamPassageViolation,
+  ExamPassageViolationCode,
+} from './passages'
+export {
+  countPassageWords,
+  passageReadingMinutes,
+  stripArabicMarks,
+  toPassageAtVersion,
+  validateExamPassage,
+} from './passages'
+export type {
+  ExamCorpusAuditInput,
+  ExamCorpusIssue,
+  ExamCorpusIssueCode,
+  ExamCorpusIssueSeverity,
+} from './audit'
+export { auditExamCorpus, passesExamCorpusHealthCheck } from './audit'
 export {
   fnv1a,
   isKeyChange,

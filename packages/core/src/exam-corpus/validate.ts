@@ -12,6 +12,7 @@
  * silently mixing two different questions (ARE-211 rule 1).
  */
 import type {
+  ExamMediaRef,
   ExamQuestionDraft,
   ExamQuestionLevel,
   ExamQuestionPayload,
@@ -31,6 +32,10 @@ export type ExamCorpusViolationCode =
   | 'typed_answers_empty'
   | 'typed_answer_blank'
   | 'payload_kind_mismatch'
+  | 'option_feedback_blank'
+  | 'media_id_duplicate'
+  | 'media_kind_invalid'
+  | 'media_source_missing'
 
 /** One rejected rule: where it failed, what to tell the author. */
 export interface ExamCorpusViolation {
@@ -106,12 +111,19 @@ function validatePayload(
         )
       }
       ids.add(option.id)
+      // ARE-132 rule 2: feedback is optional, but a blank one would render as
+      // an empty panel, so it is refused instead of stored.
+      if (option.feedback !== undefined && !option.feedback.trim()) {
+        out.push(violation('option_feedback_blank', `payload.options.${index}.feedback`))
+      }
     })
     const correct = payload.options.filter((o) => o.correct).length
     if (correct !== 1) {
       out.push(violation('choice_correct_count', 'payload.options', { correct }))
     }
   }
+
+  out.push(...validateMedia(payload.media ?? []))
 
   if (payload.kind === 'typed') {
     // ARE-128 rule 4: at least one accepted answer, none of them blank.
@@ -125,6 +137,32 @@ function validatePayload(
     })
   }
 
+  return out
+}
+
+/**
+ * Media references on one payload (ARE-131). A reference needs an id, a known
+ * kind and a source; alt text is deliberately not enforced here, because a
+ * missing alt is a health-check failure rather than a reason to refuse a save
+ * (ARE-131 rule 2, `auditExamCorpus`).
+ */
+function validateMedia(media: readonly ExamMediaRef[]): ExamCorpusViolation[] {
+  const out: ExamCorpusViolation[] = []
+  const ids = new Set<string>()
+  media.forEach((item, index) => {
+    if (ids.has(item.id)) {
+      out.push(violation('media_id_duplicate', `payload.media.${index}.id`, { id: item.id }))
+    }
+    ids.add(item.id)
+    if (item.kind !== 'image' && item.kind !== 'audio') {
+      out.push(
+        violation('media_kind_invalid', `payload.media.${index}.kind`, { kind: String(item.kind) }),
+      )
+    }
+    if (!item.source || !item.source.trim()) {
+      out.push(violation('media_source_missing', `payload.media.${index}.source`))
+    }
+  })
   return out
 }
 

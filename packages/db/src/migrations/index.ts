@@ -190,6 +190,8 @@ import { journalAiConsentMigration } from './260-journal-ai-consent'
 import { quoteSourceRotationMigration } from './261-quote-source-rotation'
 import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
+import { examPassagesMigration } from './369-exam-passages'
+import { examProfileVersionPassagesMigration } from './370-exam-profile-version-passages'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -370,6 +372,8 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteSourceRotationMigration,
   examCorpusMigration,
   examProfileVersionCorpusMigration,
+  examPassagesMigration,
+  examProfileVersionPassagesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
