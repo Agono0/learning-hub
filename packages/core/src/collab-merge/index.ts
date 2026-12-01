@@ -7,3 +7,4 @@
  */
 export * from './rga'
 export * from './page-doc'
+export * from './op-schema'
