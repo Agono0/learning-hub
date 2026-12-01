@@ -90,7 +90,7 @@ export function carryForward(items: readonly PlanItem[]): CarryResult {
   return { items: next, carried, flagged, skipped }
 }
 
-export interface Adherence {
+export interface PlanAdherence {
   plannedMinutes: number
   completedMinutes: number
   /** Completed against planned, 0 to 100, rounded down so it never overstates. */
@@ -102,7 +102,7 @@ export interface Adherence {
  * with no plan has no figure, and a plan with no planned minutes has none either,
  * because a percentage of nothing is not a measurement.
  */
-export function adherence(items: readonly PlanItem[]): Adherence | null {
+export function adherence(items: readonly PlanItem[]): PlanAdherence | null {
   if (items.length === 0) return null
   const plannedMinutes = items.reduce((sum, item) => sum + Math.max(0, item.plannedMinutes), 0)
   if (plannedMinutes === 0) return null
