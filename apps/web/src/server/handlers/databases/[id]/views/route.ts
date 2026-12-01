@@ -10,7 +10,17 @@ import {
   viewConfigInput,
   type DatabaseContext,
 } from '../../route'
-const layout = z.enum(['table', 'board', 'calendar', 'timeline', 'chart', 'list'])
+const layout = z.enum([
+  'table',
+  'board',
+  'list',
+  'gallery',
+  'calendar',
+  'timeline',
+  'chart',
+  'feed',
+  'form',
+])
 const view = z
   .object({
     id: entityId,
