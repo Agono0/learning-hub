@@ -29,7 +29,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] No query strings are logged.
 - **Test plan:** a type level test, a scan test over a generated log for forbidden patterns.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault logger exists.
+- **Baseline:** `[x]` in `packages/core/src/vault/log.ts`: `LogEntry` (timestamp, event code, size, duration, count, state name and a branded `WorkspaceHash`), `workspaceHash` (an eight-character hash of the id, so no account leaks), `apiErrorLine` (the code, never the text), `urlIsLoggable` (a URL with a query is refused) and `LOG_FORBIDDEN_FIELDS`. Ten tests in `tests/vault-log.test.ts`, including the type-level assertion that the entry has no plain string field but `event` and `state`. `[~]` no writer calls the entry yet, so the app still logs through whatever it logged through before; and the module is not in `packages/core/src/vault/index.ts` yet, the same as `ids`, `logs`, `metadata`, `padding` and `sync`, because two open PRs both append to that barrel.
 - **Arabic and RTL:** Developer facing, English only, and the codes are not translated.
 
 ### ENC-461 Redaction at the edge
@@ -59,7 +59,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] The export path filters again.
 - **Test plan:** a rule test per pattern, a false positive test set, an export filter test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` in `packages/core/src/vault/log-redact.ts`: `REDACTION_RULES` (long token, base64 run, email, URL with a query), `looksLikeToken` (a duration in milliseconds and a run of digits are not tokens), `redactionMarker` (the rule and the length), `redactLine` (filters the final line and returns a null line on a filter error rather than an unfiltered one), `sessionHitVerdict` (above fifty hits is a defect) and `exportRedactsAgain`. Eight tests, one per rule plus the assembled-value and false-positive cases. `[~]` nothing calls the filter on the write path yet, because the writer does not exist.
 - **Arabic and RTL:** Developer facing, English only.
 
 ### ENC-462 How long the log lives
@@ -89,7 +89,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] Both caps are shown.
 - **Test plan:** a rotation test with generated lines, a pruning test with a fake clock.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` in `packages/core/src/vault/log.ts`: `LOG_RETENTION_DAYS` (7), `LOG_ROTATE_BYTES` (5 MB), `LOG_MAX_FILES` (3), `LOG_CEILING_BYTES` (15 MB), `prunePlan` (time cap first, then the oldest file at the size cap, with the kept byte total) and `logLifecycle` (pruned before unlock, excluded from backups and sync, clearable in one action, caps shown on settings). Five tests. `[~]` the rotation itself is not wired: no file is written or renamed yet, so the caps are policy the writer must apply.
 - **Arabic and RTL:** The two caps are shown in Arabic with the numbers and units spelled out.
 
 ### ENC-463 Exporting the log for support
@@ -119,7 +119,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] The temporary file is deleted.
 - **Test plan:** an export content test, an offline test, a cleanup test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` in `packages/core/src/vault/log-export.ts`: `exportManifest` (the four included fields and the forbidden list in the same words), `exportText` (version, platform, device label and the lines, every line filtered again, with the count and size) and `exportCleanup` (a temporary file deleted when the share sheet returns). Four tests. `[~]` the export screen is not built, so nothing shows the count and size to a person yet.
 - **Arabic and RTL:** The two lists are Arabic and the log lines stay English.
 
 ### ENC-464 Logs and the app's own crash reports
@@ -149,7 +149,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] No workspace id at all.
 - **Test plan:** a report content test, a truncation test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` in `packages/core/src/vault/crash-report.ts`: `crashReport` (version, platform, event codes and a filtered stack, with `carriesASnapshot` and `carriesTheWorkspaceId` both false), `truncateFromMiddle` (256 KB cap, drops from the middle, keeps the last events) and `crashReportConsent` (opt in per device, the review and automatic choices, the one-line settings text). Three tests. `[~]` there is no crash handler calling it, so no report is produced or sent today.
 - **Arabic and RTL:** The one line is a single Arabic sentence.
 
 ### ENC-465 Logs and a support session
@@ -209,7 +209,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] No item counts before unlock.
 - **Test plan:** a pre unlock logging test, a locked export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` in `packages/core/src/vault/log.ts`: `preUnlockLines` (app start, key store availability, ceremony state, unlock attempts, unlock outcome; available before unlock, never touching the vault key, a write failure silent) and `unlockAttemptLine` (a count and an outcome, never a length or a partial match). Two tests. `[~]` the pre-unlock writer and the locked-screen export action are not built; this is the shape they must use.
 - **Arabic and RTL:** The one line is a single Arabic sentence and the export action is a short Arabic phrase.
 
 ### ENC-467 Logs and the tamper evident history
