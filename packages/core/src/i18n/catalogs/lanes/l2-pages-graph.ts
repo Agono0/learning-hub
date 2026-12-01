@@ -248,6 +248,8 @@ export const en: Record<string, string> = {
   'graph.stats.week': 'Added this week',
   'graph.stats.incomplete-mark': '(incomplete)',
   'graph.stats.legend': 'Blue: links. Green: pages. Hollow points: incomplete history.',
+  'tags.chip.dead': 'The tag "{tag}" no longer exists. The rest of the search still ran.',
+  'search.saved-filters.title': 'Saved filters',
 }
 
 export const ar: Record<string, string> = {
@@ -499,4 +501,6 @@ export const ar: Record<string, string> = {
   'graph.stats.week': 'أضيف هذا الأسبوع',
   'graph.stats.incomplete-mark': '(غير مكتمل)',
   'graph.stats.legend': 'الأزرق: الروابط. الأخضر: الصفحات. النقاط المجوفة: تاريخ غير مكتمل.',
+  'tags.chip.dead': 'الوسم "{tag}" لم يعد موجودا. تم تنفيذ بقية البحث.',
+  'search.saved-filters.title': 'المرشحات المحفوظة',
 }
