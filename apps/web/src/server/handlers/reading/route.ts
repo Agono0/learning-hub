@@ -6,7 +6,13 @@
 import { queryId } from '@/lib/query-params'
 import { z } from 'zod'
 import { extractEpubBytes } from '@learning-hub/core'
-import { createSource, deleteSource, listSourceLibrary, listSources } from '@learning-hub/db'
+import {
+  createSource,
+  deleteSource,
+  listSourceLibrary,
+  listSources,
+  readingStateRepo,
+} from '@learning-hub/db'
 import { htmlLimitError } from '@/lib/html-limit'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
@@ -71,9 +77,27 @@ export const POST = withRoute(async (req: Request) => {
       const { extractText, getDocumentProxy } = await import('unpdf')
       const buffer = new Uint8Array(await file.arrayBuffer())
       const pdf = await getDocumentProxy(buffer)
-      const { text } = await extractText(pdf, { mergePages: true })
+      const merged = await extractText(pdf, { mergePages: true })
+      const text = merged.text
       const source = createSource({ kind: 'pdf', title, content: text, priority })
-      return Response.json({ ok: true, source, characters: text.length })
+      // Page by page as well, so the reader can navigate, search and remember a position in this file. A
+      // page whose layer is empty is stored as image only, which is what the reader offers OCR for.
+      const perPage = await extractText(pdf, { mergePages: false })
+      const pages = Array.isArray(perPage.text) ? perPage.text : []
+      const saved =
+        pages.length > 0
+          ? readingStateRepo.savePages(
+              source.id,
+              pages.map((pageText, i) => ({ page: i + 1, text: pageText })),
+            )
+          : 0
+      return Response.json({
+        ok: true,
+        source,
+        characters: text.length,
+        pages: saved,
+        pageCount: merged.totalPages,
+      })
     }
 
     if (rawName.endsWith('.epub')) {

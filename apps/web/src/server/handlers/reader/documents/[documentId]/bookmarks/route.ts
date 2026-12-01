@@ -9,7 +9,7 @@
  * Owner-only (requirePrincipal first). The author is the verified actor.
  */
 import { z } from 'zod'
-import { readingRepo } from '@learning-hub/db'
+import { readingStateRepo } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -36,7 +36,7 @@ export const GET = withRoute(async (req: Request, ctx: Ctx) => {
   requirePrincipal(req, { capability: 'reading.read' })
   const { documentId } = await ctx.params
   return Response.json(
-    { bookmarks: readingRepo.listBookmarks(documentIdOf(documentId)) },
+    { bookmarks: readingStateRepo.listBookmarks(documentIdOf(documentId)) },
     { headers: noStore },
   )
 })
@@ -45,7 +45,7 @@ export const POST = withRoute(async (req: Request, ctx: Ctx) => {
   const principal = requirePrincipal(req, { capability: 'reading.write' })
   const { documentId } = await ctx.params
   const body = await readJson(req, postSchema)
-  const { bookmark, created } = readingRepo.addBookmark({
+  const { bookmark, created } = readingStateRepo.addBookmark({
     key: body.key,
     documentId: documentIdOf(documentId),
     page: body.page,
@@ -63,7 +63,7 @@ export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
   requirePrincipal(req, { capability: 'reading.write' })
   await ctx.params
   const body = await readJson(req, deleteSchema)
-  if (!readingRepo.removeBookmark(body.key))
+  if (!readingStateRepo.removeBookmark(body.key))
     return Response.json({ error: 'not-found', code: 'not-found' }, { status: 404 })
   return Response.json({ ok: true }, { headers: noStore })
 })

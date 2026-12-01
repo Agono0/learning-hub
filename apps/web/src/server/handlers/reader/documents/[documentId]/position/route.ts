@@ -10,7 +10,7 @@
  * never a caller-supplied id.
  */
 import { z } from 'zod'
-import { readingRepo } from '@learning-hub/db'
+import { readingStateRepo } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -34,7 +34,7 @@ function documentIdOf(raw: string): number {
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
   const principal = requirePrincipal(req, { capability: 'reading.read' })
   const { documentId } = await ctx.params
-  const position = readingRepo.getPosition(documentIdOf(documentId), principal.actorId)
+  const position = readingStateRepo.getPosition(documentIdOf(documentId), principal.actorId)
   return Response.json({ position }, { headers: noStore })
 })
 
@@ -42,7 +42,7 @@ export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
   const principal = requirePrincipal(req, { capability: 'reading.write' })
   const { documentId } = await ctx.params
   const body = await readJson(req, putSchema)
-  const position = readingRepo.savePosition({
+  const position = readingStateRepo.savePosition({
     documentId: documentIdOf(documentId),
     actorId: principal.actorId,
     page: body.page,

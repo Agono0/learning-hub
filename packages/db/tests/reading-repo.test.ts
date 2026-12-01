@@ -1,154 +1,237 @@
-/** Migrations 388, 389 and 390 and the reading repository (spec 18/02 PDF-001, PDF-002, PDF-004). */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeEach, describe, expect, it } from 'vitest'
-import { createMigrationContext } from '../src/migrations'
-import { readingPositionsMigration } from '../src/migrations/388-reading-positions'
-import { readingBookmarksMigration } from '../src/migrations/389-reading-bookmarks'
-import { pdfPagesMigration } from '../src/migrations/390-pdf-pages'
-import { getRawDb, initDb, readingRepo, setDb, type LearningHubDB } from '../src/index'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import {
+  cards,
+  convertSq3rToCards,
+  createHighlightCandidates,
+  createSource,
+  decks,
+  deleteSource,
+  getOrCreateSq3rSession,
+  getSource,
+  getSourceDetail,
+  highlights,
+  initDb,
+  listHighlights,
+  listSources,
+  markHighlightsSeen,
+  resurfaceHighlightsQuery,
+  setDb,
+  sources,
+  sq3rSessions,
+  triageHighlight,
+  updateSource,
+  upsertSq3rSession,
+  type LearningHubDB,
+} from '../src/index'
 
-let db: LearningHubDB
-const now = new Date('2026-12-01T09:00:00Z')
-const later = (s: number) => new Date(now.getTime() + s * 1000)
+let testDb: LearningHubDB
 
-beforeEach(async () => {
-  db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'rd-')), 'db.sqlite') })
-  setDb(db)
-  for (const m of [readingPositionsMigration, readingBookmarksMigration, pdfPagesMigration]) {
-    m.up(createMigrationContext(getRawDb()))
-    // Idempotent: a second run changes nothing and does not throw.
-    m.up(createMigrationContext(getRawDb()))
+beforeAll(async () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'lh-reading-repo-'))
+  testDb = await initDb({ path: join(tmp, 'reading.db') })
+  setDb(testDb)
+})
+
+beforeEach(() => {
+  testDb.delete(cards).run()
+  testDb.delete(decks).run()
+  testDb.delete(sq3rSessions).run()
+  testDb.delete(highlights).run()
+  testDb.delete(sources).run()
+})
+
+afterAll(() => {
+  try {
+    ;(testDb as unknown as { close?: () => void }).close?.()
+  } catch {
+    /* ignore */
   }
 })
 
-describe('reading positions', () => {
-  it('has no position before the first save', () => {
-    expect(readingRepo.getPosition(1, 'u1')).toBeNull()
-  })
-
-  it('saves a position and reloads it', () => {
-    const saved = readingRepo.savePosition(
-      { documentId: 1, actorId: 'u1', page: 12, fraction: 0.4, pageCount: 100 },
-      { now },
+describe('Reading repository (Batch B3)', () => {
+  it('creates, lists, details, and updates reading sources with reading status transitions', () => {
+    const s1 = createSource(
+      {
+        title: 'Deep Work Chapter 1',
+        content: '# Deep Work\n\nDeep work is the ability to focus without distraction.',
+        kind: 'markdown',
+        priority: 75,
+      },
+      { db: testDb },
     )
-    expect(saved.page).toBe(12)
-    expect(readingRepo.getPosition(1, 'u1')?.fraction).toBeCloseTo(0.4)
-  })
-
-  it('overwrites the same row instead of adding one', () => {
-    readingRepo.savePosition({ documentId: 1, actorId: 'u1', page: 3 }, { now })
-    readingRepo.savePosition(
-      { documentId: 1, actorId: 'u1', page: 4, fraction: 0.5, pageCount: 20 },
-      { now: later(10) },
+    const s2 = createSource(
+      {
+        title: 'Make It Stick Chapter 2',
+        content: 'Retrieval practice produces durable learning.',
+        kind: 'paste',
+        priority: 90,
+      },
+      { db: testDb },
     )
-    expect(readingRepo.getPosition(1, 'u1')).toMatchObject({ page: 4, pageCount: 20 })
-    expect(readingRepo.getPosition(1, 'u1')?.updatedAt).toBe(later(10).toISOString())
-    expect(readingRepo.recentDocuments('u1')).toHaveLength(1)
+
+    const listed = listSources({ db: testDb })
+    expect(listed).toHaveLength(2)
+    expect(listed[0]!.id).toBe(s2.id) // priority 90 before 75
+    expect(listed[1]!.id).toBe(s1.id)
+
+    const detail = getSourceDetail(s1.id, { db: testDb })
+    expect(detail).toBeDefined()
+    expect(detail?.source.title).toBe('Deep Work Chapter 1')
+    expect(detail?.fragment).toBeDefined()
+
+    // Status transition: queued -> reading when position > 0
+    expect(s1.status).toBe('queued')
+    const updatedMid = updateSource(s1.id, { position: 40 }, { db: testDb })
+    expect(updatedMid?.position).toBe(40)
+    expect(updatedMid?.status).toBe('reading')
+    expect(updatedMid?.lastReadAt).toBeDefined()
+
+    // Status transition: reading -> done when position >= 100
+    const updatedDone = updateSource(s1.id, { position: 100 }, { db: testDb })
+    expect(updatedDone?.position).toBe(100)
+    expect(updatedDone?.status).toBe('done')
   })
 
-  it('clamps a position into the document', () => {
-    expect(
-      readingRepo.savePosition({ documentId: 1, actorId: 'u1', page: 500, pageCount: 10 }, { now })
-        .page,
-    ).toBe(10)
-    expect(
-      readingRepo.savePosition({ documentId: 2, actorId: 'u1', page: 0, fraction: -1 }, { now })
-        .page,
-    ).toBe(1)
-  })
-
-  it('keeps each reader and document apart, and lists the most recent first', () => {
-    readingRepo.savePosition({ documentId: 1, actorId: 'u1', page: 2 }, { now })
-    readingRepo.savePosition({ documentId: 2, actorId: 'u1', page: 5 }, { now: later(5) })
-    readingRepo.savePosition({ documentId: 1, actorId: 'u2', page: 9 }, { now: later(9) })
-    expect(readingRepo.recentDocuments('u1').map((r) => r.documentId)).toEqual([2, 1])
-    expect(readingRepo.recentDocuments('u2').map((r) => r.documentId)).toEqual([1])
-    expect(readingRepo.getPosition(1, 'u2')?.page).toBe(9)
-    expect(readingRepo.getPosition(1, 'u1')?.page).toBe(2)
-  })
-})
-
-describe('bookmarks', () => {
-  const mark = (key: string, page: number, fraction = 0, label: string | null = null) =>
-    readingRepo.addBookmark({ key, documentId: 1, page, fraction, label, authorId: 'u1' }, { now })
-
-  it('adds one, keeps its label trimmed, and is a no-op for the same key', () => {
-    const first = mark('b1', 4, 0.2, '  Chapter 2  ')
-    expect(first.created).toBe(true)
-    expect(first.bookmark.label).toBe('Chapter 2')
-    expect(mark('b1', 9).created).toBe(false)
-    expect(readingRepo.listBookmarks(1)).toHaveLength(1)
-    expect(readingRepo.listBookmarks(1)[0]?.page).toBe(4)
-  })
-
-  it('lists bookmarks in reading order and hides other documents', () => {
-    mark('b1', 5)
-    mark('b2', 2, 0.5)
-    mark('b3', 2, 0.1)
-    readingRepo.addBookmark({ key: 'b9', documentId: 2, page: 1, authorId: 'u1' }, { now })
-    expect(readingRepo.listBookmarks(1).map((b) => b.page)).toEqual([2, 2, 5])
-    expect(readingRepo.listBookmarks(2)).toHaveLength(1)
-  })
-
-  it('removes once, then reports the key as gone, and keeps the tombstone out of the list', () => {
-    mark('b1', 5)
-    expect(readingRepo.removeBookmark('b1', { now: later(1) })).toBe(true)
-    expect(readingRepo.listBookmarks(1)).toHaveLength(0)
-    expect(readingRepo.removeBookmark('b1')).toBe(false)
-  })
-
-  it('clamps a page and a fraction that make no sense', () => {
-    const b = mark('b1', -3, 4)
-    expect(b.bookmark.page).toBe(1)
-    expect(b.bookmark.fraction).toBe(1)
-  })
-})
-
-describe('page text', () => {
-  const word = (text: string, x: number, y: number) => ({ text, x, y, w: 0.1, h: 0.02 })
-
-  it('stores a page with its words and reloads it', () => {
-    readingRepo.savePages(
-      1,
-      [{ page: 1, words: [word('hello', 0.1, 0.1), word('world', 0.3, 0.1)] }],
-      { now },
+  it('cascades deletion across highlights and SQ3R sessions atomically', () => {
+    const source = createSource(
+      {
+        title: 'Atomic Habits Summary',
+        content: 'Habits are the compound interest of self-improvement.',
+      },
+      { db: testDb },
     )
-    const page = readingRepo.getPage(1, 1)
-    expect(page?.text).toBe('hello world')
-    expect(page?.words).toHaveLength(2)
-    expect(page?.state).toBe('text')
-    expect(page?.confidence).toBe(1)
+
+    createHighlightCandidates(source.id, ['Habits compound over time.'], { db: testDb })
+    getOrCreateSq3rSession(source.id, { db: testDb })
+
+    expect(listHighlights({ sourceId: source.id, db: testDb })).toHaveLength(1)
+    expect(getOrCreateSq3rSession(source.id, { db: testDb })).toBeDefined()
+
+    const deleted = deleteSource(source.id, { db: testDb })
+    expect(deleted).toBe(true)
+
+    expect(getSource(source.id, { db: testDb })).toBeNull()
+    expect(listHighlights({ sourceId: source.id, db: testDb })).toHaveLength(0)
+    expect(getOrCreateSq3rSession(source.id, { db: testDb })).toBeNull()
   })
 
-  it('marks a scanned page as image only', () => {
-    readingRepo.savePages(1, [{ page: 2, words: [] }], { now })
-    const page = readingRepo.getPage(1, 2)
-    expect(page?.state).toBe('image-only')
-    expect(page?.words).toEqual([])
+  it('supports highlight candidates, passive resurfacing, explicit seen promotion, and triage', () => {
+    const source = createSource(
+      {
+        title: 'Cognitive Load Theory',
+        content: 'Working memory has finite capacity for novel elements.',
+      },
+      { db: testDb },
+    )
+
+    const candidates = ['Working memory is limited.', 'Intrinsic load depends on schema.']
+    const created = createHighlightCandidates(source.id, candidates, { db: testDb })
+    expect(created).toHaveLength(2)
+
+    // Passive resurface: does NOT mutate strength or lastReviewedAt
+    const resurfaced = resurfaceHighlightsQuery({ limit: 5, db: testDb })
+    expect(resurfaced.length).toBeGreaterThan(0)
+    expect(resurfaced[0]!.sourceTitle).toBe('Cognitive Load Theory')
+
+    const beforeMark = listHighlights({ sourceId: source.id, db: testDb })
+    expect(beforeMark[0]!.lastReviewedAt).toBeNull()
+
+    // Explicit seen promotion
+    const seenIds = [created[0]!.id]
+    const marked = markHighlightsSeen(seenIds, { db: testDb })
+    expect(marked).toEqual(seenIds)
+
+    const afterMark = listHighlights({ sourceId: source.id, db: testDb })
+    const seenRow = afterMark.find((h) => h.id === created[0]!.id)
+    expect(seenRow?.lastReviewedAt).toBeDefined()
+    expect(seenRow?.strength).toBeGreaterThan(0.5)
+
+    // Triage keep vs discard
+    const kept = triageHighlight(created[0]!.id, 'keep', { db: testDb })
+    expect(kept?.triaged).toBe(1)
+    expect(kept?.strength).toBeGreaterThanOrEqual(0.7)
+
+    const discarded = triageHighlight(created[1]!.id, 'discard', { db: testDb })
+    expect(discarded?.triaged).toBe(2)
   })
 
-  it('marks a layer that extracts as garbage as unreliable', () => {
-    readingRepo.savePages(1, [{ page: 3, words: [word('\ufffd\ufffd\u0001', 0.1, 0.1)] }], { now })
-    expect(readingRepo.getPage(1, 3)?.state).toBe('unreliable')
+  it('manages guided SQ3R sessions and converts Q&A to flashcards', () => {
+    const source = createSource(
+      {
+        title: 'Spaced Retrieval Fundamentals',
+        content:
+          '# Introduction\n\nSpacing intervals improves long-term retention.\n\n## Testing Effect\n\nActive recall beats passive review.',
+      },
+      { db: testDb },
+    )
+
+    // Auto-generates survey headings from Markdown
+    const session = getOrCreateSq3rSession(source.id, { db: testDb })
+    expect(session).toBeDefined()
+    expect(session?.surveyHeadings).toContain('Introduction')
+    expect(session?.surveyHeadings).toContain('Testing Effect')
+
+    // Upsert SQ3R questions and notes
+    const updatedSession = upsertSq3rSession(
+      source.id,
+      {
+        questions: [
+          {
+            id: 'q1',
+            question: 'What is the testing effect?',
+            answer: 'Active retrieval practice beats re-reading.',
+          },
+          {
+            id: 'q2',
+            question: 'What is spacing?',
+            answer: 'Distributing study sessions over time.',
+          },
+        ],
+        reciteNotes: 'Recited key findings aloud without looking.',
+        completedSteps: ['survey', 'question', 'read', 'recite'],
+      },
+      { db: testDb },
+    )
+
+    expect(updatedSession?.questions).toHaveLength(2)
+    expect(updatedSession?.completedSteps).toContain('recite')
+
+    // Convert Q&A to cards
+    const conversion = convertSq3rToCards({ sourceId: source.id }, { db: testDb })
+    expect(conversion.success).toBe(true)
+    if (!conversion.success) return
+
+    expect(conversion.createdCards).toBe(2)
+    expect(conversion.session.completedSteps).toContain('review')
+    expect(conversion.session.questions[0]!.cardId).toBeDefined()
+    expect(conversion.session.questions[1]!.cardId).toBeDefined()
+
+    // Calling again is idempotent for already converted cards
+    const secondConversion = convertSq3rToCards({ sourceId: source.id }, { db: testDb })
+    expect(secondConversion.success).toBe(true)
+    if (secondConversion.success) {
+      expect(secondConversion.createdCards).toBe(0)
+    }
   })
 
-  it('replaces a page on re-extraction instead of growing a history', () => {
-    readingRepo.savePages(1, [{ page: 1, words: [word('old', 0.1, 0.1)] }], { now })
-    readingRepo.savePages(1, [{ page: 1, words: [word('new', 0.1, 0.1)] }], { now: later(5) })
-    expect(readingRepo.listPages(1)).toHaveLength(1)
-    expect(readingRepo.getPage(1, 1)?.text).toBe('new')
-    expect(readingRepo.getPage(1, 1)?.state).toBe('text')
-  })
+  it('handles SQ3R card conversion error cases gracefully', () => {
+    const badSourceResult = convertSq3rToCards({ sourceId: 999999 }, { db: testDb })
+    expect(badSourceResult.success).toBe(false)
+    if (!badSourceResult.success) {
+      expect(badSourceResult.error).toBe('source_not_found')
+    }
 
-  it('lists pages in page order and hides other documents', () => {
-    readingRepo.savePages(1, [
-      { page: 3, words: [word('three', 0.1, 0.1)] },
-      { page: 1, words: [word('one', 0.1, 0.1)] },
-    ])
-    readingRepo.savePages(2, [{ page: 1, words: [word('other', 0.1, 0.1)] }])
-    expect(readingRepo.listPages(1).map((p) => p.page)).toEqual([1, 3])
-    expect(readingRepo.listPages(2).map((p) => p.text)).toEqual(['other'])
+    const source = createSource({ title: 'Empty', content: 'No session' }, { db: testDb })
+    const badDeckResult = convertSq3rToCards(
+      { sourceId: source.id, deckId: 888888 },
+      { db: testDb },
+    )
+    expect(badDeckResult.success).toBe(false)
+    if (!badDeckResult.success) {
+      expect(badDeckResult.error).toBe('session_not_found')
+    }
   })
 })

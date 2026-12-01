@@ -11,7 +11,7 @@
  * `reading.write`.
  */
 import { z } from 'zod'
-import { readingRepo } from '@learning-hub/db'
+import { readingStateRepo } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -49,7 +49,7 @@ export const GET = withRoute(async (req: Request, ctx: Ctx) => {
   requirePrincipal(req, { capability: 'reading.read' })
   const { documentId } = await ctx.params
   return Response.json(
-    { pages: readingRepo.listPages(documentIdOf(documentId)) },
+    { pages: readingStateRepo.listPages(documentIdOf(documentId)) },
     { headers: noStore },
   )
 })
@@ -58,7 +58,7 @@ export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
   requirePrincipal(req, { capability: 'reading.write' })
   const { documentId } = await ctx.params
   const body = await readJson(req, putSchema)
-  const saved = readingRepo.savePages(
+  const saved = readingStateRepo.savePages(
     documentIdOf(documentId),
     body.pages.map((p) => ({
       page: p.page,
