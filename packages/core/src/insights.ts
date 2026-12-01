@@ -89,7 +89,7 @@ export interface InsightsOptions {
 
 /** Fixed sentence: same-day pairing, stated on every surface. */
 export const SAME_DAY_PAIRING_NOTE =
-  'Each pair uses the same local day: sleep, exercise and mood logged for a day are matched with that day\'s reviews, never the next day\'s.'
+  "Each pair uses the same local day: sleep, exercise and mood logged for a day are matched with that day's reviews, never the next day's."
 
 /** Fixed sentence about the extra checks and their limits. */
 export const METHOD_NOTE =
@@ -203,10 +203,7 @@ export function spearman(
     if (x != null && y != null) pairs.push([x, y])
   }
   if (pairs.length < 3) return { r: null, n: pairs.length }
-  const { r } = pearson(
-    ranks(pairs.map(([x]) => x)),
-    ranks(pairs.map(([, y]) => y)),
-  )
+  const { r } = pearson(ranks(pairs.map(([x]) => x)), ranks(pairs.map(([, y]) => y)))
   return { r, n: pairs.length }
 }
 
@@ -219,8 +216,7 @@ function normalCdf(z: number): number {
   const erf =
     sign *
     (1 -
-      ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t +
-        0.254829592) *
+      ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) *
         t *
         Math.exp(-x * x))
   return 0.5 * (1 + erf)
@@ -338,7 +334,7 @@ export function computeLearningInsights(
       metric: input.sleep,
       against: input.retention,
       unit: 'h',
-      againstLabel: 'next day\'s retention',
+      againstLabel: "next day's retention",
       lagDays: 1,
     })
   }
@@ -392,7 +388,8 @@ export function computeLearningInsights(
       pValue: r == null ? null : fisherPValue(r, n),
       confidence: confidenceOf(r, n),
       rankR: rank.r,
-      outlierSensitive: pairedXs.length === n && pairedYs.length === n && outlierSensitive(pairedXs, pairedYs),
+      outlierSensitive:
+        pairedXs.length === n && pairedYs.length === n && outlierSensitive(pairedXs, pairedYs),
       lagDays,
     })
   }

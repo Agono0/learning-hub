@@ -126,7 +126,9 @@ describe('buildNotifications', () => {
     ]
     const items = buildNotifications({ ...base, exams })
     expect(items.map((i) => i.id)).toEqual(['exam:7', 'exam:8'])
-    expect(items.map((i) => i.href)).toEqual(['/courses/exam?id=3', '/courses'])
+    // NTI-124: the link names the exam as well as the course, so the page can highlight it;
+    // with no exam id there is only the course link, and with no course the agenda default.
+    expect(items.map((i) => i.href)).toEqual(['/courses/exam?id=3&exam=7', '/courses'])
   })
 })
 

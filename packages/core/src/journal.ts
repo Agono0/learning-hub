@@ -218,7 +218,9 @@ function daysBetween(from: string, to: string): number | null {
     const [y, m, d] = v.split('-').map(Number)
     const ms = Date.UTC(y!, m! - 1, d!)
     const check = new Date(ms)
-    return check.getUTCFullYear() === y && check.getUTCMonth() === m! - 1 && check.getUTCDate() === d
+    return check.getUTCFullYear() === y &&
+      check.getUTCMonth() === m! - 1 &&
+      check.getUTCDate() === d
       ? ms
       : null
   }

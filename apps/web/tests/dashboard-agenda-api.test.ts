@@ -47,9 +47,7 @@ it('reads "journaled today" on the local day the journal page writes (JRA-202)',
   const localToday = dayKey(new Date(), tzOffset)
   db.upsertJournalEntry({ date: localToday, smallWins: 'wrote today' })
 
-  const local = (await (
-    await dashboard.GET(req('dashboard?tzOffset=840'))
-  ).json()) as Dash
+  const local = (await (await dashboard.GET(req('dashboard?tzOffset=840'))).json()) as Dash
   expect(local.agenda.some((i) => i.kind === 'journal')).toBe(false)
 
   // Without the offset the handler falls back to the UTC day, which is the old behavior.

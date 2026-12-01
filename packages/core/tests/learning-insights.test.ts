@@ -191,7 +191,9 @@ describe('computeLearningInsights', () => {
       }),
     )
     const sleep = report.insights.find((i) => i.id === 'sleep-retention')!
-    expect(sleep.statement).toMatch(/^strong positive link: days with more sleep duration tend to come with higher retention/)
+    expect(sleep.statement).toMatch(
+      /^strong positive link: days with more sleep duration tend to come with higher retention/,
+    )
   })
 })
 

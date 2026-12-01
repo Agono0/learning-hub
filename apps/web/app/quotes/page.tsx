@@ -135,10 +135,7 @@ export default function QuotesPage() {
   }
 
   // Chips: the curated tags first, then any other tag the library carries (QTS-202).
-  const tagChips = useMemo(
-    () => quoteTagVocabulary(all.data?.quotes ?? [], QUOTE_TAGS),
-    [all.data],
-  )
+  const tagChips = useMemo(() => quoteTagVocabulary(all.data?.quotes ?? [], QUOTE_TAGS), [all.data])
 
   useEffect(() => {
     if (focusId === null || !all.data) return
