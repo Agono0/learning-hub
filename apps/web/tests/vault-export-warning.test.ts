@@ -29,9 +29,9 @@ describe('vault export says the archive is not encrypted (ENC-036)', () => {
     const html = render('en')
     expect(html).toContain(en['vault.export.plaintextWarning'])
     expect(html).toContain('not encrypted')
-    expect(html).toContain('anyone who gets the file can read every page')
+    expect(html).toContain('anyone who opens the file, or anyone you send it to')
     // The titles and the attachment names are readable in the archive, so the sentence says so.
-    expect(html).toContain('every page title and attachment file name is readable')
+    expect(html).toContain('every page, every page title and every attachment file name')
     expect(html.indexOf('data-testid="vault-export-warning"')).toBeLessThan(
       html.indexOf('Download vault (.zip)'),
     )
