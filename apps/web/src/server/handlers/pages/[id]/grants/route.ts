@@ -201,13 +201,13 @@ export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   const query = readQuery(req, querySchema)
-  if (!query.principalId) throw new ApiError(400, 'principalId is required')
+  const principalId = query.principalId
+  if (!principalId) throw new ApiError(400, 'principalId is required')
   return pageAction(() => {
     scopedPage(pageId, workspaceId)
     const owner = listPageGrants(pageId).find((grant) => grant.level === 'full')
-    if (owner && owner.principalId === query.principalId) refuse('share.grant.owner-required')
-    if (!removePageGrant({ pageId, principalId: query.principalId }))
-      conflict('share.grant.missing', 404)
+    if (owner && owner.principalId === principalId) refuse('share.grant.owner-required')
+    if (!removePageGrant({ pageId, principalId })) conflict('share.grant.missing', 404)
     return Response.json(grantView(pageId, Date.now()))
   })
 })
