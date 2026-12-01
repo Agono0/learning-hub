@@ -8,11 +8,28 @@
  */
 import { useQuery } from '@tanstack/react-query'
 import { ShieldAlert, ShieldCheck } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { RemedialCheckResult } from '@learning-hub/core/knowledge-graph'
 import { apiGet } from '@/lib/transport'
 import { cx } from '@/ui/cx'
-import { prereqCoverage, prereqLine, verdictSentence, type PrereqRow } from '@/lib/remedial-verdict'
+import {
+  formatMastery,
+  prereqCoverage,
+  prereqLine,
+  verdictSentence,
+  type PrereqRow,
+} from '@/lib/remedial-verdict'
+import {
+  activeOverride,
+  addOverride,
+  clearOverride,
+  overrideRemainingText,
+  parseOverrides,
+  serializeOverrides,
+  OVERRIDE_STORAGE_KEY,
+  type OverrideMap,
+} from '@/lib/remedial-override'
+import { useAnnounce } from '@/ui/LiveAnnouncer'
 
 export interface RemedialPanelProps {
   /** Skill/concept titles offered as quick checks (from the curriculum list) */
@@ -44,6 +61,47 @@ export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) 
         `/api/curriculum/graph/remedial?conceptId=${encodeURIComponent(conceptId)}`,
       ),
   })
+
+  // "Continue anyway" is local and per browser: read it after mount, never during render.
+  const [overrides, setOverrides] = useState<OverrideMap>({})
+  const announce = useAnnounce()
+  useEffect(() => {
+    try {
+      setOverrides(parseOverrides(window.localStorage.getItem(OVERRIDE_STORAGE_KEY), Date.now()))
+    } catch {
+      setOverrides({})
+    }
+  }, [])
+
+  const now = Date.now()
+  const override = conceptId === '' ? null : activeOverride(overrides, conceptId, now)
+
+  const remember = (next: OverrideMap): void => {
+    setOverrides(next)
+    try {
+      window.localStorage.setItem(OVERRIDE_STORAGE_KEY, serializeOverrides(next))
+    } catch {
+      /* a blocked storage quota must never break the check itself */
+    }
+  }
+
+  /** Record the choice with what the check said at the time, so a review can see it later. */
+  const handleContinueAnyway = (): void => {
+    const weakest = (q.data?.prereqs ?? []).reduce<PrereqRow | null>((worst, prereq) => {
+      if (prereq.masteryPct === null) return worst ?? prereq
+      if (worst === null) return prereq
+      return prereq.masteryPct < (worst.masteryPct ?? 1) ? prereq : worst
+    }, null)
+    remember(
+      addOverride(overrides, {
+        concept: conceptId,
+        prereq: weakest?.name ?? null,
+        masteryPct: weakest?.masteryPct ?? null,
+        now: Date.now(),
+      }),
+    )
+    announce('Continuing anyway. The pause is hidden for this concept for 24 hours.')
+  }
 
   return (
     <div className={cx('panel space-y-3', className)} data-testid="remedial-panel">
@@ -106,7 +164,7 @@ export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) 
           </ul>
         )}
       </div>
-      {q.data?.result && (
+      {q.data?.result && (!q.data.result.blocked || !override) && (
         <div
           className={cx(
             'flex items-start gap-2.5 rounded-xl border p-3 text-xs',
@@ -128,7 +186,36 @@ export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) 
               })}
             </strong>
             {q.data.result.reason && <p className="mt-1 leading-relaxed">{q.data.result.reason}</p>}
+            {q.data.result.blocked && (
+              <button
+                type="button"
+                onClick={handleContinueAnyway}
+                className="mt-2 rounded-lg border border-neutral-300 px-3 py-2 text-xs font-medium text-secondary dark:border-(--hub-border)"
+              >
+                Continue anyway
+              </button>
+            )}
           </div>
+        </div>
+      )}
+
+      {/* A pause is advice, never a lock: the learner's choice is kept for 24 hours. */}
+      {override && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-300 p-3 text-xs dark:border-(--hub-border)">
+          <span className="text-secondary dark:text-secondary">
+            You chose to continue anyway.{' '}
+            {override.prereq
+              ? `Weak prerequisite: ${override.prereq} (${formatMastery(override.masteryPct)}). `
+              : ''}
+            {overrideRemainingText(override.until, now)}
+          </span>
+          <button
+            type="button"
+            onClick={() => remember(clearOverride(overrides, conceptId))}
+            className="rounded-lg border border-neutral-300 px-2 py-1 text-xs dark:border-(--hub-border)"
+          >
+            Undo
+          </button>
         </div>
       )}
     </div>

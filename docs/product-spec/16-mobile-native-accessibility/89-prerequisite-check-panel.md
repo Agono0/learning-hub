@@ -65,24 +65,26 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Parent / sub-features:** RMP-001, RMP-002.
 - **What it does:** What the learner can do after 'Pause recommended'; today the panel only reports.
 - **Rules and edge cases:**
-  1. Verified: the panel has no button after a pause; it names the weak prerequisite only inside the reason text and gives no link to practice it.
-  2. Rule: a pause card has 2 actions: 'Practice [prerequisite]' (opens a session filtered to that skill) and 'Continue anyway' (hides the pause for this concept for 24 hours, proposal).
+  1. Verified (before this slice): the panel had no button after a pause; it named the weak prerequisite only inside the reason text and gave no link to practice it.
+  2. Rule: a pause card has 2 actions: 'Practice [prerequisite]' (opens a session filtered to that skill) and 'Continue anyway' (hides the pause for this concept for 24 hours).
+     - Built: 'Continue anyway', shipped in `apps/web/src/lib/remedial-override.ts` plus the pause card in `RemedialPanel.tsx`.
+     - Not built: 'Practice [prerequisite]'. It waits on a review-side skill filter: the review session start route takes no skill or concept filter today, so a button would open an unfiltered session and pretend to do something it does not. Ship the button together with that filter, not before.
   3. Rule: 'Continue anyway' is always allowed; the pause is advice and never locks content.
-  4. Rule: choosing 'Continue anyway' records the override with the prerequisite id and mastery so a later review can see it.
+  4. Rule: choosing 'Continue anyway' records the override with the weakest prerequisite name and its mastery at that moment, so a later review can see what was known when the learner chose to go on. The panel keeps that record; a review list that reads it is still open.
   5. Rule: the verdict is not cached beyond the 30 second React Query window (proposal) so the result changes soon after practice.
   6. Rule: the status line is announced with `role=status`; the pause state also uses the shield icon plus text, not color alone (verified: amber and green tints only).
-- **Data:** Proposed local `remedialOverrides: {[concept]: {until, prereq, mastery}}`, at most 100 entries.
+- **Data:** Built local `remedialOverrides: {[concept]: {concept, prereq, masteryPct, at, until}}` under `localStorage['learning-hub.remedial-overrides']`, at most 100 entries (oldest dropped), read after mount and written defensively so a blocked storage quota never breaks the check.
 - **API and events:** Existing check route; session start with a skill filter (not verified to exist here).
-- **UI:** Pause card with 2 buttons, override note, status announcement.
+- **UI:** Pause card with the 'Continue anyway' button, the override note with the remaining time and an Undo, and the status announcement. The 'Practice' button is absent until its filter exists.
 - **Repo placement:** apps/web/src/components/RemedialPanel.tsx (exists)
 - **Dependencies:** RMP-001, RMP-002
 - **Acceptance:**
-  - [ ] Pause shows 'Practice X' and 'Continue anyway'.
-  - [ ] Continue anyway hides the pause for 24 hours and keeps content open.
-  - [ ] The override is listed in the review list with the mastery at that time.
-  - [ ] The verdict is re-fetched after 30 seconds.
-  - [ ] The change of state is announced.
-- **Test plan:** Tests (new): `pause_shows_two_actions`, `practice_opens_filtered_session`, `override_hides_24h`, `override_expires_after_24h`, `override_recorded_with_mastery`, `override_cap_100`, `refetch_after_30s`, `status_role_announced`, `clear_state_has_no_actions`.
+  - [ ] Pause shows 'Practice X' and 'Continue anyway'. Continue anyway is built; 'Practice X' waits on the review-side skill filter.
+  - [x] Continue anyway hides the pause for 24 hours and keeps content open.
+  - [ ] The override is listed in the review list with the mastery at that time. Recorded by the panel; no review list reads it yet.
+  - [ ] The verdict is re-fetched after 30 seconds. React Query's default staleTime is 0, so the result does refetch on the next mount; a documented 30 second window is not set.
+  - [x] The change of state is announced through the live announcer.
+- **Test plan:** Tests (built, `apps/web/tests/remedial-override.test.ts`, 11): `override_hides_24h`, `override_expires_after_24h`, `override_recorded_with_mastery`, `override_cap_100`, `override_pruned_on_write`, `override_cleared_per_concept`, `override_remaining_text`, `override_parse_defensive`, `override_round_trip`, `panel_offers_continue_and_undo`, `panel_stores_and_announces`. Still open: `pause_shows_two_actions`, `practice_opens_filtered_session`, `refetch_after_30s`, `status_role_announced`, `clear_state_has_no_actions`.
 - **Sources:** `apps/web/src/components/RemedialPanel.tsx`, `apps/web/src/server/handlers/curriculum/graph/remedial/route.ts` (re-exported by `apps/web/app/api/curriculum/graph/remedial/route.ts`) and `packages/core/src/knowledge-graph/index.ts` (read) and our design.
-- **Baseline:** `[ ]` the actions, override and announcement (the panel only reports, verified); the practice session filter is unverified.
+- **Baseline:** `[~]` 'Continue anyway', the 24 hour override with its note and Undo, and the announcement are built (verified by running `apps/web/tests/remedial-override.test.ts`); 'Practice [prerequisite]' is blocked on a review-side skill filter that does not exist in the review session start route, so it is deliberately not shipped.
 - **Arabic and RTL:** Button labels and the override note need Arabic text.
