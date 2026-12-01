@@ -28,6 +28,7 @@ import {
   Pencil,
   Play,
   Plus,
+  Printer,
   Replace,
   Shuffle,
   SlidersHorizontal,
@@ -461,6 +462,11 @@ export default function DecksPage() {
                     label: t('l7.decks.tools.interleave'),
                     icon: <Shuffle className="h-4 w-4 text-status-success-text" />,
                     onSelect: () => setInterleaveOpen(true),
+                  },
+                  {
+                    label: t.t('l11b.print.menu'),
+                    icon: <Printer className="h-4 w-4" />,
+                    onSelect: () => router.push(`/print?deckId=${activeDeck}`),
                   },
                   {
                     label: t('l7.decks.tools.workload'),

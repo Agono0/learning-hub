@@ -1,0 +1,30 @@
+/**
+ * Message keys owned by lane 11b for the print view (spec 10.104 PRK-001).
+ * Add this lane's keys here, in both locales, and nowhere else.
+ */
+export const en: Record<string, string> = {
+  'l11b.print.deck': '{name}',
+  'l11b.print.filter': 'filtered: {filter}',
+  'l11b.print.count': '{count, plural, =0 {no cards} one {# card} other {# cards}}',
+  'l11b.print.date': 'printed {date}',
+  'l11b.print.layout.pairs': 'Front and back side by side',
+  'l11b.print.layout.duplex': 'Fronts, then backs (for duplex)',
+  'l11b.print.print': 'Print',
+  'l11b.print.empty': 'Nothing matches this selection, so there is nothing to print.',
+  'l11b.print.err': 'The cards could not be read, so nothing was laid out for printing.',
+  'l11b.print.menu': 'Print cards',
+}
+
+export const ar: Record<string, string> = {
+  'l11b.print.deck': '{name}',
+  'l11b.print.filter': 'بمرشّح: {filter}',
+  'l11b.print.count':
+    '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
+  'l11b.print.date': 'طُبعت في {date}',
+  'l11b.print.layout.pairs': 'الوجه والظهر جنبًا إلى جنب',
+  'l11b.print.layout.duplex': 'الوجوه ثم الظهور (للطباعة المزدوجة)',
+  'l11b.print.print': 'اطبع',
+  'l11b.print.empty': 'لا شيء يطابق هذا الاختيار، فلا شيء للطباعة.',
+  'l11b.print.err': 'تعذّرت قراءة البطاقات، فلم يُهيَّأ شيء للطباعة.',
+  'l11b.print.menu': 'اطبع البطاقات',
+}
