@@ -1,0 +1,293 @@
+/**
+ * Room capacity, host roles, mute and remove, lock and admit, and the shared timer
+ * (spec SOC-1301 to SOC-1304, SOC-1306). Pure state rules over a plain room snapshot.
+ * Numbers marked proposal in the spec are named constants here and can be changed in one place.
+ */
+
+/** Proposals in the spec, not repo values. */
+export const DEFAULT_ROOM_CAPACITY = 20
+export const SEAT_OFFER_MS = 60_000
+export const MAX_CO_HOSTS = 2
+export const HOST_AWAY_MS = 5 * 60_000
+export const ADMISSION_MS = 10 * 60_000
+
+export type RoomRole = 'host' | 'co_host' | 'participant'
+
+export interface RoomParticipant {
+  userId: string
+  alias: string
+  role: RoomRole
+  muted: boolean
+  joinedAt: number
+  /** Last time the person was connected, for the host away rule. */
+  lastSeenAt: number
+}
+
+export interface RoomAdmission {
+  userId: string
+  grantedAt: number
+  used: boolean
+}
+
+export interface RoomSnapshot {
+  capacity: number
+  locked: boolean
+  participants: RoomParticipant[]
+  /** Waiting people in order, each with an optional seat offer time. */
+  queue: { userId: string; offeredAt: number | null }[]
+  removed: string[]
+  admissions: RoomAdmission[]
+}
+
+export type RoomAction =
+  'timer' | 'lock' | 'mute' | 'remove' | 'topic' | 'capacity' | 'co_host' | 'end'
+
+const HOST_ONLY: RoomAction[] = ['capacity', 'co_host', 'end']
+
+/** Host and co-host share most controls. Only the host changes capacity, co-hosts or ends the room. */
+export function mayDo(role: RoomRole, action: RoomAction): boolean {
+  if (role === 'host') return true
+  if (role === 'co_host') return !HOST_ONLY.includes(action)
+  return false
+}
+
+export type JoinOutcome =
+  | { result: 'joined' }
+  | { result: 'queued'; position: number; capacity: number }
+  | { result: 'refused'; reason: 'locked' | 'removed_by_host' }
+
+/**
+ * Decides a join. The lock and the code are separate checks and the lock message says locked, not
+ * full. A removed person is refused with the stated reason. A named single use admission lets a
+ * person in while locked.
+ */
+export function decideRoomJoin(room: RoomSnapshot, userId: string, now: number): JoinOutcome {
+  if (room.removed.includes(userId)) return { result: 'refused', reason: 'removed_by_host' }
+  if (room.participants.some((p) => p.userId === userId)) return { result: 'joined' }
+  const queued = room.queue.findIndex((q) => q.userId === userId)
+  if (queued >= 0) return { result: 'queued', position: queued, capacity: room.capacity }
+  if (room.locked) {
+    const adm = room.admissions.find(
+      (a) => a.userId === userId && !a.used && now - a.grantedAt < ADMISSION_MS,
+    )
+    if (!adm) return { result: 'refused', reason: 'locked' }
+    return { result: 'joined' }
+  }
+  if (room.participants.length < room.capacity && room.queue.length === 0)
+    return { result: 'joined' }
+  return { result: 'queued', position: room.queue.length, capacity: room.capacity }
+}
+
+/** Uses up an admission. A second use or an expired one is refused. */
+export function useAdmission(
+  admissions: RoomAdmission[],
+  userId: string,
+  now: number,
+): { ok: boolean; admissions: RoomAdmission[] } {
+  const hit = admissions.find(
+    (a) => a.userId === userId && !a.used && now - a.grantedAt < ADMISSION_MS,
+  )
+  if (!hit) return { ok: false, admissions }
+  return { ok: true, admissions: admissions.map((a) => (a === hit ? { ...a, used: true } : a)) }
+}
+
+export type HostError =
+  | { code: 'not_allowed' }
+  | { code: 'co_host_limit'; max: number }
+  | { code: 'not_a_participant' }
+  | { code: 'cannot_target_host' }
+
+function find(room: RoomSnapshot, userId: string) {
+  return room.participants.find((p) => p.userId === userId)
+}
+
+export function addCoHost(
+  room: RoomSnapshot,
+  actor: string,
+  target: string,
+): { ok: true; room: RoomSnapshot } | { ok: false; error: HostError } {
+  const a = find(room, actor)
+  if (!a || !mayDo(a.role, 'co_host')) return { ok: false, error: { code: 'not_allowed' } }
+  const t = find(room, target)
+  if (!t) return { ok: false, error: { code: 'not_a_participant' } }
+  const coHosts = room.participants.filter((p) => p.role === 'co_host').length
+  if (t.role !== 'co_host' && coHosts >= MAX_CO_HOSTS) {
+    return { ok: false, error: { code: 'co_host_limit', max: MAX_CO_HOSTS } }
+  }
+  return {
+    ok: true,
+    room: {
+      ...room,
+      participants: room.participants.map((p) =>
+        p.userId === target && p.role === 'participant' ? { ...p, role: 'co_host' } : p,
+      ),
+    },
+  }
+}
+
+export function setLocked(
+  room: RoomSnapshot,
+  actor: string,
+  locked: boolean,
+): { ok: true; room: RoomSnapshot } | { ok: false; error: HostError } {
+  const a = find(room, actor)
+  if (!a || !mayDo(a.role, 'lock')) return { ok: false, error: { code: 'not_allowed' } }
+  return { ok: true, room: { ...room, locked } }
+}
+
+export function admitOne(
+  room: RoomSnapshot,
+  actor: string,
+  userId: string,
+  now: number,
+): { ok: true; room: RoomSnapshot } | { ok: false; error: HostError } {
+  const a = find(room, actor)
+  if (!a || !mayDo(a.role, 'lock')) return { ok: false, error: { code: 'not_allowed' } }
+  return {
+    ok: true,
+    room: { ...room, admissions: [...room.admissions, { userId, grantedAt: now, used: false }] },
+  }
+}
+
+export function setCapacity(
+  room: RoomSnapshot,
+  actor: string,
+  capacity: number,
+): { ok: true; room: RoomSnapshot } | { ok: false; error: HostError } {
+  const a = find(room, actor)
+  if (!a || !mayDo(a.role, 'capacity') || !Number.isInteger(capacity) || capacity < 1) {
+    return { ok: false, error: { code: 'not_allowed' } }
+  }
+  return { ok: true, room: { ...room, capacity } }
+}
+
+/** Mute stops messages for the session; the person stays. Remove ends it and bars the next join. */
+export function moderateParticipant(
+  room: RoomSnapshot,
+  actor: string,
+  target: string,
+  kind: 'mute' | 'remove',
+): { ok: true; room: RoomSnapshot } | { ok: false; error: HostError } {
+  const a = find(room, actor)
+  if (!a || !mayDo(a.role, kind)) return { ok: false, error: { code: 'not_allowed' } }
+  const t = find(room, target)
+  if (!t) return { ok: false, error: { code: 'not_a_participant' } }
+  if (t.role === 'host') return { ok: false, error: { code: 'cannot_target_host' } }
+  if (kind === 'mute') {
+    return {
+      ok: true,
+      room: {
+        ...room,
+        participants: room.participants.map((p) =>
+          p.userId === target ? { ...p, muted: true } : p,
+        ),
+      },
+    }
+  }
+  return {
+    ok: true,
+    room: {
+      ...room,
+      participants: room.participants.filter((p) => p.userId !== target),
+      removed: [...room.removed, target],
+    },
+  }
+}
+
+/** A host away longer than the window hands the room to the earliest co-host. */
+export function handOverIfAway(room: RoomSnapshot, now: number): RoomSnapshot {
+  const host = room.participants.find((p) => p.role === 'host')
+  if (!host || now - host.lastSeenAt <= HOST_AWAY_MS) return room
+  const next = room.participants
+    .filter((p) => p.role === 'co_host')
+    .sort((x, y) => x.joinedAt - y.joinedAt)[0]
+  if (!next) return room
+  return {
+    ...room,
+    participants: room.participants.map((p) =>
+      p.userId === next.userId
+        ? { ...p, role: 'host' }
+        : p.userId === host.userId
+          ? { ...p, role: 'participant' }
+          : p,
+    ),
+  }
+}
+
+/** Seats freed by leaving go to the first waiting person; offers lapse after the window. */
+export function offerSeat(
+  room: RoomSnapshot,
+  now: number,
+): { room: RoomSnapshot; offeredTo: string | null } {
+  const lapsed = room.queue.filter(
+    (q) => q.offeredAt !== null && now - q.offeredAt >= SEAT_OFFER_MS,
+  )
+  const queue = room.queue.filter((q) => !lapsed.includes(q))
+  const out = queue.filter((q) => q.offeredAt !== null).length
+  const free = room.capacity - room.participants.length - out
+  const first = queue.find((q) => q.offeredAt === null)
+  if (free <= 0 || !first) return { room: { ...room, queue }, offeredTo: null }
+  return {
+    room: { ...room, queue: queue.map((q) => (q === first ? { ...q, offeredAt: now } : q)) },
+    offeredTo: first.userId,
+  }
+}
+
+// ── Timer ───────────────────────────────────────────────────────────────────
+
+export type TimerMode = 'pomodoro' | 'freeform'
+export interface TimerState {
+  mode: TimerMode
+  phase: 'work' | 'break'
+  /** Server timestamp when the running phase started (ms). */
+  phaseStartedAt: number
+  /** Planned phase length (ms), including any extension. */
+  phaseMs: number
+  paused: boolean
+  /** Remaining ms when paused. */
+  pausedRemainingMs: number | null
+}
+
+export const POMODORO_WORK_MS = 25 * 60_000
+export const POMODORO_BREAK_MS = 5 * 60_000
+
+/** Remaining time comes from the server timestamp, so a late join is not started over. */
+export function timerRemaining(t: TimerState, now: number): number {
+  if (t.paused) return Math.max(0, t.pausedRemainingMs ?? 0)
+  return Math.max(0, t.phaseMs - (now - t.phaseStartedAt))
+}
+
+export function pauseTimer(t: TimerState, now: number): TimerState {
+  if (t.paused) return t
+  return { ...t, paused: true, pausedRemainingMs: timerRemaining(t, now) }
+}
+
+export function resumeTimer(t: TimerState, now: number): TimerState {
+  if (!t.paused) return t
+  const left = t.pausedRemainingMs ?? 0
+  return { ...t, paused: false, pausedRemainingMs: null, phaseStartedAt: now - (t.phaseMs - left) }
+}
+
+/** Extending adds time to the running phase; it does not restart it. */
+export function extendTimer(t: TimerState, addMs: number): TimerState {
+  if (addMs <= 0) return t
+  return {
+    ...t,
+    phaseMs: t.phaseMs + addMs,
+    pausedRemainingMs: t.paused ? (t.pausedRemainingMs ?? 0) + addMs : null,
+  }
+}
+
+/** Moves to the next phase of a pomodoro room; freeform rooms stay in work. */
+export function nextPhase(t: TimerState, now: number): TimerState {
+  if (t.mode === 'freeform') return t
+  const phase = t.phase === 'work' ? 'break' : 'work'
+  return {
+    ...t,
+    phase,
+    phaseStartedAt: now,
+    phaseMs: phase === 'work' ? POMODORO_WORK_MS : POMODORO_BREAK_MS,
+    paused: false,
+    pausedRemainingMs: null,
+  }
+}
