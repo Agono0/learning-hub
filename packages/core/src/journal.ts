@@ -167,6 +167,67 @@ export interface JournalEntryInput {
   worryDump?: string | null
 }
 
+/**
+ * Is this row a day the learner actually wrote, or a row that exists only because
+ * an AI insight was stored against it (JRA-104, JRA-204)?
+ *
+ * `setJournalAiInsight` creates an empty entry when a day has none, so a row on its
+ * own proves nothing. A day counts as written when any of the three text fields has
+ * content, or when a mood was recorded: a mood check-in is a journal act even with
+ * no words. Everything that counts journal days (quests, achievement stats) uses
+ * this rule, so an insight-only row never counts as a day of writing.
+ */
+export function journalDayIsWritten(entry: {
+  smallWins?: string | null
+  gratitude?: string | null
+  worryDump?: string | null
+  mood?: number | null
+}): boolean {
+  const hasText = [entry.smallWins, entry.gratitude, entry.worryDump].some(
+    (v) => typeof v === 'string' && v.trim().length > 0,
+  )
+  return hasText || entry.mood != null
+}
+
+/** How far back a journal entry may be written (JRA-203). Today counts as 0 days back. */
+export const JOURNAL_BACKDATE_WINDOW_DAYS = 7
+
+/**
+ * Why a date cannot be written to, or null when it can (JRA-203).
+ *
+ * A back-dated entry inside the window is allowed and counts toward streaks and day
+ * counts, but it earns no XP: the XP award belongs to writing on the day. Eight days
+ * back and any future date are refused rather than silently accepted.
+ */
+export function journalDateWindowError(
+  date: string,
+  today: string,
+  windowDays = JOURNAL_BACKDATE_WINDOW_DAYS,
+): 'future' | 'too_old' | null {
+  // Positive means the date is ahead of today, negative means it is behind.
+  const days = daysBetween(today, date)
+  if (days === null) return 'too_old'
+  if (days > 0) return 'future'
+  return -days > windowDays ? 'too_old' : null
+}
+
+/** Whole calendar days from `from` to `to`, or null when either is not a real date. */
+function daysBetween(from: string, to: string): number | null {
+  const parse = (v: string): number | null => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return null
+    const [y, m, d] = v.split('-').map(Number)
+    const ms = Date.UTC(y!, m! - 1, d!)
+    const check = new Date(ms)
+    return check.getUTCFullYear() === y && check.getUTCMonth() === m! - 1 && check.getUTCDate() === d
+      ? ms
+      : null
+  }
+  const a = parse(from)
+  const b = parse(to)
+  if (a === null || b === null) return null
+  return Math.round((b - a) / 86_400_000)
+}
+
 /** Longest accepted text per journal field; every write surface validates against these. */
 export const JOURNAL_FIELD_LIMITS = {
   smallWins: 2000,
@@ -282,3 +343,4 @@ export function journalRollover(input: {
 }
 
 export * from './journal/metacognition'
+export * from './journal/ai-consent'

@@ -158,4 +158,5 @@ export * as studyDaysRepo from './study-days'
 // ==== lane B3 / specs 33 and 38 additions (append-only region) ==================
 export * from './journal-reflections'
 export * from './insights'
+export * from './journal-ai-consent'
 // ==== end lane B3 / spec 33 additions ==========================================
