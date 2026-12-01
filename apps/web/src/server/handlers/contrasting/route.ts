@@ -45,6 +45,14 @@ export const POST = withRoute(async (req) => {
   const body = await readJson(req, ContrastingActionSchema)
   const caseSet = CANONICAL_CONTRASTING_SETS.find((s) => s.id === body.setId)
   if (!caseSet) throw new ApiError(404, `Unknown contrasting set: ${body.setId}`)
+  // A submission scored against a different set than the body names would be
+  // graded against cases the caller never saw (RSN-151).
+  if (body.submission && body.submission.setId !== body.setId) {
+    throw new ApiError(
+      400,
+      `submission.setId ${body.submission.setId} does not match setId ${body.setId}`,
+    )
+  }
 
   const submission = body.submission ?? {
     setId: caseSet.id,
