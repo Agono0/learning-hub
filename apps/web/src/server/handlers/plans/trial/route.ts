@@ -10,6 +10,7 @@ import { z } from 'zod'
 import { startTrial } from '@learning-hub/db'
 import { trialLengthSeconds } from '@learning-hub/core/plans'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.object({
   requestedBy: z.string().trim().min(1).max(200).default('local'),
@@ -22,6 +23,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   const now = new Date().toISOString()
   const result = startTrial({
