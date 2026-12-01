@@ -11,6 +11,7 @@ import * as l3 from './l3-designer-settings'
 import * as l3m from './l3-design-marketplace'
 import * as l3l from './l3-page-designer-layout'
 import * as l4 from './l4-sync-collab'
+import * as l4c from './l4c-collab'
 import * as l5 from './l5-security-vault'
 import * as l5o from './l5-owner-auth'
 import * as l5c from './l5c-permissions-audit'
@@ -26,6 +27,9 @@ import * as l12 from './l12-device-discovery'
 import * as a3 from './a3-pages-workspace'
 import * as l8d from './l8d-platform'
 import * as a15 from './a15-settings-a11y'
+import * as a15t from './a15-route-titles'
+import * as a6 from './a6-ambient-blocklist'
+import * as l11bp from './l11b-deck-pause'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -35,6 +39,7 @@ export const LANE_FILES = {
   'l3-design-marketplace': l3m,
   'l3-page-designer-layout': l3l,
   'l4-sync-collab': l4,
+  'l4c-collab': l4c,
   'l5-security-vault': l5,
   'l5-owner-auth': l5o,
   'l5c-permissions-audit': l5c,
@@ -50,6 +55,9 @@ export const LANE_FILES = {
   'a3-pages-workspace': a3,
   'l8d-platform': l8d,
   'a15-settings-a11y': a15,
+  'a15-route-titles': a15t,
+  'a6-ambient-blocklist': a6,
+  'l11b-deck-pause': l11bp,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

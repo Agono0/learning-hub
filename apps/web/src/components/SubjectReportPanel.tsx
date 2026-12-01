@@ -74,9 +74,7 @@ export function SubjectReportPanel({
 
   const load = useCallback(async () => {
     try {
-      const res = await apiGet<{ reports: SubjectReportView[] }>(
-        `/api/social/reports?alias=${encodeURIComponent(alias)}`,
-      )
+      const res = await apiGet<{ reports: SubjectReportView[] }>(`/api/social/reports`)
       setReports(res.reports)
       setState('ok')
     } catch {
@@ -98,7 +96,6 @@ export function SubjectReportPanel({
         'POST',
         {
           action: 'file',
-          alias,
           subjectKind,
           subjectId,
           category,
