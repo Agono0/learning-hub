@@ -29,7 +29,7 @@ Existing coverage: contract entries in `26-local-sync-device-discovery/218-api-h
 - **Baseline:** [x] engine and route in the files above; matching is substring based.
 - **Arabic and RTL:** English-only cue lexicon; no Arabic cues exist.
 
-### FBS-102 AS-BUILT: grading an unknown scenario or option returns a 500
+### FBS-102 AS-BUILT: grading an unknown scenario or option is mapped to 404 and 400
 
 - **Parent / sub-features:** Parent: FBS-101.
 - **What it does:** AS-BUILT: `grade_response` calls `gradeScenarioResponse`, which throws a plain `Error` for an unknown scenario id or option id. The shared route wrapper maps only its own `ApiError`, card-not-found and validation errors, so these become a 500 `Internal error`, not a 404 or 400. A missing `response` object is a 400 `response is required`. The divergence is against the route's own handling of the missing response; no owned entry states it.
@@ -50,7 +50,7 @@ Existing coverage: contract entries in `26-local-sync-device-discovery/218-api-h
   - [ ] A missing `response` returns 400.
 - **Test plan:** Handler tests; the first needs the engine to throw a mapped error.
 - **Sources:** `packages/core/src/feedback-studio/feedback-engine.ts` (read, lines 540 to 580), `apps/web/src/lib/api.ts` (read, `withRoute` catch branch), `apps/web/src/server/handlers/feedback-studio/route.ts` (read).
-- **Baseline:** [~] grading works; error mapping diverges, per `feedback-engine.ts` and `apps/web/src/lib/api.ts`.
+- **Baseline:** [x] corrected Dec 2: `apps/web/src/server/handlers/feedback-studio/route.ts:69` returns a 404 naming an unknown `scenarioId` and `:76` a 400 naming a `scenarioId`/`optionId` pair with no matching option, ahead of `gradeScenarioResponse`, so the engine's plain `Error` never reaches the wrapper; `apps/web/tests/feedback-studio-integration.test.ts:136` already asserts both.
 - **Arabic and RTL:** Feedback text is English content.
 
 ### FBS-103 Deck export silently drops unknown scenario ids

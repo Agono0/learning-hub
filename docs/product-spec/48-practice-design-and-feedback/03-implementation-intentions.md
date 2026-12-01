@@ -28,7 +28,7 @@ Existing coverage: `19-study-planning/28-habit-plan-templates.md` (template cont
 - **Baseline:** [x] `evaluatePlanQuality` in `ii-engine.ts`; matching is substring based.
 - **Arabic and RTL:** English marker lists only, as in rule 6.
 
-### IMI-102 AS-BUILT: the automaticity projection treats zero adherence like no data
+### IMI-102 AS-BUILT: the automaticity projection separates zero adherence from no data
 
 - **Parent / sub-features:** Parent: IMI-101. Related: `25-platform-specific/244-core-modules-m.md`.
 - **What it does:** `action: "project"` returns a `projection` from a list of `{ date, performed }` days and a `complexityFactor` (route range 0.25 to 3, default 1). Strength follows `100 * (1 - e^(-k * performedDays))`, where `k = -ln(0.05) / 66 / complexity`, so perfect practice reaches 95 percent after 66 performed days at factor 1.
@@ -51,7 +51,7 @@ Existing coverage: `19-study-planning/28-habit-plan-templates.md` (template cont
   - [ ] A repeated date is counted once (fails today).
 - **Test plan:** Engine tests; the second and third pin a decision when changed.
 - **Sources:** `packages/core/src/implementation-intentions/ii-engine.ts` (read, lines 273 to 320), `packages/core/src/implementation-intentions/content.ts` (read, lines 359 to 366), `apps/web/src/server/handlers/implementation-intentions/route.ts` (read).
-- **Baseline:** [~] `projectAutomaticity` in `ii-engine.ts`; zero-adherence handling and date handling diverge from the model's intent.
+- **Baseline:** [x] corrected Dec 2: `packages/core/src/implementation-intentions/ii-engine.ts:302` keeps one entry per date (a performed duplicate wins) and `:326` uses `0.5` only when the list is empty, so zero adherence returns the long estimate the entry asks for.
 - **Arabic and RTL:** The caveat text is English.
 
 ### IMI-103 AS-BUILT: instantiating an unknown template is a 500; the deck always appends every obstacle
@@ -59,7 +59,7 @@ Existing coverage: `19-study-planning/28-habit-plan-templates.md` (template cont
 - **Parent / sub-features:** Parent: IMI-101. Related: `19-study-planning/28-habit-plan-templates.md`.
 - **What it does:** `instantiate` builds a plan from a template id and a goal; `generate_deck` returns `{ cards, count }`. AS-BUILT: errors and the deck scope do not follow the request.
 - **Rules and edge cases:**
-  1. `instantiate` needs both `templateId` and `goal`, else a 400 `templateId and goal are required`. An unknown template id throws a plain `Error`, which the route wrapper turns into a 500 `Internal error`.
+  1. `instantiate` needs both `templateId` and `goal`, else a 400 `templateId and goal are required`. An unknown template id returns a 404 naming it (`apps/web/src/server/handlers/implementation-intentions/route.ts:81`), before the engine is called.
   2. The new plan id is `plan-<templateId>`, so two goals built from one template share an id. The goal text is stored as given, with no length limit beyond non-empty.
   3. Trigger, action, obstacle and response come from the template's frames. The caller cannot override them in this call.
   4. The deck has one plan-anatomy card per template, then one card per obstacle in the library. When `templateIds` selects a subset, the obstacle cards are still all included, so a one-template export returns that card plus the whole obstacle set.
