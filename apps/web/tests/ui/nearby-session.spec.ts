@@ -78,14 +78,16 @@ for (const locale of ['en', 'ar'] as const) {
     await page.reload()
 
     await expect(page.locator('h1')).toHaveText(s.title)
-    // The app shell renders its own <main>; the panel's is the one holding this page's h1.
-    const panel = page.locator('main', { has: page.locator('h1') })
-    await expect(panel).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr')
+    // The app shell renders its own <main id="main-content">; the panel's <main> is the
+    // only one carrying a dir attribute.
+    await expect(page.locator('main[dir]')).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr')
     await expect(page.getByText(peerName)).toBeVisible()
     await page.screenshot({ path: `${OUT}/devices-${locale}.png`, fullPage: true })
 
-    // Sync now starts a real session; the next poll paints the live progress card.
-    await page.getByRole('button', { name: s.syncNow }).click()
+    // Sync now starts a real session; the next poll paints the live progress card. The row is
+    // scoped by the peer's name because an earlier locale's device stays in the list.
+    const row = page.locator('li', { has: page.getByText(peerName) })
+    await row.getByRole('button', { name: s.syncNow }).click()
     const card = page.getByRole('region', { name: s.activeTitle })
     await expect(card.getByText(s.connecting)).toBeVisible({ timeout: 10_000 })
     await expect(card.getByText(peerName)).toBeVisible()
