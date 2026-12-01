@@ -8,6 +8,9 @@
  * If any answer is private, loopback or link-local the request is refused (never a partial
  * fallback), and there is no fallback to the global fetch on refusal or error.
  *
+ * Two entry points, same resolver and same refusal: `createPinnedNodeFetch()` for GET/HEAD reads,
+ * and `createPinnedNodePost()` for deliveries that carry a body (webhook and site-event sends).
+ *
  * Semantics that differ from global fetch (on purpose, documented here):
  * - Redirects are never followed; the 3xx response is returned (callers re-validate each hop).
  * - Compressed bodies (gzip, deflate, br) are decompressed as a stream so the caller's byte cap
@@ -169,6 +172,110 @@ function headersFrom(init?: RequestInit): Record<string, string> {
   })
   if (!('accept-encoding' in out)) out['accept-encoding'] = 'identity'
   return out
+}
+
+/**
+ * Pinned POST transport for deliveries that carry a body (webhook and site-event sends).
+ *
+ * Same resolver, same per-answer refusal and the same no-fallback rule as
+ * {@link createPinnedNodeFetch}: the hostname is resolved by our lookup, every answer is checked,
+ * and the socket is opened to the address that was validated. It exists as a separate function
+ * because the fetch wrapper deliberately supports GET and HEAD without a body only, and a
+ * delivery is a POST with a body.
+ *
+ * Differences from the fetch wrapper, all deliberate:
+ * - any method is accepted, with a string or Uint8Array body;
+ * - the response body is drained and discarded, because a delivery only needs the status;
+ * - redirects are still never followed: the 3xx response is returned to the caller.
+ */
+export function createPinnedNodePost(opts: PinnedFetchOptions = {}) {
+  const baseAllowed = opts.isAllowedAddress ?? ((a: string) => !isPrivateAddress(a))
+
+  return function pinnedPost(input: string, init?: RequestInit): Promise<Response> {
+    const lookup = createPinnedLookup({ ...opts, isAllowedAddress: baseAllowed })
+    return new Promise<Response>((resolve, reject) => {
+      let url: URL
+      try {
+        url = new URL(input)
+      } catch (err) {
+        reject(err)
+        return
+      }
+      if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+        reject(new TypeError(`unsupported protocol ${url.protocol}`))
+        return
+      }
+      const host = url.hostname.replace(/^\[|\]$/g, '')
+      // IP literals skip DNS, so they never reach `lookup`: check them here.
+      if (net.isIP(host) && !baseAllowed(host)) {
+        reject(new AddressRefusedError('The host is a private or local address'))
+        return
+      }
+      const signal = init?.signal ?? undefined
+      if (signal?.aborted) {
+        reject(signal.reason ?? new Error('aborted'))
+        return
+      }
+      const raw = init?.body
+      let body: string | Uint8Array | undefined
+      if (raw === undefined || raw === null) body = undefined
+      else if (typeof raw === 'string') body = raw
+      else if (raw instanceof Uint8Array) body = raw
+      else {
+        reject(new TypeError('pinned post supports a string or Uint8Array body only'))
+        return
+      }
+      const headers = headersFrom(init)
+      if (body !== undefined && !('content-length' in headers)) {
+        headers['content-length'] = String(
+          typeof body === 'string' ? Buffer.byteLength(body) : body.byteLength,
+        )
+      }
+      const method = (init?.method ?? 'POST').toUpperCase()
+      const lib = url.protocol === 'https:' ? https : http
+      const req = lib.request(
+        {
+          protocol: url.protocol,
+          hostname: host,
+          port: url.port || undefined,
+          path: `${url.pathname}${url.search}`,
+          method,
+          headers,
+          lookup: lookup as never,
+          // No pooled sockets: every send resolves and validates its own address.
+          agent: false,
+          ...(opts.ca ? { ca: opts.ca } : {}),
+          servername: net.isIP(host) ? undefined : host,
+        },
+        (res) => {
+          const responseHeaders = new Headers()
+          for (const [k, v] of Object.entries(res.headers)) {
+            if (v === undefined) continue
+            for (const one of Array.isArray(v) ? v : [v]) responseHeaders.append(k, one)
+          }
+          // A delivery only needs the status, so the body is drained, never buffered.
+          res.resume()
+          const response = new Response(null, {
+            status: res.statusCode ?? 0,
+            statusText: res.statusMessage,
+            headers: responseHeaders,
+          })
+          Object.defineProperty(response, 'url', { value: url.href })
+          resolve(response)
+        },
+      )
+      const onAbort = () =>
+        req.destroy(signal?.reason instanceof Error ? signal.reason : new Error('aborted'))
+      signal?.addEventListener('abort', onAbort, { once: true })
+      req.on('error', (err) => {
+        signal?.removeEventListener('abort', onAbort)
+        reject(err)
+      })
+      req.on('close', () => signal?.removeEventListener('abort', onAbort))
+      if (body !== undefined) req.write(body)
+      req.end()
+    })
+  }
 }
 
 export function createPinnedNodeFetch(opts: PinnedFetchOptions = {}) {
