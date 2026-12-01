@@ -39,10 +39,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # One group per branch, shared by the pull_request and workflow_dispatch runs of that branch, so a
+  # dispatch cannot stack beside the PR run for the same head (they used to sit in two groups).
+  # A title edit (`edited`) gets its own group: it runs an empty-diff, title-only pass and must not
+  # cancel the heavy run of the head it belongs to.
+  group: ci-${{ github.head_ref || github.ref_name }}${{ github.event_name == 'pull_request' && github.event.action == 'edited' && '-title' || '' }}
   # Pushes to main queue behind each other instead of cancelling: with many merges a day, a
   # cancelling group meant no main commit ever finished a full run.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:
   # onnxruntime-node (via @huggingface/transformers) has a postinstall that

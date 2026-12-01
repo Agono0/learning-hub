@@ -12,9 +12,11 @@ name: Native check
 on:
   pull_request:
     branches: [main]
+    # ready_for_review: a Draft skips the Windows job (the slowest, scarcest runner), so the flip to
+    # Ready is what starts it.
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'apps/native/**'
-      - 'packages/**'
       - 'scripts/tauri-*.mjs'
       - 'scripts/serve-static.mjs'
       - 'scripts/vendor-sqlite-wasm.mjs'
@@ -28,11 +30,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: native-check-${{ github.ref }}
+  group: native-check-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
   rust-tests:
+    # Not on a Draft. The Rust sources only mention packages/ in comments (no build or test input),
+    # so a change under packages/ no longer starts this job either.
+    if: github.event.pull_request.draft == false
     # Windows is the only configuration where native.yml compiles AND tests the
     # shell, so match it exactly instead of paying for the Linux webkit2gtk
     # system dependency install just to approximate it.
