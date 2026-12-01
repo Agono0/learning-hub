@@ -9,14 +9,14 @@
 
 export const QUEUE_POISON_ATTEMPTS = 5
 
-export type QueueState = 'pending' | 'sending' | 'parked' | 'done'
+export type DurabilityQueueState = 'pending' | 'sending' | 'parked' | 'done'
 
 export interface QueueItem {
   id: string
   capturedAt: number
   needsNetwork: boolean
   attempts: number
-  state: QueueState
+  state: DurabilityQueueState
   reason: string | null
 }
 
@@ -47,8 +47,8 @@ export function keptTime(item: QueueItem): { capturedAt: number; processingTime:
 }
 
 /** The counts settings shows (rule 5). */
-export function queueCounts(items: QueueItem[]): Record<QueueState, number> {
-  const counts: Record<QueueState, number> = { pending: 0, sending: 0, parked: 0, done: 0 }
+export function queueCounts(items: QueueItem[]): Record<DurabilityQueueState, number> {
+  const counts: Record<DurabilityQueueState, number> = { pending: 0, sending: 0, parked: 0, done: 0 }
   for (const item of items) counts[item.state] += 1
   return counts
 }

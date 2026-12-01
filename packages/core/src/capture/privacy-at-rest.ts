@@ -9,8 +9,8 @@
  */
 
 export const STATE_KEYS = ['pairingToken', 'loopbackPort', 'lastKnownLock'] as const
-export const QUEUE_MAX_ITEMS = 20
-export const QUEUE_MAX_BYTES = 256 * 1024
+export const PRIVACY_QUEUE_MAX_ITEMS = 20
+export const PRIVACY_QUEUE_MAX_BYTES = 256 * 1024
 export const FAILED_KEEP_MS = 24 * 60 * 60 * 1000
 export const TEMP_CLEANUP_MS = 60_000
 
@@ -25,7 +25,7 @@ export function queueAccept(
   incomingBytes: number,
 ): { accept: boolean; reason: 'queue-full' | null } {
   const bytes = queue.reduce((total, item) => total + item.byteSize, 0)
-  if (queue.length + 1 > QUEUE_MAX_ITEMS || bytes + incomingBytes > QUEUE_MAX_BYTES) {
+  if (queue.length + 1 > PRIVACY_QUEUE_MAX_ITEMS || bytes + incomingBytes > PRIVACY_QUEUE_MAX_BYTES) {
     return { accept: false, reason: 'queue-full' }
   }
   return { accept: true, reason: null }

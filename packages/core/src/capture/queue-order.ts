@@ -46,7 +46,7 @@ export function manualRetryToFront(
 }
 
 /** Rule 3: the fifth failure parks the item with the last error code. */
-export function recordFailure(entry: QueueEntry, code: string | null): QueueEntry {
+export function recordOrderFailure(entry: QueueEntry, code: string | null): QueueEntry {
   const attempts = entry.attempts + 1
   return {
     ...entry,

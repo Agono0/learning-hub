@@ -6,13 +6,13 @@
  * diagnostics, and a repeated input id is idempotent so a retry never creates a second item.
  */
 
-export type CaptureKind = 'text' | 'link' | 'image' | 'file' | 'voice' | 'scan'
+export type PipelineCaptureKind = 'text' | 'link' | 'image' | 'file' | 'voice' | 'scan'
 
 export type CaptureSurface = 'clipper' | 'quick' | 'share' | 'drop' | 'mail' | 'scan' | 'qr'
 
 export interface CaptureInput {
   id: string
-  kind: CaptureKind
+  kind: PipelineCaptureKind
   payload: string
   source: CaptureSurface
   destination: string | null

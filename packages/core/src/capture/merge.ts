@@ -4,7 +4,7 @@
  * comment, and the merge is reversible for 24 hours (spec 17.08).
  */
 export const MERGE_WINDOW_MS = 10 * 60 * 1000
-export const MERGE_UNDO_MS = 24 * 60 * 60 * 1000
+export const MERGE_CONFIRM_UNDO_MS = 24 * 60 * 60 * 1000
 
 export interface CaptureVersion {
   itemId: string
@@ -70,7 +70,7 @@ export function undoMerge(
   log: MergeLogEntry,
   now: number,
 ): { restored: CaptureVersion | null; withinWindow: boolean; template: string } {
-  const withinWindow = now - log.mergedAt <= MERGE_UNDO_MS
+  const withinWindow = now - log.mergedAt <= MERGE_CONFIRM_UNDO_MS
   return {
     restored: withinWindow ? log.original : null,
     withinWindow,
