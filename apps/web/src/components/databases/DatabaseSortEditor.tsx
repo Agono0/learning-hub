@@ -103,6 +103,15 @@ export function DatabaseSortEditor({
           </button>
         </div>
       ))}
+      <label className="flex flex-wrap items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          className="min-h-11"
+          checked={config.emptiesFirst === true}
+          onChange={(e) => onChange({ ...config, emptiesFirst: e.target.checked })}
+        />
+        {t('database.views.emptiesFirst')}
+      </label>
       <button
         type="button"
         className={button}
