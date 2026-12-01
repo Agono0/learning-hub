@@ -19,7 +19,6 @@ export function dayNumbers(input: {
   sessions: { minutes: number; blockId: string | null }[]
   completedBlocks: number
 }): DayNumbers {
-  const planned = input.sessions.filter((session) => session.blockId !== null)
   const unplanned = input.sessions.filter((session) => session.blockId === null)
   return {
     day: input.day,
