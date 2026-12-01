@@ -1,15 +1,19 @@
 /**
- * Who is asking (PRM-080 boundary). This build has no account flow and no session, so the server
- * cannot verify a caller, and an actor, role or alias string sent by the client is not authority.
- * Privileged course and moderation operations therefore fail closed: they refuse with the same
- * answer instead of acting on a claim the server cannot check. When identity lands, this is the one
- * place that changes.
+ * Who is asking (PRM-080 boundary). A privileged course or moderation operation runs only for a
+ * verified principal that holds the course-staff capability; an actor, role or alias string sent
+ * by the client is not authority. Everyone else gets the one refusal below, and nothing changes.
+ * The principal comes from the identity lane (`@/lib/auth`): session cookie or bearer key.
  */
-export function callerVerified(): boolean {
-  return false
+import { hasCapability } from '@learning-hub/core/auth/index'
+import { resolvePrincipal } from '@/lib/auth'
+import { COURSE_STAFF_CAPABILITY } from '@/server/curriculum-identity'
+
+export function callerVerified(req: Request): boolean {
+  const r = resolvePrincipal(req)
+  return r.ok && hasCapability(r.principal, COURSE_STAFF_CAPABILITY)
 }
 
-/** The one refusal every privileged action returns until identity exists. */
+/** The one refusal every privileged action returns for an unverified caller. */
 export function authorityRefusal(what = 'This change'): Response {
   return Response.json(
     {
@@ -17,7 +21,7 @@ export function authorityRefusal(what = 'This change'): Response {
       error: 'authority_unavailable',
       detail: {
         code: 'authority_unavailable',
-        line: `${what} needs a signed-in owner. This build has no accounts yet.`,
+        line: `${what} needs a signed-in owner. Sign in as the owner first.`,
       },
     },
     { status: 403 },

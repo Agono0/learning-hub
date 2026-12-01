@@ -40,7 +40,7 @@ function newId(): string {
 
 export const GET = withRoute(async (req: Request) => {
   // The log carries other people's moderation records, and the alias is not a verified identity.
-  if (!callerVerified()) return authorityRefusal('Reading the moderation log')
+  if (!callerVerified(req)) return authorityRefusal('Reading the moderation log')
   const url = new URL(req.url)
   const gid = Number(url.searchParams.get('guildId'))
   const who = await callerAlias(req)
@@ -58,8 +58,8 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
+  if (!callerVerified(req)) return authorityRefusal('Reading a reported snapshot')
   await bindCaller(req, body)
-  if (!callerVerified()) return authorityRefusal('Reading a reported snapshot')
   const res = readSnapshot({ ...body, id: newId(), actorId: body.alias }, Date.now())
   return res.ok
     ? Response.json({ ok: true })

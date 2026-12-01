@@ -15,6 +15,8 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-lifeapi-')), '
 
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
+const OWNER = await (await import('./helpers/owner-auth')).testOwnerId()
+
 let R: typeof import('../src/server/handlers/curriculum/course-lifecycle/route')
 let trackId = 0
 let courseId = 0
@@ -103,10 +105,10 @@ describe('every privileged change fails closed and changes nothing', () => {
   const changes: [string, () => unknown][] = [
     [
       'retire',
-      () => ({ action: 'retire', courseId, reason: 'replaced', note: 'new run', by: 'owner' }),
+      () => ({ action: 'retire', courseId, reason: 'replaced', note: 'new run', by: OWNER }),
     ],
     ['unretire', () => ({ action: 'unretire', courseId })],
-    ['copy', () => ({ action: 'copy', courseId, by: 'owner' })],
+    ['copy', () => ({ action: 'copy', courseId, by: OWNER })],
     ['slug', () => ({ action: 'slug', courseId, slug: 'drawing-2' })],
     ['language', () => ({ action: 'language', courseId, language: 'en' })],
     ['skip', () => ({ action: 'skip', trackId, courseId, userId: 'sara' })],

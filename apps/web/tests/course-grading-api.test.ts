@@ -8,6 +8,8 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-grdapi-')), 'r
 
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
+const OWNER = await (await import('./helpers/owner-auth')).testOwnerId()
+
 let R: typeof import('../src/server/handlers/curriculum/grading/route')
 let courseId = 0
 let submissionId = 0
@@ -62,7 +64,7 @@ beforeAll(async () => {
     .insert(schema.submissions)
     .values({
       assignmentId,
-      userId: 'default',
+      userId: OWNER,
       kind: 'text',
       text: 'my sketch notes',
       files: [],
@@ -94,9 +96,9 @@ describe('feedback', () => {
     ).json()) as { feedback: unknown; draft: { total: number } }
     expect(before.feedback).toBeNull()
     expect(before.draft.total).toBe(16)
-    expect(
-      (await R.POST(req({ action: 'release', submissionId, releasedBy: 'teacher' }))).status,
-    ).toBe(200)
+    expect((await R.POST(req({ action: 'release', submissionId, releasedBy: OWNER }))).status).toBe(
+      200,
+    )
     const after = (await (
       await R.GET(new Request(`http://x/api?submissionId=${submissionId}`))
     ).json()) as { feedback: { total: number; arithmetic: string; notes: { note: string }[] } }
@@ -118,24 +120,25 @@ describe('a corrected grade', () => {
         submissionId,
         newTotal: 18,
         reason: 'second read',
-        actorId: 'teacher',
+        actorId: OWNER,
         role: 'assigned_teacher',
       }),
     )
     expect(changed.status).toBe(200)
     const body = (await changed.json()) as { notice: string }
     expect(body.notice).toContain('replaced')
-    const learner = await R.POST(
-      req({
-        action: 'regrade',
-        submissionId,
-        newTotal: 20,
-        reason: 'please',
-        actorId: 'default',
-        role: 'learner',
-      }),
-    )
-    expect(learner.status).toBe(403)
+    // The role is derived from the caller's capabilities, never read from the request, so the
+    // learner refusal is a rule of the grading core, checked on it directly.
+    const { regrade } = await import('@learning-hub/db')
+    const learner = regrade({
+      submissionId,
+      newTotal: 20,
+      reason: 'please',
+      actorId: OWNER,
+      role: 'learner',
+      now: Date.now(),
+    })
+    expect(learner.ok).toBe(false)
     expect(
       (await R.POST(req({ action: 'request', submissionId, note: 'look again' }))).status,
     ).toBe(200)
@@ -153,7 +156,7 @@ describe('a corrected grade', () => {
 
 describe('the export', () => {
   it('lists the fixed columns, writes no submission text and records the export', async () => {
-    const out = await R.POST(req({ action: 'export', courseId, actorId: 'teacher' }))
+    const out = await R.POST(req({ action: 'export', courseId, actorId: OWNER }))
     expect(out.status).toBe(200)
     const body = (await out.json()) as { columns: string[]; rowCount: number; csv: string }
     expect(body.columns).toEqual([
@@ -166,7 +169,7 @@ describe('the export', () => {
       'release_state',
     ])
     expect(body.rowCount).toBe(1)
-    expect(body.csv).toContain('default,Sketch')
+    expect(body.csv).toContain(`${OWNER},Sketch`)
     expect(body.csv).not.toContain('my sketch notes')
     expect(body.csv.split('\n')[0]).toBe(body.columns.join(','))
   })

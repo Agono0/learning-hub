@@ -307,8 +307,9 @@ describe('curriculum API', () => {
     expect(prompt).toMatch(/KEEP every existing "slug"[\s\S]*"slug": "sql-essentials"/)
     // The course has a certificate and exam attempts by now, so the guarded delete refuses
     // and names the reasons (LMS-183).
+    const { testOwner } = await import('./helpers/owner-auth')
     const refused = await H.course.DELETE(
-      new Request(url('/x'), { method: 'DELETE' }),
+      (await testOwner()).request('/x', { method: 'DELETE' }),
       ctx(courseId),
     )
     expect(refused.status).toBe(409)

@@ -8,6 +8,8 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-accapi-')), 'r
 
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
+const OWNER = await (await import('./helpers/owner-auth')).testOwnerId()
+
 let R: typeof import('../src/server/handlers/curriculum/accommodations/route')
 let courseId = 0
 const req = (body: unknown) =>
@@ -54,7 +56,7 @@ describe('the accommodations route', () => {
         factor: { kind: 'percent', percent: 25 },
         reason: 'illness',
         note: 'internal',
-        grantedBy: 'teacher',
+        grantedBy: OWNER,
       }),
     )
     expect(((await res.json()) as { ok: boolean }).ok).toBe(true)

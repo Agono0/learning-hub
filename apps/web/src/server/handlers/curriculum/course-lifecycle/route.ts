@@ -98,7 +98,7 @@ export const GET = withRoute(async (req: Request) => {
   // belong to the same privileged surface as the changes, so they refuse the same way.
   const managementRead =
     params.get('limits') === '1' || params.get('workspace') === '1' || params.get('records') === '1'
-  if (managementRead && !callerVerified()) return authorityRefusal()
+  if (managementRead && !callerVerified(req)) return authorityRefusal()
   if (params.get('limits') === '1') {
     return Response.json({ ok: true, operations: NO_COURSE_OPERATIONS, bulk: false })
   }
@@ -159,7 +159,7 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
   await bindCourseActor(req, body) // Every action below is a privileged course change: none of them runs without a verified caller.
-  if (!callerVerified()) return authorityRefusal()
+  if (!callerVerified(req)) return authorityRefusal()
   const fail = (error: { code: string; detail?: string }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },
@@ -214,5 +214,5 @@ export const POST = withRoute(async (req: Request) => {
 export const DELETE = withRoute(async (req: Request, ctx?: { params?: { id?: string } }) => {
   const fromPath = ctx?.params?.id
   const courseId = Number(new URL(req.url).searchParams.get('courseId') ?? fromPath ?? Number.NaN)
-  return courseDeleteResponse(courseId)
+  return courseDeleteResponse(req, courseId)
 })

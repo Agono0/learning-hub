@@ -8,6 +8,8 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-ceapi-')), 'r.
 
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
+const OWNER = await (await import('./helpers/owner-auth')).testOwnerId()
+
 let R: typeof import('../src/server/handlers/curriculum/enrolments/route')
 let mkCourse: (mode?: 'open' | 'invite' | 'approval') => number
 const req = (body: unknown) =>
@@ -99,9 +101,7 @@ describe('a course by approval', () => {
     ).toBe('requested')
     expect((await view(id)).view.availability).toEqual({ kind: 'pending' })
     expect((await view(id)).learners).toHaveLength(1)
-    expect((await R.POST(req({ action: 'approve', courseId: id, userId: 'default' }))).status).toBe(
-      200,
-    )
+    expect((await R.POST(req({ action: 'approve', courseId: id, userId: OWNER }))).status).toBe(200)
     expect((await view(id)).view.record!.state).toBe('active')
   })
 })

@@ -14,6 +14,8 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-modapi-')), 'r
 
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
+const OWNER = await (await import('./helpers/owner-auth')).testOwnerId()
+
 let R: typeof import('../src/server/handlers/curriculum/moderation/route')
 let assignmentId = 0
 let submissionId = 0
@@ -66,7 +68,7 @@ beforeAll(async () => {
     .insert(schema.submissions)
     .values({
       assignmentId,
-      userId: 'default',
+      userId: OWNER,
       kind: 'text',
       text: 'notes',
       files: [],
@@ -98,13 +100,13 @@ describe('the moderation reads', () => {
 
 describe('the moderation writes', () => {
   const writes: [string, () => unknown][] = [
-    ['mark', () => ({ action: 'mark', submissionId, markerId: 't1', kind: 'first', value: 8 })],
+    ['mark', () => ({ action: 'mark', submissionId, markerId: OWNER, kind: 'first', value: 8 })],
     [
       'adjudicate',
       () => ({
         action: 'adjudicate',
         submissionId,
-        adjudicatorId: 'lead',
+        adjudicatorId: OWNER,
         value: 14,
         reason: 'third read',
       }),
@@ -117,7 +119,7 @@ describe('the moderation writes', () => {
         newValue: 6,
         reason: 'arithmetic_error',
         note: 'the sum was wrong',
-        actorId: 'teacher',
+        actorId: OWNER,
       }),
     ],
     ['release', () => ({ action: 'release', assignmentId })],

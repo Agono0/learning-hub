@@ -8,6 +8,8 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-extapi-')), 'r
 
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
+const OWNER = await (await import('./helpers/owner-auth')).testOwnerId()
+
 const DAY = 24 * 60 * 60 * 1000
 const now = Date.now()
 
@@ -77,7 +79,7 @@ describe('the extensions route', () => {
         userId: 'sara',
         dueAt: now + 5 * DAY,
         reason: 'illness',
-        grantedBy: 'teacher',
+        grantedBy: OWNER,
       }),
     )
     const body = (await res.json()) as {
@@ -100,7 +102,7 @@ describe('the extensions route', () => {
         userId: 'omar',
         dueAt: now + 3 * DAY,
         reason: '',
-        grantedBy: 'teacher',
+        grantedBy: OWNER,
       }),
     )
     expect(noReason.status).toBe(400)
@@ -112,7 +114,7 @@ describe('the extensions route', () => {
         userId: 'omar',
         dueAt: now + 30 * DAY,
         reason: 'other',
-        grantedBy: 'teacher',
+        grantedBy: OWNER,
       }),
     )
     expect(pastEnd.status).toBe(400)

@@ -11,17 +11,26 @@
  */
 import { makeTestOwner, type TestOwner } from './principal'
 
+let sharedOwner: Promise<TestOwner> | null = null
+const theOwner = () => (sharedOwner ??= makeTestOwner())
+
+/** The paired owner, for building authenticated requests of any method. */
+export const testOwner = () => theOwner()
+
+/** The paired owner's actor id, for bodies that must name the acting account. */
+export async function testOwnerId(): Promise<string> {
+  return (await theOwner()).actorId
+}
+
 export async function ownerAuth(orig: () => Promise<Record<string, unknown>>) {
   const actual = (await orig()) as typeof import('../../src/lib/auth')
-  let owner: Promise<TestOwner> | null = null
   return {
     ...actual,
     requirePrincipal: async (
       req: Request,
       opts?: { capability?: string; workspaceId?: string },
     ) => {
-      owner ??= makeTestOwner()
-      const o = await owner
+      const o = await theOwner()
       const authed = o.request(new URL(req.url).pathname + new URL(req.url).search, {
         method: req.method,
       })

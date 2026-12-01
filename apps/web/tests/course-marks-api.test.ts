@@ -8,6 +8,8 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-markapi-')), '
 
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
+const OWNER = await (await import('./helpers/owner-auth')).testOwnerId()
+
 let R: typeof import('../src/server/handlers/curriculum/marks/route')
 let courseId = 0
 let assignmentId = 0
@@ -62,7 +64,7 @@ beforeAll(async () => {
     .insert(schema.submissions)
     .values({
       assignmentId,
-      userId: 'default',
+      userId: OWNER,
       kind: 'text',
       text: 'notes',
       files: [],
@@ -92,7 +94,7 @@ describe('the scale', () => {
         courseId,
         kind: 'percentage',
         bands: [{ from: 0, to: 101, label: 'Top of the class' }],
-        actorId: 'teacher',
+        actorId: OWNER,
       }),
     )
     expect(ranked.status).toBe(400)
@@ -104,7 +106,7 @@ describe('the scale', () => {
         kind: 'percentage',
         bands,
         passThreshold: 65,
-        actorId: 'teacher',
+        actorId: OWNER,
       }),
     )
     expect(notEdge.status).toBe(400)
@@ -116,7 +118,7 @@ describe('the scale', () => {
         kind: 'percentage',
         bands,
         passThreshold: 50,
-        actorId: 'teacher',
+        actorId: OWNER,
       }),
     )
     expect(set.status).toBe(200)
@@ -129,9 +131,7 @@ describe('the scale', () => {
 
 describe('a released mark', () => {
   it('rounds once, states the band, then refuses a scale change and a half mark', async () => {
-    const released = await R.POST(
-      req({ action: 'release', submissionId, raw: 18, actorId: 'teacher' }),
-    )
+    const released = await R.POST(req({ action: 'release', submissionId, raw: 18, actorId: OWNER }))
     expect(released.status).toBe(200)
     const body = (await released.json()) as {
       mark: { raw: number; released: number; rounded: boolean }
@@ -145,14 +145,12 @@ describe('a released mark', () => {
         courseId,
         kind: 'percentage',
         bands: [{ from: 0, to: 101, label: 'Ready' }],
-        actorId: 'teacher',
+        actorId: OWNER,
       }),
     )
     expect(locked.status).toBe(409)
     expect(await locked.json()).toMatchObject({ error: 'marks_released', detail: { affected: 1 } })
-    const half = await R.POST(
-      req({ action: 'release', submissionId, raw: 12.5, actorId: 'teacher' }),
-    )
+    const half = await R.POST(req({ action: 'release', submissionId, raw: 12.5, actorId: OWNER }))
     expect(half.status).toBe(400)
     expect(((await half.json()) as { error: string }).error).toBe('half_not_allowed')
   })
@@ -193,7 +191,7 @@ describe('the rubric', () => {
         action: 'release',
         submissionId,
         picks: [{ criterionId: 'accuracy', levelId: 'good' }],
-        actorId: 'teacher',
+        actorId: OWNER,
       }),
     )
     expect(unmarked.status).toBe(409)
@@ -206,7 +204,7 @@ describe('the rubric', () => {
           { criterionId: 'accuracy', levelId: 'good' },
           { criterionId: 'clarity', levelId: 'fair' },
         ],
-        actorId: 'teacher',
+        actorId: OWNER,
       }),
     )
     expect(marked.status).toBe(200)

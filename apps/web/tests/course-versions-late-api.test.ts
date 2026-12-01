@@ -8,6 +8,8 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-verapi-')), 'r
 
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
+const OWNER = await (await import('./helpers/owner-auth')).testOwnerId()
+
 let S: typeof import('../src/server/handlers/curriculum/submissions/route')
 let A: typeof import('../src/server/handlers/curriculum/assignments/route')
 let courseId = 0
@@ -159,9 +161,9 @@ describe('the late policy', () => {
           req({
             action: 'extension',
             assignmentId: id,
-            userId: 'default',
+            userId: OWNER,
             newDueAt: DUE + 7 * 86_400_000,
-            grantedBy: 'teacher',
+            grantedBy: OWNER,
           }),
         )
       ).status,

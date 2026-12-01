@@ -76,7 +76,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  if (!callerVerified()) return authorityRefusal('Reading moderation')
+  if (!callerVerified(req)) return authorityRefusal('Reading moderation')
   const url = new URL(req.url)
   const submission = url.searchParams.get('submissionId')
   const assignment = url.searchParams.get('assignmentId')
@@ -102,7 +102,7 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
   await bindCourseActor(req, body)
-  if (!callerVerified()) return authorityRefusal('Moderation')
+  if (!callerVerified(req)) return authorityRefusal('Moderation')
   const fail = (error: { code: string; detail?: string; blockers?: string[] }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },

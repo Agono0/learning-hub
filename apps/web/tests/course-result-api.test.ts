@@ -8,6 +8,8 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-result-')), 'r
 
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
+const OWNER = await (await import('./helpers/owner-auth')).testOwnerId()
+
 let R: typeof import('../src/server/handlers/curriculum/result/route')
 let assignmentId = 0
 let submissionId = 0
@@ -56,7 +58,7 @@ beforeAll(async () => {
     .insert(schema.submissions)
     .values({
       assignmentId,
-      userId: 'default',
+      userId: OWNER,
       kind: 'text',
       text: 'notes',
       files: [],
@@ -110,10 +112,10 @@ describe('the learner result', () => {
     expect(JSON.stringify(body).toLowerCase()).not.toContain('rank')
   })
 
-  it('is not found for another learner and hides the value while held', async () => {
-    expect((await get(`submissionId=${submissionId}&learnerId=someone`)).status).toBe(404)
+  it('is refused for another learner and hides the value while held', async () => {
+    expect((await get(`submissionId=${submissionId}&learnerId=someone`)).status).toBe(403)
     const mod = await import('@learning-hub/db')
-    mod.holdLearner(assignmentId, { learnerId: 'default', reason: 'checking a file' })
+    mod.holdLearner(assignmentId, { learnerId: OWNER, reason: 'checking a file' })
     const held = (await (await get(`submissionId=${submissionId}`)).json()) as Record<
       string,
       unknown

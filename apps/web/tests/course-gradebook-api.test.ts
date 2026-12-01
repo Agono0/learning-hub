@@ -8,6 +8,8 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-gbapi-')), 'r.
 
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
+const OWNER = await (await import('./helpers/owner-auth')).testOwnerId()
+
 let R: typeof import('../src/server/handlers/curriculum/gradebook/route')
 let courseId = 0
 const req = (body: unknown) =>
@@ -56,7 +58,7 @@ describe('the gradebook', () => {
         action: 'categories',
         courseId,
         categories: [{ label: 'Exercises', weight: 60 }],
-        actorId: 'teacher',
+        actorId: OWNER,
       }),
     )
     expect(set.status).toBe(200)
@@ -71,7 +73,7 @@ describe('the gradebook', () => {
           { label: 'Exercises', weight: 40 },
           { label: 'Exam', weight: 60 },
         ],
-        actorId: 'teacher',
+        actorId: OWNER,
       }),
     )
     const body = (await changed.json()) as {
@@ -84,12 +86,10 @@ describe('the gradebook', () => {
         (row) => row.action === 'weight_changed' && row.detail.includes('60 to 40'),
       ),
     ).toBe(true)
-    expect(body.history.every((row) => row.actorId === 'teacher')).toBe(true)
-    const rule = await R.POST(
-      req({ action: 'missing', courseId, rule: 'zero', actorId: 'teacher' }),
-    )
+    expect(body.history.every((row) => row.actorId === OWNER)).toBe(true)
+    const rule = await R.POST(req({ action: 'missing', courseId, rule: 'zero', actorId: OWNER }))
     expect(await rule.json()).toMatchObject({ missing: 'zero' })
-    const bad = await R.POST(req({ action: 'missing', courseId, rule: 'half', actorId: 'teacher' }))
+    const bad = await R.POST(req({ action: 'missing', courseId, rule: 'half', actorId: OWNER }))
     expect(bad.status).toBe(400)
   })
 
@@ -102,7 +102,7 @@ describe('the gradebook', () => {
           { label: 'Term 1', from: 0, to: 100 },
           { label: 'Term 2', from: 50, to: 200 },
         ],
-        actorId: 'teacher',
+        actorId: OWNER,
       }),
     )
     expect(overlap.status).toBe(409)
