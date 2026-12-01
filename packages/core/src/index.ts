@@ -210,3 +210,4 @@ export * from './local-sync/merge-adapter'
 
 export * from './discovery'
 export * from './local-sync/lan-server'
+export * from './local-sync/lan-session-host'
