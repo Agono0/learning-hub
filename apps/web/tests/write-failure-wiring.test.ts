@@ -1,29 +1,128 @@
 /**
  * A write that fails must say so. These pages carry the person's own work (a grade
- * that drives scheduling, a reflection), so every mutation they declare reports its
- * failure instead of looking stored.
+ * that drives scheduling, a reflection, a deck), so every mutation they declare
+ * reports its failure instead of looking stored.
  */
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8')
 
-/** Counts `useMutation({` blocks and how many of them declare an `onError`. */
-function mutationsWithoutErrorHandler(source: string): number {
-  const starts = [...source.matchAll(/useMutation\(\{/g)].map((m) => m.index ?? 0)
-  let missing = 0
-  for (let i = 0; i < starts.length; i++) {
-    const block = source.slice(starts[i]!, starts[i + 1] ?? source.length)
-    if (!/onError\s*:/.test(block)) missing++
+/**
+ * Blanks comments and string/template literals so bracket matching is safe.
+ * An apostrophe inside JSX text ("Don't") is not a string start, so a `'`
+ * preceded by a word character is left alone.
+ */
+function blankNonCode(src: string): string {
+  const out = src.split('')
+  const blank = (from: number, to: number) => {
+    for (let k = from; k < Math.min(to, src.length); k++) out[k] = ' '
   }
-  return missing
+  let i = 0
+  while (i < src.length) {
+    const c = src[i]
+    if (c === '/' && src[i + 1] === '/') {
+      const nl = src.indexOf('\n', i)
+      const end = nl < 0 ? src.length : nl
+      blank(i, end)
+      i = end
+    } else if (c === '/' && src[i + 1] === '*') {
+      const close = src.indexOf('*/', i + 2)
+      const end = close < 0 ? src.length : close + 2
+      blank(i, end)
+      i = end
+    } else if (c === '"' || c === '`' || (c === "'" && !/[\p{L}\p{N}_$]/u.test(src[i - 1] ?? ''))) {
+      const quote = c
+      let j = i + 1
+      while (j < src.length) {
+        if (src[j] === '\\') {
+          j += 2
+          continue
+        }
+        if (src[j] === quote) {
+          j += 1
+          break
+        }
+        if (src[j] === '\n' && quote !== '`') break
+        j += 1
+      }
+      blank(i, j)
+      i = j
+    } else {
+      i += 1
+    }
+  }
+  return out.join('')
 }
+
+const CLOSE: Record<string, string> = { '{': '}', '(': ')', '[': ']' }
+
+/** Index of the bracket closing the one at `start`, or -1 when unbalanced. */
+function matchingBracket(blanked: string, start: number): number {
+  const stack = [CLOSE[blanked[start]!]!]
+  for (let i = start + 1; i < blanked.length; i++) {
+    const c = blanked[i]!
+    if (CLOSE[c]) stack.push(CLOSE[c]!)
+    else if (c === '}' || c === ')' || c === ']') {
+      if (c !== stack[stack.length - 1]) return -1
+      stack.pop()
+      if (stack.length === 0) return i
+    }
+  }
+  return -1
+}
+
+/** Every `useMutation({...})` options object in a file, as source slices. */
+function mutationBlocks(source: string): string[] {
+  const blanked = blankNonCode(source)
+  const blocks: string[] = []
+  const pattern = /useMutation\b/g
+  let match: RegExpExecArray | null
+  while ((match = pattern.exec(blanked))) {
+    let i = match.index + match[0].length
+    while (i < blanked.length && /\s/.test(blanked[i]!)) i++
+    if (blanked[i] === '<') {
+      let depth = 0
+      for (; i < blanked.length; i++) {
+        if (blanked[i] === '<') depth++
+        else if (blanked[i] === '>') depth--
+        if (depth === 0) break
+      }
+      i++
+      while (i < blanked.length && /\s/.test(blanked[i]!)) i++
+    }
+    if (blanked[i] !== '(') continue
+    let open = i + 1
+    while (open < blanked.length && /\s/.test(blanked[open]!)) open++
+    if (blanked[open] !== '{') continue
+    const close = matchingBracket(blanked, open)
+    if (close < 0) {
+      blocks.push(source.slice(open))
+      continue
+    }
+    blocks.push(source.slice(open, close + 1))
+  }
+  return blocks
+}
+
+function tsxFiles(dir: string): string[] {
+  const found: string[] = []
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry)
+    if (statSync(full).isDirectory()) found.push(...tsxFiles(full))
+    else if (entry.endsWith('.tsx') && !entry.endsWith('.test.tsx')) found.push(full)
+  }
+  return found
+}
+
+const APP_DIR = new URL('../app', import.meta.url).pathname
+const COMPONENTS_DIR = new URL('../src/components', import.meta.url).pathname
 
 describe('write failures are reported', () => {
   it('the review page reports a grade that did not reach the server', () => {
     const page = read('../app/review/page.tsx')
-    expect(page).toContain("what: 'your grade'")
-    expect(page).toContain('writeFailureNotice')
+    expect(page).toContain("reportWriteFailure(err, 'your grade')")
     // Nothing advances on a failure: the card stays until the grade is stored.
     const gradeBlock = page.slice(page.indexOf('const gradeMutation = useMutation({'))
     expect(gradeBlock.slice(0, 4000)).toContain('onError')
@@ -37,13 +136,25 @@ describe('write failures are reported', () => {
 
   it('the quotes page reports a quote and a favourite that did not save', () => {
     const page = read('../app/quotes/page.tsx')
-    expect(page).toContain("what: 'your quote'")
-    expect(page).toContain("what: 'that favourite'")
+    expect(page).toContain("reportWriteFailure(err, 'your quote')")
+    expect(page).toContain("reportWriteFailure(err, 'that favourite')")
   })
 
-  it('every mutation on those pages declares an onError', () => {
-    expect(mutationsWithoutErrorHandler(read('../app/review/page.tsx'))).toBe(0)
-    expect(mutationsWithoutErrorHandler(read('../app/journal/page.tsx'))).toBe(0)
-    expect(mutationsWithoutErrorHandler(read('../app/quotes/page.tsx'))).toBe(0)
+  it('every mutation under app/ and src/components/ declares an onError', () => {
+    const offenders: string[] = []
+    for (const file of [...tsxFiles(APP_DIR), ...tsxFiles(COMPONENTS_DIR)]) {
+      const source = readFileSync(file, 'utf8')
+      mutationBlocks(source).forEach((block, index) => {
+        if (!/onError\s*:/.test(block))
+          offenders.push(`${file.replace(APP_DIR, 'app')}#${index + 1}`)
+      })
+    }
+    expect(offenders).toEqual([])
+  })
+
+  it('the toast host listens for a reported write failure', () => {
+    const toast = read('../src/ui/Toast.tsx')
+    expect(toast).toContain('WRITE_FAILED_EVENT')
+    expect(toast).toContain('window.addEventListener(WRITE_FAILED_EVENT')
   })
 })
