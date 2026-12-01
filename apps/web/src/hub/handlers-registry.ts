@@ -1137,3 +1137,11 @@ add('exam-profiles', examProfiles)
 add('exam-profiles/[id]', examProfile)
 add('exam-profiles/[id]/attempts', examProfileAttempts)
 add('exam-attempts', examAttempts)
+import * as examDates from '../server/handlers/exam-dates/route'
+import * as examDate from '../server/handlers/exam-dates/[id]/route'
+import * as academicCalendars from '../server/handlers/academic-calendars/route'
+import * as academicCalendar from '../server/handlers/academic-calendars/[id]/route'
+add('exam-dates', examDates)
+add('exam-dates/[id]', examDate)
+add('academic-calendars', academicCalendars)
+add('academic-calendars/[id]', academicCalendar)
