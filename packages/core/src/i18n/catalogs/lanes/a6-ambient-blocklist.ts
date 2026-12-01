@@ -70,6 +70,9 @@ export const en: Record<string, string> = {
   'ambient.presets.saved': 'Preset saved.',
   'ambient.presets.failed': 'The preset was not saved. Nothing was changed.',
   'ambient.presets.switched': 'Switching scene. The sounds fade over {seconds} seconds.',
+  'ambient.scenes.hidden.control': 'Hidden scenes ({count})',
+  'ambient.scenes.hidden.show': 'Show {name} in the list',
+  'ambient.scenes.hidden.failed': 'That scene was not brought back. Try again.',
 }
 
 export const ar: Record<string, string> = {
@@ -137,4 +140,7 @@ export const ar: Record<string, string> = {
   'ambient.presets.saved': 'حُفظ الإعداد.',
   'ambient.presets.failed': 'لم يُحفظ الإعداد. لم يتغير شيء.',
   'ambient.presets.switched': 'جارٍ تبديل المشهد. تخفت الأصوات خلال {seconds} ثانية.',
+  'ambient.scenes.hidden.control': 'المشاهد المخفية ({count})',
+  'ambient.scenes.hidden.show': 'أظهر {name} في القائمة',
+  'ambient.scenes.hidden.failed': 'لم يُعَد المشهد إلى القائمة. حاول مرة أخرى.',
 }
