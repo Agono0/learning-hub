@@ -3,6 +3,7 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import {
   PROPERTY_TYPES,
+  loadViewConfig,
   supportsUnique,
   validateView,
   type ViewConfig,
@@ -214,7 +215,11 @@ export function DatabaseWorkspace() {
     await databaseRequest(`databases/${id}/views`, scope, 'POST', payload)
   }
   const view = database?.views.find((v) => v.id === viewId)
-  const effectiveConfig = draft?.config ?? view?.config
+  // Every stored view is read through the repair pass (DBS-278): a clause, sort or group that
+  // names a property the database no longer has is dropped, and a config that cannot be read at all
+  // comes back as the default grid with the raw value kept.
+  const loaded = database && view ? loadViewConfig(database, view) : null
+  const effectiveConfig = draft?.config ?? loaded?.config ?? view?.config
   const effectiveDatabase =
     database && view && effectiveConfig
       ? {
@@ -467,6 +472,13 @@ export function DatabaseWorkspace() {
             >
               {t('database.workspace.deleteView')}
             </button>
+            {loaded && (loaded.reset || loaded.repairs.length > 0) && (
+              <p role="status" className="text-xs text-amber-700 dark:text-amber-300">
+                {loaded.reset
+                  ? t('database.views.configReset')
+                  : t('database.views.configRepaired')}
+              </p>
+            )}
             <label className="flex flex-wrap items-center gap-2">
               {t('database.workspace.layout')}
               <select
