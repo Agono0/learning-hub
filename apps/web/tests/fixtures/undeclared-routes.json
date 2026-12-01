@@ -5,7 +5,9 @@
     "api/f/[publicId]/submit",
     "api/f/[publicId]/upload",
     "api/auth/pair",
-    "api/auth/setup"
+    "api/auth/setup",
+    "api/public/pages/[token]",
+    "api/public/pages/[token]/report"
   ],
   "undeclared": [
     "api/academic-calendars",
@@ -312,12 +314,12 @@
     "api/mindmaps/[id]",
     "api/mindmaps/[id]/cards",
     "api/model-inquiry",
+    "api/nearby/pairing",
+    "api/nearby/peers",
     "api/note-properties",
     "api/note-properties/[id]",
     "api/note-search",
     "api/note-tags",
-    "api/nearby/pairing",
-    "api/nearby/peers",
     "api/note-templates",
     "api/note-templates/[id]",
     "api/notes",
@@ -364,6 +366,7 @@
     "api/pages/[id]/mentions",
     "api/pages/[id]/move",
     "api/pages/[id]/permissions",
+    "api/pages/[id]/publish",
     "api/pages/[id]/restore",
     "api/pages/[id]/slug",
     "api/pages/[id]/suggestions",
