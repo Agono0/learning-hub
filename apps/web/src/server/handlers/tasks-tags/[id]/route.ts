@@ -9,6 +9,7 @@ import { z } from 'zod'
 import { deleteTaskTag, updateTaskTag } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { routeId, taskErrorResponse, type IdContext } from '../../tasks/_shared'
+import { requirePrincipal } from '@/lib/auth'
 
 const patchSchema = z.object({
   name: z.string().min(1).max(100).optional(),
@@ -17,6 +18,7 @@ const patchSchema = z.object({
 
 /** PATCH /api/tasks-tags/[id]. */
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   try {
@@ -30,10 +32,11 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 /** DELETE /api/tasks-tags/[id]. */
-export async function DELETE(_req: Request, ctx: IdContext) {
+export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const deleted = deleteTaskTag(id)
   if (!deleted) return Response.json({ error: 'Tag not found' }, { status: 404 })
   return Response.json({ deleted: true })
-}
+})
