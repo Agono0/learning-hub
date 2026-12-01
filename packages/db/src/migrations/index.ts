@@ -183,6 +183,8 @@ import { tutorRequestCountersMigration } from './344-tutor-request-counters'
 import { tutorWeeklyCapsMigration } from './345-tutor-weekly-caps'
 import { platformIntakeLogMigration } from './409-platform-intake-log'
 import { importManifestsMigration } from './410-import-manifests'
+import { siteDatabasesMigration } from './398-site-databases'
+import { siteAssetsMigration } from './399-site-assets'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -417,6 +419,8 @@ export const MIGRATIONS: readonly Migration[] = [
   examCorpusMigration,
   examProfileVersionCorpusMigration,
   sitesMigration,
+  siteDatabasesMigration,
+  siteAssetsMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
 ]

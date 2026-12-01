@@ -11,11 +11,14 @@ import { siteCsp, siteMeta } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
 import { notFound, publicSiteIdParam } from '../../sites/guard'
 
-function publicHeaders(indexable: boolean): Record<string, string> {
+function publicHeaders(indexable: boolean, embedDomains: readonly string[]): Record<string, string> {
   return {
     'referrer-policy': 'no-referrer',
-    // SIT-004 rule 6: script from the site's own origin only, so a pasted block cannot phone home.
-    'content-security-policy': siteCsp(),
+    // SIT-004 rule 6: script from the site's own origin only, so a pasted block cannot phone
+    // home. The owner's opted-in embed origins are the only exception (rule 5).
+    'content-security-policy': siteCsp(
+      embedDomains.map((d) => (d.startsWith('https://') ? d : `https://${d}`)),
+    ),
     'cache-control': 'no-store',
     ...(indexable ? {} : { 'x-robots-tag': 'noindex, nofollow' }),
   }
@@ -37,5 +40,5 @@ export const GET = withRoute(async (req: Request) => {
     canonicalUrl: canonical,
     imageUrl: null,
   })
-  return Response.json({ site, meta }, { headers: publicHeaders(site.indexable) })
+  return Response.json({ site, meta }, { headers: publicHeaders(site.indexable, site.embedDomains) })
 })

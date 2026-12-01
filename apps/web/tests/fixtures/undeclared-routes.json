@@ -7,7 +7,12 @@
     "api/auth/pair",
     "api/auth/setup",
     "api/s/[publicId]",
-    "api/s/[publicId]/sitemap.xml"
+    "api/s/[publicId]/sitemap.xml",
+    "api/sites/[id]/assets",
+    "api/sites/[id]/assets/[assetId]",
+    "api/sites/[id]/databases/[databaseId]",
+    "api/s/[publicId]/assets/[path]",
+    "api/s/[publicId]/databases/[databaseId]"
   ],
   "undeclared": [
     "api/academic-calendars",
