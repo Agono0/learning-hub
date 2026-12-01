@@ -91,3 +91,47 @@ it('writes the group label as the first CSV column and one row per member', () =
   const collapsed = order.filter((g, i) => i === 0 || g !== order[i - 1])
   expect(collapsed).toHaveLength(new Set(order).size)
 })
+
+it('keeps each group contiguous when a sort makes the page boundary fall inside it', () => {
+  let state = createDatabase({
+    id: newBlockId(),
+    workspaceId: newBlockId(),
+    pageId: newBlockId(),
+    title: 'Rebucket',
+    titlePropertyId: newBlockId(),
+    viewId: newBlockId(),
+  })
+  state = addProperty(state, {
+    id: newBlockId(),
+    name: 'Status',
+    type: 'select',
+    config: {
+      options: [
+        { id: 'a', label: 'A', color: 'blue' },
+        { id: 'b', label: 'B', color: 'green' },
+      ],
+    },
+  })
+  const status = state.properties[1].id
+  for (let i = 0; i < 1200; i++)
+    state = addRow(
+      state,
+      {
+        id: newBlockId(),
+        pageId: newBlockId(),
+        title: `R${String(i).padStart(4, '0')}`,
+        values: { [status]: i % 2 === 0 ? 'a' : 'b' },
+      },
+      1,
+    )
+  const view = structuredClone(state.views[0])
+  view.config.visiblePropertyIds = state.properties.map((p) => p.id)
+  view.config.groupBy = status
+  view.config.sorts = [{ propertyId: state.properties[0].id, direction: 'desc' }]
+
+  const { rows } = databaseExportRows(state, view)
+  expect(rows).toHaveLength(1200)
+  const keys = rows.map((r) => r.groupKey)
+  expect(new Set(keys).size).toBe(2)
+  expect(keys.filter((k, i) => i === 0 || k !== keys[i - 1])).toHaveLength(2)
+})
