@@ -51,8 +51,13 @@ test.describe.serial('l1c editor surface', () => {
     const created = patched(page)
     await page.keyboard.press('Enter')
     await created
-    // The first Enter makes block one; the second splits a new row off its end.
-    await page.keyboard.press('Enter')
+    // The first Enter makes block one; the second splits a new row off its end. A key pressed while
+    // the row is still re-rendering from its save is lost, so press again until the row exists.
+    const rows = page.getByRole('textbox', { name: 'paragraph block', exact: true })
+    await expect(async () => {
+      if ((await rows.count()) < 2) await page.keyboard.press('Enter')
+      await expect(rows).toHaveCount(2, { timeout: 2000 })
+    }).toPass({ timeout: 20000 })
   })
 
   test.afterAll(async () => {
