@@ -59,7 +59,10 @@ export function classifyBand(fraction: number, bands: readonly ExamBand[]): Exam
 }
 
 /** Score every section and combine them into the paper total. */
-export function scorePaper(config: ExamProfileConfig, sections: readonly SectionOutcome[]): PaperScore {
+export function scorePaper(
+  config: ExamProfileConfig,
+  sections: readonly SectionOutcome[],
+): PaperScore {
   const rule = scoringRuleFor(config)
   const perSection: SectionScoreLine[] = sections.map((s) => {
     const scored = scoreSection(s.outcomes, rule)

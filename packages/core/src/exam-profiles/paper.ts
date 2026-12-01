@@ -80,7 +80,9 @@ export function buildPaper(
   })
   if (!check.ok) {
     const first = check.failures[0]
-    throw new Error(`Assembly failed: ${first.code}${first.sectionId ? ` (${first.sectionId})` : ''}`)
+    throw new Error(
+      `Assembly failed: ${first.code}${first.sectionId ? ` (${first.sectionId})` : ''}`,
+    )
   }
   const byId = new Map(pool.map((c) => [c.id, c]))
   const sections: ExamPaperSection[] = specs.map((spec) => {

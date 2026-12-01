@@ -74,8 +74,7 @@ const isBlank = (s: string | null | undefined): boolean => (s ?? '').trim() === 
 
 const isPositiveInt = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 1
 
-const isFiniteNumber = (n: unknown): n is number =>
-  typeof n === 'number' && Number.isFinite(n)
+const isFiniteNumber = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n)
 
 /** Lower and upper bound of a section count, whichever shape it has. */
 export function sectionCountBounds(count: SectionCount): { min: number; max: number } {
@@ -187,7 +186,8 @@ function validateScoring(config: ExamProfileConfig): ExamProfileViolation[] {
   if (scoring.sectionWeights) {
     const ids = new Set(sections.map((s) => s.id))
     for (const id of Object.keys(scoring.sectionWeights)) {
-      if (!ids.has(id)) out.push(violation('config.scoring.sectionWeights', 'weight_section_unknown', { id }))
+      if (!ids.has(id))
+        out.push(violation('config.scoring.sectionWeights', 'weight_section_unknown', { id }))
     }
     const sum = Object.values(scoring.sectionWeights).reduce((acc, w) => acc + w, 0)
     if (ids.size > 0 && Math.abs(sum - 1) > WEIGHT_TOLERANCE) {

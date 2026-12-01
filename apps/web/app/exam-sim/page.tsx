@@ -3,7 +3,8 @@
 import React from 'react'
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { timerView } from '@learning-hub/core'
+import { createTranslator, timerView } from '@learning-hub/core'
+import { useStoredSetting } from '@/lib/settings-store'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery } from '@tanstack/react-query'
@@ -106,6 +107,8 @@ interface ExamGradedResult {
 
 export default function ExamSimulatorPage() {
   const { toast } = useToast()
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = React.useMemo(() => createTranslator(locale), [locale])
   const [viewMode, setViewMode] = useState<'studio' | 'classic'>('studio')
   // unanswered-warning confirm (replaces the old window.confirm) — null = hidden
   const [confirmUnanswered, setConfirmUnanswered] = useState<number | null>(null)
@@ -346,13 +349,21 @@ export default function ExamSimulatorPage() {
             title="Adaptive Exam Simulator (CAT 3PL)"
             subtitle="Simulate real test pressure with Item Response Theory adaptive routing and successive relearning remediation."
             actions={
-              <Button
-                variant="ghost"
-                onClick={() => setViewMode((m) => (m === 'studio' ? 'classic' : 'studio'))}
-              >
-                <Sparkles className="h-4 w-4 mr-1 text-indigo-400" />
-                {viewMode === 'studio' ? 'Classic Timed Setup' : 'Adaptive CAT Studio'}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href="/exam-sim/profiles"
+                  className="text-sm font-medium text-ac-text underline"
+                >
+                  {t('exam.profiles.title')}
+                </Link>
+                <Button
+                  variant="ghost"
+                  onClick={() => setViewMode((m) => (m === 'studio' ? 'classic' : 'studio'))}
+                >
+                  <Sparkles className="h-4 w-4 me-1 text-indigo-400" />
+                  {viewMode === 'studio' ? 'Classic Timed Setup' : 'Adaptive CAT Studio'}
+                </Button>
+              </div>
             }
           />
         </ClayIn>

@@ -174,7 +174,9 @@ describe('scoring rules (ARE-004, ARE-005)', () => {
   it('requires section weights that name real sections and sum to 1', () => {
     const base = config()
     expect(
-      codes(draft({ config: config({ scoring: { ...base.scoring, sectionWeights: { mcq: 0.5 } } }) })),
+      codes(
+        draft({ config: config({ scoring: { ...base.scoring, sectionWeights: { mcq: 0.5 } } }) }),
+      ),
     ).toContain('weights_not_normalized')
     expect(
       codes(

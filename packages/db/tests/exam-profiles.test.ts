@@ -102,7 +102,9 @@ describe('exam profile repo', () => {
   it('refuses an invalid draft before it reaches the database', async () => {
     const db = await setup()
     const repo = await import('../src/repos/exam-profiles')
-    expect(() => repo.createExamProfile(draft({ nameAr: '' }), { db })).toThrow(/Invalid exam profile/)
+    expect(() => repo.createExamProfile(draft({ nameAr: '' }), { db })).toThrow(
+      /Invalid exam profile/,
+    )
     expect(repo.listExamProfiles({ db })).toEqual([])
   })
 })
@@ -164,9 +166,9 @@ describe('exam attempt repo', () => {
       band: null,
       passed: null,
     }
-    expect(repo.submitExamAttempt(attempt.id, { answers: [], score, status: 'submitted' }, { db })).toBe(
-      true,
-    )
+    expect(
+      repo.submitExamAttempt(attempt.id, { answers: [], score, status: 'submitted' }, { db }),
+    ).toBe(true)
     const closed = repo.getExamAttempt(attempt.id, { db })
     expect(closed?.status).toBe('submitted')
     expect(closed?.submittedAt).not.toBeNull()
