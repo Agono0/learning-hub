@@ -12,6 +12,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-bookmarks-api-')), 'bookmarks.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -70,6 +71,7 @@ describe('Bookmarks API', () => {
     for (const kind of ['tag', 'block', 'graph-view']) {
       const res = await M.bookmarks.POST(
         new Request(`http://localhost/api/bookmarks${q}`, {
+          headers: ownerHeaders(),
           method: 'POST',
           body: JSON.stringify({ kind, target: 'anything' }),
         }),
@@ -87,6 +89,7 @@ describe('Bookmarks API', () => {
   it('POST rejects a missing page and a non-http(s) URL with 400', async () => {
     const missing = await M.bookmarks.POST(
       new Request(`http://localhost/api/bookmarks${q}`, {
+        headers: ownerHeaders(),
         method: 'POST',
         body: JSON.stringify({ kind: 'page', target: 'page_nope' }),
       }),
@@ -94,6 +97,7 @@ describe('Bookmarks API', () => {
     expect(missing.status).toBe(400)
     const scheme = await M.bookmarks.POST(
       new Request(`http://localhost/api/bookmarks${q}`, {
+        headers: ownerHeaders(),
         method: 'POST',
         body: JSON.stringify({ kind: 'url', target: 'file:///etc/passwd' }),
       }),
@@ -104,6 +108,7 @@ describe('Bookmarks API', () => {
   it('POST adds a page and a URL bookmark, and a repeat opens the existing row', async () => {
     const page = await M.bookmarks.POST(
       new Request(`http://localhost/api/bookmarks${q}`, {
+        headers: ownerHeaders(),
         method: 'POST',
         body: JSON.stringify({ kind: 'page', target: 'page_one' }),
       }),
@@ -115,6 +120,7 @@ describe('Bookmarks API', () => {
 
     const url = await M.bookmarks.POST(
       new Request(`http://localhost/api/bookmarks${q}`, {
+        headers: ownerHeaders(),
         method: 'POST',
         body: JSON.stringify({
           kind: 'url',
@@ -127,6 +133,7 @@ describe('Bookmarks API', () => {
 
     const repeat = await M.bookmarks.POST(
       new Request(`http://localhost/api/bookmarks${q}`, {
+        headers: ownerHeaders(),
         method: 'POST',
         body: JSON.stringify({ kind: 'page', target: 'page_one' }),
       }),
@@ -137,7 +144,9 @@ describe('Bookmarks API', () => {
 
   it('GET lists the section and a trashed page reads broken until restored', async () => {
     const before = (await (
-      await M.bookmarks.GET(new Request(`http://localhost/api/bookmarks${q}`))
+      await M.bookmarks.GET(
+        new Request(`http://localhost/api/bookmarks${q}`, { headers: ownerHeaders() }),
+      )
     ).json()) as { ungrouped: { target: string; broken: boolean }[] }
     expect(before.ungrouped.find((b) => b.target === 'page_one')?.broken).toBe(false)
 
@@ -147,7 +156,9 @@ describe('Bookmarks API', () => {
       .where(eq(M.db.workspacePages.id, 'page_one'))
       .run()
     const trashed = (await (
-      await M.bookmarks.GET(new Request(`http://localhost/api/bookmarks${q}`))
+      await M.bookmarks.GET(
+        new Request(`http://localhost/api/bookmarks${q}`, { headers: ownerHeaders() }),
+      )
     ).json()) as { ungrouped: { target: string; broken: boolean }[] }
     expect(trashed.ungrouped.find((b) => b.target === 'page_one')?.broken).toBe(true)
 
@@ -157,7 +168,9 @@ describe('Bookmarks API', () => {
       .where(eq(M.db.workspacePages.id, 'page_one'))
       .run()
     const restored = (await (
-      await M.bookmarks.GET(new Request(`http://localhost/api/bookmarks${q}`))
+      await M.bookmarks.GET(
+        new Request(`http://localhost/api/bookmarks${q}`, { headers: ownerHeaders() }),
+      )
     ).json()) as { ungrouped: { target: string; broken: boolean }[] }
     expect(restored.ungrouped.find((b) => b.target === 'page_one')?.broken).toBe(false)
   })
@@ -165,6 +178,7 @@ describe('Bookmarks API', () => {
   it('group create, reorder into it, keep-or-delete, and duplicate name refusal', async () => {
     const groupRes = await M.groups.POST(
       new Request(`http://localhost/api/bookmarks/groups${q}`, {
+        headers: ownerHeaders(),
         method: 'POST',
         body: JSON.stringify({ name: 'later' }),
       }),
@@ -174,6 +188,7 @@ describe('Bookmarks API', () => {
 
     const dup = await M.groups.POST(
       new Request(`http://localhost/api/bookmarks/groups${q}`, {
+        headers: ownerHeaders(),
         method: 'POST',
         body: JSON.stringify({ name: 'later' }),
       }),
@@ -181,12 +196,15 @@ describe('Bookmarks API', () => {
     expect(dup.status).toBe(400)
 
     const list = (await (
-      await M.bookmarks.GET(new Request(`http://localhost/api/bookmarks${q}`))
+      await M.bookmarks.GET(
+        new Request(`http://localhost/api/bookmarks${q}`, { headers: ownerHeaders() }),
+      )
     ).json()) as { ungrouped: { id: string; target: string }[] }
     const moving = list.ungrouped.find((b) => b.target === 'https://example.com/article')!
 
     const moved = await M.bookmark.PATCH(
       new Request(`http://localhost/api/bookmarks/${moving.id}${q}`, {
+        headers: ownerHeaders(),
         method: 'PATCH',
         body: JSON.stringify({ groupId: group.id }),
       }),
@@ -198,13 +216,16 @@ describe('Bookmarks API', () => {
 
     const removed = await M.group.DELETE(
       new Request(`http://localhost/api/bookmarks/groups/${group.id}${q}&keep=1`, {
+        headers: ownerHeaders(),
         method: 'DELETE',
       }),
       ctx(group.id),
     )
     expect(removed.status).toBe(200)
     const after = (await (
-      await M.bookmarks.GET(new Request(`http://localhost/api/bookmarks${q}`))
+      await M.bookmarks.GET(
+        new Request(`http://localhost/api/bookmarks${q}`, { headers: ownerHeaders() }),
+      )
     ).json()) as { groups: unknown[]; ungrouped: { target: string; groupId: string | null }[] }
     expect(after.groups).toHaveLength(0)
     expect(
@@ -214,7 +235,9 @@ describe('Bookmarks API', () => {
 
   it('DELETE removes a bookmark and 404s on a repeat', async () => {
     const list = (await (
-      await M.bookmarks.GET(new Request(`http://localhost/api/bookmarks${q}`))
+      await M.bookmarks.GET(
+        new Request(`http://localhost/api/bookmarks${q}`, { headers: ownerHeaders() }),
+      )
     ).json()) as { ungrouped: { id: string; target: string }[] }
     const target = list.ungrouped.find((b) => b.target === 'page_one')!
     const res = await M.bookmark.DELETE(
