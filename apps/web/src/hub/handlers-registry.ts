@@ -1419,6 +1419,10 @@ add('sites/[id]/rotate', sitesIdRotateRoute)
 add('sites/[id]/pages/[pageId]/verify', sitesPageVerifyRoute)
 add('sites/[id]/languages', sitesIdLanguagesRoute)
 add('s/[publicId]', publicSiteRoute)
+import * as publicSitePlainRoute from '../server/handlers/s/[publicId]/plain/route'
+add('s/[publicId]/plain', publicSitePlainRoute)
+import * as publicSitePlainSearchRoute from '../server/handlers/s/[publicId]/plain/search/route'
+add('s/[publicId]/plain/search', publicSitePlainSearchRoute)
 import * as publicSiteSitemapRoute from '../server/handlers/s/[publicId]/sitemap.xml/route'
 add('s/[publicId]/sitemap.xml', publicSiteSitemapRoute)
 // A4: link analytics, graph queries and mention scan (spec 05 KNW-160, 161, 310, 311, 362).

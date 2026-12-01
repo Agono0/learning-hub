@@ -9,6 +9,8 @@
     "api/auth/pair",
     "api/auth/setup",
     "api/s/[publicId]",
+    "api/s/[publicId]/plain",
+    "api/s/[publicId]/plain/search",
     "api/s/[publicId]/sitemap.xml"
   ],
   "undeclared": [

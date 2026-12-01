@@ -406,6 +406,16 @@ export const en: Record<string, string> = {
   'l7.noscript.missing.body': 'The link may be old, or the owner may have closed the form.',
   'l7.noscript.closed': 'This form is closed and accepts no answers.',
   'l7.noscript.link': 'Open the version that works without scripts',
+  'l7.noscript.site.missing': 'This site is not available.',
+  'l7.noscript.site.missing.body':
+    'The link may be old, or the owner may have unpublished the site.',
+  'l7.noscript.site.search.placeholder': 'Search this site',
+  'l7.noscript.site.search.button': 'Search',
+  'l7.noscript.site.search.title': 'Search',
+  'l7.noscript.site.search.scope': 'Results from this site only.',
+  'l7.noscript.site.search.results': 'Results for {query}',
+  'l7.noscript.site.search.none': 'Nothing matched. The pages are listed below.',
+  'l7.noscript.site.search.short': 'Type at least {min} letters to search.',
   'l7.run.step.open': 'Open',
 }
 
@@ -802,5 +812,14 @@ export const ar: Record<string, string> = {
   'l7.noscript.missing.body': 'قد يكون الرابط قديمًا، أو أغلق المالك النموذج.',
   'l7.noscript.closed': 'هذا النموذج مغلق ولا يقبل إجابات.',
   'l7.noscript.link': 'افتح النسخة التي تعمل بدون سكربتات',
+  'l7.noscript.site.missing': 'هذا الموقع غير متاح.',
+  'l7.noscript.site.missing.body': 'قد يكون الرابط قديمًا، أو ألغى المالك نشر الموقع.',
+  'l7.noscript.site.search.placeholder': 'ابحث في هذا الموقع',
+  'l7.noscript.site.search.button': 'بحث',
+  'l7.noscript.site.search.title': 'بحث',
+  'l7.noscript.site.search.scope': 'نتائج من هذا الموقع فقط.',
+  'l7.noscript.site.search.results': 'نتائج {query}',
+  'l7.noscript.site.search.none': 'لا نتائج مطابقة. الصفحات مدرجة أدناه.',
+  'l7.noscript.site.search.short': 'اكتب {min} أحرف على الأقل للبحث.',
   'l7.run.step.open': 'فتح',
 }
