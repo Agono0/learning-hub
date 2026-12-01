@@ -76,6 +76,22 @@ curl -s -H "Authorization: Bearer $GITHUB_TOKEN" \
   "https://api.github.com/repos/OWNER/REPO/check-runs/CHECK_RUN_ID/annotations"
 ```
 
+### Two plumbing failures that look like a red head
+
+Both have been seen on this repo, and neither is about the code.
+
+1. **The planner fails and cancels everything downstream.** The log prints
+   `Planner did not succeed: nothing can be trusted as skipped`, every upstream
+   job shows `cancelled` in the RESULTS block, and the aggregate exits 1 having
+   run nothing at all.
+2. **The aggregate treats a cancelled input as not successful.** The log prints
+   `Not successful: static` where the changes job succeeded and `static` was
+   cancelled, so the gate reports a failure about a superseded sibling rather
+   than about the code.
+
+A conclusion count cannot tell either of these apart from a real failure, which
+is why the log gets read before a head is called red.
+
 Read the log before calling a failure unexplained. If the cause is plumbing
 rather than code, say that in as many words; a failure attributed to the wrong
 thing costs the next person the same hour.
