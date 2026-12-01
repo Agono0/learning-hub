@@ -16,6 +16,14 @@ import { KeyRound, Pencil, Radar, RefreshCw, Trash2 } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Sheet, Skeleton, TextField } from '@/ui'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import { useAppFormatters } from '@/lib/format'
+import { readStoredSetting } from '@/lib/settings-store'
+
+/** One device that answered on this network (spec 26 DISC-001, DISC-004). */
+export interface FoundRow {
+  instanceName: string
+  deviceId?: string
+  state: string
+}
 
 export interface PeerRow {
   pairId: string
@@ -273,6 +281,19 @@ export function NearbyPanel({ locale }: { locale?: string }) {
     text: string
   } | null>(null)
   const [syncBusy, setSyncBusy] = useState(false)
+  const [found, setFound] = useState<FoundRow[] | null>(null)
+  const [scanning, setScanning] = useState(false)
+  const [scanUnavailable, setScanUnavailable] = useState(false)
+  // The name other devices see is a device setting; until that id is registered the scan simply
+  // introduces this device as "this device".
+  const [instanceName, setInstanceName] = useState('')
+  useEffect(() => {
+    try {
+      setInstanceName(readStoredSetting<string>('discovery.instance-name'))
+    } catch {
+      setInstanceName('')
+    }
+  }, [])
   // Records already known to the UI, so a finished session notifies exactly once. The first
   // poll seeds the set silently: history from before this page loaded is not news.
   const seenRecords = useRef<Set<string> | null>(null)
@@ -343,6 +364,50 @@ export function NearbyPanel({ locale }: { locale?: string }) {
     const timer = setInterval(loadSessions, 2000)
     return () => clearInterval(timer)
   }, [loadSessions])
+
+  const startScan = useCallback(async () => {
+    setScanUnavailable(false)
+    try {
+      await apiSend('/api/nearby/discovery', 'POST', {
+        action: 'start',
+        instanceName: instanceName.trim() === '' ? 'this device' : instanceName,
+      })
+      setScanning(true)
+    } catch {
+      // No multicast on this machine, or the port is taken: say so, do not retry in a loop.
+      setScanning(false)
+      setScanUnavailable(true)
+    }
+  }, [instanceName])
+
+  const stopScan = useCallback(() => {
+    setScanning(false)
+    void apiSend('/api/nearby/discovery', 'POST', { action: 'stop' }).catch(() => undefined)
+  }, [])
+
+  // While a scan runs, the list is polled; closing the sheet stops the scan and the socket.
+  useEffect(() => {
+    if (!scanning) return
+    let cancelled = false
+    const load = async () => {
+      try {
+        const res = await apiGet<{ discovery: { peers: FoundRow[] } }>('/api/nearby/discovery')
+        if (!cancelled) setFound(res.discovery.peers)
+      } catch {
+        if (!cancelled) setScanning(false)
+      }
+    }
+    void load()
+    const timer = setInterval(load, 2000)
+    return () => {
+      cancelled = true
+      clearInterval(timer)
+    }
+  }, [scanning])
+
+  useEffect(() => {
+    if (sheet === 'closed' && scanning) stopScan()
+  }, [sheet, scanning, stopScan])
 
   const startSync = useCallback(
     async (peer: PeerRow) => {
@@ -588,6 +653,48 @@ export function NearbyPanel({ locale }: { locale?: string }) {
             >
               {t('nearby.pair.enter')}
             </Button>
+
+            <div className="flex flex-col gap-2 border-t border-white/10 pt-3">
+              {!scanning ? (
+                <Button variant="ghost" onClick={() => void startScan()}>
+                  {t('nearby.discovery.scan')}
+                </Button>
+              ) : (
+                <>
+                  <p className="text-sm text-white/70" aria-live="polite">
+                    {t('nearby.discovery.scanning')}
+                  </p>
+                  {found === null ? null : found.length === 0 ? (
+                    <p className="text-sm text-white/50">{t('nearby.discovery.none')}</p>
+                  ) : (
+                    <ul className="flex flex-col gap-2">
+                      {found.map((device) => (
+                        <li
+                          key={`${device.instanceName}-${device.deviceId ?? ''}`}
+                          className="flex items-center justify-between gap-2"
+                        >
+                          <span className="text-sm text-white/80">{device.instanceName}</span>
+                          <Button
+                            variant="ghost"
+                            onClick={() => {
+                              setPeerName(device.instanceName)
+                              setPeerDeviceId(device.deviceId ?? '')
+                              setPairError(null)
+                              setSheet('enter')
+                            }}
+                          >
+                            {t('nearby.discovery.pair')}
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
+              )}
+              {scanUnavailable ? (
+                <p className="text-sm text-white/50">{t('nearby.discovery.unavailable')}</p>
+              ) : null}
+            </div>
           </div>
         ) : null}
 

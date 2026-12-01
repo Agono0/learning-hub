@@ -48,6 +48,13 @@ export const en: Record<string, string> = {
   'nearby.pair.cancel': 'Cancel',
   'nearby.pair.error': 'The pairing did not go through. Try again.',
   'nearby.pair.confirmed': 'Paired with {name}.',
+  'nearby.discovery.scan': 'Look for devices on this network',
+  'nearby.discovery.scanning': 'Looking for devices on this network…',
+  'nearby.discovery.none':
+    'Nothing found yet. The other device must be on this network with its app open.',
+  'nearby.discovery.pair': 'Pair',
+  'nearby.discovery.unavailable':
+    'This device cannot look for other devices right now. Enter a code instead.',
   'nearby.devices.title': 'Trusted devices',
   'nearby.devices.empty.title': 'No paired devices yet',
   'nearby.devices.empty.body': 'Pair a device to see it here and sync with it.',
@@ -136,6 +143,13 @@ export const ar: Record<string, string> = {
   'nearby.pair.cancel': 'إلغاء',
   'nearby.pair.error': 'لم يتم الاقتران. حاول مرة أخرى.',
   'nearby.pair.confirmed': 'تم الاقتران مع {name}.',
+  'nearby.discovery.scan': 'البحث عن أجهزة على هذه الشبكة',
+  'nearby.discovery.scanning': 'جارٍ البحث عن أجهزة على هذه الشبكة…',
+  'nearby.discovery.none':
+    'لم يُعثر على شيء بعد. يجب أن يكون الجهاز الآخر على هذه الشبكة والتطبيق مفتوحاً.',
+  'nearby.discovery.pair': 'اقتران',
+  'nearby.discovery.unavailable':
+    'هذا الجهاز لا يستطيع البحث عن أجهزة أخرى الآن. أدخل رمزاً بدلاً من ذلك.',
   'nearby.devices.title': 'الأجهزة الموثوقة',
   'nearby.devices.empty.title': 'لا توجد أجهزة مقترنة بعد',
   'nearby.devices.empty.body': 'اقرن جهازًا ليظهر هنا وتتم المزامنة معه.',
