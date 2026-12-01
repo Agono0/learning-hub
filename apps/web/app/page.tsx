@@ -209,8 +209,12 @@ export default function DashboardPage() {
           primary action, then the quick-review strip. */}
       <Entrance step={ENTRANCE_SLOT.header}>
         <PageHeader
-          title="Today"
-          subtitle={`${d.dateKey} · Level ${level} · ${d.xpToday} XP earned today`}
+          title={tr('dashboard.header.title')}
+          subtitle={tr('dashboard.header.subtitle', {
+            date: d.dateKey,
+            level,
+            xp: d.xpToday,
+          })}
           actions={
             <div className="flex items-center gap-2">
               <button
