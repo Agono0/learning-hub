@@ -95,7 +95,7 @@ for (const look of SHOT_LOOKS) {
 
     const studio = page.getByTestId('exam-packs-studio')
     await expect(studio).toBeVisible()
-    await expect(studio).toContainText('Arabic reading paper')
+    await expect(studio).toContainText(look.rtl ? 'ورقة القراءة العربية' : 'Arabic reading paper')
 
     await page.screenshot({
       path: shotPath('exam-packs', 'list', look),
