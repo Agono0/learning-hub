@@ -46,8 +46,10 @@ export const cell = z.union([
 ])
 export type DatabaseContext = { params: Promise<{ id: string }> }
 export function databaseScope(req: Request): string {
+  const principal = requirePrincipal(req)
   const parsed = entityId.safeParse(new URL(req.url).searchParams.get('workspaceId'))
   if (!parsed.success) throw new ApiError(400, 'A valid workspaceId is required')
+  requireWorkspaceMember(principal, parsed.data)
   return parsed.data
 }
 export async function databaseAction<T>(fn: () => T | Promise<T>): Promise<T> {
@@ -69,15 +71,11 @@ export async function databaseAction<T>(fn: () => T | Promise<T>): Promise<T> {
   }
 }
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
   const workspaceId = databaseScope(req)
-  requireWorkspaceMember(principal, workspaceId)
   return databaseAction(() => Response.json({ databases: listStoredDatabases(workspaceId) }))
 })
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
   const workspaceId = databaseScope(req)
-  requireWorkspaceMember(principal, workspaceId)
   const input = await readJson(req, z.object({ title: name }).strict())
   return databaseAction(() =>
     Response.json(

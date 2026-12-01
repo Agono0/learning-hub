@@ -26,7 +26,6 @@ import {
 } from '@learning-hub/core/pages/backup-plan'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
-import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import {
   BACKUP_APP_VERSION,
   SCHEMA_VERSION,
@@ -85,9 +84,7 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
   const workspaceId = pageScope(req)
-  requireWorkspaceMember(principal, workspaceId)
   const { destination } = readQuery(req, querySchema)
   const { pages, entries } = collectEntries(workspaceId)
   const bytes = totalBytes(entries)
@@ -108,9 +105,7 @@ export const GET = withRoute(async (req: Request) => {
 const runSchema = z.object({ destination: z.string() }).strict()
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
   const workspaceId = pageScope(req)
-  requireWorkspaceMember(principal, workspaceId)
   const { destination } = await readJson(req, runSchema)
   await checkDestination(destination)
   const { pages, entries } = collectEntries(workspaceId)

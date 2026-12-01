@@ -9,12 +9,9 @@ import { exportStoredVault } from '@learning-hub/db'
 import { contentDisposition } from '@learning-hub/core/export'
 import { ApiError, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../pages/route'
-import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
   const workspaceId = pageScope(req)
-  requireWorkspaceMember(principal, workspaceId)
   return pageAction(() => {
     const params = new URL(req.url).searchParams
     const layout = params.get('layout')
