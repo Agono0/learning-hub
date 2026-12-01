@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Eye, EyeOff, Pencil, Plus, Quote, Search, Star, Trash2 } from 'lucide-react'
-import { QUOTE_TAGS } from '@learning-hub/core'
+import { QUOTE_TAGS, quoteTagVocabulary } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
 import { ClayIn, Stagger, StaggerItem } from '@/lib/motion'
@@ -134,14 +134,8 @@ export default function QuotesPage() {
     if (ok) removeQuote.mutate(q)
   }
 
-  // Chips: the six library tags first, then any other tag a quote carries (QTS-202).
-  const tagChips = useMemo(() => {
-    const extra = new Set<string>()
-    for (const q of all.data?.quotes ?? []) {
-      for (const t of q.tags ?? []) if (!(QUOTE_TAGS as readonly string[]).includes(t)) extra.add(t)
-    }
-    return [...QUOTE_TAGS, ...[...extra].sort()]
-  }, [all.data])
+  // Chips: the curated tags first, then any other tag the library carries (QTS-202).
+  const tagChips = useMemo(() => quoteTagVocabulary(all.data?.quotes ?? [], QUOTE_TAGS), [all.data])
 
   useEffect(() => {
     if (focusId === null || !all.data) return

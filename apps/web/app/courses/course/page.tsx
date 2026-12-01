@@ -30,6 +30,11 @@ import {
 import { curriculumApi, curriculumKeys, type CourseOverview } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
 import { CourseLanguageLine } from '@/components/CourseLanguageLine'
+import { CourseAnnouncementsPanel } from '@/components/CourseAnnouncementsPanel'
+import { ExamAttemptsPanel } from '@/components/ExamAttemptsPanel'
+import { CertificatePanel } from '@/components/CertificatePanel'
+import { CompletionAuditPanel } from '@/components/CompletionAuditPanel'
+import { LearnerRecordPanel } from '@/components/LearnerRecordPanel'
 import { CourseEnrolmentPanel } from '@/components/CourseEnrolmentPanel'
 import { CourseLifecyclePanel } from '@/components/CourseLifecyclePanel'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -230,7 +235,11 @@ function Course() {
       <ClayIn delayS={staggerDelay(1)}>
         <Panel>
           <div className="flex items-center gap-4">
-            <ProgressRing value={course.progress.fraction} size={64} />
+            <ProgressRing
+              value={course.progress.fraction}
+              size={64}
+              label={`${course.title}: ${Math.round(course.progress.fraction * 100)}% complete`}
+            />
             <div className="min-w-0 flex-1 space-y-1">
               <div className="text-sm">
                 {course.progress.completed} of {course.progress.total} lessons
@@ -496,9 +505,34 @@ function Course() {
               </>
             )}
           </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              className="btn-ghost [@media(pointer:coarse)]:min-h-11"
+              href={`/courses/assignments?courseId=${course.id}`}
+            >
+              {t.t('l9.staff.assign.title')}
+            </Link>
+            <Link
+              className="btn-ghost [@media(pointer:coarse)]:min-h-11"
+              href={`/courses/gradebook?courseId=${course.id}`}
+            >
+              {t.t('l9.staff.gb.title')}
+            </Link>
+            <Link
+              className="btn-ghost [@media(pointer:coarse)]:min-h-11"
+              href={`/courses/moderation?courseId=${course.id}`}
+            >
+              {t.t('l9.staff.mod.title')}
+            </Link>
+          </div>
         </Panel>
       </Reveal>
 
+      <CourseAnnouncementsPanel courseId={course.id} locale={locale} />
+      <ExamAttemptsPanel courseId={course.id} locale={locale} />
+      <CompletionAuditPanel courseId={course.id} locale={locale} />
+      <CertificatePanel courseId={course.id} locale={locale} />
+      <LearnerRecordPanel courseId={course.id} locale={locale} />
       <CourseEnrolmentPanel courseId={course.id} locale={locale} />
       <CourseLifecyclePanel courseId={course.id} locale={locale} />
       <ImproveSheet courseId={course.id} open={improveOpen} onClose={() => setImproveOpen(false)} />

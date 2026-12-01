@@ -1,5 +1,6 @@
 import * as devicesPairing from '../server/handlers/devices/pairing/route'
 import * as devicesPairingRelay from '../server/handlers/devices/pairing/relay/route'
+import * as practiceStudioSessions from '../server/handlers/practice-studio/sessions/route'
 import * as databaseChartRoute from '../server/handlers/databases/[id]/chart/route'
 import * as l5WorkspaceTokensRoute from '../server/handlers/workspace/tokens/route'
 import * as l5WorkspaceRegionRoute from '../server/handlers/workspace/region/route'
@@ -121,6 +122,13 @@ import * as curriculum from '../server/handlers/curriculum/route'
 import * as dashboard from '../server/handlers/dashboard/route'
 import * as dashboardAgendaSkip from '../server/handlers/dashboard/agenda-skip/route'
 import * as decksId from '../server/handlers/decks/[id]/route'
+import * as decksIdPause from '../server/handlers/decks/[id]/pause/route'
+import * as decksIdDailyGoal from '../server/handlers/decks/[id]/daily-goal/route'
+import * as cardsIdVersions from '../server/handlers/cards/[id]/versions/route'
+import * as selections from '../server/handlers/selections/route'
+import * as selectionsId from '../server/handlers/selections/[id]/route'
+import * as selectionsIdRun from '../server/handlers/selections/[id]/run/route'
+import * as cardsIdRestoreVersion from '../server/handlers/cards/[id]/restore-version/route'
 import * as decksDoctor from '../server/handlers/decks/doctor/route'
 import * as decks from '../server/handlers/decks/route'
 import * as distractions from '../server/handlers/distractions/route'
@@ -151,6 +159,11 @@ import * as onlineRaids from '../server/handlers/online/raids/route'
 import * as socialFriendsSync from '../server/handlers/social/leaderboard/sync/route'
 import * as pluginContributions from '../server/handlers/plugins/contributions/route'
 import * as calendar from '../server/handlers/calendar/route'
+import * as vacationRoute from '../server/handlers/vacation/route'
+import * as calendarFeedTokensRoute from '../server/handlers/calendar-feed-tokens/route'
+import * as calendarFeedTokensIdRoute from '../server/handlers/calendar-feed-tokens/[id]/route'
+import * as calendarFeedTokensRotateRoute from '../server/handlers/calendar-feed-tokens/[id]/rotate/route'
+import * as calendarIcsTokenRoute from '../server/handlers/calendar.ics/[token]/route'
 import * as push from '../server/handlers/push/route'
 import * as goalsId from '../server/handlers/goals/[id]/route'
 import * as goalsIdQuotes from '../server/handlers/goals/[id]/quotes/route'
@@ -216,7 +229,13 @@ import * as captureItemRestore from '../server/handlers/capture/items/[id]/resto
 import * as captureRulesRoute from '../server/handlers/capture/rules/route'
 import * as captureRulesPreviewRoute from '../server/handlers/capture/rules/preview/route'
 import * as captureRulesUndoRoute from '../server/handlers/capture/rules/undo/route'
+import * as navPinsRoute from '../server/handlers/nav/pins/route'
+import * as applyTemplateRoute from '../server/handlers/pages/[id]/apply-template/route'
 import * as savedSearchesRoute from '../server/handlers/saved-searches/route'
+import * as widgetPresetsRoute from '../server/handlers/widget-presets/route'
+import * as marketplaceReportsRoute from '../server/handlers/marketplace/reports/route'
+import * as marketplaceModerateRoute from '../server/handlers/marketplace/moderate/route'
+import * as widgetPresetsArchiveRoute from '../server/handlers/widget-presets/archive/route'
 import * as savedSearchesNameRoute from '../server/handlers/saved-searches/[name]/route'
 import * as hudQuickReview from '../server/handlers/hud/quick-review/route'
 import * as ideasBrainwrite from '../server/handlers/ideas/brainwrite/route'
@@ -228,8 +247,10 @@ import * as ideas from '../server/handlers/ideas/route'
 import * as imagesId from '../server/handlers/images/[id]/route'
 import * as images from '../server/handlers/images/route'
 import * as importRoute from '../server/handlers/import/route'
+import * as importUndoRoute from '../server/handlers/import/undo/route'
 import * as journalAi from '../server/handlers/journal/ai/route'
 import * as journalWeekly from '../server/handlers/journal/weekly/route'
+import * as journalReflections from '../server/handlers/journal/reflections/route'
 import * as scenes from '../server/handlers/scenes/route'
 import * as sessionNotesId from '../server/handlers/session-notes/[id]/route'
 import * as sessionNotes from '../server/handlers/session-notes/route'
@@ -326,6 +347,7 @@ import * as pagesHistoryDiff from '../server/handlers/pages/[id]/history/diff/ro
 import * as pagesHistoryVersion from '../server/handlers/pages/[id]/history/[version]/route'
 import * as pagesHistoryRestore from '../server/handlers/pages/[id]/history/[version]/restore/route'
 import * as pagesHistoryPin from '../server/handlers/pages/[id]/history/[version]/pin/route'
+import * as settingsHistory from '../server/handlers/settings/history/route'
 import * as pagesHistoryRetention from '../server/handlers/pages/[id]/history/retention/route'
 import * as pageWorkspaces from '../server/handlers/workspaces/route'
 import * as notesExport from '../server/handlers/notes/export/route'
@@ -345,6 +367,7 @@ import * as physio from '../server/handlers/physio/route'
 import * as quests from '../server/handlers/quests/route'
 import * as quotes from '../server/handlers/quotes/route'
 import * as quotesId from '../server/handlers/quotes/[id]/route'
+import * as quotesMilestone from '../server/handlers/quotes/milestone/route'
 import * as highlightsList from '../server/handlers/highlights/route'
 import * as highlightsBulk from '../server/handlers/highlights/bulk/route'
 import * as highlightsCards from '../server/handlers/highlights/cards/route'
@@ -380,6 +403,8 @@ import * as socialSafeguarding from '../server/handlers/social/safeguarding/rout
 import * as socialTutorSessions from '../server/handlers/social/tutor-sessions/route'
 import * as socialGuildReports from '../server/handlers/social/guild-reports/route'
 import * as socialTutorRequests from '../server/handlers/social/tutor-requests/route'
+import * as socialTutorAttendance from '../server/handlers/social/tutor-attendance/route'
+import * as socialTutorNegotiation from '../server/handlers/social/tutor-negotiation/route'
 import * as socialModerationLog from '../server/handlers/social/moderation-log/route'
 import * as socialEnforcement from '../server/handlers/social/enforcement/route'
 import * as socialLimits from '../server/handlers/social/limits/route'
@@ -404,6 +429,13 @@ import * as worldAvatar from '../server/handlers/world/avatar/route'
 import * as worldPlots from '../server/handlers/world/plots/route'
 import * as worldVerifyReview from '../server/handlers/world/verify/review/route'
 import * as worldVerifyFocus from '../server/handlers/world/verify/focus/route'
+import * as focusBlocklist from '../server/handlers/focus/blocklist/route'
+import * as focusBlocklistId from '../server/handlers/focus/blocklist/[id]/route'
+import * as focusBlocklistCheck from '../server/handlers/focus/blocklist/check/route'
+import * as scenesOrder from '../server/handlers/scenes/order/route'
+import * as scenesSlots from '../server/handlers/scenes/slots/route'
+import * as ambientPresets from '../server/handlers/ambient/presets/route'
+import * as ambientPresetsId from '../server/handlers/ambient/presets/[id]/route'
 import * as worldSettings from '../server/handlers/world/settings/route'
 import * as worldLedger from '../server/handlers/world/ledger/route'
 import * as worldMarketRefund from '../server/handlers/world/market/refund/route'
@@ -419,6 +451,12 @@ import * as curriculumModeration from '../server/handlers/curriculum/moderation/
 import * as curriculumResult from '../server/handlers/curriculum/result/route'
 import * as curriculumGradebook from '../server/handlers/curriculum/gradebook/route'
 import * as curriculumExtensions from '../server/handlers/curriculum/extensions/route'
+import * as curriculumAnnouncements from '../server/handlers/curriculum/announcements/route'
+import * as curriculumExamAttempts from '../server/handlers/curriculum/exam-attempts/route'
+import * as curriculumCertificateCheck from '../server/handlers/curriculum/certificate-check/route'
+import * as curriculumCertificateLifecycle from '../server/handlers/curriculum/certificate-lifecycle/route'
+import * as curriculumCompletionAudits from '../server/handlers/curriculum/completion-audits/route'
+import * as curriculumLearnerRecord from '../server/handlers/curriculum/learner-record/route'
 import * as curriculumAccommodations from '../server/handlers/curriculum/accommodations/route'
 import * as curriculumCourseLifecycle from '../server/handlers/curriculum/course-lifecycle/route'
 import * as courseByIdRoute from '../server/handlers/courses/[id]/route'
@@ -495,6 +533,7 @@ import * as conceptualChange from '../server/handlers/conceptual-change/route'
 import * as deliberate from '../server/handlers/deliberate/route'
 import * as scaffolding from '../server/handlers/scaffolding/route'
 import * as updateNotes from '../server/handlers/update/notes/route'
+import * as workspacesIdRoute from '../server/handlers/workspaces/[id]/route'
 import * as workspacesSlugAvailableRoute from '../server/handlers/workspaces/slug-available/route'
 import * as workspacesSlugRoute from '../server/handlers/workspaces/slug/route'
 import * as workspacesDeleteEmptyRoute from '../server/handlers/workspaces/delete-empty/route'
@@ -668,6 +707,13 @@ add('dashboard', dashboard)
 add('dashboard/agenda-skip', dashboardAgendaSkip)
 add('decks', decks)
 add('decks/[id]', decksId)
+add('decks/[id]/pause', decksIdPause)
+add('decks/[id]/daily-goal', decksIdDailyGoal)
+add('cards/[id]/versions', cardsIdVersions)
+add('selections', selections)
+add('selections/[id]', selectionsId)
+add('selections/[id]/run', selectionsIdRun)
+add('cards/[id]/restore-version', cardsIdRestoreVersion)
 add('decks/doctor', decksDoctor)
 add('distractions', distractions)
 add('embeddings/search', embeddingsSearch)
@@ -752,7 +798,13 @@ add('capture/rules', captureRulesRoute)
 add('capture/rules/preview', captureRulesPreviewRoute)
 add('capture/rules/undo', captureRulesUndoRoute)
 // L6: saved searches, sync-backed (spec 17.22, QRY-001; migration 229).
+add('nav/pins', navPinsRoute)
+add('pages/[id]/apply-template', applyTemplateRoute)
 add('saved-searches', savedSearchesRoute)
+add('widget-presets', widgetPresetsRoute)
+add('marketplace/reports', marketplaceReportsRoute)
+add('marketplace/moderate', marketplaceModerateRoute)
+add('widget-presets/archive', widgetPresetsArchiveRoute)
 add('saved-searches/[name]', savedSearchesNameRoute)
 add('hud/quick-review', hudQuickReview)
 add('ideas', ideas)
@@ -764,6 +816,8 @@ add('ideas/resurface', ideasResurface)
 add('images', images)
 add('images/[id]', imagesId)
 add('import', importRoute)
+// L6: undo of a deck import (spec 17.70 IRS-002), preview and run.
+add('import/undo', importUndoRoute)
 add('scenes', scenes)
 add('session-notes', sessionNotes)
 add('session-notes/[id]', sessionNotesId)
@@ -774,6 +828,7 @@ add('metrics/streak', metricsStreak)
 add('journal', journal)
 add('journal/ai', journalAi)
 add('journal/weekly', journalWeekly)
+add('journal/reflections', journalReflections)
 add('mindmaps', mindmaps)
 add('mindmaps/[id]', mindmapsId)
 add('mindmaps/[id]/cards', mindmapsIdCards)
@@ -807,6 +862,7 @@ add('pages/[id]/history/[version]', pagesHistoryVersion)
 add('pages/[id]/history/[version]/restore', pagesHistoryRestore)
 add('pages/[id]/history/[version]/pin', pagesHistoryPin)
 add('pages/[id]/history/retention', pagesHistoryRetention)
+add('settings/history', settingsHistory)
 add('vault/export', vaultExport)
 add('vault/import', vaultImport)
 add('vault/runs', vaultRuns)
@@ -875,6 +931,7 @@ add('physio', physio)
 add('quests', quests)
 add('quotes', quotes)
 add('quotes/[id]', quotesId)
+add('quotes/milestone', quotesMilestone)
 add('reading', reading)
 add('reading/[id]', readingId)
 add('reading/highlights', readingHighlights)
@@ -904,6 +961,11 @@ add('online/raids', onlineRaids)
 add('social/leaderboard/sync', socialFriendsSync)
 add('plugins/contributions', pluginContributions)
 add('calendar.ics', calendar)
+add('vacation', vacationRoute)
+add('calendar.ics/[token]', calendarIcsTokenRoute)
+add('calendar-feed-tokens', calendarFeedTokensRoute)
+add('calendar-feed-tokens/[id]', calendarFeedTokensIdRoute)
+add('calendar-feed-tokens/[id]/rotate', calendarFeedTokensRotateRoute)
 add('push', push)
 add('settings', settings)
 add('share/export', shareExport)
@@ -921,6 +983,8 @@ add('social/safeguarding', socialSafeguarding)
 add('social/tutor-sessions', socialTutorSessions)
 add('social/guild-reports', socialGuildReports)
 add('social/tutor-requests', socialTutorRequests)
+add('social/tutor-attendance', socialTutorAttendance)
+add('social/tutor-negotiation', socialTutorNegotiation)
 add('social/moderation-log', socialModerationLog)
 add('social/enforcement', socialEnforcement)
 add('social/limits', socialLimits)
@@ -950,6 +1014,12 @@ add('curriculum/moderation', curriculumModeration)
 add('curriculum/result', curriculumResult)
 add('curriculum/gradebook', curriculumGradebook)
 add('curriculum/extensions', curriculumExtensions)
+add('curriculum/announcements', curriculumAnnouncements)
+add('curriculum/exam-attempts', curriculumExamAttempts)
+add('curriculum/certificate-check', curriculumCertificateCheck)
+add('curriculum/certificate-lifecycle', curriculumCertificateLifecycle)
+add('curriculum/completion-audits', curriculumCompletionAudits)
+add('curriculum/learner-record', curriculumLearnerRecord)
 add('curriculum/accommodations', curriculumAccommodations)
 add('curriculum/course-lifecycle', curriculumCourseLifecycle)
 add('courses/[id]', courseByIdRoute)
@@ -1040,9 +1110,20 @@ add('deliberate', deliberate)
 add('scaffolding', scaffolding)
 add('share-channels', shareChannels)
 add('update/notes', updateNotes)
+add('workspaces/[id]', workspacesIdRoute)
 add('workspaces/slug-available', workspacesSlugAvailableRoute)
+// A9: per-member usage view (spec 15.38).
+import * as workspacesUsageMembersRoute from '../server/handlers/workspaces/usage-members/route'
+add('workspaces/usage-members', workspacesUsageMembersRoute)
 add('workspaces/slug', workspacesSlugRoute)
 add('workspaces/delete-empty', workspacesDeleteEmptyRoute)
+// A9: plan-change requests (spec 15.36).
+import * as workspacesPlanRequestsRoute from '../server/handlers/workspaces/plan-requests/route'
+import * as workspacesPlanRequestsApproveRoute from '../server/handlers/workspaces/plan-requests/approve/route'
+import * as workspacesPlanRequestsDeclineRoute from '../server/handlers/workspaces/plan-requests/decline/route'
+add('workspaces/plan-requests', workspacesPlanRequestsRoute)
+add('workspaces/plan-requests/approve', workspacesPlanRequestsApproveRoute)
+add('workspaces/plan-requests/decline', workspacesPlanRequestsDeclineRoute)
 add('workspaces/invites', workspacesInvitesRoute)
 add('workspaces/invites/resend', workspacesInvitesResendRoute)
 add('workspaces/invites/revoke', workspacesInvitesRevokeRoute)
@@ -1254,6 +1335,15 @@ import * as graphHistoryStats from '../server/handlers/graph/history/stats/route
 add('graph/history/at', graphHistoryAt)
 add('graph/history/clusters', graphHistoryClusters)
 add('graph/history/stats', graphHistoryStats)
+// L2: bookmarks and bookmark groups (spec 04.02 PGS-051).
+import * as bookmarksRoute from '../server/handlers/bookmarks/route'
+import * as bookmarksIdRoute from '../server/handlers/bookmarks/[id]/route'
+import * as bookmarkGroupsRoute from '../server/handlers/bookmarks/groups/route'
+import * as bookmarkGroupsIdRoute from '../server/handlers/bookmarks/groups/[id]/route'
+add('bookmarks', bookmarksRoute)
+add('bookmarks/[id]', bookmarksIdRoute)
+add('bookmarks/groups', bookmarkGroupsRoute)
+add('bookmarks/groups/[id]', bookmarkGroupsIdRoute)
 // L2: canvas saved views (spec 05, migration 195).
 import * as canvasViewsRoute from '../server/handlers/canvas/[id]/views/route'
 import * as canvasViewsIdRoute from '../server/handlers/canvas/[id]/views/[viewId]/route'
@@ -1298,8 +1388,93 @@ add('academic-calendars', academicCalendars)
 add('academic-calendars/[id]', academicCalendar)
 add('devices/pairing', devicesPairing)
 add('devices/pairing/relay', devicesPairingRelay)
-// L4: nearby pairing and trusted devices (spec 26-local-sync DISC-031..035).
+// L4: nearby pairing and trusted devices (spec 26-local-sync DISC-031..035, LSYN-002).
 import * as nearbyPairingRoute from '../server/handlers/nearby/pairing/route'
 import * as nearbyPeersRoute from '../server/handlers/nearby/peers/route'
+import * as nearbySessionRoute from '../server/handlers/nearby/session/route'
 add('nearby/pairing', nearbyPairingRoute)
 add('nearby/peers', nearbyPeersRoute)
+add('nearby/session', nearbySessionRoute)
+import * as examPacks from '../server/handlers/exam-packs/route'
+import * as examPack from '../server/handlers/exam-packs/[id]/route'
+add('exam-packs', examPacks)
+add('exam-packs/[id]', examPack)
+
+// Lane B4: analogy and apprenticeship progress (spec 39 file 08, APT-801).
+import * as analogyProgress from '../server/handlers/analogy-progress/route'
+add('analogy-progress', analogyProgress)
+add('practice-studio/sessions', practiceStudioSessions)
+
+// A14: course bundle import, dated plan blocks, accepting an exam plan and the saved plan
+// (spec 20.6 LMS-070, spec 19.2 PLN-110, spec 19.24 PLN-321/PLN-325).
+import * as curriculumImportBundleRoute from '../server/handlers/curriculum/import/bundle/route'
+import * as plannerBlocksRoute from '../server/handlers/planner/blocks/route'
+import * as examPrepAcceptRoute from '../server/handlers/exam-prep/accept/route'
+import * as examPrepPlanRoute from '../server/handlers/exam-prep/plan/route'
+add('curriculum/import/bundle', curriculumImportBundleRoute)
+add('planner/blocks', plannerBlocksRoute)
+add('exam-prep/accept', examPrepAcceptRoute)
+add('exam-prep/plan', examPrepPlanRoute)
+import * as platformIntakeRoute from '../server/handlers/platform/intake/route'
+// L8d: platform intake log and import manifests (spec 25 PLAT-538..553).
+add('platform/intake', platformIntakeRoute)
+// L7c: public sites (spec 14.4 SIT-001 to SIT-008, migration 397).
+import * as sitesRoute from '../server/handlers/sites/route'
+import * as sitesIdRoute from '../server/handlers/sites/[id]/route'
+import * as sitesIdPagesRoute from '../server/handlers/sites/[id]/pages/route'
+import * as sitesIdPublishRoute from '../server/handlers/sites/[id]/publish/route'
+import * as sitesIdUnpublishRoute from '../server/handlers/sites/[id]/unpublish/route'
+import * as sitesIdRotateRoute from '../server/handlers/sites/[id]/rotate/route'
+import * as sitesPageVerifyRoute from '../server/handlers/sites/[id]/pages/[pageId]/verify/route'
+import * as publicSiteRoute from '../server/handlers/s/[publicId]/route'
+add('sites', sitesRoute)
+add('sites/[id]', sitesIdRoute)
+add('sites/[id]/pages', sitesIdPagesRoute)
+add('sites/[id]/publish', sitesIdPublishRoute)
+add('sites/[id]/unpublish', sitesIdUnpublishRoute)
+add('sites/[id]/rotate', sitesIdRotateRoute)
+add('sites/[id]/pages/[pageId]/verify', sitesPageVerifyRoute)
+add('s/[publicId]', publicSiteRoute)
+import * as publicSiteSitemapRoute from '../server/handlers/s/[publicId]/sitemap.xml/route'
+add('s/[publicId]/sitemap.xml', publicSiteSitemapRoute)
+// A4: link analytics, graph queries and mention scan (spec 05 KNW-160, 161, 310, 311, 362).
+import * as a4LinksStats from '../server/handlers/links/stats/route'
+import * as a4LinksStatsVault from '../server/handlers/links/stats/vault/route'
+import * as a4LinksBacklinks from '../server/handlers/links/backlinks/route'
+import * as a4LinksHealth from '../server/handlers/links/health/route'
+import * as a4LinksQuery from '../server/handlers/links/query/route'
+import * as a4LinksCommon from '../server/handlers/links/common/route'
+import * as a4PagesIdMentionsScan from '../server/handlers/pages/[id]/mentions/scan/route'
+import * as a4MentionsIgnore from '../server/handlers/mentions/ignore/route'
+add('links/stats', a4LinksStats)
+add('links/stats/vault', a4LinksStatsVault)
+add('links/backlinks', a4LinksBacklinks)
+add('links/health', a4LinksHealth)
+add('links/query', a4LinksQuery)
+add('links/common', a4LinksCommon)
+add('pages/[id]/mentions/scan', a4PagesIdMentionsScan)
+add('mentions/ignore', a4MentionsIgnore)
+// L4c: page presence and live cursors (spec 09 COL-002, COL-003).
+import * as collabPresenceRoute from '../server/handlers/collab/presence/route'
+add('collab/presence', collabPresenceRoute)
+import * as collabOpsRoute from '../server/handlers/collab/ops/route'
+add('collab/ops', collabOpsRoute)
+// Lane A6 (spec 08 ambient focus, spec 37 site blocking): block list, scene
+// order and slots, saved mixer presets.
+add('focus/blocklist', focusBlocklist)
+add('focus/blocklist/[id]', focusBlocklistId)
+add('focus/blocklist/check', focusBlocklistCheck)
+add('scenes/order', scenesOrder)
+add('scenes/slots', scenesSlots)
+add('ambient/presets', ambientPresets)
+add('ambient/presets/[id]', ambientPresetsId)
+// A4: ambiguous link list and pick (spec 05 KNW-247).
+import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
+import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
+add('links/ambiguous', a4LinksAmbiguous)
+add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+// Lane 11b: find and replace across cards (spec 10.99 FNR-001).
+import * as l11bBulkReplace from '../server/handlers/cards/bulk-replace/route'
+import * as l11bBulkReplaceUndo from '../server/handlers/cards/bulk-replace/undo/route'
+add('cards/bulk-replace', l11bBulkReplace)
+add('cards/bulk-replace/undo', l11bBulkReplaceUndo)

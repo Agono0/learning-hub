@@ -9,11 +9,13 @@
 import { examProfilesRepo } from '@learning-hub/db'
 import { publicPaper } from '@learning-hub/core/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { examProfileId, type IdContext } from '../../_shared'
 import { startAttemptSchema } from '../../schema'
 
 /** GET /api/exam-profiles/[id]/attempts. */
-export async function GET(_req: Request, ctx: IdContext) {
+export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await examProfileId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   return Response.json({
@@ -26,10 +28,11 @@ export async function GET(_req: Request, ctx: IdContext) {
       passed: a.passed,
     })),
   })
-}
+})
 
 /** POST /api/exam-profiles/[id]/attempts { deckIds, seed?, smallPool?, minutes? }. */
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await examProfileId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const profile = examProfilesRepo.getExamProfile(id)

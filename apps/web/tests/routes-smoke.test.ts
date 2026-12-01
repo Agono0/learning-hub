@@ -16,6 +16,7 @@ import Database from 'better-sqlite3'
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { ownerInit } from './helpers/principal'
 
 // find the workspace root the same way packages/db/src/paths.ts resolveDbPath does
 function findRepoRoot(): string {
@@ -115,21 +116,27 @@ type Modules = {
 let M: Modules
 
 function post(url: string, body: unknown, headers?: Record<string, string>): Request {
-  return new Request(`http://localhost${url}`, {
-    method: 'POST',
-    headers: { ...ownerHeaders(), 'content-type': 'application/json', ...headers },
-    body: JSON.stringify(body),
-  })
+  return new Request(
+    `http://localhost${url}`,
+    ownerInit({
+      method: 'POST',
+      headers: { ...ownerHeaders(), 'content-type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+    }),
+  )
 }
 function req(method: string, url: string, body?: unknown): Request {
-  return new Request(`http://localhost${url}`, {
-    method,
-    headers: {
-      ...ownerHeaders(),
-      ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
-    },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  })
+  return new Request(
+    `http://localhost${url}`,
+    ownerInit({
+      method,
+      headers: {
+        ...ownerHeaders(),
+        ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    }),
+  )
 }
 
 // controllable fake AI client — null = not configured; provider mirrors user_settings.aiProvider
@@ -222,11 +229,14 @@ describe('quests (items 1, 3, 11)', () => {
   })
 
   it('POST with malformed JSON returns 400 (was an uncaught 500)', async () => {
-    const bad = new Request('http://localhost/api/quests', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: '{index: broken',
-    })
+    const bad = new Request(
+      'http://localhost/api/quests',
+      ownerInit({
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{index: broken',
+      }),
+    )
     const res = await M.quests.POST(bad)
     expect(res.status).toBe(400)
     const body = (await res.json()) as { error: string }
@@ -475,9 +485,12 @@ describe('reading highlights (item 7)', () => {
       .all()
 
     const res = await M.highlights.GET(
-      new Request('http://localhost/api/reading/highlights?mode=resurface&limit=10', {
-        headers: ownerHeaders(),
-      }),
+      new Request(
+        'http://localhost/api/reading/highlights?mode=resurface&limit=10',
+        ownerInit({
+          headers: ownerHeaders(),
+        }),
+      ),
     )
     expect(res.status).toBe(200)
     const body = (await res.json()) as { resurface: { id: number; sourceTitle: string | null }[] }
@@ -508,10 +521,9 @@ describe('reading highlights (item 7)', () => {
 })
 
 describe('journal/ai (item 6)', () => {
-  it('upserts the paid-for insight onto an unjournaled date', async () => {
+  it('reflects the entry the learner chose, and only after they opt in', async () => {
     const today = M.core.dayKey(new Date(), 0)
     const tomorrow = M.core.dayKey(new Date(Date.now() + 86_400_000), 0)
-    // need at least one entry in the trailing week
     M.db.db
       .insert(M.db.journalEntries)
       .values({ date: today, mood: 4, smallWins: 'shipped the test suite' })
@@ -521,30 +533,40 @@ describe('journal/ai (item 6)', () => {
       generateText: async () =>
         'You shipped a test suite — pattern: verification first. Tiny next action: write one more.',
     }
-    const res = await M.journalAi.POST(post('/api/journal/ai', { date: tomorrow }))
+
+    // JRA-502: with consent off nothing leaves the device, and the route says so.
+    const blocked = await M.journalAi.POST(post('/api/journal/ai', { date: today }))
+    expect(blocked.status).toBe(200)
+    expect((await blocked.json()) as { ok: boolean; mode: string }).toMatchObject({
+      ok: false,
+      mode: 'consent_required',
+    })
+
+    const optedIn = await M.journalAi.PUT(req('PUT', '/api/journal/ai', { journalText: true }))
+    expect(optedIn.status).toBe(200)
+
+    const res = await M.journalAi.POST(post('/api/journal/ai', { date: today }))
     expect(res.status).toBe(200)
-    const body = (await res.json()) as { ok: boolean; insight: string }
+    const body = (await res.json()) as { ok: boolean; insight: string; mode: string }
     expect(body.ok).toBe(true)
+    expect(body.mode).toBe('ai')
 
-    // the unjournaled date now HAS a row carrying the insight
-    const entry = M.db.db
-      .select()
-      .from(M.db.journalEntries)
-      .all()
-      .find((e) => e.date === tomorrow)
-    expect(entry).toMatchObject({ aiInsight: body.insight })
-
-    // a journaled date gets the insight on the existing row
-    const res2 = await M.journalAi.POST(post('/api/journal/ai', { date: today }))
-    const body2 = (await res2.json()) as { ok: boolean }
-    expect(body2.ok).toBe(true)
+    // the insight lands on that day's row and the entry's own fields survive
     const row = M.db.db
       .select()
       .from(M.db.journalEntries)
       .all()
       .find((e) => e.date === today)
-    expect(row?.mood).toBe(4) // original fields intact
+    expect(row?.mood).toBe(4)
     expect(row?.aiInsight).toEqual(expect.any(String))
+
+    // JRA-502: only the chosen entry's words travel, so a day with no entry has
+    // nothing to analyse; the old "reflect on the last 7 days onto any date" is gone.
+    const empty = await M.journalAi.POST(post('/api/journal/ai', { date: tomorrow }))
+    expect((await empty.json()) as { ok: boolean; mode: string }).toMatchObject({
+      ok: false,
+      mode: 'nothing_to_analyse',
+    })
   })
 
   it('provider none → manual reflection prompts stored as the insight (never dead-ends)', async () => {
@@ -766,11 +788,14 @@ describe('AI error sanitization + transaction sweeps (items 8, 9)', () => {
   })
 
   it('ai/generate with malformed JSON → 400, not 500', async () => {
-    const bad = new Request('http://localhost/api/ai/generate', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: 'nope{',
-    })
+    const bad = new Request(
+      'http://localhost/api/ai/generate',
+      ownerInit({
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: 'nope{',
+      }),
+    )
     const res = await M.aiGenerate.POST(bad)
     expect(res.status).toBe(400)
   })
@@ -796,7 +821,7 @@ describe('google provider & ai/rubric (milestone 5)', () => {
       }),
     )
     expect(putRes.status).toBe(200)
-    const getRes = await M.settings.GET()
+    const getRes = await M.settings.GET(req('GET', '/api/settings'))
     const body = (await getRes.json()) as {
       settings: { aiProvider: string; aiModel: string }
     }
@@ -1213,7 +1238,9 @@ describe('max focus mode (milestone 6)', () => {
       data,
       checksum: 'xxxx',
     })
-    const deckCountBefore = (await (await M.decks.GET()).json()).decks.length
+    const deckCountBefore = (
+      await (await M.decks.GET(new Request('http://localhost/api/decks', ownerInit()))).json()
+    ).decks.length
     const badDeck = await M.shareImport.POST(
       post('/api/share/import', {
         payload: envelope('deck', {
@@ -1231,7 +1258,10 @@ describe('max focus mode (milestone 6)', () => {
       expect.arrayContaining(['cards.1.type', 'cards.2.content']),
     )
     // atomic: not even the valid first card's deck was created
-    expect((await (await M.decks.GET()).json()).decks.length).toBe(deckCountBefore)
+    expect(
+      (await (await M.decks.GET(new Request('http://localhost/api/decks', ownerInit()))).json())
+        .decks.length,
+    ).toBe(deckCountBefore)
 
     const badCourse = await M.shareImport.POST(
       post('/api/share/import', { payload: envelope('course', { course: { title: 'no slug' } }) }),

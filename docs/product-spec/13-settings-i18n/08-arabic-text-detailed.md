@@ -24,7 +24,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Task search uses the shared module (code check).
 - **Test plan:** Unit table; integration on task search; manual mixed-script queries.
 - **Sources:** Research `diacritics-keyboard-inventory-09.md` (policy), `cldr-arabic-numbers-dates-bidi-04.md` (digit families, W3C ranges).
-- **Baseline:** [~] task search folds on its own; no shared module.
+- **Baseline:** `[~]` `packages/core/src/i18n/arabic-text.ts` has `normalizeArabic` and `arabicEquals` with every fold as an option and a 40-pair table test; task search still folds on its own and is not moved to it.
 - **Arabic and RTL:** This entry is the core Arabic requirement.
 
 ### ARB-002 Highlight mapping after folding
@@ -44,7 +44,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Highlight offsets match the original string in a 20-case test including tatweel and shadda.
 - **Test plan:** Unit; visual test on a fully vowelled fixture.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** `[x]` `foldArabicWithMap` and `findArabic` return original-text ranges, tested on tatweel, shadda and extra spaces; no search UI uses them yet.
 - **Arabic and RTL:** Core Arabic requirement.
 
 ### ARB-003 Typed-answer checking strictness
@@ -67,7 +67,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] A vocalization deck grades a missing shadda as wrong (test).
 - **Test plan:** Unit per level; handler.
 - **Sources:** Research `diacritics-keyboard-inventory-09.md` (per-deck policy, design-only from the problem space).
-- **Baseline:** [ ] not built.
+- **Baseline:** `[~]` `checkTypedAnswer` grades the three levels with a 10-pair test each and forces strict for mark and spelling decks; the deck setting, its route and the grader that calls it are not built.
 - **Arabic and RTL:** Core Arabic requirement; level descriptions are catalog entries.
 
 ### ARB-004 Arabic font stack and rendering checks

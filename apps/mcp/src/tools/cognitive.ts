@@ -55,6 +55,9 @@ import {
   generateContrastSchedule,
   CALIBRATED_ANALOGICAL_SUITES,
   CALIBRATED_FLEXIBILITY_SUITES,
+  analogySuiteKeys,
+  structureMappingAttemptSchema,
+  unknownBaseAnalogError,
   evaluateStructureMappingAttempt,
   evaluateCognitiveFlexibility,
   exportFlexibilityToFSRSCards,
@@ -540,28 +543,10 @@ export const cognitiveTools: RegisteredTool[] = [
     "Gick & Holyoak (1980/1983) Analogical Transfer + Gentner (1983) Structure-Mapping engine over the calibrated multidisciplinary suites: evaluate a learner's base-analog selection, entity alignments, predicate-preservation mappings, and articulated convergence schema — scoring systematicity, surface-feature disparity, schema-induction maturity, and spontaneous-transfer probability.",
     {
       suiteKey: z
-        .enum([
-          'convergence_radiation_oncology',
-          'hydraulic_electrical_conduction',
-          'planetary_bohr_quantum_orbit',
-        ])
+        .enum(analogySuiteKeys())
         .optional()
         .describe('Omit to list the calibrated suites with their target problems'),
-      attempt: z
-        .object({
-          suiteId: z.string(),
-          selectedBaseAnalogId: z.string(),
-          entityMappings: z.array(
-            z.object({ baseEntityId: z.string(), targetEntityId: z.string() }),
-          ),
-          predicateMappings: z.array(
-            z.object({ basePredicateId: z.string(), targetPredicateId: z.string() }),
-          ),
-          articulatedConvergenceSchema: z.string(),
-          decoyRejectionRationale: z.string().optional(),
-          confidenceScore: z.number().min(1).max(5),
-          timeSpentMs: z.number().nonnegative().max(86_400_000),
-        })
+      attempt: structureMappingAttemptSchema
         .optional()
         .describe('Omit to list suites; provide to evaluate one structure-mapping attempt'),
     },
@@ -585,6 +570,11 @@ export const cognitiveTools: RegisteredTool[] = [
       const suite = CALIBRATED_ANALOGICAL_SUITES[attempt.suiteId]
       if (!suite) {
         return json({ ok: false, error: `Unknown suite "${attempt.suiteId}"` })
+      }
+      // Same check as the server route: an unknown base id must not score silently.
+      const baseError = unknownBaseAnalogError(suite, attempt.selectedBaseAnalogId)
+      if (baseError) {
+        return json({ ok: false, error: baseError })
       }
       const telemetry = evaluateStructureMappingAttempt(suite, attempt)
       return json({ ok: true, telemetry })
