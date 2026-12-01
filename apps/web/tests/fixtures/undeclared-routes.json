@@ -6,6 +6,7 @@
     "api/f/[publicId]/upload",
     "api/auth/pair",
     "api/auth/setup",
+    "api/verify/certificate",
     "api/s/[publicId]",
     "api/s/[publicId]/sitemap.xml"
   ],

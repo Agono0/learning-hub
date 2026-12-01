@@ -167,6 +167,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/voice-tutor': 'shell.nav.voice-tutor',
   '/weakness': 'shell.nav.weakness',
   '/weekly': 'shell.nav.weekly',
+  '/verify': 'l9.verify.title.page',
   '/workload': 'shell.nav.workload',
   '/worklog': 'shell.nav.worklog',
   '/workspace-audit': 'shell.nav.workspace-audit',
