@@ -1,0 +1,353 @@
+/**
+ * Owner identity, pairing and verified sessions (lane L5). The rules live in
+ * `@learning-hub/core/auth`; this file reads and writes the rows and wires the lookup the
+ * resolver needs.
+ *
+ * Issuing a pairing is a LOCAL act (the CLI or the native set-up step), never an HTTP route.
+ * Redeeming one needs the secret, creates the owner and the first session in one transaction, and
+ * is refused for good once an owner exists. Nothing here assigns an existing actor id to anyone:
+ * adoption only happens when the issuer named the id.
+ */
+import { randomUUID } from 'node:crypto'
+import { and, eq, gt, isNull } from 'drizzle-orm'
+import {
+  SESSION_ABSOLUTE_DAYS,
+  decidePairing,
+  generateSessionToken,
+  hashSessionToken,
+  newPairing,
+  ownerActorFor,
+  type AuthSession,
+  type PairingOwnerChoice,
+  type PairingRecord,
+  type PairingRefusal,
+  type PrincipalLookup,
+  type SessionKind,
+} from '@learning-hub/core/auth/index'
+import { getDb, type LearningHubDB } from '../index'
+import {
+  apiKeys,
+  ownerIdentity,
+  ownerPairingFailures,
+  ownerPairings,
+  userSessions,
+  workspaceMembers,
+  workspaces,
+} from '../schema'
+import { authenticateKey } from './api-keys'
+
+type Opts = { db?: LearningHubDB; now?: number }
+const DAY_MS = 86_400_000
+
+export function getOwnerActorId(opts: Opts = {}): string | null {
+  const db = opts.db ?? getDb()
+  return db.select().from(ownerIdentity).get()?.actorId ?? null
+}
+
+/** Make a pairing. Returns the secret once; only its hash is stored. */
+export function issuePairing(
+  input: { owner: PairingOwnerChoice; issuedVia: PairingRecord['issuedVia'] },
+  opts: Opts = {},
+): { secret: string; id: string; expiresAt: string } {
+  const db = opts.db ?? getDb()
+  if (getOwnerActorId({ db })) throw new Error('an owner is already paired on this install')
+  const nowMs = opts.now ?? Date.now()
+  const { secret, record } = newPairing({
+    id: randomUUID(),
+    nowMs,
+    owner: input.owner,
+    issuedVia: input.issuedVia,
+  })
+  db.insert(ownerPairings)
+    .values({
+      id: record.id,
+      codeHash: record.codeHash,
+      createdAt: record.createdAt,
+      expiresAt: record.expiresAt,
+      consumedAt: null,
+      ownerMode: record.owner.mode,
+      adoptActorId: record.owner.mode === 'adopt' ? record.owner.actorId : null,
+      issuedVia: record.issuedVia,
+    })
+    .run()
+  return { secret, id: record.id, expiresAt: record.expiresAt }
+}
+
+/**
+ * Pair one more browser or device for the SAME owner. Needs an owner to exist; the caller proves
+ * it is the owner first (an authenticated session route, or the local CLI with DB access). Same
+ * 256-bit hashed one-time secret and TTL as the first pairing. It can only ever open a session
+ * for the existing owner actor: redeeming it never creates or changes an owner.
+ */
+export function issueDevicePairing(
+  input: { issuedVia: PairingRecord['issuedVia'] },
+  opts: Opts = {},
+): { secret: string; id: string; expiresAt: string } {
+  const db = opts.db ?? getDb()
+  const owner = getOwnerActorId({ db })
+  if (!owner) throw new Error('pair an owner first')
+  const nowMs = opts.now ?? Date.now()
+  const { secret, record } = newPairing({
+    id: randomUUID(),
+    nowMs,
+    owner: { mode: 'adopt', actorId: owner },
+    issuedVia: input.issuedVia,
+  })
+  db.insert(ownerPairings)
+    .values({
+      id: record.id,
+      codeHash: record.codeHash,
+      createdAt: record.createdAt,
+      expiresAt: record.expiresAt,
+      consumedAt: null,
+      ownerMode: 'device',
+      adoptActorId: owner,
+      issuedVia: record.issuedVia,
+    })
+    .run()
+  return { secret, id: record.id, expiresAt: record.expiresAt }
+}
+
+function toRecord(r: typeof ownerPairings.$inferSelect): PairingRecord {
+  return {
+    id: r.id,
+    codeHash: r.codeHash,
+    createdAt: r.createdAt,
+    expiresAt: r.expiresAt,
+    consumedAt: r.consumedAt,
+    owner:
+      (r.ownerMode === 'adopt' || r.ownerMode === 'device') && r.adoptActorId
+        ? { mode: 'adopt', actorId: r.adoptActorId }
+        : { mode: 'fresh' },
+    issuedVia: r.issuedVia,
+  }
+}
+
+export type RedeemResult =
+  | { ok: true; actorId: string; sessionId: string; token: string; expiresAt: string }
+  | { ok: false; refusal: PairingRefusal; retryAfterSeconds?: number }
+
+/**
+ * Present a pairing secret. On success creates the owner and the first session atomically; the
+ * pairing is consumed in the same transaction, so two racing redemptions make exactly one owner
+ * (the unique `singleton` index is the backstop). Every refusal except `owner_exists`/`locked`
+ * is logged for the global lockout.
+ */
+export function redeemPairing(
+  input: { secret: string; kind: SessionKind; deviceLabel: string; region?: string | null },
+  opts: Opts = {},
+): RedeemResult {
+  const db = opts.db ?? getDb()
+  const nowMs = opts.now ?? Date.now()
+  return db.transaction((tx) => {
+    const t = tx as unknown as LearningHubDB
+    const failures = t
+      .select()
+      .from(ownerPairingFailures)
+      .where(gt(ownerPairingFailures.at, nowMs - 2 * 60 * 60_000))
+      .all()
+      .map((f) => f.at)
+    const candidates = t
+      .select()
+      .from(ownerPairings)
+      .where(isNull(ownerPairings.consumedAt))
+      .all()
+      .map(toRecord)
+    // A used secret must answer `used`, so consumed rows are part of the candidate set too.
+    const consumed = t
+      .select()
+      .from(ownerPairings)
+      .all()
+      .filter((r) => r.consumedAt !== null)
+      .map(toRecord)
+    const ownerRow = t.select().from(ownerIdentity).get()
+    if (ownerRow) {
+      // An owner exists: only a device pairing for that same owner can open a session.
+      const deviceRows = t
+        .select()
+        .from(ownerPairings)
+        .all()
+        .filter((r) => r.ownerMode === 'device' && r.adoptActorId === ownerRow.actorId)
+        .map(toRecord)
+      const dd = decidePairing({
+        presented: input.secret,
+        candidates: deviceRows,
+        failureTimesMs: failures,
+        ownerExists: false,
+        nowMs,
+      })
+      if (!dd.ok) {
+        if (dd.refusal !== 'locked') t.insert(ownerPairingFailures).values({ at: nowMs }).run()
+        return {
+          ok: false,
+          refusal: dd.refusal === 'locked' ? 'locked' : 'owner_exists',
+          retryAfterSeconds: dd.retryAfterSeconds,
+        }
+      }
+      t.update(ownerPairings)
+        .set({ consumedAt: new Date(nowMs).toISOString() })
+        .where(and(eq(ownerPairings.id, dd.record.id), isNull(ownerPairings.consumedAt)))
+        .run()
+      const ds = createVerifiedSession(
+        {
+          actorId: ownerRow.actorId,
+          kind: input.kind,
+          deviceLabel: input.deviceLabel,
+          region: input.region,
+        },
+        { db: t, now: nowMs },
+      )
+      return { ok: true, actorId: ownerRow.actorId, ...ds }
+    }
+    const decision = decidePairing({
+      presented: input.secret,
+      candidates: [...candidates, ...consumed],
+      failureTimesMs: failures,
+      ownerExists: t.select().from(ownerIdentity).get() !== undefined,
+      nowMs,
+    })
+    if (!decision.ok) {
+      if (decision.refusal !== 'owner_exists' && decision.refusal !== 'locked') {
+        t.insert(ownerPairingFailures).values({ at: nowMs }).run()
+      }
+      return { ok: false, refusal: decision.refusal, retryAfterSeconds: decision.retryAfterSeconds }
+    }
+    const nowIso = new Date(nowMs).toISOString()
+    const actorId = ownerActorFor(decision.record)
+    t.update(ownerPairings)
+      .set({ consumedAt: nowIso })
+      .where(and(eq(ownerPairings.id, decision.record.id), isNull(ownerPairings.consumedAt)))
+      .run()
+    t.insert(ownerIdentity)
+      .values({
+        id: randomUUID(),
+        singleton: 1,
+        actorId,
+        ownerMode: decision.record.owner.mode,
+        pairingId: decision.record.id,
+        createdAt: nowIso,
+      })
+      .run()
+    const session = createVerifiedSession(
+      { actorId, kind: input.kind, deviceLabel: input.deviceLabel, region: input.region },
+      { db: t, now: nowMs },
+    )
+    return { ok: true, actorId, ...session }
+  })
+}
+
+/** A session the client can present: returns the token once, stores only its hash. */
+export function createVerifiedSession(
+  input: {
+    actorId: string
+    kind: SessionKind
+    deviceLabel: string
+    region?: string | null
+    workspaceId?: string | null
+    persistent?: boolean
+  },
+  opts: Opts = {},
+): { sessionId: string; token: string; expiresAt: string } {
+  const db = opts.db ?? getDb()
+  const nowMs = opts.now ?? Date.now()
+  const nowIso = new Date(nowMs).toISOString()
+  const token = generateSessionToken()
+  const id = randomUUID()
+  const expiresAt = new Date(nowMs + SESSION_ABSOLUTE_DAYS * DAY_MS).toISOString()
+  db.insert(userSessions)
+    .values({
+      id,
+      actorId: input.actorId,
+      kind: input.kind,
+      deviceLabel: input.deviceLabel.trim().slice(0, 120) || input.kind,
+      region: input.region ?? null,
+      workspaceId: input.workspaceId ?? null,
+      createdAt: nowIso,
+      lastSeenAt: nowIso,
+      absoluteExpiresAt: expiresAt,
+      persistent: input.persistent ?? false,
+      tokenHash: hashSessionToken(token),
+    })
+    .run()
+  return { sessionId: id, token, expiresAt }
+}
+
+/** The lookup the core resolver needs, over a real database. */
+export function principalLookup(opts: Opts = {}): PrincipalLookup {
+  const db = opts.db ?? getDb()
+  return {
+    sessionByTokenHash(tokenHash) {
+      const row = db.select().from(userSessions).where(eq(userSessions.tokenHash, tokenHash)).get()
+      return row ? (row as unknown as AuthSession) : null
+    },
+    touchSession(id, nowIso) {
+      db.update(userSessions)
+        .set({ lastSeenAt: nowIso })
+        .where(and(eq(userSessions.id, id), isNull(userSessions.revokedAt)))
+        .run()
+    },
+    authenticateKey(presented, route, nowMs) {
+      const owner = getOwnerActorId({ db })
+      const res = authenticateKey(
+        presented,
+        { route, now: nowMs, principalActive: (ws, pid) => principalActive(db, ws, pid, owner) },
+        db,
+      )
+      if (!res.ok) return { ok: false, reason: res.refusal }
+      const row = db.select().from(apiKeys).where(eq(apiKeys.id, res.key.id)).get()
+      return {
+        ok: true,
+        actorId: row?.principalId ?? '',
+        workspaceId: res.key.workspaceId,
+        scopes: res.key.scopes,
+        keyId: res.key.id,
+      }
+    },
+    ownerActorId: () => getOwnerActorId({ db }),
+    actorOwnsOrBelongs(actorId, workspaceId) {
+      return principalActive(db, workspaceId, actorId, getOwnerActorId({ db }))
+    },
+  }
+}
+
+/** The owner always has a seat in a workspace that exists; anyone else needs an active member row. */
+function principalActive(
+  db: LearningHubDB,
+  workspaceId: string | null,
+  principalId: string,
+  owner: string | null,
+): boolean {
+  if (workspaceId === null) return owner !== null && principalId === owner
+  if (owner !== null && principalId === owner) {
+    return db.select().from(workspaces).where(eq(workspaces.id, workspaceId)).get() !== undefined
+  }
+  const m = db
+    .select()
+    .from(workspaceMembers)
+    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.id, principalId)))
+    .get()
+  return m !== undefined && m.state === 'active' && m.removedAt === null
+}
+
+/** Tables whose rows mean "this install already holds the person's own data". */
+const CONTENT_TABLES = ['cards', 'decks', 'tasks', 'goals', 'journal_entries', 'page_workspaces']
+
+/**
+ * True when the database already holds content that was filed before sign-in existed. Used only
+ * to word the first-run screen ("keep my existing data"); it never decides anything by itself and
+ * never assigns an actor. Tables that do not exist are skipped.
+ */
+export function hasExistingData(opts: { db?: LearningHubDB } = {}): boolean {
+  const raw = (opts.db ?? getDb()).$client
+  for (const table of CONTENT_TABLES) {
+    try {
+      if (raw.prepare(`SELECT 1 FROM "${table}" LIMIT 1`).get()) return true
+    } catch {
+      // The table is not part of this schema version.
+    }
+  }
+  return false
+}
+
+/** The actor id the app filed every row under before sign-in existed. */
+export const PRE_AUTH_ACTOR_ID = 'local'

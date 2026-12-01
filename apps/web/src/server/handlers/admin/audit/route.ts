@@ -18,6 +18,7 @@ import {
 } from '@learning-hub/core/access/index'
 import { queryWorkspaceAudit } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const csv = (v: string | undefined) =>
   v
@@ -47,6 +48,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const q = readQuery(req, querySchema)
   const filter: AuditFilter = {
     actors: csv(q.actors),

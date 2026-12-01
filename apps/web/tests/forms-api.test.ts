@@ -10,6 +10,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-forms-api-')), 'forms.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -75,7 +82,7 @@ const properties = [
 
 async function makePublishedForm() {
   const created = await H.forms.POST(
-    new Request(
+    Req(
       url('/api/forms'),
       post({
         databaseId: 'db-api',
@@ -89,7 +96,7 @@ async function makePublishedForm() {
   expect(created.status).toBe(201)
   const form = await readJson(created)
   const addField = (body: unknown) =>
-    H.fields.POST(new Request(url(`/api/forms/${form.id}/fields`), post(body)))
+    H.fields.POST(Req(url(`/api/forms/${form.id}/fields`), post(body)))
   const f1 = await addField({
     propertyId: 'p1',
     propertyType: 'text',
@@ -105,7 +112,7 @@ async function makePublishedForm() {
     rules: { min: 1, max: 120 },
   })
   const published = await H.publish.POST(
-    new Request(url(`/api/forms/${form.id}/publish`), post({ actorId: 'u-api' })),
+    Req(url(`/api/forms/${form.id}/publish`), post({ actorId: 'u-api' })),
   )
   expect(published.status).toBe(200)
   const { publicId } = await readJson(published)
@@ -119,7 +126,7 @@ async function makePublishedForm() {
 describe('the builder routes (FFM-001/002/009)', () => {
   it('creates a form, adds fields and refuses an unwritable type', async () => {
     const created = await H.forms.POST(
-      new Request(
+      Req(
         url('/api/forms'),
         post({
           databaseId: 'db-api',
@@ -132,7 +139,7 @@ describe('the builder routes (FFM-001/002/009)', () => {
     )
     const form = await readJson(created)
     const bad = await H.fields.POST(
-      new Request(
+      Req(
         url(`/api/forms/${form.id}/fields`),
         post({ propertyId: 'p9', propertyType: 'created_time', label: 'When' }),
       ),
@@ -143,11 +150,11 @@ describe('the builder routes (FFM-001/002/009)', () => {
 
   it('copy carries fields and no link; delete keeps responses', async () => {
     const { formId } = await makePublishedForm()
-    const copied = await H.copy.POST(new Request(url(`/api/forms/${formId}/copy`), post({})))
+    const copied = await H.copy.POST(Req(url(`/api/forms/${formId}/copy`), post({})))
     expect(copied.status).toBe(201)
     const copyBody = await readJson(copied)
     expect(copyBody.publicId).toBeNull()
-    const detail = await readJson(await H.formId.GET(new Request(url(`/api/forms/${copyBody.id}`))))
+    const detail = await readJson(await H.formId.GET(Req(url(`/api/forms/${copyBody.id}`))))
     expect((detail.fields as unknown[]).length).toBe(2)
   })
 })
@@ -155,7 +162,7 @@ describe('the builder routes (FFM-001/002/009)', () => {
 describe('the public form and submit (FFM-003, FRS-001/004/005)', () => {
   it('serves the published definition with noindex, never the workspace name', async () => {
     const { publicId } = await makePublishedForm()
-    const res = await H.publicForm.GET(new Request(url(`/api/f/${publicId}`)))
+    const res = await H.publicForm.GET(Req(url(`/api/f/${publicId}`)))
     expect(res.status).toBe(200)
     expect(res.headers.get('x-robots-tag')).toBe('noindex')
     const body = await readJson(res)
@@ -165,14 +172,14 @@ describe('the public form and submit (FFM-003, FRS-001/004/005)', () => {
   })
 
   it('an unknown or draft link returns the same not-found (rule 9)', async () => {
-    const res = await H.publicForm.GET(new Request(url('/api/f/f_nonexistent')))
+    const res = await H.publicForm.GET(Req(url('/api/f/f_nonexistent')))
     expect(res.status).toBe(404)
   })
 
   it('accepts a valid submission and returns a reference plus token', async () => {
     const { publicId, nameFieldId } = await makePublishedForm()
     const res = await H.submit.POST(
-      new Request(
+      Req(
         url(`/api/f/${publicId}/submit`),
         post({ answers: { [nameFieldId]: 'Aisha' }, idempotencyKey: 'key-00001' }),
       ),
@@ -186,14 +193,12 @@ describe('the public form and submit (FFM-003, FRS-001/004/005)', () => {
   it('rejects an invalid submission with per-field errors and writes no row', async () => {
     const { formId, publicId, nameFieldId } = await makePublishedForm()
     const res = await H.submit.POST(
-      new Request(url(`/api/f/${publicId}/submit`), post({ answers: { [nameFieldId]: '' } })),
+      Req(url(`/api/f/${publicId}/submit`), post({ answers: { [nameFieldId]: '' } })),
     )
     expect(res.status).toBe(400)
     const body = await readJson(res)
     expect((body.errors as Record<string, { code: string }>)[nameFieldId].code).toBe('required')
-    const inbox = await readJson(
-      await H.responses.GET(new Request(url(`/api/forms/${formId}/responses`))),
-    )
+    const inbox = await readJson(await H.responses.GET(Req(url(`/api/forms/${formId}/responses`))))
     expect((inbox.rows as unknown[]).length).toBe(0)
   })
 
@@ -201,7 +206,7 @@ describe('the public form and submit (FFM-003, FRS-001/004/005)', () => {
     const { formId, publicId, nameFieldId } = await makePublishedForm()
     const send = () =>
       H.submit.POST(
-        new Request(
+        Req(
           url(`/api/f/${publicId}/submit`),
           post({ answers: { [nameFieldId]: 'Omar' }, idempotencyKey: 'key-00002' }),
         ),
@@ -210,16 +215,14 @@ describe('the public form and submit (FFM-003, FRS-001/004/005)', () => {
     const second = await readJson(await send())
     expect(second.duplicate).toBe(true)
     expect(second.reference).toBe(first.reference)
-    const inbox = await readJson(
-      await H.responses.GET(new Request(url(`/api/forms/${formId}/responses`))),
-    )
+    const inbox = await readJson(await H.responses.GET(Req(url(`/api/forms/${formId}/responses`))))
     expect((inbox.rows as unknown[]).length).toBe(1)
   })
 
   it('a filled honeypot is refused with a generic message (FRS-005 rules 1 and 6)', async () => {
     const { publicId, nameFieldId } = await makePublishedForm()
     const res = await H.submit.POST(
-      new Request(
+      Req(
         url(`/api/f/${publicId}/submit`),
         post({ answers: { [nameFieldId]: 'Bot' }, _hp: 'spammy' }),
       ),
@@ -230,13 +233,13 @@ describe('the public form and submit (FFM-003, FRS-001/004/005)', () => {
 
   it('a closed form accepts nothing and says why (FRS-008)', async () => {
     const { formId, publicId, nameFieldId } = await makePublishedForm()
-    await H.formId.PATCH(new Request(url(`/api/forms/${formId}`), patch({ state: 'closed' })))
+    await H.formId.PATCH(Req(url(`/api/forms/${formId}`), patch({ state: 'closed' })))
     const res = await H.submit.POST(
-      new Request(url(`/api/f/${publicId}/submit`), post({ answers: { [nameFieldId]: 'Late' } })),
+      Req(url(`/api/f/${publicId}/submit`), post({ answers: { [nameFieldId]: 'Late' } })),
     )
     expect(res.status).toBe(410)
     expect((await readJson(res)).reason).toBe('switch')
-    const publicRes = await H.publicForm.GET(new Request(url(`/api/f/${publicId}`)))
+    const publicRes = await H.publicForm.GET(Req(url(`/api/f/${publicId}`)))
     expect((await readJson(publicRes)).state).toBe('closed')
   })
 })
@@ -245,22 +248,22 @@ describe('drafts and the submitter token (FFM-004, FRS-009)', () => {
   it('saves and resumes a draft, and submitting deletes it', async () => {
     const { formId, publicId, nameFieldId } = await makePublishedForm()
     await H.draft.POST(
-      new Request(
+      Req(
         url(`/api/forms/${formId}/draft`),
         post({ token: 'draft-token-0001', answers: { [nameFieldId]: 'half' } }),
       ),
     )
     const resumed = await readJson(
-      await H.draftToken.GET(new Request(url('/api/forms/draft/draft-token-0001'))),
+      await H.draftToken.GET(Req(url('/api/forms/draft/draft-token-0001'))),
     )
     expect((resumed.answers as Record<string, string>)[nameFieldId]).toBe('half')
     await H.submit.POST(
-      new Request(
+      Req(
         url(`/api/f/${publicId}/submit`),
         post({ answers: { [nameFieldId]: 'Done' }, draftToken: 'draft-token-0001' }),
       ),
     )
-    const after = await H.draftToken.GET(new Request(url('/api/forms/draft/draft-token-0001')))
+    const after = await H.draftToken.GET(Req(url('/api/forms/draft/draft-token-0001')))
     expect(after.status).toBe(404)
   })
 
@@ -268,15 +271,15 @@ describe('drafts and the submitter token (FFM-004, FRS-009)', () => {
     const { publicId, nameFieldId } = await makePublishedForm()
     const created = await readJson(
       await H.submit.POST(
-        new Request(url(`/api/f/${publicId}/submit`), post({ answers: { [nameFieldId]: 'Sara' } })),
+        Req(url(`/api/f/${publicId}/submit`), post({ answers: { [nameFieldId]: 'Sara' } })),
       ),
     )
     const confirmation = await readJson(
-      await H.submissionToken.GET(new Request(url(`/api/forms/submission/${created.token}`))),
+      await H.submissionToken.GET(Req(url(`/api/forms/submission/${created.token}`))),
     )
     expect(confirmation.reference).toBe(created.reference)
     const edit = await H.submissionToken.PATCH(
-      new Request(
+      Req(
         url(`/api/forms/submission/${created.token}`),
         patch({ answers: { [nameFieldId]: 'Changed' } }),
       ),
@@ -288,9 +291,7 @@ describe('drafts and the submitter token (FFM-004, FRS-009)', () => {
 describe('the version history (FFM-008)', () => {
   it('lists published versions', async () => {
     const { formId } = await makePublishedForm()
-    const body = await readJson(
-      await H.versions.GET(new Request(url(`/api/forms/${formId}/versions`))),
-    )
+    const body = await readJson(await H.versions.GET(Req(url(`/api/forms/${formId}/versions`))))
     expect((body.versions as unknown[]).length).toBeGreaterThanOrEqual(1)
   })
 })
@@ -299,9 +300,9 @@ describe('the export (FRS-007)', () => {
   it('exports quoted CSV with a BOM and honors the status filter', async () => {
     const { formId, publicId, nameFieldId } = await makePublishedForm()
     await H.submit.POST(
-      new Request(url(`/api/f/${publicId}/submit`), post({ answers: { [nameFieldId]: 'a, "b"' } })),
+      Req(url(`/api/f/${publicId}/submit`), post({ answers: { [nameFieldId]: 'a, "b"' } })),
     )
-    const res = await H.exportCsv.GET(new Request(url(`/api/forms/${formId}/export.csv`)))
+    const res = await H.exportCsv.GET(Req(url(`/api/forms/${formId}/export.csv`)))
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toContain('text/csv')
     const bytes = new Uint8Array(await res.arrayBuffer())
@@ -309,9 +310,7 @@ describe('the export (FRS-007)', () => {
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf])
     const text = new TextDecoder().decode(bytes)
     expect(text).toContain('"a, ""b"""')
-    const none = await H.exportCsv.GET(
-      new Request(url(`/api/forms/${formId}/export.csv?status=archived`)),
-    )
+    const none = await H.exportCsv.GET(Req(url(`/api/forms/${formId}/export.csv?status=archived`)))
     expect(none.headers.get('content-disposition')).toContain('-archived.csv')
     expect(await none.text()).not.toContain('"b"')
   })
@@ -322,25 +321,25 @@ describe('the inbox (FRS-002)', () => {
     const { formId, publicId, nameFieldId } = await makePublishedForm()
     for (const name of ['a', 'b', 'c'])
       await H.submit.POST(
-        new Request(url(`/api/f/${publicId}/submit`), post({ answers: { [nameFieldId]: name } })),
+        Req(url(`/api/f/${publicId}/submit`), post({ answers: { [nameFieldId]: name } })),
       )
     const page1 = await readJson(
-      await H.responses.GET(new Request(url(`/api/forms/${formId}/responses?limit=2`))),
+      await H.responses.GET(Req(url(`/api/forms/${formId}/responses?limit=2`))),
     )
     expect((page1.rows as unknown[]).length).toBe(2)
     const page2 = await readJson(
       await H.responses.GET(
-        new Request(url(`/api/forms/${formId}/responses?limit=2&cursor=${page1.nextCursor}`)),
+        Req(url(`/api/forms/${formId}/responses?limit=2&cursor=${page1.nextCursor}`)),
       ),
     )
     expect((page2.rows as unknown[]).length).toBe(1)
     const row = (page1.rows as { id: string }[])[0]
     const triaged = await H.responseRow.PATCH(
-      new Request(url(`/api/forms/${formId}/responses/${row.id}`), patch({ status: 'archived' })),
+      Req(url(`/api/forms/${formId}/responses/${row.id}`), patch({ status: 'archived' })),
     )
     expect(triaged.status).toBe(200)
     const archived = await readJson(
-      await H.responses.GET(new Request(url(`/api/forms/${formId}/responses?status=archived`))),
+      await H.responses.GET(Req(url(`/api/forms/${formId}/responses?status=archived`))),
     )
     expect((archived.rows as unknown[]).length).toBe(1)
   })

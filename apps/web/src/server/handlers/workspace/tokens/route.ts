@@ -13,6 +13,7 @@ import { createApiToken, listApiTokens, listMembers, tokenStates } from '@learni
 import { resolveRoleCapabilities } from '@learning-hub/core/workspace'
 import { offerableCapabilities } from '@learning-hub/core/permissions/tokens'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { assertClaim, requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -38,7 +39,10 @@ function creatorCapabilities(workspaceId: string, memberId: string): string[] {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
   const { workspaceId, actorId } = readQuery(req, querySchema)
+  requirePrincipal(req, { workspaceId })
+  assertClaim(principal, actorId)
   const tokens = listApiTokens(workspaceId)
   return Response.json({
     tokens,
@@ -48,8 +52,16 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
-  const held = creatorCapabilities(body.workspaceId, body.creatorId)
-  const created = await createApiToken({ ...body, creatorCapabilities: held })
+  requirePrincipal(req, { workspaceId: body.workspaceId })
+  assertClaim(principal, body.creatorId)
+  // Never from the request: the verified owner's membership decides what a token may carry.
+  const held = creatorCapabilities(body.workspaceId, principal.actorId)
+  const created = await createApiToken({
+    ...body,
+    creatorId: principal.actorId,
+    creatorCapabilities: held,
+  })
   return Response.json(created)
 })

@@ -51,6 +51,9 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/f/[publicId]': 'a published form, opened by whoever holds the link',
   'api/f/[publicId]/submit': 'a public form submission',
   'api/f/[publicId]/upload': 'a public form upload',
+  'api/auth/pair': 'redeems a one-time pairing secret; there is no session yet',
+  'api/auth/setup':
+    'native first-run set-up; the handler itself refuses anything but an in-process call',
 }
 
 /** True when a route path is declared public. */
