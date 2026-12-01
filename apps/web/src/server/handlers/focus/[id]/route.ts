@@ -5,6 +5,7 @@ import { ensurePluginsLoaded } from '@/lib/plugins'
 import { awardXp, focusSessions, withTransaction, updateStreakInTx } from '@learning-hub/db'
 import { XP_REWARDS, eventBus } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -23,6 +24,7 @@ const endSessionSchema = z.object({
  * the session state and its rewards commit atomically.
  */
 export const PATCH = withRoute(async (req: Request, { params }: Params) => {
+  requirePrincipal(req)
   await ensurePluginsLoaded() // plugins must be registered before events can fire
   const { id } = await params
   const sessionId = Number.parseInt(id, 10)
