@@ -263,7 +263,7 @@ export function BreathingCoherenceStudio({
     <div
       ref={containerRef}
       className={cx(
-        'relative flex flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-slate-950 p-6 text-white shadow-2xl backdrop-blur-2xl transition',
+        'relative flex flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-slate-950 p-6 text-white shadow-2xl backdrop-blur-2xl transition-[width,height,min-height,padding,border-radius]',
         isFullScreen ? 'h-screen w-screen rounded-none p-10' : 'min-h-[640px]',
         className,
       )}
@@ -352,7 +352,7 @@ export function BreathingCoherenceStudio({
 
           <div
             className={cx(
-              'absolute rounded-full border border-white/20 transition duration-300 ease-out',
+              'absolute rounded-full border border-white/20 transition-[width,height] duration-300 ease-out',
               phaseColors.gradient,
             )}
             style={{
@@ -364,7 +364,7 @@ export function BreathingCoherenceStudio({
           {/* Central Orb Core */}
           <div
             className={cx(
-              'relative flex flex-col items-center justify-center rounded-full shadow-2xl transition duration-300 ease-out',
+              'relative flex flex-col items-center justify-center rounded-full shadow-2xl transition-[width,height] duration-300 ease-out',
               phaseColors.orbBg,
             )}
             style={{
@@ -486,7 +486,7 @@ export function BreathingCoherenceStudio({
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
             <div
-              className="h-full bg-gradient-to-r from-sky-500 to-indigo-500 transition duration-300 ease-out"
+              className="h-full bg-gradient-to-r from-sky-500 to-indigo-500 transition-[width] duration-300 ease-out"
               style={{ width: `${totalProgress * 100}%` }}
             />
           </div>
