@@ -7,6 +7,7 @@ import { IconButton } from './IconButton'
 import { cx } from './cx'
 import { lockOverlayScroll } from '../lib/overlay-lifecycle'
 import { backdropDismisses } from '../lib/control-a11y'
+import { inertBackground, type InertTarget } from '../lib/overlay-inert'
 
 export interface ModalProps {
   /** Whether the modal is open and rendered. */
@@ -76,6 +77,7 @@ export function Modal({
   const titleId = useId()
   const descId = useId()
   const closeButtonRef = useRef<HTMLButtonElement | null>(null)
+  const rootRef = useRef<HTMLDivElement | null>(null)
 
   // Body scroll lock
   useEffect(() => {
@@ -83,10 +85,22 @@ export function Modal({
     return lockOverlayScroll(document)
   }, [open])
 
+  // Background inertness: the focus trap keeps the Tab key inside; this keeps a screen reader's
+  // virtual cursor inside too. The dialog is not portaled, so the background is the siblings along
+  // its ancestor chain rather than the body's children.
+  useEffect(() => {
+    if (!open) return
+    const node = rootRef.current
+    if (!node) return
+    const body = node.ownerDocument.body as unknown as InertTarget
+    return inertBackground(node as unknown as InertTarget, body)
+  }, [open])
+
   if (!open) return null
 
   return (
     <div
+      ref={rootRef}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
       role="presentation"
       dir={dir}
