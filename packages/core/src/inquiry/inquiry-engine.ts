@@ -288,11 +288,12 @@ export function runInquiryTrial(
         variedVariableIds.push(v.id)
       }
     }
-    if (variedVariableIds.length !== 1) {
+    // A trial that changes nothing is not a control-of-variables failure: the learner
+    // repeated the previous condition, so nothing is confounded. Only varying two or
+    // more variables at once breaks VOTAT (spec 44-07).
+    if (variedVariableIds.length > 1) {
       votatCompliantWithPrevious = false
-      if (variedVariableIds.length > 1) {
-        confoundingVariableIds.push(...variedVariableIds)
-      }
+      confoundingVariableIds.push(...variedVariableIds)
     }
   }
 
