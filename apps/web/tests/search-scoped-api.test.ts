@@ -29,9 +29,18 @@ async function get(query: string) {
 describe('scoped search handler', () => {
   it('preserves the old no-options envelope and task precedence', async () => {
     const { body } = await get('q=apiscopetoken')
-    // PGS-041 widened the envelope with operator metadata; the old keys remain.
+    // PGS-041 widened the envelope with operator metadata and tag chips; the old keys remain.
     expect(Object.keys(body).sort()).toEqual(
-      ['errors', 'filters', 'hits', 'mode', 'ok', 'operatorSupport', 'unsupported'].sort(),
+      [
+        'errors',
+        'filters',
+        'hits',
+        'mode',
+        'ok',
+        'operatorSupport',
+        'tagChips',
+        'unsupported',
+      ].sort(),
     )
     expect(body.hits[0].kind).toBe('task')
     expect(body.hits.filter((h: { kind: string }) => h.kind === 'task')).toHaveLength(8)
