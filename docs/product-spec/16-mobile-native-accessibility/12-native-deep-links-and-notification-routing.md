@@ -132,7 +132,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A foreign host never opens in an in-app browser.
 - **Test plan:** unit on the validator, manual open of five bad links, visual check of the screen at 320 px.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no validation exists.
+- **Baseline:** `[~]` the classification is now owned by `packages/core/src/deep-links/validate.ts` (verified by running, 4 cases in `packages/core/tests/deep-link-validate.test.ts`): `validateLink` answers `ok`, `foreign` for another host (a real link, not a broken one), `malformed` for something that is not a web URL, and `unknown_target` for a path the map does not know, which is what a deleted item or an older route looks like. Still open: no landing route uses the verdict, so nothing yet lands on the nearest parent with a line of explanation.
 - **Arabic and RTL:** the screen follows interface direction; a searched Arabic term is passed through unchanged.
 
 ### DPL-006 Route map with a version
