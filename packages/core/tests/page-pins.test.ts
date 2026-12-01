@@ -18,3 +18,23 @@ describe('favorites rules (PGS-089)', () => {
     expect(movePin(pins(3), 'nope', 0)).toBeNull()
   })
 })
+
+describe('pinFailureKey', () => {
+  it('names the limit and the invalid page, and falls back for anything else', async () => {
+    const { pinFailureKey } = await import('../src/pages/pins')
+    expect(pinFailureKey('limit')).toBe('pagesWs.fav.limit')
+    expect(pinFailureKey('invalid-page')).toBe('pagesWs.fav.invalid')
+    expect(pinFailureKey(undefined)).toBe('pagesWs.fav.failed')
+    expect(pinFailureKey('x')).toBe('pagesWs.fav.failed')
+  })
+})
+
+describe('favorites strings', () => {
+  it('exist in English and Arabic', async () => {
+    const { en, ar } = await import('../src/i18n/catalogs/lanes/a3-pages-workspace')
+    for (const k of ['failed', 'collapse', 'expand', 'manage', 'limit', 'invalid']) {
+      expect(en[`pagesWs.fav.${k}`], k).toBeTruthy()
+      expect(ar[`pagesWs.fav.${k}`], k).toBeTruthy()
+    }
+  })
+})
