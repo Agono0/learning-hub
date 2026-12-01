@@ -12,6 +12,8 @@ import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { Search, Sparkles, X } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import type { TagChip as TagChipModel } from '@learning-hub/core/search/tag-chips'
+import { TagChip } from '@/components/TagChip'
 import { Badge, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { SEARCH_KIND_LABELS } from '@/lib/search-kinds'
@@ -50,6 +52,8 @@ interface SearchResponse {
   errors?: { code: string; message: string; start: number; end: number }[]
   /** Filters the server applied (kind today). */
   filters?: { key: string; value: string }[]
+  /** One chip per tag operator; `dead` = the tag was deleted, the rest of the query still ran. */
+  tagChips?: TagChipModel[]
   /** Filters the index could not answer; the page says so rather than hiding them. */
   unsupported?: string[]
   /** What the executor really filters, so the help sheet cannot drift from it. */
@@ -242,8 +246,17 @@ function SearchPageInner() {
           {data?.filters?.length ? (
             <div className="mt-2 flex flex-wrap items-center gap-1 text-xs">
               <span className="text-faint">{t('search.filters.applied')}</span>
-              {data.filters.map((f) => (
-                <Badge key={`${f.key}:${f.value}`}>{`${f.key}:${f.value}`}</Badge>
+              {data.filters
+                .filter((f) => !(f.key === 'tag' && data.tagChips?.length))
+                .map((f) => (
+                  <Badge key={`${f.key}:${f.value}`}>{`${f.key}:${f.value}`}</Badge>
+                ))}
+              {data.tagChips?.map((chip) => (
+                <TagChip
+                  key={chip.value}
+                  chip={chip}
+                  deadLabel={t('tags.chip.dead', { tag: chip.value })}
+                />
               ))}
             </div>
           ) : null}

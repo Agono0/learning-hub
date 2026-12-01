@@ -15,9 +15,11 @@
  * No caller-supplied identity is read or trusted anywhere in this handler.
  */
 import { z } from 'zod'
+import { resolveTagChips, tagFiltersOf } from '@learning-hub/core/search/tag-chips'
 import { savedSearchesRepo } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { liveTagRegistry } from '@/lib/tag-registry'
 
 const postSchema = z.object({
   name: z.string().max(200),
@@ -26,7 +28,14 @@ const postSchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  return Response.json({ searches: savedSearchesRepo.listSavedSearches() })
+  // Additive: each search carries its tag chips so a saved filter whose tag was
+  // deleted shows a warning chip instead of looking healthy (PGS-041 rule 6).
+  const registry = liveTagRegistry()
+  const searches = savedSearchesRepo.listSavedSearches().map((search) => ({
+    ...search,
+    tagChips: registry ? resolveTagChips(tagFiltersOf(search.query), registry) : [],
+  }))
+  return Response.json({ searches })
 })
 
 export const POST = withRoute(async (req: Request) => {

@@ -33,6 +33,8 @@ export interface ScopedSearchResponse {
   errors?: ScopedSearchError[]
   filters?: ScopedSearchAppliedFilter[]
   unsupported?: string[]
+  /** One chip per tag operator; `dead` is a deleted tag (PGS-041 rule 6). */
+  tagChips?: import('@learning-hub/core/search/tag-chips').TagChip[]
   // Additive operator metadata: which filter keys the index applies and which it
   // parses but ignores, so help text can never advertise a filter that does nothing.
   operatorSupport?: { supported: string[]; recognized: string[] }
