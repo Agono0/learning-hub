@@ -132,6 +132,11 @@ export const MOTION_SURFACES = {
     purpose: 'confirm interaction',
     note: 'The phone "All sections" sheet list: rows are already inside a drawer transition, so the list itself stays still and only confirms a tap.',
   },
+  'study.timer': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The study timer counts down while you work: nothing around it moves.',
+  },
   'story.hero': {
     archetype: 'scrub-story',
     purpose: 'explain hierarchy',
