@@ -109,7 +109,14 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Removal confirmation is explicit.
 - **Test plan:** unit (eviction order), UI (storage screen), manual script (fill the cap and try a download).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no storage screen.
+- **Baseline:** `[~]` the caps and cleanup rules are built in
+  `packages/core/src/ambient/storage-budget.ts`, the screen is not. Built there: `STORAGE_CAPS`
+  (200 MB scene assets, 500 MB packs, 2 GB recordings), `storageUsage` per category,
+  `canDownload` refusing at the cap with the category and the three largest removable items,
+  `cleanupPlan` removing least recently used first and never the active scene or a pinned one, and
+  a `UsageSource` of `storage-estimate` or `manifest` so the screen can say which it used. Tests:
+  `packages/core/tests/ambient-storage-budget.test.ts`. Open: the Settings storage page, the
+  cleanup confirmation, and reading the storage estimate API.
 - **Arabic and RTL:** Sizes use locale number formatting with units; the screen mirrors and category names are translated.
 
 ## Accessibility and sensory control
