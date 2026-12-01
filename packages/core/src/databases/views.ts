@@ -1,12 +1,32 @@
+/**
+ * View model and validation (DBS-002, DBS-030 to DBS-049).
+ *
+ * A view is its layout plus one config object. Configs store ids only: property ids, option ids,
+ * operator ids. Validation runs on every save and every load, so a corrupt or hostile config can
+ * never reach the query engine, and the same validator guards drafts (temporary local filters).
+ */
 import {
   validatePresentation,
   defaultListPresentation,
   defaultTablePresentation,
+  defaultGalleryPresentation,
+  defaultFeedPresentation,
+  defaultFormPresentation,
 } from './presentation'
 import { between, isPosition } from '../blocks/order'
 import { validateFilter } from './filters'
+import { inferType, parseFormula } from './formula/index'
+import { rollupResultType } from './rollup'
 import { activeProperty, databaseId, databaseName, dbAssert } from './validation'
-import { DATABASE_LIMITS, type DatabaseState, type DatabaseView, type ViewConfig } from './types'
+import {
+  DATABASE_LIMITS,
+  VIEW_LAYOUTS,
+  type DatabaseProperty,
+  type DatabaseState,
+  type DatabaseView,
+  type PropertyType,
+  type ViewConfig,
+} from './types'
 
 export function defaultViewConfig(propertyIds: string[]): ViewConfig {
   return {
@@ -18,11 +38,35 @@ export function defaultViewConfig(propertyIds: string[]): ViewConfig {
     showNewProperties: true,
   }
 }
+
+/**
+ * The property type a computed property behaves as for filtering and sorting. Formula results use
+ * their inferred type (DBS-122 rule 1) and rollups use their aggregation's result type (DBS-121).
+ */
+export function computedResultTypes(state: DatabaseState): Record<string, PropertyType> {
+  const out: Record<string, PropertyType> = {}
+  for (const p of state.properties) {
+    if (p.deletedAt !== null) continue
+    if (p.type === 'formula') {
+      const text = p.config.formula ?? ''
+      if (!text.trim()) continue
+      const formula = parseFormula(text)
+      if (!formula.ok) continue
+      const parsed = inferType(formula.formula.ast)
+      if (parsed === 'number') out[p.id] = 'number'
+      else if (parsed === 'text') out[p.id] = 'text'
+      else if (parsed === 'date') out[p.id] = 'date'
+      else if (parsed === 'boolean') out[p.id] = 'checkbox'
+    } else if (p.type === 'rollup') out[p.id] = rollupResultType(p)
+  }
+  return out
+}
+
 export function validateView(state: DatabaseState, view: DatabaseView): void {
   databaseId(view.id)
   databaseName(view.name)
   dbAssert(
-    ['table', 'board', 'calendar', 'timeline', 'chart', 'list'].includes(view.layout),
+    (VIEW_LAYOUTS as readonly string[]).includes(view.layout),
     'invalid_layout',
     'Unsupported database layout',
   )
@@ -44,6 +88,11 @@ export function validateView(state: DatabaseState, view: DatabaseView): void {
     'Visible properties must be unique',
   )
   c.visiblePropertyIds.forEach((id) => activeProperty(state, id))
+  dbAssert(
+    c.emptiesFirst === undefined || typeof c.emptiesFirst === 'boolean',
+    'invalid_view',
+    'Empty placement must be a boolean',
+  )
   if (c.calendar !== undefined) {
     dbAssert(
       c.calendar &&
@@ -78,6 +127,14 @@ export function validateView(state: DatabaseState, view: DatabaseView): void {
         'Timeline requires a date property',
       )
   }
+  if (c.feed !== undefined && c.feed.datePropertyId !== null)
+    dbAssert(
+      ['date', 'created_time', 'edited_time'].includes(
+        activeProperty(state, c.feed.datePropertyId).type,
+      ),
+      'invalid_feed',
+      'A feed orders by a date property',
+    )
   if (c.chart !== undefined) {
     const chart = c.chart
     dbAssert(
@@ -100,9 +157,16 @@ export function validateView(state: DatabaseState, view: DatabaseView): void {
     )
     if (chart.groupPropertyId !== null)
       dbAssert(
-        ['title', 'text', 'number', 'checkbox', 'select', 'multi_select', 'date'].includes(
-          activeProperty(state, chart.groupPropertyId).type,
-        ),
+        [
+          'title',
+          'text',
+          'number',
+          'checkbox',
+          'select',
+          'multi_select',
+          'date',
+          'relation',
+        ].includes(activeProperty(state, chart.groupPropertyId).type),
         'invalid_chart',
         'Choose a groupable property',
       )
@@ -114,12 +178,12 @@ export function validateView(state: DatabaseState, view: DatabaseView): void {
       )
   }
   validatePresentation(state, view)
-  validateFilter(state, c.filter)
+  validateFilter(state, c.filter, computedResultTypes(state))
+  dbAssert(c.sorts.length <= DATABASE_LIMITS.sorts, 'invalid_sort', 'A view holds at most 8 sorts')
   dbAssert(
-    c.sorts.length <= DATABASE_LIMITS.properties &&
-      new Set(c.sorts.map((s) => s.propertyId)).size === c.sorts.length,
+    new Set(c.sorts.map((s) => s.propertyId)).size === c.sorts.length,
     'invalid_sort',
-    'Sort properties must be unique and bounded',
+    'Sort properties must be unique',
   )
   for (const s of c.sorts) {
     activeProperty(state, s.propertyId)
@@ -128,11 +192,17 @@ export function validateView(state: DatabaseState, view: DatabaseView): void {
       'invalid_sort',
       'Invalid sort direction',
     )
+    dbAssert(
+      s.locale === undefined ||
+        (typeof s.locale === 'string' && s.locale.length > 0 && s.locale.length <= 35),
+      'invalid_sort',
+      'Invalid sort locale',
+    )
   }
   if (c.groupBy !== null) {
     const p = activeProperty(state, c.groupBy)
     dbAssert(
-      ['select', 'multi_select', 'checkbox', 'text', 'title', 'date'].includes(p.type),
+      ['select', 'multi_select', 'checkbox', 'text', 'title', 'date', 'relation'].includes(p.type),
       'invalid_group',
       'Property cannot be grouped',
     )
@@ -190,6 +260,40 @@ export function deleteView(state: DatabaseState, id: string): DatabaseState {
     defaultViewId: state.defaultViewId === id ? views[0].id : state.defaultViewId,
   }
 }
+/**
+ * Adds the presentation a layout needs to a config, keeping anything already there. One helper so
+ * a view created through the API and a view converted in the UI end up with the same defaults.
+ */
+export function layoutDefaults(
+  state: DatabaseState,
+  layout: DatabaseView['layout'],
+  config: ViewConfig,
+): ViewConfig {
+  const next = structuredClone(config)
+  if (['table', 'list', 'gallery', 'feed'].includes(layout)) {
+    const title = state.properties.find((p) => p.type === 'title' && p.deletedAt === null)
+    if (title) next.visiblePropertyIds = [...new Set([title.id, ...next.visiblePropertyIds])]
+  }
+  if (layout === 'list') next.list = next.list ?? defaultListPresentation(state)
+  if (layout === 'table') next.table = next.table ?? defaultTablePresentation()
+  if (layout === 'gallery') next.gallery = next.gallery ?? defaultGalleryPresentation(state)
+  if (layout === 'feed') next.feed = next.feed ?? defaultFeedPresentation(state)
+  if (layout === 'form') next.form = next.form ?? defaultFormPresentation(state)
+  if (layout === 'timeline')
+    next.timeline = next.timeline ?? { datePropertyId: null, zoom: 'week', showToday: true }
+  if (layout === 'chart')
+    next.chart = next.chart ?? {
+      chartType: 'bar',
+      groupPropertyId: null,
+      metricPropertyId: null,
+      aggregation: 'count',
+      dateGranularity: 'month',
+    }
+  if (layout === 'calendar')
+    next.calendar = next.calendar ?? { datePropertyId: null, mode: 'month' }
+  return next
+}
+
 export function convertView(
   state: DatabaseState,
   id: string,
@@ -201,44 +305,14 @@ export function convertView(
   return putView(state, {
     ...source,
     layout,
-    config: {
-      ...structuredClone(source.config),
+    config: layoutDefaults(state, layout, {
+      ...source.config,
       groupBy: groupBy ?? source.config.groupBy,
-      ...(['table', 'list'].includes(layout)
-        ? {
-            visiblePropertyIds: [
-              ...new Set([
-                state.properties.find((p) => p.type === 'title' && p.deletedAt === null)!.id,
-                ...source.config.visiblePropertyIds,
-              ]),
-            ],
-          }
-        : {}),
-      ...(layout === 'list' ? { list: source.config.list ?? defaultListPresentation(state) } : {}),
-      ...(layout === 'table' ? { table: source.config.table ?? defaultTablePresentation() } : {}),
-      ...(layout === 'timeline'
-        ? {
-            timeline: source.config.timeline ?? {
-              datePropertyId: null,
-              zoom: 'week' as const,
-              showToday: true,
-            },
-          }
-        : {}),
-      ...(layout === 'chart'
-        ? {
-            chart: source.config.chart ?? {
-              chartType: 'bar' as const,
-              groupPropertyId: null,
-              metricPropertyId: null,
-              aggregation: 'count' as const,
-              dateGranularity: 'month' as const,
-            },
-          }
-        : {}),
-      ...(layout === 'calendar'
-        ? { calendar: source.config.calendar ?? { datePropertyId: null, mode: 'month' as const } }
-        : {}),
-    },
+    }),
   })
+}
+
+/** Property type used to pick a default sort for a layout that needs one. */
+export function defaultSortProperty(state: DatabaseState): DatabaseProperty | undefined {
+  return state.properties.find((p) => p.type === 'title' && p.deletedAt === null)
 }

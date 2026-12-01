@@ -130,6 +130,26 @@ describe('trusted peers repo', () => {
     expect(getTrustedPeer('pair-2b', { db })?.lastSyncAt).toBe(T0 + 12_000)
   })
 
+  it('leaves synced content untouched when a pair is revoked', () => {
+    const before = (db.$client.prepare('SELECT count(*) AS n FROM "quotes"').get() as { n: number })
+      .n
+    const peer = recordPairing(
+      {
+        pairId: 'pair-content',
+        deviceId: 'device-content',
+        displayName: 'Study laptop',
+        keyRef: 'vault://study-laptop',
+        pairedAt: T0,
+      },
+      { db },
+    )
+    revokeTrustedPeer(peer.pairId, { at: T0 + 5000, db })
+    const after = (db.$client.prepare('SELECT count(*) AS n FROM "quotes"').get() as { n: number })
+      .n
+    expect(after).toBe(before)
+    expect(getTrustedPeer(peer.pairId, { db })?.revokedAt).toBe(T0 + 5000)
+  })
+
   it('lists every peer, revoked ones included, by display name', () => {
     const names = listTrustedPeers({ db }).map((p) => p.displayName)
     expect(names).toContain('Kitchen laptop')
