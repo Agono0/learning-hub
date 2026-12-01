@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1110.
  * @file apps/web/tests/equilibrium-studio-integration.test.ts
  * @description Integration tests for Reflective Equilibrium & Epistemic Calibration Studio.
  */

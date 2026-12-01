@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1223.
 import { describe, expect, it } from 'vitest'
 import { canRunLanguage, runSqlTests } from '../src/ui/exercises/code-runner'
 

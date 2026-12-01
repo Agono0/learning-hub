@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1237.
  * Regression: six task pages request `/api/tasks?parentId=any`, but the list schema only accepted
  * all|top|<id>, so every one of those requests threw out of an unwrapped GET and returned 500
  * (found by the visual smoke error capture on /tasks). `any` is now an alias of `all`, and an

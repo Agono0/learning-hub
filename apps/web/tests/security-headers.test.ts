@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1131.
 import { describe, expect, it } from 'vitest'
 import nextConfig, { securityHeaders } from '../next.config'
 

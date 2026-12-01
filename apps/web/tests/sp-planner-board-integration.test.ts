@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1149.
  * Integration tests for the TaskPlannerBoard (S3-25): SSR-safe render of
  * the planner section on /planner, plus the pure glue — capacity % math,
  * calendar-event day filtering (visible subscriptions only), day labels,

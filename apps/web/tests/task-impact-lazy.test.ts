@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1167.
  * Impact stars + lazy chart (S3-96) — SSR of the star fill matrix (existing
  * ImpactStars) and the LazyChart toggle contract (deferred by default,
  * ready-gated, expand/collapse in place).

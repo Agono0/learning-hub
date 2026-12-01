@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1168.
  * Task indicators (S3-45) — pure budget/deadline math plus SSR rendering of
  * the three shared badges (estimated-vs-spent, priority, deadline) used by
  * every task surface.

@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1137.
 import { describe, expect, it } from 'vitest'
 import { parseReadinessArgs } from '../../cli/src/commands/readiness'
 

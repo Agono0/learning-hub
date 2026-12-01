@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1054.
  * Backup API handler integration test (F-16)
  *
  * Verifies whole-database backup download (GET), destructive restore (POST ?mode=replace),

@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1200.
  * Permission Center web tests — the runtime adapter's pure surface (node
  * environment: no window), snapshot hardening, and the wiring contract
  * between the catalog, the hooks and the components.

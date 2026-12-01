@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1158.
  * Integration tests for the Worklog page (S3-28) — part of the S3-42
  * renderToString sweep over the new SP pages.
  *

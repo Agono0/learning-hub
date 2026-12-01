@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1057.
 import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
 import { seedFrom, shuffledIndices } from '@/ui/exercises/shuffle'

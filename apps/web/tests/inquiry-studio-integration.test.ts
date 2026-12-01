@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1091.
  * @file apps/web/tests/inquiry-studio-integration.test.ts
  * @description Integration tests for Dual-Space Scientific Discovery & Inquiry Studio.
  */

@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1069.
  * FSRS Optimizer API handler integration test (F-16)
  *
  * Verifies GET FSRS-6 status/weights, POST optimization, parameter setting,

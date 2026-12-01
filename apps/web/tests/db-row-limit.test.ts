@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1044.
  * Repository list functions must never turn an unvalidated limit into a full-table read:
  * SQLite treats LIMIT -1 (and a NULL-bound NaN) as unlimited.
  */

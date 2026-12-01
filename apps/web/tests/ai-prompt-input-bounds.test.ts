@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1034.
  * Fields that are copied into a paid model prompt must be bounded per field, not only by the
  * body cap: ideas/brainwrite, curriculum (generate) and tutor/voice-session. The oversize cases
  * must fail validation (400 "Invalid request body" naming the field); the in-bound cases must

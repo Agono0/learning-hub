@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1205.
 import { describe, expect, it, vi } from 'vitest'
 import { makeCards, makeInput } from '../../../packages/core/tests/retention-planner-fixtures'
 

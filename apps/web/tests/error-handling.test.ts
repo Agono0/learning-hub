@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1046.
  * Error-handling web integration — the boundary/retry wiring contract
  * (node environment: pure parts only).
  */

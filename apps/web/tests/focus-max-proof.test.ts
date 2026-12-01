@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1088.
  * GET /api/focus/max signed proof for the extension's web fallback. Isolated temp database,
  * synthetic nonces only; the bridge token is whatever the temp database generates and is
  * never printed or asserted as a literal.

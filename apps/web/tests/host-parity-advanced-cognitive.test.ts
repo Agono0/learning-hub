@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1064.
  * Host Parity Expansion Integration Tests for Advanced Cognitive Engines
  *
  * Verifies 100% host parity across:

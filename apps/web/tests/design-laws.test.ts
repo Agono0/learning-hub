@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1115.
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'

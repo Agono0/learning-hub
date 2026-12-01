@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1156.
  * Integration tests for the Tasks (Today/Inbox) page (S3-20).
  *
  * - SSR-safe render: the page composes `QueryClientProvider` + useQuery —

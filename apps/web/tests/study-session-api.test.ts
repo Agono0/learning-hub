@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1185.
  * Study session API: a read-only, bounded card picker.
  * Checks parameter parsing, validation, bounds, the funnel, labels,
  * assumptions, the start link, stale-set detection and that nothing is written.

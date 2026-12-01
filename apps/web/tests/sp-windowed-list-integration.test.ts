@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1157.
  * Integration tests for the windowed task list (S3-99): the pure window
  * math (start/end/offset/total under scroll and clamps) and the render
  * behavior on a 1200-item list — only the viewport slice (+ overscan) hits

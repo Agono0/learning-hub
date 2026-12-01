@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1048.
  * Unit tests for the Device Owner provisioning bridge (M2-10) — web behavior:
  * off-Android the helpers are no-ops, and the ADB command is exactly the one
  * the Kotlin receiver is declared to accept (manifest registration + wizard

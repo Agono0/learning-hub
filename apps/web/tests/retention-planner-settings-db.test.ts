@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1206.
  * Retention Planner against the REAL settings handler and an isolated temp
  * database (never the user's collection): actual PUT semantics (partial,
  * clamped, validated), the staleness fingerprint from the real loader, and the

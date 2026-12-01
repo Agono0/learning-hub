@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1170.
  * Per-task reminders dialog (S3-48) — offset label math, add-form
  * validation, and SSR of the closed/open dialog states. The wire paths
  * (POST/PATCH/DELETE over /api/tasks-reminders, settings PUT) are covered by

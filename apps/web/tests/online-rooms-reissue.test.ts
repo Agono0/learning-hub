@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1126.
  * /api/online/rooms hands out a fresh join assertion on every call.
  *
  * The online page needs a new single-use assertion for each socket connection. These tests pin

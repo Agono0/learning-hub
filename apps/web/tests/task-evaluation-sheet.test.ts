@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1164.
  * Evaluation sheet (S3-50) — scale definitions and tone rules, SSR of the
  * sheet (picker chips, seeded values via the metrics GET, honest disabled
  * save), over the S3-19 metricDays handler contract.

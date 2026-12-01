@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1078.
  * @file apps/web/tests/apprenticeship-studio-integration.test.ts
  * @description Integration tests for Cognitive Apprenticeship & Expert Modeling Studio.
  */

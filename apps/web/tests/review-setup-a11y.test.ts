@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1140.
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'

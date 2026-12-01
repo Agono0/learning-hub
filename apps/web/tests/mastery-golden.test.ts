@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1194.
  * GOLDEN behavior snapshot for exam-submit mastery/Elo updates (F-01, rule 7).
  *
  * Captured from the pre-refactor `curriculum/exam` submit handler — these

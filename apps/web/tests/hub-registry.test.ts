@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1050.
  * Guards the "one codebase, two runtimes" contract: every method exported by
  * an app/api/** route shim (served by Next.js in the browser) must also be
  * registered in the hub worker's static registry (served in-webview under

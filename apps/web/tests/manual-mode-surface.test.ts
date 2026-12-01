@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1073.
  * Rule 9 surface invariant (F-09): every AI feature's manual mode must be
  * reachable from the UI — either a page wires `useManualMode('<feature>')`,
  * renders the feature's manual envelope, or the feature is on the documented

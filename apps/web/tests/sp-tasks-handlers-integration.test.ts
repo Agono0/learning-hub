@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1159.
  * SP tasks handlers integration tests (S3-16): the batch-A routes
  * (`/api/tasks`, `/api/tasks/[id]` + complete/reopen/duplicate/archive/
  * restore/tags, `/api/tasks/bulk`, `/api/tasks/order`) driven end-to-end

@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1109.
  * @file apps/web/tests/curiosity-studio-integration.test.ts
  * @description Integration tests for Epistemic Curiosity & Information Gap Studio.
  */

@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1099.
  * GET /api/insights/untested — the "Read but never tested" panel end-to-end
  * against an isolated temp SQLite DB (LEARNING_HUB_DB): shape (zod-validated
  * response contract), the zero-card filter (a SQ3R card removes its source),

@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1085.
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

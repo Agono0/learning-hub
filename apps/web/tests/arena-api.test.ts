@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1040.
  * Arena API handler integration tests — server-issued run settlement.
  *
  * Covers the full settlement contract:

@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1084.
  * POST /api/audio/circadian/commute — once reviews are committed, a failure in
  * the follow-up bookkeeping (session log, TMR cue minting) must NOT surface as a
  * 500: the client would offer "retry" and grade the same cards twice. Isolated

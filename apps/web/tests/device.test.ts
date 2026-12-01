@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1049.
  * Unit tests for device identity and platform detection (device.ts).
  *
  * Verifies that detectPlatform properly distinguishes:

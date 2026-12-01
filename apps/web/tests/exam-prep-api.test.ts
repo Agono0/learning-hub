@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1068.
  * Exam prep API: a read-only day-by-day plan toward an exam date.
  * Checks validation, rest days, caps, labels, assumptions, separation of the
  * no-review baseline, and that nothing is written.

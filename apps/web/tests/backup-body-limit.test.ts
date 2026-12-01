@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1032.
  * Inbound body limit for POST /api/backup. The limit counts the bytes that actually arrive, so
  * a missing or false Content-Length does not bypass it. Synthetic bodies only: small limits for
  * most cases, one real-limit case that streams generated chunks and is cancelled at the cap.

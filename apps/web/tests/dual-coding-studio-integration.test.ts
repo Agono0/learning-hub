@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1107.
  * @file dual-coding-studio-integration.test.ts
  * @description Web SSR integration tests for Paivio Dual-Coding HUD and Studio components.
  */

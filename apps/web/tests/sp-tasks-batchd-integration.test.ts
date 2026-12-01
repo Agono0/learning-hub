@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1162.
  * SP tasks handlers batch D integration tests (S3-19): repeat configs,
  * per-task reminders (incl. the scheduler window), planner read, schedule
  * read, metric days and simple counters — driven against an isolated temp

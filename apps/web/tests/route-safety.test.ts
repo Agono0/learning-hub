@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1133.
  * Route Safety Test Suite:
  *
  * 1. Scans all UI pages and components in `app/` and `src/` for transport calls

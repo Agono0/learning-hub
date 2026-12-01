@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1070.
  * Goals if-then tests: the structured implementation-intention fields
  * (ifCondition / thenAction, ≤ 200 chars each — Gollwitzer & Sheeran 2006,
  * d = 0.65) flow through POST /api/goals and PATCH /api/goals/[id] end-to-end

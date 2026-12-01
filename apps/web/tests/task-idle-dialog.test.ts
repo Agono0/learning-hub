@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1166.
  * Idle-classify dialog (S3-78) — SSR over the three verdicts (active never
  * opens, break/discard render their actions), the suppression note, and the
  * gap-minutes math. The gate math is core-tested (tasks-idle.test.ts).

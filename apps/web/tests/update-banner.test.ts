@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1178.
  * Unit tests for the ask-first update banner (O1-15).
  *
  * Rendered with `renderToString` (SSR-safe contract: the banner is pure

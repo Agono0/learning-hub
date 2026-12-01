@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1155.
  * Integration tests for the TaskDetail panel (S3-21).
  *
  * - SSR-safe render: the panel composes `Sheet` + react-query — with a

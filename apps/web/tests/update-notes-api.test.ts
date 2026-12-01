@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1181.
  * Unit tests for the update changelog flow (O1-26): the /api/update/notes
  * handler (pointer proxy with O1-28 validation) and the `fetchChannelNotes`
  * lib wrapper. GitHub is stubbed at `global.fetch` — no network in tests.

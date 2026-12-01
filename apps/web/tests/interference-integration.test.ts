@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1100.
  * Interference through its web handler, page, nav entry, MCP tools and CLI
  * command, against one temp SQLite DB.
  */

@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1198.
 import { describe, expect, it } from 'vitest'
 import { nemesisReason, type NemesisCard } from '../src/components/arena/NemesisPanel'
 

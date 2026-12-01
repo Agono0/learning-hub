@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1216.
  * @file apps/web/tests/spatial-cognition-integration.test.ts
  * @description Integration tests for Spatial Cognition & Mental Rotation Model-Checking Studio.
  */

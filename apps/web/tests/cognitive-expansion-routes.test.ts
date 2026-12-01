@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1059.
  * Cognitive-expansion API routes end-to-end against an isolated temp SQLite DB
  * (LEARNING_HUB_DB; an empty file is enough — ensureSchema() creates every table
  * and runs migrations on first open). Covers the commute, TMR, GKT, cognitive

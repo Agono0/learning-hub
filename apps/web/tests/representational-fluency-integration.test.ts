@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1207.
  * @file apps/web/tests/representational-fluency-integration.test.ts
  * @description Integration tests for Multi-Representational Fluency & Representational Competence Studio.
  */

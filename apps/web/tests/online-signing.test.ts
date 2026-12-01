@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1125.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   digestHex,

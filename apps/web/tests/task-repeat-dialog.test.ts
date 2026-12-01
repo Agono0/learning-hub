@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1171.
  * Repeat-config dialog (S3-47) — draft derivation, validation rules
  * (interval bounds, day-key shapes, end-after-start), skip-date handling,
  * and SSR of the closed/created states over the kit Sheet.

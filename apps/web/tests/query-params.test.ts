@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1132.
 import { describe, expect, it } from 'vitest'
 import {
   calendarDay,

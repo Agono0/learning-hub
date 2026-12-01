@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1037.
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 import {
   applyThemePreference,

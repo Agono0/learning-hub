@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1231.
  * @file workload-studio-integration.test.ts
  * @description Integration and unit suite for Workload Balancer Studio,
  * 14-90 day review forecasting, easy days scheduling, and backlog recovery.

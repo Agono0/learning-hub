@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1060.
  * Cognitive Metacognition & TMR API endpoints, driven against an isolated,
  * EMPTY temp database (initDb creates every table itself).
  *

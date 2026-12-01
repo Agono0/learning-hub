@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1224.
  * Static-export guard: the native apps ship a static export, which cannot pre-render route
  * segments whose values only exist at runtime. Every dynamic `[param]` page under `app/`
  * must therefore define `generateStaticParams`, or use a flat route plus a query

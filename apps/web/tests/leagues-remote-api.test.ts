@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1067.
  * /api/leagues/remote against an isolated temp database. The remote authority
  * is faked at the fetch boundary, but it verifies every envelope with the
  * real core verifier, so a passing test proves the stored device key signs in

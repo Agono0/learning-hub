@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1209.
  * @file apps/web/tests/rt-studio-integration.test.ts
  * @description Integration tests for Reciprocal Teaching & Dialogic Questioning Studio.
  */

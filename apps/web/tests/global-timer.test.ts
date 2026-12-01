@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1071.
  * Global timer web integration — the widget/chip derive everything from the
  * pure engine; this pins the wiring contract and the device persistence
  * shape (no DOM required: vitest runs in node).

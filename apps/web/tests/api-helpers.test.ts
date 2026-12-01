@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1035.
  * Unit tests for the shared server API helpers (apps/web/src/lib/api.ts):
  * readJson zod boundary, tzOffset threading, and AI error sanitization.
  * Run from apps/web: `npx vitest run`.

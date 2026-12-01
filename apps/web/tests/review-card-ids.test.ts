@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1141.
  * GET /api/review?cardIds=...: an explicit card list (used by exam prep days).
  * The default queue is unchanged. Eligibility is not bypassed: unknown,
  * suspended, buried and out-of-scope cards reject the whole request, and the

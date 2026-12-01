@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1235.
  * Sync API handler integration test (F-16)
  *
  * Verifies GET sync status/roster, PUT credential configuration with secret masking,

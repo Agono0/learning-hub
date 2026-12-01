@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1180.
  * SSR-safety + gate tests for UpdateController — the app-shell update wiring.
  *
  * Style mirrors `updates-settings.test.ts` / `update-banner.test.ts`: node env,

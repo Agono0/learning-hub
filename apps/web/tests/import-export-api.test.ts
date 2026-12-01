@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1052.
  * Import & Export API handler integration test (F-16)
  *
  * Verifies deck import (POST /api/import for txt and json formats) and export

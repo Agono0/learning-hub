@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1042.
  * Headless-server composition guard (TD-11 regression test).
  *
  * `apps/server/src/index.ts` does `import { dispatch, routes } from './routes'`,

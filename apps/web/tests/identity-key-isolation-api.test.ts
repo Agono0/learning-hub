@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1047.
  * The device private key must not leave the device through the backup download
  * or the public identity GET. Synthetic marker only; no real key is made or read.
  */

@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1055.
  * Tests for the calendar import feature (S3-27).
  *
  * - Handler `POST /api/calendar/import` invoked directly (it is a pure

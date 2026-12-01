@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1152.
  * Integration tests for the Schedule page (S3-26).
  *
  * - SSR-safe render: pending queries produce the skeleton (no clock or

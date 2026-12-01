@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1213.
  * @file self-explanation-studio-integration.test.ts
  * @description Web SSR integration tests for Self-Explanation HUD and Studio components.
  */

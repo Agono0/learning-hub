@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1113.
  * @file apps/web/tests/contrasting-studio-integration.test.ts
  * @description Integration tests for Contrasting Cases & Inventing with Examples Studio.
  */

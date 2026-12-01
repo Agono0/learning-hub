@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1136.
  * Exam readiness API: read-only forecast of card recall on an exam date.
  * Checks query validation, the two ways to name an exam, that baseline and
  * scenario are reported apart, that assumptions travel with every report, and

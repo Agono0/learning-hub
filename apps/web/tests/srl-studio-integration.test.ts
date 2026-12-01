@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1217.
  * @file apps/web/tests/srl-studio-integration.test.ts
  * @description Integration tests for Self-Regulated Learning (SRL) & Metacognitive Matrix Studio.
  */

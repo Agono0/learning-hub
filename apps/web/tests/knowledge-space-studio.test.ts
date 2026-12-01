@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1094.
  * @file apps/web/tests/knowledge-space-studio.test.ts
  * @description Integration and API tests for Knowledge Space Theory (KST) Studio Handlers
  *

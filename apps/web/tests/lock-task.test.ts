@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1072.
  * Unit tests for the Lock Task Mode bridge (M2-11) — web behavior only:
  * off-Android no-ops and the empty-allowlist guard (a pin with zero packages
  * can never happen — the emergency dialer must always be present, M2-15).

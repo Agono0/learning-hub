@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1172.
  * Shortcuts settings section (S3-35) — SSR of the map rows (defaults shown,
  * capture affordance, no recording until clicked) + a device-local family
  * smoke. The core resolver is unit-tested in tasks-shortcuts.test.ts.

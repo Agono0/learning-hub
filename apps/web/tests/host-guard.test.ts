@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1043.
 import { describe, expect, it } from 'vitest'
 import {
   checkRequest,

@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1229.
 import { describe, expect, it } from 'vitest'
 import { POST as ingestPost } from '../src/server/handlers/ingest/multimodal/route'
 

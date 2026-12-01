@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1202.
  * @file apps/web/tests/pi-studio-integration.test.ts
  * @description Integration tests for Peer Instruction & Interactive ConcepTest Studio.
  */

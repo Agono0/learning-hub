@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1031.
  * Address classes that embed or alias a private IPv4 address must be refused like the plain form,
  * both as a URL host (assertAllowedUrl) and as a resolved address (isPrivateAddress, which the
  * pinned fetch applies to every DNS answer). Public neighbours must stay allowed. Table-driven,

@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1062.
  * /api/cognitive/difficulty-audit endpoints, driven against an isolated temp
  * database: the measured stream derives from seeded revlog rows, the
  * self-reported stream goes through zod, and the honesty boundary (technique

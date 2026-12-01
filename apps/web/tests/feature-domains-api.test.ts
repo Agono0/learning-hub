@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1053.
  * Feature Domain API handler integration tests (F-16)
  *
  * Verifies end-to-end Request -> Response handling for feature domains:

@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1221.
  * Unit tests for the Android sideload bridge wrapper (O1-13) — the web
  * behavior only: outside a Tauri shell the helpers are null/no-op and the
  * consent result contract stays shape-stable for the update service.

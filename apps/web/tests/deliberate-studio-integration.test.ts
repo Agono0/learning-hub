@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1105.
  * @file apps/web/tests/deliberate-studio-integration.test.ts
  * @description Integration tests for Deliberate Practice & Progressive Error Recovery Studio.
  */

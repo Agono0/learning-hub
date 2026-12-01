@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1154.
  * Integration tests for the Tags pages (S3-23).
  *
  * - SSR-safe render of the list (pending queries → skeleton).

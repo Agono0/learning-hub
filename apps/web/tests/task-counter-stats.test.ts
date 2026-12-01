@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1163.
  * Counter stats panel (S3-31 UI) — the sparkline window math, streak badges
  * (core counterStreak), the tap affordance, and the honest empty state.
  */

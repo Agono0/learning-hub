@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1093.
  * @file interleaving-studio-integration.test.ts
  * @description Web SSR integration tests for Rohrer-Taylor Interleaving HUD and
  * Structural Invariance Studio components.

@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1104.
  * @file apps/web/tests/feedback-studio-integration.test.ts
  * @description Integration tests for the Feedback Literacy & Formative
  * Assessment Studio: SSR rendering of the HUD, studio and page, navigation

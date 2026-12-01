@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1176.
  * Trash store + view (S3-76) — the device-local round-trip contract is
  * window-guarded (node tests exercise the SSR/default paths); the SSR
  * rendering covers the closed-clock honesty, empty state and the per-row

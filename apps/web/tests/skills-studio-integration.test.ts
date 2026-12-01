@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1214.
  * @file apps/web/tests/skills-studio-integration.test.ts
  * @description Integration test suite for Matt Pocock Agent Skills & Autonomous Engineering Studio.
  */

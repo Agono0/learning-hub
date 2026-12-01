@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1111.
  * @file apps/web/tests/conceptual-change-integration.test.ts
  * @description Integration tests for Conceptual Change & Ontological Category Shift Studio.
  */

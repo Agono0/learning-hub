@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1174.
  * Tracked-task indicator (S3-77 UI) — minute math and SSR rendering. The
  * tracked-title half ships as useTrackedTitle (S3-43); this pins the
  * on-surface chip.

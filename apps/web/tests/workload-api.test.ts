@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1230.
  * Workload Balancer API handler integration test (F-16)
  *
  * Verifies review load forecasting (GET/POST), load balancing over fuzz windows,

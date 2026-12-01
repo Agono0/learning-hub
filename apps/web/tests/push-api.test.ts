@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1204.
  * Push API handler integration test (F-16)
  *
  * Verifies GET VAPID key availability, POST subscription registration,

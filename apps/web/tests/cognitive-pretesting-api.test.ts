@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1061.
  * /api/cognitive/pretesting endpoints, driven against an isolated temp DB:
  * GET builds pretest questions from REAL card content (young cards only) and
  * scores the Little & Bjork solid-pretest gate; POST evaluates explicit

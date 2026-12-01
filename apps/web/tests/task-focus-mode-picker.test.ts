@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1165.
  * Focus-mode picker (S3-32 UI / S3-80 / S3-34) — SSR rendering: strategy
  * chips, flowtime/countdown guidance copy, and the honest no-estimate hint.
  * The strategy math is core-tested (tasks-focus-modes.test.ts).

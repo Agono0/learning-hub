@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1033.
  * GET /api/cards — the `limit` query param is capped at 500 and cannot be
  * widened by a negative or non-numeric value (SQLite treats LIMIT -1 as unlimited).
  */

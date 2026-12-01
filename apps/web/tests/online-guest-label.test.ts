@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1128.
 import * as React from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'

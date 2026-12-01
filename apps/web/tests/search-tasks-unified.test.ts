@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1144.
  * Unified search (S3-38) — tasks rank in the same /api/search envelope as
  * the knowledge surfaces.
  *

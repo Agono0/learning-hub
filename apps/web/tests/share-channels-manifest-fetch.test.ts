@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1220.
  * share-channels fetch-manifest must reach the host through the pinned outbound transport, not the
  * bare global fetch. Everything is injected: a stub stands in for the pinned fetch, and the global
  * fetch is replaced by a spy that fails the test if it is ever called. No network.

@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1203.
  * Web Studio Integration Tests for the Prototype & Exemplar Categorization API
  *
  * Verifies:

@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1130.
  * Request-size policy for the web API: every JSON body goes through readJson, which refuses
  * anything over DEFAULT_JSON_BODY_BYTES with a 413 before parsing it. Routes that legitimately take
  * more must say so with an explicit `maxBytes`, and this test pins that list so a new exception is

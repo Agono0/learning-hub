@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1066.
  * @file apps/web/tests/knowledge-space-host-parity.test.ts
  * @description 100% Host Parity Test Suite for Knowledge Space Theory (CLI, MCP, Server REST)
  *

@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1127.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { OnlineSocket } from '../src/lib/online-socket'
 

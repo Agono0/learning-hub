@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1182.
  * Unit tests for the download-progress bridge (O1-27): the ratio math is
  * total/defensive and the hook is a no-op off-Tauri; the banner renders the
  * progress bar when a reading is present (SSR-safe).

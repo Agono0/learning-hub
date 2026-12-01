@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1179.
  * Unit tests for the build-time update-flavor flag (O1-12).
  *
  * Covers the pure resolver (`resolveUpdateState`) and the module-level baked

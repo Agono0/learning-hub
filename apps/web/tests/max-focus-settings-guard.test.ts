@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1121.
  * M2-21 — settings are locked while a Max Focus session runs: the settings
  * PUT refuses writes (423), GET stays readable, standard focus sessions do
  * NOT lock settings, and the guard lifts when the session ends (any unlock

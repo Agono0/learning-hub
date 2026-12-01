@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1234.
  * Integration tests for Settings > Updates (O1-14).
  *
  * Covers:

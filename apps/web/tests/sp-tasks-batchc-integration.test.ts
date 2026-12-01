@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1161.
  * SP tasks handlers batch C integration tests (S3-18): time-tracking
  * tick/stop, the session-log reads + corrections, worklog rollups, CSV
  * export and finish-day — driven against an isolated temp SQLite DB

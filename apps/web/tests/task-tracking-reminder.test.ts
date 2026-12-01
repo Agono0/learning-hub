@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1175.
  * Tracking-reminder dialog (S3-51) — the untracked-set math (counters not
  * logged today, metric keys missing from the day row) and SSR of the dialog
  * (rows + taps, all-clear state). The tap wire path is the counters

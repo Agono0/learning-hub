@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1143.
  * Search & Natural Language Search API handler integration tests (F-16)
  *
  * Verifies global search (GET /api/search) across knowledge surfaces,

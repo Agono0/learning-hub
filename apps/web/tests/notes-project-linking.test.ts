@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1189.
  * Notes↔project linking (S3-93): a note's `fields.projectId` links it to a
  * task project; GET ?projectId filters to those notes; PATCH maintains the
  * link (and null clears every field). The settings-haptics pattern — temp

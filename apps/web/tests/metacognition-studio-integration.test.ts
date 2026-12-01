@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1196.
 import { describe, expect, it } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import React from 'react'

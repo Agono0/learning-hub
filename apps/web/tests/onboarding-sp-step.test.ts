@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1199.
  * Onboarding SP first-run step (S3-40) — SSR of the optional project+task
  * capture (honest placeholders, create gated on content) and the parsed
  * preview helper. The wizard splice (step 5/5, arithmetic nav) is pinned by

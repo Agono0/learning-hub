@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1145.
  * Integration tests for the Boards page (S3-24) — part of the S3-42
  * renderToString sweep over the new SP pages.
  *

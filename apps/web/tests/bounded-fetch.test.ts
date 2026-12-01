@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1030.
  * Bounded outbound fetch (synthetic stubs only; no network): scheme, private
  * destinations, redirect handling, byte cap with stream cancellation, timeout.
  * Plus the three handlers that use it.

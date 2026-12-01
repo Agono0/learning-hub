@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1045.
  * Malformed input must produce a 4xx (or a normal 200), never a 500 or an uncaught throw.
  * Found by sweeping every handler with garbage bodies, queries and ids.
  */

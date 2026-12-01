@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1114.
  * @file apps/web/tests/cognitive-load-studio-integration.test.ts
  * @description Integration tests for Cognitive Load Theory (CLT) & Flow State Balancer Studio.
  */

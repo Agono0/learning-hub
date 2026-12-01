@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1173.
  * Task summary table (S3-46) — the per-project rollup math over the S3-88
  * leaf-only per-task totals, plus SSR rendering of both tables and the
  * honest empty state.

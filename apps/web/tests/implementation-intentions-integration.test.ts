@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1090.
  * @file apps/web/tests/implementation-intentions-integration.test.ts
  * @description Integration tests for the Implementation Intentions & Habit
  * Formation Studio: SSR rendering, navigation registration, and handler

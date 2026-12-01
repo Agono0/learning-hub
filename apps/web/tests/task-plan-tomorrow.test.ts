@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1169.
  * Plan-for-tomorrow panel (S3-49) — SSR rendering: SSR-safe pre-mount state,
  * the planned list, the calm empty state, and the honest preview. The due
  * math itself is core-tested (tasks-plan-tomorrow.test.ts).

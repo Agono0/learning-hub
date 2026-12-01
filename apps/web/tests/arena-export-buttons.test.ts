@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1096.
 import { describe, expect, it } from 'vitest'
 import { arenaExportFileName, arenaExportPath } from '../src/components/arena/ArenaExportButtons'
 

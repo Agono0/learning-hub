@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1108.
  * @file apps/web/tests/dual-process-integration.test.ts
  * @description Integration tests for Dual-Process Diagnostic & Cognitive Forcing Studio.
  */

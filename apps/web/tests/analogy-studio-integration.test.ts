@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1076.
  * @file analogy-studio-integration.test.ts
  * @description SSR and component integration tests for Analogical Transfer & Schema Induction Studio.
  */

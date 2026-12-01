@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1106.
  * @file desirable-difficulty-studio-integration.test.ts
  * @description Web integration tests for Bjork & Slamecka Desirable Difficulty HUD and Studio components.
  */

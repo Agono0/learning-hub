@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1238.
  * The tasks-* read routes used to export bare handlers: a bad query made `readQuery` throw an
  * ApiError that nothing caught (a framework 500 instead of the JSON 400 contract), and a
  * regex-valid but impossible date such as 2026-99-99 reached `toISOString()` and threw a

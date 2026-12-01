@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1236.
  * Tasks MCP tools + `tasks` CLI command (apps/mcp/src/tools/tasks.ts,
  * apps/cli/src/commands/tasks.ts): both call the shared repos/tasks functions.
  * Covers the writes, input validation and the error paths. It does NOT claim

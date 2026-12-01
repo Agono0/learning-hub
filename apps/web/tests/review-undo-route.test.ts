@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1142.
  * /api/review/undo — stale / replayed / cross-card undo returns 409 and leaves
  * the card untouched; the normal "undo my last grade" path is unchanged.
  */

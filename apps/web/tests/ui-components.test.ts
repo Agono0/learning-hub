@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1227.
 import { describe, expect, it } from 'vitest'
 import { createGenerationLadder, evaluateGenerationTrial } from '@learning-hub/core/generation'
 import {

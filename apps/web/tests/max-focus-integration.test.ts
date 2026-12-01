@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1120.
  * Max Focus handler integration tests (M2-04 / M2-29) — the settings-haptics
  * pattern: isolated temp database via LEARNING_HUB_DB, handlers driven with
  * real Requests. Covers start/status/extend/exit/history, the M2-03 lock

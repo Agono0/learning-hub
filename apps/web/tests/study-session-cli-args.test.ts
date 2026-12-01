@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1186.
 import { describe, expect, it } from 'vitest'
 import { parseStudySessionArgs } from '../../cli/src/commands/study-session'
 import { parseStudySessionFilter } from '@learning-hub/core'

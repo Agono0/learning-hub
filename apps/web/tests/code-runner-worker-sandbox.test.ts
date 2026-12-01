@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1038.
 import vm from 'node:vm'
 import { describe, expect, it } from 'vitest'
 import { WORKER_BLOCKED_GLOBALS, WORKER_SOURCE } from '../src/ui/exercises/code-runner'

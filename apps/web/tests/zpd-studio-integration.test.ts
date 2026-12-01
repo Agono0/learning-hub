@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1233.
  * @file apps/web/tests/zpd-studio-integration.test.ts
  * @description Integration tests for Dynamic Assessment & Zone of Proximal Development Studio.
  */

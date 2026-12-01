@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1192.
  * Wiring contract for the six previously-orphaned endpoints, each now called
  * from a real page component (FlowStatePanel /focus, DualCodingAnalyzer
  * /canvas, QuickReviewWidget dashboard, DetoxWizard /settings, AudioDigestCard

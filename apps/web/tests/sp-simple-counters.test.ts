@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1153.
  * Integration tests for the SimpleCounters section (S3-31).
  *
  * - SSR-safe render of the section (pending queries → skeleton; no clock

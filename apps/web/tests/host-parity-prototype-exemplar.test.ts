@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1065.
  * Host Parity Integration Tests — Prototype & Exemplar Categorization
  *
  * Verifies the four hosts agree on the SAME engine outputs for canonical

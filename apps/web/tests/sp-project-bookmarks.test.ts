@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1150.
  * Unit tests for the device-local project bookmark store (S3-74): roundtrip
  * per project, isolation between projects, removal, and corrupted-storage
  * degradation (reads as empty, never crashes).

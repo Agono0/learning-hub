@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1201.
  * @file apps/web/tests/pf-studio-integration.test.ts
  * @description Integration tests for Productive Failure & Canonical Consolidation Studio.
  */

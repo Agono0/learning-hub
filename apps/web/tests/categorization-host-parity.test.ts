@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1041.
  * Host Parity Suite — Categorization Domain Endpoints & Tools
  *
  * Asserts 100% byte-for-byte agreement across hosts:

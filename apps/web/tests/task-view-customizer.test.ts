@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1177.
  * Task-view customizer (S3-44) + save-as-view bar (S3-85) — SSR rendering of
  * the per-view show/hide/sort/group panel and the save capture bar, plus the
  * device-local settings store contract (defaults, round-trip, corruption

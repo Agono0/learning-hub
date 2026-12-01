@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1146.
  * Integration tests for the finish-day flow (S3-29).
  *
  * - SSR-safe render of /tasks/finish-day (pending queries → skeleton, no

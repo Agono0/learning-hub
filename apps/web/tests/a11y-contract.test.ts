@@ -1,3 +1,4 @@
+// Spec 25 test contract: PLAT-1036.
 import { readFileSync, existsSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'

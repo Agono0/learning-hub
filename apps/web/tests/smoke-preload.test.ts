@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1222.
  * Argument-shape and deny tests for the smoke preload. Uses fake net/dns/fs objects only:
  * no sockets, no DNS, nothing can leave the machine.
  */

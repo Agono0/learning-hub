@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1101.
  * @file apps/web/tests/cer-studio-integration.test.ts
  * @description Integration tests for Claim-Evidence-Reasoning (CER) & Epistemic Argumentation Studio.
  */

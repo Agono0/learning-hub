@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1190.
  * The worker↔main outbound network bridge (AI provider traffic under Tauri):
  * a bridged fetch must behave like fetch — streamed bodies, HTTP errors as
  * responses, transport errors as rejections, AbortSignal honored.

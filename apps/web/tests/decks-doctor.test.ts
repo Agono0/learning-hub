@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1051.
  * Deck Doctor handler integration test (F-12)
  *
  * Verifies GET diagnosis over seeded decks, POST applying mechanical actions

@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1183.
  * Unit tests for the update check scheduler (O1-25).
  *
  * Covers the scheduling policy and the client service around it:

@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1077.
  * @file apps/web/tests/anchored-studio-integration.test.ts
  * @description Integration tests for Anchored Instruction & Situated Problem-Solving Studio.
  */

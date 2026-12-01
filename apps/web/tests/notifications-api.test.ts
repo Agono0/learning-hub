@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1188.
  * /api/notifications/prefs + /api/notifications/log against an isolated temp
  * database: the policy round-trips through the pure parser, the ledger is
  * append-only, and the daily-cap counter respects the caller's tz offset.

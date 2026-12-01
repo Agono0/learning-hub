@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1147.
  * Integration tests for ImpactStars (S3-96): the fill matrix across the
  * 1–4 scale and unrated, and the SSR render (a11y name carries the rating;
  * filled stars use the accent token).

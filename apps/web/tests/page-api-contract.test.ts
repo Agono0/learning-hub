@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1193.
  * Page-to-API contract for /api/ai/transport, the endpoint the TransportPanel calls on mount.
  * Real handlers against a temp SQLite file seeded with synthetic data only.
  */

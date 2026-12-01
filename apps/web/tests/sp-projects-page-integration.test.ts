@@ -1,4 +1,5 @@
 /**
+ * Spec 25 test contract: PLAT-1151.
  * Integration tests for the Projects pages (S3-22).
  *
  * - SSR-safe render of the list (pending queries → skeleton, no clock or
