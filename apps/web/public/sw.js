@@ -9,10 +9,47 @@
  * - Same-origin API GETs: network-first with cache fallback (read-only offline).
  * - Non-GET API calls: never cached; failures surface to the UI as usual.
  */
-const VERSION = 'lh-sw-v1'
+const VERSION = 'lh-sw-v2'
 const STATIC_CACHE = `${VERSION}-static`
 const PAGE_CACHE = `${VERSION}-pages`
+const API_CACHE = `${VERSION}-api`
 const OFFLINE_URL = '/offline.html'
+// Entry caps (spec 17.65 SWK-001 rule 3): oldest entries leave first.
+const PAGE_CACHE_MAX = 50
+const API_CACHE_MAX = 100
+// An API GET with one of these query parameters is a search or a typed query; each keystroke would
+// add an entry, so it is never cached (rule 4).
+const UNCACHED_QUERY_PARAMS = ['q', 'search']
+
+/** True when the request URL carries a query parameter that must not be cached. */
+function hasUncachedQuery(url) {
+  return UNCACHED_QUERY_PARAMS.some((name) => url.searchParams.has(name))
+}
+
+/** Writes a response and trims the cache to `max` entries, removing the oldest first. */
+async function putTrimmed(cacheName, req, res, max) {
+  const cache = await caches.open(cacheName)
+  await cache.put(req, res)
+  const keys = await cache.keys()
+  for (let i = 0; i < keys.length - max; i += 1) await cache.delete(keys[i])
+}
+
+/** Deletes every cache this worker owns (Clear offline data, sign out). */
+async function clearOwnedCaches() {
+  const keys = await caches.keys()
+  await Promise.all(keys.filter((k) => k.startsWith('lh-sw-')).map((k) => caches.delete(k)))
+}
+
+self.addEventListener('message', (event) => {
+  const type = event.data && event.data.type
+  if (type === 'lh-clear-caches') {
+    event.waitUntil(
+      clearOwnedCaches().then(() => {
+        if (event.ports && event.ports[0]) event.ports[0].postMessage({ ok: true })
+      }),
+    )
+  }
+})
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -64,8 +101,7 @@ self.addEventListener('fetch', (event) => {
       (async () => {
         try {
           const res = await fetch(req)
-          const cache = await caches.open(PAGE_CACHE)
-          cache.put(req, res.clone())
+          if (res.ok) await putTrimmed(PAGE_CACHE, req, res.clone(), PAGE_CACHE_MAX)
           return res
         } catch {
           const cache = await caches.open(PAGE_CACHE)
@@ -82,17 +118,15 @@ self.addEventListener('fetch', (event) => {
 
   // Same-origin API GETs — network first, cached copy when offline.
   if (url.pathname.startsWith('/api/')) {
+    if (hasUncachedQuery(url)) return
     event.respondWith(
       (async () => {
         try {
           const res = await fetch(req)
-          if (res.ok) {
-            const cache = await caches.open(`${VERSION}-api`)
-            cache.put(req, res.clone())
-          }
+          if (res.ok) await putTrimmed(API_CACHE, req, res.clone(), API_CACHE_MAX)
           return res
         } catch {
-          const cache = await caches.open(`${VERSION}-api`)
+          const cache = await caches.open(API_CACHE)
           const hit = await cache.match(req)
           return (
             hit ||
