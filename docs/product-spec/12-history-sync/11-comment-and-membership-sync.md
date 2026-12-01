@@ -31,7 +31,7 @@ Comments and membership are the two kinds of shared state that cannot be merged 
   - [ ] A tombstone appears on both devices with no text.
 - **Test plan:** two-device sync tests with offline comment creation; a payload assertion; an anchor-ordering test.
 - **Sources:** none external. The 24 hour hold is a proposal.
-- **Baseline:** [~] Sync exists as whole-snapshot merge. [ ] No comment rows, no per-entity comment sync, no orphan handling.
+- **Baseline:** [~] Sync exists as whole-snapshot merge, and comment rows now exist in the database (`commentThreads`, `commentComments`, `commentMentions` in `packages/db/src/schema.ts`). `packages/db/src/sync.ts` names neither comments nor anchors, so there is no per-entity comment sync and no orphan handling.
 - **Arabic and RTL:** Comment text follows `dir="auto"` per comment; the orphaned notice is localized and the greyed pending state carries a text reason, not colour alone.
 
 ### HIS-171 Membership syncs as events, not as a set
@@ -121,7 +121,7 @@ Comments and membership are the two kinds of shared state that cannot be merged 
   - [ ] A deleted block orphans the thread without deleting it.
 - **Test plan:** deterministic replay tests for move, split and merge; an orphan test.
 - **Sources:** none external.
-- **Baseline:** [ ] No anchors and no anchor sync exist.
+- **Baseline:** [~] Anchors exist and are not synced. `packages/core/src/comments/anchor.ts` and `anchor-remap.ts` define and remap them, and `repair.ts` repairs the ones that lost their target; nothing in `packages/db/src/sync.ts` carries an anchor, so anchor sync does not exist.
 - **Arabic and RTL:** Ranges are stored on the logical string, so combining marks and bidi controls do not shift them; the "text changed" marker is localized.
 
 ### HIS-174 Conflict rules for shared state
