@@ -15,6 +15,8 @@ import {
 } from '@learning-hub/core/forms'
 import { apiSend } from '@/lib/transport'
 import { formatBytes } from '@/lib/form-fill'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { platformMarkState } from '@learning-hub/core/forms'
 import { Button, Callout, SelectField, TextField, Toggle } from '@/ui'
 
 const MB = 1024 * 1024
@@ -30,11 +32,20 @@ export function FormSettingsPanel({
   formId,
   settings,
   saved,
+  locale = 'en',
 }: {
   formId: string
   settings: Record<string, unknown>
   saved: () => void
+  /** The reader's locale for the catalog copy; English until the workspace is. */
+  locale?: string
 }) {
+  const tr = createTranslator(locale)
+  // PMK-001: the mark's state, decided by the same function the public page
+  // reads. No stored plan exists yet, so the resolver answers for the free
+  // plan, which is also the default for an unknown plan (ENT-002 rule 8).
+  const hideMark = settings.hidePlatformMark === true
+  const mark = platformMarkState({ planId: 'free', hideMark })
   const notify = readNotifySettings(settings)
   const uploads = settings.uploads as Uploads | null | undefined
   const [mode, setMode] = useState<'off' | 'digest' | 'immediate'>(
@@ -115,6 +126,20 @@ export function FormSettingsPanel({
         <p className="text-sm">
           Delivery follows your Notification Center settings (channel: Form responses): quiet hours,
           do not disturb and the daily cap all apply.
+        </p>
+      </fieldset>
+
+      {/* PMK-001 rule 2: the mark's state, said plainly on every plan. On free
+          there is no disabled toggle to tease, only the sentence and the door;
+          on a paid plan the same line says the switch exists. */}
+      <fieldset className="panel space-y-3">
+        <legend className="font-semibold">{tr.t('l7.forms.mark.title')}</legend>
+        <p className="text-sm" dir="auto">
+          {mark.canHide
+            ? hideMark
+              ? tr.t('l7.forms.mark.paid.off')
+              : tr.t('l7.forms.mark.paid.on')
+            : tr.t('l7.forms.mark.free')}
         </p>
       </fieldset>
 

@@ -68,7 +68,14 @@ export interface ResolveInput {
 }
 
 /** Hosted features a plan can gate. Local features are never listed (PLN-001). */
-export const HOSTED_FEATURES = ['hosted_ai', 'hosted_publish', 'hosted_sync'] as const
+export const HOSTED_FEATURES = [
+  'hosted_ai',
+  'hosted_publish',
+  'hosted_sync',
+  // PMK-001 (spec 14.115): a paid plan may remove the platform's credit line
+  // from its published forms and sites.
+  'remove_platform_mark',
+] as const
 
 function baseSet(plan: PlanId): EntitlementSet {
   const limits: Record<string, number> = {}
