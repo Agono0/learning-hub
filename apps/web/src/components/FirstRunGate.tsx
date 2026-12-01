@@ -17,6 +17,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { AUTH_REQUIRED_EVENT, HubApiError, apiGet, apiSend, usesHubWorker } from '@/lib/transport'
+import { FocusTrap } from '@/ui/FocusTrap'
 
 interface SetupStatus {
   ownerInitialized: boolean
@@ -65,39 +66,41 @@ export function FirstRunScreen({
       aria-labelledby="l5-first-run-title"
       className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--background,#faf9f5)] p-6"
     >
-      <div className="w-full max-w-md space-y-5">
-        <h1 id="l5-first-run-title" className="text-2xl font-semibold">
-          {t('l5auth.firstRun.title')}
-        </h1>
-        <p className="text-sm opacity-80">{t('l5auth.firstRun.body')}</p>
-        {status.hasExistingData ? (
-          <label className="flex items-start gap-3 rounded border p-3">
-            <input
-              type="checkbox"
-              className="mt-1"
-              checked={keep}
-              onChange={(e) => setKeep(e.target.checked)}
-            />
-            <span className="space-y-1">
-              <span className="block text-sm font-medium">{t('l5auth.firstRun.keep')}</span>
-              <span className="block text-xs opacity-70">{t('l5auth.firstRun.keepHelp')}</span>
-            </span>
-          </label>
-        ) : null}
-        {error ? (
-          <p role="alert" className="text-sm text-rose-600">
-            {error}
-          </p>
-        ) : null}
-        <button
-          type="button"
-          onClick={start}
-          disabled={busy}
-          className="w-full rounded border px-4 py-2 font-medium"
-        >
-          {busy ? t('l5auth.firstRun.starting') : t('l5auth.firstRun.start')}
-        </button>
-      </div>
+      <FocusTrap className="contents">
+        <div className="w-full max-w-md space-y-5">
+          <h1 id="l5-first-run-title" className="text-2xl font-semibold">
+            {t('l5auth.firstRun.title')}
+          </h1>
+          <p className="text-sm opacity-80">{t('l5auth.firstRun.body')}</p>
+          {status.hasExistingData ? (
+            <label className="flex items-start gap-3 rounded border p-3">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={keep}
+                onChange={(e) => setKeep(e.target.checked)}
+              />
+              <span className="space-y-1">
+                <span className="block text-sm font-medium">{t('l5auth.firstRun.keep')}</span>
+                <span className="block text-xs opacity-70">{t('l5auth.firstRun.keepHelp')}</span>
+              </span>
+            </label>
+          ) : null}
+          {error ? (
+            <p role="alert" className="text-sm text-rose-600">
+              {error}
+            </p>
+          ) : null}
+          <button
+            type="button"
+            onClick={start}
+            disabled={busy}
+            className="w-full rounded border px-4 py-2 font-medium"
+          >
+            {busy ? t('l5auth.firstRun.starting') : t('l5auth.firstRun.start')}
+          </button>
+        </div>
+      </FocusTrap>
     </div>
   )
 }
