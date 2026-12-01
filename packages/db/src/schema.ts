@@ -6278,6 +6278,56 @@ export const courseAnnouncements = table(
 )
 export type CourseAnnouncementRow = typeof courseAnnouncements.$inferSelect
 
+/** What "complete" means for a course, versioned so an older audit can be marked out of date (212). */
+export const courseCompletionRules = table('course_completion_rules', {
+  courseId: integer('course_id')
+    .primaryKey()
+    .references(() => courses.id, { onDelete: 'cascade' }),
+  version: integer('version').notNull(),
+  minLessonCompletion: real('min_lesson_completion').notNull(),
+  requireFinalExam: integer('require_final_exam', { mode: 'boolean' }).notNull(),
+  examPassScore: real('exam_pass_score').notNull(),
+  requireProjects: integer('require_projects', { mode: 'boolean' }).notNull(),
+  updatedAt: integer('updated_at').notNull(),
+  updatedBy: text('updated_by').notNull(),
+})
+
+/** One audit run (LMS-130). The row is the record; nothing edits it afterwards. */
+export const completionAudits = table(
+  'completion_audits',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    ruleVersion: integer('rule_version'),
+    contentVersion: integer('content_version').notNull(),
+    ranAt: integer('ran_at').notNull(),
+    ranBy: text('ran_by').notNull(),
+    fingerprint: text('fingerprint').notNull(),
+    resultJson: text('result_json').notNull(),
+  },
+  (t) => [index('completion_audits_course_idx').on(t.courseId, t.ranAt)],
+)
+
+/** Append-only record of audit and rule actions (LMS-136). No route updates or deletes a row. */
+export const certificateAuditLog = table(
+  'certificate_audit_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    at: integer('at').notNull(),
+    actorId: text('actor_id').notNull(),
+    actorRole: text('actor_role').notNull(),
+    action: text('action').notNull(),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    ruleVersion: integer('rule_version'),
+    summaryJson: text('summary_json').notNull(),
+  },
+  (t) => [index('certificate_audit_log_course_idx').on(t.courseId, t.at)],
+)
+
 /** A reopen after a grade, recorded so resubmitting is never silent (LMS-093 rule 6). */
 export const submissionReopens = table(
   'submission_reopens',
