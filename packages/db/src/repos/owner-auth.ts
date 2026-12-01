@@ -9,7 +9,7 @@
  * adoption only happens when the issuer named the id.
  */
 import { randomUUID } from 'node:crypto'
-import { and, eq, gt, isNull } from 'drizzle-orm'
+import { and, eq, gt, isNull, lt } from 'drizzle-orm'
 import {
   SESSION_ABSOLUTE_DAYS,
   decidePairing,
@@ -281,9 +281,17 @@ export function principalLookup(opts: Opts = {}): PrincipalLookup {
       return row ? (row as unknown as AuthSession) : null
     },
     touchSession(id, nowIso) {
+      // At most one write a minute per session, so a burst of reads does not write on every call.
+      const cutoff = new Date(Date.parse(nowIso) - 60_000).toISOString()
       db.update(userSessions)
         .set({ lastSeenAt: nowIso })
-        .where(and(eq(userSessions.id, id), isNull(userSessions.revokedAt)))
+        .where(
+          and(
+            eq(userSessions.id, id),
+            isNull(userSessions.revokedAt),
+            lt(userSessions.lastSeenAt, cutoff),
+          ),
+        )
         .run()
     },
     authenticateKey(presented, route, nowMs) {
