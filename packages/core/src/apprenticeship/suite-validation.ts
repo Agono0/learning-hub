@@ -14,7 +14,8 @@ import {
   CALIBRATED_ANALOGICAL_SUITES,
   type AnalogicalTransferSuite,
 } from '../analogy/structure-mapping-engine'
-import { CALIBRATED_APPRENTICESHIP_SUITES, type CognitiveApprenticeshipSuite } from './content'
+import type { CognitiveApprenticeshipSuite } from './cognitive-apprenticeship-engine'
+import { CALIBRATED_APPRENTICESHIP_SUITES } from './content'
 
 export type SuiteIssueCode =
   | 'dangling_trace_step'
