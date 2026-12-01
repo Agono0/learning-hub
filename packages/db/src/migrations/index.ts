@@ -165,6 +165,9 @@ import { savedSearchesMigration } from './229-saved-searches'
 import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
 import { trustedPeersMigration } from './219-trusted-peers'
+import { tutorAttendanceMigration } from './343-tutor-attendance'
+import { tutorRequestCountersMigration } from './344-tutor-request-counters'
+import { tutorWeeklyCapsMigration } from './345-tutor-weekly-caps'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -364,6 +367,9 @@ export const MIGRATIONS: readonly Migration[] = [
   journalReflectionsMigration,
   journalAiConsentMigration,
   quoteSourceRotationMigration,
+  tutorAttendanceMigration,
+  tutorRequestCountersMigration,
+  tutorWeeklyCapsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
