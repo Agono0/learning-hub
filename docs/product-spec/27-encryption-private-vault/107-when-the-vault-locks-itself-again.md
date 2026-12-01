@@ -85,7 +85,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [ ] The other apps limit is stated.
 - **Test plan:** a command test, a draft test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` PARTIAL. Added in #983: `lockOnDemand` in `packages/core/src/private-vault/relock.ts` (the key is cleared before the command returns, a ciphertext draft is saved, no widget lock). Missing: the app-side shortcut and shake triggers.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1055 A long task keeps the vault open
@@ -113,7 +113,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [ ] The resume limit is stated.
 - **Test plan:** a step test, a pause test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` PARTIAL. `TASK_STEP_LIMIT_MS` and `tasksOverLimit` already existed in `packages/core/src/private-vault/relock.ts`; `taskPause` was added in #983. Missing: the screen that names the paused task.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1056 Locking on a signal from the device
@@ -141,7 +141,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [ ] The platform limit is stated.
 - **Test plan:** a sleep test, a switch test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` DONE in `packages/core/src/private-vault/relock.ts`: `IMMEDIATE_LOCK_EVENTS`, `lockForEvent`, `DEVICE_LOCK_EVENTS` and `missedEventBackstop`. Missing: the settings list that renders the handled events.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1057 Showing the time left
@@ -169,7 +169,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [ ] The hint limit is stated.
 - **Test plan:** a mark test, a reader test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` PARTIAL. `timeLeftRounded` already existed in `packages/core/src/private-vault/relock.ts`; `openMark` was added in #983. Missing: the visible mark in the app chrome and its screen reader label in the UI.
 - **Arabic and RTL:** The mark label is Arabic.
 
 ### ENC-1058 A workspace that sets the shortest idle time
@@ -197,7 +197,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [ ] The state limit is stated.
 - **Test plan:** a cap test, a start test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` PARTIAL. Added in #983: `workspaceIdleCap` in `packages/core/src/private-vault/relock.ts` (the lower of the member choice and the workspace maximum, inside the product range). Missing: the owner setting and the member view that shows the maximum.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1059 What this cannot promise
@@ -227,5 +227,5 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` DONE in `packages/core/src/private-vault/relock.ts`: `RELOCK_LIMITS` and `relockLimits`. The screen that renders the list is not built.
 - **Arabic and RTL:** The limits text is Arabic.
