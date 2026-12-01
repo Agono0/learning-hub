@@ -248,6 +248,10 @@ export * from './vacations'
 export * from './completion-audits'
 export * as platformIntakeRepo from './platform-intake'
 export * from './link-analytics'
+
+// ==== lane 11b / spec 10.54: subscribable calendar feed addresses (append-only region) ==========
+export * from './calendar-feed-tokens'
+// ==== end lane 11b / spec 10.54 additions ======================================================
 export * from './learner-record'
 export * as importUndoRepo from './import-undo'
 export * from './course-imports'
