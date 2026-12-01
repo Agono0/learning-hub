@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { textToRuns } from '../src/blocks/text'
-import { diffVersions, type StoredBlock } from '../src/history/index'
+import { MAX_REIDENTIFIED_MOVES, diffVersions, type StoredBlock } from '../src/history/index'
 
 function block(
   id: string,
@@ -78,5 +78,38 @@ describe('diffVersions (by block id)', () => {
       0, 0, 0, 0,
     ])
     expect(same.unchanged).toBe(4)
+  })
+})
+
+describe('re-identified moves (HIS-025 rule 2)', () => {
+  it('reports a removed and an added block of identical content as one move', () => {
+    const older = [block('old-id', 'the same paragraph', '1'), block('keep', 'other', '2')]
+    const newer = [block('new-id', 'the same paragraph', '1'), block('keep', 'other', '2')]
+    const d = diffVersions(older, newer)
+    expect(d.added).toEqual([])
+    expect(d.removed).toEqual([])
+    expect(d.moved.map((e) => [e.reidentifiedFrom, e.id, e.after])).toEqual([
+      ['old-id', 'new-id', 'the same paragraph'],
+    ])
+  })
+
+  it('keeps them as removals and additions once the pairs go past the limit', () => {
+    const many = (prefix: string) =>
+      Array.from({ length: MAX_REIDENTIFIED_MOVES + 1 }, (_, i) =>
+        block(`${prefix}-${i}`, `paragraph ${i}`, String(i)),
+      )
+    const d = diffVersions(many('old'), many('new'))
+    expect(d.moved).toEqual([])
+    expect(d.removed).toHaveLength(MAX_REIDENTIFIED_MOVES + 1)
+    expect(d.added).toHaveLength(MAX_REIDENTIFIED_MOVES + 1)
+  })
+
+  it('does not pair blocks whose text differs', () => {
+    const older = [block('a', 'first wording', '1')]
+    const newer = [block('b', 'second wording', '1')]
+    const d = diffVersions(older, newer)
+    expect(d.moved).toEqual([])
+    expect(d.removed.map((e) => e.id)).toEqual(['a'])
+    expect(d.added.map((e) => e.id)).toEqual(['b'])
   })
 })
