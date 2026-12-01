@@ -40,8 +40,12 @@ export const PROPERTY_TYPES = [
   'rollup',
   'unique_id',
   'auto_number',
+  'button',
 ] as const
 export type PropertyType = (typeof PROPERTY_TYPES)[number]
+/** What a button property does when a reader presses it (DBS-190 rule 1). */
+export const BUTTON_ACTIONS = ['open_url', 'run_automation', 'create_row'] as const
+export type ButtonAction = (typeof BUTTON_ACTIONS)[number]
 export interface SelectOption {
   id: string
   label: string
@@ -112,6 +116,18 @@ export interface PropertyConfig {
   prefix?: string
   /** Zero-padding width of an id property, 3 to 8 (DBS-191 rule 1). */
   digits?: number
+  /** Button label (DBS-190 rule 1). Falls back to the property name when empty. */
+  label?: string
+  /** What pressing the button does (DBS-190 rule 1). */
+  action?: ButtonAction
+  /** `open_url` target; `{Name}` and `{Type:Name}` tokens interpolate from the row (rule 2). */
+  urlTemplate?: string
+  /** `run_automation` target (DBS-073 owns automations). */
+  automationId?: string
+  /** `create_row` target template (DBS-073 owns templates). */
+  templateId?: string
+  /** Confirmation text that gates the action when set (DBS-190 rule 3). */
+  confirm?: string
 }
 export interface DatabaseProperty {
   id: string

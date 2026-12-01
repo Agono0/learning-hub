@@ -14,6 +14,7 @@ export * from './sort'
 export * from './aggregates'
 export * from './relation'
 export * from './rollup'
+export * from './button'
 export * from './query'
 export * from './views'
 

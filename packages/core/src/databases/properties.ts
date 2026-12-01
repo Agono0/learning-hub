@@ -9,7 +9,7 @@ import {
 } from './autonumber'
 import { supportsUnique } from './uniqueness'
 import { validateRelationConfig, validateRelationValue } from './relation'
-import { ROLLUP_AGGREGATIONS } from './types'
+import { BUTTON_ACTIONS, ROLLUP_AGGREGATIONS } from './types'
 import {
   DATABASE_LIMITS,
   DatabaseError,
@@ -181,6 +181,16 @@ const specs: PropertySpec[] = [
       validateAutoNumberConfig(config)
     },
   })),
+  {
+    type: 'button',
+    // A button holds no value: it runs an action, so it is never a cell anyone writes (DBS-190).
+    computed: true,
+    readOnly: true,
+    operators: [],
+    validate() {
+      invalid('A button holds no value')
+    },
+  },
   ...(['created_time', 'edited_time'] as const).map((type) => ({
     type,
     computed: true,
@@ -221,7 +231,9 @@ export function validatePropertyConfig(type: PropertyType, config: PropertyConfi
               ? ['relationId', 'targetPropertyId', 'aggregation']
               : isIdProperty(type)
                 ? [...common, ...uniqueKey, 'prefix', 'digits']
-                : [...common, ...uniqueKey]
+                : type === 'button'
+                  ? ['label', 'action', 'urlTemplate', 'automationId', 'templateId', 'confirm']
+                  : [...common, ...uniqueKey]
   if (Object.keys(config).some((k) => !allowed.includes(k)))
     invalid('Config is not valid for this property type')
   if (type === 'select' || type === 'multi_select') {
@@ -270,6 +282,35 @@ export function validatePropertyConfig(type: PropertyType, config: PropertyConfi
       invalid('Currency must be a three-letter ISO code')
     if (config.format === 'currency' && !config.currency) invalid('Currency format requires a code')
   }
+  if (type === 'button') validateButtonConfig(config)
+}
+
+/** A button's config is its action (DBS-190 rule 1): every action needs its own target. */
+function validateButtonConfig(config: PropertyConfig): void {
+  if (typeof config.label !== 'string' || !config.label.trim() || config.label.length > 100)
+    invalid('A button needs a label of at most 100 characters')
+  if (config.action === undefined || !BUTTON_ACTIONS.includes(config.action))
+    invalid('A button needs a known action')
+  if (config.action === 'open_url') {
+    if (typeof config.urlTemplate !== 'string' || !config.urlTemplate.trim())
+      invalid('An open-url button needs a URL template')
+    if (config.urlTemplate.length > 2000) invalid('URL template is too long')
+  }
+  if (
+    config.action === 'run_automation' &&
+    (typeof config.automationId !== 'string' || !config.automationId)
+  )
+    invalid('A run-automation button needs an automation')
+  if (
+    config.action === 'create_row' &&
+    (typeof config.templateId !== 'string' || !config.templateId)
+  )
+    invalid('A create-row button needs a template')
+  if (
+    config.confirm !== undefined &&
+    (typeof config.confirm !== 'string' || config.confirm.length > 300)
+  )
+    invalid('Confirm text must be at most 300 characters')
 }
 export function validateCell(
   property: DatabaseProperty,
