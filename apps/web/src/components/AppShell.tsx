@@ -214,7 +214,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
   }
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 print:hidden flex-col border-r border-neutral-200 bg-white/80 backdrop-blur lg:flex dark:border-(--hub-border) dark:bg-(--hub-sunken)/90">
+    <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 print:hidden flex-col border-r border-neutral-200 bg-white backdrop-blur lg:flex dark:border-(--hub-border) dark:bg-(--hub-sunken)">
       <div className="flex items-center justify-between px-4 pt-4 pb-2">
         <Brand />
         <span className="flex items-center gap-1">
@@ -403,7 +403,7 @@ function Rail({ pathname }: { pathname: string | null }) {
   }
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-20 hidden w-16 print:hidden flex-col items-center border-r border-neutral-200 bg-white/80 pt-[max(1rem,env(safe-area-inset-top))] backdrop-blur md:flex lg:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/90">
+    <aside className="fixed inset-y-0 left-0 z-20 hidden w-16 print:hidden flex-col items-center border-r border-neutral-200 bg-white pt-[max(1rem,env(safe-area-inset-top))] backdrop-blur md:flex lg:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)">
       <Brand compact />
       <div className="mt-2 flex flex-col items-center gap-1">
         <IconButton

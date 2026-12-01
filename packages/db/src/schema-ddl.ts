@@ -19,8 +19,8 @@
  * - inline .references() surface through getTableConfig().foreignKeys with
  *   their onDelete/onUpdate actions
  */
-import { getTableName, is, Table } from 'drizzle-orm'
-import { getTableConfig } from 'drizzle-orm/sqlite-core'
+import { getTableName, is, SQL, Table } from 'drizzle-orm'
+import { getTableConfig, SQLiteSyncDialect } from 'drizzle-orm/sqlite-core'
 import * as schemaModule from './schema'
 
 /** Anything with exec() — the RawSqliteHandle surface both drivers have. */
@@ -128,14 +128,30 @@ function createTableSql(table: Table): string {
   return `CREATE TABLE IF NOT EXISTS ${q(cfg.name)} (\n  ${body}\n)`
 }
 
-/** One CREATE INDEX per drizzle index definition (unique flag preserved). */
-function createIndexSql(table: Table): string[] {
+const dialect = new SQLiteSyncDialect()
+
+/**
+ * A partial index's WHERE, rendered from the drizzle index config. Without this the
+ * statement comes out as a FULL index and the migration's partial CREATE no-ops
+ * (the saved-searches name-key bug). Parameterized predicates are refused loudly:
+ * exec() takes plain SQL, so silently dropping them would recreate the same bug.
+ */
+function indexWhereSql(where: SQL | undefined): string {
+  if (!where) return ''
+  const rendered = dialect.sqlToQuery(where)
+  if (rendered.params.length > 0)
+    throw new Error(`createIndexSql: parameterized index WHERE is unsupported: ${rendered.sql}`)
+  return ` WHERE ${rendered.sql}`
+}
+
+/** One CREATE INDEX per drizzle index definition (unique flag and WHERE preserved). */
+export function createIndexSql(table: Table): string[] {
   const cfg = tableConfig(table)
   return cfg.indexes.map((ix) => {
     const name = ix.config.name ?? `${cfg.name}_idx`
     const cols = ix.config.columns.map((c) => q(c.name)).join(', ')
     const unique = ix.config.unique ? 'UNIQUE ' : ''
-    return `CREATE ${unique}INDEX IF NOT EXISTS ${q(name)} ON ${q(cfg.name)} (${cols})`
+    return `CREATE ${unique}INDEX IF NOT EXISTS ${q(name)} ON ${q(cfg.name)} (${cols})${indexWhereSql(ix.config.where)}`
   })
 }
 

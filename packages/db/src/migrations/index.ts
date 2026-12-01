@@ -107,6 +107,9 @@ import { synthesisDismissalsMigration } from './162-synthesis-dismissals'
 import { indexVersionMigration } from './163-index-version'
 import { indexQuarantineMigration } from './164-index-quarantine'
 import { studyDaysMigration } from './186-study-days'
+import { examProfilesMigration } from './199-exam-profiles'
+import { examDatesMigration } from './200-exam-dates'
+import { academicCalendarsMigration } from './201-academic-calendars'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -242,6 +245,9 @@ export const MIGRATIONS: readonly Migration[] = [
   indexVersionMigration,
   indexQuarantineMigration,
   studyDaysMigration,
+  examProfilesMigration,
+  examDatesMigration,
+  academicCalendarsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
