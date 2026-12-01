@@ -552,10 +552,17 @@ export class InformationGapSession {
     const clue = this.mystery.clues.find((c) => c.id === clueId)
     if (!clue) throw new Error(`Clue ${clueId} not found in mystery ${this.mystery.id}`)
 
-    this.revealedClueIds.add(clueId)
+    // Revealing the same clue twice must not narrow the gap twice. The session keeps a set, so a
+    // repeat is a no-op that reports the state the first reveal left behind (RSN-183).
+    if (!this.revealedClueIds.has(clueId)) {
+      this.revealedClueIds.add(clueId)
 
-    // Narrow information gap: advance perceived knowledge
-    this.perceivedKnowledge = Math.min(0.9, this.perceivedKnowledge + clue.gapNarrowingScore * 0.2)
+      // Narrow information gap: advance perceived knowledge
+      this.perceivedKnowledge = Math.min(
+        0.9,
+        this.perceivedKnowledge + clue.gapNarrowingScore * 0.2,
+      )
+    }
 
     const tension = calculateLoewensteinEpistemicTension(
       this.perceivedKnowledge,
