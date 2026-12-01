@@ -169,3 +169,5 @@ export * as examDatesRepo from './exam-dates'
 export * as savedSearchesRepo from './saved-searches'
 export * as pairedDevicesRepo from './paired-devices'
 export * from './link-events'
+
+export * as trustedPeersRepo from './trusted-peers'
