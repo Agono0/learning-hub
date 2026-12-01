@@ -6,7 +6,7 @@
  * names the exposure. The passphrase fields and the typed word are left to right inside a mirrored layout.
  * The panel is controlled: the caller owns the key work and the resumable job (ENC-062) and passes its state in.
  */
-import { useState } from 'react'
+import React, { useState } from 'react'
 import {
   AT_REST_DISABLE_WORD,
   MIN_PASSPHRASE_LENGTH,

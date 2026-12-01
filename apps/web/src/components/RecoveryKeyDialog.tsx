@@ -7,7 +7,7 @@
  * of its own: the caller passes the display string and forgets it once the dialog closes. The key and the
  * file-like parts stay left to right inside a mirrored layout.
  */
-import { useState } from 'react'
+import React, { useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import { Button, Callout, Modal } from '@/ui'
 
