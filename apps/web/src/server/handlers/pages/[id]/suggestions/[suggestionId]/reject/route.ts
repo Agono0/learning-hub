@@ -1,0 +1,47 @@
+/**
+ * POST /api/pages/[id]/suggestions/[suggestionId]/reject?workspaceId= — nothing is applied and the
+ * block keeps its text; the mark goes away (PGS-315).
+ */
+import { decidePageSuggestion, listPageSuggestions } from '@learning-hub/db'
+import { rejectSuggestion } from '@learning-hub/core/comments/suggestions'
+import { withRoute } from '@/lib/api'
+import { LOCAL_ACTOR_ID, conflict, notFound, pageAction, pageScope } from '../../../../_collab'
+
+type Context = { params: Promise<{ id: string; suggestionId: string }> }
+
+export const POST = withRoute(async (req: Request, ctx: Context) => {
+  const { id: pageId, suggestionId } = await ctx.params
+  pageScope(req)
+  return pageAction(() => {
+    const record = listPageSuggestions(pageId).find((row) => row.id === suggestionId)
+    if (!record) notFound('Suggestion')
+    const rejected = rejectSuggestion({
+      suggestion: {
+        id: record.id,
+        pageId: record.pageId,
+        blockId: record.blockId,
+        kind: record.kind,
+        payload: record.payload,
+        createdBy: record.createdBy,
+        createdAt: record.createdAt,
+        updatedAt: record.updatedAt,
+        state: record.state,
+        decidedBy: record.decidedBy,
+        decidedAt: record.decidedAt,
+        baseRevision: record.baseRevision,
+      },
+      actorId: LOCAL_ACTOR_ID,
+      at: Date.now(),
+      pageOwnerId: LOCAL_ACTOR_ID,
+      allowOwnerSelfAccept: true,
+    })
+    if (!rejected.ok) conflict(rejected.key)
+    const saved = decidePageSuggestion({
+      id: suggestionId,
+      actorId: LOCAL_ACTOR_ID,
+      action: 'reject',
+    })
+    if (!saved) conflict('suggestions.decided')
+    return Response.json({ suggestion: saved })
+  })
+})
