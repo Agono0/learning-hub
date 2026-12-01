@@ -9,6 +9,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-ws-audit-api-')), 'audit.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -16,11 +23,6 @@ process.env.LEARNING_HUB_DB = tempDbFile
 const url = (p: string) => `http://localhost${p}`
 /** An ISO time `n` hours before now, so rows sit inside the default retention window. */
 const hoursAgo = (n: number) => new Date(Date.now() - n * 3_600_000).toISOString()
-const post = (body: unknown) => ({
-  method: 'POST',
-  headers: { 'content-type': 'application/json' },
-  body: JSON.stringify(body),
-})
 
 type Handlers = {
   workspaces: typeof import('@/server/handlers/workspaces/route')
@@ -52,23 +54,19 @@ const readJson = async (res: Response) => (await res.json()) as Record<string, u
 let seq = 0
 async function makeWorkspace() {
   seq += 1
-  const res = await H.workspaces.POST(
-    new Request(
-      url('/api/workspaces'),
-      post({
-        action: 'create-tenant',
-        name: `Audit ${seq}`,
-        slug: `audit-api-${seq}-${Math.random().toString(36).slice(2, 6)}`,
-        creatorId: `u-audit-${seq}`,
-        creatorEmail: 'owner@audit.com',
-        creatorLanguage: 'en',
-      }),
-    ),
-  )
+  // Direct repo call: the route pins the creator to the verified owner (and rate-limits them).
+  const created = schema.createWorkspace({
+    name: `Audit ${seq}`,
+    slug: `audit-api-${seq}-${Math.random().toString(36).slice(2, 6)}`,
+    creatorId: `u-audit-${seq}`,
+    creatorEmail: 'owner@audit.com',
+    creatorLanguage: 'en',
+  })
+  const res = Response.json(created, { status: 201 })
   expect(res.status).toBe(201)
   const body = await readJson(res)
   const members = await readJson(
-    await H.members.GET(new Request(url(`/api/admin/members?workspaceId=${body.workspaceId}`))),
+    await H.members.GET(Req(url(`/api/admin/members?workspaceId=${body.workspaceId}`))),
   )
   const owner = (members.members as { id: string; role: string }[]).find((m) => m.role === 'owner')!
   const add = (handle: string, role: string) => {
@@ -101,14 +99,12 @@ async function makeWorkspace() {
   return { workspaceId: body.workspaceId as string, ownerId: owner.id, add, log }
 }
 
-const page = (q: string) => H.audit.GET(new Request(url(`/api/admin/audit?${q}`)))
+const page = (q: string) => H.audit.GET(Req(url(`/api/admin/audit?${q}`)))
 
 describe('GET /api/admin/workspaces', () => {
   it('lists workspaces by name', async () => {
     const { workspaceId } = await makeWorkspace()
-    const body = await readJson(
-      await H.adminWorkspaces.GET(new Request(url('/api/admin/workspaces'))),
-    )
+    const body = await readJson(await H.adminWorkspaces.GET(Req(url('/api/admin/workspaces'))))
     const found = (body.workspaces as { id: string; name: string; slug: string }[]).find(
       (w) => w.id === workspaceId,
     )
@@ -198,7 +194,7 @@ describe('GET /api/admin/audit/export', () => {
     const { workspaceId, add } = await makeWorkspace()
     const ed = add('ed', 'editor')
     const res = await H.auditExport.GET(
-      new Request(url(`/api/admin/audit/export?workspaceId=${workspaceId}&viewerMemberId=${ed}`)),
+      Req(url(`/api/admin/audit/export?workspaceId=${workspaceId}&viewerMemberId=${ed}`)),
     )
     expect(res.status).toBe(400)
     expect((await readJson(res)).error).toMatch(/audit\.read/)
@@ -208,7 +204,7 @@ describe('GET /api/admin/audit/export', () => {
     const { workspaceId, ownerId, log } = await makeWorkspace()
     log('a', 'invite.created', 'i1', hoursAgo(2))
     const res = await H.auditExport.GET(
-      new Request(
+      Req(
         url(
           `/api/admin/audit/export?workspaceId=${workspaceId}&viewerMemberId=${ownerId}&format=csv`,
         ),
@@ -231,7 +227,7 @@ describe('GET /api/admin/audit/export', () => {
     const { workspaceId, ownerId, log } = await makeWorkspace()
     log('a', 'invite.created', 'i1', hoursAgo(2))
     const res = await H.auditExport.GET(
-      new Request(
+      Req(
         url(
           `/api/admin/audit/export?workspaceId=${workspaceId}&viewerMemberId=${ownerId}&format=json`,
         ),

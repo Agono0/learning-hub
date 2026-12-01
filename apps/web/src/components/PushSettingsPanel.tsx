@@ -11,8 +11,11 @@ import { Bell } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { isPushSubscribed, isPushSupported, subscribeToPush } from '@/platform/pwa'
 import { PermissionGate } from '@/ui'
+import { createTranslator } from '@learning-hub/core'
+import { useStoredSetting } from '@/lib/settings-store'
 
 export function PushSettingsPanel() {
+  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
   const vapid = useQuery<{ vapidPublicKey: string | null }>({
     queryKey: ['push-vapid'],
     queryFn: () => apiGet('/api/push'),
@@ -26,9 +29,9 @@ export function PushSettingsPanel() {
   const enable = useMutation({
     mutationFn: async () => {
       const publicKey = vapid.data?.vapidPublicKey
-      if (!publicKey) throw new Error('Push is not configured on this installation yet')
+      if (!publicKey) throw new Error(t('push.error.notConfigured'))
       const sub = await subscribeToPush(publicKey)
-      if (!sub) throw new Error('Permission denied or browser unsupported')
+      if (!sub) throw new Error(t('push.error.denied'))
       const parsed = JSON.parse(sub) as { endpoint: string; keys: Record<string, string> }
       return apiSend('/api/push', 'POST', parsed)
     },
@@ -48,14 +51,14 @@ export function PushSettingsPanel() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="label flex items-center gap-1.5">
-            <Bell className="h-3.5 w-3.5" /> Push reminders
+            <Bell className="h-3.5 w-3.5" /> {t('push.title')}
           </div>
           <p className="mt-0.5 text-xs text-tertiary">
             {supported
               ? configured
-                ? 'Receive review reminders even when the app is closed.'
-                : 'This installation has no VAPID keys yet — set VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY on the headless server to enable delivery.'
-              : 'This browser does not support web-push.'}
+                ? t('push.supportedConfigured')
+                : t('push.notConfigured')
+              : t('push.unsupported')}
           </p>
         </div>
         {supported && configured && (
@@ -65,15 +68,16 @@ export function PushSettingsPanel() {
             disabled={enable.isPending || subscribed === true}
             onClick={() => enable.mutate()}
           >
-            {subscribed ? 'Push enabled ✓' : enable.isPending ? 'Enabling…' : 'Enable push'}
+            {subscribed
+              ? `${t('push.enabled')} ✓`
+              : enable.isPending
+                ? t('push.enabling')
+                : t('push.enable')}
           </button>
         )}
       </div>
       {supported && configured && (
-        <PermissionGate
-          permission="notifications"
-          reason="push rides on the browser notification permission"
-        />
+        <PermissionGate permission="notifications" reason={t('push.reason')} />
       )}
       {enable.isError && (
         <p className="text-xs text-danger-text">{(enable.error as Error).message}</p>

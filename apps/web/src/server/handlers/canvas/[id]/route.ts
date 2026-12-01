@@ -2,7 +2,7 @@
  * /api/canvas/[id] — read / save items+edges / delete.
  */
 import { z } from 'zod'
-import { deleteCanvas, getCanvas, updateCanvas } from '@learning-hub/db'
+import { deleteCanvas, getCanvas, logDeletion, updateCanvas } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
 /** One draggable board element, as produced by the canvas page. */
@@ -53,6 +53,17 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
 
 export const DELETE = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const { id } = await ctx.params
-  deleteCanvas(parseId(id))
+  const canvasId = parseId(id)
+  // HIS-073: canvas deletes are hard deletes with no trash entry, so the row is permanent.
+  const existing = getCanvas(canvasId)
+  deleteCanvas(canvasId)
+  if (existing) {
+    logDeletion({
+      itemType: 'canvas',
+      itemId: id,
+      title: existing.title ?? 'Untitled canvas',
+      permanent: true,
+    })
+  }
   return Response.json({ ok: true })
 })

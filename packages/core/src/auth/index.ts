@@ -6,3 +6,5 @@
 export * from './region-challenge'
 export * from './session'
 export * from './step-up'
+export * from './principal'
+export * from './pairing'
