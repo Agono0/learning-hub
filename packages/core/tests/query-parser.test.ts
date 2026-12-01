@@ -202,6 +202,7 @@ describe('differential: QRY-002 parity', () => {
       ctx.skip(
         'SKIPPED: packages/core/src/capture/filter-syntax.ts is absent (arrives with PR #424), so QRY-002 parity is not verified in this run',
       )
+      return
     }
     for (const query of CORPUS) {
       const mine = toParsedQuery(parseOperatorQuery(query))
