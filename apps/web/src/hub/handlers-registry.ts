@@ -1,3 +1,4 @@
+import * as devicesPairing from '../server/handlers/devices/pairing/route'
 import * as databaseChartRoute from '../server/handlers/databases/[id]/chart/route'
 import * as l5WorkspaceTokensRoute from '../server/handlers/workspace/tokens/route'
 import * as l5WorkspaceRegionRoute from '../server/handlers/workspace/region/route'
@@ -1127,3 +1128,5 @@ add('curriculum/pace', curriculumPace)
 // L6: per study day focus and review totals in the learner zone (spec 19.4).
 import * as studyDays from '../server/handlers/study-days/route'
 add('study-days', studyDays)
+
+add('devices/pairing', devicesPairing)

@@ -5280,3 +5280,24 @@ export const studyDays = table(
   (t) => [uniqueIndex('study_days_day_uq').on(t.day)],
 )
 export type StudyDayRow = typeof studyDays.$inferSelect
+
+/**
+ * Paired devices (migration 241, spec 26). One row per peer install this device paired with. Device-local:
+ * on the sync skip list. A paired device is a sync peer, never an owner.
+ */
+export const pairedDevices = table(
+  'paired_devices',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    deviceId: text('device_id').notNull(),
+    name: text('name').notNull(),
+    platform: text('platform').notNull(),
+    appVersion: text('app_version').notNull(),
+    fingerprint: text('fingerprint').notNull(),
+    pairedAt: text('paired_at').notNull(),
+    lastSeenAt: text('last_seen_at'),
+    revokedAt: text('revoked_at'),
+  },
+  (t) => [uniqueIndex('paired_devices_device_uq').on(t.deviceId)],
+)
+export type PairedDeviceRow = typeof pairedDevices.$inferSelect
