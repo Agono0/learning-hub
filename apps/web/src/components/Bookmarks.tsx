@@ -49,7 +49,7 @@ interface GroupRow {
 }
 interface BookmarksResponse {
   ungrouped: BookmarkRow[]
-  groups: { group: GroupRow; bookmarks: BookmarkRow[] }[]
+  groups: (GroupRow & { bookmarks: BookmarkRow[] })[]
 }
 interface PageOption {
   id: string
@@ -324,7 +324,7 @@ export function Bookmarks() {
               {section(null, data.ungrouped)}
             </section>
           )}
-          {data.groups.map(({ group, bookmarks }) => (
+          {data.groups.map((group) => (
             <section key={group.id} aria-label={group.name}>
               <div
                 className="mb-2 flex items-center gap-2"
@@ -427,7 +427,7 @@ export function Bookmarks() {
                   </Callout>
                 </div>
               )}
-              {section(group.id, bookmarks)}
+              {section(group.id, group.bookmarks)}
             </section>
           ))}
         </>
