@@ -164,7 +164,7 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
 - **What it does:** Template slots are filled from a variables map.
 - **Rules and edge cases:**
   - 1. A slot is two braces around a key with optional spaces.
-  - 2. Each key in the map is turned into a pattern without escaping, so a key with pattern characters can change the match, a finding.
+  - 2. Each key in the map is escaped before it is turned into a pattern, so a key with pattern characters matches itself.
   - 3. A string value is inserted as is and other values are written as indented JSON.
   - 4. A replacement text with a dollar sign pair can be read as a special pattern, a finding.
   - 5. A slot with no key in the map stays in the text.
