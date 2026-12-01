@@ -5,6 +5,7 @@ import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { fsrsWeightsSchema } from '@learning-hub/core'
 import { mergeDeckOptions, type DeckOptions } from '@learning-hub/core/deck-options/index'
+import { isDeckColor } from '@learning-hub/core/decks/color'
 import {
   computeRecordNaturalKey,
   db,
@@ -26,6 +27,8 @@ const patchDeckSchema = z.object({
   fsrsWeights: fsrsWeightsSchema.nullable().optional(),
   /** Deck options patch (spec 10). Validated by core `mergeDeckOptions`, field by field. */
   options: z.record(z.string(), z.unknown()).optional(),
+  /** A palette id from core DECK_COLORS, or null for none (spec 10.100 DCL-001). No custom hex. */
+  color: z.string().nullable().optional(),
 })
 
 function parseId(id: string): number {
@@ -66,6 +69,10 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
       return Response.json({ error: merged.error, field: merged.field }, { status: 400 })
     optionColumns = { ...merged.options }
   }
+  if (body.color !== undefined && body.color !== null && !isDeckColor(body.color)) {
+    return Response.json({ error: 'colour must come from the palette' }, { status: 400 })
+  }
+  const color = body.color === undefined ? existing.color : body.color
   const [deck] = await db
     .update(decks)
     .set({
@@ -75,6 +82,7 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
       desiredRetention,
       delayedFeedback,
       fsrsWeights,
+      color,
       ...optionColumns,
     })
     .where(eq(decks.id, deckId))
