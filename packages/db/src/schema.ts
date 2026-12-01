@@ -6880,6 +6880,59 @@ export const widgetPresets = table(
 )
 export type WidgetPresetRow = typeof widgetPresets.$inferSelect
 
+/**
+ * Marketplace reports (spec 07.03 MKT-202, migration 296). Synced by `report_id`; one row per
+ * (item, reporter key), so one key counts once per item however many times it asks.
+ */
+export const libraryReports = table(
+  'library_reports',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    reportId: text('report_id').notNull(),
+    itemId: text('item_id').notNull(),
+    reporterKey: text('reporter_key').notNull(),
+    reason: text('reason').notNull(),
+    note: text('note'),
+    /** 1 when the reporter had installed or opened the item before reporting. */
+    engaged: integer('engaged').notNull().default(0),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('library_reports_report_id_uq').on(t.reportId),
+    uniqueIndex('library_reports_one_per_key_uq').on(t.itemId, t.reporterKey),
+    index('library_reports_item_idx').on(t.itemId, t.createdAt),
+  ],
+)
+export type LibraryReportRow = typeof libraryReports.$inferSelect
+
+/**
+ * Marketplace moderation actions (spec 07.03 MKT-202 and MKT-205, migration 297): every review
+ * decision and the appeal that followed it, kept for a year for audit.
+ */
+export const libraryActions = table(
+  'library_actions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    actionId: text('action_id').notNull(),
+    itemId: text('item_id').notNull(),
+    action: text('action').notNull(),
+    reason: text('reason'),
+    note: text('note'),
+    reviewer: text('reviewer').notNull(),
+    appealOf: text('appeal_of'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('library_actions_action_id_uq').on(t.actionId),
+    index('library_actions_item_idx').on(t.itemId, t.createdAt),
+  ],
+)
+export type LibraryActionRow = typeof libraryActions.$inferSelect
+
 // ─── Owner identity and pairing (migration 187, lane L5) ─────────────────────
 
 /**

@@ -451,6 +451,12 @@ export function computeRecordNaturalKey(
     // A saved widget preset is identified by its slug (migration 295).
     case 'widget_presets':
       return `preset:${str(row['preset_id'])}`
+    // A marketplace report is identified by its own slug (migration 296).
+    case 'library_reports':
+      return `report:${str(row['report_id'])}`
+    // A moderation action is identified by its own slug (migration 297).
+    case 'library_actions':
+      return `action:${str(row['action_id'])}`
 
     // Keys use only fields that never change after creation (created_at, parent ids): a key that
     // included a title, text or name broke on rename (the renamed row stopped matching its twin
