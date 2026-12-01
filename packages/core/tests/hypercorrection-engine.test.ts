@@ -4,6 +4,8 @@ import {
   calculateMurphyBrierDecomposition,
   evaluateMetacognitiveCalibrationProfile,
   exportHypercorrectionToFSRSCards,
+  hasCalibrationEvidence,
+  MIN_CALIBRATION_TRIALS,
   HypercorrectionSession,
   TrialMetacognitiveRecord,
 } from '../src/metacognition'
@@ -274,5 +276,38 @@ describe('MTC-203 empty history', () => {
     expect(profile.sampleSize).toBe(0)
     expect(profile.status).toBe('no_evidence')
     expect(profile.metacognitiveCalibrationIndex).toBe(0)
+  })
+})
+
+describe('MTC-203 calibration sample floor', () => {
+  it('shows no score below the minimum trial count', () => {
+    expect(MIN_CALIBRATION_TRIALS).toBe(4)
+    expect(hasCalibrationEvidence(0)).toBe(false)
+    expect(hasCalibrationEvidence(1)).toBe(false)
+    expect(hasCalibrationEvidence(3)).toBe(false)
+  })
+
+  it('shows a score from the minimum trial count up', () => {
+    expect(hasCalibrationEvidence(MIN_CALIBRATION_TRIALS)).toBe(true)
+    expect(hasCalibrationEvidence(40)).toBe(true)
+  })
+
+  it('scores a one-trial sample but still sits under the floor', () => {
+    const profile = evaluateMetacognitiveCalibrationProfile([
+      {
+        itemId: 'crucible_thermal_equilibrium',
+        selectedOptionId: 'opt_metal_temp',
+        isCorrect: true,
+        prospectiveJOL: 0.9,
+        retrospectiveConfidence: 0.9,
+        responseLatencyMs: 1200,
+        epistemicSurpriseScore: 0,
+        isHypercorrectionCandidate: false,
+        detectedIllusion: null,
+      },
+    ])
+    expect(profile.sampleSize).toBe(1)
+    // The evaluator still scores what it is given; the floor is a display rule.
+    expect(hasCalibrationEvidence(profile.sampleSize)).toBe(false)
   })
 })

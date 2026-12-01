@@ -11,14 +11,25 @@
  * - FSRS Spaced Repetition Hypercorrection Bridge
  */
 
-import React, { useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   CrucibleOption,
   EPISTEMIC_CRUCIBLE_PROBLEMS,
   exportHypercorrectionToFSRSCards,
   HypercorrectionSession,
+  type MetacognitiveCalibrationProfile,
 } from '@learning-hub/core/metacognition'
-import { MetacognitiveCalibrationHUD, Badge, Button, Panel, ProgressBar, Markdown } from '@/ui'
+import {
+  MetacognitiveCalibrationHUD,
+  MetacognitiveCalibrationLivePanel,
+  type LiveCalibrationState,
+  Badge,
+  Button,
+  Panel,
+  ProgressBar,
+  Markdown,
+} from '@/ui'
+import { apiGet } from '@/lib/transport'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticMedium, hapticLight } from '../platform/haptics'
 import {
@@ -34,6 +45,15 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react'
+
+/** Shape of `GET /api/cognitive/metacognition` (spec 46.02 MTC-205). */
+interface MetacognitionLiveResponse {
+  ok?: boolean
+  error?: string
+  profile?: MetacognitiveCalibrationProfile
+  crucibleDrillIds?: number[]
+  sampleSize?: number
+}
 
 export interface MetacognitionStudioProps {
   initialProblemBank?: typeof EPISTEMIC_CRUCIBLE_PROBLEMS
@@ -54,6 +74,37 @@ export function MetacognitionStudio({
   const [retrospectiveConfidence, setRetrospectiveConfidence] = useState<number>(0.8)
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null)
   const [exportedSuccess, setExportedSuccess] = useState<boolean>(false)
+
+  // The profile above is built from this session's practice trials. This one is
+  // built from the learner's real review log, so the studio shows both and never
+  // presents practice numbers as if they came from reviews (MTC-206).
+  const [live, setLive] = useState<LiveCalibrationState>({ kind: 'loading' })
+
+  const loadLiveProfile = useCallback(async () => {
+    setLive({ kind: 'loading' })
+    try {
+      const res = await apiGet<MetacognitionLiveResponse>('/api/cognitive/metacognition')
+      if (!res.ok || !res.profile) {
+        setLive({
+          kind: 'error',
+          message: res.error ?? 'Your review log could not be read.',
+        })
+        return
+      }
+      setLive({
+        kind: 'ready',
+        profile: res.profile,
+        sampleSize: res.sampleSize ?? res.profile.sampleSize,
+        drillCount: res.crucibleDrillIds?.length ?? 0,
+      })
+    } catch (err) {
+      setLive({ kind: 'error', message: err instanceof Error ? err.message : String(err) })
+    }
+  }, [])
+
+  useEffect(() => {
+    void loadLiveProfile()
+  }, [loadLiveProfile])
 
   // Feedback display state
   const [lastFeedback, setLastFeedback] = useState<{
@@ -203,6 +254,9 @@ export function MetacognitionStudio({
         isHypercorrectionTriggered={lastFeedback?.isHypercorrection ?? false}
         currentIllusion={state.trials[state.trials.length - 1]?.detectedIllusion}
       />
+
+      {/* The same calibration, but measured on the learner's real review log */}
+      <MetacognitiveCalibrationLivePanel state={live} onRefresh={loadLiveProfile} />
 
       {/* Workspace Navigation Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-2">
