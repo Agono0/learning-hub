@@ -3,7 +3,12 @@
 import { SharedTimerChip } from '@/components/ambient/SharedTimerChip'
 import { timerFromRoom, timerRefusalKey } from '@/lib/shared-timer-view'
 import { canControlTimer } from '@learning-hub/core/ambient/shared-timer'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import {
+  createTranslator,
+  formatDate,
+  formatNumber,
+  formatTime,
+} from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import React from 'react'
 
@@ -520,7 +525,7 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
                         className="font-semibold text-secondary"
                       />
                       <span>·</span>
-                      <span>{new Date(msg.sentAt).toLocaleTimeString()}</span>
+                      <span>{formatTime(new Date(msg.sentAt), locale)}</span>
                     </div>
                     <div className="mt-0.5 text-secondary">{msg.content}</div>
                   </div>
@@ -1004,6 +1009,7 @@ function BuddiesInboxSection(_props: { identity?: IdentityResponse['identity'] }
   const qc = useQueryClient()
   const [targetAlias, setTargetAlias] = useState('')
   const [customMsg, setCustomMsg] = useState('')
+  const locale = useStoredSetting<string>('language.locale')
 
   const inboxQuery = useQuery<{
     ok: boolean
@@ -1116,7 +1122,7 @@ function BuddiesInboxSection(_props: { identity?: IdentityResponse['identity'] }
                     </Badge>
                     <span className="font-semibold">{msg.senderAlias}</span>
                     <span className="text-tertiary">
-                      {new Date(msg.receivedAt).toLocaleDateString()}
+                      {formatDate(new Date(msg.receivedAt), locale, { dateStyle: 'medium' })}
                     </span>
                   </div>
                   <p className="mt-1 text-secondary">{msg.content}</p>
@@ -1157,6 +1163,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
   const [tag, setTag] = useState('')
   const [description, setDescription] = useState('')
   const [showCreate, setShowCreate] = useState(false)
+  const locale = useStoredSetting<string>('language.locale')
 
   const guildsQuery = useQuery<{ ok: boolean; guilds: GuildItem[] }>({
     queryKey: ['guilds-list'],
@@ -1323,7 +1330,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                 )}
 
                 <div className="mt-3 flex items-center justify-between text-xs text-tertiary">
-                  <span>{g.totalXp.toLocaleString()} Total XP</span>
+                  <span>{formatNumber(g.totalXp, locale)} Total XP</span>
                   <span className="text-ac-text">View Roster →</span>
                 </div>
               </div>
@@ -1388,7 +1395,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                     </span>
                   </div>
                   <span className="font-mono text-xs text-ac-text">
-                    {m.xpContributed.toLocaleString()} XP
+                    {formatNumber(m.xpContributed, locale)} XP
                   </span>
                 </div>
               ))}
