@@ -14,7 +14,13 @@
 import { z } from 'zod'
 import { gradeExercise } from '@learning-hub/core/practice'
 import type { LhcfCourse } from '@learning-hub/core/curriculum'
-import { courses, examDates, getCourseOverview, recordExamAttempt } from '@learning-hub/db'
+import {
+  courses,
+  examDates,
+  getCourseOverview,
+  getExamAttempts,
+  recordExamAttempt,
+} from '@learning-hub/db'
 import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
@@ -58,6 +64,14 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const exam = id ? examOf(id) : null
   if (!id || !exam) return notFound('exam')
   const { answers } = await readJson(req, submitSchema)
+  // The author's retake rules (LMS-224): a gap between attempts and an optional limit.
+  const attempts = getExamAttempts(id!)
+  if (attempts && !attempts.retake.allowed) {
+    return Response.json(
+      { error: attempts.retake.reason, message: attempts.retake.message },
+      { status: 409 },
+    )
+  }
   const graded = exam.exercises.map((exercise, i) => gradeExercise(exercise, answers[i]))
   const { score, passed } = recordExamAttempt(
     id,
