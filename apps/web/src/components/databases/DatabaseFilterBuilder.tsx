@@ -93,8 +93,14 @@ function Clause({
   function chooseOperator(id: FilterOperator) {
     setError('')
     setNote('')
-    setRaw('')
-    onChange({ propertyId: p.id, operator: id, ...defaults(p, operatorSpec(id).operand) })
+    // Keep the operand when it still parses for the new operator (DBS-415 rule 4).
+    try {
+      onChange(validateClause(p, { ...clause, operator: id }, resultType))
+      return
+    } catch {
+      setRaw('')
+      onChange({ propertyId: p.id, operator: id, ...defaults(p, operatorSpec(id).operand) })
+    }
   }
   const options = p.config.options ?? []
   return (

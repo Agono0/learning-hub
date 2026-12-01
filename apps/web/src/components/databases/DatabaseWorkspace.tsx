@@ -25,6 +25,8 @@ import { DatabaseViewSettings } from './DatabaseViewSettings'
 import { databaseRequest, queryDatabaseDraft, databaseViewPayload } from '@/lib/databases-api'
 import { DatabaseTimeline } from './DatabaseTimeline'
 import { DatabaseChart } from './DatabaseChart'
+import { DatabaseFeed } from './DatabaseFeed'
+import { DatabaseGallery } from './DatabaseGallery'
 import { DatabaseCalendar } from './DatabaseCalendar'
 import { DatabaseTable } from './DatabaseTable'
 import { DatabaseTransfer } from './DatabaseTransfer'
@@ -666,7 +668,66 @@ export function DatabaseWorkspace() {
               }}
             />
           )}
-          {!['calendar', 'timeline', 'chart'].includes(view.layout) && (
+          {(view.layout === 'gallery' || view.layout === 'feed') && (
+            <>
+              {view.layout === 'gallery' ? (
+                <DatabaseGallery
+                  database={effectiveDatabase!}
+                  view={{ ...view, config: effectiveConfig! }}
+                  result={result}
+                  selected={selection.ids}
+                  selectionLabel={t('database.bulk.selection')}
+                  toggleSelection={(rowId, range) => {
+                    try {
+                      setSelection(
+                        toggleRowSelection(
+                          selection,
+                          rowId,
+                          result.rows.map((r) => r.id),
+                          range,
+                        ),
+                      )
+                    } catch {
+                      setError(t('database.bulk.limit'))
+                    }
+                  }}
+                  edit={async (rowId, propertyId, value) => {
+                    await databaseRequest(`databases/${id}/rows/${rowId}`, scope, 'PATCH', {
+                      action: 'cell',
+                      propertyId,
+                      value,
+                    })
+                    setRevision((r) => r + 1)
+                  }}
+                  trash={async (rowId) =>
+                    action(async () => {
+                      await databaseRequest(`databases/${id}/rows/${rowId}`, scope, 'DELETE')
+                    })
+                  }
+                />
+              ) : (
+                <DatabaseFeed
+                  database={effectiveDatabase!}
+                  view={{ ...view, config: effectiveConfig! }}
+                  result={result}
+                  edit={async (rowId, propertyId, value) => {
+                    await databaseRequest(`databases/${id}/rows/${rowId}`, scope, 'PATCH', {
+                      action: 'cell',
+                      propertyId,
+                      value,
+                    })
+                    setRevision((r) => r + 1)
+                  }}
+                  trash={async (rowId) =>
+                    action(async () => {
+                      await databaseRequest(`databases/${id}/rows/${rowId}`, scope, 'DELETE')
+                    })
+                  }
+                />
+              )}
+            </>
+          )}
+          {!['calendar', 'timeline', 'chart', 'gallery', 'feed'].includes(view.layout) && (
             <>
               <p role="status" className="text-sm">
                 {t('database.bulk.counts', {
