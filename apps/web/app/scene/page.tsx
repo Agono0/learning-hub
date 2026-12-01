@@ -76,14 +76,14 @@ export default function ScenePage() {
       <button
         type="button"
         onClick={() => setSwitching((s) => !s)}
-        className="fixed right-4 top-4 z-[60] rounded-full bg-black/50 px-4 py-2 text-xs font-medium text-white/90 backdrop-blur hover:bg-black/70"
+        className="fixed end-4 top-4 z-[60] rounded-full bg-black/50 px-4 py-2 text-xs font-medium text-white/90 backdrop-blur hover:bg-black/70"
       >
         Scenes
       </button>
       <button
         type="button"
         onClick={() => setSharing(true)}
-        className="fixed right-24 top-4 z-[60] min-h-11 rounded-full bg-black/50 px-4 py-2 text-xs font-medium text-white/90 backdrop-blur transition-colors hover:bg-black/70"
+        className="fixed end-24 top-4 z-[60] min-h-11 rounded-full bg-black/50 px-4 py-2 text-xs font-medium text-white/90 backdrop-blur transition-colors hover:bg-black/70"
       >
         {t('ambient.share.open')}
       </button>
