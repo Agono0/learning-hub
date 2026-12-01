@@ -91,6 +91,15 @@ export const DEVICE_LOCAL_TABLES: ReadonlySet<string> = new Set([
   'focus_bridge',
   'online_identity',
   'push_subscriptions',
+  // Pairs, discovery and publish-to-web tokens: trust decisions, opaque key_refs and share tokens
+  // for THIS device. A backup must not carry them and a restore must not overwrite them.
+  'trusted_peers',
+  'paired_devices',
+  'discovered_peers',
+  'peer_identity',
+  'published_pages',
+  'published_page_tokens',
+  'page_reports',
 ])
 
 /**

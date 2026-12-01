@@ -139,6 +139,14 @@ export const SKIP_TABLES = new Set([
   'sync_configs',
   // Paired devices (migration 241): a trust decision about one peer made on THIS device. Never merged in.
   'paired_devices',
+  // Pairs and discovery (migrations 219, 421, 422) and publish-to-web (427): a trust decision, an
+  // opaque key_ref, a nearby sighting or a public-page token belongs to THIS device. Never in a bundle.
+  'trusted_peers',
+  'discovered_peers',
+  'peer_identity',
+  'published_pages',
+  'published_page_tokens',
+  'page_reports',
   'focus_bridge',
   // Device-local key pair: never merged in from another device's snapshot.
   'online_identity',
