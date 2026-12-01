@@ -376,7 +376,7 @@ export function ReciprocalTeachingStudio() {
                       key={role}
                       type="button"
                       onClick={() => setCurrentRole(role)}
-                      className={`w-full text-left rounded-lg border p-3 transition-all ${
+                      className={`w-full text-start rounded-lg border p-3 transition-all ${
                         isSelected
                           ? 'border-(--hub-primary,#2563eb) bg-(--hub-primary-soft,rgba(59,130,246,0.08)) ring-1 ring-(--hub-primary)'
                           : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
@@ -530,7 +530,7 @@ export function ReciprocalTeachingStudio() {
             </div>
 
             {/* Chat Messages Log */}
-            <div className="space-y-3 max-h-[460px] overflow-y-auto pr-1">
+            <div className="space-y-3 max-h-[460px] overflow-y-auto pe-1">
               {dialogueTurns.map((turn) => {
                 const isUser = turn.speaker === 'user'
                 return (
@@ -538,8 +538,8 @@ export function ReciprocalTeachingStudio() {
                     key={turn.id}
                     className={`flex flex-col rounded-lg p-3.5 space-y-2 border transition-all ${
                       isUser
-                        ? 'border-(--hub-primary-soft,rgba(59,130,246,0.3)) bg-(--hub-primary-soft,rgba(59,130,246,0.04)) ml-4 sm:ml-12'
-                        : 'border-neutral-200 dark:border-(--hub-border) bg-surface mr-4 sm:mr-12'
+                        ? 'border-(--hub-primary-soft,rgba(59,130,246,0.3)) bg-(--hub-primary-soft,rgba(59,130,246,0.04)) ms-4 sm:ms-12'
+                        : 'border-neutral-200 dark:border-(--hub-border) bg-surface me-4 sm:me-12'
                     }`}
                   >
                     <div className="flex items-center justify-between text-xs">
