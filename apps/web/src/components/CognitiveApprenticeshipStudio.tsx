@@ -31,7 +31,7 @@ import {
 } from '@learning-hub/core/apprenticeship'
 import { Badge, Button, CognitiveApprenticeshipHUD, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
-import { getSharedAudioContext } from '@/lib/audio-graph'
+import { playStudioTone } from '@/lib/studio-tone'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
   AlertTriangle,
@@ -112,40 +112,24 @@ export function CognitiveApprenticeshipStudio() {
 
   // Audio tone feedback
   const playTone = (type: 'success' | 'alert' | 'unlock') => {
-    void getSharedAudioContext()
-      .then((ctx) => {
-        if (!ctx) return
-        const osc = ctx.createOscillator()
-        const gain = ctx.createGain()
-        osc.connect(gain)
-        gain.connect(ctx.destination)
-
-        const now = ctx.currentTime
-        if (type === 'success') {
-          osc.frequency.setValueAtTime(523.25, now) // C5
-          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.15) // G5
-          gain.gain.setValueAtTime(0.12, now)
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3)
-          osc.start(now)
-          osc.stop(now + 0.3)
-        } else if (type === 'alert') {
-          osc.frequency.setValueAtTime(329.63, now) // E4
-          osc.frequency.setValueAtTime(293.66, now + 0.1) // D4
-          gain.gain.setValueAtTime(0.12, now)
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25)
-          osc.start(now)
-          osc.stop(now + 0.25)
-        } else {
-          // Unlock chord
-          osc.frequency.setValueAtTime(440.0, now) // A4
-          osc.frequency.exponentialRampToValueAtTime(880.0, now + 0.18) // A5
-          gain.gain.setValueAtTime(0.15, now)
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35)
-          osc.start(now)
-          osc.stop(now + 0.35)
-        }
+    // Through the shared output chain, so the ceiling, the limiter and stopAllAudio apply (APT-809).
+    if (type === 'success') {
+      void playStudioTone({
+        frequency: 523.25, // C5
+        sweepToFrequency: 783.99, // G5
+        gain: 0.12,
+        durationSeconds: 0.3,
       })
-      .catch(() => {})
+    } else if (type === 'alert') {
+      void playStudioTone({ frequency: 329.63, gain: 0.12, durationSeconds: 0.25 }) // E4, held
+    } else {
+      void playStudioTone({
+        frequency: 440.0, // A4
+        sweepToFrequency: 880.0, // A5
+        gain: 0.15,
+        durationSeconds: 0.35,
+      })
+    }
   }
 
   const triggerToast = (msg: string) => {
