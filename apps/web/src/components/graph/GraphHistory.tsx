@@ -161,7 +161,7 @@ export function GraphHistory({ t: tProp }: GraphHistoryProps) {
   return (
     <section aria-label={t('graph.history.title')} className="p-4" data-testid="graph-history">
       <h2 className="text-lg font-semibold">{t('graph.history.title')}</h2>
-      {failed && <p className="mt-2 text-sm text-red-600">{t('graph.history.load-failed')}</p>}
+      {failed && <p className="mt-2 text-sm text-rose-600">{t('graph.history.load-failed')}</p>}
       <div className="mt-3">
         <TimeSlider
           t={t}
