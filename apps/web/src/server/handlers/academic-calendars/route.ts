@@ -9,15 +9,18 @@
 import { examDatesRepo } from '@learning-hub/db'
 import { validateAcademicCalendar } from '@learning-hub/core/exam-dates'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { upsertAcademicCalendarSchema } from '../exam-dates/schema'
 
 /** GET /api/academic-calendars. */
-export async function GET() {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({ calendars: examDatesRepo.listAcademicCalendars() })
-}
+})
 
 /** POST /api/academic-calendars { draft }. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { draft } = await readJson(req, upsertAcademicCalendarSchema)
   const violations = validateAcademicCalendar(draft)
   if (violations.length > 0) {
