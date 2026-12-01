@@ -220,7 +220,7 @@ export function LocalGraph({
   const open = useCallback(
     (id: string) => {
       if (id === pageId) return
-      router.push(pageLink(workspaceId, id))
+      router.push(pageLink(id))
     },
     [router, workspaceId, pageId],
   )
@@ -228,7 +228,7 @@ export function LocalGraph({
   const expand = useCallback(
     (id: string) => {
       if (onFocusPage) onFocusPage(id)
-      else router.push(`${pageLink(workspaceId, id)}?graph=local`)
+      else router.push(pageLink(id))
     },
     [onFocusPage, router, workspaceId],
   )
