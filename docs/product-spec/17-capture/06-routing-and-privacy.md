@@ -24,7 +24,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] No module writes an inbox row directly.
 - **Test plan:** unit on stage ordering, grep test for direct writes, e2e per surface.
 - **Sources:** our design; the pipeline stages are our own.
-- **Baseline:** `[ ]` no shared pipeline exists.
+- **Baseline:** `[x]` the `CaptureInput` every surface builds, the stages in order with a typed failure that leaves no partial item, the per stage timings kept with no content, the known surface list and the idempotent input id are in `packages/core/src/capture/pipeline.ts`, covered by `packages/core/tests/capture-routing-privacy.test.ts`; the surfaces that call it are `[ ]`.
 - **Arabic and RTL:** normalization preserves the text exactly; direction is a rendering concern, not a pipeline stage.
 
 ### CAP-002 Payload normalization rules per kind
@@ -49,7 +49,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] File names are sanitized.
 - **Test plan:** fixture tests per kind, hash stability test, manual.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no normalization exists.
+- **Baseline:** `[x]` the text trim and line ending rule, the link fragment rule for `#top` and an app root, the image hash over the bytes and the file name sanitizer that keeps its extension are in `packages/core/src/capture/normalize-input.ts`, covered by `packages/core/tests/capture-routing-privacy.test.ts`; the per kind fixture files are `[ ]`.
 - **Arabic and RTL:** Arabic text is never trimmed inside the string, so a trailing diacritic is preserved.
 
 ### CAP-003 Deduplication across surfaces
@@ -74,7 +74,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] After 10 minutes the user is asked.
 - **Test plan:** unit with a fake clock, e2e clip then share, manual.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no dedupe exists.
+- **Baseline:** `[x]` the normalized hash with the kind, the ten minute merge that unions source and tags, the question after the window, the rule that an edited item is never merged and the surface list on the merged item are in `packages/core/src/capture/dedupe.ts`, covered by `packages/core/tests/capture-routing-privacy.test.ts`; the store that runs it is `[ ]`.
 - **Arabic and RTL:** hashing uses the normalized text, so an Arabic item with different shaping still matches.
 
 ### CAP-004 Capture queue durability and ordering
@@ -99,7 +99,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Counts are visible in settings.
 - **Test plan:** unit with a fake clock, restart test, manual poison injection.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no capture queue exists.
+- **Baseline:** `[x]` the durable queue, the first in first out order with the no network item ahead, the kept capture time, the poison item parked at five attempts and the counts by state are in `packages/core/src/capture/queue-durability.ts`, covered by `packages/core/tests/capture-routing-privacy.test.ts`; the database table is `[ ]`.
 - **Arabic and RTL:** counts use locale digits and the settings line mirrors.
 
 ### CAP-005 Capture source attribution and provenance
@@ -124,7 +124,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Export includes the metadata block.
 - **Test plan:** unit on the record, e2e per surface, manual.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no provenance record exists.
+- **Baseline:** `[x]` the fields written once and read after, the app name or the unknown app words, the mail sender kept with no raw headers, provenance shown in properties and carried in the export metadata are in `packages/core/src/capture/provenance.ts`, covered by `packages/core/tests/capture-routing-privacy.test.ts`; the properties panel is `[ ]`.
 - **Arabic and RTL:** source app names follow the device language; URLs stay LTR.
 
 ### CAP-006 Privacy of captured content at rest
@@ -155,7 +155,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The privacy page names the host permission and why it is wide.
 - **Test plan:** Tests (extension): `storage_keys_are_three_today` (documents), `no_capture_text_in_storage_after_save`, `no_console_calls_in_src` (source scan), `selection_1000_chars_cap`, `title_300_chars_cap`, `capture_dropped_when_both_hosts_fail_today` (documents), `capture_queued_when_hosts_fail` (fails today), `queue_cap_20_items`, `queue_body_cleared_on_confirm`, `queue_item_expires_after_24_hours`, `forget_pairing_clears_token` (fails today), `popup_masks_token` (fails today), `temp_files_older_than_60s_removed_on_start`, `manifest_lists_all_urls_on_privacy_page` (manual).
 - **Sources:** `apps/extension/src/state.ts` (read in full: three storage keys, `parseStoredState`), `apps/extension/src/capture.ts` (lines 1 to 60 read: the two request builders, the 1000 character front limit, the two candidate hosts), `apps/extension/src/manifest.json` (permissions) and a search of `apps/extension/src` for `console.` and `chrome.storage`; by reading and search, not run.
-- **Baseline:** `[~]` `state.ts` validated storage with three keys, the capture request builders with a 1000 and 300 character cap, local host priority and no logging exist (read, searched); the queue and its clearing, the token masking, 'Forget pairing', temporary file cleanup and the privacy page are `[ ]`; correction from reading: no queue exists today, so rules 1 and 4 of the original text had nothing to apply to.
+- **Baseline:** `[~]` `state.ts` validated storage with three keys, the capture request builders with a 1000 and 300 character cap, local host priority and no logging exist (read, searched); the queue caps of twenty items and 256 KB with its full refusal, the body deleted in the confirming write, the twenty four hour failed item with its note, the sixty second temporary file cleanup, the masked token, the privacy page contents and 'Forget pairing' are now in `packages/core/src/capture/privacy-at-rest.ts`, covered by `packages/core/tests/capture-routing-privacy.test.ts`; the queue table, the privacy page itself and the extension side of the token masking are `[ ]`.
 - **Arabic and RTL:** The privacy page and the notes are translated; masked tokens and ports stay left to right; a captured Arabic selection is stored and sent unchanged.
 
 ### CAP-007 Capturing from a shared device
@@ -180,7 +180,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The sign-in screen states the rule.
 - **Test plan:** two session test, manual sign-out, unit on the clearing rule.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no shared device handling exists.
+- **Baseline:** `[x]` the guest marking with removal on sign out and its warning, the kiosk that turns off the clipper and the capture address, the guest destinations limited to the session, the guest draft that does not survive and the sign-in notice lines are in `packages/core/src/capture/shared-device.ts`, covered by `packages/core/tests/capture-routing-privacy.test.ts`; the sign-in screen is `[ ]`.
 - **Arabic and RTL:** the guest banner is translated and the sign-in note mirrors.
 
 ### CAP-008 Capture consent for microphone, camera and clipboard
@@ -205,7 +205,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A revoked permission updates the state.
 - **Test plan:** device test with grant and deny per permission, manual.
 - **Sources:** our design; the permission catalog is verified code.
-- **Baseline:** `[~]` the catalog exists; the capture prompts are `[ ]`.
+- **Baseline:** `[~]` the catalog exists; the prompt text per feature with what it records, the denial that disables one kind with its re-enable line, the clipboard read on paste only, the revocation noticed on next use and the rule that nothing records before the press are now in `packages/core/src/capture/capture-consent.ts`, covered by `packages/core/tests/capture-routing-privacy.test.ts`; the OS permission dialogs themselves are `[ ]`.
 - **Arabic and RTL:** prompt text is translated and names the kind in the device language.
 
 ### CAP-009 Capture abuse limits and spam protection
@@ -230,7 +230,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Block list entries can be removed.
 - **Test plan:** handler tests for 401 and 429, manual block list, unit on counters.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no abuse protection exists.
+- **Baseline:** `[x]` the blocked sender bounced with nothing stored, the unauthenticated share answered 401 with no detail, the burst answered with a retry time, the repeated abuse report and the block entry the person can remove are in `packages/core/src/capture/abuse.ts`, covered by `packages/core/tests/capture-routing-privacy.test.ts`; the server side that enforces them is `[ ]`.
 - **Arabic and RTL:** the block list renders sender addresses LTR inside a mirrored list.
 
 ### CAP-010 Capture diagnostics and a self test
@@ -255,7 +255,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The report is copyable text.
 - **Test plan:** unit on the log writer, manual self test, review of the report format.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no capture diagnostics exist.
+- **Baseline:** `[x]` the twenty attempt history with kind, size, timing and code and no content, the self test in a hidden destination that cleans up, the failure line naming stage and code, and the copyable report that is never uploaded are in `packages/core/src/capture/diagnostics.ts`, covered by `packages/core/tests/capture-routing-privacy.test.ts`; the diagnostics page is `[ ]`.
 - **Arabic and RTL:** error codes stay Latin and the labels are translated.
 
 ### CAP-011 Capture from a QR code or a printed page
@@ -280,7 +280,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The surface is recorded.
 - **Test plan:** device test with printed and on screen codes, unit on payload typing, manual.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no QR path exists.
+- **Baseline:** `[x]` the decoded payload shown before saving and never opened, the non url payload saved as text with its type, the scan provenance naming a printed page and the link only save for an unpreviewable file are in `packages/core/src/capture/qr.ts`, covered by `packages/core/tests/capture-routing-privacy.test.ts`; the camera preview and its banner are `[ ]`.
 - **Arabic and RTL:** the decoded banner keeps the URL LTR and the surrounding copy mirrors.
 
 ### CAP-012 Capture size and type policy in one table
@@ -305,5 +305,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] No hardcoded byte cap remains in a capture module.
 - **Test plan:** grep test for byte literals, unit on message building, manual rejection per kind.
 - **Sources:** our design; existing limits in `packages/core/src/html-scan.ts` are migrated into the table.
-- **Baseline:** `[ ]` new; no existing code was checked for this entry (unverified).
+- **Baseline:** `[x]` the table with kind, MIME types, per item cap, per day cap and the preview flag, the picker types read from it, the rejection message built from its cap and the rule that the caps live only there are in `packages/core/src/capture/policy.ts`, covered by `packages/core/tests/capture-routing-privacy.test.ts`; the other capture modules still hold their own caps from earlier specs (the OCR, mail and clip limits are constants in their own modules), so the migration into this table is `[ ]` and this entry stays partial until it happens.
 - **Arabic and RTL:** sizes use locale units and the message is translated.
