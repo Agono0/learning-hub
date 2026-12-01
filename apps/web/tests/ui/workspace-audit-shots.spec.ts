@@ -8,6 +8,8 @@
  *
  * Screenshots go to ui-screenshots/l5c-audit/, which CI uploads as an artifact.
  */
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { test, expect } from '@playwright/test'
 
 const OUT = 'ui-screenshots/l5c-audit'
@@ -23,7 +25,19 @@ for (const locale of ['en', 'ar'] as const) {
     if (!seeded) {
       const origin = new URL(baseURL ?? 'http://localhost:3100').origin
       const res = await request.post('/api/workspaces', {
-        data: { action: 'create', name: 'Audit shots' },
+        data: {
+          action: 'create-tenant',
+          name: 'Audit shots',
+          creatorId: readFileSync(
+            path.join(
+              __dirname,
+              '../../../../data/test-dbs',
+              `ui-owner-${process.env.UI_SMOKE_PORT ?? 3100}.json.actor`,
+            ),
+            'utf8',
+          ).trim(),
+          creatorEmail: 'owner@example.com',
+        },
         headers: { origin },
       })
       expect(res.ok(), await res.text()).toBeTruthy()
