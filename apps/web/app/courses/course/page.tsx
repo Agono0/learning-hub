@@ -235,7 +235,11 @@ function Course() {
       <ClayIn delayS={staggerDelay(1)}>
         <Panel>
           <div className="flex items-center gap-4">
-            <ProgressRing value={course.progress.fraction} size={64} />
+            <ProgressRing
+              value={course.progress.fraction}
+              size={64}
+              label={`${course.title}: ${Math.round(course.progress.fraction * 100)}% complete`}
+            />
             <div className="min-w-0 flex-1 space-y-1">
               <div className="text-sm">
                 {course.progress.completed} of {course.progress.total} lessons
