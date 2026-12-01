@@ -1,0 +1,80 @@
+/*
+ * Print layout for a published page (spec 14.4 SIT-009 rules 1, 2 and 9).
+ *
+ * On paper the page is the content: the navigation, the access-mode banner, the actions and any
+ * interactive control come off, and the site title with the canonical URL go on, because a printed
+ * page has lost the address bar that said where it came from.
+ */
+@media print {
+  /* The page is its own artifact: no app chrome, no controls, no shadows. */
+  .site-nav,
+  .site-banner,
+  .site-actions,
+  .site-interactive,
+  .site-saved-badge {
+    display: none !important;
+  }
+
+  .site-print-only {
+    display: block !important;
+    border-bottom: 1pt solid #000;
+    margin-bottom: 12pt;
+    padding-bottom: 6pt;
+    font-size: 9pt;
+  }
+
+  .site-page {
+    max-width: none;
+    padding: 0;
+    color: #000;
+    background: #fff;
+  }
+
+  /* An embed cannot print, so it prints as a statement naming what it was instead of a blank frame. */
+  .site-embed::after {
+    content: attr(data-embed-print-label);
+    display: block;
+    border: 1pt dashed #000;
+    padding: 6pt;
+    font-size: 9pt;
+  }
+
+  .site-embed > * {
+    display: none !important;
+  }
+
+  /* A published database prints as a table of the visible columns, and repeats its header per page. */
+  .site-database table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+  }
+
+  .site-database thead {
+    display: table-header-group;
+  }
+
+  .site-database tr {
+    break-inside: avoid;
+  }
+
+  .site-database .site-database-limit {
+    display: block;
+    margin-top: 6pt;
+    font-size: 8pt;
+  }
+
+  /* Images stay inside the paper, and a blocked image still shows its alt text. */
+  .site-page img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  a[href]::after {
+    content: '';
+  }
+
+  @page {
+    margin: 16mm;
+  }
+}
