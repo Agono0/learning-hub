@@ -168,7 +168,10 @@ export function ExamProfilesStudio() {
   const violations = editing ? validateExamProfile(editing.draft) : []
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 p-4 pb-24">
+    <div
+      className="mx-auto w-full max-w-3xl space-y-6 p-4 pb-24"
+      data-testid="exam-profiles-studio"
+    >
       <PageHeader
         title={t('exam.profiles.title')}
         subtitle={t('exam.profiles.subtitle')}
