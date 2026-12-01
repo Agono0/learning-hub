@@ -179,7 +179,7 @@ export function SceneScreen({
       {/* Task strip (AMB-040): the task system's own list, one tap to tick off.
           It fades with the controls so the scene stays the picture. */}
       <div
-        className={`absolute bottom-24 left-4 hidden transition-opacity duration-500 sm:block ${
+        className={`absolute bottom-24 start-4 hidden transition-opacity duration-500 sm:block ${
           controlsVisible ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       >
