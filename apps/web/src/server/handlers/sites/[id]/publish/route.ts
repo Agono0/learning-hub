@@ -21,9 +21,7 @@ export const POST = withRoute(async (req: Request) => {
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()
   assertSiteWorkspace(principal, site.workspaceId)
-  const detail = guardSiteError(() => sitesRepo.getSiteDetail(id)) as unknown as {
-    pages: { pageId: string; title: string }[]
-  }
+  const detail = guardSiteError(() => sitesRepo.getSiteDetail(id))
   const blocked = detail.pages
     .map((page) => {
       let hash = ''
