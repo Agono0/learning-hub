@@ -34,7 +34,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Trashed excluded.
 - **Test plan:** count tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1 to 6 and 8 in `packages/core/src/knowledge/counts.ts` (`computeLinkCounts`) and `GET /api/links/counts?workspaceId=&ids=` (up to 200 ids, no titles). Rule 7 holds by construction: the same link rows feed the backlinks panel. [ ] the `note_link_counts` cache is not built; counts are exact reads of the link index. [ ] relation edges (05.40) do not exist, so only link, embed and mention kinds are counted. The route is `/api/links/counts`, not `/api/notes/[id]/counts`.
 - **Arabic and RTL:** Digits follow the digit setting.
 
 ### KNW-701 [ ] Display in lists
@@ -61,7 +61,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Default is off.
 - **Test plan:** column tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] cell text (dash for zero, 999+) and sort by incoming in `countCell` and `sortByIncoming`; the route loads counts for a page of rows in one call. [ ] no list column UI yet.
 - **Arabic and RTL:** Column order mirrors.
 
 ### KNW-702 [ ] Header badge
@@ -88,7 +88,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Offline shows stale mark.
 - **Test plan:** badge tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] `badgeText` hides the badge at zero; the route returns counts only, never titles. [ ] no header badge UI yet.
 - **Arabic and RTL:** Badge sits on the inline end.
 
 ### KNW-703 [ ] Cache and consistency

@@ -1451,3 +1451,6 @@ import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+// A4: link counters (spec 05 KNW-700, KNW-701).
+import * as a4LinksCounts from '../server/handlers/links/counts/route'
+add('links/counts', a4LinksCounts)

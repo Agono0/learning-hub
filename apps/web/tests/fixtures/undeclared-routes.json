@@ -336,6 +336,7 @@
     "api/links/ambiguous/resolve",
     "api/links/backlinks",
     "api/links/common",
+    "api/links/counts",
     "api/links/health",
     "api/links/query",
     "api/links/stats",
