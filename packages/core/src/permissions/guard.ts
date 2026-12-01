@@ -54,6 +54,8 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/f/[publicId]/submit': 'a public form submission',
   'api/f/[publicId]/upload': 'a public form upload',
   'api/auth/pair': 'redeems a one-time pairing secret; there is no session yet',
+  'api/s/[publicId]': 'a published site page, opened by whoever holds the site link',
+  'api/s/[publicId]/sitemap.xml': 'a published site sitemap, served only when indexing is on',
   'api/auth/setup':
     'native first-run set-up; the handler itself refuses anything but an in-process call',
 }
