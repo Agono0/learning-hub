@@ -107,6 +107,10 @@ import { synthesisDismissalsMigration } from './162-synthesis-dismissals'
 import { indexVersionMigration } from './163-index-version'
 import { indexQuarantineMigration } from './164-index-quarantine'
 import { studyDaysMigration } from './186-study-days'
+import { linkEventsMigration } from './194-link-events'
+import { pageDesignerLayoutMigration } from './207-page-designer-layout'
+import { automationRuleTemplateMigration } from './223-automation-rule-template'
+import { automationRunKindMigration } from './224-automation-run-kind'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -242,6 +246,10 @@ export const MIGRATIONS: readonly Migration[] = [
   indexVersionMigration,
   indexQuarantineMigration,
   studyDaysMigration,
+  linkEventsMigration,
+  pageDesignerLayoutMigration,
+  automationRuleTemplateMigration,
+  automationRunKindMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
