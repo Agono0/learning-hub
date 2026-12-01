@@ -21,7 +21,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Each has reduced version.
 - **Test plan:** Review.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the catalog is now owned by `packages/core/src/transitions/catalog.ts` (verified by running, 4 cases in `packages/core/tests/catalog.test.ts`): `TRANSITIONS` holds one row per transition with its duration and its reduced version, `overBudgetIds` is empty because `MAX_TRANSITION_MS` (300) is checked over the table, `durationFor` gives a fade a short 120 ms and a `none` zero so reduced motion means less motion rather than a faster animation, and `NO_PARALLAX` records that the app uses none. Still open: no surface reads the catalog, so the durations in the screens are still their own.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRN-002 Screen change focus rules
