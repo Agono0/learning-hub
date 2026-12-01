@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Max Focus — Site Blocked</title>
+    <title>Focus lock</title>
     <style>
       :root {
         --bg: #09090b;
@@ -86,15 +86,17 @@
     </style>
   </head>
   <body>
-    <div class="card">
-      <div class="badge">🛡️ Max Focus Active</div>
-      <h1>Stay with your flow</h1>
-      <p>
-        This destination is shielded to protect your working memory and deep focus. You can return
-        to Learning HUB or your allowed learning resources.
+    <main class="card">
+      <div class="badge" id="badge">Focus lock is on</div>
+      <h1 id="title">This site is paused for your focus session</h1>
+      <p id="body">
+        Your focus lock is on. You can go back to Learning HUB or to a site you allowed.
       </p>
-      <a href="http://localhost:3000/focus" class="btn">Return to Learning HUB</a>
-      <div class="footnote">Precommitment protects your future self. Take a deep breath.</div>
-    </div>
+      <a id="return" href="http://localhost:3000/focus" class="btn">Return to Learning HUB</a>
+      <div class="footnote" id="footnote">
+        Take a breath. You can pick this up again when the lock ends.
+      </div>
+    </main>
+    <script src="blocked.js"></script>
   </body>
 </html>

@@ -17,16 +17,20 @@
  * rule 9). All transport goes through `@/lib/transport` only.
  */
 
-import { useMemo, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CANONICAL_CATEGORIZATION_SETS,
+  buildCategorizationDiagnostics,
+  buildCategorizationMap,
   evaluateCategorizationSession,
   generateCategorizationDeck,
   planCategorizationStudy,
   planDiscriminatingBlock,
   type CategorizationDeck,
+  type CategorizationDiagnostics,
   type CategorizationEvaluation,
+  type CategorizationMap,
   type CategorizationSubmissionInput,
   type Category,
   type CategorySet,
@@ -66,6 +70,11 @@ const RATING_LABELS: Record<number, string> = {
 interface EvaluateResponse {
   ok: boolean
   evaluation: CategorizationEvaluation
+  diagnostics?: CategorizationDiagnostics
+}
+interface MapResponse {
+  ok: boolean
+  map: CategorizationMap
 }
 interface PlanResponse {
   ok: boolean
@@ -129,6 +138,8 @@ export function PrototypeExemplarStudio() {
   const [evaluation, setEvaluation] = useState<CategorizationEvaluation | null>(null)
   const [trialPlan, setTrialPlan] = useState<DiscriminatingTrialPlan | null>(null)
   const [deck, setDeck] = useState<CategorizationDeck | null>(null)
+  const [diagnostics, setDiagnostics] = useState<CategorizationDiagnostics | null>(null)
+  const [map, setMap] = useState<CategorizationMap | null>(null)
   const [schedule, setSchedule] = useState<StudyPlan | null>(null)
 
   const activeSet: CategorySet = useMemo(
@@ -148,30 +159,51 @@ export function PrototypeExemplarStudio() {
     setTrialPlan(null)
     setDeck(null)
     setSchedule(null)
+    setDiagnostics(null)
+    setMap(null)
   }
 
-  const buildSubmission = (): CategorizationSubmissionInput => ({
+  // The engine takes both maps as required, so the builder fills them rather
+  // than handing every call site an optional value (TS2345 on the fallbacks).
+  type CompleteSubmission = CategorizationSubmissionInput & {
+    typicalityRatings: NonNullable<CategorizationSubmissionInput['typicalityRatings']>
+    classifications: NonNullable<CategorizationSubmissionInput['classifications']>
+  }
+  const buildSubmission = (): CompleteSubmission => ({
     setId: activeSet.id,
-    typicalityRatings,
-    classifications,
+    typicalityRatings: typicalityRatings ?? {},
+    classifications: classifications ?? {},
   })
 
   // Evaluate — API first, pure-engine fallback (works with provider `none`).
   const evaluateMutation = useMutation({
-    mutationFn: async (): Promise<CategorizationEvaluation> => {
+    mutationFn: async (): Promise<{
+      evaluation: CategorizationEvaluation
+      diagnostics: CategorizationDiagnostics | null
+    }> => {
       try {
         const res = await apiSend<EvaluateResponse>('/api/prototype-exemplar', 'POST', {
           action: 'evaluate',
           submission: buildSubmission(),
         })
-        if (res?.evaluation) return res.evaluation
+        if (res?.evaluation) {
+          return {
+            evaluation: res.evaluation,
+            diagnostics:
+              res.diagnostics ?? buildCategorizationDiagnostics(activeSet, buildSubmission()),
+          }
+        }
       } catch {
         // fall through to local computation
       }
-      return evaluateCategorizationSession(activeSet, buildSubmission())
+      return {
+        evaluation: evaluateCategorizationSession(activeSet, buildSubmission()),
+        diagnostics: buildCategorizationDiagnostics(activeSet, buildSubmission()),
+      }
     },
-    onSuccess: (result) => {
+    onSuccess: ({ evaluation: result, diagnostics: built }) => {
       setEvaluation(result)
+      setDiagnostics(built)
       setActivePhase('insight')
       // Persist the completed session (fire-and-forget; the History panel
       // surfaces whether the ledger accepted it).
@@ -215,6 +247,25 @@ export function PrototypeExemplarStudio() {
       return generateCategorizationDeck(activeSet, currentEvaluation)
     },
     onSuccess: (result) => setDeck(result),
+  })
+
+  // CAT-707: the map. Positions come from the item features; the learner's own
+  // classifications and ratings ride along as point attributes. Same
+  // API-first/fallback contract as every other action.
+  const mapMutation = useMutation({
+    mutationFn: async (): Promise<CategorizationMap> => {
+      try {
+        const res = await apiSend<MapResponse>('/api/prototype-exemplar', 'POST', {
+          action: 'map',
+          submission: buildSubmission(),
+        })
+        if (res?.map) return res.map
+      } catch {
+        // fall through to local computation
+      }
+      return buildCategorizationMap(activeSet, buildSubmission())
+    },
+    onSuccess: (result) => setMap(result),
   })
 
   // Persistence: a completed evaluation is appended to the append-only ledger
@@ -343,7 +394,7 @@ export function PrototypeExemplarStudio() {
               type="button"
               onClick={() => selectSet(set)}
               aria-pressed={isSelected}
-              className={`min-h-11 rounded-lg border p-3 text-left transition-colors ${
+              className={`min-h-11 rounded-lg border p-3 text-start transition-colors ${
                 isSelected
                   ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/30'
                   : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)'
@@ -411,7 +462,7 @@ export function PrototypeExemplarStudio() {
             </div>
             <div className="flex justify-end">
               <Button variant="primary" onClick={() => setActivePhase('rate')}>
-                Next: Rate Typicality <ChevronRight className="ml-1 h-3.5 w-3.5" />
+                Next: Rate Typicality <ChevronRight className="ms-1 h-3.5 w-3.5" />
               </Button>
             </div>
           </Panel>
@@ -473,7 +524,7 @@ export function PrototypeExemplarStudio() {
           </div>
           <div className="flex justify-end">
             <Button variant="primary" onClick={() => setActivePhase('classify')}>
-              Next: Classify Items <ChevronRight className="ml-1 h-3.5 w-3.5" />
+              Next: Classify Items <ChevronRight className="ms-1 h-3.5 w-3.5" />
             </Button>
           </div>
         </Panel>
@@ -552,7 +603,7 @@ export function PrototypeExemplarStudio() {
               disabled={evaluateMutation.isPending || classifiedCount === 0}
             >
               {evaluateMutation.isPending ? 'Analyzing…' : 'Submit & Analyze'}
-              <ChevronRight className="ml-1 h-3.5 w-3.5" />
+              <ChevronRight className="ms-1 h-3.5 w-3.5" />
             </Button>
           </div>
         </Panel>
@@ -569,6 +620,34 @@ export function PrototypeExemplarStudio() {
               comparison, diagnostic items and telemetry.
             </Callout>
           )}
+
+          <Panel
+            title="Category map"
+            actions={
+              <Button
+                variant="secondary"
+                onClick={() => mapMutation.mutate()}
+                disabled={mapMutation.isPending}
+              >
+                {mapMutation.isPending ? 'Scaling…' : 'Build map'}
+              </Button>
+            }
+            className="space-y-3"
+          >
+            <p className="text-xs leading-relaxed text-secondary">
+              A two-dimensional map of this set&apos;s items. Positions come from the item features
+              (multidimensional scaling); the colour is the item&apos;s own category and a ring
+              marks an item you classified against it. The map claims relative position only, never
+              the meaning of an axis.
+            </p>
+            {mapMutation.isPending && <Skeleton className="h-40 w-full" />}
+            {mapMutation.isError && (
+              <Callout tone="danger">Map scaling failed — try again.</Callout>
+            )}
+            {map && <CategoryMapChart map={map} />}
+          </Panel>
+
+          <CategorizationDiagnosticsPanel diagnostics={diagnostics} />
 
           <Panel
             title="Diagnostic Trial Planner"
@@ -629,7 +708,7 @@ export function PrototypeExemplarStudio() {
                 onClick={() => scheduleMutation.mutate()}
                 disabled={scheduleMutation.isPending}
               >
-                <CalendarDays className="mr-1 h-3.5 w-3.5" aria-hidden />
+                <CalendarDays className="me-1 h-3.5 w-3.5" aria-hidden />
                 {scheduleMutation.isPending ? 'Planning…' : 'Plan Schedule'}
               </Button>
             }
@@ -749,7 +828,7 @@ export function PrototypeExemplarStudio() {
           {evaluation && (
             <div className="flex justify-end">
               <Button variant="secondary" onClick={() => selectSet(activeSet)}>
-                <CheckCircle2 className="mr-1 h-3.5 w-3.5" aria-hidden /> Reset This Scenario
+                <CheckCircle2 className="me-1 h-3.5 w-3.5" aria-hidden /> Reset This Scenario
               </Button>
             </div>
           )}
@@ -765,6 +844,182 @@ export function PrototypeExemplarStudio() {
         Engine: family resemblance (Rosch &amp; Mervis 1975), GCM with attention fitting (Nosofsky
         1986), prototype abstraction (Posner &amp; Keele 1970), rule contrast (Ashby &amp; Gott
         1988).
+      </p>
+    </div>
+  )
+}
+
+/**
+ * CAT-209, CAT-510, CAT-605: the three comparisons, one panel. Extracted so the
+ * studio and its tests render exactly the same component.
+ */
+export function CategorizationDiagnosticsPanel({
+  diagnostics,
+}: {
+  diagnostics: CategorizationDiagnostics | null
+}) {
+  return (
+    <Panel title="Model diagnostics" className="space-y-3">
+      <p className="text-xs leading-relaxed text-secondary">
+        Three comparisons the engine can make from this round: the typicality the category
+        probabilities predict, which representation fits your choices better, and whether a verbal
+        rule or gradual procedural learning carried the session.
+      </p>
+      {!diagnostics ? (
+        <p className="text-xs text-tertiary">
+          Run the evaluation to build the diagnostics for this round.
+        </p>
+      ) : (
+        <>
+          <div className="space-y-2">
+            <p className="text-[11px] font-semibold text-tertiary">
+              Predicted typicality from category probabilities (1 = very good example)
+            </p>
+            {diagnostics.fuzziness.slice(0, 8).map((row) => (
+              <div
+                key={row.stimulusId}
+                className="flex flex-wrap items-center justify-between gap-1 rounded-lg border border-neutral-200 p-2 text-xs dark:border-(--hub-border)"
+              >
+                <span className="font-medium text-strong">{row.label}</span>
+                <span className="text-tertiary">
+                  {row.fuzzinessBand.replace(/_/g, ' ')} · predicted {row.predictedRatingRosch}
+                  {row.learnerRating === null
+                    ? ' · not rated'
+                    : ` · you ${row.learnerRating} (gap ${row.ratingGap})`}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div className="rounded-lg border border-neutral-200 p-2.5 text-xs dark:border-(--hub-border)">
+            <p className="font-semibold text-strong">Prototype vs exemplar (AIC)</p>
+            {diagnostics.modelEvidence ? (
+              <p className="mt-1 text-secondary">
+                Favours {diagnostics.modelEvidence.preferredModel} · evidence ratio{' '}
+                {diagnostics.modelEvidence.evidenceRatio.toFixed(2)}× · ΔAIC{' '}
+                {diagnostics.modelEvidence.deltaAic.toFixed(2)}.{' '}
+                {diagnostics.modelEvidence.subsystemSummary}
+              </p>
+            ) : (
+              <p className="mt-1 text-tertiary">
+                Classify at least one item to compare the two representations.
+              </p>
+            )}
+          </div>
+
+          <div className="rounded-lg border border-neutral-200 p-2.5 text-xs dark:border-(--hub-border)">
+            <p className="font-semibold text-strong">Verbal vs procedural system</p>
+            {diagnostics.dualSystem ? (
+              <p className="mt-1 text-secondary">
+                Verbal {Math.round(diagnostics.dualSystem.verbalAccuracy * 100)}% · procedural{' '}
+                {Math.round(diagnostics.dualSystem.proceduralAccuracy * 100)}% ·{' '}
+                {diagnostics.dualSystem.conflictTrialCount} conflict
+                {diagnostics.dualSystem.conflictTrialCount === 1 ? '' : 's'} · best fit{' '}
+                {diagnostics.dualSystem.bestFittingSystem.replace(/_/g, ' ')}.{' '}
+                {diagnostics.dualSystem.neurocognitiveInsight}
+              </p>
+            ) : (
+              <p className="mt-1 text-tertiary">
+                Classify at least one item to evaluate the two systems.
+              </p>
+            )}
+          </div>
+        </>
+      )}
+    </Panel>
+  )
+}
+
+/**
+ * CAT-707: the map itself. Positions are the scaled item features; the colour is
+ * the item's own category and an amber ring marks an item the learner classified
+ * against it. Relative position only — the axes carry no meaning.
+ */
+export function CategoryMapChart({ map }: { map: CategorizationMap }) {
+  if (map.points.length === 0) {
+    return <p className="text-xs text-tertiary">This set has no test items to place.</p>
+  }
+
+  const xs = map.points.map((point) => point.x)
+  const ys = map.points.map((point) => point.y)
+  const minX = Math.min(...xs)
+  const maxX = Math.max(...xs)
+  const minY = Math.min(...ys)
+  const maxY = Math.max(...ys)
+  const spanX = maxX - minX || 1
+  const spanY = maxY - minY || 1
+  const place = (point: CategorizationMap['points'][number]) => ({
+    cx: 24 + ((point.x - minX) / spanX) * 272,
+    cy: 196 - ((point.y - minY) / spanY) * 172,
+  })
+
+  return (
+    <div className="space-y-2">
+      <svg
+        viewBox="0 0 320 220"
+        role="img"
+        aria-label={`Category map for ${map.setId}: ${map.points.length} items in two dimensions`}
+        className="h-56 w-full rounded-lg border border-neutral-200 bg-surface dark:border-(--hub-border)"
+      >
+        <line
+          x1="24"
+          y1="196"
+          x2="296"
+          y2="196"
+          className="stroke-neutral-300 dark:stroke-neutral-700"
+        />
+        <line
+          x1="24"
+          y1="24"
+          x2="24"
+          y2="196"
+          className="stroke-neutral-300 dark:stroke-neutral-700"
+        />
+        {map.points.map((point) => {
+          const { cx, cy } = place(point)
+          const wrong = point.correct === false
+          return (
+            <g key={point.stimulusId}>
+              <circle
+                cx={cx}
+                cy={cy}
+                r={wrong ? 6 : 4.5}
+                className={point.category === 'A' ? 'fill-sky-500' : 'fill-indigo-500'}
+                fillOpacity={0.85}
+                stroke={wrong ? '#f59e0b' : 'transparent'}
+                strokeWidth={wrong ? 2 : 0}
+              />
+              <title>
+                {`${point.label} · ${point.category}${
+                  point.correct === null
+                    ? ''
+                    : point.correct
+                      ? ' · classified right'
+                      : ' · classified wrong'
+                }${point.rating === null ? '' : ` · rated ${point.rating}/7`}`}
+              </title>
+            </g>
+          )
+        })}
+      </svg>
+      <p className="text-[11px] text-tertiary">
+        Stress {map.stress} ({map.stressCategory}) · variance explained{' '}
+        {Math.round(map.totalVarianceExplained * 100)}% · {map.points.length} items ·{' '}
+        {map.dimensionLabels.join(' / ')}
+      </p>
+      <p className="flex flex-wrap items-center gap-3 text-[11px] text-tertiary">
+        <span className="flex items-center gap-1">
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-sky-500" /> category{' '}
+          {map.points[0]?.category ?? 'A'}
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-indigo-500" /> the other
+          category
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="inline-block h-2.5 w-2.5 rounded-full border-2 border-amber-500" /> you
+          classified it against its category
+        </span>
       </p>
     </div>
   )
@@ -847,7 +1102,7 @@ function PrototypeExemplarHistory({
             disabled={exporting || total === 0}
             onClick={() => void exportSessionsFile()}
           >
-            <Download className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+            <Download className="me-1.5 h-3.5 w-3.5" aria-hidden />
             {exporting ? 'Exporting…' : 'Export'}
           </Button>
         </span>

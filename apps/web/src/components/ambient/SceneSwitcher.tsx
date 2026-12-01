@@ -8,8 +8,9 @@
  */
 
 import { useQuery } from '@tanstack/react-query'
-import type { Scene } from '@learning-hub/core'
+import { createTranslator, type Scene } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
 import { SceneBackgroundView } from './SceneBackground'
 
 interface SceneRow {
@@ -28,6 +29,8 @@ export function SceneSwitcher({
   onSelect: (scene: Scene) => void
   className?: string
 }) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
   const list = useQuery({
     queryKey: ['scenes'],
     queryFn: () => apiGet<{ scenes: SceneRow[] }>('/api/scenes'),
@@ -38,8 +41,19 @@ export function SceneSwitcher({
     <div
       className={`grid grid-cols-2 gap-2 sm:grid-cols-3 ${className}`}
       role="listbox"
-      aria-label="Scenes"
+      aria-label={t('ambient.scenes.label')}
     >
+      {list.isLoading ? (
+        <p role="status" className="col-span-full px-1 py-2 text-xs text-tertiary">
+          {t('ambient.scenes.loading')}
+        </p>
+      ) : list.isError ? (
+        <p role="alert" className="col-span-full px-1 py-2 text-xs text-danger-text">
+          {t('ambient.scenes.error')}
+        </p>
+      ) : scenes.length === 0 ? (
+        <p className="col-span-full px-1 py-2 text-xs text-tertiary">{t('ambient.scenes.empty')}</p>
+      ) : null}
       {scenes.map((row) => {
         const selected = row.id === currentId
         return (
@@ -64,7 +78,9 @@ export function SceneSwitcher({
                 {row.name}
               </p>
               <p className="text-[10px] text-faint">
-                {row.document.mixer.channels.filter((c) => c.on).length} sounds
+                {t('ambient.scenes.sounds', {
+                  count: row.document.mixer.channels.filter((c) => c.on).length,
+                })}
               </p>
             </div>
           </button>

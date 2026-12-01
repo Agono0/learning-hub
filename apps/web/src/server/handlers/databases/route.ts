@@ -25,6 +25,7 @@ export const propertyConfig = z
       .string()
       .regex(/^[A-Z]{3}$/)
       .optional(),
+    formula: z.string().max(100000).optional(),
   })
   .strict()
 export const cell = z.union([

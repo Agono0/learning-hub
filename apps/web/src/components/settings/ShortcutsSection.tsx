@@ -18,7 +18,9 @@ import {
   type ShortcutOverrides,
 } from '@learning-hub/core'
 import { loadShortcutOverrides, saveShortcutOverrides } from '@/lib/shortcut-overrides'
+import { createTranslator } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
 
 /** The combo currently being captured (the settings row awaiting a key). */
@@ -36,13 +38,14 @@ export function SingleKeySwitch({
   error?: string | null
   onChange: (next: boolean) => void
 }) {
+  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
   return (
     <div className="rounded-xl border border-neutral-200 p-3 text-sm dark:border-(--hub-border)">
       <label className="flex items-center justify-between gap-3">
         <span>
-          Single key shortcuts
+          {t('settings.shortcuts.singleKey.title')}
           <span className="block text-xs text-tertiary">
-            A bare letter acts only with a selection or a list focused, never while typing.
+            {t('settings.shortcuts.singleKey.hint')}
           </span>
         </span>
         <input
@@ -63,6 +66,7 @@ export function SingleKeySwitch({
 }
 
 export function ShortcutsSection() {
+  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
   const [overrides, setOverrides] = useState<ShortcutOverrides>({})
   const [singleKey, setSingleKey] = useState(true)
   const [singleKeyBusy, setSingleKeyBusy] = useState(false)
@@ -103,7 +107,7 @@ export function ShortcutsSection() {
       })
     } catch {
       setSingleKey(!next)
-      setSingleKeyError('The setting did not save.')
+      setSingleKeyError(t('settings.shortcuts.saveFailed'))
     } finally {
       setSingleKeyBusy(false)
     }
@@ -129,7 +133,7 @@ export function ShortcutsSection() {
       const clean = combo === null ? null : normalizeCombo(combo)
       if (clean === null) {
         // Say why nothing happened instead of staying silent.
-        setRefused("That key can't be used as a shortcut. Try another, or Escape to cancel.")
+        setRefused(t('settings.shortcuts.refused'))
         return
       }
       setRefused(null)
@@ -150,11 +154,8 @@ export function ShortcutsSection() {
         error={singleKeyError}
         onChange={(next) => void saveSingleKey(next)}
       />
-      <p className="label">Keyboard shortcuts (this device)</p>
-      <p className="text-xs text-tertiary">
-        Click a row's combo to capture a replacement; Escape cancels. Turn a shortcut off with the
-        bell button. Conflicts name the other action.
-      </p>
+      <p className="label">{t('settings.shortcuts.heading')}</p>
+      <p className="text-xs text-tertiary">{t('settings.shortcuts.hint')}</p>
       {refused !== null && (
         <p role="status" className="text-xs text-status-warning-text">
           {refused}
@@ -173,10 +174,16 @@ export function ShortcutsSection() {
           return (
             <li key={binding.id} className="flex items-center justify-between gap-2 py-2">
               <div className="min-w-0">
-                <p className="truncate text-neutral-700 dark:text-neutral-200">{binding.label}</p>
+                <p className="truncate text-neutral-700 dark:text-neutral-200">
+                  {t(`settings.shortcuts.binding.${binding.id}`)}
+                </p>
                 {isConflicted && (
                   <p className="text-xs text-status-warning-text">
-                    Same key as "{other?.label ?? 'another action'}". Rebind one of them.
+                    {t('settings.shortcuts.conflict', {
+                      other: other
+                        ? t(`settings.shortcuts.binding.${other.id}`)
+                        : t('settings.shortcuts.otherAction'),
+                    })}
                   </p>
                 )}
               </div>
@@ -185,15 +192,23 @@ export function ShortcutsSection() {
                   variant={isRecording ? 'primary' : 'secondary'}
                   className="px-2 py-1 font-mono text-xs"
                   onClick={() => setCapturing(isRecording ? null : binding.id)}
-                  aria-label={`Rebind ${binding.label}`}
+                  aria-label={t('settings.shortcuts.rebind', {
+                    action: t(`settings.shortcuts.binding.${binding.id}`),
+                  })}
                 >
-                  {isRecording ? 'Press a key…' : isOff ? 'Off' : combo}
+                  {isRecording
+                    ? t('settings.shortcuts.recording')
+                    : isOff
+                      ? t('settings.shortcuts.off')
+                      : combo}
                 </Button>
                 {!isOff && (
                   <Button
                     variant="ghost"
                     className="px-2 py-1 text-tertiary"
-                    aria-label={`Turn off ${binding.label}`}
+                    aria-label={t('settings.shortcuts.turnOff', {
+                      action: t(`settings.shortcuts.binding.${binding.id}`),
+                    })}
                     onClick={() => {
                       const next = { ...loadShortcutOverrides(), [binding.id]: '' }
                       saveShortcutOverrides(next)
@@ -207,7 +222,9 @@ export function ShortcutsSection() {
                   <Button
                     variant="ghost"
                     className="px-2 py-1 text-tertiary"
-                    aria-label={`Reset ${binding.label} to the default`}
+                    aria-label={t('settings.shortcuts.reset', {
+                      action: t(`settings.shortcuts.binding.${binding.id}`),
+                    })}
                     onClick={() => {
                       const { [binding.id]: _dropped, ...rest } = loadShortcutOverrides()
                       saveShortcutOverrides(rest)

@@ -1,15 +1,20 @@
 'use client'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import type { NoteHit } from '@learning-hub/core/note-system/index'
+import { createTranslator } from '@learning-hub/core'
 import { noteSearch } from '@/lib/notes-system-api'
 import {
   addSavedSearch,
+  deleteSavedSearch,
+  fetchSavedSearches,
+  hasSavedName,
   isQuerySaved,
-  loadSavedSearches,
+  patchSavedSearch,
+  postSavedSearch,
   removeSavedSearch,
-  storeSavedSearches,
   type SavedSearch,
 } from '@/lib/saved-searches'
+import { useStoredSetting } from '@/lib/settings-store'
 import { useNotesText } from './useNotesText'
 
 interface Props {
@@ -28,6 +33,8 @@ interface Props {
  */
 export function NoteSearch({ workspaceId, classes, seed, mayLeave, onOpenPage, onError }: Props) {
   const { t } = useNotesText()
+  const locale = useStoredSetting<string>('language.locale')
+  const { t: tL6 } = useMemo(() => createTranslator(locale), [locale])
   const [query, setQuery] = useState('')
   const [hits, setHits] = useState<NoteHit[] | null>(null)
   const [truncated, setTruncated] = useState(false)
@@ -35,14 +42,37 @@ export function NoteSearch({ workspaceId, classes, seed, mayLeave, onOpenPage, o
   const [saved, setSaved] = useState<SavedSearch[]>([])
   const [saveName, setSaveName] = useState('')
 
-  // Saved searches are device-local. They load in an effect, never at render, so server and
-  // browser markup match on first paint.
+  // Saved searches sync through /api/saved-searches (migration 229). They load in an effect, never
+  // at render, so server and browser markup match on first paint. The list shows name and query
+  // only; the server's createdAt is dropped here because nothing in this box displays it.
   useEffect(() => {
-    if (workspaceId) setSaved(loadSavedSearches(workspaceId))
+    if (!workspaceId) return
+    let cancelled = false
+    void fetchSavedSearches(workspaceId).then((list) => {
+      if (!cancelled) setSaved(list.map(({ name, query }) => ({ name, query })))
+    })
+    return () => {
+      cancelled = true
+    }
   }, [workspaceId])
-  function persist(next: SavedSearch[]) {
-    setSaved(next)
-    storeSavedSearches(workspaceId, next)
+
+  // Save the typed query under the given name (the query itself when the name is blank). A name
+  // that already exists updates its stored query, matching the local list rule.
+  async function save() {
+    if (!query.trim()) return
+    const effectiveName = (saveName.trim() || query.trim()).slice(0, 80)
+    const existed = hasSavedName(saved, effectiveName)
+    setSaved(addSavedSearch(saved, saveName, query))
+    setSaveName('')
+    const r = existed
+      ? await patchSavedSearch(effectiveName, { query: query.trim() })
+      : await postSavedSearch({ name: effectiveName, query: query.trim() })
+    if (!r.ok) onError(tL6('l6.savedSearch.errStorage'))
+  }
+
+  function removeSaved(name: string) {
+    setSaved(removeSavedSearch(saved, name))
+    void deleteSavedSearch(name)
   }
 
   async function run(text: string) {
@@ -94,9 +124,7 @@ export function NoteSearch({ workspaceId, classes, seed, mayLeave, onOpenPage, o
           className="flex gap-2"
           onSubmit={(e) => {
             e.preventDefault()
-            if (!query.trim()) return
-            persist(addSavedSearch(saved, saveName, query))
-            setSaveName('')
+            void save()
           }}
         >
           <input
@@ -136,7 +164,7 @@ export function NoteSearch({ workspaceId, classes, seed, mayLeave, onOpenPage, o
                 <button
                   className="min-h-11 min-w-11 text-sm"
                   aria-label={`${t('notes.search.removeSaved')} ${s.name}`}
-                  onClick={() => persist(removeSavedSearch(saved, s.name))}
+                  onClick={() => removeSaved(s.name)}
                 >
                   <span aria-hidden="true">×</span>
                 </button>
