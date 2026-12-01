@@ -364,6 +364,7 @@ import * as starter from '../server/handlers/starter/route'
 import * as streaks from '../server/handlers/streaks/route'
 import * as studyPlan from '../server/handlers/study-plan/route'
 import * as sync from '../server/handlers/sync/route'
+import * as recoveryDeletions from '../server/handlers/recovery/deletions/route'
 import * as weekly from '../server/handlers/weekly/route'
 import * as worldState from '../server/handlers/world/state/route'
 import * as worldMarket from '../server/handlers/world/market/route'
@@ -844,6 +845,7 @@ add('starter', starter)
 add('streaks', streaks)
 add('study-plan', studyPlan)
 add('sync', sync)
+add('recovery/deletions', recoveryDeletions)
 add('weekly', weekly)
 add('curriculum/import', curriculumImport)
 add('curriculum/prompt', curriculumPrompt)
