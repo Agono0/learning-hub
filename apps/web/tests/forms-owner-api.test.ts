@@ -7,6 +7,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-forms-owner-')), 'forms.db')
 
@@ -43,7 +50,7 @@ const properties = [
 async function publishedForm() {
   const form = await readJson(
     await H.forms.POST(
-      new Request(
+      Req(
         url('/api/forms'),
         json('POST', {
           databaseId: 'db-o',
@@ -57,16 +64,14 @@ async function publishedForm() {
   )
   const field = await readJson(
     await H.fields.POST(
-      new Request(
+      Req(
         url(`/api/forms/${form.id}/fields`),
         json('POST', { propertyId: 'p1', propertyType: 'text', label: 'Name', required: true }),
       ),
     ),
   )
   const pub = await readJson(
-    await H.publish.POST(
-      new Request(url(`/api/forms/${form.id}/publish`), json('POST', { actorId: 'u' })),
-    ),
+    await H.publish.POST(Req(url(`/api/forms/${form.id}/publish`), json('POST', { actorId: 'u' }))),
   )
   return {
     formId: form.id as string,
@@ -77,7 +82,7 @@ async function publishedForm() {
 
 const submit = (publicId: string, fieldId: string, name: string) =>
   H.submit.POST(
-    new Request(url(`/api/f/${publicId}/submit`), json('POST', { answers: { [fieldId]: name } })),
+    Req(url(`/api/f/${publicId}/submit`), json('POST', { answers: { [fieldId]: name } })),
   )
 
 describe('version restore (FFM-008)', () => {
@@ -85,32 +90,20 @@ describe('version restore (FFM-008)', () => {
     const { formId, publicId, fieldId } = await publishedForm()
     const created = await submit(publicId, fieldId, 'Ann')
     expect(created.status).toBe(201)
-    const inbox = await readJson(
-      await H.responses.GET(new Request(url(`/api/forms/${formId}/responses`))),
-    )
+    const inbox = await readJson(await H.responses.GET(Req(url(`/api/forms/${formId}/responses`))))
     expect(inbox.rows[0].formVersionId).toBeTruthy()
-    const before = await readJson(
-      await H.versions.GET(new Request(url(`/api/forms/${formId}/versions`))),
-    )
+    const before = await readJson(await H.versions.GET(Req(url(`/api/forms/${formId}/versions`))))
     const first = before.versions[0].id as string
     const res = await H.restore.POST(
-      new Request(
-        url(`/api/forms/${formId}/versions/${first}/restore`),
-        json('POST', { actorId: 'u' }),
-      ),
+      Req(url(`/api/forms/${formId}/versions/${first}/restore`), json('POST', { actorId: 'u' })),
     )
     expect(res.status).toBe(201)
     const body = await readJson(res)
     expect(body.brokenFieldIds).toEqual([])
-    const after = await readJson(
-      await H.versions.GET(new Request(url(`/api/forms/${formId}/versions`))),
-    )
+    const after = await readJson(await H.versions.GET(Req(url(`/api/forms/${formId}/versions`))))
     expect(after.versions.length).toBe(before.versions.length + 1)
     const missing = await H.restore.POST(
-      new Request(
-        url(`/api/forms/${formId}/versions/nope/restore`),
-        json('POST', { actorId: 'u' }),
-      ),
+      Req(url(`/api/forms/${formId}/versions/nope/restore`), json('POST', { actorId: 'u' })),
     )
     expect(missing.status).toBe(404)
   })
@@ -122,19 +115,17 @@ describe('burst purge (FRS-005 rule 8)', () => {
     // Distinct idempotency is not set, so identical bodies are three rows.
     for (const n of ['spam', 'spam', 'spam', 'real'])
       await H.submit.POST(
-        new Request(
+        Req(
           url(`/api/f/${publicId}/submit`),
           json('POST', { answers: { [fieldId]: n }, idempotencyKey: `${n}-${Math.random()}` }),
         ),
       )
-    const list = await readJson(
-      await H.responses.GET(new Request(url(`/api/forms/${formId}/responses`))),
-    )
+    const list = await readJson(await H.responses.GET(Req(url(`/api/forms/${formId}/responses`))))
     const sample = list.rows.find((r: any) => r.values[fieldId] === 'spam').id as string
     const window = { since: '2000-01-01T00:00:00Z', until: '2100-01-01T00:00:00Z' }
     const preview = await readJson(
       await H.purge.POST(
-        new Request(
+        Req(
           url(`/api/forms/${formId}/purge-burst`),
           json('POST', { actorId: 'u', sampleId: sample, ...window }),
         ),
@@ -144,22 +135,20 @@ describe('burst purge (FRS-005 rule 8)', () => {
     expect(preview.count).toBe(3)
     const done = await readJson(
       await H.purge.POST(
-        new Request(
+        Req(
           url(`/api/forms/${formId}/purge-burst`),
           json('POST', { actorId: 'u', sampleId: sample, confirm: true, ...window }),
         ),
       ),
     )
     expect(done.archived).toBe(3)
-    const all = await readJson(
-      await H.responses.GET(new Request(url(`/api/forms/${formId}/responses`))),
-    )
+    const all = await readJson(await H.responses.GET(Req(url(`/api/forms/${formId}/responses`))))
     expect(all.rows.length).toBe(4)
     const archived = await readJson(
-      await H.responses.GET(new Request(url(`/api/forms/${formId}/responses?status=archived`))),
+      await H.responses.GET(Req(url(`/api/forms/${formId}/responses?status=archived`))),
     )
     expect(archived.rows.length).toBe(3)
-    const panel = await readJson(await H.abuse.GET(new Request(url(`/api/forms/${formId}/abuse`))))
+    const panel = await readJson(await H.abuse.GET(Req(url(`/api/forms/${formId}/abuse`))))
     expect(panel.log[0].action).toBe('form.burst.purged')
   })
 })
@@ -170,34 +159,32 @@ describe('deletion requests (FRS-006 rule 10)', () => {
     const created = await readJson(await submit(publicId, fieldId, 'Zed'))
     const token = created.token as string
     const asked = await H.delReq.POST(
-      new Request(url(`/api/forms/submission/${token}/deletion-request`), json('POST', {})),
+      Req(url(`/api/forms/submission/${token}/deletion-request`), json('POST', {})),
     )
     expect(asked.status).toBe(202)
     const { requestId } = await readJson(asked)
     const again = await readJson(
       await H.delReq.POST(
-        new Request(url(`/api/forms/submission/${token}/deletion-request`), json('POST', {})),
+        Req(url(`/api/forms/submission/${token}/deletion-request`), json('POST', {})),
       ),
     )
     expect(again.requestId).toBe(requestId)
     const open = await readJson(
-      await H.delList.GET(new Request(url(`/api/forms/${formId}/deletion-requests?status=open`))),
+      await H.delList.GET(Req(url(`/api/forms/${formId}/deletion-requests?status=open`))),
     )
     expect(open.requests.length).toBe(1)
     const bad = await H.delReq.POST(
-      new Request(url('/api/forms/submission/not-a-token/deletion-request'), json('POST', {})),
+      Req(url('/api/forms/submission/not-a-token/deletion-request'), json('POST', {})),
     )
     expect(bad.status).toBe(404)
     const resolved = await H.delOne.PATCH(
-      new Request(
+      Req(
         url(`/api/forms/${formId}/deletion-requests/${requestId}`),
         json('PATCH', { actorId: 'u', decision: 'delete' }),
       ),
     )
     expect(resolved.status).toBe(200)
-    const inbox = await readJson(
-      await H.responses.GET(new Request(url(`/api/forms/${formId}/responses`))),
-    )
+    const inbox = await readJson(await H.responses.GET(Req(url(`/api/forms/${formId}/responses`))))
     expect(inbox.rows.length).toBe(0)
   })
 })

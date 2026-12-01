@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { getForm, saveFormDraft } from '@learning-hub/db'
 import { FORM_LIMITS } from '@learning-hub/core/forms'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { formParams, notFound } from '../../guard'
 
 const bodySchema = z.object({
@@ -16,6 +17,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { id } = formParams(req)
   if (!getForm(id)) return notFound()
   const body = await readJson(req, bodySchema)
