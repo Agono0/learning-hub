@@ -163,8 +163,9 @@ for (const look of LOOKS) {
     const dialog = page.getByRole('dialog', { name: /Dashboards|لوحات اليوم/ })
     await expect(dialog).toBeVisible({ timeout: 20000 })
     await expect(dialog.getByText(/Start from a template|ابدأ من قالب/)).toBeVisible()
-    // The panel must be opaque: page content bleeding through a menu is unreadable, and a glass token
-    // or a blend/filter on an ancestor silently brings it back.
+    await expect(dialog).toHaveAttribute('dir', look.rtl ? 'rtl' : 'ltr')
+    // The panel must be opaque AND on top: page content bleeding through a menu is unreadable, and a
+    // portal-less panel is painted under the widget cards even when its own background is solid.
     const look = await dialog.evaluate((el) => {
       const styles = getComputedStyle(el)
       const alphaOf = (color: string) => {
@@ -178,6 +179,15 @@ for (const look of LOOKS) {
         backdrop: styles.backdropFilter,
       }
     })
+    // Hit test: the topmost element at the panel's centre must be the panel or one of its descendants.
+    // This is what fails when the menu sits inside the header's stacking context.
+    const hit = await dialog.evaluate((el) => {
+      const rect = el.getBoundingClientRect()
+      const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
+      return { inside: Boolean(top && el.contains(top)), inBody: el.parentElement === document.body }
+    })
+    expect(hit.inside, 'the open switcher must be on top of the dashboard, not under it').toBe(true)
+    expect(hit.inBody, 'the switcher panel must be portaled out of the header stacking context').toBe(true)
     expect(look.alpha, 'switcher panel background must be opaque').toBe(1)
     expect(look.opacity).toBe(1)
     expect(look.blend).toBe('normal')
