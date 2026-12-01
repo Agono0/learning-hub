@@ -66,5 +66,10 @@ export const DELETE = withRoute(async (req: Request, ctx: Context) => {
   const ended = unpauseDeck(deckId)
   if (!ended) throw new ApiError(404, 'No such deck', undefined, 'deck_not_found')
   const plan = planUnpause({ pausedUntil: ended.hadUntil, today: todayFrom(req) })
-  return Response.json({ ok: true, deck: ended.deck, backOn: plan.backOn, wasPaused: plan.wasPaused })
+  return Response.json({
+    ok: true,
+    deck: ended.deck,
+    backOn: plan.backOn,
+    wasPaused: plan.wasPaused,
+  })
 })

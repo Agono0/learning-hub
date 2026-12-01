@@ -19,8 +19,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 export type PauseRefusal = 'date_required' | 'date_invalid' | 'date_too_far' | 'date_already_past'
 
 export type PausePlan =
-  | { ok: true; pausedUntil: string; days: number }
-  | { ok: false; refusal: PauseRefusal }
+  { ok: true; pausedUntil: string; days: number } | { ok: false; refusal: PauseRefusal }
 
 function dayNumber(date: string): number {
   return Date.parse(`${date}T00:00:00Z`) / 86_400_000

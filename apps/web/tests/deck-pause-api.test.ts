@@ -26,8 +26,7 @@ beforeAll(async () => {
   owner = await makeTestOwner({ origin: ORIGIN })
   H = await import('@/server/handlers/decks/[id]/pause/route')
   const db = getDb()
-  const deck = (name: string) =>
-    db.insert(decks).values({ name }).returning().all()[0]!.id
+  const deck = (name: string) => db.insert(decks).values({ name }).returning().all()[0]!.id
   paused = deck('Arabic verbs')
   open = deck('Biology')
   for (const deckId of [paused, open]) {
@@ -43,10 +42,7 @@ beforeAll(async () => {
 })
 
 const pause = (id: number, body: unknown) =>
-  H.POST(
-    owner.request(`/api/decks/${id}/pause`, { method: 'POST', json: body }),
-    segment(id),
-  )
+  H.POST(owner.request(`/api/decks/${id}/pause`, { method: 'POST', json: body }), segment(id))
 
 describe('who may pause', () => {
   it('refuses a pause and an end without a session', async () => {
@@ -95,7 +91,11 @@ describe('what a pause does', () => {
   })
 
   it('lets due dates pass while paused, so the card is still due when it comes back', () => {
-    const row = getDb().select().from(cards).all().find((c) => c.deckId === paused)
+    const row = getDb()
+      .select()
+      .from(cards)
+      .all()
+      .find((c) => c.deckId === paused)
     expect(row?.due).toBe('2020-01-01T00:00:00.000Z')
   })
 
