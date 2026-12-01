@@ -59,7 +59,7 @@ export function ResidencyPanel({ locale = 'en' }: { locale?: string }) {
   }, [])
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
       <PageHeader
         title={t('residency.title')}
         subtitle={t('residency.subtitle')}
@@ -132,6 +132,6 @@ export function ResidencyPanel({ locale = 'en' }: { locale?: string }) {
           </Callout>
         </>
       )}
-    </main>
+    </div>
   )
 }

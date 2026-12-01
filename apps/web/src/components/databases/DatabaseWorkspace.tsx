@@ -253,7 +253,7 @@ export function DatabaseWorkspace() {
   }
 
   return (
-    <main
+    <div
       className="mx-auto max-w-7xl px-4 pt-8 pb-28 text-neutral-900 sm:px-6 dark:text-neutral-100"
       onClickCapture={carryPageScope}
       onAuxClickCapture={carryPageScope}
@@ -916,6 +916,6 @@ export function DatabaseWorkspace() {
         </p>
       )}
       {confirmDialog}
-    </main>
+    </div>
   )
 }

@@ -38,9 +38,9 @@ export function PublicSitePage() {
 
   if (missing && !saved)
     return (
-      <main className="mx-auto max-w-3xl p-6">
+      <div className="mx-auto max-w-3xl p-6">
         <Callout tone="danger">{t('l7.sites.not.found')}</Callout>
-      </main>
+      </div>
     )
   if (!data && !saved) return <Skeleton className="m-6 h-64" />
 

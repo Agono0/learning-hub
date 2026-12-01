@@ -162,7 +162,7 @@ export default function InboxRulesPage() {
   })
 
   return (
-    <main dir={dir} className="mx-auto max-w-2xl space-y-4 p-4">
+    <div dir={dir} className="mx-auto max-w-2xl space-y-4 p-4">
       <PageHeader title={t('l6.rules.title')} subtitle={t('l6.rules.subtitle')} />
 
       {conflicts.length > 0 && <Callout tone="warning">{t('l6.rules.conflict')}</Callout>}
@@ -315,6 +315,6 @@ export default function InboxRulesPage() {
           )}
         </section>
       )}
-    </main>
+    </div>
   )
 }

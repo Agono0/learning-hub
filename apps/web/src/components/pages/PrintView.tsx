@@ -70,7 +70,7 @@ export function PrintView() {
   }, [ids, workspaceId])
 
   return (
-    <main className="mx-auto max-w-3xl p-4">
+    <div className="mx-auto max-w-3xl p-4">
       <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden">
         <h1 className="w-full text-2xl font-semibold">{t('vault.print.title')}</h1>
         <select
@@ -131,6 +131,6 @@ export function PrintView() {
           </article>
         ))}
       </div>
-    </main>
+    </div>
   )
 }

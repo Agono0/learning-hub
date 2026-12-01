@@ -43,7 +43,7 @@ export default function DeletionLogPage() {
   const exportHref = `/api/recovery/deletions?format=csv${search ? `&q=${encodeURIComponent(search)}` : ''}`
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
       <PageHeader title={t('deletions.title')} subtitle={t('deletions.subtitle')} />
 
       <Panel className="space-y-4">
@@ -120,6 +120,6 @@ export default function DeletionLogPage() {
           </ul>
         )}
       </Panel>
-    </main>
+    </div>
   )
 }
