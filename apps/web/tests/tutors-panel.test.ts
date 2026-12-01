@@ -9,6 +9,7 @@ import {
   TutorsPanel,
   clockLabel,
   clockMinutes,
+  overlapForDetail,
   overlapLine,
   tutorErrorKey,
   weekdayName,
@@ -17,6 +18,28 @@ import {
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 const t = createTranslator('en')
 const noop = () => {}
+
+describe('overlapForDetail', () => {
+  const windows = [
+    { id: 'tw_1', weekday: 1, startMin: 18 * 60, endMin: 19 * 60 },
+    { id: 'tw_2', weekday: 3, startMin: 9 * 60, endMin: 10 * 60 },
+  ]
+
+  it('finds the window the refusal points at', () => {
+    expect(overlapForDetail({ code: 'overlap', withId: 'tw_2' }, windows)?.id).toBe('tw_2')
+  })
+
+  it('says nothing for a refusal that is not an overlap', () => {
+    expect(overlapForDetail({ code: 'too_short', withId: 'tw_1' }, windows)).toBeUndefined()
+    expect(overlapForDetail({ code: 'overlap' }, windows)).toBeUndefined()
+    expect(overlapForDetail(undefined, windows)).toBeUndefined()
+  })
+
+  it('says nothing when the id is not in the list', () => {
+    expect(overlapForDetail({ code: 'overlap', withId: 'tw_9' }, windows)).toBeUndefined()
+    expect(overlapForDetail({ code: 'overlap', withId: 'tw_1' }, undefined)).toBeUndefined()
+  })
+})
 
 describe('overlapLine', () => {
   const clash = { id: 'tw_1', weekday: 1, startMin: 18 * 60, endMin: 19 * 60 }

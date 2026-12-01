@@ -72,6 +72,16 @@ export function weekdayName(weekday: number, locale: string): string {
   }
 }
 
+/** The window a refusal points at, when the refusal is an overlap (SOC-1101 rule 3). */
+export function overlapForDetail(
+  detail: unknown,
+  windows: readonly TutorWindowView[] | undefined,
+): TutorWindowView | undefined {
+  const d = detail as { code?: string; withId?: string } | null | undefined
+  if (!d || d.code !== 'overlap' || !d.withId) return undefined
+  return windows?.find((w) => w.id === d.withId)
+}
+
 /** The overlap refusal names the window it clashes with, not just that one exists (SOC-1101 rule 3). */
 export function overlapLine(overlap: TutorWindowView, locale: string): string {
   const translator = createTranslator(locale)
@@ -212,10 +222,7 @@ export function TutorsPanel({ alias, locale = 'en' }: { alias: string; locale?: 
 
   const fail = (e: unknown) => {
     const detail = (e as { detail?: { code?: string; withId?: string } })?.detail
-    const clash =
-      detail?.code === 'overlap' && detail.withId
-        ? profile?.windows.find((w) => w.id === detail.withId)
-        : undefined
+    const clash = overlapForDetail(detail, profile?.windows)
     setNote(clash ? overlapLine(clash, locale) : t.t(tutorErrorKey(detail?.code)))
   }
 
