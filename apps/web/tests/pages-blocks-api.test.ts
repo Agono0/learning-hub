@@ -324,3 +324,101 @@ it('creates a page from an unresolved link and links the mention in one go (S2)'
   const pages = await (await H.pages.GET(req(`pages?${scope}`))).json()
   expect(pages.pages.map((p: { title: string }) => p.title).sort()).toEqual(['Body', 'P'])
 })
+
+it('rebuilds the link index and the tags in the same transaction as the batch (S1)', async () => {
+  const store = await import('@learning-hub/db')
+  const { scope, id, workspaceId } = await setup('Blocks index')
+  const target = await (
+    await H.pages.POST(req(`pages?${scope}`, 'POST', { title: 'Target page' }))
+  ).json()
+  await H.blocks.PATCH(
+    req(`pages/${id}/blocks?${scope}`, 'PATCH', {
+      ops: [
+        {
+          kind: 'insert',
+          type: 'paragraph',
+          text: [
+            { t: 'see ' },
+            { t: '\ufffc', ref: { kind: 'page', title: 'Target page' } },
+            { t: ' #focus' },
+          ],
+        },
+      ],
+    }),
+    ctx(id),
+  )
+  // The link row and the tag row exist because the batch wrote them, not because a read rebuilt them.
+  expect(store.storedPageBacklinks(target.page.id, workspaceId).map((b) => b.sourcePageId)).toEqual(
+    [id],
+  )
+  expect(store.listPageTags(id).map((tag) => tag.key)).toContain('focus')
+
+  // A refused batch leaves the index exactly as it was.
+  await H.blocks.PATCH(
+    req(`pages/${id}/blocks?${scope}`, 'PATCH', {
+      ops: [{ kind: 'delete', id: '01JABCDEFGHJKMNPQRSTVWXYZ0' }],
+    }),
+    ctx(id),
+  )
+  expect(store.storedPageBacklinks(target.page.id, workspaceId)).toHaveLength(1)
+  expect(store.listPageTags(id).map((tag) => tag.key)).toContain('focus')
+})
+
+it('a page created with the title an unresolved link names resolves that link (S2)', async () => {
+  const store = await import('@learning-hub/db')
+  const { scope, id, workspaceId } = await setup('Blocks unresolved')
+  await H.blocks.PATCH(
+    req(`pages/${id}/blocks?${scope}`, 'PATCH', {
+      ops: [
+        {
+          kind: 'insert',
+          type: 'paragraph',
+          text: [{ t: '\ufffc', ref: { kind: 'page', title: 'New page' } }],
+        },
+      ],
+    }),
+    ctx(id),
+  )
+  const before = store.storedOutgoingLinks(id, workspaceId)
+  expect(before).toHaveLength(1)
+  expect(before[0]).toMatchObject({ rawTarget: 'New page', resolved: false, targetPageId: null })
+
+  // Creating the page is the whole action: the link resolves by title and the backlink appears,
+  // because createStoredPage rebuilds the workspace link index in its own transaction.
+  const created = await H.pages.POST(req(`pages?${scope}`, 'POST', { title: 'New page' }))
+  expect(created.status).toBe(201)
+  const { page } = await created.json()
+  const after = store.storedOutgoingLinks(id, workspaceId)
+  expect(after[0]).toMatchObject({ resolved: true, targetPageId: page.id })
+  expect(store.storedPageBacklinks(page.id, workspaceId).map((b) => b.sourcePageId)).toEqual([id])
+})
+
+it('adds no history version for a batch that changes nothing (S1)', async () => {
+  const store = await import('@learning-hub/db')
+  const { scope, id, workspaceId } = await setup('Blocks no-op')
+  const body = (await tree(id, scope))[0]
+  const ops = [{ kind: 'update', id: body.id, text: [{ t: 'Same words' }] }]
+  await H.blocks.PATCH(req(`pages/${id}/blocks?${scope}`, 'PATCH', { ops }), ctx(id))
+  const saves = () =>
+    store.listStoredPageHistory(id, workspaceId).versions.filter((v) => v.reason === 'save').length
+  const first = saves()
+  expect(first).toBeGreaterThan(0)
+  // The same body hashes the same, so the second identical write is not a new version.
+  await H.blocks.PATCH(req(`pages/${id}/blocks?${scope}`, 'PATCH', { ops }), ctx(id))
+  expect(saves()).toBe(first)
+})
+
+it('a block batch counts as an edit of the page (S1)', async () => {
+  const store = await import('@learning-hub/db')
+  const { scope, id, workspaceId } = await setup('Blocks edited at')
+  const before = store.getStoredPage(id, workspaceId).page.updatedAt
+  await new Promise((resolve) => setTimeout(resolve, 5))
+  await H.blocks.PATCH(
+    req(`pages/${id}/blocks?${scope}`, 'PATCH', {
+      ops: [{ kind: 'insert', type: 'paragraph', text: [{ t: 'Typed in the editor' }] }],
+    }),
+    ctx(id),
+  )
+  const after = store.getStoredPage(id, workspaceId).page.updatedAt
+  expect(after).toBeGreaterThan(before)
+})

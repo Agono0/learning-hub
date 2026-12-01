@@ -39,6 +39,7 @@ import {
   type Runs,
   textToRuns,
 } from '@learning-hub/core/blocks/index'
+import type { StoredBlock } from '@learning-hub/core/history/index'
 import type { Page } from '@learning-hub/core/pages/index'
 import { getDb, type LearningHubDB } from '../index'
 import {
@@ -48,6 +49,7 @@ import {
   workspacePageAliases,
 } from '../schema'
 import { withTransaction } from '../transaction'
+import { readStoredPageBlocks, rowToBlock } from './page-body'
 import { recordPageBodySnapshot, snapshotProps } from './page-history'
 import { rebuildWorkspacePageLinks } from './page-links'
 import { reindexPageTags } from './note-tag-index'
@@ -69,11 +71,6 @@ export class BlockLimitError extends Error {
 
 type Row = typeof workspaceBlocks.$inferSelect
 
-function rowToBlock(row: Row): Block {
-  // parseBlock never throws: an unknown type comes back as an `unsupported` block.
-  return parseBlock(defaultRegistry, { ...row }, row.pageId)
-}
-
 function blockToRow(block: Block): Row {
   const raw = serializeBlock(block)
   return {
@@ -92,22 +89,7 @@ function blockToRow(block: Block): Row {
 
 /** Rows or the JSON copy, without writing anything. Used to read the previous body before an overwrite. */
 export function readPageBlocks(pageId: string, db: LearningHubDB = getDb()): Block[] {
-  const body = db
-    .select()
-    .from(workspacePageBodies)
-    .where(eq(workspacePageBodies.pageId, pageId))
-    .get()
-  if (!body) return []
-  if (body.blocksMigratedAt === null || body.blocksMigratedAt === undefined)
-    return Array.isArray(body.blocks)
-      ? body.blocks.map((raw) => parseBlock(defaultRegistry, raw, pageId))
-      : []
-  return db
-    .select()
-    .from(workspaceBlocks)
-    .where(eq(workspaceBlocks.pageId, pageId))
-    .all()
-    .map(rowToBlock)
+  return readStoredPageBlocks(db, pageId)
 }
 
 /**
@@ -261,8 +243,10 @@ function applyOp(
       // takes (pages.ts updateStoredPage): one history snapshot, rebuilt workspace links and a
       // reindexed tag table, all inside this transaction so a refusal anywhere leaves no trace.
       const now = Date.now()
-      const previous = [...before.values()].map(serializeBlock)
-      const blocks = [...result.blocks.values()].map(serializeBlock)
+      // Document order, deleted rows included, the way a Markdown save hands its body over: the
+      // snapshot diff reads in reading order instead of in whatever order the rows came back.
+      const previous = inTreeOrder(before, true).map(serializeBlock) as StoredBlock[]
+      const blocks = inTreeOrder(result.blocks, true).map(serializeBlock) as StoredBlock[]
       recordPageBodySnapshot(handle, {
         pageId,
         previous,
@@ -273,6 +257,13 @@ function applyOp(
       })
       rebuildWorkspacePageLinks(handle, page.workspaceId)
       reindexPageTags(handle, page.workspaceId, pageId)
+      // A body edit is an edit of the page, the way a Markdown save is: the page row's updatedAt
+      // moves, so "last edited" and the computed edited_time columns see it.
+      handle
+        .update(workspacePages)
+        .set({ updatedAt: now })
+        .where(eq(workspacePages.id, pageId))
+        .run()
     }
     return result.changed
   }, db)
