@@ -45,15 +45,20 @@ export function TableBlock({
   const cells = useRef<Record<string, HTMLInputElement | null>>({})
   const pending = useRef<{ row: number; col: number } | null>(null)
   const saved = useRef(JSON.stringify(readTable(props)))
+  // The states this grid sent that the tree has not answered yet. An answer that matches one is our
+  // own save coming back, possibly behind newer local edits, so it must not roll the grid back.
+  const sent = useRef<string[]>([])
 
   // A tree answer (an undo, another tab's edit) replaces the local grid when it differs from it.
   useEffect(() => {
     const incoming = readTable(props)
     const key = JSON.stringify(incoming)
-    if (key !== saved.current) {
-      saved.current = key
-      setTable(incoming)
-    }
+    const echo = sent.current.indexOf(key)
+    if (echo >= 0) sent.current.splice(0, echo + 1)
+    if (echo >= 0 || key === saved.current) return
+    sent.current = []
+    saved.current = key
+    setTable(incoming)
   }, [props])
 
   useEffect(() => {
@@ -70,6 +75,7 @@ export function TableBlock({
       setAt(focus)
     }
     saved.current = JSON.stringify(next)
+    sent.current.push(saved.current)
     onChange(next)
   }
 
@@ -95,6 +101,7 @@ export function TableBlock({
     const key = JSON.stringify(table)
     if (key === saved.current) return
     saved.current = key
+    sent.current.push(key)
     onChange(table)
   }
 
