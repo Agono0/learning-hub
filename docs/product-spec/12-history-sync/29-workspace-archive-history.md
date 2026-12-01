@@ -1,6 +1,6 @@
 # 12.29 History of a workspace archive
 
-Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (no archived state column on workspaces), COL-182 (archiving a workspace), COL-184 (deleting a workspace), COL-031 (roles and permission matrix), HIS-022 (history retention), HIS-203 (retention and export). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 37105ab against `packages/db/src/schema.ts`: `workspaces` has no archived state, only `state` ('active' | 'held-for-support' | 'read-only-deleting') and `deletedAt`; the word archive in the tree belongs to member removal, where `workspace_members.removal_branch` takes 'transfer' | 'archive' | 'delete' for what happens to a removed member's content (`removeMember`, `packages/db/src/repos/workspace-admin.ts`). Also checked: COL-182 (archiving a workspace), COL-184 (deleting a workspace), COL-031 (roles and permission matrix), HIS-022 (history retention), HIS-203 (retention and export). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 Archiving a workspace is a pause, not a delete. Today it is a state with no record and no stated effect on what a member sees or keeps. These entries state what archiving does to history, what a member keeps, and how an unarchive reads afterwards.
 
@@ -27,7 +27,7 @@ Archiving a workspace is a pause, not a delete. Today it is a state with no reco
   - [ ] The record shares the transaction.
 - **Test plan:** unit tests over the write; a counts-freeze test; a no-op test.
 - **Sources:** none external.
-- **Baseline:** [ ] No archived state or record exists on workspaces.
+- **Baseline:** [ ] No archived state or record exists on workspaces. `workspaces.state` offers 'active', 'held-for-support' and 'read-only-deleting' and nothing else, and the only 'archive' in the tree is a member-removal branch, so a reader looking for archive support will find the word in the wrong place.
 - **Arabic and RTL:** Counts use Western digits; the archive sentence is Arabic-ready.
 
 ### HIS-351 What a member keeps after archiving
