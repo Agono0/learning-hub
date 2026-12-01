@@ -87,7 +87,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Fade alt works.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the sheet motion is now owned by `packages/core/src/transitions/sheets.ts` (verified by running, 4 cases in `packages/core/tests/sheets.test.ts`): `sheetDistance` caps the travel at `SHEET_DISTANCE_CAP_PX` (24), `sheetMotion` fades when motion is reduced, `dismissalRoutes` always includes a button and Escape as well as the gesture, and `SHEET_HAS_SCRIM` records the scrim. Still open: no sheet uses it, so nothing caps the distance on a real screen yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRN-005 Loading and progress motion
