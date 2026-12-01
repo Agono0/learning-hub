@@ -102,6 +102,11 @@ export const en: Record<string, string> = {
   'nearby.history.title': 'Recent syncs',
   'nearby.history.done': '{count} changes',
   'nearby.history.failed': 'Did not finish',
+  'nearby.held.title': 'History still arriving',
+  'nearby.held.waiting': 'Waiting on {count} item(s)',
+  'nearby.held.none': 'Nothing is waiting.',
+  'nearby.held.check': 'Check now',
+  'nearby.held.gap': 'The listener lost its place: {reason}',
   'nearby.devices.lastResult': '{count} changes last sync',
   'nearby.sync.done': 'Synced: {inserted} added, {updated} updated.',
   'nearby.sync.resumed':
@@ -213,6 +218,11 @@ export const ar: Record<string, string> = {
   'nearby.history.title': 'مزامنات حديثة',
   'nearby.history.done': '{count} تغيير',
   'nearby.history.failed': 'لم تكتمل',
+  'nearby.held.title': 'سجل لم يصل بعد',
+  'nearby.held.waiting': 'بانتظار {count} عنصر',
+  'nearby.held.none': 'لا شيء بالانتظار.',
+  'nearby.held.check': 'تحقق الآن',
+  'nearby.held.gap': 'فقد المستمع موضعه: {reason}',
   'nearby.devices.lastResult': '{count} تغيير في آخر مزامنة',
   'nearby.sync.done': 'تمت المزامنة: {inserted} مضاف، {updated} محدّث.',
   'nearby.sync.resumed':

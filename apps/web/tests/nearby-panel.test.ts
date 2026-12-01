@@ -8,6 +8,7 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createTranslator } from '@learning-hub/core'
 import {
+  HeldEventsNotice,
   HostingList,
   NearbyPanel,
   RecentSyncsList,
@@ -230,5 +231,45 @@ describe('hosting and history', () => {
       React.createElement(RecentSyncsList, { records: [], t, formatTime: () => '' }),
     )
     expect(empty).toBe('')
+  })
+})
+
+describe('held history notice', () => {
+  it('shows what the queue is waiting on', () => {
+    const { t } = createTranslator('en')
+    const html = renderToStaticMarkup(
+      React.createElement(HeldEventsNotice, { view: { stillHeld: 3, released: 0, gap: null }, t }),
+    )
+    expect(html).toContain('History still arriving')
+    expect(html).toContain('Waiting on 3 item(s)')
+    expect(html).not.toContain('lost its place')
+  })
+
+  it('says nothing is waiting instead of rendering an empty section', () => {
+    const { t } = createTranslator('en')
+    const html = renderToStaticMarkup(
+      React.createElement(HeldEventsNotice, { view: { stillHeld: 0, released: 0, gap: null }, t }),
+    )
+    expect(html).toContain('Nothing is waiting.')
+  })
+
+  it('shows a lost cursor as a warning, not as a quiet zero', () => {
+    const { t } = createTranslator('en')
+    const html = renderToStaticMarkup(
+      React.createElement(HeldEventsNotice, {
+        view: { stillHeld: 0, released: 0, gap: { reason: 'cursor-missing', detail: 'x' } },
+        t,
+      }),
+    )
+    expect(html).toContain('The listener lost its place: cursor-missing')
+    expect(html).toContain('Nothing is waiting.')
+  })
+
+  it('renders the notice in Arabic', () => {
+    const { t } = createTranslator('ar')
+    const html = renderToStaticMarkup(
+      React.createElement(HeldEventsNotice, { view: { stillHeld: 2, released: 0, gap: null }, t }),
+    )
+    expect(html).toContain('سجل لم يصل بعد')
   })
 })

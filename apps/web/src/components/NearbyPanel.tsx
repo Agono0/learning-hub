@@ -197,6 +197,50 @@ export function RecentSyncsList({
  * The trusted device list, presentational so a render test can cover the states without a
  * network: an active pair with a last sync, one never synced, and a revoked pair.
  */
+/** What the last poll of the held-event stream reported (spec 26 LSYN-030). */
+export interface HeldHistoryView {
+  stillHeld: number
+  released: number
+  gap: { reason: string; detail: string } | null
+}
+
+/**
+ * Held history: events that name an item this device has not received yet. The count is what the
+ * queue is waiting on, and a gap is a warning rather than a quiet zero, because a listener that
+ * lost its place must never look like a listener with nothing to do.
+ */
+export function HeldEventsNotice({
+  view,
+  t,
+  onCheck,
+  busy,
+}: {
+  view: HeldHistoryView | null
+  t: Translate
+  onCheck?: () => void
+  busy?: boolean
+}) {
+  if (!view) return null
+  return (
+    <section className="flex flex-col gap-2" aria-label={t('nearby.held.title')}>
+      <h2 className="text-sm font-medium text-white">{t('nearby.held.title')}</h2>
+      {view.gap ? (
+        <Callout tone="warning">{t('nearby.held.gap', { reason: view.gap.reason })}</Callout>
+      ) : null}
+      <p className="text-sm text-slate-300">
+        {view.stillHeld > 0
+          ? t('nearby.held.waiting', { count: String(view.stillHeld) })
+          : t('nearby.held.none')}
+      </p>
+      {onCheck ? (
+        <Button onClick={onCheck} disabled={busy}>
+          {t('nearby.held.check')}
+        </Button>
+      ) : null}
+    </section>
+  )
+}
+
 export function TrustedDevicesList({
   peers,
   t,
@@ -386,6 +430,28 @@ export function NearbyPanel({ locale }: { locale?: string }) {
   } | null>(null)
   const [syncBusy, setSyncBusy] = useState(false)
   const [records, setRecords] = useState<SessionRecordView[]>([])
+  const [held, setHeld] = useState<HeldHistoryView | null>(null)
+  const [heldBusy, setHeldBusy] = useState(false)
+
+  const checkHeld = useCallback(async () => {
+    setHeldBusy(true)
+    try {
+      const body = await apiSend<{
+        stillHeld?: number
+        released?: unknown[]
+        gap?: { reason: string; detail: string } | null
+      }>('/api/nearby/events', 'POST')
+      setHeld({
+        stillHeld: body.stillHeld ?? 0,
+        released: Array.isArray(body.released) ? body.released.length : 0,
+        gap: body.gap ?? null,
+      })
+    } catch {
+      // A failed poll keeps the last view: the button stays there to try again.
+    } finally {
+      setHeldBusy(false)
+    }
+  }, [])
   const [hosting, setHosting] = useState<{ sessionId: string; peerLabel: string; port: number }[]>(
     [],
   )
@@ -402,6 +468,11 @@ export function NearbyPanel({ locale }: { locale?: string }) {
       setInstanceName('')
     }
   }, [])
+
+  // The held queue is process state, so the panel asks once when it opens and again on demand.
+  useEffect(() => {
+    void checkHeld()
+  }, [checkHeld])
   // Records already known to the UI, so a finished session notifies exactly once. The first
   // poll seeds the set silently: history from before this page loaded is not news.
   const seenRecords = useRef<Set<string> | null>(null)
@@ -812,6 +883,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
       </section>
 
       <RecentSyncsList records={records} t={t} formatTime={(at) => formatters.time(new Date(at))} />
+      <HeldEventsNotice view={held} t={t} onCheck={() => void checkHeld()} busy={heldBusy} />
 
       <Sheet
         open={sheet !== 'closed'}
