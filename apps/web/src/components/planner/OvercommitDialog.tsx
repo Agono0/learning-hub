@@ -5,6 +5,7 @@
  * what the next-day search found (including the 31-day limit), and the four choices with the line
  * each one produces. Dismissing it is the same as Cancel: nothing changes.
  */
+import React from 'react'
 import type { OvercommitAction } from '@learning-hub/core'
 import {
   AlertDialog,
