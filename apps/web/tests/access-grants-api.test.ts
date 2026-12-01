@@ -276,3 +276,26 @@ describe('share links', () => {
     expect(empty.links).toEqual([])
   })
 })
+
+describe('member removal (PRM-104 rule 2)', () => {
+  it("deletes the person's grants in the same transaction and leaves them no access", async () => {
+    const { ws, ownerId, add } = makeWorkspace()
+    const admin = add('adm7', 'admin')
+    const guest = add('gst', 'viewer')
+    await grant(ws, admin, { principalId: guest, role: 'editor', pageId: 'pg' })
+    expect(
+      schema.resolveMemberPageRole({ workspaceId: ws, memberId: guest, pageId: 'pg' }),
+    ).toMatchObject({ role: 'editor' })
+    schema.removeMember({ workspaceId: ws, actorId: ownerId, memberId: guest, branch: 'archive' })
+    expect(schema.listPageAccessGrants(ws, 'pg')).toEqual([])
+    expect(
+      schema.resolveMemberPageRole({ workspaceId: ws, memberId: guest, pageId: 'pg' }),
+    ).toMatchObject({ role: null, source: 'none' })
+    const audit = db
+      .select()
+      .from(schema.workspaceAuditLog)
+      .all()
+      .filter((r) => r.workspaceId === ws)
+    expect(audit.some((r) => r.action === 'member.removed' && r.target === guest)).toBe(true)
+  })
+})

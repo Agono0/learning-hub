@@ -246,6 +246,10 @@ export function resolveMemberPageRole(
     )
     .get()
   const workspaceRole = m && m.state === 'active' ? asBuiltin(m.role) : null
+  // PRM-104: a removed or suspended member holds nothing, whatever rows are left behind.
+  if (!m || m.state !== 'active') {
+    return { role: null, source: 'none', grantId: null, denied: false }
+  }
   const grants: PageGrant[] = db
     .select()
     .from(accessGrants)

@@ -61,6 +61,7 @@ import {
   workspaceSettings,
   workspaceSlugRedirects,
   workspaces,
+  accessGrants,
 } from '../schema'
 
 /** id helper: url-safe, unguessable enough for registry rows. */
@@ -99,6 +100,8 @@ function writeAudit(
     oldValue: entry.oldValue ?? null,
     newValue: entry.newValue ?? null,
     at: entry.at,
+    // A system actor names the job it ran as (PRM-044 rule 4); the action is the job's name here.
+    surfaceDetail: entry.actor === 'system' ? entry.action : undefined,
   })
 }
 
@@ -435,6 +438,17 @@ export function removeMember(
     tx.update(workspaceMembers)
       .set({ removedAt: now, removalBranch: input.branch, state: 'active' })
       .where(eq(workspaceMembers.id, input.memberId))
+      .run()
+    // PRM-104 rule 2: the person's page grants go in the same transaction, so a rejoin starts
+    // from no access. Their audit events stay.
+    tx.delete(accessGrants)
+      .where(
+        and(
+          eq(accessGrants.workspaceId, input.workspaceId),
+          eq(accessGrants.principalKind, 'user'),
+          eq(accessGrants.principalId, input.memberId),
+        ),
+      )
       .run()
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
