@@ -40,7 +40,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   4. Verified: one `text` column holds the title and the whole content joined with a space, so a title word and a body word weigh the same; there is no title boost, and a match is reported with a 12 word snippet from the text, which can start inside the body even when the title matched.
   5. Verified: results are limited to 8 per kind and 24 overall in the all kinds search; the library needs its own search that returns only sources and more than 8 (the function has no way to ask for sources only; unverified for callers that were not read).
   6. Verified: when the full text tables are missing the search falls back to a substring match on title and content; the substring path has no ranking and `mode` says `like` so the screen can show it.
-  7. Rule: the library search parses the query into a structure before the database: words, phrases (a quoted run), excluded words (a leading minus), and the operators `kind:`, `tag:` (when tags exist for sources), `in:`, `after:` and `before:`; an unknown operator `foo:bar` is kept as a word and the results line says 'foo: was searched as text'.
+  7. Rule: the library search parses the query into a structure before the database: words, phrases (a quoted run), excluded words (a leading minus), and the operators `kind:`, `tag:` (when tags exist for sources), `title:`, `in:`, `after:` and `before:`; an unknown operator `foo:bar` is kept as a word and the results line says 'foo: was searched as text'. Correction (area 17 build): a document title narrows with `title:`, not `in:`. `in:` already means a scope across the product (`in:files`, `in:pages`), and the library reuses the platform parser, so `in:` keeps that meaning.
   8. Rule: words are joined with AND by default (the plan), a phrase uses the engine's phrase form, an excluded word uses NOT; the 6 word limit becomes 12 and the screen says when words were left out.
   9. Rule: `kind:` accepts only the six stored kinds (pdf, epub, article, paste, youtube, markdown) and shows the list when the value is wrong; `after:` and `before:` accept `YYYY-MM-DD` and filter on `added_at`; an invalid date is shown as an error under the box, not ignored.
   10. Rule: the title is indexed as its own column with a weight (proposal: title 3 times body) so a title match ranks first; this needs a migration that rebuilds the shadow table.
@@ -99,7 +99,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   3. A highlight with a review prompt shows a link to the prompt.
   4. Search results respect the same triage rules as resurfacing: only kept highlights feed review.
   5. A highlight whose source text changed and could not be re-anchored is listed with a re-anchor needed mark.
-  6. Searching a highlight by document narrows with `in:` on the document title.
+  6. Searching a highlight by document narrows with `title:` on the document title (see the LSR-002 correction on why not `in:`).
   7. The highlight search never includes ink strokes or images.
 - **Data:** reads `search_highlights` with triage state and prompt link.
 - **API and events:** `kind:highlight` with a `state:` filter.
