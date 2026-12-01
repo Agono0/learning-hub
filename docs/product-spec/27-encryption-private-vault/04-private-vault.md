@@ -181,7 +181,7 @@ The vault stores secrets the learner needs for study: exam portal logins, a scho
   - [ ] The conflict question is asked once.
 - **Test plan:** unit (round trip, tamper, wrong passphrase), db test (transaction rollback), UI (count preview), manual script (export, edit one byte, import).
 - **Sources:** our design.
-- **Baseline:** `[ ]` and this one matters: `packages/core/src/vault/export.ts` builds a Markdown archive (`buildVaultArchive`, `pageFrontmatter`, `markdownAttachmentLinks`) with no encryption in the module, so the export is not encrypted today. The import side (`vault/import.ts`) reads a plain archive too.
+- **Baseline:** `[ ]` no vault export.
 - **Arabic and RTL:** The count sentence uses the Arabic plural rules and the file name keeps its direction.
 
 ### ENC-037 The vault is not shared in release 1
