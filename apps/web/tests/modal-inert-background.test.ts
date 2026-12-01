@@ -4,6 +4,8 @@
  * along its ancestor chain; these tests pin that walk, the exact restore, and the two cases that
  * break in real overlays - a sibling that was already inert, and two overlays open at once.
  */
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { inertBackground, type InertTarget } from '@/lib/overlay-inert'
 
@@ -32,6 +34,8 @@ function parent(child: ReturnType<typeof node>, ...siblings: Array<ReturnType<ty
 function state(nodes: Array<ReturnType<typeof node>>) {
   return nodes.map((n) => `${n.name}:${n.hasAttribute('inert') ? 'inert' : 'live'}`).join(' ')
 }
+
+const modalSource = readFileSync(join(process.cwd(), 'src/ui/Modal.tsx'), 'utf8')
 
 describe('inertBackground', () => {
   it('inerts the siblings at every level and never the dialog chain', () => {
@@ -188,6 +192,23 @@ describe('inertBackground', () => {
     expect(content.hasAttribute('inert')).toBe(true)
     restoreInner()
     expect(content.hasAttribute('inert')).toBe(false)
+  })
+
+  // The eight cases above prove the helper. This one is about the wiring: without it the suite stays
+  // green if Modal stops calling the helper or calls it with the wrong root. A mounted test cannot
+  // run here (see the PR body: apps/web runs vitest with environment 'node' and no DOM library is
+  // installed, so useEffect never runs and nothing is in a document to walk), so this reads the
+  // component: it holds a ref on the overlay root, hands that ref's node to inertBackground, and
+  // returns its restore.
+  it('is called by Modal with the overlay root, not only exported for callers', () => {
+    expect(modalSource).toContain('import { inertBackground, type InertTarget } from')
+    expect(modalSource).toContain('const rootRef = useRef<HTMLDivElement | null>(null)')
+    expect(modalSource).toContain('ref={rootRef}')
+    expect(modalSource).toContain('const node = rootRef.current')
+    expect(modalSource).toContain('inertBackground(node as unknown as InertTarget, body)')
+    // The effect is gated on the open state and returns the restore, which is what React runs on
+    // close or unmount.
+    expect(modalSource).toContain('return inertBackground(')
   })
 
   // A restore can run twice (StrictMode, a keyed remount, a cleanup that runs again). The second
