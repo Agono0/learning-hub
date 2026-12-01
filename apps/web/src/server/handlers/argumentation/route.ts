@@ -103,10 +103,11 @@ export const POST = withRoute(async (req) => {
     // Every action answers with the same envelope (DIA-918): the deck travels
     // under `deck` as well, so a client no longer has to know which action
     // returns a bare body.
+    // `deck` already carries debateId; naming it again would be overwritten by
+    // the spread (TS2783), so the spread's value is the one kept.
     return Response.json({
       success: true,
       action: body.action,
-      debateId: debate.id,
       ...deck,
       deck,
     })
