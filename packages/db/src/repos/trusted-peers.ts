@@ -11,6 +11,7 @@
  * are extended by the integrator).
  */
 import { asc, eq } from 'drizzle-orm'
+import { normalizeSyncMode, type SyncMode } from '@learning-hub/core'
 import { getDb, type LearningHubDB } from '../index'
 import { trustedPeers, type TrustedPeerRow } from '../schema'
 
@@ -122,6 +123,31 @@ export function revokeTrustedPeer(
     .returning()
     .all()
   return updated ?? null
+}
+
+/**
+ * Sets how a peer syncs (LSYN-026): manual, on meeting, or scheduled. The value
+ * is normalized on the way in and on the way out, so an unknown mode can only
+ * ever mean manual - a corrupt row must not start a session on its own.
+ */
+export function setTrustedPeerSyncMode(
+  pairId: string,
+  mode: unknown,
+  opts: { db?: LearningHubDB } = {},
+): TrustedPeerRow | null {
+  const db = opts.db ?? getDb()
+  const [updated] = db
+    .update(trustedPeers)
+    .set({ syncMode: normalizeSyncMode(mode) })
+    .where(eq(trustedPeers.pairId, pairId))
+    .returning()
+    .all()
+  return updated ?? null
+}
+
+/** The stored sync mode of a peer row, resolved to a mode we act on (LSYN-026 rule 2). */
+export function trustedPeerSyncMode(row: Pick<TrustedPeerRow, 'syncMode'>): SyncMode {
+  return normalizeSyncMode(row.syncMode)
 }
 
 /** Stamps the last successful sync with a peer. */
