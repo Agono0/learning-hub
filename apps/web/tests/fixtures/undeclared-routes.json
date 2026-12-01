@@ -304,6 +304,7 @@
     "api/note-tags",
     "api/nearby/pairing",
     "api/nearby/peers",
+    "api/nearby/session",
     "api/note-templates",
     "api/note-templates/[id]",
     "api/notes",

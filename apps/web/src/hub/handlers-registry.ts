@@ -1223,8 +1223,10 @@ add('academic-calendars', academicCalendars)
 add('academic-calendars/[id]', academicCalendar)
 add('devices/pairing', devicesPairing)
 add('devices/pairing/relay', devicesPairingRelay)
-// L4: nearby pairing and trusted devices (spec 26-local-sync DISC-031..035).
+// L4: nearby pairing and trusted devices (spec 26-local-sync DISC-031..035, LSYN-002).
 import * as nearbyPairingRoute from '../server/handlers/nearby/pairing/route'
 import * as nearbyPeersRoute from '../server/handlers/nearby/peers/route'
+import * as nearbySessionRoute from '../server/handlers/nearby/session/route'
 add('nearby/pairing', nearbyPairingRoute)
 add('nearby/peers', nearbyPeersRoute)
+add('nearby/session', nearbySessionRoute)
