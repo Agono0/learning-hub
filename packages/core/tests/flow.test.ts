@@ -1,66 +1,78 @@
 import { describe, expect, it } from 'vitest'
-import { evaluateFlowState, flowStateEvaluationSchema } from '../src/flow'
+import {
+  PAGE_FLOW_MODES,
+  isPagedMode,
+  pageFlowMode,
+  pagesPerView,
+  positionAfterModeSwitch,
+  turnForKey,
+} from '../src/reading/flow'
 
-describe('Flow State & Ultradian Rhythm Engine', () => {
-  it('identifies flow zone when accuracy and pacing are balanced', () => {
-    const evalResult = evaluateFlowState({
-      accuracy: 0.85,
-      averageLatencyMs: 2800,
-      expectedLatencyMs: 3000,
-      cardsAnswered: 24,
-      elapsedFocusMinutes: 30,
-      subjectiveStrain: 3,
-    })
-
-    const parsed = flowStateEvaluationSchema.parse(evalResult)
-    expect(parsed.zone).toBe('flow')
-    expect(parsed.suggestedAction).toBe('continue')
-    expect(parsed.ultradianPhase).toBe('peak_focus')
-    expect(parsed.remainingFocusMinutes).toBe(60)
-    expect(parsed.flowScore).toBeGreaterThanOrEqual(85)
+describe('page flow modes', () => {
+  it('offers three named modes', () => {
+    expect(PAGE_FLOW_MODES.map((m) => m.id)).toEqual(['scroll', 'page', 'paged'])
+    for (const mode of PAGE_FLOW_MODES) expect(mode.nameKey).toMatch(/^l6\.reader\.flow\./)
   })
 
-  it('detects anxiety zone when accuracy drops or latency spikes', () => {
-    const evalResult = evaluateFlowState({
-      accuracy: 0.55,
-      averageLatencyMs: 5500,
-      expectedLatencyMs: 2500,
-      cardsAnswered: 15,
-      elapsedFocusMinutes: 20,
-      subjectiveStrain: 5,
-    })
-
-    expect(evalResult.zone).toBe('anxiety')
-    expect(evalResult.suggestedAction).toBe('ease_difficulty')
-    expect(evalResult.challengeSkillRatio).toBeGreaterThan(1)
+  it('falls back to continuous scroll for a missing or odd value', () => {
+    expect(pageFlowMode(undefined)).toBe('scroll')
+    expect(pageFlowMode('sideways')).toBe('scroll')
+    expect(pageFlowMode('paged')).toBe('paged')
   })
 
-  it('detects boredom zone when mastery is high and latency is very rapid', () => {
-    const evalResult = evaluateFlowState({
-      accuracy: 0.98,
-      averageLatencyMs: 1200,
-      expectedLatencyMs: 2500,
-      cardsAnswered: 40,
-      elapsedFocusMinutes: 15,
-      subjectiveStrain: 1,
-    })
+  it('knows which modes turn pages', () => {
+    expect(isPagedMode('scroll')).toBe(false)
+    expect(isPagedMode('page')).toBe(true)
+  })
+})
 
-    expect(evalResult.zone).toBe('boredom')
-    expect(evalResult.suggestedAction).toBe('increase_difficulty')
+describe('turning a page', () => {
+  it('turns forward on the right arrow and the page-down key', () => {
+    expect(turnForKey('ArrowRight')).toEqual({ direction: 'next', instant: false })
+    expect(turnForKey('PageDown')).toEqual({ direction: 'next', instant: false })
   })
 
-  it('triggers restorative break when 90-minute ultradian limit is reached', () => {
-    const evalResult = evaluateFlowState({
-      accuracy: 0.78,
-      averageLatencyMs: 3100,
-      expectedLatencyMs: 3000,
-      cardsAnswered: 80,
-      elapsedFocusMinutes: 92,
+  it('swaps the arrows in a right-to-left document', () => {
+    expect(turnForKey('ArrowLeft', { rtl: true })).toEqual({ direction: 'next', instant: false })
+    expect(turnForKey('ArrowRight', { rtl: true })).toEqual({
+      direction: 'previous',
+      instant: false,
     })
+  })
 
-    expect(evalResult.zone).toBe('fatigue')
-    expect(evalResult.suggestedAction).toBe('take_rest')
-    expect(evalResult.ultradianPhase).toBe('restorative_break_due')
-    expect(evalResult.remainingFocusMinutes).toBe(0)
+  it('turns instantly when the reader asked for less motion', () => {
+    expect(turnForKey('ArrowRight', { reducedMotion: true })?.instant).toBe(true)
+  })
+
+  it('leaves other keys alone', () => {
+    expect(turnForKey('j')).toBeNull()
+  })
+})
+
+describe('switching modes', () => {
+  it('keeps the share of the document the reader was at', () => {
+    const moved = positionAfterModeSwitch('scroll', 'page', {
+      page: 4,
+      pageCount: 10,
+      fraction: 0.5,
+    })
+    expect(moved.page).toBe(6)
+    expect(moved.fraction).toBe(0.5)
+  })
+
+  it('keeps the page when going back to scroll', () => {
+    const moved = positionAfterModeSwitch('page', 'scroll', {
+      page: 7,
+      pageCount: 10,
+      fraction: 0.7,
+    })
+    expect(moved.page).toBe(7)
+    expect(moved.fraction).toBe(0.7)
+  })
+
+  it('pairs pages only on a wide screen in paged mode', () => {
+    expect(pagesPerView('paged', 1200)).toBe(2)
+    expect(pagesPerView('paged', 600)).toBe(1)
+    expect(pagesPerView('page', 1200)).toBe(1)
   })
 })

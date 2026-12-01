@@ -194,6 +194,18 @@ export const en: Record<string, string> = {
   'l6.importUndo.errGeneric': 'Could not undo the import. Try again in a moment.',
   'l6.importUndo.loadError': 'Could not check this import. Try again in a moment.',
   'l6.importUndo.retry': 'Try again',
+  // Page flow and reading layout (spec 18/42).
+  'l6.reader.flow.scroll': 'Continuous scroll',
+  'l6.reader.flow.scrollHint': 'The text runs on without pages.',
+  'l6.reader.flow.page': 'One page',
+  'l6.reader.flow.pageHint': 'One page at a time, turning as you read.',
+  'l6.reader.flow.paged': 'Two pages',
+  'l6.reader.flow.pagedHint': 'Two pages side by side on a wide screen.',
+  'l6.reader.tapZones.hint': 'Tap the edges to turn the page, the middle to hide the toolbars.',
+  'l6.reader.scrub.outOfRange': 'Pages 1 to {n}',
+  'l6.reader.autoScroll.running': 'Scrolling',
+  'l6.reader.autoScroll.paused': 'Paused',
+  'l6.reader.layout.preview': 'The quick brown fox jumps over the lazy dog.',
 }
 
 export const ar: Record<string, string> = {
@@ -381,4 +393,16 @@ export const ar: Record<string, string> = {
   'l6.importUndo.errGeneric': 'تعذّر التراجع عن الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.loadError': 'تعذّر فحص هذا الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.retry': 'حاول مجددًا',
+  // تدفّق الصفحات وتنسيق القراءة (المواصفة 18/42).
+  'l6.reader.flow.scroll': 'تمرير متصل',
+  'l6.reader.flow.scrollHint': 'يمضي النص دون صفحات.',
+  'l6.reader.flow.page': 'صفحة واحدة',
+  'l6.reader.flow.pageHint': 'صفحة واحدة في المرة، تُقلب مع القراءة.',
+  'l6.reader.flow.paged': 'صفحتان',
+  'l6.reader.flow.pagedHint': 'صفحتان جنبًا إلى جنب على شاشة عريضة.',
+  'l6.reader.tapZones.hint': 'انقر الحافتين لقلب الصفحة، والوسط لإخفاء الأدوات.',
+  'l6.reader.scrub.outOfRange': 'الصفحات من 1 إلى {n}',
+  'l6.reader.autoScroll.running': 'جارٍ التمرير',
+  'l6.reader.autoScroll.paused': 'متوقف مؤقتًا',
+  'l6.reader.layout.preview': 'نصٌّ تجريبي لمعاينة التنسيق والهوامش.',
 }
