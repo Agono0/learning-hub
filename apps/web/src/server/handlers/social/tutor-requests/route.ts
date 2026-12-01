@@ -42,6 +42,8 @@ const STATUS: Record<string, number> = {
   expired: 409,
   bad_reason: 400,
   declined_twice: 409,
+  too_many_open: 429,
+  cap_reached: 409,
 }
 
 function newId(): string {

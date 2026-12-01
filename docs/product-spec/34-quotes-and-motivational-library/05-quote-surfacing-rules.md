@@ -71,7 +71,7 @@ Covers how a quote is chosen to show: the daily quote, the dashboard quote, mile
   - [ ] The caller handles an empty library without an error.
 - **Test plan:** Core tests exist in `packages/core/tests/quotes.test.ts` and `packages/core/tests/motivation.test.ts`; add handler test when wired.
 - **Sources:** `packages/core/src/quotes.ts` (read); `packages/core/tests/quotes.test.ts` (read); `packages/core/tests/motivation.test.ts` (read, quote section).
-- **Baseline:** [~] `packages/core/src/quotes.ts` implements and tests it; no caller wires it into the app.
+- **Baseline:** [x] implemented: `GET /api/quotes/milestone?kind=` (`apps/web/src/server/handlers/quotes/milestone/route.ts`), owner session, empty library answers `quote: null`, hidden quotes excluded. Wiring the quote line into the level-up and achievement celebration stays with folders 31 and 36.
 - **Arabic and RTL:** No direction-specific behavior. Quotes are stored and shown as written. Text direction is not set on the quote card, so an Arabic quote would inherit the page direction and render mixed with the Latin author line. No direction-specific behavior is built today.
 
 ### QTS-504 Random quote on CLI and MCP
@@ -119,7 +119,7 @@ Covers how a quote is chosen to show: the daily quote, the dashboard quote, mile
   - [ ] A new day produces a fresh pick.
 - **Test plan:** Repo test: pick, insert a row, pick again with the same date; assert equal.
 - **Sources:** `packages/db/src/repos/quotes.ts` (read); `packages/core/src/quotes.ts` (read); `packages/core/tests/quotes.test.ts` (read, tests cover a fixed list only).
-- **Baseline:** [ ] Not built: `getDailyQuote` in `packages/db/src/repos/quotes.ts` recomputes from the live list.
+- **Baseline:** [x] implemented: migration 363 `quote_of_day`; `getDailyQuote` stores the plain daily pick per day key and reads it first (`packages/db/tests/quote-of-day.test.ts`).
 - **Arabic and RTL:** No direction-specific behavior. Quotes are stored and shown as written. Text direction is not set on the quote card, so an Arabic quote would inherit the page direction and render mixed with the Latin author line. No direction-specific behavior is built today.
 
 ### QTS-506 Day key and time zone of the daily pick
@@ -142,7 +142,7 @@ Covers how a quote is chosen to show: the daily quote, the dashboard quote, mile
   - [ ] A request with an invalid date string is rejected, not cut to ten characters.
 - **Test plan:** Handler test with a `date` parameter; unit test around midnight in two offsets.
 - **Sources:** `apps/web/src/server/handlers/quotes/route.ts` (read); `packages/db/src/repos/quotes.ts` (read); `packages/core/src/streaks.ts` (read, `dateKeyOf`).
-- **Baseline:** [~] `packages/db/src/repos/quotes.ts` supports a `date` option; the route and page do not use it.
+- **Baseline:** [x] implemented: `GET /api/quotes?mode=daily&date=` validates the key and the page sends its local day (`apps/web/app/quotes/page.tsx`).
 - **Arabic and RTL:** The date caption is Gregorian ISO. Arabic numerals and Hijri display are not built. Quotes are stored and shown as written. Text direction is not set on the quote card, so an Arabic quote would inherit the page direction and render mixed with the Latin author line. No direction-specific behavior is built today.
 
 ### QTS-507 Filtered daily quote falls back silently
@@ -164,5 +164,5 @@ Covers how a quote is chosen to show: the daily quote, the dashboard quote, mile
   - [ ] A tag that matches returns a quote carrying that tag.
 - **Test plan:** Repo test with a tag that has no matches.
 - **Sources:** `packages/db/src/repos/quotes.ts` (read); `apps/web/src/server/handlers/quotes/route.ts` (read).
-- **Baseline:** [~] `packages/db/src/repos/quotes.ts` falls back; no indicator is returned.
+- **Baseline:** [x] implemented: `getDailyQuote` returns `filtered`, and the route passes it through.
 - **Arabic and RTL:** No direction-specific behavior. Quotes are stored and shown as written. Text direction is not set on the quote card, so an Arabic quote would inherit the page direction and render mixed with the Latin author line. No direction-specific behavior is built today.

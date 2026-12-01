@@ -5,7 +5,7 @@
  */
 import { rowLimit } from '../limits'
 import { and, desc, eq } from 'drizzle-orm'
-import { pendingTombstone } from '../sync'
+import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
 import { getDb, type LearningHubDB } from '../index'
 import { goals, goalsQuotes, ifthenPlans } from '../schema'
 import { withTransaction } from '../transaction'
@@ -387,7 +387,9 @@ export function updateIfThenPlan(
   if (patch.linkedId !== undefined) next.linkedId = patch.linkedId
   if (patch.active !== undefined) next.active = patch.active
 
+  const commitKeyChange = pendingKeyChangeTombstone('ifthen_plans', id, db.$client)
   const [updated] = db.update(ifthenPlans).set(next).where(eq(ifthenPlans.id, id)).returning().all()
+  if (updated) commitKeyChange()
   return updated ?? null
 }
 
