@@ -156,3 +156,5 @@ export * from './template-builder'
 export * as studyDaysRepo from './study-days'
 
 export * as savedSearchesRepo from './saved-searches'
+
+export * as captureRulesRepo from './capture-rules'
