@@ -13,11 +13,17 @@ import { applyRemoteChangeSet } from '@learning-hub/core'
 import * as schema from '../src/schema'
 import { ensureSchemaIndexes, ensureSchemaTables } from '../src/schema-ddl'
 import { MIGRATIONS, runMigrations } from '../src/migrations'
-import { setDb, createQuote, updateQuote, type RawSqliteHandle } from '../src/index'
+import {
+  setDb,
+  createQuote,
+  updateQuote,
+  type LearningHubDB,
+  type RawSqliteHandle,
+} from '../src/index'
 import { backupAll } from '../src/backup'
 import { createMergeBackupExecutor } from '../src/local-sync-merge'
 
-type Device = { sqlite: Database.Database; raw: RawSqliteHandle; db: ReturnType<typeof drizzle> }
+type Device = { sqlite: Database.Database; raw: RawSqliteHandle; db: LearningHubDB }
 
 function device(): Device {
   const sqlite = new Database(':memory:')
@@ -25,7 +31,7 @@ function device(): Device {
   ensureSchemaTables(raw)
   runMigrations(raw, MIGRATIONS)
   ensureSchemaIndexes(raw)
-  const db = drizzle(sqlite, { schema })
+  const db = drizzle(sqlite, { schema }) as unknown as LearningHubDB
   return { sqlite, raw, db }
 }
 

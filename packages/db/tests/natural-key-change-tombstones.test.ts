@@ -174,28 +174,20 @@ describe('editing a natural-key field', () => {
 
 describe('known defects in computeRecordNaturalKey', () => {
   // commitments is keyed on `pledge`, a column the table does not have (its text column is
-  // `title`), so every row's key collapses to `pledge::created:<created_at>` and two rows created
-  // in the same millisecond share one. Written as it.fails: it passes while the defect exists and
-  // starts failing the moment someone fixes it, which is the signal to move it into the wired list
-  // above. goals has the same shape (keyed on `title`, which goals does not have) and needs the
-  // same fix; it has no failing test because its created_at is set per insert, so two goals only
-  // collide when their timestamps are identical, which a repo call cannot force today.
-  it.fails('gives two commitments created in the same millisecond different keys', () => {
+  // `title`) and on `created_at`, which it does not have either (it has `started_at`), so every
+  // row's key collapses to one identical string and two commitments always share it. Written as
+  // it.fails: it passes while the defect exists and starts failing the moment someone fixes it,
+  // which is the signal to move it into the wired list above. goals has the same shape (keyed on
+  // `title`, which goals does not have) and needs the same fix.
+  it.fails('gives two commitments different keys', () => {
     const db = freshDb()
-    const at = new Date('2026-12-01T10:00:00.000Z')
     const first = createCommitment(
-      { title: 'First pledge', metric: 'reviews', threshold: 3 } as never,
-      {
-        db,
-        now: at,
-      },
+      { title: 'First pledge', metric: 'reviews', threshold: 3 },
+      { db },
     )
     const second = createCommitment(
-      { title: 'Second pledge', metric: 'reviews', threshold: 3 } as never,
-      {
-        db,
-        now: at,
-      },
+      { title: 'Second pledge', metric: 'reviews', threshold: 3 },
+      { db },
     )
     expect(storedKey(db, 'commitments', first.id)).not.toBe(storedKey(db, 'commitments', second.id))
   })
