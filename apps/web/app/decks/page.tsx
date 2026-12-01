@@ -19,6 +19,7 @@ import { VacationSwitch } from '@/components/decks/VacationSwitch'
 import { BulkReplaceDialog } from '@/components/cards/BulkReplaceDialog'
 import { CardVersions } from '@/components/cards/CardVersions'
 import { DeckColorPicker } from '@/components/decks/DeckColorPicker'
+import { DeckExportToggle } from '@/components/decks/DeckExportToggle'
 import { deckColorChip } from '@learning-hub/core/decks/color'
 import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -101,6 +102,7 @@ interface DeckInfo {
   dailyGoal?: number | null
   reviewsToday?: number
   color?: string | null
+  exportable?: boolean
   newCards: number
 }
 /** Read the option columns off a deck row. Missing or null columns fall back to the defaults in the sheet. */
@@ -638,6 +640,11 @@ export default function DecksPage() {
             <DeckColorPicker
               deckId={selectedDeckObj.id}
               color={selectedDeckObj.color ?? null}
+              onChanged={invalidate}
+            />
+            <DeckExportToggle
+              deckId={selectedDeckObj.id}
+              exportable={selectedDeckObj.exportable !== false}
               onChanged={invalidate}
             />
             <Button variant="secondary" onClick={() => setOptionsDeckId(selectedDeckObj.id)}>
