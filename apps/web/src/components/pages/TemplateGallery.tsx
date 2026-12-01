@@ -422,7 +422,7 @@ export function TemplateGalleryView({
             {pack.problems.length > 0 ? (
               <div role="alert" className="mt-2 text-sm text-rose-600">
                 <p>{t('template.pack.problems')}</p>
-                <ul className="list-disc pl-5">
+                <ul className="list-disc ps-5">
                   {pack.problems.map((problem) => (
                     <li key={`${problem.code}-${problem.entry ?? ''}`}>{problem.detail}</li>
                   ))}
