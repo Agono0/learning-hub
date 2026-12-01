@@ -9,6 +9,12 @@
  * paper with the profile's rule, keeps answers saved after the end instant out
  * of the score, and returns the per-question lines the review screen needs.
  *
+ * A question with no key is refused in both places (ARE-056 rule 1). `buildPaper`
+ * will not build a paper around one, because a pack would seal it and the refusal
+ * would never reach anyone; `gradePaper` refuses it again for a paper that reached
+ * it another way. A refused question is never answered and never wrong, so it
+ * earns nothing and deducts nothing (ARE-042 rule 3).
+ *
  * The paper is stored with the attempt, so a resumed sitting and a later review
  * both see exactly the questions that were asked.
  */
@@ -103,11 +109,32 @@ export function buildPaper(
       }),
     }
   })
+  // A keyless question is refused here, at build time, because this is the only
+  // moment every consumer passes through: a sitting opens through the attempt repo
+  // and a pack is sealed through the packs handler, and a sealed pack can never be
+  // graded correctly afterwards (ARE-056 rule 1). The refusal names the question.
+  for (const section of sections) {
+    const keyless = section.questions.find(isKeyless)
+    if (keyless) {
+      throw new Error(
+        `Assembly failed: keyless_question (card ${keyless.cardId} in ${section.id})`,
+      )
+    }
+  }
   return { seed: opts.seed, order: sectionOrder(config, rand), sections, report }
 }
 
 /** The question the sitting shows: no answer key. */
 export type ExamPublicQuestion = Omit<ExamPaperQuestion, 'answerIndex' | 'accepted'>
+
+/** A question the paper could not grade, named so the editor can find it. */
+export interface RefusedQuestion {
+  cardId: number
+  sectionId: string
+  /** The card type as it was asked, for the editor's search. */
+  type: string
+  reason: 'keyless_question'
+}
 
 /** One answer the learner saved. `value` is the option index for choices, text otherwise. */
 export interface ExamAnswerRecord {
@@ -124,6 +151,8 @@ export interface GradedQuestion {
   correct: boolean
   /** Policy that decided a typed answer, for the one-line note on review. */
   policyApplied?: DiacriticsPolicy
+  /** Set when the question carries no key: refused, so neither answered nor wrong. */
+  refused?: 'keyless_question'
 }
 
 export interface GradedPaper {
@@ -131,6 +160,8 @@ export interface GradedPaper {
   lines: GradedQuestion[]
   /** Questions whose answer arrived after the end instant: kept, never graded. */
   excludedCardIds: number[]
+  /** Questions refused for having no key, named. Empty on a clean paper. */
+  refused: RefusedQuestion[]
 }
 
 export interface GradePaperOptions {
@@ -166,6 +197,18 @@ export function publicPaper(paper: ExamPaper): {
   }
 }
 
+/**
+ * A question is keyless when the paper holds nothing to grade it against: a
+ * choice question with no option index, or a question with no accepted answers.
+ * No key is ever defaulted in its place, not an empty list and not the prompt.
+ */
+function isKeyless(question: ExamPaperQuestion): boolean {
+  if (question.options && question.options.length > 0) {
+    return typeof question.answerIndex !== 'number'
+  }
+  return !question.accepted || question.accepted.length === 0
+}
+
 function isCorrect(
   question: ExamPaperQuestion,
   value: string | number | null,
@@ -177,8 +220,9 @@ function isCorrect(
     const picked = typeof value === 'number' ? value : Number.parseInt(value, 10)
     return { correct: Number.isInteger(picked) && picked === question.answerIndex }
   }
-  const accepted = question.accepted ?? []
-  if (accepted.length === 0) return { correct: false }
+  // Keyless questions never reach this point: gradePaper refuses them first.
+  const accepted = question.accepted
+  if (!accepted) return { correct: false }
   const graded = gradeTypedAnswer(String(value), accepted, deckPolicy, task)
   return { correct: graded.correct, policyApplied: graded.policyApplied }
 }
@@ -201,13 +245,27 @@ export function gradePaper(
   const byCard = new Map(graded.map((a) => [a.cardId, a]))
   const task = opts.task ?? 'meaning'
   const lines: GradedQuestion[] = []
+  const refused: RefusedQuestion[] = []
   const outcomes: Array<{ id: string; outcomes: ExamQuestionOutcome[] }> = []
 
   for (const section of paper.sections) {
     const sectionOutcomes: ExamQuestionOutcome[] = []
     for (const question of section.questions) {
+      const keyless = isKeyless(question)
+      if (keyless) {
+        refused.push({
+          cardId: question.cardId,
+          sectionId: question.sectionId,
+          type: question.type,
+          reason: 'keyless_question',
+        })
+      }
       const answer = byCard.get(question.cardId)
-      const answered = answer !== undefined && answer.value !== null && answer.value !== ''
+      // A refused question is never answered, whatever the learner wrote: it cannot
+      // be graded, so it must not earn points and must not be marked wrong, which
+      // is what carries the negative-marking deduction (ARE-042 rule 3).
+      const answered =
+        !keyless && answer !== undefined && answer.value !== null && answer.value !== ''
       const { correct, policyApplied } = answered
         ? isCorrect(question, answer.value, opts.deckPolicy, task)
         : { correct: false, policyApplied: undefined }
@@ -217,6 +275,7 @@ export function gradePaper(
         answered,
         correct,
         policyApplied,
+        ...(keyless ? { refused: 'keyless_question' as const } : {}),
       })
       sectionOutcomes.push({
         answered,
@@ -231,5 +290,6 @@ export function gradePaper(
     score: scorePaper(config, outcomes),
     lines,
     excludedCardIds: excluded.map((a) => a.questionId),
+    refused,
   }
 }
