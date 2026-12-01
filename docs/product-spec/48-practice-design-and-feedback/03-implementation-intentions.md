@@ -7,7 +7,7 @@ Existing coverage: `19-study-planning/28-habit-plan-templates.md` (template cont
 - **Parent / sub-features:** Parent: area 48. Related: `19-study-planning/28-habit-plan-templates.md`.
 - **What it does:** `POST /api/implementation-intentions` with `evaluate_plan` returns `{ quality }` for one if-then plan, with four part scores, a quality index and a short rationale per part. A missing `plan` is a 400 `plan is required`. AS-BUILT: the part scores come from text markers matched by substring and a fixed table by trigger kind. The divergence is against the studio's reading of the score as a measure of plan quality; no owned entry states it.
 - **Rules and edge cases:**
-  1. Trigger specificity starts at 30. Length 15 or more adds 20, length 35 or more adds 10, a time marker adds 20, an event marker adds 20, capped at 100. Markers are "am, pm, :, o'clock, morning, evening, noon" and "after, before, when i, once i, as soon as". "am" and "pm" match inside other words ("same", "example"), so a vague trigger can score as timed.
+  1. Trigger specificity starts at 30. Length 15 or more adds 20, length 35 or more adds 10, a time marker adds 20, an event marker adds 20, capped at 100. Time words are matched as whole words by `TIME_MARKER_PATTERN` (`packages/core/src/implementation-intentions/ii-engine.ts:194`), which also accepts a bare colon because "6:30" carries no letters to anchor to, so "same" and "example" score no time bonus; event markers are "after, before, when i, once i, as soon as".
   2. Action operationality starts at 50. A vague word ("try, maybe, somehow, work on, think about, do better") subtracts 30, a concrete verb ("open, write, read, solve, walk, run, review, complete, start, close, put, set") adds 30, length 20 or more adds 10. "try" matches inside "entry" and "set" inside "settle". Both lists can fire, so "try to open" nets 50.
   3. Cue reliability is a fixed value by trigger kind: event 85, place 75, time 65, internal_state 40, whatever the text says.
   4. Obstacle coverage is 90 with an obstacle and a response, 50 with only an obstacle, 15 otherwise. A response with no obstacle gets 15, so it earns no credit.
@@ -21,7 +21,7 @@ Existing coverage: `19-study-planning/28-habit-plan-templates.md` (template cont
 - **Dependencies:** IMI-102.
 - **Acceptance:**
   - [ ] A trigger of "after I close my laptop at 6 pm every evening" with an event kind, the action "open the textbook and solve three problems" and a full obstacle plan returns 93.
-  - [ ] A trigger containing "same" and no time word does not gain the time bonus (fails today).
+  - [x] A trigger containing "same" and no time word does not gain the time bonus; `TIME_MARKER_PATTERN` (`packages/core/src/implementation-intentions/ii-engine.ts:194`) anchors the time words to word boundaries.
   - [ ] An obstacle response without an obstacle gets coverage 15.
 - **Test plan:** Engine tests for the three checks; the second needs word-boundary matching.
 - **Sources:** `packages/core/src/implementation-intentions/ii-engine.ts` (read, lines 53 to 270), `apps/web/src/server/handlers/implementation-intentions/route.ts` (read).

@@ -9,7 +9,7 @@ Existing coverage: contract entries in `26-local-sync-device-discovery/218-api-h
 - **Rules and edge cases:**
   1. Text is lowercased and whitespace collapsed. A level's score is the sum of the weights of its cues found with `includes`. The highest score wins and a tie keeps the earlier level in the order task, process, self_regulation, self.
   2. With no cue at all the level is `task` and confidence 0. Otherwise confidence is the winner's share of the total cue weight. `declaredMismatch` is true when the author's `declaredLevel` differs from the computed one.
-  3. Risks: trait praise, normative comparison, content-free praise and ego threat, each from a short phrase list. The normative list contains the bare word "rank", so "frank" and "drank" match. Content-free praise only fires when none of "because, since, step, strategy, method, check, verify, error, mistake, concept, reason" appears, and "since" or "step" match inside longer words.
+  3. Risks: trait praise, normative comparison, content-free praise and ego threat, each from a short phrase list. Cues match as whole words or whole phrases (`packages/core/src/feedback-studio/feedback-engine.ts:264`), so the normative cue "rank" does not fire inside "frank" or "drank", and "since" or "step" do not match inside longer words. Content-free praise only fires when none of "because, since, step, strategy, method, check, verify, error, mistake, concept, reason" appears.
   4. Audit guidelines are seven fixed ids (task focus, specific, non-evaluative, manageable, scaffold, process level, self regulation). "Specific" passes if the joined text contains any of "step, line, because, term, definition, formula, example", so "deadline" passes it. "Manageable" is an average of over 60 words per statement. "Scaffold" looks for "the answer is" or "correct answer is".
   5. Audit score is `round((passes + 0.5 * at_risk) / 7 * 100)`. An empty statement list is not an error: it returns 64, because four guidelines pass by default, process level is at risk and specific and self-regulation are violated.
   6. Level balance is 1 minus half the total variation distance from the target mix (task 0.35, process 0.30, self-regulation 0.30, self 0.05), as a percent; 0 with no statements. Self-focus safety is 100 minus 18 (trait), 14 (normative), 8 (content-free) or 16 (ego) per risk, floored at 0.
@@ -21,7 +21,7 @@ Existing coverage: contract entries in `26-local-sync-device-discovery/218-api-h
 - **Repo placement:** `apps/web/src/server/handlers/feedback-studio/route.ts`, `packages/core/src/feedback-studio/feedback-engine.ts`, `packages/core/src/feedback-studio/content.ts` (cue lexicon, guidelines).
 - **Dependencies:** FBS-102.
 - **Acceptance:**
-  - [ ] A statement with "frank" and no other cue gets no normative-comparison risk (fails today).
+  - [x] A statement with "frank" and no other cue gets no normative-comparison risk; `riskMatches` goes through `phraseMatcher` (`packages/core/src/feedback-studio/feedback-engine.ts:264`), so "rank" only counts as a word.
   - [ ] An empty audit returns 64 and an empty classify returns a quality index of 56 (documents the current defaults).
   - [ ] A tie between two levels returns the earlier level in the documented order.
 - **Test plan:** Engine tests for the three checks; the first needs word-boundary matching.
