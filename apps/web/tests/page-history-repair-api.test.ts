@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'historyrepair-')), 'db.sqlite')
 
-type Ctx = { params: Promise<{ id: string }> }
+type Ctx = { params: Promise<{ id: string; version: string }> }
 let H: {
   pages: typeof import('@/server/handlers/pages/route')
   detail: typeof import('@/server/handlers/pages/[id]/route')
@@ -25,7 +25,7 @@ const req = (path: string, method = 'GET', body?: unknown) =>
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
-const ctx = (id: string): Ctx => ({ params: Promise.resolve({ id }) })
+const ctx = (id: string, version = '1'): Ctx => ({ params: Promise.resolve({ id, version }) })
 beforeAll(async () => {
   H = {
     pages: await import('@/server/handlers/pages/route'),
@@ -70,7 +70,7 @@ async function damage(pageId: string, version: number) {
 it('repairs a damaged chain through the route and drops only the unreadable versions', async () => {
   const { scope, id } = await setup('History repair', ['One', 'Two', 'Three', 'Four'])
   await damage(id, 2)
-  const fallen = await (await H.one.GET(req(`pages/${id}/history/3?${scope}`), ctx(id))).json()
+  const fallen = await (await H.one.GET(req(`pages/${id}/history/3?${scope}`), ctx(id, '3'))).json()
   expect(fallen.notice).toContain('damaged')
 
   const res = await H.repair.POST(req(`pages/${id}/history/repair?${scope}`, 'POST'), ctx(id))
