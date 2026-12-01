@@ -1,7 +1,7 @@
 import type { Migration } from './runner'
 
 /**
- * 431, a scheduled opening moment on a form (SOP-001, spec 14.50).
+ * 465, a scheduled opening moment on a form (SOP-001, spec 14.50).
  *
  * A form can be published now and accept responses from a stated moment. The
  * moment is stored as an instant (`opens_at`, ISO UTC) plus the zone the owner
@@ -16,7 +16,7 @@ import type { Migration } from './runner'
  * (`closes_at`, `max_responses`) are untouched and stay independent (rule 4).
  */
 export const formOpeningScheduleMigration: Migration = {
-  id: 431,
+  id: 465,
   name: 'form-opening-schedule',
   up(ctx) {
     const columns = ctx.raw.prepare(`PRAGMA table_info("forms")`).all() as Array<{ name: string }>
