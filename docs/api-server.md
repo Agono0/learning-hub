@@ -16,12 +16,13 @@ npx tsx apps/server/src/index.ts
 
 ## Configuration
 
-| Source    | Env var                                     | Default                                                                                                           |
-| --------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Port      | `LEARNING_HUB_PORT`                         | `3300`                                                                                                            |
-| DB file   | `LEARNING_HUB_DB`                           | resolved by packages/db (`packages/db/src/paths.ts`): walks up from cwd to the repo root → `data/learning-hub.db` |
-| Bind host | `--host` CLI flag, else `LEARNING_HUB_HOST` | `127.0.0.1` (localhost only)                                                                                      |
-| Webhooks  | `LEARNING_HUB_WEBHOOKS`                     | none                                                                                                              |
+| Source        | Env var                                     | Default                                                                                                           |
+| ------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Port          | `LEARNING_HUB_PORT`                         | `3300`                                                                                                            |
+| DB file       | `LEARNING_HUB_DB`                           | resolved by packages/db (`packages/db/src/paths.ts`): walks up from cwd to the repo root → `data/learning-hub.db` |
+| Bind host     | `--host` CLI flag, else `LEARNING_HUB_HOST` | `127.0.0.1` (localhost only)                                                                                      |
+| Webhooks      | `LEARNING_HUB_WEBHOOKS`                     | none                                                                                                              |
+| Public routes | `LH_TRUSTED_PROXIES`                        | unset — see "Public pages behind a proxy" below                                                                   |
 
 Malformed values fall back to the default with a `[server]` warning (never crash
 at boot). The `--host` flag wins over the env var:
@@ -34,6 +35,28 @@ LEARNING_HUB_PORT=4000 npm run serve
 Plugins are loaded at boot exactly like the other hosts: core's
 `loadPlugins(["plugins"])` scans the repo-root `plugins/` directory. Loading
 failures are isolated by core and never prevent the server from starting.
+
+## Public pages behind a proxy: `LH_TRUSTED_PROXIES`
+
+A published page (`/p/<address>` and its `GET /api/public/pages/<address>` and `POST …/report`
+routes) answers without a session: the address is the whole credential. Those routes are the only
+public surface, and they rate-limit by visitor.
+
+A request handler receives a Web `Request`, which carries no peer address, so the only thing that can
+say who a visitor is is `X-Forwarded-For` — and that header is written by the caller unless a proxy
+in front of the install sets it. So it is read only when you say there is a proxy:
+
+| `LH_TRUSTED_PROXIES`      | What happens                                                                                                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| unset                     | The header is ignored. Every caller shares one `direct` bucket, capped lower (60 unauthenticated writes/hour, 600 reads/minute). Correct for an install reached directly. |
+| `10.0.0.0/8, 192.168.1.5` | The header is honoured, and the visitor is the rightmost hop that is not in this list.                                                                                    |
+| `*`                       | Any hop is trusted; the leftmost address in the chain is the visitor.                                                                                                     |
+
+Prefer a list over `*`. The visitor is the **rightmost untrusted** hop on purpose: a caller can
+prepend entries of its own to `X-Forwarded-For`, but it cannot remove the one your proxy appended
+last, so a fake address cannot buy a fresh rate limit. Set the variable to your proxy's addresses
+whenever the app is served through nginx, Caddy, a load balancer or a platform router; otherwise
+everyone shares the direct bucket and a busy page will start answering 429 sooner than you expect.
 
 ## Auth and browser protection: read this before widening the host
 
