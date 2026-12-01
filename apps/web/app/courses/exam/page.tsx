@@ -106,7 +106,7 @@ function Exam() {
       {/* Entrance beat: header first. SSR-safe — ClayIn renders the final state
           server-side and animates client-side only when motionOK() allows. */}
       {requestedExam !== null && examOnPage !== undefined && !examMatches && (
-        <Callout tone="info" title="That exam is not on this page">
+        <Callout tone="neutral" title="That exam is not on this page">
           The reminder pointed at exam {requestedExam}, which is not this course&apos;s exam.{' '}
           <Link className="underline" href={`/courses/course?id=${id}`}>
             Open the course
