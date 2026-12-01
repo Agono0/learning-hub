@@ -40,8 +40,8 @@ test('imports a vault, shows the embed, and opens the canvas', async ({ page }) 
   await expect(panel.getByTestId('vault-preview')).toContainText('2 pages, 1 files, 1 canvases')
   // The chosen file name shows on the styled field, and the picker is reachable by keyboard.
   await expect(panel.getByTestId('vault-import-section')).toContainText('vault.zip')
-  // Light/dark x LTR/RTL at desktop and phone width. RTL flips dir and lang only (the strings
-  // stay English), which is what proves the layout mirrors with logical CSS.
+  // Light/dark x LTR/RTL at desktop and phone width. RTL flips dir and lang on the html element and the workspace root (the
+  // strings stay English), which proves the layout mirrors with logical CSS.
   for (const [width, dark, rtl] of [
     [1280, false, false],
     [1280, true, false],
@@ -58,6 +58,10 @@ test('imports a vault, shows the embed, and opens the canvas', async ({ page }) 
         document.documentElement.classList.toggle('dark', d)
         document.documentElement.dir = r ? 'rtl' : 'ltr'
         document.documentElement.lang = r ? 'ar' : 'en'
+        // PageWorkspace sets its own dir from the stored locale, which beats the html
+        // attribute, so mirror its root too; otherwise the panel would stay left-to-right.
+        const root = document.querySelector('[data-testid="vault-panel"]')?.closest('[dir]')
+        if (root) root.setAttribute('dir', r ? 'rtl' : 'ltr')
       },
       [dark, rtl],
     )
