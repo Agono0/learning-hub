@@ -281,7 +281,7 @@ describe('payload checks (SHR-004, QCP-002)', () => {
   })
 
   it('keeps at most 50 unsupported log entries and never the payload', () => {
-    let log: { kind: 'unknown'; appId: string; at: number }[] = []
+    let log: ReturnType<typeof logUnsupported> = []
     for (let i = 0; i < UNSUPPORTED_LOG_MAX + 5; i += 1)
       log = logUnsupported(log, { kind: 'unknown', appId: `a${i}`, at: i })
     expect(log).toHaveLength(UNSUPPORTED_LOG_MAX)
