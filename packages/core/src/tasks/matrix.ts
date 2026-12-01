@@ -58,7 +58,7 @@ export const QUADRANT_TITLES: Record<MatrixQuadrant, string> = {
 type MatrixTask = Pick<TaskItem, 'id' | 'priority' | 'deadline' | 'isDone'>
 
 /** Whether the task is urgent by its date or by its own priority. */
-export function isUrgent(task: MatrixTask, today: string, rules: MatrixRules): boolean {
+export function isUrgentUnderRules(task: MatrixTask, today: string, rules: MatrixRules): boolean {
   if (rules.urgentPriorities.includes(task.priority)) return true
   const urgency = deadlineUrgency({ deadline: task.deadline }, today)
   if (urgency === 'past' || urgency === 'today') return true
@@ -67,7 +67,7 @@ export function isUrgent(task: MatrixTask, today: string, rules: MatrixRules): b
 }
 
 /** Whether the task is important by its priority. */
-export function isImportant(task: MatrixTask, rules: MatrixRules): boolean {
+export function isImportantUnderRules(task: MatrixTask, rules: MatrixRules): boolean {
   return rules.importantPriorities.includes(task.priority)
 }
 
@@ -91,8 +91,8 @@ export function quadrantsOf(task: MatrixTask, today: string, rules: MatrixRules)
       const rule = rules.quadrants?.[q]
       return rule !== undefined && matchesQuadrantRule(task, today, rule)
     })
-  const urgent = isUrgent(task, today, rules)
-  const important = isImportant(task, rules)
+  const urgent = isUrgentUnderRules(task, today, rules)
+  const important = isImportantUnderRules(task, rules)
   const out: MatrixQuadrant[] = []
   if (urgent && important) out.push('urgent-important')
   if (important && !urgent) out.push('not-urgent-important')
