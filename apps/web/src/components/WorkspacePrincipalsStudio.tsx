@@ -56,6 +56,10 @@ export function WorkspacePrincipalsStudio() {
   const [usage, setUsage] = useState<{ used: number; cap: number } | null>(null)
   const [failed, setFailed] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
+  // PRM-103 rule 1: the removal dialog needs a target before confirm enables.
+  const [removing, setRemoving] = useState<PrincipalRow | null>(null)
+  const [reassignTo, setReassignTo] = useState('')
+  const [branch, setBranch] = useState<'transfer' | 'archive' | 'delete'>('transfer')
 
   useEffect(() => {
     let alive = true
@@ -108,6 +112,25 @@ export function WorkspacePrincipalsStudio() {
     setNotice(null)
     try {
       await apiSend(`/api/workspace/principals/${action}`, 'POST', { workspaceId, memberId })
+      await load()
+    } catch {
+      setNotice(t('principals.role.readOnly'))
+    }
+  }
+
+  const remove = async () => {
+    if (!removing || !reassignTo) return
+    setNotice(null)
+    try {
+      await apiSend('/api/admin/members/remove', 'POST', {
+        workspaceId,
+        memberId: removing.id,
+        branch,
+        transferRecipientId: reassignTo,
+      })
+      setRemoving(null)
+      setReassignTo('')
+      setNotice(t('principals.remove.done'))
       await load()
     } catch {
       setNotice(t('principals.role.readOnly'))
@@ -192,11 +215,71 @@ export function WorkspacePrincipalsStudio() {
                     {t('principals.action.suspend')}
                   </Button>
                 ) : null}
+                {row.state === 'active' && row.role !== 'owner' ? (
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setRemoving(row)
+                      setReassignTo('')
+                      setBranch('transfer')
+                    }}
+                  >
+                    {t('principals.action.remove')}
+                  </Button>
+                ) : null}
               </div>
             </li>
           ))}
         </ul>
       )}
+      {removing ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('principals.remove.title', { name: removing.displayName })}
+          className="grid gap-3 rounded-xl border p-4"
+        >
+          <h3 className="font-medium">
+            {t('principals.remove.title', { name: removing.displayName })}
+          </h3>
+          <p className="text-sm text-secondary">{t('principals.remove.body')}</p>
+          <label className="grid gap-1 text-sm">
+            <span>{t('principals.remove.target')}</span>
+            <select value={reassignTo} onChange={(event) => setReassignTo(event.target.value)}>
+              <option value="">—</option>
+              {(principals ?? [])
+                .filter((row) => row.id !== removing.id && row.state === 'active')
+                .map((row) => (
+                  <option key={row.id} value={row.id}>
+                    {row.displayName}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <label className="grid gap-1 text-sm">
+            <span>{t('principals.remove.branch')}</span>
+            <select
+              value={branch}
+              onChange={(event) => setBranch(event.target.value as typeof branch)}
+            >
+              <option value="transfer">{t('principals.remove.branch.transfer')}</option>
+              <option value="archive">{t('principals.remove.branch.archive')}</option>
+              <option value="delete">{t('principals.remove.branch.delete')}</option>
+            </select>
+          </label>
+          <div className="flex items-center gap-2">
+            <Button onClick={() => void remove()} disabled={!reassignTo}>
+              {t('principals.remove.confirm')}
+            </Button>
+            <Button variant="ghost" onClick={() => setRemoving(null)}>
+              {t('principals.remove.cancel')}
+            </Button>
+          </div>
+          {!reassignTo ? (
+            <p className="text-sm text-secondary">{t('principals.remove.needTarget')}</p>
+          ) : null}
+        </div>
+      ) : null}
       {workspaces === null ? <Skeleton lines={1} /> : null}
     </section>
   )
