@@ -8,8 +8,13 @@ import {
   type TemplateDocument,
 } from '../src/template-doc'
 import {
+  STYLE_FIELDS,
   applyPatch,
+  clearStyleField,
+  editTargetLayerId,
   explainNodeStyle,
+  readStyleField,
+  setStyleField,
   styleSources,
   tokenizeLocalLayer,
 } from '../src/template-editor'
@@ -144,5 +149,59 @@ describe('turning a local layer into a token (VTB-241 rule 3)', () => {
     const cmd = tokenizeLocalLayer(again, N2, 'Two')
     expect(cmd.patch[0]).toMatchObject({ op: 'add', path: ['styleLayers', 'token-b-2'] })
     expect(Object.keys(first.styleLayers)).toContain('token-b')
+  })
+})
+
+describe('choosing which layer receives an edit (VTB-241 rule 1)', () => {
+  const fontSize = STYLE_FIELDS.find((f) => f.property === 'font-size')!
+  const docWithTokenAndLocal = () =>
+    docWith(
+      [
+        tokenLayer('tok-1', 'Body', [decl('font-size', px(16))]),
+        localLayer([decl('gap', px(4))]),
+      ],
+      ['tok-1', 'local-b'],
+    )
+
+  it('defaults to the local layer, then to the first layer a node refs', () => {
+    expect(editTargetLayerId(docWithTokenAndLocal(), N2)).toBe('local-b')
+    expect(editTargetLayerId(docWith([tokenLayer('tok-1', 'Body', [])], ['tok-1']), N2)).toBe(
+      'tok-1',
+    )
+    expect(editTargetLayerId(docWith([], []), N2)).toBeUndefined()
+    expect(editTargetLayerId(docWith([], []), 'c'.repeat(21))).toBeUndefined()
+  })
+
+  it('writes to the named token layer and reports it as set there', () => {
+    const doc = docWithTokenAndLocal()
+    const cmd = setStyleField(doc, N2, fontSize, 30, 'base', 'tok-1')
+    const after = applyPatch(doc, cmd.patch).doc
+    const token = after.styleLayers['tok-1']
+    expect(token.declarations.find((d) => d.property === 'font-size')?.value).toEqual(px(30))
+    // The node's own layer is untouched.
+    expect(after.styleLayers['local-b'].declarations.some((d) => d.property === 'font-size')).toBe(
+      false,
+    )
+    const state = readStyleField(after, N2, 'font-size', 390, 'base', 'tok-1')
+    expect(state.source).toBe('local')
+    expect(state.layerId).toBe('tok-1')
+    expect(state.breakpoint).toBe('base')
+    expect(state.effective).toEqual(px(30))
+    // The same property read against the node's own layer is inherited.
+    expect(readStyleField(after, N2, 'font-size', 390, 'base', 'local-b').source).toBe('inherited')
+  })
+
+  it('refuses a layer the node does not reference', () => {
+    const doc = docWithTokenAndLocal()
+    expect(() => setStyleField(doc, N2, fontSize, 30, 'base', 'nope')).toThrow(/not one of/)
+    expect(() => clearStyleField(doc, N2, 'font-size', 'base', 'nope')).toThrow(/not set here/)
+  })
+
+  it('clears the property from the named layer only', () => {
+    const doc = docWithTokenAndLocal()
+    const cmd = clearStyleField(doc, N2, 'font-size', 'base', 'tok-1')
+    const after = applyPatch(doc, cmd.patch).doc
+    expect(after.styleLayers['tok-1'].declarations).toEqual([])
+    expect(readStyleField(after, N2, 'font-size', 390, 'base', 'tok-1').source).toBe('none')
   })
 })

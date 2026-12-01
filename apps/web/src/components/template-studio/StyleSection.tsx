@@ -5,6 +5,7 @@ import {
   STYLE_FIELDS,
   clearStyleField,
   colorToHex,
+  editTargetLayerId,
   explainNodeStyle,
   getStyleField,
   readStyleField,
@@ -25,11 +26,15 @@ const GROUPS = ['spacing', 'layout', 'type', 'color', 'effects'] as const
 function SourceBar({
   doc,
   nodeId,
+  editLayerId,
+  onPick,
   run,
   t,
 }: {
   doc: TemplateDocument
   nodeId: string
+  editLayerId?: string
+  onPick: (layerId: string) => void
   run: (make: (d: TemplateDocument) => CommandResult) => boolean
   t: T
 }) {
@@ -50,25 +55,45 @@ function SourceBar({
         <p className="text-xs text-tertiary">{t('template.style.noSources')}</p>
       ) : (
         <ul className="flex flex-wrap gap-1.5">
-          {sources.map((s) => (
-            <li
-              key={s.id}
-              aria-current={s.isEditTarget ? 'true' : undefined}
-              className={
-                'rounded-xl border px-2 py-1 text-xs ' +
-                (s.isEditTarget
-                  ? 'border-(--ac-strong) bg-(--hub-panel-2) font-medium text-strong'
-                  : 'border-(--hub-border) text-tertiary')
-              }
-            >
-              <span dir="auto">{s.name ?? sourceLabel(s.type)}</span>
-              {s.isEditTarget && (
-                <span className="ms-1 text-[10px] text-tertiary">
-                  {t('template.style.editTarget')}
-                </span>
-              )}
-            </li>
-          ))}
+          {sources.map((s) => {
+            const active = s.id === editLayerId
+            // Widget defaults are read only: a node cannot edit a shared layer.
+            const pickable = s.type !== 'kindDefault'
+            const chip = (
+              <>
+                <span dir="auto">{s.name ?? sourceLabel(s.type)}</span>
+                {active && (
+                  <span className="ms-1 text-[10px] text-tertiary">
+                    {t('template.style.editTarget')}
+                  </span>
+                )}
+              </>
+            )
+            const cls =
+              'rounded-xl border px-2 py-1 text-xs transition-colors ' +
+              (active
+                ? 'border-(--ac-strong) bg-(--hub-panel-2) font-medium text-strong'
+                : 'border-(--hub-border) text-tertiary')
+            return (
+              <li key={s.id}>
+                {pickable ? (
+                  <button
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onPick(s.id)}
+                    data-testid="style-source"
+                    className={cls + ' hover:bg-(--hub-panel-2)'}
+                  >
+                    {chip}
+                  </button>
+                ) : (
+                  <span data-testid="style-source" className={cls}>
+                    {chip}
+                  </span>
+                )}
+              </li>
+            )
+          })}
         </ul>
       )}
       {canTokenize && (
@@ -159,6 +184,7 @@ function FieldRow({
   field,
   width,
   breakpointId,
+  layerId,
   run,
   t,
 }: {
@@ -167,20 +193,21 @@ function FieldRow({
   field: StyleField
   width: number
   breakpointId?: string
+  layerId?: string
   run: (make: (d: TemplateDocument) => CommandResult) => boolean
   t: T
 }) {
-  const state = readStyleField(doc, nodeId, field.property, width, breakpointId)
+  const state = readStyleField(doc, nodeId, field.property, width, breakpointId, layerId)
   const eff = state.effective
   const shown = eff && (eff.type === 'length' || eff.type === 'number') ? String(eff.number) : ''
   const [draft, setDraft] = useState(shown)
   useEffect(() => {
     setDraft((d) => (d !== '' && Number(d) === Number(shown) ? d : shown))
-  }, [shown, nodeId, breakpointId])
+  }, [shown, nodeId, breakpointId, layerId])
   const label = t(field.labelKey)
   const apply = (raw: string | number) => {
     if (styleValueFromInput(field, raw) === null) return
-    run((d) => setStyleField(d, nodeId, field, raw, breakpointId))
+    run((d) => setStyleField(d, nodeId, field, raw, breakpointId, layerId))
   }
   let control: React.ReactNode
   if (field.kind === 'keyword')
@@ -235,7 +262,9 @@ function FieldRow({
           <button
             type="button"
             className="underline-offset-2 hover:underline"
-            onClick={() => run((d) => clearStyleField(d, nodeId, field.property, breakpointId))}
+            onClick={() =>
+              run((d) => clearStyleField(d, nodeId, field.property, breakpointId, layerId))
+            }
           >
             {t('template.style.clear')}
           </button>
@@ -256,19 +285,40 @@ export function StyleSection(props: {
   t: T
 }) {
   const { t } = props
+  const sources = styleSources(props.doc, props.nodeId)
+  const [editLayerId, setEditLayerId] = useState<string | undefined>(() =>
+    editTargetLayerId(props.doc, props.nodeId),
+  )
+  // Keep the edit target valid when the node changes or a token replaces its layer.
+  useEffect(() => {
+    const known = sources.some((s) => s.id === editLayerId)
+    if (!known) setEditLayerId(editTargetLayerId(props.doc, props.nodeId))
+  }, [sources, editLayerId, props.doc, props.nodeId])
   return (
     <section className="space-y-3 border-t border-(--hub-border) pt-3" data-testid="style-section">
       <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
         {t('template.style.title')}
       </h3>
       <p className="text-xs text-tertiary">{t('template.style.for', { size: props.sizeLabel })}</p>
-      <SourceBar doc={props.doc} nodeId={props.nodeId} run={props.run} t={t} />
+      <SourceBar
+        doc={props.doc}
+        nodeId={props.nodeId}
+        editLayerId={editLayerId}
+        onPick={setEditLayerId}
+        run={props.run}
+        t={t}
+      />
       {GROUPS.map((g) => (
         <div key={g} className="space-y-2">
           <div className="text-xs text-tertiary">{t(`template.style.group.${g}`)}</div>
           <div className="grid grid-cols-2 gap-2">
             {STYLE_FIELDS.filter((f) => f.group === g).map((f) => (
-              <FieldRow key={f.property + props.nodeId} field={f} {...props} />
+              <FieldRow
+                key={f.property + props.nodeId + (editLayerId ?? '')}
+                field={f}
+                {...props}
+                layerId={editLayerId}
+              />
             ))}
           </div>
         </div>

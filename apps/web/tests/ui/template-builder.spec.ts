@@ -151,7 +151,9 @@ for (const look of LOOKS) {
     await page.getByLabel(/Token name|اسم الرمز/i).fill('Body')
     await page.getByRole('button', { name: /Make token|إنشاء رمز/i }).click()
     await expect(sources).toContainText('Body')
-    await expect(sources).not.toContainText(/editing here|التعديل هنا/i)
+    // The token layer is the layer edits go to now, and the field reads as set there.
+    await expect(sources).toContainText(/editing here|التعديل هنا/i)
+    await expect(page.getByTestId('style-source').first()).toHaveAttribute('aria-pressed', 'true')
     await expect(canvas(page)).toContainText(/Ten calm minutes|عشر دقائق/i)
 
     // The effective style names the layer that won each property.

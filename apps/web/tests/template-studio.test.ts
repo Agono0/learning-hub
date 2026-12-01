@@ -225,7 +225,10 @@ describe('StyleSection sources and effective style (VTB-241)', () => {
       }),
     )
     expect(html).toContain('>Body<')
-    expect(html).not.toContain('editing here')
+    // The token layer is now the layer an edit goes to, and the field reads as set there.
+    expect(html).toContain('editing here')
+    expect(html).toContain('Set here')
+    expect(html).toContain('data-testid="style-source"')
   })
   it('speaks Arabic in the source bar', async () => {
     const { StyleSection } = await import('../src/components/template-studio/StyleSection')

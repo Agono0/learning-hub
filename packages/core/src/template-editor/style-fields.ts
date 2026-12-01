@@ -6,6 +6,7 @@
 import {
   resolveNodeStyle,
   type Declaration,
+  type StyleLayer,
   type StyleValue,
   type TemplateDocument,
 } from '../template-doc'
@@ -178,8 +179,41 @@ export function declarationBreakpoint(
 export interface FieldState {
   /** What a learner sees at this width, after every layer is merged. */
   effective: StyleValue | undefined
-  /** `local`: this node sets it at this breakpoint. `inherited`: a base or layer value shows through. `none`: unset. */
+  /** `local`: the layer being edited sets it at this breakpoint. `inherited`: another layer's value shows through. `none`: unset. */
   source: 'local' | 'inherited' | 'none'
+  /** The layer the value is set on when `source` is `local` (VTB-241 rule 1). */
+  layerId?: string
+  /** The breakpoint that value is declared on, or the base breakpoint id. */
+  breakpoint?: string
+}
+
+/**
+ * The layer an edit goes to when the creator has not picked one: the node's own
+ * local layer, else the first layer it refs (VTB-241 rule 1).
+ */
+export function editTargetLayerId(doc: TemplateDocument, id: string): string | undefined {
+  const node = doc.nodes[id]
+  if (!node) return undefined
+  const layers = node.styleRefs.map((r) => doc.styleLayers[r]).filter((l) => !!l)
+  return layers.find((l) => l.type === 'local')?.id ?? layers[0]?.id
+}
+
+/** The layer a write goes to: the named one when the node refs it, else the edit target. */
+function layerToEdit(
+  doc: TemplateDocument,
+  id: string,
+  layerId?: string,
+): { layer?: StyleLayer; named: boolean } {
+  const node = doc.nodes[id]
+  if (!node) throw new CommandError(`node ${id} not found`)
+  if (layerId) {
+    const layer = doc.styleLayers[layerId]
+    if (!layer || !node.styleRefs.includes(layerId))
+      throw new CommandError(`layer ${layerId} is not one of this node's style layers`)
+    return { layer, named: true }
+  }
+  const target = editTargetLayerId(doc, id)
+  return { layer: target ? doc.styleLayers[target] : undefined, named: false }
 }
 
 export function readStyleField(
@@ -188,18 +222,28 @@ export function readStyleField(
   property: string,
   width: number,
   breakpointId?: string,
+  layerId?: string,
 ): FieldState {
   const merged = resolveNodeStyle(doc, id, { width })[property]
   const effective = Array.isArray(merged) ? merged[0] : merged
-  const node = doc.nodes[id]
   const bp = declarationBreakpoint(doc, breakpointId)
-  const local = node?.styleRefs
-    .map((r) => doc.styleLayers[r])
-    .find((l) => l?.type === 'local')
-    ?.declarations.some(
-      (d) => d.property === property && d.breakpoint === bp && (d.state ?? 'default') === 'default',
-    )
-  return { effective, source: local ? 'local' : effective ? 'inherited' : 'none' }
+  const baseId = doc.breakpoints.find((b) => b.condition.type === 'none')?.id
+  const target = layerId
+    ? doc.nodes[id]?.styleRefs.includes(layerId)
+      ? doc.styleLayers[layerId]
+      : undefined
+    : (() => {
+        const t = editTargetLayerId(doc, id)
+        return t ? doc.styleLayers[t] : undefined
+      })()
+  const here = target?.declarations.some(
+    (d) => d.property === property && d.breakpoint === bp && (d.state ?? 'default') === 'default',
+  )
+  return {
+    effective,
+    source: here ? 'local' : effective ? 'inherited' : 'none',
+    ...(here && target ? { layerId: target.id, breakpoint: bp ?? baseId } : {}),
+  }
 }
 
 /** Set one field. Out of range values are clamped, never silently dropped (VTB-241 rule 4). */
@@ -209,6 +253,7 @@ export function setStyleField(
   field: StyleField,
   raw: string | number,
   breakpointId?: string,
+  layerId?: string,
 ): CommandResult {
   let value = styleValueFromInput(field, raw)
   if (!value) throw new CommandError(`${field.property}: not a usable value`)
@@ -225,7 +270,25 @@ export function setStyleField(
       ? { breakpoint: declarationBreakpoint(doc, breakpointId) }
       : {}),
   }
-  return setDeclaration(doc, id, decl)
+  const { layer, named } = layerToEdit(doc, id, layerId)
+  // No named layer and nothing to write to yet: fall back to the node's own layer.
+  if (!named && (!layer || layer.type === 'kindDefault')) return setDeclaration(doc, id, decl)
+  if (!layer) return setDeclaration(doc, id, decl)
+  const at = layer.declarations.findIndex(
+    (d) =>
+      d.property === decl.property &&
+      d.breakpoint === decl.breakpoint &&
+      (d.state ?? 'default') === (decl.state ?? 'default'),
+  )
+  const base = ['styleLayers', layer.id, 'declarations']
+  return {
+    name: `Style ${decl.property}`,
+    mergeKey: `style:${id}:${layer.id}:${decl.property}:${decl.breakpoint ?? ''}:${decl.state ?? 'default'}`,
+    patch:
+      at >= 0
+        ? [{ op: 'replace', path: [...base, at], value: decl }]
+        : [{ op: 'add', path: [...base, layer.declarations.length], value: decl }],
+  }
 }
 
 /** Remove this node's own value for a property at a breakpoint. */
@@ -234,10 +297,15 @@ export function clearStyleField(
   id: string,
   property: string,
   breakpointId?: string,
+  layerId?: string,
 ): CommandResult {
   const node = doc.nodes[id]
   if (!node) throw new CommandError(`node ${id} not found`)
-  const layer = node.styleRefs.map((r) => doc.styleLayers[r]).find((l) => l?.type === 'local')
+  const layer = layerId
+    ? node.styleRefs.includes(layerId)
+      ? doc.styleLayers[layerId]
+      : undefined
+    : node.styleRefs.map((r) => doc.styleLayers[r]).find((l) => l?.type === 'local')
   const bp = declarationBreakpoint(doc, breakpointId)
   const at = layer?.declarations.findIndex(
     (d) => d.property === property && d.breakpoint === bp && (d.state ?? 'default') === 'default',
