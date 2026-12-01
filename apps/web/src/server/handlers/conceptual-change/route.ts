@@ -44,7 +44,7 @@ import {
   type MentalModelStage,
   type OntologicalDiagnosisResult,
 } from '@learning-hub/core/conceptual-change'
-import { readJson, withRoute } from '@/lib/api'
+import { ApiError, readJson, withRoute } from '@/lib/api'
 
 const postConceptualChangeBodySchema = z.discriminatedUnion('action', [
   z.object({
@@ -171,14 +171,32 @@ export const POST = withRoute(async (req) => {
       syntheticCompromiseRisk,
       conceptualShiftReadiness,
     }
-    return Response.json({ ok: true, diagnosis })
+    return Response.json({
+      ok: true,
+      diagnosis,
+      ...(scenario.id === body.scenarioId ? {} : { requestedScenarioId: body.scenarioId }),
+    })
   }
 
   // action === 'cards'
   const scenario = requireScenario(body.scenarioId)
+  // A scenario with no anomaly has nothing to refute, so its cards would carry an empty
+  // refutation. Fail loudly instead of shipping a hollow card (RSN-103).
+  if (scenario.refutationalAnomalies.length === 0) {
+    throw new ApiError(
+      422,
+      `Scenario ${scenario.id} has no refutational anomalies, so its cards cannot be generated`,
+    )
+  }
   const cards = generateFSRSConceptualShiftCards(
     scenario,
     body.diagnosis ?? neutralDiagnosis(scenario),
   )
-  return Response.json({ ok: true, cards })
+  // The id is reported so a caller can see when a stale id was replaced by the display default.
+  return Response.json({
+    ok: true,
+    scenarioId: scenario.id,
+    ...(scenario.id === body.scenarioId ? {} : { requestedScenarioId: body.scenarioId }),
+    cards,
+  })
 })
