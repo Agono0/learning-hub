@@ -7,7 +7,7 @@
  * suspension is a promise, and a source that yields nothing answers with a count of zero rather than
  * an empty session.
  */
-import { and, eq, inArray, type SQL } from 'drizzle-orm'
+import { and, inArray, type SQL } from 'drizzle-orm'
 import { z } from 'zod'
 import {
   CUSTOM_SESSION_ORDERS,
@@ -61,5 +61,3 @@ export const POST = withRoute(async (req: Request) => {
     cardIds: selection.cards.map((card) => card.id),
   })
 })
-
-export { eq }
