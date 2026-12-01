@@ -25,7 +25,10 @@ export function queueAccept(
   incomingBytes: number,
 ): { accept: boolean; reason: 'queue-full' | null } {
   const bytes = queue.reduce((total, item) => total + item.byteSize, 0)
-  if (queue.length + 1 > PRIVACY_QUEUE_MAX_ITEMS || bytes + incomingBytes > PRIVACY_QUEUE_MAX_BYTES) {
+  if (
+    queue.length + 1 > PRIVACY_QUEUE_MAX_ITEMS ||
+    bytes + incomingBytes > PRIVACY_QUEUE_MAX_BYTES
+  ) {
     return { accept: false, reason: 'queue-full' }
   }
   return { accept: true, reason: null }

@@ -2,13 +2,18 @@
  * CRL-007: a retried item does not jump the queue, a user initiated retry moves to the front, five
  * failures park the item, and the queue drains at most twenty items a minute (spec 17.08).
  */
+import type { QueueItem } from './queue-durability'
+
 export const PARK_AFTER_FAILURES = 5
 export const DRAIN_PER_MINUTE = 20
 
-export interface QueueEntry {
-  id: string
+/**
+ * An ordering entry is a queue item plus the fields only ordering needs. The base shape lives in
+ * queue-durability, which owns capturedAt, needsNetwork and state, because those are what the ordering
+ * rules read; ordering adds position and the park bookkeeping (spec 17.06, CAP-004).
+ */
+export interface QueueEntry extends QueueItem {
   position: number
-  attempts: number
   parked: boolean
   code: string | null
 }

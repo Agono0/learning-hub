@@ -5,7 +5,7 @@ import {
   CAPTURE_STAGES,
   DRAIN_PER_MINUTE,
   IDEMPOTENCY_TTL_DAYS,
-  MERGE_UNDO_MS,
+  MERGE_CONFIRM_UNDO_MS,
   MERGE_WINDOW_MS,
   PARK_AFTER_FAILURES,
   STALE_QUEUE_DAYS,
@@ -70,8 +70,12 @@ const version = (over: Partial<CaptureVersion> = {}): CaptureVersion => ({
 
 const queueEntry = (id: string, over: Partial<QueueEntry> = {}): QueueEntry => ({
   id,
-  position: 1,
+  capturedAt: T0,
+  needsNetwork: true,
   attempts: 0,
+  state: 'pending',
+  reason: null,
+  position: 1,
   parked: false,
   code: null,
   ...over,
@@ -244,9 +248,9 @@ describe('CRL-004 merge across devices', () => {
 
   it('undoes a merge for twenty four hours', () => {
     const log = { keptItemId: 'i1', mergedItemId: 'i2', mergedAt: T0, original: version() }
-    expect(undoMerge(log, T0 + MERGE_UNDO_MS).withinWindow).toBe(true)
-    expect(undoMerge(log, T0 + MERGE_UNDO_MS).restored?.itemId).toBe('i1')
-    const late = undoMerge(log, T0 + MERGE_UNDO_MS + 1)
+    expect(undoMerge(log, T0 + MERGE_CONFIRM_UNDO_MS).withinWindow).toBe(true)
+    expect(undoMerge(log, T0 + MERGE_CONFIRM_UNDO_MS).restored?.itemId).toBe('i1')
+    const late = undoMerge(log, T0 + MERGE_CONFIRM_UNDO_MS + 1)
     expect(late.withinWindow).toBe(false)
     expect(late.restored).toBeNull()
     expect(late.template).toBe('capture.reliability.mergeUndo')
@@ -340,10 +344,14 @@ describe('CRL-007 queue ordering', () => {
   })
 
   it('parks the item on the fifth failure and clears it on a manual retry', () => {
+    // queue-durability owns the base item (capturedAt, needsNetwork, state) and returns the updated
+    // item with the park verdict; ordering keeps position and the park bookkeeping on top of it.
     let entry = queueEntry('a', { attempts: PARK_AFTER_FAILURES - 2 })
-    entry = recordFailure(entry, 'network')
+    const first = recordFailure(entry, 'network')
+    entry = { ...entry, ...first.item, parked: first.parked, code: first.item.reason }
     expect(entry.parked).toBe(false)
-    entry = recordFailure(entry, 'network')
+    const second = recordFailure(entry, 'network')
+    entry = { ...entry, ...second.item, parked: second.parked, code: second.item.reason }
     expect(entry.parked).toBe(true)
     expect(entry.code).toBe('network')
     const rescued = manualRetryToFront([entry], 'a')

@@ -48,7 +48,12 @@ export function keptTime(item: QueueItem): { capturedAt: number; processingTime:
 
 /** The counts settings shows (rule 5). */
 export function queueCounts(items: QueueItem[]): Record<DurabilityQueueState, number> {
-  const counts: Record<DurabilityQueueState, number> = { pending: 0, sending: 0, parked: 0, done: 0 }
+  const counts: Record<DurabilityQueueState, number> = {
+    pending: 0,
+    sending: 0,
+    parked: 0,
+    done: 0,
+  }
   for (const item of items) counts[item.state] += 1
   return counts
 }
