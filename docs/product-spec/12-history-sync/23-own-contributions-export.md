@@ -29,7 +29,7 @@ A member writes pages, comments and decks in workspaces other people own, then l
   - [ ] The total is exact when the list is capped.
 - **Test plan:** authorization tests across two members; a permission-loss test; a paging test.
 - **Sources:** none external.
-- **Baseline:** [ ] No per-member contribution list exists; the activity log is per workspace.
+- **Baseline:** [~] Authorship is recorded and readable, but not as this entry's list. `page_audit_log` carries the actor on every page action and is read back per page by `listPageAudit` (`packages/db/src/repos/page-audit.ts:66`) through `GET /api/pages/[id]/audit`, and `getActivityTimeline` behind `GET /api/timeline` gives one learner's own activity stream from the append-only ledgers (reviews, XP, focus, planted trees, coins, friction). [ ] Missing: a per-member contribution list across object types, and the authorship rule this entry asks for.
 - **Arabic and RTL:** Object names keep their own direction; times use the learner's calendar setting and counts use Western digits.
 
 ### HIS-291 What counts as a contribution
