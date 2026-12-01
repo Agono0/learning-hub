@@ -26,7 +26,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Removing a grant stops reading that site immediately.
 - **Test plan:** manual install and inspect the permission prompt, clip on three sites with and without grants, unit on the grant store.
 - **Sources:** `apps/extension/src/manifest.json` (verified current permissions), `research/obsidian-inventory-14-web-clipper.md` (verified).
-- **Baseline:** `[~]` `<all_urls>` is requested today with no optional permissions.
+- **Baseline:** `[~]` `<all_urls>` is still requested today with no optional permissions and this PR does not change the manifest; `packages/core/src/capture/access/grants.ts` carries the per origin grant store, the origin normalizer and the narrowed manifest as data with `manifestUnchanged: true`, tested in `packages/core/tests/capture-site-access.test.ts`; the manifest edit itself is `[ ]`.
 - **Arabic and RTL:** origin strings are Latin; the options list follows interface direction and shows Arabic site titles as given.
 
 ### CPA-002 The access request says what it is for
@@ -52,7 +52,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A second denial suppresses for 30 days.
 - **Test plan:** manual on Chrome and Firefox, unit on the suppression window.
 - **Sources:** `apps/extension/src/manifest.json` (verified), our design.
-- **Baseline:** `[ ]` no request flow exists.
+- **Baseline:** `[~]` no request flow exists; `packages/core/src/capture/access/prompt.ts` carries the explanation with its four exclusions, the user action rule, the thirty day suppression after a second denial and the denied state with a retry path, tested in `packages/core/tests/capture-site-access.test.ts`; the browser request call and the inline block are `[ ]`.
 - **Arabic and RTL:** the explanation follows interface language.
 
 ### CPA-003 The site access list, and revoking one site
@@ -79,7 +79,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Captured items survive revocation.
 - **Test plan:** unit on the list and the retention window, manual revoke and clip again.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no options page exists.
+- **Baseline:** `[~]` no options page exists; `packages/core/src/capture/access/site-list.ts` carries the sorted rows with last use, remove one without a dialog, remove all keeping the app origin, and the thirty day settings retention with no item deletion, tested in `packages/core/tests/capture-site-access.test.ts`; the options page itself is `[ ]`.
 - **Arabic and RTL:** rows follow interface direction; origins stay left to right.
 
 ### CPA-004 What still works without site access
@@ -109,7 +109,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The first run screen lists what works without access.
 - **Test plan:** Tests (new, `apps/extension/tests/no-access.test.ts`): `capture_request_built_without_page_access` (pure builders need no chrome global), `menu_items_registered_for_page_link_selection`, `menu_registered_on_install_and_startup`, `popup_shows_blocking_off_without_all_urls`, `popup_capture_row_normal_without_all_urls`, `dnr_allows_localhost_and_loopback_at_priority_2` (reads `buildDnrRules` output: ids, priority 2, request domains), `capture_url_during_lock_not_redirected` (documented), `first_run_lists_capture_and_pairing`.
 - **Sources:** `apps/extension/src/manifest.json`, `apps/extension/src/service-worker.ts` (lines 20 to 128), `apps/extension/src/capture.ts`, `apps/extension/src/popup.html` and `popup.ts`, and `buildDnrRules` in `packages/core/src/focus-lock/index.ts` (lines 135 to 185), all read.
-- **Baseline:** `[~]` capture without page access is the real design (verified by reading, not run); the popup state rows and first run screen are `[ ]`; extension quick capture, inbox and search pages do not exist.
+- **Baseline:** `[~]` capture without page access is the real design (verified by reading, not run); `packages/core/src/capture/access/capability-matrix.ts` carries the per feature state rows, the first run lines, the lock rule and the menu items, tested in `packages/core/tests/capture-site-access.test.ts`; the popup rows and the first run screen are `[ ]`.
 - **Arabic and RTL:** Popup rows and the first run text need Arabic.
 
 ### CPA-005 Incognito and private windows
@@ -135,7 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] No private url enters the site list.
 - **Test plan:** manual in a private window, unit on the sync refusal.
 - **Sources:** our design; privacy posture per `packages/core/src/permissions/index.ts` (verified).
-- **Baseline:** `[ ]` no private context is recorded.
+- **Baseline:** `[~]` no private context is recorded; `packages/core/src/capture/access/private-context.ts` carries the off by default policy, the private mark, the export rule, the site list exclusion and the sync refusal, tested in `packages/core/tests/capture-site-access.test.ts`; the column and the badge are `[ ]`.
 - **Arabic and RTL:** the badge follows interface direction.
 
 ### CPA-006 Keyboard shortcuts for capture
@@ -164,7 +164,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The command works during a lock.
 - **Test plan:** Tests (new, `apps/extension/tests/commands.test.ts`): `manifest_declares_save_page_command`, `command_builds_same_request_as_menu` (same output for the same url and title), `command_uses_active_tab_url`, `command_chrome_page_gives_null_request`, `no_scripting_permission_added`, `popup_shows_unassigned_text`, `popup_shows_assigned_key`, `result_message_same_as_menu`, `command_not_blocked_by_lock_rules`; manual on 2 browsers.
 - **Sources:** `apps/extension/src/manifest.json`, `apps/extension/src/service-worker.ts` (lines 20 to 128), `apps/extension/src/capture.ts`, `apps/extension/src/popup.html` and `popup.ts`, and `buildDnrRules` in `packages/core/src/focus-lock/index.ts` (lines 135 to 185), all read.
-- **Baseline:** `[ ]` no commands exist (verified); the `tabs` permission needed for command 1 exists (verified); command 2 is blocked on a permission decision.
+- **Baseline:** `[~]` no commands exist (verified); `packages/core/src/capture/access/commands.ts` declares the one save page command with no added permission, records the card command as deferred on the CLP-011 permission decision, and carries the unassigned text and the same result message, tested in `packages/core/tests/capture-site-access.test.ts`; the manifest `commands` key and the handler are `[ ]`. Spec 17.10 lists two commands; 17.11 narrows it to one and this module follows 17.11.
 - **Arabic and RTL:** Descriptions need Arabic; the key text is shown as the browser gives it.
 
 ### CPA-007 Restricted pages and honest failure
@@ -193,7 +193,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The refusal line names the alternative.
 - **Test plan:** Tests (extend `apps/extension/tests/capture.test.ts` by names; new file `restricted.test.ts` for the rest): `null_for_chrome_scheme`, `null_for_edge_scheme`, `null_for_about_blank`, `null_for_file_url`, `null_for_chrome_extension_url`, `null_for_javascript_link`, `null_for_mailto_link`, `request_for_https_url`, `request_for_http_url_uppercase_scheme` ('HTTP://x.com' passes), `link_click_has_no_title`, `page_click_title_cut_300`, `store_host_refused` (proposal), `refusal_message_has_alternative`, `no_retry_after_refusal`.
 - **Sources:** `apps/extension/src/manifest.json`, `apps/extension/src/service-worker.ts` (lines 20 to 128), `apps/extension/src/capture.ts`, `apps/extension/src/popup.html` and `popup.ts`, and `buildDnrRules` in `packages/core/src/focus-lock/index.ts` (lines 135 to 185), all read.
-- **Baseline:** `[~]` the scheme check exists and returns null (verified by reading, not run); the message, store host refusal and server side truncation word are `[ ]`; PDF and login wall handling depend on the server and were not read.
+- **Baseline:** `[~]` the scheme check exists and returns null (verified by reading, not run); `packages/core/src/capture/access/restricted.ts` carries the scheme verdict, the refused store hosts, the one line naming the alternative with no retry, the link without a title and the server verdict words, tested in `packages/core/tests/capture-site-access.test.ts`; wiring the message into the worker is `[ ]`.
 - **Arabic and RTL:** The refusal line needs Arabic text.
 
 ### CPA-008 Capability audit for capture surfaces
@@ -219,5 +219,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A new permission without a row fails the check.
 - **Test plan:** the test reads the manifest and the native capability file and compares them with the audit rows.
 - **Sources:** `apps/extension/src/manifest.json` and `apps/native/src-tauri/capabilities/default.json` (both verified).
-- **Baseline:** `[ ]` no audit exists.
+- **Baseline:** `[~]` no audit document exists; `packages/core/src/capture/access/audit.ts` carries the rows for six permissions and two native capabilities, the removable marks with their reasons, the missing row check and the release check, tested in `packages/core/tests/capture-site-access.test.ts`; the document in `docs/security/` and the release wiring are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
