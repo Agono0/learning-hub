@@ -2,13 +2,14 @@
  * Lock sync orchestration for the service worker, with every side effect injected so the real
  * decision flow is testable without chrome globals.
  *
- * Scope: this hardens the WEB FALLBACK only. The native loopback path is unchanged and is NOT
- * authenticated by this change: the bearer token goes to whichever local process owns the port.
- * `source` labels are descriptive, not a security assurance for loopback.
+ * Both network paths are authenticated the same way (LOK-904): a fresh nonce goes out with the
+ * request and only a reply whose HMAC proof verifies under the pairing token is read at all.
+ * A reply without a usable proof — an app from before reply signing, or a process squatting on
+ * the port — never touches the rules or the cache: it is treated exactly like a failed fetch,
+ * so the cached-lock decision runs. A bridge that answers without proving itself is an explicit
+ * state the popup can surface (`loopback-unverified`), never a silent unlock.
  *
- * Order: native loopback bridge, then the web fallback (accepted only with a verified HMAC proof),
- * then the cached lock. A response that does not verify never touches the rules or the cache: it is
- * treated exactly like a failed fetch, so the cached-lock decision runs.
+ * Order: native loopback bridge, then the web fallback, then the cached lock.
  */
 import { MAX_LOCK_HORIZON_MS, isValidNonce, verifyLockProof } from '@learning-hub/core/focus-lock'
 import { DEFAULT_APP_ORIGIN, appOriginOf, type ExtensionState, type StoredLock } from './state'
@@ -110,22 +111,35 @@ async function fetchJson(
   }
 }
 
-/** Native loopback bridge (authenticated by the pairing token). Null on any failure. */
-async function fromLoopback(deps: NetDeps, state: ExtensionState): Promise<StoredLock | null> {
-  if (!state.pairingToken) return null
+/**
+ * What the native loopback bridge told us, before anything is applied.
+ * - `verified`: a reply whose `proof` verified against a fresh nonce under the pairing token.
+ * - `unverified`: the bridge answered but could not prove it is Learning HUB — an app from
+ *   before reply signing, or another process on the port. Its reply is ignored for state, but
+ *   the state is explicit so the user can hear about it.
+ * - `unreachable`: no answer, a refusal (a wrong token gets a 401), or an unreadable body.
+ */
+export type LoopbackRead =
+  { kind: 'verified'; lock: StoredLock } | { kind: 'unverified' } | { kind: 'unreachable' }
+
+/**
+ * Native loopback bridge. The request carries a fresh nonce; only a reply whose HMAC proof
+ * verifies under the pairing token is read at all (LOK-904). The heartbeat is sent only to a
+ * bridge that proved itself.
+ */
+export async function readLoopback(deps: NetDeps, state: ExtensionState): Promise<LoopbackRead> {
+  if (!state.pairingToken) return { kind: 'unreachable' }
+  const nonce = b64url(deps.randomBytes(16))
+  if (!isValidNonce(nonce)) return { kind: 'unreachable' }
   const base = `http://127.0.0.1:${state.loopbackPort}`
-  const r = await fetchJson(deps, `${base}/v1/lock`, {
+  const r = await fetchJson(deps, `${base}/v1/lock?nonce=${nonce}`, {
     headers: { Authorization: `Bearer ${state.pairingToken}` },
   })
   const json = r?.ok ? (r.json as Record<string, unknown> | null) : null
-  if (!json || typeof json !== 'object') return null
-  // Unauthenticated path: refuse an active lock that claims to outlast the product ceiling, so a
-  // process squatting on the port cannot install a lock longer than any signed one could be.
-  const endsAt = typeof json.endsAt === 'string' ? json.endsAt : null
-  if (json.active && endsAt !== null) {
-    const end = Date.parse(endsAt)
-    if (Number.isFinite(end) && end - deps.now() > MAX_LOCK_HORIZON_MS) return null
-  }
+  if (!json || typeof json !== 'object') return { kind: 'unreachable' }
+  // Only the signed proof is read. Any unsigned field of the response is ignored.
+  const verified = await verifyLockProof(state.pairingToken, nonce, json.proof, deps.now())
+  if (!verified.ok) return { kind: 'unverified' }
   // Periodic heartbeat, fire and forget.
   void fetchJson(deps, `${base}/v1/heartbeat`, {
     method: 'POST',
@@ -135,14 +149,7 @@ async function fromLoopback(deps: NetDeps, state: ExtensionState): Promise<Store
     },
     body: JSON.stringify({ extensionId: deps.extensionId }),
   })
-  return {
-    active: Boolean(json.active),
-    endsAt,
-    domains: Array.isArray(json.domains)
-      ? json.domains.filter((d): d is string => typeof d === 'string')
-      : [],
-    source: 'loopback',
-  }
+  return { kind: 'verified', lock: { ...verified.lock, source: 'loopback-verified' } }
 }
 
 /** Web fallback. Accepted only when a fresh-nonce HMAC proof verifies; otherwise null. */
@@ -187,11 +194,13 @@ export function cachedLockUntil(lock: StoredLock, nowMs: number): number | null 
 export async function runSync(
   deps: SyncDeps,
   isLatest: () => boolean = () => true,
-): Promise<'loopback' | 'fallback-verified' | 'cache' | 'none'> {
+): Promise<'loopback-verified' | 'fallback-verified' | 'cache' | 'none'> {
   const state = await deps.getState()
   const now = deps.now()
 
-  let fetched = await fromLoopback(deps, state)
+  // An unverified or unreachable bridge is the same to the lock: fall through, never apply it.
+  const bridge = await readLoopback(deps, state)
+  let fetched: StoredLock | null = bridge.kind === 'verified' ? bridge.lock : null
   if (!fetched) fetched = await fromVerifiedFallback(deps, state)
   // A newer pass started while this one awaited the network: drop this result, never apply it.
   if (!isLatest()) return 'none'
@@ -202,7 +211,7 @@ export async function runSync(
     if (fetched.active && Number.isFinite(until) && until > now)
       await deps.applyRules(fetched.domains)
     else await deps.clearRules()
-    return fetched.source === 'loopback' ? 'loopback' : 'fallback-verified'
+    return fetched.source === 'loopback-verified' ? 'loopback-verified' : 'fallback-verified'
   }
 
   const cached = state.lastKnownLock
@@ -227,16 +236,21 @@ export async function runSync(
 }
 
 /**
- * A real connection test for the popup: does the native bridge answer with this token, or does
- * the web app answer with a proof that verifies? Null means neither did. This reads the lock
- * but never applies or stores it.
+ * A real connection test for the popup: does the native bridge prove itself with this token,
+ * or does the web app answer with a proof that verifies? `loopback-unverified` means the bridge
+ * answered but could not prove it is Learning HUB — an app from before reply signing, or
+ * something else on the port; it is surfaced even when the web fallback connects, because the
+ * user should know the bridge cannot be trusted until then. Null means neither answered. This
+ * reads the lock but never applies or stores it.
  */
 export async function checkConnection(
   deps: NetDeps,
   state: ExtensionState,
-): Promise<'loopback' | 'fallback-verified' | null> {
+): Promise<'loopback-verified' | 'fallback-verified' | 'loopback-unverified' | null> {
   if (!state.pairingToken) return null
-  if (await fromLoopback(deps, state)) return 'loopback'
-  if (await fromVerifiedFallback(deps, state)) return 'fallback-verified'
-  return null
+  const bridge = await readLoopback(deps, state)
+  if (bridge.kind === 'verified') return 'loopback-verified'
+  const web = await fromVerifiedFallback(deps, state)
+  if (bridge.kind === 'unverified') return 'loopback-unverified'
+  return web ? 'fallback-verified' : null
 }

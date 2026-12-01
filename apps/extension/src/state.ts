@@ -33,13 +33,13 @@ export function normalizeAppOrigin(value: unknown): string | null {
 }
 
 /**
- * Where a cached lock came from. Descriptive, not a security assurance for loopback: the
- * `loopback` bridge response is unauthenticated (the token goes to whichever process owns the
- * port). `fallback-verified` means a web response whose nonce-bound HMAC proof verified.
- * `legacy` marks an entry written before provenance existed: it may have come from an unsigned
- * web response, so it is never relabeled as verified.
+ * Where a cached lock came from. `loopback-verified` means a native bridge reply whose
+ * nonce-bound HMAC proof verified; `fallback-verified` the same from the web app. `legacy`
+ * marks an entry written before replies were verified — including ones older versions labeled
+ * `loopback`, which came from an unauthenticated reply — so it is honored only under the
+ * legacy window rules and is never relabeled as verified.
  */
-export type LockSource = 'loopback' | 'fallback-verified' | 'legacy'
+export type LockSource = 'loopback-verified' | 'fallback-verified' | 'legacy'
 
 export interface StoredLock {
   active: boolean
@@ -72,8 +72,10 @@ function parseLock(value: unknown): StoredLock | null {
   if (!value || typeof value !== 'object') return null
   const v = value as Record<string, unknown>
   if (typeof v.active !== 'boolean') return null
+  // Entries written before reply signing may say `loopback`; they were not verified, so they
+  // read back as `legacy` and are honored only under the legacy window rules.
   const source: LockSource =
-    v.source === 'loopback' || v.source === 'fallback-verified' ? v.source : 'legacy'
+    v.source === 'loopback-verified' || v.source === 'fallback-verified' ? v.source : 'legacy'
   return {
     active: v.active,
     endsAt: typeof v.endsAt === 'string' ? v.endsAt : null,

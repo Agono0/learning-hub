@@ -111,6 +111,8 @@ import { examProfilesMigration } from './199-exam-profiles'
 import { examDatesMigration } from './200-exam-dates'
 import { academicCalendarsMigration } from './201-academic-calendars'
 import { pageDesignerLayoutMigration } from './207-page-designer-layout'
+import { automationRuleTemplateMigration } from './223-automation-rule-template'
+import { automationRunKindMigration } from './224-automation-run-kind'
 import { savedSearchesMigration } from './229-saved-searches'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
@@ -252,6 +254,8 @@ export const MIGRATIONS: readonly Migration[] = [
   academicCalendarsMigration,
   pageDesignerLayoutMigration,
   savedSearchesMigration,
+  automationRuleTemplateMigration,
+  automationRunKindMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
