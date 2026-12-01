@@ -36,13 +36,27 @@ for (const vp of viewports) {
       })
       await page.setViewportSize({ width: vp.width, height: vp.height })
       if (reduced) await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.route('**/api/import', (route) =>
-        route.fulfill({
+      // Picking a file now shows a dry-run preview first (IRS-003); the real import runs after Import.
+      await page.route('**/api/import', (route) => {
+        const dry = route.request().postData()?.includes('"dryRun":true')
+        return route.fulfill({
           status: 200,
           contentType: 'application/json',
-          body: JSON.stringify(PARTIAL),
-        }),
-      )
+          body: JSON.stringify(
+            dry
+              ? {
+                  ok: true,
+                  dryRun: true,
+                  wouldImport: 3,
+                  wouldReject: 2,
+                  skippedModels: PARTIAL.skippedModels,
+                  deckName: PARTIAL.deckName,
+                  samples: [],
+                }
+              : PARTIAL,
+          ),
+        })
+      })
       // The deck list is mocked too: the real count depends on which specs ran earlier against
       // the shared test database, so "2 decks" below would be an accident of test order.
       await page.route('**/api/decks', (route) =>
@@ -65,6 +79,7 @@ for (const vp of viewports) {
         mimeType: 'text/plain',
         buffer: Buffer.from('front\tback\n'),
       })
+      await page.getByTestId('import-preview').getByRole('button', { name: 'Import' }).click()
       const alert = page.getByRole('alert').filter({ hasText: 'Partly imported.' })
       await expect(alert).toBeVisible()
       await expect(alert).toContainText('2 cards were not imported')
