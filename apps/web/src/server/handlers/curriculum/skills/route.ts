@@ -11,6 +11,7 @@ import {
   unlockedSkills,
   weaknessRadar,
   type MasteryInput,
+  LEECH_LAPSE_THRESHOLD,
 } from '@learning-hub/core'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -54,7 +55,7 @@ export const GET = withRoute(async (req: Request) => {
   const leechRows = await db
     .select({ id: cards.id, lapses: cards.lapses, type: cards.type, content: cards.content })
     .from(cards)
-    .where(gte(cards.lapses, 8))
+    .where(gte(cards.lapses, LEECH_LAPSE_THRESHOLD))
     .limit(10)
   const [overconfident] = await db
     .select({ n: sql<number>`count(distinct ${revlog.cardId})` })

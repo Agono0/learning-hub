@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { LEECH_LAPSE_THRESHOLD } from '../src/doctor'
 import { weaknessRadar } from '../src/weakness'
 
 describe('weaknessRadar', () => {
@@ -34,5 +35,26 @@ describe('weaknessRadar', () => {
   it('stays calm when there is nothing to report', () => {
     const radar = weaknessRadar({ skills: [], leeches: [], overconfidentCards: 0 })
     expect(radar.summary).toMatch(/keep reviewing/i)
+  })
+})
+
+describe('LEECH_LAPSE_THRESHOLD', () => {
+  it('is the one lapse count that both leech lists and the summary use', () => {
+    expect(LEECH_LAPSE_THRESHOLD).toBe(8)
+    const radar = weaknessRadar({
+      skills: [{ skillId: 1, name: 's', pKnown: 0.4, attempts: 4 }],
+      leeches: [{ cardId: 21, lapses: LEECH_LAPSE_THRESHOLD, preview: 'Edge case' }],
+      overconfidentCards: 0,
+    })
+    expect(radar.summary).toContain('Worst leech: Edge case')
+  })
+
+  it('does not call a card under the threshold the worst leech', () => {
+    const radar = weaknessRadar({
+      skills: [{ skillId: 1, name: 's', pKnown: 0.4, attempts: 4 }],
+      leeches: [{ cardId: 22, lapses: LEECH_LAPSE_THRESHOLD - 1, preview: 'Almost' }],
+      overconfidentCards: 0,
+    })
+    expect(radar.summary).not.toContain('Worst leech')
   })
 })

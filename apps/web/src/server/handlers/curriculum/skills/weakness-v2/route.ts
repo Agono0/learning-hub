@@ -13,6 +13,7 @@ import {
   decomposeLeechCard,
   detectConfusionPairs,
   type LeechDecomposition,
+  LEECH_LAPSE_THRESHOLD,
 } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -105,9 +106,9 @@ export const GET = withRoute(async (req: Request) => {
     })),
   )
 
-  // 3. Leech atomic decompositions (lapses >= 5)
+  // 3. Leech atomic decompositions (lapses >= LEECH_LAPSE_THRESHOLD)
   const leechCandidates = cardRows
-    .filter((c) => c.lapses >= 5)
+    .filter((c) => c.lapses >= LEECH_LAPSE_THRESHOLD)
     .sort((a, b) => b.lapses - a.lapses)
     .slice(0, 10)
 
@@ -127,7 +128,7 @@ export const GET = withRoute(async (req: Request) => {
     topicForecasts,
     leechDecompositions,
     totalCards: cardRows.length,
-    leechCount: cardRows.filter((c) => c.lapses >= 5).length,
+    leechCount: cardRows.filter((c) => c.lapses >= LEECH_LAPSE_THRESHOLD).length,
   })
 })
 

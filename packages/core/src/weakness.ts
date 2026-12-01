@@ -5,6 +5,7 @@
  * Pure module — the handler gathers rows, the page renders a ranked list.
  */
 
+import { LEECH_LAPSE_THRESHOLD } from './doctor'
 import { calculateRetrievability } from './fsrs'
 
 /** One skill's mastery facts. */
@@ -59,7 +60,7 @@ export function weaknessRadar(input: {
   const top = skills[0]
   const leechTop = leeches[0]
   let summary = 'No clear weaknesses yet — keep reviewing and the radar fills in.'
-  if (leechTop && top && leechTop.lapses >= 8) {
+  if (leechTop && top && leechTop.lapses >= LEECH_LAPSE_THRESHOLD) {
     summary = `Weakest skill: ${top.name}. Worst leech: ${leechTop.preview ?? `card #${leechTop.cardId}`} (${leechTop.lapses} lapses).`
   } else if (top) {
     summary = `Weakest skill: ${top.name} (${Math.round(top.pKnown * 100)}% known). Practice it before new material.`

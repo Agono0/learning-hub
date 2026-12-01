@@ -110,7 +110,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Parent / sub-features:** gaps for 46.06.
 - **What it does:** AS-BUILT: diverges between sibling surfaces. The radar inside the skills route treats 8 lapses as a leech; weakness-v2 uses 5. The weakness page offers no history, so a learner cannot see whether a confusion pair or topic is improving. Decomposition has no duplicate guard.
 - **Rules and edge cases:**
-  - 1. A card with 6 lapses appears in v2 but not in the skills radar.
+  - 1. AS-BUILT before the fix: a card with 6 lapses appeared in v2 but not in the skills radar. All surfaces now use 8, so the v2 list drops them.
   - 2. `/weakness` has no trend or last-checked state; all values are recomputed on each load.
   - 3. The GET reads the whole unsuspended card set to compute forecasts, which grows with the library.
   - 4. Decomposition and the leech list share no setting for the threshold.
@@ -120,10 +120,10 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Repo placement:** `packages/core/src/weakness.ts`, `apps/web/src/server/handlers/curriculum/skills/weakness-v2/route.ts`, `apps/web/src/server/handlers/curriculum/skills/route.ts`, `apps/web/app/weakness/page.tsx`.
 - **Dependencies:** MTC-601 to MTC-604.
 - **Acceptance:**
-  - [ ] One constant defines the leech threshold for both routes (target).
+  - [x] One constant defines the leech threshold for both routes.
   - [ ] A decomposed original with `suspended` true does not appear again in the leech list.
   - [ ] Applying the same candidates twice does not create duplicates (target).
 - **Test plan:** unit test that both routes use the same threshold.
 - **Sources:** `apps/web/src/server/handlers/curriculum/skills/weakness-v2/route.ts`, `apps/web/src/server/handlers/curriculum/skills/route.ts`; read.
-- **Baseline:** [ ] targets not built.
+- **Baseline:** [~] built: the existing `LEECH_LAPSE_THRESHOLD` (8, exported from `packages/core/src/doctor.ts`) is now the one leech threshold for the skills radar, the radar summary, the weakness-v2 leech list and its `leechCount`, and the doctor. The v2 list and count follow it, so cards with 5 to 7 lapses no longer appear there. Still open: weakness history and the decomposition duplicate guard.
 - **Arabic and RTL:** both thresholds compare lapse counts, so script does not matter. No weakness history is stored, so there is no per-language record to keep. The summary strings are English templates around the leech preview or `card #id`.
