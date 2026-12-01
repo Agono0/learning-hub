@@ -21,10 +21,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/assignments/extensions.ts` (`new`).
 - **Dependencies:** LMS-094, LMS-090, LMS-135.
 - **Acceptance:**
-  - [ ] An extension affects exactly one learner and one assignment.
-  - [ ] A reason code is required.
-  - [ ] The reminder uses the extended time.
-  - [ ] An extension past the course end date is refused.
+  - [x] An extension affects exactly one learner and one assignment.
+  - [x] A reason code is required.
+  - [x] The reminder uses the extended time.
+  - [x] An extension past the course end date is refused.
 - **Test plan:** a three-day extension with a byte-comparison of other learners; a past-time refusal test; a course-end refusal test.
 - **Sources:** our design; the late policy is LMS-094 and the assignment model is LMS-090..097.
 - **Baseline:** `[ ]` no extension model.
@@ -49,10 +49,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/assignments/accommodations.ts` (`new`).
 - **Dependencies:** LMS-168, PLN-220, LMS-152.
 - **Acceptance:**
-  - [ ] The factor is applied by the system and shown as the limit.
-  - [ ] No badge or label marks the learner's screen as extended.
-  - [ ] A submitted run is not changed retroactively.
-  - [ ] A run already started keeps its limit after a withdrawal.
+  - [x] The factor is applied by the system and shown as the limit.
+  - [x] No badge or label marks the learner's screen as extended.
+  - [x] A submitted run is not changed retroactively.
+  - [x] A run already started keeps its limit after a withdrawal.
 - **Test plan:** the 25 per cent case with rounding; a withdrawal-mid-run test; a payload test asserting no extra-time label on the learner screen.
 - **Sources:** our design; timed runs are PLN-220..227 and rounding is LMS-152.
 - **Baseline:** `[ ]` no accommodation model.
@@ -77,10 +77,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/assignments/accommodations.ts` (`new`).
 - **Dependencies:** LMS-169, LMS-171.
 - **Acceptance:**
-  - [ ] The line states the factor in words and no reason code.
-  - [ ] Another learner's payload has no such line.
-  - [ ] The review action sends no medical detail.
-  - [ ] No medical term appears in the copy.
+  - [x] The line states the factor in words and no reason code.
+  - [x] Another learner's payload has no such line.
+  - [x] The review action sends no medical detail.
+  - [x] No medical term appears in the copy.
 - **Test plan:** a cross-account payload test; a copy test over banned terms; a hide-line test.
 - **Sources:** our design; the grant is LMS-169 and the visibility rule is LMS-171.
 - **Baseline:** `[ ]` no learner-facing accommodation summary.
@@ -105,10 +105,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/assignments/accommodation-privacy.ts` (`new`).
 - **Dependencies:** LMS-170, LMS-053.
 - **Acceptance:**
-  - [ ] No learner surface carries another learner's accommodation.
-  - [ ] The owner sees a count without identities.
-  - [ ] Duration statistics exclude accommodated runs and say so.
-  - [ ] The export carries no accommodation field.
+  - [x] No learner surface carries another learner's accommodation.
+  - [x] The owner sees a count without identities.
+  - [x] Duration statistics exclude accommodated runs and say so.
+  - [x] The export carries no accommodation field.
 - **Test plan:** an endpoint matrix test over learner, other learner, teacher; an export field test; a statistic-exclusion test.
 - **Sources:** our design; what a teacher may see is LMS-053 and the support field allow-list is REL-1503.
 - **Baseline:** `[ ]` no privacy rule for accommodations.
@@ -133,10 +133,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/assignments/completion.ts` (`new`).
 - **Dependencies:** LMS-168, LMS-169, LMS-156, LMS-130.
 - **Acceptance:**
-  - [ ] An extension affecting completion is flagged when granted.
+  - [x] An extension affecting completion is flagged when granted.
   - [ ] The audit names the rule the extension affected.
   - [ ] The certificate snapshot records the extension.
-  - [ ] An accommodation leaves the threshold unchanged.
+  - [x] An accommodation leaves the threshold unchanged.
 - **Test plan:** the past-course-end extension case; a snapshot field test; a threshold-unchanged test.
 - **Sources:** the certificate snapshot column is read from `packages/db/src/schema.ts` line 569; the audit is LMS-130 and the threshold is LMS-156.
 - **Baseline:** `[ ]` no link between extensions and completion.
@@ -161,10 +161,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/assignments/timed-runs.ts` (`new`).
 - **Dependencies:** LMS-169, LMS-172.
 - **Acceptance:**
-  - [ ] The limit is captured at start and used on resume.
-  - [ ] An interrupted attempt is never a zero.
-  - [ ] A withdrawal does not shorten a recorded run.
-  - [ ] The learner is told what happened and what to do next.
+  - [x] The limit is captured at start and used on resume.
+  - [x] An interrupted attempt is never a zero.
+  - [x] A withdrawal does not shorten a recorded run.
+  - [x] The learner is told what happened and what to do next.
 - **Test plan:** an interruption at half the limit; a resume-window expiry test with a fake clock; a completion-not-lowered test.
 - **Sources:** our design; timed runs are PLN-220..227 and completion is LMS-156.
 - **Baseline:** `[ ]` no run record with a captured limit.
@@ -189,9 +189,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/assignments/review.ts` (`new`).
 - **Dependencies:** LMS-168, LMS-169, REL-1504.
 - **Acceptance:**
-  - [ ] The record is append-only and names the grantor.
+  - [x] The record is append-only and names the grantor.
   - [ ] A co-teacher's grant appears in the owner's list.
-  - [ ] An unreviewed item is listed as unreviewed, not expired.
+  - [x] An unreviewed item is listed as unreviewed, not expired.
   - [ ] Reason notes are visible to the owner only.
 - **Test plan:** a co-teacher grant test; an unreviewed-item test; a note-visibility test.
 - **Sources:** our design; the privileged access review is REL-1504 and the course roles are LMS-135.
@@ -217,10 +217,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/assignments/limits.ts` (`new`) holding the text keys.
 - **Dependencies:** LMS-169, LMS-174.
 - **Acceptance:**
-  - [ ] The four limits are stated.
-  - [ ] Every limit has a paired action line.
-  - [ ] The block appears on both screens.
-  - [ ] A test enforces the pairing.
+  - [x] The four limits are stated.
+  - [x] Every limit has a paired action line.
+  - [x] The block appears on both screens.
+  - [x] A test enforces the pairing.
 - **Test plan:** a text-key pairing test; a presence test on both screens.
 - **Sources:** our design; the honesty stance matches SOC-1508 and REL-1708.
 - **Baseline:** `[ ]` no limits statement.

@@ -21,10 +21,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/tutoring/availability.ts` (`new`).
 - **Dependencies:** SOC-401, SOC-406, CAL-004.
 - **Acceptance:**
-  - [ ] A window shorter than 30 minutes is refused.
+  - [x] A window shorter than 30 minutes is refused.
   - [ ] Overlapping windows on the same weekday are refused with the overlap named.
   - [ ] A learner sees windows in their zone with the tutor's zone named.
-  - [ ] A tutor with no windows is shown as no stated availability.
+  - [x] A tutor with no windows is shown as no stated availability.
 - **Test plan:** unit tests for the minimum length and the overlap; a zone conversion test across two zones and a daylight saving boundary; a test for the no windows case.
 - **Sources:** our design; the zone rules restate CAL-004 and PLN-176.
 - **Baseline:** `[ ]` no availability windows exist.
@@ -49,10 +49,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/tutoring/matching.ts` (`new`).
 - **Dependencies:** SOC-1101, SOC-403, SOC-406.
 - **Acceptance:**
-  - [ ] No rating, session count or response speed affects the order.
-  - [ ] A tutor who declined twice does not appear for that learner.
-  - [ ] An open request expires after 72 hours with a message.
-  - [ ] A decline shows a reason and no identity judgement.
+  - [x] No rating, session count or response speed affects the order.
+  - [x] A tutor who declined twice does not appear for that learner.
+  - [x] An open request expires after 72 hours with a message.
+  - [x] A decline shows a reason and no identity judgement.
 - **Test plan:** a sort test over fixture candidates asserting only the two stated inputs; a test for the two decline rule; a fake clock test for the 72 hour expiry.
 - **Sources:** our design; the no ranking rule restates SOC-1005 and the no money rule restates SOC-401.
 - **Baseline:** `[ ]` no request or matching exists.
@@ -77,9 +77,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/tutoring/sessions.ts` (`new`).
 - **Dependencies:** SOC-1102, SOC-401, REL-601.
 - **Acceptance:**
-  - [ ] No money field exists on the record, enforced by a test.
-  - [ ] The held rule is stated and applied from the stored times.
-  - [ ] A note is private unless marked shared.
+  - [x] No money field exists on the record, enforced by a test.
+  - [x] The held rule is stated and applied from the stored times.
+  - [x] A note is private unless marked shared.
   - [ ] A session changes no progress, streak, badge or league figure.
 - **Test plan:** a schema test for money fields; a state machine test for held and missed; a test that an unshared note is absent from the other party's payload.
 - **Sources:** our design; the no money rule restates SOC-401 and the retention restates REL-601.
