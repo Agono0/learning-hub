@@ -104,7 +104,9 @@ describe('the resolver over real rows', () => {
     const lookup = principalLookup({ db })
     const ok = resolvePrincipal({ sessionToken: r.token }, lookup, NOW + 2 * MIN)
     expect(ok.ok && ok.principal.actorId).toBe(r.actorId)
-    db.update(userSessions).set({ revokedAt: new Date(NOW).toISOString() }).run()
+    db.update(userSessions)
+      .set({ revokedAt: new Date(NOW).toISOString() })
+      .run()
     expect(resolvePrincipal({ sessionToken: r.token }, lookup, NOW + 3 * MIN)).toMatchObject({
       ok: false,
       refusal: 'session_revoked',
