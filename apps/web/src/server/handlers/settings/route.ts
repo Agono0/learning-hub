@@ -5,6 +5,7 @@
  * providers come from @learning-hub/ai-adapters (imported via '@/lib/ai'),
  * so 'custom-endpoint' works end-to-end including the Test button.
  */
+import { safeMessage } from '../errors'
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { learnerProfileSchema } from '@learning-hub/core'
@@ -218,6 +219,6 @@ export const POST = withRoute(async (req: Request) => {
     })
   } catch (e) {
     // the user is testing their own provider config here — the raw message IS the feature
-    return Response.json({ ok: false, error: e instanceof Error ? e.message : String(e) })
+    return Response.json({ ok: false, error: safeMessage(e) })
   }
 })

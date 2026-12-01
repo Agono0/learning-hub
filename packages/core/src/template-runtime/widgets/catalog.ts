@@ -102,17 +102,148 @@ export const WIDGETS: readonly WidgetEntry[] = [
     },
   },
   {
+    kind: 'image',
+    group: 'content',
+    labelKey: 'template.widget.image',
+    descKey: 'template.widget.image.desc',
+    acceptsChildren: false,
+    props: {
+      alt: text('template.prop.alt', 'Describe the image', 300),
+      caption: text('template.prop.caption', '', 160),
+    },
+  },
+  {
+    kind: 'quote',
+    group: 'content',
+    labelKey: 'template.widget.quote',
+    descKey: 'template.widget.quote.desc',
+    acceptsChildren: false,
+    props: {
+      text: text('template.prop.text', 'The quieter you become, the more you hear.', 600, true),
+      source: text('template.prop.source', '', 120),
+    },
+  },
+  {
+    kind: 'link',
+    group: 'content',
+    labelKey: 'template.widget.link',
+    descKey: 'template.widget.link.desc',
+    acceptsChildren: false,
+    props: {
+      label: text('template.prop.label', 'Open the reading', 80),
+      url: text('template.prop.url', '', 500),
+    },
+  },
+  {
+    kind: 'icon',
+    group: 'content',
+    labelKey: 'template.widget.icon',
+    descKey: 'template.widget.icon.desc',
+    acceptsChildren: false,
+    props: {
+      name: choice('template.prop.icon', ['spark', 'book', 'clock', 'check', 'leaf'], 'spark'),
+    },
+  },
+  {
     kind: 'dueCount',
     group: 'study',
     labelKey: 'template.widget.dueCount',
+    descKey: 'template.widget.dueCount.desc',
     acceptsChildren: false,
     learnerData: true,
     props: { caption: text('template.prop.caption', 'Cards due today', 80) },
   },
   {
+    kind: 'table',
+    group: 'content',
+    labelKey: 'template.widget.table',
+    descKey: 'template.widget.table.desc',
+    acceptsChildren: false,
+    props: {
+      rows: text(
+        'template.prop.rows',
+        'Term | Meaning\nSpacing | Reviewing just before you forget',
+        4000,
+        true,
+      ),
+      header: { labelKey: 'template.prop.header', def: { type: 'boolean', default: true } },
+    },
+  },
+  {
+    kind: 'streak',
+    group: 'progress',
+    labelKey: 'template.widget.streak',
+    descKey: 'template.widget.streak.desc',
+    acceptsChildren: false,
+    learnerData: true,
+    props: {
+      value: num('template.prop.value', 0, 3650, 0),
+      caption: text('template.prop.caption', 'Day streak', 80),
+    },
+  },
+  {
+    kind: 'progressRing',
+    group: 'progress',
+    labelKey: 'template.widget.progressRing',
+    descKey: 'template.widget.progressRing.desc',
+    acceptsChildren: false,
+    learnerData: true,
+    props: {
+      value: num('template.prop.value', 0, 100, 0),
+      caption: text('template.prop.caption', 'Course progress', 80),
+    },
+  },
+  {
+    kind: 'accuracyChart',
+    group: 'progress',
+    labelKey: 'template.widget.accuracyChart',
+    descKey: 'template.widget.accuracyChart.desc',
+    acceptsChildren: false,
+    learnerData: true,
+    props: {
+      value: num('template.prop.value', 0, 100, 0),
+      caption: text('template.prop.caption', 'Accuracy', 80),
+    },
+  },
+  {
+    kind: 'heatmap',
+    group: 'progress',
+    labelKey: 'template.widget.heatmap',
+    descKey: 'template.widget.heatmap.desc',
+    acceptsChildren: false,
+    learnerData: true,
+    props: { caption: text('template.prop.caption', 'Study days', 80) },
+  },
+  {
+    kind: 'examCountdown',
+    group: 'progress',
+    labelKey: 'template.widget.examCountdown',
+    descKey: 'template.widget.examCountdown.desc',
+    acceptsChildren: false,
+    learnerData: true,
+    props: {
+      days: num('template.prop.days', 0, 3650, 0),
+      caption: text('template.prop.caption', 'Days to the exam', 80),
+    },
+  },
+  {
+    kind: 'levelBadge',
+    group: 'progress',
+    labelKey: 'template.widget.levelBadge',
+    descKey: 'template.widget.levelBadge.desc',
+    acceptsChildren: false,
+    learnerData: true,
+    props: {
+      level: num('template.prop.level', 0, 100, 0),
+      caption: text('template.prop.caption', 'Level', 80),
+    },
+  },
+  {
     kind: 'reviewButton',
     group: 'study',
     labelKey: 'template.widget.reviewButton',
+    descKey: 'template.widget.reviewButton.desc',
+    recordsActivity: true,
     acceptsChildren: false,
     learnerData: true,
     props: {
@@ -124,6 +255,7 @@ export const WIDGETS: readonly WidgetEntry[] = [
     kind: 'deckList',
     group: 'study',
     labelKey: 'template.widget.deckList',
+    descKey: 'template.widget.deckList.desc',
     acceptsChildren: false,
     learnerData: true,
     props: { caption: text('template.prop.caption', 'Your decks', 60) },
@@ -132,6 +264,7 @@ export const WIDGETS: readonly WidgetEntry[] = [
     kind: 'cardPreview',
     group: 'study',
     labelKey: 'template.widget.cardPreview',
+    descKey: 'template.widget.cardPreview.desc',
     acceptsChildren: false,
     props: {
       front: text('template.prop.front', 'What is spaced repetition?', 200),
@@ -142,6 +275,8 @@ export const WIDGETS: readonly WidgetEntry[] = [
     kind: 'studyTimer',
     group: 'study',
     labelKey: 'template.widget.studyTimer',
+    descKey: 'template.widget.studyTimer.desc',
+    recordsActivity: true,
     acceptsChildren: false,
     props: {
       minutes: num('template.prop.minutes', 5, 120, 25),
@@ -152,6 +287,8 @@ export const WIDGETS: readonly WidgetEntry[] = [
     kind: 'blueprintRunner',
     group: 'study',
     labelKey: 'template.widget.blueprintRunner',
+    descKey: 'template.widget.blueprintRunner.desc',
+    recordsActivity: true,
     acceptsChildren: false,
     learnerData: true,
     props: {
@@ -163,6 +300,7 @@ export const WIDGETS: readonly WidgetEntry[] = [
     kind: 'courseOutline',
     group: 'study',
     labelKey: 'template.widget.courseOutline',
+    descKey: 'template.widget.courseOutline.desc',
     acceptsChildren: false,
     props: { items: text('template.prop.items', 'Lesson one\nLesson two', 2000, true) },
   },
@@ -181,6 +319,17 @@ export function propValue(kind: string, props: Record<string, unknown>, name: st
   const v = props[name]
   if (checkValue(def, v) === null && v !== undefined) return v
   return def.default
+}
+
+/** True when any node on any page is a widget that records study activity (VTB-260 rule 4). */
+export function recordsStudyActivity(doc: {
+  pages: readonly { root: string }[]
+  nodes: Record<string, { kind: string }>
+}): boolean {
+  for (const node of Object.values(doc.nodes)) {
+    if (getWidget(node.kind)?.recordsActivity) return true
+  }
+  return false
 }
 
 /**

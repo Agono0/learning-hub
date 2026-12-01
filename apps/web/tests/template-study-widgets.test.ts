@@ -80,4 +80,49 @@ describe('study widgets (VTB-310 rule 3)', () => {
     ])
       expect(study).toContain(k)
   })
+
+  it('content widgets render with real empty states', () => {
+    expect(draw('image')).toContain('No image chosen yet')
+    expect(draw('quote', { text: 'Less, but better.', source: 'Dieter Rams' })).toContain(
+      'Less, but better.',
+    )
+    expect(draw('link', { label: 'Read it' })).toContain('no address yet')
+    expect(draw('icon', { name: 'book' })).toContain('aria-label="Book"')
+  })
+
+  it('progress widgets show a value or an honest empty state', () => {
+    expect(draw('streak')).toContain('No data yet')
+    expect(draw('streak', { value: 7 })).toContain('7')
+    expect(draw('progressRing')).toContain('No data yet')
+    expect(draw('progressRing', { value: 60 })).toContain('60%')
+    expect(draw('accuracyChart', { value: 84 })).toContain('84%')
+    expect(draw('heatmap')).toContain('Study days appear once there are some.')
+    expect(draw('examCountdown', { days: 12 })).toContain('12')
+    expect(draw('levelBadge', { level: 3 })).toContain('3')
+  })
+
+  it('offers the progress widgets in the insert list', async () => {
+    const { WIDGETS } = await import('@learning-hub/core/template-runtime')
+    const progress = WIDGETS.filter((w) => w.group === 'progress').map((w) => w.kind)
+    for (const k of [
+      'streak',
+      'progressRing',
+      'accuracyChart',
+      'heatmap',
+      'examCountdown',
+      'levelBadge',
+    ])
+      expect(progress).toContain(k)
+  })
+
+  it('table draws a header and rows and says when it truncated', () => {
+    const html = draw('table', { rows: 'Term | Meaning\nSpacing | Just in time', header: true })
+    expect(html).toContain('Term')
+    expect(html).toContain('Just in time')
+    const wide = draw('table', {
+      rows: Array.from({ length: 13 }, (_, i) => `c${i}`).join(' | '),
+      header: false,
+    })
+    expect(wide).toContain('Only the first 12 columns and 200 rows are shown.')
+  })
 })

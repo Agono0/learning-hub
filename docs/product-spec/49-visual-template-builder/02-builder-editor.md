@@ -77,11 +77,12 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Dependencies:** VTB-130, VTB-200, VTB-600.
 - **Acceptance:**
   - [ ] Changing breakpoint changes canvas width and edit target.
-  - [ ] Sample profile changes bound values.
+  - [x] Sample profile changes bound values. (`sampleSource` fixtures in `template-runtime/sample-profiles.ts`; the preview has a sample data control and `apps/web/tests/template-render-bindings.test.ts` shows the same bound prop reading 3 and then 120. The empty profile answers `empty`, so a widget shows its empty state instead of a zero.)
   - [x] RTL preview mirrors the page. (`TemplateRender` takes dir from the template language via `languageDirection`.)
 - **Test plan:** UI, visual (three widths, two profiles).
 - **Sources:** Webstudio's breakpoint bar at the top of the canvas is described on its breakpoints page (https://docs.webstudio.is/university/foundations/breakpoints, verified). Sample profiles are our design.
-- **Baseline:** `[ ]`.
+- **As built:** the canvas header has a sample data control (none, empty learner, new learner with 10 due, heavy learner with 500 due) wired to the renderer's data env; profiles are fixed fixtures. Breakpoint width presets, zoom, preview mode and the direction toggle are still open.
+- **Baseline:** `[~]` sample profiles shipped; breakpoint width presets, zoom and preview mode are still open.
 - **Arabic and RTL:** Rule 5.
 
 ### VTB-230 Navigator
@@ -102,11 +103,12 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Dependencies:** VTB-110, VTB-210.
 - **Acceptance:**
   - [ ] Every mouse action has a keyboard path.
-  - [ ] Windowed tree keeps selection visible.
-  - [ ] Delete lists broken bindings.
+  - [x] Windowed tree keeps selection visible. (`apps/web/tests/template-nav-window.test.ts` proves a tree over 300 rows renders a slice instead of every row; an effect scrolls the selected row into the window. The scroll-into-view itself has no DOM test yet.)
+  - [x] Delete lists broken bindings. (`bindingsBrokenByDelete` in `template-doc/bindings.ts`; the editor asks first with `template.nav.deleteBreaks` and only deletes on confirm. `packages/core/tests/template-bind-commands.test.ts`.)
 - **Test plan:** UI (keyboard-only reorder), unit (drop validity).
 - **Sources:** our design. Webstudio's builder has a navigator panel on the left and its layout is summarized in the DeepWiki page above (third-party).
-- **Baseline:** `[ ]`.
+- **As built:** tree rows show label, kind name, locked and hidden markers and the part badge; arrows move selection, Alt plus arrows reorder, Delete removes; a page over 300 rows windows through `use-windowed-list`. Deleting a node that bindings depend on asks first and lists each binding.
+- **Baseline:** `[~]` tree, windowing and the delete check shipped; drag reorder, search and the rename key are still open.
 - **Arabic and RTL:** Tree indentation uses inline-start. Arrow keys for expand and collapse swap in RTL.
 
 ### VTB-240 Inspector
@@ -174,12 +176,13 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** `template-studio/InsertMenu.tsx` (new), core `template-editor/transfer.ts` (new).
 - **Dependencies:** VTB-210, VTB-300.
 - **Acceptance:**
-  - [ ] Paste assigns new ids and keeps relative structure.
-  - [ ] Unsafe payload rejected.
-  - [ ] Cross-template paste lists missing variables.
+  - [x] Paste assigns new ids and keeps relative structure. (`packages/core/tests/template-transfer.test.ts`: the pasted copy has a fresh id, the same props and a fresh parent link; a colliding id is never reused.)
+  - [x] Unsafe payload rejected. (Same file: a payload without our version marker or without nodes is refused, and a payload that fails document validation is refused before anything applies.)
+  - [x] Cross-template paste lists missing variables. (`pasteTransfer` returns `missing-variables` with the ids; the editor shows `template.transfer.missing` and offers "Paste without those bindings", which drops only those bindings.)
 - **Test plan:** unit (transfer round trip), UI.
 - **Sources:** Webstudio documents a copy and paste payload for style groups between projects (https://docs.webstudio.is/university/mcp, verified for that one case). The full node payload is our design.
-- **Baseline:** `[ ]`.
+- **As built:** core `template-editor/transfer.ts` (payload with nodes, local style layers, the tokens those styles reference, scoped variables, bindings and referenced assets; paste rewrites ids, validates the result as a document, and reports missing variables). The editor copies the selection with Ctrl/Cmd+C into a per-device payload and pastes with Ctrl/Cmd+V, asking first when a variable is missing. The insert menu still lists every kind without a search box, and drag-from-panel is still open.
+- **Baseline:** `[~]` copy and paste shipped; insert-menu search and drag are still open.
 - **Arabic and RTL:** Drop indicators use logical sides.
 
 ### VTB-260 Starters and learning-aware scaffolds
@@ -197,11 +200,12 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** `template-studio/StarterChooser.tsx` (new), starters in `packages/core/src/template-doc/starters/` (new).
 - **Dependencies:** VTB-300.
 - **Acceptance:**
-  - [ ] Each starter validates and renders on all three breakpoints.
-  - [ ] The no-learning-widget warning appears for a notes-only page.
+  - [x] Each starter validates and renders on all three breakpoints. (`apps/web/tests/template-starters.test.ts` renders blank, review dashboard, subject hub and exam plan at 360, 800 and 1200 px; every starter now carries base, tablet and desktop breakpoints.)
+  - [x] The no-learning-widget warning appears for a notes-only page. (`recordsStudyActivity` in the widget registry; the editor shows `template.warn.notesOnly` and never blocks save or release.)
 - **Test plan:** unit (starters validate), visual.
 - **Sources:** our design. Relates to `../06-page-designer/39-page-templates.md` (DSG-3900, learner-side starting layouts).
-- **Baseline:** `[ ]`.
+- **As built:** starters blank, review dashboard, subject hub and exam plan in `packages/core/src/template-editor/starters.ts`, each with three breakpoints and a `uses` list the chooser turns into plain words. Registry entries carry `descKey` and `recordsActivity`. Bundled as code, not files under `public/`, because a starter is built from the same commands a creator uses.
+- **Baseline:** `[~]` starters, chooser labels and the notes-only warning shipped; Arabic starter copy and the RTL render test are still open.
 - **Arabic and RTL:** Every starter has Arabic strings (VTB-132) and passes an RTL render test.
 
 ### VTB-270 The editor on a phone
@@ -223,6 +227,7 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
   - [ ] All editor actions reachable by touch.
   - [ ] Keyboard never hides the edited node.
 - **Test plan:** Playwright with a phone viewport, manual script on an Android device (not run here).
+- **As built:** tree rows and insert controls carry a 44px minimum touch height (`min-h-11`, and the window row height matches), the phone layout keeps every pane reachable through the tabs, and `apps/web/tests/ui/template-builder.spec.ts` drives the editor at 1440 and 390 px in English and Arabic, light and dark, asserting the 44px row height and capturing `ui-screenshots/` evidence. Long press, drag handle, two-finger pan and keyboard-open scrolling are still open; both acceptance boxes stay unticked until the CI run passes and the screenshots are inspected.
 - **Sources:** our design. Relates to `../16-mobile-native-accessibility/`.
 - **Baseline:** `[ ]`.
 - **Arabic and RTL:** Sheets slide in from the inline-end edge.

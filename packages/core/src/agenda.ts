@@ -27,6 +27,12 @@ export interface AgendaInput {
   quest: { title: string; completed: boolean } | null
   /** a small win was journaled today */
   journalDoneToday: boolean
+  /**
+   * Row kinds the learner skipped for today (AGD-114). Only kinds in
+   * `SKIPPABLE_AGENDA_KINDS` are honored: an exam or a due-card row can never
+   * be hidden, because hiding it would hide a deadline.
+   */
+  skippedKinds?: readonly string[]
 }
 
 /** One "do this next" row on the dashboard. */
@@ -37,6 +43,40 @@ export interface AgendaItem {
   title: string
   detail?: string
   href: string
+  /**
+   * Message keys for the row text (AGD-115). `title` and `detail` stay filled
+   * with the English text so callers that do not translate keep working; a
+   * translating caller resolves `titleKey` with `titleParams` instead. A
+   * lesson, exam or quest title is user text and travels in the params.
+   */
+  titleKey: string
+  titleParams?: Record<string, string | number>
+  detailKey?: string
+  detailParams?: Record<string, string | number>
+}
+
+/** Row kinds a learner may skip for the day. Exams and due cards are never skippable. */
+export const SKIPPABLE_AGENDA_KINDS = ['lesson', 'focus', 'quest', 'journal'] as const
+export type SkippableAgendaKind = (typeof SKIPPABLE_AGENDA_KINDS)[number]
+
+export function isSkippableAgendaKind(kind: unknown): kind is SkippableAgendaKind {
+  return typeof kind === 'string' && (SKIPPABLE_AGENDA_KINDS as readonly string[]).includes(kind)
+}
+
+/**
+ * Where each agenda row sends the learner. The notification list uses the same
+ * targets (AGD-102), so a fact that appears in both lists links to one place.
+ */
+export const AGENDA_HREFS = {
+  exam: '/courses',
+  review: '/review',
+  focus: '/focus',
+  quest: '/motivation',
+  journal: '/journal',
+} as const
+
+export function lessonHref(lessonId: number): string {
+  return `/courses/lesson?id=${lessonId}`
 }
 
 export const FOCUS_TARGET_MINUTES = 25
@@ -61,7 +101,11 @@ export function buildAgenda(input: AgendaInput): AgendaItem[] {
       priority: exam.daysLeft <= examWindow ? 0 : 1.5,
       title: exam.title,
       detail: exam.daysLeft === 0 ? 'today' : `in ${exam.daysLeft} day(s)`,
-      href: '/courses',
+      href: AGENDA_HREFS.exam,
+      titleKey: 'agenda.row.exam',
+      titleParams: { title: exam.title },
+      detailKey: exam.daysLeft === 0 ? 'agenda.row.examToday' : 'agenda.row.examDays',
+      detailParams: { days: exam.daysLeft },
     })
   }
 
@@ -70,7 +114,9 @@ export function buildAgenda(input: AgendaInput): AgendaItem[] {
       kind: 'review',
       priority: 1,
       title: `Review ${input.dueCount} due card${input.dueCount === 1 ? '' : 's'}`,
-      href: '/review',
+      href: AGENDA_HREFS.review,
+      titleKey: 'agenda.row.review',
+      titleParams: { count: input.dueCount },
     })
   }
 
@@ -80,7 +126,9 @@ export function buildAgenda(input: AgendaInput): AgendaItem[] {
       priority: 2,
       title: `Continue: ${lesson.title}`,
       detail: lesson.courseTitle,
-      href: `/courses/lesson?id=${lesson.lessonId}`,
+      href: lessonHref(lesson.lessonId),
+      titleKey: 'agenda.row.lesson',
+      titleParams: { title: lesson.title },
     })
   }
 
@@ -90,7 +138,12 @@ export function buildAgenda(input: AgendaInput): AgendaItem[] {
       priority: 3,
       title: `One focus block (${input.focusTargetMinutes} min)`,
       detail: input.focusMinutesToday > 0 ? `${input.focusMinutesToday} min done today` : undefined,
-      href: '/focus',
+      href: AGENDA_HREFS.focus,
+      titleKey: 'agenda.row.focus',
+      titleParams: { minutes: input.focusTargetMinutes },
+      ...(input.focusMinutesToday > 0
+        ? { detailKey: 'agenda.row.focusDone', detailParams: { minutes: input.focusMinutesToday } }
+        : {}),
     })
   }
 
@@ -99,7 +152,10 @@ export function buildAgenda(input: AgendaInput): AgendaItem[] {
       kind: 'quest',
       priority: 4,
       title: input.quest.title ? `Daily quest: ${input.quest.title}` : 'Daily quest',
-      href: '/motivation',
+      href: AGENDA_HREFS.quest,
+      ...(input.quest.title
+        ? { titleKey: 'agenda.row.quest', titleParams: { title: input.quest.title } }
+        : { titleKey: 'agenda.row.questPlain' }),
     })
   }
 
@@ -108,11 +164,35 @@ export function buildAgenda(input: AgendaInput): AgendaItem[] {
       kind: 'journal',
       priority: 5,
       title: 'Log a small win',
-      href: '/journal',
+      href: AGENDA_HREFS.journal,
+      titleKey: 'agenda.row.journal',
     })
   }
 
-  return items.sort((a, b) => a.priority - b.priority)
+  const skipped = new Set((input.skippedKinds ?? []).filter(isSkippableAgendaKind))
+  return items
+    .filter((i) => !skipped.has(i.kind as SkippableAgendaKind))
+    .sort((a, b) => a.priority - b.priority)
+}
+
+/**
+ * Run one section of a multi-part read (AGD-113). A failure is recorded by
+ * name and the fallback is used, so one broken query does not blank the whole
+ * dashboard. The caller reports the names so the page can say the data is
+ * partial instead of showing a confident empty state.
+ */
+export async function guardSection<T>(
+  name: string,
+  run: () => T | Promise<T>,
+  fallback: T,
+  failures: string[],
+): Promise<T> {
+  try {
+    return await run()
+  } catch {
+    failures.push(name)
+    return fallback
+  }
 }
 
 const DAY_MS = 86_400_000

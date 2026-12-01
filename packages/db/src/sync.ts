@@ -16,6 +16,8 @@
  *    incoming sync payloads.
  */
 import {
+  mergeStudyDay,
+  type StudyDayRecord,
   parseFsrsWeights,
   rescheduleCardHistory,
   type FsrsOptimizerRevlog,
@@ -76,10 +78,11 @@ const APPEND_ONLY_TABLES = new Set([
   'rif_audits',
 ])
 
-const SKIP_TABLES = new Set([
+export const SKIP_TABLES = new Set([
   // Automations, webhooks and API keys (lane L7): server-local, and secrets never sync.
   'automation_rules',
   'automation_runs',
+  'automation_messages',
   'automation_notices',
   'hub_events',
   'webhook_endpoints',
@@ -101,6 +104,7 @@ const SKIP_TABLES = new Set([
   'note_tag_index',
   'note_property_defs',
   'note_system_settings',
+  'agenda_skips',
   'databases',
   'db_properties',
   'db_rows',
@@ -145,6 +149,9 @@ const SKIP_TABLES = new Set([
   'spatial_attempts',
   // Dual coding sketches (spec 45, migration 131): the card syncs, the drawing stays local.
   'dual_coding_sketches',
+  // Sessions (spec 11.31, migration 088): a session belongs to the device that holds it, and
+  // merging another device's row would resurrect an ended session.
+  'user_sessions',
   // Template builder (spec 49, migration 136): drafts, releases and installed copies stay on the device.
   'template_drafts',
   'template_releases',
@@ -193,6 +200,21 @@ const SKIP_TABLES = new Set([
   'form_deletion_requests',
   'form_audit_log',
   'form_upload_blobs',
+  // API tokens (migration 097): a token is a secret minted on one device, and a row merged
+  // in from another would authenticate a client that never asked for it here.
+  'api_tokens',
+  // Permissions and security (lane L5, migrations 089/090): a file scan describes this
+  // device's files, and a step-up proof or failure belongs to the session on this device.
+  // Merging either from another device would carry a proof that was never given here.
+  'file_scan_states',
+  'step_up_proofs',
+  'step_up_failures',
+  // Region challenges (migration 092): a challenge is issued to the session on this device
+  // and dies with it, and the last region row is this device's own reading (PRM-352).
+  'session_regions',
+  'session_region_challenges',
+  // Secrets health marks (migration 093): they describe the secrets this device holds.
+  'vault_health_marks',
 ])
 
 function str(val: unknown): string {
@@ -276,6 +298,8 @@ export function computeRecordNaturalKey(
       return `name:${str(row['name'])}:created:${str(row['created_at'])}`
     case 'habit_logs':
       return `habit:${str(row['habit_id'])}:date:${str(row['date'])}`
+    case 'study_days':
+      return `day:${str(row['day'])}`
     case 'journal_entries':
       return `date:${str(row['date'])}:type:${str(row['type'])}`
     case 'quests':
@@ -830,6 +854,41 @@ export async function mergeBackup(
               )
             updated += 1
           }
+        }
+        continue
+      }
+
+      // Special case: study_days (migration 186). Matched by day, merged field-wise by core `mergeStudyDay`:
+      // totals take the larger value and a finalized close-out is never erased by a numbers-only copy.
+      if (table === 'study_days') {
+        const nonId = columns.filter((c) => c !== 'id')
+        for (const inc of incomingRows) {
+          const day = str(inc['day'])
+          if (!day) continue
+          const local = database.prepare('SELECT * FROM "study_days" WHERE day = ?').get(day) as
+            Record<string, unknown> | undefined
+          if (!local) {
+            database
+              .prepare(
+                `INSERT INTO "study_days" (${nonId.map((c) => `"${c}"`).join(', ')})
+                 VALUES (${nonId.map(() => '?').join(', ')})`,
+              )
+              .run(...nonId.map((c) => normalizeBackupValue(inc[c] as never)))
+            inserted += 1
+            continue
+          }
+          const merged = mergeStudyDay(
+            local as unknown as StudyDayRecord,
+            inc as unknown as StudyDayRecord,
+          ) as unknown as Record<string, unknown>
+          const changed = nonId.filter((c) => c !== 'day' && str(merged[c]) !== str(local[c]))
+          if (changed.length === 0) continue
+          database
+            .prepare(
+              `UPDATE "study_days" SET ${changed.map((c) => `"${c}" = ?`).join(', ')} WHERE day = ?`,
+            )
+            .run(...changed.map((c) => normalizeBackupValue(merged[c] as never)), day)
+          updated += 1
         }
         continue
       }

@@ -5,7 +5,7 @@
  * preselected (rule 1); the seat frees at removal (ENT-004 rule 6).
  */
 import { z } from 'zod'
-import { removeMember } from '@learning-hub/db'
+import { applyMembershipChangeToSessions, removeMember, workspaceLabel } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 
 const bodySchema = z.object({
@@ -18,5 +18,18 @@ const bodySchema = z.object({
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
-  return Response.json(removeMember(body))
+  const result = removeMember(body)
+  // PRM-355 rule 2: a removal ends that person's sessions in this workspace at once, and the
+  // sign-out line names the workspace. Sessions bound to other workspaces stay (rule 3).
+  const sessions = applyMembershipChangeToSessions({
+    actorId: body.memberId,
+    workspaceId: body.workspaceId,
+    workspaceName: workspaceLabel(body.workspaceId) ?? body.workspaceId,
+    change: 'removal',
+  })
+  return Response.json({
+    ...result,
+    sessionsRevoked: sessions.revoked.length,
+    noticeKey: sessions.noticeKey,
+  })
 })

@@ -95,6 +95,55 @@ export function evaluateBinding(binding: BindingRecord, env: EvalEnv): BoundValu
   return { value: binding.fallback, error: r.error }
 }
 
+/** Every variable id an expression reads, in a stable order. */
+export function exprVariableIds(expr: unknown): string[] {
+  const out = new Set<string>()
+  const walk = (e: unknown): void => {
+    if (!e || typeof e !== 'object') return
+    const node = e as Record<string, unknown>
+    if (node.op === 'var' && typeof node.id === 'string') out.add(node.id)
+    for (const key of ['a', 'b', 'cond', 'then', 'else']) if (key in node) walk(node[key])
+    if (node.args && typeof node.args === 'object')
+      for (const v of Object.values(node.args as Record<string, unknown>)) walk(v)
+  }
+  walk(expr)
+  return [...out]
+}
+
+/**
+ * What a delete would break (VTB-230 rule 6): bindings that live on the subtree and
+ * bindings elsewhere that read a variable scoped inside it.
+ */
+export function bindingsBrokenByDelete(doc: TemplateDocument, nodeId: string): BindingProblem[] {
+  const gone = new Set<string>()
+  const walk = (id: string): void => {
+    if (gone.has(id)) return
+    gone.add(id)
+    for (const c of doc.nodes[id]?.children ?? []) walk(c)
+  }
+  walk(nodeId)
+  const lostVars = new Set(
+    Object.values(doc.variables)
+      .filter((v) => gone.has(v.scope))
+      .map((v) => v.id),
+  )
+  const out: BindingProblem[] = []
+  for (const b of Object.values(doc.bindings)) {
+    if (gone.has(b.nodeId)) {
+      out.push({ bindingId: b.id, message: `binding on ${b.prop} is deleted with its node` })
+      continue
+    }
+    const used = exprVariableIds(b.expr).filter((id) => lostVars.has(id))
+    if (used.length > 0) {
+      out.push({
+        bindingId: b.id,
+        message: `binding on ${b.prop} reads a variable that this delete removes`,
+      })
+    }
+  }
+  return out
+}
+
 /**
  * Evaluate every binding on one node. Values are what the renderer draws (fallback on
  * failure); errors are keyed by prop and shown only in the builder (rule 6).

@@ -73,14 +73,29 @@ import { calmSkyMigration } from './077-calm-sky'
 import { treeTintMigration } from './078-tree-tint'
 import { syncMergeReportsMigration } from './082-sync-merge-reports'
 import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
+import { sessionRegionsMigration } from './092-session-regions'
+import { vaultHealthMarksMigration } from './093-vault-health-marks'
 import { deckOptionsMigration } from './094-deck-options'
+import { workspaceRegionMigration } from './095-workspace-region'
+import { pageWorkspaceRegionMigration } from './096-page-workspace-region'
+import { apiTokensMigration } from './097-api-tokens'
+import { automationMessagesMigration } from './105-automation-messages'
+import { pageWidthMigration } from './109-page-width'
+import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
+import { agendaSkipsMigration } from './119-agenda-skips'
+import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import { templateBuilderMigration } from './136-template-builder'
+import { studyDaysMigration } from './186-study-days'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
 import { workspaceAdminMigration } from './048-workspace-admin'
+import { userSessionsMigration } from './088-user-sessions'
+import { stepUpMigration } from './090-step-up'
+import { sessionWorkspaceMigration } from './091-session-workspace'
+import { fileScanStatesMigration } from './089-file-scan-states'
 import { pagesWorkspacesMigration } from './044-pages-workspaces'
 
 import { databasesMigration } from './047-databases'
@@ -165,15 +180,30 @@ export const MIGRATIONS: readonly Migration[] = [
   calendarFeedsMigration,
   syncMergeReportsMigration,
   syncMergeConflictsMigration,
+  userSessionsMigration,
+  fileScanStatesMigration,
+  stepUpMigration,
+  sessionWorkspaceMigration,
+  sessionRegionsMigration,
+  vaultHealthMarksMigration,
   deckOptionsMigration,
+  workspaceRegionMigration,
+  pageWorkspaceRegionMigration,
+  apiTokensMigration,
   automationsMigration,
   webhooksMigration,
   apiKeysMigration,
   automationHealthMigration,
   automationDateFiresMigration,
+  automationMessagesMigration,
+  pageWidthMigration,
+  quoteLanguageHiddenMigration,
+  agendaSkipsMigration,
+  focusPinAttemptsMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
   templateBuilderMigration,
+  studyDaysMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

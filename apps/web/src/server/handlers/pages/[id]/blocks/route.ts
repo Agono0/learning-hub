@@ -1,30 +1,249 @@
+/**
+ * Page blocks API (spec 06.97 and the designer slices after it).
+ *
+ * Only what a checklist needs today: read a page's blocks, add an item, tick an item, edit an
+ * item's words. Every write goes through the block repo, so the checklist cap and the one-block
+ * per press rule hold on the server too, not just in the component.
+ */
 import { z } from 'zod'
 import {
   BlockLimitError,
+  appendChecklistPageItem,
   convertPageBlock,
+  copyStoredPageBlock,
   deletePageBlock,
+  deletePageBlocks,
+  enterChecklistPageItem,
+  getPageTree,
   getStoredPage,
   insertPageBlock,
+  moveChecklistPageItem,
   movePageBlock,
   readPageBlocks,
   restorePageBlock,
+  restorePageBlocks,
+  setChecklistPageItemChecked,
+  toggleChecklistPageItem,
   updatePageBlock,
 } from '@learning-hub/db'
-import { BlockOpError, newBlockId, type Runs } from '@learning-hub/core/blocks/index'
+import {
+  BlockOpError,
+  ChecklistLimitError,
+  isDeleteBlocked,
+  newBlockId,
+  toBlockMap,
+  textToRuns,
+  type Runs,
+} from '@learning-hub/core/blocks/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../route'
 
-/**
- * Block tree of one page (spec 02, BLK-001..BLK-008). The block model, the rows and the tree
- * operations already shipped in core and in `packages/db/src/repos/blocks.ts`; this route is the
- * HTTP surface the editing UI needs, and the first caller of those operations outside tests.
- *
- * The page is resolved through `getStoredPage` first, so a page outside the requested workspace is
- * a 404 and never a block read. Every operation goes through the repo's own transaction, so a
- * refused op leaves the page as it was; a batch applies in order and the response is the resulting
- * tree, deleted blocks included, because restore needs them.
- */
+type Context = { params: Promise<{ id: string }> }
 
+/** One item is a line of words, so a generous cap is still a line. */
+const MAX_ITEM_CHARS = 2000
+
+const body = z.discriminatedUnion('op', [
+  z
+    .object({
+      op: z.literal('block.copy'),
+      rootId: z.string().min(1).max(64),
+      targetPageId: z.string().min(1).max(64),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('checklist.append'),
+      id: z.string().min(1).max(64),
+      checklistId: z.string().min(1).max(64),
+      text: z.string().max(MAX_ITEM_CHARS).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('block.deleteMany'),
+      ids: z.array(z.string().min(1).max(64)).min(1).max(2000),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('block.restoreMany'),
+      ids: z.array(z.string().min(1).max(64)).min(1).max(2000),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('block.lock'),
+      blockId: z.string().min(1).max(64),
+      locked: z.boolean(),
+    })
+    .strict(),
+  z.object({ op: z.literal('checklist.toggle'), itemId: z.string().min(1).max(64) }).strict(),
+  z
+    .object({
+      op: z.literal('checklist.enter'),
+      itemId: z.string().min(1).max(64),
+      id: z.string().min(1).max(64),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('checklist.set'),
+      itemId: z.string().min(1).max(64),
+      checked: z.boolean(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('checklist.text'),
+      itemId: z.string().min(1).max(64),
+      text: z.string().max(MAX_ITEM_CHARS),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('checklist.move'),
+      itemId: z.string().min(1).max(64),
+      toIndex: z.number().int().min(0).max(1000),
+    })
+    .strict(),
+])
+
+/** A block error is the user's answer, not a crash: one line, with the code the UI keys off. */
+function blockError(error: unknown): never {
+  // The checklist cap comes from core, so both refusals map to one answer the UI can key off.
+  if (error instanceof ChecklistLimitError)
+    throw new ApiError(409, error.message, { code: error.code })
+  if (error instanceof BlockLimitError)
+    throw new ApiError(400, error.message, {
+      code: error.code,
+    })
+  if (error instanceof BlockOpError && error.code === 'locked')
+    throw new ApiError(409, error.message, { code: 'block_locked' })
+  if (error instanceof BlockOpError)
+    throw new ApiError(error.code === 'not-found' ? 404 : 400, error.message, { code: error.code })
+  throw error
+}
+
+export const GET = withRoute(async (req: Request, ctx: Context) => {
+  const { id } = await ctx.params
+  const workspaceId = pageScope(req)
+  return pageAction(() => {
+    // Scope first: a page outside this workspace answers 404 and never reveals its blocks.
+    const detail = getStoredPage(id, workspaceId)
+    return Response.json({ blocks: getPageTree(detail.page.id) })
+  })
+})
+
+export const POST = withRoute(async (req: Request, ctx: Context) => {
+  const { id } = await ctx.params
+  const workspaceId = pageScope(req)
+  const input = await readJson(req, body)
+  return pageAction(() => {
+    const detail = getStoredPage(id, workspaceId)
+    if (detail.page.locked) throw new ApiError(409, 'This page is locked')
+    if (detail.page.deletedAt !== null) throw new ApiError(404, 'Page not found')
+    if (detail.legacyNoteId !== null)
+      throw new ApiError(400, 'Imported note snapshots are read-only; edit the original note')
+    const pageId = detail.page.id
+    const tree = () => getPageTree(pageId)
+    const itemId = 'itemId' in input ? input.itemId : null
+    if (itemId !== null) {
+      const tree = getPageTree(pageId)
+      const item = tree.find((block) => block.id === itemId && block.type === 'to_do')
+      const parent = item && tree.find((block) => block.id === item.parentId)
+      if (!item || parent?.type !== 'checklist') throw new ApiError(404, 'Checklist item not found')
+      // A locked block takes no edit (DSG-15001.4); a plain refusal, nothing else changes.
+      if (input.op === 'checklist.text' && item.props.locked === true)
+        throw new ApiError(409, 'This block is locked', { code: 'block_locked' })
+    }
+    try {
+      switch (input.op) {
+        case 'block.copy':
+          return Response.json(
+            copyStoredPageBlock(workspaceId, pageId, input.rootId, input.targetPageId, {
+              newId: newBlockId,
+            }),
+          )
+        case 'block.deleteMany': {
+          // DSG-15401: every selected block goes in one transaction, a locked one stays, and an
+          // id the page does not hold answers 404 before anything is removed.
+          const blocks = tree()
+          const live = new Map(blocks.map((block) => [block.id, block]))
+          const ids = [...new Set(input.ids)]
+          for (const blockId of ids)
+            if (!live.has(blockId)) throw new ApiError(404, 'Block not found')
+          const map = toBlockMap(blocks)
+          const keptLockedIds = ids.filter((blockId) => isDeleteBlocked(map, blockId))
+          const doomed = ids.filter((blockId) => !keptLockedIds.includes(blockId))
+          deletePageBlocks(pageId, doomed)
+          const after = new Set(getPageTree(pageId).map((block) => block.id))
+          return Response.json({
+            deletedIds: doomed.filter((blockId) => !after.has(blockId)),
+            keptLockedIds,
+          })
+        }
+        case 'block.restoreMany': {
+          // DSG-15402: the soft delete kept each block's id, place and content, so a restore
+          // only clears the mark, in one transaction. A block that is already live stays as it is.
+          const all = new Map(getPageTree(pageId, { includeDeleted: true }).map((b) => [b.id, b]))
+          const ids = [...new Set(input.ids)]
+          for (const blockId of ids)
+            if (!all.has(blockId)) throw new ApiError(404, 'Block not found')
+          const toRestore = ids.filter((blockId) => all.get(blockId)?.deletedAt !== null)
+          restorePageBlocks(pageId, toRestore)
+          return Response.json({ restoredIds: toRestore })
+        }
+        case 'block.lock': {
+          // DSG-15000: the flag rides in block props. Locking or unlocking changes nothing else.
+          if (!tree().some((block) => block.id === input.blockId))
+            throw new ApiError(404, 'Block not found')
+          return Response.json({
+            changed: updatePageBlock(pageId, input.blockId, { props: { locked: input.locked } }),
+          })
+        }
+        case 'checklist.append':
+          return Response.json({
+            changed: appendChecklistPageItem(pageId, {
+              id: input.id,
+              checklistId: input.checklistId,
+              text: input.text,
+            }),
+          })
+        case 'checklist.enter': {
+          const { changed, nextItemId } = enterChecklistPageItem(pageId, {
+            itemId: input.itemId,
+            id: input.id,
+          })
+          return Response.json({ changed, nextItemId })
+        }
+        case 'checklist.toggle':
+          return Response.json({ changed: toggleChecklistPageItem(pageId, input.itemId) })
+        case 'checklist.set':
+          return Response.json({
+            changed: setChecklistPageItemChecked(pageId, input.itemId, input.checked),
+          })
+        case 'checklist.text':
+          return Response.json({
+            changed: updatePageBlock(pageId, input.itemId, { text: textToRuns(input.text) }),
+          })
+        case 'checklist.move':
+          return Response.json({
+            changed: moveChecklistPageItem(pageId, input.itemId, input.toIndex),
+          })
+      }
+      throw new ApiError(400, 'Unknown block operation')
+    } catch (error) {
+      blockError(error)
+    }
+  })
+})
+
+/**
+ * The generic block ops (the editor cycle, BLK-001..BLK-008). One ordered list per request, so a
+ * multi-block gesture is a single round trip and the answer is the tree after the last op, deleted
+ * blocks included because restore needs them.
+ */
 const runSchema = z
   .object({
     t: z.string().max(100_000),
@@ -33,9 +252,9 @@ const runSchema = z
   })
   .strict()
 
-const textSchema = z.array(runSchema).max(5_000)
+const runsSchema = z.array(runSchema).max(5_000)
 
-const opSchema = z.discriminatedUnion('kind', [
+const blockOpSchema = z.discriminatedUnion('kind', [
   z
     .object({
       kind: z.literal('insert'),
@@ -43,7 +262,7 @@ const opSchema = z.discriminatedUnion('kind', [
       parentId: z.string().nullable().optional(),
       index: z.number().int().min(0).optional(),
       type: z.string().min(1).max(80),
-      text: textSchema.optional(),
+      text: runsSchema.optional(),
       props: z.unknown().optional(),
     })
     .strict(),
@@ -51,7 +270,7 @@ const opSchema = z.discriminatedUnion('kind', [
     .object({
       kind: z.literal('update'),
       id: z.string().min(1),
-      text: textSchema.optional(),
+      text: runsSchema.optional(),
       props: z.unknown().optional(),
     })
     .strict(),
@@ -75,34 +294,12 @@ const opSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('restore'), id: z.string().min(1) }).strict(),
 ])
 
-const patchSchema = z.object({ ops: z.array(opSchema).min(1).max(200) }).strict()
+const opsBody = z.object({ ops: z.array(blockOpSchema).min(1).max(200) }).strict()
 
-type Op = z.infer<typeof opSchema>
-type Context = { params: Promise<{ id: string }> }
-
-/** Block errors keep their code; page errors go through the shared page mapping. */
-export async function blockAction<T>(fn: () => T | Promise<T>): Promise<T> {
-  try {
-    return await pageAction(fn)
-  } catch (error) {
-    if (error instanceof BlockLimitError)
-      throw new ApiError(409, error.message, { code: error.code })
-    if (error instanceof BlockOpError)
-      throw new ApiError(
-        error.code === 'not-found'
-          ? 404
-          : error.code === 'exists' || error.code === 'cycle'
-            ? 409
-            : 400,
-        error.message,
-        { code: error.code },
-      )
-    throw error
-  }
-}
+type BlockOpInput = z.infer<typeof blockOpSchema>
 
 /** Apply one operation to the page and return the resulting tree. */
-export function applyBlockOp(pageId: string, op: Op) {
+function applyBlockOp(pageId: string, op: BlockOpInput) {
   switch (op.kind) {
     case 'insert':
       return insertPageBlock({
@@ -130,22 +327,19 @@ export function applyBlockOp(pageId: string, op: Op) {
   }
 }
 
-/** GET: the page's block tree, tombstones included. */
-export const GET = withRoute(async (req: Request, ctx: Context) => {
-  const { id } = await ctx.params
-  return blockAction(() => {
-    getStoredPage(id, pageScope(req))
-    return Response.json({ blocks: readPageBlocks(id) })
-  })
-})
-
 /** PATCH: `{ ops: [...] }` applied in order, answering with the resulting tree. */
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
   const { id } = await ctx.params
-  const body = await readJson(req, patchSchema)
-  return blockAction(() => {
-    getStoredPage(id, pageScope(req))
-    for (const op of body.ops) applyBlockOp(id, op)
-    return Response.json({ blocks: readPageBlocks(id) })
+  const workspaceId = pageScope(req)
+  const input = await readJson(req, opsBody)
+  return pageAction(() => {
+    const detail = getStoredPage(id, workspaceId)
+    const pageId = detail.page.id
+    try {
+      for (const op of input.ops) applyBlockOp(pageId, op)
+      return Response.json({ blocks: readPageBlocks(pageId) })
+    } catch (error) {
+      blockError(error)
+    }
   })
 })
