@@ -172,6 +172,8 @@ export function BlockEditor({
   historyRef.current = history
   /** After an undo the rows take the tree's words even where the caret is. */
   const syncAll = useRef(false)
+  /** The words each row's block had in the last tree, so the sync only follows real changes. */
+  const treeText = useRef<Record<string, string>>({})
   const listRef = useRef<HTMLUListElement | null>(null)
   const [menu, setMenu] = useState<{ id: string; query: string; active: number } | null>(null)
   const [menuAnchor, setMenuAnchor] = useState({ left: 0, top: 0, bottom: 0 })
@@ -222,6 +224,7 @@ export function BlockEditor({
     setPendingRow(null)
     setLocalKeys({})
     heldText.current = {}
+    treeText.current = {}
     setHistory(emptyHistory())
     setSelected([])
     setMenu(null)
@@ -256,6 +259,10 @@ export function BlockEditor({
       const el = refs.current[block.id]
       if (!(el instanceof HTMLTextAreaElement) || NON_TEXT.has(block.type)) continue
       const text = toPlainText(block.text ?? [])
+      const was = treeText.current[block.id]
+      treeText.current[block.id] = text
+      // Only a row the tree itself changed follows it; an answer about other rows leaves this one be.
+      if (!force && was === text) continue
       if (el.value === text || heldText.current[block.id] !== undefined) continue
       if (document.activeElement === el && !force) continue
       el.value = text
