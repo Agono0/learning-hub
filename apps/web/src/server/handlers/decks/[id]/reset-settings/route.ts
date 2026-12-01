@@ -14,11 +14,11 @@ import {
   db,
   deckOwnOptions,
   deckPresetById,
-  deckPresets,
   deckSettingsUndos,
   decks,
   defaultDeckPreset,
   presetOptions,
+  withTransaction,
 } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 
@@ -49,27 +49,30 @@ export const POST = withRoute(async (_req: Request, ctx: { params: Promise<{ id:
 
   // Keep the way back before anything moves (RSD-001.7), then re-point and match the preset's
   // values so today's readers agree with what the confirm promised.
-  db.insert(deckSettingsUndos)
-    .values({
-      deckId,
-      previous: current as unknown as Record<string, unknown>,
-      presetIdBefore: deck.presetId ?? null,
-      createdAt: new Date().toISOString(),
-    })
-    .run()
-
-  attachDeckToPreset(deckId, preset.id)
-  db.update(decks)
-    .set({
-      maxReviewsPerDay: next.maxReviewsPerDay,
-      newCardsIgnoreReviewCap: next.newCardsIgnoreReviewCap,
-      maxIntervalDays: next.maxIntervalDays,
-      newCardOrder: next.newCardOrder,
-      siblingHoldDays: next.siblingHoldDays,
-      easyWeekdays: next.easyWeekdays,
-    })
-    .where(eq(decks.id, deckId))
-    .run()
+  // The way back, the pointer and the values move together or not at all: a deck left pointing at a
+  // preset with its old values, or holding the new values with no undo row, is worse than an error.
+  withTransaction((tx) => {
+    tx.insert(deckSettingsUndos)
+      .values({
+        deckId,
+        previous: current as unknown as Record<string, unknown>,
+        presetIdBefore: deck.presetId ?? null,
+        createdAt: new Date().toISOString(),
+      })
+      .run()
+    attachDeckToPreset(deckId, preset.id, tx)
+    tx.update(decks)
+      .set({
+        maxReviewsPerDay: next.maxReviewsPerDay,
+        newCardsIgnoreReviewCap: next.newCardsIgnoreReviewCap,
+        maxIntervalDays: next.maxIntervalDays,
+        newCardOrder: next.newCardOrder,
+        siblingHoldDays: next.siblingHoldDays,
+        easyWeekdays: next.easyWeekdays,
+      })
+      .where(eq(decks.id, deckId))
+      .run()
+  })
 
   return Response.json({
     ok: true,
@@ -91,13 +94,9 @@ export const GET = withRoute(async (_req: Request, ctx: { params: Promise<{ id: 
 })
 
 export function latestUndo(deckId: number) {
-  const rows = db.select().from(deckSettingsUndos).all()
-  const newest = rows
-    .filter((row) => row.deckId === deckId)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]
+  const rows = db.select().from(deckSettingsUndos).where(eq(deckSettingsUndos.deckId, deckId)).all()
+  const newest = rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]
   if (!newest) return null
   const age = Date.now() - Date.parse(newest.createdAt)
   return age <= UNDO_WINDOW_MS ? newest : null
 }
-
-export { deckPresets }

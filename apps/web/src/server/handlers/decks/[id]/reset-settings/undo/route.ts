@@ -6,7 +6,7 @@
  * confirm promised; after that the row is stale and the act is a fresh tuning, not an undo.
  */
 import { eq } from 'drizzle-orm'
-import { attachDeckToPreset, db, deckSettingsUndos, decks } from '@learning-hub/db'
+import { attachDeckToPreset, db, deckSettingsUndos, decks, withTransaction } from '@learning-hub/db'
 import type { DeckOptions } from '@learning-hub/core/deck-options/index'
 import { withRoute } from '@/lib/api'
 import { latestUndo } from '../route'
@@ -25,19 +25,23 @@ export const POST = withRoute(async (_req: Request, ctx: { params: Promise<{ id:
   if (!undo) return Response.json({ error: 'nothing to undo' }, { status: 404 })
 
   const previous = undo.previous as unknown as DeckOptions
-  db.update(decks)
-    .set({
-      maxReviewsPerDay: previous.maxReviewsPerDay ?? null,
-      newCardsIgnoreReviewCap: previous.newCardsIgnoreReviewCap ?? false,
-      maxIntervalDays: previous.maxIntervalDays ?? null,
-      newCardOrder: previous.newCardOrder === 'random' ? 'random' : 'added',
-      siblingHoldDays: previous.siblingHoldDays ?? 1,
-      easyWeekdays: previous.easyWeekdays ?? 0,
-    })
-    .where(eq(decks.id, deckId))
-    .run()
-  attachDeckToPreset(deckId, undo.presetIdBefore ?? null)
-  db.delete(deckSettingsUndos).where(eq(deckSettingsUndos.id, undo.id)).run()
+  // Restoring the values, the pointer and the spent undo row is one act: a half-restored deck that
+  // has also lost its way back is the worst of both states.
+  withTransaction((tx) => {
+    tx.update(decks)
+      .set({
+        maxReviewsPerDay: previous.maxReviewsPerDay ?? null,
+        newCardsIgnoreReviewCap: previous.newCardsIgnoreReviewCap ?? false,
+        maxIntervalDays: previous.maxIntervalDays ?? null,
+        newCardOrder: previous.newCardOrder === 'random' ? 'random' : 'added',
+        siblingHoldDays: previous.siblingHoldDays ?? 1,
+        easyWeekdays: previous.easyWeekdays ?? 0,
+      })
+      .where(eq(decks.id, deckId))
+      .run()
+    attachDeckToPreset(deckId, undo.presetIdBefore ?? null, tx)
+    tx.delete(deckSettingsUndos).where(eq(deckSettingsUndos.id, undo.id)).run()
+  })
 
   return Response.json({ ok: true, restored: previous })
 })
