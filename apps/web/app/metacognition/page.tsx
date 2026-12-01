@@ -17,6 +17,7 @@ import { Badge, PageHeader } from '@/ui'
 import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { MetacognitionStudio } from '@/components/MetacognitionStudio'
+import { MetacognitionCalibrationPanel } from '@/components/MetacognitionCalibrationPanel'
 
 export default function MetacognitionPage() {
   // GSAP moment: the evidence section rises in on scroll (framer owns the
@@ -40,6 +41,9 @@ export default function MetacognitionPage() {
           </div>
         }
       />
+
+      {/* The learner's own calibration, from real review history */}
+      <MetacognitionCalibrationPanel />
 
       {/* Main Interactive Studio Workbench */}
       <MetacognitionStudio />
