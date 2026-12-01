@@ -34,8 +34,11 @@ export function catalogueIsClean(kinds: readonly string[]): {
 }
 
 /** Rule 7: the shipped catalogue is exactly the four allowed kinds. */
-export function catalogueMatchesPolicy(kinds: readonly NoticeKind[]): boolean {
-  return kinds.length === NOTICE_KINDS.length && kinds.every((kind) => NOTICE_KINDS.includes(kind))
+export function catalogueMatchesPolicy(kinds: readonly string[]): boolean {
+  return (
+    kinds.length === NOTICE_KINDS.length &&
+    kinds.every((kind) => (NOTICE_KINDS as readonly string[]).includes(kind))
+  )
 }
 
 export function prohibitedListText(): string {
