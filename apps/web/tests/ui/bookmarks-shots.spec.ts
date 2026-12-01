@@ -1,0 +1,96 @@
+/**
+ * Bookmarks surface (spec 04.02 PGS-051): the standalone /bookmarks page in EN and AR, light and
+ * dark, desktop and phone. Seeds a real workspace, page, two bookmarks and a group through the
+ * API, then proofs the localized strings and layout. Screenshots go to ui-screenshots/ for CI.
+ */
+import { expect, test } from '@playwright/test'
+import { LOOKS, applyLook, fitsViewport, prepare, shotPath } from './studios-shots-helpers'
+
+const TEXT = {
+  en: {
+    heading: 'Bookmarks',
+    ungrouped: 'Ungrouped',
+    addLink: 'Add link',
+    newGroup: 'New group',
+  },
+  ar: {
+    heading: 'الإشارات المرجعية',
+    ungrouped: 'غير مصنفة',
+    addLink: 'أضف الرابط',
+    newGroup: 'مجموعة جديدة',
+  },
+}
+const SIZES = [
+  { name: 'desktop', width: 1280, height: 900 },
+  { name: 'phone', width: 390, height: 844 },
+] as const
+
+for (const size of SIZES)
+  for (const look of LOOKS)
+    test(`bookmarks ${size.name} ${look.theme}${look.rtl ? ' ar' : ' en'}`, async ({
+      page,
+      request,
+    }) => {
+      const t = look.rtl ? TEXT.ar : TEXT.en
+      const stamp = `${Date.now()}-${look.theme}-${look.rtl ? 'ar' : 'en'}`
+
+      const wsRes = await request.post('/api/workspaces', {
+        data: { action: 'create', name: `Shots ${stamp}` },
+      })
+      expect(wsRes.ok()).toBeTruthy()
+      const ws = (await wsRes.json()) as { workspace?: { id: string }; id?: string }
+      const workspaceId = ws.workspace?.id ?? ws.id!
+      expect(workspaceId).toBeTruthy()
+      const suffix = `?workspaceId=${encodeURIComponent(workspaceId)}`
+
+      const pageRes = await request.post(`/api/pages${suffix}`, {
+        data: { title: 'Shot Page' },
+      })
+      expect(pageRes.ok()).toBeTruthy()
+      const created = (await pageRes.json()) as { page?: { id: string }; id?: string }
+      const pageId = created.page?.id ?? created.id!
+      expect(pageId).toBeTruthy()
+
+      const bm1 = await request.post(`/api/bookmarks${suffix}`, {
+        data: { kind: 'page', target: pageId },
+      })
+      expect(bm1.status()).toBe(201)
+      const bm2 = await request.post(`/api/bookmarks${suffix}`, {
+        data: { kind: 'url', target: 'https://example.com/spec', title: 'Spec link' },
+      })
+      expect(bm2.status()).toBe(201)
+      const grp = await request.post(`/api/bookmarks/groups${suffix}`, {
+        data: { name: 'Reading' },
+      })
+      expect(grp.status()).toBe(201)
+      const groupId = ((await grp.json()) as { group: { id: string } }).group.id
+      const bm2Body = (await bm2.json()) as { bookmark: { id: string } }
+      const moved = await request.patch(`/api/bookmarks/${bm2Body.bookmark.id}${suffix}`, {
+        data: { groupId },
+      })
+      expect(moved.ok()).toBeTruthy()
+
+      await page.setViewportSize({ width: size.width, height: size.height })
+      await prepare(page, look)
+      await page.addInitScript((id) => {
+        window.localStorage.setItem('pages-active-workspace', id)
+      }, workspaceId)
+      await page.goto('/bookmarks', { waitUntil: 'domcontentloaded' })
+      await applyLook(page, look)
+
+      await expect(page.getByRole('heading', { name: t.heading, exact: true })).toBeVisible({
+        timeout: 25000,
+      })
+      await expect(page.getByText('Shot Page', { exact: true })).toBeVisible()
+      await expect(page.getByText('Spec link', { exact: true })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Reading', exact: true })).toBeVisible()
+      await expect(page.getByText(t.ungrouped, { exact: true })).toBeVisible()
+      await expect(page.getByRole('button', { name: t.addLink, exact: true })).toBeVisible()
+      await expect(page.getByRole('button', { name: t.newGroup, exact: true })).toBeVisible()
+      expect(await fitsViewport(page)).toBeTruthy()
+
+      await page.screenshot({
+        path: shotPath('bookmarks', `${size.name}-populated`, look),
+        fullPage: true,
+      })
+    })
