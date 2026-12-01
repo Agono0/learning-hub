@@ -46,6 +46,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { claySpring } from '@/lib/motion'
 import { AppearanceApplier } from './AppearanceApplier'
 import { SnoozeRunner } from './NotificationSnooze'
+import { FocusTrap } from '@/ui/FocusTrap'
 
 // v2: the 'Practice studios' group was added to the defaults in the IA
 // restructure (docs/ux-audit.md P1-2); existing saved arrays predate it, so a
@@ -451,49 +452,51 @@ function MoreSheet({ pathname, onClose }: { pathname: string | null; onClose: ()
       aria-modal="true"
       aria-label={t('shell.aria.allSections')}
     >
-      <button
-        aria-label={t('shell.close')}
-        className="sheet-backdrop absolute inset-0 bg-black/50"
-        onClick={onClose}
-      />
-      <div className="sheet-panel absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-2xl border-t border-neutral-200 bg-white pb-[max(1rem,env(safe-area-inset-bottom))] dark:border-(--hub-border) dark:bg-(--hub-sunken)">
-        <div className="sticky top-0 flex items-center justify-between bg-inherit px-4 pb-2 pt-3">
-          <div
-            className="mx-auto h-1 w-10 rounded-full bg-neutral-300 dark:bg-neutral-700"
-            aria-hidden
-          />
-          <IconButton
-            label={t('shell.close')}
-            size="lg"
-            onClick={onClose}
-            className="absolute right-2 top-2 rounded-full"
-          >
-            <X className="h-5 w-5" />
-          </IconButton>
+      <FocusTrap className="contents">
+        <button
+          aria-label={t('shell.close')}
+          className="sheet-backdrop absolute inset-0 bg-black/50"
+          onClick={onClose}
+        />
+        <div className="sheet-panel absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-2xl border-t border-neutral-200 bg-white pb-[max(1rem,env(safe-area-inset-bottom))] dark:border-(--hub-border) dark:bg-(--hub-sunken)">
+          <div className="sticky top-0 flex items-center justify-between bg-inherit px-4 pb-2 pt-3">
+            <div
+              className="mx-auto h-1 w-10 rounded-full bg-neutral-300 dark:bg-neutral-700"
+              aria-hidden
+            />
+            <IconButton
+              label={t('shell.close')}
+              size="lg"
+              onClick={onClose}
+              className="absolute right-2 top-2 rounded-full"
+            >
+              <X className="h-5 w-5" />
+            </IconButton>
+          </div>
+          <div className="px-4 pb-3">
+            <button
+              type="button"
+              onClick={() => {
+                onClose()
+                openCommandPalette()
+              }}
+              className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-sm text-tertiary dark:border-(--hub-border) dark:bg-(--hub-panel-2)"
+            >
+              <Search className="h-4 w-4" />
+              Search notes, cards, lessons…
+            </button>
+          </div>
+          <nav aria-label={t('shell.aria.allSections')} className="px-4 pb-2">
+            <BranchedNav
+              variant="sheet"
+              pathname={pathname}
+              onNavigate={onClose}
+              t={t}
+              className="space-y-1"
+            />
+          </nav>
         </div>
-        <div className="px-4 pb-3">
-          <button
-            type="button"
-            onClick={() => {
-              onClose()
-              openCommandPalette()
-            }}
-            className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-sm text-tertiary dark:border-(--hub-border) dark:bg-(--hub-panel-2)"
-          >
-            <Search className="h-4 w-4" />
-            Search notes, cards, lessons…
-          </button>
-        </div>
-        <nav aria-label={t('shell.aria.allSections')} className="px-4 pb-2">
-          <BranchedNav
-            variant="sheet"
-            pathname={pathname}
-            onNavigate={onClose}
-            t={t}
-            className="space-y-1"
-          />
-        </nav>
-      </div>
+      </FocusTrap>
     </div>
   )
 }
