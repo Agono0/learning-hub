@@ -2,6 +2,7 @@
  * `auth` CLI commands (L5): the one place an owner is created on a headless install.
  *
  *   learning-hub auth init [--adopt-actor ID]   print a one-time pairing secret (10 minutes)
+ *   learning-hub auth pair-device               one-time secret to sign in another device (owner exists)
  *   learning-hub auth status                    whether an owner is paired
  *   learning-hub auth adopt-legacy --from ID    move pre-auth rows ('local', 'default') to the owner
  *
@@ -9,7 +10,12 @@
  * hash is stored. They paste it into the pairing screen. Nothing adopts an existing actor unless
  * `--adopt-actor` / `adopt-legacy --from` names it.
  */
-import { adoptLegacyActor, getOwnerActorId, issuePairing } from '@learning-hub/db'
+import {
+  adoptLegacyActor,
+  getOwnerActorId,
+  issueDevicePairing,
+  issuePairing,
+} from '@learning-hub/db'
 import { exit } from 'node:process'
 import type { RegisteredCommand } from './registry'
 
@@ -47,6 +53,19 @@ function authCommand(args: string[]) {
     }
     return
   }
+  if (sub === 'pair-device') {
+    try {
+      const p = issueDevicePairing({ issuedVia: 'cli' })
+      console.log(
+        `Device pairing secret (shown once, valid until ${p.expiresAt}):\n\n  ${p.secret}\n`,
+      )
+      console.log('Paste it on the pairing screen of the other device. It works once.')
+    } catch (err) {
+      console.error(err instanceof Error ? err.message : String(err))
+      exit(1)
+    }
+    return
+  }
   if (sub === 'adopt-legacy') {
     const from = flagValue(rest, '--from')
     if (!from) {
@@ -67,7 +86,7 @@ function authCommand(args: string[]) {
     return
   }
   console.error(
-    'Usage: learning-hub auth <init [--adopt-actor ID] | status | adopt-legacy --from ID>',
+    'Usage: learning-hub auth <init [--adopt-actor ID] | pair-device | status | adopt-legacy --from ID>',
   )
   exit(1)
 }
@@ -75,7 +94,7 @@ function authCommand(args: string[]) {
 export const authCommands: RegisteredCommand[] = [
   {
     name: 'auth',
-    description: 'pair the owner (init, status, adopt-legacy)',
+    description: 'pair the owner or a device (init, pair-device, status, adopt-legacy)',
     usage: '<init|status|adopt-legacy>',
     run: (runArgs) => authCommand(runArgs),
   },

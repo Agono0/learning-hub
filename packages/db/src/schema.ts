@@ -5320,7 +5320,7 @@ export const ownerPairings = table(
     createdAt: text('created_at').notNull(),
     expiresAt: text('expires_at').notNull(),
     consumedAt: text('consumed_at'),
-    ownerMode: text('owner_mode').$type<'fresh' | 'adopt'>().notNull(),
+    ownerMode: text('owner_mode').$type<'fresh' | 'adopt' | 'device'>().notNull(),
     /** The actor id to adopt when `ownerMode` is 'adopt'; null for a fresh owner. */
     adoptActorId: text('adopt_actor_id'),
     issuedVia: text('issued_via').$type<'cli' | 'native_setup'>().notNull(),
