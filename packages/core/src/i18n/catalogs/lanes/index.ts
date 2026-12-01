@@ -73,18 +73,18 @@ import * as l11b from './l11b-calendar-feed'
 import * as a16l from './a16-large-lists'
 import * as a4lgf from './a4-local-graph-filters'
 import * as l11br from './l11b-card-replace'
-import * as a16 from './a16-idea-inbox'
-import * as l11b from './l11b-publish'
+import * as a16x2 from './a16-idea-inbox'
+import * as l11bx2 from './l11b-publish'
 import * as l11bn from './l11b-card-note'
-import * as a16s from './a16-settings-state'
+import * as a16sx2 from './a16-settings-state'
 import * as a16o from './a16-offline-use'
 import * as a16m from './a16-maint'
 import * as a11w from './a11-weakness-history'
-import * as a16d from './a16-discover'
-import * as a16 from './a16-private-vault-offline'
+import * as a16dx2 from './a16-discover'
+import * as a16x3 from './a16-private-vault-offline'
 import * as a16k from './a16-keyfirst'
-import * as a16c from './a16-capture-clipper'
-import * as a16c from './a16-capture-quick'
+import * as a16cx2 from './a16-capture-clipper'
+import * as a16cx3 from './a16-capture-quick'
 import * as a16cs from './a16-capture-settings'
 import * as a16captureclipper from './a16-capture-clipper'
 import * as a16capturequick from './a16-capture-quick'
@@ -180,25 +180,25 @@ export const LANE_FILES = {
   'l7-review-flow': l7rf,
   'l5e-principals': l5e,
   'l11b-calendar-feed': l11b,
-  'a16-idea-inbox': a16,
-  'l11b-publish': l11b,
+  'a16-idea-inbox': a16x2,
+  'l11b-publish': l11bx2,
   'a16-large-lists': a16l,
-  'a16-settings-state': a16s,
+  'a16-settings-state': a16sx2,
   'a16-offline-use': a16o,
   'a16-maint': a16m,
   'a11-weakness-history': a11w,
-  'a16-discover': a16d,
-  'a16-private-vault-offline': a16,
+  'a16-discover': a16dx2,
+  'a16-private-vault-offline': a16x3,
   'a16-keyfirst': a16k,
-  'a16-capture-clipper': a16c,
-  'a16-capture-quick': a16c,
+  'a16-capture-clipper': a16cx2,
+  'a16-capture-quick': a16cx3,
   'a16-capture-settings': a16cs,
-  'a16-capture-clipper': a16captureclipper,
-  'a16-capture-quick': a16capturequick,
+  'a16-capture-clipper': a16cx2,
+  'a16-capture-quick': a16cx3,
   'a16-capture-accessibility': a16captureaccessibi,
-  'a16-capture-clipper': a16captureclipper,
+  'a16-capture-clipper': a16cx2,
   'a16-capture-ocr': a16captureocr,
-  'a16-capture-quick': a16capturequick,
+  'a16-capture-quick': a16cx3,
   'a16-capture-reliability': a16capturereliabili,
   'a16-capture-routing': a16capturerouting,
   'a16-capture-settings': a16capturesettings,
