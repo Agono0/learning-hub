@@ -67,6 +67,10 @@ async function activeWorkspaceId(): Promise<string | null> {
   return r.workspaces[0]?.id ?? null
 }
 
+function tagSearchHref(name: string): string {
+  return `/search?q=${encodeURIComponent(/\s/.test(name) ? `tag:"${name}"` : `tag:${name}`)}`
+}
+
 export function Bookmarks() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useMemo(() => createTranslator(locale), [locale])
@@ -177,7 +181,7 @@ export function Bookmarks() {
       b.kind === 'page'
         ? pageLink(b.target)
         : b.kind === 'tag'
-          ? `/search?q=${encodeURIComponent(/\s/.test(b.title) ? `tag:"${b.title}"` : `tag:${b.title}`)}`
+          ? tagSearchHref(b.title ?? '')
           : b.target
     const external = b.kind === 'url'
     const Icon = b.kind === 'page' ? FileText : b.kind === 'tag' ? Hash : ExternalLink
