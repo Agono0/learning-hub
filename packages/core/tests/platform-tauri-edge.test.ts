@@ -13,6 +13,8 @@ import {
   capabilityApplies,
   capabilitySet,
   gradleWrapperShips,
+  grantHasPurpose,
+  grantPurpose,
   grantWideningNeedsReleaseNote,
   httpAuditRecord,
   iosProjectGenerated,
@@ -124,5 +126,18 @@ describe('Generated Android project contract (PLAT-924)', () => {
 
   it('fixes stale generated state by regeneration, never by committing output (rule 6)', () => {
     expect(staleBuildFix()).toBe('regenerate-and-reapply')
+  })
+})
+
+describe('Tauri plugin grant purposes (PLAT-925)', () => {
+  it('documents a purpose for every shipped grant (rules 1 to 6)', () => {
+    expect(grantPurpose('dialog:allow-save')).toContain('destination')
+    expect(grantHasPurpose('updater:default')).toBe(true)
+    expect(grantHasPurpose('haptics:default')).toBe(true)
+  })
+
+  it('rejects a grant with no documented purpose', () => {
+    expect(grantHasPurpose('fs:allow-read-file')).toBe(false)
+    expect(grantPurpose('fs:allow-read-file')).toBeNull()
   })
 })

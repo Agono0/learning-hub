@@ -155,3 +155,26 @@ export function iosProjectGenerated(): false {
 export function staleBuildFix(): 'regenerate-and-reapply' {
   return 'regenerate-and-reapply'
 }
+
+/**
+ * Why each grant exists, so a permission cannot appear without a purpose (PLAT-925 rules 1 to 6).
+ * A grant outside this map has no documented purpose and is rejected in review.
+ */
+export const PLUGIN_GRANT_PURPOSES: Record<string, string> = {
+  'dialog:allow-save': 'backup and file export: the user picks the destination',
+  'fs:allow-write-file': 'write exactly the file the save dialog returned, no read access',
+  'notification:default': 'focus and reminder notifications',
+  'log:default': 'diagnostics logging',
+  'window-state:default': 'window geometry only, never content',
+  'updater:default': 'shell self-updater, desktop only',
+  'haptics:default': 'review grading feedback on mobile',
+}
+
+export function grantPurpose(grant: string): string | null {
+  return PLUGIN_GRANT_PURPOSES[grant] ?? null
+}
+
+/** A grant with no documented purpose is rejected (PLAT-925). */
+export function grantHasPurpose(grant: string): boolean {
+  return typeof PLUGIN_GRANT_PURPOSES[grant] === 'string'
+}

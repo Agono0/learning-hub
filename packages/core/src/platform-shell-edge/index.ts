@@ -221,7 +221,7 @@ export function switchingEndsOutgoingSync(): true {
   return true
 }
 
-/** App zoom follows text-scaling rules, persists per window and composes without double-scaling. */
+/** App zoom follows the text-scaling rules rather than pinch zoom, editor content zooms on its own, zoom persists per window and composes with text scaling without double-scaling (PLAT-583 rules 1 to 4). */
 export function zoomStatePersists(): true {
   return true
 }
