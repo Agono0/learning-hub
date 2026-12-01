@@ -19,7 +19,7 @@ import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { RemedialPanel } from '@/components/RemedialPanel'
 import { apiGet, apiSend } from '@/lib/transport'
 import { PageHeader, Skeleton, useToast } from '@/ui'
-import { motion, useAnimationControls } from 'framer-motion'
+import { motion, useAnimationControls, MotionSurface } from '@/motion'
 import { ClayIn, clayPopVariants, motionOK, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 
@@ -374,7 +374,7 @@ export default function CurriculumPage() {
     // SSR renders the final state; animations are client-only, so hydration
     // output is unchanged. Skill-tree nodes are absolutely positioned and stay
     // un-animated (wrapping would disturb their coordinate space).
-    <div className="space-y-5">
+    <MotionSurface id="curriculum.overview" className="space-y-5">
       <ClayIn>
         <PageHeader
           title="Curriculum"
@@ -923,6 +923,6 @@ export default function CurriculumPage() {
           </div>
         </section>
       </ClayIn>
-    </div>
+    </MotionSurface>
   )
 }

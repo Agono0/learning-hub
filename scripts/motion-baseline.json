@@ -1,8 +1,6 @@
 {
   "generatedAt": "2026-12-01",
   "files": [
-    "apps/web/app/curriculum/page.tsx",
-    "apps/web/app/exam-sim/page.tsx",
     "apps/web/app/focus/page.tsx",
     "apps/web/app/review/page.tsx",
     "apps/web/src/components/AdaptiveExamStudio.tsx",
@@ -64,7 +62,6 @@
     "apps/web/src/components/dashboard/DailyLoopWidget.tsx",
     "apps/web/src/components/dashboard/TimerWidget.tsx",
     "apps/web/src/components/dashboard/widgets.tsx",
-    "apps/web/src/components/marketplace/ListingCard.tsx",
     "apps/web/src/components/nav/BranchedNav.tsx",
     "apps/web/src/components/ui/accordion.tsx",
     "apps/web/src/components/ui/alert-dialog.tsx",

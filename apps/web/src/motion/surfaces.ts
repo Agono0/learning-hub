@@ -245,6 +245,23 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'Toulmin Argument: a dense telemetry/readout panel; stays still (blueprint section 6).',
   },
+
+  // Route-level and marketplace surfaces registered during the adoption sweep.
+  'curriculum.overview': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Course overview: its ClayIn entrance choreography is hand-rolled until batch 2 replaces the call sites; the root registers as still.',
+  },
+  'exam.sim': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Exam simulator: a multi-view assessment surface; nothing moves while a timer can run. Wraps when the view roots are rebuilt in batch 3.',
+  },
+  'marketplace.card': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Listing card: the hover lift is tactile press feedback on the control itself; no entrance motion.',
+  },
 } as const satisfies Record<string, MotionSurfaceSpec>
 
 /** Every registered surface id. Using an unregistered id is a type error. */
