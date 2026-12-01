@@ -9,6 +9,12 @@
  */
 export default {
   extends: ['@commitlint/config-conventional'],
+  ignores: [
+    // Merge bookkeeping written with a hand-typed "merge:" or "merge(" subject.
+    // Squashed PRs never carry it to main, so it stays out of type-enum.
+    // The default ignores ("Merge branch ...", etc.) still apply.
+    (commit) => /^merge[:(]/i.test(commit.header ?? ''),
+  ],
   rules: {
     'header-max-length': [2, 'always', 100],
     'body-max-line-length': [1, 'always', 100],
