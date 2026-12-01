@@ -106,6 +106,7 @@ export function getStoredDatabase(
         createdAt: p.createdAt,
         updatedAt: p.updatedAt,
         deletedAt: p.deletedAt,
+        viaForm: (p.properties as Record<string, unknown> | null)?.viaForm as string | undefined,
         values: byRow.get(r.id) ?? {},
       }
     }),

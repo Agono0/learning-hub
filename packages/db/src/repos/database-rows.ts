@@ -55,6 +55,11 @@ export function createStoredDatabaseRow(
     markdown?: string
     /** The grid drafts and may save an incomplete row; forms and the API commit (DBS-464 rule 1). */
     surface?: WriteSurface
+    /**
+     * The form that created this row (DBS-298). It rides on the row page's json `properties` bag,
+     * which no database code reads, so the channel marker costs no column and no migration.
+     */
+    viaForm?: string
   },
   db: LearningHubDB = getDb(),
 ) {
@@ -69,6 +74,7 @@ export function createStoredDatabaseRow(
         kind: 'row',
         title: input.title ?? '',
         markdown: input.markdown,
+        properties: input.viaForm ? { viaForm: input.viaForm } : undefined,
       },
       handle,
     )

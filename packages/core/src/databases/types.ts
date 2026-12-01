@@ -137,6 +137,8 @@ export interface DatabaseRow {
   createdAt: number
   updatedAt: number
   deletedAt: number | null
+  /** The form this row was submitted through, when it came in through one (DBS-298 rule 1). */
+  viaForm?: string | null
 }
 /**
  * Filter operator ids are a storage contract: saved views and API payloads hold them, so an id
