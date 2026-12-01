@@ -14,14 +14,19 @@
  * - Named preset durations are fixed (25/50/90 minutes); `custom` uses the
  *   scene's focusMinutes; `flow` runs an open count-up.
  *
- * Gaps for the next pass: scrim strength is fixed instead of computed from
- * background luminance (AMB-002.3), and the opt-in wake lock (AMB-002.5)
- * is not wired yet.
+ * The scrim strength is computed from the background (AMB-002.3). Gap for the
+ * next pass: the opt-in wake lock (AMB-002.5) is not wired yet.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
-import { createTranslator, formatNumber, type Scene } from '@learning-hub/core'
+import {
+  createTranslator,
+  formatNumber,
+  scrimColor,
+  scrimForBackground,
+  type Scene,
+} from '@learning-hub/core'
 import { ambientEngine } from '@/lib/ambient-engine'
 import { SceneAudioControl } from '@/components/ambient/SceneAudioControl'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -52,6 +57,9 @@ export function SceneScreen({
     scene.timer.kind === 'custom'
       ? scene.timer.focusMinutes
       : PRESET_FOCUS_MINUTES[scene.timer.kind]
+
+  // Scrim strength for this scene's background (AMB-002.3).
+  const scrim = scrimForBackground(scene.background)
 
   const [controlsVisible, setControlsVisible] = useState(true)
   const [fullscreen, setFullscreen] = useState(false)
@@ -161,10 +169,21 @@ export function SceneScreen({
       />
       <SceneOverlays overlays={scene.overlays} />
 
-      {/* Contrast scrim behind the timer and controls (AMB-002 acceptance 1:
-          fixed strength this pass; luminance-adaptive is a listed gap). */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/60 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/60 to-transparent" />
+      {/* Contrast scrim behind the timer and controls (AMB-002 acceptance 1,
+          AMB-002.3): strength comes from the background's own luminance, so a
+          night scene is not dimmed for nothing and a pale one still holds
+          4.5:1 for white text. An image or video has no colour to measure, so
+          it keeps the fixed fallback. */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-40"
+        style={{ background: `linear-gradient(to bottom, ${scrimColor(scrim.from)}, transparent)` }}
+      />
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-32"
+        style={{
+          background: `linear-gradient(to top, ${scrimColor(Math.min(scrim.from, 0.45))}, transparent)`,
+        }}
+      />
 
       {/* Timer: always visible while running, on a contrast backing. */}
       <div className="absolute left-1/2 top-16 -translate-x-1/2 rounded-2xl bg-black/45 px-8 py-4 text-center backdrop-blur-sm">
