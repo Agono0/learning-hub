@@ -170,6 +170,8 @@ import { pairedDevicesMigration } from './241-paired-devices'
 import { pageTemplateVersionsMigration } from './283-page-template-versions'
 import { historyRetentionMigration } from './307-history-retention'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
+import { studySessionsMigration } from './325-study-sessions'
+import { studySessionEditsMigration } from './326-study-session-edits'
 import { practiceStudioSessionsMigration } from './337-practice-studio-sessions'
 import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
 import { trustedPeersMigration } from './219-trusted-peers'
@@ -381,6 +383,8 @@ export const MIGRATIONS: readonly Migration[] = [
   pageTemplateVersionsMigration,
   historyRetentionMigration,
   planChangeRequestsMigration,
+  studySessionsMigration,
+  studySessionEditsMigration,
   practiceStudioSessionsMigration,
   practiceStudioAttemptsMigration,
   quoteOfDayMigration,
