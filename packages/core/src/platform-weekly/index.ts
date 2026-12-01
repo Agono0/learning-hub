@@ -7,6 +7,11 @@
  * (rule 3). The window is seven local days ending today, widened to the exact UTC instants those
  * days cover, so nothing is dropped or double-counted across a timezone boundary (rule 2). Day
  * alignment is core's `dayKey` over one 86,400,000 ms day (rule 5).
+ *
+ * KNOWN LIMIT, for the caller and for whoever moves this into the query layer: the weekly window
+ * takes one offset, and a week containing a DST change includes or excludes one hour depending on
+ * which side of the transition that offset came from. A caller must pass the offset for the day it
+ * is asking about. Per-day offsets are the query layer's problem, not this module's.
  */
 import { clozeSegments } from '../cards'
 import { dayKey } from '../streaks'
