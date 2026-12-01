@@ -17,9 +17,9 @@
  * A share is a role on the LIST (KNW-522): `view` or `edit` membership and
  * order, never access to the notes in it.
  *
- * Sync (the ruling that made migration 197 sync): all three tables sync, text
- * ids, tombstones, `updatedAt` last-write-wins, partial natural keys from
- * migration 198.
+ * Sync follows the lane's existing tables (migration 197 onward): text ids,
+ * tombstones, `updatedAt` last-write-wins, partial natural keys from migration
+ * 198, and none of the three is device-local.
  */
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm'
 import {

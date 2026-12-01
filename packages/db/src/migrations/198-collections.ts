@@ -10,9 +10,9 @@ import type { Migration } from './runner'
  * drag reorder writes one row) and `collection_shares` (a view/edit role on
  * the LIST, which never grants access to the notes in it).
  *
- * Sync (the integrator's ruling that made 197 sync): text ids are
+ * Sync follows the lane's existing tables (197 onward): text ids are
  * device-safe, deletes are tombstones (`deleted_at`), `updated_at` is the
- * last-write-wins clock, and none of the three is SKIP-listed. Natural keys,
+ * last-write-wins clock, and none of the three is on the device-local list. Natural keys,
  * each a PARTIAL unique index over live rows only so a tombstoned row's key
  * can be used again: collections on (workspace_id, owner_id, name_key) — the
  * case-folded name, so "Reading" and "reading" collide (rule 1); items on
