@@ -1,6 +1,7 @@
 import { dayKey, removePrayerAnchors } from '@learning-hub/core'
 import { getHabitPlan, listHabits, saveHabitPlan } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /**
  * POST /api/habits/practice-off (AMB-306 rule 4)
@@ -10,7 +11,8 @@ import { withRoute } from '@/lib/api'
  * none). Habits, plans and history are kept. Returns how many changed so
  * the settings page can say so.
  */
-export const POST = withRoute(async () => {
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const habits = listHabits({ includeArchived: true }).habits
   const nodes = habits.map((h) => ({
     id: String(h.id),
