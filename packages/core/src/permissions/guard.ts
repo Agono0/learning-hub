@@ -54,6 +54,9 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/auth/pair': 'redeems a one-time pairing secret; there is no session yet',
   'api/auth/setup':
     'native first-run set-up; the handler itself refuses anything but an in-process call',
+  'api/public/pages/[token]': 'a published page, read by whoever holds its address',
+  'api/public/pages/[token]/report':
+    'a visitor reporting a published page; rate limited, no principal',
 }
 
 /** True when a route path is declared public. */

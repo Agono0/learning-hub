@@ -164,6 +164,7 @@ import { automationRunKindMigration } from './224-automation-run-kind'
 import { savedSearchesMigration } from './229-saved-searches'
 import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
+import { publishToWebMigration } from './427-publish-to-web'
 import { trustedPeersMigration } from './219-trusted-peers'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
@@ -358,6 +359,7 @@ export const MIGRATIONS: readonly Migration[] = [
   savedSearchesMigration,
   captureRulesMigration,
   pairedDevicesMigration,
+  publishToWebMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
