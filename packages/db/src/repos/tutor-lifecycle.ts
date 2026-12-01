@@ -14,7 +14,7 @@ export type StopVerdict =
   | { ok: true; declinedCount: number; stoppedAt: number }
   | { ok: false; error: { code: 'not_a_tutor' } }
 
-export type ResumeVerdict =
+export type TutorResumeVerdict =
   { ok: true } | { ok: false; error: { code: 'not_a_tutor' } | { code: 'no_windows' } }
 
 /**
@@ -65,7 +65,7 @@ export function stopTutoring(
 export function resumeTutoring(
   input: { tutor: string; now: number },
   database?: LearningHubDB,
-): ResumeVerdict {
+): TutorResumeVerdict {
   const db = database ?? getDb()
   const profile = db
     .select({ alias: tutorProfiles.alias })

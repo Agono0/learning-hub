@@ -34,7 +34,7 @@ export interface RequestView {
   createdAt: number
 }
 
-export type RequestError =
+export type TutorRequestError =
   | { code: 'not_found' }
   | { code: 'not_tutor' }
   | { code: 'not_learner' }
@@ -101,7 +101,7 @@ export function askForTutor(
   },
   now: number,
   database?: LearningHubDB,
-): { ok: true; request: RequestView } | { ok: false; error: RequestError } {
+): { ok: true; request: RequestView } | { ok: false; error: TutorRequestError } {
   const db = database ?? getDb()
   if (input.learner === input.tutor) return { ok: false, error: { code: 'same_person' } }
   if (!(input.rangeEnd > input.rangeStart) || input.rangeStart < now - 60_000) {
@@ -192,7 +192,7 @@ export function answerRequest(
   reason: string | null,
   now: number,
   database?: LearningHubDB,
-): { ok: true; request: RequestView } | { ok: false; error: RequestError } {
+): { ok: true; request: RequestView } | { ok: false; error: TutorRequestError } {
   const db = database ?? getDb()
   const row = db.select().from(tutorRequests).where(eq(tutorRequests.id, id)).get()
   if (!row) return { ok: false, error: { code: 'not_found' } }

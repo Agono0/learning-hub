@@ -267,7 +267,7 @@ export type CounterError =
   | { code: 'no_open_counter' }
   | { code: 'own_counter' }
 
-export interface CounterView {
+export interface TutorCounterView {
   id: string
   side: Side
   startsAt: number
@@ -280,7 +280,10 @@ function requestSide(row: { tutor: string; learner: string }, alias: string): Si
   return sideOf(row, alias)
 }
 
-export function listRequestCounters(requestId: string, database?: LearningHubDB): CounterView[] {
+export function listRequestCounters(
+  requestId: string,
+  database?: LearningHubDB,
+): TutorCounterView[] {
   const db = database ?? getDb()
   return db
     .select()
@@ -306,7 +309,9 @@ export function counterRequest(
   input: { id: string; requestId: string; alias: string; startsAt: number; minutes: number },
   now: number,
   database?: LearningHubDB,
-): { ok: true; counter: CounterView; requestEnded: boolean } | { ok: false; error: CounterError } {
+):
+  | { ok: true; counter: TutorCounterView; requestEnded: boolean }
+  | { ok: false; error: CounterError } {
   const db = database ?? getDb()
   const req = db.select().from(tutorRequests).where(eq(tutorRequests.id, input.requestId)).get()
   if (!req) return { ok: false, error: { code: 'not_found' } }
@@ -354,7 +359,7 @@ export function counterRequest(
       side,
       startsAt: input.startsAt,
       minutes: input.minutes,
-      state: row.state as CounterView['state'],
+      state: row.state as TutorCounterView['state'],
       createdAt: now,
     },
     requestEnded: verdict.endsRequest,
@@ -367,7 +372,7 @@ export function acceptCounter(
   alias: string,
   now: number,
   database?: LearningHubDB,
-): { ok: true; counter: CounterView } | { ok: false; error: CounterError } {
+): { ok: true; counter: TutorCounterView } | { ok: false; error: CounterError } {
   const db = database ?? getDb()
   const req = db.select().from(tutorRequests).where(eq(tutorRequests.id, requestId)).get()
   if (!req) return { ok: false, error: { code: 'not_found' } }
