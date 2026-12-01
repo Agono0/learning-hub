@@ -82,6 +82,7 @@ import {
   Skeleton,
 } from '@/ui'
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
+import { CardExplanation } from '@/components/cards/CardExplanation'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -374,6 +375,8 @@ function ReviewPageInner() {
   const [idx, setIdx] = useState(0)
   const [revealed, setRevealed] = useState(false)
   const [confidence, setConfidence] = useState<Confidence>(1)
+  /** Spec 10.36 DBG-003: the explanation panel for the card on screen. */
+  const [whyDueOpen, setWhyDueOpen] = useState(false)
   const [energy, setEnergy] = useState(initialEnergy)
   const [results, setResults] = useState<SessionResult[]>([])
   /** Study Coins minted by /api/world/verify/review during this session. */
@@ -1774,6 +1777,9 @@ function ReviewPageInner() {
                       })}
                     </Stagger>
                   )}
+                  <Button variant="ghost" onClick={() => setWhyDueOpen(true)}>
+                    {t('l6.explain.open')}
+                  </Button>
                   {suggestedOralGrade && (
                     <div className="mt-1 flex w-full items-center gap-1.5 text-xs text-status-warning-text">
                       <Sparkles className="h-3.5 w-3.5" />
@@ -1921,6 +1927,20 @@ function ReviewPageInner() {
           <DialogFooter>
             <Button variant="secondary" onClick={() => setCoherenceModalOpen(false)}>
               {t('l7.review.breathing.close')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={whyDueOpen} onOpenChange={setWhyDueOpen}>
+        <DialogContent
+          title={t('l6.explain.title')}
+          description={t('l6.explain.subtitle')}
+          className="max-w-md"
+        >
+          {current && <CardExplanation cardId={current.id} />}
+          <DialogFooter>
+            <Button variant="secondary" onClick={() => setWhyDueOpen(false)}>
+              {t('l6.explain.close')}
             </Button>
           </DialogFooter>
         </DialogContent>
