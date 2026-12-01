@@ -382,3 +382,97 @@ export function documentSurface(input: {
 export function printDirection(): 'rtl-neutral' {
   return 'rtl-neutral'
 }
+
+/* ------------------------------------------------------------------ *
+ * MKT-605 fonts available for print
+ * ------------------------------------------------------------------ */
+
+export interface PrintFontStackSpec {
+  /** Closed family list; the fallback order is this order (rule 5). */
+  families: readonly string[]
+  /** Rule 2: a theme picks the stack and a regular/bold pair, nothing else. */
+  weights: readonly [400, 700]
+  coversArabic: boolean
+}
+
+/** Rule 1 and 4: one Latin, one Arabic (covering Latin too) and one monospace stack. */
+export const PRINT_FONT_STACKS = {
+  latin: { families: ['Inter', 'Source Sans 3'], weights: [400, 700], coversArabic: false },
+  arabic: {
+    families: ['Noto Naskh Arabic', 'Inter', 'Source Sans 3'],
+    weights: [400, 700],
+    coversArabic: true,
+  },
+  mono: { families: ['JetBrains Mono', 'Inter'], weights: [400, 700], coversArabic: false },
+} as const satisfies Record<string, PrintFontStackSpec>
+
+export type PrintFontStack = keyof typeof PRINT_FONT_STACKS
+export const PRINT_FONT_STACK_NAMES = Object.keys(PRINT_FONT_STACKS) as PrintFontStack[]
+export const PRINT_FONT_WEIGHTS = [400, 700] as const
+/** Rule 6: nothing is fetched at export time; all print fonts ship with the app. */
+export const PRINT_FONTS_FETCHED_AT_EXPORT = false
+
+export interface PrintFontChoice {
+  stack: PrintFontStack
+  weights: readonly [number, number]
+}
+
+export type PrintFontCheck =
+  | { ok: true; choice: PrintFontChoice }
+  | { ok: false; code: 'unknown-stack' | 'unknown-family' | 'bad-weights'; offending: string[] }
+
+/**
+ * Rules 2 and 3: install validation. A theme names a stack and a weight pair; any
+ * font family outside the closed list fails install with the offending name.
+ */
+export function validatePrintFonts(raw: Record<string, unknown>): PrintFontCheck {
+  const stack = raw.stack
+  if (typeof stack !== 'string' || !PRINT_FONT_STACK_NAMES.includes(stack as PrintFontStack)) {
+    return { ok: false, code: 'unknown-stack', offending: [String(stack)] }
+  }
+  const spec = PRINT_FONT_STACKS[stack as PrintFontStack]
+  const families = raw.families
+  if (families !== undefined) {
+    if (!Array.isArray(families))
+      return { ok: false, code: 'unknown-family', offending: [String(families)] }
+    const allowed = new Set<string>(spec.families)
+    const offending = families.map(String).filter((family) => !allowed.has(family))
+    if (offending.length > 0) return { ok: false, code: 'unknown-family', offending }
+  }
+  const weights = raw.weights
+  if (weights !== undefined) {
+    if (
+      !Array.isArray(weights) ||
+      weights.length !== 2 ||
+      weights.some((weight) => !PRINT_FONT_WEIGHTS.includes(weight as 400 | 700))
+    ) {
+      return { ok: false, code: 'bad-weights', offending: [String(weights)] }
+    }
+  }
+  return { ok: true, choice: { stack: stack as PrintFontStack, weights: [400, 700] } }
+}
+
+/** Rule 4: RTL documents default to the Arabic stack, which also covers Latin. */
+export function defaultPrintStack(direction: 'ltr' | 'rtl'): PrintFontStack {
+  return direction === 'rtl' ? 'arabic' : 'latin'
+}
+
+export interface PrintFallbackReport {
+  /** Stack order, which is the fallback order. */
+  order: readonly string[]
+  fallbackCount: number
+}
+
+/** Rule 5: a missing glyph falls through the stack and the export reports the count. */
+export function fallbackReport(
+  stack: PrintFontStack,
+  missingGlyphsByFamily: Record<string, number>,
+): PrintFallbackReport {
+  const order = PRINT_FONT_STACKS[stack].families
+  let fallbackCount = 0
+  order.forEach((family, index) => {
+    if (index === 0) return
+    fallbackCount += missingGlyphsByFamily[family] ?? 0
+  })
+  return { order, fallbackCount }
+}
