@@ -25,3 +25,13 @@ describe('mergeTemplateProperties (spec 04 PGS-262 rule 4)', () => {
     expect(isEmptyPropertyValue('x')).toBe(false)
   })
 })
+
+describe('undo and write-through strings', () => {
+  it('exist in English and Arabic', async () => {
+    const { en, ar } = await import('../src/i18n/catalogs/lanes/a3-pages-workspace')
+    for (const key of ['pagesWs.apply.undo', 'pagesWs.apply.undone']) {
+      expect(en[key], key).toBeTruthy()
+      expect(ar[key], key).toBeTruthy()
+    }
+  })
+})
