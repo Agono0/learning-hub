@@ -123,7 +123,7 @@ export function WorkspaceRegionDialog({ locale = 'en', onCreated, onClose }: Pro
           </Callout>
         ) : null}
 
-        {error ? <p className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p> : null}
+        {error ? <p className="mt-3 text-sm text-rose-600 dark:text-rose-400">{error}</p> : null}
 
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose} disabled={busy}>
