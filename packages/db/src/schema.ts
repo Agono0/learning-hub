@@ -5373,6 +5373,32 @@ export const pageTemplates = table('page_templates', {
   updatedAt: integer('updated_at').notNull(),
 })
 export type PageTemplateRow = typeof pageTemplates.$inferSelect
+/**
+ * Previous bodies of a saved page template (spec 04 PGS-264). Saving an edit stores the body it
+ * replaced here, keyed by the version that body had, and the row is pruned after 30 days. The live
+ * template row is always the newest version, so this table only holds history.
+ */
+export const pageTemplateVersions = table(
+  'page_template_versions',
+  {
+    templateId: text('template_id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    version: integer('version').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    variables: text('variables', { mode: 'json' })
+      .$type<
+        { name: string; type: string; default?: string; prompt?: string; required?: boolean }[]
+      >()
+      .notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.templateId, t.version] }),
+    index('page_template_versions_workspace_idx').on(t.workspaceId, t.createdAt),
+  ],
+)
+export type PageTemplateVersionRow = typeof pageTemplateVersions.$inferSelect
 // ─── Personal API tokens (spec 11.10, migration 097) ────────────────────────
 
 /**
@@ -6292,6 +6318,21 @@ export const submissionReopens = table(
   (t) => [index('submission_reopens_assignment_idx').on(t.assignmentId, t.createdAt)],
 )
 export type SubmissionReopenRow = typeof submissionReopens.$inferSelect
+
+/** The one warning before a learner's record window ends, kept once it has been read (213, LMS-200). */
+export const learnerRecordNotices = table(
+  'learner_record_notices',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    accessEndedAt: integer('access_ended_at').notNull(),
+    warnedAt: integer('warned_at').notNull(),
+  },
+  (t) => [uniqueIndex('learner_record_notices_course_user_idx').on(t.courseId, t.userId)],
+)
 
 /** The feedback for one submission version (LMS-095): picks, per-criterion notes, the total, release. */
 export const feedback = table(
@@ -7495,3 +7536,63 @@ export const examPacks = table(
     index('exam_packs_state_idx').on(t.state),
   ],
 )
+
+/**
+ * Bookmarks (spec 04.02 PGS-051, migration 197): a bookmark stores a REF
+ * (page id or URL today; the tag kind is one line away once the tag registry
+ * lands), never a path, so a rename or move does not break it (rule 1).
+ * Groups are named per user. `sortKey` is a fractional key so a drag reorder
+ * writes one row and syncs as-is (rule 3). Both tables sync (integrator's
+ * ruling): text ids, tombstones, `updatedAt` last-write-wins, partial unique
+ * natural keys over live rows (bookmarks: workspace+user+kind+target; groups:
+ * workspace+user+name) — see the migration for the drop-then-create-partial
+ * pattern.
+ */
+export const bookmarkGroups = table(
+  'bookmark_groups',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    userId: text('user_id').notNull(),
+    name: text('name').notNull(),
+    sortKey: text('sort_key').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [uniqueIndex('bookmark_groups_natural_uq').on(t.workspaceId, t.userId, t.name)],
+)
+export type BookmarkGroupRow = typeof bookmarkGroups.$inferSelect
+
+export const bookmarks = table(
+  'bookmarks',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    userId: text('user_id').notNull(),
+    /** page | url — unknown kinds are refused at write with a 400. */
+    kind: text('kind').notNull(),
+    /** The ref: a page id or an https URL. Never a path. */
+    target: text('target').notNull(),
+    /** Display title; URL bookmarks store a snapshot (rule 4). */
+    title: text('title').notNull(),
+    groupId: text('group_id'),
+    sortKey: text('sort_key').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('bookmarks_natural_uq').on(t.workspaceId, t.userId, t.kind, t.target),
+    index('bookmarks_group_idx').on(t.groupId),
+  ],
+)
+export type BookmarkRow = typeof bookmarks.$inferSelect
