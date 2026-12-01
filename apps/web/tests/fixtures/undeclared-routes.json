@@ -447,6 +447,7 @@
     "api/sessions",
     "api/sessions/[id]",
     "api/settings",
+    "api/settings/capacity",
     "api/share-channels",
     "api/share/export",
     "api/share/import",

@@ -193,6 +193,7 @@ import { courseImportsMigration } from './349-course-imports'
 import { plannedBlocksMigration } from './350-planned-blocks'
 import { examPlanAcceptsMigration } from './351-exam-plan-accepts'
 import { savedExamPlansMigration } from './352-saved-exam-plans'
+import { studyCapacityMigration } from './353-study-capacity'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -375,6 +376,7 @@ export const MIGRATIONS: readonly Migration[] = [
   plannedBlocksMigration,
   examPlanAcceptsMigration,
   savedExamPlansMigration,
+  studyCapacityMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
