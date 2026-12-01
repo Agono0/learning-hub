@@ -51,7 +51,7 @@ export function ChordIndicator() {
   return (
     <div
       role="status"
-      className="fixed bottom-4 left-1/2 z-[70] -translate-x-1/2 rounded-full border border-neutral-200 bg-white px-3 py-1 font-mono text-xs shadow-lg dark:border-(--hub-border) dark:bg-(--hub-panel)"
+      className="fixed inset-x-0 bottom-4 z-[70] mx-auto w-fit rounded-full border border-neutral-200 bg-white px-3 py-1 font-mono text-xs shadow-lg dark:border-(--hub-border) dark:bg-(--hub-panel)"
     >
       {steps.join(' ')} …
     </div>

@@ -165,7 +165,7 @@ export function PathFinderView({
           <p role="status" className="text-sm">
             {t('graph.path.steps', { count: result.length })}
           </p>
-          <ol className="list-decimal space-y-1 pl-5 text-sm">
+          <ol className="list-decimal space-y-1 ps-5 text-sm">
             {result.steps.map((step, index) => (
               <li key={`${step.from}-${step.to}-${index}`} data-testid="path-finder-step">
                 <span>
