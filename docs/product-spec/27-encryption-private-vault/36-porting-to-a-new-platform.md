@@ -27,7 +27,7 @@ A new platform is a new set of things the operating system may do to the vault. 
   - [ ] The five-row test exists.
 - **Test plan:** a platform review checklist, a table consistency test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no platform table exists.
+- **Baseline:** `[ ]` no platform table exists: `packages/core/src/vault/clients.ts` is absent and nothing states what a platform must provide.
 - **Arabic and RTL:** Platform names stay Latin in the table; the notes are Arabic.
 
 ### ENC-351 Where the key lives on a new platform
@@ -55,7 +55,7 @@ A new platform is a new set of things the operating system may do to the vault. 
   - [ ] The no-third-location test exists.
 - **Test plan:** code path review, a filesystem check on the new platform.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: `apps/native/src-tauri/` exists as a Tauri shell (`Cargo.toml`, `capabilities/`, `src/`) and nothing in it, or in `apps/native/src`, mentions a vault or key storage for one.
 - **Arabic and RTL:** The sentence names the platform store as written and stays Arabic around it.
 
 ### ENC-352 Screenshots, recording and app switchers
@@ -83,7 +83,7 @@ A new platform is a new set of things the operating system may do to the vault. 
   - [ ] The table test exists.
 - **Test plan:** manual capture attempts on the new platform, a table review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: nothing in `apps/native/src-tauri/` configures screen capture, recording or app switcher behaviour for a vault.
 - **Arabic and RTL:** The warning is one Arabic sentence naming the platform limitation.
 
 ### ENC-353 Background, sleep and process death
@@ -111,7 +111,7 @@ A new platform is a new set of things the operating system may do to the vault. 
   - [ ] The kill test exists.
 - **Test plan:** kill tests on the new platform, a manual background test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no handling of background, sleep or process death for a vault key.
 - **Arabic and RTL:** The lock screen reason is Arabic, per ENC-301.
 
 ### ENC-354 Typing, paste and the clipboard
@@ -139,7 +139,7 @@ A new platform is a new set of things the operating system may do to the vault. 
   - [ ] The no-read test exists.
 - **Test plan:** manual input tests on the platform, a code check for clipboard reads.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists on the platform side: `packages/core/src/private-vault/clipboard.ts` holds the clipboard rules, and no platform binding applies them.
 - **Arabic and RTL:** The copy notice is Arabic and the pasted text keeps its own direction.
 
 ### ENC-355 Signing off a new platform
@@ -167,7 +167,7 @@ A new platform is a new set of things the operating system may do to the vault. 
   - [ ] The missing-note test exists.
 - **Test plan:** the release check itself, a review of one past signoff.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no sign-off record for a platform.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ENC-356 What a platform may not claim
@@ -195,7 +195,7 @@ A new platform is a new set of things the operating system may do to the vault. 
   - [ ] The catalog test exists.
 - **Test plan:** a catalog grep in CI, a copy review per release.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no statement of what a platform may not claim.
 - **Arabic and RTL:** The forbidden phrases list includes Arabic equivalents.
 
 ### ENC-357 Testing on the new platform
@@ -223,7 +223,7 @@ A new platform is a new set of things the operating system may do to the vault. 
   - [ ] The inclusion test exists.
 - **Test plan:** the platform test suite, a review of one signoff note.
 - **Sources:** our design.
-- **Baseline:** `[~]` a crypto test area exists in `packages/core/tests/`; no platform suite exists (verified).
+- **Baseline:** `[~]` a vault test area exists in `packages/core/tests/` (20 `vault-*.test.ts` files) and no platform suite exists.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ENC-358 Rolling out to a new platform
@@ -251,7 +251,7 @@ A new platform is a new set of things the operating system may do to the vault. 
   - [ ] The gate test exists.
 - **Test plan:** the release check, a manual run on a partial client.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no rollout plan for a new platform.
 - **Arabic and RTL:** The partial notice is Arabic and lists the unavailable actions as words.
 
 ### ENC-359 What a platform claim cannot promise
@@ -279,5 +279,5 @@ A new platform is a new set of things the operating system may do to the vault. 
   - [ ] The limits test exists.
 - **Test plan:** unit test on the constant, a read-through with a reviewer.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no platform claim is made, so none is qualified.
 - **Arabic and RTL:** The five limits are Arabic sentences, each naming one case.
