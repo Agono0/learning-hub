@@ -68,6 +68,24 @@ export const en: Record<string, string> = {
     'A question points at a passage that is not here.',
   'exam.corpus.health.explanation_missing': 'No explanation after grading.',
   'exam.corpus.health.option_feedback_missing': 'An option has no feedback.',
+  'exam.corpus.health.clean': 'Nothing to flag.',
+  'exam.blueprint.validation.title': 'Blueprint check',
+  'exam.blueprint.validation.errors': 'Fix these to publish',
+  'exam.blueprint.validation.warnings': 'Worth a look, never blocking',
+  'exam.blueprint.validation.canPublish': 'This structure can be published.',
+  'exam.blueprint.validation.blocked': 'This structure cannot be published yet.',
+  'exam.blueprint.section_questions_short':
+    'This section asks for {needed} questions and the corpus has {available}.',
+  'exam.blueprint.section_share_outlier':
+    'This section asks for {count} questions against a median of {median}.',
+  'exam.blueprint.section_minutes_not_total':
+    'The section clocks add up to {sum} minutes, not the {total} the paper runs for.',
+  'exam.blueprint.timing_total_invalid': 'The paper needs a total time between 5 and 600 minutes.',
+  'exam.blueprint.section_count_invalid': 'A section needs at least one question.',
+  'exam.blueprint.section_mix_empty': 'This section allows no question type.',
+  'exam.blueprint.weights_not_normalized': 'Section weights add up to {total}, not 1.',
+  'exam.blueprint.weight_section_unknown': 'A weight names a section that is not in the paper.',
+  'exam.blueprint.pass_fraction_invalid': 'The pass mark has to be above 0 and at most 1.',
 }
 
 export const ar: Record<string, string> = {
@@ -131,4 +149,20 @@ export const ar: Record<string, string> = {
   'exam.corpus.health.passage_reference_unknown': 'سؤال يشير إلى نص غير موجود هنا.',
   'exam.corpus.health.explanation_missing': 'لا يوجد شرح بعد التصحيح.',
   'exam.corpus.health.option_feedback_missing': 'خيار بلا تعليق.',
+  'exam.corpus.health.clean': 'لا شيء يستحق التنبيه.',
+  'exam.blueprint.validation.title': 'فحص المخطط',
+  'exam.blueprint.validation.errors': 'أصلح هذه للنشر',
+  'exam.blueprint.validation.warnings': 'يستحق النظر، ولا يمنع',
+  'exam.blueprint.validation.canPublish': 'يمكن نشر هذا الهيكل.',
+  'exam.blueprint.validation.blocked': 'لا يمكن نشر هذا الهيكل بعد.',
+  'exam.blueprint.section_questions_short': 'يطلب هذا القسم {needed} سؤالًا والمتاح {available}.',
+  'exam.blueprint.section_share_outlier': 'يطلب هذا القسم {count} سؤالًا مقابل وسيط {median}.',
+  'exam.blueprint.section_minutes_not_total':
+    'مجموع زمن الأقسام {sum} دقيقة، وليس {total} دقيقة زمن الورقة.',
+  'exam.blueprint.timing_total_invalid': 'تحتاج الورقة زمنًا كليًا بين 5 و600 دقيقة.',
+  'exam.blueprint.section_count_invalid': 'يحتاج القسم سؤالًا واحدًا على الأقل.',
+  'exam.blueprint.section_mix_empty': 'هذا القسم لا يسمح بأي نوع أسئلة.',
+  'exam.blueprint.weights_not_normalized': 'مجموع أوزان الأقسام {total} وليس 1.',
+  'exam.blueprint.weight_section_unknown': 'وزن يشير إلى قسم غير موجود في الورقة.',
+  'exam.blueprint.pass_fraction_invalid': 'درجة النجاح يجب أن تكون أكبر من 0 وحتى 1.',
 }
