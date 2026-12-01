@@ -94,7 +94,9 @@ test.describe.serial('l1c editor surface', () => {
     const grown = patched(page)
     await page.keyboard.press('Tab')
     await grown
-    await expect(page.getByRole('textbox', { name: 'Row 3, column 1' })).toBeFocused()
+    // The caret is in the new row: what is typed next lands there.
+    await page.keyboard.type('Spaced')
+    await expect(page.getByRole('textbox', { name: 'Row 3, column 1' })).toHaveValue('Spaced')
     await expect(page.getByRole('textbox', { name: 'Row 2, column 2' })).toHaveValue('Scheduler')
   })
 
