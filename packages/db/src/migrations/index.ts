@@ -218,6 +218,10 @@ import { journalReflectionsMigration } from './259-journal-reflections'
 import { journalAiConsentMigration } from './260-journal-ai-consent'
 import { quoteSourceRotationMigration } from './261-quote-source-rotation'
 import { analogyApprenticeshipProgressMigration } from './265-analogy-apprenticeship-progress'
+import { widgetPresetsMigration } from './295-widget-presets'
+import { libraryReportsMigration } from './296-library-reports'
+import { libraryActionsMigration } from './297-library-actions'
+import { templatePacksMigration } from './298-template-packs'
 import { tutorPracticeSessionsMigration } from './333-tutor-practice-sessions'
 import { quoteOfDayMigration } from './363-quote-of-day'
 
@@ -414,6 +418,10 @@ export const MIGRATIONS: readonly Migration[] = [
   pageTemplateApplicationsMigration,
   mentionIgnoresMigration,
   linkStatsCacheMigration,
+  widgetPresetsMigration,
+  libraryReportsMigration,
+  libraryActionsMigration,
+  templatePacksMigration,
   focusBlocklistMigration,
   focusBlocklistHitsMigration,
   sceneOrderMigration,

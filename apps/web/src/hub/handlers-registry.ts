@@ -218,6 +218,10 @@ import * as captureRulesPreviewRoute from '../server/handlers/capture/rules/prev
 import * as captureRulesUndoRoute from '../server/handlers/capture/rules/undo/route'
 import * as applyTemplateRoute from '../server/handlers/pages/[id]/apply-template/route'
 import * as savedSearchesRoute from '../server/handlers/saved-searches/route'
+import * as widgetPresetsRoute from '../server/handlers/widget-presets/route'
+import * as marketplaceReportsRoute from '../server/handlers/marketplace/reports/route'
+import * as marketplaceModerateRoute from '../server/handlers/marketplace/moderate/route'
+import * as widgetPresetsArchiveRoute from '../server/handlers/widget-presets/archive/route'
 import * as savedSearchesNameRoute from '../server/handlers/saved-searches/[name]/route'
 import * as hudQuickReview from '../server/handlers/hud/quick-review/route'
 import * as ideasBrainwrite from '../server/handlers/ideas/brainwrite/route'
@@ -774,6 +778,10 @@ add('capture/rules/undo', captureRulesUndoRoute)
 // L6: saved searches, sync-backed (spec 17.22, QRY-001; migration 229).
 add('pages/[id]/apply-template', applyTemplateRoute)
 add('saved-searches', savedSearchesRoute)
+add('widget-presets', widgetPresetsRoute)
+add('marketplace/reports', marketplaceReportsRoute)
+add('marketplace/moderate', marketplaceModerateRoute)
+add('widget-presets/archive', widgetPresetsArchiveRoute)
 add('saved-searches/[name]', savedSearchesNameRoute)
 add('hud/quick-review', hudQuickReview)
 add('ideas', ideas)
