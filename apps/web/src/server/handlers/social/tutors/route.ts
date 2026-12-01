@@ -10,7 +10,9 @@ import {
   getTutorProfile,
   recordTutorDecline,
   removeTutorWindow,
+  resumeTutoring,
   saveTutorProfile,
+  stopTutoring,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, callerAlias } from '@/server/social/identity'
@@ -42,6 +44,8 @@ const bodySchema = z.discriminatedUnion('action', [
     topic: z.string().trim().max(200).optional(),
   }),
   z.object({ action: z.literal('decline'), alias, learner: alias }),
+  z.object({ action: z.literal('stop'), alias }),
+  z.object({ action: z.literal('resume'), alias }),
 ])
 
 function newId(): string {
@@ -96,6 +100,22 @@ export const POST = withRoute(async (req: Request) => {
   if (body.action === 'window-remove') {
     const gone = removeTutorWindow(body.windowId, body.alias)
     if (!gone) return fail({ code: 'not_found' }, 404)
+    return Response.json({ ok: true, profile: getTutorProfile(body.alias) })
+  }
+
+  if (body.action === 'stop') {
+    const res = stopTutoring({ tutor: body.alias, now })
+    if (!res.ok) return fail(res.error, 409)
+    return Response.json({
+      ok: true,
+      declinedCount: res.declinedCount,
+      profile: getTutorProfile(body.alias),
+    })
+  }
+
+  if (body.action === 'resume') {
+    const res = resumeTutoring({ tutor: body.alias, now })
+    if (!res.ok) return fail(res.error, res.error.code === 'no_windows' ? 409 : 400)
     return Response.json({ ok: true, profile: getTutorProfile(body.alias) })
   }
 
