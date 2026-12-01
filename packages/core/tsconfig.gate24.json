@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [],
+  "files": [
+    "src/exam-a11y/announce.ts",
+    "src/exam-a11y/cognitive.ts",
+    "src/exam-a11y/hearing.ts",
+    "src/exam-a11y/index.ts",
+    "src/exam-a11y/keyboard.ts",
+    "src/exam-a11y/motor.ts",
+    "src/exam-a11y/reading-aids.ts",
+    "src/exam-a11y/statement.ts",
+    "src/i18n/catalogs/lanes/a16-exam-a11y.ts",
+    "src/i18n/catalogs/lanes/index.ts",
+    "tests/exam-a11y.test.ts"
+  ]
+}
