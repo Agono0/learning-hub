@@ -179,8 +179,10 @@ export function LayoutSwitcher({
               activeId === null ? 'font-medium text-neutral-900 dark:text-neutral-100' : 'text-secondary',
             )}
           >
-            <Check className={cx('h-4 w-4 shrink-0', activeId !== null && 'opacity-0')} aria-hidden />
-            <span className="min-w-0 flex-1 truncate">{t('designer.layout.shipped')}</span>
+            <span className="min-w-0 flex-1 truncate">
+              {t('designer.layout.shipped')}
+              {activeId === null ? <Check className="ms-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden /> : null}
+            </span>
           </button>
         </li>
         {layouts.map((layout) => (
@@ -197,8 +199,10 @@ export function LayoutSwitcher({
                 layout.id === activeId ? 'font-medium text-neutral-900 dark:text-neutral-100' : 'text-secondary',
               )}
             >
-              <Check className={cx('h-4 w-4 shrink-0', layout.id !== activeId && 'opacity-0')} aria-hidden />
-              <span className="min-w-0 flex-1 truncate">{layout.name.trim() || t('designer.layout.untitled')}</span>
+              <span className="min-w-0 flex-1 truncate">
+                {layout.name.trim() || t('designer.layout.untitled')}
+                {layout.id === activeId ? <Check className="ms-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden /> : null}
+              </span>
               <span className="shrink-0 text-[11px] text-tertiary">
                 {t('designer.layout.switcher.items', { n: layout.items })}
               </span>
