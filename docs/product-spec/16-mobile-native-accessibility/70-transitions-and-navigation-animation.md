@@ -65,7 +65,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Reduced forces none.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the page turn is now owned by `packages/core/src/transitions/page.ts` (verified by running, 3 cases in `packages/core/tests/page.test.ts`): `PAGE_TURN_STYLES` is slide, fade and none with `DEFAULT_PAGE_TURN` a fade, `pageTurnStyle` uses the reader's choice and forces `none` when motion is reduced, and `pageTurnMs` is zero for an instant turn. Still open: the reader is not built and no screen uses the style.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRN-004 Modal and sheet motion
