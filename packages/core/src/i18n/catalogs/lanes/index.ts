@@ -9,6 +9,7 @@ import * as l2 from './l2-pages-graph'
 import * as l2c from './l2-pages-collab'
 import * as l3 from './l3-designer-settings'
 import * as l3m from './l3-design-marketplace'
+import * as l3l from './l3-page-designer-layout'
 import * as l4 from './l4-sync-collab'
 import * as l5 from './l5-security-vault'
 import * as l6 from './l6-learning-capture'
@@ -26,6 +27,7 @@ export const LANE_FILES = {
   'l2-pages-collab': l2c,
   'l3-designer-settings': l3,
   'l3-design-marketplace': l3m,
+  'l3-page-designer-layout': l3l,
   'l4-sync-collab': l4,
   'l5-security-vault': l5,
   'l6-learning-capture': l6,

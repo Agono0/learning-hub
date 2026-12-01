@@ -104,6 +104,7 @@ export function DatabaseViewSettings({
         <label className="grid gap-1">
           {t('database.views.group')}
           <select
+            aria-label={t('database.views.group')}
             className={control}
             value={config.groupBy ?? ''}
             onChange={(e) => onChange({ ...config, groupBy: e.target.value || null })}

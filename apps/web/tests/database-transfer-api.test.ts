@@ -8,6 +8,8 @@ let H: {
   properties: typeof import('@/server/handlers/databases/[id]/properties/route')
   import: typeof import('@/server/handlers/databases/[id]/import/route')
   export: typeof import('@/server/handlers/databases/[id]/export/route')
+  pages: typeof import('@/server/handlers/pages/route')
+  blocks: typeof import('@/server/handlers/pages/[id]/blocks/route')
   workspaces: typeof import('@/server/handlers/workspaces/route')
 }
 const req = (path: string, method = 'GET', body?: unknown) =>
@@ -23,6 +25,8 @@ beforeAll(async () => {
     properties: await import('@/server/handlers/databases/[id]/properties/route'),
     import: await import('@/server/handlers/databases/[id]/import/route'),
     export: await import('@/server/handlers/databases/[id]/export/route'),
+    pages: await import('@/server/handlers/pages/route'),
+    blocks: await import('@/server/handlers/pages/[id]/blocks/route'),
     workspaces: await import('@/server/handlers/workspaces/route'),
   }
 })
@@ -123,4 +127,50 @@ it('uses the shared transport for import and binary download in browser/native m
     '/api/databases/database/export?workspaceId=workspace&viewId=view&format=csv&locale=ar',
     'database.csv',
   )
+})
+
+it('exports a row body that was edited in the block editor, not its stale copy (S1)', async () => {
+  const { workspace: w } = await (
+    await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Row bodies' }))
+  ).json()
+  const scope = `workspaceId=${w.id}`
+  const { database: d } = await (
+    await H.root.POST(req(`databases?${scope}`, 'POST', { title: 'Rows' }))
+  ).json()
+  const input = {
+    source: 'Title\nRow one',
+    header: true,
+    mapping: [d.properties[0].id],
+    locale: { decimal: '.', dateOrder: 'iso' },
+    onDuplicate: 'skip',
+    createOptions: false,
+  }
+  const preview = await (
+    await H.import.POST(req(`databases/${d.id}/import?${scope}`, 'POST', input), ctx(d.id))
+  ).json()
+  await H.import.POST(
+    req(`databases/${d.id}/import?${scope}`, 'POST', {
+      ...input,
+      fingerprint: preview.plan.fingerprint,
+    }),
+    ctx(d.id),
+  )
+  const { pages } = await (await H.pages.GET(req(`pages?${scope}`))).json()
+  const rowPage = pages.find((p: { title: string }) => p.title === 'Row one')
+  expect(rowPage).toBeTruthy()
+  const patched = await H.blocks.PATCH(
+    req(`pages/${rowPage.id}/blocks?${scope}`, 'PATCH', {
+      ops: [{ kind: 'insert', type: 'paragraph', text: [{ t: 'Written in the editor' }] }],
+    }),
+    ctx(rowPage.id),
+  )
+  expect(patched.status).toBe(200)
+
+  const exported = await H.export.GET(
+    req(`databases/${d.id}/export?${scope}&format=json`),
+    ctx(d.id),
+  )
+  expect(exported.status).toBe(200)
+  const text = await exported.text()
+  expect(text).toContain('Written in the editor')
 })

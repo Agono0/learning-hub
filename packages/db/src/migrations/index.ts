@@ -108,6 +108,7 @@ import { indexVersionMigration } from './163-index-version'
 import { indexQuarantineMigration } from './164-index-quarantine'
 import { studyDaysMigration } from './186-study-days'
 import { designMarketplaceMigration } from './205-design-marketplace'
+import { pageDesignerLayoutMigration } from './207-page-designer-layout'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -244,6 +245,7 @@ export const MIGRATIONS: readonly Migration[] = [
   indexQuarantineMigration,
   studyDaysMigration,
   designMarketplaceMigration,
+  pageDesignerLayoutMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
