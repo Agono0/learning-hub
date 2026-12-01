@@ -11,7 +11,8 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::thread;
 
 use crate::loopback_http::{
-    classify, ct_eq, read_request_head, write_busy, ConnGuard, Route, READ_DEADLINE,
+    build_lock_proof, classify, ct_eq, proof_nonce, read_request_head, write_busy, ConnGuard,
+    ProofLock, Route, READ_DEADLINE,
 };
 // Duration feeds only the Windows watchdog cadence + heartbeat windows.
 #[cfg(windows)]
@@ -150,13 +151,35 @@ Content-Type: application/json\r\n\r\n{\"error\":\"Unauthorized\"}";
         drop(current);
 
         let body = if let Some(p) = payload {
-            serde_json::json!({
+            // LOK-904: sign the lock under the pairing token, the same scheme the web
+            // fallback uses, so the extension can tell this bridge from a process
+            // squatting on the port. No nonce, or a lock the signer refuses, means no
+            // `proof` field — the reply is then exactly what pre-proof extensions read.
+            let proof = proof_nonce(&head).and_then(|nonce| {
+                build_lock_proof(
+                    &p.token,
+                    &nonce,
+                    &ProofLock {
+                        active: true,
+                        ends_at: Some(p.ends_at.clone()),
+                        domains: p.domains.clone(),
+                    },
+                    now_unix_ms(),
+                )
+            });
+            let mut reply = serde_json::json!({
                 "active": true,
                 "endsAt": p.ends_at,
                 "domains": p.domains,
                 "apps": p.apps
-            })
-            .to_string()
+            });
+            if let Some(proof) = proof {
+                reply
+                    .as_object_mut()
+                    .unwrap()
+                    .insert("proof".to_string(), proof);
+            }
+            reply.to_string()
         } else {
             serde_json::json!({
                 "active": false,
@@ -422,6 +445,14 @@ fn now_unix_secs() -> i64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs() as i64)
+        .unwrap_or(0)
+}
+
+/// Milliseconds since the Unix epoch, for proof issue/expiry stamps (LOK-904).
+fn now_unix_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
         .unwrap_or(0)
 }
 
@@ -1141,6 +1172,137 @@ mod loopback_tests {
         let _idle = TcpStream::connect(addr).unwrap();
         let took = h.join().unwrap();
         assert!(took >= Duration::from_secs(4) && took < Duration::from_secs(8), "{took:?}");
+    }
+
+    // ─── Signed lock proof over the wire (LOK-904) ───────────────────────────
+
+    fn state_with_lock(token: &str, ends_at: &str, domains: &[&str]) -> Arc<Mutex<FocusState>> {
+        Arc::new(Mutex::new(FocusState {
+            lock: Some(FocusLockPayload {
+                ends_at: ends_at.into(),
+                apps: vec![],
+                domains: domains.iter().map(|d| d.to_string()).collect(),
+                token: token.into(),
+                strict: true,
+            }),
+            last_heartbeat: None,
+            server_running: false,
+            watchdog_running: false,
+        }))
+    }
+
+    fn body_json(r: &str) -> serde_json::Value {
+        let body = r.split("\r\n\r\n").nth(1).expect("body");
+        serde_json::from_str(body).expect("json body")
+    }
+
+    #[test]
+    fn a_lock_reply_with_a_nonce_carries_a_verifying_proof() {
+        use crate::loopback_http::{b64url, canonical_proof_string, hmac_sha256};
+        let (r, _) = roundtrip(
+            state_with_lock(
+                "pairing-token-123",
+                "2030-01-01T13:00:00Z",
+                &["youtube.com", "a_b.example.org"],
+            ),
+            b"GET /v1/lock?nonce=AAAAAAAAAAAAAAAAAAAAAA HTTP/1.1\r\nAuthorization: Bearer pairing-token-123\r\n\r\n",
+        );
+        assert!(r.starts_with("HTTP/1.1 200"), "{r}");
+        let json = body_json(&r);
+        assert_eq!(json["active"], true);
+        let proof = &json["proof"];
+        assert_eq!(proof["v"], 1);
+        assert_eq!(proof["nonce"], "AAAAAAAAAAAAAAAAAAAAAA");
+        assert_eq!(proof["lock"]["active"], true);
+        assert_eq!(proof["lock"]["endsAt"], "2030-01-01T13:00:00Z");
+        assert!(proof["lock"]["hardCapAt"].is_null());
+        // The verifier requires the signed domain list in canonical (normalized, sorted) form.
+        assert_eq!(
+            proof["lock"]["domains"],
+            serde_json::json!(["a_b.example.org", "youtube.com"])
+        );
+        // The window is the 60 s the TS signer defaults to, stamped from the real clock.
+        let issued = proof["issuedAt"].as_str().unwrap();
+        let expires = proof["expiresAt"].as_str().unwrap();
+        let issued_s = parse_rfc3339_secs(issued).expect("issuedAt parses");
+        let expires_s = parse_rfc3339_secs(expires).expect("expiresAt parses");
+        assert_eq!(expires_s - issued_s, 60);
+        assert!((now_unix_secs() - issued_s).abs() <= 5);
+        // The MAC covers exactly what the extension re-canonicalizes: rebuild the canonical
+        // string from the reply's own fields and check the signature under the pairing token.
+        let canonical = canonical_proof_string(
+            proof["nonce"].as_str().unwrap(),
+            issued,
+            expires,
+            true,
+            Some("2030-01-01T13:00:00Z"),
+            None,
+            &["a_b.example.org".to_string(), "youtube.com".to_string()],
+        );
+        let mac = b64url(&hmac_sha256(b"pairing-token-123", canonical.as_bytes()));
+        assert_eq!(proof["mac"], mac);
+        assert_eq!(proof["mac"].as_str().unwrap().len(), 43);
+    }
+
+    #[test]
+    fn the_signed_domain_list_is_normalized_but_the_unsigned_reply_is_unchanged() {
+        let (r, _) = roundtrip(
+            state_with_lock(
+                "secret",
+                "2030-01-01T13:00:00Z",
+                &["YouTube.com ", "a_b.example.org", "youtube.com"],
+            ),
+            b"GET /v1/lock?nonce=AAAAAAAAAAAAAAAAAAAAAA HTTP/1.1\r\nAuthorization: Bearer secret\r\n\r\n",
+        );
+        assert!(r.starts_with("HTTP/1.1 200"), "{r}");
+        let json = body_json(&r);
+        assert_eq!(
+            json["domains"],
+            serde_json::json!(["YouTube.com ", "a_b.example.org", "youtube.com"]),
+            "the legacy field keeps the stored values"
+        );
+        assert_eq!(
+            json["proof"]["lock"]["domains"],
+            serde_json::json!(["a_b.example.org", "youtube.com"])
+        );
+    }
+
+    #[test]
+    fn without_a_nonce_the_reply_is_exactly_what_pre_proof_extensions_read() {
+        let (r, _) = roundtrip(
+            state(Some("secret")),
+            b"GET /v1/lock HTTP/1.1\r\nAuthorization: Bearer secret\r\n\r\n",
+        );
+        assert!(r.starts_with("HTTP/1.1 200"), "{r}");
+        let json = body_json(&r);
+        assert_eq!(json["active"], true);
+        assert!(json.get("proof").is_none());
+    }
+
+    #[test]
+    fn a_malformed_or_absent_nonce_means_no_proof_not_an_error() {
+        for path in [
+            "/v1/lock?nonce=short",
+            "/v1/lock?nonce=",
+            "/v1/lock?other=1",
+        ] {
+            let req = format!("GET {path} HTTP/1.1\r\nAuthorization: Bearer secret\r\n\r\n");
+            let (r, _) = roundtrip(state(Some("secret")), req.as_bytes());
+            assert!(r.starts_with("HTTP/1.1 200"), "{r}");
+            assert!(body_json(&r).get("proof").is_none(), "{path}");
+        }
+    }
+
+    #[test]
+    fn a_lock_the_signer_cannot_represent_gets_no_proof() {
+        let (r, _) = roundtrip(
+            state_with_lock("secret", "not a time", &["youtube.com"]),
+            b"GET /v1/lock?nonce=AAAAAAAAAAAAAAAAAAAAAA HTTP/1.1\r\nAuthorization: Bearer secret\r\n\r\n",
+        );
+        assert!(r.starts_with("HTTP/1.1 200"), "{r}");
+        let json = body_json(&r);
+        assert_eq!(json["active"], true, "the unsigned reply is unchanged");
+        assert!(json.get("proof").is_none());
     }
 }
 

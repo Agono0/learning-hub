@@ -11,9 +11,15 @@
  * treated exactly like a failed fetch, so the cached-lock decision runs.
  */
 import { MAX_LOCK_HORIZON_MS, isValidNonce, verifyLockProof } from '@learning-hub/core/focus-lock'
-import { type ExtensionState, type StoredLock } from './state'
+import { DEFAULT_APP_ORIGIN, appOriginOf, type ExtensionState, type StoredLock } from './state'
 
-export const FALLBACK_URL = 'http://localhost:3000/api/focus/max'
+/** The fallback endpoint at the default app origin. */
+export const FALLBACK_URL = `${DEFAULT_APP_ORIGIN}/api/focus/max`
+
+/** The fallback endpoint at the app origin the user configured (or the default). */
+export function fallbackUrl(state: ExtensionState): string {
+  return `${appOriginOf(state)}/api/focus/max`
+}
 export const MAX_RESPONSE_BYTES = 64 * 1024
 export const FETCH_TIMEOUT_MS = 5_000
 
@@ -28,6 +34,9 @@ export interface SyncDeps {
   /** The extension's own id, sent with the loopback heartbeat as before. */
   extensionId: string
 }
+
+/** What the network-facing helpers need; a superset (SyncDeps) satisfies it. */
+export type NetDeps = Pick<SyncDeps, 'fetchImpl' | 'now' | 'randomBytes' | 'extensionId'>
 
 function b64url(bytes: Uint8Array): string {
   let s = ''
@@ -84,7 +93,7 @@ export async function readBoundedJson(
 
 /** Fetch and bounded-parse under one timeout that covers headers and body. */
 async function fetchJson(
-  deps: SyncDeps,
+  deps: NetDeps,
   url: string,
   init: RequestInit,
 ): Promise<{ ok: boolean; json: unknown } | null> {
@@ -102,7 +111,7 @@ async function fetchJson(
 }
 
 /** Native loopback bridge (authenticated by the pairing token). Null on any failure. */
-async function fromLoopback(deps: SyncDeps, state: ExtensionState): Promise<StoredLock | null> {
+async function fromLoopback(deps: NetDeps, state: ExtensionState): Promise<StoredLock | null> {
   if (!state.pairingToken) return null
   const base = `http://127.0.0.1:${state.loopbackPort}`
   const r = await fetchJson(deps, `${base}/v1/lock`, {
@@ -138,14 +147,14 @@ async function fromLoopback(deps: SyncDeps, state: ExtensionState): Promise<Stor
 
 /** Web fallback. Accepted only when a fresh-nonce HMAC proof verifies; otherwise null. */
 export async function fromVerifiedFallback(
-  deps: SyncDeps,
+  deps: NetDeps,
   state: ExtensionState,
 ): Promise<StoredLock | null> {
   // No pairing token stored: nothing to verify against, so the fallback is unavailable.
   if (!state.pairingToken) return null
   const nonce = b64url(deps.randomBytes(16))
   if (!isValidNonce(nonce)) return null
-  const r = await fetchJson(deps, `${FALLBACK_URL}?nonce=${nonce}`, {
+  const r = await fetchJson(deps, `${fallbackUrl(state)}?nonce=${nonce}`, {
     headers: { Accept: 'application/json' },
   })
   const json = r?.ok ? (r.json as Record<string, unknown> | null) : null
@@ -215,4 +224,19 @@ export async function runSync(
   }
   await deps.clearRules()
   return 'none'
+}
+
+/**
+ * A real connection test for the popup: does the native bridge answer with this token, or does
+ * the web app answer with a proof that verifies? Null means neither did. This reads the lock
+ * but never applies or stores it.
+ */
+export async function checkConnection(
+  deps: NetDeps,
+  state: ExtensionState,
+): Promise<'loopback' | 'fallback-verified' | null> {
+  if (!state.pairingToken) return null
+  if (await fromLoopback(deps, state)) return 'loopback'
+  if (await fromVerifiedFallback(deps, state)) return 'fallback-verified'
+  return null
 }

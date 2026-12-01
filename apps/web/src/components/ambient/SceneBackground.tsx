@@ -16,8 +16,9 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createRandom, type SceneBackground } from '@learning-hub/core'
+import { createRandom, createTranslator, type SceneBackground } from '@learning-hub/core'
 import { useEmbedAllowed } from '@/lib/embed-policy'
+import { useStoredSetting } from '@/lib/settings-store'
 
 /** Crossfade duration, matching the mixer crossfade (AMB-001 acceptance). */
 export const SCENE_CROSSFADE_MS = 600
@@ -105,6 +106,8 @@ function BackgroundLayer({
 }) {
   // A blocked media category stops the frame itself, not only a button (PRM-057 rule 3).
   const embedAllowed = useEmbedAllowed()
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
   switch (background.kind) {
     case 'color':
       return <div className="absolute inset-0" style={{ backgroundColor: background.value }} />
@@ -184,7 +187,7 @@ function BackgroundLayer({
         <iframe
           className="absolute inset-0 h-full w-full"
           src={`https://www.youtube-nocookie.com/embed/${background.videoId}?autoplay=1&mute=1&loop=1&controls=0&playlist=${background.videoId}`}
-          title="Embedded video background"
+          title={t('ambient.background.videoTitle')}
           allow="autoplay; encrypted-media"
           sandbox="allow-scripts allow-same-origin allow-presentation"
         />

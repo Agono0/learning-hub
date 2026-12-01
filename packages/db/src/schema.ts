@@ -13,6 +13,7 @@ import {
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
+import { sql } from 'drizzle-orm'
 import type {
   Scene,
   AIProvider,
@@ -5304,53 +5305,33 @@ export const studyDays = table(
 export type StudyDayRow = typeof studyDays.$inferSelect
 
 /**
- * Saved graph filters (spec 05.22 KNW-360 data). Scope is personal or workspace; the filter model
- * itself lives in `@learning-hub/core/knowledge-graph/filter`. Added by lane 7, migration 193.
+ * Page designer layouts (migration 207, lane L11b, spec 06.01 DSG-001.4 and DSG-007). One row per saved
+ * `LayoutDoc` (a dashboard or a page layout). The document is validated by core before it is written. Syncs by
+ * `layout_id`; removal archives (sync has no tombstones). The layout a device shows is a per-device setting.
  */
-export const graphFilters = table('graph_filters', {
-  id: text('id').primaryKey(),
-  ownerId: text('owner_id').notNull(),
-  name: text('name').notNull(),
-  filterJson: text('filter_json', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
-  scope: text('scope').$type<'personal' | 'workspace'>().notNull().default('personal'),
-  createdAt: integer('created_at').notNull(),
-  updatedAt: integer('updated_at').notNull(),
-})
-export type GraphFilterRow = typeof graphFilters.$inferSelect
-
-/**
- * Saved graph views (spec 05.22 KNW-363/364 data): filter, groups, depth, direction, display
- * options and the layout seed - never node positions. One preset can be the default for the graph
- * view and one for the local graph, per owner and workspace. Added by lane 7, migration 193.
- */
-export const graphPresets = table(
-  'graph_presets',
+export const designerLayouts = table(
+  'designer_layouts',
   {
-    id: text('id').primaryKey(),
-    workspaceId: text('workspace_id')
-      .notNull()
-      .references(() => pageWorkspaces.id),
-    ownerId: text('owner_id').notNull(),
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    layoutId: text('layout_id').notNull(),
     name: text('name').notNull(),
-    filterJson: text('filter_json', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
-    groupsJson: text('groups_json', { mode: 'json' }).$type<unknown[]>().notNull(),
-    depth: integer('depth').notNull().default(2),
-    direction: text('direction').$type<'in' | 'out' | 'both'>().notNull().default('both'),
-    displayJson: text('display_json', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
-    layoutSeed: text('layout_seed'),
-    scope: text('scope').$type<'personal' | 'workspace'>().notNull().default('personal'),
-    isDefaultGraph: integer('is_default_graph', { mode: 'boolean' }).notNull().default(false),
-    isDefaultLocal: integer('is_default_local', { mode: 'boolean' }).notNull().default(false),
-    createdAt: integer('created_at').notNull(),
-    updatedAt: integer('updated_at').notNull(),
+    surface: text('surface').$type<'dashboard' | 'page'>().notNull(),
+    doc: text('doc', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    /** Display order in the switcher. */
+    position: integer('position').notNull().default(0),
+    archivedAt: text('archived_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
   },
   (t) => [
-    // KNW-363 rule 2: names are unique per person.
-    uniqueIndex('graph_presets_owner_name_uq').on(t.ownerId, t.name),
-    index('graph_presets_workspace_idx').on(t.workspaceId, t.ownerId),
+    uniqueIndex('designer_layouts_layout_id_uq').on(t.layoutId),
+    index('designer_layouts_surface_idx').on(t.surface, t.position),
   ],
 )
-export type GraphPresetRow = typeof graphPresets.$inferSelect
 
 // ─── Exam system profiles (spec 24/01 ARE-001) ─────────────────────────────
 
@@ -5511,3 +5492,86 @@ export const academicCalendarVersions = table(
     uniqueIndex('academic_calendar_versions_calendar_version_uq').on(t.calendarId, t.version),
   ],
 )
+
+// ─── Capture: saved searches (L6, spec 17.22 QRY-001, migration 229) ────────
+
+/**
+ * One saved search per case-insensitive name (rule 2 caps names at 60 characters, enforced by the
+ * core rules before a row is written). A row stores the typed query string and nothing else, never
+ * results (rule 1), so deleting a row deletes no captures (rule 5). `nameKey` is the lowercased
+ * name: it backs the unique index and the sync natural key `name:<lowercase>` so the same saved
+ * search merges across devices (rule 6). `updatedAt` is the last-write-wins clock.
+ */
+export const savedSearches = table(
+  'saved_searches',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    name: text('name').notNull(),
+    /** Lowercased name: the uniqueness and sync-merge key. */
+    nameKey: text('name_key').notNull(),
+    query: text('query').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    /** Tombstone: set when the search is deleted, so sync carries the deletion across devices. */
+    deletedAt: text('deleted_at'),
+  },
+  // Partial: only live rows hold the name, so a tombstoned search's name can be saved again.
+  (t) => [
+    uniqueIndex('saved_searches_name_key_uq')
+      .on(t.nameKey)
+      .where(sql`"deleted_at" IS NULL`),
+  ],
+)
+export type SavedSearchRow = typeof savedSearches.$inferSelect
+/**
+ * Saved graph filters (spec 05.22 KNW-360 data). Scope is personal or workspace; the filter model
+ * itself lives in `@learning-hub/core/knowledge-graph/filter`. Added by lane 7, migration 193.
+ */
+export const graphFilters = table('graph_filters', {
+  id: text('id').primaryKey(),
+  ownerId: text('owner_id').notNull(),
+  name: text('name').notNull(),
+  filterJson: text('filter_json', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+  scope: text('scope').$type<'personal' | 'workspace'>().notNull().default('personal'),
+  createdAt: integer('created_at').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type GraphFilterRow = typeof graphFilters.$inferSelect
+
+/**
+ * Saved graph views (spec 05.22 KNW-363/364 data): filter, groups, depth, direction, display
+ * options and the layout seed - never node positions. One preset can be the default for the graph
+ * view and one for the local graph, per owner and workspace. Added by lane 7, migration 193.
+ */
+export const graphPresets = table(
+  'graph_presets',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => pageWorkspaces.id),
+    ownerId: text('owner_id').notNull(),
+    name: text('name').notNull(),
+    filterJson: text('filter_json', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    groupsJson: text('groups_json', { mode: 'json' }).$type<unknown[]>().notNull(),
+    depth: integer('depth').notNull().default(2),
+    direction: text('direction').$type<'in' | 'out' | 'both'>().notNull().default('both'),
+    displayJson: text('display_json', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    layoutSeed: text('layout_seed'),
+    scope: text('scope').$type<'personal' | 'workspace'>().notNull().default('personal'),
+    isDefaultGraph: integer('is_default_graph', { mode: 'boolean' }).notNull().default(false),
+    isDefaultLocal: integer('is_default_local', { mode: 'boolean' }).notNull().default(false),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    // KNW-363 rule 2: names are unique per person.
+    uniqueIndex('graph_presets_owner_name_uq').on(t.ownerId, t.name),
+    index('graph_presets_workspace_idx').on(t.workspaceId, t.ownerId),
+  ],
+)
+export type GraphPresetRow = typeof graphPresets.$inferSelect

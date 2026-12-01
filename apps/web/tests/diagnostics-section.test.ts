@@ -24,7 +24,7 @@ describe('DiagnosticsSection', () => {
     log.warn('sync.stalled', 'log.sync_stalled')
     log.error('db.locked', 'log.db_locked')
     const out = html(log)
-    expect(out).toContain('Recent log (2)')
+    expect(out).toContain('Recent log (2 entries)')
     expect(out.indexOf('db.locked')).toBeLessThan(out.indexOf('sync.stalled'))
     expect(out).toContain('Clear the log')
     expect(out).not.toContain('No problems recorded')

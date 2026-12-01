@@ -72,7 +72,8 @@ test('list drafts groups unique selection editing persistence and narrow RTL', a
   await first
     .getByLabel('Title for مشروع طويل / Shared row', { exact: true })
     .fill('Edited list row')
-  await first.getByRole('button', { name: 'Save cell', exact: true }).click()
+  // The row panel's fields are form fields, so Enter commits the value (DBS-220 rule 2).
+  await first.getByLabel('Title for مشروع طويل / Shared row', { exact: true }).press('Enter')
   await expect(list.getByRole('link', { name: 'Edited list row', exact: true })).toHaveCount(2)
   await first.getByText('Edit row', { exact: true }).click()
   for (const width of [1280, 390])
