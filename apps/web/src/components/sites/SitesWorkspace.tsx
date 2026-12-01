@@ -90,7 +90,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
           />
           <TextField
             label={t('l7.sites.root.label')}
-            description={t('l7.sites.root.hint')}
+            hint={t('l7.sites.root.hint')}
             value={rootPageId}
             onChange={(e) => setRootPageId(e.target.value)}
           />
