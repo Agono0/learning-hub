@@ -140,11 +140,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, _tab) => {
   if (!changeInfo.url) return
   const url = changeInfo.url.toLowerCase()
 
-  if (
-    url.startsWith('chrome://extensions') ||
-    url.startsWith('edge://extensions') ||
-    url.includes('chrome://settings')
-  ) {
+  if (/^(chrome|edge|brave):\/\/(extensions|settings)/.test(url)) {
     const state = await getState()
     const now = Date.now()
     const isLocked =
@@ -153,7 +149,9 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, _tab) => {
       new Date(state.lastKnownLock.endsAt).getTime() > now
 
     if (isLocked) {
-      chrome.tabs.update(tabId, { url: chrome.runtime.getURL('blocked.html?reason=settings') })
+      void chrome.tabs
+        .update(tabId, { url: chrome.runtime.getURL('blocked.html?reason=settings') })
+        .catch(() => {})
     }
   }
 })
