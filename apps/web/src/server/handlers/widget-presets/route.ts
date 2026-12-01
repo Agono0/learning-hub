@@ -18,6 +18,7 @@ import {
   savePreset,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { safeMessage } from '@/server/handlers/errors'
 import { requirePrincipal } from '@/lib/auth'
 
 const postSchema = z.object({
@@ -41,12 +42,12 @@ export const POST = withRoute(async (req: Request) => {
   } catch (error) {
     if (error instanceof PresetValidationError) {
       return Response.json(
-        { error: error.message, code: 'invalid', path: error.path },
+        { error: safeMessage(error), code: 'invalid', path: error.path },
         { status: 400 },
       )
     }
     if (error instanceof PresetConflictError) {
-      return Response.json({ error: error.message, code: 'limit' }, { status: error.status })
+      return Response.json({ error: safeMessage(error), code: 'limit' }, { status: error.status })
     }
     throw error
   }

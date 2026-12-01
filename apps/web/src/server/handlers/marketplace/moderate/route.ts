@@ -13,6 +13,7 @@ import { z } from 'zod'
 import { takedownProblem, type TakedownReason } from '@learning-hub/core/online/moderation'
 import { recordAction, ReportConflictError } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { safeMessage } from '@/server/handlers/errors'
 import { requirePrincipal } from '@/lib/auth'
 
 const ACTIONS = ['hide', 'restore', 'remove', 'takedown'] as const
@@ -57,7 +58,7 @@ export const POST = withRoute(async (req: Request) => {
   } catch (error) {
     if (error instanceof ReportConflictError) {
       return Response.json(
-        { error: error.message, code: 'invalid', path: 'action' },
+        { error: safeMessage(error), code: 'invalid', path: 'action' },
         { status: 400 },
       )
     }

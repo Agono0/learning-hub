@@ -18,6 +18,7 @@ import {
 } from '@learning-hub/core/online/reports'
 import { addReport, listReports, ReportConflictError } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { safeMessage } from '@/server/handlers/errors'
 import { requirePrincipal } from '@/lib/auth'
 
 const postSchema = z.object({
@@ -78,7 +79,7 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({ ok: true, report: row })
   } catch (error) {
     if (error instanceof ReportConflictError) {
-      return Response.json({ error: error.message, code: 'duplicate' }, { status: 409 })
+      return Response.json({ error: safeMessage(error), code: 'duplicate' }, { status: 409 })
     }
     throw error
   }
