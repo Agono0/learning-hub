@@ -48,6 +48,8 @@ export function resolveWorkspace(
 
 /** Routes that answer without a principal, each with the reason it is public. */
 export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
+  'api/calendar.ics/[token]':
+    'a calendar app subscribes by address; it cannot send a session cookie, so the address is the credential',
   'api/f/[publicId]': 'a published form, opened by whoever holds the link',
   'api/f/[publicId]/submit': 'a public form submission',
   'api/f/[publicId]/upload': 'a public form upload',

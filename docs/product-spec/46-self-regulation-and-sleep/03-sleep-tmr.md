@@ -133,21 +133,21 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Parent / sub-features:** gaps for 46.03.
 - **What it does:** AS-BUILT: diverges between sibling surfaces. The circadian earcon uses `major_triad, minor_triad, perfect_fifth, octave`, while the plan's candidates use `major_triad, perfect_fifth, octave_bloom, subharmonic`, so one card can have two different sounds depending on the screen. No session row records a night: `circadian_audio_sessions` supports mode `sleep_tmr` but the night player writes only per-card counters. Loudness is a constant, not the profile's level.
 - **Rules and edge cases:**
-  - 1. The plan's `maxAcousticDba` (25 to 42) is not read by the night player, whose gain is fixed at 0.04.
+  - 1. Built: the night player takes its peak gain from the level the plan was made with (`earconGainForAcousticLevel` in `packages/core/src/circadian/index.ts`), 0.02 at 25 dBA to 0.08 at 42 dBA, clamped, with 0.04 when no plan has loaded. The old constant sat at the midpoint of that band.
   - 2. Plan candidates take their type from `deriveHarmonicType(cardId)` in the second vocabulary when none is supplied; it does not call `generateTmrEarcon`, so the two never agree by construction.
   - 3. A night with no flush before a crash has no record at all.
   - 4. `mint_recent` cues come from review time, not from learning quality, so an easy card is queued the same as a weak one.
   - 5. The 32-signature collision (MTC-304) is accepted; a hash of the card id would give more variety.
-- **Data:** proposal: log a `sleep_tmr` row to `circadian_audio_sessions` when night mode ends (table exists).
-- **API and events:** proposal: reuse `POST /api/audio/circadian/commute` shape or add a session action; not built.
+- **Data:** built: ending night mode posts `record_sleep_session` and the route writes one `circadian_audio_sessions` row with `session_mode = 'sleep_tmr'`, the played count and the elapsed seconds, so the night is on record even when no playback flush ran first.
+- **API and events:** built: `POST /api/audio/tmr/cues` gains `record_sleep_session` (`playedCount` 0..1000, `durationSeconds` 0..86400, strict). Both handlers of that route now call `requirePrincipal` first, so a request with no credential is 401 and nothing is minted or written for it.
 - **UI:** no UI change implied.
 - **Repo placement:** `packages/core/src/circadian/index.ts`, `packages/core/src/tmr/sleep-architecture.ts`, `apps/web/app/sleep-tmr/page.tsx`, `packages/db/src/repos/circadian.ts`.
 - **Dependencies:** MTC-303 to MTC-305.
 - **Acceptance:**
-  - [ ] The night player gain is derived from the profile level when a profile exists.
+  - [x] The night player gain is derived from the profile level when a profile exists.
   - [x] One card has one harmonic type across both surfaces (one `HARMONIC_TYPES` list in circadian, used by both).
-  - [ ] Ending night mode writes a session row with the played count.
+  - [x] Ending night mode writes a session row with the played count.
 - **Test plan:** unit test on the enum mapping; component test that ending night mode records a session.
 - **Sources:** `packages/core/src/circadian/index.ts`, `packages/core/src/tmr/sleep-architecture.ts`, `apps/web/app/sleep-tmr/page.tsx`; read. Not verified: that no session row is written by the night player, and that it never reads `maxAcousticDba`; the two vocabularies and the fixed 0.04 gain were checked.
-- **Baseline:** [~] harmonic vocabulary closed in this pass, the other two open. `packages/core/src/circadian/index.ts` now owns one `HARMONIC_TYPES` list (six types, with just-intonation ratios for `octave_bloom` and `subharmonic`) and one `deriveHarmonicType(cardId)`; `packages/core/src/tmr/sleep-architecture.ts` re-exports that function and takes its zod enum and `ScheduledCue.harmonicType` from the same list, so a card has one type on the plan screen and in the night player (test: `gives one card one harmonic type on both surfaces`). Still open: the night player's gain is a fixed 0.04 and does not read the profile's `maxAcousticDba`, and ending night mode still writes no `circadian_audio_sessions` row.
+- **Baseline:** [~] the harmonic vocabulary and these two are closed; rules 2, 4 and 5 remain open. `packages/core/src/circadian/index.ts` now owns one `HARMONIC_TYPES` list (six types, with just-intonation ratios for `octave_bloom` and `subharmonic`) and one `deriveHarmonicType(cardId)`; `packages/core/src/tmr/sleep-architecture.ts` re-exports that function and takes its zod enum and `ScheduledCue.harmonicType` from the same list, so a card has one type on the plan screen and in the night player (test: `gives one card one harmonic type on both surfaces`). Still open: the night player's gain is a fixed 0.04 and does not read the profile's `maxAcousticDba`, and ending night mode still writes no `circadian_audio_sessions` row.
 - **Arabic and RTL:** Both harmonic vocabularies are English id strings; no rendered text is involved.
