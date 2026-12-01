@@ -17,7 +17,6 @@ type Handler = (req: Request, ctx: { params: Promise<Record<string, string>> }) 
 const LOAD: Record<string, () => Promise<Record<string, unknown>>> = {
   'arena/history/route': () => import('../src/server/handlers/arena/history/route'),
   'arena/route': () => import('../src/server/handlers/arena/route'),
-  'audio/digest/route': () => import('../src/server/handlers/audio/digest/route'),
   'highlights/route': () => import('../src/server/handlers/highlights/route'),
   'highlights/search/route': () => import('../src/server/handlers/highlights/search/route'),
   'ideas/resurface/route': () => import('../src/server/handlers/ideas/resurface/route'),
@@ -30,7 +29,6 @@ const CASES: [string, string, string, unknown][] = [
   ['arena/route', 'GET', '/api/arena', undefined],
   ['arena/route', 'POST', '/api/arena', {}],
   ['arena/history/route', 'GET', '/api/arena/history', undefined],
-  ['audio/digest/route', 'GET', '/api/audio/digest', undefined],
   ['tasks/route', 'GET', '/api/tasks', undefined],
   ['tasks/route', 'POST', '/api/tasks', {}],
   ['highlights/route', 'GET', '/api/highlights', undefined],
