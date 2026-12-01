@@ -2,7 +2,13 @@ import { eq, isNull } from 'drizzle-orm'
 import { DEFAULT_REGION, isRegionCode } from '@learning-hub/core/regions/index'
 import { newBlockId } from '@learning-hub/core/blocks/index'
 import { PageError } from '@learning-hub/core/pages/index'
-import { MAX_WORKSPACES } from '@learning-hub/core/workspaces/index'
+import {
+  MAX_WORKSPACES,
+  WORKSPACE_RECOVERY_MS,
+  checkWorkspaceEdit,
+  deleteConfirmed,
+  isRecoverable,
+} from '@learning-hub/core/workspaces/index'
 import { getDb, type LearningHubDB } from '../index'
 import { pageWorkspaces } from '../schema'
 import { withTransaction } from '../transaction'
@@ -47,4 +53,54 @@ export function assertStoredWorkspace(id: string, db: LearningHubDB = getDb()) {
   if (!row || row.deletedAt !== null)
     throw new PageError('workspace_unavailable', 'Workspace is unavailable')
   return row
+}
+
+/** Rename and re-icon a workspace (PGS-007 rule 4). A deleted workspace cannot be edited. */
+export function updatePageWorkspace(
+  id: string,
+  input: { name?: string; icon?: string | null },
+  db: LearningHubDB = getDb(),
+) {
+  const row = assertStoredWorkspace(id, db)
+  const error = checkWorkspaceEdit(input)
+  if (error) throw new PageError(error === 'invalid-name' ? 'invalid_name' : 'invalid_icon', error)
+  const set: { name?: string; icon?: string | null } = {}
+  if (input.name !== undefined) set.name = input.name.trim()
+  if (input.icon !== undefined) set.icon = input.icon
+  if (Object.keys(set).length)
+    db.update(pageWorkspaces).set(set).where(eq(pageWorkspaces.id, id)).run()
+  return { ...row, ...set }
+}
+
+/**
+ * Delete with typed confirmation (PGS-007 rule 5). The row keeps its pages and gets `deletedAt`, so
+ * the workspace can be restored for 30 days. The built-in personal workspace cannot be deleted.
+ */
+export function deletePageWorkspace(
+  id: string,
+  typedName: string,
+  opts: { db?: LearningHubDB; now?: number } = {},
+) {
+  const db = opts.db ?? getDb()
+  const row = assertStoredWorkspace(id, db)
+  if (id === PERSONAL_PAGE_WORKSPACE)
+    throw new PageError('workspace_protected', 'The personal workspace cannot be deleted')
+  if (!deleteConfirmed(row.name, typedName))
+    throw new PageError('confirmation_mismatch', 'Type the workspace name to delete it')
+  const deletedAt = opts.now ?? Date.now()
+  db.update(pageWorkspaces).set({ deletedAt }).where(eq(pageWorkspaces.id, id)).run()
+  return { id, deletedAt, recoverUntil: deletedAt + WORKSPACE_RECOVERY_MS }
+}
+
+/** Bring a deleted workspace back inside its recovery window; the 20 workspace limit still holds. */
+export function restorePageWorkspace(id: string, opts: { db?: LearningHubDB; now?: number } = {}) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? Date.now()
+  const row = db.select().from(pageWorkspaces).where(eq(pageWorkspaces.id, id)).get()
+  if (!row || !isRecoverable(row.deletedAt, now))
+    throw new PageError('workspace_unavailable', 'Workspace is unavailable')
+  if (listPageWorkspaces(db).length >= MAX_WORKSPACES)
+    throw new PageError('workspace_limit', 'At most 20 local workspaces are allowed')
+  db.update(pageWorkspaces).set({ deletedAt: null }).where(eq(pageWorkspaces.id, id)).run()
+  return { ...row, deletedAt: null }
 }
