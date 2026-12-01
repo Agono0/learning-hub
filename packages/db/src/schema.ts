@@ -37,6 +37,13 @@ import type {
 import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
 import type { RememberedColumn } from '@learning-hub/core/databases/import-mapping-memory'
 import type { CanvasDoc } from '@learning-hub/core/vault/canvas-model'
+import type {
+  ExamAnswerRecord,
+  ExamPaper,
+  ExamProfileConfig,
+  PaperScore,
+} from '@learning-hub/core/exam-profiles'
+import type { AcademicPeriodDraft } from '@learning-hub/core/exam-dates'
 
 // ─── Content ────────────────────────────────────────────────────────────────
 
@@ -504,6 +511,21 @@ export const examDates = table('exam_dates', {
   courseId: integer('course_id'),
   title: text('title').notNull(),
   date: text('date').notNull(), // ISO date
+  // spec 24/06 ARE-080: the columns below are additive; pre-24/06 rows read as
+  // an untimed, unzoned, unlinked date.
+  /** Start clock, HH:MM in `zoneId`; null for an all-day date. */
+  time: text('time'),
+  /** IANA zone the date is read in; null follows the reader's zone. */
+  zoneId: text('zone_id'),
+  /** The exam profile this date sits for (ARE-080 rule 2). */
+  profileId: integer('profile_id'),
+  /** Workspace that shared this date; members see it read-only (ARE-080 rule 3). */
+  workspaceId: text('workspace_id'),
+  notes: text('notes').notNull().default(''),
+  /** Relative weight when one plan splits capacity across exams (ARE-082 rule 3). */
+  weight: integer('weight').notNull().default(1),
+  /** Set when the date passed and the row moved to history (ARE-082 rule 4). */
+  archivedAt: text('archived_at'),
   createdAt: text('created_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
@@ -5280,3 +5302,163 @@ export const studyDays = table(
   (t) => [uniqueIndex('study_days_day_uq').on(t.day)],
 )
 export type StudyDayRow = typeof studyDays.$inferSelect
+
+// ─── Exam system profiles (spec 24/01 ARE-001) ─────────────────────────────
+
+/**
+ * One regional exam format as data: sections, timing, mix, scoring and pass
+ * rule in `config`. `version` always matches the newest row in
+ * `exam_profile_versions`, so an attempt can point at the exact paper it was
+ * sat under. Archived, never deleted, while attempts reference it.
+ */
+export const examProfiles = table(
+  'exam_profiles',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    nameEn: text('name_en').notNull(),
+    nameAr: text('name_ar').notNull(),
+    /** Free text on purpose: a new region never needs a code change. */
+    regionTag: text('region_tag').notNull().default('any'),
+    language: text('language').$type<'en' | 'ar'>().notNull().default('ar'),
+    /** Where the numbers came from; presets say they are placeholders. */
+    sourceNote: text('source_note').notNull().default(''),
+    config: text('config', { mode: 'json' }).$type<ExamProfileConfig>().notNull(),
+    version: integer('version').notNull().default(1),
+    origin: text('origin').$type<'user' | 'preset'>().notNull().default('user'),
+    presetId: text('preset_id'),
+    archivedAt: text('archived_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('exam_profiles_archived_idx').on(t.archivedAt)],
+)
+export type ExamProfileRow = typeof examProfiles.$inferSelect
+
+/** Append-only snapshots: one row per saved version of a profile (ARE-006). */
+export const examProfileVersions = table(
+  'exam_profile_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    profileId: integer('profile_id')
+      .notNull()
+      .references(() => examProfiles.id, { onDelete: 'cascade' }),
+    version: integer('version').notNull(),
+    config: text('config', { mode: 'json' }).$type<ExamProfileConfig>().notNull(),
+    /** FNV-1a of the canonical config, to tell a re-save from a real change. */
+    hash: text('hash').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('exam_profile_versions_profile_version_uq').on(t.profileId, t.version)],
+)
+
+/**
+ * One sitting of a profile. The paper, the profile config and the section
+ * order are stored with the attempt, so a resumed run and a later review see
+ * exactly what was asked and how it was scored, whatever the profile says
+ * today.
+ */
+export const examAttempts = table(
+  'exam_attempts',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    profileId: integer('profile_id')
+      .notNull()
+      .references(() => examProfiles.id),
+    /** The profile version this sitting was assembled from. */
+    profileVersion: integer('profile_version').notNull(),
+    configSnapshot: text('config_snapshot', { mode: 'json' }).$type<ExamProfileConfig>().notNull(),
+    paper: text('paper', { mode: 'json' }).$type<ExamPaper>().notNull(),
+    answers: text('answers', { mode: 'json' }).$type<ExamAnswerRecord[]>().notNull().default([]),
+    status: text('status')
+      .$type<'running' | 'submitted' | 'expired'>()
+      .notNull()
+      .default('running'),
+    /** Server-anchored instants (ARE-003 rule 4, ARE-026). */
+    startedAt: text('started_at').notNull(),
+    endsAt: text('ends_at').notNull(),
+    submittedAt: text('submitted_at'),
+    score: text('score', { mode: 'json' }).$type<PaperScore | null>(),
+    passed: integer('passed', { mode: 'boolean' }),
+    bandNameEn: text('band_name_en'),
+    bandNameAr: text('band_name_ar'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    index('exam_attempts_profile_idx').on(t.profileId),
+    index('exam_attempts_status_idx').on(t.status),
+  ],
+)
+export type ExamAttemptRow = typeof examAttempts.$inferSelect
+
+// ─── Regional calendars and exam dates (spec 24/06 ARE-080, ARE-081) ───────
+
+/**
+ * An academic year as data: terms, breaks and exam windows, entered by the
+ * learner or shared by a workspace. The app ships no national calendar data
+ * (ARE-081 rule 2), so every row here came from a person. `version` matches
+ * the newest snapshot in `academic_calendar_versions`, so a plan anchored to
+ * a period survives an edit (ARE-081 rule 4).
+ */
+export const academicCalendars = table('academic_calendars', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  nameEn: text('name_en').notNull(),
+  nameAr: text('name_ar').notNull(),
+  /** Free text chosen by the author, never an enum (ARE-081 rule 1). */
+  regionTag: text('region_tag').notNull().default('any'),
+  sourceNote: text('source_note').notNull().default(''),
+  version: integer('version').notNull().default(1),
+  createdAt: text('created_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+  updatedAt: text('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+})
+
+/** One named period of a calendar, ordered by `position`. */
+export const academicPeriods = table(
+  'academic_periods',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    calendarId: integer('calendar_id')
+      .notNull()
+      .references(() => academicCalendars.id, { onDelete: 'cascade' }),
+    nameEn: text('name_en').notNull(),
+    nameAr: text('name_ar').notNull(),
+    /** ISO day keys, inclusive. */
+    startDate: text('start_date').notNull(),
+    endDate: text('end_date').notNull(),
+    position: integer('position').notNull().default(0),
+  },
+  (t) => [index('academic_periods_calendar_idx').on(t.calendarId)],
+)
+
+/** Append-only snapshots: one row per saved version of a calendar (ARE-081 rule 4). */
+export const academicCalendarVersions = table(
+  'academic_calendar_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    calendarId: integer('calendar_id')
+      .notNull()
+      .references(() => academicCalendars.id, { onDelete: 'cascade' }),
+    version: integer('version').notNull(),
+    periods: text('periods', { mode: 'json' }).$type<AcademicPeriodDraft[]>().notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('academic_calendar_versions_calendar_version_uq').on(t.calendarId, t.version),
+  ],
+)
