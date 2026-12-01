@@ -2,6 +2,8 @@
 
 A device identity is an ECDSA P-256 key pair generated on the device. The private key never leaves it, and the public key is what peers and the server verify. The helpers are in `packages/core/src/identity-crypto.ts` and the storage row is `online_identity` in `packages/db/src/schema.ts`.
 
+**Citation check, 2026-12-02, main d1fefbaea:** 4 ticked entries in this file cite a path that does not resolve. Each is flagged in place under its Baseline line with what was checked and what the code actually does; no claim is corrected or deleted and every acceptance box is untouched.
+
 ### ENC-020 Key pair generation and storage
 
 - **Parent / sub-features:** children ENC-021 (signed requests), ENC-025 (registration), ENC-026 (revocation)
@@ -26,6 +28,7 @@ A device identity is an ECDSA P-256 key pair generated on the device. The privat
 - **Test plan:** unit (sign and verify round trip, wrong key refused), backup test (table excluded), UI (fingerprint), manual script (register on two devices).
 - **Sources:** our design; the interface and helpers are read from `packages/core/src/identity-crypto.ts`.
 - **Baseline:** `[x]` generation, signing, verification and the device-local rule exist.
+- **Citation check (2026-12-02, main d1fefbaea):** `apps/web/app/settings/security/page.tsx` does not resolve and no security page exists. `generateIdentityKeyPair` exists (`packages/core/src/identity-crypto.ts`), so the key pair is built and the screen is not.
 - **Arabic and RTL:** The alias may be Arabic and renders in the page direction; the fingerprint is LTR.
 
 ### ENC-021 What a signed request covers
@@ -52,6 +55,7 @@ A device identity is an ECDSA P-256 key pair generated on the device. The privat
 - **Test plan:** unit (payload construction, cross-route replay), handler (missing header, wrong host), manual script (sign with curl and replay on another path).
 - **Sources:** our design; `requestSigningPayload` in `packages/core/src/identity-crypto.ts`.
 - **Baseline:** `[x]` the payload builder exists.
+- **Citation check (2026-12-02, main d1fefbaea):** `apps/web/src/server/handlers/guard.ts` does not resolve. Signed-request verification is built and lives in `apps/worker/src/signed-request.ts` (lines 13 to 84), using `requestSigningPayload` and `SIGNED_REQUEST_WINDOW_MS`. The path is wrong; the guard exists.
 - **Arabic and RTL:** No interface text; header names are LTR.
 
 ### ENC-022 Signature verification and clock skew
@@ -78,6 +82,7 @@ A device identity is an ECDSA P-256 key pair generated on the device. The privat
 - **Test plan:** unit (window edges, skew, replay), handler (each code), UI (two messages), manual script (set the device clock forward).
 - **Sources:** our design; `SIGNED_REQUEST_WINDOW_MS` is 5 minutes in `packages/core/src/identity-crypto.ts`.
 - **Baseline:** `[x]` the window constant exists; `[ ]` no verifier in a route guard.
+- **Citation check (2026-12-02, main d1fefbaea):** `apps/web/src/server/handlers/guard.ts` does not resolve; `SIGNED_REQUEST_WINDOW_MS` exists (`packages/core/src/identity-crypto.ts`) and is enforced in `apps/worker/src/signed-request.ts:78`.
 - **Arabic and RTL:** Both messages are translated and the clock message names the device clock, not a server.
 
 ### ENC-023 Join assertions for study rooms
@@ -104,6 +109,7 @@ A device identity is an ECDSA P-256 key pair generated on the device. The privat
 - **Test plan:** unit (payload, expiry, reuse), handler (replay an assertion), UI (retry once), manual script (join two rooms with one assertion).
 - **Sources:** our design; `JOIN_ASSERTION_MAX_TTL_MS` and `joinAssertionPayload` exist in `packages/core/src/identity-crypto.ts`.
 - **Baseline:** `[x]` the payload builder and TTL exist; `[~]` the rooms handler under `apps/web/src/server/handlers/online/rooms/` exists but does not verify assertions.
+- **Citation check (2026-12-02, main d1fefbaea):** `apps/web/src/server/handlers/online/rooms/join/route.ts` does not resolve. `joinAssertionPayload` exists (`packages/core/src/identity-crypto.ts`) and is used in `apps/worker/src/study-room.ts:351` and `apps/web/src/server/online-signing.ts:10`.
 - **Arabic and RTL:** Room names may be Arabic; the join screen keeps the room name in its own direction inside the translated sentence.
 
 ### ENC-024 Identity challenge and alias binding

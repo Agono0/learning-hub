@@ -2,6 +2,8 @@
 
 The app lock is the secret that unlocks the private vault and, when the person turns it on, the app itself. The PIN record already exists in `packages/core/src/focus-lock/pin.ts` with `PIN_PBKDF2_ITERATIONS = 600_000`, a `pinSchema` of 4 to 12 digits, a per-record salt and iteration count, and an optional security question with its own salt and hash.
 
+**Citation check, 2026-12-02, main d1fefbaea:** 2 ticked entries in this file cite a path that does not resolve. Each is flagged in place under its Baseline line with what was checked and what the code actually does; no claim is corrected or deleted and every acceptance box is untouched.
+
 ### ENC-040 The PIN record
 
 - **Parent / sub-features:** children ENC-043 (question), ENC-044 (attempts), ENC-048 (change)
@@ -26,6 +28,7 @@ The app lock is the secret that unlocks the private vault and, when the person t
 - **Test plan:** unit (create, verify, corrupt, non-numeric input), UI (keypad and confirmation), manual script (set a 4 digit and a 12 digit PIN).
 - **Sources:** our design; every rule is read from `packages/core/src/focus-lock/pin.ts`.
 - **Baseline:** `[x]` the PIN record, `createPinVault`, `verifyPin` and `verifySecurityAnswer` exist.
+- **Citation check (2026-12-02, main d1fefbaea):** `apps/web/app/settings/security/page.tsx` does not resolve and no security page exists. verifyPin and pinVaultSchema exist (`packages/core/src/focus-lock/pin.ts`) and are wired at `apps/web/src/server/handlers/focus/max/exit/route.ts:99` and `MaxFocusExitGate.tsx:34`.
 - **Arabic and RTL:** The keypad uses locale digits and mirrors its layout, while the stored PIN is always ASCII digits.
 
 ### ENC-041 Auto lock timer
@@ -104,6 +107,7 @@ The app lock is the secret that unlocks the private vault and, when the person t
 - **Test plan:** unit (normalization cases, own salt), UI (reset flow), manual script (answer with different spacing and case).
 - **Sources:** our design; `securityAnswerSchema` and `verifySecurityAnswer` in `packages/core/src/focus-lock/pin.ts`.
 - **Baseline:** `[x]` the question and answer hashing exist; `[ ]` no reset flow.
+- **Citation check (2026-12-02, main d1fefbaea):** `apps/web/src/components/VaultResetPin.tsx` does not resolve. answerHash, answerSalt, securityAnswerSchema and verifySecurityAnswer all exist in `packages/core/src/focus-lock/pin.ts`, so the derivation is built and the screen named here is not.
 - **Arabic and RTL:** An Arabic answer is normalized with the same trim and lowercase pass, which leaves Arabic letters unchanged; the question text may be Arabic and renders in the page direction.
 
 ### ENC-044 Attempt limit and cool-down

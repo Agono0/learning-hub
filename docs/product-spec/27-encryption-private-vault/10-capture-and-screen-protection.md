@@ -2,6 +2,8 @@
 
 An unlocked secret on a screen can be photographed. These entries set what the app blocks, what it hides, and what it admits it cannot stop.
 
+**Citation check, 2026-12-02, main d1fefbaea:** 2 ticked entries in this file cite a path that does not resolve. Each is flagged in place under its Baseline line with what was checked and what the code actually does; no claim is corrected or deleted and every acceptance box is untouched.
+
 ### ENC-090 Screen capture blocking per surface
 
 - **Parent / sub-features:** children ENC-091 (app switcher), ENC-092 (recording), ENC-093 (what is not blocked)
@@ -130,6 +132,7 @@ An unlocked secret on a screen can be photographed. These entries set what the a
 - **Test plan:** unit test on the hash comparison, manual script (copy, wait, paste elsewhere).
 - **Sources:** our design.
 - **Baseline:** AS-BUILT: `packages/core/src/private-vault/clipboard.ts` (`SecretClipboard`, `appendAccessRow`) and the Copy note button in `PrivateVaultStudio.tsx`. The log rows go to a local storage key, not yet to a `vault_access_log` table or a Recent activity list (ENC-038). A mobile surface still has to pass a native `sensitiveMarker: true` env.
+- **Citation check (2026-12-02, main d1fefbaea):** `apps/web/src/app/(app)/vault/` does not resolve. SecretClipboard exists (`packages/core/src/private-vault/clipboard.ts`) and `PrivateVaultStudio.tsx` exists under `apps/web/src/components/`.
 - **Arabic and RTL:** The note is one Arabic sentence; the countdown is not shown as a live timer, so no numeral formatting issue arises.
 
 ### ENC-095 Printing and export of a secret
@@ -208,6 +211,7 @@ An unlocked secret on a screen can be photographed. These entries set what the a
 - **Test plan:** manual script at the smallest text size, visual check of contrast.
 - **Sources:** our design.
 - **Baseline:** AS-BUILT: `packages/core/src/private-vault/watermark.ts` and the settings section in `PrivateVaultStudio.tsx`. The mark is drawn behind a revealed value only, at 8% opacity so the value stays readable, and the settings text says a photo of the screen still has the note.
+- **Citation check (2026-12-02, main d1fefbaea):** `apps/web/src/app/(app)/vault/` does not resolve. watermarkInCopy and WATERMARK_DEFAULT_ENABLED exist (`packages/core/src/private-vault/watermark.ts`).
 - **Arabic and RTL:** The watermark text follows the interface direction and is rendered with the app font.
 
 ### ENC-098 Reveal requires the vault to be unlocked
