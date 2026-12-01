@@ -1,9 +1,9 @@
 import { z } from 'zod'
 import {
-  adjudicateCommitments,
   createCommitment,
   deleteCommitment,
   listCommitments,
+  previewCommitmentAdjudications,
   updateCommitment,
 } from '@learning-hub/db'
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
@@ -11,7 +11,9 @@ import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 /** GET /api/commitments?tzOffset=N — contracts + this week's honest report. */
 export async function GET(req: Request) {
   const tz = tzOffsetFromQuery(req)
-  const adjudications = adjudicateCommitments({ tzOffset: tz })
+  // A read never writes: the adjudication is computed for display and left
+  // unpersisted. POST /api/commitments/adjudicate is the only writer.
+  const adjudications = previewCommitmentAdjudications({ tzOffset: tz })
   const result = listCommitments({ tzOffset: tz })
   return Response.json({ ...result, adjudications })
 }
