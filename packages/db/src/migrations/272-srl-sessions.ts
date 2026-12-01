@@ -1,5 +1,5 @@
 /**
- * 271, SRL sessions (lane B4, spec 46.01 MTC-107).
+ * 272, SRL sessions (lane B4, spec 46.01 MTC-107).
  *
  * One row per sitting of the self-regulated learning studio: the forethought plan the learner set and,
  * on completion, the maturity index that came out of it. The studio keeps its state in the browser, so
@@ -9,7 +9,7 @@
 import type { Migration } from './runner'
 
 export const srlSessionsMigration: Migration = {
-  id: 271,
+  id: 272,
   name: 'srl-sessions',
   up(ctx) {
     ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "srl_sessions" (

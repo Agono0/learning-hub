@@ -39,10 +39,10 @@ beforeEach(async () => {
   setDb(db)
 })
 
-describe('271 srl sessions', () => {
+describe('272 srl sessions', () => {
   it('registers the migration once, in order', () => {
     expect(() => assertMigrationOrder(MIGRATIONS)).not.toThrow()
-    expect(MIGRATIONS.filter((m) => m.id === 271)).toHaveLength(1)
+    expect(MIGRATIONS.filter((m) => m.id === 272)).toHaveLength(1)
   })
 
   it('opens a session with the plan the learner set', () => {
