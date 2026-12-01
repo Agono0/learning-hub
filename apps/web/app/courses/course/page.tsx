@@ -30,6 +30,7 @@ import {
 import { curriculumApi, curriculumKeys, type CourseOverview } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
 import { CourseLanguageLine } from '@/components/CourseLanguageLine'
+import { CourseKeepsSection } from '@/components/CourseKeepsSection'
 import { CourseAnnouncementsPanel } from '@/components/CourseAnnouncementsPanel'
 import { ExamAttemptsPanel } from '@/components/ExamAttemptsPanel'
 import { CertificatePanel } from '@/components/CertificatePanel'
@@ -460,6 +461,11 @@ function Course() {
             )}
           </Panel>
         </div>
+      </Reveal>
+
+      {/* What this course never keeps (LMS-206): stated on the page, in one short section. */}
+      <Reveal>
+        <CourseKeepsSection locale={locale} />
       </Reveal>
 
       <GlossaryPanel courseId={course.id} />
