@@ -84,7 +84,7 @@ export function ArgumentationHUD({
       </div>
 
       {/* Primary Metrics Grid */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {/* 1. Epistemic Rigor Score (ERS) */}
         <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
           <div className="flex items-center justify-between text-xs text-secondary">
@@ -145,6 +145,24 @@ export function ArgumentationHUD({
           <ProgressBar value={evaluation.rdi} className="h-2" />
           <p className="text-[11px] text-secondary leading-tight">
             Grounded in scientific principles and causal-mechanistic links.
+          </p>
+        </div>
+
+        {/* 5. Evidence Side Fit (DIA-903) */}
+        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
+          <div className="flex items-center justify-between text-xs text-secondary">
+            <span className="font-medium flex items-center gap-1">
+              <Scale className="h-3.5 w-3.5 text-(--hub-primary,#2563eb)" />
+              Evidence Side Fit
+            </span>
+            <span className="font-semibold text-strong">{evaluation.evidenceSideFit}%</span>
+          </div>
+          <ProgressBar
+            value={evaluation.evidenceSideFit}
+            className={`h-2 ${evaluation.evidenceSideFit < 50 ? 'accent-rose-500' : ''}`}
+          />
+          <p className="text-[11px] text-secondary leading-tight">
+            Share of your genuine evidence that actually supports the claim you argue.
           </p>
         </div>
       </div>
