@@ -3,7 +3,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
-import { ownerHeaders } from './helpers/principal'
+import { ownerHeaders, ownerActorId } from './helpers/principal'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -63,11 +63,17 @@ const rule = {
 
 it('creates a disabled rule, rejects a bad draft with a code, enables, lists and deletes', async () => {
   const bad = await auto.POST(
-    req('automations', 'POST', { workspaceId: W, actorId: 'u', rule: { ...rule, actions: [] } }),
+    req('automations', 'POST', {
+      workspaceId: W,
+      actorId: ownerActorId(),
+      rule: { ...rule, actions: [] },
+    }),
   )
   expect(bad.status).toBe(422)
   expect((await bad.json()).detail.code).toBe('rule_actions')
-  const res = await auto.POST(req('automations', 'POST', { workspaceId: W, actorId: 'u', rule }))
+  const res = await auto.POST(
+    req('automations', 'POST', { workspaceId: W, actorId: ownerActorId(), rule }),
+  )
   expect(res.status).toBe(201)
   const { rule: made } = await res.json()
   expect(made.enabled).toBe(false)
@@ -174,7 +180,7 @@ it('API keys: value once, scopes validated, admin scopes refused, rotate and rev
       await keys.POST(
         req('api-keys', 'POST', {
           workspaceId: W,
-          actorId: 'u',
+          actorId: ownerActorId(),
           label: 'x',
           scopes: ['key:write'],
         }),
@@ -182,7 +188,12 @@ it('API keys: value once, scopes validated, admin scopes refused, rotate and rev
     ).status,
   ).toBe(422)
   const res = await keys.POST(
-    req('api-keys', 'POST', { workspaceId: W, actorId: 'u', label: 'ci', scopes: ['row:write'] }),
+    req('api-keys', 'POST', {
+      workspaceId: W,
+      actorId: ownerActorId(),
+      label: 'ci',
+      scopes: ['row:write'],
+    }),
   )
   expect(res.status).toBe(201)
   const { key, value } = await res.json()
@@ -193,7 +204,10 @@ it('API keys: value once, scopes validated, admin scopes refused, rotate and rev
     await keyId.PATCH(req('x', 'PATCH', { workspaceId: W, scopes: ['row:read'] }), ctx(key.id))
   ).json()
   expect(narrow.key.scopes).toEqual(['row:read'])
-  const rot = await keyId.POST(req('x', 'POST', { workspaceId: W, actorId: 'u' }), ctx(key.id))
+  const rot = await keyId.POST(
+    req('x', 'POST', { workspaceId: W, actorId: ownerActorId() }),
+    ctx(key.id),
+  )
   expect(rot.status).toBe(201)
   const { key: next } = await rot.json()
   expect((await keyId.DELETE(req(`x?workspaceId=${W}`, 'DELETE'), ctx(next.id))).status).toBe(200)
@@ -222,7 +236,7 @@ it('creates a disabled rule from a template and keeps its provenance', async () 
   const bad = await fromTemplate.POST(
     req('automations/from-template', 'POST', {
       workspaceId: W,
-      actorId: 'u',
+      actorId: ownerActorId(),
       templateId: 'track-in-database',
       fills: {},
     }),
@@ -232,7 +246,7 @@ it('creates a disabled rule from a template and keeps its provenance', async () 
   const res = await fromTemplate.POST(
     req('automations/from-template', 'POST', {
       workspaceId: W,
-      actorId: 'u',
+      actorId: ownerActorId(),
       templateId: 'weekly-review',
       fills: { weekday: '5', hour: '18', timeZone: 'Africa/Cairo' },
     }),
@@ -254,7 +268,7 @@ it('rejects an unknown template id', async () => {
   const res = await fromTemplate.POST(
     req('automations/from-template', 'POST', {
       workspaceId: W,
-      actorId: 'u',
+      actorId: ownerActorId(),
       templateId: 'nope',
       fills: {},
     }),
