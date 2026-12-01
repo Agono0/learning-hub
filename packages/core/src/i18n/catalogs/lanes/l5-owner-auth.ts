@@ -19,6 +19,12 @@ export const en: Record<string, string> = {
   'l5auth.error.owner': 'This install already has an owner. Use a device pairing code.',
   'l5auth.error.network': 'Could not reach the app. Try again.',
   'l5auth.done': 'Paired. Opening the app.',
+  'l5auth.device.title': 'Add a device',
+  'l5auth.device.body':
+    'Get a one-time code that signs in one more browser as you. It works once and expires in ten minutes.',
+  'l5auth.device.button': 'Get a code',
+  'l5auth.device.expires': 'Valid until',
+  'l5auth.device.error': 'Could not create a code. Try again.',
 }
 
 export const ar: Record<string, string> = {
@@ -37,4 +43,10 @@ export const ar: Record<string, string> = {
   'l5auth.error.owner': 'لهذا التثبيت مالك بالفعل. استخدم رمز اقتران جهاز.',
   'l5auth.error.network': 'تعذر الوصول إلى التطبيق. حاول مرة أخرى.',
   'l5auth.done': 'تم الاقتران. جارٍ فتح التطبيق.',
+  'l5auth.device.title': 'إضافة جهاز',
+  'l5auth.device.body':
+    'احصل على رمز لمرة واحدة يسجّل دخول متصفح آخر باسمك. يعمل مرة واحدة وينتهي خلال عشر دقائق.',
+  'l5auth.device.button': 'الحصول على رمز',
+  'l5auth.device.expires': 'صالح حتى',
+  'l5auth.device.error': 'تعذر إنشاء الرمز. حاول مرة أخرى.',
 }
