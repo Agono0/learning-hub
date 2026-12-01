@@ -72,7 +72,9 @@ export const AGENDA_HREFS = {
   review: '/review',
   focus: '/focus',
   quest: '/motivation',
-  journal: '/journal',
+  /** The daily entry tab, with the small-wins box focused (JRA-803): a link that says
+   * "log a small win" must not land on the Metacognitive Studio. */
+  journal: '/journal?tab=daily&focus=smallWins',
 } as const
 
 export function lessonHref(lessonId: number): string {
