@@ -16,6 +16,7 @@ vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).own
 
 let R: typeof import('../src/server/handlers/social/moderation-log/route')
 let gid = 0
+let me: import('./helpers/social-owner').SocialOwner
 const req = (body: unknown) =>
   new Request('http://x/api', {
     method: 'POST',
@@ -26,9 +27,11 @@ const req = (body: unknown) =>
 beforeAll(async () => {
   R = await import('../src/server/handlers/social/moderation-log/route')
   const G = await import('../src/server/handlers/social/guilds/route')
-  const c = await G.POST(req({ action: 'create', name: 'Log Club', tag: 'LC', leaderAlias: 'lea' }))
+  me = await (await import('./helpers/social-owner')).socialOwner('lea')
+  const c = await G.POST(
+    me.post({ action: 'create', name: 'Log Club', tag: 'LC', leaderAlias: 'lea' }),
+  )
   gid = ((await c.json()) as { guild: { id: number } }).guild.id
-  await G.POST(req({ action: 'join', guildId: gid, alias: 'ann' }))
 })
 
 describe('the moderation log read', () => {

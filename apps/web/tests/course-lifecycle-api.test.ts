@@ -147,7 +147,6 @@ describe('every privileged change fails closed and changes nothing', () => {
       new Request(`http://x/api/curriculum/course-lifecycle?courseId=${courseId}`, {
         method: 'DELETE',
       }),
-      {},
     )
     expect(a.status).toBe(401)
     const R2 = await import('../src/server/handlers/courses/[id]/route')

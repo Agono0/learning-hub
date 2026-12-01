@@ -215,8 +215,7 @@ export const POST = withRoute(async (req: Request) => {
  * The one delete path (LMS-183). It takes a single course id, refuses when the course has a
  * certificate, a submission or an exam attempt, and names every reason in the refusal.
  */
-export const DELETE = withRoute(async (req: Request, ctx?: { params?: { id?: string } }) => {
-  const fromPath = ctx?.params?.id
-  const courseId = Number(new URL(req.url).searchParams.get('courseId') ?? fromPath ?? Number.NaN)
+export const DELETE = withRoute(async (req: Request) => {
+  const courseId = Number(new URL(req.url).searchParams.get('courseId') ?? Number.NaN)
   return courseDeleteResponse(req, courseId)
 })
