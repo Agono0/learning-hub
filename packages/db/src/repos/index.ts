@@ -220,6 +220,9 @@ export * from './insights'
 export * from './journal-ai-consent'
 // ==== end lane B3 / spec 33 additions ==========================================
 export * as vaultKeysRepo from './vault-keys'
+// ==== lane A9 / spec 15 additions ================================================
+export * as memberUsageRepo from './member-usage'
+// ==== end lane A9 / spec 15 additions ===========================================
 
 export * as analogyProgressRepo from './analogy-progress'
 export * as examPacksRepo from './exam-packs'

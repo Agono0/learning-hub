@@ -619,6 +619,7 @@
     "api/workspaces/plan-requests/decline",
     "api/workspaces/slug",
     "api/workspaces/slug-available",
+    "api/workspaces/usage-members",
     "api/world/avatar",
     "api/world/daily-goal",
     "api/world/ledger",
