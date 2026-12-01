@@ -1,0 +1,73 @@
+/**
+ * Access requests (spec 04 PGS-323).
+ *
+ * GET  /api/pages/[id]/access-requests?workspaceId=&state=open|approved|denied|expired
+ * POST /api/pages/[id]/access-requests?workspaceId=  { level, note }
+ *   One open request per page, a 24 hour wait after a denial, and a 300 character note; the rules
+ *   come from `@learning-hub/core/pages/access-request` so the screen and the server agree.
+ */
+import { z } from 'zod'
+import { createAccessRequest, listAccessRequests } from '@learning-hub/db'
+import { REQUEST_NOTE_MAX, createRequest } from '@learning-hub/core/pages/access-request'
+import { readJson, readQuery, withRoute } from '@/lib/api'
+import {
+  LOCAL_ACTOR_ID,
+  conflict,
+  newId,
+  pageAction,
+  pageScope,
+  routeId,
+  scopedPage,
+  type IdContext,
+} from '../../_collab'
+
+const querySchema = z
+  .object({
+    workspaceId: z.string().optional(),
+    state: z.enum(['open', 'approved', 'denied', 'expired']).optional(),
+  })
+  .strict()
+
+export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  const pageId = await routeId(ctx)
+  const workspaceId = pageScope(req)
+  const query = readQuery(req, querySchema)
+  return pageAction(() => {
+    scopedPage(pageId, workspaceId)
+    return Response.json({ requests: listAccessRequests({ pageId, state: query.state }) })
+  })
+})
+
+const bodySchema = z
+  .object({
+    level: z.enum(['full', 'edit', 'comment', 'view']).default('view'),
+    note: z.string().max(REQUEST_NOTE_MAX).default(''),
+  })
+  .strict()
+
+export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  const pageId = await routeId(ctx)
+  const workspaceId = pageScope(req)
+  const input = await readJson(req, bodySchema)
+  return pageAction(() => {
+    scopedPage(pageId, workspaceId)
+    const result = createRequest({
+      id: newId('req'),
+      pageId,
+      userId: LOCAL_ACTOR_ID,
+      level: input.level,
+      note: input.note,
+      at: Date.now(),
+      existing: listAccessRequests({ pageId }),
+    })
+    if (!result.ok) conflict(result.key, result.key === 'access.request.note-too-long' ? 400 : 409)
+    const saved = createAccessRequest({
+      id: result.request.id,
+      pageId,
+      userId: LOCAL_ACTOR_ID,
+      level: result.request.level,
+      note: result.request.note,
+    })
+    return Response.json({ request: saved }, { status: 201 })
+  })
+})
