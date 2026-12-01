@@ -13,6 +13,7 @@ import { cards, courses, db, getActiveFocusLock, userSettings } from '@learning-
 import { fsrsWeightsSchema, getAIClient, type AIProvider } from '@learning-hub/core'
 import '@/lib/ai'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** Providers accepted by the settings boundary — the full registry set. */
 const aiProviderSchema = z.enum([
@@ -114,7 +115,8 @@ async function isWorkspaceEmpty(): Promise<boolean> {
   return !anyCard
 }
 
-export async function GET() {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'settings.read' })
   const [row, empty] = await Promise.all([getRow(), isWorkspaceEmpty()])
   return Response.json({
     settings: {
@@ -127,9 +129,10 @@ export async function GET() {
       isEmptyWorkspace: empty,
     },
   })
-}
+})
 
 export const PUT = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'settings.write' })
   const body = await readJson(req, putSettingsSchema)
   // M2-21: a running Max Focus lock owns the device — settings writes are
   // refused until the session ends. GET stays readable (the client renders
@@ -189,6 +192,7 @@ export const PUT = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'settings.write' })
   const body = await readJson(req, testSettingsSchema)
   try {
     const row = await getRow()
