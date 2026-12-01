@@ -93,13 +93,16 @@ function Clause({
   function chooseOperator(id: FilterOperator) {
     setError('')
     setNote('')
+    // The select can carry a legacy short id, so canonicalize before the registry is asked for a
+    // spec: operatorSpec throws on an id it does not know (DBS-415 rule 4, DBS-101).
+    const operator = canonicalOperator(p.type, id)
     // Keep the operand when it still parses for the new operator (DBS-415 rule 4).
     try {
-      onChange(validateClause(p, { ...clause, operator: id }, resultType))
+      onChange(validateClause(p, { ...clause, operator }, resultType))
       return
     } catch {
       setRaw('')
-      onChange({ propertyId: p.id, operator: id, ...defaults(p, operatorSpec(id).operand) })
+      onChange({ propertyId: p.id, operator, ...defaults(p, operatorSpec(operator).operand) })
     }
   }
   const options = p.config.options ?? []
