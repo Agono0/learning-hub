@@ -66,7 +66,6 @@ export const GET = withRoute(async (req: Request) => {
   const url = new URL(req.url)
   const who = await callerAlias(req)
   const id = url.searchParams.get('id')
-  if (!who) return Response.json({ ok: false, error: 'pass alias' }, { status: 400 })
   if (id) {
     const view = sessionView(id, who, Date.now())
     return view
@@ -78,7 +77,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
-  await bindCaller(req, body)
+  const caller = await bindCaller(req, body)
   const now = Date.now()
   const fail = (error: { code: string }) =>
     Response.json(
@@ -87,6 +86,10 @@ export const POST = withRoute(async (req: Request) => {
     )
 
   if (body.action === 'schedule') {
+    // Only the two people in the session schedule it; the caller is one of them.
+    if (caller.alias !== body.tutor && caller.alias !== body.learner) {
+      return fail({ code: 'not_party' })
+    }
     const res = scheduleSession(
       {
         id: newId(),

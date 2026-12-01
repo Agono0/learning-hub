@@ -1,4 +1,9 @@
-/** /api/social/tutor-sessions through the handler: schedule, confirm, note, missed, end. */
+/**
+ * /api/social/tutor-sessions through the handler: schedule, confirm, note, missed, end.
+ *
+ * The session has two sides. The person at this install acts with each side's own handle in turn
+ * (Option A: the two-sided exchange is one local row until the peer path carries the other side).
+ */
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -9,15 +14,15 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-sess-api-')), 
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
 let R: typeof import('../src/server/handlers/social/tutor-sessions/route')
-const req = (body: unknown) =>
-  new Request('http://x/api', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+let me: import('./helpers/social-owner').SocialOwner
+const as = (alias: string) => me.actingAs(alias)
 const list = async (alias: string) =>
-  (await (await R.GET(new Request(`http://x/api?alias=${alias}`))).json()) as {
+  (await (await R.GET(as(alias).get())).json()) as {
     sessions: { id: string; state: string; role: string; reportFiled: boolean }[]
+  }
+const view = async (alias: string, id: string) =>
+  (await (await R.GET(as(alias).get(`id=${id}`))).json()) as {
+    session: { notes: { theirs: string | null } }
   }
 
 const START = Date.now() + 3_600_000
@@ -26,13 +31,14 @@ let sid = ''
 
 beforeAll(async () => {
   R = await import('../src/server/handlers/social/tutor-sessions/route')
+  me = await (await import('./helpers/social-owner')).socialOwner('ann')
 })
 
 describe('tutor sessions API', () => {
   it('schedules a session both sides see', async () => {
     const res = (await (
       await R.POST(
-        req({
+        as('ann').post({
           action: 'schedule',
           alias: 'ann',
           tutor: 'ann',
@@ -50,11 +56,11 @@ describe('tutor sessions API', () => {
     expect((await list('zed')).sessions).toEqual([])
   })
 
-  it('refuses a bad time and a stranger acting on the session', async () => {
+  it('refuses a bad time and a claimed handle', async () => {
     expect(
       (
         await R.POST(
-          req({
+          as('ann').post({
             action: 'schedule',
             alias: 'ann',
             tutor: 'ann',
@@ -66,49 +72,63 @@ describe('tutor sessions API', () => {
         )
       ).status,
     ).toBe(400)
-    expect((await R.POST(req({ action: 'confirm', alias: 'zed', sessionId: sid }))).status).toBe(
-      403,
-    )
-    expect((await R.POST(req({ action: 'confirm', alias: 'ann', sessionId: 'nope' }))).status).toBe(
-      404,
-    )
+    const stranger = await R.POST(me.claim({ action: 'confirm', alias: 'zed', sessionId: sid }))
+    expect(stranger.status).toBe(403)
+    expect(((await stranger.json()) as { code: string }).code).toBe('alias_mismatch')
+    expect(
+      (await R.POST(as('ann').post({ action: 'confirm', alias: 'ann', sessionId: 'nope' }))).status,
+    ).toBe(404)
   })
 
   it('confirms from both sides and reads as held', async () => {
     const first = (await (
-      await R.POST(req({ action: 'confirm', alias: 'ann', sessionId: sid }))
+      await R.POST(as('ann').post({ action: 'confirm', alias: 'ann', sessionId: sid }))
     ).json()) as { state: string }
     expect(first.state).toBe('scheduled')
     const second = (await (
-      await R.POST(req({ action: 'confirm', alias: 'bob', sessionId: sid }))
+      await R.POST(as('bob').post({ action: 'confirm', alias: 'bob', sessionId: sid }))
     ).json()) as { state: string }
     expect(second.state).toBe('held')
   })
 
   it('keeps a note private until it is shared, and shows it in the view', async () => {
     await R.POST(
-      req({ action: 'note', alias: 'ann', sessionId: sid, text: 'Bring the sheet', shared: false }),
+      as('ann').post({
+        action: 'note',
+        alias: 'ann',
+        sessionId: sid,
+        text: 'Bring the sheet',
+        shared: false,
+      }),
     )
-    const hidden = (await (
-      await R.GET(new Request(`http://x/api?alias=bob&id=${sid}`))
-    ).json()) as { session: { notes: { theirs: string | null } } }
+    const hidden = await view('bob', sid)
     expect(hidden.session.notes.theirs).toBeNull()
 
     await R.POST(
-      req({ action: 'note', alias: 'ann', sessionId: sid, text: 'Bring the sheet', shared: true }),
+      as('ann').post({
+        action: 'note',
+        alias: 'ann',
+        sessionId: sid,
+        text: 'Bring the sheet',
+        shared: true,
+      }),
     )
-    const shown = (await (await R.GET(new Request(`http://x/api?alias=bob&id=${sid}`))).json()) as {
-      session: { notes: { theirs: string | null } }
-    }
+    const shown = await view('bob', sid)
     expect(shown.session.notes.theirs).toBe('Bring the sheet')
-    expect((await R.GET(new Request(`http://x/api?alias=zed&id=${sid}`))).status).toBe(404)
+    // Someone outside the session cannot read it, and cannot claim to be in it either.
+    expect((await R.GET(as('zed').get(`id=${sid}`))).status).toBe(404)
   })
 
   it('refuses marking missed before the end time, and ends with a safeguarding mark', async () => {
-    expect((await R.POST(req({ action: 'missed', alias: 'ann', sessionId: sid }))).status).toBe(409)
     expect(
-      (await R.POST(req({ action: 'end', alias: 'bob', sessionId: sid, forSafeguarding: true })))
-        .status,
+      (await R.POST(as('ann').post({ action: 'missed', alias: 'ann', sessionId: sid }))).status,
+    ).toBe(409)
+    expect(
+      (
+        await R.POST(
+          as('bob').post({ action: 'end', alias: 'bob', sessionId: sid, forSafeguarding: true }),
+        )
+      ).status,
     ).toBe(200)
     expect((await list('ann')).sessions[0]!.reportFiled).toBe(true)
   })

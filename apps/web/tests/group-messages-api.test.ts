@@ -9,19 +9,16 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-gm-api-')), 'r
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
 let R: typeof import('../src/server/handlers/social/group-messages/route')
+let me: import('./helpers/social-owner').SocialOwner
 let gid = 0
 const members = ['lea', 'ann', 'sam']
-const req = (body: unknown) =>
-  new Request('http://x/api', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+/** The person at this install acts with the handle the step names (Option A fixture). */
+const as = (alias: string) => me.actingAs(alias)
+const req = (body: Record<string, unknown>) =>
+  as(String(body.alias ?? body.leaderAlias ?? 'lea')).post(body)
 const view = async (who = 'ann', thread?: string) =>
   (await (
-    await R.GET(
-      new Request(`http://x/api?guildId=${gid}&alias=${who}${thread ? `&threadId=${thread}` : ''}`),
-    )
+    await R.GET(as(who).get(`guildId=${gid}${thread ? `&threadId=${thread}` : ''}`))
   ).json()) as {
     messages: { id: string; body: string; parentId: string | null }[]
     thread: { count: number; replies: { body: string }[] } | null
@@ -31,6 +28,7 @@ const view = async (who = 'ann', thread?: string) =>
 
 beforeAll(async () => {
   R = await import('../src/server/handlers/social/group-messages/route')
+  me = await (await import('./helpers/social-owner')).socialOwner('lea')
   const G = await import('../src/server/handlers/social/guilds/route')
   const c = await G.POST(
     req({ action: 'create', name: 'Room Club', tag: 'RM', leaderAlias: 'lea' }),

@@ -9,21 +9,21 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-lim-api-')), '
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
 let R: typeof import('../src/server/handlers/social/limits/route')
+let me: import('./helpers/social-owner').SocialOwner
 let gid = 0
-const req = (body: unknown) =>
-  new Request('http://x/api', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+/** The person at this install acts with the handle the step names (Option A fixture). */
+const as = (alias: string) => me.actingAs(alias)
+const req = (body: Record<string, unknown>) =>
+  as(String(body.alias ?? body.leaderAlias ?? 'lea')).post(body)
 const view = async (alias: string) =>
-  (await (await R.GET(new Request(`http://x/api?alias=${alias}`))).json()) as {
+  (await (await R.GET(as(alias).get())).json()) as {
     counters: { action: string; used: number; limit: number; resetsAt: number }[]
     liftedUntil: number | null
   }
 
 beforeAll(async () => {
   R = await import('../src/server/handlers/social/limits/route')
+  me = await (await import('./helpers/social-owner')).socialOwner('lea')
   const G = await import('../src/server/handlers/social/guilds/route')
   const c = await G.POST(
     req({ action: 'create', name: 'Limits Club', tag: 'LM', leaderAlias: 'lea' }),
@@ -74,7 +74,7 @@ describe('social limits API', () => {
     ).toBe(400)
   })
 
-  it('needs an alias', async () => {
-    expect((await R.GET(new Request('http://x/api'))).status).toBe(400)
+  it('reads the caller own counters without an alias', async () => {
+    expect((await R.GET(as('ann').get())).status).toBe(200)
   })
 })

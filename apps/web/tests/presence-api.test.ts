@@ -10,21 +10,21 @@ vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).own
 
 let P: typeof import('../src/server/handlers/social/presence/route')
 let C: typeof import('../src/server/handlers/social/room-codes/route')
+let me: import('./helpers/social-owner').SocialOwner
 let gid = 0
-const req = (body: unknown) =>
-  new Request('http://x/api', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+/** The person at this install acts with the handle the step names (Option A fixture). */
+const as = (alias: string) => me.actingAs(alias)
+const req = (body: Record<string, unknown>) =>
+  as(String(body.alias ?? body.leaderAlias ?? 'lea')).post(body)
 const view = async (who = 'lea') =>
-  (await (await P.GET(new Request(`http://x/api?guildId=${gid}&alias=${who}`))).json()) as {
+  (await (await P.GET(as(who).get(`guildId=${gid}`))).json()) as {
     presence: { count: number; listed: { alias: string }[]; rest: number }
   }
 
 beforeAll(async () => {
   P = await import('../src/server/handlers/social/presence/route')
   C = await import('../src/server/handlers/social/room-codes/route')
+  me = await (await import('./helpers/social-owner')).socialOwner('lea')
   const G = await import('../src/server/handlers/social/guilds/route')
   const c = await G.POST(
     req({ action: 'create', name: 'Here Club', tag: 'HR', leaderAlias: 'lea' }),

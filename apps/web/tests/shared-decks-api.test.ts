@@ -9,17 +9,17 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-sdeck-api-')),
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
 let R: typeof import('../src/server/handlers/social/shared-decks/route')
+let me: import('./helpers/social-owner').SocialOwner
 let gid = 0
 let deckId = 0
-const req = (body: unknown) =>
-  new Request('http://x/api', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+/** The person at this install acts with the handle the step names (Option A fixture). */
+const as = (alias: string) => me.actingAs(alias)
+const req = (body: Record<string, unknown>) =>
+  as(String(body.alias ?? body.leaderAlias ?? 'lea')).post(body)
 
 beforeAll(async () => {
   R = await import('../src/server/handlers/social/shared-decks/route')
+  me = await (await import('./helpers/social-owner')).socialOwner('lea')
   const G = await import('../src/server/handlers/social/guilds/route')
   const db = await import('@learning-hub/db')
   const c = await G.POST(
@@ -40,9 +40,7 @@ describe('shared decks API', () => {
       (await R.POST(req({ action: 'share', guildId: gid, deckId, alias: 'zed' }))).status,
     ).toBe(403)
 
-    const list = (await (
-      await R.GET(new Request(`http://x/api?guildId=${gid}&alias=bob`))
-    ).json()) as {
+    const list = (await (await R.GET(as('bob').get(`guildId=${gid}`))).json()) as {
       decks: { id: string; mine: boolean; membersStudied: number }[]
     }
     expect(list.decks).toHaveLength(1)
@@ -56,12 +54,12 @@ describe('shared decks API', () => {
       await R.POST(req({ action: 'study', shareId: id, alias: 'bob' }))
     ).json()) as { created: boolean }
     expect([a.created, b.created]).toEqual([true, false])
-    expect((await R.GET(new Request(`http://x/api?guildId=${gid}&alias=ghost`))).status).toBe(404)
+    expect((await R.GET(as('ghost').get(`guildId=${gid}`))).status).toBe(404)
   })
   it('lets only the owner push an update and a plain member not remove', async () => {
-    const list = (await (
-      await R.GET(new Request(`http://x/api?guildId=${gid}&alias=bob`))
-    ).json()) as { decks: { id: string }[] }
+    const list = (await (await R.GET(as('bob').get(`guildId=${gid}`))).json()) as {
+      decks: { id: string }[]
+    }
     const id = list.decks[0]!.id
     expect((await R.POST(req({ action: 'update', shareId: id, alias: 'bob' }))).status).toBe(409)
     const u = await R.POST(req({ action: 'update', shareId: id, alias: 'ann' }))

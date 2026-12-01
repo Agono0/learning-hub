@@ -9,16 +9,15 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-greq-api-')), 
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
 let R: typeof import('../src/server/handlers/social/guild-requests/route')
+let me: import('./helpers/social-owner').SocialOwner
 let db: typeof import('@learning-hub/db')
 let gid = 0
-const req = (body: unknown) =>
-  new Request('http://x/api', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+/** The person at this install acts with the handle the step names (Option A fixture). */
+const as = (alias: string) => me.actingAs(alias)
+const req = (body: Record<string, unknown>) =>
+  as(String(body.alias ?? body.leaderAlias ?? 'lea')).post(body)
 const view = async (alias: string) =>
-  (await (await R.GET(new Request(`http://x/api?guildId=${gid}&alias=${alias}`))).json()) as {
+  (await (await R.GET(as(alias).get(`guildId=${gid}`))).json()) as {
     pending: { id: string; userId: string }[]
     decided: { id: string; state: string }[]
     mine: { id: string; state: string; reason: string | null } | null
@@ -27,6 +26,7 @@ const view = async (alias: string) =>
 
 beforeAll(async () => {
   R = await import('../src/server/handlers/social/guild-requests/route')
+  me = await (await import('./helpers/social-owner')).socialOwner('lea')
   db = await import('@learning-hub/db')
   const G = await import('../src/server/handlers/social/guilds/route')
   const c = await G.POST(req({ action: 'create', name: 'Ask Club', tag: 'AC', leaderAlias: 'lea' }))
@@ -133,7 +133,7 @@ describe('join requests', () => {
     ).json()) as { request: unknown }
     expect(res.request).toBeNull()
     expect(db.getMyGuildMembership('zed')?.guildId).toBe(open)
-    expect((await R.GET(new Request(`http://x/api?guildId=${open}&alias=ivy`))).status).toBe(200)
-    expect((await R.GET(new Request('http://x/api?guildId=999999&alias=ivy'))).status).toBe(404)
+    expect((await R.GET(as('ivy').get(`guildId=${open}`))).status).toBe(200)
+    expect((await R.GET(as('ivy').get('guildId=999999'))).status).toBe(404)
   })
 })

@@ -9,14 +9,13 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-safe-api-')), 
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
 let R: typeof import('../src/server/handlers/social/safeguarding/route')
-const req = (body: unknown) =>
-  new Request('http://x/api', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+let me: import('./helpers/social-owner').SocialOwner
+/** The person at this install acts with the handle the step names (Option A fixture). */
+const as = (alias: string) => me.actingAs(alias)
+const req = (body: Record<string, unknown>) =>
+  as(String(body.alias ?? body.leaderAlias ?? 'lea')).post(body)
 const view = async (alias: string) =>
-  (await (await R.GET(new Request(`http://x/api?alias=${alias}`))).json()) as {
+  (await (await R.GET(as(alias).get())).json()) as {
     checks: Record<string, { completedAt: number; expiresAt: number | null }>
     canMatchMinors: boolean
     links: { id: string }[]
@@ -25,11 +24,14 @@ const view = async (alias: string) =>
 
 beforeAll(async () => {
   R = await import('../src/server/handlers/social/safeguarding/route')
+  me = await (await import('./helpers/social-owner')).socialOwner('lea')
 })
 
 describe('safeguarding API', () => {
-  it('needs an alias and starts with nothing done', async () => {
-    expect((await R.GET(new Request('http://x/api'))).status).toBe(400)
+  it('starts the caller with nothing done, with or without an alias', async () => {
+    const plain = await R.GET(as('tutor').get())
+    expect(plain.status).toBe(200)
+    expect((await R.GET(new Request('http://x/api'))).status).toBe(200)
     const v = await view('tutor')
     expect(v.checks).toEqual({})
     expect(v.canMatchMinors).toBe(false)

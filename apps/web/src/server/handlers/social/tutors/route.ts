@@ -52,7 +52,6 @@ function newId(): string {
 
 export const GET = withRoute(async (req: Request) => {
   const who = await callerAlias(req)
-  if (!who) return Response.json({ ok: false, error: 'pass alias' }, { status: 400 })
   return Response.json({ ok: true, profile: getTutorProfile(who) })
 })
 

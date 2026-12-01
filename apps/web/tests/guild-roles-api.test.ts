@@ -10,18 +10,18 @@ vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).own
 
 let R: typeof import('../src/server/handlers/social/guild-roles/route')
 let G: typeof import('../src/server/handlers/social/guilds/route')
+let me: import('./helpers/social-owner').SocialOwner
 let gid = 0
 
-const req = (body: unknown) =>
-  new Request('http://x/api', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+/** The person at this install acts with the handle the step names (Option A fixture). */
+const as = (alias: string) => me.actingAs(alias)
+const req = (body: Record<string, unknown>) =>
+  as(String(body.alias ?? body.leaderAlias ?? 'lea')).post(body)
 
 beforeAll(async () => {
   R = await import('../src/server/handlers/social/guild-roles/route')
   G = await import('../src/server/handlers/social/guilds/route')
+  me = await (await import('./helpers/social-owner')).socialOwner('lea')
   const c = await G.POST(
     req({ action: 'create', name: 'Roles Club', tag: 'RC', leaderAlias: 'lea' }),
   )
@@ -66,9 +66,7 @@ describe('guild roles API', () => {
         )
       ).status,
     ).toBe(200)
-    const mem = (await (
-      await R.GET(new Request(`http://x/api?guildId=${gid}&alias=mem`))
-    ).json()) as {
+    const mem = (await (await R.GET(as('mem').get(`guildId=${gid}`))).json()) as {
       me: { mutedUntil: number | null }
       allowed: string[]
       log: unknown
@@ -76,10 +74,8 @@ describe('guild roles API', () => {
     expect(mem.me.mutedUntil).not.toBeNull()
     expect(mem.allowed.sort()).toEqual(['invite', 'leave', 'post'])
     expect(mem.log).toBeNull()
-    const lea = (await (
-      await R.GET(new Request(`http://x/api?guildId=${gid}&alias=lea`))
-    ).json()) as { log: unknown[] }
+    const lea = (await (await R.GET(as('lea').get(`guildId=${gid}`))).json()) as { log: unknown[] }
     expect(lea.log.length).toBeGreaterThan(2)
-    expect((await R.GET(new Request(`http://x/api?guildId=${gid}&alias=ghost`))).status).toBe(404)
+    expect((await R.GET(as('ghost').get(`guildId=${gid}`))).status).toBe(404)
   })
 })

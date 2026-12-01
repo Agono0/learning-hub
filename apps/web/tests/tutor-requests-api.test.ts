@@ -1,4 +1,10 @@
-/** /api/social/tutor-requests through the handler: ask, answer, refusals. */
+/**
+ * /api/social/tutor-requests through the handler: ask, answer, refusals.
+ *
+ * One person is at this install at a time (Option A): the owner asks as the learner, and answers as
+ * the tutor by acting with the tutor's own handle. The other side of a request is the same row,
+ * reached through the handle the request names.
+ */
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -9,21 +15,17 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-treq-api-')), 
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
 let R: typeof import('../src/server/handlers/social/tutor-requests/route')
+let me: import('./helpers/social-owner').SocialOwner
 const NOW = Date.now()
-const req = (body: unknown) =>
-  new Request('http://x/api', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+const as = (alias: string) => me.actingAs(alias)
 const list = async (alias: string) =>
-  (await (await R.GET(new Request(`http://x/api?alias=${alias}`))).json()) as {
+  (await (await R.GET(as(alias).get())).json()) as {
     incoming: { id: string; course: string }[]
     mine: { id: string; state: string; declineReason: string | null }[]
   }
-const ask = (tutor: string, extra: Record<string, unknown> = {}) => ({
+const ask = (learner: string, tutor: string, extra: Record<string, unknown> = {}) => ({
   action: 'ask',
-  learner: 'ann',
+  learner,
   tutor,
   course: 'math',
   topic: 'fractions',
@@ -35,11 +37,12 @@ const ask = (tutor: string, extra: Record<string, unknown> = {}) => ({
 
 beforeAll(async () => {
   R = await import('../src/server/handlers/social/tutor-requests/route')
+  me = await (await import('./helpers/social-owner')).socialOwner('ann')
 })
 
 describe('tutor requests API', () => {
   it('sends an ask and shows it to the tutor and the learner', async () => {
-    const res = await R.POST(req(ask('tom')))
+    const res = await R.POST(as('ann').post(ask('ann', 'tom')))
     expect(res.status).toBe(200)
     expect((await list('tom')).incoming.map((r) => r.course)).toEqual(['math'])
     expect((await list('ann')).mine[0]!.state).toBe('pending')
@@ -48,11 +51,17 @@ describe('tutor requests API', () => {
   it('refuses a decline without a reason from the list', async () => {
     const id = (await list('tom')).incoming[0]!.id
     const bad = await R.POST(
-      req({ action: 'answer', alias: 'tom', requestId: id, answer: 'decline', reason: 'made_up' }),
+      as('tom').post({
+        action: 'answer',
+        alias: 'tom',
+        requestId: id,
+        answer: 'decline',
+        reason: 'made_up',
+      }),
     )
     expect(bad.status).toBe(400)
     const other = await R.POST(
-      req({ action: 'answer', alias: 'ann', requestId: id, answer: 'accept' }),
+      as('ann').post({ action: 'answer', alias: 'ann', requestId: id, answer: 'accept' }),
     )
     expect(other.status).toBe(403)
   })
@@ -60,7 +69,13 @@ describe('tutor requests API', () => {
   it('declines with a reason the learner sees, without any judgement of them', async () => {
     const id = (await list('tom')).incoming[0]!.id
     const res = await R.POST(
-      req({ action: 'answer', alias: 'tom', requestId: id, answer: 'decline', reason: 'busy' }),
+      as('tom').post({
+        action: 'answer',
+        alias: 'tom',
+        requestId: id,
+        answer: 'decline',
+        reason: 'busy',
+      }),
     )
     expect(res.status).toBe(200)
     const mine = (await list('ann')).mine[0]!
@@ -71,7 +86,7 @@ describe('tutor requests API', () => {
 
   it('refuses a second answer and an ask to yourself', async () => {
     const again = await R.POST(
-      req({
+      as('tom').post({
         action: 'answer',
         alias: 'tom',
         requestId: (await list('ann')).mine[0]!.id,
@@ -79,21 +94,29 @@ describe('tutor requests API', () => {
       }),
     )
     expect(again.status).toBe(409)
-    expect((await R.POST(req(ask('ann')))).status).toBe(400)
+    expect((await R.POST(as('ann').post(ask('ann', 'ann')))).status).toBe(400)
   })
 
   it('stops asking a tutor who declined twice', async () => {
-    await R.POST(req(ask('tom')))
+    await R.POST(as('ann').post(ask('ann', 'tom')))
     const id = (await list('tom')).incoming[0]!.id
     await R.POST(
-      req({ action: 'answer', alias: 'tom', requestId: id, answer: 'decline', reason: 'busy' }),
+      as('tom').post({
+        action: 'answer',
+        alias: 'tom',
+        requestId: id,
+        answer: 'decline',
+        reason: 'busy',
+      }),
     )
-    const third = await R.POST(req(ask('tom')))
+    const third = await R.POST(as('ann').post(ask('ann', 'tom')))
     expect(third.status).toBe(409)
     expect(((await third.json()) as { error: string }).error).toBe('declined_twice')
   })
 
-  it('needs an alias to list', async () => {
-    expect((await R.GET(new Request('http://x/api'))).status).toBe(400)
+  it('lists the caller own requests when no alias is passed', async () => {
+    const own = await R.GET(new Request('http://x/api'))
+    expect(own.status).toBe(200)
+    expect(((await own.json()) as { mine: unknown[] }).mine.length).toBeGreaterThan(0)
   })
 })

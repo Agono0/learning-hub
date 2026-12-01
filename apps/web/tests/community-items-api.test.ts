@@ -9,22 +9,19 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-ci-api-')), 'r
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
 let R: typeof import('../src/server/handlers/social/community-items/route')
+let me: import('./helpers/social-owner').SocialOwner
 let gid = 0
 let itemId = ''
 const cards = [
   { prompt: '2 + 2', answer: '4' },
   { prompt: '3 + 3', answer: '6' },
 ]
-const req = (body: unknown) =>
-  new Request('http://x/api', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+/** The person at this install acts with the handle the step names (Option A fixture). */
+const as = (alias: string) => me.actingAs(alias)
+const req = (body: Record<string, unknown>) =>
+  as(String(body.alias ?? body.leaderAlias ?? 'lea')).post(body)
 const view = async (alias = 'lea') =>
-  (await (
-    await R.GET(new Request(`http://x/api?guildId=${gid}&alias=${alias}&language=en`))
-  ).json()) as {
+  (await (await R.GET(as(alias).get(`guildId=${gid}&language=en`))).json()) as {
     canReview: boolean
     listed: { id: string; author: string }[]
     queue: { id: string }[] | null
@@ -32,6 +29,7 @@ const view = async (alias = 'lea') =>
 
 beforeAll(async () => {
   R = await import('../src/server/handlers/social/community-items/route')
+  me = await (await import('./helpers/social-owner')).socialOwner('lea')
   const G = await import('../src/server/handlers/social/guilds/route')
   const c = await G.POST(
     req({ action: 'create', name: 'Library Club', tag: 'LB', leaderAlias: 'lea' }),
@@ -143,9 +141,9 @@ describe('community items API', () => {
     const copy = ((await first.json()) as { copy: { id: string; credit: string } }).copy
     expect(copy.credit).toContain('ann')
     await R.POST(req({ action: 'copy', guildId: gid, alias: 'sam', id, deckId: 'd2' }))
-    const mine = (await (
-      await R.GET(new Request(`http://x/api?guildId=${gid}&alias=sam&language=en`))
-    ).json()) as { copies: { id: string }[] }
+    const mine = (await (await R.GET(as('sam').get(`guildId=${gid}&language=en`))).json()) as {
+      copies: { id: string }[]
+    }
     expect(mine.copies).toHaveLength(1)
     expect(
       (await R.POST(req({ action: 'credit', alias: 'lea', id: copy.id, visible: false }))).status,
@@ -190,16 +188,16 @@ describe('community items API', () => {
     const body = (await third.json()) as { hidden: boolean; authorNotice: string | null }
     expect(body.hidden).toBe(true)
     expect(body.authorNotice).toBe('under_review')
-    const listed = (await (
-      await R.GET(new Request(`http://x/api?guildId=${gid}&alias=lea&language=en`))
-    ).json()) as { listed: { id: string }[] }
+    const listed = (await (await R.GET(as('lea').get(`guildId=${gid}&language=en`))).json()) as {
+      listed: { id: string }[]
+    }
     expect(listed.listed.map((i) => i.id)).not.toContain(id)
     const mine = (await (
-      await R.GET(new Request(`http://x/api?guildId=${gid}&alias=ann&language=en&id=${id}`))
+      await R.GET(as('ann').get(`guildId=${gid}&language=en&id=${id}`))
     ).json()) as { reports: unknown }
     expect(mine.reports).toBeNull()
     const asReviewer = (await (
-      await R.GET(new Request(`http://x/api?guildId=${gid}&alias=lea&language=en&id=${id}`))
+      await R.GET(as('lea').get(`guildId=${gid}&language=en&id=${id}`))
     ).json()) as { reports: { reporter: string | null }[] }
     expect(asReviewer.reports![0]!.reporter).not.toBeNull()
   })

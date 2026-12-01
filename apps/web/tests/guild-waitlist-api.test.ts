@@ -9,16 +9,15 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-waitlist-api-'
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
 let R: typeof import('../src/server/handlers/social/guild-waitlist/route')
+let me: import('./helpers/social-owner').SocialOwner
 let db: typeof import('@learning-hub/db')
 let gid = 0
-const req = (body: unknown) =>
-  new Request('http://x/api', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+/** The person at this install acts with the handle the step names (Option A fixture). */
+const as = (alias: string) => me.actingAs(alias)
+const req = (body: Record<string, unknown>) =>
+  as(String(body.alias ?? body.leaderAlias ?? 'lea')).post(body)
 const view = async (alias: string) =>
-  (await (await R.GET(new Request(`http://x/api?guildId=${gid}&alias=${alias}`))).json()) as {
+  (await (await R.GET(as(alias).get(`guildId=${gid}`))).json()) as {
     rows: { alias: string; position: number; offeredAt: number | null }[]
     memberCount: number
     limit: number | null
@@ -27,6 +26,7 @@ const view = async (alias: string) =>
 
 beforeAll(async () => {
   R = await import('../src/server/handlers/social/guild-waitlist/route')
+  me = await (await import('./helpers/social-owner')).socialOwner('lea')
   db = await import('@learning-hub/db')
   const G = await import('../src/server/handlers/social/guilds/route')
   const c = await G.POST(
@@ -112,7 +112,7 @@ describe('guild waitlist', () => {
     expect((await R.POST(req({ action: 'accept', guildId: gid, alias: 'zed' }))).status).toBe(409)
     expect((await R.POST(req({ action: 'leave', guildId: gid, alias: 'zed' }))).status).toBe(409)
     expect((await R.POST(req({ action: 'join', guildId: 999_999, alias: 'zed' }))).status).toBe(404)
-    expect((await R.GET(new Request('http://x/api?guildId=999999&alias=zed'))).status).toBe(404)
+    expect((await R.GET(as('zed').get('guildId=999999'))).status).toBe(404)
   })
 
   it('sends people to a request when the guild approves joins', async () => {

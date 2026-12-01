@@ -6,7 +6,7 @@
 import { z } from 'zod'
 import { answerRequest, askForTutor, requestsFor } from '@learning-hub/db'
 import { DECLINE_REASONS } from '@learning-hub/core/tutoring'
-import { readJson, withRoute } from '@/lib/api'
+import { ApiError, readJson, withRoute } from '@/lib/api'
 import { bindCaller, callerAlias } from '@/server/social/identity'
 import { limitRefusal } from '@/server/social/write-guard'
 
@@ -52,14 +52,13 @@ function newId(): string {
 
 export const GET = withRoute(async (req: Request) => {
   const who = await callerAlias(req)
-  if (!who) return Response.json({ ok: false, error: 'pass alias' }, { status: 400 })
   const now = Date.now()
   return Response.json({ ok: true, ...requestsFor(who, now) })
 })
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
-  await bindCaller(req, body)
+  const caller = await bindCaller(req, body)
   const now = Date.now()
   const fail = (error: { code: string }) =>
     Response.json(
@@ -68,6 +67,10 @@ export const POST = withRoute(async (req: Request) => {
     )
 
   if (body.action === 'ask') {
+    // The asker is the acting person here, so the learner in the body must be the caller.
+    if (body.learner !== caller.alias) {
+      throw new ApiError(403, 'not your handle', undefined, 'alias_mismatch')
+    }
     const refused = limitRefusal(body.learner, 'question', now)
     if (refused) {
       return Response.json(

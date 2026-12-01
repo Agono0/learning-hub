@@ -9,15 +9,15 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-srapi-')), 'r.
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
 let R: typeof import('../src/server/handlers/social/reports/route')
-const req = (body: unknown) =>
-  new Request('http://x/api', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+let me: import('./helpers/social-owner').SocialOwner
+/** The person at this install acts with the handle the step names (Option A fixture). */
+const as = (alias: string) => me.actingAs(alias)
+const req = (body: Record<string, unknown>) =>
+  as(String(body.alias ?? body.leaderAlias ?? 'lea')).post(body)
 
 beforeAll(async () => {
   R = await import('../src/server/handlers/social/reports/route')
+  me = await (await import('./helpers/social-owner')).socialOwner('lea')
 })
 
 describe('reports API', () => {
@@ -101,7 +101,7 @@ describe('reports API', () => {
   })
 
   it('refuses a leader read and records a moderator read', async () => {
-    const mine = (await (await R.GET(new Request('http://x/api?alias=sam'))).json()) as {
+    const mine = (await (await R.GET(as('sam').get())).json()) as {
       reports: { id: string }[]
     }
     const id = mine.reports[0]!.id
@@ -113,7 +113,7 @@ describe('reports API', () => {
   })
 
   it('closes a report with a reason code, and refuses a close from a non moderator', async () => {
-    const mine = (await (await R.GET(new Request('http://x/api?alias=sam'))).json()) as {
+    const mine = (await (await R.GET(as('sam').get())).json()) as {
       reports: { id: string }[]
     }
     const id = mine.reports[0]!.id

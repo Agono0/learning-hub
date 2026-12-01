@@ -17,18 +17,16 @@ type Mods = {
   guilds: typeof import('../src/server/handlers/social/guilds/route')
 }
 let M: Mods
+let me: import('./helpers/social-owner').SocialOwner
 let guildId = 0
 
-const post = (m: { POST: (r: Request) => Promise<Response> }, body: unknown) =>
-  m.POST(
-    new Request('http://x/api', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-    }),
-  )
+/** The person at this install acts with the handle the step names (Option A fixture). */
+const as = (alias: string) => me.actingAs(alias)
+const post = (m: { POST: (r: Request) => Promise<Response> }, body: Record<string, unknown>) =>
+  m.POST(as(String(body.alias ?? body.leaderAlias ?? 'lea')).post(body))
 
 beforeAll(async () => {
+  me = await (await import('./helpers/social-owner')).socialOwner('lea')
   M = {
     route: await import('../src/server/handlers/social/guild-invites/route'),
     guilds: await import('../src/server/handlers/social/guilds/route'),
@@ -49,7 +47,7 @@ describe('guild invites API', () => {
     const { code } = (await c.json()) as { code: string }
     expect(code).toHaveLength(8)
 
-    const list = await M.route.GET(new Request(`http://x/api?guildId=${guildId}&alias=lea`))
+    const list = await M.route.GET(as('lea').get(`guildId=${guildId}`))
     const body = (await list.json()) as { invites: unknown[] }
     expect(body.invites).toHaveLength(1)
     expect(JSON.stringify(body)).not.toContain(code)
@@ -67,7 +65,7 @@ describe('guild invites API', () => {
   it('refuses invite creation and listing for a plain member', async () => {
     const c = await post(M.route, { action: 'create', guildId, alias: 'sam', lifetimeHours: 1 })
     expect(c.status).toBe(403)
-    const list = await M.route.GET(new Request(`http://x/api?guildId=${guildId}&alias=sam`))
+    const list = await M.route.GET(as('sam').get(`guildId=${guildId}`))
     expect(list.status).toBe(403)
   })
 

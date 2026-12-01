@@ -59,7 +59,6 @@ function newId(prefix: string): string {
 export const GET = withRoute(async (req: Request) => {
   const url = new URL(req.url)
   const who = await callerAlias(req)
-  if (!who) return Response.json({ ok: false, error: 'pass alias' }, { status: 400 })
   const pairingId = url.searchParams.get('pairingId')
   if (!pairingId) return Response.json({ ok: true, pairings: listBuddyPairings(who) })
   const checks = listBuddyChecks(pairingId, who)

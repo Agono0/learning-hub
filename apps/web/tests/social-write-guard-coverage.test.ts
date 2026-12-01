@@ -13,14 +13,13 @@ let Waitlist: typeof import('../src/server/handlers/social/guild-waitlist/route'
 let Roles: typeof import('../src/server/handlers/social/guild-roles/route')
 let Decks: typeof import('../src/server/handlers/social/shared-decks/route')
 let E: typeof import('../src/server/handlers/social/enforcement/route')
+let me: import('./helpers/social-owner').SocialOwner
 let gid = 0
 const HOUR = 3_600_000
-const req = (body: unknown) =>
-  new Request('http://x/api', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+/** The person at this install acts with the handle the step names (Option A fixture). */
+const as = (alias: string) => me.actingAs(alias)
+const req = (body: Record<string, unknown>) =>
+  as(String(body.alias ?? body.leaderAlias ?? 'lea')).post(body)
 
 beforeAll(async () => {
   Invites = await import('../src/server/handlers/social/guild-invites/route')
@@ -28,6 +27,7 @@ beforeAll(async () => {
   Roles = await import('../src/server/handlers/social/guild-roles/route')
   Decks = await import('../src/server/handlers/social/shared-decks/route')
   E = await import('../src/server/handlers/social/enforcement/route')
+  me = await (await import('./helpers/social-owner')).socialOwner('lea')
   const G = await import('../src/server/handlers/social/guilds/route')
   const c = await G.POST(
     req({ action: 'create', name: 'Cover Club', tag: 'CV', leaderAlias: 'lea' }),

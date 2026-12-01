@@ -18,8 +18,12 @@ export interface Caller {
   alias: string
 }
 
-/** Request fields that name the acting person. Fields naming another person are targets, not these. */
-const ACTOR_FIELDS = ['alias', 'learner', 'player1Alias'] as const
+/**
+ * Request fields that always name the acting person. `learner` is not one of them: in the tutoring
+ * routes it names the other person in the exchange, and the route that takes it as the acting
+ * person (`ask`) checks it against the caller itself.
+ */
+const ACTOR_FIELDS = ['alias', 'player1Alias'] as const
 
 /** The alias of the actor behind this request, or a refusal when the actor has no handle yet. */
 export async function callerOf(req: Request): Promise<Caller> {
