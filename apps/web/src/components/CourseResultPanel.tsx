@@ -81,7 +81,7 @@ export function CourseResultPanel({
     try {
       setResult(
         await apiGet<LearnerResult>(
-          `/api/curriculum/result?submissionId=${submissionId}&learnerId=${learnerId}&locale=${locale}`,
+          `/api/curriculum/result?submissionId=${submissionId}&locale=${locale}`,
         ),
       )
       setLoad('ok')

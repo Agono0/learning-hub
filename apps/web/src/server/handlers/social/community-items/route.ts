@@ -24,6 +24,7 @@ import {
   unshareItem,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { bindCaller, callerAlias } from '@/server/social/identity'
 import { guardWrite, limitRefusal, suspensionRefusal } from '@/server/social/write-guard'
 
 const alias = z.string().trim().min(1).max(60)
@@ -121,7 +122,7 @@ function newId(): string {
 export const GET = withRoute(async (req: Request) => {
   const url = new URL(req.url)
   const gid = Number(url.searchParams.get('guildId'))
-  const who = (url.searchParams.get('alias') ?? '').trim()
+  const who = await callerAlias(req)
   const id = (url.searchParams.get('id') ?? '').trim()
   const language = (url.searchParams.get('language') ?? '').trim()
   const canReview = Number.isInteger(gid) && gid > 0 && who ? canReadLog(gid, who) : false
@@ -139,6 +140,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
+  await bindCaller(req, body)
   const now = Date.now()
   const fail = (error: { code: string }) =>
     Response.json(

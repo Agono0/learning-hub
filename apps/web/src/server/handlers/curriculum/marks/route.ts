@@ -6,6 +6,7 @@
 import { z } from 'zod'
 import { getRubric, markView, releaseMark, scaleView, setRubric, setScale } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { bindCourseActor } from '@/server/curriculum-identity'
 
 const id = z.number().int().positive()
 const band = z.object({ from: z.number(), to: z.number(), label: z.string().trim().min(1).max(80) })
@@ -95,6 +96,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
+  await bindCourseActor(req, body)
   const fail = (error: { code: string; detail?: string; affected?: number }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },

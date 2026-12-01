@@ -5,6 +5,7 @@
  */
 import { completionOf, learnerResult } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
+import { courseActor } from '@/server/curriculum-identity'
 
 export const GET = withRoute(async (req: Request) => {
   const url = new URL(req.url)
@@ -14,7 +15,11 @@ export const GET = withRoute(async (req: Request) => {
   if (!Number.isInteger(submissionId) || submissionId <= 0) {
     return Response.json({ ok: false, error: 'pass submissionId' }, { status: 400 })
   }
-  const learnerId = url.searchParams.get('learnerId') ?? 'default'
+  const claimed = url.searchParams.get('learnerId')
+  const learnerId = (await courseActor(req)).actorId
+  if (claimed !== null && claimed !== learnerId) {
+    return Response.json({ ok: false, error: 'actor_mismatch' }, { status: 403 })
+  }
   const locale = url.searchParams.get('locale') ?? 'en'
   const result = learnerResult(submissionId, learnerId, Date.now(), undefined, locale)
   if (!result) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })

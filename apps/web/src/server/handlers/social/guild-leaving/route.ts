@@ -7,6 +7,7 @@
 import { z } from 'zod'
 import { closureOf, leaveAsLeader, leavingState } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { bindCaller } from '@/server/social/identity'
 import { suspensionRefusal } from '@/server/social/write-guard'
 
 const alias = z.string().trim().min(1).max(60)
@@ -37,6 +38,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
+  await bindCaller(req, body)
   const now = Date.now()
   const fail = (error: { code: string }) =>
     Response.json(

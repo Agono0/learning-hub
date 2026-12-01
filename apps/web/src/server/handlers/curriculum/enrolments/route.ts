@@ -18,9 +18,8 @@ import {
   setCourseEnrolmentMode,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { courseActor } from '@/server/curriculum-identity'
 
-/** This app is single-user: the learner is the local account. */
-const LEARNER = 'default'
 const courseId = z.number().int().positive()
 
 const bodySchema = z.discriminatedUnion('action', [
@@ -44,6 +43,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  const LEARNER = (await courseActor(req)).actorId
   const url = new URL(req.url)
   const raw = url.searchParams.get('courseId')
   const now = Date.now()
@@ -64,6 +64,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
+  const LEARNER = (await courseActor(req)).actorId
   const now = Date.now()
   const fail = (code: string) =>
     Response.json({ ok: false, error: code }, { status: STATUS[code] ?? 400 })

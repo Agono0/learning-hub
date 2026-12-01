@@ -16,6 +16,7 @@ import {
 } from '@learning-hub/db'
 import { mayMatchWithMinor, TUTOR_CHECKS } from '@learning-hub/core/safeguarding'
 import { readJson, withRoute } from '@/lib/api'
+import { bindCaller, callerAlias } from '@/server/social/identity'
 
 const alias = z.string().trim().min(1).max(60)
 
@@ -45,8 +46,7 @@ function newId(prefix: string): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const url = new URL(req.url)
-  const who = (url.searchParams.get('alias') ?? '').trim()
+  const who = await callerAlias(req)
   if (!who) return Response.json({ ok: false, error: 'pass alias' }, { status: 400 })
   const standing = tutorStandingOf(who, false)
   const now = Date.now()
@@ -61,6 +61,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
+  await bindCaller(req, body)
   const now = Date.now()
 
   if (body.action === 'check') {

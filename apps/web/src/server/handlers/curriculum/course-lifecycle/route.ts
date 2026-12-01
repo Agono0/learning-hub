@@ -31,6 +31,7 @@ import {
   trackLanguageLine,
 } from '@learning-hub/core/courses'
 import { readJson, withRoute } from '@/lib/api'
+import { bindCourseActor } from '@/server/curriculum-identity'
 import { authorityRefusal, callerVerified } from '@/server/authority'
 import { courseDeleteResponse } from '@/server/course-delete'
 
@@ -157,7 +158,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
-  // Every action below is a privileged course change: none of them runs without a verified caller.
+  await bindCourseActor(req, body) // Every action below is a privileged course change: none of them runs without a verified caller.
   if (!callerVerified()) return authorityRefusal()
   const fail = (error: { code: string; detail?: string }) =>
     Response.json(

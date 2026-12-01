@@ -7,6 +7,7 @@
 import { z } from 'zod'
 import { beat, leave, presenceFor, setHidden } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { bindCaller, callerAlias } from '@/server/social/identity'
 
 const alias = z.string().trim().min(1).max(60)
 const guildId = z.number().int().positive()
@@ -20,7 +21,7 @@ const bodySchema = z.discriminatedUnion('action', [
 export const GET = withRoute(async (req: Request) => {
   const url = new URL(req.url)
   const gid = Number(url.searchParams.get('guildId'))
-  const who = (url.searchParams.get('alias') ?? '').trim()
+  const who = await callerAlias(req)
   if (!Number.isInteger(gid) || gid <= 0) {
     return Response.json({ ok: false, error: 'pass guildId' }, { status: 400 })
   }
@@ -33,6 +34,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
+  await bindCaller(req, body)
   const now = Date.now()
   if (body.action === 'beat') beat({ guildId: body.guildId, alias: body.alias }, now)
   else if (body.action === 'leave') leave({ guildId: body.guildId, alias: body.alias })

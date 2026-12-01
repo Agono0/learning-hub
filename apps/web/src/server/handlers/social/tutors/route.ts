@@ -13,6 +13,7 @@ import {
   saveTutorProfile,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { bindCaller, callerAlias } from '@/server/social/identity'
 
 const alias = z.string().trim().min(1).max(60)
 const course = z.string().trim().min(1).max(120)
@@ -50,14 +51,14 @@ function newId(): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const url = new URL(req.url)
-  const who = (url.searchParams.get('alias') ?? '').trim()
+  const who = await callerAlias(req)
   if (!who) return Response.json({ ok: false, error: 'pass alias' }, { status: 400 })
   return Response.json({ ok: true, profile: getTutorProfile(who) })
 })
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
+  await bindCaller(req, body)
   const now = Date.now()
   const fail = (error: unknown, status: number) =>
     Response.json(

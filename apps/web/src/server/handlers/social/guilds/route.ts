@@ -15,6 +15,7 @@ import {
   listGuilds,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { bindCaller } from '@/server/social/identity'
 import { guardWrite, suspensionRefusal } from '@/server/social/write-guard'
 
 const guildActionSchema = z.discriminatedUnion('action', [
@@ -66,7 +67,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, guildActionSchema)
-
+  await bindCaller(req, body)
   if (body.action === 'create') {
     const taken = db.select({ id: guilds.id }).from(guilds).where(eq(guilds.name, body.name)).get()
     if (taken) {

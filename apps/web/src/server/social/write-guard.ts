@@ -4,7 +4,7 @@
  * limit with the window and the reset time. Both are stated in the refusal, so a real person is
  * never left guessing, and neither ever applies to reading, reviews or study activity.
  */
-import { consumeAction, statusFor } from '@learning-hub/db'
+import { consumeAction, getOnlineIdentity, statusFor } from '@learning-hub/db'
 import type { SocialAction } from '@learning-hub/core/moderation'
 
 export interface WriteRefusal {
@@ -24,13 +24,23 @@ export function suspensionRefusal(
   return { status: 403, error: 'suspended', detail: { code: 'suspended' } }
 }
 
+/**
+ * The counter is keyed by the account behind the alias, not by the alias text, so renaming a
+ * handle never resets the hourly limit. Routes only reach this with an alias derived from the
+ * verified principal (see identity.ts).
+ */
+function limitKey(alias: string): string {
+  const identity = getOnlineIdentity()
+  return identity.alias.trim() === alias ? `actor:${identity.userId}` : alias
+}
+
 /** Counts one social action and refuses past the limit, naming the limit and the reset time. */
 export function limitRefusal(
   alias: string,
   action: SocialAction,
   now = Date.now(),
 ): WriteRefusal | null {
-  const res = consumeAction({ actor: alias, action, now })
+  const res = consumeAction({ actor: limitKey(alias), action, now })
   if (res.ok) return null
   return { status: 429, error: res.error.code, detail: { ...res.error } }
 }

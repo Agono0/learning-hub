@@ -15,6 +15,7 @@ import {
   withdrawAccommodation,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { bindCourseActor } from '@/server/curriculum-identity'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = {
@@ -104,6 +105,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
+  await bindCourseActor(req, body)
   const fail = (error: { code: string; detail?: string }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },

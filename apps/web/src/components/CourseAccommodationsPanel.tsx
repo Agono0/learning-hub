@@ -143,13 +143,13 @@ export function CourseAccommodationsPanel({
     try {
       if (role === 'learner') {
         const res = await apiGet<{ line: string | null; accommodationId: number | null }>(
-          `/api/curriculum/accommodations?courseId=${courseId}&learnerId=${learnerId ?? ''}&role=learner&locale=${locale}`,
+          `/api/curriculum/accommodations?courseId=${courseId}&locale=${locale}`,
         )
         setLine(res.line)
         setOwnId(res.accommodationId)
       } else {
         const res = await apiGet<AccommodationView>(
-          `/api/curriculum/accommodations?courseId=${courseId}&role=${role}`,
+          `/api/curriculum/accommodations?courseId=${courseId}`,
         )
         setAcc(res)
         if (assignmentId !== null) {

@@ -16,6 +16,7 @@ import {
   setShareSettings,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { bindCaller, callerAlias } from '@/server/social/identity'
 
 const alias = z.string().trim().min(1).max(60)
 const id = z.string().min(1).max(64)
@@ -57,7 +58,7 @@ function newId(prefix: string): string {
 /** GET ?alias= lists pairings. Add &pairingId= for that pairing's switches and checks. */
 export const GET = withRoute(async (req: Request) => {
   const url = new URL(req.url)
-  const who = (url.searchParams.get('alias') ?? '').trim()
+  const who = await callerAlias(req)
   if (!who) return Response.json({ ok: false, error: 'pass alias' }, { status: 400 })
   const pairingId = url.searchParams.get('pairingId')
   if (!pairingId) return Response.json({ ok: true, pairings: listBuddyPairings(who) })
@@ -68,6 +69,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
+  await bindCaller(req, body)
   const now = Date.now()
   const fail = (error: unknown, status = 400) =>
     Response.json(

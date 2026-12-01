@@ -18,6 +18,7 @@ import {
   secondMarkerView,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { bindCourseActor } from '@/server/curriculum-identity'
 import { authorityRefusal, callerVerified } from '@/server/authority'
 
 const id = z.number().int().positive()
@@ -100,6 +101,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
+  await bindCourseActor(req, body)
   if (!callerVerified()) return authorityRefusal('Moderation')
   const fail = (error: { code: string; detail?: string; blockers?: string[] }) =>
     Response.json(

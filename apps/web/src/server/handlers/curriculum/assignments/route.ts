@@ -27,6 +27,7 @@ import {
   policyLockedStatement,
 } from '@learning-hub/core/courses'
 import { readJson, withRoute } from '@/lib/api'
+import { bindCourseActor } from '@/server/curriculum-identity'
 
 const id = z.number().int().positive()
 const kind = z.enum(['text', 'file', 'files', 'project_stage'])
@@ -141,6 +142,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
+  await bindCourseActor(req, body)
   const now = Date.now()
   const fail = (error: { code: string }) =>
     Response.json(
