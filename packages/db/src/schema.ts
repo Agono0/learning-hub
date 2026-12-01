@@ -7333,3 +7333,27 @@ export const linkEvents = table(
   ],
 )
 export type LinkEventRow = typeof linkEvents.$inferSelect
+
+/**
+ * Page presence (migration 391, spec 09 COL-002). One row per open tab. Epoch milliseconds. Short
+ * lived and device-local: on the sync skip list.
+ */
+export const presenceSessions = table(
+  'presence_sessions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    pageId: text('page_id').notNull(),
+    userId: text('user_id').notNull(),
+    deviceId: text('device_id').notNull(),
+    tabId: text('tab_id').notNull(),
+    state: text('state').notNull(),
+    cursorJson: text('cursor_json'),
+    lastSeenAt: integer('last_seen_at').notNull(),
+    joinedAt: integer('joined_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('presence_sessions_tab_uq').on(t.pageId, t.userId, t.deviceId, t.tabId),
+    index('presence_sessions_page_seen_idx').on(t.pageId, t.lastSeenAt),
+  ],
+)
+export type PresenceSessionRow = typeof presenceSessions.$inferSelect
