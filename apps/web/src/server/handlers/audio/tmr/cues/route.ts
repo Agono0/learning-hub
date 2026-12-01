@@ -4,7 +4,11 @@
  * GET  → cues queued for tonight's replay.
  * POST → `mint_cue` (one card), `mint_recent` (every card reviewed in the last
  *        `sinceHours`, default 24 — TMR only helps same-day learning, Rasch & Born
- *        2007), or `record_sleep_playback` (cards replayed during sleep).
+ *        2007), `record_sleep_playback` (cards replayed during sleep), or
+ *        `record_sleep_session` (one `sleep_tmr` row for a finished night).
+ *
+ * Access: `requirePrincipal` is the first call in both handlers, so a request with no credential is
+ * 401 and nothing is minted or written for it.
  */
 import { z } from 'zod'
 import { generateTmrEarcon } from '@learning-hub/core'
@@ -15,7 +19,9 @@ import {
   recordSleepTmrPlayback,
   upsertTmrCue,
 } from '@learning-hub/db'
+import { recordCircadianAudioSession } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const tmrPostSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('mint_cue'), cardId: z.number().int().positive() }),
@@ -28,6 +34,13 @@ const tmrPostSchema = z.discriminatedUnion('action', [
     action: z.literal('record_sleep_playback'),
     playedCardIds: z.array(z.number().int().positive()).max(1000).default([]),
   }),
+  z
+    .object({
+      action: z.literal('record_sleep_session'),
+      playedCount: z.number().int().min(0).max(1000),
+      durationSeconds: z.number().int().min(0).max(86_400),
+    })
+    .strict(),
 ])
 
 const tmrQuerySchema = z.object({
@@ -35,11 +48,13 @@ const tmrQuerySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { limit } = readQuery(req, tmrQuerySchema)
   return Response.json({ ok: true, cues: getTmrCuesForSleepReplay(limit) })
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, tmrPostSchema)
 
   switch (body.action) {
@@ -56,6 +71,15 @@ export const POST = withRoute(async (req: Request) => {
     case 'record_sleep_playback': {
       recordSleepTmrPlayback(body.playedCardIds)
       return Response.json({ ok: true, playedCount: body.playedCardIds.length })
+    }
+    case 'record_sleep_session': {
+      // One row per finished night, so the night is on record even when no flush ran first.
+      const session = recordCircadianAudioSession({
+        sessionMode: 'sleep_tmr',
+        cardsReviewed: body.playedCount,
+        durationSeconds: body.durationSeconds,
+      })
+      return Response.json({ ok: true, session }, { status: 201 })
     }
   }
 })
