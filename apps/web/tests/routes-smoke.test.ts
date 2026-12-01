@@ -1745,6 +1745,7 @@ describe('max focus mode (milestone 6)', () => {
     // 3. Verified Focus Block study coin minting
     const focusRes = await M.worldVerifyFocus.POST(
       post('/api/world/verify/focus', {
+        sessionId: 'smoke-focus-session',
         plannedMinutes: 25,
         actualSeconds: 1500,
         heartbeatsCount: 20,

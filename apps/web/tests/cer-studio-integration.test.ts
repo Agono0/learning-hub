@@ -166,4 +166,84 @@ describe('Epistemic Argumentation & CER Web Integration', () => {
     expect(deckData.debateId).toBe('debate-amoc-tipping')
     expect(deckData.cards).toHaveLength(4)
   })
+  it('rejects an unknown debate id instead of falling back to the first case (DIA-918)', async () => {
+    const res = await POST(
+      new Request('http://localhost/api/argumentation', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'evaluate_argument', debateId: 'debate-does-not-exist' }),
+      }),
+    )
+    expect(res.status).toBe(404)
+  })
+
+  it('validates the flat and nested submission shapes the same way (DIA-918)', async () => {
+    const flat = await POST(
+      new Request('http://localhost/api/argumentation', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          action: 'evaluate_argument',
+          debateId: 'debate-amoc-tipping',
+          selectedClaimId: 'claim-amoc-tipping-near',
+          claimStatement: 'no',
+          selectedEvidenceIds: ['ev-amoc-sst-autocorr'],
+          userEvidenceSynthesis: 'A synthesis long enough to pass the schema minimum.',
+          selectedPrincipleIds: ['princ-salt-advection'],
+          userReasoningStatement: 'Reasoning long enough to pass the schema minimum.',
+        }),
+      }),
+    )
+    expect(flat.status).toBe(400)
+
+    const nested = await POST(
+      new Request('http://localhost/api/argumentation', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          action: 'evaluate_argument',
+          debateId: 'debate-amoc-tipping',
+          submission: {
+            debateId: 'debate-amoc-tipping',
+            selectedClaimId: 'claim-amoc-tipping-near',
+            claimStatement: 'no',
+            selectedEvidenceIds: ['ev-amoc-sst-autocorr'],
+            userEvidenceSynthesis: 'A synthesis long enough to pass the schema minimum.',
+            selectedPrincipleIds: ['princ-salt-advection'],
+            userReasoningStatement: 'Reasoning long enough to pass the schema minimum.',
+          },
+        }),
+      }),
+    )
+    expect(nested.status).toBe(400)
+  })
+
+  it('answers generate_deck with the same envelope as every other action (DIA-918)', async () => {
+    const res = await POST(
+      new Request('http://localhost/api/argumentation', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          action: 'generate_deck',
+          debateId: 'debate-amoc-tipping',
+          submission: {
+            debateId: 'debate-amoc-tipping',
+            selectedClaimId: 'claim-amoc-tipping-near',
+            claimStatement: 'AMOC tipping threshold imminent.',
+            selectedEvidenceIds: ['ev-amoc-sst-autocorr'],
+            userEvidenceSynthesis: 'SST autocorrelation fingerprint.',
+            selectedPrincipleIds: ['princ-salt-advection'],
+            userReasoningStatement:
+              'Salt-advection creates runaway deceleration because of density.',
+          },
+        }),
+      }),
+    )
+    expect(res.status).toBe(200)
+    const data = await res.json()
+    expect(data.success).toBe(true)
+    expect(data.action).toBe('generate_deck')
+    expect(data.deck.cards).toHaveLength(4)
+    expect(data.cards).toHaveLength(4)
+  })
 })

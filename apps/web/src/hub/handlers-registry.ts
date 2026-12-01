@@ -373,6 +373,9 @@ import * as worldVerifyReview from '../server/handlers/world/verify/review/route
 import * as worldVerifyFocus from '../server/handlers/world/verify/focus/route'
 import * as worldSettings from '../server/handlers/world/settings/route'
 import * as worldLedger from '../server/handlers/world/ledger/route'
+import * as worldMarketRefund from '../server/handlers/world/market/refund/route'
+import * as worldDailyGoal from '../server/handlers/world/daily-goal/route'
+import * as commitmentsAdjudicate from '../server/handlers/commitments/adjudicate/route'
 import * as curriculumImport from '../server/handlers/curriculum/import/route'
 import * as curriculumPrompt from '../server/handlers/curriculum/prompt/route'
 import * as curriculumCourses from '../server/handlers/curriculum/courses/route'
@@ -863,6 +866,9 @@ add('world/verify/review', worldVerifyReview)
 add('world/verify/focus', worldVerifyFocus)
 add('world/settings', worldSettings)
 add('world/ledger', worldLedger)
+add('world/market/refund', worldMarketRefund)
+add('world/daily-goal', worldDailyGoal)
+add('commitments/adjudicate', commitmentsAdjudicate)
 add('audio/circadian/commute', audioCircadianCommute)
 add('audio/tmr/cues', audioTmrCues)
 add('cognitive/dual-coding', cognitiveDualCoding)
@@ -1127,3 +1133,21 @@ add('curriculum/pace', curriculumPace)
 // L6: per study day focus and review totals in the learner zone (spec 19.4).
 import * as studyDays from '../server/handlers/study-days/route'
 add('study-days', studyDays)
+
+// L8: exam system profiles and their sittings (spec 24/01, 24/03).
+import * as examProfiles from '../server/handlers/exam-profiles/route'
+import * as examProfile from '../server/handlers/exam-profiles/[id]/route'
+import * as examProfileAttempts from '../server/handlers/exam-profiles/[id]/attempts/route'
+import * as examAttempts from '../server/handlers/exam-attempts/route'
+add('exam-profiles', examProfiles)
+add('exam-profiles/[id]', examProfile)
+add('exam-profiles/[id]/attempts', examProfileAttempts)
+add('exam-attempts', examAttempts)
+import * as examDates from '../server/handlers/exam-dates/route'
+import * as examDate from '../server/handlers/exam-dates/[id]/route'
+import * as academicCalendars from '../server/handlers/academic-calendars/route'
+import * as academicCalendar from '../server/handlers/academic-calendars/[id]/route'
+add('exam-dates', examDates)
+add('exam-dates/[id]', examDate)
+add('academic-calendars', academicCalendars)
+add('academic-calendars/[id]', academicCalendar)
