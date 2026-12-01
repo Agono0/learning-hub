@@ -44,7 +44,7 @@ const tweak = (doc: ReturnType<typeof mine>, accent: string) => ({
 
 beforeAll(async () => {
   const dir = mkdtempSync(join(tmpdir(), 'lh-market-'))
-  db = await initDb(join(dir, 'test.db'))
+  db = await initDb({ path: join(dir, 'test.db') })
 })
 beforeEach(() => {
   db.delete(designVersions).run()
