@@ -7,7 +7,7 @@
  * attempt each time, an unknown link answers not-found, and the stated window
  * survives the settings write.
  */
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -40,6 +40,9 @@ type Handlers = {
   fields: typeof import('@/server/handlers/forms/[id]/fields/route')
   publish: typeof import('@/server/handlers/forms/[id]/publish/route')
   start: typeof import('@/server/handlers/f/[publicId]/start/route')
+  submit: typeof import('@/server/handlers/f/[publicId]/submit/route')
+  responses: typeof import('@/server/handlers/forms/[id]/responses/route')
+  db: typeof import('@learning-hub/db')
 }
 
 let H: Handlers
@@ -51,6 +54,9 @@ beforeAll(async () => {
     fields: await import('@/server/handlers/forms/[id]/fields/route'),
     publish: await import('@/server/handlers/forms/[id]/publish/route'),
     start: await import('@/server/handlers/f/[publicId]/start/route'),
+    submit: await import('@/server/handlers/f/[publicId]/submit/route'),
+    responses: await import('@/server/handlers/forms/[id]/responses/route'),
+    db: await import('@learning-hub/db'),
   }
 })
 
@@ -75,10 +81,12 @@ async function makePublished(minutes: number | null) {
     ),
   )
   const form = await readJson(created)
-  await H.fields.POST(
-    Req(
-      url(`/api/forms/${form.id}/fields`),
-      post({ propertyId: 'p1', propertyType: 'text', label: 'Your name' }),
+  const field = await readJson(
+    await H.fields.POST(
+      Req(
+        url(`/api/forms/${form.id}/fields`),
+        post({ propertyId: 'p1', propertyType: 'text', label: 'Your name', required: true }),
+      ),
     ),
   )
   if (minutes !== null) {
@@ -92,19 +100,33 @@ async function makePublished(minutes: number | null) {
     Req(url(`/api/forms/${form.id}/publish`), post({ actorId: 'u-timed' })),
   )
   expect(published.status).toBe(200)
-  return (await readJson(published)).publicId as string
+  return {
+    formId: form.id as string,
+    publicId: (await readJson(published)).publicId as string,
+    fieldId: field.id as string,
+  }
+}
+
+/** The submission rows of one form, oldest first, read straight from the table. */
+async function submissionRows(formId: string) {
+  const { eq } = await import('drizzle-orm')
+  const rows = await H.db.db
+    .select()
+    .from(H.db.formSubmissions)
+    .where(eq(H.db.formSubmissions.formId, formId))
+  return rows.sort((a, b) => a.rowid - b.rowid)
 }
 
 describe('starting an attempt (TMF-001 rules 1 and 2)', () => {
   it('refuses a start on an untimed form', async () => {
-    const publicId = await makePublished(null)
+    const { publicId } = await makePublished(null)
     const res = await H.start.POST(Req(url(`/api/f/${publicId}/start`), post({})))
     expect(res.status).toBe(400)
     expect((await readJson(res)).code).toBe('not_timed')
   })
 
   it('records the start and hands back the deadline and the disclosure', async () => {
-    const publicId = await makePublished(20)
+    const { publicId } = await makePublished(20)
     const res = await H.start.POST(Req(url(`/api/f/${publicId}/start`), post({})))
     expect(res.status).toBe(201)
     expect(res.headers.get('x-robots-tag')).toBe('noindex')
@@ -121,7 +143,7 @@ describe('starting an attempt (TMF-001 rules 1 and 2)', () => {
   })
 
   it('gives each start its own attempt rather than reusing one clock', async () => {
-    const publicId = await makePublished(5)
+    const { publicId } = await makePublished(5)
     const first = await readJson(await H.start.POST(Req(url(`/api/f/${publicId}/start`), post({}))))
     const second = await readJson(
       await H.start.POST(Req(url(`/api/f/${publicId}/start`), post({}))),
@@ -150,5 +172,108 @@ describe('starting an attempt (TMF-001 rules 1 and 2)', () => {
       Req(url(`/api/forms/${form.id}`), patch({ timeLimitMinutes: 0 })),
     )
     expect(bad.status).toBe(400)
+  })
+})
+
+describe('submitting a timed attempt (TMF-001 rules 3 and 4)', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('stamps the attempt clock on a submission made inside the window', async () => {
+    const { formId, publicId, fieldId } = await makePublished(30)
+    const attempt = await readJson(
+      await H.start.POST(Req(url(`/api/f/${publicId}/start`), post({}))),
+    )
+    const res = await H.submit.POST(
+      Req(
+        url(`/api/f/${publicId}/submit`),
+        post({
+          answers: { [fieldId]: 'Aisha' },
+          attemptToken: attempt.token,
+          idempotencyKey: 'timed-key-1',
+        }),
+      ),
+    )
+    expect(res.status).toBe(201)
+    const [row] = await submissionRows(formId)
+    expect(row.submittedBy).toBe('person')
+    expect(row.startedAt).toBe(attempt.startedAt)
+    expect(row.extensionMinutes).toBe(0)
+  })
+
+  it('still takes the answers when the clock ran out, and says a timeout took them', async () => {
+    const { formId, publicId, fieldId } = await makePublished(5)
+    const attempt = await readJson(
+      await H.start.POST(Req(url(`/api/f/${publicId}/start`), post({}))),
+    )
+    // Six minutes past a five-minute window: the page was still open and the
+    // answers are real, so they are kept and marked as a timeout (rule 3).
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(Date.now() + 6 * 60_000))
+    const res = await H.submit.POST(
+      Req(
+        url(`/api/f/${publicId}/submit`),
+        post({
+          answers: { [fieldId]: 'Omar' },
+          attemptToken: attempt.token,
+          idempotencyKey: 'timed-key-2',
+        }),
+      ),
+    )
+    vi.useRealTimers()
+    expect(res.status).toBe(201)
+    const [row] = await submissionRows(formId)
+    expect(row.submittedBy).toBe('timeout')
+    expect(row.startedAt).toBe(attempt.startedAt)
+  })
+
+  it('refuses a second submission on a spent attempt and writes one row', async () => {
+    const { formId, publicId, fieldId } = await makePublished(30)
+    const attempt = await readJson(
+      await H.start.POST(Req(url(`/api/f/${publicId}/start`), post({}))),
+    )
+    const send = (key: string) =>
+      H.submit.POST(
+        Req(
+          url(`/api/f/${publicId}/submit`),
+          post({
+            answers: { [fieldId]: 'Nour' },
+            attemptToken: attempt.token,
+            idempotencyKey: key,
+          }),
+        ),
+      )
+    expect((await send('timed-key-3')).status).toBe(201)
+    const again = await send('timed-key-4')
+    expect(again.status).toBe(409)
+    const body = await readJson(again)
+    expect(body.code).toBe('attempt_spent')
+    expect((await submissionRows(formId)).length).toBe(1)
+  })
+
+  it('keeps the attempt open when the answers were refused as invalid', async () => {
+    const { publicId, fieldId } = await makePublished(30)
+    const attempt = await readJson(
+      await H.start.POST(Req(url(`/api/f/${publicId}/start`), post({}))),
+    )
+    const bad = await H.submit.POST(
+      Req(
+        url(`/api/f/${publicId}/submit`),
+        post({ answers: { [fieldId]: '' }, attemptToken: attempt.token }),
+      ),
+    )
+    expect(bad.status).toBe(400)
+    const good = await H.submit.POST(
+      Req(
+        url(`/api/f/${publicId}/submit`),
+        post({
+          answers: { [fieldId]: 'Yara' },
+          attemptToken: attempt.token,
+          idempotencyKey: 'timed-key-5',
+        }),
+      ),
+    )
+    expect(good.status).toBe(201)
   })
 })

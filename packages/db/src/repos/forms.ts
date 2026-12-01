@@ -334,6 +334,11 @@ export interface SubmitInput {
    * caller; stored hashed (rule 9). Undefined for draft-driven submits
    * (rule 8). */
   idempotencyKey?: string
+  /** TMF-001 rule 4: a timed attempt's start, how the response was sent, and
+   * any extension granted. Null on an untimed form, which is most of them. */
+  startedAt?: string | null
+  submittedBy?: 'person' | 'timeout' | null
+  extensionMinutes?: number | null
 }
 
 export type SubmitOutcome =
@@ -400,6 +405,9 @@ function insertSubmission(input: SubmitInput, now: string, db: LearningHubDB): F
     submitterAccountId: input.submitterAccountId ?? null,
     editedAt: null,
     editPrevious: null,
+    startedAt: input.startedAt ?? null,
+    submittedBy: input.submittedBy ?? null,
+    extensionMinutes: input.extensionMinutes ?? null,
     createdAt: now,
   }
   db.insert(formSubmissions).values(row).run()
