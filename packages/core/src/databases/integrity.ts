@@ -46,7 +46,9 @@ export function validateDatabase(state: DatabaseState): void {
     'view_limit',
     'A database needs between 1 and 50 views',
   )
-  state.properties.forEach(validateProperty)
+  // Loading tolerates an aggregation this build does not know: a stored config must not
+  // throw on read. Write paths call validateProperty without this option and still refuse it.
+  state.properties.forEach((p) => validateProperty(p, { tolerateUnknownAggregation: true }))
   // A rollup is checked against the database that holds it: it needs a relation property it can
   // read, and a target property for anything but a plain count (DBS-021).
   state.properties
