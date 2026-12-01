@@ -584,6 +584,8 @@
     "api/world/market",
     "api/world/market/refund",
     "api/world/plots",
+    "api/ink/[ownerType]/[ownerId]/strokes",
+    "api/ink/presets",
     "api/world/settings",
     "api/world/state",
     "api/world/verify/focus",

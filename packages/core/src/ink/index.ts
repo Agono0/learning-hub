@@ -9,6 +9,8 @@
  * are page units (not screen pixels), so zoom never changes stored data.
  */
 
+import { dashArray, PEN_PATTERNS, type PenPattern } from './presets'
+
 export interface InkPoint {
   x: number
   y: number
@@ -27,6 +29,8 @@ export interface InkStroke {
   /** Base width in page units. Pressure scales it per point. */
   width: number
   points: InkPoint[]
+  /** Line pattern from the pen preset; absent means solid. */
+  pattern?: PenPattern
   /** Set when this stroke was cut out of another by the pixel eraser, so lineage survives (INK-005). */
   splitFrom?: string
 }
@@ -126,6 +130,8 @@ export interface StrokePayload {
   /** Flat deltas: [dx, dy, dp, dt, dx, dy, dp, dt, ...]; the first group is absolute. */
   d: number[]
   sf?: string
+  /** Pen pattern, omitted when solid so older payloads stay byte-identical. */
+  pa?: PenPattern
 }
 
 const SCALE = 100
@@ -154,6 +160,7 @@ export function encodeStroke(s: InkStroke): StrokePayload {
     w: s.width,
     d,
     ...(s.splitFrom ? { sf: s.splitFrom } : {}),
+    ...(s.pattern && s.pattern !== 'solid' ? { pa: s.pattern } : {}),
   }
 }
 
@@ -178,7 +185,16 @@ export function decodeStroke(id: string, raw: unknown): InkStroke | null {
     t += p.d[i + 3]!
     points.push({ x: x / SCALE, y: y / SCALE, p: pr / 255, t })
   }
-  return { id, kind: p.k, color: p.c, width: p.w, points, ...(p.sf ? { splitFrom: p.sf } : {}) }
+  const pattern = p.pa && PEN_PATTERNS.includes(p.pa) ? p.pa : undefined
+  return {
+    id,
+    kind: p.k,
+    color: p.c,
+    width: p.w,
+    points,
+    ...(p.sf ? { splitFrom: p.sf } : {}),
+    ...(pattern && pattern !== 'solid' ? { pattern } : {}),
+  }
 }
 
 /** Cut an over-long stroke into consecutive pieces that share their joint point. */
@@ -371,8 +387,10 @@ export function strokesToSvg(
       continue
     }
     const d = s.points.map((p, i) => `${i === 0 ? 'M' : 'L'}${num(p.x)} ${num(p.y)}`).join(' ')
+    const dash = s.pattern ? dashArray(s.pattern, s.width) : null
+    const dashAttr = dash ? ` stroke-dasharray="${dash}"` : ''
     parts.push(
-      `<path d="${d}" fill="none" stroke="${color}"${opacity} stroke-width="${num(s.width)}" stroke-linecap="round" stroke-linejoin="round"/>`,
+      `<path d="${d}" fill="none" stroke="${color}"${opacity}${dashAttr} stroke-width="${num(s.width)}" stroke-linecap="round" stroke-linejoin="round"/>`,
     )
   }
   parts.push('</svg>')

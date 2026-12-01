@@ -1301,3 +1301,9 @@ import * as nearbyPairingRoute from '../server/handlers/nearby/pairing/route'
 import * as nearbyPeersRoute from '../server/handlers/nearby/peers/route'
 add('nearby/pairing', nearbyPairingRoute)
 add('nearby/peers', nearbyPeersRoute)
+
+// L6d: vector ink pages, strokes and pen presets (spec 18/01 INK-001/002; migrations 385-386).
+import * as inkStrokesRoute from '../server/handlers/ink/[ownerType]/[ownerId]/strokes/route'
+import * as inkPresetsRoute from '../server/handlers/ink/presets/route'
+add('ink/[ownerType]/[ownerId]/strokes', inkStrokesRoute)
+add('ink/presets', inkPresetsRoute)

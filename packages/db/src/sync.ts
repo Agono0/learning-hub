@@ -481,6 +481,13 @@ export function computeRecordNaturalKey(
       return `name:${str(row['name_key'])}`
     case 'capture_rules':
       return `rule:${str(row['rule_key'])}`
+    // Lane L6d: ink pages by owner and page number, strokes by client id, presets by user and key.
+    case 'ink_pages':
+      return `page:${str(row['page_key'])}`
+    case 'ink_strokes':
+      return `page:${str(row['page_key'])}:stroke:${str(row['stroke_key'])}`
+    case 'ink_presets':
+      return `user:${str(row['user_id'])}:preset:${str(row['preset_key'])}`
     case 'concept_dependencies':
       return `src:${str(row['source_concept'])}:tgt:${str(row['target_concept'])}`
     case 'seasonal_progress':

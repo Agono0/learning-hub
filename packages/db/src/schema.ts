@@ -7333,3 +7333,74 @@ export const linkEvents = table(
   ],
 )
 export type LinkEventRow = typeof linkEvents.$inferSelect
+
+// ─── Ink: vector pages, strokes and pen presets (L6d, spec 18/01, migrations 385-386) ───
+
+/** One ink page per owner and page number. `pageKey` is `<ownerType>:<ownerId>:<pageNo>`, the sync key. */
+export const inkPages = table(
+  'ink_pages',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    pageKey: text('page_key').notNull(),
+    ownerType: text('owner_type').notNull(),
+    ownerId: text('owner_id').notNull(),
+    pageNo: integer('page_no').notNull().default(0),
+    width: real('width').notNull(),
+    height: real('height').notNull(),
+    background: text('background').notNull().default('blank'),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('ink_pages_key_uq').on(t.pageKey),
+    index('ink_pages_owner_idx').on(t.ownerType, t.ownerId),
+  ],
+)
+export type InkPageRow = typeof inkPages.$inferSelect
+
+/** One stroke per row, compact core payload. `deletedAt` is a tombstone so sync carries erasure and redo can restore. */
+export const inkStrokes = table(
+  'ink_strokes',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    pageKey: text('page_key').notNull(),
+    strokeKey: text('stroke_key').notNull(),
+    seq: integer('seq').notNull(),
+    payloadJson: text('payload_json').notNull(),
+    authorId: text('author_id').notNull(),
+    createdAt: text('created_at').notNull(),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('ink_strokes_key_uq').on(t.pageKey, t.strokeKey),
+    index('ink_strokes_page_seq_idx').on(t.pageKey, t.seq),
+  ],
+)
+export type InkStrokeRow = typeof inkStrokes.$inferSelect
+
+/** Per-user pen presets, synced by `presetKey`. */
+export const inkPresets = table(
+  'ink_presets',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    presetKey: text('preset_key').notNull(),
+    userId: text('user_id').notNull(),
+    name: text('name').notNull(),
+    tool: text('tool').notNull().default('pen'),
+    pattern: text('pattern').notNull().default('solid'),
+    width: real('width').notNull(),
+    colorSlots: text('color_slots', { mode: 'json' }).$type<string[]>().notNull(),
+    pressureEnabled: integer('pressure_enabled', { mode: 'boolean' }).notNull().default(false),
+    pressureFloor: real('pressure_floor').notNull().default(0.4),
+    sort: integer('sort').notNull().default(0),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('ink_presets_key_uq')
+      .on(t.userId, t.presetKey)
+      .where(sql`"deleted_at" IS NULL`),
+  ],
+)
+export type InkPresetRow = typeof inkPresets.$inferSelect
