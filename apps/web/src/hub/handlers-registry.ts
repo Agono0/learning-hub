@@ -1127,3 +1127,9 @@ add('curriculum/pace', curriculumPace)
 // L6: per study day focus and review totals in the learner zone (spec 19.4).
 import * as studyDays from '../server/handlers/study-days/route'
 add('study-days', studyDays)
+
+// L2: tags registry (spec 04.02 PGS-050).
+import * as tagsRoute from '../server/handlers/tags/route'
+import * as tagsIdRoute from '../server/handlers/tags/[id]/route'
+add('tags', tagsRoute)
+add('tags/[id]', tagsIdRoute)

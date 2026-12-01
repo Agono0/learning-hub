@@ -12,6 +12,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { ChevronDown, ChevronUp, Plus, Tag as TagIcon } from 'lucide-react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
+import { hubFetch } from '@/lib/transport'
 import { Button } from '@/ui'
 import { cx } from '@/ui/cx'
 
@@ -26,7 +27,7 @@ type TagRecord = {
 type TagView = { total: number; items: { targetKind: string; targetId: string }[] }
 
 async function api(path: string, init?: RequestInit) {
-  const res = await fetch(path, init)
+  const res = await hubFetch(path, init)
   return res.json()
 }
 
