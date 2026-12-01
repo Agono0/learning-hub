@@ -25,8 +25,9 @@ export function guard<T>(fn: () => T): T {
           : err.problem === 'name-taken' || err.problem === 'full'
             ? 409
             : 400
-      // The stable machine-readable tag belongs in `code`, not in `detail` (see ApiError).
-      throw new ApiError(status, err.message, undefined, err.problem)
+      // Both places: clients in this app read `detail.code` (32 files do), and ApiError also
+      // documents a top-level `code`. Emitting both keeps the house convention working.
+      throw new ApiError(status, err.message, { code: err.problem }, err.problem)
     }
     throw err
   }

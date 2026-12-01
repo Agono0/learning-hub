@@ -93,7 +93,9 @@ it('creates, lists, renames and refuses a duplicate or bad name', async () => {
   // Each refusal names the check that refused, so a 400 from a different check cannot pass here.
   const dup = await H.list.POST(req(`collections?${scope}`, 'POST', { name: '  reading   LIST ' }))
   expect(dup.status).toBe(409)
-  expect((await dup.json()).code).toBe('name-taken')
+  const dupBody = await dup.json()
+  expect(dupBody.code).toBe('name-taken')
+  expect(dupBody.detail.code).toBe('name-taken')
   const blank = await H.list.POST(req(`collections?${scope}`, 'POST', { name: '   ' }))
   expect(blank.status).toBe(400)
   expect((await blank.json()).code).toBe('name-empty')
