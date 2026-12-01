@@ -224,6 +224,11 @@ export * as vaultKeysRepo from './vault-keys'
 export * as memberUsageRepo from './member-usage'
 // ==== end lane A9 / spec 15 additions ===========================================
 
+// ==== lane A6 / specs 08 and 37 additions (append-only region) ==================
+export * from './focus-blocklist'
+export * from './mixer-presets'
+// ==== end lane A6 / specs 08 and 37 additions ==================================
+
 export * as analogyProgressRepo from './analogy-progress'
 export * as examPacksRepo from './exam-packs'
 export * from './certificate-lifecycle'

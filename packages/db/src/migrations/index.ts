@@ -182,6 +182,12 @@ import { mentionIgnoresMigration } from './289-mention-ignores'
 import { linkStatsCacheMigration } from './290-link-stats-cache'
 import { presenceSessionsMigration } from './391-presence-sessions'
 import { collabOpsMigration } from './392-collab-ops'
+import { focusBlocklistMigration } from './301-focus-blocklist'
+import { focusBlocklistHitsMigration } from './302-focus-blocklist-hits'
+import { sceneOrderMigration } from './303-scene-order'
+import { sceneSlotsMigration } from './304-scene-slots'
+import { mixerPresetsMigration } from './305-mixer-presets'
+import { focusNavigationDecisionsMigration } from './306-focus-navigation-decisions'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
@@ -406,6 +412,12 @@ export const MIGRATIONS: readonly Migration[] = [
   pageTemplateVersionsMigration,
   mentionIgnoresMigration,
   linkStatsCacheMigration,
+  focusBlocklistMigration,
+  focusBlocklistHitsMigration,
+  sceneOrderMigration,
+  sceneSlotsMigration,
+  mixerPresetsMigration,
+  focusNavigationDecisionsMigration,
   historyRetentionMigration,
   vaultKeyRecordsMigration,
   vaultSecuritySettingsMigration,
@@ -421,6 +433,8 @@ export const MIGRATIONS: readonly Migration[] = [
   plannedBlocksMigration,
   examPlanAcceptsMigration,
   savedExamPlansMigration,
+  // Lane A6 (spec 08 ambient focus, spec 37 site blocking). Numeric
+  // order; the block is 301-306 and nothing registers above 372.
   quoteOfDayMigration,
   examCorpusMigration,
   examProfileVersionCorpusMigration,

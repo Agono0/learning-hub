@@ -410,6 +410,13 @@ import * as worldAvatar from '../server/handlers/world/avatar/route'
 import * as worldPlots from '../server/handlers/world/plots/route'
 import * as worldVerifyReview from '../server/handlers/world/verify/review/route'
 import * as worldVerifyFocus from '../server/handlers/world/verify/focus/route'
+import * as focusBlocklist from '../server/handlers/focus/blocklist/route'
+import * as focusBlocklistId from '../server/handlers/focus/blocklist/[id]/route'
+import * as focusBlocklistCheck from '../server/handlers/focus/blocklist/check/route'
+import * as scenesOrder from '../server/handlers/scenes/order/route'
+import * as scenesSlots from '../server/handlers/scenes/slots/route'
+import * as ambientPresets from '../server/handlers/ambient/presets/route'
+import * as ambientPresetsId from '../server/handlers/ambient/presets/[id]/route'
 import * as worldSettings from '../server/handlers/world/settings/route'
 import * as worldLedger from '../server/handlers/world/ledger/route'
 import * as worldMarketRefund from '../server/handlers/world/market/refund/route'
@@ -1412,3 +1419,12 @@ import * as collabPresenceRoute from '../server/handlers/collab/presence/route'
 add('collab/presence', collabPresenceRoute)
 import * as collabOpsRoute from '../server/handlers/collab/ops/route'
 add('collab/ops', collabOpsRoute)
+// Lane A6 (spec 08 ambient focus, spec 37 site blocking): block list, scene
+// order and slots, saved mixer presets.
+add('focus/blocklist', focusBlocklist)
+add('focus/blocklist/[id]', focusBlocklistId)
+add('focus/blocklist/check', focusBlocklistCheck)
+add('scenes/order', scenesOrder)
+add('scenes/slots', scenesSlots)
+add('ambient/presets', ambientPresets)
+add('ambient/presets/[id]', ambientPresetsId)
