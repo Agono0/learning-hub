@@ -5477,6 +5477,16 @@ export const pageTemplateVersions = table(
   ],
 )
 export type PageTemplateVersionRow = typeof pageTemplateVersions.$inferSelect
+/** The last template applied to a page, for tracing a bad apply (spec 04 PGS-262, migration 285). */
+export const pageTemplateApplications = table('page_template_applications', {
+  pageId: text('page_id').primaryKey(),
+  workspaceId: text('workspace_id').notNull(),
+  templateId: text('template_id').notNull(),
+  templateVersion: integer('template_version').notNull(),
+  mode: text('mode').$type<'insert' | 'replace'>().notNull(),
+  appliedAt: integer('applied_at').notNull(),
+})
+export type PageTemplateApplicationRow = typeof pageTemplateApplications.$inferSelect
 // ─── Personal API tokens (spec 11.10, migration 097) ────────────────────────
 
 /**
