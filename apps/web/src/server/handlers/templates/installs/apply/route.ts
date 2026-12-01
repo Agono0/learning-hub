@@ -9,6 +9,7 @@
 import { z } from 'zod'
 import { applyTemplateUpdate } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.object({
   installId: z.string().min(1).max(120),
@@ -16,6 +17,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   const result = applyTemplateUpdate(body.installId, body.version)
   if (!result.ok) {
