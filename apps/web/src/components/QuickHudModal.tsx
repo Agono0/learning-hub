@@ -5,6 +5,7 @@ import { Brain, Check, Command, Eye, Inbox, Layout, Search, Sparkles, X, Zap } f
 import { apiGet, apiSend } from '@/lib/transport'
 import { getEmbeddingEngine } from '@/lib/embeddings-client'
 import { IconButton } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 export type HudStyle = 'spotlight' | 'tray' | 'palette'
 
@@ -117,7 +118,7 @@ export function QuickHudModal() {
             confidence: 1,
             timeMs: 2500,
             tzOffset: new Date().getTimezoneOffset(),
-          })
+          }).catch((err) => reportWriteFailure(err, 'that grade'))
           if (cardIdx + 1 < dueCards.length) {
             setCardIdx((i) => i + 1)
             setRevealed(false)
@@ -321,7 +322,7 @@ export function QuickHudModal() {
                                   confidence: 1,
                                   timeMs: 2000,
                                   tzOffset: new Date().getTimezoneOffset(),
-                                })
+                                }).catch((err) => reportWriteFailure(err, 'that grade'))
                                 if (cardIdx + 1 < dueCards.length) {
                                   setCardIdx((i) => i + 1)
                                   setRevealed(false)

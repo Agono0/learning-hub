@@ -11,6 +11,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Hand, Activity, Layers, Footprints } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, Panel, StatCard, Tabs, TextArea, TextField } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface GestureSpec {
   element: string
@@ -91,10 +92,16 @@ export function EmbodiedLearningStudio() {
   const [enactmentReport, setEnactmentReport] = useState<EnactmentReport | null>(null)
 
   async function loadScenario(id: string) {
-    const res = await apiSend<{ scenario: Scenario }>('/api/embodied-learning', 'POST', {
-      action: 'scenario',
-      id,
-    })
+    let res: { scenario: Scenario }
+    try {
+      res = await apiSend<{ scenario: Scenario }>('/api/embodied-learning', 'POST', {
+        action: 'scenario',
+        id,
+      })
+    } catch (err) {
+      reportWriteFailure(err, 'that scenario')
+      return
+    }
     setScenario(res.scenario)
     setElementsText(res.scenario.gesturePlan.map((g) => g.element).join('\n'))
     setTab('ground')
@@ -106,11 +113,17 @@ export function EmbodiedLearningStudio() {
       .split('\n')
       .map((s) => s.trim())
       .filter(Boolean)
-    const report = await apiSend<PlanReport>('/api/embodied-learning', 'POST', {
-      action: 'evaluate-plan',
-      plan: scenario.gesturePlan,
-      coreElements,
-    })
+    let report: PlanReport
+    try {
+      report = await apiSend<PlanReport>('/api/embodied-learning', 'POST', {
+        action: 'evaluate-plan',
+        plan: scenario.gesturePlan,
+        coreElements,
+      })
+    } catch (err) {
+      reportWriteFailure(err, 'that plan check')
+      return
+    }
     setPlanReport(report)
   }
 
@@ -124,10 +137,16 @@ export function EmbodiedLearningStudio() {
         return { speechClaim: speechClaim ?? '', gestureClaim: gestureClaim ?? '' }
       })
       .filter((s) => s.speechClaim.length > 0 && s.gestureClaim.length > 0)
-    const report = await apiSend<MismatchReport>('/api/embodied-learning', 'POST', {
-      action: 'analyze-mismatch',
-      samples,
-    })
+    let report: MismatchReport
+    try {
+      report = await apiSend<MismatchReport>('/api/embodied-learning', 'POST', {
+        action: 'analyze-mismatch',
+        samples,
+      })
+    } catch (err) {
+      reportWriteFailure(err, 'that mismatch check')
+      return
+    }
     setMismatchReport(report)
   }
 
