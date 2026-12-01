@@ -6,6 +6,7 @@ import { FocusTrap } from './FocusTrap'
 import { IconButton } from './IconButton'
 import { cx } from './cx'
 import { lockOverlayScroll } from '../lib/overlay-lifecycle'
+import { backdropDismisses } from '../lib/control-a11y'
 
 export interface ModalProps {
   /** Whether the modal is open and rendered. */
@@ -29,6 +30,13 @@ export interface ModalProps {
   /** Localized accessible dismissal name; defaults preserve existing callers. */
   closeLabel?: string
   dir?: 'ltr' | 'rtl' | 'auto'
+  /**
+   * Element that takes focus when the modal opens. Defaults to the Close button; a destructive
+   * alertdialog should pass its Cancel button.
+   */
+  initialFocusRef?: React.RefObject<HTMLElement | null>
+  /** Whether a backdrop click closes the modal. Defaults to true, and to false for an alertdialog. */
+  dismissOnBackdrop?: boolean
 }
 
 const SIZE_CLASSES = {
@@ -62,6 +70,8 @@ export function Modal({
   className,
   closeLabel = 'Close dialog',
   dir,
+  initialFocusRef,
+  dismissOnBackdrop,
 }: ModalProps) {
   const titleId = useId()
   const descId = useId()
@@ -84,7 +94,7 @@ export function Modal({
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity duration-(--duration-base)"
-        onClick={onClose}
+        onClick={backdropDismisses(role, dismissOnBackdrop) ? onClose : undefined}
         aria-hidden="true"
       />
 
@@ -92,7 +102,7 @@ export function Modal({
       <FocusTrap
         active={open}
         onEscape={onClose}
-        initialFocusRef={closeButtonRef}
+        initialFocusRef={initialFocusRef ?? closeButtonRef}
         className={cx(
           'relative w-full z-10 rounded-2xl border border-neutral-200 bg-white p-6 shadow-2xl dark:border-(--hub-border) dark:bg-(--hub-panel)',
           'animate-scale-in transition-colors',
