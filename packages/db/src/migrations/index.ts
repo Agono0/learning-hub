@@ -233,6 +233,7 @@ import { examPlanAcceptsMigration } from './351-exam-plan-accepts'
 import { savedExamPlansMigration } from './352-saved-exam-plans'
 import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
+import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { questionBankVersionsMigration } from './443-question-bank-versions'
@@ -460,6 +461,7 @@ export const MIGRATIONS: readonly Migration[] = [
   sitesMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
+  calendarFeedTokensMigration,
   deckPauseMigration,
   vacationMigration,
   // Lane 12 (spec 20.21, LMS-210): question banks, their versions, and the version a course pins.
