@@ -37,7 +37,10 @@ for (const size of SIZES)
       const wsRes = await request.post('/api/workspaces', {
         data: { action: 'create', name: `Shots ${stamp}` },
       })
-      expect(wsRes.ok()).toBeTruthy()
+      expect(
+        wsRes.ok(),
+        `workspaces create ${wsRes.status()} ${(await wsRes.text()).slice(0, 300)}`,
+      ).toBeTruthy()
       const ws = (await wsRes.json()) as { workspace?: { id: string }; id?: string }
       const workspaceId = ws.workspace?.id ?? ws.id!
       expect(workspaceId).toBeTruthy()
