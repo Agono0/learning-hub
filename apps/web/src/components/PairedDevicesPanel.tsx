@@ -36,6 +36,7 @@ export function PairedDevicesPanel({ locale: localeProp }: { locale?: string }) 
   const [devices, setDevices] = useState<PairedDevice[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [revokeError, setRevokeError] = useState(false)
+  const [confirming, setConfirming] = useState<string | null>(null)
 
   const load = useCallback(() => {
     apiGet<{ devices: PairedDevice[] }>('/api/devices/pairing')
@@ -49,7 +50,7 @@ export function PairedDevicesPanel({ locale: localeProp }: { locale?: string }) 
   useEffect(load, [load])
 
   async function revoke(deviceId: string) {
-    if (typeof window !== 'undefined' && !window.confirm(t('devices.revoke.confirm'))) return
+    setConfirming(null)
     setRevokeError(false)
     try {
       await apiSend('/api/devices/pairing', 'POST', { action: 'revoke', deviceId })
@@ -114,9 +115,23 @@ export function PairedDevicesPanel({ locale: localeProp }: { locale?: string }) 
                     <bdi className="font-mono text-white/80">{device.fingerprint}</bdi>
                   </span>
                 </div>
-                <Button variant="secondary" onClick={() => void revoke(device.deviceId)}>
-                  {t('devices.revoke')}
-                </Button>
+                {confirming === device.deviceId ? (
+                  <div className="flex max-w-xs flex-col gap-2 text-sm text-white/70">
+                    <span>{t('devices.revoke.confirm')}</span>
+                    <span className="flex gap-2">
+                      <Button onClick={() => void revoke(device.deviceId)}>
+                        {t('devices.revoke.yes')}
+                      </Button>
+                      <Button variant="secondary" onClick={() => setConfirming(null)}>
+                        {t('devices.pair.cancel')}
+                      </Button>
+                    </span>
+                  </div>
+                ) : (
+                  <Button variant="secondary" onClick={() => setConfirming(device.deviceId)}>
+                    {t('devices.revoke')}
+                  </Button>
+                )}
               </li>
             ))}
           </ul>

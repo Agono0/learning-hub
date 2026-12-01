@@ -207,7 +207,7 @@ export function PairingFlow({
     }
   }
 
-  async function confirm(current: Extract<Step, { kind: 'compare' }>) {
+  async function confirmMatch(current: Extract<Step, { kind: 'compare' }>) {
     setError(null)
     setBusy(true)
     const deviceId = getDeviceIdentity().deviceId
@@ -344,7 +344,7 @@ export function PairingFlow({
           </dl>
           <p className="text-sm text-white/70">{t('devices.pair.compare.instruction')}</p>
           <div className="flex gap-3">
-            <Button disabled={busy} onClick={() => void confirm(step)}>
+            <Button disabled={busy} onClick={() => void confirmMatch(step)}>
               {t('devices.pair.match')}
             </Button>
             <Button variant="secondary" disabled={busy} onClick={() => void reject(step)}>
