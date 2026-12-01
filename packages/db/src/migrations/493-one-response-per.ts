@@ -1,5 +1,5 @@
 /**
- * 465, one response per respondent (lane 7, spec 14.118 ORP-001).
+ * 493, one response per respondent (lane 7, spec 14.118 ORP-001).
  *
  * A form-level setting and the table that remembers who already answered. The
  * table stores a hash of the normalized identity, never the address, and no
@@ -10,7 +10,7 @@
 import type { Migration } from './runner'
 
 export const oneResponsePerMigration: Migration = {
-  id: 465,
+  id: 493,
   name: 'one-response-per',
   up(ctx) {
     ctx.addColumn('forms', 'one_response_per', "TEXT NOT NULL DEFAULT 'off'")
