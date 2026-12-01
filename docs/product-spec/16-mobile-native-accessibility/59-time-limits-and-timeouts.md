@@ -65,7 +65,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Pause on focus works.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the timing decisions are now owned by `packages/core/src/time/toasts.ts` (verified by running, 9 cases in `packages/core/tests/toasts.test.ts`): `toastTiming` sizes the time from the text through `readTimeMs` at a reading pace, clamps it between `TOAST_MIN_MS` (4 s) and `TOAST_MAX_MS` (15 s), multiplies it by `LONGER_FACTOR` for a reader who asked for longer times, and gives a `danger` toast no timer at all so an error persists; `pauseToast`/`resumeToast` count holds so focus and hover hold it and one ending does not restart the clock under the other; `elapseToast` never ages a held toast; and `isDismissKey` is Escape. The existing toast owner `apps/web/src/ui/Toast.tsx` still uses one fixed 4200 ms for every toast, does not pause on focus or hover, and times an error out like anything else, so the rules are built and not yet wired. Still open: the longer-times setting, and the component calling this module.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMP-004 Auto lock and privacy timeout
