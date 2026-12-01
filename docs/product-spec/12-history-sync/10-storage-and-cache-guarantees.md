@@ -91,7 +91,7 @@ These entries state what the local database and the pull path may assume. They a
   - [ ] A differing `Vary` header value produces no reuse.
 - **Test plan:** transport tests with a fake host serving ETag, 304 and `Vary` cases; a body-write counter to prove no item writes on 304.
 - **Sources:** `../research/http-conditional-caching-22.md` (own-word summary of the 304, freshness and reuse headers, raw credit only, not independently tested, reuse conditions unresolved).
-- **Baseline:** [~] A channel pull exists in the engine and transport. [ ] No HTTP cache, no conditional requests, no freshness handling.
+- **Baseline:** [~] Conditional requests exist. `packages/core/src/share-channels/transport.ts:431` sends `if-none-match` when the caller passes `opts.ifNoneMatch`, and `:361` keeps a 304 out of the redirect branch; the engine's comments at `:27`, `:107` and `:124` describe the 304 path, and the comment at `:153` says a test helper honors conditional fetches so the coordinator tests cover it. [ ] Missing: any freshness or expiry handling beyond the version checksum, and no HTTP cache layer.
 - **Arabic and RTL:** None in the mechanism; the sync record line is localized.
 
 ### HIS-163 What the cache may never do
