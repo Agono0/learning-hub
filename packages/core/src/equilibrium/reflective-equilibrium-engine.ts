@@ -272,7 +272,12 @@ export function evaluateReflectiveEquilibrium(
   suite: ReflectiveEquilibriumSuite,
   sessionState: EquilibriumSessionState,
 ): ReflectiveEquilibriumEvaluation {
-  const resolvedCount = Object.keys(sessionState.resolvedTriadStrategies).length
+  // Only a triad this suite actually defines can be resolved by a key in the map: a
+  // stray or mistyped key used to count as resolved work and could push the unresolved
+  // count below zero (RSN-122).
+  const resolvedCount = suite.dissonantTriads.filter(
+    (triad) => sessionState.resolvedTriadStrategies[triad.id] !== undefined,
+  ).length
   const totalTriads = suite.dissonantTriads.length
   const unresolvedCount = totalTriads - resolvedCount
 
