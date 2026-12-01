@@ -4,6 +4,7 @@ import { getJournalEntry, listJournalEntriesSince, setJournalAiInsight } from '@
 import { dayKey } from '@learning-hub/core'
 import { getAISettingsFromDb, getActiveAIClientFromDb, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /**
  * GET /api/journal/ai?date=YYYY-MM-DD&tzOffset=N — returns the stored AI insight
@@ -64,6 +65,7 @@ function manualReflection(
  * 'manual' }); configured providers get the AI-coach text ({ mode: 'ai' }).
  */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, postInsightSchema)
   const date = body.date ?? dayKey(new Date(), body.tzOffset)
 
