@@ -9,7 +9,7 @@
  * adoption only happens when the issuer named the id.
  */
 import { randomUUID } from 'node:crypto'
-import { and, eq, gt, isNull } from 'drizzle-orm'
+import { and, eq, gt, isNull, or } from 'drizzle-orm'
 import {
   SESSION_ABSOLUTE_DAYS,
   decidePairing,
@@ -306,33 +306,58 @@ export function principalLookup(opts: Opts = {}): PrincipalLookup {
     },
     ownerActorId: () => getOwnerActorId({ db }),
     actorOwnsOrBelongs(actorId, workspaceId) {
-      return principalActive(db, workspaceId, actorId, getOwnerActorId({ db }))
+      return principalActive(db, workspaceId, actorId, getOwnerActorId({ db }), true)
     },
   }
 }
 
-/** The owner always has a seat in a workspace that exists; anyone else needs an active member row. */
+/**
+ * The owner always has a seat in a live workspace; anyone else needs an active member row in it.
+ * A deleted tenant workspace seats nobody. `held-for-support` and `read-only-deleting` still
+ * seat, on purpose: they are states of a workspace that is not deleted.
+ *
+ * `allowPage` is true only for session lookups. A page workspace is a different table with no
+ * member rows, the install owner alone uses it, and an API key belongs to a tenant workspace, so
+ * the key path passes false and never authenticates against one.
+ */
 function principalActive(
   db: LearningHubDB,
   workspaceId: string | null,
   principalId: string,
   owner: string | null,
+  allowPage = false,
 ): boolean {
+  if (principalId === '') return false
   if (workspaceId === null) return owner !== null && principalId === owner
+  const live = db
+    .select({ id: workspaces.id })
+    .from(workspaces)
+    .where(and(eq(workspaces.id, workspaceId), isNull(workspaces.deletedAt)))
+    .get()
   if (owner !== null && principalId === owner) {
-    // Two workspace tables: the tenant workspaces and the page workspaces every page route scopes
-    // by. The owner holds a seat in either one, so a page workspace is never "someone else's".
-    const tenant = db.select().from(workspaces).where(eq(workspaces.id, workspaceId)).get()
-    if (tenant !== undefined) return true
+    if (live !== undefined) return true
+    if (!allowPage) return false
     const page = db.select().from(pageWorkspaces).where(eq(pageWorkspaces.id, workspaceId)).get()
     return page !== undefined && page.deletedAt === null
   }
+  if (live === undefined) return false
+  // A member row is assumed by its `actorId` (migration 431); the row id still counts for the
+  // callers that hold the member id, such as a key pinned to a member. `actor_id` is not unique
+  // and a removed-then-reinvited member has two rows, so the live-row test is in the query: a
+  // dead row must not shadow a live one.
   const m = db
-    .select()
+    .select({ id: workspaceMembers.id })
     .from(workspaceMembers)
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.id, principalId)))
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        or(eq(workspaceMembers.actorId, principalId), eq(workspaceMembers.id, principalId)),
+        eq(workspaceMembers.state, 'active'),
+        isNull(workspaceMembers.removedAt),
+      ),
+    )
     .get()
-  return m !== undefined && m.state === 'active' && m.removedAt === null
+  return m !== undefined
 }
 
 /** Tables whose rows mean "this install already holds the person's own data". */
