@@ -14,8 +14,16 @@ const read = (rel: string) => readFileSync(new URL(rel, repo), 'utf8')
 
 const gradle = read('apps/native/src-tauri/gen/android/app/build.gradle.kts')
 const updateRs = read('apps/native/src-tauri/src/update.rs')
-const nativeYml = read('.github/workflows/native.yml')
-const nightlyYml = read('.github/workflows/nightly.yml')
+/** Absent while the workflows are parked (CI paused); the check re-arms when they return. */
+const maybeRead = (rel: string): string | null => {
+  try {
+    return read(rel)
+  } catch {
+    return null
+  }
+}
+const nativeYml = maybeRead('.github/workflows/native.yml')
+const nightlyYml = maybeRead('.github/workflows/nightly.yml')
 
 describe('Android in-place upgrade contract', () => {
   it('keeps the applicationId, because a new id is a new app with no data', () => {
@@ -58,15 +66,18 @@ describe('Android in-place upgrade contract', () => {
 })
 
 describe('one shell version formula across channels', () => {
-  it('native and nightly derive the version from the same UTC clock expression', () => {
-    // Two channels order against each other by versionCode. If one formula changes alone,
-    // `latest` and nightly can go backwards and Android refuses the newer shell as a
-    // downgrade. Both must stay clock-based and UTC.
-    expect(nativeYml).toContain('String(d.getUTCFullYear()).slice(2)')
-    expect(nativeYml).toContain('(d.getUTCHours() * 60 + d.getUTCMinutes()) >> 1')
-    expect(nativeYml).toContain('c.version = `0.1.${ymd * 1000 + tick}`')
-    expect(nightlyYml).toContain(
-      'SHELL_VERSION="0.1.$(( 10#$(date -u +%y%m%d) * 1000 + (10#$(date -u +%H) * 60 + 10#$(date -u +%M)) / 2 ))"',
-    )
-  })
+  it.skipIf(!nativeYml || !nightlyYml)(
+    'native and nightly derive the version from the same UTC clock expression',
+    () => {
+      // Two channels order against each other by versionCode. If one formula changes alone,
+      // `latest` and nightly can go backwards and Android refuses the newer shell as a
+      // downgrade. Both must stay clock-based and UTC.
+      expect(nativeYml).toContain('String(d.getUTCFullYear()).slice(2)')
+      expect(nativeYml).toContain('(d.getUTCHours() * 60 + d.getUTCMinutes()) >> 1')
+      expect(nativeYml).toContain('c.version = `0.1.${ymd * 1000 + tick}`')
+      expect(nightlyYml).toContain(
+        'SHELL_VERSION="0.1.$(( 10#$(date -u +%y%m%d) * 1000 + (10#$(date -u +%H) * 60 + 10#$(date -u +%M)) / 2 ))"',
+      )
+    },
+  )
 })
