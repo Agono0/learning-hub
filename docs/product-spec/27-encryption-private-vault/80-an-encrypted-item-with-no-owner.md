@@ -29,7 +29,7 @@ When an owner is gone, an encrypted item can be left without anyone who can open
   - [ ] The no custodian limit is stated.
 - **Test plan:** a wrap count test, a custody test, a personal item test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` wraps a key per vault and has no custody wrap.
+- **Baseline:** `[~]` there is no custody wrap: a wrap is bound to a vault by `WrappedSlot.vaultId` at `packages/core/src/private-vault/key-ring.ts:33`, and `KeyRing` at `:37` holds exactly two slots, passphrase and recovery, so no third wrap exists for a workspace to hold.
 - **Arabic and RTL:** The security line is Arabic.
 
 ### ENC-791 Who holds the recovery key
@@ -59,7 +59,7 @@ When an owner is gone, an encrypted item can be left without anyone who can open
   - [ ] The collusion limit is stated.
 - **Test plan:** a share test, a two custodian test, a use record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no custodian model exists, and there is no `workspace-key.ts` in `packages/core/src/private-vault`.
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-792 A custodian who is unavailable
@@ -89,7 +89,7 @@ When an owner is gone, an encrypted item can be left without anyone who can open
   - [ ] The both lost limit is stated.
 - **Test plan:** a refusal test, a re-split test, a record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no custodian shares exist, so no unavailable custodian can be reported.
 - **Arabic and RTL:** The state line is Arabic.
 
 ### ENC-793 An item whose readers are all gone
@@ -119,7 +119,7 @@ When an owner is gone, an encrypted item can be left without anyone who can open
   - [ ] The abandoned limit is stated.
 - **Test plan:** a state test, a custody open test, a report test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no custody path exists to open an item with no readers.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-794 A personal item whose owner is gone
@@ -149,7 +149,7 @@ When an owner is gone, an encrypted item can be left without anyone who can open
   - [ ] The privacy limit is stated.
 - **Test plan:** a state test, a deletion test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: the negative half holds by absence: a personal item has only the passphrase and recovery wraps at `packages/core/src/private-vault/key-ring.ts:37`, so nothing can open it after the owner is gone. The product states nothing about it.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-795 Adopting an ownerless item
@@ -179,7 +179,7 @@ When an owner is gone, an encrypted item can be left without anyone who can open
   - [ ] The custodian need limit is stated.
 - **Test plan:** an adoption test, a wrap test, a share test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no adoption path exists; there is no admin-side re-wrap anywhere in the tree.
 - **Arabic and RTL:** The action label is Arabic.
 
 ### ENC-796 An ownerless item under a hold
@@ -209,7 +209,7 @@ When an owner is gone, an encrypted item can be left without anyone who can open
   - [ ] The indefinite limit is stated.
 - **Test plan:** a hold test, a deletion test, an adoption test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no hold exists in these modules, so custody and a hold cannot interact.
 - **Arabic and RTL:** Both lines are Arabic.
 
 ### ENC-797 A custody open that is refused
@@ -239,7 +239,7 @@ When an owner is gone, an encrypted item can be left without anyone who can open
   - [ ] The blocking limit is stated.
 - **Test plan:** a refusal test, a record test, a count test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no custody open exists, so no refusal can be recorded.
 - **Arabic and RTL:** The reason field is Arabic.
 
 ### ENC-798 A workspace with no custodians at all
@@ -269,7 +269,7 @@ When an owner is gone, an encrypted item can be left without anyone who can open
   - [ ] The no silent rewrite limit is stated.
 - **Test plan:** a warning test, a wrap count test, a report test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no custodian model exists, so a workspace with none cannot be warned about.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-799 What custody cannot promise
@@ -299,5 +299,5 @@ When an owner is gone, an encrypted item can be left without anyone who can open
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: the lane catalog has no limits sentence about custody.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
