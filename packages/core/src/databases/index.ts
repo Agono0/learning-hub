@@ -18,6 +18,7 @@ export * from './query'
 export * from './views'
 
 export * from './csv-import'
+export * from './merge'
 export * from './import-parse'
 export * from './import-report'
 export * from './import-duplicates'
