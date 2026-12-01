@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-journal-reflections-')), 'r.db')
 
@@ -13,7 +14,7 @@ let db: typeof import('@learning-hub/db')
 const req = (method: string, body?: unknown, url = 'http://localhost/api/journal/reflections') =>
   new Request(url, {
     method,
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...ownerHeaders() },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 

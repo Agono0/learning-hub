@@ -8,6 +8,7 @@ import {
   weeklyPrompts,
 } from '@learning-hub/core'
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /**
  * GET /api/journal/reflections?weekStart=YYYY-MM-DD — the three prompts of a week and the
@@ -27,6 +28,7 @@ function mondayOf(date: Date, tzOffsetMinutes = 0): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const raw = url.searchParams.get('weekStart')
@@ -50,6 +52,7 @@ const putSchema = z.object({
 })
 
 export const PUT = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, putSchema)
   const answer = body.answer ?? ''
   const promptText = body.promptText ?? weeklyPrompts(body.weekStart)[body.promptIndex] ?? ''
