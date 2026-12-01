@@ -21,7 +21,7 @@
  */
 import { canonicalJson, sha256Hex } from '@learning-hub/core/crypto-sync'
 
-export interface BackupManifest {
+export interface WholeBackupManifest {
   schemaVersion: number
   createdAt: string
   tableCounts: Record<string, number>
@@ -33,7 +33,7 @@ export type ManifestFailureCode =
   'not_a_backup' | 'checksum_mismatch' | 'count_mismatch' | 'manifest_invalid'
 
 export type ManifestVerification =
-  | { ok: true; kind: 'manifest'; manifest: BackupManifest }
+  | { ok: true; kind: 'manifest'; manifest: WholeBackupManifest }
   | { ok: true; kind: 'legacy' }
   | {
       ok: false
@@ -75,7 +75,7 @@ export function manifestChecksum(doc: Doc): string {
 export function withManifest<T extends { tables: Record<string, readonly unknown[]> }>(
   doc: T & { exportedAt?: string },
   opts: { schemaVersion: number; createdAt?: string },
-): T & { manifest: BackupManifest } {
+): T & { manifest: WholeBackupManifest } {
   const base: Doc = { ...(doc as unknown as Doc) }
   delete base.manifest
   const partial = {
@@ -87,7 +87,7 @@ export function withManifest<T extends { tables: Record<string, readonly unknown
   return { ...(base as unknown as T), manifest: { ...partial, checksum } }
 }
 
-function validManifest(m: unknown): m is BackupManifest {
+function validManifest(m: unknown): m is WholeBackupManifest {
   if (!isRecord(m)) return false
   if (!Number.isInteger(m.schemaVersion) || (m.schemaVersion as number) < 1) return false
   if (typeof m.createdAt !== 'string' || m.createdAt.length === 0) return false
@@ -105,7 +105,7 @@ function looksLegacy(doc: Doc): boolean {
 }
 
 /** Verify a decoded backup document. Never throws; returns a typed result. */
-export function verifyManifest(input: unknown): ManifestVerification {
+export function verifyBackupManifest(input: unknown): ManifestVerification {
   if (!isRecord(input)) return { ok: false, code: 'not_a_backup' }
   if (input.manifest === undefined) {
     return looksLegacy(input) ? { ok: true, kind: 'legacy' } : { ok: false, code: 'not_a_backup' }

@@ -7,7 +7,7 @@ import {
   INTEGRITY_OK_TEXT,
   countTables,
   manifestChecksum,
-  verifyManifest,
+  verifyBackupManifest,
   withManifest,
 } from '../src/backup-manifest'
 
@@ -76,14 +76,14 @@ describe('checksum', () => {
         schemaVersion: 1,
       },
     }
-    expect(verifyManifest(reordered)).toMatchObject({ ok: true, kind: 'manifest' })
+    expect(verifyBackupManifest(reordered)).toMatchObject({ ok: true, kind: 'manifest' })
   })
 })
 
-describe('verifyManifest', () => {
+describe('verifyBackupManifest', () => {
   it('passes a clean document', () => {
     const out = withManifest(doc(), { schemaVersion: 1 })
-    const r = verifyManifest(JSON.parse(JSON.stringify(out)))
+    const r = verifyBackupManifest(JSON.parse(JSON.stringify(out)))
     expect(r).toMatchObject({ ok: true, kind: 'manifest' })
     expect(INTEGRITY_OK_TEXT).not.toMatch(/sign/i)
   })
@@ -92,7 +92,7 @@ describe('verifyManifest', () => {
     const out = withManifest(doc(), { schemaVersion: 1 })
     const edited = JSON.parse(JSON.stringify(out))
     edited.tables.notes[0].title = 'changed'
-    const r = verifyManifest(edited)
+    const r = verifyBackupManifest(edited)
     expect(r.ok).toBe(false)
     if (!r.ok) {
       expect(r.code).toBe('checksum_mismatch')
@@ -106,7 +106,7 @@ describe('verifyManifest', () => {
     const out = withManifest(doc(), { schemaVersion: 1 })
     const cut = JSON.parse(JSON.stringify(out))
     cut.tables.notes.pop()
-    expect(verifyManifest(cut)).toMatchObject({ ok: false, code: 'checksum_mismatch' })
+    expect(verifyBackupManifest(cut)).toMatchObject({ ok: false, code: 'checksum_mismatch' })
   })
 
   it('names the tables whose counts disagree when the checksum was re-stamped', () => {
@@ -114,18 +114,22 @@ describe('verifyManifest', () => {
     const forged = JSON.parse(JSON.stringify(out))
     forged.manifest.tableCounts.notes = 5
     forged.manifest.checksum = manifestChecksum(forged)
-    expect(verifyManifest(forged)).toEqual({ ok: false, code: 'count_mismatch', tables: ['notes'] })
+    expect(verifyBackupManifest(forged)).toEqual({
+      ok: false,
+      code: 'count_mismatch',
+      tables: ['notes'],
+    })
   })
 
   it('refuses a document with no manifest that is not a legacy export', () => {
-    expect(verifyManifest({ hello: 'world' })).toEqual({ ok: false, code: 'not_a_backup' })
-    expect(verifyManifest(null)).toEqual({ ok: false, code: 'not_a_backup' })
-    expect(verifyManifest([1, 2])).toEqual({ ok: false, code: 'not_a_backup' })
-    expect(verifyManifest('text')).toEqual({ ok: false, code: 'not_a_backup' })
+    expect(verifyBackupManifest({ hello: 'world' })).toEqual({ ok: false, code: 'not_a_backup' })
+    expect(verifyBackupManifest(null)).toEqual({ ok: false, code: 'not_a_backup' })
+    expect(verifyBackupManifest([1, 2])).toEqual({ ok: false, code: 'not_a_backup' })
+    expect(verifyBackupManifest('text')).toEqual({ ok: false, code: 'not_a_backup' })
   })
 
   it('accepts a legacy export as legacy, never as verified', () => {
-    expect(verifyManifest(doc())).toEqual({ ok: true, kind: 'legacy' })
+    expect(verifyBackupManifest(doc())).toEqual({ ok: true, kind: 'legacy' })
   })
 
   it('refuses a malformed manifest', () => {
@@ -153,7 +157,8 @@ describe('verifyManifest', () => {
         manifest: { schemaVersion: 1, createdAt: '', tableCounts: {}, checksum: 'a'.repeat(64) },
       },
     ]
-    for (const b of bad) expect(verifyManifest(b)).toEqual({ ok: false, code: 'manifest_invalid' })
+    for (const b of bad)
+      expect(verifyBackupManifest(b)).toEqual({ ok: false, code: 'manifest_invalid' })
   })
 
   it('countTables counts rows per table in sorted order', () => {
