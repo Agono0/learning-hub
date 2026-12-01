@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { evaluateRemedialPause, type ConceptNode } from '@learning-hub/core/knowledge-graph'
 import { db, listConceptDependencies, mastery, skills } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const checkRemedialSchema = z.object({
   conceptId: z.string().min(1),
@@ -25,6 +26,7 @@ const checkRemedialSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, checkRemedialSchema)
 
   const edges = listConceptDependencies().map((d) => ({
@@ -46,6 +48,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const conceptId = url.searchParams.get('conceptId')
   if (!conceptId) {
