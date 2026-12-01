@@ -157,6 +157,7 @@ import { academicCalendarsMigration } from './201-academic-calendars'
 import { designMarketplaceMigration } from './205-design-marketplace'
 import { pageDesignerLayoutMigration } from './207-page-designer-layout'
 import { courseAnnouncementsMigration } from './211-course-announcements'
+import { learnerRecordNoticesMigration } from './213-learner-record-notices'
 import { syncStatusMigration } from './217-sync-status'
 import { deletionLogMigration } from './218-deletion-log'
 import { automationRuleTemplateMigration } from './223-automation-rule-template'
@@ -353,6 +354,7 @@ export const MIGRATIONS: readonly Migration[] = [
   designMarketplaceMigration,
   pageDesignerLayoutMigration,
   courseAnnouncementsMigration,
+  learnerRecordNoticesMigration,
   syncStatusMigration,
   deletionLogMigration,
   trustedPeersMigration,
