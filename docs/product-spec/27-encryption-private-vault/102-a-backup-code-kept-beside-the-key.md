@@ -29,7 +29,7 @@ A person keeps a second way in. These entries say how a backup code is made and 
   - [ ] The is the key limit is stated.
 - **Test plan:** an open test, a storage scan test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has the key and no backup code path.
+- **Baseline:** `[~]` a recovery key is the second secret that exists (`private-vault/recovery-key.ts:12-14`, five groups of eight, Crockford alphabet at `:18`); there is no separate backup code.
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-1011 A code that a person writes on paper
@@ -59,7 +59,7 @@ A person keeps a second way in. These entries say how a backup code is made and 
   - [ ] The paper limit is stated.
 - **Test plan:** an address scan test, a count test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the recovery key is built to be written down (`recovery-key.ts:12-14,18`) and there is no sheet for it: `vault/print.ts:18` prints the vault, not the key.
 - **Arabic and RTL:** The sheet is Arabic.
 
 ### ENC-1012 A code that a person types into a new device
@@ -89,7 +89,7 @@ A person keeps a second way in. These entries say how a backup code is made and 
   - [ ] The keyboard limit is stated.
 - **Test plan:** a checksum test, an unlock test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` `normalizeRecoveryInput` (`recovery-key.ts:68`) accepts a typed key, and the other route in is pairing (`auth/pairing.ts:61`), which carries no key.
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-1013 A code that a person shares by mistake
@@ -119,7 +119,7 @@ A person keeps a second way in. These entries say how a backup code is made and 
   - [ ] The shared vault limit is stated.
 - **Test plan:** an invalidation test, a rotation test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing detects or revokes a code shared by mistake; rotation happens only when asked (`key-ring.ts:334`).
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-1014 A code on a device that is lost
@@ -149,7 +149,7 @@ A person keeps a second way in. These entries say how a backup code is made and 
   - [ ] The real loss limit is stated.
 - **Test plan:** an absent action test, a removal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; a recovery key is not bound to a device.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-1015 A code that is used from another country
@@ -179,7 +179,7 @@ A person keeps a second way in. These entries say how a backup code is made and 
   - [ ] The weak signal limit is stated.
 - **Test plan:** a region test, a repeat test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; no unlock path checks a location (`key-ring.ts:243,254`).
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-1016 A code that a person stores in the vault
@@ -209,7 +209,7 @@ A person keeps a second way in. These entries say how a backup code is made and 
   - [ ] The obvious case limit is stated.
 - **Test plan:** a refusal test, an exact match test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the vault seals a text body (`private-vault/vault-key.ts:201,210`) and nothing warns about keeping a key inside the thing it opens.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-1017 A code that a person regenerates
@@ -239,7 +239,7 @@ A person keeps a second way in. These entries say how a backup code is made and 
   - [ ] The formatting limit is stated.
 - **Test plan:** a regeneration test, a line test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` rotation exists for the recovery key (`key-ring.ts:334`) and there is no backup code to regenerate.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-1018 A code for a vault whose key a person cannot find
@@ -269,7 +269,7 @@ A person keeps a second way in. These entries say how a backup code is made and 
   - [ ] The plain loss limit is stated.
 - **Test plan:** an absent form test, a state test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` `resetPassphraseWithRecovery` (`key-ring.ts:301`) is the only path when the passphrase is lost, and it needs the recovery key, which is the same class of secret as a backup code.
 - **Arabic and RTL:** The state is Arabic.
 
 ### ENC-1019 What a backup code cannot promise
@@ -299,5 +299,5 @@ A person keeps a second way in. These entries say how a backup code is made and 
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` no limits copy for a backup code.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

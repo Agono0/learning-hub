@@ -59,7 +59,7 @@ The product keeps logs. These entries say what a log may contain and how a secre
   - [ ] The support limit is stated.
 - **Test plan:** a log scan test, a setting test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a debug line exists with its own two fields and a one hour lifetime (`packages/core/src/vault/logs.ts:28,36,64`); there is no switch a person turns on.
 - **Arabic and RTL:** The setting is Arabic.
 
 ### ENC-1002 A crash report
@@ -89,7 +89,7 @@ The product keeps logs. These entries say what a log may contain and how a secre
   - [ ] The review limit is stated.
 - **Test plan:** a report scan test, a choice test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing produces a crash report; `errorCode` (`logs.ts:74`) reduces an error to a code and stops there.
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-1003 A log that a support person reads
@@ -119,7 +119,7 @@ The product keeps logs. These entries say what a log may contain and how a secre
   - [ ] The cannot answer limit is stated.
 - **Test plan:** a consent test, a revocation test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the policy a support person would read exists and is served (`logs.ts:91,94`; `apps/web/src/server/handlers/vault/log-policy/route.ts:12`); no reader of log lines exists.
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-1004 A log that holds a search query
@@ -149,7 +149,7 @@ The product keeps logs. These entries say what a log may contain and how a secre
   - [ ] The index limit is stated.
 - **Test plan:** a log scan test, a help test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing logs a search query; `REDACTED_FIELDS` (`logs.ts:39`) names what may never appear in a line.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-1005 What a log keeps out by construction
@@ -179,7 +179,7 @@ The product keeps logs. These entries say what a log may contain and how a secre
   - [ ] The future change limit is stated.
 - **Test plan:** a signature test, a build test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` `logLine` takes only the five fields and drops extra keys at runtime (`logs.ts:16,53`), and the open half is ENC-1000's: other writers still call their own console.
 - **Arabic and RTL:** The help is Arabic.
 
 ### ENC-1006 A log on a shared device
@@ -209,7 +209,7 @@ The product keeps logs. These entries say what a log may contain and how a secre
   - [ ] The who used it limit is stated.
 - **Test plan:** a refusal test, a clear test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; `logs.ts` takes no shared-device input.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-1007 A log that outlives its purpose
@@ -239,7 +239,7 @@ The product keeps logs. These entries say what a log may contain and how a secre
   - [ ] The durable record limit is stated.
 - **Test plan:** an age test, a clear test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a debug line already has a lifetime (`logs.ts:36`, one hour) and the access log a ninety day retention (`private-vault/access-log.ts:29`); a log line itself has no retention.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-1008 A log that a person asks to see
@@ -269,7 +269,7 @@ The product keeps logs. These entries say what a log may contain and how a secre
   - [ ] The device only limit is stated.
 - **Test plan:** a view test, a copy test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the policy is served and rendered (`apps/web/src/server/handlers/vault/log-policy/route.ts:12`; `apps/web/src/components/LogRedactionAudit.tsx:35`); no view of the log lines themselves.
 - **Arabic and RTL:** The view is Arabic.
 
 ### ENC-1009 What a log cannot promise
@@ -299,5 +299,5 @@ The product keeps logs. These entries say what a log may contain and how a secre
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` no limits copy for a log.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
