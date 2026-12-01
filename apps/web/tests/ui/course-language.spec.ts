@@ -52,9 +52,13 @@ const courseDoc = (
   ],
 })
 
+/** A cookie-authenticated write must say it comes from this origin, as a browser page would. */
+const sameOrigin = { 'sec-fetch-site': 'same-origin' }
+
 const importCourse = async (page: Page, doc: unknown) => {
   const res = await page.request.post('/api/curriculum/import', {
     data: { text: JSON.stringify(doc), format: 'json' },
+    headers: sameOrigin,
   })
   expect(res.ok()).toBeTruthy()
   const body = (await res.json()) as { ok: boolean; preview: { slug: string } }
@@ -69,7 +73,10 @@ const courseIdBySlug = async (page: Page, slug: string) => {
 }
 
 const publish = (page: Page, courseId: number) =>
-  page.request.post('/api/curriculum/enrolments', { data: { action: 'publish', courseId } })
+  page.request.post('/api/curriculum/enrolments', {
+    data: { action: 'publish', courseId },
+    headers: sameOrigin,
+  })
 
 const openCourse = async (page: Page, courseId: number, locale: 'en' | 'ar') => {
   await page.addInitScript((lang) => {
