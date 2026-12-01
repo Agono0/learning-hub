@@ -152,8 +152,10 @@ describe('/api/audio/circadian/commute', () => {
       .all()
       .filter((r: { sessionMode: string }) => r.sessionMode === 'commute')
       .at(-1)
-    expect(session.cardsReviewed).toBe(1)
-    expect(session.durationSeconds).toBe(42)
+    // A scoped tsc reads .at(-1) as possibly undefined; the assertion is the point of the test.
+    expect(session).toBeDefined()
+    expect(session!.cardsReviewed).toBe(1)
+    expect(session!.durationSeconds).toBe(42)
   })
 
   it('POST grades through executeReview, reports failures and mints TMR cues', async () => {
