@@ -23,8 +23,9 @@ describe('per-lane catalogs', () => {
     // en and ar are the merged catalogs: legacy keys plus every lane key, nothing swallowed.
     expect(Object.keys(en).length).toBe(Object.keys(ar).length)
     expect(Object.keys(en).length).toBeGreaterThanOrEqual(lanes)
-    // Count the merged catalog once, then check each lane key appears exactly once.
-    // Filtering the whole catalog per key is quadratic and times out as lanes grow.
+    // Count the merged catalog once, then look each lane key up. The previous shape filtered the
+    // whole catalog per key, which is quadratic: it crosses the suite's 5 s timeout as the catalog
+    // grows, and it already does on this commit. Same assertion, one pass.
     const counts = new Map<string, number>()
     for (const key of Object.keys(en)) counts.set(key, (counts.get(key) ?? 0) + 1)
     for (const key of seen.keys()) {
