@@ -70,6 +70,8 @@ export function initialBudget(device: DeviceClass, width: number, height: number
 
 /** Rules 1 and 2: the cap for the device, scaled by viewport area and halved per downgrade. */
 export function particleBudget(state: BudgetState): number {
+  // Rule 5: the static poster draws nothing, so the particle budget is zero with it.
+  if (state.staticPoster || !state.measuring) return 0
   const cap = CAPS[state.device].particles
   const area = state.width * state.height
   const reference = REFERENCE_VIEWPORT.width * REFERENCE_VIEWPORT.height
