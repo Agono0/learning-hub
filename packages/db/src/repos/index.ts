@@ -173,6 +173,7 @@ export * from './owner-auth'
 export * as examProfilesRepo from './exam-profiles'
 export * as examDatesRepo from './exam-dates'
 export * as savedSearchesRepo from './saved-searches'
+export * as navPinsRepo from './nav-pins'
 export * from './course-dependencies'
 export * from './guild-invites'
 export * from './guild-waitlist'
@@ -248,6 +249,10 @@ export * from './vacations'
 export * from './completion-audits'
 export * as platformIntakeRepo from './platform-intake'
 export * from './link-analytics'
+
+// ==== lane 11b / spec 10.54: subscribable calendar feed addresses (append-only region) ==========
+export * from './calendar-feed-tokens'
+// ==== end lane 11b / spec 10.54 additions ======================================================
 export * from './learner-record'
 export * as importUndoRepo from './import-undo'
 export * from './course-imports'
@@ -264,3 +269,10 @@ export * as pagePresenceRepo from './page-presence'
 export * as collabOpsRepo from './collab-ops'
 export * from './page-template-applications'
 export * from './link-ambiguity'
+
+// ==== lane 11b / spec 10.99: find and replace across cards (append-only region) ==============
+export * from './card-replace'
+export * from './deck-daily-goal'
+export * from './card-versions'
+export * from './saved-selections'
+// ==== end lane 11b / spec 10.99 additions ===================================================
