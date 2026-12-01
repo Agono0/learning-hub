@@ -81,9 +81,7 @@ export function ModerationLogPanel({
   const load = useCallback(async () => {
     if (guildId === null) return
     try {
-      const res = await apiGet<LogView>(
-        `/api/social/moderation-log?guildId=${guildId}&alias=${encodeURIComponent(alias)}`,
-      )
+      const res = await apiGet<LogView>(`/api/social/moderation-log?guildId=${guildId}`)
       setView(res)
       setState('ok')
     } catch {
@@ -105,7 +103,6 @@ export function ModerationLogPanel({
       await apiSend('/api/social/moderation-log', 'POST', {
         action: 'read_snapshot',
         guildId,
-        alias,
         targetKind: 'message',
         targetId: targetId.trim(),
       })
