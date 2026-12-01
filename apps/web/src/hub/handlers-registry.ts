@@ -1314,3 +1314,7 @@ import * as publicPageReport from '../server/handlers/public/pages/[token]/repor
 add('pages/[id]/publish', pagesIdPublish)
 add('public/pages/[token]', publicPage)
 add('public/pages/[token]/report', publicPageReport)
+import * as examPacks from '../server/handlers/exam-packs/route'
+import * as examPack from '../server/handlers/exam-packs/[id]/route'
+add('exam-packs', examPacks)
+add('exam-packs/[id]', examPack)
