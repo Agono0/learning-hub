@@ -6,6 +6,13 @@ import {
   generateMetacognitiveActionCard,
 } from '@learning-hub/core'
 import { GET as journalGet, POST as journalPost } from '../src/server/handlers/journal/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Metacognitive Journal Studio Integration Suite', () => {
   it('analyzes calibration and formats structured markdown', () => {
@@ -59,7 +66,7 @@ describe('Metacognitive Journal Studio Integration Suite', () => {
     })
 
     // POST to /api/journal
-    const postReq = new Request('http://localhost/api/journal', {
+    const postReq = Req('http://localhost/api/journal', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -79,12 +86,9 @@ describe('Metacognitive Journal Studio Integration Suite', () => {
     expect(postData.entry.smallWins).toContain('### Gibbs Reflective Cycle')
 
     // GET /api/journal
-    const getReq = new Request(
-      `http://localhost/api/journal?from=${today}&to=${today}&tzOffset=0`,
-      {
-        method: 'GET',
-      },
-    )
+    const getReq = Req(`http://localhost/api/journal?from=${today}&to=${today}&tzOffset=0`, {
+      method: 'GET',
+    })
     const getRes = await journalGet(getReq)
     expect(getRes.status).toBe(200)
     const getData = await getRes.json()
