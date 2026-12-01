@@ -10,10 +10,11 @@ import { useParams } from 'next/navigation'
 import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
+import { EpubReader } from '@/ui/EpubReader'
 import { PdfReader } from '@/ui/PdfReader'
 
 interface SourceDetail {
-  source?: { id: number; title?: string | null }
+  source?: { id: number; title?: string | null; kind?: string | null; content?: string | null }
   title?: string | null
 }
 
@@ -22,6 +23,8 @@ export default function ReadingSourcePage() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = createTranslator(locale)
   const [title, setTitle] = useState<string | null>(null)
+  const [kind, setKind] = useState<string>('pdf')
+  const [content, setContent] = useState<string>('')
   const [failed, setFailed] = useState(false)
   const documentId = Number(params?.id)
 
@@ -35,6 +38,8 @@ export default function ReadingSourcePage() {
       .then((detail) => {
         if (!live) return
         setTitle(detail.source?.title ?? detail.title ?? t('l6.reader.untitled'))
+        setKind(detail.source?.kind ?? 'pdf')
+        setContent(detail.source?.content ?? '')
       })
       .catch(() => live && setFailed(true))
     return () => {
@@ -56,8 +61,10 @@ export default function ReadingSourcePage() {
     <main className="mx-auto flex min-h-screen max-w-5xl flex-col p-4 md:p-6">
       {title === null ? (
         <p className="text-sm opacity-70">{t('l6.reader.loading')}</p>
-      ) : (
+      ) : kind === 'pdf' ? (
         <PdfReader documentId={documentId} title={title} />
+      ) : (
+        <EpubReader documentId={documentId} title={title} content={content} />
       )}
     </main>
   )

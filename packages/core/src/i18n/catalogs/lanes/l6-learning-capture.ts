@@ -239,6 +239,17 @@ export const en: Record<string, string> = {
   'l6.reader.saveFailed': 'Could not save that. Try again in a moment.',
   'l6.reader.untitled': 'Untitled',
   'l6.reader.notFound': 'That document is not here any more.',
+  'l6.epub.contents': 'Contents',
+  'l6.epub.previousChapter': 'Previous chapter',
+  'l6.epub.nextChapter': 'Next chapter',
+  'l6.epub.smallerText': 'Smaller text',
+  'l6.epub.biggerText': 'Bigger text',
+  'l6.epub.lineHeight': 'Line spacing',
+  'l6.epub.measure': 'Line width',
+  'l6.epub.theme': 'Page theme',
+  'l6.epub.theme.paper': 'Paper',
+  'l6.epub.theme.sepia': 'Sepia',
+  'l6.epub.theme.night': 'Night',
 }
 
 export const ar: Record<string, string> = {
@@ -469,4 +480,15 @@ export const ar: Record<string, string> = {
   'l6.reader.saveFailed': 'تعذّر الحفظ. حاول بعد قليل.',
   'l6.reader.untitled': 'بلا عنوان',
   'l6.reader.notFound': 'هذا المستند لم يعد هنا.',
+  'l6.epub.contents': 'المحتويات',
+  'l6.epub.previousChapter': 'الفصل السابق',
+  'l6.epub.nextChapter': 'الفصل التالي',
+  'l6.epub.smallerText': 'نص أصغر',
+  'l6.epub.biggerText': 'نص أكبر',
+  'l6.epub.lineHeight': 'تباعد الأسطر',
+  'l6.epub.measure': 'عرض السطر',
+  'l6.epub.theme': 'سمة الصفحة',
+  'l6.epub.theme.paper': 'ورقي',
+  'l6.epub.theme.sepia': 'سيبيا',
+  'l6.epub.theme.night': 'ليلي',
 }

@@ -5,6 +5,7 @@ import {
   THEME_COLORS,
   TYPOGRAPHY_LIMITS,
   chapterAt,
+  chaptersFromMarkdown,
   clampEbookPosition,
   clampTypography,
   contentsOf,
@@ -98,5 +99,27 @@ describe('typography', () => {
     for (const colors of Object.values(THEME_COLORS))
       expect(colors.background).not.toBe(colors.text)
     expect(Object.keys(THEME_COLORS)).toEqual(['paper', 'sepia', 'night'])
+  })
+})
+
+describe('chapters from stored text', () => {
+  it('splits on the headings the ingest wrote', () => {
+    const content = '# One\nFirst body.\n# Two\nSecond body.\nmore.'
+    const out = chaptersFromMarkdown(content)
+    expect(out.map((c) => c.title)).toEqual(['One', 'Two'])
+    expect(out[1]!.content).toBe('Second body.\nmore.')
+    expect(out.map((c) => c.id)).toEqual(['ch-1', 'ch-2'])
+  })
+
+  it('treats text with no heading as one chapter', () => {
+    const out = chaptersFromMarkdown('Just a body with no heading.')
+    expect(out).toHaveLength(1)
+    expect(out[0]!.title).toBe('')
+    expect(out[0]!.content).toBe('Just a body with no heading.')
+  })
+
+  it('skips a heading with nothing under it and an empty document', () => {
+    expect(chaptersFromMarkdown('# Empty\n# Real\nBody.').map((c) => c.title)).toEqual(['Real'])
+    expect(chaptersFromMarkdown('   ')).toEqual([])
   })
 })

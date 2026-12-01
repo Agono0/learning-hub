@@ -148,3 +148,36 @@ export const THEME_COLORS: Record<ReaderTheme, { background: string; text: strin
   sepia: { background: '#f6ecd9', text: '#3a2f22' },
   night: { background: '#12131a', text: '#d9dae3' },
 }
+
+/**
+ * Chapters of a book we only kept as text: the ingest writes one heading per spine item, so the stored
+ * content still carries the chapter boundaries. A document with no heading is one chapter, and a heading
+ * with no body under it is not a chapter of its own.
+ */
+export function chaptersFromMarkdown(content: string): EbookChapter[] {
+  const lines = content.split('\n')
+  const chapters: EbookChapter[] = []
+  let title: string | null = null
+  let body: string[] = []
+  const push = () => {
+    const text = body.join('\n').trim()
+    if (text === '') return
+    chapters.push({ id: `ch-${chapters.length + 1}`, title: title ?? '', content: text })
+  }
+  for (const line of lines) {
+    const heading = /^#{1,2}\s+(.*\S)\s*$/.exec(line)
+    if (heading) {
+      push()
+      title = heading[1]!.trim()
+      body = []
+      continue
+    }
+    body.push(line)
+  }
+  push()
+  if (chapters.length === 0) {
+    const text = content.trim()
+    return text === '' ? [] : [{ id: 'ch-1', title: '', content: text }]
+  }
+  return chapters
+}
