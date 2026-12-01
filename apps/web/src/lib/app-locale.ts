@@ -1,0 +1,67 @@
+/**
+ * @file app-locale.ts
+ * @description The locale the app is actually showing, and the one way a component formats a moment
+ * with it (spec 16.30 TZN-001.1).
+ *
+ * `document.documentElement.lang` is set before first paint by the boot script in `locale-init`, so
+ * it is the single honest answer to "which language is this screen in". Components that take a
+ * `locale` prop keep using it; this module exists for the ones that never had one and therefore fell
+ * back to `toLocaleString()` with no argument, which formats in the device's language rather than
+ * the app's and can disagree with every other date on the screen.
+ *
+ * Formatting itself is not reimplemented here: `formatDate` and `formatTime` in
+ * `@learning-hub/core/i18n/index` own the shapes, and this module only decides which of them a
+ * moment gets and what to do when the value cannot be read.
+ */
+
+import { formatDate, formatTime } from '@learning-hub/core/i18n/index'
+
+export type AppLocale = 'en' | 'ar'
+
+/**
+ * The locale for a `<html lang>` value. Only Arabic is read as Arabic; a missing or unknown value
+ * reads as English, which is the app's default.
+ */
+export function appLocaleFrom(lang: string | null | undefined): AppLocale {
+  return lang === 'ar' ? 'ar' : 'en'
+}
+
+/**
+ * The locale on the page right now. A server render reads as English because there is no document
+ * yet, and the boot script corrects it before the first paint on the client.
+ */
+export function currentAppLocale(): AppLocale {
+  if (typeof document === 'undefined') return 'en'
+  return appLocaleFrom(document.documentElement.lang)
+}
+
+/** What a moment is being shown as: a whole date, a clock time, or both. */
+export type MomentKind = 'date' | 'time' | 'date-time'
+
+export interface MomentOptions {
+  /** The zone the moment belongs to, when it is not the reader's own. */
+  timeZone?: string
+  /** Digits to use, when the screen has already decided them. */
+  numerals?: string | null
+}
+
+/**
+ * A moment in the app's language, or null when the value is not a moment at all.
+ *
+ * Null is the point: `new Date('nonsense').toLocaleString()` prints "Invalid Date" into the page,
+ * and a caller that gets null can show nothing instead of a word no reader should see.
+ */
+export function formatMoment(
+  value: string | number | Date | null | undefined,
+  locale: AppLocale | string,
+  kind: MomentKind = 'date-time',
+  options: MomentOptions = {},
+): string | null {
+  if (value === null || value === undefined || value === '') return null
+  const date = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(date.getTime())) return null
+  const zone = options.timeZone ? { timeZone: options.timeZone } : undefined
+  if (kind === 'date') return formatDate(date, locale, zone, options.numerals)
+  if (kind === 'time') return formatTime(date, locale, zone, options.numerals)
+  return `${formatDate(date, locale, zone, options.numerals)}, ${formatTime(date, locale, zone, options.numerals)}`
+}

@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { apiGet } from '@/lib/transport'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { Skeleton } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import {
@@ -73,7 +74,7 @@ export function SyncActivityCard() {
                 className="text-secondary text-xs tabular-nums"
                 dateTime={new Date(r.at).toISOString()}
               >
-                {new Date(r.at).toLocaleString()}
+                {formatMoment(r.at, currentAppLocale())}
               </time>
             </li>
           ))}
