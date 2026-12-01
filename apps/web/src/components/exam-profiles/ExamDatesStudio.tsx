@@ -34,6 +34,7 @@ import {
 import type { ExamProfile } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { reportWriteFailure } from '@/lib/write-failure'
 import {
   Button,
   Callout,
@@ -160,6 +161,7 @@ export function ExamDatesStudio() {
   }
 
   const saveDate = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your exam date'),
     mutationFn: (input: { id: number | null; draft: ExamDateDraft }) =>
       input.id === null
         ? apiSend('/api/exam-dates', 'POST', { draft: input.draft })
@@ -171,6 +173,7 @@ export function ExamDatesStudio() {
   })
 
   const deleteDate = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your exam date'),
     mutationFn: (id: number) => apiSend(`/api/exam-dates/${id}`, 'DELETE'),
     onSuccess: () => {
       setDeletingDate(null)
@@ -179,6 +182,7 @@ export function ExamDatesStudio() {
   })
 
   const saveCalendar = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your exam date'),
     mutationFn: (input: { id: number | null; draft: AcademicCalendarDraft }) =>
       input.id === null
         ? apiSend('/api/academic-calendars', 'POST', { draft: input.draft })
@@ -190,6 +194,7 @@ export function ExamDatesStudio() {
   })
 
   const deleteCalendar = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your exam date'),
     mutationFn: (id: number) => apiSend(`/api/academic-calendars/${id}`, 'DELETE'),
     onSuccess: () => {
       setDeletingCalendar(null)

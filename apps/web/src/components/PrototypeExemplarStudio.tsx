@@ -41,6 +41,7 @@ import type { StoredPrototypeExemplarSession } from '@learning-hub/db'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, Panel, Skeleton, Tabs } from '@/ui'
 import { PrototypeExemplarHud } from '../ui/PrototypeExemplarHud'
+import { reportWriteFailure } from '@/lib/write-failure'
 import {
   BookOpen,
   CheckCircle2,
@@ -177,6 +178,7 @@ export function PrototypeExemplarStudio() {
 
   // Evaluate — API first, pure-engine fallback (works with provider `none`).
   const evaluateMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your prototype'),
     mutationFn: async (): Promise<{
       evaluation: CategorizationEvaluation
       diagnostics: CategorizationDiagnostics | null
@@ -213,6 +215,7 @@ export function PrototypeExemplarStudio() {
 
   // Diagnostic trial plan — same API-first/fallback contract.
   const planMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your prototype'),
     mutationFn: async (): Promise<DiscriminatingTrialPlan> => {
       try {
         const res = await apiSend<PlanResponse>('/api/prototype-exemplar', 'POST', {
@@ -231,6 +234,7 @@ export function PrototypeExemplarStudio() {
 
   // FSRS deck synthesis — same API-first/fallback contract.
   const deckMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your prototype'),
     mutationFn: async (): Promise<CategorizationDeck> => {
       const currentEvaluation =
         evaluation ?? evaluateCategorizationSession(activeSet, buildSubmission())
@@ -253,6 +257,7 @@ export function PrototypeExemplarStudio() {
   // classifications and ratings ride along as point attributes. Same
   // API-first/fallback contract as every other action.
   const mapMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your prototype'),
     mutationFn: async (): Promise<CategorizationMap> => {
       try {
         const res = await apiSend<MapResponse>('/api/prototype-exemplar', 'POST', {
@@ -272,6 +277,7 @@ export function PrototypeExemplarStudio() {
   // (server-side re-evaluation — stored metrics are always the engine's own).
   const queryClient = useQueryClient()
   const saveMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your prototype'),
     mutationFn: async (submission: CategorizationSubmissionInput) => {
       const res = await apiSend<SaveSessionResponse>('/api/prototype-exemplar', 'POST', {
         action: 'saveSession',
@@ -288,6 +294,7 @@ export function PrototypeExemplarStudio() {
   // (Landauer & Bjork 1978) around the daily frontier block (Kang 2016) from
   // the recorded session history; the pure planner is the local fallback.
   const scheduleMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your prototype'),
     mutationFn: async (): Promise<StudyPlan> => {
       type PlannerSession = {
         setId: string

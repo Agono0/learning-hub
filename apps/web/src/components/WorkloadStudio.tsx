@@ -26,6 +26,7 @@ import {
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, Panel } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 export interface ForecastItem {
   day: string // YYYY-MM-DD
@@ -76,6 +77,7 @@ export function WorkloadStudio() {
 
   // Balance reviews mutation
   const balanceMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your workload plan'),
     mutationFn: () =>
       apiSend<WorkloadResponse>('/api/workload', 'POST', {
         action: 'balance',
@@ -99,6 +101,7 @@ export function WorkloadStudio() {
 
   // Backlog catch-up mutation
   const catchUpMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your workload plan'),
     mutationFn: () =>
       apiSend<WorkloadResponse>('/api/workload', 'POST', {
         action: 'catch_up',

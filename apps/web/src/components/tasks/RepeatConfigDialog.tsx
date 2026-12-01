@@ -13,6 +13,7 @@ import React, { useEffect, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiSend } from '@/lib/transport'
 import { Button, SelectField, Sheet, TextField } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 /** One repeat-config row as the handlers return it. */
 export interface RepeatCfgRow {
@@ -103,6 +104,7 @@ export function RepeatConfigDialog({
   const valid = errors.interval === '' && errors.startDate === '' && errors.endDate === ''
 
   const save = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your repeat setting'),
     mutationFn: (d: RepeatCfgDraft) => {
       const body = {
         title: d.title.trim() === '' ? null : d.title.trim(),

@@ -15,6 +15,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { BellOff } from 'lucide-react'
 import { apiSend } from '@/lib/transport'
 import { Button, Sheet } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 /** An active counter with no entry logged for the day yet. */
 export interface UntrackedCounter {
@@ -73,6 +74,7 @@ export function TrackingReminderDialog({
   )
 
   const tap = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your tracking reminder'),
     mutationFn: (id: number) =>
       apiSend(`/api/tasks-counters/${id}/increment`, 'POST', { day, by: 1 }),
     onSuccess: (_res, id) => {

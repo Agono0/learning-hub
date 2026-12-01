@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import { Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
 import { apiSend } from '@/lib/transport'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface HypnogramSegment {
   stage: 'n1' | 'n2' | 'n3' | 'rem'
@@ -106,6 +107,7 @@ export function TonightConsolidationPanel({ className }: TonightConsolidationPan
   const [maxAcousticDba, setMaxAcousticDba] = useState(35)
 
   const planMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your consolidation'),
     mutationFn: () =>
       apiSend<TonightPlanPayload>('/api/cognitive/tmr', 'POST', {
         bedtime,

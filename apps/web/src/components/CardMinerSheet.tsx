@@ -12,6 +12,7 @@ import { Pickaxe, Sparkles } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Sheet } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface Draft {
   sentence: string
@@ -52,6 +53,7 @@ export function CardMinerSheet({
   })
 
   const mine = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your mined cards'),
     mutationFn: (mode: 'ai' | 'manual') =>
       apiSend<{ ok: boolean; usedAI: boolean; needsSetup?: boolean; drafts: Draft[] }>(
         '/api/cards/from-text',
@@ -60,6 +62,7 @@ export function CardMinerSheet({
       ),
   })
   const save = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your mined cards'),
     mutationFn: async (drafts: Draft[]) => {
       let saved = 0
       for (const d of drafts) {

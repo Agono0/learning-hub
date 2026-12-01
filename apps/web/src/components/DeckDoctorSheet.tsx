@@ -20,6 +20,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { Sheet } from '@/ui'
 import { GenerationPracticeModal } from '@/components/GenerationPracticeModal'
 import { queryKeys } from '@/lib/query-keys'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 export interface DeckDoctorSheetProps {
   deckId: number | null
@@ -52,6 +53,7 @@ export function DeckDoctorSheet({
   })
 
   const applyActionsMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your deck fix'),
     mutationFn: (actions: DoctorAction[]) =>
       apiSend<{ ok: boolean; appliedCount: number }>('/api/decks/doctor', 'POST', {
         deckId,

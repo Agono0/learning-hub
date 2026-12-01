@@ -31,6 +31,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Sheet, useToast } from '@/ui'
 import { summarizeImport } from '@/lib/import-summary'
 import { queryKeys } from '@/lib/query-keys'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 const DISMISSED_KEY = 'lh-onboarding-dismissed'
 
@@ -223,6 +224,7 @@ export function OnboardingWizard() {
   }
 
   const skipMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your setup'),
     mutationFn: () =>
       apiSend('/api/settings', 'PUT', {
         onboardingCompleted: true,

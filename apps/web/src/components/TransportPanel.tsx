@@ -13,6 +13,7 @@ import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { ClipboardCopy, ClipboardPaste, Check } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface AiStatus {
   provider: string
@@ -100,6 +101,7 @@ export function TransportPanel({
   const [showSteps, setShowSteps] = useState(false)
 
   const validate = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your transport setting'),
     mutationFn: (result: string) =>
       apiSend<TransportResult>('/api/ai/transport', 'POST', { feature, result }),
     onSuccess: (r) => {

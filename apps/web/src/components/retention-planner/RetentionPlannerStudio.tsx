@@ -8,6 +8,7 @@ import { ApplyPanel } from './ApplyPanel'
 import { AssumptionsBlock } from './AssumptionsBlock'
 import { RetentionCurve } from './RetentionCurve'
 import { formatMinutes, pct, type PlannerResponse } from './types'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 const HORIZONS = [30, 60, 90, 180]
 
@@ -17,6 +18,7 @@ export function RetentionPlannerStudio() {
   const budgetNum = Number(budget)
   const budgetOk = Number.isFinite(budgetNum) && budgetNum >= 1 && budgetNum <= 600
   const run = useMutation<PlannerResponse, Error, void>({
+    onError: (err) => reportWriteFailure(err, 'your retention plan'),
     mutationFn: () =>
       apiSend<PlannerResponse>('/api/retention-planner', 'POST', {
         budgetMinutes: budgetNum,

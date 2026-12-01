@@ -13,6 +13,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 export interface DetoxWizardProps {
   className?: string
@@ -45,6 +46,7 @@ export function DetoxWizard({ className }: DetoxWizardProps) {
   })
 
   const toggle = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your detox setup'),
     mutationFn: (step: string) =>
       apiSend<{ ok: boolean; state: Record<string, boolean>; done: boolean }>(
         '/api/onboarding/detox',

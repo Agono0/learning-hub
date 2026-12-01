@@ -30,6 +30,7 @@ import {
 } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { reportWriteFailure } from '@/lib/write-failure'
 import {
   Button,
   Callout,
@@ -125,6 +126,7 @@ export function ExamProfilesStudio() {
   })
 
   const save = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your exam profile'),
     mutationFn: (input: { id: number | null; draft: ExamProfileDraft }) =>
       input.id === null
         ? apiSend('/api/exam-profiles', 'POST', { draft: input.draft })
@@ -136,11 +138,13 @@ export function ExamProfilesStudio() {
   })
 
   const usePreset = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your exam profile'),
     mutationFn: (presetId: string) => apiSend('/api/exam-profiles', 'POST', { presetId }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['exam-profiles'] }),
   })
 
   const archive = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your exam profile'),
     mutationFn: (id: number) => apiSend(`/api/exam-profiles/${id}`, 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['exam-profiles'] }),
   })

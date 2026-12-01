@@ -14,6 +14,7 @@ import { Calendar, CheckCircle2, Flame, Sliders, Sparkles, X } from 'lucide-reac
 import { IconButton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { queryKeys } from '@/lib/query-keys'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface ForecastItem {
   day: string
@@ -54,6 +55,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
   })
 
   const balanceMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your workload plan'),
     mutationFn: async () => {
       return apiSend<WorkloadResponse>('/api/workload', 'POST', {
         action: 'balance',
@@ -72,6 +74,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
   })
 
   const catchUpMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your workload plan'),
     mutationFn: async () => {
       return apiSend<WorkloadResponse>('/api/workload', 'POST', {
         action: 'catch_up',

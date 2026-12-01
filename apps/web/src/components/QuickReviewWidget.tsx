@@ -14,6 +14,7 @@ import type { Grade } from '@learning-hub/core/types'
 import { apiGet, apiSend } from '@/lib/transport'
 import { cx } from '@/ui/cx'
 import { queryKeys } from '@/lib/query-keys'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 export interface QuickReviewWidgetProps {
   className?: string
@@ -70,6 +71,7 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
   })
 
   const gradeMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your review'),
     mutationFn: (input: { cardId: number; grade: Grade; timeMs: number }) =>
       apiSend('/api/review', 'POST', {
         cardId: input.cardId,

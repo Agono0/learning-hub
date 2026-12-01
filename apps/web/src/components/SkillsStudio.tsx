@@ -40,6 +40,7 @@ import {
 } from '@learning-hub/core/skills'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, IconButton, Markdown, Panel, SkillsHUD } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 const CATEGORIES: Array<{ id: 'all' | SkillCategory; label: string }> = [
   { id: 'all', label: 'All Skills' },
@@ -82,6 +83,7 @@ export function SkillsStudio() {
     Error,
     { skillId: string; topic: string; context: string; filepath?: string }
   >({
+    onError: (err) => reportWriteFailure(err, 'your skill'),
     mutationFn: async (payload) => {
       try {
         const res = await apiSend<{ ok: boolean; result: SkillExecutionResult }>(
@@ -115,6 +117,7 @@ export function SkillsStudio() {
 
   // Card Creation Mutation (bridge to review decks)
   const saveCardsMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your skill'),
     mutationFn: async (cards: Array<{ front: string; back: string; tags: string[] }>) => {
       // Fetch default deck or first available deck
       const decksRes = await apiGet<{ decks: Array<{ id: number; name: string }> }>('/api/decks')
