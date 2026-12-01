@@ -8,6 +8,7 @@
  */
 import { cellText, cellValue } from './properties'
 import { dateGroup, emptyCell, matchesFilter } from './filters'
+import { normalizeText } from './operators'
 import { computeFormulaTable, type FormulaTable } from './formula-bridge'
 import { computeRollupTable, localLookup, type RelatedLookup } from './rollup'
 import { defaultSortContext, sortRows } from './sort'
@@ -143,15 +144,14 @@ export function queryDatabase(
     computed: (rowId: string, propertyId: string) => cells.value(rowId, propertyId),
     computedError: (rowId: string, propertyId: string) => cells.error(rowId, propertyId),
   }
-  const search = options.search?.normalize('NFC').toLocaleLowerCase(locale)
+  // Quick-filter search (DBS-277): whitespace-only text is no search at all, and matching folds
+  // exactly as the filter engine does (DBS-100), so a search and a `contains` clause agree.
+  const search = options.search?.trim() ? normalizeText(options.search) : ''
   const props = state.properties.filter((p) => p.deletedAt === null)
   const rows = active.filter(
     (r) =>
       matchesFilter(state, r, view.config.filter, filterContext) &&
-      (!search ||
-        props.some((p) =>
-          cellText(r, p, locale).normalize('NFC').toLocaleLowerCase(locale).includes(search),
-        )),
+      (!search || props.some((p) => normalizeText(cellText(r, p, locale)).includes(search))),
   )
   const feedDate = view.config.feed?.datePropertyId ?? null
   const sorts =
