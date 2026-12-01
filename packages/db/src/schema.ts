@@ -8605,3 +8605,41 @@ export const collabOps = table(
   ],
 )
 export type CollabOpRow = typeof collabOps.$inferSelect
+
+/**
+ * Note resurfacing (lane A4, migration 292, spec 05.42 KNW-550 and KNW-551). One row per note shown
+ * on a day, with the person's one tap answer, and one row per note that carries a standing answer.
+ * Device-local (sync.ts SKIP_TABLES) and private to the person: nothing here is shared.
+ */
+export const resurfaceLog = table(
+  'resurface_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id').notNull(),
+    pageId: text('page_id').notNull(),
+    /** The person's calendar day, so a day's picks are fixed. */
+    dayKey: text('day_key').notNull(),
+    shownAt: integer('shown_at').notNull(),
+    /** `later` or `never`; null until the person answers. */
+    response: text('response').$type<'later' | 'never'>(),
+    respondedAt: integer('responded_at'),
+  },
+  (t) => [
+    index('resurface_log_day_idx').on(t.workspaceId, t.dayKey),
+    index('resurface_log_page_idx').on(t.workspaceId, t.pageId, t.shownAt),
+  ],
+)
+export const resurfacePrefs = table(
+  'resurface_prefs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id').notNull(),
+    pageId: text('page_id').notNull(),
+    /** `never again`: the note is out of resurfacing until undone. */
+    excluded: integer('excluded', { mode: 'boolean' }).notNull().default(false),
+    /** `later`: the note waits until this instant. */
+    snoozedUntil: integer('snoozed_until'),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('resurface_prefs_page_idx').on(t.workspaceId, t.pageId)],
+)

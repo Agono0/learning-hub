@@ -1459,3 +1459,8 @@ import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+// A4: note resurfacing (spec 05.42 KNW-550, KNW-551).
+import * as a4Resurface from '../server/handlers/resurface/route'
+import * as a4ResurfaceRespond from '../server/handlers/resurface/respond/route'
+add('resurface', a4Resurface)
+add('resurface/respond', a4ResurfaceRespond)

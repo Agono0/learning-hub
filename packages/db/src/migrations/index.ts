@@ -183,6 +183,7 @@ import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
 import { sitesMigration } from './397-sites'
 import { mentionIgnoresMigration } from './289-mention-ignores'
 import { linkStatsCacheMigration } from './290-link-stats-cache'
+import { noteResurfaceMigration } from './292-note-resurface'
 import { presenceSessionsMigration } from './391-presence-sessions'
 import { collabOpsMigration } from './392-collab-ops'
 import { focusBlocklistMigration } from './301-focus-blocklist'
@@ -425,6 +426,7 @@ export const MIGRATIONS: readonly Migration[] = [
   pageTemplateApplicationsMigration,
   mentionIgnoresMigration,
   linkStatsCacheMigration,
+  noteResurfaceMigration,
   widgetPresetsMigration,
   libraryReportsMigration,
   libraryActionsMigration,

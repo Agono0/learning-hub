@@ -478,6 +478,8 @@
     "api/review/stats",
     "api/review/undo",
     "api/saved-searches",
+    "api/resurface",
+    "api/resurface/respond",
     "api/saved-searches/[name]",
     "api/scaffolding",
     "api/scenes",

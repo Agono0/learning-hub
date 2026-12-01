@@ -133,6 +133,10 @@ export const SKIP_TABLES = new Set([
   'page_template_versions',
   // Favorites (lane A3, migration 284): composite key, personal to the actor and device.
   'nav_pins',
+  // Note resurfacing (lane A4, migration 292): what was shown and how the person answered is private
+  // and per device, like the page bodies it points at.
+  'resurface_log',
+  'resurface_prefs',
   'note_tag_index',
   'note_property_defs',
   'note_system_settings',

@@ -8,7 +8,8 @@ Migration note: any new table below says "new migration, number assigned at impl
 
 ## What exists
 
-- The pick rules exist as a pure module with tests. No table, route or card exists yet.
+- The pick rules, the shown log, the standing answers and the two routes exist, with tests. The card
+  itself does not exist yet.
 
 ### KNW-550 [ ] Resurface picks
 
@@ -61,7 +62,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Private.
 - **Test plan:** response tests.
 - **Sources:** `../research/audit-learning-ink.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] every response rule in `POST /api/resurface/respond?workspaceId=` and `packages/db/src/repos/resurface.ts`: `later` hides the note for 7 days, `never` excludes it until undone, `undo` clears both, `open` records the visit, an excluded note is listed with its title for undo, and answers are stored per workspace and device. [ ] the three button card is not built. Rule 8 (counts shown only to the person) holds by construction: the table is device-local and the route answers only the owner session.
 - **Arabic and RTL:** Buttons mirror.
 
 ### KNW-552 [ ] Scope and filters
