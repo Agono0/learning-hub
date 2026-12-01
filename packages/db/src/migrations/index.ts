@@ -192,6 +192,7 @@ import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
 import { examPassagesMigration } from './369-exam-passages'
 import { examProfileVersionPassagesMigration } from './370-exam-profile-version-passages'
+import { examBlueprintsMigration } from './371-exam-blueprints'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -374,6 +375,7 @@ export const MIGRATIONS: readonly Migration[] = [
   examProfileVersionCorpusMigration,
   examPassagesMigration,
   examProfileVersionPassagesMigration,
+  examBlueprintsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
