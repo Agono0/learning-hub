@@ -17,7 +17,7 @@ import {
   type DiscoveryPacketTransport,
   type DiscoveryState,
 } from '@learning-hub/core'
-import { discoveredPeersRepo } from '@learning-hub/db'
+import { discoveredPeersRepo, peerIdentityRepo } from '@learning-hub/db'
 import { SERVICE_TYPE } from '@learning-hub/core'
 import { createMdnsTransport } from './mdns-transport'
 
@@ -43,6 +43,14 @@ export interface DiscoveryServiceOptions {
 }
 
 const ADVERTISING_UNAVAILABLE = 'no LAN listener is running to advertise'
+
+function advertisedDeviceId(): string {
+  try {
+    return peerIdentityRepo.getPeerIdentity()?.deviceId ?? 'unadvertised'
+  } catch {
+    return 'unadvertised'
+  }
+}
 
 export interface DiscoveryService {
   view(): DiscoveryView
@@ -100,18 +108,22 @@ export function createDiscoveryService(options: DiscoveryServiceOptions = {}): D
           },
         })
 
+    // Our own stable id goes in the TXT record, so a peer can match this advertisement to the
+    // device it paired with (DISC-034 rule 2). Best effort: a process without a database still
+    // scans, it just cannot be recognised yet.
+    const deviceId = advertisedDeviceId()
     const service: AdvertisedService = {
       instanceName: instanceName.trim().slice(0, 30) || 'this device',
       // No listener is bound yet, so the port is a placeholder that advertising never publishes.
       port: 0,
       hostName: 'this-device.local.',
       addresses: [],
-      txt: { version: 1, capabilities: [], deviceId: 'unadvertised' },
+      txt: { version: 1, capabilities: [], deviceId },
     }
 
     const next = new DiscoveryController({
       service,
-      deviceId: 'unadvertised',
+      deviceId,
       transport,
       interfaces: () => ['wifi'],
       now: options.now,

@@ -319,4 +319,28 @@ describe('GET /api/nearby/session', () => {
     expect(body.address).toEqual({ host: '127.0.0.1', port: 4599, source: 'cache' })
     expect(body.error?.code).toBe('network')
   })
+
+  it('refuses a session with a peer whose advertised version cannot be met (DISC-054)', async () => {
+    const { storePairKey } = await import('@/server/nearby/pair-keys')
+    const { discoveredPeersRepo } = await import('@learning-hub/db')
+    const { SERVICE_TYPE } = await import('@learning-hub/core')
+    pairDevice('dev-old', 'Old phone')
+    storePairKey('key-dev-old', 'pair-passphrase-for-the-old-one')
+    discoveredPeersRepo.upsertDiscoveredPeer({
+      instanceName: 'old-phone',
+      serviceType: SERVICE_TYPE,
+      transport: 'lan',
+      host: '127.0.0.1',
+      port: 4598,
+      txt: JSON.stringify({ did: 'dev-old', version: 0 }),
+      firstSeen: Date.now() - 60_000,
+      lastSeen: Date.now() - 30_000,
+      state: 'resolved',
+    })
+    const res = await post({ action: 'run', pairId: 'pair-dev-old' })
+    expect(res.status).toBe(409)
+    const body = (await res.json()) as { code?: string; detail?: { behind?: string } }
+    expect(body.code).toBe('version_mismatch')
+    expect(body.detail?.behind).toBe('remote')
+  })
 })

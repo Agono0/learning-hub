@@ -110,6 +110,7 @@ export const en: Record<string, string> = {
   'nearby.sync.noKey': 'This device has to pair again before it can sync.',
   'nearby.sync.noAddress': 'No address for that device yet. Scan once, or start a session on it.',
   'nearby.sync.unreachable': 'That device did not answer. Check it is on and on this network.',
+  'nearby.sync.versionMismatch': 'Those two versions cannot sync. Update the older one first.',
   'nearby.session.error': 'The sync did not go through. Try again.',
 }
 
@@ -220,5 +221,6 @@ export const ar: Record<string, string> = {
   'nearby.sync.noKey': 'يجب إعادة اقتران هذا الجهاز قبل المزامنة.',
   'nearby.sync.noAddress': 'لا يوجد عنوان لهذا الجهاز بعد. امسح مرة واحدة أو ابدأ جلسة عليه.',
   'nearby.sync.unreachable': 'هذا الجهاز لم يستجب. تأكد من أنه يعمل وعلى نفس الشبكة.',
+  'nearby.sync.versionMismatch': 'هاتان النسختان لا تتزامنان. حدّث الأقدم أولًا.',
   'nearby.session.error': 'لم تتم المزامنة. حاول مرة أخرى.',
 }

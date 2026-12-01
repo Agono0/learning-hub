@@ -28,7 +28,13 @@
  *                                        still on screen (idempotent on a terminal session).
  */
 import { z } from 'zod'
-import { LanSessionServer, SessionRegistry, SyncSession, peerLabel } from '@learning-hub/core'
+import {
+  LanSessionServer,
+  SessionRegistry,
+  SyncSession,
+  negotiateProtocol,
+  peerLabel,
+} from '@learning-hub/core'
 import type {
   LocalSyncSessionEvent,
   SessionRecorder,
@@ -50,7 +56,7 @@ import {
   type ObservedConflict,
 } from '@/server/nearby/session-runner'
 import { pairProofFor } from '@/server/nearby/pair-keys'
-import { lastAddressForDevice } from '@/server/nearby/peer-address'
+import { lastAddressForDevice, type PeerAddress } from '@/server/nearby/peer-address'
 import { discoveryService } from '@/server/nearby/discovery-singleton'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '../access'
@@ -251,6 +257,9 @@ function hostingView() {
   }))
 }
 
+/** The protocol versions this build speaks (DISC-054). A range, so a newer peer can still agree. */
+const LOCAL_PROTOCOL_RANGE = { min: 1, max: 1 } as const
+
 /** A session dials the local network only (DISC-009): loopback, RFC 1918 or link-local. */
 function isLocalNetworkHost(host: string): boolean {
   if (host === 'localhost') return true
@@ -337,9 +346,9 @@ export const POST = withRoute(async (req: Request) => {
         'peer_revoked',
       )
     }
-    const address =
+    const address: PeerAddress | null =
       body.host && body.port
-        ? { host: body.host, port: body.port, source: 'given' as const }
+        ? { host: body.host, port: body.port, source: 'given' }
         : lastAddressForDevice(peer.deviceId)
     if (!address) {
       // No scan has ever seen this device: say so plainly instead of dialing nothing.
@@ -352,6 +361,21 @@ export const POST = withRoute(async (req: Request) => {
     }
     if (!isLocalNetworkHost(address.host)) {
       throw new ApiError(422, 'host is not on the local network')
+    }
+    // Version first, before a byte moves (DISC-054): an older peer would otherwise fail deep in
+    // the manifest with an error that tells nobody which side is behind.
+    if (address.version !== undefined) {
+      const negotiation = negotiateProtocol(LOCAL_PROTOCOL_RANGE, address.version)
+      if (!negotiation.ok) {
+        return jsonError(
+          409,
+          negotiation.behind === 'remote'
+            ? 'that device runs an older version; update it to sync'
+            : 'this device runs an older version than that one; update this app to sync',
+          { pairId: body.pairId, behind: negotiation.behind, version: address.version },
+          'version_mismatch',
+        )
+      }
     }
     const proof = pairProofFor(body.pairId)
     if (!proof) {
