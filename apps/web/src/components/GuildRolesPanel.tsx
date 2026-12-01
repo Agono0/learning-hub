@@ -111,9 +111,7 @@ export function GuildRolesPanel({
   const load = useCallback(async () => {
     if (guildId === null) return
     try {
-      const res = await apiGet<RolesPayload>(
-        `/api/social/guild-roles?guildId=${guildId}&alias=${encodeURIComponent(alias)}`,
-      )
+      const res = await apiGet<RolesPayload>(`/api/social/guild-roles?guildId=${guildId}`)
       setData(res)
       setState('ok')
     } catch (e) {
@@ -131,7 +129,6 @@ export function GuildRolesPanel({
       await apiSend('/api/social/guild-roles', 'POST', {
         action: kind,
         guildId,
-        alias,
         target,
         ...(kind === 'promote' ? { to: 'officer' } : {}),
         ...(kind === 'mute' ? { period } : {}),

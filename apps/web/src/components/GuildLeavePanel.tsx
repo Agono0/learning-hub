@@ -45,12 +45,12 @@ export function ClosureNotice({ closure, t }: { closure: ClosureView; t: Transla
 
 export function GuildLeavePanel({
   guildId,
-  alias,
   canModerate,
   locale = 'en',
 }: {
   guildId: number | null
-  alias: string
+  /** Not sent: the server derives the handle from the session. Kept so callers need no change. */
+  alias?: string
   canModerate: boolean
   locale?: string
 }) {
@@ -89,7 +89,6 @@ export function GuildLeavePanel({
       const res = await apiSend<{ notice: string | null }>('/api/social/guild-leaving', 'POST', {
         ...payload,
         guildId,
-        alias,
       })
       setNote(res.notice ?? t.t(done))
       await refresh()

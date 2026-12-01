@@ -4,6 +4,9 @@
  * as a second caller needs it.
  */
 export * from './arena'
+export * from './widget-presets'
+export * from './marketplace-trust'
+export * from './template-packs'
 export * from './curriculum'
 export * from './cognitive-trials'
 export * from './cards'
@@ -231,6 +234,7 @@ export * from './mixer-presets'
 
 export * as analogyProgressRepo from './analogy-progress'
 export * as examPacksRepo from './exam-packs'
+export * from './exam-attempts'
 export * from './certificate-lifecycle'
 export * from './completion-audits'
 export * as platformIntakeRepo from './platform-intake'
