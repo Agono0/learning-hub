@@ -5,8 +5,10 @@ import {
   buttonBlocked,
   createDatabase,
   interpolateUrlTemplate,
+  operatorsFor,
   resolveButtonRun,
   setCell,
+  validateClause,
   type DatabaseState,
 } from '../src/databases/index'
 
@@ -149,5 +151,45 @@ describe('DBS-190 button property', () => {
     ).toThrow(/automation/)
     // A button holds no value, so a cell write is refused like any other computed property.
     expect(() => setCell(s, id(10), id(7), 'x', NOW)).toThrow()
+  })
+})
+
+describe('DBS-190 a button never behaves like a value', () => {
+  it('refuses required, unique and rules, because there is nothing to fill in', () => {
+    const s = seeded()
+    expect(() =>
+      addProperty(s, {
+        id: id(20),
+        name: 'Needed',
+        type: 'button',
+        config: {
+          label: 'Needed',
+          action: 'open_url',
+          urlTemplate: 'https://x.test/',
+          required: true,
+        },
+      }),
+    ).toThrow(/Config is not valid/)
+    expect(() =>
+      addProperty(s, {
+        id: id(21),
+        name: 'Only once',
+        type: 'button',
+        config: {
+          label: 'Only once',
+          action: 'open_url',
+          urlTemplate: 'https://x.test/',
+          unique: true,
+        },
+      }),
+    ).toThrow(/Config is not valid/)
+  })
+
+  it('offers no filter operator and cannot be a filter clause', () => {
+    const s = seeded()
+    expect(operatorsFor('button')).toEqual([])
+    expect(() =>
+      validateClause(prop(s, id(7)), { propertyId: id(7), operator: 'text.is', value: 'x' }),
+    ).toThrow()
   })
 })
