@@ -15,7 +15,7 @@ test('page workspace create, edit, lock, trash and restore stay scoped', async (
     .getByRole('textbox', { name: 'Markdown body', exact: true })
     .fill('# Heading\n\nStudy notes')
   await page.getByRole('button', { name: 'Save page', exact: true }).click()
-  await expect(page.locator('p[role=status]')).toHaveText('Page saved.', { timeout: 25000 })
+  await expect(page.getByTestId('page-notice')).toHaveText('Page saved.', { timeout: 25000 })
   const directLink = page.url()
   expect(new URL(directLink).pathname).toBe('/p')
   expect(new URL(directLink).searchParams.get('pageId')).toBeTruthy()
@@ -54,10 +54,10 @@ test('page workspace create, edit, lock, trash and restore stay scoped', async (
   await page.evaluate(() => window.history.back())
   await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Unsaved')
   await page.getByRole('button', { name: 'Save page', exact: true }).click()
-  await expect(page.locator('p[role=status]')).toHaveText('Page saved.')
+  await expect(page.getByTestId('page-notice')).toHaveText('Page saved.')
   await page.getByLabel('Title', { exact: true }).fill('صفحة عربية / Study')
   await page.getByRole('button', { name: 'Save page', exact: true }).click()
-  await expect(page.locator('p[role=status]')).toHaveText('Page saved.')
+  await expect(page.getByTestId('page-notice')).toHaveText('Page saved.')
   await page.setViewportSize({ width: 390, height: 844 })
   for (const theme of ['light', 'dark']) {
     await page.evaluate((dark) => {
@@ -77,7 +77,7 @@ test('page workspace create, edit, lock, trash and restore stay scoped', async (
     .click()
   await page.getByText('Trash (1)', { exact: true }).click()
   await page.getByRole('button', { name: 'Restore', exact: true }).click()
-  await expect(page.locator('p[role=status]')).toHaveText('Page restored.', { timeout: 25000 })
+  await expect(page.getByTestId('page-notice')).toHaveText('Page restored.', { timeout: 25000 })
   await page
     .getByRole('navigation', { name: 'Workspace pages' })
     .getByRole('button', { name: '📚 صفحة عربية / Study', exact: true })
