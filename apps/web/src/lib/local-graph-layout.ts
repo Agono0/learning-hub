@@ -17,7 +17,7 @@
 import {
   localGraphCacheFresh,
   type LocalGraphDirection,
-} from '@learning-hub/core/knowledge-graph/index'
+} from '@learning-hub/core/knowledge-graph/local'
 import { layoutForceGraph } from '@learning-hub/core/pages/index'
 
 export const LOCAL_LAYOUT_TIME_CAP_MS = 3_000

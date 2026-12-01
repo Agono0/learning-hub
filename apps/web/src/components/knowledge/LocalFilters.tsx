@@ -8,7 +8,7 @@
  * filtered without covering the canvas.
  */
 import React from 'react'
-import { normalizeArabic } from '@learning-hub/core/i18n/index'
+import { normalizeArabic } from '@learning-hub/core/designer/entity-picker'
 
 export interface LocalGraphGroupRule {
   name: string

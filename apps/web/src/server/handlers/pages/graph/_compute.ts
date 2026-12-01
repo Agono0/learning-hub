@@ -14,7 +14,7 @@ import {
   type CacheEntry,
   type ComputeCache,
   type ComputeKind,
-} from '@learning-hub/core/knowledge-graph/index'
+} from '@learning-hub/core/knowledge-graph/compute-cache'
 import { getDb, workspacePageLinks, workspacePages } from '@learning-hub/db'
 
 let cache: ComputeCache = { entries: [] }
