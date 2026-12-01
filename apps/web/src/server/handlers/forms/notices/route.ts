@@ -8,6 +8,7 @@
 import { z } from 'zod'
 import { listNewResponsesSince } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   since: z.string().datetime(),
@@ -15,6 +16,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { since, workspaceId } = readQuery(req, querySchema)
   return Response.json({ groups: listNewResponsesSince(since, workspaceId) })
 })

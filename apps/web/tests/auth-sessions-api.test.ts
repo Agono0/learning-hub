@@ -8,6 +8,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-auth-sessions-api-')), 'auth.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -45,7 +52,7 @@ let seq = 0
 async function startSession(actorId: string, deviceLabel = 'Chrome on Windows') {
   seq += 1
   const res = await H.sessions.POST(
-    new Request(
+    Req(
       url('/api/auth/sessions'),
       post({ actorId, kind: 'browser', deviceLabel: `${deviceLabel} ${seq}`, region: 'Cairo' }),
     ),
@@ -65,9 +72,7 @@ describe('start and list', () => {
     const a = await startSession('actor-2', 'First')
     const b = await startSession('actor-2', 'Second')
     const body = await readJson(
-      await H.sessions.GET(
-        new Request(url(`/api/auth/sessions?actorId=actor-2&currentSessionId=${b.id}`)),
-      ),
+      await H.sessions.GET(Req(url(`/api/auth/sessions?actorId=actor-2&currentSessionId=${b.id}`))),
     )
     const rows = body.rows as { id: string; current: boolean; state: string }[]
     expect(rows).toHaveLength(2)
@@ -80,14 +85,14 @@ describe('start and list', () => {
   it('never lists another person’s sessions', async () => {
     await startSession('actor-3')
     const body = await readJson(
-      await H.sessions.GET(new Request(url('/api/auth/sessions?actorId=actor-4'))),
+      await H.sessions.GET(Req(url('/api/auth/sessions?actorId=actor-4'))),
     )
     expect(body.rows).toEqual([])
     expect(body.total).toBe(0)
   })
 
   it('asks for an actor id', async () => {
-    const res = await H.sessions.GET(new Request(url('/api/auth/sessions')))
+    const res = await H.sessions.GET(Req(url('/api/auth/sessions')))
     expect(res.status).toBe(400)
   })
 })
@@ -97,17 +102,12 @@ describe('revoke', () => {
     const s = await startSession('actor-5')
     const out = await readJson(
       await H.revoke.POST(
-        new Request(
-          url('/api/auth/sessions/revoke'),
-          post({ actorId: 'actor-5', sessionId: s.id }),
-        ),
+        Req(url('/api/auth/sessions/revoke'), post({ actorId: 'actor-5', sessionId: s.id })),
       ),
     )
     expect(out.revokedAt).toBeTruthy()
     const list = await readJson(
-      await H.sessions.GET(
-        new Request(url(`/api/auth/sessions?actorId=actor-5&currentSessionId=${s.id}`)),
-      ),
+      await H.sessions.GET(Req(url(`/api/auth/sessions?actorId=actor-5&currentSessionId=${s.id}`))),
     )
     const row = (list.rows as { id: string; state: string }[]).find((r) => r.id === s.id)!
     expect(row.state).toBe('revoked')
@@ -116,7 +116,7 @@ describe('revoke', () => {
   it('refuses a session that belongs to someone else', async () => {
     const s = await startSession('actor-6')
     const res = await H.revoke.POST(
-      new Request(url('/api/auth/sessions/revoke'), post({ actorId: 'actor-7', sessionId: s.id })),
+      Req(url('/api/auth/sessions/revoke'), post({ actorId: 'actor-7', sessionId: s.id })),
     )
     expect(res.status).toBe(400)
     expect((await readJson(res)).error).toMatch(/owner/)
@@ -128,7 +128,7 @@ describe('revoke', () => {
     await startSession('actor-8', 'Other two')
     const out = await readJson(
       await H.revokeOthers.POST(
-        new Request(
+        Req(
           url('/api/auth/sessions/revoke-others'),
           post({ actorId: 'actor-8', keepSessionId: keep.id }),
         ),
@@ -137,7 +137,7 @@ describe('revoke', () => {
     expect((out.revoked as string[]).length).toBe(2)
     const list = await readJson(
       await H.sessions.GET(
-        new Request(url(`/api/auth/sessions?actorId=actor-8&currentSessionId=${keep.id}`)),
+        Req(url(`/api/auth/sessions?actorId=actor-8&currentSessionId=${keep.id}`)),
       ),
     )
     const rows = list.rows as { id: string; state: string }[]
@@ -151,7 +151,7 @@ describe('stay signed in', () => {
     const s = await startSession('actor-9')
     const out = await readJson(
       await H.persistent.POST(
-        new Request(
+        Req(
           url('/api/auth/sessions/persistent'),
           post({ actorId: 'actor-9', sessionId: s.id, persistent: true }),
         ),
@@ -167,12 +167,12 @@ describe('per request decision', () => {
     const s = await startSession('actor-10')
     const before = s.lastSeenAt
     const out = await readJson(
-      await H.touch.POST(new Request(url('/api/auth/sessions/touch'), post({ sessionId: s.id }))),
+      await H.touch.POST(Req(url('/api/auth/sessions/touch'), post({ sessionId: s.id }))),
     )
     expect(out).toEqual({ allow: true, touch: true })
     const list = await readJson(
       await H.sessions.GET(
-        new Request(url(`/api/auth/sessions?actorId=actor-10&currentSessionId=${s.id}`)),
+        Req(url(`/api/auth/sessions?actorId=actor-10&currentSessionId=${s.id}`)),
       ),
     )
     const row = (list.rows as { id: string; lastSeenAt: string }[]).find((r) => r.id === s.id)!
@@ -182,14 +182,11 @@ describe('per request decision', () => {
   it('refuses a revoked session and keeps the return path', async () => {
     const s = await startSession('actor-11')
     await H.revoke.POST(
-      new Request(url('/api/auth/sessions/revoke'), post({ actorId: 'actor-11', sessionId: s.id })),
+      Req(url('/api/auth/sessions/revoke'), post({ actorId: 'actor-11', sessionId: s.id })),
     )
     const out = await readJson(
       await H.touch.POST(
-        new Request(
-          url('/api/auth/sessions/touch'),
-          post({ sessionId: s.id, returnPath: '/notes/42' }),
-        ),
+        Req(url('/api/auth/sessions/touch'), post({ sessionId: s.id, returnPath: '/notes/42' })),
       ),
     )
     expect(out).toEqual({ allow: false, reason: 'revoked', signIn: true, returnPath: '/notes/42' })
@@ -197,9 +194,7 @@ describe('per request decision', () => {
 
   it('says a session it does not know is not usable', async () => {
     const out = await readJson(
-      await H.touch.POST(
-        new Request(url('/api/auth/sessions/touch'), post({ sessionId: 'ghost' })),
-      ),
+      await H.touch.POST(Req(url('/api/auth/sessions/touch'), post({ sessionId: 'ghost' }))),
     )
     expect(out).toMatchObject({ allow: false, signIn: true })
   })

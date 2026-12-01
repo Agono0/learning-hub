@@ -21,6 +21,7 @@ import {
   toRule,
 } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../../l7-errors'
 
 export const access = { public: false, scope: 'workspace-member' } as const
@@ -35,6 +36,7 @@ function loadRule(id: string, workspaceId: string) {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const { workspaceId } = readQuery(req, querySchema)
   const cur = loadRule(id, workspaceId)
@@ -52,6 +54,7 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
 })
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const body = await readJson(req, postSchema)
   const cur = loadRule(id, body.workspaceId)

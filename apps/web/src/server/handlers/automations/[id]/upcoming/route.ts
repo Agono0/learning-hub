@@ -5,10 +5,12 @@
 import { z } from 'zod'
 import { automationsRepo, upcomingForRule } from '@learning-hub/db'
 import { ApiError, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const query = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const { workspaceId } = query.parse({
     workspaceId: new URL(req.url).searchParams.get('workspaceId'),

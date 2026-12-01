@@ -6,6 +6,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-quarantine-api-')), 'q.db')
 
@@ -35,7 +42,7 @@ const readJson = async (res: Response) => (await res.json()) as Record<string, u
 describe('queue', () => {
   it('starts a file pending', async () => {
     const res = await H.queue.POST(
-      new Request(
+      Req(
         url('/api/security/quarantine/queue'),
         post({ fileId: 'file-1', workspaceId: 'ws-1', actorId: 'u1' }),
       ),
@@ -50,13 +57,10 @@ describe('queue', () => {
 describe('list', () => {
   it('shows the held files and the queue health', async () => {
     await H.queue.POST(
-      new Request(
-        url('/api/security/quarantine/queue'),
-        post({ fileId: 'file-2', workspaceId: 'ws-1' }),
-      ),
+      Req(url('/api/security/quarantine/queue'), post({ fileId: 'file-2', workspaceId: 'ws-1' })),
     )
     const body = await readJson(
-      await H.quarantine.GET(new Request(url('/api/security/quarantine?workspaceId=ws-1'))),
+      await H.quarantine.GET(Req(url('/api/security/quarantine?workspaceId=ws-1'))),
     )
     const scans = body.scans as { fileId: string; state: string }[]
     expect(scans.map((s) => s.fileId)).toContain('file-2')
@@ -64,21 +68,18 @@ describe('list', () => {
   })
 
   it('asks for a workspace', async () => {
-    expect((await H.quarantine.GET(new Request(url('/api/security/quarantine')))).status).toBe(400)
+    expect((await H.quarantine.GET(Req(url('/api/security/quarantine')))).status).toBe(400)
   })
 })
 
 describe('results', () => {
   it('applies a clean result once', async () => {
     await H.queue.POST(
-      new Request(
-        url('/api/security/quarantine/queue'),
-        post({ fileId: 'file-3', workspaceId: 'ws-2' }),
-      ),
+      Req(url('/api/security/quarantine/queue'), post({ fileId: 'file-3', workspaceId: 'ws-2' })),
     )
     const out = await readJson(
       await H.quarantine.POST(
-        new Request(url('/api/security/quarantine'), post({ fileId: 'file-3', state: 'clean' })),
+        Req(url('/api/security/quarantine'), post({ fileId: 'file-3', state: 'clean' })),
       ),
     )
     expect(out.state).toBe('clean')
@@ -86,16 +87,13 @@ describe('results', () => {
 
   it('refuses a second result for the same file', async () => {
     await H.queue.POST(
-      new Request(
-        url('/api/security/quarantine/queue'),
-        post({ fileId: 'file-4', workspaceId: 'ws-2' }),
-      ),
+      Req(url('/api/security/quarantine/queue'), post({ fileId: 'file-4', workspaceId: 'ws-2' })),
     )
     await H.quarantine.POST(
-      new Request(url('/api/security/quarantine'), post({ fileId: 'file-4', state: 'blocked' })),
+      Req(url('/api/security/quarantine'), post({ fileId: 'file-4', state: 'blocked' })),
     )
     const res = await H.quarantine.POST(
-      new Request(url('/api/security/quarantine'), post({ fileId: 'file-4', state: 'clean' })),
+      Req(url('/api/security/quarantine'), post({ fileId: 'file-4', state: 'clean' })),
     )
     expect(res.status).toBe(400)
     expect((await readJson(res)).error).toMatch(/already finished/)
@@ -103,7 +101,7 @@ describe('results', () => {
 
   it('refuses a file that was never queued', async () => {
     const res = await H.quarantine.POST(
-      new Request(url('/api/security/quarantine'), post({ fileId: 'ghost', state: 'clean' })),
+      Req(url('/api/security/quarantine'), post({ fileId: 'ghost', state: 'clean' })),
     )
     expect(res.status).toBe(400)
   })

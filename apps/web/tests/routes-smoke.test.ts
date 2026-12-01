@@ -9,6 +9,7 @@
  * the curriculum/course + ai/generate cloze transaction sweeps, and tzOffset
  * day bucketing. Run from apps/web: `npx vitest run`.
  */
+import { ownerHeaders } from './helpers/principal'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import Database from 'better-sqlite3'
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs'
@@ -115,14 +116,17 @@ let M: Modules
 function post(url: string, body: unknown, headers?: Record<string, string>): Request {
   return new Request(`http://localhost${url}`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', ...headers },
+    headers: { ...ownerHeaders(), 'content-type': 'application/json', ...headers },
     body: JSON.stringify(body),
   })
 }
 function req(method: string, url: string, body?: unknown): Request {
   return new Request(`http://localhost${url}`, {
     method,
-    headers: body !== undefined ? { 'content-type': 'application/json' } : undefined,
+    headers: {
+      ...ownerHeaders(),
+      ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
+    },
     body: body !== undefined ? JSON.stringify(body) : undefined,
   })
 }
@@ -470,7 +474,9 @@ describe('reading highlights (item 7)', () => {
       .all()
 
     const res = await M.highlights.GET(
-      new Request('http://localhost/api/reading/highlights?mode=resurface&limit=10'),
+      new Request('http://localhost/api/reading/highlights?mode=resurface&limit=10', {
+        headers: ownerHeaders(),
+      }),
     )
     expect(res.status).toBe(200)
     const body = (await res.json()) as { resurface: { id: number; sourceTitle: string | null }[] }
@@ -1291,7 +1297,26 @@ describe('max focus mode (milestone 6)', () => {
     // M18: real ECDSA P-256 SPKI public key (base64), not a pk_ placeholder.
     expect((identPostBody.identity.pubKey ?? '').length).toBeGreaterThan(60)
 
-    // 2. Study Rooms
+    // 2. Study Rooms. The route proxies the worker and never fabricates a room, so a
+    // synthetic worker answers create and info here.
+    const { setRemoteFetch } = await import('@/server/net')
+    setRemoteFetch(async (url: string | URL) => {
+      const u = String(url)
+      if (u.endsWith('/api/v1/rooms/create')) {
+        return Response.json({
+          code: 'SMOKE1',
+          room: { code: 'SMOKE1', title: 'Algorithms Sprint', participants: [] },
+        })
+      }
+      if (u.endsWith('/info')) {
+        return Response.json({
+          ok: true,
+          room: { code: 'SMOKE1', title: 'Algorithms Sprint', participants: [] },
+        })
+      }
+      return new Response('{}', { status: 404 })
+    })
+
     const roomPostRes = await M.onlineRooms.POST(
       post('/api/online/rooms', {
         title: 'Algorithms Sprint',
@@ -1310,6 +1335,23 @@ describe('max focus mode (milestone 6)', () => {
     const roomGetBody = (await roomGetRes.json()) as { ok: boolean; room: { code: string } }
     expect(roomGetBody.ok).toBe(true)
     expect(roomGetBody.room.code).toBe(roomPostBody.code)
+
+    // A code the worker has no room for is a real 404, not an empty room.
+    setRemoteFetch(async () =>
+      Response.json({ ok: false, error: 'room_not_found' }, { status: 404 }),
+    )
+    const missingGetRes = await M.onlineRooms.GET(req('GET', '/api/online/rooms?code=ZZZZZZ'))
+    expect(missingGetRes.status).toBe(404)
+    expect(await missingGetRes.json()).toEqual({ ok: false, error: 'room_not_found' })
+
+    // And a dead worker is a 502, not a fallback room.
+    setRemoteFetch(async () => {
+      throw new Error('worker unreachable')
+    })
+    const downGetRes = await M.onlineRooms.GET(req('GET', '/api/online/rooms?code=ZZZZZZ'))
+    expect(downGetRes.status).toBe(502)
+    expect(await downGetRes.json()).toEqual({ ok: false, error: 'server_unreachable' })
+    setRemoteFetch((u: string | URL, i?: RequestInit) => fetch(String(u), i))
 
     // 3. Community Library
     const libGetRes = await M.onlineLibrary.GET(req('GET', '/api/online/library'))

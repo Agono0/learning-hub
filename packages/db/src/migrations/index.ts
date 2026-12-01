@@ -109,6 +109,7 @@ import { indexQuarantineMigration } from './164-index-quarantine'
 import { studyDaysMigration } from './186-study-days'
 import { graphPresetsMigration } from './193-graph-presets'
 import { canvasViewsMigration } from './195-canvas-views'
+import { tagsRegistryMigration } from './196-tags-registry'
 import { examProfilesMigration } from './199-exam-profiles'
 import { examDatesMigration } from './200-exam-dates'
 import { academicCalendarsMigration } from './201-academic-calendars'
@@ -253,6 +254,7 @@ export const MIGRATIONS: readonly Migration[] = [
   studyDaysMigration,
   graphPresetsMigration,
   canvasViewsMigration,
+  tagsRegistryMigration,
   examProfilesMigration,
   examDatesMigration,
   academicCalendarsMigration,

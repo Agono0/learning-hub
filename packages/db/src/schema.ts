@@ -5138,10 +5138,17 @@ export const userSessions = table(
     workspaceId: text('workspace_id'),
     /** Staying signed in (PRM-356): stored, not a cookie flag. */
     persistent: integer('persistent', { mode: 'boolean' }).notNull().default(false),
+    /**
+     * SHA-256 of the session token (migration 187, lane L5). The token itself is shown once to the
+     * client and never stored. Null on rows made before sign-in existed: those can never
+     * authenticate a request, they only populate the list.
+     */
+    tokenHash: text('token_hash'),
   },
   (t) => [
     index('user_sessions_actor_seen_idx').on(t.actorId, t.lastSeenAt),
     index('user_sessions_actor_idx').on(t.actorId),
+    uniqueIndex('user_sessions_token_hash_uq').on(t.tokenHash),
   ],
 )
 export type UserSessionRow = typeof userSessions.$inferSelect
@@ -5336,6 +5343,57 @@ export const designerLayouts = table(
     uniqueIndex('designer_layouts_layout_id_uq').on(t.layoutId),
     index('designer_layouts_surface_idx').on(t.surface, t.position),
   ],
+)
+
+// ─── Owner identity and pairing (migration 187, lane L5) ─────────────────────
+
+/**
+ * The one paired owner of this install. At most one row: `singleton` is a fixed key with a unique
+ * index, so a second owner cannot be inserted even by a racing request. Device-local (sync.ts
+ * SKIP_TABLES): an owner on one device is not an owner on another.
+ */
+export const ownerIdentity = table(
+  'owner_identity',
+  {
+    id: text('id').primaryKey(),
+    singleton: integer('singleton').notNull().default(1),
+    /** The actor every session and key of this owner resolves to. */
+    actorId: text('actor_id').notNull(),
+    /** 'fresh' | 'adopt': whether an existing actor id was adopted, named by the issuer. */
+    ownerMode: text('owner_mode').$type<'fresh' | 'adopt'>().notNull(),
+    pairingId: text('pairing_id').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('owner_identity_singleton_uq').on(t.singleton)],
+)
+export type OwnerIdentityRow = typeof ownerIdentity.$inferSelect
+
+/** One-time pairing secrets, by hash only. Device-local. */
+export const ownerPairings = table(
+  'owner_pairings',
+  {
+    id: text('id').primaryKey(),
+    codeHash: text('code_hash').notNull(),
+    createdAt: text('created_at').notNull(),
+    expiresAt: text('expires_at').notNull(),
+    consumedAt: text('consumed_at'),
+    ownerMode: text('owner_mode').$type<'fresh' | 'adopt' | 'device'>().notNull(),
+    /** The actor id to adopt when `ownerMode` is 'adopt'; null for a fresh owner. */
+    adoptActorId: text('adopt_actor_id'),
+    issuedVia: text('issued_via').$type<'cli' | 'native_setup'>().notNull(),
+  },
+  (t) => [uniqueIndex('owner_pairings_code_hash_uq').on(t.codeHash)],
+)
+export type OwnerPairingRow = typeof ownerPairings.$inferSelect
+
+/** Failed pairing presentations, kept for the global lockout. Device-local. */
+export const ownerPairingFailures = table(
+  'owner_pairing_failures',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    at: integer('at').notNull(),
+  },
+  (t) => [index('owner_pairing_failures_at_idx').on(t.at)],
 )
 
 // ─── Exam system profiles (spec 24/01 ARE-001) ─────────────────────────────
@@ -5616,3 +5674,65 @@ export const canvasViews = table(
   ],
 )
 export type CanvasViewRow = typeof canvasViews.$inferSelect
+
+/**
+ * Tag registry (spec 04.02 PGS-050, migration 196): one row per distinct tag
+ * name across inline `#tag` text, page tag properties and database
+ * multi-select tags. `nameNormalized` is the uniqueness and sync natural key
+ * (case folded, Arabic variants folded); `displayName` keeps the user's exact
+ * characters. The unique index is partial in the migration (live rows only);
+ * schema-ddl drops WHERE clauses, so the migration replaces the full index
+ * this declaration produces. Deletes are tombstones (`deletedAt`) so sync can
+ * carry them, and `updatedAt` is the last-write-wins clock.
+ */
+export const tags = table(
+  'tags',
+  {
+    id: text('id').primaryKey(),
+    nameNormalized: text('name_normalized').notNull(),
+    displayName: text('display_name').notNull(),
+    color: text('color'),
+    description: text('description'),
+    parentId: text('parent_id'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('tags_name_normalized_uq').on(t.nameNormalized),
+    index('tags_parent_idx').on(t.parentId),
+  ],
+)
+export type TagRow = typeof tags.$inferSelect
+
+/**
+ * One row per tag usage on a target (card, quote, idea, quick capture, and
+ * later page blocks). The natural key is (tagId, targetKind, targetId),
+ * unique over live rows only (migration 196). Tombstoned with the same sync
+ * rules as the registry itself.
+ */
+export const tagLinks = table(
+  'tag_links',
+  {
+    id: text('id').primaryKey(),
+    tagId: text('tag_id').notNull(),
+    targetKind: text('target_kind').notNull(),
+    targetId: text('target_id').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('tag_links_natural_uq').on(t.tagId, t.targetKind, t.targetId),
+    index('tag_links_target_idx').on(t.targetKind, t.targetId),
+  ],
+)
+export type TagLinkRow = typeof tagLinks.$inferSelect

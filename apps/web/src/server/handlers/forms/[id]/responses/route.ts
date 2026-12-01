@@ -7,6 +7,7 @@
 import { z } from 'zod'
 import { getForm, listSubmissions } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { formParams, notFound } from '../../guard'
 
 const querySchema = z.object({
@@ -16,6 +17,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { id } = formParams(req)
   if (!getForm(id)) return notFound()
   const { status, cursor, limit } = readQuery(req, querySchema)
