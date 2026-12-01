@@ -207,6 +207,9 @@ import * as captureItemAccept from '../server/handlers/capture/items/[id]/accept
 import * as captureItemDefer from '../server/handlers/capture/items/[id]/defer/route'
 import * as captureItemDiscard from '../server/handlers/capture/items/[id]/discard/route'
 import * as captureItemRestore from '../server/handlers/capture/items/[id]/restore/route'
+import * as captureRulesRoute from '../server/handlers/capture/rules/route'
+import * as captureRulesPreviewRoute from '../server/handlers/capture/rules/preview/route'
+import * as captureRulesUndoRoute from '../server/handlers/capture/rules/undo/route'
 import * as savedSearchesRoute from '../server/handlers/saved-searches/route'
 import * as savedSearchesNameRoute from '../server/handlers/saved-searches/[name]/route'
 import * as hudQuickReview from '../server/handlers/hud/quick-review/route'
@@ -699,6 +702,10 @@ add('capture/items/[id]/accept', captureItemAccept)
 add('capture/items/[id]/defer', captureItemDefer)
 add('capture/items/[id]/discard', captureItemDiscard)
 add('capture/items/[id]/restore', captureItemRestore)
+// L6: inbox rules with preview and undo (spec 17.25, RLS-001/002; migration 230).
+add('capture/rules', captureRulesRoute)
+add('capture/rules/preview', captureRulesPreviewRoute)
+add('capture/rules/undo', captureRulesUndoRoute)
 // L6: saved searches, sync-backed (spec 17.22, QRY-001; migration 229).
 add('saved-searches', savedSearchesRoute)
 add('saved-searches/[name]', savedSearchesNameRoute)

@@ -79,6 +79,8 @@ const APPEND_ONLY_TABLES = new Set([
 ])
 
 export const SKIP_TABLES = new Set([
+  // Inbox rules audit (lane L6): the before-state log is per device, so a remote device's undo history means nothing here.
+  'capture_rule_log',
   // Automations, webhooks and API keys (lane L7): server-local, and secrets never sync.
   'automation_rules',
   'automation_runs',
@@ -444,6 +446,11 @@ export function computeRecordNaturalKey(
       return `deck:${str(row['deck_id'])}:mode:${str(row['mode'])}:at:${str(row['created_at'])}`
     case 'quick_captures':
       return `created:${str(row['created_at'])}`
+    // Lane L6: one saved search per lowercased name, one inbox rule per core rule key (tombstones keep the key).
+    case 'saved_searches':
+      return `name:${str(row['name_key'])}`
+    case 'capture_rules':
+      return `rule:${str(row['rule_key'])}`
     case 'concept_dependencies':
       return `src:${str(row['source_concept'])}:tgt:${str(row['target_concept'])}`
     case 'seasonal_progress':
