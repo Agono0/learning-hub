@@ -176,5 +176,5 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
   - [ ] The scale of any new input schema matches the engine (0..1) or documents a conversion.
 - **Test plan:** a grep-based guard test for unused exports; a route test once a route exists.
 - **Sources:** `packages/core/src/srl/self-regulated-learning-engine.ts`, `apps/web/src/components/SelfRegulatedLearningStudio.tsx`, `packages/core/tests/td02-contract-schemas.test.ts`; read. Not verified: the 0..10 versus 0..1 scale difference (rule 3) and the clipboard behavior (rule 4); the missing route and the schema references were checked.
-- **Baseline:** [~] saved sessions exist: migration 331, `packages/db/src/repos/srl-sessions.ts`, `POST/GET /api/srl/sessions` (scores 0..1, index/tier/goal derived on the server, `srlEvaluateToUnitScores` is the 0..10 to 0..1 conversion). The studio does not call it yet, and the duplicated scoring rules in the studio remain.
+- **Baseline:** [~] saved sessions exist: the `srl_cycles` table created by a migration, its repo under `packages/db/src/repos/`, `POST/GET /api/srl/sessions` (scores 0..1, index/tier/goal derived on the server, `srlEvaluateToUnitScores` is the 0..10 to 0..1 conversion). The studio does not call it yet, and the duplicated scoring rules in the studio remain.
 - **Arabic and RTL:** not applicable.
