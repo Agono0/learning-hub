@@ -32,6 +32,7 @@ import * as a6 from './a6-ambient-blocklist'
 import * as l11bg from './l11b-daily-goal'
 import * as l11bv from './l11b-card-versions'
 import * as l11bs from './l11b-saved-selections'
+import * as l11bsr from './l11b-share-reach'
 import * as l11bp from './l11b-deck-pause'
 import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
@@ -65,6 +66,7 @@ export const LANE_FILES = {
   'a6-ambient-blocklist': a6,
   'l11b-card-replace': l11br,
   'l11b-card-versions': l11bv,
+  'l11b-share-reach': l11bsr,
   'l11b-saved-selections': l11bs,
   'l11b-daily-goal': l11bg,
   'l11b-deck-pause': l11bp,
