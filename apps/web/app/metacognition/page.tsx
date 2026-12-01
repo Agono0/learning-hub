@@ -16,6 +16,7 @@ import { Brain, Flame, Sparkles } from 'lucide-react'
 import { Badge, PageHeader } from '@/ui'
 import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { MetacognitionProfilePanel } from '@/components/MetacognitionProfilePanel'
 import { MetacognitionStudio } from '@/components/MetacognitionStudio'
 import { MetacognitionCalibrationPanel } from '@/components/MetacognitionCalibrationPanel'
 
@@ -44,6 +45,8 @@ export default function MetacognitionPage() {
 
       {/* The learner's own calibration, from real review history */}
       <MetacognitionCalibrationPanel />
+      {/* The learner's own profile from the review log, before the demo studio */}
+      <MetacognitionProfilePanel />
 
       {/* Main Interactive Studio Workbench */}
       <MetacognitionStudio />
