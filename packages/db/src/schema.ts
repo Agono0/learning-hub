@@ -775,10 +775,13 @@ export const quotes = table('quotes', {
   language: text('language').notNull().default('en'),
   /** Hidden quotes stay in the library but are skipped by the daily and random picks (QTS-603). */
   hidden: integer('hidden', { mode: 'boolean' }).notNull().default(false),
+  // ==== lane B3 / spec 34 (QTS-603): keep these two columns together ====
+  // A wholesale take of main's schema.ts drops this block. Re-apply it whole.
   /** Where the quote came from: a book, a talk, a person. Free text, at most 200 characters. */
   source: text('source'),
   /** How the quote is offered: the daily pick, a weekly one, or only by hand (QTS-603, migration 261). */
   rotation: text('rotation').notNull().default('daily'),
+  // ==== end lane B3 / spec 34 ====
   createdAt: text('created_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
