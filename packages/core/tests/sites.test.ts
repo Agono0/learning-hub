@@ -12,6 +12,7 @@ import {
   newPagesSincePublish,
   siteNavigation,
   siteSlug,
+  siteTree,
   SiteError,
   type SitePageLike,
 } from '../src/sites/model'
@@ -130,6 +131,37 @@ describe('SIT-001 include list', () => {
     expect(
       newPagesSincePublish({ pages: later, includedPageIds: ['root'], publishedAt: null }),
     ).toBe(0)
+  })
+})
+
+describe('SIT-001 publish sheet tree', () => {
+  it('offers every page in tree order with the include state on each row', () => {
+    const tree = siteTree({
+      rootPageId: 'root',
+      pages,
+      ticks: [{ pageId: 'b', includeChildren: false }],
+    })
+    expect(tree.map((r) => r.pageId)).toEqual(['root', 'a', 'b', 'b1', 'c'])
+    expect(tree.map((r) => r.depth)).toEqual([0, 1, 1, 2, 1])
+    expect(tree.map((r) => r.included)).toEqual([true, false, true, false, false])
+  })
+
+  it('marks a page its parent already publishes, so the sheet offers no redundant tick', () => {
+    const tree = siteTree({
+      rootPageId: 'root',
+      pages,
+      ticks: [{ pageId: 'b', includeChildren: true }],
+    })
+    const install = tree.find((r) => r.pageId === 'b1')!
+    expect(install.included).toBe(true)
+    expect(install.coveredByAncestor).toBe(true)
+    expect(tree.find((r) => r.pageId === 'b')!.includeChildren).toBe(true)
+    expect(tree.find((r) => r.pageId === 'c')!.coveredByAncestor).toBe(false)
+  })
+
+  it('returns nothing when the root page is gone, rather than a tree without a top', () => {
+    const orphaned = pages.map((p) => (p.id === 'root' ? { ...p, deletedAt: 5 } : p))
+    expect(siteTree({ rootPageId: 'root', pages: orphaned, ticks: [] })).toEqual([])
   })
 })
 

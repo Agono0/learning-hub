@@ -14,11 +14,13 @@ import {
   newPagesSincePublish,
   siteNavigation,
   siteSlug,
+  siteTree,
   type IncludedPage,
   type SiteMode,
   type SiteNavItem,
   type SitePageLike,
   type SiteTick,
+  type SiteTreeRow,
   SiteError,
 } from '@learning-hub/core/sites'
 import { getDb, type LearningHubDB } from '../index'
@@ -53,6 +55,7 @@ export interface SiteDetail extends SiteSummary {
   theme: Record<string, unknown> | null
   /** One entry per published page, in site order. */
   pages: { pageId: string; title: string; slug: string; depth: number; includeChildren: boolean }[]
+  tree: SiteTreeRow[]
   /** Pages added to the tree after the last publish that are not ticked yet (SIT-001 rule 6). */
   newPages: number
   editors: string[]
@@ -229,14 +232,36 @@ export function getSiteDetail(id: string, db: LearningHubDB = getDb()): SiteDeta
     .where(eq(sitePages.siteId, id))
     .orderBy(asc(sitePages.position))
     .all()
-  const titles = new Map(listStoredPages(site.workspaceId, true, db).map((p) => [p.id, p.title]))
+  const stored = listStoredPages(site.workspaceId, true, db)
+  const titles = new Map(stored.map((p) => [p.id, p.title]))
+  const parents = new Map(stored.map((p) => [p.id, p.parentId]))
+  const includedIds = new Set(rows.map((r) => r.pageId))
+  // Depth counts included ancestors only: an unticked parent does not indent a published child.
+  const depthOf = (id: string): number => {
+    let depth = 0
+    let cursor = parents.get(id) ?? null
+    while (cursor !== null && includedIds.has(cursor) && depth < 64) {
+      depth += 1
+      cursor = parents.get(cursor) ?? null
+    }
+    return depth
+  }
   const pages = rows.map((r) => ({
     pageId: r.pageId,
     title: titles.get(r.pageId) ?? '',
     slug: siteSlug(titles.get(r.pageId) ?? '', r.pageId),
-    depth: 0,
+    depth: depthOf(r.pageId),
     includeChildren: r.includeChildren,
   }))
+  // The sheet shows the whole tree, so a page that is not ticked is still offered for a tick.
+  const ticks = rows.map((r) => ({ pageId: r.pageId, includeChildren: r.includeChildren }))
+  let tree: ReturnType<typeof siteTree> = []
+  try {
+    tree = siteTree({ rootPageId: site.rootPageId, pages: pageLikes(site.workspaceId, db), ticks })
+  } catch {
+    // A tree that cannot be built leaves the include list alone rather than failing the read.
+    tree = []
+  }
   const newPages = newPagesSincePublish({
     pages: pageLikes(site.workspaceId, db),
     includedPageIds: rows.map((r) => r.pageId),
@@ -258,6 +283,7 @@ export function getSiteDetail(id: string, db: LearningHubDB = getDb()): SiteDeta
     pageCount: pages.length,
     updatedAt: site.updatedAt,
     pages,
+    tree,
     newPages,
     editors: listEditors(id, db),
   }

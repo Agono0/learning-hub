@@ -152,23 +152,71 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                   {open.newPages} {t('l7.sites.pages.new')}
                 </p>
               )}
+              <p className="text-xs text-tertiary">{t('l7.sites.tree.hint')}</p>
               <ul className="space-y-1">
-                {open.pages.map((page) => (
-                  <li key={page.pageId} className="flex items-center justify-between gap-2 text-sm">
-                    <span style={{ paddingInlineStart: page.depth * 12 }}>{page.title}</span>
-                    <Button
-                      variant="ghost"
-                      onClick={() =>
-                        sitesApi
-                          .verify(open.id, page.pageId)
-                          .then(() => sitesApi.detail(open.id).then(refresh))
-                          .catch(() => setError(true))
-                      }
+                {open.tree.map((row) => {
+                  const isRoot = row.pageId === open.rootPageId
+                  return (
+                    <li
+                      key={row.pageId}
+                      className="space-y-1"
+                      style={{ paddingInlineStart: row.depth * 16 }}
                     >
-                      {t('l7.sites.verify')}
-                    </Button>
-                  </li>
-                ))}
+                      <Toggle
+                        label={row.title}
+                        description={
+                          isRoot
+                            ? t('l7.sites.tree.root')
+                            : row.coveredByAncestor
+                              ? t('l7.sites.tree.covered')
+                              : undefined
+                        }
+                        checked={row.included}
+                        disabled={isRoot || row.coveredByAncestor}
+                        onChange={(next) =>
+                          sitesApi
+                            .setPages(
+                              open.id,
+                              ticksWith(open, row.pageId, next, row.includeChildren),
+                            )
+                            .then(refresh, () => setError(true))
+                        }
+                      />
+                      {row.included && !isRoot && !row.coveredByAncestor && (
+                        <Button
+                          variant="ghost"
+                          onClick={() =>
+                            sitesApi
+                              .setPages(
+                                open.id,
+                                ticksWith(open, row.pageId, true, !row.includeChildren),
+                              )
+                              .then(refresh, () => setError(true))
+                          }
+                        >
+                          {t(
+                            row.includeChildren
+                              ? 'l7.sites.tree.subpages.on'
+                              : 'l7.sites.tree.subpages',
+                          )}
+                        </Button>
+                      )}
+                      {row.included && (
+                        <Button
+                          variant="ghost"
+                          onClick={() =>
+                            sitesApi
+                              .verify(open.id, row.pageId)
+                              .then(() => sitesApi.detail(open.id).then(refresh))
+                              .catch(() => setError(true))
+                          }
+                        >
+                          {t('l7.sites.verify')}
+                        </Button>
+                      )}
+                    </li>
+                  )
+                })}
               </ul>
             </section>
             <section className="space-y-2">
@@ -192,4 +240,29 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
       </Sheet>
     </div>
   )
+}
+
+/**
+ * The include list after one change: every ticked page keeps its subtree flag, the root is always
+ * in, and the row that changed takes its new state. The server recomputes order and depth.
+ */
+function ticksWith(
+  site: SiteView,
+  pageId: string,
+  included: boolean,
+  includeChildren: boolean,
+): { pageId: string; includeChildren: boolean }[] {
+  return site.tree
+    .filter((row) => row.pageId !== site.rootPageId)
+    .map((row) =>
+      row.pageId === pageId
+        ? { pageId, included, includeChildren: included && includeChildren }
+        : {
+            pageId: row.pageId,
+            included: row.included,
+            includeChildren: row.included && row.includeChildren,
+          },
+    )
+    .filter((tick) => tick.included)
+    .map((tick) => ({ pageId: tick.pageId, includeChildren: tick.includeChildren }))
 }

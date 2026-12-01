@@ -94,6 +94,20 @@ describe('owner routes', () => {
     expect(((await list.json()) as { sites: unknown[] }).sites).toHaveLength(1)
   })
 
+  it('offers the whole tree, with the unticked page listed and not published', async () => {
+    const res = await H.site.GET(owner(`/api/sites/${siteId}`))
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as {
+      site: {
+        tree: { pageId: string; included: boolean; depth: number; coveredByAncestor: boolean }[]
+      }
+    }
+    expect(body.site.tree.map((r) => r.pageId)).toEqual([rootId, childId])
+    expect(body.site.tree[0].included).toBe(true)
+    expect(body.site.tree[1].included).toBe(false)
+    expect(body.site.tree[1].depth).toBe(1)
+  })
+
   it('publishes the include list and mints an address', async () => {
     const set = await H.pages.POST(
       owner(`/api/sites/${siteId}/pages`, {

@@ -12,6 +12,16 @@ export interface SitePageView {
   includeChildren: boolean
 }
 
+/** One row of the publish sheet's tree: a page, ticked or not (spec 14.4 SIT-001). */
+export interface SiteTreeRowView {
+  pageId: string
+  title: string
+  depth: number
+  included: boolean
+  includeChildren: boolean
+  coveredByAncestor: boolean
+}
+
 export interface SiteView {
   id: string
   workspaceId: string
@@ -28,6 +38,7 @@ export interface SiteView {
   pageCount: number
   updatedAt: number
   pages: SitePageView[]
+  tree: SiteTreeRowView[]
   newPages: number
   editors: string[]
 }

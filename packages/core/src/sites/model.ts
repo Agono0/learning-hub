@@ -140,6 +140,64 @@ export function buildIncludeList(input: {
   return out
 }
 
+/** One row of the publish sheet's tree: every page in the workspace tree, ticked or not. */
+export interface SiteTreeRow {
+  pageId: string
+  title: string
+  /** Nesting depth in the whole tree, so an unticked page still sits where it belongs. */
+  depth: number
+  /** In the include list now. The root is always in, and it is never untickable. */
+  included: boolean
+  /** This page's own tick publishes the subtree beneath it. */
+  includeChildren: boolean
+  /** An included ancestor's `includeChildren` already covers it, so its own tick is redundant. */
+  coveredByAncestor: boolean
+}
+
+/**
+ * The whole page tree with the include state on each row (SIT-001 rule 1 and rule 4).
+ *
+ * The publish sheet shows every page, because a page that is not offered cannot be ticked, and a
+ * page that is absent from the list reads as deleted. Order is the tree order the navigation uses.
+ */
+export function siteTree(input: {
+  rootPageId: string
+  pages: readonly SitePageLike[]
+  ticks: readonly SiteTick[]
+}): SiteTreeRow[] {
+  const live = new Map<string, SitePageLike>()
+  for (const page of input.pages) if (page.deletedAt === null) live.set(page.id, page)
+  const root = live.get(input.rootPageId)
+  if (!root) return []
+
+  const children = new Map<string | null, SitePageLike[]>()
+  for (const page of live.values()) {
+    const list = children.get(page.parentId) ?? []
+    list.push(page)
+    children.set(page.parentId, list)
+  }
+  for (const [parent, list] of children) children.set(parent, sortSiblings(list))
+
+  const included = new Set<string>(buildIncludeList(input).map((p) => p.pageId))
+  const subtree = new Set(input.ticks.filter((t) => t.includeChildren).map((t) => t.pageId))
+
+  const out: SiteTreeRow[] = []
+  const walk = (page: SitePageLike, depth: number, covered: boolean) => {
+    out.push({
+      pageId: page.id,
+      title: page.title,
+      depth,
+      included: included.has(page.id),
+      includeChildren: subtree.has(page.id),
+      coveredByAncestor: covered,
+    })
+    const coversBelow = covered || subtree.has(page.id)
+    for (const child of children.get(page.id) ?? []) walk(child, depth + 1, coversBelow)
+  }
+  walk(root, 0, false)
+  return out
+}
+
 /** The same list as a nested navigation tree, in include order. */
 export function siteNavigation(pages: readonly IncludedPage[]): SiteNavItem[] {
   const items = new Map<string, SiteNavItem>()
