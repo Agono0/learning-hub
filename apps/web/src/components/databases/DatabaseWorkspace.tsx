@@ -493,6 +493,9 @@ export function DatabaseWorkspace() {
                 <option value="timeline">{t('database.timeline.title')}</option>
                 <option value="chart">{t('database.chart.title')}</option>
                 <option value="calendar">{t('database.calendar.title')}</option>
+                <option value="gallery">{t('database.views.gallery')}</option>
+                <option value="feed">{t('database.views.feed')}</option>
+                <option value="form">{t('database.views.form')}</option>
               </select>
             </label>
           </fieldset>
