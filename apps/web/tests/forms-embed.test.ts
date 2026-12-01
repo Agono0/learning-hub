@@ -146,7 +146,14 @@ describe('the embed route', () => {
     expect(res.headers.get('x-frame-options')).toBeNull()
     const html = await res.text()
     expect(html).toContain('Your name')
-    expect(html).toContain(`action="/api/f/${publicId}/submit-plain"`)
+    // The post marks itself as framed, so the result page keeps the owner's
+    // frame policy and posts the submitted notice (EMB-003).
+    expect(html).toContain(`action="/api/f/${publicId}/submit-plain?embed=1"`)
+    // The page loads the embed client from this origin and reads its config
+    // from a non-executable JSON tag, so the CSP needs no inline exception.
+    expect(csp).toContain("script-src 'self'")
+    expect(html).toContain('<script id="lh-embed-config" type="application/json">')
+    expect(html).toContain('<script src="/api/embed/client.js" defer></script>')
   })
 
   it('answers the explanatory page, framed by nobody, when the list goes empty (rules 5 and 6)', async () => {

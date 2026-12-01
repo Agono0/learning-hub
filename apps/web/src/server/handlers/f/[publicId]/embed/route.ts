@@ -35,10 +35,34 @@ function embedHeaders(ancestors: string): Record<string, string> {
     'referrer-policy': 'no-referrer',
     'x-robots-tag': 'noindex, nofollow',
     'cache-control': 'no-store',
-    // The page needs no script of its own and may only post back to this
-    // origin; who may frame it is the owner's list, never `*`.
-    'content-security-policy': `default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors ${ancestors}`,
+    // The only script the page may run is the embed client from this origin
+    // (EMB-002 rule 3); who may frame it is the owner's list, never `*`.
+    'content-security-policy': `default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors ${ancestors}`,
   }
+}
+
+/** JSON inside a script tag: the one sequence that could close it is escaped. */
+function configJson(config: unknown): string {
+  return JSON.stringify(config).replace(/</g, '\\u003c')
+}
+
+/**
+ * The embed client and its config, injected before the closing body tag of the
+ * server-rendered page. The config tag is non-executable JSON, so the page's
+ * CSP needs no inline-script exception.
+ */
+export function withEmbedClient(
+  html: string,
+  config: {
+    mode: string
+    origins: readonly string[]
+    submitted?: boolean
+  },
+): string {
+  const injection = `<script id="lh-embed-config" type="application/json">${configJson(config)}</script><script src="/api/embed/client.js" defer></script>`
+  return html.includes('</body>')
+    ? html.replace('</body>', `${injection}</body>`)
+    : html + injection
 }
 
 function documentHtml(input: { title: string; language: 'en' | 'ar'; body: string }): string {
@@ -113,7 +137,9 @@ export const GET = withRoute(async (req: Request) => {
     title: form.title,
     description: form.description ?? '',
     questions: plainQuestionsOf(form),
-    action: `/api/f/${publicId}/submit-plain`,
+    // The post marks itself as framed, so the result page keeps the frame
+    // policy and posts the submitted notice (EMB-003).
+    action: `/api/f/${publicId}/submit-plain?embed=1`,
     // A server-minted key makes a double send one answer, inside a frame as out.
     idempotencyKey: globalThis.crypto.randomUUID(),
     language,
@@ -126,5 +152,7 @@ export const GET = withRoute(async (req: Request) => {
       fileNeedsScript: t('l7.noscript.file.needsScript'),
     },
   })
-  return new Response(html, { headers: embedHeaders(frameAncestors({ mode, origins })) })
+  return new Response(withEmbedClient(html, { mode, origins }), {
+    headers: embedHeaders(frameAncestors({ mode, origins })),
+  })
 })

@@ -11,20 +11,37 @@
  * The answer is a page, not JSON: a browser with no scripts can only follow a
  * link or read text, so the reference is printed and every refusal is listed.
  */
-import { getFormByPublicId, listFormFields } from '@learning-hub/db'
+import { getFormByPublicId, listFormFields, readFormEmbed } from '@learning-hub/db'
 import { createTranslator } from '@learning-hub/core/i18n/index'
-import { plainProblemHtml, plainResultHtml } from '@learning-hub/core/forms'
+import {
+  embedDecision,
+  frameAncestors,
+  plainProblemHtml,
+  plainResultHtml,
+} from '@learning-hub/core/forms'
 import { withRoute } from '@/lib/api'
 import { publicIdParam } from '../../../forms/guard'
 import { POST as submitJson } from '../submit/route'
+import { withEmbedClient } from '../embed/route'
+import { formHasFileUpload } from '../plain/questions'
 
-const pageHeaders = {
-  'content-type': 'text/html; charset=utf-8',
-  'referrer-policy': 'no-referrer',
-  'x-robots-tag': 'noindex, nofollow',
-  'cache-control': 'no-store',
-  'content-security-policy':
-    "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+/**
+ * The pages this route renders. By default the result page may not be framed
+ * (same stance as the plain form). A post that came from an embed — the
+ * `?embed=1` mark the embed page puts on its action — answers with the
+ * owner's frame list and the embed client instead, so the framed result
+ * renders and posts the content-free submitted notice (EMB-003, spec 14.10).
+ */
+function pageHeaders(embed: { mode: 'restricted' | 'anyone'; origins: string[] } | null) {
+  return {
+    'content-type': 'text/html; charset=utf-8',
+    'referrer-policy': 'no-referrer',
+    'x-robots-tag': 'noindex, nofollow',
+    'cache-control': 'no-store',
+    'content-security-policy': embed
+      ? `default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors ${frameAncestors(embed)}`
+      : "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+  }
 }
 
 export const POST = withRoute(async (req: Request) => {
@@ -49,8 +66,24 @@ export const POST = withRoute(async (req: Request) => {
         language,
         words,
       }),
-      { status: 404, headers: pageHeaders },
+      { status: 404, headers: pageHeaders(null) },
     )
+
+  // A post that marks itself as framed is answered with the owner's frame
+  // policy and the embed client on its result page, but only when the form is
+  // embeddable at all — a crafted ?embed=1 on an unembeddable form keeps
+  // frame-ancestors 'none' (EMB-003).
+  const embedRow =
+    new URL(req.url).searchParams.get('embed') === '1' ? readFormEmbed(form.id) : null
+  const embedInput = {
+    mode: embedRow?.mode ?? 'restricted',
+    origins: embedRow?.allowedOrigins ?? [],
+    hasFileUpload: formHasFileUpload(form),
+  }
+  const embed =
+    embedRow && embedDecision(embedInput).embeddable
+      ? { mode: embedInput.mode, origins: embedInput.origins }
+      : null
 
   // The field ids the page posted are the answers map's keys, so nothing is
   // guessed from a label the owner could change.
@@ -92,24 +125,29 @@ export const POST = withRoute(async (req: Request) => {
     errors?: Record<string, { message: string }>
     formError?: string | null
   }
-  if (result.ok && body.ok && body.reference)
+  if (result.ok && body.ok && body.reference) {
+    const page = plainResultHtml({ title: form.title, reference: body.reference, language, words })
     return new Response(
-      plainResultHtml({ title: form.title, reference: body.reference, language, words }),
-      { status: 200, headers: pageHeaders },
+      // The accepted page tells the parent the form was submitted (rule 1).
+      embed ? withEmbedClient(page, { ...embed, submitted: true }) : page,
+      { status: 200, headers: pageHeaders(embed) },
     )
+  }
   const messages = [
     ...Object.values(body.errors ?? {}).map((error) => error.message),
     ...(body.formError ? [body.formError] : []),
     ...(body.error && !body.errors ? [body.error] : []),
   ]
+  const page = plainProblemHtml({
+    title: form.title,
+    messages: messages.length > 0 ? messages : [t('l7.noscript.refused')],
+    backHref,
+    language,
+    words,
+  })
   return new Response(
-    plainProblemHtml({
-      title: form.title,
-      messages: messages.length > 0 ? messages : [t('l7.noscript.refused')],
-      backHref,
-      language,
-      words,
-    }),
-    { status: result.ok ? 400 : result.status, headers: pageHeaders },
+    // A refused post sends no submitted notice; it still sizes the frame.
+    embed ? withEmbedClient(page, { ...embed, submitted: false }) : page,
+    { status: result.ok ? 400 : result.status, headers: pageHeaders(embed) },
   )
 })
