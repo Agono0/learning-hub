@@ -33,6 +33,12 @@ export const captureRulesMigration: Migration = {
       "deleted_at" TEXT
     );`)
     ctx.raw.exec(
+      // ensureSchema's index DDL comes from the drizzle schema and ignores a partial index's
+      // WHERE clause, so a full unique index of this name may already exist. Drop it first; the
+      // partial index below then always wins.
+      `DROP INDEX IF EXISTS "capture_rules_rule_key_uq";`,
+    )
+    ctx.raw.exec(
       // Partial: only live rows hold the key, so a tombstoned rule's key can be recreated.
       `CREATE UNIQUE INDEX IF NOT EXISTS "capture_rules_rule_key_uq" ON "capture_rules" ("rule_key") WHERE "deleted_at" IS NULL;`,
     )
