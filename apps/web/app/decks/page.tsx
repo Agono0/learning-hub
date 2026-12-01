@@ -18,6 +18,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { VacationSwitch } from '@/components/decks/VacationSwitch'
 import { BulkReplaceDialog } from '@/components/cards/BulkReplaceDialog'
 import { CardVersions } from '@/components/cards/CardVersions'
+import { DeckResetSettings } from '@/components/decks/DeckResetSettings'
 import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -633,6 +634,7 @@ export default function DecksPage() {
                 </option>
               ))}
             </SelectField>
+            <DeckResetSettings deckId={selectedDeckObj.id} onChanged={invalidate} />
             <Button variant="secondary" onClick={() => setOptionsDeckId(selectedDeckObj.id)}>
               <SlidersHorizontal className="h-4 w-4" aria-hidden /> {optionsLabel}
             </Button>
