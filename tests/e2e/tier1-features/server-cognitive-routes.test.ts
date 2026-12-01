@@ -31,12 +31,32 @@ describe('Headless REST Server Cognitive Routes', () => {
     })
   })
 
-  it('GET /health returns 200 with server info', async () => {
+  it('GET /health returns the liveness payload and leaks no path', async () => {
+    // /health answers liveness only (REL-2608, REL-2612): status, version, build,
+    // channel and uptime. It used to return { ok, name }; the name was dropped and
+    // nothing path-like may come back, because a path names a home directory.
+    // /healthz is the probe that answers exactly { ok: true }, asserted below.
     const res = await fetch(`${baseUrl}/health`)
     expect(res.status).toBe(200)
     const data = await res.json()
-    expect(data.ok).toBe(true)
-    expect(data.name).toBe('learning-hub-server')
+    expect(data.status).toBe('ok')
+    expect(typeof data.version).toBe('string')
+    expect(data.version.length).toBeGreaterThan(0)
+    expect(Number.isInteger(data.build)).toBe(true)
+    expect(data.build).toBeGreaterThanOrEqual(0)
+    expect(typeof data.channel).toBe('string')
+    expect(data.channel.length).toBeGreaterThan(0)
+    expect(typeof data.uptimeSeconds).toBe('number')
+    expect(data.uptimeSeconds).toBeGreaterThanOrEqual(0)
+    expect(data.name).toBeUndefined()
+    expect(data.ok).toBeUndefined()
+    expect(JSON.stringify(data)).not.toContain(process.cwd())
+  })
+
+  it('GET /healthz answers exactly {"ok":true}', async () => {
+    const res = await fetch(`${baseUrl}/healthz`)
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ ok: true })
   })
 
   it('POST /cognitive/generation/challenge creates a 4-tier generation ladder', async () => {
