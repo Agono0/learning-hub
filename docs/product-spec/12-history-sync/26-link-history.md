@@ -16,7 +16,7 @@ A link row exists with a type, a reason and a creation time. When it is removed,
   5. A cross-workspace link is allowed and marked as cross-workspace (HIS-311).
   6. The creation time and the author are stored with the row.
   7. A test asserts the required context for a typed link and the refusal of a self link.
-- **Data:** `note_links` gains `created_by`; the type set widened as stated; migration: created at merge; number assigned then as main max+1, with file name and id renumbered together; no number is stated here. The live rows are `workspace_page_links`, which are derived from block content and carry no author or creation time, so an author column on `note_links` would sit on a table the page links never reach.
+- **Data:** `note_links` gains `created_by`; the type set widened as stated; migration: `note_links` created; number assigned at merge as main max+1; file name, object id and array position set then; no number stated here. The live rows are `workspace_page_links`, which are derived from block content and carry no author or creation time, so an author column on `note_links` would sit on a table the page links never reach.
 - **API and events:** `POST /api/links`; event `link.created`.
 - **UI:** link dialog with type, context and a search for the target.
 - **Repo placement:** `packages/core/src/links/index.ts` (new); `packages/db/src/schema.ts`; handler `apps/web/src/server/handlers/links/route.ts` (new).

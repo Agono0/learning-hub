@@ -474,7 +474,7 @@ Baseline read at commit 37105ab: `packages/db/src/backup.ts` (`BACKUP_VERSION = 
   4. The list is capped at 20 suggestions and is dismissible for 30 days.
   5. Dismissing a suggestion records the decision so it does not reappear for the same object.
   6. Suggestions never run automatically on a schedule.
-- **Data:** `cleanup_dismissals(object_type, object_id, dismissed_until)` local, migration: created at merge; number assigned then as main max+1, with file name and id renumbered together; no number is stated here.
+- **Data:** `cleanup_dismissals(object_type, object_id, dismissed_until)` local, migration: `cleanup_dismissals` created; number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** `GET /api/cleanup/suggestions`.
 - **UI:** cleanup panel in the bin page.
 - **Dependencies:** HIS-090, HIS-001.

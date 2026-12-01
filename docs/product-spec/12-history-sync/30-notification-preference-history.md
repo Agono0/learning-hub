@@ -16,7 +16,7 @@ A member who stops receiving notifications has no way to see why. The preference
   5. The record is written in the same transaction as the value change.
   6. Records follow the settings history retention (HIS-220).
   7. A test asserts one record per change, none for a no-op, and the bulk id on a bulk change.
-- **Data:** `notification_pref_changes` (id, member_id, workspace_id, key, value_before, value_after, actor, bulk_id, at); migration: created at merge; number assigned then as main max+1, with file name and id renumbered together; no number is stated here.
+- **Data:** `notification_pref_changes` (id, member_id, workspace_id, key, value_before, value_after, actor, bulk_id, at); migration: `notification_pref_changes` created; number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** written by the prefs route; event `notification_prefs.changed`.
 - **UI:** a preferences history section in member settings.
 - **Repo placement:** `packages/core/src/notifications/history.ts` (new); `apps/web/src/server/handlers/notifications/prefs/route.ts`.
