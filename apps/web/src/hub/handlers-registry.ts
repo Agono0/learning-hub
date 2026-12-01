@@ -1447,5 +1447,9 @@ add('ambient/presets/[id]', ambientPresetsId)
 // A4: ambiguous link list and pick (spec 05 KNW-247).
 import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
+import * as a4ReviewsRules from '../server/handlers/reviews/rules/route'
+import * as a4ReviewsApprovals from '../server/handlers/reviews/approvals/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+add('reviews/rules', a4ReviewsRules)
+add('reviews/approvals', a4ReviewsApprovals)

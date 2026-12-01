@@ -40,10 +40,7 @@ export interface ReviewApproval {
   createdAt: number
 }
 
-export type ApprovalRefusal =
-  | 'approvals.not-reviewer'
-  | 'approvals.self'
-  | 'approvals.comment'
+export type ApprovalRefusal = 'approvals.not-reviewer' | 'approvals.self' | 'approvals.comment'
 
 /** A page with no rule needs no approval; a rule with no reviewers needs none either. */
 export function approvalsRequired(rule: ReviewRule | null): number {
@@ -57,7 +54,8 @@ export function canDecide(input: {
   reviewerId: string
   authorId: string
 }): { ok: true } | { ok: false; key: ApprovalRefusal } {
-  if (!input.rule.reviewerIds.includes(input.reviewerId)) return { ok: false, key: 'approvals.not-reviewer' }
+  if (!input.rule.reviewerIds.includes(input.reviewerId))
+    return { ok: false, key: 'approvals.not-reviewer' }
   if (input.reviewerId === input.authorId && !input.rule.selfApproval)
     return { ok: false, key: 'approvals.self' }
   return { ok: true }
@@ -106,10 +104,13 @@ export function approvalStatus(input: {
   const required = approvalsRequired(input.rule)
   const current = input.rule
     ? input.approvals.filter(
-        (approval) => approval.ruleId === input.rule!.id && approval.versionHash === input.currentHash,
+        (approval) =>
+          approval.ruleId === input.rule!.id && approval.versionHash === input.currentHash,
       )
     : []
-  const approved = [...new Set(current.filter((a) => a.decision === 'approved').map((a) => a.reviewerId))]
+  const approved = [
+    ...new Set(current.filter((a) => a.decision === 'approved').map((a) => a.reviewerId)),
+  ]
   const rejected = current
     .filter((a) => a.decision === 'rejected')
     .map((a) => ({ reviewerId: a.reviewerId, comment: a.comment }))

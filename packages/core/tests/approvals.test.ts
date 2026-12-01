@@ -42,9 +42,9 @@ describe('who approves', () => {
   })
 
   it('does not count the author unless the rule allows self approval', () => {
-    expect(canDecide({ rule: rule({ reviewerIds: ['me'] }), reviewerId: 'me', authorId: 'me' })).toEqual(
-      { ok: false, key: 'approvals.self' },
-    )
+    expect(
+      canDecide({ rule: rule({ reviewerIds: ['me'] }), reviewerId: 'me', authorId: 'me' }),
+    ).toEqual({ ok: false, key: 'approvals.self' })
     expect(
       canDecide({
         rule: rule({ reviewerIds: ['me'], selfApproval: true }),
@@ -55,9 +55,9 @@ describe('who approves', () => {
   })
 
   it('needs a comment to reject', () => {
-    expect(decide({ rule: rule(), authorId: 'me', approval: approval({ decision: 'rejected' }) })).toEqual(
-      { ok: false, key: 'approvals.comment' },
-    )
+    expect(
+      decide({ rule: rule(), authorId: 'me', approval: approval({ decision: 'rejected' }) }),
+    ).toEqual({ ok: false, key: 'approvals.comment' })
     expect(
       decide({
         rule: rule(),
@@ -94,9 +94,12 @@ describe('approval state at a version', () => {
 
   it('needs no approval without a rule, or when the rule names nobody', () => {
     expect(approvalsRequired(null)).toBe(0)
-    expect(approvalStatus({ rule: null, approvals: [], currentHash: 'v1' }).blocksPublish).toBe(false)
+    expect(approvalStatus({ rule: null, approvals: [], currentHash: 'v1' }).blocksPublish).toBe(
+      false,
+    )
     expect(
-      approvalStatus({ rule: rule({ reviewerIds: [] }), approvals: [], currentHash: 'v1' }).satisfied,
+      approvalStatus({ rule: rule({ reviewerIds: [] }), approvals: [], currentHash: 'v1' })
+        .satisfied,
     ).toBe(true)
   })
 
