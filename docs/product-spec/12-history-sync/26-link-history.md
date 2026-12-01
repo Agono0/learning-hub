@@ -1,6 +1,6 @@
 # 12.26 Link and backlink history
 
-Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (`note_links` with `fromNoteId`, `toNoteId`, `type` defaulting to `related`, a `context` string and `createdAt`; no update or delete record), HIS-020 (page version snapshots), HIS-021 (view, compare and restore a version), HIS-072 (recent activity list), HIS-245 (attachment objects and refcounts). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 37105ab against `packages/db/src/schema.ts`. The live link graph is `workspace_page_links` (`sourcePageId`, `sourceBlockId`, `occurrence`, `targetPageId`, `targetBlockId`, `kind` page or block, `rawTarget`, `targetHeading`, `isEmbed`), derived from block content and rebuilt by `rebuildWorkspacePageLinks` (`packages/db/src/repos/page-links.ts`); `note_links` (`fromNoteId`, `toNoteId`, `type` defaulting to `related`, a `context` string and `createdAt`) belongs to the legacy notes table and no page link is written there. Neither table records an update or a removal. Also checked: HIS-020 (page version snapshots), HIS-021 (view, compare and restore a version), HIS-072 (recent activity list), HIS-245 (attachment objects and refcounts). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A link row exists with a type, a reason and a creation time. When it is removed, the row is gone: no record says the two pages were once connected, and a backlink list simply gets shorter. These entries keep a record of the connection without keeping a deleted link alive as if it still worked.
 
@@ -16,7 +16,7 @@ A link row exists with a type, a reason and a creation time. When it is removed,
   5. A cross-workspace link is allowed and marked as cross-workspace (HIS-311).
   6. The creation time and the author are stored with the row.
   7. A test asserts the required context for a typed link and the refusal of a self link.
-- **Data:** `note_links` gains `created_by`; the type set widened as stated; migration: new migration, number assigned at implementation.
+- **Data:** `note_links` gains `created_by`; the type set widened as stated; migration: new migration, number assigned at implementation. The live rows are `workspace_page_links`, which are derived from block content and carry no author or creation time, so an author column on `note_links` would sit on a table the page links never reach.
 - **API and events:** `POST /api/links`; event `link.created`.
 - **UI:** link dialog with type, context and a search for the target.
 - **Repo placement:** `packages/core/src/links/index.ts` (new); `packages/db/src/schema.ts`; handler `apps/web/src/server/handlers/links/route.ts` (new).
@@ -28,7 +28,7 @@ A link row exists with a type, a reason and a creation time. When it is removed,
   - [ ] A cross-workspace link is marked.
 - **Test plan:** unit tests per rule; a duplicate test; a cross-workspace test.
 - **Sources:** none external.
-- **Baseline:** [~] `note_links` has a type and a context column; the context is optional and there is no author column.
+- **Baseline:** [~] `note_links` has a type and a context column, both on the legacy notes table; the context is optional and there is no author column. The live page link rows in `workspace_page_links` carry no type, no context and no author at all: they hold a raw target and a kind.
 - **Arabic and RTL:** Context text keeps its own direction; the type labels are Arabic-ready.
 
 ### HIS-321 Removing a link keeps a record
@@ -55,7 +55,7 @@ A link row exists with a type, a reason and a creation time. When it is removed,
   - [ ] Neither page is deleted.
 - **Test plan:** unit tests over the removal; a record-content test; a double-removal test.
 - **Sources:** none external.
-- **Baseline:** [ ] A link removal deletes the row and leaves no record.
+- **Baseline:** [ ] Removing a link is not a row delete: the link rows are derived from block content and `rebuildWorkspacePageLinks` drops the row when the text no longer references the target, so the connection leaves no record anywhere.
 - **Arabic and RTL:** The removal row is one Arabic-ready sentence; context keeps its own direction.
 
 ### HIS-322 Backlinks over time
@@ -82,7 +82,7 @@ A link row exists with a type, a reason and a creation time. When it is removed,
   - [ ] An empty panel shows one sentence.
 - **Test plan:** unit tests per rule; an authorization test; a component test for the empty state.
 - **Sources:** none external.
-- **Baseline:** [ ] A backlink list exists as a live query with no history and no count over time.
+- **Baseline:** [~] A live backlinks list exists and is paged with the true total kept: `storedBacklinkPage` (`packages/db/src/repos/page-links.ts`) behind `GET /api/links/backlinks`, 500 per page grouped by source. What is missing is any history and any count over time.
 - **Arabic and RTL:** Counts use Western digits with Arabic plural forms; page names keep their own direction.
 
 ### HIS-323 A link to a page that is gone
@@ -109,7 +109,7 @@ A link row exists with a type, a reason and a creation time. When it is removed,
   - [ ] Reconnection happens by id.
 - **Test plan:** unit tests per target state; a reconnect test; a component test for the two actions.
 - **Sources:** none external.
-- **Baseline:** [ ] A link to a deleted page renders as a dead reference with no state and no action.
+- **Baseline:** [~] Broken and trashed targets are already classified and reported in aggregate: `storedLinkHealth` behind `GET /api/links/health`, and `packages/core/src/knowledge-graph/link-stats.ts`, which counts a link to a trashed page as `trashed` and a link that resolved to nothing as `unresolved` and keeps both in the counts. What is missing is per-link state in the reader, the two offered actions, and reconnection by id after a restore.
 - **Arabic and RTL:** The broken-link label and actions are Arabic-ready; the kept name keeps its own direction.
 
 ### HIS-324 Links when a page is copied or moved
