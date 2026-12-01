@@ -3,7 +3,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { OnlineIdentityLabel } from '../src/components/OnlineIdentityLabel'
-import { OnlineSocket, joinRefusalMessage } from '../src/lib/online-socket'
+import { OnlineSocket, joinRefusalKey, joinRefusalMessage } from '../src/lib/online-socket'
 
 // The component uses the classic JSX runtime under vitest, which needs React in scope.
 ;(globalThis as { React?: typeof React }).React = React
@@ -87,5 +87,18 @@ describe('join refusal', () => {
     expect(refused).toEqual(['register_required'])
     expect(made).toHaveLength(1) // no reconnect attempt created a second socket
     vi.unstubAllGlobals()
+  })
+})
+
+describe('join refusal keys', () => {
+  it('maps every refusal code to a catalog key and keeps a generic fallback', () => {
+    expect(joinRefusalKey('register_required')).toBe('rooms.refused.registerRequired')
+    expect(joinRefusalKey('audience_unconfigured')).toBe('rooms.refused.serverSetup')
+    expect(joinRefusalKey('identity_unavailable')).toBe('rooms.refused.serverSetup')
+    expect(joinRefusalKey('already_joined')).toBe('rooms.refused.alreadyJoined')
+    expect(joinRefusalKey('room_full')).toBe('rooms.refused.full')
+    expect(joinRefusalKey('something-new')).toBe('rooms.refused.generic')
+    // The plain-English helper stays for callers without a translator.
+    expect(joinRefusalMessage('room_full')).toMatch(/full/i)
   })
 })

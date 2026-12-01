@@ -120,7 +120,7 @@ export function InstalledPanel({
                   )}
                   <Link
                     href={`/templates/learn?id=${encodeURIComponent(s.id)}`}
-                    className="rounded-xl px-2 py-1 text-xs text-secondary hover:bg-(--hub-panel-2)"
+                    className="rounded-xl px-2 py-1 text-xs text-secondary hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
                   >
                     {t('template.learn.open')}
                   </Link>

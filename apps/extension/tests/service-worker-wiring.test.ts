@@ -15,6 +15,8 @@ let store: Record<string, unknown>
 let dynamicRules: Array<{ id: number }>
 let alarmListener: Listener
 let navListener: Listener
+let tabUpdatedListener: Listener
+let tabUpdates: Array<{ tabId: number; url: string }>
 let webCalls = 0
 const updates: Array<{ removeRuleIds: number[]; addRules: unknown[] }> = []
 
@@ -29,7 +31,13 @@ function installChrome() {
     },
     contextMenus: undefined,
     alarms: { create: () => {}, onAlarm: { addListener: (l: Listener) => (alarmListener = l) } },
-    tabs: { onUpdated: noop },
+    tabs: {
+      onUpdated: { addListener: (l: Listener) => (tabUpdatedListener = l) },
+      update: (tabId: number, p: { url: string }) => {
+        tabUpdates.push({ tabId, url: p.url })
+        return Promise.resolve()
+      },
+    },
     webNavigation: { onBeforeNavigate: { addListener: (l: Listener) => (navListener = l) } },
     storage: {
       local: {
@@ -75,6 +83,7 @@ beforeEach(() => {
   dynamicRules = [{ id: 1 }]
   updates.length = 0
   webCalls = 0
+  tabUpdates = []
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(NOW)
 })
@@ -143,6 +152,49 @@ describe('service worker + mocked chrome', () => {
     navListener({ url: 'https://blocked.example/', frameId: 0, tabId: 1 })
     await flush()
     expect(frictionPosts).toHaveLength(1)
+  })
+
+  it('redirects settings and extensions pages on every Chromium scheme only while locked', async () => {
+    store = {
+      lastKnownLock: {
+        active: true,
+        endsAt: iso(NOW + 3_600_000),
+        domains: [],
+        source: 'loopback',
+      },
+    }
+    await load(() => new Response('{}'))
+    for (const url of [
+      'chrome://extensions',
+      'edge://extensions',
+      'chrome://settings',
+      'edge://settings',
+      'brave://settings',
+      'brave://extensions',
+    ]) {
+      await tabUpdatedListener(7, { url }, {})
+    }
+    await flush()
+    expect(tabUpdates).toHaveLength(6)
+    expect(tabUpdates.every((u) => u.url.includes('blocked.html?reason=settings'))).toBe(true)
+    expect(tabUpdates.every((u) => u.tabId === 7)).toBe(true)
+
+    // No lock, expired lock and ordinary about: pages stay put.
+    tabUpdates = []
+    store = {}
+    await tabUpdatedListener(7, { url: 'edge://settings' }, {})
+    store = {
+      lastKnownLock: {
+        active: true,
+        endsAt: iso(NOW - 1_000),
+        domains: [],
+        source: 'loopback',
+      },
+    }
+    await tabUpdatedListener(7, { url: 'chrome://settings' }, {})
+    await tabUpdatedListener(7, { url: 'about:blank' }, {})
+    await flush()
+    expect(tabUpdates).toEqual([])
   })
 
   it('a legacy cached lock keeps blocking offline, is stamped once and stays legacy', async () => {

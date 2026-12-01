@@ -31,18 +31,37 @@ function layersFor(doc: TemplateDocument, nodeId: string): StyleLayer[] {
   return [...defaults, ...refs]
 }
 
-export function resolveNodeStyle(
+export interface WinningDeclaration {
+  value: Declaration['value']
+  /** The layer whose declaration won the property (VTB-241 rule 6). */
+  layerId: string
+  layerType: StyleLayer['type']
+  /** Token display name, for a token layer. */
+  layerName?: string
+  /** The breakpoint the winning value is declared on, or the base breakpoint id. */
+  breakpoint?: string
+  state: StyleState
+  /** True when the winning value points at a token the document does not define. */
+  missingToken: boolean
+}
+
+/**
+ * The declaration that wins each property, with the layer and breakpoint it came
+ * from. `resolveNodeStyle` is this map with the provenance dropped, so the
+ * effective style and its explanation can never disagree.
+ */
+export function winningDeclarations(
   doc: TemplateDocument,
   nodeId: string,
   ctx: StyleContext,
-): ResolvedStyle {
+): Map<string, WinningDeclaration> {
   const order = cascadeOrder(doc.breakpoints)
   const baseId = order.find((b) => b.condition.type === 'none')?.id
   const rank = new Map(order.map((b, i) => [b.id, i]))
   const matching = new Set(order.filter((b) => breakpointMatches(b, ctx.width)).map((b) => b.id))
   const state = ctx.state ?? 'default'
 
-  type Best = { key: [number, number, number, number]; value: Declaration['value'] }
+  type Best = { key: [number, number, number, number]; win: WinningDeclaration }
   const best = new Map<string, Best>()
   const layers = layersFor(doc, nodeId)
   layers.forEach((layer, li) => {
@@ -58,11 +77,36 @@ export function resolveNodeStyle(
         di,
       ]
       const cur = best.get(d.property)
-      if (!cur || compare(key, cur.key) > 0) best.set(d.property, { key, value: d.value })
+      if (!cur || compare(key, cur.key) > 0)
+        best.set(d.property, {
+          key,
+          win: {
+            value: d.value,
+            layerId: layer.id,
+            layerType: layer.type,
+            ...(layer.name ? { layerName: layer.name } : {}),
+            ...(bp ? { breakpoint: bp } : {}),
+            state: dstate,
+            missingToken:
+              !Array.isArray(d.value) &&
+              d.value.type === 'token' &&
+              doc.tokens[d.value.ref] === undefined,
+          },
+        })
     })
   })
+  const out = new Map<string, WinningDeclaration>()
+  for (const k of [...best.keys()].sort()) out.set(k, (best.get(k) as Best).win)
+  return out
+}
+
+export function resolveNodeStyle(
+  doc: TemplateDocument,
+  nodeId: string,
+  ctx: StyleContext,
+): ResolvedStyle {
   const out: ResolvedStyle = {}
-  for (const k of [...best.keys()].sort()) out[k] = (best.get(k) as Best).value
+  for (const [property, win] of winningDeclarations(doc, nodeId, ctx)) out[property] = win.value
   return out
 }
 

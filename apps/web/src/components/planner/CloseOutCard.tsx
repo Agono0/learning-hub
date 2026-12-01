@@ -66,7 +66,7 @@ export function CloseOutCard() {
       </h2>
       <p className="mb-3 text-xs text-tertiary">
         {dayParts[0]}
-        {/* The ISO date keeps its own left-to-right order inside Arabic text. */}
+        {/* The ISO date keeps its own LTR order inside Arabic text. */}
         <bdi dir="ltr">{pending.dayKey}</bdi>
         {dayParts[1]}
       </p>
