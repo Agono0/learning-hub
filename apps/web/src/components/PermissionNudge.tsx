@@ -14,12 +14,12 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { BellRing, X } from 'lucide-react'
 import {
-  PERMISSION_CATALOG,
   nextPermissionToAsk,
   shouldOfferPrompt,
   type PermissionId,
 } from '@learning-hub/core/permissions'
 import { Button, IconButton } from '@/ui'
+import { usePermissionCopy } from '@/lib/permission-copy'
 import {
   usePermissionPrefs,
   usePermissionSnapshot,
@@ -30,6 +30,7 @@ export function PermissionNudge() {
   const snapshot = usePermissionSnapshot()
   const { prefs, decide } = usePermissionPrefs()
   const requestPermission = useRequestPermission()
+  const pc = usePermissionCopy()
   const [dismissedThisSession, setDismissedThisSession] = useState(false)
   const [busy, setBusy] = useState(false)
   const [mounted, setMounted] = useState(false)
@@ -45,7 +46,7 @@ export function PermissionNudge() {
 
   if (!mounted || !askId) return null
 
-  const def = PERMISSION_CATALOG[askId]
+  const title = pc.title(askId)
   const promptable = shouldOfferPrompt(askId, snapshot.data?.[askId] ?? 'undetermined', prefs)
 
   const grant = async () => {
@@ -61,18 +62,18 @@ export function PermissionNudge() {
   return (
     <div
       role="region"
-      aria-label="Permission suggestion"
+      aria-label={pc.t('permission.nudge.label')}
       className="panel mx-4 mb-3 mt-1 flex flex-col gap-2 px-3 py-3 text-sm sm:flex-row sm:items-center"
     >
       <BellRing className="h-5 w-5 shrink-0 text-ac-text dark:text-indigo-300" aria-hidden />
       <div className="min-w-0 flex-1">
         <p className="font-medium">
-          {def.title} — {def.summary}
+          {title} — {pc.summary(askId)}
         </p>
         <p className="mt-0.5 text-xs text-tertiary">
-          Without it: {def.deniedImpact[0]} You can change this anytime in{' '}
+          {pc.t('permission.nudge.without', { impact: pc.denied(askId)[0] ?? '' })}{' '}
           <Link href="/permissions" className="underline underline-offset-2">
-            Permissions
+            {pc.t('permission.page.title')}
           </Link>
           .
         </p>
@@ -81,19 +82,19 @@ export function PermissionNudge() {
         {promptable ? (
           <>
             <Button variant="primary" loading={busy} onClick={() => void grant()}>
-              Allow
+              {pc.t('permission.nudge.allow')}
             </Button>
             <Button variant="ghost" onClick={() => decide(askId, 'later')}>
-              Later
+              {pc.t('permission.nudge.later')}
             </Button>
           </>
         ) : (
           <Button variant="secondary" onClick={() => decide(askId, 'ask_now')}>
-            Review
+            {pc.t('permission.nudge.review')}
           </Button>
         )}
         <IconButton
-          label={`Stop suggesting ${def.title}`}
+          label={pc.t('permission.nudge.stop', { name: title })}
           onClick={() => {
             decide(askId, 'never')
             setDismissedThisSession(true)
