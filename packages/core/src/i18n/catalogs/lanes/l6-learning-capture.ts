@@ -208,6 +208,10 @@ export const en: Record<string, string> = {
   'l6.report.issue.captions': 'no captions',
   'l6.report.issue.language': 'no language declared',
   'l6.report.issue.altText': 'images without alt text',
+  // Reader panes (spec 18/07 RAX-002).
+  'l6.reader.pane.contents': 'Contents',
+  'l6.reader.pane.annotations': 'Annotations',
+  'l6.reader.pane.text': 'Reading text',
 }
 
 export const ar: Record<string, string> = {
@@ -409,4 +413,8 @@ export const ar: Record<string, string> = {
   'l6.report.issue.captions': 'لا ترجمة نصية',
   'l6.report.issue.language': 'اللغة غير محددة',
   'l6.report.issue.altText': 'صور بلا نص بديل',
+  // أجزاء القارئ (المواصفة 18/07).
+  'l6.reader.pane.contents': 'المحتويات',
+  'l6.reader.pane.annotations': 'التعليقات',
+  'l6.reader.pane.text': 'نص القراءة',
 }
