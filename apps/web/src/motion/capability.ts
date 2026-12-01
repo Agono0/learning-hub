@@ -68,7 +68,12 @@ export function readMotionCapability(): MotionCapability {
   if (reduced) return { tier: 'off', reduced, coarse, saveData, cores }
 
   const constrained =
-    (cores !== undefined && cores <= 4) || (memory !== undefined && memory <= 4) || saveData
+    (cores !== undefined && cores <= 4) ||
+    (memory !== undefined && memory <= 4) ||
+    saveData ||
+    // A phone in one hand: a coarse pointer on a small viewport is the shape that cannot
+    // afford stagger chains or story effects.
+    (coarse && narrow)
   if (constrained) return { tier: 'low', reduced, coarse, saveData, cores }
 
   const tier: MotionTier = !coarse && wide ? 'high' : 'std'

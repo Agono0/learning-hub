@@ -30,7 +30,7 @@ import React, {
   type ReactNode,
 } from 'react'
 import { useMotionCapability, type MotionCapability } from './capability'
-import { MOTION_SURFACES, type MotionSurfaceId } from './surfaces'
+import { MOTION_SURFACES, type MotionSurfaceId, type MotionSurfaceSpec } from './surfaces'
 import { duration, ease, scale, staggerDelay, travel } from './tokens'
 
 const useIsoLayoutEffect: typeof useLayoutEffect =
@@ -82,7 +82,7 @@ export function MotionSurface({
   className,
   as = 'div',
 }: MotionSurfaceProps): ReactElement {
-  const spec = MOTION_SURFACES[id]
+  const spec: MotionSurfaceSpec = MOTION_SURFACES[id]
   const capability = useMotionCapability()
   const controls = useAnimationControls()
   const Tag = TAGS[as] as typeof motion.div
