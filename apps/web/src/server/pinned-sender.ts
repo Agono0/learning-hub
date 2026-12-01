@@ -7,6 +7,10 @@
  * hook and each route into separate bundles, so a module-level slot set by the hook would never be
  * seen by the handlers.
  *
+ * This is the second of two registries on globalThis for that one reason. The first is the pinned
+ * fetch, `setPinnedFetch` in `./bounded-fetch.ts`, used by bounded URL reads. Both are registered
+ * together in `src/instrumentation.ts`, which is the one place that shows the whole set.
+ *
  * It fails closed. With nothing registered, `getPinnedSender()` returns null and the caller
  * refuses the delivery; there is no fallback to the global fetch, because the host policy's string
  * check cannot see what a hostname resolves to.

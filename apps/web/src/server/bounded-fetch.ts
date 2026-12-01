@@ -160,6 +160,11 @@ type FetchLike = (url: string, init?: RequestInit) => Promise<Response>
  * Held on globalThis, not in a module variable: Next compiles instrumentation.ts and each route
  * into separate bundles with their own copy of this module, so a module-level slot set by the
  * instrumentation hook would never be seen by the handlers (found by the built-server smoke).
+ *
+ * This is one of two registries on globalThis for that same reason. The other is the pinned
+ * delivery sender, `setPinnedSender` in `./pinned-sender.ts`, used by webhook and site-event
+ * sends. Both are registered together in `src/instrumentation.ts`, which is the one place that
+ * shows the whole set.
  */
 const PINNED_KEY = Symbol.for('learning-hub.pinned-fetch')
 function getPinned(): FetchLike | null {
