@@ -254,6 +254,10 @@ for (const look of LOOKS) {
 
     await page.getByRole('button', { name: /^Note field$|^حقل ملاحظات$/ }).click()
     await page.getByRole('button', { name: /^Confidence rating$|^تقييم الثقة$/ }).click()
+    // Input widgets are not creator locked: their navigator rows carry no Locked marker.
+    await expect(page.getByRole('treeitem', { name: /Note field|حقل ملاحظات/ })).not.toContainText(
+      /Locked|مقفل/,
+    )
     await expect(canvas(page).getByRole('textbox')).toBeDisabled()
     await expect(canvas(page).getByTestId('input-preview-only').first()).toBeVisible()
 

@@ -11,6 +11,7 @@ import {
   toggleEntry,
 } from '../src/template-runtime'
 import { addNode } from '../src/template-editor/commands'
+import { addWidgetNear } from '../src/template-editor/tree'
 import { createStarter } from '../src/template-editor'
 import { applyPatch } from '../src/template-editor/patch'
 import { validateTemplateDocument } from '../src/template-doc'
@@ -56,6 +57,18 @@ describe('input widget catalog (VTB-310.5)', () => {
     expect(next.nodes[addHeading.id].lock).toBe('locked')
     const check = validateTemplateDocument(next)
     expect(check.ok ? [] : check.errors).toEqual([])
+  })
+})
+
+describe('adding from the palette', () => {
+  it('addWidgetNear marks an input widget as an input node and others as locked', () => {
+    const doc = createStarter('blank', 'Palette')
+    const a = addWidgetNear(doc, null, 'checklist')
+    const withList = applyPatch(doc, a.patch).doc
+    const b = addWidgetNear(withList, null, 'text')
+    const next = applyPatch(withList, b.patch).doc
+    expect(next.nodes[a.id].lock).toBe('input')
+    expect(next.nodes[b.id].lock).toBe('locked')
   })
 })
 
