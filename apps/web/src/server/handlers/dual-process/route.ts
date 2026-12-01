@@ -122,22 +122,35 @@ function evaluateDualProcessSession(session: z.infer<typeof dualProcessSessionSc
   tier: ReflectiveMindTier
 } {
   const scenario = findScenario(session.scenarioId)
+  // Only ids this scenario actually defines count, and each one counts once. The
+  // session arrives from a browser, so a repeated anomaly id or an id from another
+  // scenario must not buy coverage it did not earn (RSN-141). The studio's own
+  // state already ignores repeats; this keeps every headless host equally honest.
+  const forcingStepIds = new Set(scenario.cognitiveForcingSteps.map((step) => step.id))
+  const anomalyIds = new Set(scenario.subtleAnomalies)
+  const completedForcingStepIds = [...new Set(session.completedForcingStepIds)].filter((id) =>
+    forcingStepIds.has(id),
+  )
+  const discoveredAnomalies = [...new Set(session.discoveredAnomalies)].filter((id) =>
+    anomalyIds.has(id),
+  )
+
   // Studio heuristic: completing two or more forcing gates implies three
   // competing hypotheses were actively held in working memory.
-  const hypothesesConsideredCount = session.completedForcingStepIds.length >= 2 ? 3 : 1
+  const hypothesesConsideredCount = completedForcingStepIds.length >= 2 ? 3 : 1
 
   const cognitiveDecouplingScore = calculateCognitiveDecouplingScore({
     hypothesesConsideredCount,
-    anomaliesDiscoveredCount: session.discoveredAnomalies.length,
-    forcingStepsCompletedCount: session.completedForcingStepIds.length,
+    anomaliesDiscoveredCount: discoveredAnomalies.length,
+    forcingStepsCompletedCount: completedForcingStepIds.length,
     totalForcingStepsCount: scenario.cognitiveForcingSteps.length,
   })
 
   const biasVulnerabilityScore = calculateBiasVulnerabilityScore({
     initialDecisionLatencyMs: session.system1LatencyMs,
-    forcingStepsCompletedCount: session.completedForcingStepIds.length,
+    forcingStepsCompletedCount: completedForcingStepIds.length,
     totalForcingStepsCount: scenario.cognitiveForcingSteps.length,
-    anomaliesDiscoveredCount: session.discoveredAnomalies.length,
+    anomaliesDiscoveredCount: discoveredAnomalies.length,
     totalAnomaliesCount: scenario.subtleAnomalies.length,
   })
 
@@ -163,8 +176,8 @@ function evaluateDualProcessSession(session: z.infer<typeof dualProcessSessionSc
     system1InitialDiagnosisId: session.system1ChoiceId,
     system1DecisionLatencyMs: session.system1LatencyMs,
     system1InitialConfidence: session.system1Confidence,
-    completedForcingStepIds: session.completedForcingStepIds,
-    discoveredAnomalies: session.discoveredAnomalies,
+    completedForcingStepIds,
+    discoveredAnomalies,
     system2FinalDiagnosisId: session.system2ChoiceId,
     system2FinalConfidence: session.system2Confidence,
     reflectiveOverrideOccurred,
