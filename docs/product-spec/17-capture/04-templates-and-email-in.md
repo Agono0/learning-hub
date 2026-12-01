@@ -24,7 +24,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] The last template per destination is preselected.
 - **Test plan:** unit on the fill rule, extension test, manual with two destinations.
 - **Sources:** our design; template lifecycle differences are described in `../research/gap5-templates-clipping-capture-v2.md` sections 3 to 5 as ideas only.
-- **Baseline:** `[ ]` no capture templates exist.
+- **Baseline:** `[x]` the templates a destination supports, the fill that never overwrites typed text, the required property that blocks the save, the preselected last template and the item that outlives its template are in `packages/core/src/capture/template-apply.ts`, covered by `packages/core/tests/templates-email-in.test.ts`; the clipper list that renders them is `[ ]`.
 - **Arabic and RTL:** the title pattern fills with Arabic text and the preview mirrors.
 
 ### TPL-002 Closed variable list with visible unknown variables
@@ -49,7 +49,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Only the `{{name}}` syntax is accepted.
 - **Test plan:** unit over 12 templates, editor test for the warning, manual.
 - **Sources:** our design; variable sets in clippers are described in `../research/obsidian-inventory-14-web-clipper.md` section 7 (docs only) as an idea.
-- **Baseline:** `[ ]` no template variables exist.
+- **Baseline:** `[x]` the closed variable list with an example each, the `{{name}}` syntax, the unknown variable left literal with its position, the missing value that becomes empty with a note and the date variable bound to the calendar choice are in `packages/core/src/capture/template-vars.ts`, covered by `packages/core/tests/templates-email-in.test.ts`; the editor that shows them is `[ ]`.
 - **Arabic and RTL:** an Arabic date variable renders with Arabic month names and locale numerals.
 
 ### TPL-003 Database default property set
@@ -74,7 +74,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] A deleted option clears with a warning.
 - **Test plan:** unit on precedence, handler test, manual with a 50 row database.
 - **Sources:** our design; database template defaults are described in `../research/gap5-templates-clipping-capture-v2.md` section 5 (Coda) as an idea only.
-- **Baseline:** `[ ]` no database defaults exist.
+- **Baseline:** `[x]` defaults applied at creation only, the person's value winning, the future row count with no existing row count, the bulk apply preview and the orphaned default cleared with a warning are in `packages/core/src/capture/template-defaults.ts`, covered by `packages/core/tests/templates-email-in.test.ts`; the database property editor is `[ ]`.
 - **Arabic and RTL:** default values render in the database direction and select options are translated only if the option label is translated by the user.
 
 ### TPL-004 Dynamic blocks: expand once or stay live
@@ -99,7 +99,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] An export turns a live block into a snapshot.
 - **Test plan:** unit on the evaluator, e2e insert and reopen, export test.
 - **Sources:** our design; the live versus once distinction is an idea taken from query-in-block behavior in `../research/logseq-inventory-02-queries.md` (docs only), not adopted as a rule.
-- **Baseline:** `[ ]` no dynamic blocks exist.
+- **Baseline:** `[x]` expand once by default with live chosen on purpose and labelled, the live block storing its query, the failed block showing its last result with a stale marker, created items unchanged and the export snapshot are in `packages/core/src/capture/template-blocks.ts`, covered by `packages/core/tests/templates-email-in.test.ts`; the block editor is `[ ]`.
 - **Arabic and RTL:** the live badge is translated and the query result follows the block direction.
 
 ### TPL-005 Template gallery lifecycle
@@ -124,7 +124,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] A template with a paid dependency is refused.
 - **Test plan:** unit on the version comparison, e2e install and update, manual remove.
 - **Sources:** our design; gallery lifecycle notes in `../research/gap5-templates-clipping-capture-v2.md` sections 4 and 5 as ideas only.
-- **Baseline:** `[ ]` no template gallery exists.
+- **Baseline:** `[x]` install as a copy with source and version, the update offered only on a version change, removal that keeps items, the gallery change that reaches only an updated copy and the install refused for an unknown variable or a paid dependency are in `packages/core/src/capture/template-gallery.ts`, covered by `packages/core/tests/templates-email-in.test.ts`; the gallery screen is `[ ]`.
 - **Arabic and RTL:** template names and descriptions render in the gallery language, with the original title kept as a subtitle.
 
 ### TPL-006 Template preview with sample data
@@ -149,7 +149,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] A long template truncates with a note.
 - **Test plan:** UI test with a snapshot, manual in both directions.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no template editor exists.
+- **Baseline:** `[x]` the fixed sample values, the 200 ms debounce, the unknown variable shown in brackets, the direction toggle and the 2000 character cut with a note are in `packages/core/src/capture/template-preview.ts`, covered by `packages/core/tests/templates-email-in.test.ts`; the editor pane that renders the preview is `[ ]`.
 - **Arabic and RTL:** the preview direction toggle covers a template written in Arabic for a Latin interface.
 
 ### TPL-007 Template conflict with a destination schema
@@ -174,7 +174,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] A renamed option is remapped.
 - **Test plan:** unit on validation, handler test on schema change, manual fix flow.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no template validation exists.
+- **Baseline:** `[x]` the missing property after remapping a renamed one, the blocked apply with the reason, the one-click fix that removes the reference, the previous version kept 30 days and the one second marking window are in `packages/core/src/capture/template-schema.ts`, covered by `packages/core/tests/templates-email-in.test.ts`; the schema change watcher is `[ ]`.
 - **Arabic and RTL:** the missing property name is shown in the database language.
 
 ### TPL-008 Template import and export
@@ -199,7 +199,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] A 1 MB limit is enforced.
 - **Test plan:** round trip test, manual import into a different account.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no template file format exists.
+- **Baseline:** `[x]` the version field with the schema named, the import mapping with unmapped properties reported, the collision that offers rename or replace, the 1 MB refusal with the limit named and the export that carries no user data are in `packages/core/src/capture/template-file.ts`, covered by `packages/core/tests/templates-email-in.test.ts`; the file picker and the writer are `[ ]`.
 - **Arabic and RTL:** the exported JSON keeps Arabic text unescaped and the file is UTF-8.
 
 ### EML-001 Private capture address with rotation
@@ -225,7 +225,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Mail to a retired address bounces after the grace period.
 - **Test plan:** handler test with a signed fixture, manual send from three mail clients, rotation test.
 - **Sources:** our design; mail-in capture appears in `../research/evernote-inventory-01-notes.md` (docs only) as an idea.
-- **Baseline:** `[ ]` no capture address exists.
+- **Baseline:** `[x]` the random token with no account id, rotation with the 24 hour grace and its notice, held mail listed with a release action, the allow and block lists with the block list winning, the bounce after the grace period and the masked display with a copy action are in `packages/core/src/capture/mail-address.ts`, covered by `packages/core/tests/templates-email-in.test.ts`; the mail receiving domain and the settings screen are `[ ]`.
 - **Arabic and RTL:** the address is Latin and stays LTR; the settings copy is translated.
 
 ### EML-002 Subject, body and attachment mapping
@@ -251,7 +251,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] A long subject is trimmed and kept in a property.
 - **Test plan:** fixture mails for 6 shapes, handler test, manual with a real mail.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no mail parsing exists.
+- **Baseline:** `[x]` the subject trimmed at 200 with the full one kept, the inline `cid:` image extracted and re-linked, the 25 MB per attachment and 50 MB total drops with their note, the unpreviewable type stored with a warning, the empty body marked and the body sent down the clip sanitize path are in `packages/core/src/capture/mail-mapping.ts`, covered by `packages/core/tests/templates-email-in.test.ts`; the mail receiver itself is `[ ]`.
 - **Arabic and RTL:** an Arabic subject and body keep direction, and the HTML sanitizer keeps `dir` attributes.
 
 ### EML-003 Forwarded mail keeps original sender and date
@@ -276,7 +276,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] The original date follows the calendar setting.
 - **Test plan:** fixtures for 4 forward styles, manual with Gmail and Outlook forwards.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no forward parsing exists.
+- **Baseline:** `[x]` the header block read before the quoted lines, the original sender kept as text unless confirmed, the tracking pixel stripped with no remote fetch, the chain flattened past five levels and the original date stored in the chosen calendar are in `packages/core/src/capture/mail-forward.ts`, covered by `packages/core/tests/templates-email-in.test.ts`; the import path that calls it is `[ ]`.
 - **Arabic and RTL:** an Arabic forwarded header is detected by its localized labels, listed as an `[unverified]` pattern until tested.
 
 ### EML-004 Rate limits and size limits on the capture address
@@ -301,7 +301,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Reset happens at local midnight.
 - **Test plan:** unit with a fake clock, handler test, manual.
 - **Sources:** our design; numbers are proposals.
-- **Baseline:** `[ ]` no mail limits exist.
+- **Baseline:** `[x]` the 200 messages and 200 MB a day and 20 an hour per sender, the hold instead of a bounce, the usage line, the allow-listed sender notified once a day, the local midnight reset and the held count are in `packages/core/src/capture/mail-limits.ts`, covered by `packages/core/tests/templates-email-in.test.ts`; the counter store is `[ ]`.
 - **Arabic and RTL:** usage numbers use locale numerals and the bars mirror.
 
 ### EML-005 Mail content is untrusted and never triggers automation alone
@@ -326,5 +326,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] An allow-listed sender still needs a named rule.
 - **Test plan:** unit on the policy, e2e with a crafted mail, manual rule creation.
 - **Sources:** our design; the untrusted content rule follows area 11 PRM-071.
-- **Baseline:** `[ ]` no mail policy exists.
+- **Baseline:** `[x]` no automation by default, the mail rule that only the person can create with its warning, the instruction-like body stored and not run, the links stored plain with no prefetch and the allow-listed sender that still needs the rule to name it are in `packages/core/src/capture/mail-policy.ts`, covered by `packages/core/tests/templates-email-in.test.ts`; the rule editor that shows the warning is `[ ]`.
 - **Arabic and RTL:** instruction-like Arabic text is stored as text with no special handling.
