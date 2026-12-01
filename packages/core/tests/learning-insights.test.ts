@@ -1,0 +1,196 @@
+/**
+ * The correlation math behind the insights report (spec 38, LSI-803): the
+ * same-day pairing sentence, the sample-size-aware confidence band, the rank
+ * and outlier checks, and the one-day-shifted pair that must not disturb the
+ * six existing insight ids.
+ */
+import { describe, expect, it } from 'vitest'
+import {
+  MIN_RELIABLE_N,
+  METHOD_NOTE,
+  SAME_DAY_PAIRING_NOTE,
+  alignByDate,
+  computeLearningInsights,
+  confidenceOf,
+  fisherPValue,
+  outlierSensitive,
+  pearson,
+  spearman,
+  type DailyMetric,
+  type InsightInput,
+} from '../src/insights'
+
+const days = (n: number, f: (i: number) => number | null): DailyMetric[] =>
+  Array.from({ length: n }, (_, i) => ({
+    date: new Date(Date.UTC(2026, 9, 1 + i)).toISOString().slice(0, 10),
+    value: f(i),
+  }))
+
+const empty: DailyMetric[] = []
+
+const input = (over: Partial<InsightInput> = {}): InsightInput => ({
+  sleep: empty,
+  sleepQuality: empty,
+  exercise: empty,
+  mood: empty,
+  focusMinutes: empty,
+  reviews: empty,
+  retention: empty,
+  ...over,
+})
+
+describe('fisherPValue', () => {
+  it('gives the same r a smaller p as n grows', () => {
+    const small = fisherPValue(0.5, 12)!
+    const large = fisherPValue(0.5, 55)!
+    expect(small).toBeGreaterThan(0.05)
+    expect(large).toBeLessThan(0.001)
+  })
+
+  it('needs at least four days', () => {
+    expect(fisherPValue(0.9, 3)).toBeNull()
+  })
+
+  it('stays inside 0..1 at the extremes', () => {
+    expect(fisherPValue(1, 20)).toBe(0)
+    expect(fisherPValue(-1, 20)).toBe(0)
+    expect(fisherPValue(0, 20)).toBeCloseTo(1, 3)
+  })
+})
+
+describe('confidenceOf', () => {
+  it('separates a strong r at n=12 from the same r at n=55', () => {
+    expect(confidenceOf(0.5, 12)).toBe('moderate')
+    expect(confidenceOf(0.5, 55)).toBe('high')
+    expect(confidenceOf(0.5, 8)).toBe('low')
+  })
+
+  it('is low with no r, and never high below the reliable n', () => {
+    expect(confidenceOf(null, 40)).toBe('low')
+    expect(confidenceOf(0.9, MIN_RELIABLE_N - 1)).toBe('low')
+  })
+})
+
+describe('spearman', () => {
+  it('is unmoved by one extreme day where pearson is dragged down', () => {
+    const x = [7, 7, 8, 8, 6, 7, 8, 7, 6, 7, 8, 7]
+    const y = [0.8, 0.7, 0.9, 0.75, 0.6, 0.85, 0.7, 0.8, 0.65, 0.7, 0.8, 14]
+    const plain = pearson(x, y).r!
+    const rank = spearman(x, y).r!
+    expect(Math.abs(rank)).toBeGreaterThan(Math.abs(plain) + 0.2)
+  })
+
+  it('shares the mean rank across ties', () => {
+    expect(spearman([1, 2, 2, 3], [1, 2, 2, 3]).r).toBeCloseTo(1, 6)
+  })
+})
+
+describe('outlierSensitive', () => {
+  it('flags a pair one extreme day moves a long way', () => {
+    expect(outlierSensitive([1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 60])).toBe(true)
+  })
+
+  it('leaves a clean series alone', () => {
+    expect(outlierSensitive([1, 2, 3, 4, 5, 6], [2, 4, 6, 8, 10, 12])).toBe(false)
+  })
+
+  it('is false when there is nothing to drop', () => {
+    expect(outlierSensitive([1, 2, 3], [1, 2, 3])).toBe(false)
+  })
+})
+
+describe('alignByDate', () => {
+  it('pairs the same date by default', () => {
+    const a = days(2, (i) => i + 1)
+    const b = days(2, (i) => (i + 1) * 10)
+    expect(alignByDate(a, b)).toEqual([
+      [1, 10],
+      [2, 20],
+    ])
+  })
+
+  it('pairs a day with the next day when asked for a one-day lag', () => {
+    const a = days(3, (i) => i + 1)
+    const b = days(3, (i) => (i + 1) * 10)
+    expect(alignByDate(a, b, 1)).toEqual([
+      [1, 20],
+      [2, 30],
+      [3, null],
+    ])
+  })
+
+  it('crosses a month boundary on the calendar', () => {
+    const primary = [{ date: '2026-10-31', value: 5 }]
+    const secondary = [{ date: '2026-11-01', value: 7 }]
+    expect(alignByDate(primary, secondary, 1)).toEqual([[5, 7]])
+  })
+})
+
+describe('computeLearningInsights', () => {
+  it('states the same-day pairing and the number of pairs tested', () => {
+    const report = computeLearningInsights(input())
+    expect(report.pairingNote).toBe(SAME_DAY_PAIRING_NOTE)
+    expect(report.methodNote).toBe(METHOD_NOTE)
+    expect(report.comparisonsTested).toBe(6)
+    expect(report.insights.map((i) => i.id)).toEqual([
+      'sleep-retention',
+      'sleep-quality-retention',
+      'exercise-retention',
+      'mood-retention',
+      'focus-reviews',
+      'sleep-focus',
+    ])
+  })
+
+  it('adds the lag pair as its own id and leaves the six ids and numbers alone', () => {
+    const data = input({
+      sleep: days(20, (i) => 6 + (i % 3)),
+      retention: days(20, (i) => 0.6 + (i % 4) / 20),
+    })
+    const plain = computeLearningInsights(data)
+    const lagged = computeLearningInsights(data, { includeNextDaySleep: true })
+    expect(lagged.insights.map((i) => i.id)).toEqual([
+      'sleep-retention',
+      'sleep-quality-retention',
+      'exercise-retention',
+      'mood-retention',
+      'focus-reviews',
+      'sleep-focus',
+      'sleep-retention-next-day',
+    ])
+    const byId = new Map(lagged.insights.map((i) => [i.id, i]))
+    for (const before of plain.insights) {
+      expect(byId.get(before.id)).toEqual(before)
+    }
+    expect(byId.get('sleep-retention-next-day')!.lagDays).toBe(1)
+    expect(lagged.comparisonsTested).toBe(7)
+    expect(lagged.pairingNote).toContain('night-before')
+  })
+
+  it('keeps every insight carrying the new fields', () => {
+    const report = computeLearningInsights(
+      input({
+        sleep: days(30, (i) => 6 + (i % 5)),
+        retention: days(30, (i) => 0.5 + (i % 6) / 12),
+      }),
+    )
+    const sleep = report.insights.find((i) => i.id === 'sleep-retention')!
+    expect(sleep.n).toBe(30)
+    expect(sleep.pValue).not.toBeNull()
+    expect(['low', 'moderate', 'high']).toContain(sleep.confidence)
+    expect(sleep.rankR).not.toBeNull()
+    expect(typeof sleep.outlierSensitive).toBe('boolean')
+    expect(sleep.lagDays).toBe(0)
+  })
+
+  it('leaves the statement wording exactly as it was', () => {
+    const report = computeLearningInsights(
+      input({
+        sleep: days(30, (i) => 6 + (i % 5)),
+        retention: days(30, (i) => 0.4 + (i % 5) * 0.08),
+      }),
+    )
+    const sleep = report.insights.find((i) => i.id === 'sleep-retention')!
+    expect(sleep.statement).toMatch(/^strong positive link: days with more sleep duration tend to come with higher retention/)
+  })
+})
