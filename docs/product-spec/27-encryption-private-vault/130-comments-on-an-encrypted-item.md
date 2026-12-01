@@ -29,7 +29,7 @@ A comment on an encrypted item must be encrypted too. These entries say how comm
   - [ ] The timing limit is stated.
 - **Test plan:** a comment test, a rotation test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists. Also a placement collision: `packages/core/src/vault/comments.ts` is not this feature, it is the Obsidian `%%` comment stripper (`stripObsidianComments`, 46 lines), so a new module path is needed and the naming is left open here rather than taken. Every entry below names the same occupied path.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1237 Notifications about a comment

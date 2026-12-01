@@ -197,7 +197,7 @@ A check can point out weak or reused secrets. These entries say how it runs with
   - [ ] The guess limit is stated.
 - **Test plan:** a summary test, a range test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` the module does not do it, and a route was not checked: `packages/core/src/vault/health.ts` returns a report of item ids, names and reason codes and has no sharing or export path. Whether `apps/` shows the report to anyone else was not read, so this line claims only what the module does not do.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1235 What this cannot promise
@@ -227,5 +227,5 @@ A check can point out weak or reused secrets. These entries say how it runs with
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` the header states what the check does and that it sends nothing about the secrets, but not the limits list this entry asks for, so the entry stays open.
 - **Arabic and RTL:** The limits text is Arabic.
