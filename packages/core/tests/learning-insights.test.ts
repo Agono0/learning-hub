@@ -194,3 +194,66 @@ describe('computeLearningInsights', () => {
     expect(sleep.statement).toMatch(/^strong positive link: days with more sleep duration tend to come with higher retention/)
   })
 })
+
+describe('LSI-401 associative wording', () => {
+  // Words that would turn a correlation into a claim about cause. The report may say
+  // "link", "tend to", "not causation"; it may never say any of these.
+  const CAUSAL = [
+    /\bcauses?\b/i,
+    /\bcaused\b/i,
+    /\bbecause of\b/i,
+    /\bleads? to\b/i,
+    /\bmakes? you\b/i,
+    /\bdue to\b/i,
+    /\bresults? in\b/i,
+    /\bproves?\b/i,
+    /\beffects? of\b/i,
+  ]
+
+  const corpus = (): string[] => {
+    const shapes: InsightInput[] = [
+      input(),
+      input({ sleep: days(2, (i) => 6 + i), retention: days(2, (i) => 0.5 + i) }),
+      input({
+        sleep: days(30, (i) => 6 + (i % 5)),
+        retention: days(30, (i) => 0.4 + (i % 5) * 0.08),
+      }),
+      input({
+        sleep: days(30, (i) => 8 - (i % 5)),
+        retention: days(30, (i) => 0.4 + (i % 5) * 0.08),
+      }),
+      input({
+        sleep: days(12, (i) => (i % 2 === 0 ? 6 : 7)),
+        retention: days(12, (i) => (i % 2 === 0 ? 0.9 : 0.2)),
+      }),
+      input({
+        exercise: days(20, (i) => i % 4),
+        retention: days(20, () => 0.5),
+      }),
+    ]
+    return shapes.flatMap((shape) =>
+      computeLearningInsights(shape, { includeNextDaySleep: true }).insights.flatMap((i) => [
+        i.statement,
+        i.caveat,
+      ]),
+    )
+  }
+
+  it('never claims cause in a statement or a caveat', () => {
+    for (const text of corpus()) {
+      for (const pattern of CAUSAL) expect(text).not.toMatch(pattern)
+    }
+  })
+
+  it('does not offer the correlation caveat when there is no relationship to interpret', () => {
+    const report = computeLearningInsights(
+      input({
+        exercise: days(20, (i) => i % 4),
+        retention: days(20, () => 0.5),
+      }),
+    )
+    const flat = report.insights.find((i) => i.id === 'exercise-retention')!
+    expect(flat.r).toBeNull()
+    expect(flat.caveat).not.toContain('Correlation is not causation')
+  })
+})

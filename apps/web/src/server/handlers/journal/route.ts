@@ -1,7 +1,7 @@
 import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
 import { deleteJournalEntry, listJournalEntries, upsertJournalEntry } from '@learning-hub/db'
-import { dayKey, validateJournalEntry } from '@learning-hub/core'
+import { dayKey, journalDateWindowError, validateJournalEntry } from '@learning-hub/core'
 import { jsonError, readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/api'
 
 /** GET /api/journal?from=YYYY-MM-DD&to=YYYY-MM-DD&tzOffset=N — entries in range (default: today). */
@@ -37,6 +37,18 @@ export const POST = withRoute(async (req: Request) => {
   const gratitude = trimOrNull(body.gratitude)
   const worryDump = trimOrNull(body.worryDump)
 
+  // JRA-203: today or up to seven days back. A future date and anything older are
+  // refused rather than stored, and a back-dated day earns no XP.
+  const today = dayKey(new Date(), body.tzOffset)
+  const windowError = journalDateWindowError(date, today)
+  if (windowError) {
+    const message =
+      windowError === 'future'
+        ? 'You cannot write a journal entry for a future day.'
+        : 'Journal entries can be written up to 7 days back.'
+    return Response.json({ error: message, code: `journal.date.${windowError}` }, { status: 400 })
+  }
+
   const validation = validateJournalEntry({ mood, smallWins, gratitude, worryDump })
   if (!validation.ok)
     return Response.json(
@@ -44,13 +56,10 @@ export const POST = withRoute(async (req: Request) => {
       { status: 400 },
     )
 
-  const res = upsertJournalEntry({
-    date,
-    mood,
-    smallWins,
-    gratitude,
-    worryDump,
-  })
+  const res = upsertJournalEntry(
+    { date, mood, smallWins, gratitude, worryDump },
+    { suppressXp: date !== today },
+  )
 
   return Response.json(
     { entry: res.entry, created: res.created, xpAwarded: res.xpAwarded },

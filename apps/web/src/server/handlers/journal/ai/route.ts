@@ -1,7 +1,13 @@
 import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
-import { getJournalEntry, listJournalEntriesSince, setJournalAiInsight } from '@learning-hub/db'
-import { dayKey } from '@learning-hub/core'
+import {
+  getJournalAiConsent,
+  getJournalEntry,
+  listJournalEntriesSince,
+  setJournalAiConsent,
+  setJournalAiInsight,
+} from '@learning-hub/db'
+import { dayKey, journalAiMayLeaveDevice, journalAiPayload } from '@learning-hub/core'
 import { getAISettingsFromDb, getActiveAIClientFromDb, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/api'
 
@@ -14,12 +20,29 @@ export async function GET(req: Request) {
   const tz = tzOffsetFromQuery(req)
   const date = url.searchParams.get('date') ?? dayKey(new Date(), tz)
   const entry = getJournalEntry(date)
-  return Response.json({ date, aiInsight: entry?.aiInsight ?? null, configuredHint: null })
+  return Response.json({
+    date,
+    aiInsight: entry?.aiInsight ?? null,
+    configuredHint: null,
+    // JRA-502: the switch that decides whether any journal text may leave the device.
+    consent: getJournalAiConsent(),
+  })
 }
 
 const postInsightSchema = z.object({
   date: calendarDay.optional(),
   tzOffset: tzOffsetSchema,
+})
+
+const consentSchema = z.object({ journalText: z.boolean() }).strict()
+
+/**
+ * PUT /api/journal/ai { journalText } — the explicit opt-in (JRA-502). Default off; a
+ * learner turns it on per install, and it is stored without any journal text.
+ */
+export const PUT = withRoute(async (req: Request) => {
+  const body = await readJson(req, consentSchema)
+  return Response.json({ ok: true, consent: setJournalAiConsent({ journalText: body.journalText }) })
 })
 
 /**
@@ -90,19 +113,40 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({ ok: true, mode: 'manual', insight, date })
   }
 
-  const summary = week
-    .map(
-      (e) =>
-        `- ${e.date}: mood=${e.mood ?? 'n/a'}/5, small wins: ${e.smallWins ?? '—'}, gratitude: ${e.gratitude ?? '—'}, worries: ${e.worryDump ?? '—'}`,
-    )
-    .join('\n')
+  // JRA-502: nothing of a journal entry leaves the device without the learner's
+  // explicit opt-in. Off means no call at all — not a summary, not a snippet.
+  const consent = getJournalAiConsent()
+  if (!journalAiMayLeaveDevice(consent, settings.provider)) {
+    return Response.json({
+      ok: false,
+      mode: 'consent_required',
+      error:
+        'Journal text stays on this device until you allow it to be sent for an AI reflection.',
+      consent,
+      date,
+    })
+  }
+
+  // Only the entry the learner chose to analyse, and only its words: no mood, no
+  // dates, no tags, no identifiers, and never another day's entry.
+  const chosen = getJournalEntry(date)
+  const payload = journalAiPayload(chosen ?? {})
+  if (!payload) {
+    return Response.json({
+      ok: false,
+      mode: 'nothing_to_analyse',
+      error: 'Nothing written for that day to reflect on yet.',
+      consent,
+      date,
+    })
+  }
 
   let insight: string
   try {
     insight = await client.generateText({
       system:
-        "You are a warm, evidence-based learning coach. Reflect the learner's week back to them in 3-5 sentences: name one concrete small win, one pattern, and suggest ONE tiny next action. No platitudes, no diagnoses, no emoji. Base every claim only on what the entries say.",
-      prompt: `Journal entries from the last 7 days (today is ${date}):\n${summary}`,
+        "You are a warm, evidence-based learning coach. Reflect the learner's entry back to them in 3-5 sentences: name one concrete small win, one pattern, and suggest ONE tiny next action. No platitudes, no diagnoses, no emoji. Base every claim only on what this entry says.",
+      prompt: payload,
     })
   } catch (e) {
     // provider errors leak base URLs / model ids / upstream statuses — keep them server-side

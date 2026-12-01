@@ -5308,4 +5308,18 @@ export const journalReflections = table(
   (t) => [uniqueIndex('journal_reflections_week_prompt_idx').on(t.weekStart, t.promptIndex)],
 )
 export type JournalReflectionRow = typeof journalReflections.$inferSelect
+
+/**
+ * Journal AI consent (spec 33, JRA-502; migration 260). One row per install, and its
+ * absence means off: nothing of a journal entry goes to a provider until the learner
+ * opts in here. The row holds only that switch, never any journal text.
+ */
+export const journalAiConsent = table('journal_ai_consent', {
+  id: text('id').primaryKey().default('default'),
+  journalText: integer('journal_text', { mode: 'boolean' }).notNull().default(false),
+  updatedAt: text('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+})
+export type JournalAiConsentRow = typeof journalAiConsent.$inferSelect
 // ==== end lane B3 / spec 33 additions ==========================================
