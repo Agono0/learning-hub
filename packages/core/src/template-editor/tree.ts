@@ -19,8 +19,7 @@ export type DropPosition = 'before' | 'after' | 'inside'
 export type DropProblem = 'self' | 'missing' | 'root' | 'cycle' | 'leaf' | 'noop'
 
 export type DropCheck =
-  | { ok: true; parentId: string; index: number }
-  | { ok: false; reason: DropProblem }
+  { ok: true; parentId: string; index: number } | { ok: false; reason: DropProblem }
 
 function descendantIds(doc: TemplateDocument, id: string): string[] {
   const out: string[] = []
