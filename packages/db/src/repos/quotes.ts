@@ -6,6 +6,7 @@ import { desc, eq, inArray } from 'drizzle-orm'
 import {
   dailyQuote,
   dayKey,
+  normaliseQuoteSource,
   normaliseQuoteTags,
   quoteDuplicateKey,
   type QuoteLike,
@@ -26,6 +27,10 @@ export interface CreateQuoteInput {
   isUserAdded?: boolean
   favorite?: boolean
   language?: string
+  /** Where it came from (QTS-603): trimmed, capped at QUOTE_SOURCE_MAX, null when empty. */
+  source?: string | null
+  /** daily | weekly | manual (QTS-603); the column defaults to 'daily'. */
+  rotation?: string
   hidden?: boolean
   createdAt?: string
 }
@@ -38,6 +43,8 @@ export interface PatchQuoteInput {
   tags?: string[]
   hidden?: boolean
   language?: string
+  source?: string | null
+  rotation?: string
 }
 
 /**
@@ -174,6 +181,9 @@ export function createQuote(input: CreateQuoteInput, opts: { db?: LearningHubDB 
       tags: normaliseQuoteTags(input.tags),
       isUserAdded: input.isUserAdded ?? true,
       favorite: input.favorite ?? false,
+      ...(input.language !== undefined ? { language: input.language } : {}),
+      ...(input.source !== undefined ? { source: normaliseQuoteSource(input.source) } : {}),
+      ...(input.rotation !== undefined ? { rotation: input.rotation } : {}),
       language: input.language?.trim().toLowerCase() || 'en',
       hidden: input.hidden ?? false,
       createdAt: input.createdAt ?? new Date().toISOString(),
@@ -196,6 +206,9 @@ export function updateQuote(
   const values: Partial<typeof quotes.$inferInsert> = {}
 
   if (patch.favorite !== undefined) values.favorite = patch.favorite
+  if (patch.language !== undefined) values.language = patch.language
+  if (patch.source !== undefined) values.source = normaliseQuoteSource(patch.source)
+  if (patch.rotation !== undefined) values.rotation = patch.rotation
   if (patch.text !== undefined) values.text = patch.text.trim()
   if (patch.author !== undefined) values.author = patch.author.trim()
   if (patch.context !== undefined) values.context = patch.context?.trim() || null
