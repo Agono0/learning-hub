@@ -15,11 +15,16 @@ export function DatabaseCellEditor({
   property,
   commit,
   t,
+  active = false,
+  onDone,
 }: {
   row: DatabaseRow
   property: DatabaseProperty
   commit: (value: CellValue) => Promise<void>
   t: Translator['t']
+  /** Text, number and date cells edit only while the cell is active; other controls stay inline. */
+  active?: boolean
+  onDone?: () => void
 }) {
   const value = cellValue(row, property)
   const [draft, setDraft] = useState(
@@ -103,6 +108,7 @@ export function DatabaseCellEditor({
         {error && <p role="alert">{error}</p>}
       </div>
     )
+  if (!active) return null
   return (
     <form
       onSubmit={(e) => {
@@ -121,6 +127,7 @@ export function DatabaseCellEditor({
           if (property.type === 'number' && parsed !== null && !Number.isFinite(parsed))
             throw new Error(t('database.cell.numberInvalid'))
           void save(parsed)
+          onDone?.()
         } catch {
           setError(
             property.type === 'date'
@@ -137,23 +144,47 @@ export function DatabaseCellEditor({
         dir="auto"
         value={draft}
         disabled={busy}
+        autoFocus
         onChange={(e) => setDraft(e.target.value)}
-        placeholder={property.type === 'date' ? '{"start":"2026-01-01","hasTime":false}' : ''}
-      />
-      <button
-        className="min-h-11 px-2 text-xs underline disabled:opacity-50"
-        disabled={
-          busy ||
-          draft ===
+        onBlur={() => {
+          // Leaving the cell keeps what was typed; Enter is not the only way out.
+          const unchanged =
+            draft ===
             (typeof value === 'object' && value !== null
               ? JSON.stringify(value)
               : value === null
                 ? ''
                 : String(value))
-        }
-      >
-        Save cell
-      </button>
+          if (!unchanged && !busy) {
+            try {
+              const parsed: CellValue =
+                property.type === 'number'
+                  ? draft.trim() === ''
+                    ? null
+                    : Number(draft)
+                  : property.type === 'date'
+                    ? draft.trim() === ''
+                      ? null
+                      : JSON.parse(draft)
+                    : draft
+              void save(parsed)
+            } catch {
+              setError(
+                property.type === 'date'
+                  ? t('database.cell.dateInvalid')
+                  : t('database.cell.valueInvalid'),
+              )
+            }
+          }
+          onDone?.()
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            e.preventDefault()
+            onDone?.()
+          }
+        }}
+      />
       {error && (
         <p role="alert" className="text-xs text-rose-700 dark:text-rose-300">
           {error}

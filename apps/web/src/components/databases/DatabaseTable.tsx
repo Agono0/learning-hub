@@ -11,6 +11,7 @@ import {
   groupId,
   groupCellValue,
   isBoardDropTarget,
+  type DatabaseProperty,
   type DatabaseRow,
   type DatabaseState,
   type QueryResult,
@@ -24,6 +25,17 @@ import { DatabaseCellEditor } from './DatabaseCellEditor'
 import { useGridEdit } from './useGridEdit'
 import { nextGridCell } from './grid-navigation'
 import type { GridAnchor } from '@/lib/database-grid-ui'
+
+/** A checkbox or a select is its own control; text, number and date cells open an editor on use. */
+function inlineControl(property: DatabaseProperty): boolean {
+  return (
+    property.type === 'checkbox' ||
+    property.type === 'select' ||
+    property.type === 'multi_select' ||
+    property.type === 'created_time' ||
+    property.type === 'edited_time'
+  )
+}
 
 export function DatabaseTable({
   database,
@@ -64,6 +76,8 @@ export function DatabaseTable({
   const view = database.views.find((v) => v.id === viewId)!
   // DBS-228: the focused cell is where a range paste starts and a fill copies from.
   const [anchor, setAnchor] = useState<GridAnchor | null>(null)
+  // The cell whose editor is open; every other text cell shows its value as text.
+  const [editing, setEditing] = useState<GridAnchor | null>(null)
   const [dragTarget, setDragTarget] = useState<GridAnchor | null>(null)
   const locale = useStoredSetting<string>('language.locale'),
     fmt = useAppFormatters(),
@@ -272,18 +286,37 @@ export function DatabaseTable({
                   </a>
                 </div>
               )}
-              {settings.wrapCells && p.type !== 'title' && (
-                <p className="mb-2 whitespace-pre-wrap break-words" dir="auto">
-                  {cellText(row, p, locale, fmt.numerals, cellDate)}
-                </p>
-              )}
-              <DatabaseCellEditor
-                key={`${row.updatedAt}:${p.id}`}
-                row={row}
-                property={p}
-                t={t}
-                commit={(v) => edit(row.id, p.id, v)}
-              />
+              {p.type !== 'title' &&
+                (inlineControl(p) ? (
+                  <DatabaseCellEditor
+                    key={`${row.updatedAt}:${p.id}`}
+                    row={row}
+                    property={p}
+                    t={t}
+                    commit={(v) => edit(row.id, p.id, v)}
+                  />
+                ) : editing?.rowId === row.id && editing.propertyId === p.id ? (
+                  <DatabaseCellEditor
+                    key={`${row.updatedAt}:${p.id}`}
+                    row={row}
+                    property={p}
+                    t={t}
+                    active
+                    onDone={() => setEditing(null)}
+                    commit={(v) => edit(row.id, p.id, v)}
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    className={`block min-h-6 w-full text-start ${
+                      settings.wrapCells ? 'whitespace-pre-wrap break-words' : 'truncate'
+                    }`}
+                    dir="auto"
+                    onClick={() => setEditing({ rowId: row.id, propertyId: p.id })}
+                  >
+                    {cellText(row, p, locale, fmt.numerals, cellDate)}
+                  </button>
+                ))}
             </div>
             {grid.enabled &&
               anchor?.rowId === row.id &&
@@ -453,11 +486,19 @@ export function DatabaseTable({
                         className="border-b border-neutral-200 px-2 text-start dark:border-neutral-700"
                       >
                         {selectGroup && selectionLabel && item.count > 0 && (
+                          // The group's own select-all sits in the header row with the disclosure
+                          // button, and reads as partly selected while only some rows are.
                           <input
                             type="checkbox"
                             className="me-2 h-5 w-5 align-middle"
                             aria-label={`${selectionLabel}: ${item.label}`}
                             checked={groupRowIds(item.key).every((id) => selected.includes(id))}
+                            ref={(node) => {
+                              if (!node) return
+                              const ids = groupRowIds(item.key)
+                              const picked = ids.filter((id) => selected.includes(id)).length
+                              node.indeterminate = picked > 0 && picked < ids.length
+                            }}
                             onChange={(e) => selectGroup(groupRowIds(item.key), e.target.checked)}
                           />
                         )}
