@@ -17,6 +17,10 @@ export const PRESET_DISCLAIMER_KEY = 'exam.profile.presetDisclaimer'
 const sourceNote =
   'Editable starting point, not an official exam format. Check the exam board’s current published rules before relying on these numbers.'
 
+/** The same sentence in Arabic; the preset picker shows this one in an Arabic UI. */
+const sourceNoteAr =
+  'نقطة بداية قابلة للتعديل، وليست صيغة امتحان رسمية. تحقّق من قواعد مجلس الامتحان المنشورة حاليًا قبل الاعتماد على هذه الأرقام.'
+
 const passBands = [
   { nameEn: 'Below', nameAr: 'أقل من المستوى', from: 0, to: 0.5 },
   { nameEn: 'Pass', nameAr: 'ناجح', from: 0.5, to: 0.75 },
@@ -31,6 +35,7 @@ export const EXAM_PROFILE_PRESETS: readonly ExamProfilePreset[] = [
     regionTag: 'any',
     language: 'ar',
     sourceNote,
+    sourceNoteAr,
     config: {
       timing: { totalMinutes: 30, allowPause: false, randomSectionOrder: false },
       scoring: {
@@ -61,6 +66,7 @@ export const EXAM_PROFILE_PRESETS: readonly ExamProfilePreset[] = [
     regionTag: 'any',
     language: 'ar',
     sourceNote,
+    sourceNoteAr,
     config: {
       timing: { totalMinutes: 45, allowPause: false, randomSectionOrder: false },
       scoring: {
@@ -100,6 +106,7 @@ export const EXAM_PROFILE_PRESETS: readonly ExamProfilePreset[] = [
     regionTag: 'any',
     language: 'ar',
     sourceNote,
+    sourceNoteAr,
     config: {
       timing: { totalMinutes: 45, allowPause: false, randomSectionOrder: false },
       scoring: {
@@ -142,6 +149,7 @@ export const EXAM_PROFILE_PRESETS: readonly ExamProfilePreset[] = [
     regionTag: 'any',
     language: 'ar',
     sourceNote,
+    sourceNoteAr,
     config: {
       timing: { totalMinutes: 20, allowPause: true, randomSectionOrder: false },
       scoring: {
@@ -172,6 +180,7 @@ export const EXAM_PROFILE_PRESETS: readonly ExamProfilePreset[] = [
     regionTag: 'any',
     language: 'ar',
     sourceNote,
+    sourceNoteAr,
     config: {
       timing: { totalMinutes: 10, allowPause: true, randomSectionOrder: true },
       scoring: {

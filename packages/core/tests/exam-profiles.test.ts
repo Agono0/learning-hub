@@ -375,6 +375,16 @@ describe('bundled presets (ARE-001)', () => {
     }
   })
 
+  it('carries a non-empty Arabic source note on every preset', () => {
+    for (const preset of EXAM_PROFILE_PRESETS) {
+      expect(preset.sourceNoteAr.trim().length, preset.id).toBeGreaterThan(0)
+      // The Arabic note is Arabic, not the English sentence copied across: an
+      // Arabic UI must not render English because a field was filled to compile.
+      expect(preset.sourceNoteAr, preset.id).not.toBe(preset.sourceNote)
+      expect(preset.sourceNoteAr, preset.id).toMatch(/[\u0600-\u06FF]/)
+    }
+  })
+
   it('keeps preset ids unique and findable', () => {
     const ids = EXAM_PROFILE_PRESETS.map((p) => p.id)
     expect(new Set(ids).size).toBe(ids.length)
