@@ -1,6 +1,6 @@
 # 12.31 Recovering from a damaged local database
 
-Repo facts checked at commit 37105ab against `packages/db/src/migrations/runner.ts` (idempotent steps, `schema_migrations`, one transaction, `MigrationReport`), `packages/db/src/sync.ts` (`mergeBackup`), HIS-070 (local recovery snapshots), HIS-071 (snapshot scope is stated), HIS-130 (migration guarantees), HIS-131 (a migration that fails). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 37105ab against `packages/db/src/migrations/runner.ts` (idempotent steps, `schema_migrations`, one transaction, `MigrationReport`), `packages/db/src/sync.ts` (`mergeBackup`, the import path a backup travels back through), the backup subsystem (`backup.ts` `backupAll` and `assertBackupChecksum`, `backup-checksum.ts` `computeBackupChecksum` and `verifyBackupChecksum`, `backup-rotation.ts` `planBackupRotation`), HIS-070 (local recovery snapshots), HIS-071 (snapshot scope is stated), HIS-130 (migration guarantees), HIS-131 (a migration that fails). No `integrity_check` or `quick_check` appears anywhere in `packages` or `apps`. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A local database can be damaged by a full disk, a killed process or a power loss. The app then either opens with an error or, worse, opens with missing rows. Nothing states how damage is detected, what can be rebuilt from the server and what is genuinely lost. These entries state that path.
 
@@ -54,7 +54,7 @@ A local database can be damaged by a full disk, a killed process or a power loss
   - [ ] Nothing local is uploaded after a rebuild.
 - **Test plan:** unit tests per kind; a no-upload test; a manifest test.
 - **Sources:** none external.
-- **Baseline:** [ ] No classification exists; a damaged database is replaced or the app fails.
+- **Baseline:** [ ] No classification exists, and no integrity check exists to classify: `integrity_check` and `quick_check` appear nowhere in `packages` or `apps`, so damage is met at the point of failure rather than detected.
 - **Arabic and RTL:** Group labels are Arabic-ready with Western digits for counts.
 
 ### HIS-372 The recovery path
@@ -81,7 +81,7 @@ A local database can be damaged by a full disk, a killed process or a power loss
   - [ ] The path is logged.
 - **Test plan:** unit tests per step with seeded failures; a stop test; a file-retention test.
 - **Sources:** none external; the 7-day keep is our proposal.
-- **Baseline:** [ ] A damaged database is either replaced or the app fails; there is no staged path.
+- **Baseline:** [~] The pieces of a staged path exist and nothing stages them: `backupAll` writes a backup, `computeBackupChecksum` and `verifyBackupChecksum` can tell whether a backup is intact, `planBackupRotation` decides which files to keep, and `mergeBackup` is the way one comes back. What is missing is the decision: nothing classifies the damage, so nothing chooses between repairing in place, importing a verified backup and starting fresh.
 - **Arabic and RTL:** Step labels are Arabic-ready.
 
 ### HIS-373 Telling the member what was lost
