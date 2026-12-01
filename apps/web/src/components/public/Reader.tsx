@@ -302,7 +302,7 @@ export function PublicReader({
   const submitReport = useCallback(async () => {
     setReported(null)
     try {
-      await apiSend(`/api/public/pages/${encodeURIComponent(token)}/report`, 'POST', {
+      await apiSend(`/api/public/pages/${token}/report`, 'POST', {
         reason,
         detail: detail.trim() || undefined,
       })
