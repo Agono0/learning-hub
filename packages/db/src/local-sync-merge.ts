@@ -10,17 +10,20 @@
  * (LSYN-008 rule 3: replay happens after merge, outside the SQLite transaction).
  */
 import type { SessionMergeExecutor } from '@learning-hub/core'
-import { mergeBackup } from './sync'
+import { mergeBackup, type MergeConflict } from './sync'
 import type { RawSqliteHandle } from './index'
 
 /**
  * An executor over one database handle. One session applies its change sets through one
  * executor; the handle defaults to the app database exactly like `mergeBackup` itself.
  */
-export function createMergeBackupExecutor(database?: RawSqliteHandle): SessionMergeExecutor {
+export function createMergeBackupExecutor(
+  database?: RawSqliteHandle,
+  options: { onConflict?: (conflict: MergeConflict) => void } = {},
+): SessionMergeExecutor {
   return {
     async merge(changeSet: unknown) {
-      const result = await mergeBackup(changeSet, database)
+      const result = await mergeBackup(changeSet, database, { onConflict: options.onConflict })
       return {
         inserted: result.inserted,
         updated: result.updated,
