@@ -223,3 +223,6 @@ export * as shortcutBindings from './settings/shortcut-bindings'
 export * as reminderSchedule from './reminders/schedule'
 export * as localeNegotiation from './i18n/locale-negotiation'
 export * as messageLint from './i18n/message-lint'
+
+export * as publishCheck from './authoring/publish-check'
+export * as authoringLinkCheck from './authoring/link-check'
