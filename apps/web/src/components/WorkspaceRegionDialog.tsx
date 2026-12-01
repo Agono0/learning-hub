@@ -17,6 +17,7 @@ import {
   REGIONS,
 } from '@learning-hub/core/regions/index'
 import { Button, Callout } from '@/ui'
+import { FocusTrap } from '@/ui/FocusTrap'
 import { apiSend } from '@/lib/transport'
 
 interface Props {
@@ -56,7 +57,7 @@ export function WorkspaceRegionDialog({ locale = 'en', onCreated, onClose }: Pro
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+    <FocusTrap className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
       <div
         role="dialog"
         aria-modal="true"
@@ -134,6 +135,6 @@ export function WorkspaceRegionDialog({ locale = 'en', onCreated, onClose }: Pro
           </Button>
         </div>
       </div>
-    </div>
+    </FocusTrap>
   )
 }
