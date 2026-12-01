@@ -107,4 +107,23 @@ describe('removeSavedSearch', () => {
     expect(savedSearchesRepo.removeSavedSearch('BIO', { db })).toBe(false)
     expect(savedSearchesRepo.listSavedSearches({ db })).toEqual([])
   })
+
+  it('deletes as a tombstone the sync engine can carry, and the name can be saved again', () => {
+    // The merge ruling for this table: synced with updated_at + deleted_at, never SKIP-listed, so
+    // a delete must leave a row behind for the sync engine to propagate.
+    savedSearchesRepo.addSavedSearch({ name: 'Bio', query: 'a' }, { db, now })
+    expect(savedSearchesRepo.removeSavedSearch('bio', { db })).toBe(true)
+    const tombstones = getRawDb()
+      .prepare(
+        "SELECT COUNT(*) AS n FROM saved_searches WHERE name_key = 'bio' AND deleted_at IS NOT NULL",
+      )
+      .get() as { n: number }
+    expect(tombstones.n).toBe(1)
+    // The partial unique index freed the name: a fresh save with it succeeds.
+    const again = savedSearchesRepo.addSavedSearch({ name: 'BIO', query: 'b' }, { db, now })
+    expect(again.ok).toBe(true)
+    expect(savedSearchesRepo.listSavedSearches({ db })).toHaveLength(1)
+    // Renaming targets only the live row, not the tombstone sharing its former key.
+    expect(savedSearchesRepo.updateSavedSearch('bio', { query: 'c' }, { db, now }).ok).toBe(true)
+  })
 })

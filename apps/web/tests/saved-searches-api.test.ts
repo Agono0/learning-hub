@@ -39,12 +39,13 @@ beforeAll(async () => {
     "name_key" TEXT NOT NULL,
     "query" TEXT NOT NULL,
     "created_at" TEXT NOT NULL,
-    "updated_at" TEXT NOT NULL
+    "updated_at" TEXT NOT NULL,
+    "deleted_at" TEXT
   );`)
   dbm
     .getRawDb()
     .exec(
-      `CREATE UNIQUE INDEX IF NOT EXISTS "saved_searches_name_key_uq" ON "saved_searches" ("name_key");`,
+      `CREATE UNIQUE INDEX IF NOT EXISTS "saved_searches_name_key_uq" ON "saved_searches" ("name_key") WHERE "deleted_at" IS NULL;`,
     )
   Collection = await import('@/server/handlers/saved-searches/route')
   Item = await import('@/server/handlers/saved-searches/[name]/route')
@@ -114,6 +115,28 @@ describe('/api/saved-searches', () => {
       req('/api/saved-searches', 'POST', { name: 'a'.repeat(201), query: 'x' }),
     )
     expect(longName.status).toBe(400)
+  })
+
+  it('deletes as a tombstone and the name can be saved again', async () => {
+    // The ruling for the synced table: a delete leaves a tombstone row (deleted_at set) so sync
+    // carries it, and the partial unique index frees the name for a fresh save.
+    await Collection.POST(
+      req('/api/saved-searches', 'POST', { name: 'Temporary', query: 'tag:tmp' }),
+    )
+    const gone = await Item.DELETE(req('/api/saved-searches/Temporary', 'DELETE'), ctx('Temporary'))
+    expect(gone.status).toBe(200)
+    const dbm = await import('@learning-hub/db')
+    const tombstones = dbm
+      .getRawDb()
+      .prepare(
+        "SELECT COUNT(*) AS n FROM saved_searches WHERE name_key = 'temporary' AND deleted_at IS NOT NULL",
+      )
+      .get() as { n: number }
+    expect(tombstones.n).toBe(1)
+    const again = await Collection.POST(
+      req('/api/saved-searches', 'POST', { name: 'Temporary', query: 'tag:new' }),
+    )
+    expect(again.status).toBe(201)
   })
 
   it('deletes by name and stays idempotent', async () => {
