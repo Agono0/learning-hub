@@ -24,7 +24,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Set
   - [ ] Reset lists its changes.
 - **Test plan:** e2e change each setting and capture, manual, visual check.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no capture settings exist.
+- **Baseline:** `[~]` no settings home page; the row model (value, consequence, permission state), next-capture timing, scoped reset and reachability data are in `packages/core/src/capture/settings-home.ts` with tests in `packages/core/tests/capture-settings.test.ts`; the web page and the popup link are `[ ]`.
 - **Arabic and RTL:** rows mirror and each consequence line is translated.
 
 ### CST-002 Destination management and ordering
@@ -49,7 +49,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Set
   - [ ] Order is per device and pins are per account.
 - **Test plan:** unit on ordering, e2e picker check, manual.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no destination management exists.
+- **Baseline:** `[~]` no destination management; ordering (pins first, device order), search over forgotten entries, label-only rename and the ask-before-forgetting remove plan are in `packages/core/src/capture/destination-settings.ts` with tests in `packages/core/tests/capture-settings.test.ts`; the picker UI is `[ ]`.
 - **Arabic and RTL:** the label follows the interface language and the list mirrors.
 
 ### CST-003 Tag management for capture
@@ -74,7 +74,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Set
   - [ ] A large tag needs a typed confirmation.
 - **Test plan:** handler tests, e2e merge, manual.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no tag management exists.
+- **Baseline:** `[~]` no tag management; rename with item count, merge into a target tag, delete that untags without deleting, the typed confirmation over 100 items and the once-a-minute count refresh are in `packages/core/src/capture/tag-settings.ts` with tests in `packages/core/tests/capture-settings.test.ts`; the tag UI is `[ ]`.
 - **Arabic and RTL:** Arabic tags sort by the locale collation and the table mirrors.
 
 ### CST-004 Default mode and preview per surface
@@ -99,7 +99,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Set
   - [ ] Existing items are unchanged.
 - **Test plan:** unit on the rule, e2e per surface, manual.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no per surface defaults exist.
+- **Baseline:** `[~]` no per surface defaults; per-surface defaults, preview off limited to lossy modes, the failure fallback notice and unavailable defaults that need a permission are in `packages/core/src/capture/surface-defaults.ts` with tests in `packages/core/tests/capture-settings.test.ts`; the settings UI is `[ ]`.
 - **Arabic and RTL:** the mode names are translated and the rows mirror.
 
 ### CST-005 Capture address management
@@ -124,7 +124,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Set
   - [ ] Domain rules show their item count.
 - **Test plan:** handler tests, e2e rotation, manual.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no address settings exist.
+- **Baseline:** `[~]` no address settings; masked copy with a two second confirmation, the 24 hour rotation warning, held mail rows with release and delete, and address or domain rules with item counts are in `packages/core/src/capture/address-settings.ts` with tests in `packages/core/tests/capture-settings.test.ts`; the settings UI is `[ ]`.
 - **Arabic and RTL:** the address stays LTR inside a mirrored section.
 
 ### CST-006 OCR language and scan defaults
@@ -149,7 +149,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Set
   - [ ] A missing pack shows an install action.
 - **Test plan:** unit on ordering, manual with a mixed page.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no scan defaults exist.
+- **Baseline:** `[~]` no scan defaults; language order with mixed detection last, handwriting off with the image kept and forced for handwriting, the missing pack install action and new-scans-only timing are in `packages/core/src/capture/scan-defaults.ts` with tests in `packages/core/tests/capture-settings.test.ts`; the settings UI is `[ ]`.
 - **Arabic and RTL:** Arabic is offered as a first language and the chips mirror.
 
 ### CST-007 Queue and failure console
@@ -174,7 +174,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Set
   - [ ] No content appears in the console.
 - **Test plan:** e2e with injected failures, manual, review of the wording.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no queue console exists.
+- **Baseline:** `[~]` no queue console; plain words per error code, rows without content, a bulk retry capped at 50, discard that states nothing was saved and parked reasons are in `packages/core/src/capture/queue-console.ts` with tests in `packages/core/tests/capture-settings.test.ts`; the console UI is `[ ]`.
 - **Arabic and RTL:** error codes stay Latin and the plain words reason is translated.
 
 ### CST-008 Capture notifications and quiet rules
@@ -199,7 +199,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Set
   - [ ] Quiet hours queue a summary.
 - **Test plan:** unit on the scheduler, manual with a forced failure.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no capture notifications exist.
+- **Baseline:** `[~]` no capture notifications; success never notifies, a failure notifies once per item, the held digest is at most daily, quiet hours queue a summary and notifications off keeps the console and held list are in `packages/core/src/capture/capture-notifications.ts` with tests in `packages/core/tests/capture-settings.test.ts`; the OS notification wiring is `[ ]`.
 - **Arabic and RTL:** notification text is localized at schedule time.
 
 ### CST-009 Extension settings and site access
@@ -224,7 +224,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Set
   - [ ] The shortcut detects conflicts.
 - **Test plan:** extension test, manual install, review of the copy.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no options page exists.
+- **Baseline:** `[~]` no options page; the three access modes, per site clip counts, the all-sites confirmation, shortcut conflict detection and the version state are in `packages/core/src/capture/extension-settings.ts` with tests in `packages/core/tests/capture-settings.test.ts`; the options page itself is `[ ]` and no manifest or permission changed.
 - **Arabic and RTL:** the options page is translated and site names stay LTR.
 
 ### CST-010 Capture settings import and export
