@@ -1305,6 +1305,10 @@ import * as nearbyPairingRoute from '../server/handlers/nearby/pairing/route'
 import * as nearbyPeersRoute from '../server/handlers/nearby/peers/route'
 add('nearby/pairing', nearbyPairingRoute)
 add('nearby/peers', nearbyPeersRoute)
+import * as examPacks from '../server/handlers/exam-packs/route'
+import * as examPack from '../server/handlers/exam-packs/[id]/route'
+add('exam-packs', examPacks)
+add('exam-packs/[id]', examPack)
 
 // L7c: public sites (spec 14.4 SIT-001 to SIT-008, migration 397).
 import * as sitesRoute from '../server/handlers/sites/route'
