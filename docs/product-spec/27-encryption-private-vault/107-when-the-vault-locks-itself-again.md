@@ -85,7 +85,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [ ] The other apps limit is stated.
 - **Test plan:** a command test, a draft test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a manual lock is modelled (`private-vault/relock.ts:37-38` the `'manual'` reason, `:66` `IMMEDIATE_LOCK_EVENTS`) and nothing fires it.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1055 A long task keeps the vault open
@@ -113,7 +113,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [ ] The resume limit is stated.
 - **Test plan:** a step test, a pause test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a task ceiling exists (`relock.ts:12` `TASK_STEP_LIMIT_MS`, expiry at `:79`, reason `'task_limit'`) and no task state feeds `relockReason` (`:51`).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1056 Locking on a signal from the device
@@ -141,7 +141,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [ ] The platform limit is stated.
 - **Test plan:** a sleep test, a switch test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` `'device_sleep'` and `'user_switch'` are immediate lock events (`relock.ts:66`) and nothing emits them.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1057 Showing the time left
@@ -169,7 +169,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [ ] The hint limit is stated.
 - **Test plan:** a mark test, a reader test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a remaining wait is computed for a wrong try (`unlock-attempts.ts:64`) and no countdown is computed for the idle timer, which `relockReason` decides from clocks alone (`relock.ts:51`).
 - **Arabic and RTL:** The mark label is Arabic.
 
 ### ENC-1058 A workspace that sets the shortest idle time
@@ -197,7 +197,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [ ] The state limit is stated.
 - **Test plan:** a cap test, a start test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; `normalizeRelock` (`relock.ts:26`) takes a device setting and no workspace value reaches it.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1059 What this cannot promise
@@ -227,5 +227,5 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` no limits copy for the relock behaviour.
 - **Arabic and RTL:** The limits text is Arabic.

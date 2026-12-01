@@ -87,7 +87,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - [ ] The accident limit is stated.
 - **Test plan:** a wipe test, a warning test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the wipe decision exists: `recordWrong` returns `wipe` once the count reaches `WIPE_THRESHOLD` (`private-vault/unlock-attempts.ts:18,107`) behind a `wipeEnabled` option, and nothing in `apps/web` sets that option or performs the wipe.
 - **Arabic and RTL:** The warning is Arabic.
 
 ### ENC-1047 Biometric tries are counted apart
@@ -115,7 +115,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - [ ] The platform limit is stated.
 - **Test plan:** a count test, a set test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` biometrics have their own ceiling (`unlock-attempts.ts:19` `BIOMETRIC_MAX_TRIES`) which turns the biometric path off at the limit (`:137`), and the attempt state holds one failure count (`:21`), so a biometric try is not counted apart.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1048 An unlock from a remote request
@@ -143,7 +143,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - [ ] The false screen limit is stated.
 - **Test plan:** an endpoint test, a refusal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; the gate is local and in process (`gateAttempt`, `unlock-attempts.ts:79`) and no request path reaches it.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1049 Telling the person about failed tries
@@ -171,7 +171,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - [ ] The who limit is stated.
 - **Test plan:** a notice test, a clear test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the wait a person would be told is already computed (`waitAfterWrong` at `:47`, `remainingWaitMs` at `:64`) and there is no notice, copy key or event for a failed try.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1050 A program that guesses on the device
@@ -199,7 +199,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - [ ] The root limit is stated.
 - **Test plan:** a gate test, a timing test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the gate is in-process state (`initialAttemptState` at `:34`, `gateAttempt` at `:79`), so a program that calls the crypto directly is not gated, and nothing states that.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1051 What this cannot promise
@@ -229,5 +229,5 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` no limits copy for failed tries.
 - **Arabic and RTL:** The limits text is Arabic.
