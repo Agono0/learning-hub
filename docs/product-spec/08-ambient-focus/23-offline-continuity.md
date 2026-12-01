@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Queue cap never drops session records.
 - **Test plan:** manual script (a full session in airplane mode), handler (flush order, duplicates), unit (queue cap).
 - **Sources:** our design.
-- **Baseline:** `[~]` offline behavior is described in AMB-600; the session path is not confirmed to work offline.
+- **Baseline:** `[x]` `packages/core/src/focus/offline/session-offline.ts` holds the five session steps that work from local state, the idempotency-keyed queue with its 200 item cap that never drops a session record, the queued state instead of an error, the chip kept out of shared space mode, local sound and a single sync for a session that spanned the reconnect; the queue storage is not built.
 - **Arabic and RTL:** The chip is translated and mirrors; nothing else on the path needs text.
 
 ### AMB-2301 Reconnect behavior
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Conflict rule as stated.
 - **Test plan:** handler (flush with a conflict and a failure), manual script (reconnect during a session).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no reconnect handling.
+- **Baseline:** `[x]` `packages/core/src/focus/offline/reconnect.ts` holds reconnect detected by a successful request, oldest first flushing with a 200 ms gap, silence during a session and one line after it, the item kept on failure and flagged at the third, the plan conflict that adds the minutes and keeps the remote edit, and the rule that synced records are never rewritten; the flush loop is not built.
 - **Arabic and RTL:** The summary line is translated; counts use locale digits.
 
 ### AMB-2302 Offline scenes and plan data
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] 24 MB cap.
 - **Test plan:** unit (cache budget), manual script (open offline after a day).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no offline plan or scene cache.
+- **Baseline:** `[x]` `packages/core/src/focus/offline/cache.ts` holds the two cached plan days with their fetch time, the twelve hour staleness that keeps the age note and drops suggestions, the gradient fallback said once, the 24 MB budget, the queued scene edit and the rule that no other plan write happens offline; the cache itself is not built.
 - **Arabic and RTL:** Age notes are translated; the fallback gradient uses the theme's tokens.
 
 ### AMB-2303 Offline rooms
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Rejoin keeps elapsed time.
 - **Test plan:** manual script (drop the connection during a room), handler (rejoin a room that ended).
 - **Sources:** our design.
-- **Baseline:** `[~]` `apps/worker/src/study-room.ts` has room state; offline behavior is not defined.
+- **Baseline:** `[x]` `packages/core/src/focus/offline/room-offline.ts` holds the ten second heartbeat timeout with a plain message, the own session that keeps running, the fallback to the last own soundscape at its gain, the single rejoin question defaulting to rejoin, elapsed time kept through a rejoin, the room ended offline note and the cleared participant list; the room client is not wired.
 - **Arabic and RTL:** Messages are translated; the participant list mirrors.
 
 ### AMB-2304 What offline mode cannot do
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Queued never presented as done.
 - **Test plan:** UI (each disabled action offline), manual script (reconnect and check enabling).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no stated offline limits.
+- **Baseline:** `[x]` `packages/core/src/focus/offline/limits.ts` holds the four actions that need the network, each disabled with one line and never hidden, no attempt while offline, one statement per screen, automatic re-enable on reconnect, queued kept distinct from done and the help text that lists what is unavailable; the controls are not built.
 - **Arabic and RTL:** Reasons and help text are translated; the help entry mirrors.
 
 ### AMB-2305 Time and clock problems offline
@@ -161,7 +161,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Nothing discarded.
 - **Test plan:** unit (clock jump handling), manual script (change the device clock offline).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no clock problem handling.
+- **Baseline:** `[x]` `packages/core/src/focus/offline/clock-problem.ts` holds the monotonic elapsed time, the estimate kept through a backwards jump, the five minute skew that flags a session approximate without correcting it, no rewrite of recorded times, no discarded session, the approximate count and the recorded zone change; the reconnect check is not wired.
 - **Arabic and RTL:** Flags are translated; times use locale formats.
 
 ### AMB-2306 Offline banner and status honesty
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Hidden in shared mode.
 - **Test plan:** UI (each status), copy review, manual script (go offline mid session).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no status line.
+- **Baseline:** `[x]` `packages/core/src/focus/offline/status-line.ts` holds the four states with their plain wording, the pending count, one line per screen hidden in shared space mode, no toast, sound or modal on a drop, the five second reconnect line and the rule that status never leaves the device; the status component is not built.
 - **Arabic and RTL:** Wording is translated with the same plainness; the line mirrors.
