@@ -44,8 +44,8 @@ beforeAll(async () => {
   const migration197 = await import('../../../packages/db/src/migrations/197-bookmarks')
   M = { bookmarks, bookmark, groups, group, db, migration197 }
 
-  // Migration 197 is unregistered until the integrator registers it; run it
-  // directly so this suite does not wait on the registry.
+  // Migration 197 is registered; running it again here is idempotent and keeps
+  // this suite independent of how the test database was initialised.
   const runner = await import('../../../packages/db/src/migrations/runner')
   migration197.bookmarksMigration.up(runner.createMigrationContext(M.db.getRawDb()))
 

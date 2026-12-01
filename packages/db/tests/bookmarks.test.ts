@@ -23,8 +23,9 @@ const WS = 'WS0000000000000000000000000A'
 const SCOPE = { workspaceId: WS, userId: 'local' }
 
 describe('migration 197', () => {
-  it('stays unclaimed in the registry until the integrator registers it', () => {
-    expect(MIGRATIONS.some((m) => m.id === 197)).toBe(false)
+  it('is registered in id order right after 196', () => {
+    const ids = MIGRATIONS.map((m) => m.id)
+    expect(ids.indexOf(197)).toBe(ids.indexOf(196) + 1)
   })
 
   it('creates both tables with partial natural-key indexes, idempotently', () => {
