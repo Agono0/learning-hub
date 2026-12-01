@@ -59,7 +59,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The trust limit is stated.
 - **Test plan:** a wrap test, an empty list test, a discard test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: nothing wraps the vault key to another device. `KeyRing` at `packages/core/src/private-vault/key-ring.ts:38` has exactly two slots, passphrase and recovery, so there is no third destination to wrap to.
+- **Baseline:** `[ ]` not built: nothing wraps the vault key to another device. `KeyRing` at `packages/core/src/private-vault/key-ring.ts:37` has exactly two slots, passphrase and recovery, so there is no third destination to wrap to.
 - **Arabic and RTL:** The note is Arabic.
 
 ### ENC-732 Two devices that compare words
