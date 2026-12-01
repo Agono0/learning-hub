@@ -6303,6 +6303,20 @@ export const courseExamSettings = table('course_exam_settings', {
   updatedAt: integer('updated_at').notNull(),
   updatedBy: text('updated_by').notNull(),
 })
+/** The one warning before a learner's record window ends, kept once it has been read (213, LMS-200). */
+export const learnerRecordNotices = table(
+  'learner_record_notices',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    accessEndedAt: integer('access_ended_at').notNull(),
+    warnedAt: integer('warned_at').notNull(),
+  },
+  (t) => [uniqueIndex('learner_record_notices_course_user_idx').on(t.courseId, t.userId)],
+)
 
 /** The feedback for one submission version (LMS-095): picks, per-criterion notes, the total, release. */
 export const feedback = table(
@@ -7416,6 +7430,47 @@ export const journalAiConsent = table('journal_ai_consent', {
 })
 export type JournalAiConsentRow = typeof journalAiConsent.$inferSelect
 // ==== end lane B3 / spec 33 additions ==========================================
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Lane B4 — spec 39 file 08 (APT-801): analogy and apprenticeship progress.
+// Additive block. One row per suite, device-local: the studios used to keep all
+// of this in React state, so a reload lost the trace, the answers, the unlocked
+// principles and the last scores. Migration 265 creates the same table on older
+// databases. Do not extend this block with other lanes' tables.
+// ─────────────────────────────────────────────────────────────────────────────
+export const analogyProgress = table(
+  'analogy_progress',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The suite the learner last worked on (an analogy suite or an apprenticeship path). */
+    suiteId: text('suite_id').notNull(),
+    /** Which studio wrote the row: 'analogy' or 'apprenticeship'. */
+    surface: text('surface').notNull().default('analogy'),
+    /** Renkl-Atkinson stage for the apprenticeship walkthrough, 1 to 6. */
+    stage: integer('stage').notNull().default(1),
+    /** The trace the learner was on, when the suite has traces. */
+    traceId: text('trace_id'),
+    /** Principle ids unlocked so far, in unlock order. */
+    principleIds: text('principle_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    /** Answers keyed by prompt or trace id, as the studio recorded them. */
+    answers: text('answers', { mode: 'json' })
+      .$type<Record<string, string>>()
+      .notNull()
+      .default({}),
+    /** Last analogy-suite score (0 to 100), when that studio wrote the row. */
+    analogyScore: integer('analogy_score'),
+    /** Last apprenticeship composite score (0 to 100), when that studio wrote the row. */
+    apprenticeshipScore: integer('apprenticeship_score'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('analogy_progress_suite_uq').on(t.suiteId)],
+)
+export type AnalogyProgressRow = typeof analogyProgress.$inferSelect
 // ─── Offline exam packs (spec 24/07 ARE-086 to ARE-090) ─────────────────────
 
 /**
