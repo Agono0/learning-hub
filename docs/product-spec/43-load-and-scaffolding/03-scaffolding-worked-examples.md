@@ -50,5 +50,5 @@ Existing coverage: DISC-747 (engine tests), PLAT-1498 (route contract), PLAT-123
   - [ ] Finishing the last step in Stage 4 raises expertise by 0.3 or documents why not.
 - **Test plan:** Unit tests on `WorkedExampleSession`; the second check needs the clamp added first.
 - **Sources:** `packages/core/src/scaffolding/worked-example-engine.ts` (read, lines 340 to 700), `apps/web/src/server/handlers/scaffolding/route.ts` (read).
-- **Baseline:** [x] corrected Dec 2: `worked-example-engine.ts` clamps `hintsRemaining` with `Math.max(0, 2 - hintsUsed)` in both branches and applies the 0.3 expertise boost from Stage 2 up, so hint cap and expertise rule match the comments.
+- **Baseline:** [x] corrected Dec 2: `packages/core/src/scaffolding/worked-example-engine.ts:665` and `:675` clamp `hintsRemaining` with `Math.max(0, 2 - hintsUsed)` in both branches, and `:652` applies the 0.3 expertise boost from Stage 2 up.
 - **Arabic and RTL:** Cloze and free-text matching lowercases with the default locale and does no Arabic normalization (no tashkeel or alef folding), so an Arabic answer must match exactly.
