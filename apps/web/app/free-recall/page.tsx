@@ -8,6 +8,7 @@
 import React, { useState } from 'react'
 import { Brain } from 'lucide-react'
 import { apiSend } from '@/lib/transport'
+import { canStartStudy, MIN_PASSAGE_LENGTH } from '@/lib/free-recall-passage'
 import { EmptyState, PageHeader, Panel } from '@/ui'
 import type { EiFact } from '@learning-hub/core/elaborative-interrogation'
 import type { RecallReport, UnitResult } from '@learning-hub/core/free-recall'
@@ -93,7 +94,7 @@ export default function FreeRecallPage() {
       {phase === 'edit' ? (
         <Panel>
           <label htmlFor="fr-passage" className="text-sm font-medium">
-            Passage to learn (at least 40 characters)
+            Passage to learn (at least {MIN_PASSAGE_LENGTH} characters)
           </label>
           <textarea
             id="fr-passage"
@@ -105,7 +106,7 @@ export default function FreeRecallPage() {
           <button
             type="button"
             className={`${btn} mt-2`}
-            disabled={passage.trim().length < 40}
+            disabled={!canStartStudy(passage)}
             onClick={() => setPhase('study')}
           >
             Start studying
