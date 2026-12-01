@@ -34,6 +34,7 @@ import {
 } from '@learning-hub/core/srl'
 import { Badge, Button, Panel, SelfRegulatedLearningHUD } from '@/ui'
 import { getSharedAudioContext } from '@/lib/audio-graph'
+import { copyToClipboard } from '@/lib/share-links'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
   ArrowRight,
@@ -248,10 +249,15 @@ export function SelfRegulatedLearningStudio() {
     ]
   }, [challenge, goalStatement, metrics.cyclicalMaturityIndex])
 
-  const handleCopyDeck = () => {
+  const handleCopyDeck = async () => {
     hapticLight()
-    navigator.clipboard.writeText(JSON.stringify(exportedCards, null, 2))
-    triggerToast('Copied FSRS Regulatory Flashcards to clipboard!')
+    // The toast follows the real outcome: a denied clipboard no longer reports a copy.
+    const copied = await copyToClipboard(JSON.stringify(exportedCards, null, 2))
+    triggerToast(
+      copied
+        ? 'Copied FSRS Regulatory Flashcards to clipboard!'
+        : 'Could not copy to the clipboard. Allow clipboard access and try again.',
+    )
   }
 
   // Active phase mapping for HUD
@@ -793,7 +799,11 @@ export function SelfRegulatedLearningStudio() {
               </p>
             </div>
 
-            <Button variant="secondary" onClick={handleCopyDeck} className="px-2.5 py-1 text-xs">
+            <Button
+              variant="secondary"
+              onClick={() => void handleCopyDeck()}
+              className="px-2.5 py-1 text-xs"
+            >
               <Copy className="mr-1.5 h-3.5 w-3.5" />
               Copy Deck JSON
             </Button>
