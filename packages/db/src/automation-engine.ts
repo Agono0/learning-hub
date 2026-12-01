@@ -39,7 +39,7 @@ import {
 import { getDb, type LearningHubDB } from './index'
 import { formSubmissions, type AutomationRuleRow } from './schema'
 import { getForm } from './repos/forms'
-import { asc, eq } from 'drizzle-orm'
+import { asc, eq, sql } from 'drizzle-orm'
 import * as repo from './repos/automations'
 import { afterFailedRun } from './repos/automation-health'
 
@@ -396,21 +396,26 @@ export async function retryDueRuns(
 const BACKFILL_SOURCE_CAP = 5000
 
 export function backfillSources(formId: string, db: LearningHubDB = getDb()): BackfillSource[] {
-  return db
-    .select()
-    .from(formSubmissions)
-    .where(eq(formSubmissions.formId, formId))
-    .orderBy(asc(formSubmissions.createdAt), asc(formSubmissions.id))
-    .limit(BACKFILL_SOURCE_CAP)
-    .all()
-    .map((s) => ({
-      id: s.id,
-      createdAt: s.createdAt,
-      data: {
-        payload: s.values,
-        meta: { formId: s.formId, responseId: s.id, submittedAt: s.createdAt },
-      },
-    }))
+  return (
+    db
+      .select()
+      .from(formSubmissions)
+      .where(eq(formSubmissions.formId, formId))
+      // Ties on the millisecond timestamp break by insertion order (rowid), not by id: ids are random,
+      // so ordering on them made "the oldest match" (the enable sample, ARH-002) a coin flip when two
+      // responses landed in the same millisecond. The planner's sort is stable, so it keeps this order.
+      .orderBy(asc(formSubmissions.createdAt), sql`${formSubmissions}.rowid`)
+      .limit(BACKFILL_SOURCE_CAP)
+      .all()
+      .map((s) => ({
+        id: s.id,
+        createdAt: s.createdAt,
+        data: {
+          payload: s.values,
+          meta: { formId: s.formId, responseId: s.id, submittedAt: s.createdAt },
+        },
+      }))
+  )
 }
 
 export interface BackfillSummary {
