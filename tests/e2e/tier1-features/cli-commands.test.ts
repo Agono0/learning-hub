@@ -259,6 +259,20 @@ describe('Tier 1: Terminal CLI Subsystem Execution', () => {
     expect(audioCommute.exitCode).toBe(0)
     expect(audioCommute.stdout).toMatch(/Audio Hands-Free Commute Queue|No due cards ready/)
 
+    // --deck narrows the commute queue; an unknown deck prints the caught-up line.
+    const audioDeck = await runCli(
+      ['audio', 'schedule', '--kind', 'commute', '--deck', '999999'],
+      getActiveDbPath(),
+    )
+    expect(audioDeck.exitCode).toBe(0)
+    expect(audioDeck.stdout).toContain('No due cards ready for audio review')
+
+    const audioBadDeck = await runCli(
+      ['audio', 'schedule', '--kind', 'commute', '--deck', 'zero'],
+      getActiveDbPath(),
+    )
+    expect(audioBadDeck.exitCode).not.toBe(0)
+
     const audioTmr = await runCli(
       ['audio', 'schedule', '--kind', 'tmr', '--action', 'mint'],
       getActiveDbPath(),
