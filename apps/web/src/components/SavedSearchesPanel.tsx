@@ -23,6 +23,8 @@ import {
 } from '@learning-hub/core/capture/saved-search'
 import { useStoredSetting } from '@/lib/settings-store'
 import { deleteSavedSearch, fetchSavedSearches, postSavedSearch } from '@/lib/saved-searches'
+import type { TagChip as TagChipModel } from '@learning-hub/core/search/tag-chips'
+import { TagChip } from '@/components/TagChip'
 import { Button } from '@/ui'
 import { cx } from '@/ui/cx'
 
@@ -49,7 +51,7 @@ export function SavedSearchesPanel({
 }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useMemo(() => createTranslator(locale), [locale])
-  const [saved, setSaved] = useState<SavedSearch[]>([])
+  const [saved, setSaved] = useState<(SavedSearch & { tagChips?: TagChipModel[] })[]>([])
   const [history, setHistory] = useState<string[]>([])
   const [historyOff, setHistoryOff] = useState(false)
   const [ready, setReady] = useState(false)
@@ -64,7 +66,13 @@ export function SavedSearchesPanel({
     void fetchSavedSearches().then((list) => {
       if (cancelled) return
       setSaved(
-        list.map((s) => ({ id: s.name, name: s.name, query: s.query, createdAt: s.createdAt })),
+        list.map((s) => ({
+          id: s.name,
+          name: s.name,
+          query: s.query,
+          createdAt: s.createdAt,
+          tagChips: s.tagChips,
+        })),
       )
       setReady(true)
     })
@@ -168,6 +176,19 @@ export function SavedSearchesPanel({
             >
               {s.name}
             </button>
+            {s.tagChips?.some((c) => c.status === 'dead') ? (
+              <span className="flex items-center gap-1">
+                {s.tagChips
+                  .filter((c) => c.status === 'dead')
+                  .map((c) => (
+                    <TagChip
+                      key={c.value}
+                      chip={c}
+                      deadLabel={t('tags.chip.dead', { tag: c.value })}
+                    />
+                  ))}
+              </span>
+            ) : null}
             <button
               type="button"
               aria-label={t('l6.savedSearch.remove', { name: s.name })}

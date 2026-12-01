@@ -9,6 +9,7 @@ import { z } from 'zod'
 import { getDb, workspacePages, backfillLinkEvents, storedGraphAt } from '@learning-hub/db'
 import { eq } from 'drizzle-orm'
 import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { LOCAL_ACTOR_ID, pageScope } from '../../../pages/_collab'
 
 const querySchema = z
@@ -41,6 +42,7 @@ function pageTitles(workspaceId: string, at: number): Map<string, string> {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const workspaceId = pageScope(req)
   const query = readQuery(req, querySchema)
   const at = parseDate(query.date)

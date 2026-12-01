@@ -12,6 +12,7 @@ import { useRouter } from 'next/navigation'
 import { Command } from 'cmdk'
 import {
   BellRing,
+  Bookmark,
   Box,
   Boxes,
   FileCheck,
@@ -38,6 +39,8 @@ import {
 } from '@learning-hub/core'
 import { NAV } from './nav'
 import { Highlight } from './notes/Highlight'
+import { TagChip } from './TagChip'
+import type { TagChip as TagChipModel } from '@learning-hub/core/search/tag-chips'
 import { commandBus } from '@/lib/command-bus'
 import { loadUsage, runCommand } from '@/lib/command-usage'
 import { buildCommandGroups, parsePaletteQuery } from '@/lib/palette-commands'
@@ -150,6 +153,24 @@ export function CommandPalette() {
     staleTime: 60_000,
   })
   const paletteActions = contributions?.paletteActions
+
+  // Saved filters: the synced saved searches as chips (PGS-041). A dead-tag
+  // warning chip rides on a saved filter whose tag was deleted; choosing it
+  // still runs the rest of the query on /search.
+  const { data: savedData } = useQuery<{
+    searches: Array<{ name: string; query: string; tagChips?: TagChipModel[] }>
+  }>({
+    queryKey: ['saved-searches', 'palette'],
+    queryFn: () => apiGet('/api/saved-searches'),
+    enabled: open,
+    staleTime: 30_000,
+  })
+  const savedFilters = (savedData?.searches ?? []).filter(
+    (s) =>
+      debounced.length === 0 ||
+      s.name.toLowerCase().includes(debounced.toLowerCase()) ||
+      s.query.toLowerCase().includes(debounced.toLowerCase()),
+  )
 
   const { data, isFetching } = useQuery<{ hits: SearchHit[]; mode: 'fts5' | 'like' }>({
     queryKey: ['search', debounced],
@@ -302,6 +323,45 @@ export function CommandPalette() {
                   <span className="ms-2 shrink-0 text-[10px] uppercase text-faint">
                     {KIND_LABEL[hit.kind]}
                   </span>
+                </Command.Item>
+              ))}
+            </Command.Group>
+          )}
+
+          {!parsed.commandsOnly && savedFilters.length > 0 && !debounced.startsWith('>') && (
+            <Command.Group
+              heading={
+                <span className="px-2 text-[10px] uppercase tracking-widest text-faint">
+                  {t('search.saved-filters.title')}
+                </span>
+              }
+            >
+              {savedFilters.slice(0, 8).map((s) => (
+                <Command.Item
+                  key={`saved-${s.name}`}
+                  value={`saved filter ${s.name} ${s.query}`}
+                  onSelect={() => {
+                    setRecents(rememberSearch(s.query))
+                    go(`/search?q=${encodeURIComponent(s.query)}`)
+                  }}
+                  className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
+                >
+                  <Bookmark className="h-4 w-4 shrink-0 text-faint" />
+                  <span className="min-w-0 flex-1 truncate" dir="auto">
+                    {s.name}
+                    <span className="ms-2 text-xs text-tertiary" dir="auto">
+                      {s.query}
+                    </span>
+                  </span>
+                  {(s.tagChips ?? [])
+                    .filter((c) => c.status === 'dead')
+                    .map((c) => (
+                      <TagChip
+                        key={c.value}
+                        chip={c}
+                        deadLabel={t('tags.chip.dead', { tag: c.value })}
+                      />
+                    ))}
                 </Command.Item>
               ))}
             </Command.Group>

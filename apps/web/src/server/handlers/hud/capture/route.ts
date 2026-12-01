@@ -4,6 +4,7 @@
 import { queryId, queryLimit } from '@/lib/query-params'
 import { z } from 'zod'
 import {
+  captureRulesRepo,
   createQuickCapture,
   deleteQuickCapture,
   listQuickCaptures,
@@ -43,6 +44,14 @@ export const POST = withRoute(async (req: Request) => {
     sourceTitle: body.sourceTitle || null,
     tags: body.tags || [],
   })
+
+  // Inbox rules (RLS-001): file the new capture before anyone sees it. A rule failure must not
+  // lose the capture, so a throw here is logged and the capture stays unfilled.
+  try {
+    captureRulesRepo.applyRulesToCapture(capture.id)
+  } catch (e) {
+    console.error('[api] inbox rules failed for a new capture:', e)
+  }
 
   return Response.json({
     ok: true,
