@@ -136,6 +136,7 @@
     "api/curriculum/announcements",
     "api/curriculum/assignments",
     "api/curriculum/course-lifecycle",
+    "api/curriculum/exam-attempts",
     "api/curriculum/courses",
     "api/curriculum/courses/[id]",
     "api/curriculum/courses/[id]/certificate",
