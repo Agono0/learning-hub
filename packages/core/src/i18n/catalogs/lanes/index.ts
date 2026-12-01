@@ -38,6 +38,8 @@ import * as l11b from './l11b-calendar-feed'
 import * as l11br from './l11b-card-replace'
 import * as a16c from './a16-capture-clipper'
 import * as a16c from './a16-capture-quick'
+import * as xcaptureshare from './a16-capture-share'
+import * as xcapturetempl from './a16-capture-templates'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -74,6 +76,8 @@ export const LANE_FILES = {
   'l11b-calendar-feed': l11b,
   'a16-capture-clipper': a16c,
   'a16-capture-quick': a16c,
+  'a16-capture-share': xcaptureshare,
+  'a16-capture-templates': xcapturetempl,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
