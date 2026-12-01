@@ -11,6 +11,7 @@ import {
   updateOnlinePrefs,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'
 import {
   generateIdentityKeyPair,
@@ -28,7 +29,8 @@ const updateIdentitySchema = z.object({
   sharePresence: z.boolean().optional(),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'online.manage' })
   const identity = getOnlineIdentity()
   const prefs = getOnlinePrefs()
   const server = getDefaultOnlineServer()
@@ -49,6 +51,7 @@ export const GET = withRoute(async () => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'online.manage' })
   const body = await readJson(req, updateIdentitySchema)
 
   const updates: Parameters<typeof updateOnlineIdentity>[0] = {}

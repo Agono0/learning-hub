@@ -167,9 +167,7 @@ export function TutorSessionsPanel({ alias, locale = 'en' }: { alias: string; lo
 
   const load = useCallback(async () => {
     try {
-      const res = await apiGet<{ sessions: SessionView[] }>(
-        `/api/social/tutor-sessions?alias=${encodeURIComponent(alias)}`,
-      )
+      const res = await apiGet<{ sessions: SessionView[] }>(`/api/social/tutor-sessions`)
       setRows(res.sessions)
       setState('ok')
     } catch {
@@ -185,7 +183,7 @@ export function TutorSessionsPanel({ alias, locale = 'en' }: { alias: string; lo
   const act = async (body: Record<string, unknown>, message?: string) => {
     setBusy(true)
     try {
-      await apiSend('/api/social/tutor-sessions', 'POST', { ...body, alias })
+      await apiSend('/api/social/tutor-sessions', 'POST', { ...body })
       if (message) setNote(t.t(message))
       await load()
     } catch (e) {
