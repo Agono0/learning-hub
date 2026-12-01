@@ -44,6 +44,7 @@ import {
   type ObservedConflict,
 } from '@/server/nearby/session-runner'
 import { pairProofFor } from '@/server/nearby/pair-keys'
+import { lastAddressForDevice } from '@/server/nearby/peer-address'
 import { discoveryService } from '@/server/nearby/discovery-singleton'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '../access'
@@ -141,8 +142,9 @@ const cancelSchema = z.object({
 const runSchema = z.object({
   action: z.literal('run'),
   pairId: z.string().min(1).max(64),
-  host: z.string().min(1).max(64),
-  port: z.number().int().min(1024).max(65535),
+  /** Optional: without an address the route uses the one this device last saw for the peer. */
+  host: z.string().min(1).max(64).optional(),
+  port: z.number().int().min(1024).max(65535).optional(),
 })
 
 const serveSchema = z.object({
@@ -251,7 +253,22 @@ export const POST = withRoute(async (req: Request) => {
         'peer_revoked',
       )
     }
-    if (!isLocalNetworkHost(body.host)) throw new ApiError(422, 'host is not on the local network')
+    const address =
+      body.host && body.port
+        ? { host: body.host, port: body.port, source: 'given' as const }
+        : lastAddressForDevice(peer.deviceId)
+    if (!address) {
+      // No scan has ever seen this device: say so plainly instead of dialing nothing.
+      return jsonError(
+        409,
+        'this device has no address for that one yet; open the sheet and scan once, or start a session on the other device',
+        { pairId: body.pairId },
+        'peer_address_unknown',
+      )
+    }
+    if (!isLocalNetworkHost(address.host)) {
+      throw new ApiError(422, 'host is not on the local network')
+    }
     const proof = pairProofFor(body.pairId)
     if (!proof) {
       // Honest answer: this process does not hold the pair key (a restart forgets it), and a
@@ -284,8 +301,8 @@ export const POST = withRoute(async (req: Request) => {
     const result = await runGuestSession({
       session,
       endpoint: {
-        host: body.host,
-        port: body.port,
+        host: address.host,
+        port: address.port,
         sessionId: proof.sessionId,
         token: proof.token,
       },
@@ -299,6 +316,7 @@ export const POST = withRoute(async (req: Request) => {
       counts: result.counts,
       surfaced: result.surfaced ?? [],
       error: result.error ?? null,
+      address: { host: address.host, port: address.port, source: address.source },
     })
   }
 

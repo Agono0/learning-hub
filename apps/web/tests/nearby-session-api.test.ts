@@ -254,4 +254,42 @@ describe('GET /api/nearby/session', () => {
     const res = await post({ action: 'run', pairId: 'pair-dev-far', host: '8.8.8.8', port: 4000 })
     expect(res.status).toBe(422)
   })
+
+  it('answers peer_address_unknown when nothing was ever seen at that device', async () => {
+    const { storePairKey } = await import('@/server/nearby/pair-keys')
+    pairDevice('dev-noaddr', 'Nowhere phone')
+    storePairKey('key-dev-noaddr', 'pair-passphrase-for-nowhere')
+    const res = await post({ action: 'run', pairId: 'pair-dev-noaddr' })
+    expect(res.status).toBe(409)
+  })
+
+  it('dials the address a past scan stored, and says plainly when nothing answers', async () => {
+    const { storePairKey } = await import('@/server/nearby/pair-keys')
+    const { discoveredPeersRepo } = await import('@learning-hub/db')
+    const { SERVICE_TYPE } = await import('@learning-hub/core')
+    pairDevice('dev-cached', 'Cached phone')
+    storePairKey('key-dev-cached', 'pair-passphrase-for-the-cached-one')
+    // A scan saw this device once; the address is a candidate, not a promise (DISC-005).
+    discoveredPeersRepo.upsertDiscoveredPeer({
+      instanceName: 'cached-phone',
+      serviceType: SERVICE_TYPE,
+      transport: 'lan',
+      host: '127.0.0.1',
+      port: 4599,
+      txt: JSON.stringify({ did: 'dev-cached' }),
+      firstSeen: Date.now() - 60_000,
+      lastSeen: Date.now() - 30_000,
+      state: 'resolved',
+    })
+    const res = await post({ action: 'run', pairId: 'pair-dev-cached' })
+    const body = (await res.json()) as {
+      ok: boolean
+      error: { code: string } | null
+      address: { source: string; port: number }
+    }
+    expect(res.status).toBe(200)
+    expect(body.ok).toBe(false)
+    expect(body.address).toEqual({ host: '127.0.0.1', port: 4599, source: 'cache' })
+    expect(body.error?.code).toBe('network')
+  })
 })

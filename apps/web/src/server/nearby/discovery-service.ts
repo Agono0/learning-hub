@@ -17,6 +17,8 @@ import {
   type DiscoveryPacketTransport,
   type DiscoveryState,
 } from '@learning-hub/core'
+import { discoveredPeersRepo } from '@learning-hub/db'
+import { SERVICE_TYPE } from '@learning-hub/core'
 import { createMdnsTransport } from './mdns-transport'
 
 export interface DiscoveryView {
@@ -118,6 +120,23 @@ export function createDiscoveryService(options: DiscoveryServiceOptions = {}): D
     next.onEvent((event) => {
       if (event.type === 'found' || event.type === 'resolved') {
         peers.set(event.peer.fqdn, event.peer)
+        // Keep what the scan saw, so a paired device still has an address after a restart and
+        // after the sheet stops scanning (DISC-005). A row is a candidate, never trust.
+        try {
+          discoveredPeersRepo.upsertDiscoveredPeer({
+            instanceName: event.peer.instanceName,
+            serviceType: SERVICE_TYPE,
+            transport: 'lan',
+            host: event.peer.host ?? null,
+            port: event.peer.port ?? null,
+            txt: JSON.stringify({ did: event.peer.deviceId ?? '' }),
+            firstSeen: event.peer.firstSeenMs,
+            lastSeen: event.peer.lastSeenMs,
+            state: event.peer.state === 'resolved' ? 'resolved' : 'found',
+          })
+        } catch {
+          // A storage failure must not stop a scan; the live list still works.
+        }
       } else if (event.type === 'lost') {
         // The event carries the name, not the peer: drop every fqdn that showed that name.
         for (const [key, peer] of peers) {

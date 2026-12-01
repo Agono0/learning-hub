@@ -412,36 +412,13 @@ export function NearbyPanel({ locale }: { locale?: string }) {
     if (sheet === 'closed' && scanning) stopScan()
   }, [sheet, scanning, stopScan])
 
-  const startSync = useCallback(
-    async (peer: PeerRow) => {
-      setSyncBusy(true)
-      setSessionNotice(null)
-      try {
-        await apiSend('/api/nearby/session', 'POST', { action: 'start', pairId: peer.pairId })
-        loadSessions()
-      } catch (err) {
-        if (err instanceof HubApiError && err.status === 409) {
-          setSessionNotice({
-            tone: 'cyan',
-            text: t('nearby.session.alreadyActive', { name: peer.label }),
-          })
-        } else {
-          setSessionNotice({ tone: 'danger', text: t('nearby.session.startError') })
-        }
-      } finally {
-        setSyncBusy(false)
-      }
-    },
-    [t, loadSessions],
-  )
-
   /**
    * Starts a real exchange with a device that is already paired and advertising a listener
    * (LSYN-006). The session id and proof are derived on both sides from the pair key, so nothing
    * secret travels in this request.
    */
   const runSync = useCallback(
-    async (peer: PeerRow, host: string, port: number) => {
+    async (peer: PeerRow, host?: string, port?: number) => {
       setSyncBusy(true)
       setSessionNotice(null)
       try {
@@ -449,12 +426,13 @@ export function NearbyPanel({ locale }: { locale?: string }) {
           ok: boolean
           counts?: { inserted: number; updated: number }
           error?: { code: string } | null
-        }>('/api/nearby/session', 'POST', {
-          action: 'run',
-          pairId: peer.pairId,
-          host,
-          port,
-        })
+        }>(
+          '/api/nearby/session',
+          'POST',
+          host && port
+            ? { action: 'run', pairId: peer.pairId, host, port }
+            : { action: 'run', pairId: peer.pairId },
+        )
         if (result.ok) {
           setSessionNotice({
             tone: 'success',
@@ -463,16 +441,31 @@ export function NearbyPanel({ locale }: { locale?: string }) {
               updated: String(result.counts?.updated ?? 0),
             }),
           })
+        } else if (result.error?.code === 'network' || result.error?.code === 'http') {
+          // The address answered nothing: the device is off, moved, or not hosting right now.
+          setSessionNotice({ tone: 'danger', text: t('nearby.sync.unreachable') })
         } else {
           setSessionNotice({ tone: 'danger', text: t('nearby.sync.failed') })
         }
         loadSessions()
       } catch (err) {
         const code = err instanceof HubApiError ? err.code : null
-        setSessionNotice({
-          tone: 'danger',
-          text: code === 'pair_key_unavailable' ? t('nearby.sync.noKey') : t('nearby.sync.failed'),
-        })
+        if (code === 'already_active') {
+          setSessionNotice({
+            tone: 'cyan',
+            text: t('nearby.session.alreadyActive', { name: peer.label }),
+          })
+        } else {
+          setSessionNotice({
+            tone: 'danger',
+            text:
+              code === 'pair_key_unavailable'
+                ? t('nearby.sync.noKey')
+                : code === 'peer_address_unknown'
+                  ? t('nearby.sync.noAddress')
+                  : t('nearby.sync.failed'),
+          })
+        }
       } finally {
         setSyncBusy(false)
       }
@@ -671,7 +664,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
             formatTime={(at) => formatters.time(new Date(at))}
             onRename={rename}
             onRevoke={(peer) => setRevoking(peer)}
-            onSync={(peer) => void startSync(peer)}
+            onSync={(peer) => void runSync(peer)}
           />
         )}
       </section>
