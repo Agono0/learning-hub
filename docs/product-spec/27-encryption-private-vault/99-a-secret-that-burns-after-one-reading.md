@@ -29,7 +29,7 @@ Some secrets are meant to be read once. These entries say what the product can a
   - [ ] The read not reading limit is stated.
 - **Test plan:** an open test, a second open test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has no one time path.
+- **Baseline:** `[ ]` nothing; the nearest is a link with an expiry (`access/share-link.ts:16`), which does not burn on read.
 - **Arabic and RTL:** The view is Arabic.
 
 ### ENC-981 A one time secret that a person shares
@@ -59,7 +59,7 @@ Some secrets are meant to be read once. These entries say what the product can a
   - [ ] The forwarded link limit is stated.
 - **Test plan:** a token test, a second use test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; `share-link.ts:75` resolves a link and records no read.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-982 A one time secret that is never opened
@@ -89,7 +89,7 @@ Some secrets are meant to be read once. These entries say what the product can a
   - [ ] The never arrived limit is stated.
 - **Test plan:** an expiry test, an early delete test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; no expiry timer exists on a secret.
 - **Arabic and RTL:** The field is Arabic.
 
 ### ENC-983 A one time secret read on a device that then goes offline
@@ -119,7 +119,7 @@ Some secrets are meant to be read once. These entries say what the product can a
   - [ ] The unsynced device limit is stated.
 - **Test plan:** an offline test, a line test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; `vault/sync.ts:34` carries no read receipt.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-984 A one time secret that a person copies
@@ -149,7 +149,7 @@ Some secrets are meant to be read once. These entries say what the product can a
   - [ ] The copy limit is stated.
 - **Test plan:** a line test, a copy test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; `private-vault/clipboard.ts:17` clears after thirty seconds and cannot burn an item.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-985 A one time secret with two recipients
@@ -179,7 +179,7 @@ Some secrets are meant to be read once. These entries say what the product can a
   - [ ] The queue limit is stated.
 - **Test plan:** a refusal test, a two item test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; `access/ceiling.ts` caps a share and knows nothing of recipients.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-986 A one time secret whose read fails partway
@@ -209,7 +209,7 @@ Some secrets are meant to be read once. These entries say what the product can a
   - [ ] The network burn limit is stated.
 - **Test plan:** a failed read test, a line test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; no partial-read state exists.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-987 A one time secret in a workspace
@@ -239,7 +239,7 @@ Some secrets are meant to be read once. These entries say what the product can a
   - [ ] The first come limit is stated.
 - **Test plan:** a grants test, a second person test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; a workspace role (`access/effective-role.ts`) is not a one-time grant.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-988 A one time secret that a person wants to see twice
@@ -269,7 +269,7 @@ Some secrets are meant to be read once. These entries say what the product can a
   - [ ] The guard limit is stated.
 - **Test plan:** a confirm test, a refresh test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; no second-read refusal exists.
 - **Arabic and RTL:** The confirm is Arabic.
 
 ### ENC-989 What a one time secret cannot promise
@@ -299,5 +299,5 @@ Some secrets are meant to be read once. These entries say what the product can a
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` no limits copy for a one time secret.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
