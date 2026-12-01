@@ -161,7 +161,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Recovery needs no reload.
 - **Test plan:** manual throttled network run through the reader and shelf, unit on the loading decisions.
 - **Sources:** `research/gap7-platform-accessibility-performance.md` (verified).
-- **Baseline:** `[ ]` no slow network mode exists.
+- **Baseline:** `[~]` the loading decisions are now owned by `apps/web/src/platform/connectivity.ts` (verified by running, 11 cases in `apps/web/tests/slow-network.test.ts`): `loadingModeFor` calls a link reduced when the reader asked to save data, when the browser reports `slow-2g`/`2g`/`3g`, when a round trip passes `SLOW_RTT_MS` (2000 ms), or when the connection is not online; and `thumbnailWidth`, `usesLocalFonts`, `defersDocumentImages`, `pausesBackgroundWork` and `offersCancelForLongRequests` say what changes once it is reduced. Still open: nothing reads the mode yet, so no shelf, reader or banner surface actually loads lighter, and rule 6 (stated once in the banner) and rule 7 (restoring without a reload) are unbuilt.
 - **Arabic and RTL:** font fallback uses a stack that includes an Arabic capable face.
 
 ### ODN-007 A network that lies: captive portals

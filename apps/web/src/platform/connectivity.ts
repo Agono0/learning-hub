@@ -86,3 +86,71 @@ export function bannerFor(state: ConnectivityState): ConnectionBanner {
 export function keepsQueuedWrites(state: ConnectivityState): boolean {
   return state !== 'online'
 }
+
+/** How much the shell should load: everything, or the reduced set a slow link can carry (ODN-006). */
+export type LoadingMode = 'full' | 'reduced'
+
+export interface NetworkQuality {
+  /** The browser's Save-Data hint, when it gives one. */
+  saveData?: boolean
+  /** `navigator.connection.effectiveType`, such as `slow-2g`, `2g`, `3g` or `4g`. */
+  effectiveType?: string
+  /** Round-trip time in milliseconds, when the platform reports one. */
+  rttMs?: number
+  /** The connection state from `observeConnection`. */
+  state: ConnectivityState
+}
+
+/** Round-trip time above which the shell stops pretending the link is fast. */
+export const SLOW_RTT_MS = 2_000
+
+/** The effective types that count as slow, because they are the ones that carry a page badly. */
+const SLOW_EFFECTIVE_TYPES = ['slow-2g', '2g', '3g']
+
+/**
+ * Whether the shell loads everything or the reduced set (rule 1 to 4).
+ *
+ * Three things make a link slow enough to matter: the reader asked to save data, the browser says the
+ * link is one of the slow types, or a round trip takes longer than two seconds. A connection that is
+ * not online is reduced too, because there is nothing to fetch anyway.
+ */
+export function loadingModeFor(quality: NetworkQuality): LoadingMode {
+  if (quality.state !== 'online') return 'reduced'
+  if (quality.saveData === true) return 'reduced'
+  const type = (quality.effectiveType ?? '').trim().toLowerCase()
+  if (SLOW_EFFECTIVE_TYPES.includes(type)) return 'reduced'
+  if (typeof quality.rttMs === 'number' && quality.rttMs > SLOW_RTT_MS) return 'reduced'
+  return 'full'
+}
+
+/**
+ * The width a thumbnail or cover should be fetched at (rule 1). A reduced link asks for half the
+ * width, which is a quarter of the pixels, and never for something smaller than a visible icon.
+ */
+export function thumbnailWidth(mode: LoadingMode, fullWidth: number): number {
+  if (mode === 'full') return Math.max(1, Math.round(fullWidth))
+  return Math.max(32, Math.round(fullWidth / 2))
+}
+
+/** True when background sync and prefetch pause (rule 4). */
+export function pausesBackgroundWork(mode: LoadingMode): boolean {
+  return mode === 'reduced'
+}
+
+/** True when an image in a document waits behind a placeholder until the reader taps it (rule 3). */
+export function defersDocumentImages(mode: LoadingMode): boolean {
+  return mode === 'reduced'
+}
+
+/** True when fonts use the local stack instead of waiting on a download (rule 2). */
+export function usesLocalFonts(mode: LoadingMode): boolean {
+  return mode === 'reduced'
+}
+
+/**
+ * True when a long request shows a progress line with a cancel rather than an indefinite spinner
+ * (rule 5). A reduced link is exactly where a request runs long enough for that to matter.
+ */
+export function offersCancelForLongRequests(mode: LoadingMode): boolean {
+  return mode === 'reduced'
+}
