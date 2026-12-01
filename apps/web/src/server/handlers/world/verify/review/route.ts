@@ -10,6 +10,7 @@ import {
   resolvePayableReview,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const verifyReviewSchema = z.object({
   cardId: z.number().int().positive(),
@@ -20,6 +21,7 @@ const verifyReviewSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, verifyReviewSchema)
 
   const review = resolvePayableReview(body.revlogId, body.cardId, 'default')

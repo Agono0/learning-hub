@@ -230,6 +230,7 @@ export function createWorkspace(
         role: 'owner',
         state: 'active',
         joinedAt: now,
+        actorId: input.creatorId,
       })
       .run()
     // The defaults land as settings rows, so a later default change provably
@@ -329,6 +330,24 @@ export function changeWorkspaceSlug(
 
 // ─── Members (ADX-001/003/004) ──────────────────────────────────────────────
 
+/**
+ * The account actor a member row may be assumed by: `undefined` when there is no such row in the
+ * workspace, `null` when the row has no actor id (no session can act as it).
+ */
+export function memberActorId(
+  workspaceId: string,
+  memberId: string,
+  opts: { db?: LearningHubDB } = {},
+): string | null | undefined {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({ actorId: workspaceMembers.actorId })
+    .from(workspaceMembers)
+    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.id, memberId)))
+    .get()
+  return row === undefined ? undefined : row.actorId
+}
+
 /** The member list (ADX-001): role, state, last activity DATE, pending invite, seat flag. */
 export function listMembers(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
   const db = opts.db ?? getDb()
@@ -357,7 +376,7 @@ export function listMembers(workspaceId: string, opts: { db?: LearningHubDB } = 
     removed: false,
   }))
   const seatMap = new Map(countSeats(subjects).breakdown.map((row) => [row.id, row.counts]))
-  return members.map((m) => ({
+  return members.map(({ actorId: _actorId, ...m }) => ({
     ...m,
     countsAsSeat: seatMap.get(m.id) ?? false,
     // Project to the PendingInviteRow summary the list type promises: id,
