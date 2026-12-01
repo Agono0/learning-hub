@@ -94,7 +94,7 @@ export function clozeDraft(input: DraftInput): ClozeResult {
 }
 
 /** CLP-012 rule 5: a refusal is shown as a message, never saved as a broken card. */
-export function refusalMessage(refusal: DraftRefusal): { template: string } {
+export function draftRefusalMessage(refusal: DraftRefusal): { template: string } {
   return {
     template: refusal === 'empty-front' ? 'capture.draft.emptyFront' : 'capture.draft.emptyBack',
   }
