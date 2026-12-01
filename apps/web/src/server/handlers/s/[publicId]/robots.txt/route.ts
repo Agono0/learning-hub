@@ -5,7 +5,7 @@
  * private paths by path rather than by meta tag, states the sitemap address so the two cannot
  * drift, and disallows everything when the owner turned indexing off.
  */
-import { siteNavRepo, sitesRepo } from '@learning-hub/db'
+import { sitesRepo } from '@learning-hub/db'
 import { robotsTxt } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
 import { notFound, publicSiteIdParam } from '../../../sites/guard'

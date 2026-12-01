@@ -26,7 +26,7 @@ import {
 } from '../src/index'
 
 let db: LearningHubDB
-let siteId = 'site_nav_test'
+const siteId = 'site_nav_test'
 let workspaceId = ''
 let pageOne = ''
 let pageTwo = ''

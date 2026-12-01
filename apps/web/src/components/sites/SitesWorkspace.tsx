@@ -10,6 +10,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { Badge, Button, Callout, EmptyState, SelectField, Sheet, TextField, Toggle } from '@/ui'
+import { SiteNavPanel } from './SiteNavPanel'
 import { sitesApi, type SiteSummaryView, type SiteView } from '@/lib/sites-api'
 
 export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspaceId: string }) {
@@ -244,6 +245,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
             >
               {t('l7.common.delete')}
             </Button>
+            <SiteNavPanel t={t} site={open} />
           </div>
         )}
       </Sheet>

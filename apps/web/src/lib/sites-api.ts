@@ -113,4 +113,42 @@ export const sitesApi = {
     ).then((r) => r.page),
   publicPage: (publicId: string, path?: string) =>
     apiGet<PublicSiteView>(`/api/s/${publicId}`, path ? { path } : {}),
+  nav: (id: string, language: string) => apiGet<SiteNavView>(`/api/sites/${id}/nav`, { language }),
+  saveNav: (id: string, language: string, items: SiteNavItemView[]) =>
+    apiSend<{ items: SiteNavItemView[] }>(`/api/sites/${id}/nav`, 'PATCH', { language, items }),
+  redirects: (id: string) =>
+    apiGet<{ redirects: SiteRedirectView[] }>(`/api/sites/${id}/redirects`).then(
+      (r) => r.redirects,
+    ),
+  deleteRedirect: (id: string, from: string) =>
+    apiSend<{ ok: boolean }>(
+      `/api/sites/${id}/redirects?from=${encodeURIComponent(from)}`,
+      'DELETE',
+    ),
+  notFoundText: (id: string) =>
+    apiGet<{ body: string | null }>(`/api/sites/${id}/not-found`).then((r) => r.body ?? ''),
+  saveNotFoundText: (id: string, body: string) =>
+    apiSend<{ body: string }>(`/api/sites/${id}/not-found`, 'PATCH', { body }),
+}
+
+export interface SiteNavItemView {
+  id: string
+  parentId: string | null
+  kind: 'page' | 'external' | 'group'
+  target: string | null
+  label: string
+  position: number
+}
+
+export interface SiteNavView {
+  items: (SiteNavItemView & { language: string })[]
+  hidden: SiteNavItemView[]
+  language: string
+}
+
+export interface SiteRedirectView {
+  fromPath: string
+  toPath: string
+  createdAt: number
+  reason: string
 }

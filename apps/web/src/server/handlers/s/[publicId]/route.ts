@@ -69,9 +69,13 @@ function siteMiss(req: Request, publicId: string, path: string | null): Response
   const published = new Map(Object.entries(siteNavRepo.publishedSlugMap(row.id)))
   const stored = siteNavRepo.listNavItems(row.id, 'en')
   const menu = buildNavMenu(stored, { language: 'en', publishedSlugs: published })
-  const text = siteNavRepo.readNotFoundText(row.id) ?? 'This page is not here.'
+  const text = siteNavRepo.readNotFoundText(row.id)
+  // A site with no menu and no not-found text of its own has nothing to add to the generic
+  // answer, so it gives the same bytes as an address that does not exist at all: a probe
+  // cannot tell a wrong path from a wrong site.
+  if (menu.length === 0 && text === null) return notFound()
   return Response.json(
-    { notFound: { text, menu } },
+    { notFound: { text: text ?? 'This page is not here.', menu } },
     { status: 404, headers: publicHeaders(row.indexable) },
   )
 }

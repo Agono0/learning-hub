@@ -77,6 +77,11 @@ export const MOTION_SURFACES = {
     purpose: 'reward',
     note: 'The one celebration: composed once, 1.5s ceiling, never replayed on re-render.',
   },
+  'sites.nav': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The menu, redirect and not-found editor. Editing a list should not be animated.',
+  },
   'cards.versions': {
     archetype: 'static',
     purpose: 'static',
