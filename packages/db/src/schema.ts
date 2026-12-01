@@ -7328,6 +7328,31 @@ export const pairedDevices = table(
 export type PairedDeviceRow = typeof pairedDevices.$inferSelect
 
 /**
+ * Saved SRL sessions (migration 331, spec 46.01 MTC-107). The scores are what the learner gave; the index,
+ * tier and goal attainment are derived on the server from them. `ownerId` is the verified principal.
+ * Append-only; device-local (sync skip list).
+ */
+export const srlSessions = table(
+  'srl_sessions',
+  {
+    id: text('id').primaryKey(),
+    ownerId: text('owner_id').notNull(),
+    challengeId: text('challenge_id'),
+    forethoughtScore: real('forethought_score').notNull(),
+    volitionalScore: real('volitional_score').notNull(),
+    attributionScore: real('attribution_score').notNull(),
+    selfEvaluationScore: real('self_evaluation_score').notNull(),
+    accurateAttribution: integer('accurate_attribution', { mode: 'boolean' }).notNull(),
+    maturityIndex: real('maturity_index').notNull(),
+    tier: text('tier').notNull(),
+    goalAttainment: integer('goal_attainment').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [index('srl_sessions_owner_created_idx').on(t.ownerId, t.createdAt)],
+)
+export type SrlSessionRow = typeof srlSessions.$inferSelect
+
+/**
  * Link events (migration 194, spec 05.23 KNW-370): one row per link add
  * or remove in a workspace, written in the same transaction as the link
  * write (rule 5). Ids only, never link text (rule 6). Local-only: the

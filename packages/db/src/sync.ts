@@ -139,6 +139,8 @@ export const SKIP_TABLES = new Set([
   'sync_configs',
   // Paired devices (migration 241): a trust decision about one peer made on THIS device. Never merged in.
   'paired_devices',
+  // Saved SRL sessions (migration 331): per device for now, like the other single-device study records.
+  'srl_sessions',
   'focus_bridge',
   // Device-local key pair: never merged in from another device's snapshot.
   'online_identity',
