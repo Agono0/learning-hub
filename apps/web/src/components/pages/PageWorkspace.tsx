@@ -12,7 +12,35 @@ import { PeriodicNotes } from './PeriodicNotes'
 import { PropertiesPanel } from './PropertiesPanel'
 import { TemplatePicker } from './TemplatePicker'
 import { commandBus } from '@/lib/command-bus'
+import { acknowledgeEdit, queueEdit, saveFailed } from '@/lib/sync-state'
 import { LinksPanel } from './LinksPanel'
+import { DiscussionFooter } from './DiscussionFooter'
+import { ShareDialog } from './ShareDialog'
+import { SuggestionPanel } from './SuggestionPanel'
+import { ThreadPanel } from './ThreadPanel'
+import { AccessRequestPanel } from './AccessRequestPanel'
+import { GuestPanel } from './GuestPanel'
+import { ShortcutHelpOverlay } from './ShortcutHelpOverlay'
+import { BackupPlanPanel } from './BackupPlanPanel'
+import { GraphInsightsPanel } from './GraphInsightsPanel'
+import { GraphMetricsPanel } from './GraphMetricsPanel'
+import { PathFinderPanel } from './PathFinderPanel'
+import { CommonContextPanel } from './CommonContextPanel'
+import { SynthesisPanel } from './SynthesisPanel'
+import { StoragePressurePanel } from './StoragePressurePanel'
+import { PageSlugPanel } from './PageSlugPanel'
+import { WorkspaceHomePanel } from './WorkspaceHomePanel'
+import { AuditLogPanel } from './AuditLogPanel'
+import { LinkTypesPanel } from './LinkTypesPanel'
+import { TemplateGalleryPanel } from './TemplateGallery'
+import { NewPageSettingsPanel } from './NewPageSettingsPanel'
+import { PageIdentityPanel } from './PageIdentityPanel'
+import { WorkspaceBackupPanel } from './WorkspaceBackupPanel'
+import { BackupHealthPanel } from './BackupHealth'
+import { A11yPanel } from './A11yPanel'
+import { HistoryPanel } from './HistoryPanel'
+import { SyncStatusBar } from './SyncStatusBar'
+import { LearningPathPanel } from './LearningPathPanel'
 import { LivePreviewEditor } from './editor/LivePreviewEditor'
 import type { LivePreviewEditorHandle } from './editor/contract'
 import { editorRenderers } from './editor/renderers'
@@ -53,6 +81,9 @@ export function PageWorkspace() {
     [icon, setIcon] = useState(''),
     [recents, setRecents] = useState<RecentPage[]>([])
   const [routePageId, setRoutePageId] = useState<string | null>(null)
+  // The share dialog stays closed until the reader asks for it, so opening a page never fetches it.
+  const [shareOpen, setShareOpen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
   useEffect(() => {
     const readRoute = async () => {
       if (dirtyRef.current) {
@@ -170,6 +201,20 @@ export function PageWorkspace() {
   const [pagesReady, setPagesReady] = useState(false)
   const uiLocale = useStoredSetting<string>('language.locale')
   const translator = createTranslator(uiLocale)
+  // "?" opens the shortcut sheet from anywhere in the page workspace, the way the command says.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null
+      const typing =
+        target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA' || target?.isContentEditable
+      if (!typing && event.key === '?') {
+        event.preventDefault()
+        setHelpOpen(true)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
   const tr = translator.t
   const menus = useEditorMenus({
     workspaceId,
@@ -426,7 +471,7 @@ export function PageWorkspace() {
         </p>
       )}
       {notice && (
-        <p role="status" className="mb-4 rounded-xl border p-3 text-sm">
+        <p role="status" data-testid="page-notice" className="mb-4 rounded-xl border p-3 text-sm">
           {notice}
         </p>
       )}
@@ -829,17 +874,27 @@ export function PageWorkspace() {
                       onChanged={() => setTagVersion((v) => v + 1)}
                     />
                   )}
+                  <div className="mt-4">
+                    <SyncStatusBar t={(key, params) => translator.t(key, params)} />
+                  </div>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <button
                       className={`${classes} bg-neutral-800! text-white! dark:bg-neutral-100! dark:text-neutral-900! disabled:opacity-50`}
                       disabled={busy || readOnly || !dirty}
                       onClick={() =>
                         void action(async () => {
-                          await pagesRequest(`pages/${detail.page.id}`, workspaceId, 'PATCH', {
-                            title,
-                            markdown,
-                            icon: icon || null,
-                          })
+                          const seq = queueEdit(detail.page.id, markdown)
+                          try {
+                            await pagesRequest(`pages/${detail.page.id}`, workspaceId, 'PATCH', {
+                              title,
+                              markdown,
+                              icon: icon || null,
+                            })
+                          } catch (err) {
+                            saveFailed()
+                            throw err
+                          }
+                          acknowledgeEdit(seq)
                           setDirty(false)
                           await refresh(workspaceId)
                           setTagVersion((v) => v + 1)
@@ -983,6 +1038,133 @@ export function PageWorkspace() {
                       <p className="mt-2 text-sm opacity-60">{tr('pagesWs.noBacklinks')}</p>
                     )}
                   </div>
+                  <div className="mt-6 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setShareOpen(true)}
+                      className="min-h-11 rounded-xl border border-neutral-300/80 px-4 text-sm text-neutral-800 transition-colors hover:bg-neutral-900/5 dark:border-neutral-600/80 dark:text-neutral-200 dark:hover:bg-white/10"
+                    >
+                      Share
+                    </button>
+                  </div>
+                  <ShareDialog
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    open={shareOpen}
+                    onClose={() => setShareOpen(false)}
+                  />
+                  <ShortcutHelpOverlay
+                    open={helpOpen}
+                    onClose={() => setHelpOpen(false)}
+                    t={(key) => translator.t(key)}
+                  />
+                  <HistoryPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <LearningPathPanel
+                    workspaceId={workspaceId}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <GraphInsightsPanel
+                    workspaceId={workspaceId}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <GraphMetricsPanel
+                    workspaceId={workspaceId}
+                    onOpenPage={(id) => void openPage(id)}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <PathFinderPanel
+                    workspaceId={workspaceId}
+                    from={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <CommonContextPanel
+                    workspaceId={workspaceId}
+                    from={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <SynthesisPanel
+                    workspaceId={workspaceId}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <BackupPlanPanel t={(key, params) => translator.t(key, params)} />
+                  <StoragePressurePanel t={(key, params) => translator.t(key, params)} />
+                  <WorkspaceHomePanel
+                    workspaceId={workspaceId}
+                    onOpen={(id) => void openPage(id)}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <AuditLogPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <WorkspaceBackupPanel
+                    workspaceId={workspaceId}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <BackupHealthPanel
+                    workspaceId={workspaceId}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <A11yPanel
+                    markdown={markdown}
+                    onJump={(blockId) => {
+                      const at = scrollTargetOffset(markdown, { blockId })
+                      if (at !== null) editorRef.current?.scrollToOffset(at)
+                    }}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <PageIdentityPanel
+                    workspaceId={workspaceId}
+                    page={detail.page}
+                    onSaved={(page) => setDetail({ ...detail, page: { ...detail.page, ...page } })}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <LinkTypesPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <NewPageSettingsPanel
+                    workspaceId={workspaceId}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <TemplateGalleryPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    onCreatedPage={(id) => void openPage(id)}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <PageSlugPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <GuestPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <AccessRequestPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <ThreadPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <SuggestionPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <DiscussionFooter workspaceId={workspaceId} pageId={detail.page.id} />
                   <LinksPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}

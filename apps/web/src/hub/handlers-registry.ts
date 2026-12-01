@@ -261,6 +261,51 @@ import * as pagesIdGraph from '../server/handlers/pages/[id]/graph/route'
 import * as pagesIdMentions from '../server/handlers/pages/[id]/mentions/route'
 import * as pagesIdLinks from '../server/handlers/pages/[id]/links/route'
 import * as pagesIdAnchors from '../server/handlers/pages/[id]/anchors/route'
+import * as pagesIdComments from '../server/handlers/pages/[id]/comments/route'
+import * as pagesIdThreads from '../server/handlers/pages/[id]/threads/route'
+import * as threadsIdResolve from '../server/handlers/threads/[id]/resolve/route'
+import * as threadsIdReopen from '../server/handlers/threads/[id]/reopen/route'
+import * as pagesIdPermissions from '../server/handlers/pages/[id]/permissions/route'
+import * as pagesIdGrants from '../server/handlers/pages/[id]/grants/route'
+import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics/route'
+// L2: saved page templates (spec 04 PGS-006, PGS-123).
+import * as pagesNewSettings from '../server/handlers/pages/new-settings/route'
+import * as pagesGraphPath from '../server/handlers/pages/graph/shortest-path/route'
+import * as pagesGraphCommon from '../server/handlers/pages/graph/common/route'
+import * as pagesGraphSyntheses from '../server/handlers/pages/graph/syntheses/route'
+import * as templatesRoute from '../server/handlers/templates/route'
+import * as templatesPackImport from '../server/handlers/templates/pack/import/route'
+import * as templatesPackExport from '../server/handlers/templates/pack/export/route'
+import * as backupRun from '../server/handlers/backup/run/route'
+import * as backupWorkspace from '../server/handlers/backup/workspace/route'
+import * as backupSchedule from '../server/handlers/backup/schedule/route'
+import * as backupHealth from '../server/handlers/backup/health/route'
+import * as backupRestorePlan from '../server/handlers/backup/restore-plan/route'
+import * as pagesGraphInsights from '../server/handlers/pages/graph/insights/route'
+import * as pagesGraphMetrics from '../server/handlers/pages/graph/metrics/route'
+import * as pagesIdSlug from '../server/handlers/pages/[id]/slug/route'
+import * as pagesIdAudit from '../server/handlers/pages/[id]/audit/route'
+import * as auditRoute from '../server/handlers/audit/route'
+import * as pagesIdLinkAnnotations from '../server/handlers/pages/[id]/link-annotations/route'
+import * as pagesSlugs from '../server/handlers/pages/slugs/route'
+import * as homeRoute from '../server/handlers/home/route'
+import * as pagesGraphBridges from '../server/handlers/pages/graph/bridges/route'
+import * as pagesGraphOrphans from '../server/handlers/pages/graph/orphans/route'
+import * as pagesGraphPairs from '../server/handlers/pages/graph/pairs/route'
+import * as pagesGraphBrokenLinks from '../server/handlers/pages/graph/broken-links/route'
+import * as pagesGraphExport from '../server/handlers/pages/graph/export/route'
+import * as pagesLearningPath from '../server/handlers/pages/learning-path/route'
+import * as pagesBottlenecks from '../server/handlers/pages/learning-path/bottlenecks/route'
+import * as pagesIdLinkAccess from '../server/handlers/pages/[id]/link-access/route'
+import * as pagesIdLinkAccessRevoke from '../server/handlers/pages/[id]/link-access/revoke/route'
+import * as pagesIdAccessRequests from '../server/handlers/pages/[id]/access-requests/route'
+import * as pagesIdAccessRequestDecide from '../server/handlers/pages/[id]/access-requests/[requestId]/decide/route'
+import * as pagesIdGuests from '../server/handlers/pages/[id]/guests/route'
+import * as pagesIdGuest from '../server/handlers/pages/[id]/guests/[guestId]/route'
+import * as pagesIdGuestResend from '../server/handlers/pages/[id]/guests/[guestId]/resend/route'
+import * as pagesIdSuggestions from '../server/handlers/pages/[id]/suggestions/route'
+import * as pagesIdSuggestionAccept from '../server/handlers/pages/[id]/suggestions/[suggestionId]/accept/route'
+import * as pagesIdSuggestionReject from '../server/handlers/pages/[id]/suggestions/[suggestionId]/reject/route'
 import * as pagesIdBlocks from '../server/handlers/pages/[id]/blocks/route'
 import * as pagesIdArchive from '../server/handlers/pages/[id]/archive/route'
 import * as pagesMove from '../server/handlers/pages/[id]/move/route'
@@ -270,6 +315,7 @@ import * as pagesHistoryDiff from '../server/handlers/pages/[id]/history/diff/ro
 import * as pagesHistoryVersion from '../server/handlers/pages/[id]/history/[version]/route'
 import * as pagesHistoryRestore from '../server/handlers/pages/[id]/history/[version]/restore/route'
 import * as pagesHistoryPin from '../server/handlers/pages/[id]/history/[version]/pin/route'
+import * as pagesHistoryRetention from '../server/handlers/pages/[id]/history/retention/route'
 import * as pageWorkspaces from '../server/handlers/workspaces/route'
 import * as notesExport from '../server/handlers/notes/export/route'
 import * as notesImport from '../server/handlers/notes/import/route'
@@ -696,6 +742,7 @@ add('pages/[id]/history/diff', pagesHistoryDiff)
 add('pages/[id]/history/[version]', pagesHistoryVersion)
 add('pages/[id]/history/[version]/restore', pagesHistoryRestore)
 add('pages/[id]/history/[version]/pin', pagesHistoryPin)
+add('pages/[id]/history/retention', pagesHistoryRetention)
 add('vault/export', vaultExport)
 add('vault/import', vaultImport)
 add('vault/runs', vaultRuns)
@@ -985,6 +1032,54 @@ add('databases/[id]/cells', databaseCellsRoute)
 
 add('databases/[id]/chart', databaseChartRoute)
 
+add('pages/[id]/comments', pagesIdComments)
+add('pages/[id]/threads', pagesIdThreads)
+add('threads/[id]/resolve', threadsIdResolve)
+add('threads/[id]/reopen', threadsIdReopen)
+add('pages/[id]/permissions', pagesIdPermissions)
+add('pages/[id]/link-access', pagesIdLinkAccess)
+add('pages/[id]/link-access/revoke', pagesIdLinkAccessRevoke)
+add('pages/[id]/access-requests', pagesIdAccessRequests)
+add('pages/[id]/access-requests/[requestId]/decide', pagesIdAccessRequestDecide)
+add('pages/[id]/guests', pagesIdGuests)
+add('pages/[id]/guests/[guestId]', pagesIdGuest)
+add('pages/[id]/guests/[guestId]/resend', pagesIdGuestResend)
+add('pages/[id]/suggestions', pagesIdSuggestions)
+add('pages/[id]/suggestions/[suggestionId]/accept', pagesIdSuggestionAccept)
+add('pages/[id]/suggestions/[suggestionId]/reject', pagesIdSuggestionReject)
+add('pages/[id]/grants', pagesIdGrants)
+add('link-index/diagnostics', linkIndexDiagnostics)
+add('pages/new-settings', pagesNewSettings)
+add('pages/graph/path', pagesGraphPath)
+add('pages/graph/common', pagesGraphCommon)
+add('pages/graph/syntheses', pagesGraphSyntheses)
+add('templates', templatesRoute)
+add('templates/pack/import', templatesPackImport)
+add('templates/pack/export', templatesPackExport)
+
+add('backup/run', backupRun)
+add('backup/workspace', backupWorkspace)
+add('backup/schedule', backupSchedule)
+add('backup/health', backupHealth)
+add('backup/restore-plan', backupRestorePlan)
+
+add('pages/graph/insights', pagesGraphInsights)
+add('pages/graph/metrics', pagesGraphMetrics)
+add('pages/[id]/slug', pagesIdSlug)
+add('pages/[id]/audit', pagesIdAudit)
+add('audit', auditRoute)
+add('pages/[id]/link-annotations', pagesIdLinkAnnotations)
+add('pages/slugs', pagesSlugs)
+add('home', homeRoute)
+add('pages/graph/bridges', pagesGraphBridges)
+add('pages/graph/orphans', pagesGraphOrphans)
+add('pages/graph/pairs', pagesGraphPairs)
+add('pages/graph/broken-links', pagesGraphBrokenLinks)
+
+add('pages/graph/export', pagesGraphExport)
+
+add('pages/learning-path', pagesLearningPath)
+add('pages/learning-path/bottlenecks', pagesBottlenecks)
 // L6: pasted markdown list bulk create (spec 17.76).
 import * as tasksPaste from '../server/handlers/tasks/paste/route'
 add('tasks/paste', tasksPaste)

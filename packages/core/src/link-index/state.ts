@@ -153,3 +153,35 @@ export function markRebuilt(
 export function catchUp(state: IndexState, lastWriteVersion: number): IndexState {
   return { ...state, lastWriteVersion, lagWrites: 0, lagSeconds: 0 }
 }
+
+/**
+ * How stale the index is without a write version (KNW-243 rule 1): the pages whose body changed
+ * after the build, and the oldest of those writes. This build writes index rows inside the save
+ * transaction, so there is no queue and no write counter to lag behind; what can still be old is a
+ * workspace that was edited on another device before the index caught up, and this counts it.
+ */
+export function changedSinceBuild(
+  pages: readonly { id: string; updatedAt: number }[],
+  builtAt: number | null,
+): { count: number; oldestAt: number | null } {
+  if (builtAt === null) return { count: pages.length, oldestAt: null }
+  let count = 0
+  let oldestAt: number | null = null
+  for (const page of pages) {
+    if (page.updatedAt <= builtAt) continue
+    count++
+    if (oldestAt === null || page.updatedAt < oldestAt) oldestAt = page.updatedAt
+  }
+  return { count, oldestAt }
+}
+
+/** The marker a report shows for a count of pages changed since the build, or null when none did. */
+export function changedMarker(
+  changed: { count: number; oldestAt: number | null },
+  now: number,
+): { key: string; params: { pages: number; seconds: number } } | null {
+  if (changed.count === 0) return null
+  const seconds =
+    changed.oldestAt === null ? 0 : Math.max(0, Math.floor((now - changed.oldestAt) / 1000))
+  return { key: 'index.stale.changed', params: { pages: changed.count, seconds } }
+}
