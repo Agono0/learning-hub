@@ -26,7 +26,7 @@ import * as l12 from './l12-device-discovery'
 import * as a3 from './a3-pages-workspace'
 import * as l8d from './l8d-platform'
 import * as a15 from './a15-settings-a11y'
-import * as a6 from './a6-scene-tasks'
+import * as a6st from './a6-scene-tasks'
 import * as a15t from './a15-route-titles'
 import * as a6 from './a6-ambient-blocklist'
 
@@ -53,7 +53,7 @@ export const LANE_FILES = {
   'a3-pages-workspace': a3,
   'l8d-platform': l8d,
   'a15-settings-a11y': a15,
-  'a6-scene-tasks': a6,
+  'a6-scene-tasks': a6st,
   'a15-route-titles': a15t,
   'a6-ambient-blocklist': a6,
 } as const
