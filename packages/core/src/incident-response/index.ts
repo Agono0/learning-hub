@@ -426,7 +426,7 @@ export function restoreAnswer(check: RestoreCheck): { possible: boolean; message
   }
 }
 
-export const RESTORED_MARKER = 'restored'
+export const RESTORED_MARKER = 'restored' as const
 
 /** Restore adds missing items with a marker and never overwrites later work. */
 export function planRestore<T extends { id: string }>(
