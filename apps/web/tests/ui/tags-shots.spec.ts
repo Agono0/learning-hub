@@ -55,8 +55,9 @@ for (const look of LOOKS) {
 
   test(`tag tree with counts (${tag})`, async ({ page }) => {
     await open(page, look, 'list')
-    await expect(page.getByText('science')).toBeVisible()
-    await expect(page.getByText('cells')).toBeVisible()
+    // Role-scoped: the create form's parent-tag <option> also says 'science'/'cells'.
+    await expect(page.getByRole('button', { name: /^science/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^cells/ })).toBeVisible()
     await page.screenshot({ path: shotPath('tags', 'tree', look) })
     expect(await fitsViewport(page)).toBe(true)
   })
@@ -84,7 +85,7 @@ for (const look of LOOKS) {
 
   test(`tag detail view with usages (${tag})`, async ({ page }) => {
     await open(page, look, 'list')
-    await page.getByText('science').click()
+    await page.getByRole('button', { name: /^science/ }).click()
     await expect(page.getByText(/12 usages|12 استخداما/)).toBeVisible()
     await page.screenshot({ path: shotPath('tags', 'view', look) })
     expect(await fitsViewport(page)).toBe(true)
