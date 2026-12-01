@@ -10,11 +10,13 @@
 import { examProfilesRepo } from '@learning-hub/db'
 import { validateExamProfile } from '@learning-hub/core/exam-profiles'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { examProfileId, type IdContext } from '../_shared'
 import { updateExamProfileSchema } from '../schema'
 
 /** GET /api/exam-profiles/[id]. */
-export async function GET(_req: Request, ctx: IdContext) {
+export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await examProfileId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const profile = examProfilesRepo.getExamProfile(id)
@@ -33,10 +35,11 @@ export async function GET(_req: Request, ctx: IdContext) {
       bandNameAr: a.bandNameAr,
     })),
   })
-}
+})
 
 /** PATCH /api/exam-profiles/[id] { draft }. */
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await examProfileId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const { draft } = await readJson(req, updateExamProfileSchema)
@@ -50,7 +53,8 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 /** DELETE /api/exam-profiles/[id] - archive, never delete. */
-export const DELETE = withRoute(async (_req: Request, ctx: IdContext) => {
+export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await examProfileId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const archived = examProfilesRepo.archiveExamProfile(id)

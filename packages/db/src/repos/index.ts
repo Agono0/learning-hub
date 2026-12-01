@@ -216,3 +216,4 @@ export * from './journal-ai-consent'
 // ==== end lane B3 / spec 33 additions ==========================================
 
 export * as analogyProgressRepo from './analogy-progress'
+export * as examPacksRepo from './exam-packs'
