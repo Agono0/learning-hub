@@ -47,8 +47,12 @@ describe('block list entries (LOK-102, LOK-501)', () => {
     expect(matchesBlockEntry('youtube.com', entry('youtube.com'))).toBe(true)
     expect(matchesBlockEntry('music.youtube.com', entry('youtube.com'))).toBe(true)
     expect(matchesBlockEntry('notyoutube.com', entry('youtube.com'))).toBe(false)
-    expect(matchesBlockEntry('www.youtube.com', entry('youtube.com', 'host'))).toBe(false)
+    // Host scope blocks one host, not its subdomains.
+    expect(matchesBlockEntry('music.youtube.com', entry('youtube.com', 'host'))).toBe(false)
     expect(matchesBlockEntry('youtube.com', entry('youtube.com', 'host'))).toBe(true)
+    // `www.` is stripped by normalizeDomain (LOK-102), so a host-scope entry
+    // matches www.<host> as the same host rather than as a subdomain.
+    expect(matchesBlockEntry('www.youtube.com', entry('youtube.com', 'host'))).toBe(true)
   })
 
   it('picks the most specific matching entry', () => {
