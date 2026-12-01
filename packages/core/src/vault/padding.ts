@@ -74,24 +74,26 @@ export function sameBucket(a: number, b: number): boolean {
 /**
  * Compression before encryption (spec 27.17, ENC-166).
  *
- * The order is pad, then compress, then encrypt, and the flag that says which path a payload took sits
- * inside the ciphertext so the server cannot tell compressed from uncompressed (rules 3 and 5). Items
- * below 512 bytes are not compressed, because a ratio on a tiny payload hints at structure (rule 2),
- * and a payload that grew is stored uncompressed (rule 4).
+ * Compression runs on the plaintext, then the result is padded, then it is encrypted (rule 1). The
+ * order is compression first because the padding filler is random, and compressing random filler
+ * cannot shrink anything: an earlier draft of this spec had padding first, which made compression a
+ * no-op on every body. The flag that says which path a payload took is written as the first byte of
+ * the padded body, so it sits inside the ciphertext and the server cannot tell compressed from
+ * uncompressed (rules 4 and 5). Padding still governs the final stored size (rule 3).
  *
- * Open point, stated rather than hidden: the filler this module pads with is random (ENC-161 rule 3),
- * and random filler does not compress, so rule 3's order makes compression mostly a no-op on a padded
- * body. The pipeline and the decision are recorded here; whether compression should happen before
- * padding is a product decision, not one this module can take quietly.
+ * The compressor is a parameter, not an import, so this module keeps no platform dependency and a test
+ * can drive a real one.
  */
 
 export const COMPRESS_MIN_BYTES = 512
 export const COMPRESSED_FLAG = 1
 export const PLAIN_FLAG = 0
 
+export type Compressor = (bytes: Uint8Array) => Uint8Array
+
 /** Rule 1: the order, as one list a caller reads instead of guessing. */
 export function payloadOrder(): readonly string[] {
-  return ['pad', 'compress', 'encrypt']
+  return ['compress', 'pad', 'encrypt']
 }
 
 /** Rule 2 and 4: whether a payload is compressed, and why not when it is not. */
@@ -105,17 +107,50 @@ export function compressDecision(input: { bytes: number; compressedBytes: number
   return { compress: true, reason: 'compressed' }
 }
 
-/** Rule 4 and 5: the flag inside the payload, and what a reader learns from outside. */
-export function payloadFlag(input: { compressed: boolean }): {
-  flag: number
-  flagIsInsideTheCiphertext: true
-  visibleToTheServer: false
+/** Rules 4 and 5: the flag value for each path. It is the first byte of the padded body. */
+export function payloadFlag(input: { compressed: boolean }): number {
+  return input.compressed ? COMPRESSED_FLAG : PLAIN_FLAG
+}
+
+/**
+ * Rule 1 and 3: compress the plaintext, then pad. A body below the threshold, or one that grew, is
+ * padded uncompressed so the flag never lies about what the reader will find.
+ */
+export function compressThenPad(input: {
+  plaintext: Uint8Array
+  compress: Compressor
+  random: (n: number) => Uint8Array
+}): {
+  padded: Uint8Array
+  compressed: boolean
+  plaintextBytes: number
+  compressedBytes: number
+  bucket: number
 } {
+  const compressedBytes = input.compress(input.plaintext)
+  const decision = compressDecision({
+    bytes: input.plaintext.byteLength,
+    compressedBytes: compressedBytes.byteLength,
+  })
+  const payload = decision.compress ? compressedBytes : input.plaintext
+  const body = new Uint8Array(1 + payload.byteLength)
+  body[0] = payloadFlag({ compressed: decision.compress })
+  body.set(payload, 1)
+  const padded = padPlaintext(body, input.random)
   return {
-    flag: input.compressed ? COMPRESSED_FLAG : PLAIN_FLAG,
-    flagIsInsideTheCiphertext: true,
-    visibleToTheServer: false,
+    padded,
+    compressed: decision.compress,
+    plaintextBytes: input.plaintext.byteLength,
+    compressedBytes: compressedBytes.byteLength,
+    bucket: padded.byteLength,
   }
+}
+
+/** Read a padded body back: the flag first, then the payload the flag describes. */
+export function readPayload(padded: Uint8Array): { compressed: boolean; payload: Uint8Array } {
+  const body = unpadPlaintext(padded)
+  if (body.byteLength < 1) throw new Error('padded body carries no flag')
+  return { compressed: body[0] === COMPRESSED_FLAG, payload: body.slice(1) }
 }
 
 /** Rule 6: the stored size still falls inside the bucket on both paths. */
