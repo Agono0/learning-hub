@@ -103,7 +103,7 @@ export function SharedDecksPanel({
     if (guildId === null) return
     try {
       const res = await apiGet<{ decks: SharedDeckView[] }>(
-        `/api/social/shared-decks?guildId=${guildId}&alias=${encodeURIComponent(alias)}`,
+        `/api/social/shared-decks?guildId=${guildId}`,
       )
       setRows(res.decks)
       setState('ok')
@@ -131,7 +131,6 @@ export function SharedDecksPanel({
         action: 'share',
         guildId,
         deckId: Number(pick),
-        alias,
       })
       setNote(
         res.skipped > 0 ? t.t('l9.decks.skipped', { count: res.skipped }) : t.t('l9.decks.shared'),
@@ -145,7 +144,7 @@ export function SharedDecksPanel({
   const study = async (id: string) => {
     setNote(t.t('l9.decks.studying'))
     try {
-      await apiSend('/api/social/shared-decks', 'POST', { action: 'study', shareId: id, alias })
+      await apiSend('/api/social/shared-decks', 'POST', { action: 'study', shareId: id })
       setNote(t.t('l9.decks.opened'))
       await load()
     } catch (err) {
@@ -161,7 +160,6 @@ export function SharedDecksPanel({
         {
           action: 'update',
           shareId: id,
-          alias,
           confirmLargeRemoval: confirm === id,
         },
       )
@@ -178,7 +176,7 @@ export function SharedDecksPanel({
 
   const remove = async (id: string) => {
     try {
-      await apiSend('/api/social/shared-decks', 'POST', { action: 'remove', shareId: id, alias })
+      await apiSend('/api/social/shared-decks', 'POST', { action: 'remove', shareId: id })
       setNote(t.t('l9.decks.removeNote'))
       await load()
     } catch (err) {
