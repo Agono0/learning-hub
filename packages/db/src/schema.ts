@@ -4266,6 +4266,12 @@ export const syncMergeReports = table('sync_merge_reports', {
   rescheduledCards: integer('rescheduled_cards').notNull().default(0),
   /** The refusal or failure message when ok is false. Never row content. */
   error: text('error'),
+  /**
+   * Per-table breakdown of the merge (migration 217, HIS-049): inserted, updated, tombstoned
+   * and conflict counts plus duration per table. JSON, counts only. NULL on rows from before
+   * 217 and on refused merges.
+   */
+  details: text('details'),
 })
 export type SyncMergeReportRow = typeof syncMergeReports.$inferSelect
 
@@ -4285,6 +4291,36 @@ export const syncMergeConflicts = table('sync_merge_conflicts', {
   localAt: text('local_at').notNull(),
 })
 export type SyncMergeConflictRow = typeof syncMergeConflicts.$inferSelect
+
+/**
+ * The one-row device-local sync status record (migration 217; spec 12-history-sync HIS-033
+ * status fields, HIS-049 diagnostics): when sync last tried and succeeded, the last classified
+ * error, the key version in use and the last push's size and per-table row counts. Status is
+ * device-local and never synced (HIS-033 rule 6), so one device's error does not alarm another.
+ */
+export const syncStatus = table('sync_status', {
+  /** Singleton row: always 1. */
+  id: integer('id').primaryKey(),
+  lastAttemptAt: text('last_attempt_at'),
+  lastAttemptAction: text('last_attempt_action'),
+  lastSuccessAt: text('last_success_at'),
+  lastErrorAt: text('last_error_at'),
+  /** Classified machine-readable code (see classifySyncError), never a raw provider string. */
+  lastErrorCode: text('last_error_code'),
+  lastErrorMessage: text('last_error_message'),
+  /** Key version in use; 1 while encryption is on, NULL when off. Rotation (HIS-048) bumps it. */
+  keyVersion: integer('key_version'),
+  encryptionEnabled: integer('encryption_enabled', { mode: 'boolean' }).notNull().default(false),
+  provider: text('provider').notNull().default('none'),
+  /** JSON array of { at, code, message }, newest first, capped at SYNC_ERROR_KEEP. */
+  recentErrors: text('recent_errors').notNull().default('[]'),
+  lastPushAt: text('last_push_at'),
+  lastPushPayloadBytes: integer('last_push_payload_bytes'),
+  /** JSON object mapping table name to rows sent on the last push. Counts only. */
+  lastPushTables: text('last_push_tables'),
+  updatedAt: text('updated_at').notNull().default(''),
+})
+export type SyncStatusRow = typeof syncStatus.$inferSelect
 // ─── Automations, webhooks and API keys (lane L7, migrations 100-102) ────────
 // All of these are device-local (sync.ts SKIP_TABLES): rules and runs belong to the
 // server that runs them, and secrets and key hashes must never travel in a sync bundle.
