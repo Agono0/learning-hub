@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Time zones never rewrite history.
 - **Test plan:** unit (streak over 120 days with rest days and gaps), UI (cards), manual script (correct a session and watch the streak).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no study streak from sessions.
+- **Baseline:** `[x]` `packages/core/src/focus/streak.ts` computes the streak from the session records: a 5 to 60 minute daily minimum defaulting to 10, a scheduled rest day that bridges the run without counting as a day, a gap of more than one day that resets the current run while the longest is kept with its date range, and a weekly target from 60 to 2,000 minutes that resets on the first day of the week. The streak card and the weekly ring are not built.
 - **Arabic and RTL:** Cards mirror, digits follow the locale, and day names are localized.
 
 ### AMB-904 Weekly review prompt
@@ -188,7 +188,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No other person's data is exported.
 - **Test plan:** unit (CSV escaping and JSON round trip), UI (dialog), manual script (open the CSV in a spreadsheet with Arabic).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no session export.
+- **Baseline:** `[x]` `packages/core/src/focus/session-export.ts` holds the stable CSV columns with the UTF-8 BOM and the ISO date beside the local date, the JSON backup with journal blocks, the all-time default scope, the 50,000 session streaming threshold with its warning, the merge by session id that never duplicates and the exclusion of room handles and other people's data. The export dialog and the web library are not built.
 - **Arabic and RTL:** The BOM and UTF-8 encoding are required for Arabic; dates in CSV use ISO format with a separate local date column.
 
 ### AMB-907 Statistics accuracy rules
