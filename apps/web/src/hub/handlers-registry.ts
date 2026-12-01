@@ -424,6 +424,7 @@ import * as curriculumResult from '../server/handlers/curriculum/result/route'
 import * as curriculumGradebook from '../server/handlers/curriculum/gradebook/route'
 import * as curriculumExtensions from '../server/handlers/curriculum/extensions/route'
 import * as curriculumAnnouncements from '../server/handlers/curriculum/announcements/route'
+import * as curriculumCompletionAudits from '../server/handlers/curriculum/completion-audits/route'
 import * as curriculumLearnerRecord from '../server/handlers/curriculum/learner-record/route'
 import * as curriculumAccommodations from '../server/handlers/curriculum/accommodations/route'
 import * as curriculumCourseLifecycle from '../server/handlers/curriculum/course-lifecycle/route'
@@ -961,6 +962,7 @@ add('curriculum/result', curriculumResult)
 add('curriculum/gradebook', curriculumGradebook)
 add('curriculum/extensions', curriculumExtensions)
 add('curriculum/announcements', curriculumAnnouncements)
+add('curriculum/completion-audits', curriculumCompletionAudits)
 add('curriculum/learner-record', curriculumLearnerRecord)
 add('curriculum/accommodations', curriculumAccommodations)
 add('curriculum/course-lifecycle', curriculumCourseLifecycle)
