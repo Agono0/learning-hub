@@ -15,7 +15,7 @@
  * file body verbatim.
  */
 import { stringify as stringifyYaml } from 'yaml'
-import { sanitizeFileName } from './filename'
+import { MAX_FILE_NAME_CHARS, sanitizeFileName, truncateCodePoints } from './filename'
 
 /** The subset of a note row an export needs. */
 export interface ExportableNote {
@@ -124,19 +124,33 @@ export function noteMarkdownPath(note: ExportableNote, taken: Iterable<string> =
     .join('/')
   const used = new Set<string>()
   for (const t of taken) used.add(t.toLowerCase())
-  let fileName = sanitizeFileName(note.title, {
-    fallbackBase: `note-${note.id}`,
-    extension: 'md',
-  }).name
+  const fallback = `note-${note.id}`
+  const stem = sanitizeFileName(note.title, { fallbackBase: fallback }).name
+  const first = sanitizeFileName(note.title, { fallbackBase: fallback, extension: 'md' }).name
+  let fileName = first
   let n = 2
-  while (used.has((folder ? `${folder}/${fileName}` : fileName).toLowerCase())) {
-    fileName = sanitizeFileName(`${note.title} (${n})`, {
-      fallbackBase: `note-${note.id}`,
-      extension: 'md',
-    }).name
+  const pathOf = (name: string) => (folder ? `${folder}/${name}` : name).toLowerCase()
+  while (used.has(pathOf(fileName))) {
+    // The suffix is reserved inside the cap and appended after the stem is truncated. Building
+    // the candidate as `title (n)` and sanitizing it instead let the truncation cut the suffix
+    // off, so every candidate came back equal to the first and the loop never ended.
+    fileName = `${stemForSuffix(stem, fallback, n)}.md`
     n += 1
+    if (n > 999) {
+      // A thousand notes with one title is not a real archive; a clock keeps this total.
+      fileName = `${stemForSuffix(stem, fallback, Date.now())}.md`
+      break
+    }
   }
   return folder ? `${folder}/${fileName}` : fileName
+}
+
+/** The stem, cut so that the suffix and the extension still fit inside the cap. */
+function stemForSuffix(stem: string, fallback: string, n: number): string {
+  const suffix = ` (${n})`
+  const budget = Math.max(1, MAX_FILE_NAME_CHARS - '.md'.length - [...suffix].length)
+  const cut = truncateCodePoints(stem, budget).trim()
+  return `${cut || fallback}${suffix}`
 }
 
 /**
