@@ -3,6 +3,7 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { PageTree } from './PageTree'
+import { Breadcrumbs } from './Breadcrumbs'
 import { DailyNotes } from './DailyNotes'
 import { VaultPanel } from './VaultPanel'
 import { AttachmentStrip } from './AttachmentStrip'
@@ -815,6 +816,14 @@ export function PageWorkspace() {
                       {tr('pagesWs.copyLink')}
                     </button>
                   </div>
+                  <Breadcrumbs
+                    pages={[...pages, ...trash]}
+                    pageId={detail.page.id}
+                    workspaceId={workspaceId}
+                    onOpen={async (id) => {
+                      if (await mayLeave()) openPage(id)
+                    }}
+                  />
                   <label htmlFor="page-title" className="block text-sm font-medium">
                     {tr('pagesWs.titleLabel')}
                   </label>
