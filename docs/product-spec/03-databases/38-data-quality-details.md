@@ -49,7 +49,7 @@ New theme: database-level data quality. No existing full entry covers required p
   - [ ] Error link test.
 - **Test plan:** unit; db tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] core built: `packages/core/src/databases/uniqueness.ts` (normalized compare, duplicateGroups, uniqueConflict, assertUniqueConfig) enforced in `assertRowValid`. No uniqueness index: it is a bounded scan, so no migration was used.
 - **Arabic and RTL:** errors localize; Arabic case-folding is identity (no case), documented.
 
 ### DBS-466 Property-level validation rules
@@ -73,7 +73,7 @@ New theme: database-level data quality. No existing full entry covers required p
   - [ ] All-write-path conformance test.
 - **Test plan:** unit; fuzz the regex cap.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] core built: `packages/core/src/databases/rules.ts` (validateRules, validateRuleConfig, per-locale messages, capped pattern). Rule config lives in property config JSON, so no migration was used.
 - **Arabic and RTL:** author messages localize; regex syntax stays LTR.
 
 ### DBS-467 Validation on import and paste
@@ -97,7 +97,7 @@ New theme: database-level data quality. No existing full entry covers required p
   - [ ] Report content test.
 - **Test plan:** unit; fixtures.
 - **Sources:** import validation concepts per `appflowy-inventory-10-import-export.md` (verified file, ideas only); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] core staging built: `packages/core/src/databases/import-staging.ts` (stageBatch with skip, abort and import-anyway, violations CSV). Not yet wired into the import preview or paste UI.
 - **Arabic and RTL:** the report headers localize; messages per DBS-466 rule 3.
 
 ### DBS-468 Duplicate row detection
