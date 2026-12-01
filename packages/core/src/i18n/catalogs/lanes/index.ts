@@ -23,6 +23,7 @@ import * as l10C from './l10c-studios'
 import * as l11 from './l11-template-builder'
 import * as l12 from './l12-device-discovery'
 import * as l8d from './l8d-platform'
+import * as a15 from './a15-settings-a11y'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -44,6 +45,7 @@ export const LANE_FILES = {
   'l11-template-builder': l11,
   'l12-device-discovery': l12,
   'l8d-platform': l8d,
+  'a15-settings-a11y': a15,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
