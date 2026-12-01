@@ -79,6 +79,10 @@ const APPEND_ONLY_TABLES = new Set([
 ])
 
 export const SKIP_TABLES = new Set([
+  // Design marketplace (lane L11b, migration 205): device-local catalog, install records and rollback history.
+  'marketplace_listings',
+  'marketplace_installs',
+  'design_versions',
   // Automations, webhooks and API keys (lane L7): server-local, and secrets never sync.
   'automation_rules',
   'automation_runs',

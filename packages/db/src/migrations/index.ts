@@ -114,7 +114,9 @@ import { tagsRegistryMigration } from './196-tags-registry'
 import { examProfilesMigration } from './199-exam-profiles'
 import { examDatesMigration } from './200-exam-dates'
 import { academicCalendarsMigration } from './201-academic-calendars'
+import { designMarketplaceMigration } from './205-design-marketplace'
 import { pageDesignerLayoutMigration } from './207-page-designer-layout'
+import { deletionLogMigration } from './218-deletion-log'
 import { automationRuleTemplateMigration } from './223-automation-rule-template'
 import { automationRunKindMigration } from './224-automation-run-kind'
 import { savedSearchesMigration } from './229-saved-searches'
@@ -260,7 +262,9 @@ export const MIGRATIONS: readonly Migration[] = [
   examProfilesMigration,
   examDatesMigration,
   academicCalendarsMigration,
+  designMarketplaceMigration,
   pageDesignerLayoutMigration,
+  deletionLogMigration,
   automationRuleTemplateMigration,
   automationRunKindMigration,
   savedSearchesMigration,

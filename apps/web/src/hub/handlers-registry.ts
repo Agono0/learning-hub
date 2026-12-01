@@ -369,6 +369,7 @@ import * as starter from '../server/handlers/starter/route'
 import * as streaks from '../server/handlers/streaks/route'
 import * as studyPlan from '../server/handlers/study-plan/route'
 import * as sync from '../server/handlers/sync/route'
+import * as recoveryDeletions from '../server/handlers/recovery/deletions/route'
 import * as weekly from '../server/handlers/weekly/route'
 import * as worldState from '../server/handlers/world/state/route'
 import * as worldMarket from '../server/handlers/world/market/route'
@@ -488,6 +489,7 @@ import * as usageRoute from '../server/handlers/usage/route'
 import * as calendarImport from '../server/handlers/calendar/import/route'
 import * as embodiedLearningRoute from '../server/handlers/embodied-learning/route'
 import * as designsRoute from '../server/handlers/designs/route'
+import * as marketplaceRoute from '../server/handlers/marketplace/route'
 import * as layoutsRoute from '../server/handlers/layouts/route'
 import * as implementationIntentionsRoute from '../server/handlers/implementation-intentions/route'
 import * as feedbackStudioRoute from '../server/handlers/feedback-studio/route'
@@ -862,6 +864,7 @@ add('starter', starter)
 add('streaks', streaks)
 add('study-plan', studyPlan)
 add('sync', sync)
+add('recovery/deletions', recoveryDeletions)
 add('weekly', weekly)
 add('curriculum/import', curriculumImport)
 add('curriculum/prompt', curriculumPrompt)
@@ -985,6 +988,7 @@ add('usage/warnings/dismiss', usageWarningsDismissRoute)
 add('calendar/import', calendarImport)
 add('embodied-learning', embodiedLearningRoute)
 add('designs', designsRoute)
+add('marketplace', marketplaceRoute)
 add('layouts', layoutsRoute)
 add('implementation-intentions', implementationIntentionsRoute)
 add('feedback-studio', feedbackStudioRoute)

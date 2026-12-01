@@ -4579,6 +4579,28 @@ export const syncMergeConflicts = table('sync_merge_conflicts', {
   localAt: text('local_at').notNull(),
 })
 export type SyncMergeConflictRow = typeof syncMergeConflicts.$inferSelect
+
+/**
+ * One row per deletion the user may want back (spec 12-history-sync HIS-073). Type, title, time
+ * and the trash entry when one exists; never content. Rows rotate out after 30 days to match
+ * trash retention, so a row always points at something still restorable. Device-local (the sync
+ * skip list is extended by the integrator).
+ */
+export const deletionLog = table('deletion_log', {
+  id: text('id').primaryKey(),
+  /** What was deleted: 'page', 'deck', 'note', 'canvas', ... */
+  itemType: text('item_type').notNull(),
+  /** The deleted row's id, as text. Lets a future restore action find the trash entry. */
+  itemId: text('item_id').notNull(),
+  /** The title only, never content (HIS-073 rule 6). */
+  title: text('title').notNull(),
+  deletedAt: integer('deleted_at').notNull(),
+  /** The restorable trash entry when the delete was a trash move; null on a permanent delete. */
+  trashEntryId: text('trash_entry_id'),
+  /** True when nothing restorable was kept (HIS-073 rule 5). */
+  permanent: integer('permanent', { mode: 'boolean' }).notNull().default(false),
+})
+export type DeletionLogRow = typeof deletionLog.$inferSelect
 // ─── Automations, webhooks and API keys (lane L7, migrations 100-102) ────────
 // All of these are device-local (sync.ts SKIP_TABLES): rules and runs belong to the
 // server that runs them, and secrets and key hashes must never travel in a sync bundle.
@@ -5315,6 +5337,72 @@ export const studyDays = table(
   (t) => [uniqueIndex('study_days_day_uq').on(t.day)],
 )
 export type StudyDayRow = typeof studyDays.$inferSelect
+
+/**
+ * Design marketplace catalog (migration 205, lane L11b, spec 07 MKT-300 to MKT-303).
+ *
+ * Listings the learner published on this device or imported as a listing pack. Built-in palettes are not
+ * rows: they are code and are merged into the catalog at read time. `doc` is a validated `lhdesign` document
+ * and `version` rises by one on every publish whose content changed. Device-local (sync skip list).
+ */
+export const marketplaceListings = table(
+  'marketplace_listings',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    listingId: text('listing_id').notNull(),
+    version: integer('version').notNull().default(1),
+    /** 'own' (published here) or 'imported' (a listing pack from someone else). */
+    source: text('source').$type<'own' | 'imported'>().notNull().default('own'),
+    doc: text('doc', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    publishedAt: text('published_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    /** Unpublished listings stay as rows so an install keeps its origin; they leave the catalog. */
+    withdrawnAt: text('withdrawn_at'),
+  },
+  (t) => [uniqueIndex('marketplace_listings_listing_uq').on(t.listingId)],
+)
+
+/** What this device installed from the catalog (MKT-302): origin, version, edit fingerprint, install count. */
+export const marketplaceInstalls = table(
+  'marketplace_installs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    listingId: text('listing_id').notNull(),
+    designId: text('design_id').notNull(),
+    version: integer('version').notNull(),
+    fingerprint: text('fingerprint').notNull(),
+    /** Total installs of this listing on this device, kept across removals. */
+    installs: integer('installs').notNull().default(1),
+    /** Set when the learner removed the install; the row stays for the install count. */
+    removedAt: text('removed_at'),
+    installedAt: text('installed_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('marketplace_installs_listing_uq').on(t.listingId)],
+)
+
+/** Up to three prior versions of an installed design for rollback (MKT-302 rule 4). */
+export const designVersions = table(
+  'design_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    designId: text('design_id').notNull(),
+    version: integer('version').notNull(),
+    doc: text('doc', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    savedAt: text('saved_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('design_versions_design_version_uq').on(t.designId, t.version)],
+)
 
 /**
  * Page designer layouts (migration 207, lane L11b, spec 06.01 DSG-001.4 and DSG-007). One row per saved
