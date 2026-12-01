@@ -13,7 +13,13 @@ import {
   sendToFirst,
 } from './capture'
 import { buildFrictionReport, decideFriction } from './friction'
-import { DEFAULT_PORT, STATE_KEYS, parseStoredState, type ExtensionState } from './state'
+import {
+  DEFAULT_PORT,
+  STATE_KEYS,
+  appOriginOf,
+  parseStoredState,
+  type ExtensionState,
+} from './state'
 import { runSync } from './sync'
 
 const ALARM_NAME = 'lh-focus-poll'
@@ -110,7 +116,7 @@ chrome.runtime.onStartup.addListener(() => {
 
 chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
   const state = await getState()
-  const bases = captureEndpoints(state.loopbackPort || DEFAULT_PORT)
+  const bases = captureEndpoints(state.loopbackPort || DEFAULT_PORT, appOriginOf(state))
 
   if (info.menuItemId === 'lh-save-reader') {
     // A link click saves the link target, so only use the tab title for the page itself.
@@ -126,6 +132,15 @@ chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
     if (!target) return // no backend reachable, or no deck to put the card in
     const req = buildCardCreate(info.selectionText, target.deckId, info.pageUrl || tab?.url)
     if (req) await sendToFirst(fetch, [target.base], req)
+  }
+})
+
+// Saving the pairing token, port or app address in the popup syncs right away instead of
+// waiting for the next half-minute poll.
+chrome.storage.onChanged?.addListener((changes, area) => {
+  if (area !== 'local') return
+  if ('pairingToken' in changes || 'loopbackPort' in changes || 'appOrigin' in changes) {
+    void syncLockStatus()
   }
 })
 
@@ -167,7 +182,11 @@ chrome.webNavigation?.onBeforeNavigate?.addListener((details) => {
       const decision = decideFriction(state.lastKnownLock, details.url, Date.now(), details.frameId)
       if (!decision.record || !decision.payload) return
       const req = buildFrictionReport({ ...decision, record: true, payload: decision.payload })
-      await sendToFirst(fetch, captureEndpoints(state.loopbackPort || DEFAULT_PORT), req)
+      await sendToFirst(
+        fetch,
+        captureEndpoints(state.loopbackPort || DEFAULT_PORT, appOriginOf(state)),
+        req,
+      )
     } catch {
       // Telemetry must never surface as an extension error.
     }
