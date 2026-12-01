@@ -1147,3 +1147,21 @@ add('graph/presets/[id]/copy', graphPresetsIdCopyRoute)
 add('graph/presets/[id]/default', graphPresetsIdDefaultRoute)
 add('graph/presets/[id]/scope', graphPresetsIdScopeRoute)
 add('graph/query', graphQueryRoute)
+
+// L8: exam system profiles and their sittings (spec 24/01, 24/03).
+import * as examProfiles from '../server/handlers/exam-profiles/route'
+import * as examProfile from '../server/handlers/exam-profiles/[id]/route'
+import * as examProfileAttempts from '../server/handlers/exam-profiles/[id]/attempts/route'
+import * as examAttempts from '../server/handlers/exam-attempts/route'
+add('exam-profiles', examProfiles)
+add('exam-profiles/[id]', examProfile)
+add('exam-profiles/[id]/attempts', examProfileAttempts)
+add('exam-attempts', examAttempts)
+import * as examDates from '../server/handlers/exam-dates/route'
+import * as examDate from '../server/handlers/exam-dates/[id]/route'
+import * as academicCalendars from '../server/handlers/academic-calendars/route'
+import * as academicCalendar from '../server/handlers/academic-calendars/[id]/route'
+add('exam-dates', examDates)
+add('exam-dates/[id]', examDate)
+add('academic-calendars', academicCalendars)
+add('academic-calendars/[id]', academicCalendar)
