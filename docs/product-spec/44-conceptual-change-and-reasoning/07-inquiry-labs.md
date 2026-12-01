@@ -1,6 +1,6 @@
 # 44.7 Scientific inquiry labs and the discovery index (AS-BUILT)
 
-Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/inquiry/route.ts`, `apps/web/app/api/inquiry/route.ts` and `packages/core/src/inquiry/inquiry-engine.ts`. Numbers marked "measured" come from running the engine in a scratch vitest file that was not kept in the repo. Existing contract entries PLAT-1484, DISC-661 and PLAT-1091 cover structure only.
+Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template: `../00-entry-template.md`. Rules come from `packages/core/src/inquiry/inquiry-engine.ts`; the `/api/inquiry` handler and its `app/api` shim that this file was first read against were removed as a duplicate of the studio's in-browser computation. Numbers marked "measured" come from running the engine in a scratch vitest file that was not kept in the repo. Existing contract entries PLAT-1484, DISC-661 and PLAT-1091 cover structure only.
 
 ### RSN-161 Trial simulators are keyed on lab id
 
@@ -14,7 +14,7 @@ Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template
   5. VOTAT: with a previous setting, the trial is compliant only when exactly one variable differs. A variable missing from either object is not counted as varied. Two or more varied variables are listed as confounders; zero varied makes the trial non-compliant with no confounders.
   6. Without previous settings the trial is compliant.
 - **Data:** none stored; labs and seed cards are in `content.ts` (5 labs, 3 seed cards each).
-- **API and events:** `POST /api/inquiry` with `action: 'run_trial'` returns `{ success, action, labId, trial }`.
+- **API and events:** none on the web app: `InquiryStudio` runs `runInquiryTrial` from `@learning-hub/core/inquiry` in the browser. The `/api/inquiry` route that used to return `{ success, action, labId, trial }` for `action: 'run_trial'` was removed.
 - **UI:** the inquiry studio and HUD.
 - **Repo placement:** `runInquiryTrial` in the engine; handler above.
 - **Dependencies:** PLAT-1484, DISC-661 (structure only).
@@ -39,7 +39,7 @@ Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template
   5. At most one anomalous submission is built, from `anomalousReaction` and the first anomaly of the lab. The explanation defaults to "Restructured schema". `trialIndex` is used only by `run_trial`.
   6. Whatever the learner did before, the handler never sees more than two trials, so VOTAT rigor can only be 0 or 1 here.
 - **Data:** none stored.
-- **API and events:** returns `metrics`, plus `deck` for `generate_deck`.
+- **API and events:** none on the web app: the studio computes `metrics` and the `deck` in the browser from core.
 - **UI:** the studio posts trial pairs.
 - **Repo placement:** the POST in the handler above.
 - **Dependencies:** RSN-161.
@@ -64,7 +64,7 @@ Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template
   5. Index = round(0.35 x rigor x 100 + 0.3 x alignment + 0.2 x anomaly + 0.15 x (1 minus bias) x 100). Bands: 85 Master Empirical Scientist, 70 Methodical Investigator, 50 Emerging Experimenter, else Unsystematic Explorer. Measured: the all-defaults request gives 43, Unsystematic Explorer; a clean one-variable change with the default falsification claim gives 84, Methodical Investigator.
   6. Stability = 4 + 8 x index/100 days; difficulty = 8 minus 5 x index/100, limited to 2.5 to 8.5. Variable-control cards scale by rigor and anomaly cards by the anomaly score; causal-invariant cards keep the base. Measured at index 43: 7.4/5.9, 5.9/5.9 and 7.8/4.5 for the three cards.
 - **Data:** type `InquiryMetrics`; deck is `CalibratedInquiryCard[]`.
-- **API and events:** `metrics` and `deck` in the POST response.
+- **API and events:** none on the web app: `metrics` and `deck` are computed in the browser.
 - **UI:** the HUD shows band and diagnostics.
 - **Repo placement:** `calculateInquiryMetrics`, `generateInquiryFSRSCards`.
 - **Dependencies:** RSN-162.
