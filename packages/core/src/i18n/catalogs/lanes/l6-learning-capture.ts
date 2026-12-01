@@ -212,6 +212,19 @@ export const en: Record<string, string> = {
   'l6.reader.pane.contents': 'Contents',
   'l6.reader.pane.annotations': 'Annotations',
   'l6.reader.pane.text': 'Reading text',
+  // Read aloud (spec 18/07 RAX-005).
+  'l6.reader.tts.play': 'Read aloud',
+  'l6.reader.tts.speed': 'Speed',
+  'l6.reader.tts.voice': 'Voice',
+  'l6.reader.tts.annotations': 'Read annotations',
+  // Annotation kinds, named beside their pattern in e-ink mode (spec 18/07 RAX-008).
+  'l6.reader.kind.highlight': 'Highlight',
+  'l6.reader.kind.note': 'Note',
+  'l6.reader.kind.bookmark': 'Bookmark',
+  'l6.reader.kind.flag': 'Flag',
+  'l6.reader.eink.switch': 'E-ink mode',
+  'l6.reader.eink.switchHint': 'No animation, black on white, patterns instead of colours.',
+  'l6.reader.eink.dither': 'Dither images',
 }
 
 export const ar: Record<string, string> = {
@@ -417,4 +430,17 @@ export const ar: Record<string, string> = {
   'l6.reader.pane.contents': 'المحتويات',
   'l6.reader.pane.annotations': 'التعليقات',
   'l6.reader.pane.text': 'نص القراءة',
+  // القراءة بصوت عالٍ (المواصفة 18/07).
+  'l6.reader.tts.play': 'اقرأ بصوت عالٍ',
+  'l6.reader.tts.speed': 'السرعة',
+  'l6.reader.tts.voice': 'الصوت',
+  'l6.reader.tts.annotations': 'اقرأ التعليقات',
+  // أنواع التعليقات، تُسمّى بجانب نمطها في وضع الحبر الإلكتروني (المواصفة 18/07).
+  'l6.reader.kind.highlight': 'تظليل',
+  'l6.reader.kind.note': 'ملاحظة',
+  'l6.reader.kind.bookmark': 'علامة مرجعية',
+  'l6.reader.kind.flag': 'إشارة',
+  'l6.reader.eink.switch': 'وضع الحبر الإلكتروني',
+  'l6.reader.eink.switchHint': 'بلا حركة، أسود على أبيض، أنماط بدل الألوان.',
+  'l6.reader.eink.dither': 'تنقيط الصور',
 }
