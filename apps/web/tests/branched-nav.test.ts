@@ -60,7 +60,7 @@ describe('branched navigation', () => {
     ])
     // Learn holds the current page, so it is open; Practice studios is not.
     expect(html).toContain('href="/"')
-    expect(html).not.toContain('href="/tutor"')
+    expect(html).not.toContain('href="/dual-coding"')
     expect(html).toContain('aria-expanded="false"')
   })
 
