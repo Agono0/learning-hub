@@ -5,11 +5,18 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
+import {
+  newAnnouncerQueue,
+  queueAnnouncement,
+  takeNextAnnouncement,
+  type LivePriority,
+} from './live-announcer-queue'
 
-export type LivePriority = 'polite' | 'assertive'
+export type { LivePriority }
 
 export interface LiveAnnouncerContextValue {
   /**
@@ -38,19 +45,46 @@ export function LiveAnnouncerProvider({ children }: LiveAnnouncerProviderProps) 
   const [politeMessage, setPoliteMessage] = useState('')
   const [assertiveMessage, setAssertiveMessage] = useState('')
 
-  const announce = useCallback((message: string, priority: LivePriority = 'polite') => {
-    const text = message.trim()
-    if (!text) return
+  // Announcements go through the core queue so repeats and floods follow the same rules on every
+  // surface (spec 16/52 rules 2 to 4): a repeat inside the 1500 ms dedupe window is spoken once, an
+  // assertive message goes first, and at most 20 wait. Each message clears its region first so a
+  // screen reader re-announces rather than treating it as unchanged text.
+  const queueRef = useRef(newAnnouncerQueue())
+  const timersRef = useRef<Array<ReturnType<typeof setTimeout>>>([])
 
-    if (priority === 'assertive') {
-      // Clear briefly first to force screen readers to re-announce identical consecutive strings
-      setAssertiveMessage('')
-      setTimeout(() => setAssertiveMessage(text), 20)
-    } else {
-      setPoliteMessage('')
-      setTimeout(() => setPoliteMessage(text), 20)
-    }
+  const speak = useCallback(() => {
+    const { state, item } = takeNextAnnouncement(queueRef.current)
+    queueRef.current = state
+    if (!item) return
+    const set = item.priority === 'assertive' ? setAssertiveMessage : setPoliteMessage
+    set('')
+    timersRef.current.push(
+      setTimeout(() => {
+        set(item.message)
+        if (queueRef.current.queue.length > 0) {
+          timersRef.current.push(setTimeout(speak, 200))
+        }
+      }, 20),
+    )
   }, [])
+
+  const announce = useCallback(
+    (message: string, priority: LivePriority = 'polite') => {
+      const result = queueAnnouncement(queueRef.current, message, priority, Date.now())
+      queueRef.current = result.state
+      if (!result.accepted) return
+      speak()
+    },
+    [speak],
+  )
+
+  useEffect(
+    () => () => {
+      for (const timer of timersRef.current) clearTimeout(timer)
+      timersRef.current = []
+    },
+    [],
+  )
 
   return (
     <LiveAnnouncerContext.Provider value={{ announce }}>
