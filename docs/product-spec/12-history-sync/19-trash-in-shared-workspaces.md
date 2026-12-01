@@ -139,7 +139,7 @@ Trash was written for one person's notes. In a shared workspace the same action 
   - [ ] A channel version cannot be purged.
 - **Test plan:** authorization tests per role; a purge test that drops objects only when unreferenced; a log test.
 - **Sources:** none external.
-- **Baseline:** [ ] Permanent delete has no role check and no deletion log entry.
+- **Baseline:** [~] A permanent delete is logged: the delete handlers write a `deletion_log` row through `logDeletion` (`packages/db/src/deletion-log.ts`), with `permanent` set when nothing restorable is kept, and the page path writes it beside the trash move and the page audit (`apps/web/src/server/handlers/pages/[id]/route.ts:62-72`). [ ] No role check exists on a permanent delete of someone else's content, which is this entry's other half.
 - **Arabic and RTL:** The consequence sentence is one translatable string; the author's name keeps its own direction.
 
 ### HIS-255 Trash and history agree
@@ -165,5 +165,5 @@ Trash was written for one person's notes. In a shared workspace the same action 
   - [ ] A repeated trash cycle lists entries in time order.
 - **Test plan:** transaction tests for delete and restore; a purge test; a history read test for the repeated cycle.
 - **Sources:** none external.
-- **Baseline:** [ ] Trash and activity log are written on separate paths with no shared transaction.
+- **Baseline:** [~] On the page path the trash move, the page audit entry and the deletion log row are written in one handler (`apps/web/src/server/handlers/pages/[id]/route.ts:62-72`), so they are no longer separate paths. [ ] Not verified: whether they share one database transaction, and the other delete paths (notes, decks, canvases) were not read for the same ordering.
 - **Arabic and RTL:** The purged label is one translatable word; activity sentences are Arabic-ready with Western digits for times.
