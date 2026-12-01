@@ -4,8 +4,10 @@
 import { focusAllowlistInputSchema } from '@learning-hub/core/focus-lock'
 import { deleteFocusAllowlist, updateFocusAllowlist } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 export const PUT = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const numId = Number(id)
   if (!numId) return Response.json({ ok: false, error: 'Invalid id' }, { status: 400 })
@@ -18,7 +20,8 @@ export const PUT = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   return Response.json({ ok: true, allowlist: updated })
 })
 
-export const DELETE = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const numId = Number(id)
   if (!numId) return Response.json({ ok: false, error: 'Invalid id' }, { status: 400 })

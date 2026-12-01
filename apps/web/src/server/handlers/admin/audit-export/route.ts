@@ -11,7 +11,7 @@ import { z } from 'zod'
 import { exportAuditLog, listAuditExports, listExportContext } from '@learning-hub/db'
 import { wrapExport } from '@learning-hub/core/admin-export'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -27,8 +27,9 @@ const postSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const b = await readJson(req, postSchema)
+  assertMemberClaim(principal, b.workspaceId, b.actorId)
   const out = l7Guard(() =>
     exportAuditLog(b.workspaceId, b.actorId, {
       from: b.from,

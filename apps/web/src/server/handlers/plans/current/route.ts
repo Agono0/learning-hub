@@ -9,8 +9,10 @@
 import { resolveWorkspaceEntitlements } from '@learning-hub/db'
 import { RESOLVE_CACHE_WINDOW_SECONDS } from '@learning-hub/core/plans'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const now = new Date().toISOString()
   const resolved = resolveWorkspaceEntitlements(now)
   return Response.json({

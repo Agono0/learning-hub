@@ -10,7 +10,7 @@ import { z } from 'zod'
 import { createForm, listFormsByDatabase } from '@learning-hub/db'
 import { defaultFormSettings } from '@learning-hub/core/forms'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { assertClaim, requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   databaseId: z.string().trim().min(1).max(200),
@@ -42,8 +42,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { timezone, properties, ...input } = await readJson(req, bodySchema)
+  assertClaim(principal, input.ownerId)
   // The property snapshot travels in settings so every later publish
   // versions it (FRS-006 rule 5 versions consent; FFM-008 versions fields).
   const form = createForm({
