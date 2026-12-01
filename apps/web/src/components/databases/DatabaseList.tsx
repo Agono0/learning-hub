@@ -12,6 +12,7 @@ import {
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
+import { DatabaseCheckbox } from './DatabaseCheckbox'
 export function DatabaseList({
   database,
   view,
@@ -79,9 +80,8 @@ export function DatabaseList({
                 >
                   <div className="flex min-w-0 items-start gap-2">
                     {toggleSelection && (
-                      <input
-                        type="checkbox"
-                        className="mt-3 h-5 w-5 shrink-0"
+                      <DatabaseCheckbox
+                        className="mt-3"
                         aria-label={`${selectionLabel}: ${row.title || row.id}`}
                         checked={selected.includes(row.id)}
                         onChange={() => {}}

@@ -22,6 +22,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseBoard } from './DatabaseBoard'
 import { DatabaseList } from './DatabaseList'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
+import { DatabaseCheckbox } from './DatabaseCheckbox'
 import { useGridEdit } from './useGridEdit'
 import { nextGridCell, tabGridCell } from './grid-navigation'
 import type { GridAnchor } from '@/lib/database-grid-ui'
@@ -291,9 +292,8 @@ export function DatabaseTable({
               {p.type === 'title' && (
                 <div className="mb-1 flex min-w-0 gap-2">
                   {toggleSelection && (
-                    <input
-                      type="checkbox"
-                      className="mt-2 h-5 w-5 shrink-0"
+                    <DatabaseCheckbox
+                      className="mt-2"
                       aria-label={`${selectionLabel}: ${row.title || row.id}`}
                       checked={selected.includes(row.id)}
                       onChange={() => {}}
@@ -352,7 +352,8 @@ export function DatabaseTable({
                 <button
                   type="button"
                   data-testid="fill-handle"
-                  aria-label={t('database.grid.handle')}
+                  tabIndex={-1}
+                  aria-hidden="true"
                   title={t('database.grid.handleHelp')}
                   className="absolute bottom-0 end-0 z-20 h-4 w-4 cursor-crosshair touch-none rounded-sm border border-neutral-500 bg-white dark:bg-neutral-950"
                   onPointerDown={(e) => {
@@ -469,12 +470,15 @@ export function DatabaseTable({
                   className={`${column.pinned ? 'z-20 md:sticky ' : ''}h-[52px] overflow-hidden border-b bg-neutral-100 px-2 text-start dark:bg-neutral-900`}
                 >
                   {column.property.type === 'title' && selectWindow && (
-                    <input
-                      type="checkbox"
-                      className="me-2 h-5 w-5"
+                    <DatabaseCheckbox
+                      className="me-2"
                       aria-label={selectionLabel}
                       checked={
                         result.rows.length > 0 && result.rows.every((r) => selected.includes(r.id))
+                      }
+                      mixed={
+                        result.rows.some((r) => selected.includes(r.id)) &&
+                        !result.rows.every((r) => selected.includes(r.id))
                       }
                       onChange={(e) => selectWindow(e.target.checked)}
                     />
@@ -515,11 +519,14 @@ export function DatabaseTable({
                         {selectGroup && selectionLabel && item.count > 0 && (
                           // The group's own select-all sits in the header row with the disclosure
                           // button, and reads as partly selected while only some rows are.
-                          <input
-                            type="checkbox"
-                            className="me-2 h-5 w-5 align-middle"
+                          <DatabaseCheckbox
+                            className="me-2"
                             aria-label={`${selectionLabel}: ${item.label}`}
                             checked={groupRowIds(item.key).every((id) => selected.includes(id))}
+                            mixed={
+                              groupRowIds(item.key).some((id) => selected.includes(id)) &&
+                              !groupRowIds(item.key).every((id) => selected.includes(id))
+                            }
                             ref={(node) => {
                               if (!node) return
                               const ids = groupRowIds(item.key)

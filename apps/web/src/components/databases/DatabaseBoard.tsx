@@ -13,6 +13,7 @@ import {
 } from '@learning-hub/core/databases/index'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
+import { DatabaseCheckbox } from './DatabaseCheckbox'
 
 const control =
   'min-h-11 w-full min-w-28 rounded border border-neutral-300 bg-transparent px-2 py-2 text-sm dark:border-neutral-600'
@@ -124,13 +125,11 @@ export function DatabaseBoard({
                   }}
                 >
                   {toggleSelection && (
-                    <input
-                      type="checkbox"
+                    <DatabaseCheckbox
                       aria-label={`${selectionLabel}: ${row.title || row.id}`}
                       checked={selected.includes(row.id)}
                       onChange={() => {}}
                       onClick={(e) => toggleSelection(row.id, e.shiftKey)}
-                      className="h-5 w-5"
                     />
                   )}
                   <a
