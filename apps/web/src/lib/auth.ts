@@ -17,7 +17,7 @@ import {
   type PrincipalEvidence,
   type PrincipalRefusal,
 } from '@learning-hub/core/auth/index'
-import { principalLookup } from '@learning-hub/db'
+import { memberActorId, principalLookup } from '@learning-hub/db'
 import { ApiError } from './api'
 import { isInProcess } from './in-process-mark'
 
@@ -151,12 +151,45 @@ export function requirePrincipal(
 }
 
 /**
+ * The principal plus proof of a seat in the workspace the request names.
+ *
+ * A session is not pinned to a workspace, so the seat is the check; a key is pinned, and
+ * `requirePrincipal` already refuses a key pointed at another workspace before this runs.
+ * Call it after `requirePrincipal` and after the workspace id is parsed, so an anonymous
+ * request is refused for its identity (401) before its parameters are judged.
+ */
+export function requireWorkspaceMember(principal: Principal, workspaceId: string): Principal {
+  if (!principalLookup().actorOwnsOrBelongs(principal.actorId, workspaceId))
+    throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
+  return principal
+}
+
+/**
  * The transition rule: routes that still receive an identity field keep accepting it as a CLAIM,
  * and it must equal the verified principal. Throws 403 otherwise. Remove the field from the
  * schema once the clients stop sending it.
  */
 export function assertClaim(principal: Principal, claimed: string | null | undefined): void {
   if (!claimMatches(principal, claimed)) {
+    throw new ApiError(403, 'Not allowed', undefined, 'actor_mismatch')
+  }
+}
+
+/**
+ * For the workspace-admin routes, whose `actorId` names a workspace MEMBER row, not an account:
+ * the session may act as that row only when the row carries the session's actor id. A row with no
+ * actor id cannot be assumed by any session (403). A row that does not exist is left to the
+ * service, which answers its own not-found.
+ */
+export function assertMemberClaim(
+  principal: Principal,
+  workspaceId: string,
+  memberId: string | null | undefined,
+): void {
+  if (memberId == null) return
+  const linked = memberActorId(workspaceId, memberId)
+  if (linked === undefined) return
+  if (linked === null || !claimMatches(principal, linked)) {
     throw new ApiError(403, 'Not allowed', undefined, 'actor_mismatch')
   }
 }

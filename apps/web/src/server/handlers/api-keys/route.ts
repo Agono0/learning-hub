@@ -8,7 +8,7 @@
 import { z } from 'zod'
 import { apiKeysRepo } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { assertClaim, requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../l7-errors'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
@@ -27,8 +27,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const b = await readJson(req, postSchema)
+  assertClaim(principal, b.actorId)
   const out = l7Guard(() =>
     apiKeysRepo.createApiKey({
       workspaceId: b.workspaceId,
