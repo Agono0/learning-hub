@@ -5,7 +5,7 @@
  * who can join, then get a link. No JSON, no ids to type. The raw manifest
  * forms stay under Advanced for power users.
  */
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { issueInviteToken } from '@learning-hub/core/share-channels'
 import { Badge, Button, Callout, Panel, TextField, TextArea } from '@/ui'
 import {
@@ -16,6 +16,8 @@ import {
 } from '@/lib/share-links'
 import { shareAction } from './api'
 import { DeckPicker } from './DeckPicker'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import { InviteManager } from './InviteManager'
 import { ShareLinkCard } from './ShareLinkCard'
 import type { ChannelManifestView, ChannelVisibilityView, DeckOptionView } from './types'
@@ -44,6 +46,8 @@ type PublishResult = {
 }
 
 export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
+  const locale = useStoredSetting<string>('language.locale')
+  const t = useMemo(() => createTranslator(locale), [locale])
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
   const [deck, setDeck] = useState<DeckOptionView | null>(null)
   const [title, setTitle] = useState('')
@@ -161,6 +165,8 @@ export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
             Pick the deck to share. Subscribers get a copy they can study, and your later updates
             reach them without touching their notes, progress or schedule.
           </p>
+          {/* NDL-001.3: the sheet says what a share reaches, so nobody mistakes it for a directory. */}
+          <p className="text-xs text-tertiary">{t.t('l11b.share.reach')}</p>
           <DeckPicker selectedId={deck?.id ?? null} onSelect={chooseDeck} />
           <div className="flex justify-end">
             <Button disabled={!deck} onClick={() => setStep(2)}>
