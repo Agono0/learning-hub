@@ -19,6 +19,7 @@ import * as l8 from './l8-platform-a11y'
 import * as l9 from './l9-courses-social'
 import * as l9b from './l9b-tutor-attendance'
 import * as l9c from './l9c-tutor-counter'
+import * as l9d from './l9d-tutor-lifecycle'
 import * as l10A from './l10a-arena-economy'
 import * as l10B from './l10b-inbox-insights'
 import * as l10C from './l10c-studios'
@@ -43,6 +44,7 @@ export const LANE_FILES = {
   'l9-courses-social': l9,
   'l9b-tutor-attendance': l9b,
   'l9c-tutor-counter': l9c,
+  'l9d-tutor-lifecycle': l9d,
   'l10a-arena-economy': l10A,
   'l10b-inbox-insights': l10B,
   'l10c-studios': l10C,

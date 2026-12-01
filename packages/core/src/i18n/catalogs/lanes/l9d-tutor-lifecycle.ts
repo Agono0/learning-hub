@@ -1,0 +1,33 @@
+/**
+ * Message keys for a tutor stopping and returning (spec SOC-1106). Keys must be unique across the
+ * whole catalog (tests/i18n-lanes.test.ts). Nothing here promises a learner a replacement session
+ * or a penalty for anyone: a stop declines open requests and keeps every session already held.
+ */
+export const en: Record<string, string> = {
+  'l9.lifecycle.title': 'Tutoring availability',
+  'l9.lifecycle.intro':
+    'Stopping clears your windows and declines the requests waiting on you. Sessions already held stay as they are.',
+  'l9.lifecycle.stop': 'Stop tutoring',
+  'l9.lifecycle.stopped': 'You are not tutoring right now. {count} open requests were declined.',
+  'l9.lifecycle.resume': 'Return to tutoring',
+  'l9.lifecycle.resumeHint':
+    'Set at least one window first. Returning never restores the old ones.',
+  'l9.lifecycle.err.notTutor': 'This account has no tutor profile yet.',
+  'l9.lifecycle.err.noWindows': 'Set at least one availability window before returning.',
+  'l9.lifecycle.err.generic': 'That did not go through. Try again in a moment.',
+  'l9.lifecycle.history': 'Stopped {stopped}, {count} declined',
+}
+
+export const ar: Record<string, string> = {
+  'l9.lifecycle.title': 'توفّر التدريس',
+  'l9.lifecycle.intro':
+    'الإيقاف يمسح أوقاتك ويرفض الطلبات المنتظرة عليك. الجلسات التي تمّت تبقى كما هي.',
+  'l9.lifecycle.stop': 'أوقف التدريس',
+  'l9.lifecycle.stopped': 'أنت لا تُدرّس الآن. تم رفض {count} طلبًا منتظرًا.',
+  'l9.lifecycle.resume': 'عُد إلى التدريس',
+  'l9.lifecycle.resumeHint': 'اضبط وقتًا واحدًا على الأقل أولًا. العودة لا تُعيد الأوقات القديمة.',
+  'l9.lifecycle.err.notTutor': 'لا يوجد ملف مدرّس على هذا الحساب بعد.',
+  'l9.lifecycle.err.noWindows': 'اضبط وقت توفّر واحدًا على الأقل قبل العودة.',
+  'l9.lifecycle.err.generic': 'لم يكتمل ذلك. حاول بعد قليل.',
+  'l9.lifecycle.history': 'توقّف {stopped}، ورُفض {count}',
+}
