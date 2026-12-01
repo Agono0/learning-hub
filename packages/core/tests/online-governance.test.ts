@@ -84,6 +84,7 @@ describe('the record', () => {
 
   it('adds nothing when the re-run is still blocked', () => {
     const first = complete(result, '@admin', 1_000, answers)
+    if (!first) throw new Error('expected the checklist to complete for an admin')
     expect(rerun([first], null)).toEqual([first])
   })
 
