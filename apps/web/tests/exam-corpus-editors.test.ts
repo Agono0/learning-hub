@@ -15,6 +15,7 @@ import { QuestionEditor } from '../src/components/exam-corpus/QuestionEditor'
 import { PassageEditor } from '../src/components/exam-corpus/PassageEditor'
 import { CorpusHealthPanel } from '../src/components/exam-corpus/CorpusHealthPanel'
 import { BlueprintValidationPanel } from '../src/components/exam-corpus/BlueprintValidationPanel'
+import { ExamCorpusList } from '../src/components/exam-corpus/ExamCorpusList'
 
 describe('question editor', () => {
   it('renders the English surface with its direction', () => {
@@ -126,5 +127,52 @@ describe('review panels', () => {
     expect(html).toContain('reading')
     expect(html).toContain('asks for 10 questions and the corpus has 4')
     expect(html).toContain('cannot be published yet')
+  })
+})
+
+describe('corpus list', () => {
+  it('shows an empty corpus with the way to start one', () => {
+    const html = renderToString(
+      React.createElement(ExamCorpusList, {
+        questions: [],
+        onCreate: () => {},
+        locale: 'en',
+      }),
+    )
+    expect(html).toContain('No questions yet')
+    expect(html).toContain('New question')
+  })
+
+  it('lists a question with its level, provenance and passage, in Arabic when asked', () => {
+    const question = {
+      id: 1,
+      profileId: 1,
+      stableId: 'q-1',
+      type: 'choice' as const,
+      level: 'apply' as const,
+      prompt: 'ماذا فعل الطالب؟',
+      promptDirection: 'auto' as const,
+      payload: { kind: 'choice' as const, options: [] },
+      explanation: '',
+      revision: 1,
+      retiredAt: null,
+      createdAt: '2026-12-01T00:00:00.000Z',
+      updatedAt: '2026-12-01T00:00:00.000Z',
+      provenance: { source: 'file_import' as const, ref: 'past-paper.pdf', licenseNote: '' },
+      passageStableId: 'p-1',
+    }
+    const html = renderToString(
+      React.createElement(ExamCorpusList, {
+        questions: [question],
+        passageTitles: { 'p-1': 'نص القراءة' },
+        onEdit: () => {},
+        locale: 'ar',
+      }),
+    )
+    expect(html).toContain('dir="rtl"')
+    expect(html).toContain('ماذا فعل الطالب؟')
+    expect(html).toContain('تطبيق')
+    expect(html).toContain('استيراد ملف')
+    expect(html).toContain('نص القراءة')
   })
 })
