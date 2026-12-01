@@ -22,10 +22,13 @@ import {
   type LhcfCourse,
   type LhcfLesson,
 } from '@learning-hub/core/curriculum'
+import { canDeleteCourse, deleteGuard } from '@learning-hub/core/courses'
+import { courseRecords } from './lifecycle'
 import type { LearningHubDB } from '../index'
 import {
   cards,
   courseProjectStages,
+  coursePrerequisites,
   courses,
   decks,
   lessons,
@@ -500,7 +503,7 @@ export function exportCurriculum(courseId: number, database?: LearningHubDB): Lh
 
 /**
  * Delete a course and its exercise deck. Lessons, progress, stages, exam
- * attempts and the certificate cascade with the course; the deck's cards go
+ * attempts and certificates block deletion; empty course content cascades; the deck's cards go
  * with the deck. The review log is append-only and has no FK to cards, so
  * review history (and true-retention stats) survive. Skills are shared across
  * courses and are kept. Returns false when the course does not exist.
@@ -509,6 +512,17 @@ export function deleteCourse(courseId: number, database?: LearningHubDB): boolea
   return withTransaction((tx) => {
     const course = tx.select().from(courses).where(eq(courses.id, courseId)).get()
     if (!course) return false
+    if (!deleteGuard(courseRecords(courseId, tx)).ok) return false
+    const edges = tx
+      .select()
+      .from(coursePrerequisites)
+      .all()
+      .map((row) => ({
+        courseId: String(row.courseId),
+        requiresCourseId: String(row.requiresCourseId),
+        condition: row.condition,
+      }))
+    if (!canDeleteCourse(String(courseId), edges).allowed) return false
     tx.delete(courses).where(eq(courses.id, courseId)).run()
     if (course.deckId !== null) tx.delete(decks).where(eq(decks.id, course.deckId)).run()
     return true

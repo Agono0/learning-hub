@@ -42,8 +42,10 @@ const tableExists = (raw: RawSqliteHandle, table: string) =>
   raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?").get(table)
 
 /**
- * `quotes` and `focus_sessions` as they were before 118 and 124: every column
- * from schema.ts except the four those two steps add.
+ * `quotes`, `focus_sessions` and `courses` as an earlier build left them: every column from
+ * schema.ts except the ones the late steps and the L9 enrolment step add. `courses` is here
+ * because 157 alters it (enrolment mode, published and archived times), so a database that
+ * predates that step already has the table and only lacks the columns.
  */
 const createPreMigrationTables = (raw: RawSqliteHandle) =>
   raw.exec(`
@@ -79,6 +81,13 @@ const createPreMigrationTables = (raw: RawSqliteHandle) =>
       tier TEXT,
       exit_reason TEXT,
       hard_cap_at TEXT
+    );
+    CREATE TABLE courses (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      track_id TEXT NOT NULL,
+      title TEXT NOT NULL,
+      "order" INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
     );
   `)
 

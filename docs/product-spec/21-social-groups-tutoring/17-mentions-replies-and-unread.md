@@ -21,13 +21,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/groups/mentions.ts` (`new`).
 - **Dependencies:** SOC-301, SOC-1703, REL-1601.
 - **Acceptance:**
-  - [ ] A mention resolves only to a current member.
-  - [ ] One notification per message per person.
-  - [ ] A group-wide mention notifies no one individually.
-  - [ ] A muted group produces no mention notification.
+  - [x] A mention resolves only to a current member.
+  - [x] One notification per message per person.
+  - [x] A group-wide mention notifies no one individually.
+  - [x] A muted group produces no mention notification.
 - **Test plan:** a two-mention test; a non-member mention test; a muted-group test.
 - **Sources:** the message limit and the safety filter are read from `packages/core/src/online/index.ts`; delivery decisions are REL-1601.
-- **Baseline:** `[ ]` no mention model.
+- **Baseline:** `[~]` mentions resolve in core and the room API, with one notification per person per message; the composer picker is a typed @handle, not a picker.
 - **Arabic and RTL:** The mention chip keeps the handle's own direction inside Arabic text; the picker mirrors and filters by typing in either script.
 
 ### SOC-1702 A reply thread inside a room
@@ -49,9 +49,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/groups/threads.ts` (`new`).
 - **Dependencies:** SOC-1701, SOC-1705.
 - **Acceptance:**
-  - [ ] Threads are one level deep.
+  - [x] Threads are one level deep.
   - [ ] A deleted parent leaves the replies with a deleted marker.
-  - [ ] The reply count is recomputed from rows.
+  - [x] The reply count is recomputed from rows.
   - [ ] No private reply path exists.
 - **Test plan:** a nested-reply test; a delete-parent test; a count-versus-rows test.
 - **Sources:** our design; the message shape is read from `packages/core/src/online/index.ts` and deletion is SOC-1705.
@@ -104,13 +104,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/groups/unread.ts` (`new`).
 - **Dependencies:** SOC-1703, SOC-1708.
 - **Acceptance:**
-  - [ ] The count comes from a stored position, not per-message read rows.
-  - [ ] The display caps at 99 and the exact number is available.
+  - [x] The count comes from a stored position, not per-message read rows.
+  - [x] The display caps at 99 and the exact number is available.
   - [ ] No owner or leader sees an aggregate count.
-  - [ ] Marking read is one tap from the list.
+  - [x] Marking read is one tap from the list.
 - **Test plan:** a three-message count test; a cap-display test; a mark-read-without-opening test.
 - **Sources:** our design; what is not stored about reading is SOC-1708.
-- **Baseline:** `[ ]` no read position and no unread count.
+- **Baseline:** `[~]` read positions, the unread count and the 99+ badge exist; the badge on the group list itself is `[ ]`.
 - **Arabic and RTL:** The badge mirrors and the exact count uses the user's numerals.
 
 ### SOC-1705 Editing or deleting a message you sent

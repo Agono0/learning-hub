@@ -393,6 +393,37 @@ export const courses = table(
     spec: text('spec', { mode: 'json' }).$type<LhcfCourse>(),
     /** Deck holding this course's exercise cards. */
     deckId: integer('deck_id'),
+    /** Who may enrol: open, by invite or by teacher approval (LMS-083). */
+    enrollmentMode: text('enrollment_mode')
+      .$type<'open' | 'invite' | 'approval'>()
+      .notNull()
+      .default('open'),
+    /** The course's own end date, named when an extension would pass it (LMS-168 rule 7). */
+    endsAt:
+      integer(
+        'ends_at',
+      ) /** Retiring is a state change with a reason and a date; the row stays (LMS-176). */,
+    retiredAt: integer('retired_at'),
+    retiredReason: text('retired_reason'),
+    retiredBy: text('retired_by'),
+    /** The course this one was copied from, so a repeated run is visible (LMS-177). */
+    copiedFromId: integer('copied_from_id'),
+
+    /** A course is listed and enrolable only once published; null means draft. */
+    publishedAt: integer('published_at'),
+    /** Archived after enrolment: progress stays readable, new lessons do not open. */
+    archivedAt: integer('archived_at'),
+    /** The course's late policy, stated on every assignment page before any deadline (LMS-094). */
+    latePolicyKind: text('late_policy_kind')
+      .$type<'none' | 'deduct_per_day' | 'cutoff' | 'feedback_only'>()
+      .notNull()
+      .default('none'),
+    lateDeductionPerDay: integer('late_deduction_per_day'),
+    lateCutoffAt: integer('late_cutoff_at'),
+    lateRounding: text('late_rounding')
+      .$type<'round' | 'floor' | 'ceil'>()
+      .notNull()
+      .default('round'),
     updatedAt: text('updated_at'),
     createdAt: text('created_at')
       .notNull()
@@ -1828,6 +1859,12 @@ export const guilds = table(
     totalXp: integer('total_xp').notNull().default(0),
     level: integer('level').notNull().default(1),
     avatarEmoji: text('avatar_emoji').notNull().default('🛡️'),
+    /** Optional member limit (SOC-1607). Null means no limit. */
+    memberLimit: integer('member_limit'),
+    /** When true a join by invite becomes a request that a leader or officer decides (SOC-1605). */
+    joinApproval: integer('join_approval', { mode: 'boolean' }).notNull().default(false),
+    /** Set when the group closes; messages stop and history stays readable for 30 days (SOC-1805). */
+    closedAt: integer('closed_at'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -4541,6 +4578,176 @@ export const agendaSkips = table(
   (t) => [primaryKey({ columns: [t.dayKey, t.kind] })],
 )
 export type AgendaSkipRow = typeof agendaSkips.$inferSelect
+// ─── Courses that depend on each other (lane L9, migration 112) ──────────────
+
+/** A course requires another course, completed or passed (LMS-208). */
+export const coursePrerequisites = table(
+  'course_prerequisites',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    requiresCourseId: integer('requires_course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'restrict' }),
+    condition: text('condition').$type<'completed' | 'passed'>().notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('course_prerequisites_pair_idx').on(t.courseId, t.requiresCourseId),
+    index('course_prerequisites_requires_idx').on(t.requiresCourseId),
+  ],
+)
+export type CoursePrerequisiteRow = typeof coursePrerequisites.$inferSelect
+
+/** A learner who had access when a condition was raised keeps it, on record (LMS-209). */
+export const coursePrerequisiteExceptions = table(
+  'course_prerequisite_exceptions',
+  {
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    grantedAt: integer('granted_at').notNull(),
+    reason: text('reason').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.courseId, t.userId] })],
+)
+
+/** One row per notice kind per learner per course, so a notice is sent once (LMS-200, LMS-209). */
+export const courseNoticesSent = table(
+  'course_notices_sent',
+  {
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    kind: text('kind').notNull(),
+    sentAt: integer('sent_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.courseId, t.userId, t.kind] })],
+)
+
+// ─── Group invites, join requests and the waiting list (lane L9, migration 113) ─
+
+/** An invite is stored as a digest only; the code is shown once at creation (SOC-1601). */
+export const guildInvites = table(
+  'guild_invites',
+  {
+    id: text('id').primaryKey(),
+    guildId: integer('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    codeDigest: text('code_digest').notNull(),
+    role: text('role').$type<'member' | 'officer'>().notNull(),
+    maxUses: integer('max_uses').notNull(),
+    usedCount: integer('used_count').notNull().default(0),
+    expiresAt: integer('expires_at').notNull(),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+    revokedAt: integer('revoked_at'),
+    revokedBy: text('revoked_by'),
+    lastUsedAt: integer('last_used_at'),
+  },
+  (t) => [
+    uniqueIndex('guild_invites_digest_idx').on(t.codeDigest),
+    index('guild_invites_guild_idx').on(t.guildId),
+  ],
+)
+export type GuildInviteRow = typeof guildInvites.$inferSelect
+
+export const guildJoinRequests = table(
+  'guild_join_requests',
+  {
+    id: text('id').primaryKey(),
+    guildId: integer('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    alias: text('alias').notNull(),
+    inviteId: text('invite_id').notNull(),
+    role: text('role').$type<'member' | 'officer'>().notNull(),
+    state: text('state')
+      .$type<'pending' | 'approved' | 'declined' | 'expired'>()
+      .notNull()
+      .default('pending'),
+    requestedAt: integer('requested_at').notNull(),
+    decidedAt: integer('decided_at'),
+    decidedBy: text('decided_by'),
+    reason: text('reason'),
+  },
+  (t) => [index('guild_join_requests_guild_idx').on(t.guildId, t.state)],
+)
+export type GuildJoinRequestRow = typeof guildJoinRequests.$inferSelect
+
+export const guildWaitlist = table(
+  'guild_waitlist',
+  {
+    guildId: integer('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    alias: text('alias').notNull(),
+    joinedAt: integer('joined_at').notNull(),
+    offeredAt: integer('offered_at'),
+  },
+  (t) => [primaryKey({ columns: [t.guildId, t.alias] })],
+)
+
+/** Study buddies (SOC-1001 to 1004). No card text, grade or note column exists here. */
+export const buddyPairings = table(
+  'buddy_pairings',
+  {
+    id: text('id').primaryKey(),
+    courseId: text('course_id').notNull(),
+    inviter: text('inviter').notNull(),
+    invitee: text('invitee').notNull(),
+    state: text('state').$type<'invited' | 'active' | 'ended'>().notNull().default('invited'),
+    lastActiveAt: integer('last_active_at').notNull(),
+    endedBy: text('ended_by'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('buddy_pairings_invitee_idx').on(t.invitee, t.state),
+    index('buddy_pairings_inviter_idx').on(t.inviter, t.state),
+  ],
+)
+
+export const buddyShare = table(
+  'buddy_share',
+  {
+    pairingId: text('pairing_id')
+      .notNull()
+      .references(() => buddyPairings.id, { onDelete: 'cascade' }),
+    alias: text('alias').notNull(),
+    courseName: integer('course_name', { mode: 'boolean' }).notNull().default(true),
+    daysStudied: integer('days_studied', { mode: 'boolean' }).notNull().default(true),
+    itemsDone: integer('items_done', { mode: 'boolean' }).notNull().default(true),
+    streak: integer('streak', { mode: 'boolean' }).notNull().default(true),
+  },
+  (t) => [primaryKey({ columns: [t.pairingId, t.alias] })],
+)
+
+export const buddyPeerChecks = table(
+  'buddy_peer_checks',
+  {
+    id: text('id').primaryKey(),
+    pairingId: text('pairing_id')
+      .notNull()
+      .references(() => buddyPairings.id, { onDelete: 'cascade' }),
+    sender: text('sender').notNull(),
+    body: text('body').notNull(),
+    createdAt: integer('created_at').notNull(),
+    verdict: text('verdict').$type<
+      'looks_right' | 'missing_something' | 'unclear' | 'cannot_tell'
+    >(),
+    comment: text('comment'),
+    closedAt: integer('closed_at'),
+  },
+  (t) => [index('buddy_checks_pairing_idx').on(t.pairingId, t.closedAt)],
+)
+
+export type BuddyPairingRow = typeof buddyPairings.$inferSelect
+export type BuddyPeerCheckRow = typeof buddyPeerChecks.$inferSelect
 
 /**
  * One row per merge of a backup or sync snapshot into this device. Counts only, never row
@@ -5351,6 +5558,1076 @@ export const stepUpFailures = table(
   (t) => [index('step_up_failures_session_idx').on(t.sessionId, t.action, t.at)],
 )
 export type StepUpFailureRow = typeof stepUpFailures.$inferSelect
+/** Officer mutes (SOC-1803). A mute stops posting, never reading, and ends at `endsAt`. */
+export const guildMutes = table(
+  'guild_mutes',
+  {
+    id: text('id').primaryKey(),
+    guildId: integer('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    alias: text('alias').notNull(),
+    mutedBy: text('muted_by').notNull(),
+    period: text('period').$type<'1h' | '1d' | '7d'>().notNull(),
+    startsAt: integer('starts_at').notNull(),
+    endsAt: integer('ends_at').notNull(),
+  },
+  (t) => [index('guild_mutes_guild_idx').on(t.guildId, t.alias)],
+)
+
+/** Moderation log: alias, action, period and time. No message text, and never rewritten. */
+export const guildModLog = table(
+  'guild_mod_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    guildId: integer('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    actor: text('actor').notNull(),
+    action: text('action').notNull(),
+    target: text('target'),
+    period: text('period'),
+    at: integer('at').notNull(),
+  },
+  (t) => [index('guild_mod_log_guild_idx').on(t.guildId, t.at)],
+)
+
+/** A deck shared to a guild (SOC-1201). The snapshot holds card text only, never notes or history. */
+export const sharedDecks = table(
+  'shared_decks',
+  {
+    id: text('id').primaryKey(),
+    guildId: integer('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    sourceDeckId: integer('source_deck_id'),
+    ownerAlias: text('owner_alias').notNull(),
+    title: text('title').notNull(),
+    version: integer('version').notNull().default(1),
+    snapshot: text('snapshot', { mode: 'json' })
+      .$type<{ id: string; front: string; back: string }[]>()
+      .notNull(),
+    commentsEnabled: integer('comments_enabled', { mode: 'boolean' }).notNull().default(false),
+    sharedAt: integer('shared_at').notNull(),
+    removedAt: integer('removed_at'),
+  },
+  (t) => [index('shared_decks_guild_idx').on(t.guildId, t.removedAt)],
+)
+
+/** A member's own deck copy of a share. Their answers and schedule stay in their own deck. */
+export const sharedDeckCopies = table(
+  'shared_deck_copies',
+  {
+    shareId: text('share_id')
+      .notNull()
+      .references(() => sharedDecks.id, { onDelete: 'cascade' }),
+    alias: text('alias').notNull(),
+    copyDeckId: integer('copy_deck_id').notNull(),
+    version: integer('version').notNull(),
+    copiedAt: integer('copied_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.shareId, t.alias] })],
+)
+
+/** Share, update and removal log with counts only, no card text. */
+export const sharedDeckLog = table(
+  'shared_deck_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    shareId: text('share_id').notNull(),
+    guildId: integer('guild_id').notNull(),
+    actor: text('actor').notNull(),
+    action: text('action').notNull(),
+    added: integer('added'),
+    changed: integer('changed'),
+    removed: integer('removed'),
+    at: integer('at').notNull(),
+  },
+  (t) => [index('shared_deck_log_share_idx').on(t.shareId, t.at)],
+)
+
+/** Tutor profile (SOC-1101). No price, rating or rank column exists, on purpose. */
+export const tutorProfiles = table('tutor_profiles', {
+  alias: text('alias').primaryKey(),
+  zone: text('zone').notNull().default('UTC'),
+  paused: integer('paused', { mode: 'boolean' }).notNull().default(false),
+  courses: text('courses', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  taughtBefore: text('taught_before', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  updatedAt: integer('updated_at').notNull(),
+})
+
+export const tutorWindows = table(
+  'tutor_windows',
+  {
+    id: text('id').primaryKey(),
+    alias: text('alias')
+      .notNull()
+      .references(() => tutorProfiles.alias, { onDelete: 'cascade' }),
+    weekday: integer('weekday').notNull(),
+    startMin: integer('start_min').notNull(),
+    endMin: integer('end_min').notNull(),
+  },
+  (t) => [index('tutor_windows_alias_idx').on(t.alias)],
+)
+
+export const tutorDeclines = table(
+  'tutor_declines',
+  {
+    tutor: text('tutor').notNull(),
+    learner: text('learner').notNull(),
+    count: integer('count').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.tutor, t.learner] })],
+)
+
+/** Tutor safeguarding checks (SOC-1501). One row per check, with an optional expiry. */
+export const tutorChecks = table(
+  'tutor_checks',
+  {
+    alias: text('alias').notNull(),
+    checkName: text('check_name').notNull(),
+    completedAt: integer('completed_at').notNull(),
+    expiresAt: integer('expires_at'),
+  },
+  (t) => [primaryKey({ columns: [t.alias, t.checkName] })],
+)
+
+/** A safeguarding report filed from a session (SOC-1505). It never names its reporter to others. */
+export const safeguardingReports = table(
+  'safeguarding_reports',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    reporter: text('reporter').notNull(),
+    accounts: text('accounts', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    includeText: integer('include_text', { mode: 'boolean' }).notNull().default(false),
+    filedAt: integer('filed_at').notNull(),
+    reviewer: text('reviewer'),
+    retentionUntil: integer('retention_until').notNull(),
+    resolvedAt: integer('resolved_at'),
+    resolution: text('resolution'),
+  },
+  (t) => [index('safeguarding_reports_open_idx').on(t.resolvedAt, t.filedAt)],
+)
+
+/** A guardian link showing dates, durations, subject and outcome only (SOC-1504). */
+export const guardianLinks = table(
+  'guardian_links',
+  {
+    id: text('id').primaryKey(),
+    learner: text('learner').notNull(),
+    scope: text('scope').notNull().default('dates_and_durations'),
+    createdAt: integer('created_at').notNull(),
+    revokedAt: integer('revoked_at'),
+  },
+  (t) => [index('guardian_links_learner_idx').on(t.learner)],
+)
+
+/** A tutoring session record (SOC-1104). Notes are shown to the other side only when shared. */
+export const tutorSessions = table(
+  'tutor_sessions',
+  {
+    id: text('id').primaryKey(),
+    tutor: text('tutor').notNull(),
+    learner: text('learner').notNull(),
+    course: text('course').notNull(),
+    topic: text('topic'),
+    startsAt: integer('starts_at').notNull(),
+    endsAt: integer('ends_at').notNull(),
+    noteTutor: text('note_tutor'),
+    noteLearner: text('note_learner'),
+    sharedTutor: integer('shared_tutor', { mode: 'boolean' }).notNull().default(false),
+    sharedLearner: integer('shared_learner', { mode: 'boolean' }).notNull().default(false),
+    markedMissedBy: text('marked_missed_by'),
+    confirmedBy: text('confirmed_by', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    endedBy: text('ended_by'),
+    endedForSafeguarding: integer('ended_for_safeguarding', { mode: 'boolean' })
+      .notNull()
+      .default(false),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('tutor_sessions_tutor_idx').on(t.tutor, t.startsAt),
+    index('tutor_sessions_learner_idx').on(t.learner, t.startsAt),
+  ],
+)
+
+/** A report of group content (SOC-501). The snapshot is the item as it was at report time. */
+export const guildReports = table(
+  'guild_reports',
+  {
+    id: text('id').primaryKey(),
+    guildId: integer('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    reporter: text('reporter').notNull(),
+    itemKey: text('item_key').notNull(),
+    reason: text('reason').notNull(),
+    snapshot: text('snapshot').notNull(),
+    createdAt: integer('created_at').notNull(),
+    reviewer: text('reviewer'),
+    resolution: text('resolution'),
+    resolutionNote: text('resolution_note'),
+    decidedAt: integer('decided_at'),
+  },
+  (t) => [
+    index('guild_reports_queue_idx').on(t.guildId, t.resolution, t.createdAt),
+    index('guild_reports_reporter_idx').on(t.reporter, t.itemKey),
+  ],
+)
+
+// ─── Tutoring requests (lane L9, migration 145) ─────────────────────────────
+
+/** A learner's ask to one tutor, or open to candidates (SOC-1102). No price or rating column. */
+export const tutorRequests = table(
+  'tutor_requests',
+  {
+    id: text('id').primaryKey(),
+    learner: text('learner').notNull(),
+    tutor: text('tutor').notNull(),
+    course: text('course').notNull(),
+    topic: text('topic'),
+    rangeStart: integer('range_start').notNull(),
+    rangeEnd: integer('range_end').notNull(),
+    mode: text('mode').$type<'single' | 'open'>().notNull(),
+    state: text('state').$type<'pending' | 'accepted' | 'declined' | 'expired'>().notNull(),
+    declineReason: text('decline_reason'),
+    createdAt: integer('created_at').notNull(),
+    answeredAt: integer('answered_at'),
+  },
+  (t) => [
+    index('tutor_requests_tutor_idx').on(t.tutor, t.state, t.createdAt),
+    index('tutor_requests_learner_idx').on(t.learner, t.createdAt),
+  ],
+)
+export type TutorRequestRow = typeof tutorRequests.$inferSelect
+
+// ─── The moderation log (lane L9, migration 146) ────────────────────────────
+
+/** One moderator action, append-only: nothing updates or deletes a row (SOC-506). */
+export const moderationLog = table(
+  'moderation_log',
+  {
+    id: text('id').primaryKey(),
+    guildId: integer('guild_id').notNull(),
+    actorId: text('actor_id').notNull(),
+    actorRole: text('actor_role').notNull(),
+    targetKind: text('target_kind').notNull(),
+    targetId: text('target_id').notNull(),
+    kind: text('kind').notNull(),
+    reason: text('reason').notNull(),
+    before: text('before'),
+    after: text('after'),
+    correctsId: text('corrects_id'),
+    at: integer('at').notNull(),
+  },
+  (t) => [
+    index('moderation_log_guild_idx').on(t.guildId, t.at),
+    index('moderation_log_target_idx').on(t.targetId, t.at),
+  ],
+)
+export type ModerationLogRow = typeof moderationLog.$inferSelect
+
+// ─── Enforcement actions and appeals (lane L9, migration 147) ───────────────
+
+/** One enforcement action with the expiry stated at the time, and one appeal per action (SOC-505). */
+export const enforcementActions = table(
+  'enforcement_actions',
+  {
+    id: text('id').primaryKey(),
+    guildId: integer('guild_id').notNull(),
+    target: text('target').notNull(),
+    kind: text('kind').$type<'warn' | 'mute' | 'suspend' | 'remove_content'>().notNull(),
+    reason: text('reason').notNull(),
+    appliedBy: text('applied_by').notNull(),
+    expiresAt: integer('expires_at'),
+    appealState: text('appeal_state')
+      .$type<'none' | 'open' | 'upheld' | 'overturned'>()
+      .notNull()
+      .default('none'),
+    appealBody: text('appeal_body'),
+    appealDecidedBy: text('appeal_decided_by'),
+    appealDecision: text('appeal_decision'),
+    liftedAt: integer('lifted_at'),
+    liftedBy: text('lifted_by'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('enforcement_target_idx').on(t.guildId, t.target, t.kind),
+    index('enforcement_appeal_idx').on(t.guildId, t.appealState),
+  ],
+)
+export type EnforcementActionRow = typeof enforcementActions.$inferSelect
+
+// ─── Social rate limits (lane L9, migration 148) ────────────────────────────
+
+/** One counter per person per action per hour window (SOC-503). */
+export const socialCounters = table(
+  'social_counters',
+  {
+    actor: text('actor').notNull(),
+    action: text('action').notNull(),
+    windowStart: integer('window_start').notNull(),
+    used: integer('used').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.actor, t.action, t.windowStart] })],
+)
+export type SocialCounterRow = typeof socialCounters.$inferSelect
+
+/** A lift a moderator grants for 24 hours, with the reason kept (SOC-503 rule 7). */
+export const socialLimitLifts = table(
+  'social_limit_lifts',
+  {
+    id: text('id').primaryKey(),
+    guildId: integer('guild_id').notNull(),
+    target: text('target').notNull(),
+    reason: text('reason').notNull(),
+    grantedBy: text('granted_by').notNull(),
+    until: integer('until').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [index('social_limit_lifts_target_idx').on(t.target, t.until)],
+)
+export type SocialLimitLiftRow = typeof socialLimitLifts.$inferSelect
+
+// ─── Shared material and copyright (lane L9, migration 149) ─────────────────
+
+/** The licence an author states when publishing, shown as they wrote it (SOC-504). */
+export const libraryLicences = table('library_licences', {
+  itemId: text('item_id').primaryKey(),
+  author: text('author').notNull(),
+  rightsConfirmed: integer('rights_confirmed', { mode: 'boolean' }).notNull(),
+  licence: text('licence'),
+  at: integer('at').notNull(),
+})
+export type LibraryLicenceRow = typeof libraryLicences.$inferSelect
+
+/** A copyright report and its takedown state, with the one response an author may attach. */
+export const libraryTakedowns = table(
+  'library_takedowns',
+  {
+    id: text('id').primaryKey(),
+    itemId: text('item_id').notNull(),
+    guildId: integer('guild_id').notNull(),
+    reporter: text('reporter').notNull(),
+    originalWork: text('original_work').notNull(),
+    relationship: text('relationship').notNull(),
+    body: text('body'),
+    state: text('state').$type<'reported' | 'taken_down' | 'restored'>().notNull(),
+    authorResponse: text('author_response'),
+    decidedBy: text('decided_by'),
+    createdAt: integer('created_at').notNull(),
+    decidedAt: integer('decided_at'),
+  },
+  (t) => [
+    index('library_takedowns_item_idx').on(t.itemId, t.state),
+    index('library_takedowns_guild_idx').on(t.guildId, t.state),
+  ],
+)
+export type LibraryTakedownRow = typeof libraryTakedowns.$inferSelect
+
+// ─── Community library items (lane L9, migration 150) ───────────────────────
+
+/** A shared snapshot of a deck, card set or quiz, with its licence line and listing state (SOC-701). */
+export const communityItems = table(
+  'community_items',
+  {
+    id: text('id').primaryKey(),
+    kind: text('kind').$type<'deck' | 'card_set' | 'quiz'>().notNull(),
+    author: text('author').notNull(),
+    language: text('language').notNull(),
+    licenceLine: text('licence_line'),
+    snapshot: text('snapshot').notNull(),
+    copyCount: integer('copy_count').notNull().default(0),
+    state: text('state')
+      .$type<'pending' | 'listed' | 'changes_requested' | 'rejected' | 'unshared'>()
+      .notNull(),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [index('community_items_state_idx').on(t.state, t.language)],
+)
+export type CommunityItemRow = typeof communityItems.$inferSelect
+
+/** One recorded listing decision with the automated results that preceded it (SOC-702). */
+export const communityReviews = table(
+  'community_reviews',
+  {
+    id: text('id').primaryKey(),
+    itemId: text('item_id').notNull(),
+    automatedResults: text('automated_results').notNull(),
+    path: text('path').$type<'automated_only' | 'human'>().notNull(),
+    decision: text('decision').$type<'list' | 'changes' | 'reject'>(),
+    reasonCode: text('reason_code'),
+    note: text('note'),
+    reviewer: text('reviewer'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('community_reviews_item_idx').on(t.itemId, t.createdAt)],
+)
+export type CommunityReviewRow = typeof communityReviews.$inferSelect
+
+/** One row per copier of a listed item, so the count rises once per person (SOC-703). */
+export const communityCopies = table(
+  'community_copies',
+  {
+    id: text('id').primaryKey(),
+    itemId: text('item_id').notNull(),
+    copier: text('copier').notNull(),
+    deckId: text('deck_id').notNull(),
+    creditVisible: integer('credit_visible').notNull().default(1),
+    withdrawnNotice: integer('withdrawn_notice').notNull().default(0),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('community_copies_item_idx').on(t.itemId, t.copier)],
+)
+export type CommunityCopyRow = typeof communityCopies.$inferSelect
+
+/** One report of a listed item per person, kept for the life of the item (SOC-707). */
+export const communityReports = table(
+  'community_reports',
+  {
+    id: text('id').primaryKey(),
+    itemId: text('item_id').notNull(),
+    reporter: text('reporter').notNull(),
+    reasonCode: text('reason_code').notNull(),
+    note: text('note'),
+    state: text('state').$type<'open' | 'unfounded' | 'upheld'>().notNull(),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    decidedAt: integer('decided_at'),
+    decidedBy: text('decided_by'),
+  },
+  (t) => [index('community_reports_item_idx').on(t.itemId, t.state)],
+)
+export type CommunityReportRow = typeof communityReports.$inferSelect
+
+/** One message in a group room; a reply points at its thread's root (SOC-1701, SOC-1702). */
+export const groupMessages = table(
+  'group_messages',
+  {
+    id: text('id').primaryKey(),
+    guildId: integer('guild_id').notNull(),
+    author: text('author').notNull(),
+    body: text('body').notNull(),
+    parentId: text('parent_id'),
+    createdAt: integer('created_at').notNull(),
+    editedAt: integer('edited_at'),
+    deletedAt: integer('deleted_at'),
+  },
+  (t) => [index('group_messages_guild_idx').on(t.guildId, t.createdAt)],
+)
+export type GroupMessageRow = typeof groupMessages.$inferSelect
+
+/** A resolved mention: one row per person per message, so a repeat never doubles it (SOC-1701). */
+export const messageMentions = table(
+  'message_mentions',
+  {
+    id: text('id').primaryKey(),
+    messageId: text('message_id').notNull(),
+    guildId: integer('guild_id').notNull(),
+    mentioned: text('mentioned').notNull(),
+    resolved: integer('resolved').notNull().default(1),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('message_mentions_person_idx').on(t.mentioned, t.guildId)],
+)
+export type MessageMentionRow = typeof messageMentions.$inferSelect
+
+/** One read position per person per group, which is what the unread count comes from (SOC-1704). */
+export const groupReadPositions = table('group_read_positions', {
+  guildId: integer('guild_id').notNull(),
+  reader: text('reader').notNull(),
+  lastReadMessageId: text('last_read_message_id'),
+  lastReadAt: integer('last_read_at').notNull(),
+})
+export type GroupReadPositionRow = typeof groupReadPositions.$inferSelect
+
+/** One connection beat per person per room; a stale beat is deleted, so no presence history stays (SOC-801). */
+export const presenceBeats = table(
+  'presence_beats',
+  {
+    guildId: integer('guild_id').notNull(),
+    alias: text('alias').notNull(),
+    lastSeenAt: integer('last_seen_at').notNull(),
+    hidden: integer('hidden').notNull().default(0),
+  },
+  (t) => [index('presence_beats_guild_idx').on(t.guildId, t.lastSeenAt)],
+)
+export type PresenceBeatRow = typeof presenceBeats.$inferSelect
+
+/** A room's readable code and the moment it was released, for the 24 hour reuse window (SOC-803). */
+export const roomCodes = table('room_codes', {
+  code: text('code').primaryKey(),
+  guildId: integer('guild_id').notNull(),
+  createdAt: integer('created_at').notNull(),
+  releasedAt: integer('released_at'),
+})
+export type RoomCodeRow = typeof roomCodes.$inferSelect
+
+/** Wrong join attempts, kept only for the five-a-minute wait (SOC-803). */
+export const roomCodeAttempts = table(
+  'room_code_attempts',
+  {
+    id: text('id').primaryKey(),
+    actor: text('actor').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [index('room_code_attempts_actor_idx').on(t.actor, t.at)],
+)
+export type RoomCodeAttemptRow = typeof roomCodeAttempts.$inferSelect
+
+/** A report about a group, a room or a person, with ids of attached messages and no message text (SOC-2101). */
+export const subjectReports = table(
+  'subject_reports',
+  {
+    id: text('id').primaryKey(),
+    reporter: text('reporter').notNull(),
+    subjectKind: text('subject_kind').$type<'group' | 'room' | 'person'>().notNull(),
+    subjectId: text('subject_id').notNull(),
+    category: text('category').notNull(),
+    note: text('note'),
+    attachments: text('attachments', { mode: 'json' }).$type<string[]>().notNull(),
+    routing: text('routing').$type<'group' | 'moderation'>().notNull(),
+    state: text('state')
+      .$type<'open' | 'needs_information' | 'closed_with_action' | 'closed_without_action'>()
+      .notNull(),
+    closingReason: text('closing_reason'),
+    createdAt: integer('created_at').notNull(),
+    closedAt: integer('closed_at'),
+  },
+  (t) => [index('subject_reports_subject_idx').on(t.subjectKind, t.subjectId, t.state)],
+)
+export type SubjectReportRow = typeof subjectReports.$inferSelect
+
+/** Who read a report, kept for the moderation path alone (SOC-2103). */
+export const subjectReportReads = table(
+  'subject_report_reads',
+  {
+    id: text('id').primaryKey(),
+    reportId: text('report_id').notNull(),
+    reader: text('reader').notNull(),
+    readAt: integer('read_at').notNull(),
+  },
+  (t) => [index('subject_report_reads_report_idx').on(t.reportId, t.readAt)],
+)
+export type SubjectReportReadRow = typeof subjectReportReads.$inferSelect
+
+/** One closure per group: when it closed, when members were told, and how many there were (SOC-1805). */
+export const guildClosures = table('guild_closures', {
+  guildId: integer('guild_id').primaryKey(),
+  closedAt: integer('closed_at').notNull(),
+  noticeSentAt: integer('notice_sent_at'),
+  memberCount: integer('member_count').notNull().default(0),
+})
+export type GuildClosureRow = typeof guildClosures.$inferSelect
+
+/** One learner's enrolment in one course (LMS-083): state, the times that matter, last activity. */
+export const enrollments = table(
+  'enrollments',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    state: text('state').$type<'active' | 'requested' | 'left'>().notNull(),
+    enrolledAt: integer('enrolled_at'),
+    requestedAt: integer('requested_at'),
+    leftAt: integer('left_at'),
+    /** Shown in the learner's course list, so the list is ordered by what happened last. */
+    lastActivityAt: integer('last_activity_at'),
+  },
+  (t) => [
+    uniqueIndex('enrollments_course_user_idx').on(t.courseId, t.userId),
+    index('enrollments_user_idx').on(t.userId),
+  ],
+)
+export type EnrollmentRow = typeof enrollments.$inferSelect
+
+/** An assignment in a course (LMS-090): what to hand in, how it is judged, when it is due. */
+export const assignments = table(
+  'assignments',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    unitId: integer('unit_id'),
+    title: text('title').notNull(),
+    instructions: text('instructions').notNull().default(''),
+    /** Absolute time; the zone is stated beside it, so the due moment never moves. */
+    dueAt: integer('due_at'),
+    zone: text('zone'),
+    /** A whole number, not money: it cannot be exchanged for anything (LMS-090 rule 6). */
+    pointsMax: integer('points_max'),
+    submissionKind: text('submission_kind')
+      .$type<'text' | 'file' | 'files' | 'project_stage'>()
+      .notNull()
+      .default('text'),
+    rubricId: text('rubric_id'),
+    state: text('state').$type<'draft' | 'published'>().notNull().default('draft'),
+    /** Another version is allowed, and how many (LMS-093 rule 1: one by default). */
+    resubmissionAllowed: integer('resubmission_allowed', { mode: 'boolean' })
+      .notNull()
+      .default(true),
+    resubmissionMax: integer('resubmission_max').notNull().default(1),
+    /** The version being graded: the latest unless a teacher marked an earlier one. */
+    gradedSubmissionId: integer('graded_submission_id'),
+    /** Set when a teacher reopened an assignment after a grade (LMS-093 rule 6). */
+    reopenedAt: integer('reopened_at'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    publishedAt: integer('published_at'),
+  },
+  (t) => [index('assignments_course_idx').on(t.courseId, t.state)],
+)
+export type AssignmentRow = typeof assignments.$inferSelect
+
+/** Work handed in for an assignment (LMS-091): the bytes' checksum, the time, the late mark, a reference. */
+export const submissions = table(
+  'submissions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    assignmentId: integer('assignment_id')
+      .notNull()
+      .references(() => assignments.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    kind: text('kind')
+      .$type<'text' | 'file' | 'files' | 'project_stage'>()
+      .notNull()
+      .default('text'),
+    text: text('text'),
+    /** Names and sizes only: the bytes live in the media store (LMS-072). */
+    files: text('files', { mode: 'json' })
+      .$type<{ name: string; bytes: number }[]>()
+      .notNull()
+      .default([]),
+    /** The checksum of what was submitted, so a later dispute is settled from the record. */
+    checksum: text('checksum').notNull(),
+    /** Short, Latin and digits, unique, and carrying no ids (LMS-092 rule 1 and 5). */
+    reference: text('reference').notNull(),
+    submittedAt: integer('submitted_at').notNull(),
+    /** Each submission is its own version with its own time and receipt; none is overwritten. */
+    versionNo: integer('version_no').notNull().default(1),
+    /** True on the version being graded, so the learner sees which one counts. */
+    graded: integer('graded', { mode: 'boolean' }).notNull().default(false),
+    late: integer('late', { mode: 'boolean' }).notNull().default(false),
+    deletedAt: integer('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('submissions_reference_idx').on(t.reference),
+    index('submissions_assignment_user_idx').on(t.assignmentId, t.userId),
+  ],
+)
+export type SubmissionRow = typeof submissions.$inferSelect
+
+/** A later due time for one learner, recorded with who granted it (LMS-094 rule 8). */
+export const extensions = table(
+  'extensions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    assignmentId: integer('assignment_id')
+      .notNull()
+      .references(() => assignments.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    newDueAt: integer('new_due_at').notNull(),
+    grantedBy: text('granted_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+    /** The reason code the extension states (LMS-168 rule 2); null on rows granted before it. */
+    reasonCode: text('reason_code'),
+    /** Internal note, kept to the course owner. */
+    note: text('note').notNull().default(''),
+    /** Withdrawing restores the course due time and keeps the record (LMS-168 rule 5). */
+    withdrawnAt: integer('withdrawn_at'),
+  },
+  (t) => [uniqueIndex('extensions_assignment_user_idx').on(t.assignmentId, t.userId)],
+)
+export type ExtensionRow = typeof extensions.$inferSelect
+
+/** A reopen after a grade, recorded so resubmitting is never silent (LMS-093 rule 6). */
+export const submissionReopens = table(
+  'submission_reopens',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    assignmentId: integer('assignment_id')
+      .notNull()
+      .references(() => assignments.id, { onDelete: 'cascade' }),
+    reopenedBy: text('reopened_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('submission_reopens_assignment_idx').on(t.assignmentId, t.createdAt)],
+)
+export type SubmissionReopenRow = typeof submissionReopens.$inferSelect
+
+/** The feedback for one submission version (LMS-095): picks, per-criterion notes, the total, release. */
+export const feedback = table(
+  'feedback',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    submissionId: integer('submission_id')
+      .notNull()
+      .references(() => submissions.id, { onDelete: 'cascade' }),
+    picks: text('picks', { mode: 'json' })
+      .$type<{ criterionId: string; level: string; points: number }[]>()
+      .notNull()
+      .default([]),
+    notes: text('notes', { mode: 'json' })
+      .$type<{ criterionId: string; note: string }[]>()
+      .notNull()
+      .default([]),
+    overallNote: text('overall_note').notNull().default(''),
+    total: integer('total'),
+    /** Null until the teacher releases it, which is what hides it from the learner. */
+    releasedAt: integer('released_at'),
+    releasedBy: text('released_by'),
+    readAt: integer('read_at'),
+  },
+  (t) => [uniqueIndex('feedback_submission_idx').on(t.submissionId)],
+)
+export type FeedbackRow = typeof feedback.$inferSelect
+
+/** A regrade keeps the previous total, the new one, the reason and the teacher (LMS-096). */
+export const gradeChanges = table(
+  'grade_changes',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    submissionId: integer('submission_id')
+      .notNull()
+      .references(() => submissions.id, { onDelete: 'cascade' }),
+    previousTotal: integer('previous_total').notNull(),
+    newTotal: integer('new_total').notNull(),
+    reason: text('reason').notNull(),
+    actorId: text('actor_id').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('grade_changes_submission_idx').on(t.submissionId, t.createdAt)],
+)
+export type GradeChangeRow = typeof gradeChanges.$inferSelect
+
+/** One regrade request per assignment per learner (LMS-096 rule 8). */
+export const regradeRequests = table(
+  'regrade_requests',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    submissionId: integer('submission_id')
+      .notNull()
+      .references(() => submissions.id, { onDelete: 'cascade' }),
+    note: text('note').notNull().default(''),
+    state: text('state').notNull().default('open'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('regrade_requests_submission_idx').on(t.submissionId)],
+)
+export type RegradeRequestRow = typeof regradeRequests.$inferSelect
+
+/** Every gradebook export is recorded with the teacher, the course and the row count (LMS-097). */
+export const gradebookExports = table(
+  'gradebook_exports',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id').notNull(),
+    actorId: text('actor_id').notNull(),
+    rowCount: integer('row_count').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('gradebook_exports_course_idx').on(t.courseId, t.createdAt)],
+)
+export type GradebookExportRow = typeof gradebookExports.$inferSelect
+
+/** One marking scale per course, with its bands, rounding rule and half mark setting (LMS-150, LMS-152). */
+export const courseScales = table(
+  'course_scales',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id').notNull(),
+    kind: text('kind').notNull().default('points'),
+    bands: text('bands', { mode: 'json' }).$type<unknown[]>().notNull().default([]),
+    rounding: text('rounding').notNull().default('half_up'),
+    halfMarks: integer('half_marks', { mode: 'boolean' }).notNull().default(false),
+    passThreshold: integer('pass_threshold'),
+    setAt: integer('set_at').notNull(),
+    setBy: text('set_by').notNull().default(''),
+  },
+  (t) => [uniqueIndex('course_scales_course_idx').on(t.courseId)],
+)
+export type CourseScaleRow = typeof courseScales.$inferSelect
+
+/** A rubric per assessment: criteria, their levels and each level's own points (LMS-151). */
+export const rubrics = table(
+  'rubrics',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    assignmentId: integer('assignment_id')
+      .notNull()
+      .references(() => assignments.id, { onDelete: 'cascade' }),
+    criteria: text('criteria', { mode: 'json' }).$type<unknown[]>().notNull().default([]),
+    totalPoints: integer('total_points').notNull().default(0),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('rubrics_assignment_idx').on(t.assignmentId)],
+)
+export type RubricRow = typeof rubrics.$inferSelect
+
+/** The raw and released value of a mark, so rounding never loses what the teacher entered (LMS-152). */
+export const attemptMarks = table(
+  'attempt_marks',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    submissionId: integer('submission_id')
+      .notNull()
+      .references(() => submissions.id, { onDelete: 'cascade' }),
+    rawValue: real('raw_value').notNull(),
+    releasedValue: integer('released_value').notNull(),
+    releasedAt: integer('released_at').notNull(),
+    releasedBy: text('released_by').notNull().default(''),
+  },
+  (t) => [uniqueIndex('attempt_marks_submission_idx').on(t.submissionId)],
+)
+export type AttemptMarkRow = typeof attemptMarks.$inferSelect
+
+/** A first and a second mark on one submission, each with its marker and comments (LMS-153). */
+export const markReviews = table(
+  'mark_reviews',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    submissionId: integer('submission_id')
+      .notNull()
+      .references(() => submissions.id, { onDelete: 'cascade' }),
+    markerId: text('marker_id').notNull(),
+    kind: text('kind').notNull().default('first'),
+    value: real('value').notNull(),
+    comments: text('comments').notNull().default(''),
+    at: integer('at').notNull(),
+  },
+  (t) => [uniqueIndex('mark_reviews_marker_idx').on(t.submissionId, t.kind)],
+)
+export type MarkReviewRow = typeof markReviews.$inferSelect
+
+/** The adjudicator's decision when the two marks are more than a band apart (LMS-153). */
+export const markAdjudications = table(
+  'mark_adjudications',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    submissionId: integer('submission_id')
+      .notNull()
+      .references(() => submissions.id, { onDelete: 'cascade' }),
+    adjudicatorId: text('adjudicator_id').notNull(),
+    value: real('value').notNull(),
+    reason: text('reason').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [uniqueIndex('mark_adjudications_submission_idx').on(t.submissionId)],
+)
+export type MarkAdjudicationRow = typeof markAdjudications.$inferSelect
+
+/** How and when an assessment releases, with a hold per learner and its reason (LMS-154). */
+export const assessmentReleases = table(
+  'assessment_releases',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    assignmentId: integer('assignment_id')
+      .notNull()
+      .references(() => assignments.id, { onDelete: 'cascade' }),
+    mode: text('mode').notNull().default('manual'),
+    scheduledAt: integer('scheduled_at'),
+    releasedAt: integer('released_at'),
+    zone: text('zone').notNull().default('UTC'),
+    held: text('held', { mode: 'json' }).$type<unknown[]>().notNull().default([]),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('assessment_releases_assignment_idx').on(t.assignmentId)],
+)
+export type AssessmentReleaseRow = typeof assessmentReleases.$inferSelect
+
+/** One row per correction of a released mark, keeping the earlier value and its release time (LMS-157). */
+export const markCorrections = table(
+  'mark_corrections',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    submissionId: integer('submission_id')
+      .notNull()
+      .references(() => submissions.id, { onDelete: 'cascade' }),
+    oldValue: real('old_value').notNull(),
+    newValue: real('new_value').notNull(),
+    oldReleasedAt: integer('old_released_at').notNull(),
+    reason: text('reason').notNull(),
+    note: text('note').notNull(),
+    actorId: text('actor_id').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [index('mark_corrections_submission_idx').on(t.submissionId, t.at)],
+)
+export type MarkCorrectionRow = typeof markCorrections.$inferSelect
+
+/** A gradebook category with its weight (LMS-008). Weights are stated, never assumed. */
+export const gradeCategories = table(
+  'grade_categories',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id').notNull(),
+    label: text('label').notNull(),
+    weight: real('weight').notNull().default(0),
+    sortOrder: integer('sort_order').notNull().default(0),
+  },
+  (t) => [index('grade_categories_course_idx').on(t.courseId, t.sortOrder)],
+)
+export type GradeCategoryRow = typeof gradeCategories.$inferSelect
+
+/** A grading period: an item inside the window counts, one outside does not (LMS-008). */
+export const gradePeriods = table(
+  'grade_periods',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id').notNull(),
+    label: text('label').notNull(),
+    fromAt: integer('from_at').notNull(),
+    toAt: integer('to_at').notNull(),
+  },
+  (t) => [index('grade_periods_course_idx').on(t.courseId, t.fromAt)],
+)
+export type GradePeriodRow = typeof gradePeriods.$inferSelect
+
+/** Which category and period an assignment sits in, and whether it counts at all (LMS-008). */
+export const gradeItems = table(
+  'grade_items',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id').notNull(),
+    assignmentId: integer('assignment_id').references(() => assignments.id, {
+      onDelete: 'cascade',
+    }),
+    categoryId: text('category_id'),
+    periodId: text('period_id'),
+    excluded: integer('excluded', { mode: 'boolean' }).notNull().default(false),
+  },
+  (t) => [uniqueIndex('grade_items_assignment_idx').on(t.assignmentId)],
+)
+export type GradeItemRow = typeof gradeItems.$inferSelect
+
+/** The missing grade rule per course: skip by default, or count as zero (LMS-008). */
+export const gradebookSettings = table(
+  'gradebook_settings',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id').notNull(),
+    missingRule: text('missing_rule').notNull().default('skip'),
+  },
+  (t) => [uniqueIndex('gradebook_settings_course_idx').on(t.courseId)],
+)
+export type GradebookSettingsRow = typeof gradebookSettings.$inferSelect
+
+/** Every gradebook change with who made it: a weight change is never silent (LMS-008). */
+export const gradeHistory = table(
+  'grade_history',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id').notNull(),
+    action: text('action').notNull(),
+    detail: text('detail').notNull().default(''),
+    actorId: text('actor_id').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [index('grade_history_course_idx').on(t.courseId, t.at)],
+)
+export type GradeHistoryRow = typeof gradeHistory.$inferSelect
+
+/** Extra time on every timed assessment in one course for one learner (LMS-169). */
+export const accommodations = table(
+  'accommodations',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    /** percent adds to the base; minutes adds a stated number of minutes. */
+    kind: text('kind').$type<'percent' | 'minutes'>().notNull(),
+    factorValue: integer('factor_value').notNull(),
+    reasonCode: text('reason_code').notNull(),
+    note: text('note').notNull().default(''),
+    grantedBy: text('granted_by').notNull(),
+    grantedAt: integer('granted_at').notNull(),
+    withdrawnAt: integer('withdrawn_at'),
+    /** The learner may hide their own line; hiding changes nothing else (LMS-170 rule 7). */
+    hiddenByLearner: integer('hidden_by_learner', { mode: 'boolean' }).notNull().default(false),
+  },
+  (t) => [index('accommodations_course_idx').on(t.courseId, t.userId)],
+)
+export type AccommodationRow = typeof accommodations.$inferSelect
+
+/** The term review of live extensions and accommodations (LMS-174), append-only. */
+export const accommodationReviews = table(
+  'accommodation_reviews',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    termStart: integer('term_start').notNull(),
+    termEnd: integer('term_end').notNull(),
+    itemKind: text('item_kind').$type<'extension' | 'accommodation' | 'request'>().notNull(),
+    itemId: integer('item_id').notNull(),
+    /** null until the reviewer decides, so an unreviewed item is listed rather than expired. */
+    decision: text('decision').$type<'keep' | 'end'>(),
+    reviewerId: text('reviewer_id'),
+    decidedAt: integer('decided_at'),
+  },
+  (t) => [uniqueIndex('accommodation_reviews_item_idx').on(t.termStart, t.itemKind, t.itemId)],
+)
+export type AccommodationReviewRow = typeof accommodationReviews.$inferSelect
+
+/** A timed run with the limit it started with, so a resume never re-reads the accommodation (LMS-173). */
+export const attemptRuns = table(
+  'attempt_runs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: text('attempt_id').notNull(),
+    userId: text('user_id').notNull(),
+    startedAt: integer('started_at').notNull(),
+    limitSeconds: integer('limit_seconds').notNull(),
+    state: text('state').$type<'running' | 'submitted' | 'interrupted'>().notNull(),
+    interruptedAt: integer('interrupted_at'),
+    /** When the run ended, so a duration statistic is a real duration and not a limit. */
+    endedAt: integer('ended_at'),
+    /** Statistics only: an accommodated run is left out of duration averages. */
+    accommodated: integer('accommodated', { mode: 'boolean' }).notNull().default(false),
+  },
+  (t) => [index('attempt_runs_attempt_idx').on(t.attemptId)],
+)
+export type AttemptRunRow = typeof attemptRuns.$inferSelect
+
+/** A learner's skip of a retired course inside a track (LMS-178), recorded so completion stays honest. */
+export const trackCourseSkips = table(
+  'track_course_skips',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    trackId: integer('track_id')
+      .notNull()
+      .references(() => tracks.id, { onDelete: 'cascade' }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    skippedAt: integer('skipped_at').notNull(),
+  },
+  (t) => [uniqueIndex('track_course_skips_idx').on(t.trackId, t.courseId, t.userId)],
+)
+export type TrackCourseSkipRow = typeof trackCourseSkips.$inferSelect
+
+/** A notice to a learner about what a retirement changes, and a cancellation when one is dropped (LMS-180, LMS-181). */
+export const courseAccessNotices = table(
+  'course_access_notices',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    kind: text('kind').$type<'retirement' | 'cancelled'>().notNull(),
+    reason: text('reason').notNull().default(''),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('course_access_notices_course_idx').on(t.courseId, t.userId)],
+)
+export type CourseAccessNoticeRow = typeof courseAccessNotices.$inferSelect
 /** Snoozed notifications (migration 079). `redeliveredAt` set once the item came back. */
 export const notificationSnoozes = table(
   'notification_snoozes',
