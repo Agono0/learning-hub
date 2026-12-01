@@ -157,3 +157,61 @@ export const AVAILABILITY_LINES: Record<AvailabilityLabel, string> = {
   paused: 'This tutor has no availability right now.',
   none_stated: 'This tutor has not stated any times yet. That does not mean they are unavailable.',
 }
+
+/** One occurrence as a learner reads it, with the tutor's zone kept beside it (SOC-1101 rule 2). */
+export interface ViewerOccurrence extends Occurrence {
+  viewerZone: string
+  /** The window in the learner's zone, e.g. "Mon 12 Jan, 09:00-10:00". */
+  viewerLine: string
+  /** The same window in the tutor's zone. */
+  tutorLine: string
+}
+
+/** True when the runtime knows the zone; an unknown zone would otherwise throw while rendering. */
+export function knownZone(zone: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: zone })
+    return true
+  } catch {
+    return false
+  }
+}
+
+function rangeIn(zone: string, startsAt: number, endsAt: number): string {
+  const day = new Intl.DateTimeFormat('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: zone,
+  })
+  const clock = new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: zone,
+  })
+  return `${day.format(new Date(startsAt))}, ${clock.format(new Date(startsAt))}-${clock.format(
+    new Date(endsAt),
+  )}`
+}
+
+/**
+ * The occurrences as a learner in `viewerZone` reads them. An unknown viewer zone falls back to
+ * the tutor's zone instead of throwing, so a bad header never empties the list.
+ */
+export function viewerOccurrences(list: Occurrence[], viewerZone: string): ViewerOccurrence[] {
+  return list.map((o) => {
+    const zone = knownZone(viewerZone) ? viewerZone : o.tutorZone
+    return {
+      ...o,
+      viewerZone: zone,
+      viewerLine: rangeIn(zone, o.startsAt, o.endsAt),
+      tutorLine: rangeIn(o.tutorZone, o.startsAt, o.endsAt),
+    }
+  })
+}
+
+/** The sentence beside a window: the learner's clock first, the tutor's zone named after it. */
+export function windowStatement(o: ViewerOccurrence): string {
+  return `${o.viewerLine} your time, ${o.tutorLine} tutor time (${o.tutorZone}).`
+}
