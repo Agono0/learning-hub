@@ -54,6 +54,12 @@ export function visiblePageRows(
   visit(null, 1)
   return result
 }
+/** Entries kept per person per workspace (spec 04 PGS-271 rule 2). */
+export const RECENT_MAX = 30
+/** A page counts as opened after it has been in view this long (PGS-271 rule 1). */
+export const RECENT_DWELL_MS = 3000
+/** How long a clear-all can be undone (PGS-271 rule 5). */
+export const RECENT_UNDO_MS = 10_000
 export interface RecentPage {
   id: string
   openedAt: number
@@ -76,7 +82,7 @@ export function readRecentPages(raw: string | null): RecentPage[] {
       )
       .sort((a, b) => b.openedAt - a.openedAt)
       .filter((x) => !seen.has(x.id) && Boolean(seen.add(x.id)))
-      .slice(0, 20)
+      .slice(0, RECENT_MAX)
   } catch {
     return []
   }
@@ -87,6 +93,10 @@ export function recordRecentPage(
   openedAt: number,
 ): RecentPage[] {
   return readRecentPages(JSON.stringify([{ id, openedAt }, ...existing.filter((x) => x.id !== id)]))
+}
+/** Drop one entry from the list. */
+export function removeRecentPage(existing: readonly RecentPage[], id: string): RecentPage[] {
+  return existing.filter((x) => x.id !== id)
 }
 export function pageLink(id: string): string {
   return `/p?pageId=${encodeURIComponent(id)}`

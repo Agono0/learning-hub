@@ -1,5 +1,13 @@
 import { expect, it } from 'vitest'
-import { visiblePageRows, readRecentPages, recordRecentPage, pageLink } from '@/lib/page-navigation'
+import {
+  visiblePageRows,
+  readRecentPages,
+  recordRecentPage,
+  removeRecentPage,
+  pageLink,
+  RECENT_MAX,
+  RECENT_DWELL_MS,
+} from '@/lib/page-navigation'
 import type { Page } from '@learning-hub/core/pages/index'
 const id = (n: number) => `0000000000000000000000${String(n).padStart(4, '0')}`
 const p = (n: number, parentId: string | null = null) =>
@@ -33,16 +41,26 @@ it('searches Unicode titles independently of collapsed ancestors', () => {
   const pages = [p(2), { ...p(3, id(2)), title: 'دراسة أحمد' }]
   expect(visiblePageRows(pages, id(1), new Set(), 'أحمد')[0].page.id).toBe(id(3))
 })
-it('keeps recents per supplied workspace store, deduplicated, validated and capped20', () => {
+it('keeps recents per supplied workspace store, deduplicated, validated and capped30', () => {
   let r = readRecentPages(null)
-  for (let i = 0; i < 25; i++) r = recordRecentPage(r, id(i + 2), i)
-  expect(r).toHaveLength(20)
-  r = recordRecentPage(r, id(10), 30)
+  for (let i = 0; i < 35; i++) r = recordRecentPage(r, id(i + 2), i)
+  expect(r).toHaveLength(RECENT_MAX)
+  r = recordRecentPage(r, id(10), 100)
   expect(r[0].id).toBe(id(10))
-  expect(new Set(r.map((x) => x.id)).size).toBe(20)
+  expect(new Set(r.map((x) => x.id)).size).toBe(RECENT_MAX)
   expect(readRecentPages('bad')).toEqual([])
   expect(readRecentPages('[{"id":"bad","openedAt":2}]')).toEqual([])
 })
 it('builds stable static query links without dynamic routes', () => {
   expect(pageLink(id(2))).toBe(`/p?pageId=${id(2)}`)
+})
+
+it('removes one recent and the dwell time is three seconds (PGS-271)', () => {
+  let r = readRecentPages(null)
+  for (let i = 0; i < 3; i++) r = recordRecentPage(r, id(i + 2), i)
+  const after = removeRecentPage(r, id(3))
+  expect(after.map((x) => x.id)).not.toContain(id(3))
+  expect(after).toHaveLength(2)
+  expect(removeRecentPage(after, id(99))).toEqual(after)
+  expect(RECENT_DWELL_MS).toBe(3000)
 })
