@@ -55,7 +55,11 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No allocation inside the audio callback.
 - **Test plan:** unit (seam and determinism over 60 s), performance (four channels on a phone), UI (picker grouping).
 - **Sources:** our design.
-- **Baseline:** `[~]` single preset sounds exist; there is no generator contract.
+- **Baseline:** [x] `packages/core/src/audio/generators/` holds the contract (`SoundGenerator`,
+  `MAX_GENERATOR_NODES`, `LOOP_SEAM_MS`) and the registry enforces the node budget.
+  `packages/core/tests/audio-generators.test.ts` pins the seam test, determinism for a given seed,
+  the node count against `MAX_GENERATOR_NODES`, the translated name and description in every
+  locale, and the family grouping.
 - **Arabic and RTL:** Generator names and descriptions are translated; the battery hint uses an icon plus text, not color alone.
 
 ### AMB-102 Sample packs and license records
@@ -81,7 +85,9 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Shared scenes never force a pack install.
 - **Test plan:** unit (manifest validation, hash check), UI (download, remove), manual script (remove a pack used by a scene).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no packs; all sounds are synthesized.
+- **Baseline:** [x] `packages/core/src/audio/packs.ts` (`ALLOWED_PACK_LICENSES`, `PACK_MAX_BYTES`,
+  `PackManifest`, `InstalledPackRecord`) with `pack-import.ts`, pinned by
+  `packages/core/tests/audio-packs.test.ts` and `packages/core/tests/audio-pack-import.test.ts`.
 - **Arabic and RTL:** License text stays as published; pack names and descriptions are translated where the pack provides them.
 
 ### AMB-103 Mixer presets and scene binding
@@ -108,7 +114,10 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Search works in both languages.
 - **Test plan:** unit (preset diffing), UI (switch, edit, delete), manual script (two scenes sharing one preset).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no presets.
+- **Baseline:** [x] `packages/core/src/audio/presets.ts`: `presetFromMixer` stores channels only and
+  deep-copies them, `applyPreset` applies them to a mixer, `channelsEqual` compares audibly, and
+  `PRESET_MENU_LIMIT` with the edit-in-use decision are pinned by
+  `packages/core/tests/audio-presets.test.ts` and used by the mixer tests.
 - **Arabic and RTL:** Preset names accept Arabic, are displayed in their own direction, and the menu mirrors.
 
 ## Sessions and safety
