@@ -102,10 +102,10 @@ for (const look of LOOKS) {
     await openEditor(page)
     await applyLook(page, look)
 
-    // The desktop preset widens the canvas past the phone frame.
+    // The desktop preset widens the canvas to the desktop breakpoint width. The
+    // frame is capped by its column, so the width is read from the style, not the box.
     await page.getByRole('tab', { name: /Desktop|سطح المكتب/i }).click()
-    const wide = await canvas(page).boundingBox()
-    expect(wide?.width ?? 0).toBeGreaterThan(700)
+    await expect(canvas(page)).toHaveAttribute('style', /width:\s*1280px/)
 
     // Zoom is view state: it changes the frame, not the draft.
     await page.getByTestId('template-canvas-zoom').selectOption('150')
@@ -227,7 +227,9 @@ for (const look of LOOKS) {
     await page.keyboard.press('Enter')
     await expect(page.getByRole('treeitem', { name: 'Notes' })).toBeVisible()
 
-    // Escape leaves the old name alone.
+    // Escape leaves the old name alone. The input is gone once the name is
+    // committed, so the row is focused again before the second Enter.
+    await page.getByRole('treeitem', { name: 'Notes' }).click()
     await page.keyboard.press('Enter')
     await page.getByLabel(/Rename this row|إعادة تسمية هذا الصف/i).fill('Discarded')
     await page.keyboard.press('Escape')

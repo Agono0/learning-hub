@@ -393,7 +393,9 @@ export function StyleSection(props: {
           <div className="grid grid-cols-2 gap-2">
             {STYLE_FIELDS.filter((f) => f.group === g).map((f) => (
               <FieldRow
-                key={f.property + props.nodeId + (editLayerId ?? '')}
+                // The key stays stable across an edit-target change, so a notice the
+                // field just raised is not thrown away when a layer is created.
+                key={f.property + props.nodeId}
                 field={f}
                 {...props}
                 layerId={editLayerId}
