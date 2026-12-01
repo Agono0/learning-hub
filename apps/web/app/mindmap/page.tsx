@@ -251,7 +251,7 @@ export default function MindmapPage() {
           actions={
             <div className="flex items-center gap-2">
               <Button variant="ghost" onClick={handleNew}>
-                <Plus className="mr-1.5 h-4 w-4" />
+                <Plus className="me-1.5 h-4 w-4" />
                 New Map
               </Button>
               <Button
@@ -259,7 +259,7 @@ export default function MindmapPage() {
                 disabled={saveMutation.isPending}
                 onClick={() => saveMutation.mutate()}
               >
-                <Save className="mr-1.5 h-4 w-4" />
+                <Save className="me-1.5 h-4 w-4" />
                 {saveMutation.isPending ? 'Saving…' : 'Save'}
               </Button>
               {selectedId && (
@@ -270,7 +270,7 @@ export default function MindmapPage() {
                     setIsExportModalOpen(true)
                   }}
                 >
-                  <Sparkles className="mr-1.5 h-4 w-4 text-status-warning-text" />
+                  <Sparkles className="me-1.5 h-4 w-4 text-status-warning-text" />
                   Generate Cards
                 </Button>
               )}
@@ -335,7 +335,7 @@ export default function MindmapPage() {
             </div>
             <div className="flex items-center gap-2">
               <Button variant="ghost" onClick={handleNew}>
-                <Plus className="mr-1.5 h-3.5 w-3.5" />
+                <Plus className="me-1.5 h-3.5 w-3.5" />
                 New
               </Button>
               {selectedId && (
@@ -344,7 +344,7 @@ export default function MindmapPage() {
                   onClick={() => setConfirmDeleteId(selectedId)}
                   className="text-danger-text hover:text-danger-text"
                 >
-                  <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+                  <Trash2 className="me-1.5 h-3.5 w-3.5" />
                   Delete
                 </Button>
               )}
@@ -554,7 +554,7 @@ export default function MindmapPage() {
                     })}
                   </svg>
 
-                  <div className="absolute bottom-3 right-3 rounded bg-(--hub-panel-2) px-2.5 py-1 text-xs text-tertiary border border-(--glass-border)">
+                  <div className="absolute bottom-3 end-3 rounded bg-(--hub-panel-2) px-2.5 py-1 text-xs text-tertiary border border-(--glass-border)">
                     {mindmap.nodes.length} nodes · Radial layout
                   </div>
                 </div>

@@ -165,12 +165,12 @@ export default function InterferencePage() {
               {data.audit.scanned} cards compared, {data.audit.dismissed} pair(s) dismissed,{' '}
               {data.audit.confirmed} confirmed.
             </p>
-            <ul className="mt-2 list-disc pl-5 text-sm">
+            <ul className="mt-2 list-disc ps-5 text-sm">
               {data.report.advice.map((a) => (
                 <li key={a}>{a}</li>
               ))}
             </ul>
-            <ul className="mt-2 list-disc pl-5 text-xs text-neutral-500">
+            <ul className="mt-2 list-disc ps-5 text-xs text-neutral-500">
               {data.report.caveats.map((c) => (
                 <li key={c}>{c}</li>
               ))}
@@ -192,7 +192,7 @@ export default function InterferencePage() {
                         ({p.band}, {Math.round(p.severity * 100)}%)
                       </span>
                       {p.status ? (
-                        <span className="ml-1 text-xs text-neutral-500">[{p.status}]</span>
+                        <span className="ms-1 text-xs text-neutral-500">[{p.status}]</span>
                       ) : null}
                     </p>
                     <p className="text-xs text-neutral-500">
@@ -205,7 +205,7 @@ export default function InterferencePage() {
                           : ' Not enough review history yet.'}
                     </p>
                     <p className="mt-1 text-sm">{p.advice.headline}</p>
-                    <ul className="list-disc pl-5 text-xs">
+                    <ul className="list-disc ps-5 text-xs">
                       {p.advice.steps.map((s) => (
                         <li key={s}>{s}</li>
                       ))}
