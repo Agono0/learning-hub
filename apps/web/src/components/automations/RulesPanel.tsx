@@ -680,7 +680,7 @@ function BackfillSheet({
     l7.backfillPreview(rule.id).then(setPreview, () => setError(true))
   }, [rule.id])
 
-  const confirm = async () => {
+  const runBackfill = async () => {
     setBusy(true)
     try {
       await l7.backfill(rule.id)
@@ -699,7 +699,7 @@ function BackfillSheet({
       closeLabel={t('l7.common.close')}
       footer={
         preview?.eligible && (preview.runnable ?? 0) > 0 ? (
-          <Button onClick={() => void confirm()} disabled={busy}>
+          <Button onClick={() => void runBackfill()} disabled={busy}>
             {t('l7.backfill.confirm', { count: preview.runnable ?? 0 })}
           </Button>
         ) : undefined
