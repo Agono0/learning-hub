@@ -21,6 +21,7 @@ import { createRoutine, updateRoutine } from '../src/repos/focus-extras'
 import { createCanvas, updateCanvas } from '../src/repos/canvas'
 import { createSource, updateSource } from '../src/repos/reading'
 import { createIfThenPlan, updateIfThenPlan } from '../src/repos/goals'
+import { createIdea, updateIdea } from '../src/repos/ideas'
 import { computeRecordNaturalKey } from '../src/sync'
 
 function freshDb(): LearningHubDB {
@@ -104,6 +105,15 @@ const EDITABLE_KEY_TABLES: {
       const row = createIfThenPlan({ condition: 'When tired', action: 'Walk' } as never, { db })
       const oldKey = storedKey(db, 'ifthen_plans', row.id)
       updateIfThenPlan(row.id, { condition: 'When rested' }, { db })
+      return { oldKey }
+    },
+  },
+  {
+    table: 'ideas',
+    edit: (db) => {
+      const row = createIdea({ title: 'Original idea' } as never, { db })
+      const oldKey = storedKey(db, 'ideas', row.id)
+      updateIdea(row.id, { title: 'Renamed idea' }, { db })
       return { oldKey }
     },
   },
