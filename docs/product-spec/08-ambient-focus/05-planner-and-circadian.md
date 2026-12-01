@@ -55,7 +55,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Reset clears the fit.
 - **Test plan:** unit (fit math on synthetic ratings), UI (toggle and chart), manual script (clear data and confirm reset).
 - **Sources:** our design; existing `packages/core/src/circadian/`.
-- **Baseline:** `[~]` a circadian module exists; a user fitted curve does not.
+- **Baseline:** `[~]` partly built 2026-12-01. `packages/core/src/planner/energy.ts` has the default curve (a morning peak, an early afternoon dip, a late-afternoon rise and an evening that fades, stated as a default), `energyAt` with interpolation and held ends, `taskWeightFor` (new material and problem solving heavy, review and reading light, an unknown kind heavy), `fitEnergyCurve` (no fit below ten rated sessions, then each rated hour pulls its own point halfway toward the rating, with the changes named), `orderFlexibleItems` (fixed items never move; heavy work takes the higher-energy slots; off keeps due order) and `resetEnergyCurve`. Tests: `packages/core/tests/planner-energy.test.ts`. What is still open: the `user_energy_curve` table and its API, the `energy.fit.updated` event, the chart with its session count and reset action, and the toggle that turns the fit off in the planner itself.
 - **Arabic and RTL:** The chart axis runs left to right in both directions because it is time, and the labels are localized.
 
 ### AMB-502 Session and break shaping
