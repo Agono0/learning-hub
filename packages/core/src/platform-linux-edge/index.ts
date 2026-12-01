@@ -130,7 +130,7 @@ export function x11FallbackDocumented(): true {
 }
 
 /** Capture follows the per-server rules rather than assuming a screenshot API (PLAT-837 rule 4). */
-export function captureUsesServerRules(server: LinuxDisplayServer): true {
+export function captureUsesServerRules(server: LinuxDisplayServer): boolean {
   return server === 'wayland' || server === 'x11'
 }
 

@@ -58,7 +58,7 @@ export function labelExposesMoreThanScreen(): false {
 export const OEM_READER_VARIANTS = ['samsung-voice-assistant'] as const
 export type OemReaderVariant = (typeof OEM_READER_VARIANTS)[number]
 
-export function oemReaderSmokeTested(variant: OemReaderVariant): true {
+export function oemReaderSmokeTested(variant: OemReaderVariant): boolean {
   return variant === 'samsung-voice-assistant'
 }
 

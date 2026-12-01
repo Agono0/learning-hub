@@ -23,7 +23,7 @@ export function focusCommandsAvailable(platform: string): boolean {
 }
 
 /** Emergency exit and session end always stop the watchdog (PLAT-045 rule 5). */
-export function watchdogStopsOn(reason: 'emergency-exit' | 'session-end'): true {
+export function watchdogStopsOn(reason: 'emergency-exit' | 'session-end'): boolean {
   return reason === 'emergency-exit' || reason === 'session-end'
 }
 
