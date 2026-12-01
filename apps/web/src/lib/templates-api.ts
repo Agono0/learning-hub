@@ -112,6 +112,27 @@ export function applyServerUpdate(
 }
 
 /**
+ * Fold the server store into what the learner did while it was loading. The load is async, so a
+ * draft created or edited in the meantime exists only in memory: replacing the list with the
+ * server's answer would drop it (the open editor vanishes under the user). Drafts whose object
+ * differs from the mount-time snapshot (every edit builds a new object) win over the server copy
+ * and are returned in `toUpload` so the caller can push them.
+ */
+export function mergeSyncedDrafts(
+  synced: StoredDraft[],
+  initial: readonly StoredDraft[],
+  current: readonly StoredDraft[],
+): { drafts: StoredDraft[]; toUpload: StoredDraft[] } {
+  const toUpload = current.filter((d) => !initial.includes(d))
+  if (toUpload.length === 0) return { drafts: synced, toUpload }
+  const ids = new Set(toUpload.map((d) => d.id))
+  // Keep the server's order, put the in-memory copy where the server copy was, append new ones.
+  const drafts = synced.map((d) => (ids.has(d.id) ? toUpload.find((u) => u.id === d.id)! : d))
+  for (const d of toUpload) if (!drafts.some((x) => x.id === d.id)) drafts.unshift(d)
+  return { drafts, toUpload }
+}
+
+/**
  * Load the server store, uploading local-only data the first time. Throws when the API is
  * unreachable; the caller then stays on the local store.
  */

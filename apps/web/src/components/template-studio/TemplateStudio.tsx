@@ -36,6 +36,7 @@ import {
   saveServerDraft,
   saveServerInstall,
   saveServerRelease,
+  mergeSyncedDrafts,
   syncTemplateStoreFromServer,
 } from '@/lib/templates-api'
 
@@ -126,14 +127,21 @@ export function TemplateStudio() {
         })
         if (!live) return
         serverOk.current = true
-        latest.current = synced.drafts
-        setDrafts(synced.drafts)
-        setStatus(synced.drafts.length > 0 ? 'loaded' : 'empty')
+        // The learner may have created or edited a draft while this was loading: keep that work
+        // and push it, instead of replacing the list (which closed the open editor).
+        const merged = mergeSyncedDrafts(synced.drafts, r.drafts, latest.current)
+        for (const d of merged.toUpload) {
+          void saveServerDraft(d.doc).catch(() => setSaveFailed(true))
+          for (const rel of d.releases ?? []) void saveServerRelease(rel).catch(() => {})
+        }
+        latest.current = merged.drafts
+        setDrafts(merged.drafts)
+        setStatus(merged.drafts.length > 0 ? 'loaded' : 'empty')
         setDropped(0)
         setInstalls(synced.installs)
         setInstallsUnreadable(false)
         try {
-          window.localStorage.setItem(TEMPLATE_DRAFTS_KEY, serializeDrafts(synced.drafts))
+          window.localStorage.setItem(TEMPLATE_DRAFTS_KEY, serializeDrafts(merged.drafts))
           window.localStorage.setItem(TEMPLATE_INSTALLS_KEY, serializeInstalls(synced.installs))
         } catch {
           // the mirror is best-effort; the server holds the data
