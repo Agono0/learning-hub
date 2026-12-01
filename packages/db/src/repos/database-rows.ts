@@ -100,7 +100,7 @@ export function createStoredDatabaseRow(
     const row = after.rows.find((r) => r.id === rowId)!
     // Required cells and per-property rules are a policy at the edge: a draft surface saves the
     // row and the grid marks it incomplete, a commit surface refuses it inside the transaction.
-    assertRowValid(state.properties, row, input.surface ?? 'draft')
+    assertRowValid(state.properties, row, input.surface ?? 'draft', after.rows)
     handle
       .insert(databaseRows)
       .values({ id: row.id, databaseId: id, pageId: row.pageId, position: row.position })

@@ -20,6 +20,7 @@ import {
 } from './types'
 import { propertySpec } from './properties'
 import { isEmptyValue, operatorsFor } from './operators'
+import { uniqueConflict } from './uniqueness'
 
 export interface RuleViolation {
   propertyId: string
@@ -217,6 +218,7 @@ export function assertRowValid(
   properties: readonly DatabaseProperty[],
   row: DatabaseRow,
   surface: WriteSurface = 'draft',
+  rows: readonly DatabaseRow[] = [],
 ): void {
   if (surface === 'draft') return
   const missing = missingRequired(properties, row)
@@ -229,6 +231,23 @@ export function assertRowValid(
     const value = property.type === 'title' ? row.title : (row.values[property.id] ?? null)
     const violations = validateRules(property, value)
     if (violations.length > 0) throw new DatabaseError('rule_violation', violations[0]!.message)
+  }
+  // Uniqueness is the one hard rejection among these (DBS-465 rule 3): a silent duplicate corrupts
+  // identity, so a commit surface refuses it and names the row that already holds the value.
+  for (const property of properties) {
+    if (property.deletedAt !== null || property.config.unique !== true) continue
+    const conflict = uniqueConflict(
+      properties,
+      rows,
+      property.id,
+      row.values[property.id] ?? null,
+      row.id,
+    )
+    if (conflict)
+      throw new DatabaseError(
+        'duplicate_value',
+        `"${property.name}" already holds this value in row ${conflict.id}`,
+      )
   }
 }
 

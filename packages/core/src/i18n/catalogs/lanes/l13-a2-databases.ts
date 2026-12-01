@@ -86,6 +86,7 @@ export const en: Record<string, string> = {
   'database.views.incomplete': 'Missing a required value',
   'database.views.missingRequiredPreset': 'Show rows missing required values',
   'database.workspace.required': 'Required',
+  'database.workspace.unique': 'Unique',
   'database.views.feedEmpty': 'Nothing here yet.',
   'database.views.galleryEmpty': 'No cards yet.',
 }
@@ -116,6 +117,7 @@ export const ar: Record<string, string> = {
   'database.views.incomplete': 'قيمة مطلوبة ناقصة',
   'database.views.missingRequiredPreset': 'إظهار الصفوف التي تنقصها قيم مطلوبة',
   'database.workspace.required': 'مطلوب',
+  'database.workspace.unique': 'قيمة فريدة',
   'database.views.feedEmpty': 'لا يوجد شيء بعد.',
   'database.views.galleryEmpty': 'لا توجد بطاقات بعد.',
 }

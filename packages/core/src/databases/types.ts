@@ -106,6 +106,8 @@ export interface PropertyConfig {
   required?: boolean
   /** Per-property validation rules (DBS-466). */
   rules?: ValidationRule[]
+  /** Values must be distinct across the database, hard at commit (DBS-465). */
+  unique?: boolean
   /** Display prefix for an id property, up to ten characters (DBS-191 rule 1). */
   prefix?: string
   /** Zero-padding width of an id property, 3 to 8 (DBS-191 rule 1). */
