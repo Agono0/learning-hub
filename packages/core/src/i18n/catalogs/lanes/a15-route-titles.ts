@@ -47,6 +47,12 @@ export const en: Record<string, string> = {
   'route.title.templates.learn': 'Learn a template',
   'route.title.world.coins': 'Coins',
   'route.title.exam-sim.packs': 'Exam packs',
+  'route.title.bookmarks': 'Bookmarks',
+  'route.title.courses.assignments': 'Course assignments',
+  'route.title.courses.gradebook': 'Gradebook',
+  'route.title.courses.moderation': 'Course moderation',
+  'route.title.settings.platform-intake': 'Platform intake',
+  'route.title.sites': 'Sites',
 }
 
 export const ar: Record<string, string> = {
@@ -93,4 +99,10 @@ export const ar: Record<string, string> = {
   'route.title.templates.learn': 'تعلّم قالبًا',
   'route.title.world.coins': 'العملات',
   'route.title.exam-sim.packs': 'حزم الاختبارات',
+  'route.title.bookmarks': 'العلامات المرجعية',
+  'route.title.courses.assignments': 'واجبات المقرر',
+  'route.title.courses.gradebook': 'سجل الدرجات',
+  'route.title.courses.moderation': 'إشراف المقررات',
+  'route.title.settings.platform-intake': 'استقبال المنصة',
+  'route.title.sites': 'المواقع',
 }
