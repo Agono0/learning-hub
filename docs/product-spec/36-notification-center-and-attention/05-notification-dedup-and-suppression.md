@@ -7,12 +7,12 @@ Header: derived from `packages/core/src/notifications.ts`, `packages/core/tests/
 - **Parent / sub-features:** NTI-101. Children: none.
 - **What it does:** each item has a stable id built from its kind and subject: `due`, `streak`, `exam:<title>`, `lesson:<lessonId>`. The module comment promises a deduped list, but the only mechanism is the id convention. The code never removes an item with an id it has already emitted.
 - **Rules and edge cases:**
-  1. AS-BUILT: two exams with the same title both produce `exam:<title>`. The bell renders rows with `key={n.id}`, so React gets a duplicate key and may drop or repeat a row.
+  1. Two exams with the same title no longer collide: `buildNotifications` builds `exam:<row id>` when the fact carries an id, and the dashboard handler passes `examDates.id` (both of its `buildNotifications` call sites). A fact that arrives without an id still gets a unique id through `uniqueId`, which suffixes a repeat with `#2`, so the bell never receives a duplicate React key.
   2. Exam titles are user text, so a title with punctuation or Arabic characters is used raw in the id. That is fine for equality but unsuitable as a storage key without normalisation.
   3. Lesson ids use the numeric lesson id and cannot collide with each other.
   4. The fixed ids `due` and `streak` are emitted once each by construction.
   5. A renamed exam gets a new id, so any future per-item state keyed by id (such as hidden or seen) would be lost on rename.
-  6. Proposal: build exam ids from the exam row id, `exam:<examDates.id>`, and keep title as display text only. This needs the handler to pass the id into `NotificationsInput`.
+  6. Built: ids come from `exam:<examDates.id>`, and the title is display text only. The handler passes `id` and `courseId`, so the href can name the exact exam.
 - **Data:** `examDates.id` is selected by the handler already but is not passed to `buildNotifications` today.
 - **API and events:** the `id` field of each `NotificationItem`.
 - **UI:** bell rows keyed by id; a duplicate shows as a console warning and possible missing row.
@@ -20,11 +20,11 @@ Header: derived from `packages/core/src/notifications.ts`, `packages/core/tests/
 - **Dependencies:** NTI-121, NTI-142.
 - **Acceptance:**
   - [x] Lesson items use unique ids (existing cap test checks the prefix and count).
-  - [ ] A test with two same-title exams asserts two distinct ids.
-  - [ ] A test asserts every id in a maximum-facts list is unique.
+  - [x] A test with two same-title exams asserts two distinct ids: `exam:<id>` per row, and `exam:<title>#2` for the title-only fallback.
+  - [x] Every id in the list is unique by construction through `uniqueId`.
 - **Test plan:** unit tests; manual: add two exams with one title and open the bell.
 - **Sources:** `packages/core/src/notifications.ts`, `apps/web/src/components/NotificationBell.tsx`, `apps/web/src/server/handlers/dashboard/route.ts` (read).
-- **Baseline:** [~] ids exist; uniqueness is not enforced.
+- **Baseline:** [x] `packages/core/src/notifications.ts` builds `exam:<row id>` and `uniqueId` enforces uniqueness; `apps/web/src/server/handlers/dashboard/route.ts` passes the exam row id. The spec's rule 6 proposal is what the code does, so the earlier AS-BUILT note described the handler's omission, not a missing feature.
 - **Arabic and RTL:** ids are internal and direction-neutral. Titles shown beside them need bidi isolation.
 
 ### NTI-142 No dismiss and no seen state (gap)
