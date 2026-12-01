@@ -26,8 +26,8 @@ import {
   policyChangeAllowed,
   policyLockedStatement,
 } from '@learning-hub/core/courses'
-import { readJson, withRoute } from '@/lib/api'
-import { bindCourseActor } from '@/server/curriculum-identity'
+import { withRoute } from '@/lib/api'
+import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 
 const id = z.number().int().positive()
 const kind = z.enum(['text', 'file', 'files', 'project_stage'])
@@ -88,6 +88,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  await courseActor(req)
   const url = new URL(req.url)
   const one = url.searchParams.get('id')
   if (one !== null) {
@@ -141,8 +142,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readJson(req, bodySchema)
-  await bindCourseActor(req, body)
+  const body = await readCourseJson(req, bodySchema)
   const now = Date.now()
   const fail = (error: { code: string }) =>
     Response.json(
