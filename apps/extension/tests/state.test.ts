@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_PORT, isLockActive, normalizePort, parseStoredState } from '../src/state'
+import {
+  DEFAULT_PORT,
+  appOriginOf,
+  isLockActive,
+  normalizeAppOrigin,
+  normalizePort,
+  parseStoredState,
+} from '../src/state'
 
 describe('extension stored state', () => {
   it('accepts only valid TCP ports', () => {
@@ -42,5 +49,35 @@ describe('extension stored state', () => {
     expect(isLockActive({ ...lock, active: false }, now)).toBe(false)
     expect(isLockActive({ ...lock, endsAt: null }, now)).toBe(false)
     expect(isLockActive(null, now)).toBe(false)
+  })
+
+  it('accepts https anywhere and plain http only for this machine', () => {
+    expect(normalizeAppOrigin('https://app.example.org/some/path?x=1')).toBe(
+      'https://app.example.org',
+    )
+    expect(normalizeAppOrigin('app.example.org')).toBe('https://app.example.org')
+    expect(normalizeAppOrigin('http://localhost:3000/')).toBe('http://localhost:3000')
+    expect(normalizeAppOrigin('http://127.0.0.1:8080')).toBe('http://127.0.0.1:8080')
+    for (const bad of [
+      'http://app.example.org',
+      'ftp://x.example',
+      'https://user:pw@app.example.org',
+      'javascript:alert(1)',
+      '',
+      '   ',
+      5,
+      null,
+    ]) {
+      expect(normalizeAppOrigin(bad)).toBeNull()
+    }
+  })
+
+  it('keeps a saved origin, drops an invalid one, and defaults when absent', () => {
+    const saved = parseStoredState({ appOrigin: 'https://app.example.org/x' })
+    expect(saved.appOrigin).toBe('https://app.example.org')
+    expect(appOriginOf(saved)).toBe('https://app.example.org')
+    const bad = parseStoredState({ appOrigin: 'http://app.example.org' })
+    expect('appOrigin' in bad).toBe(false)
+    expect(appOriginOf(bad)).toBe('http://localhost:3000')
   })
 })

@@ -28,6 +28,10 @@ import {
   redo,
   removeNode,
   removeProp,
+  checkDrop,
+  moveTo,
+  searchTree,
+  type DropPosition,
   setHidden,
   setActions,
   setLabel,
@@ -84,11 +88,12 @@ import {
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { ReleasePanel } from './ReleasePanel'
 import { StyleSection } from './StyleSection'
+import { TemplateActionHost } from '../template-runtime/TemplateActionHost'
 import { TemplateRender } from '../template-runtime/TemplateRender'
 import { useWindowedList } from '@/lib/use-windowed-list'
 
 type Pane = 'structure' | 'preview' | 'settings'
-type Size = 'phone' | 'tablet'
+type Size = 'phone' | 'tablet' | 'desktop'
 const GROUPS: WidgetGroup[] = ['layout', 'content', 'study', 'progress', 'input']
 
 export interface TemplateEditorProps {
@@ -311,7 +316,22 @@ export function TemplateEditor({
   const [size, setSize] = useState<Size>('phone')
   /** Sample learner data for the preview; fixtures only, never the creator's own data (VTB-220 rule 4). */
   const [sample, setSample] = useState<SampleProfileId | 'none'>('none')
+  /** Zoom is view state only, never stored in the document (VTB-220 rule 2). */
+  const [zoom, setZoom] = useState(100)
+  /** Preview mode hides editor outlines and runs the page's own actions (VTB-220 rule 3). */
+  const [previewMode, setPreviewMode] = useState(false)
+  /** The creator can override the template's direction in the preview (VTB-220 rule 5). */
+  const [previewDir, setPreviewDir] = useState<'auto' | 'ltr' | 'rtl'>('auto')
   const [pane, setPane] = useState<Pane>('preview')
+  /** Navigator search text; empty means the whole tree shows (VTB-230 rule 4). */
+  const [navQuery, setNavQuery] = useState('')
+  /** Drag reorder state for the navigator (VTB-230 rule 2). */
+  const [dragId, setDragId] = useState<string | null>(null)
+  const [dropHint, setDropHint] = useState<{ id: string; position: DropPosition } | null>(null)
+  const [dropRefusal, setDropRefusal] = useState<string | null>(null)
+  /** Inline rename in the navigator: the row being renamed and the draft label (VTB-230 rule 3). */
+  const [renaming, setRenaming] = useState<string | null>(null)
+  const [renameDraft, setRenameDraft] = useState('')
   const [notice, setNotice] = useState<string | null>(null)
   const [labelDraft, setLabelDraft] = useState('')
   const stateRef = useRef(state)
@@ -329,20 +349,27 @@ export function TemplateEditor({
   const width = DEVICE_PREVIEW_WIDTHS[size]
   const bpId = activeBreakpointId(state.doc, width)
   const rows = useMemo(() => flattenPage(state.doc), [state.doc])
+  // A search narrows the tree to its matches and the ancestors that reach them.
+  const navRows = useMemo(() => {
+    const found = searchTree(state.doc, rows, navQuery)
+    if (found.visible.length === 0) return navQuery.trim() === '' ? rows : []
+    const keep = new Set(found.visible)
+    return rows.filter((r) => keep.has(r.id))
+  }, [state.doc, rows, navQuery])
   // A big page renders only the visible slice of the tree (VTB-230 rule 5).
   const ROW_H = 44
-  const windowed = rows.length > 300
-  const wind = useWindowedList({ itemCount: rows.length, rowHeight: ROW_H, height: 480 })
+  const windowed = navRows.length > 300
+  const wind = useWindowedList({ itemCount: navRows.length, rowHeight: ROW_H, height: 480 })
   useEffect(() => {
     if (!windowed || !selected) return
-    const index = rows.findIndex((r) => r.id === selected)
+    const index = navRows.findIndex((r) => r.id === selected)
     if (index < 0) return
     const el = wind.viewportRef.current
     if (!el) return
     if (index < wind.startIndex || index >= wind.endIndex) {
       el.scrollTop = Math.max(0, index * ROW_H - ROW_H * 3)
     }
-  }, [windowed, selected, rows, wind.viewportRef, wind.startIndex, wind.endIndex])
+  }, [windowed, selected, navRows, wind.viewportRef, wind.startIndex, wind.endIndex])
   const issues = useMemo(
     () => validateTemplateDocument(state.doc, { kinds: widgetKinds, mode: 'publish' }),
     [state.doc],
@@ -505,7 +532,19 @@ export function TemplateEditor({
     } else if ((e.key === 'Delete' || e.key === 'Backspace') && selected !== rootId) {
       e.preventDefault()
       remove(selected)
+    } else if (e.key === 'Enter') {
+      e.preventDefault()
+      setRenameDraft(state.doc.nodes[selected]?.label ?? '')
+      setRenaming(selected)
     }
+  }
+  const commitRename = () => {
+    const id = renaming
+    setRenaming(null)
+    if (!id) return
+    const next = renameDraft.trim()
+    if (next === (state.doc.nodes[id]?.label ?? '')) return
+    run((d) => setLabel(d, id, next))
   }
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -530,11 +569,75 @@ export function TemplateEditor({
     }
   }
 
+  const dropPositionFor = (e: React.DragEvent<HTMLElement>): DropPosition => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const y = e.clientY - rect.top
+    if (y < rect.height * 0.3) return 'before'
+    if (y > rect.height * 0.7) return 'after'
+    return 'inside'
+  }
+  const onRowDragOver = (e: React.DragEvent<HTMLElement>, targetId: string) => {
+    if (!dragId) return
+    const position = dropPositionFor(e)
+    const check = checkDrop(state.doc, dragId, targetId, position)
+    if (!check.ok) {
+      setDropHint(null)
+      return
+    }
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'move'
+    setDropHint((cur) =>
+      cur && cur.id === targetId && cur.position === position ? cur : { id: targetId, position },
+    )
+  }
+  const onRowDrop = (e: React.DragEvent<HTMLElement>, targetId: string) => {
+    if (!dragId) return
+    e.preventDefault()
+    const position = dropPositionFor(e)
+    const check = checkDrop(state.doc, dragId, targetId, position)
+    setDropHint(null)
+    if (!check.ok) {
+      setDropRefusal(t(`template.nav.drop.${check.reason}`))
+      return
+    }
+    setDropRefusal(null)
+    const moving = dragId
+    run((d) => moveTo(d, moving, targetId, position))
+    setDragId(null)
+  }
+
   const hiddenHere = node ? isHiddenAt(state.doc, node.id, width) : false
   const locked = false
 
   const structure = (
     <Panel title={t('template.nav.title')} className="min-w-0">
+      <label className="block">
+        <span className="sr-only">{t('template.nav.search')}</span>
+        <input
+          className="input"
+          dir="auto"
+          type="search"
+          value={navQuery}
+          placeholder={t('template.nav.search')}
+          aria-label={t('template.nav.search')}
+          data-testid="nav-search"
+          onChange={(e) => setNavQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.stopPropagation()
+              setNavQuery('')
+            }
+          }}
+        />
+      </label>
+      {navQuery.trim() !== '' && navRows.length === 0 && (
+        <p className="text-xs text-tertiary" role="status">
+          {t('template.nav.searchNone')}
+        </p>
+      )}
+      <div aria-live="polite" role="status" data-testid="nav-drop-notice">
+        {dropRefusal && <p className="text-xs text-amber-700 dark:text-amber-400">{dropRefusal}</p>}
+      </div>
       <div
         role="tree"
         aria-label={t('template.nav.title')}
@@ -542,7 +645,7 @@ export function TemplateEditor({
         onKeyDown={onTreeKey}
       >
         {(() => {
-          const shown = windowed ? rows.slice(wind.startIndex, wind.endIndex) : rows
+          const shown = windowed ? navRows.slice(wind.startIndex, wind.endIndex) : navRows
           const list = shown.map((r) => {
             const n = state.doc.nodes[r.id]
             const w = getWidget(r.kind)
@@ -552,7 +655,29 @@ export function TemplateEditor({
                 key={r.id}
                 type="button"
                 role="treeitem"
+                draggable
                 aria-selected={sel}
+                onDragStart={(e) => {
+                  setDragId(r.id)
+                  setDropRefusal(null)
+                  e.dataTransfer.effectAllowed = 'move'
+                  // Firefox needs data on the transfer or the drag never starts.
+                  e.dataTransfer.setData('text/plain', r.id)
+                }}
+                onDragEnd={() => {
+                  setDragId(null)
+                  setDropHint(null)
+                }}
+                onDragOver={(e) => onRowDragOver(e, r.id)}
+                onDragLeave={() => setDropHint((cur) => (cur?.id === r.id ? null : cur))}
+                onDrop={(e) => onRowDrop(e, r.id)}
+                data-drop={
+                  dropHint?.id === r.id
+                    ? dropHint.position === 'inside'
+                      ? 'inside'
+                      : dropHint.position
+                    : undefined
+                }
                 aria-level={r.depth + 1}
                 tabIndex={sel || (!selected && r.depth === 0) ? 0 : -1}
                 onClick={(e) => {
@@ -568,12 +693,46 @@ export function TemplateEditor({
                 }}
                 style={{ paddingInlineStart: 8 + r.depth * 14 }}
                 className={`flex min-h-11 w-full items-center gap-2 rounded-xl py-1.5 pe-2 text-start text-sm transition-colors duration-150 motion-reduce:transition-none ${
-                  sel ? 'bg-(--ac-deep)/30 text-strong' : 'hover:bg-(--hub-panel-2)'
-                }`}
+                  sel
+                    ? 'bg-(--ac-soft)/50 text-strong dark:bg-(--ac-deep)/30'
+                    : 'hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'
+                } ${
+                  dropHint?.id === r.id
+                    ? dropHint.position === 'inside'
+                      ? 'ring-2 ring-(--ac-strong)'
+                      : dropHint.position === 'before'
+                        ? 'shadow-[inset_0_2px_0_0_var(--ac-strong)]'
+                        : 'shadow-[inset_0_-2px_0_0_var(--ac-strong)]'
+                    : ''
+                } ${dragId === r.id ? 'opacity-60' : ''}`}
               >
-                <span dir="auto" className="min-w-0 flex-1 truncate">
-                  {n?.label || (w ? t(w.labelKey) : r.kind)}
-                </span>
+                {renaming === r.id ? (
+                  <input
+                    className="input min-w-0 flex-1 !py-0.5 !text-sm"
+                    dir="auto"
+                    aria-label={t('template.nav.rename')}
+                    autoFocus
+                    maxLength={80}
+                    value={renameDraft}
+                    onClick={(e) => e.stopPropagation()}
+                    onChange={(e) => setRenameDraft(e.target.value)}
+                    onBlur={commitRename}
+                    onKeyDown={(e) => {
+                      e.stopPropagation()
+                      if (e.key === 'Enter') {
+                        e.preventDefault()
+                        commitRename()
+                      } else if (e.key === 'Escape') {
+                        e.preventDefault()
+                        setRenaming(null)
+                      }
+                    }}
+                  />
+                ) : (
+                  <span dir="auto" className="min-w-0 flex-1 truncate">
+                    {n?.label || (w ? t(w.labelKey) : r.kind)}
+                  </span>
+                )}
                 {n?.lock === 'locked' && (
                   <span className="text-xs text-tertiary">{t('template.nav.locked')}</span>
                 )}
@@ -607,7 +766,7 @@ export function TemplateEditor({
       </div>
       <p className="text-xs text-tertiary">{t('template.nav.hint')}</p>
       <div className="space-y-1">
-        <label className="inline-flex cursor-pointer items-center rounded-xl border border-(--hub-border) px-3 py-1 text-xs hover:bg-(--hub-panel-2)">
+        <label className="inline-flex cursor-pointer items-center rounded-xl border border-(--hub-border) px-3 py-1 text-xs hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)">
           <span>{t('template.tokens.import')}</span>
           <input
             type="file"
@@ -694,32 +853,81 @@ export function TemplateEditor({
             items={[
               { key: 'phone', label: t('template.canvas.phone') },
               { key: 'tablet', label: t('template.canvas.tablet') },
+              { key: 'desktop', label: t('template.canvas.desktop') },
             ]}
           />
+          <label className="flex items-center gap-1.5 text-xs text-tertiary">
+            <span>{t('template.canvas.zoom')}</span>
+            <select
+              className="rounded-lg border border-(--hub-border) bg-transparent px-1.5 py-0.5 text-xs"
+              value={zoom}
+              onChange={(e) => setZoom(Number(e.target.value))}
+              data-testid="template-canvas-zoom"
+            >
+              {[25, 50, 75, 100, 125, 150, 200].map((z) => (
+                <option key={z} value={z}>
+                  {z}%
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-1.5 text-xs text-tertiary">
+            <span>{t('template.canvas.dir')}</span>
+            <select
+              className="rounded-lg border border-(--hub-border) bg-transparent px-1.5 py-0.5 text-xs"
+              value={previewDir}
+              onChange={(e) => setPreviewDir(e.target.value as 'auto' | 'ltr' | 'rtl')}
+              data-testid="template-preview-direction"
+            >
+              <option value="auto">{t('template.canvas.dir.auto')}</option>
+              <option value="ltr">{t('template.canvas.dir.ltr')}</option>
+              <option value="rtl">{t('template.canvas.dir.rtl')}</option>
+            </select>
+          </label>
+          <Button
+            variant={previewMode ? 'primary' : 'secondary'}
+            aria-pressed={previewMode}
+            onClick={() => setPreviewMode((v) => !v)}
+            className="!px-3 !py-1 !text-xs"
+          >
+            {t('template.canvas.previewToggle')}
+          </Button>
         </div>
       }
       className="min-w-0"
     >
-      <div className="overflow-x-auto rounded-2xl bg-(--hub-sunken) p-3 sm:p-5">
+      <div className="overflow-x-auto rounded-2xl bg-neutral-50 p-3 sm:p-5 dark:bg-(--hub-sunken)">
         <div
           data-testid="template-canvas"
+          data-preview={previewMode ? 'on' : 'off'}
+          dir={previewDir === 'auto' ? undefined : previewDir}
           onClick={() => setSelected(null)}
-          style={{ width, maxWidth: '100%' }}
-          className="mx-auto min-h-48 rounded-2xl border border-(--hub-border) bg-(--hub-panel) p-4 transition-[width] duration-300 motion-reduce:transition-none"
+          style={{ width, maxWidth: '100%', zoom: `${zoom}%` }}
+          className="panel-solid mx-auto min-h-48 rounded-2xl border border-neutral-200 p-4 transition-[width] duration-300 motion-reduce:transition-none dark:border-(--hub-border)"
         >
           {rows.length <= 1 ? (
             <p className="py-10 text-center text-sm text-tertiary">{t('template.canvas.empty')}</p>
           ) : null}
-          <TemplateRender
-            doc={state.doc}
-            width={width}
-            selectedId={selected}
-            onSelect={setSelected}
-            t={t}
-            reducedMotion={reducedMotion}
-            showBindingErrors
-            data={sample === 'none' ? undefined : { source: sampleSource(sample) }}
-          />
+          {previewMode ? (
+            <TemplateActionHost
+              doc={state.doc}
+              width={width}
+              t={t}
+              reducedMotion={reducedMotion}
+              data={sample === 'none' ? undefined : { source: sampleSource(sample) }}
+            />
+          ) : (
+            <TemplateRender
+              doc={state.doc}
+              width={width}
+              selectedId={selected}
+              onSelect={setSelected}
+              t={t}
+              reducedMotion={reducedMotion}
+              showBindingErrors
+              data={sample === 'none' ? undefined : { source: sampleSource(sample) }}
+            />
+          )}
         </div>
       </div>
     </Panel>
@@ -1089,7 +1297,7 @@ export function TemplateEditor({
               <li key={`${issue.code}:${i}`}>
                 <button
                   type="button"
-                  className="w-full rounded-xl px-2 py-1 text-start text-sm hover:bg-(--hub-panel-2)"
+                  className="w-full rounded-xl px-2 py-1 text-start text-sm hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
                   onClick={() => {
                     if (issue.nodeId) {
                       setSelected(issue.nodeId)
@@ -1196,7 +1404,7 @@ export function TemplateEditor({
           ]}
         />
       </div>
-      <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)_300px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[260px_minmax(0,1fr)_300px]">
         <div className={pane === 'structure' ? '' : 'hidden lg:block'}>{structure}</div>
         <div className={pane === 'preview' ? '' : 'hidden lg:block'}>{preview}</div>
         <div className={pane === 'settings' ? '' : 'hidden lg:block'}>{settings}</div>

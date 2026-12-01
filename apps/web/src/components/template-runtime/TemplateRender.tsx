@@ -236,7 +236,7 @@ function Widget({
           <div
             role="img"
             aria-label={t('template.widget.progress', { percent: value })}
-            className="mt-1 h-2 w-full overflow-hidden rounded-full bg-(--hub-panel-2)"
+            className="mt-1 h-2 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-panel-2)"
           >
             <div className="h-full rounded-full bg-(--ac-mid)" style={{ width: `${value}%` }} />
           </div>
@@ -244,7 +244,7 @@ function Widget({
           <div
             role="img"
             aria-label={t('template.widget.progress', { percent: value })}
-            className="mt-1 h-2 w-full overflow-hidden rounded-full bg-(--hub-panel-2)"
+            className="mt-1 h-2 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-panel-2)"
           >
             <div className="h-full rounded-full bg-(--ac-deep)" style={{ width: `${value}%` }} />
           </div>
@@ -340,7 +340,7 @@ function Widget({
     }
     case 'reviewButton':
       return (
-        <div className="rounded-2xl border border-(--hub-border) bg-(--hub-panel-2)/40 px-4 py-3">
+        <div className="rounded-2xl border border-(--hub-border) bg-neutral-100/70 px-4 dark:bg-(--hub-panel-2)/40 py-3">
           <div className="text-sm font-medium text-strong">{p('label') as string}</div>
           <div dir="auto" className="pt-0.5 text-xs text-tertiary">
             {(p('caption') as string) || t('template.widget.reviewButton.empty')}

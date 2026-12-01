@@ -15,8 +15,11 @@ export interface CaptureRequest {
 }
 
 /** Candidate backends, in priority order: native loopback, then web dev server. */
-export function captureEndpoints(loopbackPort: number): string[] {
-  return [`http://127.0.0.1:${loopbackPort}`, 'http://localhost:3000']
+export function captureEndpoints(
+  loopbackPort: number,
+  appOrigin: string = 'http://localhost:3000',
+): string[] {
+  return [`http://127.0.0.1:${loopbackPort}`, appOrigin]
 }
 
 /**
