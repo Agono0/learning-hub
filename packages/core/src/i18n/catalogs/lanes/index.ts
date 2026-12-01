@@ -22,6 +22,8 @@ import * as l10B from './l10b-inbox-insights'
 import * as l10C from './l10c-studios'
 import * as l11 from './l11-template-builder'
 import * as l12 from './l12-device-discovery'
+import * as a3 from './a3-pages-workspace'
+import * as l8d from './l8d-platform'
 import * as a15 from './a15-settings-a11y'
 import * as l11bp from './l11b-deck-pause'
 
@@ -44,6 +46,8 @@ export const LANE_FILES = {
   'l10c-studios': l10C,
   'l11-template-builder': l11,
   'l12-device-discovery': l12,
+  'a3-pages-workspace': a3,
+  'l8d-platform': l8d,
   'a15-settings-a11y': a15,
   'l11b-deck-pause': l11bp,
 } as const

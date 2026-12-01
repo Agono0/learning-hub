@@ -15,7 +15,7 @@ import {
   type HighlightTriage,
   type SourceKind,
 } from '@learning-hub/core'
-import { pendingTombstone } from '../sync'
+import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
 import { getDb, type LearningHubDB } from '../index'
 import { cards, decks, highlights, sources, sq3rSessions, type Sq3rQuestionItem } from '../schema'
 import { withTransaction } from '../transaction'
@@ -223,7 +223,9 @@ export function updateSource(
     values.lastReadAt = patch.lastReadAt
   }
 
+  const commitKeyChange = pendingKeyChangeTombstone('sources', id, db.$client)
   const [updated] = db.update(sources).set(values).where(eq(sources.id, id)).returning().all()
+  if (updated) commitKeyChange()
   return updated ?? null
 }
 

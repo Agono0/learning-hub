@@ -512,6 +512,7 @@ export const NAV: NavGroup[] = [
       { href: '/quotes', label: 'Quotes', icon: Quote },
       { href: '/analytics', label: 'Analytics', icon: Route },
       { href: '/automations', label: 'Automations', icon: Zap, shortLabel: 'Automate' },
+      { href: '/sites', label: 'Sites', icon: Globe, shortLabel: 'Sites' },
       { href: '/exports', label: 'Exports', icon: FileDown },
       { href: '/backup', label: 'Backup', icon: DatabaseBackup },
       { href: '/notifications', label: 'Notifications', icon: BellRing },

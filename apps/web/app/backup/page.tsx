@@ -34,6 +34,8 @@ import { ClayIn } from '@/lib/motion'
 import { getDeviceIdentity } from '@/lib/device'
 import { queryKeys } from '@/lib/query-keys'
 import { summarizeImport } from '@/lib/import-summary'
+import { rememberLastImport } from '@/lib/last-import'
+import { ImportUndoPanel } from '@/components/backup/ImportUndoPanel'
 import { StatusLineView, type StatusLine } from '@/components/StatusLineView'
 import { SectionHeader } from '@/components/ui/section-header'
 import {
@@ -325,6 +327,15 @@ export default function BackupPage() {
           kind: summary.warning ? 'warn' : 'ok',
           text: `${summary.headline} into "${vars.deckName || data.deckName}".${summary.warning ? ` ${summary.warning}` : ''}`,
         })
+        // Remember it on this device so "Undo import" survives a reload (spec 17.70 IRS-002).
+        if (typeof data.deckId === 'number') {
+          rememberLastImport({
+            deckId: data.deckId,
+            deckName: data.deckName ?? vars.deckName ?? '',
+            imported: data.imported ?? 0,
+            at: new Date().toISOString(),
+          })
+        }
         void qc.invalidateQueries({ queryKey: queryKeys.decks })
       } else {
         log({ kind: 'error', text: data.error ?? 'import failed' })
@@ -897,6 +908,7 @@ export default function BackupPage() {
             }}
           />
         </div>
+        <ImportUndoPanel />
         {status.length > 0 && (
           <div className="space-y-1">
             {status.map((line, i) => (

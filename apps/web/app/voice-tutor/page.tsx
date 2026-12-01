@@ -6,6 +6,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { HelpCircle, Mic, MicOff, RefreshCw, Send, Volume2, VolumeX } from 'lucide-react'
+import { countSocraticAttempts } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { hapticLight, hapticWarning } from '@/platform/haptics'
 import { listenForSpeech, playChime, speakText, stopSpeaking } from '@/lib/audio-engine'
@@ -43,6 +44,9 @@ function VoiceTutorContent() {
   const [isSpeaking, setIsSpeaking] = useState(false)
   const [speechEnabled, setSpeechEnabled] = useState(true)
   const [isPending, setIsPending] = useState(false)
+  // The practice record's id (MTC-504). The server opens it on the start call and every later turn is
+  // folded into it, so one conversation is one row the next review can read.
+  const [sessionId, setSessionId] = useState<string | null>(null)
 
   const { data: cardsData } = useQuery<{
     cards: Array<{ id: number; front?: string; back?: string; content?: Record<string, unknown> }>
@@ -72,6 +76,7 @@ function VoiceTutorContent() {
         ok: boolean
         spokenReply: string
         nextRung: number
+        sessionId?: string
       }>('/api/tutor/voice-session', 'POST', {
         action: 'start',
         topic: topic.trim(),
@@ -90,6 +95,7 @@ function VoiceTutorContent() {
 
       setTurns([initialTurn])
       setCurrentRung(res.nextRung)
+      setSessionId(res.sessionId ?? null)
       setSessionActive(true)
 
       if (speechEnabled) {
@@ -130,11 +136,14 @@ function VoiceTutorContent() {
         isHintRequest: boolean
       }>('/api/tutor/voice-session', 'POST', {
         action: 'turn',
+        sessionId: sessionId ?? undefined,
         topic: topic.trim(),
         cardId: selectedCardId ?? undefined,
         userTranscript: userText.trim(),
         currentRung,
-        attemptCount: updatedTurns.filter((t) => t.role === 'user').length,
+        // A help request is not an attempt: the ladder's generation guard must not be
+        // satisfied by asking for hints (spec 46.05 MTC-504).
+        attemptCount: countSocraticAttempts(updatedTurns),
         history: updatedTurns.map((t) => ({ role: t.role, text: t.text })),
       })
 
