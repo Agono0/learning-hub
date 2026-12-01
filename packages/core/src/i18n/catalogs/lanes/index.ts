@@ -30,6 +30,7 @@ import * as a15t from './a15-route-titles'
 import * as a6 from './a6-ambient-blocklist'
 import * as l11bg from './l11b-daily-goal'
 import * as l11bp from './l11b-deck-pause'
+import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
 import * as l11br from './l11b-card-replace'
 
@@ -61,6 +62,7 @@ export const LANE_FILES = {
   'l11b-card-replace': l11br,
   'l11b-daily-goal': l11bg,
   'l11b-deck-pause': l11bp,
+  'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
 } as const
 
