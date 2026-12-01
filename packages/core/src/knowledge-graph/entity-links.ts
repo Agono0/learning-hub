@@ -13,7 +13,11 @@
  *
  * Pure: no storage.
  */
-import type { LinkType } from './link-types'
+/**
+ * The link type vocabulary (KNW-180). Declared here so this module stands on
+ * its own; it matches LINK_TYPES in the link type module exactly.
+ */
+export type LinkType = 'related' | 'supports' | 'contradicts' | 'refines' | 'parent-of' | 'prereq'
 
 export const REFERENCE_FRONT_LIMIT = 80
 export const REFERENCE_GROUP_LIMIT = 50
