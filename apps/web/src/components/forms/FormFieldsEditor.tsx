@@ -9,6 +9,8 @@
  * property is gone or retyped is flagged, never made to look healthy.
  */
 import React, { useCallback, useEffect, useState } from 'react'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { proposeFieldsFromPaste, type PastedFieldProposal } from '@learning-hub/core/forms'
 import { apiGet, apiSend } from '@/lib/transport'
 import {
   EMPTY_RULE_INPUTS,
@@ -27,11 +29,15 @@ export function FormFieldsEditor({
   formId,
   properties,
   changed,
+  locale = 'en',
 }: {
   formId: string
   properties: SnapshotProperty[]
   changed: () => void
+  /** The reader's locale for the catalog copy; English until the workspace is. */
+  locale?: string
 }) {
+  const tr = createTranslator(locale)
   const [fields, setFields] = useState<EditorField[]>([])
   const [editing, setEditing] = useState<string | null>(null)
   const [removing, setRemoving] = useState<string | null>(null)
@@ -42,6 +48,11 @@ export function FormFieldsEditor({
   const [propertyId, setPropertyId] = useState('')
   const [newLabel, setNewLabel] = useState('')
   const [newRequired, setNewRequired] = useState(false)
+  // Paste a list (QIM-001): the preview holds proposals until the owner
+  // confirms, and nothing exists before that.
+  const [pasted, setPasted] = useState('')
+  const [proposals, setProposals] = useState<PastedFieldProposal[] | null>(null)
+  const [pasteNote, setPasteNote] = useState('')
   // Edit form
   const [label, setLabel] = useState('')
   const [help, setHelp] = useState('')
@@ -296,6 +307,109 @@ export function FormFieldsEditor({
           )
         })}
       </ol>
+
+      {/* QIM-001: paste one question per line, see what the paste proposes,
+          then confirm. The preview is the product: a paste that guessed wrong
+          and committed would be a cleanup chore dressed as a feature. */}
+      <section className="panel space-y-3" aria-labelledby="fe-paste">
+        <h3 id="fe-paste" className="font-semibold">
+          {tr.t('l7.forms.paste.title')}
+        </h3>
+        <TextArea
+          label={tr.t('l7.forms.paste.label')}
+          hint={tr.t('l7.forms.paste.hint')}
+          value={pasted}
+          onChange={(e) => {
+            setPasted(e.target.value)
+            setProposals(null)
+            setPasteNote('')
+          }}
+        />
+        <Button
+          variant="secondary"
+          disabled={busy || pasted.trim() === ''}
+          onClick={() => {
+            // The guess is local string work and stays local (QIM-002): the
+            // owner's question list is their content, not training data.
+            const out = proposeFieldsFromPaste(pasted, { remaining: free.length })
+            setProposals(out.proposals)
+            setPasteNote(
+              tr.t('l7.forms.paste.preview', {
+                count: String(out.proposals.length),
+                dropped: String(out.dropped),
+                overflow: String(out.overflow),
+              }),
+            )
+          }}
+        >
+          {tr.t('l7.forms.paste.propose')}
+        </Button>
+        {pasteNote ? (
+          <p className="text-sm text-tertiary" dir="auto">
+            {pasteNote}
+          </p>
+        ) : null}
+        {proposals && proposals.length > 0 ? (
+          <div className="space-y-2">
+            <ul className="space-y-2">
+              {proposals.map((p, i) => (
+                <li key={`${p.line}-${i}`} className="flex flex-wrap items-center gap-2">
+                  <TextField
+                    label={tr.t('l7.forms.paste.row', { line: String(p.line) })}
+                    value={p.title}
+                    dir="auto"
+                    onChange={(e) =>
+                      setProposals((cur) =>
+                        (cur ?? []).map((row, j) =>
+                          j === i ? { ...row, title: e.target.value } : row,
+                        ),
+                      )
+                    }
+                  />
+                  {/* The type is advice, not a promise: the field takes its
+                      type from the database property it is paired with. */}
+                  <span className="text-xs text-tertiary">
+                    {p.guessed
+                      ? tr.t('l7.forms.paste.guessed', { type: p.type })
+                      : tr.t('l7.forms.paste.obvious', { type: p.type })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <Button
+              disabled={busy}
+              onClick={() =>
+                void run(
+                  async () => {
+                    // Paired in order with the properties still free: the
+                    // paste proposes labels, the database supplies the types.
+                    const pool = [...free]
+                    for (const p of proposals) {
+                      const property = pool.shift()
+                      if (!property) break
+                      await apiSend(`/api/forms/${formId}/fields`, 'POST', {
+                        propertyId: property.id,
+                        propertyType: property.type,
+                        label: p.title.trim() || property.name,
+                        required: false,
+                      })
+                    }
+                  },
+                  tr.t('l7.forms.paste.added', { count: String(proposals.length) }),
+                ).then((ok) => {
+                  if (ok) {
+                    setPasted('')
+                    setProposals(null)
+                    setPasteNote('')
+                  }
+                })
+              }
+            >
+              {tr.t('l7.forms.paste.confirm', { count: String(proposals.length) })}
+            </Button>
+          </div>
+        ) : null}
+      </section>
 
       <form
         className="panel space-y-3"
