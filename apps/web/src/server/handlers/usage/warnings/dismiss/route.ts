@@ -6,6 +6,7 @@
 import { z } from 'zod'
 import { dismissWarning } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.object({
   limitKey: z.string().min(1),
@@ -14,6 +15,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   if (body.share >= 1) {
     throw new ApiError(400, 'the at-limit state is not dismissible; only approach warnings are')

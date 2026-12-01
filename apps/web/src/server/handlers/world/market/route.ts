@@ -1,20 +1,31 @@
 /**
  * /api/world/market — Browse marketplace items and purchase using verified study coins.
+ *
+ * A refused purchase is a client outcome, not a server fault: an unknown item is
+ * a 404 and an item that cannot be bought or is already owned is a 409. The
+ * repository raises typed failures (`MarketItemNotFoundError`,
+ * `ItemNotPurchasableError`, `ItemAlreadyUnlockedError`) so this handler never
+ * has to read a message, the same way the refund route reports its two refusals.
  */
 import { z } from 'zod'
 import {
   getCoinBalance,
   getMarketCatalog,
   InsufficientCoinsError,
+  ItemAlreadyUnlockedError,
+  ItemNotPurchasableError,
+  MarketItemNotFoundError,
   purchaseMarketItem,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const purchaseSchema = z.object({
   itemId: z.string().min(1),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const catalog = getMarketCatalog()
   const balance = getCoinBalance('default')
   return Response.json({
@@ -25,11 +36,42 @@ export const GET = withRoute(async () => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, purchaseSchema)
   let result: ReturnType<typeof purchaseMarketItem>
   try {
     result = purchaseMarketItem(body.itemId, 'default')
   } catch (err) {
+    if (err instanceof MarketItemNotFoundError) {
+      return Response.json(
+        { ok: false, error: 'No market item with that id.', code: 'not_found', itemId: err.itemId },
+        { status: 404 },
+      )
+    }
+    if (err instanceof ItemNotPurchasableError) {
+      return Response.json(
+        {
+          ok: false,
+          error: 'That item cannot be purchased.',
+          code: 'not_purchasable',
+          itemId: err.itemId,
+          reason: err.reason,
+        },
+        { status: 409 },
+      )
+    }
+    if (err instanceof ItemAlreadyUnlockedError) {
+      return Response.json(
+        {
+          ok: false,
+          error: 'You already own that item.',
+          code: 'already_owned',
+          itemId: err.itemId,
+          balance: getCoinBalance('default'),
+        },
+        { status: 409 },
+      )
+    }
     // The shortfall comes from the data, so the screen never parses a message (spec 07/MKT-38702).
     if (err instanceof InsufficientCoinsError) {
       return Response.json(

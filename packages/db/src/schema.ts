@@ -137,6 +137,11 @@ export const decks = table(
     newCardOrder: text('new_card_order').default('added'),
     siblingHoldDays: integer('sibling_hold_days').default(1),
     easyWeekdays: integer('easy_weekdays').default(0),
+    /**
+     * The day this deck comes back from a pause (spec 10.35 CFD-001), `YYYY-MM-DD` in the owner's
+     * calendar, or null when the deck is not paused. A pause is a filter: no card row changes.
+     */
+    pausedUntil: text('paused_until'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -5477,6 +5482,22 @@ export const pageTemplateVersions = table(
   ],
 )
 export type PageTemplateVersionRow = typeof pageTemplateVersions.$inferSelect
+/** Favorites (spec 04 PGS-089, PGS-270, migration 284): pages an actor pinned, in their order. */
+export const navPins = table(
+  'nav_pins',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    actorId: text('actor_id').notNull(),
+    pageId: text('page_id').notNull(),
+    position: integer('position').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.actorId, t.pageId] }),
+    index('nav_pins_actor_idx').on(t.workspaceId, t.actorId, t.position),
+  ],
+)
+export type NavPinRow = typeof navPins.$inferSelect
 /** The last template applied to a page, for tracing a bad apply (spec 04 PGS-262, migration 285). */
 export const pageTemplateApplications = table('page_template_applications', {
   pageId: text('page_id').primaryKey(),
@@ -8078,6 +8099,17 @@ export const examPacks = table(
     index('exam_packs_state_idx').on(t.state),
   ],
 )
+
+/**
+ * Vacation mode (spec 10.48 VAC-001): one row per holiday, with the day every deck comes back.
+ * The decks are paused through `decks.paused_until`, so this table records the span only.
+ */
+export const vacations = table('vacations', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  startedAt: integer('started_at').notNull(),
+  returnDate: text('return_date').notNull(),
+  endedAt: integer('ended_at'),
+})
 /**
  * Practice studio sessions (migration 337, specs 42 and 43). One row per sitting of retrieval practice
  * (free recall, pretest, interference) run under load and scaffolding controls. `owner_id` is the verified
