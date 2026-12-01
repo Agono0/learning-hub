@@ -102,15 +102,15 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
   - [ ] An undone confident miss is not counted.
 - **Test plan:** unit tests on `weaknessRadar`; route test on thresholds.
 - **Sources:** `packages/core/src/weakness.ts`, `apps/web/src/server/handlers/curriculum/skills/route.ts`, `packages/core/tests/weakness.test.ts`; read.
-- **Baseline:** [x] `packages/core/src/weakness.ts`; [~] threshold differs from v2.
+- **Baseline:** [x] `packages/core/src/weakness.ts`; the threshold now matches v2 through `LEECH_LAPSE_THRESHOLD`.
 - **Arabic and RTL:** skill names come from `skills.name` as stored and are passed through unchanged. Ranking sorts by mastery numbers and lapse counts, never by name, so there is no collation to get wrong. The radar summary is an English template with the skill name inserted.
 
 ### MTC-605 AS-BUILT: two leech thresholds and no weakness history
 
 - **Parent / sub-features:** gaps for 46.06.
-- **What it does:** AS-BUILT: diverges between sibling surfaces. The radar inside the skills route treats 8 lapses as a leech; weakness-v2 uses 5. The weakness page offers no history, so a learner cannot see whether a confusion pair or topic is improving. Decomposition has no duplicate guard.
+- **What it does:** AS-BUILT (updated 2026-12-01): the leech threshold and the duplicate guard are built. One constant, `LEECH_LAPSE_THRESHOLD`, already defined in `packages/core/src/doctor.ts` at 8, is now imported by the skills radar, weakness-v2's decomposition list and the radar summary instead of each carrying a number, so a card cannot be a leech in one list and not another. The value is the doctor's existing 8, which means the decomposition list now starts at 8 lapses rather than 5: cards with 5 to 7 lapses were not leeches by the platform's definition. `apply_decomposition` compares candidates against the target deck on type, front and back, writes only the new ones and reports `skippedDuplicateCount`. Still open: the weakness page offers no history, so a learner cannot see whether a confusion pair or topic is improving.
 - **Rules and edge cases:**
-  - 1. A card with 6 lapses appears in v2 but not in the skills radar.
+  - 1. Built: a card with 6 lapses now appears in both lists, since both use the one threshold.
   - 2. `/weakness` has no trend or last-checked state; all values are recomputed on each load.
   - 3. The GET reads the whole unsuspended card set to compute forecasts, which grows with the library.
   - 4. Decomposition and the leech list share no setting for the threshold.
@@ -125,5 +125,5 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
   - [ ] Applying the same candidates twice does not create duplicates (target).
 - **Test plan:** unit test that both routes use the same threshold.
 - **Sources:** `apps/web/src/server/handlers/curriculum/skills/weakness-v2/route.ts`, `apps/web/src/server/handlers/curriculum/skills/route.ts`; read.
-- **Baseline:** [ ] targets not built.
+- **Baseline:** [x] shared threshold and duplicate guard, `packages/core/src/weakness.ts` and both routes; [ ] weakness history.
 - **Arabic and RTL:** both thresholds compare lapse counts, so script does not matter. No weakness history is stored, so there is no per-language record to keep. The summary strings are English templates around the leech preview or `card #id`.
