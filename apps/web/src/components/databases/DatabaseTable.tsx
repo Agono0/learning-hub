@@ -20,6 +20,7 @@ import {
   missingRequired,
   propertySpec,
   relationLabels,
+  resolveButtonRun,
   type DatabaseProperty,
   type DatabaseRow,
   type DatabaseState,
@@ -380,7 +381,9 @@ export function DatabaseTable({
                   {rollupText(rollupTable.values.get(`${row.id}:${p.id}`))}
                 </span>
               )}
-              {isIdProperty(p.type) ? (
+              {p.type === 'button' ? (
+                <ButtonCell property={p} row={row} database={database} locale={locale} t={t} />
+              ) : isIdProperty(p.type) ? (
                 // A server-assigned id reads as a chip: monospace, left to right even in an RTL
                 // page, and never an editor (DBS-191 rule 4).
                 <span
@@ -679,5 +682,55 @@ export function DatabaseTable({
       </div>
       {grid.panel}
     </section>
+  )
+}
+
+/**
+ * A button property's cell (DBS-190). The address resolves at render time, so an unsafe or
+ * incomplete template shows a disabled button instead of a control that fails on click. Actions
+ * that need an automation or a row template stay disabled: nothing in this tree runs them yet, and
+ * a button that looks live and does nothing is worse than one that says so.
+ */
+function ButtonCell({
+  property,
+  row,
+  database,
+  locale,
+  t,
+}: {
+  property: DatabaseProperty
+  row: DatabaseRow
+  database: DatabaseState
+  locale: string
+  t: (key: string) => string
+}) {
+  const label = property.config.label?.trim() || property.name
+  const action = property.config.action
+  let url: string | null = null
+  if (action === 'open_url') {
+    try {
+      url = resolveButtonRun(property, database.properties, row, {}, locale).url ?? null
+    } catch {
+      url = null
+    }
+  }
+  const confirm = property.config.confirm
+  const blocked = url === null
+  return (
+    <button
+      type="button"
+      data-button-cell={`${row.id}:${property.id}`}
+      disabled={blocked}
+      title={blocked ? t('database.button.unavailable') : undefined}
+      aria-label={blocked ? `${label} - ${t('database.button.unavailable')}` : label}
+      onClick={() => {
+        if (!url) return
+        if (confirm && !window.confirm(confirm)) return
+        window.open(url, '_blank', 'noopener,noreferrer')
+      }}
+      className="mt-1 inline-flex max-w-full items-center truncate rounded-md border border-neutral-300 bg-white px-2 py-0.5 text-xs font-medium text-neutral-800 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800"
+    >
+      {label}
+    </button>
   )
 }

@@ -102,6 +102,8 @@ export const en: Record<string, string> = {
   'database.merge.combined': 'Combined',
   'database.merge.sameValue': 'Same value',
   'database.merge.similarTitle': 'Similar title',
+  'database.button.unavailable': 'This button action is not available yet',
+  'database.button.unsafe': 'This button has no usable web address',
 }
 export const ar: Record<string, string> = {
   ...Object.fromEntries(
@@ -146,4 +148,6 @@ export const ar: Record<string, string> = {
   'database.merge.combined': 'مجمّع',
   'database.merge.sameValue': 'قيمة متطابقة',
   'database.merge.similarTitle': 'عنوان مشابه',
+  'database.button.unavailable': 'إجراء هذا الزر غير متاح بعد',
+  'database.button.unsafe': 'لا يحتوي هذا الزر على عنوان ويب صالح',
 }
