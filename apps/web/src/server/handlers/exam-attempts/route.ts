@@ -11,6 +11,7 @@
 import { examProfilesRepo } from '@learning-hub/db'
 import { gradePaper, publicPaper } from '@learning-hub/core/exam-profiles'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { answersSchema } from '../exam-profiles/schema'
 
 function attemptId(req: Request): number | null {
@@ -19,7 +20,8 @@ function attemptId(req: Request): number | null {
 }
 
 /** GET /api/exam-attempts?id=N. */
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const id = attemptId(req)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const attempt = examProfilesRepo.getExamAttempt(id)
@@ -53,10 +55,11 @@ export async function GET(req: Request) {
     })),
     paper: publicPaper(attempt.paper),
   })
-}
+})
 
 /** PATCH /api/exam-attempts?id=N { answers }. */
 export const PATCH = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const id = attemptId(req)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const body = await readJson(req, answersSchema)
@@ -67,6 +70,7 @@ export const PATCH = withRoute(async (req: Request) => {
 
 /** POST /api/exam-attempts?id=N { answers, diacriticsPolicy? } - submit. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const id = attemptId(req)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const attempt = examProfilesRepo.getExamAttempt(id)
