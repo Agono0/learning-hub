@@ -153,7 +153,7 @@ function Clause({
                 commit({
                   ...clause,
                   operator,
-                  min: e.target.value === '' ? null : Number(e.target.value),
+                  min: e.target.value === '' ? undefined : Number(e.target.value),
                 })
               }
             />
@@ -169,7 +169,7 @@ function Clause({
                 commit({
                   ...clause,
                   operator,
-                  max: e.target.value === '' ? null : Number(e.target.value),
+                  max: e.target.value === '' ? undefined : Number(e.target.value),
                 })
               }
             />

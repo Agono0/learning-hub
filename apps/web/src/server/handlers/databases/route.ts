@@ -68,7 +68,7 @@ export const propertyConfig = z
               'domain',
             ]),
             value: z.union([z.string().max(200), z.number().finite()]),
-            messages: z.record(z.string().max(200)).optional(),
+            messages: z.record(z.string(), z.string().max(200)).optional(),
           })
           .strict(),
       )
