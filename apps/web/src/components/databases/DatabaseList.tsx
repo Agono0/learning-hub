@@ -1,16 +1,20 @@
 'use client'
-import React from 'react'
+import React, { useMemo } from 'react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   defaultListPresentation,
   cellText,
+  computeFormulaTable,
+  formulaCellText,
   type DatabaseState,
   type DatabaseView,
   type QueryResult,
   type CellValue,
 } from '@learning-hub/core/databases/index'
+import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
+import { DatabaseCheckbox } from './DatabaseCheckbox'
 export function DatabaseList({
   database,
   view,
@@ -31,8 +35,16 @@ export function DatabaseList({
   selectionLabel?: string
 }) {
   const locale = useStoredSetting<string>('language.locale'),
+    fmt = useAppFormatters(),
+    // Database dates read Gregorian whatever calendar the rest of the app uses.
+    cellDate = (date: Date, options?: Intl.DateTimeFormatOptions) =>
+      fmt.date(date, { calendar: 'gregory', ...options }),
     { t } = createTranslator(locale),
     settings = view.config.list ?? defaultListPresentation(database),
+    formulaTable = useMemo(
+      () => computeFormulaTable(database, result.rows, { locale: 'en' }),
+      [database, result.rows],
+    ),
     title = database.properties.find((p) => p.type === 'title' && p.deletedAt === null)!,
     properties = settings.showPropertyIds
       .map((id) => database.properties.find((p) => p.id === id && p.deletedAt === null))
@@ -58,8 +70,7 @@ export function DatabaseList({
           className="min-w-0 rounded-xl border border-neutral-300 dark:border-neutral-600"
         >
           <summary className="sticky top-0 z-10 min-h-11 cursor-pointer rounded-t-xl bg-neutral-100 p-3 font-medium dark:bg-neutral-900">
-            <bdi>{group.label}</bdi>{' '}
-            <bdi dir="ltr">({new Intl.NumberFormat(locale).format(group.rowIds.length)})</bdi>
+            <bdi>{group.label}</bdi> <bdi dir="ltr">({fmt.number(group.rowIds.length)})</bdi>
           </summary>
           <ul className="divide-y divide-neutral-200 dark:divide-neutral-700">
             {group.rowIds.map((id) => {
@@ -75,9 +86,8 @@ export function DatabaseList({
                 >
                   <div className="flex min-w-0 items-start gap-2">
                     {toggleSelection && (
-                      <input
-                        type="checkbox"
-                        className="mt-3 h-5 w-5 shrink-0"
+                      <DatabaseCheckbox
+                        className="mt-3"
                         aria-label={`${selectionLabel}: ${row.title || row.id}`}
                         checked={selected.includes(row.id)}
                         onChange={() => {}}
@@ -99,7 +109,15 @@ export function DatabaseList({
                           {p.name}
                         </dt>
                         <dd className="break-words text-sm" dir="auto">
-                          {cellText(row, p, locale) || t('database.presentation.noValue')}
+                          {p.type === 'formula' ? (
+                            <span data-formula-cell={`${row.id}:${p.id}`}>
+                              {formulaCellText(formulaTable.get(row.id)?.[p.id]) ||
+                                t('database.presentation.noValue')}
+                            </span>
+                          ) : (
+                            cellText(row, p, locale, fmt.numerals, cellDate) ||
+                            t('database.presentation.noValue')
+                          )}
                         </dd>
                       </div>
                     ))}
@@ -118,6 +136,9 @@ export function DatabaseList({
                             key={`${row.updatedAt}:${p.id}`}
                             row={row}
                             property={p}
+                            t={t}
+                            active
+                            autoFocus={false}
                             commit={(value) => edit(row.id, p.id, value)}
                           />
                         </div>

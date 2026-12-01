@@ -42,7 +42,14 @@ export function checkDraft(input: unknown): RuleDraft {
 }
 
 export function createRule(
-  input: { workspaceId: string; ownerId: string; draft: unknown; now?: number },
+  input: {
+    workspaceId: string
+    ownerId: string
+    draft: unknown
+    /** The template the draft came from, recorded for explanation only (AUA-003 rule 8). */
+    template?: { id: string; version: number }
+    now?: number
+  },
   db: LearningHubDB = getDb(),
 ): AutomationRuleRow {
   const d = checkDraft(input.draft)
@@ -76,6 +83,8 @@ export function createRule(
     conditions: d.conditions as unknown as Record<string, unknown>[],
     actions: d.actions as unknown as Record<string, unknown>[],
     lastSlotAt: null,
+    templateId: input.template?.id ?? null,
+    templateVersion: input.template?.version ?? null,
     createdAt: now,
     updatedAt: now,
     deletedAt: null,
@@ -308,7 +317,15 @@ export function claimDateFire(
  * unique index decides, so two workers racing on one event cannot both win.
  */
 export function claimRun(
-  input: { ruleId: string; workspaceId: string; sourceId: string; depth?: number; now?: number },
+  input: {
+    ruleId: string
+    workspaceId: string
+    sourceId: string
+    /** 'live' for a triggered run, 'backfill' for a one-time history run (ARH-001 rule 3). */
+    kind?: 'live' | 'backfill'
+    depth?: number
+    now?: number
+  },
   db: LearningHubDB = getDb(),
 ): AutomationRunRow | null {
   const row: AutomationRunRow = {
@@ -318,6 +335,7 @@ export function claimRun(
     runKey: runKey(input.ruleId, input.sourceId),
     sourceId: input.sourceId,
     status: 'running',
+    kind: input.kind ?? 'live',
     depth: input.depth ?? 0,
     attempt: 1,
     nextAttemptAt: null,
@@ -337,6 +355,18 @@ export function setRunPlan(runId: string, plan: unknown[], db: LearningHubDB = g
     .set({ plan: plan as Record<string, unknown>[] })
     .where(eq(automationRuns.id, runId))
     .run()
+}
+
+/** Every run key a rule has recorded: the backfill planner's duplicate set. */
+export function runKeysFor(ruleId: string, db: LearningHubDB = getDb()): Set<string> {
+  return new Set(
+    db
+      .select({ k: automationRuns.runKey })
+      .from(automationRuns)
+      .where(eq(automationRuns.ruleId, ruleId))
+      .all()
+      .map((r) => r.k),
+  )
 }
 
 export function hasRun(ruleId: string, sourceId: string, db: LearningHubDB = getDb()): boolean {

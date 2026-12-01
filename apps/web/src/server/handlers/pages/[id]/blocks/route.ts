@@ -9,16 +9,19 @@ import { z } from 'zod'
 import {
   BlockLimitError,
   appendChecklistPageItem,
-  enterChecklistPageItem,
+  applyPageBlockOps,
   copyStoredPageBlock,
   deletePageBlocks,
-  restorePageBlocks,
+  enterChecklistPageItem,
   getPageTree,
   getStoredPage,
   moveChecklistPageItem,
+  readPageBlocks,
+  restorePageBlocks,
   setChecklistPageItemChecked,
   toggleChecklistPageItem,
   updatePageBlock,
+  type PageBlockOp,
 } from '@learning-hub/db'
 import {
   BlockOpError,
@@ -32,6 +35,18 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../route'
 
 type Context = { params: Promise<{ id: string }> }
+
+/**
+ * The page guards both verbs share: a locked page takes no write (409), a trashed page is missing
+ * (404) and an imported note snapshot stays read-only (400). POST and PATCH answer identically, so
+ * a caller cannot reach a locked page through the other verb.
+ */
+function assertPageWritable(detail: ReturnType<typeof getStoredPage>): void {
+  if (detail.page.locked) throw new ApiError(409, 'This page is locked')
+  if (detail.page.deletedAt !== null) throw new ApiError(404, 'Page not found')
+  if (detail.legacyNoteId !== null)
+    throw new ApiError(400, 'Imported note snapshots are read-only; edit the original note')
+}
 
 /** One item is a line of words, so a generous cap is still a line. */
 const MAX_ITEM_CHARS = 2000
@@ -134,10 +149,7 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
   const input = await readJson(req, body)
   return pageAction(() => {
     const detail = getStoredPage(id, workspaceId)
-    if (detail.page.locked) throw new ApiError(409, 'This page is locked')
-    if (detail.page.deletedAt !== null) throw new ApiError(404, 'Page not found')
-    if (detail.legacyNoteId !== null)
-      throw new ApiError(400, 'Imported note snapshots are read-only; edit the original note')
+    assertPageWritable(detail)
     const pageId = detail.page.id
     const tree = () => getPageTree(pageId)
     const itemId = 'itemId' in input ? input.itemId : null
@@ -226,6 +238,85 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
           })
       }
       throw new ApiError(400, 'Unknown block operation')
+    } catch (error) {
+      blockError(error)
+    }
+  })
+})
+
+/**
+ * The generic block ops (the editor cycle, BLK-001..BLK-008). One ordered list per request, so a
+ * multi-block gesture is a single round trip and the answer is the tree after the last op, deleted
+ * blocks included because restore needs them.
+ */
+const runSchema = z
+  .object({
+    t: z.string().max(100_000),
+    m: z.record(z.string(), z.boolean()).optional(),
+    ref: z.record(z.string(), z.unknown()).optional(),
+  })
+  .strict()
+
+const runsSchema = z.array(runSchema).max(5_000)
+
+const blockOpSchema = z.discriminatedUnion('kind', [
+  z
+    .object({
+      kind: z.literal('insert'),
+      id: z.string().optional(),
+      parentId: z.string().nullable().optional(),
+      index: z.number().int().min(0).optional(),
+      type: z.string().min(1).max(80),
+      text: runsSchema.optional(),
+      props: z.unknown().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('update'),
+      id: z.string().min(1),
+      text: runsSchema.optional(),
+      props: z.unknown().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('move'),
+      id: z.string().min(1),
+      parentId: z.string().nullable(),
+      index: z.number().int().min(0),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('convert'),
+      id: z.string().min(1),
+      type: z.string().min(1).max(80),
+      props: z.unknown().optional(),
+    })
+    .strict(),
+  z.object({ kind: z.literal('delete'), id: z.string().min(1) }).strict(),
+  z.object({ kind: z.literal('restore'), id: z.string().min(1) }).strict(),
+])
+
+const opsBody = z.object({ ops: z.array(blockOpSchema).min(1).max(200) }).strict()
+
+/** PATCH: `{ ops: [...] }` applied in order, answering with the resulting tree. */
+export const PATCH = withRoute(async (req: Request, ctx: Context) => {
+  const { id } = await ctx.params
+  const workspaceId = pageScope(req)
+  const input = await readJson(req, opsBody)
+  return pageAction(() => {
+    const detail = getStoredPage(id, workspaceId)
+    assertPageWritable(detail)
+    const pageId = detail.page.id
+    try {
+      // One call, one transaction: every op sees the tree the previous one left, and a refusal
+      // anywhere leaves the page exactly as it was.
+      // The wire schema keeps runs loose so a client cannot smuggle a richer object through, and
+      // the repo takes the core run type; they agree on everything the schema lets past.
+      applyPageBlockOps(pageId, input.ops as unknown as PageBlockOp[])
+      return Response.json({ blocks: readPageBlocks(pageId) })
     } catch (error) {
       blockError(error)
     }

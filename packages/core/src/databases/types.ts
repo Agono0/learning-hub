@@ -18,6 +18,7 @@ export const PROPERTY_TYPES = [
   'checkbox',
   'created_time',
   'edited_time',
+  'formula',
 ] as const
 export type PropertyType = (typeof PROPERTY_TYPES)[number]
 export interface SelectOption {
@@ -30,6 +31,8 @@ export interface PropertyConfig {
   format?: 'plain' | 'percent' | 'currency'
   decimals?: number
   currency?: string
+  /** Formula text for a formula property (DBS-060). Evaluated on read, never stored per row. */
+  formula?: string
 }
 export interface DatabaseProperty {
   id: string

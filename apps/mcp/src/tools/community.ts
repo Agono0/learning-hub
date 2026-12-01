@@ -12,7 +12,8 @@ import { z } from 'zod'
 import type { DebateTurn } from '@learning-hub/core'
 import {
   addPalaceLocus,
-  appendDialecticTurn,
+  appendDialecticTurnSafely,
+  MAX_DEBATE_TRANSCRIPT_TURNS,
   createGuild,
   createPalace,
   getCoinBalance,
@@ -101,15 +102,23 @@ export const communityTools: RegisteredTool[] = [
           timestamp: new Date().toISOString(),
         }
 
-        const updated = appendDialecticTurn(args.debateId, turn)
-        if (!updated) {
-          throw new Error(`Debate ${args.debateId} not found`)
+        const result = appendDialecticTurnSafely(args.debateId, turn)
+        if (!result.ok) {
+          throw new Error(
+            result.reason === 'not_found'
+              ? `Debate ${args.debateId} not found`
+              : result.reason === 'duplicate_turn_id'
+                ? `Debate ${args.debateId} already has a turn with id ${turn.id}`
+                : result.reason === 'transcript_full'
+                  ? `Debate ${args.debateId} already holds ${MAX_DEBATE_TRANSCRIPT_TURNS} turns`
+                  : 'The turn is not valid',
+          )
         }
 
         return json({
           ok: true,
-          debateId: updated.id,
-          totalTurns: updated.transcript.length,
+          debateId: result.debate.id,
+          totalTurns: result.debate.transcript.length,
           turn,
         })
       }

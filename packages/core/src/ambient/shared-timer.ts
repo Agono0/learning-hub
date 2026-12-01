@@ -7,6 +7,8 @@
  * touches the network or a clock: every function takes the time it needs.
  */
 
+import { z } from 'zod'
+
 /* ---------------------------------------------------------------------- */
 /* Presence (AMB-802)                                                      */
 /* ---------------------------------------------------------------------- */
@@ -116,6 +118,29 @@ export type TimerResult =
 
 export const MIN_BLOCK_MS = 60_000
 export const MAX_BLOCK_MS = 4 * 60 * 60_000
+
+/** Wire schema for a stored room timer, so a corrupt value is rejected on the way in. */
+export const sharedTimerSchema = z.object({
+  status: z.enum(['idle', 'running', 'paused', 'ended']),
+  startedAtMs: z.number().nullable(),
+  durationMs: z.number().nonnegative(),
+  remainingAtPauseMs: z.number().nullable(),
+  pausedBy: z.string().nullable(),
+  startedBy: z.string().nullable(),
+  permission: z.enum(['host', 'anyone']),
+})
+
+/** The length of a room block from its pomodoro settings, in ms. */
+export function roomBlockMs(isBreak: boolean, workMinutes: number, breakMinutes: number): number {
+  const minutes = isBreak ? breakMinutes : workMinutes
+  return Number.isFinite(minutes) ? Math.round(minutes * 60_000) : 0
+}
+
+/** A block length the room may actually run: rounded, and inside the documented bounds. */
+export function clampBlockMs(ms: number): number {
+  if (!Number.isFinite(ms)) return MIN_BLOCK_MS
+  return Math.min(MAX_BLOCK_MS, Math.max(MIN_BLOCK_MS, Math.round(ms)))
+}
 
 export function startBlock(
   timer: SharedTimer,

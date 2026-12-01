@@ -3,6 +3,7 @@
  */
 import { z } from 'zod'
 import { makeRoomCode } from '@learning-hub/core/online'
+import { IDLE_TIMER } from '@learning-hub/core/ambient/shared-timer'
 import { getDefaultOnlineServer, getOnlineIdentity } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { remoteFetch } from '@/server/net'
@@ -52,6 +53,9 @@ export const GET = withRoute(async (req: Request) => {
       pomodoroWorkMinutes: 25,
       pomodoroBreakMinutes: 5,
       isBreak: false,
+      // Offline fallback: nothing is running and nobody is hosting, so the timer is idle.
+      timer: IDLE_TIMER,
+      hostId: null,
       participants: [],
     },
   })
@@ -109,6 +113,8 @@ export const POST = withRoute(async (req: Request) => {
       pomodoroWorkMinutes: body.pomodoroWorkMinutes,
       pomodoroBreakMinutes: body.pomodoroBreakMinutes,
       isBreak: false,
+      timer: IDLE_TIMER,
+      hostId: null,
       participants: [
         {
           id: identity.userId,
