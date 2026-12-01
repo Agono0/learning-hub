@@ -304,6 +304,57 @@ export function insertText(
   return normalizeRuns([...left, { t: text, m: inherited }, ...right])
 }
 
+/**
+ * A whole-block text edit, with the runs kept. The editor hands back plain text; the difference
+ * against the stored plain text is one replaced span, so the runs outside it survive (bold, links,
+ * inline objects) and the typed text takes the marks of the character before the caret. An inline
+ * object survives whole when the edit sits beside it, and is dropped when the edit covers it.
+ */
+export function editRuns(runs: readonly Run[], next: string): Runs {
+  const plain = toPlainText(runs)
+  if (next === plain) return normalizeRuns([...runs])
+  const max = Math.min(plain.length, next.length)
+  let p = 0
+  while (p < max && plain[p] === next[p]) p += 1
+  let s = 0
+  while (s < max - p && plain[plain.length - 1 - s] === next[next.length - 1 - s]) s += 1
+  const tailStart = plain.length - s
+  const head: Runs = []
+  const tail: Runs = []
+  let pos = 0
+  for (const run of runs) {
+    const start = pos
+    const end = pos + (run.ref ? toPlainText([run]).length : run.t.length)
+    pos = end
+    if (run.ref) {
+      if (end <= p) head.push({ ...run, ref: cloneRef(run.ref) })
+      else if (start >= tailStart) tail.push({ ...run, ref: cloneRef(run.ref) })
+      continue
+    }
+    const headEnd = Math.min(end, p)
+    if (headEnd > start)
+      head.push({ t: run.t.slice(0, headEnd - start), m: run.m ? { ...run.m } : undefined })
+    const tailFrom = Math.max(start, tailStart)
+    if (end > tailFrom)
+      tail.push({ t: run.t.slice(tailFrom - start), m: run.m ? { ...run.m } : undefined })
+  }
+  const inserted = next.slice(p, next.length - s)
+  const marks = marksBeforePlain(runs, p)
+  return normalizeRuns([...head, ...(inserted ? [{ t: inserted, m: marks }] : []), ...tail])
+}
+
+/** The marks of the character before a plain offset; none when it is an inline object. */
+function marksBeforePlain(runs: readonly Run[], offset: number): Marks | undefined {
+  if (offset <= 0) return undefined
+  let pos = 0
+  for (const run of runs) {
+    const end = pos + (run.ref ? toPlainText([run]).length : run.t.length)
+    if (offset - 1 < end) return run.ref || !run.m ? undefined : { ...run.m }
+    pos = end
+  }
+  return undefined
+}
+
 export function deleteRange(runs: readonly Run[], from: number, to: number): Runs {
   const [a, b] = clampRange(runs, from, to)
   if (a === b) return normalizeRuns(runs)

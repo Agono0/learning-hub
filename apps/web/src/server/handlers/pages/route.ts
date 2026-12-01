@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import {
   createStoredPage,
+  createStoredPageFromLink,
   getNewPageSettings,
   getStoredPage,
   listStoredPages,
@@ -52,6 +53,18 @@ const schema = z
      * The workspace's new page rules (spec 04 PGS-122). The settings surface stores them; the
      * server applies them, so a client that forgets a rule cannot bypass it.
      */
+    /**
+     * "Create page" on an unresolved link: the block and offset of the text that names the page, so
+     * the new page and the link to it land in one transaction.
+     */
+    fromLink: z
+      .object({
+        blockId: z.string().min(1).max(64),
+        index: z.number().int().min(0).max(1_000_000),
+        match: z.string().min(1).max(500),
+      })
+      .strict()
+      .optional(),
     rules: z
       .object({
         defaultParentId: z.string().nullable().optional(),
@@ -93,6 +106,29 @@ export const POST = withRoute(async (req: Request) => {
   return pageAction(() => {
     const workspaceId = pageScope(req)
     const locale = new URL(req.url).searchParams.get('locale') ?? 'en'
+    // A page made from an unresolved link is created and linked in one transaction; the new page
+    // rules above do not apply, because the title is the text the user already wrote.
+    if (body.fromLink) {
+      const { page, sourcePageId } = createStoredPageFromLink(workspaceId, {
+        title: body.title,
+        parentId: body.parentId ?? null,
+        ...body.fromLink,
+      })
+      return Response.json(
+        {
+          page,
+          linked: { sourcePageId },
+          newPage: {
+            focus: 'title',
+            selectAll: false,
+            parentFallback: false,
+            templateId: null,
+            autoCards: null,
+          },
+        },
+        { status: 201 },
+      )
+    }
     const pages = listStoredPages(workspaceId)
     // The workspace's stored rules are the source; a caller may still pass rules for one request.
     const settings: NewPageSettings = {

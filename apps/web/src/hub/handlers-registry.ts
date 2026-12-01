@@ -207,6 +207,8 @@ import * as captureItemAccept from '../server/handlers/capture/items/[id]/accept
 import * as captureItemDefer from '../server/handlers/capture/items/[id]/defer/route'
 import * as captureItemDiscard from '../server/handlers/capture/items/[id]/discard/route'
 import * as captureItemRestore from '../server/handlers/capture/items/[id]/restore/route'
+import * as savedSearchesRoute from '../server/handlers/saved-searches/route'
+import * as savedSearchesNameRoute from '../server/handlers/saved-searches/[name]/route'
 import * as hudQuickReview from '../server/handlers/hud/quick-review/route'
 import * as ideasBrainwrite from '../server/handlers/ideas/brainwrite/route'
 import * as ideasCouncil from '../server/handlers/ideas/council/route'
@@ -373,6 +375,9 @@ import * as worldVerifyReview from '../server/handlers/world/verify/review/route
 import * as worldVerifyFocus from '../server/handlers/world/verify/focus/route'
 import * as worldSettings from '../server/handlers/world/settings/route'
 import * as worldLedger from '../server/handlers/world/ledger/route'
+import * as worldMarketRefund from '../server/handlers/world/market/refund/route'
+import * as worldDailyGoal from '../server/handlers/world/daily-goal/route'
+import * as commitmentsAdjudicate from '../server/handlers/commitments/adjudicate/route'
 import * as curriculumImport from '../server/handlers/curriculum/import/route'
 import * as curriculumPrompt from '../server/handlers/curriculum/prompt/route'
 import * as curriculumCourses from '../server/handlers/curriculum/courses/route'
@@ -480,6 +485,7 @@ import * as usageRoute from '../server/handlers/usage/route'
 import * as calendarImport from '../server/handlers/calendar/import/route'
 import * as embodiedLearningRoute from '../server/handlers/embodied-learning/route'
 import * as designsRoute from '../server/handlers/designs/route'
+import * as layoutsRoute from '../server/handlers/layouts/route'
 import * as implementationIntentionsRoute from '../server/handlers/implementation-intentions/route'
 import * as feedbackStudioRoute from '../server/handlers/feedback-studio/route'
 import * as elaborativeInterrogationRoute from '../server/handlers/elaborative-interrogation/route'
@@ -690,6 +696,9 @@ add('capture/items/[id]/accept', captureItemAccept)
 add('capture/items/[id]/defer', captureItemDefer)
 add('capture/items/[id]/discard', captureItemDiscard)
 add('capture/items/[id]/restore', captureItemRestore)
+// L6: saved searches, sync-backed (spec 17.22, QRY-001; migration 229).
+add('saved-searches', savedSearchesRoute)
+add('saved-searches/[name]', savedSearchesNameRoute)
 add('hud/quick-review', hudQuickReview)
 add('ideas', ideas)
 add('ideas/[id]', ideasId)
@@ -863,6 +872,9 @@ add('world/verify/review', worldVerifyReview)
 add('world/verify/focus', worldVerifyFocus)
 add('world/settings', worldSettings)
 add('world/ledger', worldLedger)
+add('world/market/refund', worldMarketRefund)
+add('world/daily-goal', worldDailyGoal)
+add('commitments/adjudicate', commitmentsAdjudicate)
 add('audio/circadian/commute', audioCircadianCommute)
 add('audio/tmr/cues', audioTmrCues)
 add('cognitive/dual-coding', cognitiveDualCoding)
@@ -964,6 +976,7 @@ add('usage/warnings/dismiss', usageWarningsDismissRoute)
 add('calendar/import', calendarImport)
 add('embodied-learning', embodiedLearningRoute)
 add('designs', designsRoute)
+add('layouts', layoutsRoute)
 add('implementation-intentions', implementationIntentionsRoute)
 add('feedback-studio', feedbackStudioRoute)
 add('elaborative-interrogation', elaborativeInterrogationRoute)
@@ -1135,3 +1148,21 @@ import * as graphHistoryStats from '../server/handlers/graph/history/stats/route
 add('graph/history/at', graphHistoryAt)
 add('graph/history/clusters', graphHistoryClusters)
 add('graph/history/stats', graphHistoryStats)
+
+// L8: exam system profiles and their sittings (spec 24/01, 24/03).
+import * as examProfiles from '../server/handlers/exam-profiles/route'
+import * as examProfile from '../server/handlers/exam-profiles/[id]/route'
+import * as examProfileAttempts from '../server/handlers/exam-profiles/[id]/attempts/route'
+import * as examAttempts from '../server/handlers/exam-attempts/route'
+add('exam-profiles', examProfiles)
+add('exam-profiles/[id]', examProfile)
+add('exam-profiles/[id]/attempts', examProfileAttempts)
+add('exam-attempts', examAttempts)
+import * as examDates from '../server/handlers/exam-dates/route'
+import * as examDate from '../server/handlers/exam-dates/[id]/route'
+import * as academicCalendars from '../server/handlers/academic-calendars/route'
+import * as academicCalendar from '../server/handlers/academic-calendars/[id]/route'
+add('exam-dates', examDates)
+add('exam-dates/[id]', examDate)
+add('academic-calendars', academicCalendars)
+add('academic-calendars/[id]', academicCalendar)
