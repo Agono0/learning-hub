@@ -18,9 +18,11 @@ import {
 } from '@learning-hub/db'
 import { pinRegion } from '@learning-hub/core/regions/index'
 import { readJson, withRoute } from '@/lib/api'
+import { assertClaim, requirePrincipal } from '@/lib/auth'
 import { pageAction } from '../pages/route'
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({ workspaces: listPageWorkspaces() })
 })
 
@@ -35,6 +37,7 @@ const createTenantSchema = z.object({
 
 /** Projection is an explicit user action, never a mutating GET or automatic overwrite. */
 export const POST = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
   const body = await readJson(
     req,
     z.discriminatedUnion('action', [
@@ -51,7 +54,9 @@ export const POST = withRoute(async (req: Request) => {
     ]),
   )
   if (body.action === 'create-tenant') {
-    const { action: _action, ...input } = body
+    // The creator is the verified owner; a client-supplied creatorId is only a claim that must match.
+    assertClaim(principal, body.creatorId)
+    const { action: _action, ...input } = { ...body, creatorId: principal.actorId }
     return Response.json(createWorkspace(input), { status: 201 })
   }
   if (body.action === 'create') {

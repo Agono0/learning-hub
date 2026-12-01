@@ -2,6 +2,7 @@
  * GET /api/pages/graph/metrics (spec 05 KNW-200 to KNW-204): the numbers come from the stored
  * link graph, so a workspace with a linked pair reports one connection and the rest as orphans.
  */
+import { ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -18,7 +19,10 @@ let H: {
 const req = (path: string, method = 'GET', body?: unknown) =>
   new Request(`http://localhost/api/${path}`, {
     method,
-    headers: body === undefined ? {} : { 'content-type': 'application/json' },
+    headers: {
+      ...ownerHeaders(),
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })

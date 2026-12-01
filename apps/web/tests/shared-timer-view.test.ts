@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatLeft, timerFromRoom } from '@/lib/shared-timer-view'
+import { formatLeft, timerFromRoom, timerRefusalKey } from '@/lib/shared-timer-view'
 
 const room = {
   isBreak: false,
@@ -29,5 +29,30 @@ describe('shared timer view', () => {
     expect(formatLeft(3_661_000, 'en')).toBe('1:01:01')
     expect(formatLeft(-5, 'en')).toBe('0:00')
     expect(formatLeft(65_000, 'ar-EG')).toBe('١:٠٥')
+  })
+})
+
+describe('server-owned timer and refusals', () => {
+  const running = {
+    status: 'running' as const,
+    startedAtMs: 1_000_000,
+    durationMs: 25 * 60_000,
+    remainingAtPauseMs: null,
+    pausedBy: null,
+    startedBy: 'p1',
+    permission: 'host' as const,
+  }
+
+  it('prefers the room object timer over the legacy expiry instant', () => {
+    const t = timerFromRoom({ ...room, timer: running, timerExpiresAt: 'junk' })
+    expect(t).toEqual(running)
+  })
+
+  it('maps a refusal code to its catalog key, defaulting to host-only', () => {
+    expect(timerRefusalKey('not-allowed')).toBe('rooms.timer.refused.notAllowed')
+    expect(timerRefusalKey('not-running')).toBe('rooms.timer.refused.notRunning')
+    expect(timerRefusalKey('not-paused')).toBe('rooms.timer.refused.notPaused')
+    expect(timerRefusalKey('bad-duration')).toBe('rooms.timer.refused.badDuration')
+    expect(timerRefusalKey('something-new')).toBe('rooms.timer.refused.notAllowed')
   })
 })

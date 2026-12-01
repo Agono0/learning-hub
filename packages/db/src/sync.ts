@@ -154,6 +154,11 @@ export const SKIP_TABLES = new Set([
   // Sessions (spec 11.31, migration 088): a session belongs to the device that holds it, and
   // merging another device's row would resurrect an ended session.
   'user_sessions',
+  // Owner identity and pairing (migration 187, lane L5): who owns THIS install and the one-time
+  // secrets that make an owner. Never merged from another device.
+  'owner_identity',
+  'owner_pairings',
+  'owner_pairing_failures',
   // Template builder (spec 49, migration 136): drafts, releases and installed copies stay on the device.
   'template_drafts',
   'template_releases',
@@ -415,6 +420,9 @@ export function computeRecordNaturalKey(
     // A design is identified by its document slug, which never changes after creation.
     case 'designs':
       return `design:${str(row['design_id'])}`
+    // A saved page designer layout is identified by its document slug (migration 207).
+    case 'designer_layouts':
+      return `layout:${str(row['layout_id'])}`
 
     // Keys use only fields that never change after creation (created_at, parent ids): a key that
     // included a title, text or name broke on rename (the renamed row stopped matching its twin

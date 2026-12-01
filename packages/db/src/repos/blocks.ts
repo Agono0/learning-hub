@@ -22,6 +22,7 @@ import {
   insertBlock,
   moveBlock,
   moveChecklistItem,
+  newBlockId,
   parseBlock,
   restoreBlock,
   serializeBlock,
@@ -38,6 +39,8 @@ import {
   type Runs,
   textToRuns,
 } from '@learning-hub/core/blocks/index'
+import type { StoredBlock } from '@learning-hub/core/history/index'
+import type { Page } from '@learning-hub/core/pages/index'
 import { getDb, type LearningHubDB } from '../index'
 import {
   workspaceBlocks,
@@ -46,6 +49,10 @@ import {
   workspacePageAliases,
 } from '../schema'
 import { withTransaction } from '../transaction'
+import { readStoredPageBlocks, rowToBlock } from './page-body'
+import { recordPageBodySnapshot, snapshotProps } from './page-history'
+import { rebuildWorkspacePageLinks } from './page-links'
+import { reindexPageTags } from './note-tag-index'
 
 /** Proposed limits from BLK-008. They are constants here, not measured values. */
 export const MAX_PAGE_BLOCKS = 20_000
@@ -63,11 +70,6 @@ export class BlockLimitError extends Error {
 }
 
 type Row = typeof workspaceBlocks.$inferSelect
-
-function rowToBlock(row: Row): Block {
-  // parseBlock never throws: an unknown type comes back as an `unsupported` block.
-  return parseBlock(defaultRegistry, { ...row }, row.pageId)
-}
 
 function blockToRow(block: Block): Row {
   const raw = serializeBlock(block)
@@ -87,22 +89,7 @@ function blockToRow(block: Block): Row {
 
 /** Rows or the JSON copy, without writing anything. Used to read the previous body before an overwrite. */
 export function readPageBlocks(pageId: string, db: LearningHubDB = getDb()): Block[] {
-  const body = db
-    .select()
-    .from(workspacePageBodies)
-    .where(eq(workspacePageBodies.pageId, pageId))
-    .get()
-  if (!body) return []
-  if (body.blocksMigratedAt === null || body.blocksMigratedAt === undefined)
-    return Array.isArray(body.blocks)
-      ? body.blocks.map((raw) => parseBlock(defaultRegistry, raw, pageId))
-      : []
-  return db
-    .select()
-    .from(workspaceBlocks)
-    .where(eq(workspaceBlocks.pageId, pageId))
-    .all()
-    .map(rowToBlock)
+  return readStoredPageBlocks(db, pageId)
 }
 
 /**
@@ -251,11 +238,122 @@ function applyOp(
         .onConflictDoUpdate({ target: [workspaceBlocks.pageId, workspaceBlocks.id], set: row })
         .run()
     }
+    if (result.changed.length) {
+      // A block write is a body write, so the page takes the same three follow-ups a Markdown save
+      // takes (pages.ts updateStoredPage): one history snapshot, rebuilt workspace links and a
+      // reindexed tag table, all inside this transaction so a refusal anywhere leaves no trace.
+      const now = Date.now()
+      // Document order, deleted rows included, the way a Markdown save hands its body over: the
+      // snapshot diff reads in reading order instead of in whatever order the rows came back.
+      const previous = inTreeOrder(before, true).map(serializeBlock) as StoredBlock[]
+      const blocks = inTreeOrder(result.blocks, true).map(serializeBlock) as StoredBlock[]
+      recordPageBodySnapshot(handle, {
+        pageId,
+        previous,
+        previousProps: snapshotProps(page as unknown as Page),
+        blocks,
+        props: snapshotProps(page as unknown as Page),
+        now,
+      })
+      rebuildWorkspacePageLinks(handle, page.workspaceId)
+      reindexPageTags(handle, page.workspaceId, pageId)
+      // A body edit is an edit of the page, the way a Markdown save is: the page row's updatedAt
+      // moves, so "last edited" and the computed edited_time columns see it.
+      handle
+        .update(workspacePages)
+        .set({ updatedAt: now })
+        .where(eq(workspacePages.id, pageId))
+        .run()
+    }
     return result.changed
   }, db)
 }
 
 /** Insert a block. Refused with `page-full` once the page holds MAX_PAGE_BLOCKS rows (deleted rows count). */
+/** One ordered op, the same vocabulary the blocks PATCH body speaks. */
+export type PageBlockOp =
+  | {
+      kind: 'insert'
+      id?: string
+      parentId?: string | null
+      index?: number
+      type: string
+      text?: Runs
+      props?: unknown
+    }
+  | { kind: 'update'; id: string; text?: Runs; props?: unknown }
+  | { kind: 'move'; id: string; parentId: string | null; index: number }
+  | { kind: 'convert'; id: string; type: string; props?: unknown }
+  | { kind: 'delete'; id: string }
+  | { kind: 'restore'; id: string }
+
+/** One op against the working map, through the same calls the single-op entry points make. */
+function applyOneBlockOp(
+  blocks: BlockMap,
+  op: PageBlockOp,
+  pageId: string,
+  opts: { maxDepth?: number; now?: number },
+): OpResult {
+  switch (op.kind) {
+    case 'insert':
+      return insertBlock(
+        defaultRegistry,
+        blocks,
+        {
+          id: op.id ?? newBlockId(),
+          pageId,
+          type: op.type,
+          parentId: op.parentId ?? null,
+          index: op.index,
+          text: op.text,
+          props: op.props,
+        },
+        opts.maxDepth,
+      )
+    case 'update':
+      return updateBlock(
+        defaultRegistry,
+        blocks,
+        op.id,
+        { text: op.text, props: op.props },
+        opts.now,
+      )
+    case 'move':
+      return moveBlock(defaultRegistry, blocks, op.id, op.parentId, op.index, {
+        maxDepth: opts.maxDepth,
+        now: opts.now,
+      })
+    case 'convert':
+      return convertBlock(defaultRegistry, blocks, op.id, op.type, op.props, opts.now)
+    case 'delete':
+      return deleteBlock(blocks, op.id, opts.now)
+    case 'restore':
+      return restoreBlock(blocks, op.id, opts.now)
+  }
+}
+
+/**
+ * Apply an ordered op list to one page in ONE transaction: every op sees the tree the previous one
+ * left, and a refusal anywhere throws out of the transaction, so the page keeps exactly the tree it
+ * had before the request. The answer is the blocks the batch changed.
+ */
+export function applyPageBlockOps(
+  pageId: string,
+  ops: readonly PageBlockOp[],
+  opts: { maxDepth?: number; now?: number; db?: LearningHubDB } = {},
+): Block[] {
+  return applyOp(pageId, opts.db, (blocks) => {
+    let current: Map<string, Block> = new Map(blocks)
+    const changed = new Map<string, Block>()
+    for (const op of ops) {
+      const result = applyOneBlockOp(current, op, pageId, opts)
+      current = result.blocks
+      for (const block of result.changed) changed.set(block.id, block)
+    }
+    return { blocks: current, changed: [...changed.values()] }
+  })
+}
+
 export function insertPageBlock(
   input: InsertInput,
   opts: { maxDepth?: number; db?: LearningHubDB } = {},

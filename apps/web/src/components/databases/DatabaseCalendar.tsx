@@ -13,6 +13,7 @@ import {
   type CalendarResult,
 } from '@learning-hub/core/databases/calendar'
 import { queryDatabaseCalendar } from '@/lib/databases-api'
+import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
@@ -37,6 +38,7 @@ export function DatabaseCalendar({
 }) {
   const locale = useStoredSetting<string>('language.locale'),
     calendar = useStoredSetting<string>('language.calendar'),
+    fmt = useAppFormatters(),
     { t } = createTranslator(locale)
   const [zone, setZone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone)
   const [focus, setFocus] = useState(() =>
@@ -44,8 +46,12 @@ export function DatabaseCalendar({
   )
   const [weekStart, setWeekStart] = useState<0 | 1 | 6>(6)
   const [result, setResult] = useState<CalendarResult | null>(null),
-    [error, setError] = useState(''),
+    // A refused action and a failed load are different news. A refresh that lands after Undo must
+    // not wipe the message the action just put up, so they are kept apart and the alert shows both.
+    [actionError, setActionError] = useState(''),
+    [loadError, setLoadError] = useState(''),
     [busy, setBusy] = useState(false)
+  const error = actionError || loadError
   const [expanded, setExpanded] = useState<string | null>(null),
     [day, setDay] = useState(focus),
     [title, setTitle] = useState('')
@@ -73,11 +79,11 @@ export function DatabaseCalendar({
       .then((r) => {
         if (alive) {
           setResult(r)
-          setError('')
+          setLoadError('')
         }
       })
-      .catch((e) => {
-        if (alive) setError(e.message)
+      .catch((e: unknown) => {
+        if (alive) setLoadError(e instanceof Error ? e.message : String(e))
       })
     return () => {
       alive = false
@@ -96,11 +102,11 @@ export function DatabaseCalendar({
     revision,
   ])
   function label(date: string, options: Intl.DateTimeFormatOptions) {
-    return new Intl.DateTimeFormat(locale, {
+    return fmt.date(new Date(civilStamp(date)), {
       ...options,
       timeZone: 'UTC',
       calendar: 'gregory',
-    }).format(civilStamp(date))
+    })
   }
   function navigate(direction: number) {
     try {
@@ -113,16 +119,16 @@ export function DatabaseCalendar({
         setFocus(next)
       }
     } catch (e) {
-      setError(String(e))
+      setActionError(String(e))
     }
   }
   async function run(fn: () => Promise<void>) {
     setBusy(true)
-    setError('')
+    setActionError('')
     try {
       await fn()
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setActionError(e instanceof Error ? e.message : String(e))
     } finally {
       setBusy(false)
     }
@@ -217,7 +223,7 @@ export function DatabaseCalendar({
                 try {
                   setFocus(calendarToday(zone, Date.now()))
                 } catch (e) {
-                  setError(String(e))
+                  setActionError(String(e))
                 }
               }}
             >
@@ -238,7 +244,7 @@ export function DatabaseCalendar({
                     addCalendarDays(e.target.value, 62)
                     setFocus(e.target.value)
                   } catch (err) {
-                    setError(String(err))
+                    setActionError(String(err))
                   }
                 }
               }}
@@ -248,12 +254,12 @@ export function DatabaseCalendar({
             {label(focus, { year: 'numeric', month: 'long' })}
             {calendar === 'hijri' && (
               <span className="ms-2 text-sm">
-                {new Intl.DateTimeFormat(locale, {
+                {fmt.date(new Date(civilStamp(focus)), {
                   calendar: 'islamic-umalqura',
                   timeZone: 'UTC',
                   year: 'numeric',
                   month: 'long',
-                }).format(civilStamp(focus))}
+                })}
               </span>
             )}
           </p>

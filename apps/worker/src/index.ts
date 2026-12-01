@@ -400,7 +400,9 @@ export default {
         const roomObj = env.STUDY_ROOM.get(id)
         const res = await roomObj.fetch('http://do/info')
         const data = await res.json()
-        return jsonResponse(data)
+        // The object answers 404 for a code that was never created; pass the status through so the
+        // web layer can tell a missing room from a live one instead of showing an empty room.
+        return jsonResponse(data, res.status)
       }
 
       // ── Party Boss Raids ─────────────────────────────────────────────────
