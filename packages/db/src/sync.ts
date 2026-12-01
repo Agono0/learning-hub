@@ -148,6 +148,8 @@ export const SKIP_TABLES = new Set([
   'practice_studio_attempts',
   // Plan-change requests (migration 319): a hosted workspace record, never merged from a device snapshot.
   'plan_change_requests',
+  // Voice tutor practice sessions (migration 333): per device, like the other single-device study records.
+  'tutor_practice_sessions',
   'focus_bridge',
   // Device-local key pair: never merged in from another device's snapshot.
   'online_identity',

@@ -7739,3 +7739,33 @@ export const bookmarks = table(
   ],
 )
 export type BookmarkRow = typeof bookmarks.$inferSelect
+
+/**
+ * Voice tutor practice sessions (migration 333, spec 46.05 MTC-504). Deliberately NOT a review: no grade,
+ * no revlog reference and no FSRS columns, so nothing here can move a card's memory state. `cardId` is
+ * nullable and has no foreign key: the tutor runs on a typed topic too, and deleting a card must not delete
+ * the record of having practised it. Not lane L9's `tutor_sessions` (migration 143), which is a booking.
+ */
+export const tutorPracticeSessions = table(
+  'tutor_practice_sessions',
+  {
+    id: text('id').primaryKey(),
+    ownerId: text('owner_id').notNull(),
+    cardId: integer('card_id'),
+    topicKey: text('topic_key').notNull(),
+    topic: text('topic').notNull(),
+    finalRung: integer('final_rung').notNull(),
+    revealedAnswer: integer('revealed_answer', { mode: 'boolean' }).notNull().default(false),
+    attemptCount: integer('attempt_count').notNull().default(0),
+    turnCount: integer('turn_count').notNull().default(0),
+    startedAt: text('started_at').notNull(),
+    lastTurnAt: text('last_turn_at').notNull(),
+    completedAt: text('completed_at'),
+  },
+  (t) => [
+    index('tutor_practice_sessions_owner_card_idx').on(t.ownerId, t.cardId, t.lastTurnAt),
+    index('tutor_practice_sessions_owner_topic_idx').on(t.ownerId, t.topicKey, t.lastTurnAt),
+  ],
+)
+
+export type TutorPracticeSessionRow = typeof tutorPracticeSessions.$inferSelect
