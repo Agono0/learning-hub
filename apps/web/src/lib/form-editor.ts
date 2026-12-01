@@ -103,6 +103,23 @@ export function rulesFromInputs(
   return { rules }
 }
 
+/**
+ * The address of one response (RLK-001 rule 1): the form and the response id,
+ * and nothing that grants anything. The workspace re-checks access when the
+ * link is opened, so a link pasted in a chat leaks nothing to someone without
+ * the role (rule 2).
+ */
+export function responseLink(formId: string, responseId: string): string {
+  const query = new URLSearchParams({ form: formId, tab: 'responses', response: responseId })
+  return `/forms?${query.toString()}`
+}
+
+/** The response id a link asks for, or null when the address names none. */
+export function linkedResponseId(search: string): string | null {
+  const value = new URLSearchParams(search).get('response')
+  return value && value.trim() !== '' ? value.trim() : null
+}
+
 /** A short health sentence for a field row, or null when it is fine. */
 export function healthNote(
   field: Pick<EditorField, 'propertyId' | 'propertyType'>,

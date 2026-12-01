@@ -365,6 +365,11 @@ export const en: Record<string, string> = {
   'l7.rules.action.back': 'Card back',
   'l7.run.step.skipped': 'not run',
   'l7.run.step.open': 'Open',
+  'l7.forms.response.link.copy': 'Copy link',
+  'l7.forms.response.link.copied': 'Link copied',
+  'l7.forms.response.linked.title': 'Linked response',
+  'l7.forms.response.linked.close': 'Close',
+  'l7.forms.response.linked.gone': 'This response is no longer here.',
 }
 
 export const ar: Record<string, string> = {
@@ -722,4 +727,9 @@ export const ar: Record<string, string> = {
   'l7.rules.action.back': 'ظهر البطاقة',
   'l7.run.step.skipped': 'لم يُنفَّذ',
   'l7.run.step.open': 'فتح',
+  'l7.forms.response.link.copy': 'انسخ الرابط',
+  'l7.forms.response.link.copied': 'تم نسخ الرابط',
+  'l7.forms.response.linked.title': 'الرد المرتبط',
+  'l7.forms.response.linked.close': 'إغلاق',
+  'l7.forms.response.linked.gone': 'هذا الرد لم يعد موجودًا.',
 }
