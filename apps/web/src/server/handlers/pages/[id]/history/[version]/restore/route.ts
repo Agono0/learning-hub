@@ -16,9 +16,11 @@ export const POST = withRoute(
       workspaceId: new URL(req.url).searchParams.get('workspaceId') ?? undefined,
     })
     const { id, version } = await ctx.params
-    // Optional body: read through the size-capped helper only when one was declared.
+    // Optional body: read through the size-capped helper when one was declared. The
+    // content-length header is not set by every client, so a JSON content-type also counts.
     const declared = Number(req.headers.get('content-length') ?? 0)
-    const parsed: z.infer<typeof body> = declared > 0 ? await readJson(req, body) : {}
+    const json = (req.headers.get('content-type') ?? '').includes('application/json')
+    const parsed: z.infer<typeof body> = declared > 0 || json ? await readJson(req, body) : {}
     return historyAction(() =>
       Response.json(
         restoreStoredPageVersion(
