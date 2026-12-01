@@ -46,6 +46,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { OnlineSocket, joinRefusalKey, type ConnectionStatus } from '@/lib/online-socket'
 import { ConnectionChip } from '@/components/online/ConnectionChip'
 import { createOpenJoiner } from '@/lib/room-join'
+import { roomErrorKey } from '@/lib/room-error'
 import { OnlineIdentityLabel } from '@/components/OnlineIdentityLabel'
 import {
   Badge,
@@ -153,6 +154,9 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
   const [workMinutes, setWorkMinutes] = useState(25)
   const [activeRoom, setActiveRoom] = useState<StudyRoomState | null>(null)
   const [joinRefused, setJoinRefused] = useState<string | null>(null)
+  // A failed room open (wrong code, server down) is an error, never a room: the rooms route
+  // answers 404/502 and nothing here may fall back to a fabricated empty room.
+  const [roomError, setRoomError] = useState<{ panel: 'join' | 'create'; key: string } | null>(null)
   const [chatMessages, setChatMessages] = useState<RoomMessage[]>([])
   const [chatInput, setChatInput] = useState('')
   const [copied, setCopied] = useState(false)
@@ -178,9 +182,11 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
         joinAssertion?: unknown
       }>('/api/online/rooms', 'POST', data),
     onSuccess: (data) => {
+      setRoomError(null)
       setActiveRoom(data.room)
       connectRoomSocket(data.wsUrl, data.room, data.joinAssertion)
     },
+    onError: (err) => setRoomError({ panel: 'create', key: roomErrorKey(err) }),
   })
 
   const joinRoomMutation = useMutation({
@@ -193,11 +199,13 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
       }>(`/api/online/rooms?code=${code}`),
     onSuccess: (data) => {
       if (data.room) {
+        setRoomError(null)
         setActiveRoom(data.room)
         const wsUrl = `${data.server.replace(/^http/, 'ws')}/api/v1/rooms/${data.room.code}/ws`
         connectRoomSocket(wsUrl, data.room, data.joinAssertion)
       }
     },
+    onError: (err) => setRoomError({ panel: 'join', key: roomErrorKey(err) }),
   })
 
   const connectRoomSocket = (wsUrl: string, room: StudyRoomState, assertion?: unknown) => {
@@ -332,6 +340,12 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
               >
                 <Radio className="h-4 w-4" /> {t('rooms.create.action')}
               </Button>
+              {createRoomMutation.isPending && (
+                <p role="status" className="text-xs text-tertiary">
+                  {t('rooms.create.creating')}
+                </p>
+              )}
+              {roomError?.panel === 'create' && <Callout tone="danger">{t(roomError.key)}</Callout>}
             </div>
           </Panel>
 
@@ -357,6 +371,12 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
               >
                 <Users className="h-4 w-4" /> {t('rooms.join.action')}
               </Button>
+              {joinRoomMutation.isPending && (
+                <p role="status" className="text-xs text-tertiary">
+                  {t('rooms.join.checking')}
+                </p>
+              )}
+              {roomError?.panel === 'join' && <Callout tone="danger">{t(roomError.key)}</Callout>}
               {joinRefused && (
                 <p role="alert" className="text-xs text-danger-text">
                   {joinRefused}

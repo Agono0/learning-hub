@@ -3,10 +3,10 @@
  *
  * The online page needs a new single-use assertion for each socket connection. These tests pin
  * what the route gives it: a fresh jti, signature and expiry per call, an explicit
- * `joinAssertion: null` for a device without a key, and NO `joinAssertion` key at all when the
- * worker reply was not usable (so a client can tell "anonymous device" from "unverified
- * fallback"). Real route handlers and the real issuer, with a synthetic generated key pair and
- * mocked identity and worker replies. The worker itself is not run here.
+ * `joinAssertion: null` for a device without a key, and honest failures when the room does not
+ * exist or the worker cannot be reached: 404 `room_not_found` and 502 `server_unreachable`,
+ * never a fabricated fallback room. Real route handlers and the real issuer, with a synthetic
+ * generated key pair and mocked identity and worker replies. The worker itself is not run here.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -23,7 +23,7 @@ type Identity = {
   userId: string
 }
 let identity: Identity
-type Worker = 'ok' | 'not-ok' | 'throws' | 'garbage'
+type Worker = 'ok' | 'not-ok' | 'throws' | 'garbage' | 'missing'
 let worker: Worker = 'ok'
 
 vi.mock('@learning-hub/db', async (importOriginal) => {
@@ -40,6 +40,9 @@ vi.mock('@/server/net', () => ({
     if (worker === 'throws') throw new Error('worker unreachable')
     if (worker === 'not-ok') return new Response('{}', { status: 503 })
     if (worker === 'garbage') return new Response(JSON.stringify({ unexpected: true }))
+    if (worker === 'missing') {
+      return new Response(JSON.stringify({ ok: false, error: 'room_not_found' }), { status: 404 })
+    }
     const room = { code: 'ABC123', title: 'Synthetic room', participants: [] }
     return new Response(
       JSON.stringify(url.endsWith('/info') ? { ok: true, room } : { code: 'ABC123', room }),
@@ -65,14 +68,19 @@ async function withKey(): Promise<string> {
   return pair.publicKey
 }
 
-async function getRoom(code = 'abc123'): Promise<RoomReply> {
+async function getRoomRaw(code = 'abc123'): Promise<{ status: number; body: RoomReply }> {
   const { GET } = await import('../src/server/handlers/online/rooms/route')
   const res = await GET(new Request(`http://localhost/api/online/rooms?code=${code}`))
-  expect(res.status).toBe(200)
-  return (await res.json()) as RoomReply
+  return { status: res.status, body: (await res.json()) as RoomReply }
 }
 
-async function createRoom(): Promise<RoomReply> {
+async function getRoom(code = 'abc123'): Promise<RoomReply> {
+  const { status, body } = await getRoomRaw(code)
+  expect(status).toBe(200)
+  return body
+}
+
+async function createRoomRaw(): Promise<{ status: number; body: RoomReply }> {
   const { POST } = await import('../src/server/handlers/online/rooms/route')
   const res = await POST(
     new Request('http://localhost/api/online/rooms', {
@@ -81,8 +89,13 @@ async function createRoom(): Promise<RoomReply> {
       body: JSON.stringify({ title: 'Synthetic room' }),
     }),
   )
-  expect(res.status).toBe(200)
-  return (await res.json()) as RoomReply
+  return { status: res.status, body: (await res.json()) as RoomReply }
+}
+
+async function createRoom(): Promise<RoomReply> {
+  const { status, body } = await createRoomRaw()
+  expect(status).toBe(200)
+  return body
 }
 
 beforeEach(() => {
@@ -148,14 +161,22 @@ describe('GET /api/online/rooms?code reissues per call', () => {
     expect(body.joinAssertion).toBeNull()
   })
 
-  it.each<Worker>(['not-ok', 'throws'])(
-    'an unusable worker reply (%s) returns the fallback room with NO joinAssertion key',
+  it('a code with no room behind it is a 404 room_not_found, never an empty room', async () => {
+    await withKey()
+    worker = 'missing'
+    const { status, body } = await getRoomRaw()
+    expect(status).toBe(404)
+    expect(body).toEqual({ ok: false, error: 'room_not_found' })
+  })
+
+  it.each<Worker>(['not-ok', 'throws', 'garbage'])(
+    'an unusable worker reply (%s) is a 502 server_unreachable, never a fallback room',
     async (mode) => {
       await withKey()
       worker = mode
-      const body = await getRoom()
-      expect('joinAssertion' in body).toBe(false)
-      expect((body.room as { code: string }).code).toBe('ABC123')
+      const { status, body } = await getRoomRaw()
+      expect(status).toBe(502)
+      expect(body).toEqual({ ok: false, error: 'server_unreachable' })
     },
   )
 })
@@ -184,15 +205,14 @@ describe('POST /api/online/rooms create', () => {
     expect(body.joinAssertion).toBeNull()
   })
 
-  it.each<Worker>(['throws', 'garbage'])(
-    'the local-code fallback (%s) carries no joinAssertion',
+  it.each<Worker>(['throws', 'garbage', 'not-ok'])(
+    'an unusable worker reply (%s) is a 502 server_unreachable, never a local fake room',
     async (mode) => {
       await withKey()
       worker = mode
-      const body = await createRoom()
-      expect(body.code).toMatch(/^[A-Z0-9]{6}$/)
-      expect(body.code).not.toBe('ABC123')
-      expect('joinAssertion' in body).toBe(false)
+      const { status, body } = await createRoomRaw()
+      expect(status).toBe(502)
+      expect(body).toEqual({ ok: false, error: 'server_unreachable' })
     },
   )
 })
