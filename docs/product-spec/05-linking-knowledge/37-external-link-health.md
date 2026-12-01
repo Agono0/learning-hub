@@ -34,7 +34,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Per host rate 1 per second.
 - **Test plan:** rate test; SSRF test.
 - **Sources:** `../research/notion-inventory-02-blocks.md` (behavior only); our health rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 3, 4, 5, 6 and 8 in `packages/core/src/links/external-check.ts`: `decideUrl` allows only http and https and refuses malformed, loopback and private addresses (rule 4), `nextRequest` asks for a HEAD with a 5 second timeout and then a GET capped at 1 MB (rule 3), `LINK_STATES` is the closed list (rule 5), `mayStartCheck` holds the workspace and per host rate (rule 6), and `checkHeaders` sends a fixed product name with no cookies (rule 8). `dueForCheck` holds the 14 day window of rule 2. Labels are in the lane A4 catalog in EN and AR. [ ] rule 1 (the settings toggle, off by default) and rule 7 (robots exclusions for GET) are not built. [ ] the `external_links` table and its migration are not added, and no request is made by this module.
 - **Arabic and RTL:** Addresses keep punycode and are shown decoded for readability.
 
 ### KNW-511 [ ] State display
