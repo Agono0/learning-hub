@@ -52,14 +52,14 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, generateSchema)
 
   // Manual path: { manual: GeneratedCourse } — no AI involved, same validation
   // and persistence as generated output (Bloom-verb rule included).
   if (body.manual !== undefined) {
     const parsed = parseGeneratedCourse(body.manual)
-    const ids = await insertGeneratedCourse(parsed)
+    const ids = await insertGeneratedCourse(parsed, principal.actorId)
     return Response.json({ ok: true, mode: 'manual', ...ids, course: parsed })
   }
 
@@ -103,7 +103,7 @@ export const POST = withRoute(async (req: Request) => {
     return aiErrorResponse(e)
   }
   const parsed = parseGeneratedCourse(raw)
-  const ids = await insertGeneratedCourse(parsed)
+  const ids = await insertGeneratedCourse(parsed, principal.actorId)
   return Response.json({ ok: true, ...ids, course: parsed })
 })
 

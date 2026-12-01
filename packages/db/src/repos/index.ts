@@ -253,6 +253,7 @@ export * from './link-analytics'
 // ==== lane 11b / spec 10.54: subscribable calendar feed addresses (append-only region) ==========
 export * from './calendar-feed-tokens'
 // ==== end lane 11b / spec 10.54 additions ======================================================
+export * from './authoring-log'
 export * from './learner-record'
 export * as importUndoRepo from './import-undo'
 export * from './course-imports'
