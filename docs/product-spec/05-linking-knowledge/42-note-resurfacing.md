@@ -8,7 +8,7 @@ Migration note: any new table below says "new migration, number assigned at impl
 
 ## What exists
 
-- No resurfacing exists.
+- The pick rules exist as a pure module with tests. No table, route or card exists yet.
 
 ### KNW-550 [ ] Resurface picks
 
@@ -34,7 +34,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Zero disables.
 - **Test plan:** pick tests with a fake clock.
 - **Sources:** `../research/audit-learning-ink.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] every pick rule in `packages/core/src/knowledge/resurface.ts` (`pickResurface`, `isResurfaceEligible`, `shownRecently`, `resurfaceCount`, `resurfaceDayKey`): a 30 day pool, archived, trashed and excluded notes out, a 14 day gap, 3 a day by default from 0 to 10 with 0 turning the feature off, ordered by a recent link, then more links, then the oldest, and stable for the day. [ ] the `resurface_log` table and migration 292 are not written yet, so nothing records what was shown. [ ] `GET /api/resurface` and the daily card do not exist. Rule 7 (title and last opened date) is carried by the pick shape and has no surface.
 - **Arabic and RTL:** Dates use the user calendar.
 
 ### KNW-551 [ ] Responses
