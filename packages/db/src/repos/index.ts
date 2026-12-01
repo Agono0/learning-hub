@@ -263,3 +263,7 @@ export * as pagePresenceRepo from './page-presence'
 export * as collabOpsRepo from './collab-ops'
 export * from './page-template-applications'
 export * from './link-ambiguity'
+
+// ==== lane A17 / spec 24 grading additions (append-only region) =================
+export * from './exam-grading'
+// ==== end lane A17 / spec 24 grading additions ==================================
