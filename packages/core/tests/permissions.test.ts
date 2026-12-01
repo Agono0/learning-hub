@@ -137,6 +137,8 @@ describe('nextPermissionToAsk — one ask at a time, impact order', () => {
       push: 'granted',
       exact_alarms: 'granted',
       battery_optimization: 'granted',
+      local_network: 'granted',
+      nearby_devices: 'granted',
     }
     expect(nextPermissionToAsk(granted, FRESH)).toBeNull()
   })
@@ -147,6 +149,8 @@ describe('nextPermissionToAsk — one ask at a time, impact order', () => {
       push: 'undetermined',
       exact_alarms: 'unsupported',
       battery_optimization: 'unsupported',
+      local_network: 'unsupported',
+      nearby_devices: 'unsupported',
     }
     const dismissed = withDecision(FRESH, 'notifications', 'never')
     dismissed.decisions.push = 'never'
@@ -169,6 +173,8 @@ describe('nextPermissionToAsk — one ask at a time, impact order', () => {
       push: 'unsupported',
       exact_alarms: 'manual',
       battery_optimization: 'manual',
+      local_network: 'unsupported',
+      nearby_devices: 'manual',
     }
     expect(nextPermissionToAsk(androidSnapshot, FRESH)).toBeNull()
   })
@@ -181,6 +187,8 @@ describe('permissionReadiness + summary line', () => {
       push: 'denied',
       exact_alarms: 'unsupported',
       battery_optimization: 'unsupported',
+      local_network: 'unsupported',
+      nearby_devices: 'unsupported',
     }
     const r = permissionReadiness(webSnapshot)
     expect(r.grantedCount).toBe(1)
@@ -195,11 +203,13 @@ describe('permissionReadiness + summary line', () => {
       push: 'granted',
       exact_alarms: 'granted',
       battery_optimization: 'granted',
+      local_network: 'granted',
+      nearby_devices: 'granted',
     }
     expect(permissionSummaryLine(all)).toBe('All permissions granted')
-    expect(permissionSummaryLine(emptySnapshot())).toContain('of 4 granted')
+    expect(permissionSummaryLine(emptySnapshot())).toContain('of 6 granted')
     const bare = permissionSummaryLine({})
-    expect(bare).toContain('0 of 4 granted')
+    expect(bare).toContain('0 of 6 granted')
     expect(bare).toContain('pending')
   })
 })
