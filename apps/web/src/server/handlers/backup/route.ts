@@ -15,12 +15,14 @@ import {
   restoreAll,
 } from '@learning-hub/db'
 import { ApiError, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { readBoundedJson } from './bounded-json'
 
 /** Restore body cap — a full backup envelope for this app stays well below this. */
 const MAX_BACKUP_BODY_BYTES = 64 * 1024 * 1024
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'backup.read' })
   const backup = backupAll()
   return new Response(JSON.stringify(backup), {
     headers: {
@@ -38,6 +40,7 @@ export const GET = withRoute(async () => {
  */
 export function createBackupPost(maxBytes: number) {
   const handler = withRoute(async (req: Request) => {
+    requirePrincipal(req, { capability: 'backup.restore' })
     const contentLength = Number(req.headers.get('content-length') ?? 0)
     if (contentLength > maxBytes) {
       throw new ApiError(413, 'backup payload exceeds the 64MB limit')

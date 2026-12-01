@@ -4,6 +4,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { ownerAuthHeaders } from '../helpers/api-client'
 
 /**
  * Signed remote league lifecycle, end to end: the web route signs with the
@@ -52,8 +53,13 @@ interface View {
   modLog: Array<{ action: string; target: string }>
 }
 
+let ownerHeaders: Record<string, string> = {}
 const post = (body: unknown) =>
-  new Request('http://x/api/leagues/remote', { method: 'POST', body: JSON.stringify(body) })
+  new Request('http://x/api/leagues/remote', {
+    method: 'POST',
+    headers: ownerHeaders,
+    body: JSON.stringify(body),
+  })
 const target = { serverUrl: SERVER, remoteLeagueId: LEAGUE }
 
 async function routeCall(body: Record<string, unknown>) {
@@ -107,6 +113,7 @@ beforeAll(async () => {
   ;({ setRemoteFetch } = await import('@/server/net'))
   const { LeagueRoom } = await import('../../../apps/worker/src/index')
 
+  ownerHeaders = await ownerAuthHeaders()
   const pair = await core.generateIdentityKeyPair()
   tables.updateOnlineIdentity({
     mode: 'device_key',

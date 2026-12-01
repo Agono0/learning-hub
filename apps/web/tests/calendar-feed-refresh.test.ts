@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { MAX_FEED_BYTES } from '@learning-hub/core'
 import { fetchFeedText } from '@/server/feed-fetch'
 import { setPinnedFetch } from '@/server/bounded-fetch'
+import { OwnerRequest as Request } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-feed-')), 'api.db')
 

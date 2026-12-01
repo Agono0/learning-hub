@@ -384,6 +384,8 @@ import * as socialSafeguarding from '../server/handlers/social/safeguarding/rout
 import * as socialTutorSessions from '../server/handlers/social/tutor-sessions/route'
 import * as socialGuildReports from '../server/handlers/social/guild-reports/route'
 import * as socialTutorRequests from '../server/handlers/social/tutor-requests/route'
+import * as socialTutorAttendance from '../server/handlers/social/tutor-attendance/route'
+import * as socialTutorNegotiation from '../server/handlers/social/tutor-negotiation/route'
 import * as socialModerationLog from '../server/handlers/social/moderation-log/route'
 import * as socialEnforcement from '../server/handlers/social/enforcement/route'
 import * as socialLimits from '../server/handlers/social/limits/route'
@@ -425,6 +427,8 @@ import * as curriculumGradebook from '../server/handlers/curriculum/gradebook/ro
 import * as curriculumExtensions from '../server/handlers/curriculum/extensions/route'
 import * as curriculumAnnouncements from '../server/handlers/curriculum/announcements/route'
 import * as curriculumExamAttempts from '../server/handlers/curriculum/exam-attempts/route'
+import * as curriculumCertificateCheck from '../server/handlers/curriculum/certificate-check/route'
+import * as curriculumCertificateLifecycle from '../server/handlers/curriculum/certificate-lifecycle/route'
 import * as curriculumCompletionAudits from '../server/handlers/curriculum/completion-audits/route'
 import * as curriculumLearnerRecord from '../server/handlers/curriculum/learner-record/route'
 import * as curriculumAccommodations from '../server/handlers/curriculum/accommodations/route'
@@ -503,6 +507,7 @@ import * as conceptualChange from '../server/handlers/conceptual-change/route'
 import * as deliberate from '../server/handlers/deliberate/route'
 import * as scaffolding from '../server/handlers/scaffolding/route'
 import * as updateNotes from '../server/handlers/update/notes/route'
+import * as workspacesIdRoute from '../server/handlers/workspaces/[id]/route'
 import * as workspacesSlugAvailableRoute from '../server/handlers/workspaces/slug-available/route'
 import * as workspacesSlugRoute from '../server/handlers/workspaces/slug/route'
 import * as workspacesDeleteEmptyRoute from '../server/handlers/workspaces/delete-empty/route'
@@ -933,6 +938,8 @@ add('social/safeguarding', socialSafeguarding)
 add('social/tutor-sessions', socialTutorSessions)
 add('social/guild-reports', socialGuildReports)
 add('social/tutor-requests', socialTutorRequests)
+add('social/tutor-attendance', socialTutorAttendance)
+add('social/tutor-negotiation', socialTutorNegotiation)
 add('social/moderation-log', socialModerationLog)
 add('social/enforcement', socialEnforcement)
 add('social/limits', socialLimits)
@@ -964,6 +971,8 @@ add('curriculum/gradebook', curriculumGradebook)
 add('curriculum/extensions', curriculumExtensions)
 add('curriculum/announcements', curriculumAnnouncements)
 add('curriculum/exam-attempts', curriculumExamAttempts)
+add('curriculum/certificate-check', curriculumCertificateCheck)
+add('curriculum/certificate-lifecycle', curriculumCertificateLifecycle)
 add('curriculum/completion-audits', curriculumCompletionAudits)
 add('curriculum/learner-record', curriculumLearnerRecord)
 add('curriculum/accommodations', curriculumAccommodations)
@@ -1056,6 +1065,7 @@ add('deliberate', deliberate)
 add('scaffolding', scaffolding)
 add('share-channels', shareChannels)
 add('update/notes', updateNotes)
+add('workspaces/[id]', workspacesIdRoute)
 add('workspaces/slug-available', workspacesSlugAvailableRoute)
 add('workspaces/slug', workspacesSlugRoute)
 add('workspaces/delete-empty', workspacesDeleteEmptyRoute)
@@ -1341,4 +1351,63 @@ import * as examPacks from '../server/handlers/exam-packs/route'
 import * as examPack from '../server/handlers/exam-packs/[id]/route'
 add('exam-packs', examPacks)
 add('exam-packs/[id]', examPack)
+
+// Lane B4: analogy and apprenticeship progress (spec 39 file 08, APT-801).
+import * as analogyProgress from '../server/handlers/analogy-progress/route'
+add('analogy-progress', analogyProgress)
 add('practice-studio/sessions', practiceStudioSessions)
+
+// A14: course bundle import, dated plan blocks, accepting an exam plan and the saved plan
+// (spec 20.6 LMS-070, spec 19.2 PLN-110, spec 19.24 PLN-321/PLN-325).
+import * as curriculumImportBundleRoute from '../server/handlers/curriculum/import/bundle/route'
+import * as plannerBlocksRoute from '../server/handlers/planner/blocks/route'
+import * as examPrepAcceptRoute from '../server/handlers/exam-prep/accept/route'
+import * as examPrepPlanRoute from '../server/handlers/exam-prep/plan/route'
+add('curriculum/import/bundle', curriculumImportBundleRoute)
+add('planner/blocks', plannerBlocksRoute)
+add('exam-prep/accept', examPrepAcceptRoute)
+add('exam-prep/plan', examPrepPlanRoute)
+import * as platformIntakeRoute from '../server/handlers/platform/intake/route'
+// L8d: platform intake log and import manifests (spec 25 PLAT-538..553).
+add('platform/intake', platformIntakeRoute)
+// L7c: public sites (spec 14.4 SIT-001 to SIT-008, migration 397).
+import * as sitesRoute from '../server/handlers/sites/route'
+import * as sitesIdRoute from '../server/handlers/sites/[id]/route'
+import * as sitesIdPagesRoute from '../server/handlers/sites/[id]/pages/route'
+import * as sitesIdPublishRoute from '../server/handlers/sites/[id]/publish/route'
+import * as sitesIdUnpublishRoute from '../server/handlers/sites/[id]/unpublish/route'
+import * as sitesIdRotateRoute from '../server/handlers/sites/[id]/rotate/route'
+import * as sitesPageVerifyRoute from '../server/handlers/sites/[id]/pages/[pageId]/verify/route'
+import * as publicSiteRoute from '../server/handlers/s/[publicId]/route'
+add('sites', sitesRoute)
+add('sites/[id]', sitesIdRoute)
+add('sites/[id]/pages', sitesIdPagesRoute)
+add('sites/[id]/publish', sitesIdPublishRoute)
+add('sites/[id]/unpublish', sitesIdUnpublishRoute)
+add('sites/[id]/rotate', sitesIdRotateRoute)
+add('sites/[id]/pages/[pageId]/verify', sitesPageVerifyRoute)
+add('s/[publicId]', publicSiteRoute)
+import * as publicSiteSitemapRoute from '../server/handlers/s/[publicId]/sitemap.xml/route'
+add('s/[publicId]/sitemap.xml', publicSiteSitemapRoute)
+// A4: link analytics, graph queries and mention scan (spec 05 KNW-160, 161, 310, 311, 362).
+import * as a4LinksStats from '../server/handlers/links/stats/route'
+import * as a4LinksStatsVault from '../server/handlers/links/stats/vault/route'
+import * as a4LinksBacklinks from '../server/handlers/links/backlinks/route'
+import * as a4LinksHealth from '../server/handlers/links/health/route'
+import * as a4LinksQuery from '../server/handlers/links/query/route'
+import * as a4LinksCommon from '../server/handlers/links/common/route'
+import * as a4PagesIdMentionsScan from '../server/handlers/pages/[id]/mentions/scan/route'
+import * as a4MentionsIgnore from '../server/handlers/mentions/ignore/route'
+add('links/stats', a4LinksStats)
+add('links/stats/vault', a4LinksStatsVault)
+add('links/backlinks', a4LinksBacklinks)
+add('links/health', a4LinksHealth)
+add('links/query', a4LinksQuery)
+add('links/common', a4LinksCommon)
+add('pages/[id]/mentions/scan', a4PagesIdMentionsScan)
+add('mentions/ignore', a4MentionsIgnore)
+// L4c: page presence and live cursors (spec 09 COL-002, COL-003).
+import * as collabPresenceRoute from '../server/handlers/collab/presence/route'
+add('collab/presence', collabPresenceRoute)
+import * as collabOpsRoute from '../server/handlers/collab/ops/route'
+add('collab/ops', collabOpsRoute)
