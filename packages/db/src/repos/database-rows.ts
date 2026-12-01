@@ -32,6 +32,16 @@ export function queryStoredDatabase(
   dbAssert(view, 'view_not_found', 'View is unavailable')
   return queryDatabase(state, view, options)
 }
+/**
+ * Which database owns a row id. A rule's `update_row` action names only the row (the row is
+ * what the trigger produced), so the executor resolves its database before it can check the
+ * workspace and write the cell. Returns null when no row has that id.
+ */
+export function databaseIdOfRow(rowId: string, db: LearningHubDB = getDb()): string | null {
+  const row = db.select().from(databaseRows).where(eq(databaseRows.id, rowId)).get()
+  return row?.databaseId ?? null
+}
+
 export function createStoredDatabaseRow(
   id: string,
   workspaceId: string,

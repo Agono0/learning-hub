@@ -1,4 +1,4 @@
-import { eq, inArray } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import {
   defaultRegistry,
   newBlockId,
@@ -25,6 +25,7 @@ import {
   type TransferDoc,
 } from '@learning-hub/core/databases/index'
 import { getDb, type LearningHubDB } from '../index'
+import { readStoredPageBlocks } from './page-body'
 import { withTransaction } from '../transaction'
 import {
   workspacePages,
@@ -157,16 +158,13 @@ export function exportStoredDatabase(
     recordExportAudit({ databaseId: id, workspaceId, format: options.format, rowCount }, db)
   if (options.format === 'json') {
     audit(live)
-    // Row bodies travel inline (DBS-172 rule 5): read each live row page's stored blocks.
+    // Row bodies travel inline (DBS-172 rule 5): read each live row page's stored blocks through
+    // the one body reader, so a row page edited in the block editor exports what it now holds and
+    // not the copy it had before its first edit.
     const pageIds = state.rows.filter((r) => r.deletedAt === null).map((r) => r.pageId)
     const bodies = new Map<string, readonly unknown[]>()
-    for (let i = 0; i < pageIds.length; i += 500)
-      for (const b of db
-        .select()
-        .from(workspacePageBodies)
-        .where(inArray(workspacePageBodies.pageId, pageIds.slice(i, i + 500)))
-        .all())
-        bodies.set(b.pageId, b.blocks)
+    for (const pageId of pageIds)
+      bodies.set(pageId, readStoredPageBlocks(db, pageId).map(serializeBlock))
     return exportDatabaseJson(state, bodies)
   }
   const view = state.views.find((v) => v.id === (options.viewId ?? state.defaultViewId)) as

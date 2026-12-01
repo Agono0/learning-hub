@@ -343,7 +343,7 @@ export function PrototypeExemplarStudio() {
               type="button"
               onClick={() => selectSet(set)}
               aria-pressed={isSelected}
-              className={`min-h-11 rounded-lg border p-3 text-left transition-colors ${
+              className={`min-h-11 rounded-lg border p-3 text-start transition-colors ${
                 isSelected
                   ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/30'
                   : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)'
@@ -411,7 +411,7 @@ export function PrototypeExemplarStudio() {
             </div>
             <div className="flex justify-end">
               <Button variant="primary" onClick={() => setActivePhase('rate')}>
-                Next: Rate Typicality <ChevronRight className="ml-1 h-3.5 w-3.5" />
+                Next: Rate Typicality <ChevronRight className="ms-1 h-3.5 w-3.5" />
               </Button>
             </div>
           </Panel>
@@ -473,7 +473,7 @@ export function PrototypeExemplarStudio() {
           </div>
           <div className="flex justify-end">
             <Button variant="primary" onClick={() => setActivePhase('classify')}>
-              Next: Classify Items <ChevronRight className="ml-1 h-3.5 w-3.5" />
+              Next: Classify Items <ChevronRight className="ms-1 h-3.5 w-3.5" />
             </Button>
           </div>
         </Panel>
@@ -552,7 +552,7 @@ export function PrototypeExemplarStudio() {
               disabled={evaluateMutation.isPending || classifiedCount === 0}
             >
               {evaluateMutation.isPending ? 'Analyzing…' : 'Submit & Analyze'}
-              <ChevronRight className="ml-1 h-3.5 w-3.5" />
+              <ChevronRight className="ms-1 h-3.5 w-3.5" />
             </Button>
           </div>
         </Panel>
@@ -629,7 +629,7 @@ export function PrototypeExemplarStudio() {
                 onClick={() => scheduleMutation.mutate()}
                 disabled={scheduleMutation.isPending}
               >
-                <CalendarDays className="mr-1 h-3.5 w-3.5" aria-hidden />
+                <CalendarDays className="me-1 h-3.5 w-3.5" aria-hidden />
                 {scheduleMutation.isPending ? 'Planning…' : 'Plan Schedule'}
               </Button>
             }
@@ -749,7 +749,7 @@ export function PrototypeExemplarStudio() {
           {evaluation && (
             <div className="flex justify-end">
               <Button variant="secondary" onClick={() => selectSet(activeSet)}>
-                <CheckCircle2 className="mr-1 h-3.5 w-3.5" aria-hidden /> Reset This Scenario
+                <CheckCircle2 className="me-1 h-3.5 w-3.5" aria-hidden /> Reset This Scenario
               </Button>
             </div>
           )}
@@ -847,7 +847,7 @@ function PrototypeExemplarHistory({
             disabled={exporting || total === 0}
             onClick={() => void exportSessionsFile()}
           >
-            <Download className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+            <Download className="me-1.5 h-3.5 w-3.5" aria-hidden />
             {exporting ? 'Exporting…' : 'Export'}
           </Button>
         </span>
