@@ -418,6 +418,8 @@
     "api/tasks-sections",
     "api/tasks-sections/[id]",
     "api/tasks-sections/assignments",
+    "api/tags",
+    "api/tags/[id]",
     "api/tasks-tags",
     "api/tasks-tags/[id]",
     "api/tasks-time",
