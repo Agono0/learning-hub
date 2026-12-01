@@ -8568,3 +8568,43 @@ export const collabOps = table(
   ],
 )
 export type CollabOpRow = typeof collabOps.$inferSelect
+
+/**
+ * Manual collections (migration 291, spec 05 KNW-520): a named ordered list of pages per owner and
+ * workspace. `nameKey` is the folded name, unique per owner. Deleting one never deletes a page.
+ */
+export const pageCollections = table(
+  'page_collections',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    ownerId: text('owner_id').notNull(),
+    name: text('name').notNull(),
+    nameKey: text('name_key').notNull(),
+    icon: text('icon'),
+    description: text('description').notNull().default(''),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('page_collections_name_uq').on(t.workspaceId, t.ownerId, t.nameKey),
+    index('page_collections_owner_idx').on(t.workspaceId, t.ownerId),
+  ],
+)
+export type PageCollectionRow = typeof pageCollections.$inferSelect
+
+export const pageCollectionItems = table(
+  'page_collection_items',
+  {
+    collectionId: text('collection_id').notNull(),
+    pageId: text('page_id').notNull(),
+    position: integer('position').notNull(),
+    addedAt: integer('added_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.collectionId, t.pageId] }),
+    index('page_collection_items_order_idx').on(t.collectionId, t.position),
+    index('page_collection_items_page_idx').on(t.pageId),
+  ],
+)
+export type PageCollectionItemRow = typeof pageCollectionItems.$inferSelect

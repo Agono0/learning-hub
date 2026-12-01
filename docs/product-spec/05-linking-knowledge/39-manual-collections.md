@@ -34,7 +34,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Notes never deleted.
 - **Test plan:** collection CRUD tests.
 - **Sources:** `../research/capacities-inventory-02-linking-graph-dates.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1 to 7 as built in a4/spec-05-collections: `packages/core/src/knowledge/collections.ts`, tables `page_collections` and `page_collection_items` (migration 291, named so they do not clash with share-channel collections), routes under `/api/collections`. Collections are per owner and workspace; rule 8 holds because another owner answers 404. [ ] no UI yet.
 - **Arabic and RTL:** Order mirrors; names keep direction.
 
 ### KNW-521 [ ] Unreadable and removed notes
@@ -61,7 +61,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Cleanup is manual.
 - **Test plan:** access tests.
 - **Sources:** `../research/capacities-inventory-02-linking-graph-dates.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1, 2, 5, 6, 7 and 8 in `viewCollection` and `GET /api/collections/[id]` (unreadable counted, never named; trashed shown with `trashed: true`; purged listed in `view.removed`; owner-only `POST .../cleanup`). [ ] rule 3 is not wired to a purge hook: a purged page shows up in `removed` and leaves on cleanup. [ ] no dimmed-row UI yet.
 - **Arabic and RTL:** Dimmed text keeps contrast.
 
 ### KNW-522 [ ] Sharing a collection

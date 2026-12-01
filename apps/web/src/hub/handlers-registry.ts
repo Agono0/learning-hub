@@ -1449,3 +1449,14 @@ import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+// A4: manual collections (spec 05 KNW-520, KNW-521).
+import * as a4Collections from '../server/handlers/collections/route'
+import * as a4CollectionsId from '../server/handlers/collections/[id]/route'
+import * as a4CollectionsItems from '../server/handlers/collections/[id]/items/route'
+import * as a4CollectionsOrder from '../server/handlers/collections/[id]/order/route'
+import * as a4CollectionsCleanup from '../server/handlers/collections/[id]/cleanup/route'
+add('collections', a4Collections)
+add('collections/[id]', a4CollectionsId)
+add('collections/[id]/items', a4CollectionsItems)
+add('collections/[id]/order', a4CollectionsOrder)
+add('collections/[id]/cleanup', a4CollectionsCleanup)
