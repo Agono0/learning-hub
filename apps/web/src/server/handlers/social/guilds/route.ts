@@ -14,9 +14,8 @@ import {
   listGuildMembers,
   listGuilds,
 } from '@learning-hub/db'
-import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
-import { bindCaller } from '@/server/social/identity'
+import { ApiError, readJson, withRoute } from '@/lib/api'
+import { bindCaller, callerAlias } from '@/server/social/identity'
 import { guardWrite, suspensionRefusal } from '@/server/social/write-guard'
 
 const guildActionSchema = z.discriminatedUnion('action', [
@@ -43,7 +42,7 @@ const guildActionSchema = z.discriminatedUnion('action', [
 
 export const GET = withRoute(async (req: Request) => {
   // A guild list and roster are not public: the caller is the install's owner, always.
-  await requirePrincipal(req)
+  await callerAlias(req)
   const url = new URL(req.url)
   const id = url.searchParams.get('id')
 
@@ -70,8 +69,12 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, guildActionSchema)
-  await bindCaller(req, body)
+  const caller = await bindCaller(req, body)
   if (body.action === 'create') {
+    // The person who founds a guild is the caller; a leader alias is not something to choose.
+    if (body.leaderAlias !== caller.alias) {
+      throw new ApiError(403, 'not your handle', undefined, 'alias_mismatch')
+    }
     const taken = db.select({ id: guilds.id }).from(guilds).where(eq(guilds.name, body.name)).get()
     if (taken) {
       return Response.json({ ok: false, error: 'A guild with that name exists' }, { status: 409 })
