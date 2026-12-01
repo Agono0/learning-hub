@@ -9,8 +9,10 @@
 import { z } from 'zod'
 import { deletePushSubscription, savePushSubscription } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'push.manage' })
   return Response.json({
     ok: true,
     vapidPublicKey: process.env.VAPID_PUBLIC_KEY ?? null,
@@ -28,12 +30,14 @@ const subscribeSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'push.manage' })
   const body = await readJson(req, subscribeSchema)
   savePushSubscription({ endpoint: body.endpoint, keys: body.keys })
   return Response.json({ ok: true })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'push.manage' })
   const url = new URL(req.url)
   const endpoint = url.searchParams.get('endpoint')
   if (!endpoint) {

@@ -37,6 +37,13 @@ import type {
 } from '@learning-hub/core'
 import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
 import type { RememberedColumn } from '@learning-hub/core/databases/import-mapping-memory'
+import type {
+  ExamQuestionAtVersion,
+  ExamQuestionLevel,
+  ExamQuestionPayload,
+  ExamQuestionType,
+  ExamTextDirection,
+} from '@learning-hub/core/exam-corpus'
 import type { CanvasDoc } from '@learning-hub/core/vault/canvas-model'
 import type {
   ExamAnswerRecord,
@@ -3133,6 +3140,9 @@ export const noteSystemSettings = table('note_system_settings', {
   defaultTemplateId: text('default_template_id'),
   autofocusTitle: integer('autofocus_title', { mode: 'boolean' }),
   autoCards: integer('auto_cards', { mode: 'boolean' }),
+  // Page history retention (spec 12 HIS-022, migration 307). Null means the core default; 0 days means forever.
+  historyRetentionDays: integer('history_retention_days'),
+  historyMaxVersions: integer('history_max_versions'),
 })
 // ─── Ambient focus (bundle 5) ───────────────────────────────────────────────
 
@@ -3516,6 +3526,16 @@ export const historyRestores = table('history_restores', {
   toVersion: integer('to_version').notNull(),
   scopeJson: text('scope_json').notNull(),
   actorId: text('actor_id').notNull().default('local'),
+  createdAt: integer('created_at').notNull(),
+})
+/** One row per history purge sweep (migration 307): what went and how many bytes it freed. */
+export const historyPurges = table('history_purges', {
+  id: text('id').primaryKey(),
+  workspaceId: text('workspace_id').notNull(),
+  pageId: text('page_id'),
+  removedCount: integer('removed_count').notNull(),
+  bytesFreed: integer('bytes_freed').notNull(),
+  cause: text('cause').$type<'sweep' | 'settings'>().notNull(),
   createdAt: integer('created_at').notNull(),
 })
 export const workspacePageAliases = table(
@@ -4594,6 +4614,17 @@ export const agendaSkips = table(
   (t) => [primaryKey({ columns: [t.dayKey, t.kind] })],
 )
 export type AgendaSkipRow = typeof agendaSkips.$inferSelect
+/**
+ * The stored quote of the day (spec 34, QTS-505): the quote id chosen for one day key, so adding,
+ * deleting or syncing quotes mid-day cannot change the day's pick. Device-local, not synced: the
+ * id is a local row id and a sync would hand another device an id it does not have.
+ */
+export const quoteOfDay = table('quote_of_day', {
+  dayKey: text('day_key').primaryKey(),
+  quoteId: integer('quote_id').notNull(),
+  createdAt: integer('created_at').notNull(),
+})
+export type QuoteOfDayRow = typeof quoteOfDay.$inferSelect
 // ─── Courses that depend on each other (lane L9, migration 112) ──────────────
 
 /** A course requires another course, completed or passed (LMS-208). */
@@ -5844,6 +5875,49 @@ export const tutorRequests = table(
 )
 export type TutorRequestRow = typeof tutorRequests.$inferSelect
 
+// ─── Tutoring attendance, counters and caps (lane A13, migrations 343 to 345) ───
+
+/** One side's recorded join of a tutoring session room (SOC-403). Attendance comes from this. */
+export const tutorSessionJoins = table(
+  'tutor_session_joins',
+  {
+    sessionId: text('session_id').notNull(),
+    side: text('side').$type<'tutor' | 'learner'>().notNull(),
+    joinedAt: integer('joined_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.sessionId, t.side] })],
+)
+
+/** A cancellation before the start (SOC-408). One per session; no money, fee or refund column. */
+export const tutorSessionCancellations = table('tutor_session_cancellations', {
+  sessionId: text('session_id').primaryKey(),
+  side: text('side').$type<'tutor' | 'learner'>().notNull(),
+  kind: text('kind').$type<'on_time' | 'late'>().notNull(),
+  at: integer('at').notNull(),
+})
+
+/** A counter-proposed time on a request, alternating sides (SOC-402 rule 5). */
+export const tutorRequestCounters = table(
+  'tutor_request_counters',
+  {
+    id: text('id').primaryKey(),
+    requestId: text('request_id').notNull(),
+    side: text('side').$type<'tutor' | 'learner'>().notNull(),
+    startsAt: integer('starts_at').notNull(),
+    minutes: integer('minutes').notNull(),
+    state: text('state').$type<'open' | 'accepted' | 'superseded' | 'ended'>().notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('tutor_request_counters_req_idx').on(t.requestId, t.createdAt)],
+)
+
+/** A tutor's weekly cap on accepted sessions (SOC-402 rule 7). Absent row means no cap. */
+export const tutorWeeklyCaps = table('tutor_weekly_caps', {
+  tutor: text('tutor').primaryKey(),
+  cap: integer('cap').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+
 // ─── The moderation log (lane L9, migration 146) ────────────────────────────
 
 /** One moderator action, append-only: nothing updates or deletes a row (SOC-506). */
@@ -6307,6 +6381,56 @@ export const courseAnnouncements = table(
   (t) => [index('course_announcements_course_idx').on(t.courseId, t.postedAt)],
 )
 export type CourseAnnouncementRow = typeof courseAnnouncements.$inferSelect
+
+/** What "complete" means for a course, versioned so an older audit can be marked out of date (212). */
+export const courseCompletionRules = table('course_completion_rules', {
+  courseId: integer('course_id')
+    .primaryKey()
+    .references(() => courses.id, { onDelete: 'cascade' }),
+  version: integer('version').notNull(),
+  minLessonCompletion: real('min_lesson_completion').notNull(),
+  requireFinalExam: integer('require_final_exam', { mode: 'boolean' }).notNull(),
+  examPassScore: real('exam_pass_score').notNull(),
+  requireProjects: integer('require_projects', { mode: 'boolean' }).notNull(),
+  updatedAt: integer('updated_at').notNull(),
+  updatedBy: text('updated_by').notNull(),
+})
+
+/** One audit run (LMS-130). The row is the record; nothing edits it afterwards. */
+export const completionAudits = table(
+  'completion_audits',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    ruleVersion: integer('rule_version'),
+    contentVersion: integer('content_version').notNull(),
+    ranAt: integer('ran_at').notNull(),
+    ranBy: text('ran_by').notNull(),
+    fingerprint: text('fingerprint').notNull(),
+    resultJson: text('result_json').notNull(),
+  },
+  (t) => [index('completion_audits_course_idx').on(t.courseId, t.ranAt)],
+)
+
+/** Append-only record of audit and rule actions (LMS-136). No route updates or deletes a row. */
+export const certificateAuditLog = table(
+  'certificate_audit_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    at: integer('at').notNull(),
+    actorId: text('actor_id').notNull(),
+    actorRole: text('actor_role').notNull(),
+    action: text('action').notNull(),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    ruleVersion: integer('rule_version'),
+    summaryJson: text('summary_json').notNull(),
+  },
+  (t) => [index('certificate_audit_log_course_idx').on(t.courseId, t.at)],
+)
 
 /** A reopen after a grade, recorded so resubmitting is never silent (LMS-093 rule 6). */
 export const submissionReopens = table(
@@ -7001,6 +7125,13 @@ export const examProfileVersions = table(
     config: text('config', { mode: 'json' }).$type<ExamProfileConfig>().notNull(),
     /** FNV-1a of the canonical config, to tell a re-save from a real change. */
     hash: text('hash').notNull(),
+    /** The question revisions this version was published with (ARE-210, migration 368). */
+    questions: text('questions', { mode: 'json' })
+      .$type<readonly ExamQuestionAtVersion[]>()
+      .notNull()
+      .default([]),
+    /** The author's line for this publish; empty is allowed (ARE-210 rule 2). */
+    changelog: text('changelog').notNull().default(''),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -7381,6 +7512,76 @@ export const pairedDevices = table(
 export type PairedDeviceRow = typeof pairedDevices.$inferSelect
 
 /**
+ * Plan-change requests (migration 319, spec 15.36 PLC-001 to PLC-003): a member asks the owner for a bigger
+ * plan because a limit bit. One open row per member per limit (partial unique index). The decision keeps the
+ * price facts as the owner saw them. A request is a hosted workspace record, so it sits on the sync skip list.
+ */
+export const planChangeRequests = table(
+  'plan_change_requests',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    memberId: text('member_id').notNull(),
+    limitKey: text('limit_key').notNull(),
+    reason: text('reason').notNull(),
+    planTo: text('plan_to').notNull(),
+    state: text('state').$type<'open' | 'approved' | 'declined' | 'expired' | 'moot'>().notNull(),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+    expiresAt: text('expires_at').notNull(),
+    decidedBy: text('decided_by'),
+    decidedAt: text('decided_at'),
+    decisionNote: text('decision_note'),
+    decisionFacts: text('decision_facts', { mode: 'json' }).$type<unknown>(),
+  },
+  (t) => [
+    index('plan_change_requests_ws_idx').on(t.workspaceId, t.createdAt),
+    uniqueIndex('plan_change_requests_open_uq')
+      .on(t.workspaceId, t.memberId, t.limitKey)
+      .where(sql`"state" = 'open'`),
+  ],
+)
+export type PlanChangeRequestRow = typeof planChangeRequests.$inferSelect
+
+/**
+ * Mention ignores (migration 289, spec 05 KNW-311): an unlinked mention the person chose to hide,
+ * by one text (`match`) or for every match of the target on the page (`target`).
+ */
+export const mentionIgnores = table(
+  'mention_ignores',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    sourcePageId: text('source_page_id').notNull(),
+    targetPageId: text('target_page_id').notNull(),
+    scope: text('scope').$type<'match' | 'target'>().notNull(),
+    matchText: text('match_text').notNull().default(''),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('mention_ignores_uq').on(
+      t.workspaceId,
+      t.sourcePageId,
+      t.targetPageId,
+      t.scope,
+      t.matchText,
+    ),
+    index('mention_ignores_source_idx').on(t.workspaceId, t.sourcePageId),
+  ],
+)
+export type MentionIgnoreRow = typeof mentionIgnores.$inferSelect
+
+/** The last vault link report of a workspace (migration 290, spec 05 KNW-160 rule 5). A cache. */
+export const linkStatsCache = table('link_stats_cache', {
+  workspaceId: text('workspace_id').primaryKey(),
+  payload: text('payload').notNull(),
+  indexBuiltAt: integer('index_built_at'),
+  computedAt: integer('computed_at').notNull(),
+})
+export type LinkStatsCacheRow = typeof linkStatsCache.$inferSelect
+
+/**
  * Link events (migration 194, spec 05.23 KNW-370): one row per link add
  * or remove in a workspace, written in the same transaction as the link
  * write (rule 5). Ids only, never link text (rule 6). Local-only: the
@@ -7450,6 +7651,56 @@ export const journalAiConsent = table('journal_ai_consent', {
 })
 export type JournalAiConsentRow = typeof journalAiConsent.$inferSelect
 // ==== end lane B3 / spec 33 additions ==========================================
+/**
+ * Vault key records (migration 313, spec 27 ENC-032/060): one wrapped copy of a vault data key per method.
+ * Ciphertext and KDF parameters only. Device-local: on the sync skip list and the backup device-local list.
+ */
+export const vaultKeyRecords = table(
+  'vault_key_records',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    vaultId: text('vault_id').notNull(),
+    method: text('method').notNull(),
+    kdf: text('kdf').notNull(),
+    iterations: integer('iterations').notNull(),
+    cipher: text('cipher').notNull(),
+    salt: text('salt').notNull(),
+    iv: text('iv').notNull(),
+    wrapped: text('wrapped').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('vault_key_records_vault_method_uq').on(t.vaultId, t.method)],
+)
+export type VaultKeyRecordRow = typeof vaultKeyRecords.$inferSelect
+
+/** Vault security settings (migration 314, spec 27 ENC-055/060/066): a device-local singleton, id always 1. */
+export const vaultSecuritySettings = table('vault_security_settings', {
+  id: integer('id').primaryKey(),
+  atRest: text('at_rest').notNull().default('off'),
+  atRestParams: text('at_rest_params'),
+  atRestJobKind: text('at_rest_job_kind'),
+  atRestJobState: text('at_rest_job_state').notNull().default('idle'),
+  atRestJobCursor: integer('at_rest_job_cursor').notNull().default(0),
+  atRestJobTotal: integer('at_rest_job_total').notNull().default(0),
+  recoveryConfirmed: integer('recovery_confirmed').notNull().default(0),
+  upgradeOfferedVersion: text('upgrade_offered_version'),
+  updatedAt: text('updated_at').notNull(),
+})
+export type VaultSecuritySettingsRow = typeof vaultSecuritySettings.$inferSelect
+
+/** Vault shred log (migration 315, spec 27 ENC-067): one row per reset, wipe or account delete. */
+export const vaultShredLog = table(
+  'vault_shred_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    scope: text('scope').notNull(),
+    at: text('at').notNull(),
+    result: text('result').notNull(),
+    failedStep: text('failed_step'),
+  },
+  (t) => [index('vault_shred_log_at_idx').on(t.at)],
+)
+export type VaultShredLogRow = typeof vaultShredLog.$inferSelect
 // ─── Site block list and scene catalog (lane A6, spec 08 and 37) ────────────
 // The block list is what the user maintains by hand outside a lock; the lock's
 // allowlist stays the frozen authority while a session runs (LOK-101
@@ -7642,6 +7893,56 @@ export const examPacks = table(
     index('exam_packs_state_idx').on(t.state),
   ],
 )
+/**
+ * Practice studio sessions (migration 337, specs 42 and 43). One row per sitting of retrieval practice
+ * (free recall, pretest, interference) run under load and scaffolding controls. `owner_id` is the verified
+ * principal's actor id, set by the route from the session and never read from a request body. The
+ * requested controls are stored as sent; the evaluation is stored on completion. Device-local (sync.ts
+ * SKIP_TABLES): a sitting belongs to the device it was done on.
+ */
+export const practiceStudioSessions = table(
+  'practice_studio_sessions',
+  {
+    id: text('id').primaryKey(),
+    ownerId: text('owner_id').notNull(),
+    studio: text('studio').$type<'free-recall' | 'pretest' | 'interference'>().notNull(),
+    topic: text('topic').notNull(),
+    controlsJson: text('controls_json').notNull(),
+    status: text('status').$type<'active' | 'completed'>().notNull().default('active'),
+    startedAt: text('started_at').notNull(),
+    completedAt: text('completed_at'),
+    evaluationJson: text('evaluation_json'),
+  },
+  (t) => [
+    index('practice_studio_sessions_owner_started_idx').on(t.ownerId, t.startedAt),
+    index('practice_studio_sessions_owner_studio_idx').on(t.ownerId, t.studio),
+  ],
+)
+export type PracticeStudioSessionRow = typeof practiceStudioSessions.$inferSelect
+
+/**
+ * Practice studio attempts (migration 338). Append-only: one row per answered item, numbered in order inside
+ * its session. There is no update and no delete in the repository, the same rule as `revlog`.
+ */
+export const practiceStudioAttempts = table(
+  'practice_studio_attempts',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    sessionId: text('session_id')
+      .notNull()
+      .references(() => practiceStudioSessions.id, { onDelete: 'cascade' }),
+    ownerId: text('owner_id').notNull(),
+    seq: integer('seq').notNull(),
+    itemKey: text('item_key').notNull(),
+    score: real('score').notNull(),
+    hintsUsed: integer('hints_used').notNull().default(0),
+    latencyMs: integer('latency_ms').notNull(),
+    confidence: real('confidence'),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('practice_studio_attempts_session_seq_uq').on(t.sessionId, t.seq)],
+)
+export type PracticeStudioAttemptRow = typeof practiceStudioAttempts.$inferSelect
 
 /**
  * Bookmarks (spec 04.02 PGS-051, migration 197): a bookmark stores a REF
@@ -7702,3 +8003,323 @@ export const bookmarks = table(
   ],
 )
 export type BookmarkRow = typeof bookmarks.$inferSelect
+
+/**
+ * Course import runs (migration 349, spec 20.6 LMS-070): one row per confirmed bundle import.
+ * It records which manifest was read, which course it became, how many units and lessons were
+ * created, how many files the manifest did not name, the bundle's size and who confirmed it. The
+ * row is written in the same transaction as the import, so a failed import leaves neither a course
+ * nor a run record. Imported lessons are drafts: nothing here publishes a course.
+ */
+export const courseImports = table(
+  'course_imports',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    manifestName: text('manifest_name').notNull(),
+    /** The course row this import created or updated; null only if the course was removed later. */
+    courseId: integer('course_id'),
+    courseSlug: text('course_slug').notNull(),
+    unitCount: integer('unit_count').notNull(),
+    lessonCount: integer('lesson_count').notNull(),
+    /** Files the bundle carried that the manifest did not name (LMS-070 rule 4). */
+    skippedCount: integer('skipped_count').notNull().default(0),
+    /** UTF-8 bytes of the whole bundle, the figure the 20 MB cap is checked against. */
+    byteSize: integer('byte_size').notNull().default(0),
+    /** The verified principal that confirmed the import; null on rows written before L5. */
+    authorId: text('author_id'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('course_imports_created_idx').on(t.createdAt)],
+)
+export type CourseImportRow = typeof courseImports.$inferSelect
+
+/**
+ * Planned study blocks (migration 350, spec 19.2 PLN-110 and 19.24 PLN-323): one row per dated
+ * study block the planner placed, so a plan is a week of real blocks rather than a weekly average.
+ * Times are minutes from local midnight on `date` (the learner's own day key), which keeps a block
+ * on the wall clock it was placed at across a DST change. `start_minute` is unique within a day, so
+ * two blocks can never overlap; replacing a week is a delete-then-insert in one transaction.
+ */
+export const plannedBlocks = table(
+  'planned_blocks',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** Local day key, YYYY-MM-DD, in the learner's calendar zone. */
+    date: text('date').notNull(),
+    startMinute: integer('start_minute').notNull(),
+    endMinute: integer('end_minute').notNull(),
+    minutes: integer('minutes').notNull(),
+    /** Course the block serves; null for review or catch-all blocks. */
+    courseId: integer('course_id'),
+    /** Exam the block is planned toward, when the plan was built for one. */
+    examId: integer('exam_id'),
+    label: text('label').notNull(),
+    /** Who placed it: 'study-plan' (the weekly template) or 'exam-prep' (a plan accepted for an exam). */
+    source: text('source').notNull().default('study-plan'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('planned_blocks_date_start_idx').on(t.date, t.startMinute)],
+)
+export type PlannedBlockRow = typeof plannedBlocks.$inferSelect
+
+/**
+ * Accepted exam plans (migration 351, spec 19.24 PLN-321): one row per exam whose review plan the
+ * learner accepted. It is what makes a second accept refusable with the first acceptance's date
+ * instead of doubling the week. The blocks themselves live in `planned_blocks` with
+ * `source = 'exam-prep'`; this row records only the decision. One row per exam (unique index).
+ */
+export const examPlanAccepts = table(
+  'exam_plan_accepts',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    examId: integer('exam_id').notNull(),
+    examTitle: text('exam_title').notNull(),
+    acceptedAt: text('accepted_at').notNull(),
+    blockCount: integer('block_count').notNull(),
+    totalMinutes: integer('total_minutes').notNull(),
+    plannedReviews: integer('planned_reviews').notNull(),
+  },
+  (t) => [uniqueIndex('exam_plan_accepts_exam_uq').on(t.examId)],
+)
+export type ExamPlanAcceptRow = typeof examPlanAccepts.$inferSelect
+
+/**
+ * Saved exam plans (migration 352, spec 19.24 PLN-325): the plan a learner comes back to, with the
+ * date it was computed and the assumptions it used. One row per exam, replaced on recompute, so a
+ * saved plan is never duplicated. Acceptance lives in `exam_plan_accepts`; the blocks live in
+ * `planned_blocks` with `source = 'exam-prep'`.
+ */
+export const savedExamPlans = table(
+  'saved_exam_plans',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    examId: integer('exam_id').notNull(),
+    /** When the plan was computed; the date every stale mark is stated against. */
+    computedAt: text('computed_at').notNull(),
+    /** The plan options and its figures, as JSON: what the saved plan was computed from. */
+    assumptionsJson: text('assumptions_json').notNull(),
+    /** Set when this saved plan's blocks were accepted (PLN-321). */
+    acceptedAt: text('accepted_at'),
+  },
+  (t) => [uniqueIndex('saved_exam_plans_exam_uq').on(t.examId)],
+)
+export type SavedExamPlanRow = typeof savedExamPlans.$inferSelect
+
+/**
+ * Voice tutor practice sessions (migration 333, spec 46.05 MTC-504). Deliberately NOT a review: no grade,
+ * no revlog reference and no FSRS columns, so nothing here can move a card's memory state. `cardId` is
+ * nullable and has no foreign key: the tutor runs on a typed topic too, and deleting a card must not delete
+ * the record of having practised it. Not lane L9's `tutor_sessions` (migration 143), which is a booking.
+ */
+export const tutorPracticeSessions = table(
+  'tutor_practice_sessions',
+  {
+    id: text('id').primaryKey(),
+    ownerId: text('owner_id').notNull(),
+    cardId: integer('card_id'),
+    topicKey: text('topic_key').notNull(),
+    topic: text('topic').notNull(),
+    finalRung: integer('final_rung').notNull(),
+    revealedAnswer: integer('revealed_answer', { mode: 'boolean' }).notNull().default(false),
+    attemptCount: integer('attempt_count').notNull().default(0),
+    turnCount: integer('turn_count').notNull().default(0),
+    startedAt: text('started_at').notNull(),
+    lastTurnAt: text('last_turn_at').notNull(),
+    completedAt: text('completed_at'),
+  },
+  (t) => [
+    index('tutor_practice_sessions_owner_card_idx').on(t.ownerId, t.cardId, t.lastTurnAt),
+    index('tutor_practice_sessions_owner_topic_idx').on(t.ownerId, t.topicKey, t.lastTurnAt),
+  ],
+)
+
+export type TutorPracticeSessionRow = typeof tutorPracticeSessions.$inferSelect
+
+// ==== lane A17 / spec 24 corpus additions (append-only region) ==================
+// Kept at the tail on purpose: additive only, so a forward merge of main never
+// conflicts with another lane's schema work.
+/**
+ * An authored exam question (spec 24/09 ARE-128, 24/20 ARE-211). It belongs to
+ * one profile and lives independently of any card deck, so an exam can be sat
+ * without cards behind it. `stableId` is the question's identity for its whole
+ * life, which is what statistics aggregate over; `revision` is the newest row
+ * in `exam_question_revisions`, so a past attempt can always read the wording
+ * and the key it was actually sat under.
+ */
+export const examQuestions = table(
+  'exam_questions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    profileId: integer('profile_id')
+      .notNull()
+      .references(() => examProfiles.id, { onDelete: 'cascade' }),
+    /** Stable across every revision and never reused (ARE-211 rule 4). */
+    stableId: text('stable_id').notNull(),
+    type: text('type').$type<ExamQuestionType>().notNull(),
+    level: text('level').$type<ExamQuestionLevel>().notNull(),
+    prompt: text('prompt').notNull(),
+    promptDirection: text('prompt_direction').$type<ExamTextDirection>().notNull().default('auto'),
+    payload: text('payload', { mode: 'json' }).$type<ExamQuestionPayload>().notNull(),
+    /** Shown only after grading (ARE-128 rule 1). */
+    explanation: text('explanation').notNull().default(''),
+    /** Newest revision; matches the last row written for this question. */
+    revision: integer('revision').notNull().default(1),
+    /** Retired questions keep their history and are left out of new versions. */
+    retiredAt: text('retired_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('exam_questions_profile_stable_uq').on(t.profileId, t.stableId),
+    index('exam_questions_profile_idx').on(t.profileId),
+  ],
+)
+export type ExamQuestionRow = typeof examQuestions.$inferSelect
+
+/**
+ * Append-only revision history of one authored question (ARE-211). Editing
+ * writes the next revision and never rewrites an older one, and `keyChange`
+ * marks the revisions that changed the answer key rather than the wording, so
+ * statistics never silently mix two different questions.
+ */
+export const examQuestionRevisions = table(
+  'exam_question_revisions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    questionId: integer('question_id')
+      .notNull()
+      .references(() => examQuestions.id, { onDelete: 'cascade' }),
+    revision: integer('revision').notNull(),
+    prompt: text('prompt').notNull(),
+    promptDirection: text('prompt_direction').$type<ExamTextDirection>().notNull().default('auto'),
+    payload: text('payload', { mode: 'json' }).$type<ExamQuestionPayload>().notNull(),
+    explanation: text('explanation').notNull().default(''),
+    /** FNV-1a of the canonical answer key, so a key change is detectable. */
+    keyHash: text('key_hash').notNull(),
+    keyChange: integer('key_change', { mode: 'boolean' }).notNull().default(false),
+    /** One line from the author; empty is allowed (ARE-210 rule 2). */
+    changelog: text('changelog').notNull().default(''),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('exam_question_revisions_q_rev_uq').on(t.questionId, t.revision)],
+)
+export type ExamQuestionRevisionRow = typeof examQuestionRevisions.$inferSelect
+// ==== end lane A17 / spec 24 corpus additions ==================================
+
+/**
+ * Platform intake diagnostics log (migration 409, spec 25). One row per link, share or import event set
+ * aside. Reason codes and counts only, never content. Device-local: on the sync skip list.
+ */
+export const platformIntakeLog = table(
+  'platform_intake_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    at: text('at').notNull(),
+    kind: text('kind').notNull(),
+    outcome: text('outcome').notNull(),
+    reason: text('reason').notNull(),
+    platform: text('platform').notNull().default('web'),
+    count: integer('count').notNull().default(1),
+  },
+  (t) => [index('platform_intake_log_at_idx').on(t.at)],
+)
+export type PlatformIntakeLogRow = typeof platformIntakeLog.$inferSelect
+
+/**
+ * Import batch manifests (migration 410, spec 25). The manifest JSON is owned by
+ * `@learning-hub/core/platform-intake`. Device-local: on the sync skip list.
+ */
+export const importManifests = table('import_manifests', {
+  batchId: text('batch_id').primaryKey(),
+  manifest: text('manifest').notNull(),
+  startedAt: text('started_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+  finishedAt: text('finished_at'),
+})
+export type ImportManifestRow = typeof importManifests.$inferSelect
+
+/**
+ * Public sites (migration 397, spec 14.4 SIT-001). One row per published page tree: the root
+ * page, the access mode, the head settings and the public address. `public_id` is null while the
+ * site is a draft or after it is unpublished, so an address that is gone stops resolving instead
+ * of answering a stale copy (SIT-005 rule 1).
+ */
+export const sites = table(
+  'sites',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    rootPageId: text('root_page_id').notNull(),
+    title: text('title').notNull(),
+    description: text('description').notNull().default(''),
+    /** view, play or edit (SIT-002). One mode for the whole site. */
+    mode: text('mode').$type<'view' | 'play' | 'edit'>().notNull().default('view'),
+    /** Search engines are told no by default (SIT-006 rule 1). */
+    indexable: integer('indexable', { mode: 'boolean' }).notNull().default(false),
+    /** Review markers on the pages, which is what makes a site a wiki (SIT-008). */
+    wiki: integer('wiki', { mode: 'boolean' }).notNull().default(false),
+    theme: text('theme', { mode: 'json' }).$type<Record<string, unknown> | null>(),
+    publicId: text('public_id'),
+    publishedAt: integer('published_at'),
+    unpublishedAt: integer('unpublished_at'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    deletedAt: integer('deleted_at'),
+  },
+  (t) => [
+    // A public id is unique while it exists; SQLite allows many NULLs, so drafts coexist.
+    uniqueIndex('sites_public_id_uq').on(t.publicId),
+    index('sites_workspace_idx').on(t.workspaceId, t.deletedAt),
+  ],
+)
+export type SiteRow = typeof sites.$inferSelect
+
+/**
+ * The include list (SIT-001): one row per published page, in tree order. `position` is the order
+ * the page holds inside the site, so navigation never depends on the order pages were ticked.
+ * Review columns carry the wiki marker (SIT-008).
+ */
+export const sitePages = table(
+  'site_pages',
+  {
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    pageId: text('page_id').notNull(),
+    position: integer('position').notNull(),
+    includeChildren: integer('include_children', { mode: 'boolean' }).notNull().default(false),
+    reviewState: text('review_state')
+      .$type<'unverified' | 'verified' | 'needs_review'>()
+      .notNull()
+      .default('unverified'),
+    verifiedAt: integer('verified_at'),
+    verifiedBy: text('verified_by'),
+    reviewIntervalDays: integer('review_interval_days').notNull().default(180),
+  },
+  (t) => [primaryKey({ columns: [t.siteId, t.pageId] })],
+)
+export type SitePageRow = typeof sitePages.$inferSelect
+
+/** Named accounts that may edit a site (SIT-002 rule 6: a link is never edit access). */
+export const siteEditors = table(
+  'site_editors',
+  {
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    principalId: text('principal_id').notNull(),
+    addedAt: integer('added_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.siteId, t.principalId] })],
+)
+export type SiteEditorRow = typeof siteEditors.$inferSelect
