@@ -142,6 +142,18 @@ export class DiscoveryController {
     this.announce()
   }
 
+  /**
+   * Sets the port the listener actually bound, so the SRV record carries it (DISC-009 rule 5).
+   * Called after the bind and before advertising; calling it while advertising re-announces.
+   */
+  setServicePort(port: number): void {
+    if (this.service.port === port) return
+    this.service = { ...this.service, port }
+    if (!this.advertising) return
+    this.ownRecords = [...serviceRecords(this.service), ...addressRecords(this.service)]
+    this.announce()
+  }
+
   /** Pull to refresh and the first scan both go through here; a running scan restarts, never stacks. */
   scan(mode: ScanMode): void {
     if (!this.eligible()) {

@@ -120,6 +120,7 @@ export class LanSessionServer {
   private nextConnectionId = 1
   private closedPorts = new Map<number, number>()
   private boundPort: number | null = null
+  private usedBinder: LanPortBinder | undefined
   private open = false
   private servedListeners = 0
 
@@ -153,10 +154,14 @@ export class LanSessionServer {
     return this.servedListeners
   }
 
-  /** Binds port 0 through the bridge and records the granted port (LSYN-017 rule 1). */
-  start(): number {
-    const binder = this.options.binder
+  /**
+   * Binds port 0 through the bridge and records the granted port (LSYN-017 rule 1). The binder
+   * comes from the constructor or from the call, so an owner like `LanSessionHost` can hold the
+   * one binder for the whole session.
+   */
+  start(binder: LanPortBinder | undefined = this.options.binder): number {
     if (!binder) throw new Error('lan listener needs a port binder')
+    this.usedBinder = binder
     const granted = binder.bind(0)
     this.boundPort = granted.port
     this.open = true
@@ -168,7 +173,7 @@ export class LanSessionServer {
     if (!this.open) return
     const nowMs = this.options.now?.() ?? Date.now()
     if (this.boundPort !== null) {
-      this.options.binder?.close(this.boundPort)
+      this.usedBinder?.close(this.boundPort)
       this.closedPorts.set(this.boundPort, nowMs)
     }
     this.open = false
