@@ -1,610 +1,310 @@
 /**
- * Reading repository — incremental reading (SuperMemo / Wozniak 1999),
- * Readwise-style highlight resurfacing and spaced triage, and Robinson's SQ3R
- * active reading sessions (Robinson 1946).
+ * Reading state: where the reader stopped, the bookmarks they made, and the text layer of a PDF
+ * (migrations 388, 389 and 390; spec 18/02 PDF-001, PDF-002, PDF-004 and file 04 RDG-002).
+ *
+ * The arithmetic lives in the pure core `pdf/` modules; this stores the result. A position is one row per
+ * reader per document, so saving is an upsert and a reload always finds the last place. Page text is one
+ * row per page, so a re-extraction replaces the page instead of growing a history.
  */
-import { rowLimit } from '../limits'
-import { and, desc, eq, inArray, sql, type SQL } from 'drizzle-orm'
+import { and, asc, desc, eq, isNull } from 'drizzle-orm'
+import { clampPosition, type ReadingPosition } from '@learning-hub/core/pdf/document'
+import { sortBookmarks, type Bookmark } from '@learning-hub/core/pdf/outline'
 import {
-  extractSurveyHeadings,
-  nextFragment,
-  resurfaceHighlights,
-  resurfaceSeen,
-  triageUpdate,
-  type HighlightRow as CoreHighlightRow,
-  type HighlightTriage,
-  type SourceKind,
-} from '@learning-hub/core'
-import { pendingTombstone } from '../sync'
+  pageText,
+  textConfidence,
+  textLayerState,
+  type PdfWord,
+  type TextLayerState,
+} from '@learning-hub/core/pdf/text'
 import { getDb, type LearningHubDB } from '../index'
-import { cards, decks, highlights, sources, sq3rSessions, type Sq3rQuestionItem } from '../schema'
-import { withTransaction } from '../transaction'
+import { pdfPages, readingBookmarks, readingPositions } from '../schema'
 
-export type SourceRow = typeof sources.$inferSelect
-export type HighlightRow = typeof highlights.$inferSelect
-export type Sq3rSessionRow = typeof sq3rSessions.$inferSelect
-export type { HighlightTriage, SourceKind }
+type Opts = { db?: LearningHubDB; now?: Date }
 
-export interface CreateSourceInput {
-  title: string
-  content: string
-  kind?: SourceKind
-  url?: string | null
-  priority?: number
-  position?: number
-  status?: string
-  addedAt?: string
-  lastReadAt?: string | null
+export interface StoredPosition extends ReadingPosition {
+  documentId: number
+  pageCount: number | null
+  mode: string
+  updatedAt: string
 }
 
-export interface PatchSourceInput {
-  title?: string
-  content?: string
-  url?: string | null
-  position?: number
-  priority?: number
-  status?: string
-  lastReadAt?: string | null
+export interface RecentDocument extends StoredPosition {}
+
+export interface SaveBookmarkInput {
+  key: string
+  documentId: number
+  page: number
+  fraction?: number
+  label?: string | null
+  authorId: string
 }
 
-export interface SourceDetail {
-  source: SourceRow
-  highlights: HighlightRow[]
-  fragment: ReturnType<typeof nextFragment>
+export interface PageRecord {
+  page: number
+  text: string
+  words: PdfWord[] | null
+  state: TextLayerState
+  confidence: number
 }
 
-export interface ResurfacedHighlight extends CoreHighlightRow {
-  sourceTitle: string | null
-}
-
-export interface UpsertSq3rSessionInput {
-  surveyHeadings?: string[]
-  questions?: Sq3rQuestionItem[]
-  reciteNotes?: string
-  completedSteps?: string[]
-}
-
-export type ConvertSq3rCardsResult =
-  | { success: true; createdCards: number; deckId: number; session: Sq3rSessionRow }
-  | { success: false; error: 'source_not_found' | 'session_not_found' | 'deck_not_found' }
-
-/**
- * List sources ordered by priority descending (SuperMemo 0-100 queue).
- */
-export function listSources(
-  opts: {
-    status?: 'queued' | 'reading' | 'done'
-    limit?: number
-    db?: LearningHubDB
-  } = {},
-): SourceRow[] {
+export function getPosition(
+  documentId: number,
+  actorId: string,
+  opts: Opts = {},
+): StoredPosition | null {
   const db = opts.db ?? getDb()
-  const limit = opts.limit ?? 200
-  let query = db.select().from(sources).$dynamic()
-  if (opts.status) {
-    query = query.where(eq(sources.status, opts.status))
+  const row = db
+    .select()
+    .from(readingPositions)
+    .where(and(eq(readingPositions.documentId, documentId), eq(readingPositions.actorId, actorId)))
+    .get()
+  if (!row) return null
+  return {
+    documentId: row.documentId,
+    page: row.page,
+    fraction: row.fraction,
+    pageCount: row.pageCount,
+    mode: row.mode,
+    updatedAt: row.updatedAt,
   }
-  return query.orderBy(desc(sources.priority)).limit(rowLimit(limit)).all()
 }
 
-/** Source-title-only paging. Offset pages are not a consistent snapshot. */
-export interface SourceLibraryScope {
-  query?: string
-  kind?: string
-  status?: string
-  limit?: number
-  offset?: number
-  db?: LearningHubDB
-}
-export function listSourceLibrary(opts: SourceLibraryScope = {}) {
+/** Store where the reader is. The page is clamped into the document, so a shrunk file cannot point past its end. */
+export function savePosition(
+  input: {
+    documentId: number
+    actorId: string
+    page: number
+    fraction?: number
+    pageCount?: number | null
+    mode?: string
+  },
+  opts: Opts = {},
+): StoredPosition {
   const db = opts.db ?? getDb()
-  const limit = Math.max(1, rowLimit(opts.limit ?? 24, 24, 100))
-  const offset = rowLimit(opts.offset ?? 0, 0, 100000)
-  const query = (opts.query ?? '').trim().slice(0, 200)
-  const filters: SQL[] = []
-  if (query) {
-    const escaped = query.replace(/[\\%_]/g, (value) => `\\${value}`)
-    filters.push(sql`${sources.title} LIKE ${`%${escaped}%`} ESCAPE '\\'`)
+  const at = (opts.now ?? new Date()).toISOString()
+  const pageCount = input.pageCount ?? null
+  const p = clampPosition(
+    { page: input.page, fraction: input.fraction ?? 0 },
+    pageCount ?? Math.max(1, input.page),
+  )
+  db.insert(readingPositions)
+    .values({
+      documentId: input.documentId,
+      actorId: input.actorId,
+      page: p.page,
+      fraction: p.fraction,
+      pageCount,
+      mode: input.mode ?? 'scroll',
+      updatedAt: at,
+    })
+    .onConflictDoUpdate({
+      target: [readingPositions.documentId, readingPositions.actorId],
+      set: {
+        page: p.page,
+        fraction: p.fraction,
+        pageCount,
+        mode: input.mode ?? 'scroll',
+        updatedAt: at,
+      },
+    })
+    .run()
+  return {
+    documentId: input.documentId,
+    page: p.page,
+    fraction: p.fraction,
+    pageCount,
+    mode: input.mode ?? 'scroll',
+    updatedAt: at,
   }
-  if (opts.kind && opts.kind !== 'all') filters.push(eq(sources.kind, opts.kind as SourceKind))
-  if (opts.status && opts.status !== 'all') filters.push(eq(sources.status, opts.status))
+}
+
+/** The shelf order: what this reader opened most recently. */
+export function recentDocuments(actorId: string, limit = 20, opts: Opts = {}): RecentDocument[] {
+  const db = opts.db ?? getDb()
+  return db
+    .select()
+    .from(readingPositions)
+    .where(eq(readingPositions.actorId, actorId))
+    .orderBy(desc(readingPositions.updatedAt))
+    .limit(Math.max(1, Math.min(200, limit)))
+    .all()
+    .map((row) => ({
+      documentId: row.documentId,
+      page: row.page,
+      fraction: row.fraction,
+      pageCount: row.pageCount,
+      mode: row.mode,
+      updatedAt: row.updatedAt,
+    }))
+}
+
+export function listBookmarks(documentId: number, opts: Opts = {}): Bookmark[] {
+  const db = opts.db ?? getDb()
   const rows = db
     .select()
-    .from(sources)
-    .where(and(...filters))
-    .orderBy(desc(sources.priority), desc(sources.id))
-    .limit(limit + 1)
-    .offset(offset)
+    .from(readingBookmarks)
+    .where(and(eq(readingBookmarks.documentId, documentId), isNull(readingBookmarks.deletedAt)))
     .all()
-  const hasMore = rows.length > limit
-  return { sources: rows.slice(0, limit), hasMore, nextOffset: hasMore ? offset + limit : null }
+  return sortBookmarks(
+    rows.map((r) => ({
+      id: r.id,
+      page: r.page,
+      fraction: r.fraction,
+      label: r.label,
+      createdAt: r.createdAt,
+    })),
+  )
 }
 
-/**
- * Fetch a single source by id.
- */
-export function getSource(id: number, opts: { db?: LearningHubDB } = {}): SourceRow | null {
+/** Add a bookmark. The same key twice changes nothing, so a retried save never doubles a mark. */
+export function addBookmark(
+  input: SaveBookmarkInput,
+  opts: Opts = {},
+): { bookmark: Bookmark; created: boolean } {
   const db = opts.db ?? getDb()
-  const [row] = db.select().from(sources).where(eq(sources.id, id)).limit(1).all()
-  return row ?? null
-}
-
-/**
- * Fetch source detail including child highlights and the next readable fragment.
- */
-export function getSourceDetail(
-  id: number,
-  opts: {
-    fragmentLength?: number
-    db?: LearningHubDB
-  } = {},
-): SourceDetail | null {
-  const db = opts.db ?? getDb()
-  const source = getSource(id, { db })
-  if (!source) return null
-
-  const rows = db.select().from(highlights).where(eq(highlights.sourceId, id)).all()
-  const fragment = nextFragment(source, opts.fragmentLength ?? 800)
-
-  return {
-    source,
-    highlights: rows,
-    fragment,
-  }
-}
-
-/**
- * Insert a new reading source.
- */
-export function createSource(
-  input: CreateSourceInput,
-  opts: { db?: LearningHubDB } = {},
-): SourceRow {
-  const db = opts.db ?? getDb()
-  const [created] = db
-    .insert(sources)
-    .values({
-      title: input.title,
-      content: input.content,
-      kind: input.kind ?? 'paste',
-      url: input.url ?? null,
-      priority: input.priority ?? 50,
-      position: input.position ?? 0,
-      status: input.status ?? 'queued',
-      addedAt: input.addedAt ?? new Date().toISOString(),
-      lastReadAt: input.lastReadAt ?? null,
-    })
-    .returning()
-    .all()
-
-  return created!
-}
-
-/**
- * Update an existing source's reading position, priority, or status.
- * Position updates automatically update lastReadAt and transition status
- * ('queued' -> 'reading' when position > 0, or -> 'done' when position >= 100).
- */
-export function updateSource(
-  id: number,
-  patch: PatchSourceInput,
-  opts: { now?: Date; db?: LearningHubDB } = {},
-): SourceRow | null {
-  const db = opts.db ?? getDb()
-  const source = getSource(id, { db })
-  if (!source) return null
-
-  const now = (opts.now ?? new Date()).toISOString()
-  const values: Partial<typeof sources.$inferInsert> = {}
-
-  if (patch.title !== undefined) values.title = patch.title
-  if (patch.content !== undefined) values.content = patch.content
-  if (patch.url !== undefined) values.url = patch.url
-
-  if (patch.position !== undefined) {
-    values.position = Math.round(patch.position)
-    values.lastReadAt = now
-    if (values.position >= 100) {
-      values.status = 'done'
-    } else if (source.status === 'queued') {
-      values.status = 'reading'
-    }
-  }
-
-  if (patch.priority !== undefined) {
-    values.priority = Math.round(patch.priority)
-  }
-
-  if (patch.status !== undefined) {
-    values.status = patch.status
-  }
-
-  if (patch.lastReadAt !== undefined) {
-    values.lastReadAt = patch.lastReadAt
-  }
-
-  const [updated] = db.update(sources).set(values).where(eq(sources.id, id)).returning().all()
-  return updated ?? null
-}
-
-/**
- * Delete a reading source and all associated highlights and SQ3R sessions atomically.
- */
-export function deleteSource(id: number, opts: { db?: LearningHubDB } = {}): boolean {
-  const commit = pendingTombstone('sources', id, Boolean(opts.db))
-  const ok = withTransaction((tx) => {
-    tx.delete(sq3rSessions).where(eq(sq3rSessions.sourceId, id)).run()
-    tx.delete(highlights).where(eq(highlights.sourceId, id)).run()
-    const result = tx.delete(sources).where(eq(sources.id, id)).run()
-    return (result.changes ?? 0) > 0
-  }, opts.db)
-  if (ok) commit()
-  return ok
-}
-
-/**
- * List highlights with optional sourceId filter.
- */
-export function listHighlights(
-  opts: {
-    sourceId?: number
-    db?: LearningHubDB
-  } = {},
-): HighlightRow[] {
-  const db = opts.db ?? getDb()
-  if (opts.sourceId) {
-    return db.select().from(highlights).where(eq(highlights.sourceId, opts.sourceId)).all()
-  }
-  return db.select().from(highlights).all()
-}
-
-/**
- * Resurface highlights using Readwise-style power decay without mutating strength.
- * Passive read: strength/lastReviewedAt are NOT touched (Rule: no hidden mutations).
- */
-export function resurfaceHighlightsQuery(
-  opts: {
-    limit?: number
-    now?: Date
-    db?: LearningHubDB
-  } = {},
-): ResurfacedHighlight[] {
-  const db = opts.db ?? getDb()
-  const rows = db.select().from(highlights).all()
-  const limit = opts.limit ?? 10
-  const now = opts.now ?? new Date()
-
-  const resurfaced = resurfaceHighlights(rows as CoreHighlightRow[], now, limit)
-  return resurfaced.map((h) => {
-    const [src] = db
-      .select({ title: sources.title })
-      .from(sources)
-      .where(eq(sources.id, h.sourceId))
-      .limit(1)
-      .all()
-    return {
-      ...h,
-      sourceTitle: src?.title ?? null,
-    }
-  })
-}
-
-/**
- * Explicitly promote strength for resurfaced highlights marked as seen by the user.
- */
-export function markHighlightsSeen(
-  seenIds: number[],
-  opts: { now?: Date; db?: LearningHubDB } = {},
-): number[] {
-  const db = opts.db ?? getDb()
-  if (seenIds.length === 0) return []
-
-  const rows = db.select().from(highlights).where(inArray(highlights.id, seenIds)).all()
-  const now = opts.now ?? new Date()
-  const updated: number[] = []
-
-  for (const h of rows) {
-    const update = resurfaceSeen(h as CoreHighlightRow, now)
-    db.update(highlights).set(update).where(eq(highlights.id, h.id)).run()
-    updated.push(h.id)
-  }
-
-  return updated
-}
-
-/**
- * Create highlight candidates extracted from a source text.
- */
-export function createHighlightCandidates(
-  sourceId: number,
-  candidates: string[],
-  opts: { db?: LearningHubDB } = {},
-): HighlightRow[] {
-  return withTransaction((tx) => {
-    const created: HighlightRow[] = []
-    for (const text of candidates) {
-      const [row] = tx
-        .insert(highlights)
-        .values({
-          sourceId,
-          text,
-          strength: 0.5,
-          triaged: 0 as HighlightTriage,
-        })
-        .returning()
-        .all()
-      if (row) created.push(row)
-    }
-    return created
-  }, opts.db)
-}
-
-/**
- * Triage a highlight (keep or discard) and update its strength / review timestamp.
- */
-export function triageHighlight(
-  id: number,
-  action: 'keep' | 'discard',
-  opts: { now?: Date; db?: LearningHubDB } = {},
-): { id: number; triaged: HighlightTriage; strength: number } | null {
-  const db = opts.db ?? getDb()
-  const [row] = db.select().from(highlights).where(eq(highlights.id, id)).limit(1).all()
-  if (!row) return null
-
-  const now = opts.now ?? new Date()
-  const update = triageUpdate(row as CoreHighlightRow, action, now)
-  db.update(highlights).set(update).where(eq(highlights.id, id)).run()
-
-  return { id, triaged: update.triaged, strength: update.strength }
-}
-
-/**
- * Add one highlight by hand (the user typed or pasted it) with an optional
- * note and an optional link to an existing card. A manual highlight starts
- * kept (triaged = 1) because the user chose it. Returns null when the source
- * or the card does not exist. No migration: highlights.note and
- * highlights.card_id are existing columns.
- */
-export function createManualHighlight(
-  input: { sourceId: number; text: string; note?: string | null; cardId?: number | null },
-  opts: { db?: LearningHubDB } = {},
-): HighlightRow | null {
-  const db = opts.db ?? getDb()
-  const text = input.text.trim()
-  if (!text) return null
-  const [source] = db.select().from(sources).where(eq(sources.id, input.sourceId)).limit(1).all()
-  if (!source) return null
-  if (input.cardId != null && !cardExists(db, input.cardId)) return null
-  const [row] = db
-    .insert(highlights)
-    .values({
-      sourceId: input.sourceId,
-      text,
-      note: input.note?.trim() || null,
-      cardId: input.cardId ?? null,
-      strength: 0.5,
-      triaged: 1 as HighlightTriage,
-    })
-    .returning()
-    .all()
-  return row ?? null
-}
-
-function cardExists(db: LearningHubDB, id: number): boolean {
-  return db.select({ id: cards.id }).from(cards).where(eq(cards.id, id)).limit(1).all().length > 0
-}
-
-/**
- * Link a highlight to a card (or clear the link with cardId = null) and/or set
- * its note (null clears it). Fields left undefined are untouched.
- * Returns 'not-found' for an unknown highlight and 'no-card' for an unknown card.
- */
-export function updateHighlightLink(
-  id: number,
-  patch: { cardId?: number | null; note?: string | null },
-  opts: { db?: LearningHubDB } = {},
-): HighlightRow | 'not-found' | 'no-card' {
-  const db = opts.db ?? getDb()
-  const [row] = db.select().from(highlights).where(eq(highlights.id, id)).limit(1).all()
-  if (!row) return 'not-found'
-  const set: { cardId?: number | null; note?: string | null } = {}
-  if (patch.cardId !== undefined) {
-    if (patch.cardId !== null && !cardExists(db, patch.cardId)) return 'no-card'
-    set.cardId = patch.cardId
-  }
-  if (patch.note !== undefined) set.note = patch.note?.trim() || null
-  if (Object.keys(set).length === 0) return row
-  const [next] = db.update(highlights).set(set).where(eq(highlights.id, id)).returning().all()
-  return next ?? row
-}
-
-/**
- * Get or create an SQ3R guided study session for a source.
- * Automatically generates survey headings from Markdown/content if session is newly created.
- */
-export function getOrCreateSq3rSession(
-  sourceId: number,
-  opts: { now?: Date; db?: LearningHubDB } = {},
-): Sq3rSessionRow | null {
-  const db = opts.db ?? getDb()
-  const source = getSource(sourceId, { db })
-  if (!source) return null
-
-  const [existing] = db
+  const at = (opts.now ?? new Date()).toISOString()
+  const label = input.label?.trim() ? input.label.trim().slice(0, 200) : null
+  const page = Math.max(1, Math.trunc(input.page))
+  const fraction = Math.min(1, Math.max(0, input.fraction ?? 0))
+  const same = db
     .select()
-    .from(sq3rSessions)
-    .where(eq(sq3rSessions.sourceId, sourceId))
-    .limit(1)
-    .all()
-
-  if (existing) return existing
-
-  const now = (opts.now ?? new Date()).toISOString()
-  const autoHeadings = extractSurveyHeadings(source.content, 15)
-
-  const [created] = db
-    .insert(sq3rSessions)
-    .values({
-      sourceId,
-      surveyHeadings: autoHeadings,
-      questions: [],
-      reciteNotes: '',
-      completedSteps: [],
-      updatedAt: now,
-    })
-    .returning()
-    .all()
-
-  return created ?? null
-}
-
-/**
- * Upsert an SQ3R session with survey headings, questions, recite notes, or completed steps.
- */
-export function upsertSq3rSession(
-  sourceId: number,
-  input: UpsertSq3rSessionInput,
-  opts: { now?: Date; db?: LearningHubDB } = {},
-): Sq3rSessionRow | null {
-  const db = opts.db ?? getDb()
-  const source = getSource(sourceId, { db })
-  if (!source) return null
-
-  const now = (opts.now ?? new Date()).toISOString()
-
-  return withTransaction((tx) => {
-    const existing = tx.select().from(sq3rSessions).where(eq(sq3rSessions.sourceId, sourceId)).get()
-
-    if (!existing) {
-      const [created] = tx
-        .insert(sq3rSessions)
-        .values({
-          sourceId,
-          surveyHeadings: input.surveyHeadings ?? extractSurveyHeadings(source.content, 15),
-          questions: input.questions ?? [],
-          reciteNotes: input.reciteNotes ?? '',
-          completedSteps: input.completedSteps ?? [],
-          updatedAt: now,
-        })
-        .returning()
-        .all()
-      return created ?? null
-    }
-
-    const [updated] = tx
-      .update(sq3rSessions)
-      .set({
-        ...(input.surveyHeadings !== undefined ? { surveyHeadings: input.surveyHeadings } : {}),
-        ...(input.questions !== undefined ? { questions: input.questions } : {}),
-        ...(input.reciteNotes !== undefined ? { reciteNotes: input.reciteNotes } : {}),
-        ...(input.completedSteps !== undefined ? { completedSteps: input.completedSteps } : {}),
-        updatedAt: now,
-      })
-      .where(eq(sq3rSessions.id, existing.id))
-      .returning()
-      .all()
-
-    return updated ?? null
-  }, db)
-}
-
-/**
- * Convert SQ3R session questions & answers into basic flashcards inside an existing or new deck.
- * Marks completedSteps with 'review'.
- */
-export function convertSq3rToCards(
-  input: {
-    sourceId: number
-    deckId?: number
-    now?: Date
-  },
-  opts: { db?: LearningHubDB } = {},
-): ConvertSq3rCardsResult {
-  return withTransaction((tx) => {
-    const source = tx.select().from(sources).where(eq(sources.id, input.sourceId)).get()
-    if (!source) return { success: false, error: 'source_not_found' }
-
-    const session = tx
-      .select()
-      .from(sq3rSessions)
-      .where(eq(sq3rSessions.sourceId, input.sourceId))
-      .get()
-    if (!session) return { success: false, error: 'session_not_found' }
-
-    let targetDeckId = input.deckId ?? null
-    if (targetDeckId !== null) {
-      const exists = tx.select({ id: decks.id }).from(decks).where(eq(decks.id, targetDeckId)).get()
-      if (!exists) return { success: false, error: 'deck_not_found' }
-    } else {
-      const deckName = `SQ3R — ${source.title.slice(0, 60)}`
-      const existingDeck = tx
-        .select({ id: decks.id })
-        .from(decks)
-        .where(eq(decks.name, deckName))
-        .get()
-
-      if (existingDeck) {
-        targetDeckId = existingDeck.id
-      } else {
-        const [createdDeck] = tx
-          .insert(decks)
-          .values({
-            name: deckName,
-            description: `SQ3R active-reading questions from "${source.title}"`,
-            emoji: '📖',
-          })
-          .returning()
-          .all()
-        targetDeckId = createdDeck!.id
-      }
-    }
-
-    const now = (input.now ?? new Date()).toISOString()
-    let createdCount = 0
-    const updatedQuestions: Sq3rQuestionItem[] = session.questions.map((q) => {
-      if (q.cardId || !q.question.trim() || !q.answer.trim()) return q
-      const [card] = tx
-        .insert(cards)
-        .values({
-          deckId: targetDeckId!,
-          type: 'basic',
-          content: {
-            basic: {
-              front: q.question.trim(),
-              back: q.answer.trim(),
-            },
-          },
-          tags: ['sq3r'],
-          source: `sq3r:${source.id}`,
-          due: now,
-          createdAt: now,
-        })
-        .returning()
-        .all()
-      createdCount += 1
-      return { ...q, cardId: card!.id }
-    })
-
-    const nextSteps = session.completedSteps.includes('review')
-      ? session.completedSteps
-      : [...session.completedSteps, 'review']
-
-    const [updatedSession] = tx
-      .update(sq3rSessions)
-      .set({
-        questions: updatedQuestions,
-        completedSteps: nextSteps,
-        updatedAt: now,
-      })
-      .where(eq(sq3rSessions.id, session.id))
-      .returning()
-      .all()
-
+    .from(readingBookmarks)
+    .where(eq(readingBookmarks.bookmarkKey, input.key))
+    .get()
+  if (same) {
     return {
-      success: true,
-      createdCards: createdCount,
-      deckId: targetDeckId!,
-      session: updatedSession!,
+      bookmark: {
+        id: same.id,
+        page: same.page,
+        fraction: same.fraction,
+        label: same.label,
+        createdAt: same.createdAt,
+      },
+      created: false,
     }
-  }, opts.db)
+  }
+  db.insert(readingBookmarks)
+    .values({
+      bookmarkKey: input.key,
+      documentId: input.documentId,
+      page,
+      fraction,
+      label,
+      authorId: input.authorId,
+      createdAt: at,
+    })
+    .run()
+  const row = db
+    .select()
+    .from(readingBookmarks)
+    .where(eq(readingBookmarks.bookmarkKey, input.key))
+    .get()!
+  return {
+    bookmark: {
+      id: row.id,
+      page: row.page,
+      fraction: row.fraction,
+      label: row.label,
+      createdAt: row.createdAt,
+    },
+    created: true,
+  }
+}
+
+/** Remove a bookmark once; a second call reports it was already gone. */
+export function removeBookmark(key: string, opts: Opts = {}): boolean {
+  const db = opts.db ?? getDb()
+  const at = (opts.now ?? new Date()).toISOString()
+  const row = db
+    .select()
+    .from(readingBookmarks)
+    .where(and(eq(readingBookmarks.bookmarkKey, key), isNull(readingBookmarks.deletedAt)))
+    .get()
+  if (!row) return false
+  db.update(readingBookmarks).set({ deletedAt: at }).where(eq(readingBookmarks.id, row.id)).run()
+  return true
+}
+
+/**
+ * Store the extracted text of pages. Re-extracting a page replaces it; a page whose layer is missing or
+ * garbage keeps the state the extractor saw, so the reader can offer OCR instead of an empty selection.
+ */
+export function savePages(
+  documentId: number,
+  pages: readonly { page: number; words: readonly PdfWord[] | null; text?: string }[],
+  opts: Opts = {},
+): number {
+  const db = opts.db ?? getDb()
+  const at = (opts.now ?? new Date()).toISOString()
+  for (const p of pages) {
+    const words = p.words ? [...p.words] : null
+    const text = p.text ?? (words ? pageText(words) : '')
+    const state = words ? textLayerState(words) : text.trim() === '' ? 'image-only' : 'text'
+    const confidence = words ? textConfidence(text) : text.trim() === '' ? 0 : 1
+    db.insert(pdfPages)
+      .values({
+        documentId,
+        page: p.page,
+        text,
+        boxesJson: words ? JSON.stringify(words) : null,
+        hasText: state === 'image-only' ? 0 : 1,
+        confidence,
+        state,
+        updatedAt: at,
+      })
+      .onConflictDoUpdate({
+        target: [pdfPages.documentId, pdfPages.page],
+        set: {
+          text,
+          boxesJson: words ? JSON.stringify(words) : null,
+          hasText: state === 'image-only' ? 0 : 1,
+          confidence,
+          state,
+          updatedAt: at,
+        },
+      })
+      .run()
+  }
+  return pages.length
+}
+
+function toPageRecord(row: typeof pdfPages.$inferSelect): PageRecord {
+  let words: PdfWord[] | null = null
+  if (row.boxesJson) {
+    try {
+      words = JSON.parse(row.boxesJson) as PdfWord[]
+    } catch {
+      words = null
+    }
+  }
+  return {
+    page: row.page,
+    text: row.text,
+    words,
+    state: row.state as TextLayerState,
+    confidence: row.confidence,
+  }
+}
+
+export function getPage(documentId: number, page: number, opts: Opts = {}): PageRecord | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select()
+    .from(pdfPages)
+    .where(and(eq(pdfPages.documentId, documentId), eq(pdfPages.page, page)))
+    .get()
+  return row ? toPageRecord(row) : null
+}
+
+/** Every stored page in page order, which is what search runs over. */
+export function listPages(documentId: number, opts: Opts = {}): PageRecord[] {
+  const db = opts.db ?? getDb()
+  return db
+    .select()
+    .from(pdfPages)
+    .where(eq(pdfPages.documentId, documentId))
+    .orderBy(asc(pdfPages.page))
+    .all()
+    .map(toPageRecord)
 }

@@ -167,6 +167,9 @@ import { trustedPeersMigration } from './219-trusted-peers'
 import { inkPagesMigration } from './385-ink-pages'
 import { inkPresetsMigration } from './386-ink-presets'
 import { readerHighlightsMigration } from './387-reader-highlights'
+import { readingPositionsMigration } from './388-reading-positions'
+import { readingBookmarksMigration } from './389-reading-bookmarks'
+import { pdfPagesMigration } from './390-pdf-pages'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -362,6 +365,9 @@ export const MIGRATIONS: readonly Migration[] = [
   inkPagesMigration,
   inkPresetsMigration,
   readerHighlightsMigration,
+  readingPositionsMigration,
+  readingBookmarksMigration,
+  pdfPagesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -488,6 +488,12 @@ export function computeRecordNaturalKey(
       return `page:${str(row['page_key'])}:stroke:${str(row['stroke_key'])}`
     case 'reader_highlights':
       return `hl:${str(row['highlight_key'])}`
+    case 'reading_bookmarks':
+      return `bm:${str(row['bookmark_key'])}`
+    case 'reading_positions':
+      return `rp:${str(row['document_id'])}:${str(row['actor_id'])}`
+    case 'pdf_pages':
+      return `pp:${str(row['document_id'])}:${str(row['page'])}`
     case 'ink_presets':
       return `user:${str(row['user_id'])}:preset:${str(row['preset_key'])}`
     case 'concept_dependencies':

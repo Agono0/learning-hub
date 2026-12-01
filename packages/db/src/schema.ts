@@ -7433,3 +7433,62 @@ export const readerHighlights = table(
   ],
 )
 export type ReaderHighlightRow = typeof readerHighlights.$inferSelect
+
+/** Reading positions (migration 388, spec 18/02): where each reader stopped in a document, page plus fraction. */
+export const readingPositions = table(
+  'reading_positions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    documentId: integer('document_id').notNull(),
+    actorId: text('actor_id').notNull(),
+    page: integer('page').notNull(),
+    fraction: real('fraction').notNull().default(0),
+    pageCount: integer('page_count'),
+    mode: text('mode').notNull().default('scroll'),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('reading_positions_doc_actor_uq').on(t.documentId, t.actorId),
+    index('reading_positions_updated_idx').on(t.actorId, t.updatedAt),
+  ],
+)
+export type ReadingPositionRow = typeof readingPositions.$inferSelect
+
+/** Reading bookmarks (migration 389, spec 18/02): the reader's own marks, synced by `bookmarkKey`. */
+export const readingBookmarks = table(
+  'reading_bookmarks',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    bookmarkKey: text('bookmark_key').notNull(),
+    documentId: integer('document_id').notNull(),
+    page: integer('page').notNull(),
+    fraction: real('fraction').notNull().default(0),
+    label: text('label'),
+    authorId: text('author_id').notNull(),
+    createdAt: text('created_at').notNull(),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('reading_bookmarks_key_uq').on(t.bookmarkKey),
+    index('reading_bookmarks_doc_idx').on(t.documentId, t.page),
+  ],
+)
+export type ReadingBookmarkRow = typeof readingBookmarks.$inferSelect
+
+/** PDF page text (migration 390, spec 18/02): the extracted text layer with word boxes, one row per page. */
+export const pdfPages = table(
+  'pdf_pages',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    documentId: integer('document_id').notNull(),
+    page: integer('page').notNull(),
+    text: text('text').notNull().default(''),
+    boxesJson: text('boxes_json'),
+    hasText: integer('has_text').notNull().default(1),
+    confidence: real('confidence').notNull().default(1),
+    state: text('state').notNull().default('text'),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('pdf_pages_doc_page_uq').on(t.documentId, t.page)],
+)
+export type PdfPageRow = typeof pdfPages.$inferSelect
