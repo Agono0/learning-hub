@@ -652,10 +652,53 @@ export const certificates = table(
     issuedAt: text('issued_at').notNull(),
     /** What was achieved at issue time (title, hours, exam score…). */
     snapshot: text('snapshot', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    /** 'issued' or 'revoked'. Expiry is read from `expiresAt`, never stored as a state. */
+    state: text('state').$type<'issued' | 'revoked'>().notNull().default('issued'),
+    revokedAt: text('revoked_at'),
+    /** Internal only: never part of what a code check returns (LMS-132 rule 3). */
+    revokeReason: text('revoke_reason'),
+    revokeNote: text('revoke_note'),
+    revokedBy: text('revoked_by'),
+    reissuedAt: text('reissued_at'),
+    /** Fixed at issue from the course's validity period; null means it does not expire. */
+    expiresAt: text('expires_at'),
+    /** A name the holder chose to show; null means the check hides it. */
+    holderName: text('holder_name'),
   },
   (t) => [
     uniqueIndex('certificates_course_idx').on(t.courseId),
     uniqueIndex('certificates_code_idx').on(t.code),
+  ],
+)
+
+/** The optional validity period a course states for its certificate, in months (LMS-134). */
+export const courseCertificateValidity = table('course_certificate_validity', {
+  courseId: integer('course_id')
+    .primaryKey()
+    .references(() => courses.id, { onDelete: 'cascade' }),
+  months: integer('months').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+  updatedBy: text('updated_by').notNull(),
+})
+
+/** Earlier issues of a certificate: a re-issue keeps the code, a re-certification retires it. */
+export const certificateHistory = table(
+  'certificate_history',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    certificateId: integer('certificate_id')
+      .notNull()
+      .references(() => certificates.id, { onDelete: 'cascade' }),
+    code: text('code').notNull(),
+    issuedAt: text('issued_at').notNull(),
+    expiresAt: text('expires_at'),
+    snapshotJson: text('snapshot_json').notNull(),
+    reason: text('reason').$type<'reissued' | 'recertified'>().notNull(),
+    recordedAt: integer('recorded_at').notNull(),
+  },
+  (t) => [
+    index('certificate_history_cert_idx').on(t.certificateId, t.recordedAt),
+    index('certificate_history_code_idx').on(t.code),
   ],
 )
 
@@ -3169,8 +3212,12 @@ export const scenes = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
     deletedAt: text('deleted_at'),
+    /** Catalog position (AMB-1206 rule 3); ties break by id. */
+    sortOrder: integer('sort_order').notNull().default(0),
+    /** Last time the user opened this scene, for the picker's recent row. */
+    lastUsedAt: text('last_used_at'),
   },
-  (t) => [index('scenes_updated_idx').on(t.updatedAt)],
+  (t) => [index('scenes_updated_idx').on(t.updatedAt), index('scenes_sort_idx').on(t.sortOrder)],
 )
 // ─── Plans and usage (bundle 9 slice 9e, spec 15.2/15.3) ────────────────────
 // Device-local by design (sync.ts SKIP_TABLES): entitlement and meter state is
@@ -5430,6 +5477,16 @@ export const pageTemplateVersions = table(
   ],
 )
 export type PageTemplateVersionRow = typeof pageTemplateVersions.$inferSelect
+/** The last template applied to a page, for tracing a bad apply (spec 04 PGS-262, migration 285). */
+export const pageTemplateApplications = table('page_template_applications', {
+  pageId: text('page_id').primaryKey(),
+  workspaceId: text('workspace_id').notNull(),
+  templateId: text('template_id').notNull(),
+  templateVersion: integer('template_version').notNull(),
+  mode: text('mode').$type<'insert' | 'replace'>().notNull(),
+  appliedAt: integer('applied_at').notNull(),
+})
+export type PageTemplateApplicationRow = typeof pageTemplateApplications.$inferSelect
 // ─── Personal API tokens (spec 11.10, migration 097) ────────────────────────
 
 /**
@@ -7023,6 +7080,89 @@ export const designerLayouts = table(
   ],
 )
 
+/**
+ * Saved widget presets (spec 06.06 DSG-506, migration 295). Synced by `preset_id`: a preset is the
+ * learner's own saved configuration, so it should follow them between devices. Archived rows stay so
+ * a multi-device merge cannot resurrect a preset that was removed on purpose.
+ */
+export const widgetPresets = table(
+  'widget_presets',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    presetId: text('preset_id').notNull(),
+    name: text('name').notNull(),
+    widget: text('widget').notNull(),
+    config: text('config', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    /** Display order in the catalog's preset list. */
+    position: integer('position').notNull().default(0),
+    archivedAt: text('archived_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('widget_presets_preset_id_uq').on(t.presetId),
+    index('widget_presets_widget_idx').on(t.widget, t.position),
+  ],
+)
+export type WidgetPresetRow = typeof widgetPresets.$inferSelect
+
+/**
+ * Marketplace reports (spec 07.03 MKT-202, migration 296). Synced by `report_id`; one row per
+ * (item, reporter key), so one key counts once per item however many times it asks.
+ */
+export const libraryReports = table(
+  'library_reports',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    reportId: text('report_id').notNull(),
+    itemId: text('item_id').notNull(),
+    reporterKey: text('reporter_key').notNull(),
+    reason: text('reason').notNull(),
+    note: text('note'),
+    /** 1 when the reporter had installed or opened the item before reporting. */
+    engaged: integer('engaged').notNull().default(0),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('library_reports_report_id_uq').on(t.reportId),
+    uniqueIndex('library_reports_one_per_key_uq').on(t.itemId, t.reporterKey),
+    index('library_reports_item_idx').on(t.itemId, t.createdAt),
+  ],
+)
+export type LibraryReportRow = typeof libraryReports.$inferSelect
+
+/**
+ * Marketplace moderation actions (spec 07.03 MKT-202 and MKT-205, migration 297): every review
+ * decision and the appeal that followed it, kept for a year for audit.
+ */
+export const libraryActions = table(
+  'library_actions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    actionId: text('action_id').notNull(),
+    itemId: text('item_id').notNull(),
+    action: text('action').notNull(),
+    reason: text('reason'),
+    note: text('note'),
+    reviewer: text('reviewer').notNull(),
+    appealOf: text('appeal_of'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('library_actions_action_id_uq').on(t.actionId),
+    index('library_actions_item_idx').on(t.itemId, t.createdAt),
+  ],
+)
+export type LibraryActionRow = typeof libraryActions.$inferSelect
+
 // ─── Owner identity and pairing (migration 187, lane L5) ─────────────────────
 
 /**
@@ -7697,6 +7837,160 @@ export const vaultShredLog = table(
   (t) => [index('vault_shred_log_at_idx').on(t.at)],
 )
 export type VaultShredLogRow = typeof vaultShredLog.$inferSelect
+// ─── Site block list and scene catalog (lane A6, spec 08 and 37) ────────────
+// The block list is what the user maintains by hand outside a lock; the lock's
+// allowlist stays the frozen authority while a session runs (LOK-101
+// extension). Entries are stored normalized, so matching is a pure core
+// function and never depends on what was typed.
+
+/** One domain the user does not want to open (LOK-101 extension). */
+export const focusBlocklist = table(
+  'focus_blocklist',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** Normalized hostname, never a URL (parseBlockEntry). */
+    pattern: text('pattern').notNull(),
+    /** `suffix` covers subdomains, `host` is the exact hostname. */
+    scope: text('scope').$type<'host' | 'suffix'>().notNull().default('suffix'),
+    /** Optional note the blocked page shows back to the user. */
+    note: text('note'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('focus_blocklist_pattern_uq').on(t.pattern, t.scope)],
+)
+export type FocusBlocklistRow = typeof focusBlocklist.$inferSelect
+
+/**
+ * How often each blocked host was actually attempted. One row per host, so a
+ * list of five hundred entries still reads in one query and the editor can put
+ * the sites that cost the most time at the top.
+ */
+export const focusBlocklistHits = table(
+  'focus_blocklist_hits',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The host that was attempted (normalized). */
+    host: text('host').notNull(),
+    /** The entry that blocked it, when one matched. */
+    pattern: text('pattern'),
+    /** Attempts counted so far. */
+    hits: integer('hits').notNull().default(0),
+    firstHitAt: text('first_hit_at').notNull(),
+    lastHitAt: text('last_hit_at').notNull(),
+  },
+  (t) => [uniqueIndex('focus_blocklist_hits_host_uq').on(t.host)],
+)
+export type FocusBlocklistHitRow = typeof focusBlocklistHits.$inferSelect
+
+/**
+ * Append-only log of navigation decisions taken outside the extension worker
+ * (web and native surfaces). The extension keeps its own friction rows; this
+ * table is what makes a server-side decision auditable after the fact (LOK-703
+ * adjacent), and it is never updated or deleted.
+ */
+export const focusNavigationDecisions = table(
+  'focus_navigation_decisions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    host: text('host').notNull(),
+    outcome: text('outcome').$type<'allow' | 'block'>().notNull(),
+    reason: text('reason').notNull(),
+    /** The block list entry responsible, when the block list decided. */
+    pattern: text('pattern'),
+    /** Which surface asked: web, extension or native. */
+    source: text('source').notNull().default('web'),
+    decidedAt: text('decided_at').notNull(),
+  },
+  (t) => [index('focus_navigation_decisions_time_idx').on(t.decidedAt)],
+)
+export type FocusNavigationDecisionRow = typeof focusNavigationDecisions.$inferSelect
+
+/**
+ * The scene a part of the day opens (AMB-1203). One row per slot, so moving a
+ * boundary or clearing a slot is a single upsert rather than a document edit.
+ */
+export const sceneSlots = table(
+  'scene_slots',
+  {
+    slot: text('slot').primaryKey(),
+    sceneId: text('scene_id'),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('scene_slots_scene_idx').on(t.sceneId)],
+)
+export type SceneSlotRow = typeof sceneSlots.$inferSelect
+
+/**
+ * Saved mixer presets (AMB-103). Channels only — never the background or the
+ * timer — so one preset applies across scenes. `sceneId` records the scene the
+ * preset was captured from, for the "used in" line; it is not a foreign key,
+ * because deleting a scene must not delete the preset.
+ */
+export const mixerPresets = table(
+  'mixer_presets',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    channels: text('channels', { mode: 'json' })
+      .$type<{ sound: string; volume: number; on: boolean; pan?: number; seed?: number }[]>()
+      .notNull(),
+    sceneId: text('scene_id'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('mixer_presets_created_idx').on(t.createdAt)],
+)
+export type MixerPresetRow = typeof mixerPresets.$inferSelect
+
+/** Installed designer template packs (spec 06.05 DSG-400, migration 298). */
+export const templatePacks = table(
+  'template_packs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    packId: text('pack_id').notNull(),
+    version: integer('version').notNull(),
+    installedAt: text('installed_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('template_packs_pack_id_uq').on(t.packId)],
+)
+
+export type TemplatePackRow = typeof templatePacks.$inferSelect
+
+/** Items a pack created, with the local id each became (spec 06.05 DSG-400, migration 298). */
+export const templatePackItems = table(
+  'template_pack_items',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    packId: text('pack_id').notNull(),
+    itemId: text('item_id').notNull(),
+    localId: text('local_id').notNull(),
+    kind: text('kind').notNull(),
+    direction: text('direction').notNull().default('ltr'),
+    installedVersion: integer('installed_version').notNull(),
+    /** 1 once the user edits the item, which makes an update skip it. */
+    editedSinceInstall: integer('edited_since_install').notNull().default(0),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('template_pack_items_pack_item_uq').on(t.packId, t.itemId),
+    index('template_pack_items_local_idx').on(t.localId),
+  ],
+)
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Lane B4 — spec 39 file 08 (APT-801): analogy and apprenticeship progress.
@@ -8204,3 +8498,47 @@ export const siteEditors = table(
   (t) => [primaryKey({ columns: [t.siteId, t.principalId] })],
 )
 export type SiteEditorRow = typeof siteEditors.$inferSelect
+/**
+ * Page presence (migration 391, spec 09 COL-002). One row per open tab. Epoch milliseconds. Short
+ * lived and device-local: on the sync skip list.
+ */
+export const presenceSessions = table(
+  'presence_sessions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    pageId: text('page_id').notNull(),
+    userId: text('user_id').notNull(),
+    deviceId: text('device_id').notNull(),
+    tabId: text('tab_id').notNull(),
+    state: text('state').notNull(),
+    cursorJson: text('cursor_json'),
+    lastSeenAt: integer('last_seen_at').notNull(),
+    joinedAt: integer('joined_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('presence_sessions_tab_uq').on(t.pageId, t.userId, t.deviceId, t.tabId),
+    index('presence_sessions_page_seen_idx').on(t.pageId, t.lastSeenAt),
+  ],
+)
+export type PresenceSessionRow = typeof presenceSessions.$inferSelect
+
+/**
+ * Collaboration op log (migration 392, spec 09 COL-001). Append-only; `id` is the page's sequence
+ * number. On the sync skip list: ops travel through the collab transport.
+ */
+export const collabOps = table(
+  'collab_ops',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    pageId: text('page_id').notNull(),
+    opKey: text('op_key').notNull(),
+    replica: text('replica').notNull(),
+    opJson: text('op_json').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('collab_ops_key_uq').on(t.pageId, t.opKey),
+    index('collab_ops_page_idx').on(t.pageId, t.id),
+  ],
+)
+export type CollabOpRow = typeof collabOps.$inferSelect

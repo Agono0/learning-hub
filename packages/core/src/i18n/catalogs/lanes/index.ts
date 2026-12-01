@@ -11,8 +11,10 @@ import * as l3 from './l3-designer-settings'
 import * as l3m from './l3-design-marketplace'
 import * as l3l from './l3-page-designer-layout'
 import * as l4 from './l4-sync-collab'
+import * as l4c from './l4c-collab'
 import * as l5 from './l5-security-vault'
 import * as l5o from './l5-owner-auth'
+import * as a8 from './a8-vault-keys'
 import * as l6 from './l6-learning-capture'
 import * as l7 from './l7-forms-export'
 import * as l8 from './l8-platform-a11y'
@@ -26,7 +28,7 @@ import * as a3 from './a3-pages-workspace'
 import * as l8d from './l8d-platform'
 import * as a15 from './a15-settings-a11y'
 import * as a15t from './a15-route-titles'
-import * as a8 from './a8-vault-keys'
+import * as a6 from './a6-ambient-blocklist'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -36,8 +38,10 @@ export const LANE_FILES = {
   'l3-design-marketplace': l3m,
   'l3-page-designer-layout': l3l,
   'l4-sync-collab': l4,
+  'l4c-collab': l4c,
   'l5-security-vault': l5,
   'l5-owner-auth': l5o,
+  'a8-vault-keys': a8,
   'l6-learning-capture': l6,
   'l7-forms-export': l7,
   'l8-platform-a11y': l8,
@@ -51,7 +55,7 @@ export const LANE_FILES = {
   'l8d-platform': l8d,
   'a15-settings-a11y': a15,
   'a15-route-titles': a15t,
-  'a8-vault-keys': a8,
+  'a6-ambient-blocklist': a6,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

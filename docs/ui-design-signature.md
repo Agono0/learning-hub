@@ -27,6 +27,11 @@ Three sanctioned signature moments where the app is allowed to be _felt_: the **
 reveal**, the **grade commit**, and the **session-complete** celebration. Everywhere else,
 earned familiarity beats novelty: the tool disappears into the task.
 
+**Amendment (2026-12-01, owner):** where this file and the owner's motion brief disagree, the
+brief wins. Calm scroll-driven storytelling is now allowed on **story surfaces** — the hero
+and key narrative sections — under the guards in §5.8. Operate-mode still governs every
+product surface: the queue, the review loop, the forms and the tables do not move.
+
 ## 2. Design laws
 
 Non-negotiable; each traces to AGENTS.md §5 or the UI/UX audit:
@@ -176,7 +181,8 @@ hand-rolled `fixed inset-0 z-50` overlays.
 ## 5. Motion law
 
 1. **Motion = feedback & continuity, never decoration.** No mount-on-load choreography on
-   product pages; no scroll reveals on product surfaces.
+   product pages; no scroll reveals on product surfaces. Story surfaces (§5.8) are the one
+   exception, and they are the only surfaces allowed to be driven by scroll.
 2. **One motion language:** all durations/easings from §3.5 tokens; `transform`/`opacity`
    only; `transition: all` never; interruptions retarget; paired elements share easing and
    duration.
@@ -191,11 +197,44 @@ hand-rolled `fixed inset-0 z-50` overlays.
    crossfade with a 2px blur guard.
 6. **Ambient motion is rationed:** `.breathe` (friction gate/focus) and `glow-pulse` (live
    status) only; `shimmer-text` exists solely in the session-complete moment.
-7. **GSAP policy (Next.js):** CSS transitions first; GSAP only for coordinated multi-beat
-   sequences, number count-ups, canvas/WebGL/3D surfaces, or future Persuade-surface scroll
-   art (never scroll-jacking). Client components only; `gsap.context()` + revert on
-   unmount; `gsap.matchMedia()` drives reduced motion (don't rely on the CSS kill-switch
-   for JS motion); no layout-property tweens; it is a new dependency — justify in the PR.
+7. **GSAP policy (Next.js):** CSS transitions first; GSAP for coordinated multi-beat
+   sequences, number count-ups, canvas/WebGL/3D surfaces, and scroll-scrubbed story surfaces
+   (§5.8). Client components only; `useGSAP()` or `gsap.context()` + revert on unmount;
+   `gsap.matchMedia()` drives reduced motion (don't rely on the CSS kill-switch for JS
+   motion); no layout-property tweens; a new plugin is justified in the PR.
+
+### 5.8 Story surfaces (scroll-driven storytelling)
+
+A **story surface** is a hero or a narrative section whose job is to explain what the product
+is. It is the only place scroll may drive motion. Everything else — the dashboard, the review
+queue, notes, forms, tables, in-progress assessments — stays in operate mode (§5.1).
+
+Rules for every story surface (all are review-gate items):
+
+- **Scrubbing, not hijacking.** Scroll distance stays comfortable, `scrub: 1.2` at most, and
+  the user's scroll position is never trapped, pinned past a viewport without an escape, or
+  taken over by a wheel listener that eats normal scrolling. Native scroll position stays the
+  source of truth, so keyboard, trackpad and screen-reader scrolling all still work.
+- **`Lenis` is allowed, off by default.** Smooth scrolling is a story-surface wrapper, never a
+  global app setting, and it is destroyed on unmount. It is disabled outright under
+  `prefers-reduced-motion: reduce`, e-ink, and the low device tier — those users get native
+  scroll.
+- **Reduced motion is an off-switch, not a fade.** With reduced motion active: no scrub, no
+  Lenis, no parallax; the section renders its final composed state. `gsap.matchMedia()` and
+  `MotionConfig reducedMotion="user"` both enforce it, and the CSS kill switch stays as the
+  last line.
+- **GPU-only properties.** `transform`, `opacity`, `clip-path` only. Never animate `width`,
+  `height`, `top`, `left`, `margin`, `padding`, `border-width`, `box-shadow`, or a
+  full-screen `filter: blur()` on scroll. CLS stays 0: every pinned or revealed block reserves
+  its final box.
+- **Kinetic type is Latin-only.** SplitText (or any per-word/per-line split) must never run on
+  Arabic text: word- or line-level masks only there, because splitting breaks Arabic shaping
+  and RTL ordering. Body copy is never split at all.
+- **Device tiering and cleanup.** Story effects are the first thing dropped on the low tier and
+  the last thing loaded: lazy/dynamic import, `IntersectionObserver` and
+  `document.visibilityState` pause off-screen loops, and every trigger is killed on unmount.
+- **The static zones stay static.** Dense text, long reading blocks, forms, tables and
+  repetitive controls are never animated by a story surface, even inside one.
 
 ### The twelve signature opportunities
 
@@ -227,7 +266,7 @@ Every UI PR passes all twelve; tests are never weakened to pass (rule 13).
 6. Zero ghost classes (§3.4 vocabulary).
 7. Zero raw hex / raw non-palette color utilities.
 8. Motion lawful: reduced-motion + e-ink safe; transform/opacity; tokens; no
-   `transition: all`; no scroll-jacking; GSAP per §5.7.
+   `transition: all`; no scroll-jacking outside a story surface (§5.8); GSAP per §5.7.
 9. Kit-first; no new raw `.btn`/`<select>`/`<input>` strings; twice-repeated patterns
    kitted.
 10. 360px: no horizontal page scroll; header actions wrap; nothing clipped.

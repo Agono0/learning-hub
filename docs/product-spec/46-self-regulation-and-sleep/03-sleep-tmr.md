@@ -145,9 +145,9 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Dependencies:** MTC-303 to MTC-305.
 - **Acceptance:**
   - [ ] The night player gain is derived from the profile level when a profile exists.
-  - [ ] One card has one harmonic type across both surfaces.
+  - [x] One card has one harmonic type across both surfaces (one `HARMONIC_TYPES` list in circadian, used by both).
   - [ ] Ending night mode writes a session row with the played count.
 - **Test plan:** unit test on the enum mapping; component test that ending night mode records a session.
 - **Sources:** `packages/core/src/circadian/index.ts`, `packages/core/src/tmr/sleep-architecture.ts`, `apps/web/app/sleep-tmr/page.tsx`; read. Not verified: that no session row is written by the night player, and that it never reads `maxAcousticDba`; the two vocabularies and the fixed 0.04 gain were checked.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] harmonic vocabulary closed in this pass, the other two open. `packages/core/src/circadian/index.ts` now owns one `HARMONIC_TYPES` list (six types, with just-intonation ratios for `octave_bloom` and `subharmonic`) and one `deriveHarmonicType(cardId)`; `packages/core/src/tmr/sleep-architecture.ts` re-exports that function and takes its zod enum and `ScheduledCue.harmonicType` from the same list, so a card has one type on the plan screen and in the night player (test: `gives one card one harmonic type on both surfaces`). Still open: the night player's gain is a fixed 0.04 and does not read the profile's `maxAcousticDba`, and ending night mode still writes no `circadian_audio_sessions` row.
 - **Arabic and RTL:** Both harmonic vocabularies are English id strings; no rendered text is involved.
