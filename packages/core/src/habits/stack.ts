@@ -1,116 +1,108 @@
 /**
- * Habit stacking and cues (spec 08 file 04, AMB-303). A habit can sit
- * after one other habit or one fixed anchor. Anchors are a fixed list the
- * user opts into; nothing is inferred from location, language or name.
+ * Habit stacking and cues (AMB-303).
+ *
+ * A habit may be stacked after another habit or after an anchor the user opted
+ * into. A cycle is rejected and names the two habits involved. A stacked habit
+ * shows after its parent is complete and sits in a "later" group until then.
+ * Anchors are a fixed list the user turns on: nothing is ever inferred from
+ * location, language or religion. Stacking changes ordering only; it never
+ * changes which days a habit counts on.
  */
 
-export const HABIT_ANCHORS = ['waking', 'first-study-session', 'prayer-time'] as const
+/** The anchors a user may opt into. Nothing outside this list exists. */
+export const HABIT_ANCHORS = ['waking', 'first-study-session', 'after-lunch', 'evening'] as const
+
 export type HabitAnchor = (typeof HABIT_ANCHORS)[number]
 
-/** Stack target: another habit id, or an anchor key (AMB-303 rule 3). */
+export type StackAfter =
+  { kind: 'habit'; habitId: string } | { kind: 'anchor'; anchor: HabitAnchor }
+
 export interface StackNode {
-  id: string
+  habitId: string
   name: string
-  /** A habit id, an anchor key, or undefined for no stack. */
-  stackAfter?: string | null
+  stackAfter: StackAfter | null
 }
 
-export function isHabitAnchor(key: string): key is HabitAnchor {
-  return (HABIT_ANCHORS as readonly string[]).includes(key)
-}
+export const STACK_CYCLE_KEY = 'ambient.habit.stack-cycle'
+export const STACK_REMOVED_PARENT_KEY = 'ambient.habit.stack-parent-removed'
 
-/**
- * Finds a cycle in the stack graph. Returns the habits on it in order
- * (so the message can name them) or null (AMB-303 rule 1).
- */
-export function findStackCycle(nodes: StackNode[]): StackNode[] | null {
-  const byId = new Map(nodes.map((n) => [n.id, n]))
-  for (const start of nodes) {
-    const seen: StackNode[] = []
-    let cur: StackNode | undefined = start
-    while (cur && !seen.includes(cur)) {
-      seen.push(cur)
-      cur = cur.stackAfter ? byId.get(cur.stackAfter) : undefined
-    }
-    if (cur) return seen.slice(seen.indexOf(cur))
-  }
-  return null
-}
+export type StackResult =
+  | { ok: true }
+  | { ok: false; reason: 'cycle'; habitNames: [string, string] }
+  | { ok: false; reason: 'unknown-parent' }
 
-/** Message naming the habits on a cycle, or null. */
-export function stackCycleMessage(nodes: StackNode[]): string | null {
-  const cycle = findStackCycle(nodes)
-  if (!cycle) return null
-  const names = cycle.map((n) => n.name)
-  return `These habits would stack on each other: ${names.join(' and ')}.`
-}
-
-/**
- * Validates setting `habitId` to stack after `target`. Returns an error
- * or null. An unknown anchor key or habit id is rejected.
- */
-export function validateStackAfter(
-  nodes: StackNode[],
+/** True when adding this stack would close a loop (rule 1). */
+export function wouldCycle(
+  nodes: readonly StackNode[],
   habitId: string,
-  target: string | null,
-  enabledAnchors: readonly HabitAnchor[] = [],
-): string | null {
-  if (target === null) return null
-  if (target === habitId) return 'A habit cannot stack after itself.'
-  if (isHabitAnchor(target)) {
-    // prayer-time only when the user added it (rule 3).
-    if (target === 'prayer-time' && !enabledAnchors.includes('prayer-time')) {
-      return 'That anchor is not turned on.'
+  stackAfter: StackAfter,
+): { cycle: boolean; names: [string, string] | null } {
+  if (stackAfter.kind !== 'habit') return { cycle: false, names: null }
+  const byId = new Map(nodes.map((node) => [node.habitId, node]))
+  let current: string | null = stackAfter.habitId
+  const seen = new Set<string>()
+  while (current !== null) {
+    if (current === habitId) {
+      const self = byId.get(habitId)?.name ?? habitId
+      const parent = byId.get(stackAfter.habitId)?.name ?? stackAfter.habitId
+      return { cycle: true, names: [self, parent] }
     }
-    return null
+    if (seen.has(current)) break
+    seen.add(current)
+    const node = byId.get(current)
+    current = node && node.stackAfter?.kind === 'habit' ? node.stackAfter.habitId : null
   }
-  if (!nodes.some((n) => n.id === target)) return 'The habit to stack after was not found.'
-  const next = nodes.map((n) => (n.id === habitId ? { ...n, stackAfter: target } : n))
-  return stackCycleMessage(next)
+  return { cycle: false, names: null }
 }
 
-/**
- * Today's list split (AMB-303 rule 2): a stacked habit waits in "later"
- * until its parent habit is complete. Anchors do not gate the list.
- * Order inside each group is the input order.
- */
-export function splitToday<T extends StackNode>(
-  habits: T[],
-  completedIds: ReadonlySet<string>,
-): { now: T[]; later: T[] } {
-  const ids = new Set(habits.map((h) => h.id))
-  const now: T[] = []
-  const later: T[] = []
-  for (const h of habits) {
-    const gated = h.stackAfter && ids.has(h.stackAfter) && !completedIds.has(h.stackAfter)
-    ;(gated ? later : now).push(h)
+/** Validates a stack change before it is saved. */
+export function validateStack(
+  nodes: readonly StackNode[],
+  habitId: string,
+  stackAfter: StackAfter,
+): StackResult {
+  if (stackAfter.kind === 'habit' && !nodes.some((node) => node.habitId === stackAfter.habitId)) {
+    return { ok: false, reason: 'unknown-parent' }
   }
-  return { now, later }
+  const cycle = wouldCycle(nodes, habitId, stackAfter)
+  if (cycle.cycle && cycle.names) return { ok: false, reason: 'cycle', habitNames: cycle.names }
+  return { ok: true }
 }
 
-/**
- * Removing a habit un-stacks its children (AMB-303 rule 6). Returns the
- * updated list and the ids that were re-parented, for a one-time notice.
- */
-export function reparentOnDelete<T extends StackNode>(
-  habits: T[],
-  deletedId: string,
-): { habits: T[]; reparented: string[] } {
-  const reparented: string[] = []
-  const out = habits
-    .filter((h) => h.id !== deletedId)
-    .map((h) => {
-      if (h.stackAfter === deletedId) {
-        reparented.push(h.id)
-        return { ...h, stackAfter: null }
-      }
-      return h
-    })
-  return { habits: out, reparented }
+/** Today's list split into what is ready and what waits for a parent (rule 2). */
+export function stackGroups(
+  nodes: readonly StackNode[],
+  completedIds: readonly string[],
+): { ready: string[]; later: string[] } {
+  const done = new Set(completedIds)
+  const ready: string[] = []
+  const later: string[] = []
+  for (const node of nodes) {
+    const waiting = node.stackAfter?.kind === 'habit' && !done.has(node.stackAfter.habitId)
+    if (waiting) later.push(node.habitId)
+    else ready.push(node.habitId)
+  }
+  return { ready, later }
 }
 
-/** The cue line: the cue when there is one, otherwise the schedule text (AMB-303 rule 4). */
-export function cueLine(cue: string | null | undefined, scheduleText: string): string {
-  const c = (cue ?? '').trim()
-  return c === '' ? scheduleText : c.slice(0, 120)
+/** A habit without a cue shows its schedule instead (rule 4). */
+export function cueLine(cue: string | null, scheduleText: string): string {
+  const trimmed = cue?.trim()
+  return trimmed ? trimmed : scheduleText
+}
+
+/** Removing a parent re-parents its children to no stack, with one notice (rule 6). */
+export function removeParent(
+  nodes: readonly StackNode[],
+  parentId: string,
+): { nodes: StackNode[]; noticeKey: string | null } {
+  const affected = nodes.filter(
+    (node) => node.stackAfter?.kind === 'habit' && node.stackAfter.habitId === parentId,
+  )
+  const next = nodes.map((node) =>
+    node.stackAfter?.kind === 'habit' && node.stackAfter.habitId === parentId
+      ? { ...node, stackAfter: null }
+      : node,
+  )
+  return { nodes: next, noticeKey: affected.length > 0 ? STACK_REMOVED_PARENT_KEY : null }
 }
