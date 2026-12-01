@@ -153,6 +153,12 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                 </p>
               )}
               <p className="text-xs text-tertiary">{t('l7.sites.tree.hint')}</p>
+              {open.broken.length > 0 && (
+                <Callout tone="warning">
+                  {t('l7.sites.broken.body')}{' '}
+                  {open.broken.map((page) => page.title || page.pageId).join(', ')}
+                </Callout>
+              )}
               <ul className="space-y-1">
                 {open.tree.map((row) => {
                   const isRoot = row.pageId === open.rootPageId

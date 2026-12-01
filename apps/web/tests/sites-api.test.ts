@@ -106,6 +106,8 @@ describe('owner routes', () => {
     expect(body.site.tree[0].included).toBe(true)
     expect(body.site.tree[1].included).toBe(false)
     expect(body.site.tree[1].depth).toBe(1)
+    // Nothing is broken here, so the sheet has nothing to warn about (SIT-001 rule 8).
+    expect((body.site as unknown as { broken: unknown[] }).broken).toEqual([])
   })
 
   it('publishes the include list and mints an address', async () => {

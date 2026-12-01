@@ -56,6 +56,7 @@ export interface SiteDetail extends SiteSummary {
   /** One entry per published page, in site order. */
   pages: { pageId: string; title: string; slug: string; depth: number; includeChildren: boolean }[]
   tree: SiteTreeRow[]
+  broken: { pageId: string; title: string }[]
   /** Pages added to the tree after the last publish that are not ticked yet (SIT-001 rule 6). */
   newPages: number
   editors: string[]
@@ -253,6 +254,17 @@ export function getSiteDetail(id: string, db: LearningHubDB = getDb()): SiteDeta
     depth: depthOf(r.pageId),
     includeChildren: r.includeChildren,
   }))
+  // A page whose body cannot be read publishes a placeholder, so the sheet names it (SIT-001
+  // rule 8) instead of letting the owner find out from a reader.
+  const broken = pages
+    .filter((page) => {
+      try {
+        return getStoredPage(page.pageId, site.workspaceId, db).bodyError !== null
+      } catch {
+        return true
+      }
+    })
+    .map((page) => ({ pageId: page.pageId, title: page.title }))
   // The sheet shows the whole tree, so a page that is not ticked is still offered for a tick.
   const ticks = rows.map((r) => ({ pageId: r.pageId, includeChildren: r.includeChildren }))
   let tree: ReturnType<typeof siteTree> = []
@@ -284,6 +296,7 @@ export function getSiteDetail(id: string, db: LearningHubDB = getDb()): SiteDeta
     updatedAt: site.updatedAt,
     pages,
     tree,
+    broken,
     newPages,
     editors: listEditors(id, db),
   }

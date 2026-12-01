@@ -39,6 +39,8 @@ export interface SiteView {
   updatedAt: number
   pages: SitePageView[]
   tree: SiteTreeRowView[]
+  /** Pages that will publish a placeholder instead of their content (SIT-001 rule 8). */
+  broken: { pageId: string; title: string }[]
   newPages: number
   editors: string[]
 }

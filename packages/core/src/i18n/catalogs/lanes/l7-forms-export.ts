@@ -37,6 +37,8 @@ export const en: Record<string, string> = {
   'l7.sites.tree.covered': 'Published because a page above it publishes its sub-pages',
   'l7.sites.tree.subpages': 'Also publish its sub-pages',
   'l7.sites.tree.subpages.on': 'Publishing its sub-pages',
+  'l7.sites.broken.body':
+    'These pages cannot be read and will publish a placeholder instead of their content:',
   'l7.sites.index.label': 'Let search engines index this site',
   'l7.sites.index.on.warn': 'Search engines can find and list this site.',
   'l7.sites.index.off.note': 'Turning this off later does not remove results that already exist.',
@@ -396,6 +398,7 @@ export const ar: Record<string, string> = {
   'l7.sites.tree.covered': 'منشورة لأن صفحة أعلى منها تنشر صفحاتها الفرعية',
   'l7.sites.tree.subpages': 'انشر صفحاتها الفرعية أيضًا',
   'l7.sites.tree.subpages.on': 'صفحاتها الفرعية منشورة',
+  'l7.sites.broken.body': 'هذه الصفحات لا يمكن قراءتها وستُنشر ببديل مكان محتواها:',
   'l7.sites.index.label': 'اسمح لمحركات البحث بفهرسة هذا الموقع',
   'l7.sites.index.on.warn': 'يمكن لمحركات البحث إيجاد هذا الموقع وإدراجه.',
   'l7.sites.index.off.note': 'إيقاف هذا لاحقًا لا يزيل نتائج موجودة بالفعل.',
