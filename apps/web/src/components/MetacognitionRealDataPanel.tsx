@@ -12,6 +12,7 @@
  * The view is separate from the fetch so it can be rendered and tested in every state without a query
  * client.
  */
+import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { MetacognitiveCalibrationProfile } from '@learning-hub/core'
