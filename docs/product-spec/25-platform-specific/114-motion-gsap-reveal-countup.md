@@ -37,6 +37,7 @@ Grounded in `apps/web/src/lib/{gsap.ts,motion.tsx,useReducedMotion.ts,useGsapRev
 - **Baseline:** [x] Implemented: `apps/web/src/lib/motion.tsx` shipped.
 - **Dependencies:** PLAT-986, PLAT-988.
 - **Notes:** The sync-gate rationale is documented in the header; replacing `motionOK` with the async hook is a known regression, not a simplification.
+- **Docs correction (recorded, not resolved in code):** rule 2 above is stale about the curve. It says the springs mirror `--ease-clay: cubic-bezier(0.34, 1.56, 0.64, 1)`. `apps/web/app/globals.css:488-492` now defines `--ease-clay` as `cubic-bezier(0.16, 1, 0.3, 1)`, which is the same curve `apps/web/src/motion/tokens.ts` exports as `ease.settle`; `apps/web/src/motion/tokens.ts:8-11` records that the old `clayEase` "still mirrored a springy curve the CSS token had moved away from", and `apps/web/tests/motion-tokens.test.ts` parses the CSS and fails on drift. So CSS and the token file agree and only this entry still carries the old overshoot value. `--ease-clay` remains live for CSS at `apps/web/app/globals.css:661` and `:677`. Which curve the JS springs should use is the motion lane's call (#939): nothing in `packages/core/src/platform-motion-law` names a curve, and this entry keeps both sides rather than settling it in code.
 
 ### PLAT-988 Reduced-motion hook contract
 
