@@ -5,6 +5,10 @@ import {
   formatFrictionMarkdown,
   generateMetacognitiveActionCard,
 } from '../src/journal/metacognition'
+import {
+  METACOGNITION_MIN_TRIALS,
+  evaluateMetacognitiveCalibrationProfile,
+} from '../src/metacognition/hypercorrection-engine'
 
 describe('Metacognitive Reflection & Calibration Suite', () => {
   it('correctly diagnoses overconfidence and calibration bias', () => {
@@ -67,5 +71,39 @@ describe('Metacognitive Reflection & Calibration Suite', () => {
     expect(card.prompt).toContain('Linear Algebra Exam Prep')
     expect(card.prompt).toContain('Struggling with multi-step math derivations')
     expect(card.solution).toContain('Write the goal theorem')
+  })
+})
+
+describe('MTC-203 evidence threshold', () => {
+  const trial = (confidence: number, isCorrect: boolean) => ({
+    cardId: 1,
+    retrospectiveConfidence: confidence,
+    isCorrect,
+    isHypercorrectionCandidate: false,
+  })
+
+  it('reports no evidence below the minimum instead of a tier', () => {
+    const profile = evaluateMetacognitiveCalibrationProfile([trial(0.9, true)])
+    expect(profile.sampleSize).toBe(1)
+    expect(profile.status).toBe('no_evidence')
+    expect(profile.metacognitiveCalibrationIndex).toBe(0)
+  })
+
+  it('keeps the sample size it was given, so a client can see how short it was', () => {
+    const profile = evaluateMetacognitiveCalibrationProfile([
+      trial(0.9, true),
+      trial(0.8, true),
+      trial(0.7, false),
+    ])
+    expect(profile.sampleSize).toBe(3)
+    expect(profile.status).toBe('no_evidence')
+  })
+
+  it('grades a profile at the minimum trial count', () => {
+    const trials = [trial(0.9, true), trial(0.8, true), trial(0.7, true), trial(0.6, false)]
+    const profile = evaluateMetacognitiveCalibrationProfile(trials)
+    expect(profile.sampleSize).toBe(METACOGNITION_MIN_TRIALS)
+    expect(profile.status).not.toBe('no_evidence')
+    expect(profile.metacognitiveCalibrationIndex).toBeGreaterThan(0)
   })
 })
