@@ -4604,6 +4604,9 @@ export const automationRules = table(
     actions: text('actions', { mode: 'json' }).$type<Record<string, unknown>[]>().notNull(),
     /** Last schedule slot handled, so an outage yields one catch-up fire (AUE-002 rule 5). */
     lastSlotAt: integer('last_slot_at'),
+    /** Which template made this rule, for explanation only (AUA-003 rule 8). Null when authored. */
+    templateId: text('template_id'),
+    templateVersion: integer('template_version'),
     /** When a person last re-armed the rule; older failed runs no longer count (AFN-002 rule 3). */
     streakResetAt: integer('streak_reset_at'),
     createdAt: integer('created_at').notNull(),
@@ -4644,6 +4647,8 @@ export const automationRuns = table(
     runKey: text('run_key').notNull(),
     sourceId: text('source_id').notNull(),
     status: text('status').notNull(),
+    /** 'live' for a triggered run, 'backfill' for a one-time history run (ARH-001 rule 3). */
+    kind: text('kind').notNull().default('live'),
     depth: integer('depth').notNull().default(0),
     attempt: integer('attempt').notNull().default(1),
     nextAttemptAt: integer('next_attempt_at'),
@@ -5527,6 +5532,54 @@ export const savedSearches = table(
   ],
 )
 export type SavedSearchRow = typeof savedSearches.$inferSelect
+/**
+ * Saved graph filters (spec 05.22 KNW-360 data). Scope is personal or workspace; the filter model
+ * itself lives in `@learning-hub/core/knowledge-graph/filter`. Added by lane 7, migration 193.
+ */
+export const graphFilters = table('graph_filters', {
+  id: text('id').primaryKey(),
+  ownerId: text('owner_id').notNull(),
+  name: text('name').notNull(),
+  filterJson: text('filter_json', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+  scope: text('scope').$type<'personal' | 'workspace'>().notNull().default('personal'),
+  createdAt: integer('created_at').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type GraphFilterRow = typeof graphFilters.$inferSelect
+
+/**
+ * Saved graph views (spec 05.22 KNW-363/364 data): filter, groups, depth, direction, display
+ * options and the layout seed - never node positions. One preset can be the default for the graph
+ * view and one for the local graph, per owner and workspace. Added by lane 7, migration 193.
+ */
+export const graphPresets = table(
+  'graph_presets',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => pageWorkspaces.id),
+    ownerId: text('owner_id').notNull(),
+    name: text('name').notNull(),
+    filterJson: text('filter_json', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    groupsJson: text('groups_json', { mode: 'json' }).$type<unknown[]>().notNull(),
+    depth: integer('depth').notNull().default(2),
+    direction: text('direction').$type<'in' | 'out' | 'both'>().notNull().default('both'),
+    displayJson: text('display_json', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    layoutSeed: text('layout_seed'),
+    scope: text('scope').$type<'personal' | 'workspace'>().notNull().default('personal'),
+    isDefaultGraph: integer('is_default_graph', { mode: 'boolean' }).notNull().default(false),
+    isDefaultLocal: integer('is_default_local', { mode: 'boolean' }).notNull().default(false),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    // KNW-363 rule 2: names are unique per person.
+    uniqueIndex('graph_presets_owner_name_uq').on(t.ownerId, t.name),
+    index('graph_presets_workspace_idx').on(t.workspaceId, t.ownerId),
+  ],
+)
+export type GraphPresetRow = typeof graphPresets.$inferSelect
 
 /**
  * Link events (migration 194, spec 05.23 KNW-370): one row per link add

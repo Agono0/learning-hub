@@ -177,3 +177,7 @@ export {
   type ClusterChangeKind,
   type ClusterChange,
 } from './events'
+export * from './neighborhood'
+export * from './local'
+export * from './filter'
+export * from './time-filter'
