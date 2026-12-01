@@ -1,6 +1,6 @@
 # 12.26 Link and backlink history
 
-Repo facts checked at commit 37105ab against `packages/db/src/schema.ts`. The live link graph is `workspace_page_links` (`sourcePageId`, `sourceBlockId`, `occurrence`, `targetPageId`, `targetBlockId`, `kind` page or block, `rawTarget`, `targetHeading`, `isEmbed`), derived from block content and rebuilt by `rebuildWorkspacePageLinks` (`packages/db/src/repos/page-links.ts`); `note_links` (`fromNoteId`, `toNoteId`, `type` defaulting to `related`, a `context` string and `createdAt`) belongs to the legacy notes table and no page link is written there. Neither table records an update or a removal. Also checked: HIS-020 (page version snapshots), HIS-021 (view, compare and restore a version), HIS-072 (recent activity list), HIS-245 (attachment objects and refcounts). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 37105ab against `packages/db/src/schema.ts`. The live link graph is `workspace_page_links` (`sourcePageId`, `sourceBlockId`, `occurrence`, `targetPageId`, `targetBlockId`, `kind` page or block, `rawTarget`, `targetHeading`, `isEmbed`), derived from block content and rebuilt by `rebuildWorkspacePageLinks` (`packages/db/src/repos/page-links.ts`); `note_links` (`fromNoteId`, `toNoteId`, `type` defaulting to `related`, a `context` string and `createdAt`) belongs to the legacy notes table and no page link is written there. Neither table records an update or a removal. The surrounding surface is `packages/db/src/repos/link-analytics.ts` (`storedBacklinkPage` at :164, `storedLinkHealth` at :174), `link-ambiguity.ts` (`bindAmbiguousLink`, which binds a title link to one page in one transaction and writes its own history version on the source page), and the routes under `apps/web/src/server/handlers/links/` (backlinks, health, stats, query, common, ambiguous). `rebuildWorkspacePageLinks` is called from every write path that can change links: `packages/db/src/repos/pages.ts` (166, 266, 338), `blocks.ts:258`, `page-graph.ts:257`, `database-bulk.ts`, `database-markdown-import.ts` and `link-ambiguity.ts`. Also checked: HIS-020 (page version snapshots), HIS-021 (view, compare and restore a version), HIS-072 (recent activity list), HIS-245 (attachment objects and refcounts). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A link row exists with a type, a reason and a creation time. When it is removed, the row is gone: no record says the two pages were once connected, and a backlink list simply gets shorter. These entries keep a record of the connection without keeping a deleted link alive as if it still worked.
 
@@ -82,7 +82,7 @@ A link row exists with a type, a reason and a creation time. When it is removed,
   - [ ] An empty panel shows one sentence.
 - **Test plan:** unit tests per rule; an authorization test; a component test for the empty state.
 - **Sources:** none external.
-- **Baseline:** [~] A live backlinks list exists and is paged with the true total kept: `storedBacklinkPage` (`packages/db/src/repos/page-links.ts`) behind `GET /api/links/backlinks`, 500 per page grouped by source. What is missing is any history and any count over time.
+- **Baseline:** [~] A live backlinks list exists and is paged with the true total kept: `storedBacklinkPage` (`packages/db/src/repos/link-analytics.ts:164`, not page-links.ts, which holds `storedPageBacklinks` at :64) behind `GET /api/links/backlinks`, 500 per page grouped by source. What is missing is any history and any count over time.
 - **Arabic and RTL:** Counts use Western digits with Arabic plural forms; page names keep their own direction.
 
 ### HIS-323 A link to a page that is gone
@@ -109,7 +109,7 @@ A link row exists with a type, a reason and a creation time. When it is removed,
   - [ ] Reconnection happens by id.
 - **Test plan:** unit tests per target state; a reconnect test; a component test for the two actions.
 - **Sources:** none external.
-- **Baseline:** [~] Broken and trashed targets are already classified and reported in aggregate: `storedLinkHealth` behind `GET /api/links/health`, and `packages/core/src/knowledge-graph/link-stats.ts`, which counts a link to a trashed page as `trashed` and a link that resolved to nothing as `unresolved` and keeps both in the counts. What is missing is per-link state in the reader, the two offered actions, and reconnection by id after a restore.
+- **Baseline:** [~] Broken and trashed targets are already classified and reported in aggregate: `storedLinkHealth` (`packages/db/src/repos/link-analytics.ts:174`) behind `GET /api/links/health`, and `packages/core/src/knowledge-graph/link-stats.ts`, which counts a link to a trashed page as `trashed` and a link that resolved to nothing as `unresolved` and keeps both in the counts. What is missing is per-link state in the reader, the two offered actions, and reconnection by id after a restore.
 - **Arabic and RTL:** The broken-link label and actions are Arabic-ready; the kept name keeps its own direction.
 
 ### HIS-324 Links when a page is copied or moved
@@ -136,7 +136,7 @@ A link row exists with a type, a reason and a creation time. When it is removed,
   - [ ] A move changes reach without dropping links.
 - **Test plan:** unit tests for copy and move; a provenance test; a cross-workspace test.
 - **Sources:** none external.
-- **Baseline:** [ ] Copy behavior for links is unstated in code and undocumented.
+- **Baseline:** [~] No page copy path exists to state it: the only copy in the tree is `copyStoredPageBlock` (`packages/db/src/repos/blocks.ts:638`), which copies one block rather than a page. The outbound half is already a consequence of the derivation: links are rebuilt from block content by `rebuildWorkspacePageLinks`, so a copy that reproduced blocks would regenerate its outbound links on the next write and never touch inbound ones. What is missing is the rule and the place to keep it: `workspace_page_links` has no type, context or author column, so a provenance link has nothing to carry its stated context.
 - **Arabic and RTL:** The provenance context is Arabic-ready; page names keep their own direction.
 
 ### HIS-325 Link history in export and repair
@@ -163,5 +163,5 @@ A link row exists with a type, a reason and a creation time. When it is removed,
   - [ ] A duplicate merge keeps the older link and records it.
 - **Test plan:** unit tests per repair case; an export test; a bounded-run test.
 - **Sources:** none external.
-- **Baseline:** [ ] No link repair exists and link history is absent from export and backup.
+- **Baseline:** [~] The nearest thing to a repair already runs on every write: `rebuildWorkspacePageLinks` regenerates the whole graph from block content from the page, block, graph, bulk and import paths, so a stale or missing row is corrected wholesale. It cannot do what this entry asks: a link whose target id no longer exists is dropped rather than marked broken, and duplicate links are not merged, because the row is derived rather than inspected. Link history is absent from export and backup, as stated.
 - **Arabic and RTL:** Export section headings are Arabic-ready; context strings keep their own direction.
