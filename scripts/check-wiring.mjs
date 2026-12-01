@@ -20,6 +20,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
+import { routeReport, renderRouteReport } from './route-callers.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const CONTROLS = join(ROOT, 'tests', 'wiring-controls')
@@ -33,10 +34,17 @@ function run(cmd, cmdArgs, cwd) {
 }
 
 /** knip and dependency-cruiser exit non-zero when they find something; the JSON is what counts. */
-function knipJson(cwd, extra = []) {
+function knipJson(cwd, extra = [], production = true) {
   const r = run(
     'npx',
-    ['knip', '--production', '--no-progress', '--reporter', 'json', ...extra],
+    [
+      'knip',
+      ...(production ? ['--production'] : []),
+      '--no-progress',
+      '--reporter',
+      'json',
+      ...extra,
+    ],
     cwd,
   )
   try {
@@ -83,12 +91,64 @@ function control(name, ok, detail) {
   )
 }
 {
+  const fixture = join(CONTROLS, 'knip-fixture')
+  const all = knipJson(fixture, ['--directory', '.', '--config', 'knip.json'], false)
+  const unusedAll = new Set(all.flatMap((i) => i.files.map((f) => f.name)))
+  control(
+    'knip (tests included): file reached only by its own test is NOT unused, an orphan still is',
+    !unusedAll.has('src/only-tested.ts') && unusedAll.has('src/orphan.ts'),
+  )
+}
+{
+  const rep = routeReport(
+    join(CONTROLS, 'route-fixture'),
+    new Set(['apps/web/src/components/Dead.tsx']),
+  )
+  const label = (r) => rep.rows.find((x) => x.route === r)?.label
+  control('route callers: literal call is "called"', label('a/wired') === 'called')
+  control(
+    'route callers: template-literal call to a dynamic route is "called"',
+    label('c/[id]/items') === 'called',
+  )
+  control(
+    'route callers: call through a path builder with a literal is "called"',
+    label('d/built') === 'called',
+  )
+  control(
+    'route callers: interpolation glued to a path counts as the literal prefix',
+    label('i/glued') === 'called',
+  )
+  control(
+    'route callers: route nothing calls is "no browser caller"',
+    label('e/orphan') === 'no browser caller',
+  )
+  control(
+    'route callers: caller only in an unused file is reported as such',
+    label('f/unused-caller') === 'callers only in unused files',
+  )
+  control(
+    'route callers: fully dynamic calls do not credit a route, and are counted',
+    label('g/hidden') === 'no browser caller' && rep.dynamicSites === 3,
+  )
+  control(
+    'route callers: shim and registry mismatches are listed',
+    rep.shimWithoutRegistry.join() === 'h/shim-only' && rep.registryWithoutShim.includes('d/built'),
+  )
+}
+{
   const fixture = join(CONTROLS, 'dc-fixture')
   const cruise = cruiseJson(fixture, ['packages', 'apps'], join(ROOT, '.dependency-cruiser.cjs'))
   const v = cruise.summary.violations
   control(
     'dependency-cruiser: core importing an app is an error',
     v.some((x) => x.rule.name === 'core-not-to-apps' && x.from === 'packages/core/src/bad.ts'),
+  )
+  control(
+    'dependency-cruiser ratchet: a new core import of db fails, the allowlisted settings.ts does not',
+    v.some((x) => x.rule.name === 'core-not-to-db' && x.from === 'packages/core/src/ai/other.ts') &&
+      !v.some(
+        (x) => x.rule.name === 'core-not-to-db' && x.from === 'packages/core/src/ai/settings.ts',
+      ),
   )
   control(
     'dependency-cruiser: a clean core import is not flagged',
@@ -98,6 +158,7 @@ function control(name, ok, detail) {
 
 // ---------------------------------------------------------------- real tree
 const knip = knipJson(ROOT)
+const knipAll = knipJson(ROOT, [], false)
 const cruise = cruiseJson(ROOT, ['apps', 'packages'], '.dependency-cruiser.cjs')
 
 const projectFiles = (() => {
@@ -117,6 +178,13 @@ const ratio = unusedFileList.length / Math.max(projectFiles.length, 1)
 control(
   `real tree: unused files are under 15% of source files (${unusedFileList.length}/${projectFiles.length})`,
   ratio < 0.15,
+)
+
+const routes = routeReport(ROOT, new Set(unusedFileList))
+const routeCount = (l) => routes.rows.filter((r) => r.label === l).length
+control(
+  `real tree: route scan found the registry (${routes.rows.length} routes) and live callers for over a third of them (${routeCount('called')})`,
+  routes.rows.length > 300 && routeCount('called') > routes.rows.length / 3,
 )
 
 const failedControls = controls.filter((c) => !c.ok)
@@ -174,6 +242,23 @@ for (const i of knip) {
     dormantModules.push({ file: i.file, exports: declared.size })
 }
 
+// Referenced only by tests: unused in production, used once tests count.
+const symbolSet = (issues) =>
+  new Set(
+    issues.flatMap((i) =>
+      [...(i.exports ?? []), ...(i.types ?? [])].map((e) => `${i.file}#${e.name}`),
+    ),
+  )
+const unusedAnywhere = new Set(knipAll.flatMap((i) => i.files.map((f) => f.name)))
+const testOnlyFiles = unusedFileList.filter((f) => !unusedAnywhere.has(f)).sort()
+const prodUnusedSymbols = symbolSet(knip)
+const allUnusedSymbols = symbolSet(knipAll)
+const testOnlySymbols = [...prodUnusedSymbols].filter((x) => !allUnusedSymbols.has(x))
+const testOnlyModules = dormantModules.filter((m) =>
+  testOnlySymbols.some((x) => x.startsWith(`${m.file}#`)),
+)
+const importedByNothing = dormantModules.filter((m) => !testOnlyModules.includes(m))
+
 const depViolations = cruise.summary.violations
 const depByRule = by(depViolations, (v) => `${v.rule.name} (${v.rule.severity})`)
 const depErrors = depViolations.filter((v) => v.rule.severity === 'error')
@@ -229,6 +314,51 @@ if (failedControls.length > 0) {
     ),
     '',
   )
+  out.push(
+    '## How to read these numbers',
+    '',
+    'The 86 unused files and the modules where every export is unused are candidates, not dead code. ' +
+      'The unused-export count includes public barrel surface (everything `packages/core/src/index.ts` re-exports ' +
+      'that no production file imports by name) and symbols only tests use. Knip also cannot see a route that ' +
+      'nobody fetches, because a registered handler counts as used. Read the lists below as a to-do for a human ' +
+      'to rule on, one module at a time.',
+    '',
+    '## Referenced only by tests',
+    '',
+    'The most common defect in this tree: code that production never reaches and that only its own test imports. ' +
+      'Found by comparing `knip --production` with a run that counts tests.',
+    '',
+    table(
+      [
+        ['files whose only importers are tests', testOnlyFiles.length],
+        ['exported symbols used only by tests', testOnlySymbols.length],
+        [
+          'whole modules, every export test-only or unused, tests import at least one',
+          testOnlyModules.length,
+        ],
+        ['whole modules that nothing imports at all, tests included', importedByNothing.length],
+      ],
+      ['kind', 'count'],
+    ),
+    '',
+    '### Files whose only importers are tests',
+    '',
+    ...testOnlyFiles.map((f) => `- ${f}`),
+    '',
+    '### Whole modules only tests import',
+    '',
+    ...testOnlyModules
+      .sort((a, b) => a.file.localeCompare(b.file))
+      .map((m) => `- ${m.file} (${m.exports} exports)`),
+    '',
+    '### Whole modules nothing imports at all',
+    '',
+    ...importedByNothing
+      .sort((a, b) => a.file.localeCompare(b.file))
+      .map((m) => `- ${m.file} (${m.exports} exports)`),
+    '',
+  )
+  out.push(renderRouteReport(routes), '')
   out.push('## Unused files', '', ...unusedFileList.sort().map((f) => `- ${f}`), '')
   out.push(
     '## Whole modules with every export unused',

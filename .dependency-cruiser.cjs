@@ -26,7 +26,13 @@ module.exports = {
       name: 'core-not-to-db',
       comment: 'core sits below db.',
       severity: 'error',
-      from: { path: '^packages/core/' },
+      from: {
+        path: '^packages/core/',
+        // Ratchet: the one known violation is allowlisted by name, any new one fails.
+        // TODO(injection refactor): packages/core/src/ai/settings.ts should receive its store
+        // by injection instead of importing the db package; delete this entry when it does.
+        pathNot: '^packages/core/src/ai/settings\\.ts$',
+      },
       to: { path: '^packages/db/' },
     },
     {
