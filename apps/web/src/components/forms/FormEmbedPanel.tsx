@@ -9,10 +9,24 @@
  * panel says that removing embedding takes effect on the next load (EMB-001
  * rule 8). A form that collects file uploads cannot be embedded; the reason is
  * shown, not just the refusal (rule 7).
+ *
+ * The same panel carries the per-question option (EMB-004): each question gets
+ * its own snippet, a question that cannot be embedded alone says why (a
+ * conditional one, or a file one), and the owner chooses whether the answer
+ * page offers the full form afterwards (rule 4).
  */
 import React, { useEffect, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Button, Callout, SelectField, TextArea } from '@/ui'
+import { Button, Callout, SelectField, TextArea, Toggle } from '@/ui'
+
+/** One question's own embed state, as the settings route reports it. */
+interface QuestionEmbed {
+  id: string
+  label: string
+  embeddable: boolean
+  refusal: 'question_gone' | 'file_upload' | 'conditional' | null
+  snippet: string | null
+}
 
 interface EmbedState {
   mode: 'restricted' | 'anyone'
@@ -22,6 +36,17 @@ interface EmbedState {
   refusal: 'file_upload' | 'empty_list' | null
   frameAncestors: string
   snippet: string | null
+  singleQuestionFullLink: boolean
+  questions: QuestionEmbed[]
+}
+
+/** Why a question cannot be embedded alone, in the owner's words (rule 6, rule 7). */
+function refusalReason(refusal: QuestionEmbed['refusal']): string {
+  if (refusal === 'conditional')
+    return 'This question only shows when an earlier answer calls for it, so an embed could sometimes have nothing to ask. Embed the full form instead.'
+  if (refusal === 'file_upload')
+    return 'This question asks for a file, and an upload does not work reliably inside a frame on another site.'
+  return 'This question cannot be embedded on its own.'
 }
 
 export function FormEmbedPanel({ formId }: { formId: string }) {
@@ -31,6 +56,10 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
+  // Which snippet was copied last, so one question's button does not light up
+  // the whole form's copy button and vice versa.
+  const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [fullLink, setFullLink] = useState(true)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -41,6 +70,7 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
         setState(embed)
         setMode(embed.mode)
         setOrigins(embed.origins.join('\n'))
+        setFullLink(embed.singleQuestionFullLink)
       },
       (e) => setError(e instanceof Error ? e.message : 'The embed settings could not be loaded'),
     )
@@ -64,9 +94,13 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
             .split('\n')
             .map((line) => line.trim())
             .filter(Boolean),
+          // EMB-004 rule 4: the switch that decides whether a single-question
+          // answer offers the rest of the form.
+          singleQuestionFullLink: fullLink,
         },
       )
       setState(embed)
+      setFullLink(embed.singleQuestionFullLink)
       setMessage('Saved. The change takes effect on the next load of the embedded page.')
     } catch (e) {
       setError(e instanceof Error ? e.message : 'The embed settings could not be saved')
@@ -81,6 +115,13 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
     await navigator.clipboard.writeText(state.snippet)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
+  }
+
+  async function copyQuestion(question: QuestionEmbed) {
+    if (!question.snippet) return
+    await navigator.clipboard.writeText(question.snippet)
+    setCopiedId(question.id)
+    setTimeout(() => setCopiedId(null), 2000)
   }
 
   return (
@@ -150,6 +191,48 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
             : null}
         </p>
       )}
+
+      {state && state.questions.length > 0 ? (
+        <fieldset className="panel space-y-3">
+          <legend className="font-semibold">One question on its own</legend>
+          <p className="text-sm">
+            Each question below can be embedded alone. Its answer lands in this same form and is
+            marked as a single-question answer, so it is counted apart from whole responses.
+          </p>
+          <Toggle
+            checked={fullLink}
+            onChange={setFullLink}
+            label="Offer the full form after the answer"
+            description="A person who answered one question gets a link to the rest of the form."
+          />
+          <ul className="space-y-3">
+            {state.questions.map((question) => (
+              <li key={question.id} className="space-y-2 rounded border border-subtle p-3">
+                <p className="font-medium" dir="auto">
+                  {question.label}
+                </p>
+                {question.snippet ? (
+                  <>
+                    {/* The code reads left to right whatever the interface direction. */}
+                    <pre
+                      className="overflow-x-auto rounded border border-subtle p-3 text-xs"
+                      dir="ltr"
+                      data-testid={`embed-question-snippet-${question.id}`}
+                    >
+                      {question.snippet}
+                    </pre>
+                    <Button type="button" variant="ghost" onClick={() => copyQuestion(question)}>
+                      {copiedId === question.id ? 'Copied' : 'Copy this question'}
+                    </Button>
+                  </>
+                ) : (
+                  <p className="text-sm text-tertiary">{refusalReason(question.refusal)}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+      ) : null}
     </form>
   )
 }

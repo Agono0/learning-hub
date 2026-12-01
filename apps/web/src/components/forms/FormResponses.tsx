@@ -5,6 +5,11 @@
  * triage (new, read, archived), delete with an archive-first confirm, and the
  * CSV export. Each response reads as a list of question and answer pairs,
  * labelled from the form's current fields (choice ids shown as labels).
+ *
+ * Single-question answers (EMB-004) are shown here like any other response,
+ * marked so nobody mistakes one for a whole one, and counted apart from the
+ * complete responses: the completion rate leaves them out, and the line above
+ * the list says so (rule 9).
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -16,6 +21,14 @@ interface Row {
   status: 'new' | 'read' | 'archived'
   values: Record<string, unknown>
   createdAt: string
+  /** 1 when the response answered one question from a single-question embed. */
+  partial?: number
+}
+
+/** Complete and single-question counts, as the inbox reports them. */
+interface Counts {
+  complete: number
+  partial: number
 }
 
 type Filter = 'all' | 'new' | 'read' | 'archived'
@@ -32,6 +45,7 @@ export function FormResponses({
   const [fields, setFields] = useState<EditorField[]>([])
   const [rows, setRows] = useState<Row[]>([])
   const [cursor, setCursor] = useState<string | null>(null)
+  const [counts, setCounts] = useState<Counts | null>(null)
   const [filter, setFilter] = useState<Filter>(initialFilter)
   const [deleting, setDeleting] = useState<string | null>(null)
   const [error, setError] = useState('')
@@ -43,7 +57,7 @@ export function FormResponses({
       const q = new URLSearchParams({ limit: '25' })
       if (filter !== 'all') q.set('status', filter)
       if (after) q.set('cursor', after)
-      const r = await apiGet<{ rows: Row[]; nextCursor: string | null }>(
+      const r = await apiGet<{ rows: Row[]; nextCursor: string | null; counts: Counts }>(
         `/api/forms/${formId}/responses?${q}`,
       )
       return r
@@ -60,6 +74,7 @@ export function FormResponses({
       setFields(f.fields)
       setRows(r.rows)
       setCursor(r.nextCursor)
+      setCounts(r.counts)
       setError('')
     } catch (e) {
       setError(e instanceof Error ? e.message : 'The responses could not be loaded')
@@ -110,6 +125,14 @@ export function FormResponses({
       <h2 id="fr-title" className="text-lg font-semibold">
         Responses
       </h2>
+      {counts ? (
+        <p className="text-sm text-tertiary">
+          {counts.complete} {counts.complete === 1 ? 'complete response' : 'complete responses'}
+          {counts.partial > 0
+            ? ` · ${counts.partial} single-question ${counts.partial === 1 ? 'answer' : 'answers'}, counted separately and left out of the completion rate`
+            : ''}
+        </p>
+      ) : null}
       <div className="flex flex-wrap items-end gap-3">
         <SelectField
           label="Show"
@@ -137,7 +160,13 @@ export function FormResponses({
             <p className="flex flex-wrap items-center gap-2">
               <time dateTime={r.createdAt}>{new Date(r.createdAt).toLocaleString()}</time>
               <Badge tone={r.status === 'new' ? 'accent' : 'neutral'}>{r.status}</Badge>
+              {r.partial ? <Badge tone="neutral">One question</Badge> : null}
             </p>
+            {r.partial ? (
+              <p className="text-sm text-tertiary">
+                Answered from a single-question embed: the other questions were not asked.
+              </p>
+            ) : null}
             <dl className="space-y-1">
               {fields.map((f) => {
                 const text = displayValue(f, r.values[f.id], properties)
