@@ -1,0 +1,88 @@
+/**
+ * An edit that changes a natural key must tombstone the key the row abandons (spec 26
+ * LSYN-006/LSYN-020): otherwise the other devices keep the stale row and the editor keeps both.
+ *
+ * The list below is the gate. Every table whose natural key is built from user-editable text belongs
+ * in it, with the repo call that edits that text, and every entry has to leave a tombstone for the
+ * old key behind. A table that gains an editable key field and is not added here is a table whose
+ * edits will not sync.
+ */
+import { describe, expect, it } from 'vitest'
+import Database from 'better-sqlite3'
+import { drizzle } from 'drizzle-orm/better-sqlite3'
+import * as schema from '../src/schema'
+import { ensureSchemaIndexes, ensureSchemaTables } from '../src/schema-ddl'
+import { MIGRATIONS, runMigrations } from '../src/migrations'
+import { setDb, type RawSqliteHandle, type LearningHubDB } from '../src/index'
+import { createQuote, updateQuote } from '../src/repos/quotes'
+import { createHabit, updateHabit } from '../src/repos/habits'
+import { computeRecordNaturalKey } from '../src/sync'
+
+function freshDb(): LearningHubDB {
+  const sqlite = new Database(':memory:')
+  const raw = sqlite as unknown as RawSqliteHandle
+  ensureSchemaTables(raw)
+  runMigrations(raw, MIGRATIONS)
+  ensureSchemaIndexes(raw)
+  const db = drizzle(sqlite, { schema }) as unknown as LearningHubDB
+  setDb(db)
+  return db
+}
+
+/** The key the database actually holds for a row, not the one a repo call happens to return. */
+function storedKey(db: LearningHubDB, table: string, id: number): string | null {
+  const row = db.$client.prepare(`SELECT * FROM "${table}" WHERE id = ?`).get(id) as
+    Record<string, unknown> | undefined
+  return row ? computeRecordNaturalKey(table, row) : null
+}
+
+function tombstones(db: LearningHubDB): { table_name: string; record_key: string }[] {
+  return db.$client.prepare('SELECT table_name, record_key FROM "sync_tombstones"').all() as {
+    table_name: string
+    record_key: string
+  }[]
+}
+
+/** One editable-key table: seed a row, edit the key field through its repo, return the old key. */
+const EDITABLE_KEY_TABLES: {
+  table: string
+  edit: (db: LearningHubDB) => { oldKey: string | null }
+}[] = [
+  {
+    table: 'quotes',
+    edit: (db) => {
+      const row = createQuote({ text: 'Original wording', author: 'Editor' }, { db })
+      const oldKey = storedKey(db, 'quotes', row.id)
+      updateQuote(row.id, { text: 'Edited wording' }, { db })
+      return { oldKey }
+    },
+  },
+  {
+    table: 'habits',
+    edit: (db) => {
+      const row = createHabit({ name: 'Original habit' } as never, { db })
+      const oldKey = storedKey(db, 'habits', row.id)
+      updateHabit(row.id, { name: 'Renamed habit' }, { db })
+      return { oldKey }
+    },
+  },
+]
+
+describe('editing a natural-key field', () => {
+  for (const entry of EDITABLE_KEY_TABLES) {
+    it(`tombstones the abandoned key on ${entry.table}`, () => {
+      const db = freshDb()
+      const { oldKey } = entry.edit(db)
+      expect(oldKey).toBeTruthy()
+      const keys = tombstones(db).filter((t) => t.table_name === entry.table)
+      expect(keys.map((t) => t.record_key)).toContain(oldKey)
+    })
+  }
+
+  it('leaves no tombstone when the edit does not touch the key', () => {
+    const db = freshDb()
+    const row = createQuote({ text: 'Unchanged', author: 'Editor' }, { db })
+    updateQuote(row.id, { favorite: true }, { db })
+    expect(tombstones(db)).toHaveLength(0)
+  })
+})
