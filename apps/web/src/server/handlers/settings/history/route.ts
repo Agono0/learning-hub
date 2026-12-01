@@ -37,8 +37,12 @@ function mapError(error: unknown): never {
   throw error
 }
 
+/** The query workspace, unvalidated: requirePrincipal pins a workspace-scoped key to it. */
+const queryWorkspace = (req: Request) =>
+  new URL(req.url).searchParams.get('workspaceId') ?? undefined
+
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { workspaceId: queryWorkspace(req) })
   const workspaceId = pageScope(req)
   try {
     return Response.json(getHistorySettings(workspaceId), { headers: noStore })
@@ -48,7 +52,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { workspaceId: queryWorkspace(req) })
   const workspaceId = pageScope(req)
   const { confirm, ...patch } = await readJson(req, putSchema)
   try {
