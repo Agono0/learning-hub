@@ -84,6 +84,8 @@ export function TableBlock({
       push(grown, { row: rows, col: 0 })
       return
     }
+    // Leaving a cell saves it; growing the grid below saves the edit with the new row in one change.
+    commitIfChanged()
     pending.current = to
     setAt(to)
     cells.current[`${to.row}:${to.col}`]?.focus()
@@ -148,11 +150,9 @@ export function TableBlock({
                           const key = e.key
                           if (key === 'Tab') {
                             e.preventDefault()
-                            commitIfChanged()
                             move(e.shiftKey ? 'shift-tab' : 'tab', { row: r, col: c })
                           } else if (key === 'Enter') {
                             e.preventDefault()
-                            commitIfChanged()
                             move('enter', { row: r, col: c })
                           } else if (key === 'ArrowDown' || key === 'ArrowUp') {
                             e.preventDefault()
