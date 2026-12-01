@@ -58,7 +58,8 @@ export interface SearchHit {
 }
 
 export interface ScopedSearchOptions {
-  kind: SearchKind
+  /** Optional: a caller may pass options for `matchExpression`/`idClause` alone, which is not a scope. */
+  kind?: SearchKind
   offset?: number
   /**
    * Pre-built FTS5 MATCH expression (PGS-041): lets a caller that already
@@ -594,7 +595,7 @@ export function searchAllParsed(
     terms: string[]
     phrases: string[]
     excluded: string[]
-    filters: { key: string; value: string }[]
+    filters: { key: string; value: string; negated?: boolean }[]
   },
   limit = 24,
   options?: {

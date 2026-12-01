@@ -122,7 +122,7 @@ export interface QueryParseError extends TermRange {
 }
 
 /** QRY-002's filter list: only its own keys, so the shape never drifts. */
-export type SearchFilter = { key: FilterKey; value: string }
+export type SearchFilter = { key: FilterKey; value: string; negated?: boolean }
 
 export type ParseProblem =
   | { type: 'unknown-key'; key: string; text: string }
