@@ -8,6 +8,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { eq } from 'drizzle-orm'
 import { createMigrationContext } from '../src/migrations'
 import { captureRulesMigration } from '../src/migrations/230-capture-rules'
 import {
@@ -15,10 +16,10 @@ import {
   createQuickCapture,
   getRawDb,
   initDb,
-  listQuickCaptures,
   setDb,
   type LearningHubDB,
 } from '../src/index'
+import { quickCaptures } from '../src/schema'
 
 let db: LearningHubDB
 const now = new Date('2026-12-01T09:00:00Z')
@@ -29,6 +30,11 @@ beforeEach(async () => {
   captureRulesMigration.up(createMigrationContext(getRawDb()))
   captureRulesMigration.up(createMigrationContext(getRawDb()))
 })
+
+/** Read the stored row straight from the table, so the rule columns (pinned, course) are typed. */
+function storedCapture(id: number) {
+  return db.select().from(quickCaptures).where(eq(quickCaptures.id, id)).get()
+}
 
 const containsBio = {
   condition: { type: 'contains', value: 'biology' } as const,
@@ -122,7 +128,7 @@ describe('applyRulesToCapture', () => {
     })
     const run = captureRulesRepo.applyRulesToCapture(capture.id, { db, now })
     expect(run.applied).toBe(2)
-    const stored = listQuickCaptures(50, true).find((c) => c.id === capture.id)
+    const stored = storedCapture(capture.id)
     expect(stored?.tags).toEqual(['uni', 'bio'])
     expect(stored?.course).toBe('BIO 101')
     const log = captureRulesRepo.listRuleLog({ db })
@@ -191,14 +197,14 @@ describe('undoRuleRun', () => {
     })
     captureRulesRepo.applyRulesToCapture(capture.id, { db, now })
     expect(captureRulesRepo.undoRuleRun(tagger.rule.id, { db })).toBe(1)
-    let stored = listQuickCaptures(50, true).find((c) => c.id === capture.id)
+    let stored = storedCapture(capture.id)
     expect(stored?.tags).toEqual(['keep'])
     // The pin came from another rule in the same run and survives the undo.
     expect(stored?.pinned).toBe(true)
     // Nothing left to undo for that rule; the other rule still has its run.
     expect(captureRulesRepo.undoRuleRun(tagger.rule.id, { db })).toBe(0)
     expect(captureRulesRepo.undoRuleRun(pinner.rule.id, { db })).toBe(1)
-    stored = listQuickCaptures(50, true).find((c) => c.id === capture.id)
+    stored = storedCapture(capture.id)
     expect(stored?.pinned).toBe(false)
   })
 })
