@@ -181,6 +181,7 @@ export * from './guild-roles'
 export * from './shared-decks'
 export * from './tutor-availability'
 export * from './tutor-requests'
+export * from './tutor-attendance'
 export * from './moderation-log'
 export * from './enforcement'
 export * from './social-limits'
@@ -218,11 +219,24 @@ export * from './journal-reflections'
 export * from './insights'
 export * from './journal-ai-consent'
 // ==== end lane B3 / spec 33 additions ==========================================
+export * as vaultKeysRepo from './vault-keys'
 
 export * as analogyProgressRepo from './analogy-progress'
 export * as examPacksRepo from './exam-packs'
+export * from './completion-audits'
+export * as platformIntakeRepo from './platform-intake'
+export * from './learner-record'
+export * as importUndoRepo from './import-undo'
+export * from './course-imports'
+export * from './planned-blocks'
+export * from './exam-plan-accepts'
+export * from './saved-exam-plans'
+export * as tutorPracticeSessionsRepo from './tutor-practice-sessions'
+
+// ==== lane A17 / spec 24 corpus additions (append-only region) ==================
+export * from './exam-corpus'
+// ==== end lane A17 / spec 24 corpus additions ==================================
+export * as sitesRepo from './sites'
 // ==== lane A9 / spec 15 deactivation ============================================
 export * from './member-deactivation'
 // ==== end lane A9 / spec 15 deactivation ========================================
-export * from './learner-record'
-export * as importUndoRepo from './import-undo'

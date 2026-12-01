@@ -11,7 +11,8 @@
  * - FSRS-6 Spaced Retrieval Generalization Deck Synthesis
  */
 
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
+import { loadAnalogyProgress, saveAnalogyProgress } from '@/lib/analogy-progress-api'
 import {
   AnalogicalTransferSession,
   AnalogicalTransferSuite,
@@ -85,6 +86,49 @@ export function AnalogicalTransferStudio({
   const currentTelemetry = currentSuite
     ? (sessionState.suiteHistory[currentSuite.suiteId] ?? null)
     : null
+
+  // APT-801 (spec 39 file 08): restore the suite the learner left and the
+  // schema text they had written, then keep saving as they work. The mapping
+  // selections live inside the core session object, which has no restore API
+  // yet, so this restores what the studio owns as React state.
+  const [progressRestored, setProgressRestored] = useState(false)
+  useEffect(() => {
+    let stale = false
+    loadAnalogyProgress(sessionState.currentSuiteId)
+      .then((row) => {
+        if (stale) return
+        if (row && row.surface === 'analogy') {
+          if (row.suiteId && initialSuites[row.suiteId]) session.selectSuite(row.suiteId)
+          const schema = row.answers.schema
+          if (schema) setSchemaText(schema)
+        }
+        setProgressRestored(true)
+      })
+      .catch(() => {
+        if (!stale) setProgressRestored(true)
+      })
+    return () => {
+      stale = true
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!progressRestored) return
+    const handle = window.setTimeout(() => {
+      void saveAnalogyProgress({
+        suiteId: sessionState.currentSuiteId,
+        surface: 'analogy',
+        answers: { schema: schemaText },
+        analogyScore:
+          currentTelemetry && typeof currentTelemetry.systematicityScore === 'number'
+            ? Math.round(currentTelemetry.systematicityScore)
+            : null,
+      }).catch(() => {
+        // Manual mode: nothing is stored, the studio is unaffected.
+      })
+    }, 800)
+    return () => window.clearTimeout(handle)
+  }, [progressRestored, sessionState.currentSuiteId, schemaText, currentTelemetry])
 
   // Generated FSRS Cards
   const fsrsCards = useMemo(() => {

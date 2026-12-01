@@ -9,7 +9,11 @@ import { and, desc, eq, like, or, sql, type SQL } from 'drizzle-orm'
 import { bulletSyncPlan, extractBacklinks, parseBullets, wikilinkParse } from '@learning-hub/core'
 import { getDb, type LearningHubDB } from '../index'
 import { noteBullets, noteLinks, notes } from '../schema'
-import { computeRecordNaturalKey, recordDeletionTombstone } from '../sync'
+import {
+  computeRecordNaturalKey,
+  pendingKeyChangeTombstone,
+  recordDeletionTombstone,
+} from '../sync'
 import { withTransaction } from '../transaction'
 
 export type NoteRow = typeof notes.$inferSelect
@@ -177,6 +181,7 @@ export function updateNote(
   }
 
   const content = input.content ?? existing.content
+  const commitKeyChange = pendingKeyChangeTombstone('notes', id, db.$client)
 
   const plan = withTransaction((tx) => {
     const [updated] = tx
@@ -238,6 +243,8 @@ export function updateNote(
       linksCreated: autoCreated,
     }
   })
+
+  if (plan.note) commitKeyChange(plan.note as unknown as Record<string, unknown>)
 
   return {
     note: plan.note,
