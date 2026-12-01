@@ -8,7 +8,7 @@ import {
   MAX_ROW_LIMIT,
   bindsRawLimit,
   rowLimit,
-} from '../src/platform-row-limit'
+} from './contracts/platform-row-limit'
 
 const limits = readFileSync(new URL('../../../packages/db/src/limits.ts', import.meta.url), 'utf8')
 

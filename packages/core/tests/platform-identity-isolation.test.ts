@@ -11,7 +11,7 @@ import {
   containsMarker,
   leaksPrivateKey,
   publicIdentity,
-} from '../src/platform-identity-isolation'
+} from './contracts/platform-identity-isolation'
 
 const identity = readFileSync(
   new URL('../../../packages/core/src/identity-crypto.ts', import.meta.url),

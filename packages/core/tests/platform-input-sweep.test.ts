@@ -9,7 +9,7 @@ import {
   failedHandlers,
   rejectsCleanly,
   sweepCovers,
-} from '../src/platform-input-sweep'
+} from './contracts/platform-input-sweep'
 
 const sweep = readFileSync(
   new URL('../../../apps/web/tests/malformed-input-routes.test.ts', import.meta.url),

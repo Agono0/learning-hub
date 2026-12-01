@@ -1,11 +1,15 @@
 /**
- * @file index.ts
+ * @file platform-input-sweep.ts
  * @description Malformed-input sweep rules (spec 25, PLAT-1045).
  *
  * Pure, no I/O. The allowed outcomes for garbage input are a 4xx envelope error or a legitimate
  * 2xx; a 5xx or an uncaught throw is a failure (rule 2). The sweep enumerates routes rather than
  * sampling them, because the bug it catches is always in the route nobody remembered to harden
  * (rule 3). A rejected request must leave the database unchanged (rule 4).
+ *
+ * Conformance harness, not a feature: no shipped code imports this module, and the package build
+ * excludes it. It exists to hold the spec line and apps/web/tests/malformed-input-routes.test.ts together, so a change
+ * on either side fails the test that reads that file.
  */
 
 export type SweepOutcome = 'pass' | 'fail'

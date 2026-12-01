@@ -1,5 +1,5 @@
 /**
- * @file index.ts
+ * @file platform-host-guard.ts
  * @description Server host guard rules (spec 25, PLAT-1043).
  *
  * Pure, no I/O. The guard runs ahead of every handler, so a route cannot opt out by forgetting to
@@ -7,6 +7,10 @@
  * secret routes are classified exhaustively by their prefixes rather than guessed (rule 2), the
  * Host header is normalized before comparison so formatting cannot bypass it (rule 3), and an
  * absent config is deny-by-default rather than open (rule 4).
+ *
+ * Conformance harness, not a feature: no shipped code imports this module, and the package build
+ * excludes it. It exists to hold the spec line and apps/web/src/lib/host-guard.ts together, so a change
+ * on either side fails the test that reads that file.
  */
 
 /** Routes that must never be reachable off the loopback surface (rule 2). */

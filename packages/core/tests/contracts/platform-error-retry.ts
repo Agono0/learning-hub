@@ -1,11 +1,15 @@
 /**
- * @file index.ts
+ * @file platform-error-retry.ts
  * @description Error classification and retry wiring (spec 25, PLAT-1046).
  *
  * Pure, no I/O. Retry is a class decision, not a hopeful one: only transient classes retry and a
  * permanent class never does (rule 2). Backoff is bounded on both ends, so retries neither hammer
  * nor stall forever (rule 3), and the core and web classifications agree on the shared classes
  * (rule 4).
+ *
+ * Conformance harness, not a feature: no shipped code imports this module, and the package build
+ * excludes it. It exists to hold the spec line and packages/core/src/errors/index.ts together, so a change
+ * on either side fails the test that reads that file.
  */
 
 /** Retries allowed per request (rule 3). */

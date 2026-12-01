@@ -14,7 +14,7 @@ import {
   isTransient,
   nextRetryMs,
   shouldRetry,
-} from '../src/platform-error-retry'
+} from './contracts/platform-error-retry'
 
 const errors = readFileSync(
   new URL('../../../packages/core/src/errors/index.ts', import.meta.url),

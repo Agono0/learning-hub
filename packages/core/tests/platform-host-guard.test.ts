@@ -12,7 +12,7 @@ import {
   isSecretRoute,
   parseHost,
   readGuardConfig,
-} from '../src/platform-host-guard'
+} from './contracts/platform-host-guard'
 
 const guard = readFileSync(
   new URL('../../../apps/web/src/lib/host-guard.ts', import.meta.url),

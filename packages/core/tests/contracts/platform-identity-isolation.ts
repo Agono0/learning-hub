@@ -1,11 +1,15 @@
 /**
- * @file index.ts
+ * @file platform-identity-isolation.ts
  * @description Device identity key isolation (spec 25, PLAT-1047).
  *
  * Pure, no I/O. The device private key never leaves the device, not through the whole-database
  * backup and not through the public identity GET (rules 2-3). The exclusion is enforced, not
  * incidental, and it is proved with a synthetic marker so no real key material is ever handled in
  * a test (rule 1). A regression that starts serializing the key field fails on the marker (rule 4).
+ *
+ * Conformance harness, not a feature: no shipped code imports this module, and the package build
+ * excludes it. It exists to hold the spec line and packages/core/src/identity-crypto.ts together, so a change
+ * on either side fails the test that reads that file.
  */
 
 /** The field that must never be serialized off the device. */
