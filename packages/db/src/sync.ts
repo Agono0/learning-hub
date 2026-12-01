@@ -88,6 +88,10 @@ export const SKIP_TABLES = new Set([
   'automation_runs',
   'automation_messages',
   'automation_notices',
+  // Export bundles hold member and audit data and run on this server only (lane L7).
+  'export_bundles',
+  'export_schedules',
+  'export_schedule_runs',
   'hub_events',
   'webhook_endpoints',
   'webhook_deliveries',
@@ -116,6 +120,8 @@ export const SKIP_TABLES = new Set([
   'db_views',
   'schema_migrations',
   'sync_configs',
+  // Paired devices (migration 241): a trust decision about one peer made on THIS device. Never merged in.
+  'paired_devices',
   'focus_bridge',
   // Device-local key pair: never merged in from another device's snapshot.
   'online_identity',
