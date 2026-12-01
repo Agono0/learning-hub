@@ -3133,6 +3133,9 @@ export const noteSystemSettings = table('note_system_settings', {
   defaultTemplateId: text('default_template_id'),
   autofocusTitle: integer('autofocus_title', { mode: 'boolean' }),
   autoCards: integer('auto_cards', { mode: 'boolean' }),
+  // Page history retention (spec 12 HIS-022, migration 307). Null means the core default; 0 days means forever.
+  historyRetentionDays: integer('history_retention_days'),
+  historyMaxVersions: integer('history_max_versions'),
 })
 // ─── Ambient focus (bundle 5) ───────────────────────────────────────────────
 
@@ -3512,6 +3515,16 @@ export const historyRestores = table('history_restores', {
   toVersion: integer('to_version').notNull(),
   scopeJson: text('scope_json').notNull(),
   actorId: text('actor_id').notNull().default('local'),
+  createdAt: integer('created_at').notNull(),
+})
+/** One row per history purge sweep (migration 307): what went and how many bytes it freed. */
+export const historyPurges = table('history_purges', {
+  id: text('id').primaryKey(),
+  workspaceId: text('workspace_id').notNull(),
+  pageId: text('page_id'),
+  removedCount: integer('removed_count').notNull(),
+  bytesFreed: integer('bytes_freed').notNull(),
+  cause: text('cause').$type<'sweep' | 'settings'>().notNull(),
   createdAt: integer('created_at').notNull(),
 })
 export const workspacePageAliases = table(
@@ -4590,6 +4603,17 @@ export const agendaSkips = table(
   (t) => [primaryKey({ columns: [t.dayKey, t.kind] })],
 )
 export type AgendaSkipRow = typeof agendaSkips.$inferSelect
+/**
+ * The stored quote of the day (spec 34, QTS-505): the quote id chosen for one day key, so adding,
+ * deleting or syncing quotes mid-day cannot change the day's pick. Device-local, not synced: the
+ * id is a local row id and a sync would hand another device an id it does not have.
+ */
+export const quoteOfDay = table('quote_of_day', {
+  dayKey: text('day_key').primaryKey(),
+  quoteId: integer('quote_id').notNull(),
+  createdAt: integer('created_at').notNull(),
+})
+export type QuoteOfDayRow = typeof quoteOfDay.$inferSelect
 // ─── Courses that depend on each other (lane L9, migration 112) ──────────────
 
 /** A course requires another course, completed or passed (LMS-208). */
@@ -7390,6 +7414,37 @@ export const journalPrivacy = table('journal_privacy', {
 export type JournalPrivacyRow = typeof journalPrivacy.$inferSelect
 
 /**
+ * Plan-change requests (migration 319, spec 15.36 PLC-001 to PLC-003): a member asks the owner for a bigger
+ * plan because a limit bit. One open row per member per limit (partial unique index). The decision keeps the
+ * price facts as the owner saw them. A request is a hosted workspace record, so it sits on the sync skip list.
+ */
+export const planChangeRequests = table(
+  'plan_change_requests',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    memberId: text('member_id').notNull(),
+    limitKey: text('limit_key').notNull(),
+    reason: text('reason').notNull(),
+    planTo: text('plan_to').notNull(),
+    state: text('state').$type<'open' | 'approved' | 'declined' | 'expired' | 'moot'>().notNull(),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+    expiresAt: text('expires_at').notNull(),
+    decidedBy: text('decided_by'),
+    decidedAt: text('decided_at'),
+    decisionNote: text('decision_note'),
+    decisionFacts: text('decision_facts', { mode: 'json' }).$type<unknown>(),
+  },
+  (t) => [
+    index('plan_change_requests_ws_idx').on(t.workspaceId, t.createdAt),
+    uniqueIndex('plan_change_requests_open_uq')
+      .on(t.workspaceId, t.memberId, t.limitKey)
+      .where(sql`"state" = 'open'`),
+  ],
+)
+export type PlanChangeRequestRow = typeof planChangeRequests.$inferSelect
+/**
  * Link events (migration 194, spec 05.23 KNW-370): one row per link add
  * or remove in a workspace, written in the same transaction as the link
  * write (rule 5). Ids only, never link text (rule 6). Local-only: the
@@ -7536,6 +7591,56 @@ export const examPacks = table(
     index('exam_packs_state_idx').on(t.state),
   ],
 )
+/**
+ * Practice studio sessions (migration 337, specs 42 and 43). One row per sitting of retrieval practice
+ * (free recall, pretest, interference) run under load and scaffolding controls. `owner_id` is the verified
+ * principal's actor id, set by the route from the session and never read from a request body. The
+ * requested controls are stored as sent; the evaluation is stored on completion. Device-local (sync.ts
+ * SKIP_TABLES): a sitting belongs to the device it was done on.
+ */
+export const practiceStudioSessions = table(
+  'practice_studio_sessions',
+  {
+    id: text('id').primaryKey(),
+    ownerId: text('owner_id').notNull(),
+    studio: text('studio').$type<'free-recall' | 'pretest' | 'interference'>().notNull(),
+    topic: text('topic').notNull(),
+    controlsJson: text('controls_json').notNull(),
+    status: text('status').$type<'active' | 'completed'>().notNull().default('active'),
+    startedAt: text('started_at').notNull(),
+    completedAt: text('completed_at'),
+    evaluationJson: text('evaluation_json'),
+  },
+  (t) => [
+    index('practice_studio_sessions_owner_started_idx').on(t.ownerId, t.startedAt),
+    index('practice_studio_sessions_owner_studio_idx').on(t.ownerId, t.studio),
+  ],
+)
+export type PracticeStudioSessionRow = typeof practiceStudioSessions.$inferSelect
+
+/**
+ * Practice studio attempts (migration 338). Append-only: one row per answered item, numbered in order inside
+ * its session. There is no update and no delete in the repository, the same rule as `revlog`.
+ */
+export const practiceStudioAttempts = table(
+  'practice_studio_attempts',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    sessionId: text('session_id')
+      .notNull()
+      .references(() => practiceStudioSessions.id, { onDelete: 'cascade' }),
+    ownerId: text('owner_id').notNull(),
+    seq: integer('seq').notNull(),
+    itemKey: text('item_key').notNull(),
+    score: real('score').notNull(),
+    hintsUsed: integer('hints_used').notNull().default(0),
+    latencyMs: integer('latency_ms').notNull(),
+    confidence: real('confidence'),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('practice_studio_attempts_session_seq_uq').on(t.sessionId, t.seq)],
+)
+export type PracticeStudioAttemptRow = typeof practiceStudioAttempts.$inferSelect
 
 /**
  * Bookmarks (spec 04.02 PGS-051, migration 197): a bookmark stores a REF
