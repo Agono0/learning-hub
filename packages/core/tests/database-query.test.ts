@@ -77,6 +77,34 @@ describe('database query baseline', () => {
     expect(queryDatabase(s, s.views[0], { search: 'عنوان', locale: 'ar' }).total).toBe(1)
     expect(queryDatabase(s, s.views[0], { search: 'ثان', locale: 'ar' }).total).toBe(2)
   })
+  it('folds the quick filter like a contains clause and ignores whitespace-only text', () => {
+    const s = seed()
+    expect(queryDatabase(s, s.views[0], { search: '   ' }).total).toBe(
+      queryDatabase(s, s.views[0]).total,
+    )
+    expect(queryDatabase(s, s.views[0], { search: ' عنوان ' }).total).toBe(1)
+    expect(queryDatabase(s, s.views[0], { search: 'عنوان'.normalize('NFD') }).total).toBe(1)
+    expect(queryDatabase(s, s.views[0], { search: 'STUDY' }).total).toBe(3)
+  })
+  it('composes the quick filter with the view filter as AND', () => {
+    const s = seed(),
+      v = {
+        ...s.views[0],
+        config: {
+          ...s.views[0].config,
+          filter: {
+            op: 'and' as const,
+            items: [{ propertyId: id(4), operator: 'text.contains' as const, value: 'Study' }],
+          },
+        },
+      }
+    expect(queryDatabase(s, v, { search: 'Study1' }).rows.map((r) => r.id)).toEqual([
+      id(11),
+      id(12),
+      id(13),
+    ])
+    expect(queryDatabase(s, v, { search: 'عنوان' }).total).toBe(0)
+  })
   it('handles bounded windows and rejects unsupported config before scanning', () => {
     const s = seed()
     expect(() => queryDatabase(s, s.views[0], { limit: 1001 })).toThrow('limit')
