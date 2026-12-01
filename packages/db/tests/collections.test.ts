@@ -76,11 +76,7 @@ describe('collections repository', () => {
       .run()
 
   const trash = (id: string) =>
-    db
-      .update(workspacePages)
-      .set({ deletedAt: Date.now() })
-      .where(eq(workspacePages.id, id))
-      .run()
+    db.update(workspacePages).set({ deletedAt: Date.now() }).where(eq(workspacePages.id, id)).run()
 
   beforeAll(async () => {
     const dir = mkdtempSync(join(tmpdir(), 'lh-collections-'))
