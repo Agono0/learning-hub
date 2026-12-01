@@ -15,6 +15,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   6. Rule: the popup gets a 'Save this page to Reader' button as the first control, so the capture is reachable by Tab; it uses the same builder as the context menu.
   7. Rule: the popup says in one line how to capture from the keyboard ('Select text, press the Menu key, choose Create flashcard').
   8. Rule: after any capture the popup or the worker gives a visible result (see CAX-002), because a context menu action leaves no sign on the page.
+  9. Cross-reference: the command set for the first version is specified in 17.11 (CPA-006), which is the later entry and defers the card command; where the two disagree, 17.11 is the truth for v1.
 - **Data:** Manifest `commands` entries (proposal); no stored data.
 - **API and events:** `chrome.commands.onCommand` handler calling `buildReaderIngest` and `buildCardCreate` (exist as builders).
 - **UI:** Popup button, one hint line, two shortcuts.
@@ -28,7 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Every capture ends in a visible or announced result.
 - **Test plan:** Tests (new, `apps/extension/tests/capture-keyboard.test.ts`; `service-worker-wiring.test.ts` exists, not read): `manifest_declares_2_commands`, `command_save_page_builds_ingest_request`, `command_card_builds_card_request`, `command_card_blank_selection_gives_notice`, `popup_save_button_first_tab_stop`, `popup_save_uses_same_builder`, `popup_hint_line_present`, `no_command_uses_ctrl_w_t_n` (reserved keys), `result_shown_after_command`; manual: select with Shift plus arrows, open the menu with the Menu key, run both items on two browsers.
 - **Sources:** `apps/extension/src/popup.html` and `apps/extension/src/popup.ts` (all lines read), `apps/extension/src/state.ts` (`normalizePort`, lines 40 to 43), `apps/extension/src/capture.ts` and `apps/extension/src/service-worker.ts` (read).
-- **Baseline:** `[~]` two context menu actions and pure request builders exist; the popup has labeled fields and focus styles (verified by reading, not run); shortcuts, the popup capture button and the hint are `[ ]`.
+- **Baseline:** `[~]` two context menu actions and pure request builders exist; the popup has labeled fields and focus styles (verified by reading, not run); `packages/core/src/capture/a11y/manifest-commands.ts` now carries the two command definitions with reserved key checks, the popup control order with the save button first, and the hint line, tested in `packages/core/tests/capture-accessibility.test.ts`; the manifest edit, the popup button itself and the command handler are `[ ]`.
 - **Arabic and RTL:** Shortcut names and hint need Arabic; in right to left the popup mirrors (set `dir` from the browser language).
 
 ### CAX-002 Announce the capture result to a screen reader
@@ -58,7 +59,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The message stays at least 6 seconds.
 - **Test plan:** Tests (new): `pairing_save_text_is_saved_not_connected` (fails today), `pairing_connected_after_ok_check`, `pairing_failed_check_text`, `result_region_role_status`, `failure_role_alert`, `message_builder_success_has_title_and_place`, `message_builder_failure_has_next_step`, `offline_queue_text_saved_for_later`, `badge_text_ok_then_cleared_after_4s`, `last_capture_line_after_reopen`, `message_min_6s_visible`, `same_text_popup_and_badge`.
 - **Sources:** `apps/extension/src/popup.html` and `apps/extension/src/popup.ts` (all lines read), `apps/extension/src/state.ts` (`normalizePort`, lines 40 to 43), `apps/extension/src/capture.ts` and `apps/extension/src/service-worker.ts` (read).
-- **Baseline:** `[~]` the popup's save message and status badges exist (verified); live regions, the real connection check, last capture line and badge are `[ ]`; the connected claim is false today (by reading).
+- **Baseline:** `[~]` the popup's save message and status badges exist (verified); `packages/core/src/capture/a11y/announce.ts` now builds the status and alert messages, the Saved then Connected pairing text, the badge plan, the last capture line and the six second minimum, tested in `packages/core/tests/capture-accessibility.test.ts`; the live region in the HTML, the real connection check and the badge call are `[ ]`, so the connected claim is still false today.
 - **Arabic and RTL:** Texts need Arabic; the time and port numbers use the chosen digits; titles are shown in their own direction.
 
 ### CAX-003 Focus returns where the user left it
@@ -84,7 +85,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] No code tries to move page focus from the extension.
 - **Test plan:** Tests (extension, new `apps/extension/tests/focus.test.ts`; unit tests of the builders live elsewhere): `popup_first_focus_token_when_empty`, `popup_first_focus_save_when_token_saved`, `badge_set_on_success`, `badge_cleared_after_4s`, `badge_failure_text_differs`, `no_focus_call_in_service_worker` (grep style test); `buildReaderIngest_null_for_chrome_url` (builder, exists in behavior).
 - **Sources:** `apps/extension/src/popup.html` (all lines), `popup.ts` (all 50 lines), `capture.ts` (all 115 lines) and `blocked.html` (greps); contrast ratios computed here from the hex colors in those files with the WCAG relative luminance formula (not measured in a browser), read.
-- **Baseline:** `[~]` the popup and builders exist (verified by reading, not run); a result signal, deliberate first focus and the badge are `[ ]`; the old panel and preview rules do not apply to the extension and are kept only for the web capture sheet.
+- **Baseline:** `[~]` the popup and builders exist (verified by reading, not run); `packages/core/src/capture/a11y/focus.ts` decides the popup's first focus, states that the extension never moves page focus, and carries the web sheet's trap and return rules, tested in `packages/core/tests/capture-accessibility.test.ts`; the badge call, the notification and the popup's first focus attribute are `[ ]`.
 - **Arabic and RTL:** Popup language is fixed to `lang=en` (verified); the badge and notification texts need Arabic and the popup needs `dir` handling.
 
 ### CAX-004 The clip preview is editable without a pointer
@@ -112,7 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The deck name is shown and can be changed in the popup.
 - **Test plan:** Tests (extension; `capture.ts` builders are pure and testable in Node; new names): `reader_title_cut_300`, `reader_empty_title_omitted`, `reader_chrome_url_null`, `card_front_whitespace_collapsed`, `card_front_cut_1000`, `card_back_source_line`, `card_back_default_text`, `card_blank_selection_null`, `pickDeckId_first_positive_number`, `pickDeckId_skips_zero_and_strings`; popup: `empty_token_error_focus` (fails today), `port_80_error` (fails today), `aria_invalid_set`, `deck_select_persists`.
 - **Sources:** `apps/extension/src/popup.html` (all lines), `popup.ts` (all 50 lines), `capture.ts` (all 115 lines) and `blocked.html` (greps); contrast ratios computed here from the hex colors in those files with the WCAG relative luminance formula (not measured in a browser), read.
-- **Baseline:** `[~]` the builders, limits and the pairing form exist (verified by reading, not run); validation messages, a cut notice and deck choice are `[ ]`; the preview, tag combobox and templates do not exist in the extension.
+- **Baseline:** `[~]` the builders, limits and the pairing form exist (verified by reading, not run); `packages/core/src/capture/a11y/preview-limits.ts` carries the 300 and 1000 limits with the cut notice, the pairing validation with `aria-invalid`, `aria-describedby` and the first bad field, and the deck choice, tested in `packages/core/tests/capture-accessibility.test.ts`; the popup fields, error lines and deck select are `[ ]`.
 - **Arabic and RTL:** The popup is English only; labels and error lines need Arabic; tokens and ports stay left to right.
 
 ### CAX-005 Alt text for captured images
@@ -139,7 +140,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] No alt is invented without acceptance.
 - **Test plan:** unit on the four alt states, manual screen reader read of a captured page with two images.
 - **Sources:** `research/gap7-platform-accessibility-performance.md` (verified), our design.
-- **Baseline:** `[ ]` alt text is not stored today.
+- **Baseline:** `[~]` no alt text is stored; `packages/core/src/capture/a11y/alt-text.ts` carries the four alt states, the decorative skip, the suggestion that needs acceptance and the export rule, tested in `packages/core/tests/capture-accessibility.test.ts`; the columns, the editor component and the patch route are `[ ]`.
 - **Arabic and RTL:** Arabic alt text is stored and read as given; the field follows interface direction.
 
 ### CAX-006 Contrast, zoom and reduced motion in capture surfaces
@@ -170,7 +171,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Forced colors mode keeps field borders visible.
 - **Test plan:** Tests (extension, new `apps/extension/tests/contrast.test.ts` that parses the css variables and computes ratios): `muted_on_bg_9_32`, `placeholder_on_bg_5_9`, `white_on_primary_start_fails_4_47_documented`, `white_on_primary_end_6_29`, `input_border_on_bg_1_42_fails_3_0_documented`, `footnote_3_80_fails_documented`, `focus_ring_on_card_8_8`; after fixes: `all_text_pairs_pass_4_5`, `all_boundary_pairs_pass_3_0`; `blocked_reduced_motion_rule_exists`, `forced_colors_rule_exists`.
 - **Sources:** `apps/extension/src/popup.html` (all lines), `popup.ts` (all 50 lines), `capture.ts` (all 115 lines) and `blocked.html` (greps); contrast ratios computed here from the hex colors in those files with the WCAG relative luminance formula (not measured in a browser), read.
-- **Baseline:** `[~]` focus ring, a reduced motion rule for the popup button and most contrast pairs exist (verified by reading and calculation); the button gradient start, input borders, the blocked page motion rule, the footnote and forced colors are `[ ]` or defects.
+- **Baseline:** `[~]` focus ring, a reduced motion rule for the popup button and most contrast pairs exist (verified by reading and calculation); `packages/core/src/capture/a11y/contrast-audit.ts` computes every pair with the shared WCAG helper and names the four that fail today, plus the three proposed colors that pass, tested in `packages/core/tests/capture-accessibility.test.ts`; the CSS edits, the blocked page motion rule and the forced colors rule are `[ ]`.
 - **Arabic and RTL:** Both pages are `lang=en` and left to right; mirroring and Arabic text size (Arabic needs more line height) are not handled.
 
 ### CAX-007 The mobile capture sheet is usable with a screen reader
@@ -196,7 +197,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Cancel returns to the source app.
 - **Test plan:** manual VoiceOver and TalkBack script on two devices, check of the permission reason line.
 - **Sources:** `research/obsidian-inventory-17-mobile.md` (verified), `research/gap7-platform-accessibility-performance.md` (verified).
-- **Baseline:** `[ ]` the sheet has no accessibility specification.
+- **Baseline:** `[~]` no accessibility specification for the sheet; `packages/core/src/capture/a11y/sheet.ts` now carries the share target announcement, the one heading and reading order, the destination, camera and voice announcements and the cancel rule, tested in `packages/core/tests/capture-accessibility.test.ts`; the native sheet itself and the device scripts are `[ ]`.
 - **Arabic and RTL:** the sheet follows the device language and direction; Arabic folder names are read as given.
 
 ### CAX-008 Capture errors say what to do next
@@ -224,5 +225,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The last 20 error codes are kept.
 - **Test plan:** Tests (new): `code_bad_url_for_chrome_page`, `code_blank_selection`, `code_no_deck_when_decks_empty`, `code_no_backend_when_both_bases_fail`, `code_too_large_from_413`, `code_unreadable_from_422`, `code_rejected_other_4xx`, `message_has_next_step_each_code`, `message_says_nothing_saved`, `port_abc_shows_explanation_and_default`, `port_70000_shows_explanation`, `no_token_in_any_message`, `ring_keeps_last_20`.
 - **Sources:** `apps/extension/src/popup.html` and `apps/extension/src/popup.ts` (all lines read), `apps/extension/src/state.ts` (`normalizePort`, lines 40 to 43), `apps/extension/src/capture.ts` and `apps/extension/src/service-worker.ts` (read).
-- **Baseline:** `[~]` the failure points exist as null returns and silent fallbacks (verified by reading, not run); messages, codes and the local log are `[ ]`.
+- **Baseline:** `[~]` the failure points exist as null returns and silent fallbacks (verified by reading, not run); `packages/core/src/capture/a11y/capture-errors.ts` carries the seven codes with a sentence and a next step each, the nothing-was-saved rule, the port explanation, the twenty entry ring and the token redaction, tested in `packages/core/tests/capture-accessibility.test.ts`; wiring the messages into the worker and the popup is `[ ]`.
 - **Arabic and RTL:** Each sentence needs Arabic text; ports and sizes use the chosen digits.
