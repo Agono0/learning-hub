@@ -184,6 +184,7 @@ import { mentionIgnoresMigration } from './289-mention-ignores'
 import { linkStatsCacheMigration } from './290-link-stats-cache'
 import { presenceSessionsMigration } from './391-presence-sessions'
 import { collabOpsMigration } from './392-collab-ops'
+import { commentInboxMigration } from './395-comment-inbox'
 import { focusBlocklistMigration } from './301-focus-blocklist'
 import { focusBlocklistHitsMigration } from './302-focus-blocklist-hits'
 import { sceneOrderMigration } from './303-scene-order'
@@ -454,6 +455,7 @@ export const MIGRATIONS: readonly Migration[] = [
   examProfileVersionCorpusMigration,
   presenceSessionsMigration,
   collabOpsMigration,
+  commentInboxMigration,
   sitesMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
