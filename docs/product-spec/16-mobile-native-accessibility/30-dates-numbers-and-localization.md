@@ -181,7 +181,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Rule stated.
 - **Test plan:** unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the owner already existed: `packages/core/src/i18n/collation.ts` had `compareText` and `sortByText` over `Intl.Collator` with `numeric: true` and `sensitivity: 'accent'`, which is rule 1, rule 4 (numbers sort by value) and rule 5 (case is ignored). This branch adds rule 3 there rather than beside it: `scriptGroup`, `scriptOrder`, `compareMixed` and `sortMixedByText` group a mixed list by script with the reader's own script first, and inside a group the locale's rules still decide (verified by running, 5 cases in `packages/core/tests/collation-groups.test.ts`). Still open: nothing calls the collator yet, so no list is sorted through it, and the sentence in the list help (rule 6) is not written.
 - **Arabic and RTL:** Arabic collation ignores diacritics for order.
 
 ### TZN-008 Translation workflow and gaps
