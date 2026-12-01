@@ -1127,3 +1127,13 @@ add('curriculum/pace', curriculumPace)
 // L6: per study day focus and review totals in the learner zone (spec 19.4).
 import * as studyDays from '../server/handlers/study-days/route'
 add('study-days', studyDays)
+
+// L8: exam system profiles and their sittings (spec 24/01, 24/03).
+import * as examProfiles from '../server/handlers/exam-profiles/route'
+import * as examProfile from '../server/handlers/exam-profiles/[id]/route'
+import * as examProfileAttempts from '../server/handlers/exam-profiles/[id]/attempts/route'
+import * as examAttempts from '../server/handlers/exam-attempts/route'
+add('exam-profiles', examProfiles)
+add('exam-profiles/[id]', examProfile)
+add('exam-profiles/[id]/attempts', examProfileAttempts)
+add('exam-attempts', examAttempts)
