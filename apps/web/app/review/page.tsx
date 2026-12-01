@@ -13,6 +13,8 @@ import type { ReactNode } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import {
   ArrowRight,
   Battery,
@@ -274,6 +276,8 @@ export default function ReviewPage() {
 }
 
 function ReviewPageInner() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
   const qc = useQueryClient()
   // ?courseId=<id> → mixed practice across the whole course (auto-starts)
   const searchParams = useSearchParams()
@@ -1042,7 +1046,7 @@ function ReviewPageInner() {
       // never a hidden initial state.
       <div className="space-y-4">
         <ClayIn>
-          <PageHeader title="Review" />
+          <PageHeader title={t('l7.review.title')} />
         </ClayIn>
         {/* Audit R-setup: the dense one-panel mix is now three labeled groups
             (deck selection → session mode → length & options) with the primary
@@ -1053,17 +1057,15 @@ function ReviewPageInner() {
             <div>
               <p className="text-lg font-semibold">
                 {deckCount === 0
-                  ? 'No decks yet'
-                  : setupDue > 0
-                    ? `${setupDue} cards due`
-                    : 'Nothing due right now'}
+                  ? t('l7.review.setup.noDecks.title')
+                  : t('l7.review.setup.due', { count: setupDue })}
               </p>
               <p className="text-sm text-secondary">
                 {deckCount === 0
-                  ? 'A review session needs a deck with a card in it. Create one, then come back here.'
+                  ? t('l7.review.setup.noDecks.body')
                   : setupDue > 0
-                    ? 'Pick a deck below, or just start. You can stop any time.'
-                    : 'You can still practice ahead. Pick a deck below.'}
+                    ? t('l7.review.setup.pick')
+                    : t('l7.review.setup.practiceAhead')}
               </p>
             </div>
             {deckCount === 0 ? (
@@ -1071,18 +1073,18 @@ function ReviewPageInner() {
                 href="/decks"
                 className="btn inline-flex items-center [@media(pointer:coarse)]:min-h-11"
               >
-                Go to decks
+                {t('l7.review.setup.goToDecks')}
               </Link>
             ) : (
               <Button variant="primary" onClick={() => setStarted(true)}>
-                <Zap className="h-4 w-4" /> Start session
+                <Zap className="h-4 w-4" /> {t('l7.review.start')}
               </Button>
             )}
           </div>
-          <section className="space-y-3" aria-label="Deck selection">
+          <section className="space-y-3" aria-label={t('l7.review.deckSelection')}>
             <SectionHeader
               icon={Layers}
-              title="Deck selection"
+              title={t('l7.review.deckSelection')}
               action={
                 <button
                   type="button"
@@ -1094,7 +1096,7 @@ function ReviewPageInner() {
                   }}
                   className="inline-flex min-h-6 items-center text-xs font-medium text-ac-text hover:underline focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none rounded [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-2"
                 >
-                  {multiDeckMode ? '← Back to single deck' : '⇄ Interleave multiple decks'}
+                  {multiDeckMode ? t('l7.review.interleave.off') : t('l7.review.interleave.on')}
                 </button>
               }
             />
@@ -1109,9 +1111,11 @@ function ReviewPageInner() {
                       : 'border-neutral-200 text-neutral-600 hover:bg-neutral-100 dark:border-(--hub-border) dark:text-secondary dark:hover:bg-(--hub-panel-2)'
                   }`}
                 >
-                  📚 All decks
-                  <span className="ms-2 text-xs text-tertiary">
-                    {(decksData?.decks ?? []).reduce((acc, d) => acc + d.due, 0)} due
+                  📚 {t('l7.review.allDecks')}
+                  <span className="ml-2 text-xs text-tertiary">
+                    {t('l7.review.dueCount', {
+                      count: (decksData?.decks ?? []).reduce((acc, d) => acc + d.due, 0),
+                    })}
                   </span>
                 </button>
                 {(decksData?.decks ?? []).map((d) => (
@@ -1160,8 +1164,8 @@ function ReviewPageInner() {
                 </div>
                 <p className="text-xs text-tertiary">
                   {selectedDeckIds.length > 1
-                    ? `Interleaving ${selectedDeckIds.length} decks with round-robin subject rotation (Rohrer 2020: d=0.83 over blocked practice).`
-                    : 'Select 2 or more decks to blend into an interleaved study session.'}
+                    ? t('l7.review.interleave.many', { count: selectedDeckIds.length })
+                    : t('l7.review.interleave.hint')}
                 </p>
               </div>
             )}
@@ -1173,16 +1177,20 @@ function ReviewPageInner() {
             <summary className="[@media(pointer:coarse)]:min-h-11 flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
               <span className="flex items-center gap-2">
                 <Sliders className="h-4 w-4" aria-hidden />
-                Session options
+                {t('l7.review.options')}
               </span>
               <span className="text-xs font-normal text-tertiary">
-                {mode} · {limit} cards{speedDrillActive ? ` · speed drill ${speedLimitSec}s` : ''}
+                {t('l7.review.options.summary', {
+                  mode: t(`l7.review.mode.${mode}`),
+                  limit,
+                })}
+                {speedDrillActive ? ` · ${t('l7.review.speedDrill')} ${speedLimitSec}s` : ''}
               </span>
             </summary>
             <div className="space-y-6 px-4 pb-4 pt-2">
               {/* Group 2 — session mode (audit R-setup) */}
-              <section className="space-y-3" aria-label="Session mode">
-                <SectionHeader icon={Compass} title="Session mode" />
+              <section className="space-y-3" aria-label={t('l7.review.mode.section')}>
+                <SectionHeader icon={Compass} title={t('l7.review.mode.section')} />
                 <div className="flex flex-wrap gap-2">
                   {(['normal', 'pretest', 'cram', 'commute'] as const).map((m) => (
                     <Button
@@ -1191,33 +1199,31 @@ function ReviewPageInner() {
                       aria-pressed={mode === m}
                       variant={mode === m ? 'secondary' : 'ghost'}
                     >
-                      {m === 'commute' ? '🎧 commute' : m}
+                      {t(`l7.review.mode.${m}`)}
                     </Button>
                   ))}
                 </div>
                 <p className="text-xs text-tertiary">
-                  {mode === 'normal' &&
-                    'Due cards, most overdue first. Confident-wrong answers retry first (hypercorrection).'}
-                  {mode === 'pretest' && 'Test before study: never-reviewed cards surface first.'}
-                  {mode === 'cram' && 'Ignore due dates — weakest memories first.'}
-                  {mode === 'commute' &&
-                    'Hands-free audio loop: prompts read aloud, voice answer recognized & fuzzy graded.'}
+                  {mode === 'normal' && t('l7.review.mode.normal.hint')}
+                  {mode === 'pretest' && t('l7.review.mode.pretest.hint')}
+                  {mode === 'cram' && t('l7.review.mode.cram.hint')}
+                  {mode === 'commute' && t('l7.review.mode.commute.hint')}
                 </p>
               </section>
 
               {/* Group 3 — length & options: session size, retrieval criterion, speed drill */}
-              <section className="space-y-3" aria-label="Session length and options">
-                <SectionHeader icon={Sliders} title="Length &amp; options" />
+              <section className="space-y-3" aria-label={t('l7.review.length.aria')}>
+                <SectionHeader icon={Sliders} title={t('l7.review.length.section')} />
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <div className="label mb-2">Session size</div>
+                    <div className="label mb-2">{t('l7.review.size')}</div>
                     <input
                       type="number"
                       min={1}
                       max={100}
                       value={limit}
                       onChange={(e) => setLimit(Number(e.target.value))}
-                      aria-label="Session size (cards)"
+                      aria-label={t('l7.review.size.label')}
                       className="input"
                     />
                   </div>
@@ -1263,7 +1269,7 @@ function ReviewPageInner() {
                           : 'border-neutral-300 dark:border-neutral-700 text-tertiary hover:text-secondary'
                       }`}
                     >
-                      {speedDrillActive ? 'Enabled' : 'Disabled'}
+                      {speedDrillActive ? t('l7.review.enabled') : t('l7.review.disabled')}
                     </button>
                   </div>
                   <p className="text-xs text-tertiary mb-2">
@@ -1272,7 +1278,7 @@ function ReviewPageInner() {
                   </p>
                   {speedDrillActive && (
                     <div className="flex items-center gap-2 pt-1 border-t border-neutral-200 dark:border-(--hub-border) text-xs">
-                      <span className="text-faint">Time per card:</span>
+                      <span className="text-faint">{t('l7.review.timePerCard')}</span>
                       {[5, 8, 10, 15].map((s) => (
                         <button
                           key={s}
@@ -1302,14 +1308,14 @@ function ReviewPageInner() {
               disabled={isPlayingDigest}
               onClick={async () => {
                 setIsPlayingDigest(true)
-                setDigestStatus('Generating commute podcast script…')
+                setDigestStatus(t('l7.review.digest.generating'))
                 try {
                   const data = await apiGet<{
                     ok: boolean
                     script: { cues: Array<{ text: string; pauseMs: number }> }
                   }>(`/api/audio/digest?limit=15&minutes=5&deckId=${deckId ?? ''}`)
                   if (data.ok && data.script.cues.length > 0) {
-                    setDigestStatus('Playing hands-free audio review…')
+                    setDigestStatus(t('l7.review.commute.playing'))
                     for (const cue of data.script.cues) {
                       if (cue.text && cue.text !== '...') {
                         await speakText(cue.text)
@@ -1318,19 +1324,19 @@ function ReviewPageInner() {
                         await new Promise((r) => setTimeout(r, cue.pauseMs))
                       }
                     }
-                    setDigestStatus('Commute audio digest complete!')
+                    setDigestStatus(t('l7.review.digest.complete'))
                   } else {
-                    setDigestStatus('No due cards found for audio digest.')
+                    setDigestStatus(t('l7.review.digest.empty'))
                   }
                 } catch {
-                  setDigestStatus('Could not play audio digest.')
+                  setDigestStatus(t('l7.review.digest.failed'))
                 } finally {
                   setIsPlayingDigest(false)
                 }
               }}
             >
               <Headphones className="h-4 w-4 text-indigo-400" />
-              {isPlayingDigest ? 'Playing Audio Digest…' : 'Generate 5m Commute Digest'}
+              {isPlayingDigest ? t('l7.review.digest.playing') : t('l7.review.digest.generate')}
             </Button>
             <Button
               variant="ghost"
