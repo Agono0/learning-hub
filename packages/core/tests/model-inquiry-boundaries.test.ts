@@ -18,30 +18,22 @@ const extremeCase = scenario.extremeCases[0]!
 
 describe('extreme case scoring boundaries', () => {
   it('does not read a keyword inside a longer word as boundary insight', () => {
-    const padded = calculateExtremeCaseScore(
-      scenario,
-      [extremeCase.id],
-      { [extremeCase.id]: 'the pressure becomes zeroesque near the limit' },
-    )
-    const plain = calculateExtremeCaseScore(
-      scenario,
-      [extremeCase.id],
-      { [extremeCase.id]: 'the block keeps sliding along the ice' },
-    )
+    const padded = calculateExtremeCaseScore(scenario, [extremeCase.id], {
+      [extremeCase.id]: 'the pressure becomes zeroesque near the limit',
+    })
+    const plain = calculateExtremeCaseScore(scenario, [extremeCase.id], {
+      [extremeCase.id]: 'the block keeps sliding along the ice',
+    })
     expect(padded).toBe(plain)
   })
 
   it('still credits a real keyword', () => {
-    const withKeyword = calculateExtremeCaseScore(
-      scenario,
-      [extremeCase.id],
-      { [extremeCase.id]: 'the forces cancel at the limit' },
-    )
-    const plain = calculateExtremeCaseScore(
-      scenario,
-      [extremeCase.id],
-      { [extremeCase.id]: 'the block keeps sliding along the ice' },
-    )
+    const withKeyword = calculateExtremeCaseScore(scenario, [extremeCase.id], {
+      [extremeCase.id]: 'the forces cancel at the limit',
+    })
+    const plain = calculateExtremeCaseScore(scenario, [extremeCase.id], {
+      [extremeCase.id]: 'the block keeps sliding along the ice',
+    })
     expect(withKeyword).toBeGreaterThan(plain)
   })
 })

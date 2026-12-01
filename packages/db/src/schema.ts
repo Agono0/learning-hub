@@ -5280,3 +5280,44 @@ export const studyDays = table(
   (t) => [uniqueIndex('study_days_day_uq').on(t.day)],
 )
 export type StudyDayRow = typeof studyDays.$inferSelect
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Lane B4 — spec 39 file 08 (APT-801): analogy and apprenticeship progress.
+// Additive block. One row per suite, device-local: the studios used to keep all
+// of this in React state, so a reload lost the trace, the answers, the unlocked
+// principles and the last scores. Migration 265 creates the same table on older
+// databases. Do not extend this block with other lanes' tables.
+// ─────────────────────────────────────────────────────────────────────────────
+export const analogyProgress = table(
+  'analogy_progress',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The suite the learner last worked on (an analogy suite or an apprenticeship path). */
+    suiteId: text('suite_id').notNull(),
+    /** Which studio wrote the row: 'analogy' or 'apprenticeship'. */
+    surface: text('surface').notNull().default('analogy'),
+    /** Renkl-Atkinson stage for the apprenticeship walkthrough, 1 to 6. */
+    stage: integer('stage').notNull().default(1),
+    /** The trace the learner was on, when the suite has traces. */
+    traceId: text('trace_id'),
+    /** Principle ids unlocked so far, in unlock order. */
+    principleIds: text('principle_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    /** Answers keyed by prompt or trace id, as the studio recorded them. */
+    answers: text('answers', { mode: 'json' })
+      .$type<Record<string, string>>()
+      .notNull()
+      .default({}),
+    /** Last analogy-suite score (0 to 100), when that studio wrote the row. */
+    analogyScore: integer('analogy_score'),
+    /** Last apprenticeship composite score (0 to 100), when that studio wrote the row. */
+    apprenticeshipScore: integer('apprenticeship_score'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('analogy_progress_suite_uq').on(t.suiteId)],
+)
+export type AnalogyProgressRow = typeof analogyProgress.$inferSelect
