@@ -113,6 +113,8 @@ export interface SessionRunResult {
   surfaced?: SurfacedConflict[]
   /** Chunks that came from the resume cache instead of the peer (LSYN-004 rule 4). */
   resumedChunks?: number
+  /** Why the history-event append failed, when it did; the merge itself still applied. */
+  eventsError?: string
 }
 
 const EMPTY_COUNTS: SessionDoneCounts = { inserted: 0, updated: 0, tombstoned: 0, cardsToReplay: 0 }
@@ -172,6 +174,11 @@ export interface GuestSessionOptions {
   resume?: ChunkCache
   /** Conflicts the executor observed during the merge; read once after it finishes. */
   observedConflicts?: () => ObservedConflict[]
+  /**
+   * Called with each change set the merge applied, so the caller can append to the history-event
+   * stream (LSYN-030). A throw here does not undo the merge, so it is reported, never hidden.
+   */
+  onMerged?: (changeSet: unknown) => void
   fetchImpl?: typeof fetch
 }
 
@@ -282,6 +289,7 @@ export async function runGuestSession(options: GuestSessionOptions): Promise<Ses
     // 4. Merge each record; the counts come from the engine that wrote the rows.
     session.beginMerge()
     const counts: SessionDoneCounts = { ...EMPTY_COUNTS }
+    let eventsError: string | undefined
     for (const record of manifest.records) {
       const slices = slicesByRecord.get(record.index)
       if (!slices) {
@@ -295,6 +303,14 @@ export async function runGuestSession(options: GuestSessionOptions): Promise<Ses
       const applied = await applyRemoteChangeSet(executor, changeSet)
       if (!applied.ok) {
         return fail(session, { stage: applied.stage, code: applied.code, message: applied.message })
+      }
+      if (options.onMerged) {
+        try {
+          options.onMerged(changeSet)
+        } catch (err) {
+          // The rows are merged; the event is not. Say so rather than leaving a silent gap.
+          eventsError ??= err instanceof Error ? err.message : String(err)
+        }
       }
       counts.inserted += applied.counts.inserted
       counts.updated += applied.counts.updated
@@ -312,6 +328,7 @@ export async function runGuestSession(options: GuestSessionOptions): Promise<Ses
       bytesOut: snapshot.bytesOut,
       lastAckedChunk: snapshot.lastAckedChunk,
       resumedChunks,
+      eventsError,
       surfaced: surfaceConflicts(options.observedConflicts?.() ?? [], {
         local: 'this-device',
         peer: session.peerId,
@@ -485,6 +502,14 @@ export function createHostSession(options: HostSessionOptions): HostSession {
           if (!applied.ok) {
             settle(stopped({ stage: applied.stage, code: applied.code, message: applied.message }))
             return json({ error: applied.code, message: applied.message }, 422)
+          }
+          if (options.onMerged) {
+            try {
+              options.onMerged(changeSet)
+            } catch (err) {
+              // The rows are merged; the event is not. Say so rather than leaving a silent gap.
+              eventsError ??= err instanceof Error ? err.message : String(err)
+            }
           }
           counts.inserted += applied.counts.inserted
           counts.updated += applied.counts.updated

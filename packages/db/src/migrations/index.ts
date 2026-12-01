@@ -235,6 +235,7 @@ import { examProfileVersionCorpusMigration } from './368-exam-profile-version-co
 import { discoveredPeersMigration } from './421-discovered-peers'
 import { peerIdentityMigration } from './422-peer-identity'
 import { syncSessionsMigration } from './423-sync-sessions'
+import { syncEventsMigration } from './424-sync-events'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 
@@ -463,6 +464,7 @@ export const MIGRATIONS: readonly Migration[] = [
   discoveredPeersMigration,
   peerIdentityMigration,
   syncSessionsMigration,
+  syncEventsMigration,
   deckPauseMigration,
   vacationMigration,
 ]
