@@ -42,7 +42,10 @@ const consentSchema = z.object({ journalText: z.boolean() }).strict()
  */
 export const PUT = withRoute(async (req: Request) => {
   const body = await readJson(req, consentSchema)
-  return Response.json({ ok: true, consent: setJournalAiConsent({ journalText: body.journalText }) })
+  return Response.json({
+    ok: true,
+    consent: setJournalAiConsent({ journalText: body.journalText }),
+  })
 })
 
 /**

@@ -30,7 +30,9 @@ describe('loadInsightInput', () => {
   it('reads sleep, mood and exercise by their own day', async () => {
     const db = await setup()
     db.$client
-      .prepare('INSERT INTO physio_log (date, sleep_hours, sleep_quality, exercise_minutes) VALUES (?,?,?,?)')
+      .prepare(
+        'INSERT INTO physio_log (date, sleep_hours, sleep_quality, exercise_minutes) VALUES (?,?,?,?)',
+      )
       .run('2026-11-30', 7.5, 4, 30)
     db.$client
       .prepare('INSERT INTO journal_entries (date, mood, created_at) VALUES (?,?,?)')

@@ -15,7 +15,7 @@ import { json, tool, type RegisteredTool } from '../tool-kit'
 export const insightsTools: RegisteredTool[] = [
   tool(
     'insights_report',
-    'Read-only: the learner\'s cross-metric learning correlations over the last 60 local days — sleep, sleep quality, exercise and mood against daily retention, focus minutes against reviews done, and sleep against focus minutes. Returns the app\'s own statement and caveat for each pair, plus n, r, a p value, a rank correlation and a confidence band. These are correlations on the days the learner happened to log, not causal findings: report the statement and caveat as given, say plainly when n is small, and never add a cause or a recommendation of your own.',
+    "Read-only: the learner's cross-metric learning correlations over the last 60 local days — sleep, sleep quality, exercise and mood against daily retention, focus minutes against reviews done, and sleep against focus minutes. Returns the app's own statement and caveat for each pair, plus n, r, a p value, a rank correlation and a confidence band. These are correlations on the days the learner happened to log, not causal findings: report the statement and caveat as given, say plainly when n is small, and never add a cause or a recommendation of your own.",
     {
       tzOffset: z
         .number()
@@ -29,7 +29,7 @@ export const insightsTools: RegisteredTool[] = [
         .boolean()
         .optional()
         .describe(
-          'Also report the one-day-shifted pair: sleep on a night against the next day\'s retention.',
+          "Also report the one-day-shifted pair: sleep on a night against the next day's retention.",
         ),
     },
     (args) => {
