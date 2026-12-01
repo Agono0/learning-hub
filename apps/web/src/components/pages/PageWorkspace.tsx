@@ -798,7 +798,9 @@ export function PageWorkspace() {
                     />
                   ) : (
                     <>
-                      <div className="mt-5 block text-sm font-medium">{tr('pagesWs.bodyLabel')}</div>
+                      <div className="mt-5 block text-sm font-medium">
+                        {tr('pagesWs.bodyLabel')}
+                      </div>
                       <LivePreviewEditor
                         id="page-body"
                         editorRef={editorRef}

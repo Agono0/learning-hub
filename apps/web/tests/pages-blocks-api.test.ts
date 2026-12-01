@@ -8,6 +8,7 @@ type Ctx = { params: Promise<{ id: string }> }
 let H: {
   pages: typeof import('@/server/handlers/pages/route')
   workspaces: typeof import('@/server/handlers/workspaces/route')
+  detail: typeof import('@/server/handlers/pages/[id]/route')
   blocks: typeof import('@/server/handlers/pages/[id]/blocks/route')
   registry: typeof import('@/hub/handlers-registry')
 }
@@ -23,6 +24,7 @@ beforeAll(async () => {
   H = {
     pages: await import('@/server/handlers/pages/route'),
     workspaces: await import('@/server/handlers/workspaces/route'),
+    detail: await import('@/server/handlers/pages/[id]/route'),
     blocks: await import('@/server/handlers/pages/[id]/blocks/route'),
     registry: await import('@/hub/handlers-registry'),
   }
@@ -153,4 +155,91 @@ it('refuses a bad operation with a 400 and leaves the page unchanged', async () 
 it('is registered in the hub handler registry', () => {
   const route = H.registry.matchRoute('PATCH', '/api/pages/01JABCDEFGHJKMNPQRSTVWXYZ0/blocks')
   expect(route?.params.id).toBe('01JABCDEFGHJKMNPQRSTVWXYZ0')
+})
+
+it('refuses a write on a locked page and on a trashed page', async () => {
+  const store = await import('@learning-hub/db')
+  const { scope, id, workspaceId } = await setup('Blocks page guards')
+  const insert = { ops: [{ kind: 'insert', type: 'paragraph', text: [{ t: 'x' }] }] }
+  const send = () => H.blocks.PATCH(req(`pages/${id}/blocks?${scope}`, 'PATCH', insert), ctx(id))
+
+  // A locked page takes no write, the same 409 the designer POST answers with.
+  store.updateStoredPage(id, workspaceId, { locked: true })
+  expect((await send()).status).toBe(409)
+  store.updateStoredPage(id, workspaceId, { locked: false })
+  expect((await send()).status).toBe(200)
+
+  // A trashed page is missing, not a write target.
+  expect((await H.detail.DELETE(req(`pages/${id}?${scope}`, 'DELETE'), ctx(id))).status).toBe(200)
+  expect((await send()).status).toBe(404)
+})
+
+it('refuses a write on a locked block and on an imported snapshot', async () => {
+  const store = await import('@learning-hub/db')
+  const { scope, id } = await setup('Blocks block guards')
+  const body = (await tree(id, scope))[0].id
+  store.updatePageBlock(id, body, { props: { locked: true } })
+
+  const update = await H.blocks.PATCH(
+    req(`pages/${id}/blocks?${scope}`, 'PATCH', {
+      ops: [{ kind: 'update', id: body, text: [{ t: 'nope' }] }],
+    }),
+    ctx(id),
+  )
+  expect(update.status).toBe(409)
+  expect(((await update.json()) as { detail?: { code?: string } }).detail?.code).toBe(
+    'block_locked',
+  )
+
+  const move = await H.blocks.PATCH(
+    req(`pages/${id}/blocks?${scope}`, 'PATCH', {
+      ops: [{ kind: 'move', id: body, parentId: null, index: 0 }],
+    }),
+    ctx(id),
+  )
+  expect(move.status).toBe(409)
+
+  const convert = await H.blocks.PATCH(
+    req(`pages/${id}/blocks?${scope}`, 'PATCH', {
+      ops: [{ kind: 'convert', id: body, type: 'heading' }],
+    }),
+    ctx(id),
+  )
+  expect(convert.status).toBe(409)
+
+  const deleted = await H.blocks.PATCH(
+    req(`pages/${id}/blocks?${scope}`, 'PATCH', { ops: [{ kind: 'delete', id: body }] }),
+    ctx(id),
+  )
+  expect(deleted.status).toBe(409)
+  const after = await tree(id, scope)
+  expect(after.find((block) => block.id === body)?.text).toEqual([{ t: 'Body' }])
+  expect(after.find((block) => block.id === body)?.deletedAt).toBeFalsy()
+
+  // An imported note snapshot stays read-only here too, the designer POST's own 400.
+  store.createNote({ title: 'Legacy snapshot', content: 'old body' })
+  const projected = store.projectLegacyNotes()
+  const snapshot = store
+    .listStoredPages(projected.workspaceId)
+    .find((page) => page.title === 'Legacy snapshot')
+  expect(snapshot).toBeTruthy()
+  const legacy = await H.blocks.PATCH(
+    req(`pages/${snapshot!.id}/blocks?workspaceId=${projected.workspaceId}`, 'PATCH', {
+      ops: [{ kind: 'insert', type: 'paragraph', text: [{ t: 'new' }] }],
+    }),
+    ctx(snapshot!.id),
+  )
+  expect(legacy.status).toBe(400)
+})
+
+it('takes no identity from the body and refuses a body that carries one', async () => {
+  const { scope, id } = await setup('Blocks identity')
+  const ops = [{ kind: 'insert', type: 'paragraph', text: [{ t: 'ok' }] }]
+  const withActor = await H.blocks.PATCH(
+    req(`pages/${id}/blocks?${scope}`, 'PATCH', { ops, actorId: 'someone-else' }),
+    ctx(id),
+  )
+  expect(withActor.status).toBe(400)
+  const plain = await H.blocks.PATCH(req(`pages/${id}/blocks?${scope}`, 'PATCH', { ops }), ctx(id))
+  expect(plain.status).toBe(200)
 })
