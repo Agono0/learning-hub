@@ -1,21 +1,157 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import {
   STYLE_FIELDS,
   clearStyleField,
   colorToHex,
+  explainNodeStyle,
+  getStyleField,
   readStyleField,
   setStyleField,
+  styleSources,
   styleValueFromInput,
+  tokenizeLocalLayer,
   type StyleField,
 } from '@learning-hub/core/template-editor'
 import type { CommandResult } from '@learning-hub/core/template-editor'
-import type { TemplateDocument } from '@learning-hub/core/template-doc'
-import { SelectField, TextField } from '@/ui'
+import { valueToCss, type TemplateDocument } from '@learning-hub/core/template-doc'
+import { Button, SelectField, TextField } from '@/ui'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 const GROUPS = ['spacing', 'layout', 'type', 'color', 'effects'] as const
+
+/** The layers a node's style merges, in order, with the one an edit goes to (rule 1). */
+function SourceBar({
+  doc,
+  nodeId,
+  run,
+  t,
+}: {
+  doc: TemplateDocument
+  nodeId: string
+  run: (make: (d: TemplateDocument) => CommandResult) => boolean
+  t: T
+}) {
+  const sources = styleSources(doc, nodeId)
+  const local = sources.find((s) => s.isEditTarget)
+  const [name, setName] = useState('')
+  const canTokenize = !!local && local.declarationCount > 0
+  const sourceLabel = (type: string) =>
+    type === 'token'
+      ? t('template.style.source.token')
+      : type === 'local'
+        ? t('template.style.source.local')
+        : t('template.style.source.kind')
+  return (
+    <div className="space-y-2" data-testid="style-sources">
+      <div className="text-xs text-tertiary">{t('template.style.sources')}</div>
+      {sources.length === 0 ? (
+        <p className="text-xs text-tertiary">{t('template.style.noSources')}</p>
+      ) : (
+        <ul className="flex flex-wrap gap-1.5">
+          {sources.map((s) => (
+            <li
+              key={s.id}
+              aria-current={s.isEditTarget ? 'true' : undefined}
+              className={
+                'rounded-xl border px-2 py-1 text-xs ' +
+                (s.isEditTarget
+                  ? 'border-(--ac-strong) bg-(--hub-panel-2) font-medium text-strong'
+                  : 'border-(--hub-border) text-tertiary')
+              }
+            >
+              <span dir="auto">{s.name ?? sourceLabel(s.type)}</span>
+              {s.isEditTarget && (
+                <span className="ms-1 text-[10px] text-tertiary">
+                  {t('template.style.editTarget')}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {canTokenize && (
+        <div className="flex items-end gap-2">
+          <div className="min-w-0 flex-1">
+            <TextField
+              label={t('template.style.tokenName')}
+              value={name}
+              maxLength={40}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </div>
+          <Button
+            variant="secondary"
+            disabled={name.trim() === ''}
+            onClick={() => {
+              if (run((d) => tokenizeLocalLayer(d, nodeId, name))) setName('')
+            }}
+          >
+            {t('template.style.tokenCreate')}
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Which layer won each property, and whether a token it names is missing (rule 6). */
+function EffectiveStyle({
+  doc,
+  nodeId,
+  width,
+  t,
+}: {
+  doc: TemplateDocument
+  nodeId: string
+  width: number
+  t: T
+}) {
+  const [open, setOpen] = useState(false)
+  const rows = useMemo(() => explainNodeStyle(doc, nodeId, { width }), [doc, nodeId, width])
+  return (
+    <div className="space-y-2" data-testid="effective-style">
+      <Button variant="ghost" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        {open ? t('template.style.effectiveHide') : t('template.style.effective')}
+      </Button>
+      {open && (
+        <ul className="space-y-1">
+          {rows.map((row) => {
+            const field = getStyleField(row.property)
+            const label = field ? t(field.labelKey) : row.property
+            const winner =
+              row.layerName ??
+              (row.layerType === 'local'
+                ? t('template.style.source.local')
+                : t('template.style.source.kind'))
+            const bp = doc.breakpoints.find((b) => b.id === row.breakpoint)
+            return (
+              <li
+                key={row.property}
+                className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs"
+                data-testid="effective-row"
+              >
+                <span className="text-strong">{label}</span>
+                <code dir="ltr" className="text-tertiary">
+                  {valueToCss(row.value)}
+                </code>
+                <span className="text-tertiary">
+                  {t('template.style.winner', { layer: winner, size: bp?.label ?? '' })}
+                </span>
+                {row.missingToken && (
+                  <span className="font-medium text-red-600 dark:text-red-400">
+                    {t('template.style.missingToken')}
+                  </span>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
+}
 
 function FieldRow({
   doc,
@@ -126,6 +262,7 @@ export function StyleSection(props: {
         {t('template.style.title')}
       </h3>
       <p className="text-xs text-tertiary">{t('template.style.for', { size: props.sizeLabel })}</p>
+      <SourceBar doc={props.doc} nodeId={props.nodeId} run={props.run} t={t} />
       {GROUPS.map((g) => (
         <div key={g} className="space-y-2">
           <div className="text-xs text-tertiary">{t(`template.style.group.${g}`)}</div>
@@ -136,6 +273,7 @@ export function StyleSection(props: {
           </div>
         </div>
       ))}
+      <EffectiveStyle doc={props.doc} nodeId={props.nodeId} width={props.width} t={t} />
     </section>
   )
 }

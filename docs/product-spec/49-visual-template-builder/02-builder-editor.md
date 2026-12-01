@@ -155,13 +155,14 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** `template-studio/StyleTab.tsx`, `StyleSourceBar.tsx` (new).
 - **Dependencies:** VTB-120, VTB-121, VTB-130.
 - **Acceptance:**
-  - [ ] Turning a local layer into a token leaves rendering identical.
-  - [ ] Inherited vs overridden is shown per property.
-  - [ ] Effective style names the winning layer.
+  - [x] Turning a local layer into a token leaves rendering identical. (`packages/core/tests/template-style-sources.test.ts` resolves the node at 390, 820 and 1280 before and after `tokenizeLocalLayer`, gets the same values, and reparses the patched document; the token is registered in `doc.tokens` and the local layer is gone.)
+  - [~] Inherited vs overridden is shown per property. (`readStyleField` already labels each field `Set here`, `Inherited` or `Not set`, and the new effective style view adds the breakpoint the value comes from. Not yet checked in a browser.)
+  - [x] Effective style names the winning layer. (`explainNodeStyle` in `template-editor/style-sources.ts` returns the winning layer, its type, its token name and its breakpoint for every property; it is built from `winningDeclarations`, the same ranking `resolveNodeStyle` uses, and the test asserts the two agree property for property. A value pointing at an undefined token is flagged `missingToken`.)
 - **Test plan:** unit (merge explanation), visual (before and after token creation), UI.
 - **Sources:** Webstudio style panel and style sources: https://docs.webstudio.is/university/foundations/style-panel (read in search excerpt only; page body not fully read, so details beyond "style source bar with local, token and tag sources" are unverified) and the design tokens page (verified).
-- **Baseline:** `[ ]`.
-- **Arabic and RTL:** Spacing controls are labeled "start" and "end", not left and right.
+- **As built:** the style section starts with a source bar that lists the node's layers in merge order (widget defaults first, then its own refs) and marks the layer an edit goes to. A local layer with declarations can be named and turned into a token from the bar, which moves the declarations to a `token` layer, registers it in `doc.tokens` and repoints the node, so nothing changes on the canvas. "Show effective style" lists every resolved property with the value, the layer that won it and the breakpoint it came from, and marks a value whose token is missing. The bar and the effective view live in `StyleSection.tsx` rather than the new `StyleTab.tsx` and `StyleSourceBar.tsx` the placement note names, because the style controls were already there. The source bar lists layers but does not yet switch which layer receives an edit: edits still go to the node's local layer.
+- **Baseline:** `[~]` source bar, token creation and effective style shipped; switching the edit target between layers and the browser check are open.
+- **Arabic and RTL:** Spacing controls are labeled "start" and "end", not left and right. The source chips use logical margin classes and `dir="auto"` on token names.
 
 ### VTB-250 Adding and arranging widgets
 

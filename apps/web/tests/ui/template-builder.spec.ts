@@ -125,6 +125,46 @@ for (const look of LOOKS) {
     await expect(canvas(page)).toHaveAttribute('data-preview', 'off')
   })
 
+  test(`template editor: style sources, token creation and effective style (${name})`, async ({
+    page,
+  }) => {
+    await prepare(page, look)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await openEditor(page)
+    await applyLook(page, look)
+
+    // Select the notes text and give it its own size, which creates a local layer.
+    await page
+      .getByRole('treeitem', { name: /Text|نص/i })
+      .first()
+      .click()
+    const sources = page.getByTestId('style-sources')
+    await expect(sources).toBeVisible()
+    await page
+      .getByLabel(/Text size|حجم النص/i)
+      .first()
+      .fill('22')
+    await expect(sources).toContainText(/editing here|التعديل هنا/i)
+
+    // Turn that layer into a named token: the source chip takes the name and the
+    // node stops being the place edits land.
+    await page.getByLabel(/Token name|اسم الرمز/i).fill('Body')
+    await page.getByRole('button', { name: /Make token|إنشاء رمز/i }).click()
+    await expect(sources).toContainText('Body')
+    await expect(sources).not.toContainText(/editing here|التعديل هنا/i)
+    await expect(canvas(page)).toContainText(/Ten calm minutes|عشر دقائق/i)
+
+    // The effective style names the layer that won each property.
+    await page.getByRole('button', { name: /Show effective style|إظهار التنسيق الفعلي/i }).click()
+    await expect(page.getByTestId('effective-row').first()).toBeVisible()
+    await expect(page.getByTestId('effective-style')).toContainText(/Body|set by|مضبوط/i)
+
+    await page.screenshot({
+      path: shotPath('template-editor', 'style-sources', look),
+      fullPage: true,
+    })
+  })
+
   test(`template editor: copy and paste a node (${name})`, async ({ page }) => {
     await prepare(page, look)
     await page.setViewportSize({ width: 1440, height: 900 })

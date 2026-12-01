@@ -176,6 +176,77 @@ describe('StyleSection', () => {
   })
 })
 
+describe('StyleSection sources and effective style (VTB-241)', () => {
+  it('lists the layers in merge order, marks the edit target and offers a token', async () => {
+    const { StyleSection } = await import('../src/components/template-studio/StyleSection')
+    const { applyPatch, setStyleField, STYLE_FIELDS } =
+      await import('@learning-hub/core/template-editor')
+    const base = createStarter('review-dashboard', 'S')
+    const id = Object.values(base.nodes).find((n) => n.kind === 'text')!.id
+    const field = STYLE_FIELDS.find((f) => f.property === 'font-size')!
+    const doc = applyPatch(base, setStyleField(base, id, field, 22, 'base').patch).doc
+    const html = renderToString(
+      React.createElement(StyleSection, {
+        doc,
+        nodeId: id,
+        width: 390,
+        breakpointId: 'base',
+        sizeLabel: 'Phone',
+        run: () => false,
+        t: en,
+      }),
+    )
+    expect(html).toContain('data-testid="style-sources"')
+    expect(html).toContain('Style sources')
+    expect(html).toContain('editing here')
+    expect(html).toContain('Token name')
+    expect(html).toContain('Make token')
+    expect(html).toContain('Show effective style')
+  })
+  it('names the winning token layer in the effective style view', async () => {
+    const { StyleSection } = await import('../src/components/template-studio/StyleSection')
+    const { applyPatch, setStyleField, tokenizeLocalLayer, STYLE_FIELDS } =
+      await import('@learning-hub/core/template-editor')
+    const base = createStarter('review-dashboard', 'S')
+    const id = Object.values(base.nodes).find((n) => n.kind === 'text')!.id
+    const field = STYLE_FIELDS.find((f) => f.property === 'font-size')!
+    const withLocal = applyPatch(base, setStyleField(base, id, field, 22, 'base').patch).doc
+    const doc = applyPatch(withLocal, tokenizeLocalLayer(withLocal, id, 'Body').patch).doc
+    // The source chip shows the token name, and no layer is the edit target any more.
+    const html = renderToString(
+      React.createElement(StyleSection, {
+        doc,
+        nodeId: id,
+        width: 390,
+        breakpointId: 'base',
+        sizeLabel: 'Phone',
+        run: () => false,
+        t: en,
+      }),
+    )
+    expect(html).toContain('>Body<')
+    expect(html).not.toContain('editing here')
+  })
+  it('speaks Arabic in the source bar', async () => {
+    const { StyleSection } = await import('../src/components/template-studio/StyleSection')
+    const base = createStarter('blank', 'S')
+    const id = base.pages[0].root
+    const html = renderToString(
+      React.createElement(StyleSection, {
+        doc: base,
+        nodeId: id,
+        width: 390,
+        breakpointId: 'base',
+        sizeLabel: 'هاتف',
+        run: () => false,
+        t: ar,
+      }),
+    )
+    expect(html).toContain('مصادر التنسيق')
+    expect(html).toContain('إظهار التنسيق الفعلي')
+  })
+})
+
 describe('ReleasePanel', () => {
   it('suggests 1.0.0 for a first release and lists the history in Arabic and English', async () => {
     const { ReleasePanel } = await import('../src/components/template-studio/ReleasePanel')
