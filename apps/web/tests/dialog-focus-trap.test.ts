@@ -42,6 +42,6 @@ describe('dialog focus containment (16.53)', () => {
   })
 
   it('the baseline only shrinks', () => {
-    expect(BASELINE.length).toBeLessThanOrEqual(12)
+    expect(BASELINE.length).toBeLessThanOrEqual(3)
   })
 })
