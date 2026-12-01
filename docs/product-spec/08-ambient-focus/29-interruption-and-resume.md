@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Restored sessions marked.
 - **Test plan:** failure test (kill the app mid session and reopen), time travel test (reopen after 13 hours).
 - **Sources:** our design.
-- **Baseline:** `[~]` `focus/page.tsx` holds session state in memory; persistence is not confirmed.
+- **Baseline:** `[x]` `packages/core/src/focus/interruption.ts` already held the fifteen second state write, the twelve hour continue window and the close decision; `packages/core/src/focus/resume/restore-notes.ts` adds the restored mark, the default scene fallback with its note, the dismissed continue offer that keeps the record and the rule that closed time is away time; the focus page persistence is not built.
 - **Arabic and RTL:** The continue offer is translated; the gap duration uses locale digits.
 
 ### AMB-2901 Interruptions the app can see
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Under 3 seconds resumes silently.
 - **Test plan:** manual script (lock the screen, take a call), unit (short interruption path).
 - **Sources:** our design.
-- **Baseline:** `[~]` `audio-engine.ts` handles an audio graph; interruption handling is not confirmed.
+- **Baseline:** `[~]` `packages/core/src/focus/interruption.ts` already held the auto-resume under three seconds, the stale break threshold and the decision to offer a resume; the 400 ms audio fade and the resume prompt itself are not built.
 - **Arabic and RTL:** The resume prompt is translated; the elapsed time uses locale digits.
 
 ### AMB-2902 Resuming on a different device
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Never runs on two devices.
 - **Test plan:** manual script (two signed in devices), unit (single owner enforcement).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no session handoff.
+- **Baseline:** `[x]` `packages/core/src/focus/resume/device-move.ts` holds the fifteen second move window, the carried position, subject and break rhythm, the scene and sound kept local, the first device stopped with its note, the new device's break settings with a single note, one device running and the notes staying where they were written; the sync transport is not built.
 - **Arabic and RTL:** The moved note is translated; the resumable entry mirrors.
 
 ### AMB-2903 Interruption during a break
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Break length never exceeded.
 - **Test plan:** unit (interval accounting), manual script (interrupt during a break).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no break interruption rules.
+- **Baseline:** `[x]` `packages/core/src/focus/resume/break-away.ts` holds the held break countdown, away time kept apart from break time, the ten minute stale break that returns to work, the work position restored, the break closed at the last recorded moment and the break never outrunning its chosen length; `focus/interruption.ts` already held the stale break threshold.
 - **Arabic and RTL:** The note is translated; durations locale formatted.
 
 ### AMB-2904 Interruption in a room
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] 30 minute removal with a neutral note.
 - **Test plan:** manual script (two devices, one interrupted), payload inspection (presence only).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no room presence.
+- **Baseline:** `[x]` `packages/core/src/focus/resume/room-presence.ts` holds presence shown only when the participant shares it with no reason, the room untouched for everyone else, the rejoin at the room position, the thirty minute removal with a neutral note, no host resuming another session and a payload of presence only; the room client is not built.
 - **Arabic and RTL:** Presence labels translated; the indicator mirrors.
 
 ### AMB-2905 What is recorded about an interruption
@@ -161,7 +161,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Schema test enforces no type field.
 - **Test plan:** unit (schema test), integration (record contents after an interruption).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no interruption record.
+- **Baseline:** `[x]` `packages/core/src/focus/resume/interruption-record.ts` holds the count, total and longest only, the absence of any type, app, contact or call field, the twenty four hour local-only type, away time framed as time, and the record going with the session; `focus/interruption.ts` already kept the type out of anything synced.
 - **Arabic and RTL:** The record labels are translated; durations use locale digits.
 
 ### AMB-2906 Interruptions the user does not want handled
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Never sticky unless chosen as a default.
 - **Test plan:** unit (flag persistence), manual script (turn off and lock the screen).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no setting.
+- **Baseline:** `[x]` `packages/core/src/focus/resume/restore-notes.ts` holds the note that interruptions were not tracked and the rule that a strict focus lock block keeps automatic pause and offers no setting; `SessionDraft.autoPause` in `focus/session.ts` already carried the per session setting; the start screen toggle is not built.
 - **Arabic and RTL:** Toggle labels translated; the summary line mirrors.
