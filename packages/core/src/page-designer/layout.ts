@@ -165,13 +165,14 @@ export function emptyPageLayout(pageId: string): PageLayout {
 }
 
 /**
- * Breakpoints at or below the given one, narrowest first, so the widest override
- * that still applies is the one that wins: at `xl` every override up to `xl`
- * applies and `xl` lands last, while at `sm` only `sm` applies.
+ * Breakpoints at or above the given one, widest first, so the target lands last
+ * and its own override wins: at `lg` the `xl` and `lg` overrides apply, while at
+ * `sm` every override from `xl` down to `sm` applies in that order. A narrow
+ * override therefore never leaks into a wider viewport; wide designs flow down.
  */
 function cascadeFor(breakpoint: LayoutBreakpoint): LayoutBreakpoint[] {
   const index = LAYOUT_BREAKPOINTS.indexOf(breakpoint)
-  return LAYOUT_BREAKPOINTS.slice(0, index + 1)
+  return LAYOUT_BREAKPOINTS.slice(index).reverse()
 }
 
 export interface ResolvedWidget extends WidgetPlacement {
@@ -182,11 +183,11 @@ export interface ResolvedWidget extends WidgetPlacement {
 }
 
 /**
- * Resolve one breakpoint (DSG-002). Overrides cascade from the narrowest
- * breakpoint up to the target, so a layout designed at `xl` degrades sensibly at
- * `md` without restating every field, and the widest applicable override wins. Hidden widgets are
- * returned with `hidden: true` rather than dropped, so the designer can still
- * show them; the reader filters them.
+ * Resolve one breakpoint (DSG-002). Overrides cascade from the widest breakpoint
+ * down to the target, so a layout designed at `xl` degrades sensibly at `md`
+ * without restating every field, and the target's own override wins over the
+ * wider ones. Hidden widgets are returned with `hidden: true` rather than
+ * dropped, so the designer can still show them; the reader filters them.
  */
 export function resolveLayoutAt(
   layout: PageLayout,

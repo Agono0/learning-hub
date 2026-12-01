@@ -157,11 +157,11 @@ describe('resolving a breakpoint (DSG-002)', () => {
         },
       ],
     })
-    // A md override keeps applying at every wider breakpoint.
-    expect(resolveLayoutAt(doc, 'xl')[0]).toMatchObject({ w: 12, resolvedFrom: 'md' })
-    expect(resolveLayoutAt(doc, 'lg')[0]).toMatchObject({ w: 12, resolvedFrom: 'md' })
+    // An override set for a narrow breakpoint never leaks into a wider one.
+    expect(resolveLayoutAt(doc, 'xl')[0]).toMatchObject({ w: 8, resolvedFrom: null })
+    expect(resolveLayoutAt(doc, 'lg')[0]).toMatchObject({ w: 8, resolvedFrom: null })
+    // At md the md override applies; at sm the sm override wins and md still supplies h.
     expect(resolveLayoutAt(doc, 'md')[0]).toMatchObject({ w: 12, resolvedFrom: 'md' })
-    // At sm the sm override wins for the fields it sets, and md still supplies h.
     expect(resolveLayoutAt(doc, 'sm')[0]).toMatchObject({ w: 6, h: 4, resolvedFrom: 'sm' })
   })
 
