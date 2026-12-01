@@ -150,6 +150,12 @@ export const SKIP_TABLES = new Set([
   'practice_studio_attempts',
   // Plan-change requests (migration 319): a hosted workspace record, never merged from a device snapshot.
   'plan_change_requests',
+  // Vault key records, security settings and shred log (migrations 313-315): device-local keys and state.
+  'vault_key_records',
+  'vault_security_settings',
+  'vault_shred_log',
+  // Voice tutor practice sessions (migration 333): per device, like the other single-device study records.
+  'tutor_practice_sessions',
   'focus_bridge',
   // Device-local key pair: never merged in from another device's snapshot.
   'online_identity',
@@ -1562,3 +1568,44 @@ export {
   type SyncDeviceRow,
   type SyncTombstoneRow,
 } from './repos/sync-meta'
+
+/**
+ * A key an edited row is about to abandon (spec 26 LSYN-006/LSYN-020): an edit that changes a
+ * natural-key field is a delete of the old key plus an insert of the new one, and a peer can only
+ * follow that if the old key is tombstoned. Capture the key before the write; the returned commit
+ * records the tombstone only when the key really changed, and does it best-effort like any other
+ * tombstone.
+ *
+ * A peer that edited the same row concurrently keeps its copy: the merge prunes a row only when its
+ * timestamp is older than the tombstone (see rowTimestamp), so the newer edit survives and the group
+ * ends with both rows. A duplicate is recoverable; a silent delete is not.
+ */
+export function pendingKeyChangeTombstone(
+  table: string,
+  id: number,
+  database?: RawSqliteHandle,
+): (updated?: Record<string, unknown>) => void {
+  const raw = database ?? getRawDb()
+  const keyOf = (row: Record<string, unknown> | undefined): string | null =>
+    row ? computeRecordNaturalKey(table, row) : null
+  const read = (): Record<string, unknown> | undefined => {
+    try {
+      return raw.prepare(`SELECT * FROM "${table}" WHERE id = ?`).get(id) as
+        Record<string, unknown> | undefined
+    } catch {
+      return undefined
+    }
+  }
+  const before = keyOf(read())
+  if (!before) return () => {}
+  const oldKey = before
+  return (updated) => {
+    const after = keyOf(updated) ?? keyOf(read())
+    if (after === null || after === oldKey) return
+    try {
+      recordDeletionTombstone(table, oldKey, raw)
+    } catch {
+      // best effort: a failed tombstone must never fail the user's edit
+    }
+  }
+}

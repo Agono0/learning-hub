@@ -384,6 +384,8 @@ import * as socialSafeguarding from '../server/handlers/social/safeguarding/rout
 import * as socialTutorSessions from '../server/handlers/social/tutor-sessions/route'
 import * as socialGuildReports from '../server/handlers/social/guild-reports/route'
 import * as socialTutorRequests from '../server/handlers/social/tutor-requests/route'
+import * as socialTutorAttendance from '../server/handlers/social/tutor-attendance/route'
+import * as socialTutorNegotiation from '../server/handlers/social/tutor-negotiation/route'
 import * as socialModerationLog from '../server/handlers/social/moderation-log/route'
 import * as socialEnforcement from '../server/handlers/social/enforcement/route'
 import * as socialLimits from '../server/handlers/social/limits/route'
@@ -424,6 +426,7 @@ import * as curriculumResult from '../server/handlers/curriculum/result/route'
 import * as curriculumGradebook from '../server/handlers/curriculum/gradebook/route'
 import * as curriculumExtensions from '../server/handlers/curriculum/extensions/route'
 import * as curriculumAnnouncements from '../server/handlers/curriculum/announcements/route'
+import * as curriculumCompletionAudits from '../server/handlers/curriculum/completion-audits/route'
 import * as curriculumLearnerRecord from '../server/handlers/curriculum/learner-record/route'
 import * as curriculumAccommodations from '../server/handlers/curriculum/accommodations/route'
 import * as curriculumCourseLifecycle from '../server/handlers/curriculum/course-lifecycle/route'
@@ -931,6 +934,8 @@ add('social/safeguarding', socialSafeguarding)
 add('social/tutor-sessions', socialTutorSessions)
 add('social/guild-reports', socialGuildReports)
 add('social/tutor-requests', socialTutorRequests)
+add('social/tutor-attendance', socialTutorAttendance)
+add('social/tutor-negotiation', socialTutorNegotiation)
 add('social/moderation-log', socialModerationLog)
 add('social/enforcement', socialEnforcement)
 add('social/limits', socialLimits)
@@ -961,6 +966,7 @@ add('curriculum/result', curriculumResult)
 add('curriculum/gradebook', curriculumGradebook)
 add('curriculum/extensions', curriculumExtensions)
 add('curriculum/announcements', curriculumAnnouncements)
+add('curriculum/completion-audits', curriculumCompletionAudits)
 add('curriculum/learner-record', curriculumLearnerRecord)
 add('curriculum/accommodations', curriculumAccommodations)
 add('curriculum/course-lifecycle', curriculumCourseLifecycle)
@@ -1341,4 +1347,19 @@ import * as examPacks from '../server/handlers/exam-packs/route'
 import * as examPack from '../server/handlers/exam-packs/[id]/route'
 add('exam-packs', examPacks)
 add('exam-packs/[id]', examPack)
+
+// Lane B4: analogy and apprenticeship progress (spec 39 file 08, APT-801).
+import * as analogyProgress from '../server/handlers/analogy-progress/route'
+add('analogy-progress', analogyProgress)
 add('practice-studio/sessions', practiceStudioSessions)
+
+// A14: course bundle import, dated plan blocks, accepting an exam plan and the saved plan
+// (spec 20.6 LMS-070, spec 19.2 PLN-110, spec 19.24 PLN-321/PLN-325).
+import * as curriculumImportBundleRoute from '../server/handlers/curriculum/import/bundle/route'
+import * as plannerBlocksRoute from '../server/handlers/planner/blocks/route'
+import * as examPrepAcceptRoute from '../server/handlers/exam-prep/accept/route'
+import * as examPrepPlanRoute from '../server/handlers/exam-prep/plan/route'
+add('curriculum/import/bundle', curriculumImportBundleRoute)
+add('planner/blocks', plannerBlocksRoute)
+add('exam-prep/accept', examPrepAcceptRoute)
+add('exam-prep/plan', examPrepPlanRoute)

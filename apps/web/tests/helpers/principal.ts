@@ -78,3 +78,16 @@ export function ownerHeaders(origin = 'http://localhost'): Record<string, string
   cached = { dbPath, headers }
   return headers
 }
+
+/**
+ * A `Request` that carries the owner's session headers unless the caller sets the same header.
+ * For suites that build many requests inline: `import { OwnerRequest as Request } from
+ * './helpers/principal'`. A test that needs an anonymous request builds it from `globalThis.Request`.
+ */
+export class OwnerRequest extends Request {
+  constructor(input: RequestInfo | URL, init: RequestInit = {}) {
+    const headers = new Headers(ownerHeaders())
+    new Headers(init.headers).forEach((v, k) => headers.set(k, v))
+    super(input, { ...init, headers })
+  }
+}
