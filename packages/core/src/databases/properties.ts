@@ -7,6 +7,7 @@ import {
   validateAutoNumberConfig,
   validateAutoNumberValue,
 } from './autonumber'
+import { supportsUnique } from './uniqueness'
 import { validateRelationConfig, validateRelationValue } from './relation'
 import { ROLLUP_AGGREGATIONS } from './types'
 import {
@@ -204,20 +205,23 @@ export function validatePropertyConfig(type: PropertyType, config: PropertyConfi
   // a person can write, which excludes the computed ones: a formula cannot be required, because
   // there is nothing to fill in.
   const common = ['required', 'rules']
+  // `unique` is a constraint, so only the types that hold one comparable value take it (DBS-465
+  // rule 1). Multi-value types are excluded: a set has no single value to compare.
+  const uniqueKey = supportsUnique(type) ? ['unique'] : []
   const allowed =
     type === 'number'
-      ? [...common, 'format', 'decimals', 'currency']
+      ? [...common, ...uniqueKey, 'format', 'decimals', 'currency']
       : ['select', 'multi_select'].includes(type)
-        ? [...common, 'options']
+        ? [...common, ...uniqueKey, 'options']
         : type === 'formula'
           ? ['formula']
           : type === 'relation'
-            ? [...common, 'relationId', 'cardinality']
+            ? [...common, ...uniqueKey, 'relationId', 'cardinality']
             : type === 'rollup'
               ? ['relationId', 'targetPropertyId', 'aggregation']
               : isIdProperty(type)
-                ? [...common, 'prefix', 'digits']
-                : common
+                ? [...common, ...uniqueKey, 'prefix', 'digits']
+                : [...common, ...uniqueKey]
   if (Object.keys(config).some((k) => !allowed.includes(k)))
     invalid('Config is not valid for this property type')
   if (type === 'select' || type === 'multi_select') {

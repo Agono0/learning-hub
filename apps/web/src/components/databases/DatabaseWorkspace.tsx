@@ -3,6 +3,7 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import {
   PROPERTY_TYPES,
+  supportsUnique,
   validateView,
   type ViewConfig,
   type CellValue,
@@ -985,6 +986,24 @@ export function DatabaseWorkspace() {
                       {t('database.workspace.required')}
                     </button>
                   )}
+                {supportsUnique(p.type) && (
+                  <button
+                    className={control}
+                    disabled={busy || p.deletedAt !== null}
+                    aria-pressed={p.config.unique === true}
+                    onClick={() =>
+                      void action(async () => {
+                        await databaseRequest(`databases/${id}/properties`, scope, 'POST', {
+                          action: 'configure',
+                          id: p.id,
+                          config: { ...p.config, unique: p.config.unique !== true },
+                        })
+                      })
+                    }
+                  >
+                    {t('database.workspace.unique')}
+                  </button>
+                )}
                 {['select', 'multi_select', 'number', 'text'].includes(p.type) && (
                   <button
                     className={control}

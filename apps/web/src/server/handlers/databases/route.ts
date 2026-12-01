@@ -52,6 +52,8 @@ export const propertyConfig = z
       .optional(),
     /** Soft in the grid, hard in forms and the API (DBS-464). */
     required: z.boolean().optional(),
+    /** Values must be distinct across the database (DBS-465). */
+    unique: z.boolean().optional(),
     /** Per-property validation rules, capped like the core evaluator (DBS-466). */
     rules: z
       .array(
