@@ -30,6 +30,7 @@ import {
   ownerIdentity,
   ownerPairingFailures,
   ownerPairings,
+  pageWorkspaces,
   userSessions,
   workspaceMembers,
   workspaces,
@@ -319,7 +320,12 @@ function principalActive(
 ): boolean {
   if (workspaceId === null) return owner !== null && principalId === owner
   if (owner !== null && principalId === owner) {
-    return db.select().from(workspaces).where(eq(workspaces.id, workspaceId)).get() !== undefined
+    // Two workspace tables: the tenant workspaces and the page workspaces every page route scopes
+    // by. The owner holds a seat in either one, so a page workspace is never "someone else's".
+    const tenant = db.select().from(workspaces).where(eq(workspaces.id, workspaceId)).get()
+    if (tenant !== undefined) return true
+    const page = db.select().from(pageWorkspaces).where(eq(pageWorkspaces.id, workspaceId)).get()
+    return page !== undefined && page.deletedAt === null
   }
   const m = db
     .select()
