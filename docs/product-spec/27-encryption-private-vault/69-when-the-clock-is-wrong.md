@@ -29,7 +29,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The reference limit is stated.
 - **Test plan:** an offset test, a window test, a banner test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/identity-crypto.ts` holds `SIGNED_REQUEST_WINDOW_MS` 5 minutes and `JOIN_ASSERTION_MAX_TTL_MS` 5 minutes, both compared against the verifier's clock, and `requestSigningPayload` carries the timestamp. There is no reference-clock comparison anywhere in the module, so a disagreement is a refusal rather than a report.
+- **Baseline:** `[~]` `packages/core/src/identity-crypto.ts:114` holds `SIGNED_REQUEST_WINDOW_MS` 5 minutes and `:117` `JOIN_ASSERTION_MAX_TTL_MS` 5 minutes, both compared against the verifier's clock, and `requestSigningPayload` carries the timestamp. There is no reference-clock comparison anywhere in the module, so a disagreement is a refusal rather than a report.
 - **Arabic and RTL:** The banner is Arabic and the offset uses Arabic digits.
 
 ### ENC-681 A clock that is far ahead

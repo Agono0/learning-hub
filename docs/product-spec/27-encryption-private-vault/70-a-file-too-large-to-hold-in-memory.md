@@ -209,7 +209,7 @@ The vault encrypts bytes, and some files do not fit in memory. These entries say
   - [ ] The self split limit is stated.
 - **Test plan:** a limit test, a refusal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` the module this entry's line named, `packages/core/src/bounded-body.ts`, does not exist. What bounds sizes today: `apps/web/src/lib/api.ts` `readBodyText` refuses a declared `content-length` over the limit and counts the stream as well, and `apps/web/src/lib/private-vault-controller.ts` refuses a note over `MAX_BODY_LENGTH` 20,000 characters or a title over `MAX_TITLE_LENGTH` 120. No attachment size limit exists.
+- **Baseline:** `[~]` the module this entry's line named, `packages/core/src/bounded-body.ts`, does not exist. What bounds sizes today: `readBodyText` at `apps/web/src/lib/api.ts:102` refuses a declared `content-length` over the limit and counts the stream as well, and `apps/web/src/lib/private-vault-controller.ts:53` refuses a note over `MAX_BODY_LENGTH` 20,000 characters or, at `:52`, a title over `MAX_TITLE_LENGTH` 120. No attachment size limit exists.
 - **Arabic and RTL:** The limit text uses Arabic digits.
 
 ### ENC-697 Deleting a large item while it is being written

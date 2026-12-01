@@ -29,7 +29,7 @@ Recovery sometimes means typing key material by hand. These entries say what the
   - [ ] The field is masked.
 - **Test plan:** a format test, a checksum test, a log scan test.
 - **Sources:** our design.
-- **Baseline:** `[~]` built, in `packages/core/src/private-vault/recovery-key.ts` rather than the `sync-crypto.ts` this entry names: `parseRecoveryKey` normalizes the input, refuses a wrong length (5 groups of 8), decodes Crockford and refuses `bad_check` against `checkSuffix`, 8 characters of sha256, before any key derivation. The module holds no storage call, so the pasted text is not kept. Missing: the paste field itself.
+- **Baseline:** `[~]` built, in `packages/core/src/private-vault/recovery-key.ts` rather than the `sync-crypto.ts` this entry names: `parseRecoveryKey` normalizes the input, refuses a wrong length (5 groups of 8), decodes Crockford and refuses `bad_check` against `checkSuffix`, 8 characters of sha256 (`CHECK_CHARS` at `packages/core/src/private-vault/recovery-key.ts:15`), before any key derivation. The module holds no storage call, so the pasted text is not kept. Missing: the paste field itself.
 - **Arabic and RTL:** Both messages are Arabic, and the pasted key stays in Latin characters.
 
 ### ENC-671 The form of a recovery key
@@ -59,7 +59,7 @@ Recovery sometimes means typing key material by hand. These entries say what the
   - [ ] The paper limit is stated.
 - **Test plan:** a parser test, a display test, an example check.
 - **Sources:** our design.
-- **Baseline:** `[~]` one written form exists: `formatRecoveryKey` and `groupRecoveryKey` emit 40 Crockford characters in `RECOVERY_GROUPS` 5 groups of `RECOVERY_GROUP_SIZE` 8, and `normalizeRecoveryInput` accepts spaces, dashes and underscores so a hand copy still parses. Missing: the screen that shows it.
+- **Baseline:** `[~]` one written form exists: `formatRecoveryKey` and `groupRecoveryKey` emit 40 Crockford characters in `RECOVERY_GROUPS` 5 groups of `RECOVERY_GROUP_SIZE` 8 (`recovery-key.ts:13` and `:14`, from `RECOVERY_KEY_BYTES` 20 at `:12`), and `normalizeRecoveryInput` accepts spaces, dashes and underscores so a hand copy still parses. Missing: the screen that shows it.
 - **Arabic and RTL:** The key is Latin and the help is Arabic.
 
 ### ENC-672 A key pasted into the wrong field
@@ -149,7 +149,7 @@ Recovery sometimes means typing key material by hand. These entries say what the
   - [ ] The other program limit is stated.
 - **Test plan:** a setting test, an absent option test, a lock test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: relocking exists (`private-vault/relock.ts`, `IDLE_DEFAULT_MS` 2 minutes, `BACKGROUND_DEFAULT_MS` 15 seconds), but there is no shared-device flag and no lock-on-tab-close in the tree.
+- **Baseline:** `[ ]` not built: relocking exists (`packages/core/src/private-vault/relock.ts:7` to `:12`, `IDLE_DEFAULT_MS` 2 minutes, `BACKGROUND_DEFAULT_MS` 15 seconds), but there is no shared-device flag and no lock-on-tab-close in the tree.
 - **Arabic and RTL:** The setting labels are Arabic.
 
 ### ENC-675 A key pasted into the wrong account
