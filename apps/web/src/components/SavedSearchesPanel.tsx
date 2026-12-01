@@ -2,9 +2,11 @@
 
 /**
  * SavedSearchesPanel: saved searches and recent searches under the search box (spec 17.22, QRY-001 and
- * QRY-004). A saved search keeps the typed query only. Recent searches stay on this device, can be cleared
- * in one tap, and can be turned off. Everything is read from localStorage in an effect, never during
- * render, so server and client markup match. Rules live in core `capture/saved-search`.
+ * QRY-004). A saved search keeps the typed query only. Saved searches sync through
+ * /api/saved-searches (migration 229, rule 6); the list loads in an effect, never during render, so
+ * server and client markup match. Recent searches stay on this device, can be cleared in one tap,
+ * and can be turned off (rule: history never leaves the device). Rules live in core
+ * `capture/saved-search`.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Bookmark, History, Trash2, X } from 'lucide-react'
@@ -14,17 +16,16 @@ import {
   addSavedSearch,
   findByQuery,
   parseHistory,
-  parseSavedSearches,
   recordSearch,
   removeSavedSearch,
   type SavedSearch,
   type SavedSearchError,
 } from '@learning-hub/core/capture/saved-search'
 import { useStoredSetting } from '@/lib/settings-store'
+import { deleteSavedSearch, fetchSavedSearches, postSavedSearch } from '@/lib/saved-searches'
 import { Button } from '@/ui'
 import { cx } from '@/ui/cx'
 
-const SAVED_KEY = 'lh.capture.savedSearches.v1'
 const HISTORY_KEY = 'lh.capture.searchHistory.v1'
 const HISTORY_OFF_KEY = 'lh.capture.searchHistoryOff.v1'
 /** A search joins the history after the text has sat still this long, not on every keystroke. */
@@ -57,10 +58,21 @@ export function SavedSearchesPanel({
   const [error, setError] = useState<SavedSearchError | 'storage' | null>(null)
 
   useEffect(() => {
-    setSaved(parseSavedSearches(read(SAVED_KEY)))
+    // The synced list becomes the panel's state. The core record's id is the name: the name is the
+    // unique handle everywhere (local rule, route path and sync natural key alike).
+    let cancelled = false
+    void fetchSavedSearches().then((list) => {
+      if (cancelled) return
+      setSaved(
+        list.map((s) => ({ id: s.name, name: s.name, query: s.query, createdAt: s.createdAt })),
+      )
+      setReady(true)
+    })
     setHistory(parseHistory(read(HISTORY_KEY)))
     setHistoryOff(read(HISTORY_OFF_KEY) === true)
-    setReady(true)
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   const persist = useCallback((key: string, value: unknown): boolean => {
@@ -90,17 +102,20 @@ export function SavedSearchesPanel({
   const save = () => {
     const r = addSavedSearch(saved, { name, query }, new Date())
     if (!r.ok) return setError(r.error)
-    if (!persist(SAVED_KEY, r.list)) return setError('storage')
     setSaved(r.list)
     setNaming(false)
     setName('')
     setError(null)
+    // The server applies the same core rules, so a refusal here means the devices disagree about
+    // the list (a duplicate made elsewhere); surface it instead of failing silently.
+    void postSavedSearch({ name: r.saved.name, query: r.saved.query }).then((res) => {
+      if (!res.ok) setError('storage')
+    })
   }
 
   const remove = (id: string) => {
-    const next = removeSavedSearch(saved, id)
-    persist(SAVED_KEY, next)
-    setSaved(next)
+    setSaved(removeSavedSearch(saved, id))
+    void deleteSavedSearch(id)
   }
 
   const toggleHistory = () => {

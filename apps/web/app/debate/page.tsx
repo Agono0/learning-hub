@@ -29,6 +29,7 @@ import {
   Skeleton,
   Tabs,
   TextArea,
+  TextField,
 } from '@/ui'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 
@@ -111,6 +112,9 @@ export default function DebateArenaPage() {
   )
   const [verdict, setVerdict] = useState('')
   const [explanation, setExplanation] = useState('')
+  const [newSpeaker, setNewSpeaker] = useState<Turn['speaker']>('human_judge')
+  const [newSpeakerName, setNewSpeakerName] = useState('')
+  const [newTurnText, setNewTurnText] = useState('')
 
   const list = useQuery<ListResponse>({
     queryKey: ['dialectic-debates'],
@@ -166,6 +170,30 @@ export default function DebateArenaPage() {
     },
   })
 
+  // Grow a stored debate by one validated turn (DIA-106 / DIA-504). The turn is
+  // trimmed, its id is unique in the transcript, and the ruling survives.
+  const appendTurn = useMutation({
+    mutationFn: () =>
+      apiSend<{ debate: Debate }>('/api/dialectic/arena', 'POST', {
+        action: 'append_turn',
+        id: debateId,
+        turn: {
+          id: `turn_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          speaker: newSpeaker,
+          speakerName: newSpeakerName.trim() || 'Learner',
+          argumentText: newTurnText.trim(),
+          fallaciesFlagged: [],
+          timestamp: new Date().toISOString(),
+        },
+      }),
+    onSuccess: (res) => {
+      queryClient.setQueryData<DetailResponse>(['dialectic-debate', debateId], (old) =>
+        old ? { ...old, debate: res.debate } : old,
+      )
+      setNewTurnText('')
+    },
+  })
+
   const protege = useMutation({
     mutationFn: () =>
       apiSend<ProtegeReply>('/api/dialectic/arena', 'POST', {
@@ -189,6 +217,8 @@ export default function DebateArenaPage() {
     setFlagResult(null)
     setVerdict('')
     setExplanation('')
+    setNewTurnText('')
+    appendTurn.reset()
     resetProtege()
     resetVerdict()
   }, [openedId, firstTurnId, resetProtege, resetVerdict])
@@ -309,6 +339,49 @@ export default function DebateArenaPage() {
                         )
                       })}
                     </div>
+                  </Panel>
+
+                  <Panel title="Extend transcript">
+                    <p className="text-xs text-secondary">
+                      A stored debate can grow one turn at a time. A new turn carries no planted
+                      fallacy, so it can be read and ruled on but not flagged.
+                    </p>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      <SelectField
+                        label="Speaker"
+                        value={newSpeaker}
+                        onChange={(e) => setNewSpeaker(e.target.value as Turn['speaker'])}
+                      >
+                        <option value="human_judge">You (judge)</option>
+                        <option value="thesis_agent">{debate.thesisAgentRole}</option>
+                        <option value="antithesis_agent">{debate.antithesisAgentRole}</option>
+                      </SelectField>
+                      <TextField
+                        label="Speaker name"
+                        value={newSpeakerName}
+                        maxLength={80}
+                        onChange={(e) => setNewSpeakerName(e.target.value)}
+                      />
+                    </div>
+                    <TextArea
+                      label="Turn"
+                      hint="What this side argues next."
+                      value={newTurnText}
+                      maxLength={4000}
+                      onChange={(e) => setNewTurnText(e.target.value)}
+                    />
+                    <Button
+                      loading={appendTurn.isPending}
+                      disabled={newTurnText.trim().length === 0}
+                      onClick={() => appendTurn.mutate()}
+                    >
+                      Add turn
+                    </Button>
+                    {appendTurn.isError ? (
+                      <Callout tone="danger" title="Turn not added">
+                        {errorText(appendTurn.error)}
+                      </Callout>
+                    ) : null}
                   </Panel>
 
                   <Panel title="Flag a fallacy">
