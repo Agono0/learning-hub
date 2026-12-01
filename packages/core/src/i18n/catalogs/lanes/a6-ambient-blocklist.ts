@@ -100,6 +100,9 @@ export const en: Record<string, string> = {
   'ambient.presets.renameLabel': 'New name for {name}',
   'ambient.presets.renameSubmit': 'Save name',
   'ambient.presets.channelCount': '{count} sounds',
+  'ambient.screen.wakeLock': 'Keep the screen on',
+  'ambient.screen.wakeLockOff': 'Stop keeping the screen on',
+  'ambient.screen.wakeLockRefused': 'The browser refused to keep the screen on. Tap to try again.',
 }
 
 export const ar: Record<string, string> = {
@@ -197,4 +200,7 @@ export const ar: Record<string, string> = {
   'ambient.presets.renameLabel': 'اسم جديد لـ {name}',
   'ambient.presets.renameSubmit': 'حفظ الاسم',
   'ambient.presets.channelCount': '{count} أصوات',
+  'ambient.screen.wakeLock': 'أبقِ الشاشة مضاءة',
+  'ambient.screen.wakeLockOff': 'إيقاف إبقاء الشاشة مضاءة',
+  'ambient.screen.wakeLockRefused': 'رفض المتصفح إبقاء الشاشة مضاءة. اضغط للمحاولة مرة أخرى.',
 }

@@ -14,12 +14,12 @@
  * - Named preset durations are fixed (25/50/90 minutes); `custom` uses the
  *   scene's focusMinutes; `flow` runs an open count-up.
  *
- * The scrim strength is computed from the background (AMB-002.3). Gap for the
- * next pass: the opt-in wake lock (AMB-002.5) is not wired yet.
+ * The scrim strength is computed from the background (AMB-002.3) and the
+ * opt-in wake lock (AMB-002.5) is wired through `useWakeLock`.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
+import { Maximize, Minimize, Pause, Play, Sun, Volume2, VolumeX, X } from 'lucide-react'
 import {
   createTranslator,
   formatNumber,
@@ -30,6 +30,12 @@ import {
 import { ambientEngine } from '@/lib/ambient-engine'
 import { SceneAudioControl } from '@/components/ambient/SceneAudioControl'
 import { useStoredSetting } from '@/lib/settings-store'
+import {
+  readWakeLockPreference,
+  useWakeLock,
+  wakeLockSupported,
+  writeWakeLockPreference,
+} from '@/lib/wake-lock'
 import { SceneBackgroundView } from './SceneBackground'
 import { SceneOverlays } from './SceneOverlays'
 
@@ -60,6 +66,12 @@ export function SceneScreen({
 
   // Scrim strength for this scene's background (AMB-002.3).
   const scrim = scrimForBackground(scene.background)
+
+  // Opt-in screen wake lock (AMB-002.5): device-local, off unless the user
+  // turned it on, and the button says what the browser actually did.
+  const [wakeLockOn, setWakeLockOn] = useState(false)
+  useEffect(() => setWakeLockOn(readWakeLockPreference()), [])
+  const wakeLock = useWakeLock(wakeLockOn)
 
   const [controlsVisible, setControlsVisible] = useState(true)
   const [fullscreen, setFullscreen] = useState(false)
@@ -206,6 +218,36 @@ export function SceneScreen({
         }`}
       >
         <SceneAudioControl mixer={scene.mixer} />
+        {wakeLockSupported() ? (
+          <button
+            type="button"
+            onClick={() => {
+              if (wakeLockOn && wakeLock.status === 'refused') {
+                wakeLock.retry()
+                return
+              }
+              const next = !wakeLockOn
+              setWakeLockOn(next)
+              writeWakeLockPreference(next)
+            }}
+            aria-pressed={wakeLockOn && wakeLock.status === 'active'}
+            aria-label={
+              wakeLock.status === 'refused'
+                ? t('ambient.screen.wakeLockRefused')
+                : wakeLockOn
+                  ? t('ambient.screen.wakeLockOff')
+                  : t('ambient.screen.wakeLock')
+            }
+            title={wakeLockOn ? t('ambient.screen.wakeLockOff') : t('ambient.screen.wakeLock')}
+            className={`rounded-full p-3 backdrop-blur-sm transition-colors ${
+              wakeLockOn && wakeLock.status === 'active'
+                ? 'bg-emerald-600/80 text-white hover:bg-emerald-600'
+                : 'bg-black/50 text-white/90 hover:bg-black/70'
+            }`}
+          >
+            <Sun className="h-5 w-5" aria-hidden />
+          </button>
+        ) : null}
         {(
           [
             {
