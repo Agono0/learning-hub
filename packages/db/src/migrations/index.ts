@@ -179,6 +179,8 @@ import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
 import { sitesMigration } from './397-sites'
 import { mentionIgnoresMigration } from './289-mention-ignores'
 import { linkStatsCacheMigration } from './290-link-stats-cache'
+import { presenceSessionsMigration } from './391-presence-sessions'
+import { collabOpsMigration } from './392-collab-ops'
 import { publishToWebMigration } from './427-publish-to-web'
 
 import { trustedPeersMigration } from './219-trusted-peers'
@@ -422,6 +424,8 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteOfDayMigration,
   examCorpusMigration,
   examProfileVersionCorpusMigration,
+  presenceSessionsMigration,
+  collabOpsMigration,
   sitesMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
