@@ -317,6 +317,7 @@ import { savedSearchScopeMigration } from './507-saved-search-scope'
 import { pagesNoCopyMigration } from './508-pages-no-copy'
 import { shareLinksMigration } from './517-share-links'
 import { deckExportableMigration } from './518-deck-exportable'
+import { pageOwnershipMigration } from './435-page-ownership'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -586,6 +587,7 @@ export const MIGRATIONS: readonly Migration[] = [
   vacationMigration,
   workspaceMemberActorMigration,
   inviteStatesAndCountersMigration,
+  pageOwnershipMigration,
   // Lane L12 (spec 20 courses, LMS-205). Reserved block 441-448; 441 is the pass mark and
   // 442 the teaching roster.
   coursePassMarksMigration,
