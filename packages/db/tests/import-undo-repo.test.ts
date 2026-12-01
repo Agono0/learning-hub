@@ -20,17 +20,20 @@ import {
 
 let db: LearningHubDB
 const now = new Date('2026-12-03T10:00:00Z')
+/** Seeds are numbered (the first is "import 2") so several imports in one test never share a deck name or revlog id. */
+let seedCounter = 0
 
 beforeEach(async () => {
   db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'iundo-')), 'db.sqlite') })
   setDb(db)
+  seedCounter = 0
 })
 
 /** An import deck with `n` cards; the first `reviewed` have a review log row and a rep counted. */
 function seedImport(n: number, reviewed: number, description = 'Imported (json) on 2026-12-01') {
   const deck = db
     .insert(decks)
-    .values({ name: 'Biology (import 2)', description })
+    .values({ name: `Biology (import ${++seedCounter + 1})`, description })
     .returning()
     .all()[0]!
   const ids: number[] = []
@@ -51,7 +54,7 @@ function seedImport(n: number, reviewed: number, description = 'Imported (json) 
     if (isReviewed) {
       db.insert(revlog)
         .values({
-          id: now.getTime() + i,
+          id: now.getTime() + seedCounter * 1000 + i,
           cardId: card.id,
           rating: 3,
           state: 0,

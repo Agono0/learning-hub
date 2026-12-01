@@ -41,6 +41,24 @@ const PREVIEWS: Record<Seed, unknown> = {
 async function open(page: Page, look: (typeof LOOKS)[number], seed: Seed) {
   // The most recently registered route wins, so the catch-all goes first.
   await page.route('**/api/**', (route) => route.fulfill({ json: {} }))
+  // The backup page reads decks and sync state on load and crashes on a bare {} (it reads
+  // `decks.length`), so give those two the shapes it expects. Registered after the catch-all.
+  await page.route('**/api/decks', (route) => route.fulfill({ json: { decks: [] } }))
+  await page.route('**/api/sync**', (route) =>
+    route.fulfill({
+      json: {
+        ok: true,
+        sync: {
+          provider: 'none',
+          config: {},
+          encryptionEnabled: false,
+          hasPassphrase: false,
+          lastSyncedAt: null,
+        },
+        devices: [],
+      },
+    }),
+  )
   await prepare(page, look)
   await page.addInitScript(() => {
     window.localStorage.setItem('lh-onboarding-dismissed', '1')
