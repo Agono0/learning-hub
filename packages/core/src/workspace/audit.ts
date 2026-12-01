@@ -23,6 +23,7 @@
 export const WORKSPACE_AUDIT_ACTIONS = [
   'workspace.created',
   'workspace.slug.changed',
+  'workspace.identity.changed',
   'workspace.settings.changed',
   'workspace.delete.scheduled',
   'workspace.delete.canceled',

@@ -1,0 +1,78 @@
+/**
+ * Read and rename a workspace's identity (WIC-001, spec 15.56).
+ *
+ * The display name lives on `workspaces.name`. A rename needs the `settings.workspace` capability, never
+ * touches the slug, and writes one `workspace.identity.changed` audit entry with the old and new name in the
+ * same transaction. A rename to the current name writes nothing.
+ */
+import { and, eq } from 'drizzle-orm'
+import {
+  checkDisplayName,
+  roleCan,
+  workspaceIdentity,
+  type WorkspaceIdentity,
+} from '@learning-hub/core/workspace'
+import { getDb, type LearningHubDB } from '../index'
+import { ValidationError } from '../review-service'
+import { workspaceAuditLog, workspaceMembers, workspaces } from '../schema'
+
+function loadWorkspace(db: LearningHubDB, workspaceId: string) {
+  const ws = db.select().from(workspaces).where(eq(workspaces.id, workspaceId)).get()
+  if (!ws) throw new ValidationError(`no workspace ${workspaceId}`)
+  return ws
+}
+
+export function readIdentity(
+  input: { workspaceId: string },
+  opts: { db?: LearningHubDB } = {},
+): WorkspaceIdentity {
+  const ws = loadWorkspace(opts.db ?? getDb(), input.workspaceId)
+  return workspaceIdentity({ name: ws.name, slug: ws.slug })
+}
+
+export function renameWorkspace(
+  input: { workspaceId: string; actorId: string; name: unknown },
+  opts: { db?: LearningHubDB; now?: string } = {},
+): { identity: WorkspaceIdentity; changed: boolean } {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  const checked = checkDisplayName(input.name)
+  if (!checked.ok) throw new ValidationError(checked.reason)
+  return db.transaction((tx) => {
+    const t = tx as unknown as LearningHubDB
+    const ws = loadWorkspace(t, input.workspaceId)
+    const actor = t
+      .select()
+      .from(workspaceMembers)
+      .where(
+        and(
+          eq(workspaceMembers.workspaceId, input.workspaceId),
+          eq(workspaceMembers.id, input.actorId),
+        ),
+      )
+      .get()
+    if (!actor)
+      throw new ValidationError(`no member ${input.actorId} in workspace ${input.workspaceId}`)
+    if (actor.state !== 'active')
+      throw new ValidationError('a suspended or removed member cannot act')
+    if (!roleCan({ baseRole: actor.role as never }, 'settings.workspace')) {
+      throw new ValidationError('your role does not include "settings.workspace"')
+    }
+    if (ws.name === checked.name) {
+      return { identity: workspaceIdentity({ name: ws.name, slug: ws.slug }), changed: false }
+    }
+    t.update(workspaces).set({ name: checked.name }).where(eq(workspaces.id, ws.id)).run()
+    t.insert(workspaceAuditLog)
+      .values({
+        workspaceId: ws.id,
+        actor: input.actorId,
+        action: 'workspace.identity.changed',
+        target: ws.id,
+        oldValue: { displayName: ws.name },
+        newValue: { displayName: checked.name },
+        at: now,
+      })
+      .run()
+    return { identity: workspaceIdentity({ name: checked.name, slug: ws.slug }), changed: true }
+  })
+}

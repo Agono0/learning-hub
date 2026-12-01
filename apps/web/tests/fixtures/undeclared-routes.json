@@ -627,6 +627,7 @@
     "api/workspaces/invites",
     "api/workspaces/invites/resend",
     "api/workspaces/invites/revoke",
+    "api/workspaces/identity",
     "api/workspaces/plan-requests",
     "api/workspaces/plan-requests/approve",
     "api/workspaces/plan-requests/decline",
