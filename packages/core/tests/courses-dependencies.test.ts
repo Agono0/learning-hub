@@ -6,6 +6,7 @@ import {
   deckReach,
   IMPORT_NEVER_CREATES_PLACEHOLDER,
   importDependencyRefs,
+  importDependencyReport,
   importDraftState,
   unresolvedDependencies,
   unresolvedReferenceCopy,
@@ -328,5 +329,25 @@ describe('LMS-213 importing a course whose dependencies are missing', () => {
     expect(unresolvedReferenceCopy('bank')).toBe('copy_items')
     expect(unresolvedReferenceCopy('deck')).toBe('new_deck')
     expect(IMPORT_NEVER_CREATES_PLACEHOLDER.createsPlaceholderCourse).toBe(false)
+  })
+})
+
+describe('LMS-213 the import report in one call', () => {
+  it('reports unresolved prerequisites and the draft state together', () => {
+    const report = importDependencyReport(
+      { requiresCourses: ['intro-stats'], questionBankRef: 'Midterm bank' },
+      { courses: [], banks: [] },
+    )
+    expect(report.draft).toBe(true)
+    expect(report.publishRefusal).toContain('"intro-stats"')
+    expect(report.unresolved).toHaveLength(2)
+  })
+
+  it('is clear when every dependency resolves', () => {
+    const report = importDependencyReport(
+      { requiresCourses: ['intro-stats'], questionBankRef: 'Midterm bank' },
+      { courses: ['intro-stats'], banks: ['Midterm bank'] },
+    )
+    expect(report).toEqual({ unresolved: [], draft: false, publishRefusal: null })
   })
 })

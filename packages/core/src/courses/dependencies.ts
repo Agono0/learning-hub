@@ -506,3 +506,16 @@ export const IMPORT_NEVER_CREATES_PLACEHOLDER = {
   createsPlaceholderCourse: false,
   statementKey: 'l9.deps.import.noPlaceholder',
 } as const
+
+/**
+ * The whole LMS-213 report for one imported document, given the course slugs the app already
+ * has. The import path calls this once and shows the result; nothing here touches the database.
+ */
+export function importDependencyReport(
+  course: { requiresCourses?: string[]; questionBankRef?: string },
+  known: { courses: string[]; banks: string[] },
+): { unresolved: UnresolvedDependency[]; draft: boolean; publishRefusal: string | null } {
+  const unresolved = unresolvedDependencies(importDependencyRefs(course), known)
+  const state = importDraftState(unresolved)
+  return { unresolved, draft: state.draft, publishRefusal: state.publishRefusal }
+}
