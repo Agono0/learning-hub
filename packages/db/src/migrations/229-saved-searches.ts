@@ -26,6 +26,12 @@ export const savedSearchesMigration: Migration = {
       "deleted_at" TEXT
     );`)
     ctx.raw.exec(
+      // ensureSchema's index DDL comes from the drizzle schema and ignores a partial index's
+      // WHERE clause, so a full unique index of this name may already exist on a database opened
+      // before this migration. Drop it first; the partial index below then always wins.
+      `DROP INDEX IF EXISTS "saved_searches_name_key_uq";`,
+    )
+    ctx.raw.exec(
       // Partial: only live rows hold the name, so a tombstoned search's name can be saved again.
       `CREATE UNIQUE INDEX IF NOT EXISTS "saved_searches_name_key_uq" ON "saved_searches" ("name_key") WHERE "deleted_at" IS NULL;`,
     )
