@@ -20,12 +20,12 @@ Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md
 - **Repo placement:** `apps/web/src/server/handlers/insights/route.ts` (the `retention` series), `packages/db/src/migrations/004-fsrs-and-undo.ts` (both views), `packages/core/src/insights.ts` (comment).
 - **Dependencies:** LSI-101, 10 for the retention definition.
 - **Acceptance:**
-  - [ ] A day containing only new-card reviews is null retention, or the label stops saying "true".
-  - [ ] The comment in core and the handler describe the same definition.
-  - [ ] A test seeds mature and new reviews on one day and checks the ratio used.
+  - [x] A day containing only new-card reviews is null retention, or the label stops saying "true".
+  - [x] The comment in core and the handler describe the same definition.
+  - [x] A test seeds mature and new reviews on one day and checks the ratio used.
 - **Test plan:** handler test with mixed-state `revlog` rows; a review of the label wording after the definition is chosen.
 - **Sources:** `packages/core/src/insights.ts`, `apps/web/src/server/handlers/insights/route.ts`, `packages/db/src/migrations/004-fsrs-and-undo.ts`; read.
-- **Baseline:** [~] retention series exists but with the broader definition.
+- **Baseline:** [x] built. The series is the day's mature share: `apps/web/src/server/handlers/insights/route.ts` counts only `revlog` rows with `state >= 2` and reports a day only when at least `MIN_MATURE_REVIEWS_PER_DAY` (5) of them happened, so a day of only new cards is null; the `retention` comment in `packages/core/src/insights.ts` states the same definition. Tests in `apps/web/tests/insights-handler.test.ts`: `ignores retention on days with fewer than 5 mature reviews`, `counts a day with 5 mature reviews and ignores new-card reviews`, `excludes undone mature reviews`.
 - **Arabic and RTL:** no direction-specific behavior; the localized label must follow the final definition.
 
 ### LSI-802 Insight day keys are UTC while logs are local days
@@ -44,12 +44,12 @@ Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md
 - **Repo placement:** `apps/web/src/server/handlers/insights/route.ts`, `packages/core/src/streaks.ts` (`dayKey`), `apps/web/src/server/handlers/physio/route.ts` (`tzOffsetSchema`).
 - **Dependencies:** LSI-102, AGD-107.
 - **Acceptance:**
-  - [ ] A review at 00:30 local time in a UTC+2 zone is attributed to the local date.
-  - [ ] Sleep logged for a local date pairs with that local date's reviews.
-  - [ ] Insights for a UTC user are unchanged.
+  - [x] A review at 00:30 local time in a UTC+2 zone is attributed to the local date.
+  - [x] Sleep logged for a local date pairs with that local date's reviews.
+  - [x] Insights for a UTC user are unchanged.
 - **Test plan:** handler test with a review at 22:30 UTC and an offset of +120; a daylight saving boundary test.
 - **Sources:** `apps/web/src/server/handlers/insights/route.ts`, `apps/web/src/server/handlers/physio/route.ts`, `packages/core/src/streaks.ts`; read. AGD-107: cited, not read.
-- **Baseline:** [ ] not built; UTC bucketing in `apps/web/src/server/handlers/insights/route.ts`.
+- **Baseline:** [x] built. `GET /api/insights` takes `tzOffset` (minutes from `Date#getTimezoneOffset()`), `dayKey(..., tzOffset)` builds the day axis and the review query buckets with `date(reviewed_at, localMod)`, and `physio_log` and `journal_entries` are read by their own `date` column, so a logged local date pairs with that date's local-day reviews. A missing or invalid offset means UTC. Tests in `apps/web/tests/insights-handler.test.ts`: `buckets days by tzOffset: 22:30 UTC at UTC+2 is the next local day`, `falls back to UTC for an invalid tzOffset`. The one-offset-per-window limit across a daylight saving change stays accepted and is documented in the route header.
 - **Arabic and RTL:** no direction-specific behavior; dates are Gregorian keys.
 
 ### LSI-803 No lag, no significance test, no robustness to outliers
@@ -70,12 +70,12 @@ Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md
 - **Repo placement:** `packages/core/src/insights.ts` (`alignByDate`, `pearson`), `packages/core/tests/insights.test.ts`.
 - **Dependencies:** LSI-201, LSI-202.
 - **Acceptance:**
-  - [ ] The report states, in one fixed sentence, that same-day pairing is used.
+  - [x] The report states, in one fixed sentence, that same-day pairing is used.
   - [ ] A strong r at n of 12 is distinguishable from one at n of 55 in the UI.
-  - [ ] Any lag pair is added as its own insight id and leaves the six existing ids unchanged.
+  - [x] Any lag pair is added as its own insight id and leaves the six existing ids unchanged.
 - **Test plan:** unit tests with an injected outlier; a lagged synthetic series test once a lag pair exists.
 - **Sources:** `packages/core/src/insights.ts`, `packages/db/src/schema.ts` (`physioLog`); read.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] two of the three acceptance items are built, and the proposals are not. `packages/core/src/insights.ts` carries `SAME_DAY_PAIRING_NOTE` as `pairingNote` on every report and `METHOD_NOTE` as `methodNote`, a `confidence` band (`confidenceOf`, low below `MIN_RELIABLE_N` days), a `pValue` from `fisherPValue`, a `rankR` Spearman check and an `outlierSensitive` flag; `includeNextDaySleep` adds `sleep-retention-next-day` as its own id and leaves the six existing ids and their numbers alone. Tests in `packages/core/tests/learning-insights.test.ts`. Not built: the confidence band is computed and never rendered - `apps/web/src/components/InsightsSection.tsx` shows `statement`, `caveat` and the direction tone and promotes a pair only on `reliable` (at least `MIN_RELIABLE_N` days), so a strong r at n of 12 still reads like one at n of 55; a lag pair beyond the one night-before shift; and any change to the statement wording.
 - **Arabic and RTL:** no direction-specific behavior in the maths; any note is a catalog string.
 
 ### LSI-804 Focus minutes count planned time for unfinished sessions
@@ -95,12 +95,12 @@ Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md
 - **Repo placement:** `apps/web/src/server/handlers/insights/route.ts` (the `focus` query); `packages/db/src/schema.ts` (`focusSessions`).
 - **Dependencies:** LSI-101.
 - **Acceptance:**
-  - [ ] An abandoned session with null `actual_minutes` does not add its planned minutes.
-  - [ ] A completed session adds its actual minutes.
+  - [x] An abandoned session with null `actual_minutes` does not add its planned minutes.
+  - [x] A completed session adds its actual minutes.
   - [ ] A day with only abandoned sessions is null.
 - **Test plan:** handler test with completed, early-ended and abandoned rows on one day.
 - **Sources:** `apps/web/src/server/handlers/insights/route.ts`, `packages/db/src/schema.ts`; read.
-- **Baseline:** [~] focus series exists with the planned-time fallback in `apps/web/src/server/handlers/insights/route.ts`.
+- **Baseline:** [~] the planned-time fallback is gone. `loadInsightInput` in `packages/db/src/repos/insights.ts` (shared by the route, the MCP tool and the CLI) sums `focus_session_records.focused_seconds` over non-deleted rows by their frozen `local_date`, so an abandoned session contributes only the seconds it actually recorded and no planned length is ever substituted (test: `reads focus from non-deleted focus_session_records by local date` in `apps/web/tests/insights-handler.test.ts`). Still open: a day whose only session was abandoned records 0 focused minutes rather than null, so the third acceptance item is not met.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LSI-805 Insights exist only on the Analytics page
@@ -120,10 +120,10 @@ Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md
 - **Repo placement:** `apps/mcp/src/tools/lifestyle.ts`, `apps/cli/src/commands/lifestyle.ts`, `packages/core/src/physio.ts`.
 - **Dependencies:** LSI-602.
 - **Acceptance:**
-  - [ ] An MCP call returns the same six insights as `/api/insights` for the same data.
-  - [ ] The CLI prints each statement with its caveat.
+  - [x] An MCP call returns the same six insights as `/api/insights` for the same data.
+  - [x] The CLI prints each statement with its caveat.
   - [ ] The two sleep-versus-retention outputs are explained together or merged.
 - **Test plan:** MCP and CLI tests comparing output to the handler; a doc check of the tool description.
 - **Sources:** `apps/mcp/src/tools/lifestyle.ts`, `apps/cli/src/commands/lifestyle.ts`, `packages/core/src/physio.ts`; read in part (imports and call sites).
-- **Baseline:** [ ] not built outside the web handler.
+- **Baseline:** [~] MCP and CLI both read the report now. `apps/mcp/src/tools/insights.ts` exposes `insights_report` over `loadInsightInput` plus `computeLearningInsights`, with a read-only description that forbids causal advice of its own; the CLI command `insights` (`apps/cli/src/commands/insights.ts`, registered in `apps/cli/src/index.ts`) calls the same two functions and prints `insightReportLines` (`packages/core/src/insights.ts`) - the pairing sentence, every pair's stored statement and caveat, the numbers behind them, how many pairs were tested and the method note. Same bounds as the route: `--tz`, `--days`, `--next-day-sleep`. Still open: the two sleep-versus-retention outputs (`packages/core/src/physio.ts` against `insights.ts`) are not explained together, which is the reconciliation item this entry leaves undecided.
 - **Arabic and RTL:** CLI output is plain text; no direction-specific behavior beyond LSI-501.

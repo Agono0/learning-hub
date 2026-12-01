@@ -13,6 +13,7 @@ import {
   computeLearningInsights,
   confidenceOf,
   fisherPValue,
+  insightReportLines,
   outlierSensitive,
   pearson,
   spearman,
@@ -257,5 +258,50 @@ describe('LSI-401 associative wording', () => {
     const flat = report.insights.find((i) => i.id === 'exercise-retention')!
     expect(flat.r).toBeNull()
     expect(flat.caveat).not.toContain('Correlation is not causation')
+  })
+})
+
+describe('insightReportLines (LSI-805: the CLI prints what the app computes)', () => {
+  const sample = () =>
+    computeLearningInsights(
+      input({
+        sleep: days(20, (i) => 6 + (i % 3)),
+        retention: days(20, (i) => (i % 3 === 0 ? 0.6 : i % 3 === 1 ? 0.75 : 0.9)),
+        reviews: days(20, () => 12),
+      }),
+    )
+
+  it('leads with the pairing sentence and the day count', () => {
+    const report = sample()
+    const [first, second] = insightReportLines(report)
+    expect(first).toContain(SAME_DAY_PAIRING_NOTE)
+    expect(second).toContain(String(report.daysWithRetention))
+  })
+
+  it('prints every statement with its caveat and its numbers', () => {
+    const report = sample()
+    const text = insightReportLines(report).join('\n')
+    for (const insight of report.insights) {
+      expect(text).toContain(insight.statement)
+      expect(text).toContain(insight.caveat)
+    }
+    expect(text).toContain('n=20')
+    expect(text).toContain('confidence=')
+  })
+
+  it('says how many pairs were tested and repeats the method note', () => {
+    const report = sample()
+    const text = insightReportLines(report).join('\n')
+    expect(text).toContain(`Pairs tested in this report: ${report.comparisonsTested}`)
+    expect(text).toContain(METHOD_NOTE)
+  })
+
+  it('marks a pair it cannot rely on as a hint and shows no number it does not have', () => {
+    const report = computeLearningInsights(
+      input({ sleep: days(4, () => 7), retention: days(4, (i) => 0.5 + i / 10) }),
+    )
+    const text = insightReportLines(report).join('\n')
+    expect(text).toContain('hint: too few days to rely on')
+    expect(text).toContain('r=-')
   })
 })
