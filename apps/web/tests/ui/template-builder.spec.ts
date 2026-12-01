@@ -163,6 +163,10 @@ for (const look of LOOKS) {
     await expect(page.getByTestId('style-unit').first()).toBeVisible()
     await page.getByTestId('style-token').first().selectOption('Body')
     await expect(page.getByTestId('style-section')).toContainText(/Token: Body|الرمز: Body/i)
+    await page.screenshot({
+      path: shotPath('template-editor', 'style-token', look),
+      fullPage: true,
+    })
 
     // The effective style names the layer that won each property.
     await page.getByRole('button', { name: /Show effective style|إظهار التنسيق الفعلي/i }).click()
