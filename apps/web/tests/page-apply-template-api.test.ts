@@ -37,9 +37,7 @@ it('inserts, refuses replace on content and a locked page, and records the apply
   ).json()
   const page = (
     await (
-      await pages.POST(
-        req(`pages?${scope}`, 'POST', { title: 'Day', kind: 'doc', markdown: 'Intro' }),
-      )
+      await pages.POST(req(`pages?${scope}`, 'POST', { title: 'Day', markdown: 'Intro' }))
     ).json()
   ).page
   const url = `pages/${page.id}/apply-template?${scope}`
@@ -63,9 +61,7 @@ it('suffixes a template name that is already taken when saving from a page', asy
   ).json()
   const scope = `workspaceId=${w.workspace.id}`
   const page = (
-    await (
-      await pages.POST(req(`pages?${scope}`, 'POST', { title: 'P', kind: 'doc', markdown: 'x' }))
-    ).json()
+    await (await pages.POST(req(`pages?${scope}`, 'POST', { title: 'P', markdown: 'x' }))).json()
   ).page
   const save = async () =>
     (
