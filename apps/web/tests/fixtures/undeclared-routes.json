@@ -448,6 +448,7 @@
     "api/sessions",
     "api/sessions/[id]",
     "api/settings",
+    "api/settings/history",
     "api/share-channels",
     "api/share/export",
     "api/share/import",

@@ -168,6 +168,7 @@ import { savedSearchesMigration } from './229-saved-searches'
 import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
 import { pageTemplateVersionsMigration } from './283-page-template-versions'
+import { historyRetentionMigration } from './307-history-retention'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
 import { trustedPeersMigration } from './219-trusted-peers'
 import type { Migration } from './runner'
@@ -375,6 +376,7 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteSourceRotationMigration,
   analogyApprenticeshipProgressMigration,
   pageTemplateVersionsMigration,
+  historyRetentionMigration,
   planChangeRequestsMigration,
 ]
 
