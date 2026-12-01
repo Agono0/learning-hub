@@ -177,6 +177,27 @@ export const savedSelections = table(
 )
 
 /**
+ * A subscriber's report of a shared card's error (spec 10.108 RCE-001). It names the upstream card
+ * and a reason and carries nothing of the subscriber's own copy.
+ */
+export const cardReports = table(
+  'card_reports',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    channelId: text('channel_id').notNull(),
+    sourceKey: text('source_key').notNull(),
+    /** A stable handle for the reporter, so the publisher sees counts without identities. */
+    reporter: text('reporter').notNull(),
+    kind: text('kind').notNull(),
+    note: text('note'),
+    state: text('state').notNull().default('open'),
+    createdAt: text('created_at').notNull(),
+    resolvedAt: text('resolved_at'),
+  },
+  (t) => [index('card_reports_channel_idx').on(t.channelId, t.sourceKey)],
+)
+
+/**
  * The way back from a settings reset (spec 10.101 RSD-001.7): the option values and preset pointer a
  * deck had before the reset, so the undo restores the prior detached state. Deletes with the deck.
  */
