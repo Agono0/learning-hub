@@ -13,6 +13,7 @@ import {
   decomposeLeechCard,
   detectConfusionPairs,
   type LeechDecomposition,
+  newDecompositionCandidates,
 } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -178,9 +179,20 @@ export const POST = withRoute(async (req: Request) => {
 
   const now = new Date().toISOString()
 
+  // Applying the same decomposition twice must not stack copies: drop candidates the target
+  // deck already holds (basic or cloze, same front and back) and repeats inside this request.
+  const deckCards = await db
+    .select({ id: cards.id, type: cards.type, content: cards.content })
+    .from(cards)
+    .where(eq(cards.deckId, targetDeckId))
+  const { fresh, skipped } = newDecompositionCandidates(
+    body.candidates,
+    deckCards.filter((c) => c.type === 'basic' || c.type === 'cloze').map(extractCardQandA),
+  )
+
   // Multi-row transactional write complying with Rule #6
   withTransaction((tx) => {
-    for (const cand of body.candidates) {
+    for (const cand of fresh) {
       if (cand.format === 'cloze') {
         tx.insert(cards)
           .values({
@@ -210,7 +222,8 @@ export const POST = withRoute(async (req: Request) => {
 
   return Response.json({
     ok: true,
-    createdCount: body.candidates.length,
+    createdCount: fresh.length,
+    skippedDuplicates: skipped,
     originalSuspended: !!body.originalCardId,
   })
 })

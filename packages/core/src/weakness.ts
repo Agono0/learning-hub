@@ -305,3 +305,31 @@ export function decomposeLeechCard(card: {
     candidates,
   }
 }
+
+// ─── Decomposition duplicate guard ──────────────────────────────────────────
+
+/** Case, spacing and edge-whitespace insensitive identity of one front/back pair. */
+export function decompositionKey(front: string, back: string): string {
+  const norm = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase()
+  return `${norm(front)}\u0000${norm(back)}`
+}
+
+/**
+ * Candidates that are not already in the deck and not repeated inside the request itself, in
+ * their original order. Applying the same decomposition twice therefore creates nothing the
+ * second time. `skipped` counts what was dropped so the caller can say so.
+ */
+export function newDecompositionCandidates<T extends { front: string; back: string }>(
+  candidates: readonly T[],
+  existing: readonly { front: string; back: string }[],
+): { fresh: T[]; skipped: number } {
+  const seen = new Set(existing.map((c) => decompositionKey(c.front, c.back)))
+  const fresh: T[] = []
+  for (const cand of candidates) {
+    const key = decompositionKey(cand.front, cand.back)
+    if (seen.has(key)) continue
+    seen.add(key)
+    fresh.push(cand)
+  }
+  return { fresh, skipped: candidates.length - fresh.length }
+}

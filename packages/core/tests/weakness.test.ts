@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { weaknessRadar } from '../src/weakness'
+import { newDecompositionCandidates, weaknessRadar } from '../src/weakness'
 
 describe('weaknessRadar', () => {
   it('ranks skills weakest-first and ignores unattempted ones', () => {
@@ -34,5 +34,43 @@ describe('weaknessRadar', () => {
   it('stays calm when there is nothing to report', () => {
     const radar = weaknessRadar({ skills: [], leeches: [], overconfidentCards: 0 })
     expect(radar.summary).toMatch(/keep reviewing/i)
+  })
+})
+
+describe('newDecompositionCandidates', () => {
+  const cand = (front: string, back: string) => ({ front, back, format: 'basic' as const })
+
+  it('keeps everything when the deck has none of it', () => {
+    const r = newDecompositionCandidates([cand('a', 'b'), cand('c', 'd')], [])
+    expect(r.fresh).toHaveLength(2)
+    expect(r.skipped).toBe(0)
+  })
+
+  it('drops a candidate the deck already holds, ignoring case and spacing', () => {
+    const r = newDecompositionCandidates(
+      [cand('  What  is X?', 'Y'), cand('other', 'z')],
+      [{ front: 'what is x?', back: ' y ' }],
+    )
+    expect(r.fresh.map((c) => c.front)).toEqual(['other'])
+    expect(r.skipped).toBe(1)
+  })
+
+  it('drops a repeat inside the same request and keeps the first', () => {
+    const r = newDecompositionCandidates([cand('a', 'b'), cand('A', 'B'), cand('c', 'd')], [])
+    expect(r.fresh.map((c) => c.front)).toEqual(['a', 'c'])
+    expect(r.skipped).toBe(1)
+  })
+
+  it('creates nothing the second time the same set is applied', () => {
+    const set = [cand('q1', 'a1'), cand('q2', 'a2')]
+    const first = newDecompositionCandidates(set, [])
+    const second = newDecompositionCandidates(set, first.fresh)
+    expect(second.fresh).toHaveLength(0)
+    expect(second.skipped).toBe(2)
+  })
+
+  it('does not confuse a front with a back', () => {
+    const r = newDecompositionCandidates([cand('a', 'b')], [{ front: 'b', back: 'a' }])
+    expect(r.fresh).toHaveLength(1)
   })
 })
