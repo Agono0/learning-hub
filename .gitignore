@@ -118,3 +118,4 @@ playwright/.cache/
 # Local helper scripts
 scripts/.commit-helper.sh
 apps/web/ui-screenshots/
+ui-shots/
