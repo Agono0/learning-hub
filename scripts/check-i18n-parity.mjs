@@ -28,11 +28,56 @@ const ar = CATALOGS.ar
 for (const key of Object.keys(en)) if (!(key in ar)) errors.push(`missing in ar: ${key}`)
 for (const key of Object.keys(ar)) if (!(key in en)) errors.push(`missing in en: ${key}`)
 
-const placeholders = (value) =>
-  [...value.matchAll(/\{(\w+)(?:,[^{}]*)?/g)]
-    .map((m) => m[1])
-    .sort()
-    .join(',')
+// ICU-aware placeholder extraction. A naive /\{(\w+)/ match also captures the
+// first ASCII word inside a plural branch message ("one {in # day}" -> "in"),
+// which then differs from locales whose branch text is non-ASCII. Parse blocks
+// with brace nesting instead: record the argument name of every {name} or
+// {name, plural|select, ...} block, and recurse only into plural/select branch
+// bodies so placeholders nested inside branches are still seen.
+const placeholders = (value) => {
+  const out = []
+  const balancedEnd = (s, open) => {
+    let depth = 0
+    for (let i = open; i < s.length; i++) {
+      if (s[i] === '{') depth++
+      else if (s[i] === '}') {
+        depth--
+        if (depth === 0) return i
+      }
+    }
+    return s.length
+  }
+  const scan = (s) => {
+    let i = 0
+    while (i < s.length) {
+      const open = s.indexOf('{', i)
+      if (open === -1) return
+      const close = balancedEnd(s, open)
+      const inner = s.slice(open + 1, close)
+      const m = /^(\w+)\s*(?:,\s*(plural|select)\s*,)?/.exec(inner)
+      if (!m) {
+        i = close + 1
+        continue
+      }
+      out.push(m[1])
+      if (m[2]) {
+        // Branch messages: each selector is followed by a balanced {...} body.
+        const body = inner.slice(m[0].length)
+        let k = 0
+        while (k < body.length) {
+          const b = body.indexOf('{', k)
+          if (b === -1) break
+          const e = balancedEnd(body, b)
+          scan(body.slice(b + 1, e))
+          k = e + 1
+        }
+      }
+      i = close + 1
+    }
+  }
+  scan(value)
+  return out.sort().join(',')
+}
 
 for (const [locale, catalog] of [
   ['en', en],
