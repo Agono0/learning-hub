@@ -27,6 +27,8 @@ import {
   type SearchPageState,
 } from '@/lib/scoped-search'
 import { ClayIn, Stagger, StaggerItem, staggerDelay } from '@/lib/motion'
+import { createTranslator } from '@learning-hub/core'
+import { useStoredSetting } from '@/lib/settings-store'
 
 interface SearchHit {
   kind: string
@@ -44,6 +46,12 @@ interface SearchResponse {
   mode: 'fts5' | 'like'
   hasMore?: boolean
   nextOffset?: number | null
+  /** PGS-041: typed query problems with the character ranges to underline. */
+  errors?: { code: string; message: string; start: number; end: number }[]
+  /** Filters the server applied (kind today). */
+  filters?: { key: string; value: string }[]
+  /** Filters the index could not answer; the page says so rather than hiding them. */
+  unsupported?: string[]
 }
 
 interface NlSearchResponse extends SearchResponse {
@@ -116,6 +124,8 @@ function Highlight({ text, terms }: { text: string; terms: string[] }) {
 function SearchPageInner() {
   const params = useSearchParams()
   const initial = params.get('q') ?? ''
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
 
   const [query, setQuery] = useState(initial)
   const [debounced, setDebounced] = useState(initial)
@@ -207,6 +217,43 @@ function SearchPageInner() {
               </IconButton>
             )}
           </div>
+
+          {/* PGS-041: query problems underline the offending slice of what was
+              typed, applied filters show as chips, and anything the index did
+              not apply is named instead of silently ignored. */}
+          {data?.errors?.length ? (
+            <div
+              className="mt-2 space-y-1 text-xs"
+              aria-live="polite"
+              aria-label={t('search.errors.aria')}
+            >
+              {data.errors.map((err, i) => (
+                <p key={`${err.code}-${i}`} className="text-danger-text">
+                  <span className="underline decoration-danger-text decoration-wavy underline-offset-2">
+                    {query.slice(err.start, err.end) || query}
+                  </span>{' '}
+                  {t(`search.error.${err.code}`)}
+                </p>
+              ))}
+            </div>
+          ) : null}
+          {data?.filters?.length ? (
+            <div className="mt-2 flex flex-wrap items-center gap-1 text-xs">
+              <span className="text-faint">{t('search.filters.applied')}</span>
+              {data.filters.map((f) => (
+                <Badge key={`${f.key}:${f.value}`}>{`${f.key}:${f.value}`}</Badge>
+              ))}
+            </div>
+          ) : null}
+          {data?.unsupported?.length ? (
+            <p className="mt-1 text-xs text-faint">
+              {t('search.filters.unsupported', { list: data.unsupported.join(', ') })}
+            </p>
+          ) : null}
+          <details className="mt-2 text-xs text-faint">
+            <summary className="cursor-pointer">{t('search.help.title')}</summary>
+            <p className="mt-1 leading-relaxed">{t('search.help.body')}</p>
+          </details>
 
           <SavedSearchesPanel
             query={query}
