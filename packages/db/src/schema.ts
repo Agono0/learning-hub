@@ -5190,6 +5190,18 @@ export const searchIndexState = table('search_index_state', {
   lastError: text('last_error'),
 })
 export type SearchIndexStateRow = typeof searchIndexState.$inferSelect
+export const pageGrantChanges = table('page_grant_changes', {
+  id: text('id').primaryKey(),
+  pageId: text('page_id').notNull(),
+  principalId: text('principal_id').notNull(),
+  actorId: text('actor_id').notNull(),
+  kind: text('kind').$type<'extended' | 'ended'>().notNull(),
+  oldEnd: integer('old_end'),
+  newEnd: integer('new_end'),
+  at: integer('at').notNull(),
+})
+
+export type PageGrantChangeRow = typeof pageGrantChanges.$inferSelect
 
 export const pageShareGrants = table(
   'page_share_grants',
@@ -5213,6 +5225,8 @@ export const pageShareGrants = table(
     /** Absolute epoch ms, or null for no expiry. An expired row is ignored at read (PRM-004 rule 6). */
     expiresAt: integer('expires_at'),
     createdAt: integer('created_at').notNull(),
+    /** Null on a permanent grant; epoch ms on one that ends on its own (spec 09 COL-1170). */
+    expiresAt: integer('expires_at'),
   },
   (t) => [
     primaryKey({ columns: [t.pageId, t.principalId] }),

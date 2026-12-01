@@ -128,6 +128,8 @@ export interface PageGrantRecord {
   /** Absolute epoch ms, or null for no expiry. */
   expiresAt: number | null
   createdAt: number
+  /** Epoch ms when a temporary grant ends; null on a permanent one (spec 09 COL-1170). */
+  expiresAt: number | null
 }
 
 const toGrant = (row: typeof pageShareGrants.$inferSelect): PageGrantRecord => ({
@@ -140,6 +142,7 @@ const toGrant = (row: typeof pageShareGrants.$inferSelect): PageGrantRecord => (
   principalKind: row.principalKind,
   expiresAt: row.expiresAt ?? null,
   createdAt: row.createdAt,
+  expiresAt: row.expiresAt ?? null,
 })
 
 /** Direct rows of a page, oldest first so the dialog keeps a stable order. */
@@ -242,4 +245,89 @@ export function removePageGrant(
     )
     .run()
   return result.changes > 0
+}
+
+/** The grants on a page that still give access at one instant. */
+export function listActivePageGrants(
+  pageId: string,
+  nowMs: number,
+  opts: { db?: LearningHubDB } = {},
+): PageGrantRecord[] {
+  return listPageGrants(pageId, opts).filter(
+    (grant) => grant.expiresAt === null || grant.expiresAt > nowMs,
+  )
+}
+
+/** How many grants a person holds across a workspace, counting only the ones still live. */
+export function countActiveGrantsForPrincipal(
+  input: { workspaceId: string; principalId: string; nowMs: number },
+  opts: { db?: LearningHubDB } = {},
+): number {
+  const db = opts.db ?? getDb()
+  const rows = db
+    .select({ pageId: pageShareGrants.pageId, expiresAt: pageShareGrants.expiresAt })
+    .from(pageShareGrants)
+    .innerJoin(workspacePages, eq(workspacePages.id, pageShareGrants.pageId))
+    .where(
+      and(
+        eq(pageShareGrants.principalId, input.principalId),
+        eq(workspacePages.workspaceId, input.workspaceId),
+      ),
+    )
+    .all()
+  return rows.filter((row) => row.expiresAt === null || row.expiresAt > input.nowMs).length
+}
+
+/** Extend or end a grant, keeping the old and the new end for the log. */
+export function changePageGrant(
+  input: {
+    pageId: string
+    principalId: string
+    actorId: string
+    kind: 'extended' | 'ended'
+    newEndMs: number | null
+    nowMs: number
+  },
+  opts: { db?: LearningHubDB } = {},
+): { grant: PageGrantRecord; change: PageGrantChangeRow } {
+  const db = opts.db ?? getDb()
+  const current = getPageGrant({ pageId: input.pageId, principalId: input.principalId }, { db })
+  if (!current) throw new Error('grant not found')
+  db.update(pageShareGrants)
+    .set({ expiresAt: input.newEndMs })
+    .where(
+      and(
+        eq(pageShareGrants.pageId, input.pageId),
+        eq(pageShareGrants.principalId, input.principalId),
+      ),
+    )
+    .run()
+  const change: PageGrantChangeRow = {
+    id: `grantchange-${input.pageId}-${input.principalId}-${input.nowMs}`,
+    pageId: input.pageId,
+    principalId: input.principalId,
+    actorId: input.actorId,
+    kind: input.kind,
+    oldEnd: current.expiresAt,
+    newEnd: input.newEndMs,
+    at: input.nowMs,
+  }
+  db.insert(pageGrantChanges).values(change).run()
+  const saved = getPageGrant({ pageId: input.pageId, principalId: input.principalId }, { db })
+  if (!saved) throw new Error('grant update returned no row')
+  return { grant: saved, change }
+}
+
+/** The extension and early-end history of a page, newest first. */
+export function listPageGrantChanges(
+  pageId: string,
+  opts: { db?: LearningHubDB } = {},
+): PageGrantChangeRow[] {
+  const db = opts.db ?? getDb()
+  return db
+    .select()
+    .from(pageGrantChanges)
+    .where(eq(pageGrantChanges.pageId, pageId))
+    .orderBy(desc(pageGrantChanges.at))
+    .all()
 }
