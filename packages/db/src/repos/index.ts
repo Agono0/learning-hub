@@ -189,3 +189,4 @@ export * from './lifecycle'
 export * from './template-builder'
 
 export * as studyDaysRepo from './study-days'
+export * from './owner-auth'
