@@ -4550,6 +4550,30 @@ export const calendarFeeds = table(
   (t) => [index('calendar_feeds_active_idx').on(t.deletedAt, t.enabled)],
 )
 export type CalendarFeedRow = typeof calendarFeeds.$inferSelect
+/**
+ * The events a calendar feed last imported (CAL-006). A refresh replaces every row for its
+ * feed, so the table is always one snapshot and `uid` never duplicates. Read-only in the
+ * planner: feed events are never edited here, and the description is not stored (CAL-021).
+ */
+export const calendarFeedEvents = table(
+  'calendar_feed_events',
+  {
+    /** `feed:<feedId>:<uid>`, the stable layer-item id used by the planner. */
+    id: text('id').primaryKey(),
+    feedId: text('feed_id').notNull(),
+    uid: text('uid').notNull(),
+    title: text('title').notNull(),
+    /** ISO instants (or ISO dates for all-day events). */
+    start: text('start').notNull(),
+    end: text('end'),
+    allDay: integer('all_day', { mode: 'boolean' }).notNull().default(false),
+    cancelled: integer('cancelled', { mode: 'boolean' }).notNull().default(false),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [index('calendar_feed_events_range_idx').on(t.feedId, t.start)],
+)
+export type CalendarFeedEventRow = typeof calendarFeedEvents.$inferSelect
+
 // ─── Mental rotation attempts (spec 45, migration 130) ──────────────────────
 
 /** One answered mental rotation trial. Append only and device-local (sync.ts SKIP_TABLES). */

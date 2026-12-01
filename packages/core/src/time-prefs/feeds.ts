@@ -222,8 +222,76 @@ export function toLayerItem(
   }
 }
 
+/** A stored feed event, as the database hands it back. */
+export interface FeedEventLike {
+  uid: string
+  title: string
+  start: string
+  end: string | null
+  allDay: boolean
+  cancelled: boolean
+}
+
+/** A stored feed event as a planner layer item. Server feeds are keyed by their row id (a string). */
+export interface StoredFeedLayerItem extends Omit<FeedLayerItem, 'feedId'> {
+  feedId: string
+}
+
+/**
+ * A stored event as a read-only layer item. Same shape as {@link toLayerItem}, but keyed by the
+ * feed row id, which is what the server-side feed list uses.
+ */
+export function storedFeedLayerItem(
+  feed: { id: string; color: string },
+  event: FeedEventLike,
+): StoredFeedLayerItem {
+  return {
+    id: `feed:${feed.id}:${event.uid}`,
+    feedId: feed.id,
+    title: event.title,
+    start: event.start,
+    end: event.end,
+    allDay: event.allDay,
+    color: feed.color,
+    readOnly: true,
+    cancelled: event.cancelled,
+  }
+}
+
+/** Server-side feeds carry no user-chosen colour, so each feed gets a stable one. */
+export const FEED_COLORS = [
+  '#3366ff',
+  '#00a37a',
+  '#b45309',
+  '#7c3aed',
+  '#c2410c',
+  '#0891b2',
+] as const
+
+/** The colour a feed's layer items use: the same feed id always draws the same colour. */
+export function feedColor(feedId: string): string {
+  let h = 0
+  for (let i = 0; i < feedId.length; i++) h = (h * 31 + feedId.charCodeAt(i)) >>> 0
+  return FEED_COLORS[h % FEED_COLORS.length]!
+}
+
+/** Layer items that touch at least one day in [fromKey, toKey], earliest first. */
+export function layerItemsInRange<T extends Pick<FeedLayerItem, 'start' | 'end' | 'allDay'>>(
+  items: readonly T[],
+  fromKey: string,
+  toKey: string,
+): T[] {
+  return items
+    .filter((item) => layerItemDays(item, fromKey, toKey).length > 0)
+    .sort((a, b) => a.start.localeCompare(b.start))
+}
+
 /** Day keys (`YYYY-MM-DD`) in [fromKey, toKey] that a layer item touches. */
-export function layerItemDays(item: FeedLayerItem, fromKey: string, toKey: string): string[] {
+export function layerItemDays(
+  item: Pick<FeedLayerItem, 'start' | 'end' | 'allDay'>,
+  fromKey: string,
+  toKey: string,
+): string[] {
   const startKey = item.start.slice(0, 10)
   let lastKey = (item.end ?? item.start).slice(0, 10)
   // All-day DTEND is exclusive (RFC 5545): the last shown day is the day before it.

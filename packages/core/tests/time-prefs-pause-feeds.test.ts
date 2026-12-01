@@ -12,6 +12,7 @@ import {
   isFeedDue,
   isPausedOn,
   layerItemDays,
+  layerItemsInRange,
   nextRefreshAt,
   pauseOn,
   redactFeedUrl,
@@ -288,5 +289,24 @@ describe('import report and layer items', () => {
     ])
     expect(layerItemDays(item, '2026-03-13', '2026-03-13')).toEqual(['2026-03-13'])
     expect(layerItemDays(item, '2026-04-01', '2026-04-30')).toEqual([])
+  })
+})
+
+describe('layer items in a range', () => {
+  it('keeps the items that touch the window, earliest first, and drops the rest', () => {
+    const feed = { id: 7, color: '#3366ff' }
+    const items = [
+      { uid: 'c', title: 'Later', start: '2026-03-20T09:00:00Z', end: null, allDay: false, status: 'confirmed' },
+      { uid: 'a', title: 'Earlier', start: '2026-03-02T09:00:00Z', end: null, allDay: false, status: 'confirmed' },
+      { uid: 'b', title: 'Outside', start: '2026-04-10T09:00:00Z', end: null, allDay: false, status: 'confirmed' },
+    ].map((e) => toLayerItem(feed, e as never))
+    expect(layerItemsInRange(items, '2026-03-01', '2026-03-31').map((i) => i.title)).toEqual([
+      'Earlier',
+      'Later',
+    ])
+    expect(layerItemsInRange(items, '2026-04-01', '2026-04-30').map((i) => i.title)).toEqual([
+      'Outside',
+    ])
+    expect(layerItemsInRange(items, '2026-05-01', '2026-05-31')).toEqual([])
   })
 })

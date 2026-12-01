@@ -24,6 +24,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, ChevronDown, ChevronRight, Clock } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { loadFeedCache, loadSubscriptions, type CalendarFeedCache } from '@/lib/calendar-feeds'
+import { layerItemDays, type StoredFeedLayerItem } from '@learning-hub/core'
 import { Badge, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { cx } from '@/ui/cx'
 
@@ -70,6 +71,8 @@ export default function SchedulePage() {
   const [trayOpen, setTrayOpen] = useState(true)
   const [draggingTaskId, setDraggingTaskId] = useState<number | null>(null)
   const [feedCache, setFeedCache] = useState<CalendarFeedCache[]>([])
+  // Feed events from the server (the source of truth). Empty means "use the device cache".
+  const [serverEvents, setServerEvents] = useState<StoredFeedLayerItem[]>([])
   const [visibleSubIds, setVisibleSubIds] = useState<Set<string>>(new Set())
 
   useEffect(() => {
@@ -118,8 +121,43 @@ export default function SchedulePage() {
     setDraggingTaskId(null)
   }
 
+  const firstDay = days[0]?.day
+  const lastDay = days[days.length - 1]?.day
+  useEffect(() => {
+    if (!firstDay || !lastDay) return
+    let alive = true
+    void apiGet<{ events?: StoredFeedLayerItem[] }>(
+      `/api/calendar-feeds?from=${firstDay}&to=${lastDay}`,
+    )
+      .then((r) => {
+        if (alive) setServerEvents(r.events ?? [])
+      })
+      .catch(() => {
+        // Offline or the worker is down: the device-local snapshot still renders.
+        if (alive) setServerEvents([])
+      })
+    return () => {
+      alive = false
+    }
+  }, [firstDay, lastDay])
+
   const visibleEvents = useMemo(() => {
     const out: Array<{ uid: string; title: string; day: string; time: string | null }> = []
+    if (serverEvents.length > 0 && firstDay && lastDay) {
+      const keys = new Set(days.map((d) => d.day))
+      for (const item of serverEvents) {
+        for (const day of layerItemDays(item, firstDay, lastDay)) {
+          if (!keys.has(day)) continue
+          out.push({
+            uid: `${item.id}:${day}`,
+            title: item.title,
+            day,
+            time: item.allDay ? null : item.start.slice(11, 16),
+          })
+        }
+      }
+      return out
+    }
     for (const feed of feedCache) {
       if (!visibleSubIds.has(feed.subscriptionId)) continue
       for (const event of feed.events) {
@@ -134,7 +172,7 @@ export default function SchedulePage() {
       }
     }
     return out
-  }, [feedCache, visibleSubIds, days])
+  }, [serverEvents, feedCache, visibleSubIds, days, firstDay, lastDay])
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 pb-24 pt-4">

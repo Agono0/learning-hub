@@ -6,7 +6,7 @@
  */
 import { z } from 'zod'
 import { buildFeedImportReport, parseCalendarFeed } from '@learning-hub/core'
-import { getFeedSecretUrl, listFeeds, recordFeedAttempt } from '@learning-hub/db'
+import { getFeedSecretUrl, listFeeds, recordFeedAttempt, replaceFeedEvents } from '@learning-hub/db'
 import { jsonError, readJson, withRoute } from '@/lib/api'
 import { fetchFeedText } from '@/server/feed-fetch'
 
@@ -28,6 +28,19 @@ export const POST = withRoute(async (req: Request) => {
     recordFeedAttempt(id, { ok: false, error: 'not-a-calendar' }, now)
     return Response.json({ ok: false, error: 'not-a-calendar', feeds: listFeeds() })
   }
+  // The snapshot replaces the previous one in one transaction, so the planner never sees a
+  // half-imported calendar. The response still carries counts only, never event text.
+  const stored = replaceFeedEvents(
+    id,
+    parsed.events.map((e) => ({
+      uid: e.uid,
+      title: e.title,
+      start: e.start,
+      end: e.end,
+      allDay: e.allDay,
+      cancelled: e.status === 'cancelled',
+    })),
+  )
   recordFeedAttempt(id, { ok: true }, now)
-  return Response.json({ ok: true, report, feeds: listFeeds() })
+  return Response.json({ ok: true, report, stored, feeds: listFeeds() })
 })

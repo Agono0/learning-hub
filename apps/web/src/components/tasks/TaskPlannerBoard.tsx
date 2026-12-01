@@ -25,6 +25,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle, CalendarDays } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { loadFeedCache, loadSubscriptions, type CalendarFeedCache } from '@/lib/calendar-feeds'
+import { layerItemDays, type StoredFeedLayerItem } from '@learning-hub/core'
 import { Badge, Button, Skeleton } from '@/ui'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
@@ -87,11 +88,25 @@ export function eventsForDay(cache: CalendarFeedCache[], day: string, visible: S
   return out
 }
 
+/** Server-side feed events landing on `day`, from /api/calendar-feeds (read-only layer items). */
+export function serverEventsForDay(items: StoredFeedLayerItem[], day: string) {
+  return items
+    .filter((item) => layerItemDays(item, day, day).length > 0)
+    .map((item) => ({
+      uid: item.id,
+      title: item.title,
+      time: item.allDay ? null : item.start.slice(11, 16),
+      color: 'accent',
+    }))
+}
+
 export function TaskPlannerBoard() {
   const qc = useQueryClient()
   const [capacityMinutes, setCapacityMinutes] = useState<number | null>(null)
   const [draggingTaskId, setDraggingTaskId] = useState<number | null>(null)
   const [feedCache, setFeedCache] = useState<CalendarFeedCache[]>([])
+  // Feed events from the server (the source of truth). Empty means "use the device cache".
+  const [serverEvents, setServerEvents] = useState<StoredFeedLayerItem[]>([])
   const [visibleSubIds, setVisibleSubIds] = useState<Set<string>>(new Set())
 
   // Device-local capacity + feed caches are browser-only reads (SSR-safe).
@@ -152,6 +167,26 @@ export function TaskPlannerBoard() {
   )
   const loading = plannerQ.isLoading || tasksQ.isLoading
   const today = plannerQ.data?.start ?? ''
+
+  const firstDay = columns[0]?.day
+  const lastDay = columns[columns.length - 1]?.day
+  useEffect(() => {
+    if (!firstDay || !lastDay) return
+    let alive = true
+    void apiGet<{ events?: StoredFeedLayerItem[] }>(
+      `/api/calendar-feeds?from=${firstDay}&to=${lastDay}`,
+    )
+      .then((r) => {
+        if (alive) setServerEvents(r.events ?? [])
+      })
+      .catch(() => {
+        // Offline or the worker is down: the device-local snapshot still renders.
+        if (alive) setServerEvents([])
+      })
+    return () => {
+      alive = false
+    }
+  }, [firstDay, lastDay])
 
   function dropOn(day: string): void {
     if (draggingTaskId === null) return
@@ -261,7 +296,10 @@ export function TaskPlannerBoard() {
         >
           {columns.map((col) => {
             const pct = capacityPct(col.estimatedMs, capacityMinutes ?? DEFAULT_CAPACITY_MINUTES)
-            const events = eventsForDay(feedCache, col.day, visibleSubIds)
+            const events =
+              serverEvents.length > 0
+                ? serverEventsForDay(serverEvents, col.day)
+                : eventsForDay(feedCache, col.day, visibleSubIds)
             return (
               <div
                 key={col.day}

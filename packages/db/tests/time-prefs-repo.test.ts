@@ -14,6 +14,8 @@ import {
   recordFeedAttempt,
   removeFeed,
   removePause,
+  replaceFeedEvents,
+  listFeedEvents,
   setFeedEnabled,
 } from '../src/index'
 
@@ -89,5 +91,91 @@ describe('feeds', () => {
     expect(listFeeds({ db })[0]!.enabled).toBe(false)
     expect(removeFeed('f1', { db })).toBe(true)
     expect(listFeeds({ db })).toHaveLength(0)
+  })
+})
+
+describe('feed events', () => {
+  const event = (uid: string, start: string, extra: Record<string, unknown> = {}) => ({
+    uid,
+    title: `Event ${uid}`,
+    start,
+    end: null,
+    allDay: false,
+    cancelled: false,
+    ...extra,
+  })
+
+  const withFeed = async (db: Awaited<ReturnType<typeof fresh>>) => {
+    const res = addFeed(
+      { id: 'feed-a', name: 'Course', url: 'https://example.com/cal.ics' },
+      { db },
+    )
+    expect(res.ok).toBe(true)
+    return 'feed-a'
+  }
+
+  it('stores a snapshot and returns only the events that touch the range', async () => {
+    const db = await fresh()
+    const feedId = await withFeed(db)
+    const stored = replaceFeedEvents(
+      feedId,
+      [
+        event('a', '2026-03-02T09:00:00Z'),
+        event('b', '2026-03-05T09:00:00Z', { end: '2026-03-06T10:00:00Z' }),
+        event('c', '2026-04-20T09:00:00Z'),
+      ],
+      { db, now: '2026-03-01T00:00:00Z' },
+    )
+    expect(stored).toBe(3)
+
+    const march = listFeedEvents('2026-03-01T00:00:00Z', '2026-03-31T23:59:59Z', { db })
+    expect(march.map((e) => e.uid)).toEqual(['a', 'b'])
+    expect(march[1]).toMatchObject({ end: '2026-03-06T10:00:00Z', allDay: false })
+
+    // An event that started before the window but runs into it is still returned.
+    const inside = listFeedEvents('2026-03-06T00:00:00Z', '2026-03-06T23:59:59Z', { db })
+    expect(inside.map((e) => e.uid)).toEqual(['b'])
+
+    expect(listFeedEvents('2026-05-01T00:00:00Z', '2026-05-31T23:59:59Z', { db })).toEqual([])
+  })
+
+  it('replaces the whole snapshot on refresh, so a removed event disappears', async () => {
+    const db = await fresh()
+    const feedId = await withFeed(db)
+    replaceFeedEvents(
+      feedId,
+      [event('a', '2026-03-02T09:00:00Z'), event('b', '2026-03-03T09:00:00Z')],
+      {
+        db,
+      },
+    )
+    replaceFeedEvents(feedId, [event('a', '2026-03-02T10:00:00Z')], { db })
+
+    const rows = listFeedEvents('2026-03-01T00:00:00Z', '2026-03-31T23:59:59Z', { db })
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ uid: 'a', start: '2026-03-02T10:00:00Z' })
+  })
+
+  it('hides the events of a disabled or removed feed', async () => {
+    const db = await fresh()
+    const feedId = await withFeed(db)
+    replaceFeedEvents(
+      feedId,
+      [event('a', '2026-03-02T09:00:00Z', { cancelled: true, allDay: true })],
+      {
+        db,
+      },
+    )
+    expect(listFeedEvents('2026-03-01T00:00:00Z', '2026-03-31T23:59:59Z', { db })).toHaveLength(1)
+
+    expect(setFeedEnabled(feedId, false, { db })).toBe(true)
+    expect(listFeedEvents('2026-03-01T00:00:00Z', '2026-03-31T23:59:59Z', { db })).toEqual([])
+
+    expect(setFeedEnabled(feedId, true, { db })).toBe(true)
+    const back = listFeedEvents('2026-03-01T00:00:00Z', '2026-03-31T23:59:59Z', { db })
+    expect(back[0]).toMatchObject({ cancelled: true, allDay: true })
+
+    expect(removeFeed(feedId, { db })).toBe(true)
+    expect(listFeedEvents('2026-03-01T00:00:00Z', '2026-03-31T23:59:59Z', { db })).toEqual([])
   })
 })

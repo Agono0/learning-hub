@@ -88,6 +88,7 @@ import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import { templateBuilderMigration } from './136-template-builder'
 import { studyDaysMigration } from './186-study-days'
+import { calendarFeedEventsMigration } from './206-calendar-feed-events'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -204,6 +205,7 @@ export const MIGRATIONS: readonly Migration[] = [
   dualCodingSketchesMigration,
   templateBuilderMigration,
   studyDaysMigration,
+  calendarFeedEventsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

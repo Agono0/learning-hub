@@ -5,7 +5,7 @@
  * allowed, how failures back off) lives in `@learning-hub/core` `time-prefs`
  * and is applied here before a row is written, so no caller can skip it.
  */
-import { and, asc, eq, isNull } from 'drizzle-orm'
+import { and, asc, eq, gte, isNull, lte, sql } from 'drizzle-orm'
 import {
   checkFeedUrl,
   checkNewPause,
@@ -16,7 +16,7 @@ import {
   type StreakPause,
 } from '@learning-hub/core'
 import { getDb, type LearningHubDB } from '../index'
-import { calendarFeeds, streakPauses } from '../schema'
+import { calendarFeedEvents, calendarFeeds, streakPauses } from '../schema'
 
 type Opts = { db?: LearningHubDB }
 
@@ -198,4 +198,92 @@ export function removeFeed(id: string, opts: Opts & { now?: number } = {}): bool
       .where(and(eq(calendarFeeds.id, id), isNull(calendarFeeds.deletedAt)))
       .run().changes > 0
   )
+}
+
+/* ---------------- feed events ---------------- */
+
+/** One event as a feed refresh hands it over. The description is never stored (CAL-021). */
+export interface FeedEventInput {
+  uid: string
+  title: string
+  start: string
+  end: string | null
+  allDay: boolean
+  cancelled: boolean
+}
+
+/**
+ * Replaces every stored event for one feed with this snapshot. A refresh is the whole truth for
+ * its feed, so the delete and the inserts share one transaction: a failed write leaves the
+ * previous snapshot in place rather than a half-imported calendar.
+ */
+export function replaceFeedEvents(
+  feedId: string,
+  events: readonly FeedEventInput[],
+  opts: Opts & { now?: string } = {},
+): number {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  db.transaction((tx) => {
+    tx.delete(calendarFeedEvents).where(eq(calendarFeedEvents.feedId, feedId)).run()
+    for (const e of events) {
+      tx.insert(calendarFeedEvents)
+        .values({
+          id: `feed:${feedId}:${e.uid}`,
+          feedId,
+          uid: e.uid,
+          title: e.title.slice(0, 200),
+          start: e.start,
+          end: e.end,
+          allDay: e.allDay,
+          cancelled: e.cancelled,
+          updatedAt: now,
+        })
+        .onConflictDoNothing()
+        .run()
+    }
+  })
+  return events.length
+}
+
+/**
+ * Events that touch [fromIso, toIso] for the enabled feeds, joined to the feed's colour so the
+ * caller can build read-only layer items without a second query.
+ */
+export function listFeedEvents(
+  fromIso: string,
+  toIso: string,
+  opts: Opts = {},
+): {
+  feedId: string
+  uid: string
+  title: string
+  start: string
+  end: string | null
+  allDay: boolean
+  cancelled: boolean
+}[] {
+  const db = opts.db ?? getDb()
+  return db
+    .select({
+      feedId: calendarFeedEvents.feedId,
+      uid: calendarFeedEvents.uid,
+      title: calendarFeedEvents.title,
+      start: calendarFeedEvents.start,
+      end: calendarFeedEvents.end,
+      allDay: calendarFeedEvents.allDay,
+      cancelled: calendarFeedEvents.cancelled,
+    })
+    .from(calendarFeedEvents)
+    .innerJoin(calendarFeeds, eq(calendarFeeds.id, calendarFeedEvents.feedId))
+    .where(
+      and(
+        isNull(calendarFeeds.deletedAt),
+        eq(calendarFeeds.enabled, true),
+        lte(calendarFeedEvents.start, toIso),
+        gte(sql`coalesce(${calendarFeedEvents.end}, ${calendarFeedEvents.start})`, fromIso),
+      ),
+    )
+    .orderBy(asc(calendarFeedEvents.start))
+    .all()
 }
