@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GET, POST } from '../src/server/handlers/model-inquiry/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Model-Based Inquiry & Gedankenexperiment Studio Integration', () => {
   it('GET returns all 5 canonical Gedankenexperiment scenarios or single scenario by id', async () => {

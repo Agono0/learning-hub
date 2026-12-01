@@ -18,6 +18,7 @@ import { FeedbackStudio } from '../src/components/FeedbackStudio'
 import FeedbackStudioPage from '../app/feedback-studio/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/feedback-studio/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 const sampleStatements = [
   FeedbackStatementSchema.parse({

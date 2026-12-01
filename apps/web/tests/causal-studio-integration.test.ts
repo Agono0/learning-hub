@@ -3,6 +3,7 @@ import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { GET, POST } from '../src/server/handlers/causal/route'
 import { CounterfactualHUD } from '../src/ui/CounterfactualHUD'
+import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Structural Causal & Counterfactual Studio Integration', () => {
   it('GET /api/causal returns initialized SCM, diagnostics, and default baseline', async () => {

@@ -17,6 +17,7 @@ import { ImplementationIntentionsStudio } from '../src/components/Implementation
 import ImplementationIntentionsPage from '../app/implementation-intentions/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/implementation-intentions/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 const validPlan = {
   id: 'p1',

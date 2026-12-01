@@ -18,6 +18,7 @@ import {
   InquirySessionInputSchema,
 } from '@learning-hub/core/model-inquiry'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const postModelInquiryBodySchema = z.discriminatedUnion('action', [
   z.object({
@@ -42,6 +43,7 @@ const postModelInquiryBodySchema = z.discriminatedUnion('action', [
 ])
 
 export const GET = withRoute(async (req) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const id = url.searchParams.get('id')
 
@@ -60,6 +62,7 @@ export const GET = withRoute(async (req) => {
 })
 
 export const POST = withRoute(async (req) => {
+  requirePrincipal(req)
   const body = await readJson(req, postModelInquiryBodySchema)
 
   if (body.action === 'perturb') {

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import { GET, POST } from '../src/server/handlers/epistemic/route'
 import { EpistemicNetworkHUD } from '../src/ui/EpistemicNetworkHUD'
+import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Epistemic Network Analysis (ENA) Studio Integration', () => {
   it('GET /api/epistemic returns initialized model and standard codes', async () => {

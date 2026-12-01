@@ -16,6 +16,7 @@ import { InquiryStudio } from '../src/components/InquiryStudio'
 import InquiryPage from '../app/inquiry/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/inquiry/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Scientific Inquiry Studio Web Integration', () => {
   it('renders InquiryHUD correctly in server context', () => {

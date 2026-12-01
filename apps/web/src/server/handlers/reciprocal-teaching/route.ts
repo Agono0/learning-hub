@@ -23,6 +23,7 @@ import {
   generateReciprocalFSRSDeck,
 } from '@learning-hub/core/reciprocal-teaching'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const ReciprocalActionSchema = z.object({
   action: z
@@ -36,7 +37,8 @@ const ReciprocalActionSchema = z.object({
   previousTurn: DialogueTurnSchema.optional(),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({
     success: true,
     passages: CANONICAL_TEXT_PASSAGES,
@@ -44,6 +46,7 @@ export const GET = withRoute(async () => {
 })
 
 export const POST = withRoute(async (req) => {
+  requirePrincipal(req)
   const body = await readJson(req, ReciprocalActionSchema)
   const passage =
     CANONICAL_TEXT_PASSAGES.find((p) => p.id === body.passageId) ?? CANONICAL_TEXT_PASSAGES[0]!

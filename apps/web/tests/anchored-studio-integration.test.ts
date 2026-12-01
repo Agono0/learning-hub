@@ -16,6 +16,7 @@ import { AnchoredInstructionStudio } from '../src/components/AnchoredInstruction
 import AnchoredInstructionPage from '../app/anchored/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/anchored/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Anchored Instruction & Situated Macrocontext Web Integration', () => {
   it('renders AnchoredInstructionHUD correctly in server context', () => {

@@ -16,6 +16,7 @@ import { ContrastingCasesStudio } from '../src/components/ContrastingCasesStudio
 import ContrastingCasesPage from '../app/contrasting/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/contrasting/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Contrasting Cases & Inventing with Examples Web Integration', () => {
   it('renders ContrastingCasesHUD correctly in server context', () => {
