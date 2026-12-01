@@ -4,6 +4,7 @@
  */
 export const en: Record<string, string> = {
   'l11b.goal.label': 'Daily goal',
+  'l11b.goal.rowTitle': 'Today’s reviews against your goal for this deck',
   'l11b.goal.aspirational':
     'A number to aim at. Missing it changes nothing: no streak break, no catch-up queue.',
   'l11b.goal.field': 'Reviews a day',
@@ -24,6 +25,7 @@ export const en: Record<string, string> = {
 
 export const ar: Record<string, string> = {
   'l11b.goal.label': 'هدف يومي',
+  'l11b.goal.rowTitle': 'مراجعات اليوم مقابل هدفك في هذه المجموعة',
   'l11b.goal.aspirational':
     'رقم تسعى إليه. تفويته لا يغيّر شيئًا: لا انقطاع لسلسلة، ولا طابور تعويض.',
   'l11b.goal.field': 'مراجعات في اليوم',

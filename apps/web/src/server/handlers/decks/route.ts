@@ -12,10 +12,17 @@ const createDeckSchema = z.object({
   emoji: z.string().optional(),
 })
 
-export async function GET() {
+export async function GET(req?: Request) {
   // Shared stats repo — the headless server serves the same rows from the
   // same query (repos/stats); the aggregate SQL exists exactly once.
-  return Response.json({ decks: getDeckSummaries() })
+  // `offsetMinutes` is the client's `getTimezoneOffset()`, so a deck's goal progress counts the
+  // learner's today rather than the server's.
+  const offset = Number(
+    new URL(req?.url ?? 'http://localhost/api/decks').searchParams.get('offsetMinutes') ?? '0',
+  )
+  return Response.json({
+    decks: getDeckSummaries(Number.isFinite(offset) ? { offsetMinutes: offset } : {}),
+  })
 }
 
 export const POST = withRoute(async (req: Request) => {
