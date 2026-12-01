@@ -180,3 +180,42 @@ it('the owner keeps a seat in every workspace that exists', async () => {
   })
   expect(out.status).toBe(200)
 })
+
+it('a key is pinned: it passes only in its own workspace, a session is not pinned', async () => {
+  const { makeTestOwner } = await import('./helpers/principal')
+  const { requireWorkspaceMember } = await import('../src/lib/auth')
+  const { ApiError } = await import('../src/lib/api')
+  const owner = await makeTestOwner()
+  await seedWorkspaces(owner.actorId)
+  const key = (pin: string | null) => ({
+    actorId: owner.actorId,
+    workspaceId: pin,
+    capabilities: ['*'],
+    via: 'api_key' as const,
+    keyId: 'key-1',
+  })
+  const refusal = (fn: () => unknown) => {
+    try {
+      fn()
+    } catch (err) {
+      return err
+    }
+    return null
+  }
+  // Pinned to WS_MINE: allowed there, refused on the owner's other workspace.
+  expect(requireWorkspaceMember(key(WS_MINE), WS_MINE).keyId).toBe('key-1')
+  const other = refusal(() => requireWorkspaceMember(key(WS_MINE), WS_OTHER))
+  expect(other).toBeInstanceOf(ApiError)
+  expect((other as InstanceType<typeof ApiError>).status).toBe(403)
+  expect((other as InstanceType<typeof ApiError>).code).toBe('wrong_workspace')
+  // A key with no pin is refused, not let through.
+  const unpinned = refusal(() => requireWorkspaceMember(key(null), WS_MINE))
+  expect((unpinned as InstanceType<typeof ApiError>).code).toBe('wrong_workspace')
+  // A session for the same owner has no pin and still reaches any workspace it has a seat in.
+  expect(
+    requireWorkspaceMember(
+      { actorId: owner.actorId, workspaceId: null, capabilities: ['*'], via: 'session' as const },
+      WS_OTHER,
+    ).actorId,
+  ).toBe(owner.actorId)
+})
