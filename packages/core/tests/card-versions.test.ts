@@ -3,12 +3,7 @@
  * real edit does, and the list keeps only the newest cap.
  */
 import { describe, expect, it } from 'vitest'
-import {
-  VERSION_CAP,
-  contentChanged,
-  trimVersions,
-  versionSourceKey,
-} from '../src/cards/versions'
+import { VERSION_CAP, contentChanged, trimVersions, versionSourceKey } from '../src/cards/versions'
 
 describe('contentChanged', () => {
   it('is false when the save leaves the words and the format alone', () => {

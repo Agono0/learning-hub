@@ -19,9 +19,7 @@ export const GET = withRoute(async (req: Request) => {
   // same query (repos/stats); the aggregate SQL exists exactly once.
   // `offsetMinutes` is the client's `getTimezoneOffset()`, so a deck's goal progress counts the
   // learner's today rather than the server's.
-  const offset = Number(
-    new URL(req.url).searchParams.get('offsetMinutes') ?? '0',
-  )
+  const offset = Number(new URL(req.url).searchParams.get('offsetMinutes') ?? '0')
   return Response.json({
     decks: getDeckSummaries(Number.isFinite(offset) ? { offsetMinutes: offset } : {}),
   })

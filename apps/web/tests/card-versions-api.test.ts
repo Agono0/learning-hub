@@ -67,7 +67,9 @@ describe('content versions', () => {
 
   it('records the version an edit replaced (CVH-001.1)', async () => {
     const card = newCard('first wording')
-    expect(((await (await versions(card.id)).json()) as { versions: unknown[] }).versions).toHaveLength(0)
+    expect(
+      ((await (await versions(card.id)).json()) as { versions: unknown[] }).versions,
+    ).toHaveLength(0)
 
     await patch(card.id, { basic: { front: 'second wording', back: 'a' } })
     const body = (await (await versions(card.id)).json()) as {
