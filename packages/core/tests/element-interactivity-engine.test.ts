@@ -40,6 +40,25 @@ describe('Cognitive Load & Element Interactivity Engine', () => {
     expect(full.maxTransitiveDepth).toBeLessThanOrEqual(n)
   })
 
+  it('reports no germane load when intrinsic and extraneous already saturate the limit', () => {
+    const base = CALIBRATED_INTERACTIVITY_SUITES.raft_consensus_protocol
+    const tight = analyzeElementInteractivity({ ...base, workingMemoryThreshold: 2 }, 3.0)
+    const load = tight.estimatedNoviceLoad
+
+    expect(load.intrinsicLoad + load.extraneousLoad).toBeGreaterThan(2)
+    expect(load.germaneLoad).toBe(0)
+    expect(load.totalLoad).toBeCloseTo(load.intrinsicLoad + load.extraneousLoad, 1)
+    expect(load.isOverloaded).toBe(true)
+  })
+
+  it('keeps germane load positive while the suite still has spare capacity', () => {
+    const base = CALIBRATED_INTERACTIVITY_SUITES.raft_consensus_protocol
+    const roomy = analyzeElementInteractivity({ ...base, workingMemoryThreshold: 40 }, 1.0)
+
+    expect(roomy.estimatedNoviceLoad.germaneLoad).toBeGreaterThan(0)
+    expect(roomy.estimatedNoviceLoad.isOverloaded).toBe(false)
+  })
+
   it('analyzes topological interactivity and proves novice cognitive overload vs expert schema chunking', () => {
     const suite = CALIBRATED_INTERACTIVITY_SUITES.raft_consensus_protocol
     const analysis = analyzeElementInteractivity(suite, 1.0)
