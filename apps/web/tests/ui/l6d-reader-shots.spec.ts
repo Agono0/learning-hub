@@ -78,6 +78,10 @@ for (const look of LOOKS) {
         )
         await expect(page.getByTestId('reader-highlight-list')).toContainText('the thesis')
         await expect(page.getByTestId('reader-bookmark-list')).toContainText('Opening')
+        await expect(page.getByTestId('reader-page-rail')).toContainText('2')
+        await page.getByTestId('reader-annotations-toggle').click()
+        await expect(page.getByTestId('reader-annotations-hidden')).toBeVisible()
+        await page.getByTestId('reader-annotations-toggle').click()
         await page.getByTestId('reader-search').fill('conversation')
         await expect(page.getByTestId('reader-match-count')).toContainText('of 2')
       } else {

@@ -16,6 +16,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Highlighter,
+  Layers,
   PenLine,
   Search,
   Trash2,
@@ -28,7 +29,12 @@ import {
   searchPages,
   type SearchMatch,
 } from '@learning-hub/core/pdf/search'
-import { ZOOM_STEPS, progressPercent, type ZoomStep } from '@learning-hub/core/pdf/document'
+import {
+  ZOOM_STEPS,
+  progressPercent,
+  thumbnailRange,
+  type ZoomStep,
+} from '@learning-hub/core/pdf/document'
 import { bookmarkLabel, type Bookmark as Mark } from '@learning-hub/core/pdf/outline'
 import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -82,6 +88,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
   const [at, setAt] = useState<SearchMatch | null>(null)
   const [color, setColor] = useState<HighlightColor>('yellow')
   const [inkOpen, setInkOpen] = useState(false)
+  const [showAnnotations, setShowAnnotations] = useState(true)
   const [inkStrokes, setInkStrokes] = useState<InkStroke[]>([])
   const [selection, setSelection] = useState<{ start: number; end: number } | null>(null)
   const textRef = useRef<HTMLParagraphElement | null>(null)
@@ -383,6 +390,42 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
           <PenLine className="h-4 w-4" aria-hidden />
           {inkOpen ? t('l6.reader.hideInk') : t('l6.reader.showInk')}
         </button>
+        <button
+          type="button"
+          className="flex items-center gap-1 rounded border px-2 py-1 text-sm"
+          onClick={() => setShowAnnotations((v) => !v)}
+          aria-pressed={showAnnotations}
+          data-testid="reader-annotations-toggle"
+        >
+          <Layers className="h-4 w-4" aria-hidden />
+          {showAnnotations ? t('l6.reader.hideAnnotations') : t('l6.reader.showAnnotations')}
+        </button>
+      </div>
+
+      <div
+        className="flex gap-1 overflow-x-auto pb-1"
+        role="list"
+        aria-label={t('l6.reader.pages')}
+        data-testid="reader-page-rail"
+      >
+        {pages.length === 0
+          ? null
+          : thumbnailRange(page, page, pageCount).map((p) => {
+              const record = pages.find((x) => x.page === p)
+              return (
+                <button
+                  key={p}
+                  type="button"
+                  role="listitem"
+                  onClick={() => go(p)}
+                  aria-current={p === page ? 'page' : undefined}
+                  title={record?.text.slice(0, 80) ?? ''}
+                  className={`min-w-10 rounded border px-2 py-1 text-xs ${p === page ? 'font-semibold ring-1' : ''}`}
+                >
+                  {p}
+                </button>
+              )
+            })}
       </div>
 
       <div className="grid min-h-0 gap-4 md:grid-cols-[minmax(0,1fr)_16rem]">
@@ -453,7 +496,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
                   </button>
                 </div>
               ) : null}
-              {inkOpen ? (
+              {inkOpen && showAnnotations ? (
                 <div className="mt-3 overflow-hidden rounded border" data-testid="reader-ink-layer">
                   <VectorInkPad
                     initialStrokes={inkStrokes}
@@ -488,7 +531,15 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
                 data-testid="reader-note"
               />
             </label>
-            <ul className="space-y-1" data-testid="reader-highlight-list">
+            {showAnnotations ? null : (
+              <p className="mb-1 text-xs opacity-70" data-testid="reader-annotations-hidden">
+                {t('l6.reader.annotationsHidden')}
+              </p>
+            )}
+            <ul
+              className={`space-y-1 ${showAnnotations ? '' : 'hidden'}`}
+              data-testid="reader-highlight-list"
+            >
               {pageHighlights.length === 0 ? (
                 <li className="text-xs opacity-70">{t('l6.reader.noHighlights')}</li>
               ) : (

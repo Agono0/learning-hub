@@ -250,6 +250,10 @@ export const en: Record<string, string> = {
   'l6.epub.theme.paper': 'Paper',
   'l6.epub.theme.sepia': 'Sepia',
   'l6.epub.theme.night': 'Night',
+  'l6.reader.showAnnotations': 'Show annotations',
+  'l6.reader.hideAnnotations': 'Hide annotations',
+  'l6.reader.annotationsHidden': 'Annotations are hidden. Nothing is deleted.',
+  'l6.reader.pages': 'Pages',
 }
 
 export const ar: Record<string, string> = {
@@ -491,4 +495,8 @@ export const ar: Record<string, string> = {
   'l6.epub.theme.paper': 'ورقي',
   'l6.epub.theme.sepia': 'سيبيا',
   'l6.epub.theme.night': 'ليلي',
+  'l6.reader.showAnnotations': 'إظهار التعليقات',
+  'l6.reader.hideAnnotations': 'إخفاء التعليقات',
+  'l6.reader.annotationsHidden': 'التعليقات مخفية. لم يُحذف شيء.',
+  'l6.reader.pages': 'الصفحات',
 }
