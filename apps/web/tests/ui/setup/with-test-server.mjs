@@ -8,8 +8,9 @@
  * deck directly into the clone, then boots `next dev` on port 3100 with
  * `LEARNING_HUB_DB` pointed at the clone. The clone is deleted on exit.
  */
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import Database from 'better-sqlite3'
@@ -98,7 +99,23 @@ copyFileSync(baseDb, clone)
   db.close()
 }
 
+// ── Owner session: pair the browser through the real pairing code, no bypass ──
+const ownerState = path.join(testDir, `ui-owner-${PORT}.json`)
+{
+  const tsxBin = createRequire(path.join(rootDir, 'package.json')).resolve('tsx/cli')
+  const r = spawnSync(process.execPath, [tsxBin, path.join(here, 'pair-owner.ts'), ownerState], {
+    cwd: webDir,
+    env: { ...process.env, LEARNING_HUB_DB: clone },
+    stdio: 'inherit',
+  })
+  if (r.status !== 0) {
+    console.error('[ui-smoke] could not pair the smoke owner')
+    process.exit(1)
+  }
+}
+
 function cleanup() {
+  rmSync(ownerState, { force: true })
   rmSync(clone, { force: true })
   rmSync(`${clone}-wal`, { force: true })
   rmSync(`${clone}-shm`, { force: true })
@@ -108,7 +125,6 @@ function cleanup() {
 // shell=True requirement (EINVAL) on Windows, and this avoids a shell anyway.
 // Resolved through the workspace's require context (npm may hoist next to the
 // root node_modules).
-import { createRequire } from 'node:module'
 const nextBin = createRequire(path.join(webDir, 'package.json')).resolve('next/dist/bin/next')
 // LH_PROD=1 serves the already-built production bundle (`next start`) instead of `next dev`,
 // so the same specs can prove the production render, not only the dev server.

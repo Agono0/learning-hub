@@ -5,6 +5,7 @@ import { Providers } from '@/components/Providers'
 import { AppShell } from '@/components/AppShell'
 import { GlobalErrorBoundary } from '@/components/GlobalErrorBoundary'
 import { LocaleBootstrap } from '@/components/LocaleBootstrap'
+import { FirstRunGate } from '@/components/FirstRunGate'
 import { LOCALE_INIT_SCRIPT } from '@/lib/locale-init'
 import { AmbientAura } from '@/components/ui/card-aura'
 
@@ -76,6 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AmbientAura />
         <GlobalErrorBoundary>
           <Providers>
+            <FirstRunGate />
             <AppShell>{children}</AppShell>
           </Providers>
         </GlobalErrorBoundary>

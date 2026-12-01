@@ -249,6 +249,10 @@ export function joinRefusalMessage(code: string): string {
       return 'You are already in this room on another connection.'
     case 'room_full':
       return 'This room is full.'
+    case 'room_not_found':
+      return 'That room has closed. Ask your study buddy for the current code.'
+    case 'server_unreachable':
+      return 'The study room server is unreachable right now. Try again in a moment.'
     default:
       return 'The server could not verify this join. Try again.'
   }
@@ -266,6 +270,10 @@ export function joinRefusalKey(code: string): string {
       return 'rooms.refused.alreadyJoined'
     case 'room_full':
       return 'rooms.refused.full'
+    case 'room_not_found':
+      return 'rooms.refused.notFound'
+    case 'server_unreachable':
+      return 'rooms.refused.serverUnreachable'
     default:
       return 'rooms.refused.generic'
   }

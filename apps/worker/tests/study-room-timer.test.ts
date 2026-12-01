@@ -253,6 +253,7 @@ describe('StudyRoom shared timer', () => {
   it('refuses room settings whose block length is out of range', async () => {
     const clock = { now: T0 }
     const { room } = makeRoom(clock)
+    expect((await initRoom(room)).status).toBe(200)
     const tooShort = await initRoom(room, { pomodoroWorkMinutes: 0 })
     expect(tooShort.status).toBe(400)
     const tooLong = await initRoom(room, { pomodoroWorkMinutes: 241 })
