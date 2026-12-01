@@ -23,7 +23,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] No card repeats inside one assembled exam.
 - **Test plan:** Unit with seeded card pools, including a pool too small for one type; handler test on assembly response counts.
 - **Sources:** Our design; card types match the existing `ExamQuestion.type` field (verified).
-- **Baseline:** [~] `ExamQuestion.type` exists as a free string; no mix control.
+- **Baseline:** [x] built. `packages/core/src/exam-sim/assemble.ts:75` `assembleSection` draws from the pool by mix entry (`MixEntry` at `:11`, `SectionSpec` at `:17`).
 - **Arabic and RTL:** Type names are catalog strings with Arabic translations (I18N-001).
 
 ### ARE-011 Bloom level spread
@@ -68,7 +68,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A re-run after a card deletion lists the substitution.
 - **Test plan:** Unit determinism test; handler; manual re-run.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built; assembly is ad hoc.
+- **Baseline:** [x] built. `packages/core/src/exam-sim/assemble.ts:36` `examSeededRandom` seeds the draw, so the same seed gives the same paper.
 - **Arabic and RTL:** No direction-specific behavior.
 
 ### ARE-013 Question drawing respects study state

@@ -2,6 +2,10 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry in `00-index.md`. Grading always runs server-side on the saved answers; the client never grades. Arabic answer policy follows `../research/diacritics-keyboard-inventory-09.md` (per-deck and per-task policy, design-only).
 
+## Why these baselines were wrong in the same direction
+
+One fact explains both things this file got wrong. The grading engine shipped in `packages/core/src/exam-sim/` with tests, and no surface ever called it: `apps/web/app/exam-sim/sitting/page.tsx` renders `ExamSittingStudio`, which imports nothing from `@instinct/core`, and a grep for `scoreSection`, `assembleSection` or `gradeTyped` outside `packages/core/` returns no hits. Because nobody connected the two halves, nothing contradicted the claim that the grading did not exist, and nothing contradicted the citation of `ExamGradedResult.results`, a symbol that appears nowhere in the repository. Seven entries carried that same citation. A baseline is only as good as the thing it names, and these named something that was never there.
+
 ### ARE-040 Grading pipeline and states
 
 - **Parent / sub-features:** ARE-027. Children: ARE-041..049 per-type rules.
