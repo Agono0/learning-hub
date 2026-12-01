@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Failed update keeps the previous version.
 - **Test plan:** integration (update during a session), unit (version swap guard).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no pack updates.
+- **Baseline:** `[x]` `packages/core/src/audio/pack-updates/session-boundary.ts` holds the two check triggers with no timer, an update refused while a session holds the pack, a running session keeping the version it started with, a failed update keeping the installed version and reporting once, and the two version lines; the pack loader and the details screen are not built.
 - **Arabic and RTL:** Version numbers stay ASCII; dates use locale formats.
 
 ### AMB-3801 Pinning a pack to a version
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Structural change needs a new submission.
 - **Test plan:** unit (refusal cases), integration (update with a change note).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no update constraints.
+- **Baseline:** `[x]` `packages/core/src/audio/pack-updates/change-rules.ts` holds the four allowed change kinds, the fixed kind, data kinds, licence and author, the raised peak volume and sudden sound refusals, a structural change needing a new submission, every refusal returned rather than only the first, the installed version kept after a refusal, and the change note; the publisher-facing message and the moderation wiring are not built.
 - **Arabic and RTL:** Change notes are translated where supplied; labels follow the reader.
 
 ### AMB-3803 A pack that disappears from the marketplace
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Safety withdrawals disabled at next start.
 - **Test plan:** integration (withdraw then restart), unit (safety disable path).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no withdrawal handling.
+- **Baseline:** `[x]` `packages/core/src/audio/pack-updates/withdrawal.ts` holds a withdrawn pack staying playable, updates stopped and reinstall impossible stated, the removal confirmation, a safety withdrawal disabled at the next start with its one line, the minimal scene fallback, and the rule that nothing leaves the device without the user acting; the marketplace client and the strings are not built.
 - **Arabic and RTL:** Status lines are translated; the confirmation mirrors.
 
 ### AMB-3804 Updates on a metered connection
