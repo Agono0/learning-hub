@@ -9,13 +9,19 @@ import { z } from 'zod'
 import {
   BlockLimitError,
   appendChecklistPageItem,
-  enterChecklistPageItem,
+  convertPageBlock,
   copyStoredPageBlock,
+  deletePageBlock,
   deletePageBlocks,
-  restorePageBlocks,
+  enterChecklistPageItem,
   getPageTree,
   getStoredPage,
+  insertPageBlock,
   moveChecklistPageItem,
+  movePageBlock,
+  readPageBlocks,
+  restorePageBlock,
+  restorePageBlocks,
   setChecklistPageItemChecked,
   toggleChecklistPageItem,
   updatePageBlock,
@@ -27,6 +33,7 @@ import {
   newBlockId,
   toBlockMap,
   textToRuns,
+  type Runs,
 } from '@learning-hub/core/blocks/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../route'
@@ -226,6 +233,111 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
           })
       }
       throw new ApiError(400, 'Unknown block operation')
+    } catch (error) {
+      blockError(error)
+    }
+  })
+})
+
+/**
+ * The generic block ops (the editor cycle, BLK-001..BLK-008). One ordered list per request, so a
+ * multi-block gesture is a single round trip and the answer is the tree after the last op, deleted
+ * blocks included because restore needs them.
+ */
+const runSchema = z
+  .object({
+    t: z.string().max(100_000),
+    m: z.record(z.string(), z.boolean()).optional(),
+    ref: z.record(z.string(), z.unknown()).optional(),
+  })
+  .strict()
+
+const runsSchema = z.array(runSchema).max(5_000)
+
+const blockOpSchema = z.discriminatedUnion('kind', [
+  z
+    .object({
+      kind: z.literal('insert'),
+      id: z.string().optional(),
+      parentId: z.string().nullable().optional(),
+      index: z.number().int().min(0).optional(),
+      type: z.string().min(1).max(80),
+      text: runsSchema.optional(),
+      props: z.unknown().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('update'),
+      id: z.string().min(1),
+      text: runsSchema.optional(),
+      props: z.unknown().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('move'),
+      id: z.string().min(1),
+      parentId: z.string().nullable(),
+      index: z.number().int().min(0),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('convert'),
+      id: z.string().min(1),
+      type: z.string().min(1).max(80),
+      props: z.unknown().optional(),
+    })
+    .strict(),
+  z.object({ kind: z.literal('delete'), id: z.string().min(1) }).strict(),
+  z.object({ kind: z.literal('restore'), id: z.string().min(1) }).strict(),
+])
+
+const opsBody = z.object({ ops: z.array(blockOpSchema).min(1).max(200) }).strict()
+
+type BlockOpInput = z.infer<typeof blockOpSchema>
+
+/** Apply one operation to the page and return the resulting tree. */
+function applyBlockOp(pageId: string, op: BlockOpInput) {
+  switch (op.kind) {
+    case 'insert':
+      return insertPageBlock({
+        id: op.id ?? newBlockId(),
+        pageId,
+        type: op.type,
+        parentId: op.parentId ?? null,
+        index: op.index,
+        text: op.text as unknown as Runs | undefined,
+        props: op.props,
+      })
+    case 'update':
+      return updatePageBlock(pageId, op.id, {
+        text: op.text as unknown as Runs | undefined,
+        props: op.props,
+      })
+    case 'move':
+      return movePageBlock(pageId, op.id, op.parentId, op.index)
+    case 'convert':
+      return convertPageBlock(pageId, op.id, op.type, op.props)
+    case 'delete':
+      return deletePageBlock(pageId, op.id)
+    case 'restore':
+      return restorePageBlock(pageId, op.id)
+  }
+}
+
+/** PATCH: `{ ops: [...] }` applied in order, answering with the resulting tree. */
+export const PATCH = withRoute(async (req: Request, ctx: Context) => {
+  const { id } = await ctx.params
+  const workspaceId = pageScope(req)
+  const input = await readJson(req, opsBody)
+  return pageAction(() => {
+    const detail = getStoredPage(id, workspaceId)
+    const pageId = detail.page.id
+    try {
+      for (const op of input.ops) applyBlockOp(pageId, op)
+      return Response.json({ blocks: readPageBlocks(pageId) })
     } catch (error) {
       blockError(error)
     }
