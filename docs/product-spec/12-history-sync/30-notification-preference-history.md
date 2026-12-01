@@ -1,6 +1,6 @@
 # 12.30 History of notification preferences
 
-Repo facts checked at commit 37105ab against `apps/web/src/server/handlers/notifications/prefs/route.ts` (preference write path), `apps/web/src/server/handlers/notifications/log/route.ts` (`queryLimit(url.searchParams, 50, 200)`), `apps/web/public/sw.js` (push handling), COL-091 (default channel per class), COL-092 (daily cap and quiet hours), COL-099 (mute scope and inheritance), HIS-220 (every workspace setting change is recorded). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 37105ab against `apps/web/src/server/handlers/notifications/prefs/route.ts` (preference write path: GET merges the stored policy with catalog defaults, PUT replaces the policy wholesale from the client's editor state), `apps/web/src/server/handlers/notifications/log/route.ts` (`queryLimit(url.searchParams, 50, 200)`), `packages/db/src/repos/notification-center.ts` (`updateNotificationPrefs` merges the partial input over the stored policy and writes the whole JSON column `user_settings.notification_prefs`), `packages/core/src/notification-center/index.ts` (the policy is nested: masterEnabled, channels, quietHours, channelHours, dailyCap, snooze), `apps/web/public/sw.js` (push handling), COL-091 (default channel per class), COL-092 (daily cap and quiet hours), COL-099 (mute scope and inheritance), HIS-220 (every workspace setting change is recorded). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A member who stops receiving notifications has no way to see why. The preference write path changes values and leaves nothing behind, so a missing notification cannot be explained afterwards. These entries record preference changes with enough context to answer that question.
 
@@ -28,7 +28,7 @@ A member who stops receiving notifications has no way to see why. The preference
   - [ ] The record shares the transaction.
 - **Test plan:** unit tests over the write path; a no-op test; a bulk test.
 - **Sources:** none external.
-- **Baseline:** [ ] Preference writes leave no record.
+- **Baseline:** [ ] Preference writes leave no record. The write is one JSON column (`user_settings.notification_prefs`): `updateNotificationPrefs` merges the partial input over the stored policy and replaces the whole value, and the route sends the client's full editor state, so a per-key record has to be derived by diffing stored against merged inside that function. There is no per-key row to hang a record on.
 - **Arabic and RTL:** Preference labels are Arabic-ready; the record sentence uses Western digits for times.
 
 ### HIS-361 Explaining a missing notification
