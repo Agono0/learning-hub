@@ -215,3 +215,4 @@ export * from './insights'
 export * from './journal-ai-consent'
 // ==== end lane B3 / spec 33 additions ==========================================
 export * as examPacksRepo from './exam-packs'
+export * from './page-template-applications'

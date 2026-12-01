@@ -710,6 +710,7 @@ export async function executeCloudSync(opts: {
       'workspace_page_links',
       'workspace_blocks',
       'page_snapshots',
+      'page_template_applications',
       'history_restores',
       'note_tag_index',
       'note_property_defs',

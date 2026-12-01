@@ -125,6 +125,8 @@ export const SKIP_TABLES = new Set([
   'workspace_blocks',
   // Page history (bundle 6a): per device, like the page bodies it snapshots.
   'page_snapshots',
+  // Template apply trace (lane A3, migration 285): one row per page, per device.
+  'page_template_applications',
   'history_restores',
   'note_tag_index',
   'note_property_defs',
