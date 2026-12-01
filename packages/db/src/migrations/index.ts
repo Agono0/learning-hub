@@ -235,6 +235,7 @@ import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
+import { questionBankVersionsMigration } from './443-question-bank-versions'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -461,6 +462,8 @@ export const MIGRATIONS: readonly Migration[] = [
   importManifestsMigration,
   deckPauseMigration,
   vacationMigration,
+  // Lane 12 (spec 20.21, LMS-210): question banks, their versions, and the version a course pins.
+  questionBankVersionsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

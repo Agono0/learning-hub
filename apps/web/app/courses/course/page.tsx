@@ -31,6 +31,7 @@ import { curriculumApi, curriculumKeys, type CourseOverview } from '@/lib/curric
 import { useIdParam } from '@/lib/use-id-param'
 import { CourseLanguageLine } from '@/components/CourseLanguageLine'
 import { CourseAnnouncementsPanel } from '@/components/CourseAnnouncementsPanel'
+import { CourseBankPinPanel } from '@/components/CourseBankPinPanel'
 import { ExamAttemptsPanel } from '@/components/ExamAttemptsPanel'
 import { CertificatePanel } from '@/components/CertificatePanel'
 import { CompletionAuditPanel } from '@/components/CompletionAuditPanel'
@@ -524,12 +525,16 @@ function Course() {
             >
               {t.t('l9.staff.mod.title')}
             </Link>
+            <Link className="btn-ghost [@media(pointer:coarse)]:min-h-11" href="/courses/banks">
+              {t.t('l9.bank.pin.manage')}
+            </Link>
           </div>
         </Panel>
       </Reveal>
 
       <CourseAnnouncementsPanel courseId={course.id} locale={locale} />
       <ExamAttemptsPanel courseId={course.id} locale={locale} />
+      <CourseBankPinPanel courseId={course.id} locale={locale} />
       <CompletionAuditPanel courseId={course.id} locale={locale} />
       <CertificatePanel courseId={course.id} locale={locale} />
       <LearnerRecordPanel courseId={course.id} locale={locale} />
