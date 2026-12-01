@@ -31,12 +31,15 @@ export {
   readMotionCapability,
   useMotionCapability,
   prefersStillness,
+  useStillness,
   motionAllowed,
   richMotionAllowed,
 } from './capability'
 export type { MotionTier, MotionCapability } from './capability'
 
 export { MOTION_SURFACES, motionSurfaceSpec } from './surfaces'
+export { isRtlDocument, turnOffsets } from './direction'
+export type { TurnOffsets } from './direction'
 export type { MotionArchetype, MotionPurpose, MotionSurfaceId, MotionSurfaceSpec } from './surfaces'
 
 export {
