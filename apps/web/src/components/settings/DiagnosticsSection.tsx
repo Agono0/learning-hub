@@ -110,7 +110,7 @@ export function DiagnosticsSection({ counts = {}, log = appLog }: DiagnosticsSec
             disabled={!safe}
             aria-label="Export the diagnostics file"
           >
-            <Download className="mr-1.5 size-4" aria-hidden /> Export
+            <Download className="me-1.5 size-4" aria-hidden /> Export
           </Button>
           {exported && (
             <span role="status" className="text-xs text-status-success-text">
@@ -134,7 +134,7 @@ export function DiagnosticsSection({ counts = {}, log = appLog }: DiagnosticsSec
                 setExported(false)
               }}
             >
-              <Trash2 className="mr-1 size-3.5" aria-hidden /> Clear
+              <Trash2 className="me-1 size-3.5" aria-hidden /> Clear
             </Button>
           )}
         </div>
