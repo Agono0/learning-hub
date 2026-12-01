@@ -1,0 +1,121 @@
+/**
+ * ProgressBar and ProgressRing (spec 16, BRP-001 and BRP-002).
+ *
+ * AS-BUILT before this change: `ProgressBar.value` is a fraction 0..1, but five
+ * call sites passed a percent, so the bar clamped to a full 100 while the number
+ * beside it read 40%. Nothing said so. And `ProgressRing` was `role="img"` with a
+ * fixed sentence, so a change in progress was never announced.
+ */
+import React from 'react'
+import { readFileSync } from 'node:fs'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ProgressBar, ProgressRing } from '@/ui/Progress'
+
+const bar = (props: { value?: number; percent?: number; label?: string }) =>
+  renderToStaticMarkup(React.createElement(ProgressBar, props))
+const ring = (props: { value: number; size?: number; label?: string }) =>
+  renderToStaticMarkup(React.createElement(ProgressRing, props))
+
+const valuenow = (html: string) => Number(/aria-valuenow="(\d+)"/.exec(html)?.[1])
+const width = (html: string) => Number(/width:(\d+)%/.exec(html)?.[1])
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe('ProgressBar value scale', () => {
+  it('renders a fraction as its percent', () => {
+    const html = bar({ value: 0.4 })
+    expect(valuenow(html)).toBe(40)
+    expect(width(html)).toBe(40)
+    expect(html).toContain('role="progressbar"')
+  })
+
+  it('renders a percent passed through the percent prop', () => {
+    expect(valuenow(bar({ percent: 40 }))).toBe(40)
+  })
+
+  it('warns and clamps when a percent is passed as value', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const html = bar({ value: 40 })
+    expect(valuenow(html)).toBe(100)
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(String(warn.mock.calls[0]?.[0])).toContain('fraction 0..1')
+  })
+
+  it('does not warn for a fraction at or below 1', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    bar({ value: 1 })
+    bar({ value: 0.5 })
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it('treats a non-finite or negative value as zero and rounds at the edges', () => {
+    expect(valuenow(bar({ value: Number.NaN }))).toBe(0)
+    expect(valuenow(bar({ value: -3 }))).toBe(0)
+    expect(valuenow(bar({ value: 0.995 }))).toBe(100)
+    expect(valuenow(bar({ value: 0.004 }))).toBe(0)
+  })
+
+  it('names the bar only when the caller passes a label', () => {
+    expect(bar({ value: 0.5, label: 'Course progress' })).toContain('aria-label="Course progress"')
+    expect(bar({ value: 0.5 })).not.toContain('aria-label')
+  })
+})
+
+describe('ProgressRing', () => {
+  it('is a progressbar with a value, not a picture with a fixed sentence', () => {
+    const html = ring({ value: 0.5 })
+    expect(html).toContain('role="progressbar"')
+    expect(html).not.toContain('role="img"')
+    expect(valuenow(html)).toBe(50)
+    expect(html).toContain('aria-label="50% complete"')
+  })
+
+  it('uses the caller label when given one', () => {
+    expect(ring({ value: 0.25, label: 'Focus goal' })).toContain('aria-label="Focus goal"')
+  })
+
+  it('hides the drawn percent from the accessibility tree', () => {
+    const html = ring({ value: 0.5 })
+    expect(html).toContain('aria-hidden="true"')
+    expect(html).toMatch(/aria-hidden="true"[^>]*>50%/)
+  })
+
+  it('raises a size below 40 to 40', () => {
+    const html = ring({ value: 0.5, size: 30 })
+    expect(html).toContain('width:40px')
+    expect(html).toContain('height:40px')
+    expect(ring({ value: 0.5, size: 64 })).toContain('width:64px')
+  })
+
+  it('draws no arc at exactly zero', () => {
+    const zero = ring({ value: 0 })
+    const half = ring({ value: 0.5 })
+    expect((zero.match(/<circle/g) ?? []).length).toBe(1)
+    expect((half.match(/<circle/g) ?? []).length).toBe(2)
+    expect(zero).not.toContain('stroke-linecap="round"')
+  })
+})
+
+describe('call sites use the fraction scale', () => {
+  const files = [
+    'src/ui/InquiryHUD.tsx',
+    'src/ui/CognitiveApprenticeshipHUD.tsx',
+    'src/ui/InformationGapHUD.tsx',
+    'src/ui/Progress.tsx',
+  ]
+
+  it('no ProgressBar receives a percent expression', () => {
+    for (const file of files) {
+      const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
+      const offenders = text
+        .split('\n')
+        .filter(
+          (line: string) => line.includes('<ProgressBar') && /\*\s*100|Math\.round/.test(line),
+        )
+      expect(offenders, `${file} passes a percent to value`).toEqual([])
+    }
+  })
+})
