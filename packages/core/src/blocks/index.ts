@@ -39,3 +39,7 @@ function buildDefaultRegistry(): BlockRegistry {
 export const defaultRegistry: BlockRegistry = buildDefaultRegistry()
 export { activeOutlineIndex, extractOutline, type OutlineItem } from './outline'
 export * from './embed-extract'
+
+export * as blocksClipboard from './blocks/clipboard'
+export * as blocksBidi from './blocks/bidi'
+export * as editorPrefs from './blocks/editor-prefs'
