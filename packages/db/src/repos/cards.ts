@@ -130,6 +130,35 @@ export function createBasicCards(
 }
 
 /**
+ * Insert one basic card into a deck, due immediately and with no review state. This is the
+ * single-card counterpart of `createBasicCards`, for a caller that already holds a finished
+ * front/back pair - the automation `add_card` action. Returns the new card id, or null when
+ * the deck is gone (the caller turns that into a stated failure instead of a dangling card).
+ */
+export function addBasicCard(
+  deckId: number,
+  front: string,
+  back: string,
+  opts: { source?: string; now?: Date; db?: LearningHubDB } = {},
+): number | null {
+  const db = opts.db ?? getDb()
+  const [deck] = db.select().from(decks).where(eq(decks.id, deckId)).limit(1).all()
+  if (!deck) return null
+  const [card] = db
+    .insert(cards)
+    .values({
+      deckId,
+      type: 'basic',
+      content: { basic: { front, back } },
+      due: (opts.now ?? new Date()).toISOString(),
+      source: opts.source ?? 'automation',
+    })
+    .returning()
+    .all()
+  return card?.id ?? null
+}
+
+/**
  * Unsuspended cards ordered weakest-first (FSRS stability ascending) — the
  * shared projection for the cognitive tools: the weakness radar (MCP), the
  * sleep TMR consolidation planner (MCP + CLI), and the pretest protocol
