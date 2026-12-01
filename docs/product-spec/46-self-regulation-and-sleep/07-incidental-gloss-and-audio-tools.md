@@ -7,27 +7,29 @@ Header: read on branch `docs/product-spec-1`, code read at `main` 63249898. Temp
 - **Parent / sub-features:** extends 46.04 vocabulary; reading page in 18.
 - **What it does:** While a learner reads a fragment, the reader lists words from the text that match the front of one of their cards, with the card's back as a short gloss. `extractIncidentalGlossTokens(text, map)` splits the text into word and separator tokens and marks a token as a gloss target when its lower-cased form is a key of the vocabulary map. The page builds the map from the first 200 cards and shows each matched word once.
 - **Rules and edge cases:**
-  - 1. The map is built in `apps/web/app/reading/page.tsx` from `GET /api/cards?limit=200`: key is the card front trimmed and lower-cased, value is card id and the back text. A card needs a front longer than 2 characters and a non-empty back.
-  - 2. Only the first 200 cards returned are considered, so a larger vocabulary is partly invisible to the gloss list and the cut is not shown to the learner.
+  - 1. The map is built by `buildIncidentalGlossMap` in `packages/core/src/circadian/index.ts` from `GET /api/cards?limit=200`: key is the normalized card front, value is card id and the back text. A card needs a front longer than 2 characters, no whitespace, and a non-empty back. `apps/web/src/lib/reading-gloss.ts` adapts the API card shape and does the matching, so the page only renders.
+  - 2. Only the first 200 cards returned are considered, so a larger vocabulary is partly invisible to the gloss list. The builder returns `truncated` and the panel says how many cards the list was built from, so the cut is visible rather than silent.
   - 3. The splitter keeps separators as their own tokens: whitespace runs and the characters . , ! ? ; : ( ) [ ] { } and the double quote. Apostrophes, hyphens, slashes, the Arabic comma, the Arabic question mark, the Arabic semicolon and guillemets are not separators.
   - 4. Because tokens are single words, a card whose front has two or more words (for example a phrase) never matches.
-  - 5. Matching lower-cases only. Arabic diacritics and alef variants are not folded, so a vocalised word in the text does not match an unvocalised card front. The folding helper in `packages/core/src/i18n/normalize.ts` is not used here.
+  - 5. Matching folds both sides through `normalizeForSearch` in `packages/core/src/i18n/normalize.ts`: lower case, Arabic harakat and tatweel stripped, alef variants folded to alef, teh marbuta to heh, alef maqsura to yeh, and Latin accents dropped. A vocalised word in the text therefore matches an unvocalised card front, and the same function normalizes the map key, so the two sides cannot disagree.
   - 6. The page keeps the first occurrence of each normalized word (`unique` map) and drops later ones. A token has `isKnown` false only when a card matched; every other token is `isKnown` true, which includes words the learner does not know.
   - 7. The name `isKnown` therefore means not a target word, not learner knowledge; the page filters on `!isKnown && definition`.
 - **Data:** no storage. Reads the cards list; the gloss list is a `useMemo` over the fragment text and the cards.
 - **API and events:** `GET /api/cards?limit=200` (query key `vocab-cards`). No write; promoting a word to a card uses the separate exposure route in 18.
 - **UI:** a list of word and gloss pairs next to the reading fragment on `/reading`.
-- **Repo placement:** `packages/core/src/circadian/index.ts` (function and `GlossToken` type); `apps/web/app/reading/page.tsx` (map building and filtering).
+- **Repo placement:** `packages/core/src/circadian/index.ts` (`buildIncidentalGlossMap`, `extractIncidentalGlossTokens`, `normalizeGlossWord`, `GlossToken`); `apps/web/src/lib/reading-gloss.ts` (card shape and list building); `apps/web/app/reading/page.tsx` (panel).
 - **Dependencies:** 18 for the reading page and exposure ledger; 08 for cards.
 - **Acceptance:**
   - [ ] With a card front `ephemeral` and back `short-lived`, the text `An ephemeral joy.` lists ephemeral once.
   - [ ] A card with front `carry on` is never listed even when the text contains the phrase.
   - [ ] A card with front `ab` (2 characters) is never added to the map.
-  - [ ] The word `كتاب` in the text matches a card front `كتاب` and does not match `كِتاب`.
+  - [x] The word `كتاب` in the text matches a card front `كتاب`, and `كِتاب` matches it too once folded.
+  - [x] `résumé` as a card front is listed for the word `resume` in the text.
+  - [x] A card list longer than the limit sets `truncated`, and the panel states how many cards it covered.
 - **Test plan:** unit test of the tokenizer with each separator and with Arabic punctuation; page test that seeds 201 cards and asserts the 201st is absent.
 - **Sources:** `packages/core/src/circadian/index.ts`, `apps/web/app/reading/page.tsx`; read.
-- **Baseline:** [~] `packages/core/src/circadian/index.ts` and `apps/web/app/reading/page.tsx` implement single-word glossing; no phrases, no folding, no cap notice.
-- **Arabic and RTL:** Arabic words match only on exact characters including diacritics, and the Arabic punctuation marks do not split tokens, so a word followed by the Arabic comma attaches to it and fails to match.
+- **Baseline:** [x] `packages/core/src/circadian/index.ts`, `apps/web/src/lib/reading-gloss.ts` and `apps/web/app/reading/page.tsx`: single-word glossing, folding on both sides of the lookup, and a visible card cut. Still open: a multi-word card front never matches, because tokens are single words.
+- **Arabic and RTL:** Arabic punctuation (comma, semicolon, question mark, guillemets) splits tokens, and matching folds diacritics, tatweel and alef variants, so a vocalised word in the text finds its plain card front. Matching still does not strip the definite article, so `الكتاب` does not match the front `كتاب`.
 
 ### MTC-702 audio_schedule MCP tool
 
