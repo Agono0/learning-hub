@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { createGoal, listGoals } from '@learning-hub/db'
+import { createGoal, getGoal, listGoals, reconcileGoal } from '@learning-hub/db'
 import { MAX_IF_THEN_CHARS, validateWoopGoal } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
 
@@ -49,7 +49,7 @@ export const POST = withRoute(async (req: Request) => {
     )
   }
 
-  const row = createGoal({
+  const created = createGoal({
     wish: wish.trim(),
     outcome,
     obstacle,
@@ -58,5 +58,10 @@ export const POST = withRoute(async (req: Request) => {
     thenAction,
     dueDate,
   })
-  return Response.json({ goal: row }, { status: 201 })
+  // One reconciliation path for the three if-then stores and the derived
+  // progress/status (spec 31/ECO-1002, ECO-1003), so a new goal never starts
+  // with a free-text plan that disagrees with its structured pair.
+  const reconciliation = reconcileGoal(created.id)
+  const row = reconciliation ? (getGoal(created.id) ?? created) : created
+  return Response.json({ goal: row, reconciliation }, { status: 201 })
 })

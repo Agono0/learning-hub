@@ -10,6 +10,7 @@ import {
   type TemplateNode,
   type Value,
 } from '@learning-hub/core/template-doc'
+import { InputWidget, type InputBinding } from './InputWidgets'
 import { parseTable } from '@learning-hub/core/template-runtime'
 import {
   isHiddenAt,
@@ -55,6 +56,8 @@ export interface TemplateRenderProps {
   }
   /** Builder only: mark nodes whose binding fell back, with the error code (rule 6). */
   showBindingErrors?: boolean
+  /** Learner values of the input widgets. Without `onChange` the widgets draw read only. */
+  inputs?: InputBinding
 }
 
 const TONE: Record<string, string> = {
@@ -67,10 +70,12 @@ function Widget({
   node,
   t,
   bound,
+  inputs,
   children,
 }: {
   node: TemplateNode
   t: TemplateRenderProps['t']
+  inputs?: InputBinding
   /** Bound props win over the node's own values (VTB-140). */
   bound?: Record<string, unknown>
   children: ReactNode
@@ -231,7 +236,7 @@ function Widget({
           <div
             role="img"
             aria-label={t('template.widget.progress', { percent: value })}
-            className="mt-1 h-2 w-full overflow-hidden rounded-full bg-(--hub-panel-2)"
+            className="mt-1 h-2 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-panel-2)"
           >
             <div className="h-full rounded-full bg-(--ac-mid)" style={{ width: `${value}%` }} />
           </div>
@@ -239,7 +244,7 @@ function Widget({
           <div
             role="img"
             aria-label={t('template.widget.progress', { percent: value })}
-            className="mt-1 h-2 w-full overflow-hidden rounded-full bg-(--hub-panel-2)"
+            className="mt-1 h-2 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-panel-2)"
           >
             <div className="h-full rounded-full bg-(--ac-deep)" style={{ width: `${value}%` }} />
           </div>
@@ -335,7 +340,7 @@ function Widget({
     }
     case 'reviewButton':
       return (
-        <div className="rounded-2xl border border-(--hub-border) bg-(--hub-panel-2)/40 px-4 py-3">
+        <div className="rounded-2xl border border-(--hub-border) bg-neutral-100/70 px-4 dark:bg-(--hub-panel-2)/40 py-3">
           <div className="text-sm font-medium text-strong">{p('label') as string}</div>
           <div dir="auto" className="pt-0.5 text-xs text-tertiary">
             {(p('caption') as string) || t('template.widget.reviewButton.empty')}
@@ -407,6 +412,12 @@ function Widget({
         </ol>
       )
     }
+    case 'noteField':
+    case 'checklist':
+    case 'choice':
+    case 'reflectionPrompt':
+    case 'confidenceRating':
+      return <InputWidget nodeId={node.id} kind={node.kind} props={p} inputs={inputs} t={t} />
     default:
       return (
         <div className="rounded-xl border border-dashed border-(--hub-border) px-3 py-2 text-xs text-tertiary">
@@ -428,6 +439,7 @@ export function TemplateRender({
   onRunAction,
   data,
   showBindingErrors = false,
+  inputs,
 }: TemplateRenderProps) {
   const page = doc.pages.find((p) => p.id === pageId) ?? doc.pages[0]
   if (!page) return null
@@ -539,7 +551,7 @@ export function TemplateRender({
             })
           }
           return (
-            <Widget node={{ ...node, props }} t={t} bound={bound.values}>
+            <Widget node={{ ...node, props }} t={t} bound={bound.values} inputs={inputs}>
               {node.children.map((c) => draw(c, scope))}
             </Widget>
           )

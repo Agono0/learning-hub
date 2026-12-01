@@ -9,6 +9,8 @@ import { createTranslator } from '@learning-hub/core/i18n/index'
 import { embedMarkdown } from '@learning-hub/core/vault/embeds'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useConfirm } from '@/components/ui/use-confirm'
+import { FileField } from '@/components/ui/file-field'
+import { Button } from '@/ui'
 import {
   deleteFile,
   listFilesWithUsage,
@@ -17,8 +19,6 @@ import {
   type VaultFile,
   type VaultFileUsage,
 } from '@/lib/vault-api'
-
-const btn = 'min-h-11 rounded-lg border border-neutral-300 px-3 py-2 dark:border-neutral-600'
 
 /** Human size: 1.5 KB, 3.2 MB. Plain math, no locale dependence in the unit. */
 export function formatBytes(n: number): string {
@@ -119,7 +119,7 @@ export function AttachmentManager({
       )}
       <div
         data-testid="attachment-drop"
-        className={`rounded-xl border border-dashed p-3 ${over ? 'border-sky-600' : 'border-neutral-300 dark:border-neutral-600'}`}
+        className={`rounded-xl border border-dashed p-3 ${over ? 'border-(--ac-strong) bg-(--ac-soft)' : 'border-neutral-300 dark:border-(--hub-border)'}`}
         onDragOver={(e) => {
           e.preventDefault()
           setOver(true)
@@ -131,27 +131,26 @@ export function AttachmentManager({
           void upload(e.dataTransfer.files)
         }}
       >
-        <label className="grid gap-1">
-          {t('vault.files.add')}
-          <input
-            type="file"
-            multiple
-            disabled={busy}
-            className="min-h-11 w-full min-w-0 text-sm"
-            onChange={(e) => void upload(e.target.files)}
-          />
-        </label>
-        <p className="text-xs opacity-70">{t('vault.files.dropHint')}</p>
+        <FileField
+          label={t('vault.files.add')}
+          chooseLabel={t('l7.fileField.chooseMany')}
+          emptyLabel={t('l7.fileField.none')}
+          moreLabel={(first, rest) => t('l7.fileField.more', { first, count: rest })}
+          multiple
+          disabled={busy}
+          onFiles={(files) => void upload(files)}
+        />
+        <p className="mt-2 text-xs opacity-70">{t('vault.files.dropHint')}</p>
       </div>
       {orphans.length > 0 && (
-        <button
-          type="button"
-          className={`${btn} mt-2`}
+        <Button
+          variant="secondary"
+          className="mt-2 min-h-11"
           disabled={busy}
           onClick={() => void removeOrphans()}
         >
           {t('vault.files.orphansButton', { count: orphans.length })}
-        </button>
+        </Button>
       )}
       <ul className="mt-2 space-y-2">
         {files.map((f) => {
@@ -167,7 +166,7 @@ export function AttachmentManager({
                   <input
                     aria-label={t('vault.files.nameLabel')}
                     dir="auto"
-                    className="min-h-11 min-w-0 flex-1 rounded-lg border border-neutral-300 bg-transparent px-2 dark:border-neutral-600"
+                    className="input min-h-11 min-w-0 flex-1"
                     value={editing.name}
                     onChange={(e) => setEditing({ id: f.id, name: e.target.value })}
                     onKeyDown={(e) => {
@@ -175,17 +174,17 @@ export function AttachmentManager({
                       if (e.key === 'Escape') setEditing(null)
                     }}
                   />
-                  <button
-                    type="button"
-                    className={btn}
+                  <Button
+                    variant="secondary"
+                    className="min-h-11"
                     disabled={busy}
                     onClick={() => void saveName()}
                   >
                     {t('vault.files.saveName')}
-                  </button>
-                  <button type="button" className={btn} onClick={() => setEditing(null)}>
+                  </Button>
+                  <Button variant="secondary" className="min-h-11" onClick={() => setEditing(null)}>
                     {t('vault.files.cancel')}
-                  </button>
+                  </Button>
                 </div>
               ) : (
                 <span className="break-all font-medium" dir="auto">
@@ -202,32 +201,32 @@ export function AttachmentManager({
                       canvases: u?.canvases.length ?? 0,
                     })}
               </p>
-              <div className="mt-1 flex flex-wrap gap-2">
+              <div className="mt-2 flex flex-wrap gap-2">
                 {onInsertEmbed && (
-                  <button
-                    type="button"
-                    className={btn}
+                  <Button
+                    variant="secondary"
+                    className="min-h-11"
                     onClick={() => onInsertEmbed(embedMarkdown(f.id, f.name))}
                   >
                     {t('vault.files.embed')}
-                  </button>
+                  </Button>
                 )}
-                <button
-                  type="button"
-                  className={btn}
+                <Button
+                  variant="secondary"
+                  className="min-h-11"
                   disabled={busy}
                   onClick={() => setEditing({ id: f.id, name: f.name })}
                 >
                   {t('vault.files.rename')}
-                </button>
-                <button
-                  type="button"
-                  className={btn}
+                </Button>
+                <Button
+                  variant="secondary"
+                  className="min-h-11"
                   disabled={busy}
                   onClick={() => void remove(f)}
                 >
                   {t('vault.files.delete')}
-                </button>
+                </Button>
               </div>
             </li>
           )

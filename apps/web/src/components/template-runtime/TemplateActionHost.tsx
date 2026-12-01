@@ -29,6 +29,10 @@ export interface TemplateActionHostProps {
   }
   /** Data a learner's page may read; bindings fall back when a source fails (VTB-140). */
   data?: TemplateRenderProps['data']
+  /** Saved learner values of the input widgets, by node id (VTB-510 rule 5). */
+  initialInputs?: Record<string, unknown>
+  /** Called on every change so the host can store the value; `undefined` clears it. */
+  onInputChange?: (nodeId: string, value: unknown) => void
 }
 
 export function TemplateActionHost({
@@ -39,7 +43,10 @@ export function TemplateActionHost({
   reducedMotion = false,
   dependencies,
   data,
+  initialInputs,
+  onInputChange,
 }: TemplateActionHostProps) {
+  const [inputValues, setInputValues] = useState<Record<string, unknown>>(initialInputs ?? {})
   const [current, setCurrent] = useState<string | undefined>(pageId)
   const [pending, setPending] = useState<{ url: string } | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -106,6 +113,18 @@ export function TemplateActionHost({
         reducedMotion={reducedMotion}
         data={data}
         onRunAction={run}
+        inputs={{
+          values: inputValues,
+          onChange: (id, v) => {
+            setInputValues((cur) => {
+              const next = { ...cur }
+              if (v === undefined) delete next[id]
+              else next[id] = v
+              return next
+            })
+            onInputChange?.(id, v)
+          },
+        }}
       />
     </div>
   )

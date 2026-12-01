@@ -43,6 +43,25 @@ export interface RuleView {
   conditions: { path: string; operator: string; value?: unknown }[]
   actions: { type: string; params: Record<string, unknown> }[]
 }
+export interface TemplatePlaceholderView {
+  key: string
+  kind: 'id' | 'string' | 'number' | 'timezone'
+  required: boolean
+  labelKey: string
+  hintKey: string
+  min?: number
+  max?: number
+  default?: string
+}
+export interface RuleTemplateView {
+  id: string
+  version: number
+  nameKey: string
+  descriptionKey: string
+  writesPerEvent: boolean
+  placeholders: TemplatePlaceholderView[]
+  sample: Record<string, unknown>
+}
 /** One action's line in a run log: what ran, how it ended, and what it made. */
 export interface RunStepView {
   index: number
@@ -54,9 +73,26 @@ export interface RunStepView {
 export interface RunView {
   id: string
   status: string
+  /** 'live' for a triggered run, 'backfill' for a one-time history run (ARH-001 rule 3). */
+  kind: string
   startedAt: number
   error: string | null
   steps?: RunStepView[]
+}
+export interface BackfillPreviewView {
+  eligible: boolean
+  matched?: number
+  runnable?: number
+  duplicates?: number
+  remaining?: number
+  sample?: { sourceId: string; actions: { type: string; params: Record<string, unknown> }[] } | null
+}
+export interface BackfillSummaryView {
+  matched: number
+  ran: number
+  duplicates: number
+  remaining: number
+  failed: number
 }
 export interface EndpointView {
   id: string
@@ -317,8 +353,20 @@ export const l7 = {
       enabled,
     }),
   deleteRule: (id: string) => call<unknown>(`automations/${id}?${ws}`, 'DELETE'),
+  backfillPreview: (id: string) => call<BackfillPreviewView>(`automations/${id}/backfill?${ws}`),
+  backfill: (id: string) =>
+    call<BackfillSummaryView>(`automations/${id}/backfill`, 'POST', { workspaceId: WORKSPACE_ID }),
   runs: (id: string) =>
     call<{ runs: RunView[] }>(`automations/${id}/runs?${ws}&limit=10`).then((r) => r.runs),
+  templates: () =>
+    call<{ templates: RuleTemplateView[] }>('automations/templates').then((r) => r.templates),
+  createFromTemplate: (templateId: string, fills: Record<string, string>) =>
+    call<{ rule: RuleView }>('automations/from-template', 'POST', {
+      workspaceId: WORKSPACE_ID,
+      actorId: ACTOR_ID,
+      templateId,
+      fills,
+    }),
   dryRun: (rule: unknown, data: Record<string, unknown>) =>
     call<DryRunView>('automations/dry-run', 'POST', { rule, sample: { sourceId: 'sample', data } }),
   catalog: () => call<{ events: string[] }>('webhooks/catalog').then((r) => r.events),

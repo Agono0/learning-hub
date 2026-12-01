@@ -18,6 +18,16 @@ export type ConnectionStatus =
 /** Retries before the socket gives up and tells the UI. */
 export const MAX_RECONNECT_ATTEMPTS = 5
 
+/** What the room object tells a socket about itself right after a successful join. */
+export interface WelcomeFrame {
+  /** The participant id the server chose for this socket (anonymous joins are named there). */
+  participantId: string
+  /** The participant who may control the timer while the room permission is 'host'. */
+  hostId: string | null
+  /** Server clock at the moment of the join, for measuring the client offset. */
+  serverNowMs: number
+}
+
 export interface OnlineSocketOptions<TState, TChat> {
   url: string
   onState: (state: TState) => void
@@ -32,6 +42,13 @@ export interface OnlineSocketOptions<TState, TChat> {
    * join payload here so it is fresh each time; nothing is cached or queued.
    */
   onOpen?: (socket: OnlineSocket<TState, TChat>) => void
+  /** This socket's own participant id and the room's host, sent once per successful join. */
+  onWelcome?: (welcome: WelcomeFrame) => void
+  /**
+   * A timer frame was refused (not the host, or the block was not in that state). The room
+   * stays connected: this is not a join refusal and must not close the socket.
+   */
+  onTimerRefused?: (code: string) => void
 }
 
 /**
@@ -47,6 +64,8 @@ export class OnlineSocket<TState = unknown, TChat = unknown> {
   private onRefused?: (code: string) => void
   private onReconnecting?: (attempt: number, max: number, delayMs: number) => void
   private onOpen?: (socket: OnlineSocket<TState, TChat>) => void
+  private onWelcome?: (welcome: WelcomeFrame) => void
+  private onTimerRefused?: (code: string) => void
   private reconnectAttempts = 0
   private maxReconnectAttempts = MAX_RECONNECT_ATTEMPTS
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null
@@ -61,6 +80,8 @@ export class OnlineSocket<TState = unknown, TChat = unknown> {
     this.onRefused = options.onRefused
     this.onReconnecting = options.onReconnecting
     this.onOpen = options.onOpen
+    this.onWelcome = options.onWelcome
+    this.onTimerRefused = options.onTimerRefused
   }
 
   /** Detach handlers so a stale socket cannot call back after close/reconnect. */
@@ -95,6 +116,15 @@ export class OnlineSocket<TState = unknown, TChat = unknown> {
           const data = JSON.parse(event.data)
           if (data.type === 'state' && (data.room || data.raid)) {
             this.onState(data.room || data.raid)
+          } else if (data.type === 'welcome' && typeof data.participantId === 'string') {
+            this.onWelcome?.({
+              participantId: data.participantId,
+              hostId: typeof data.hostId === 'string' ? data.hostId : null,
+              serverNowMs: typeof data.serverNowMs === 'number' ? data.serverNowMs : Date.now(),
+            })
+          } else if (data.type === 'timer_refused' && typeof data.code === 'string') {
+            // Not fatal: the socket keeps its join and the room stays usable.
+            this.onTimerRefused?.(data.code)
           } else if (data.type === 'error' && typeof data.code === 'string') {
             // A refusal is final: do not reconnect and retry the same join.
             this.closedExplicitly = true
@@ -219,7 +249,32 @@ export function joinRefusalMessage(code: string): string {
       return 'You are already in this room on another connection.'
     case 'room_full':
       return 'This room is full.'
+    case 'room_not_found':
+      return 'That room has closed. Ask your study buddy for the current code.'
+    case 'server_unreachable':
+      return 'The study room server is unreachable right now. Try again in a moment.'
     default:
       return 'The server could not verify this join. Try again.'
+  }
+}
+
+/** The catalog key for a join refusal, so the same codes read correctly in every locale. */
+export function joinRefusalKey(code: string): string {
+  switch (code) {
+    case 'register_required':
+      return 'rooms.refused.registerRequired'
+    case 'audience_unconfigured':
+    case 'identity_unavailable':
+      return 'rooms.refused.serverSetup'
+    case 'already_joined':
+      return 'rooms.refused.alreadyJoined'
+    case 'room_full':
+      return 'rooms.refused.full'
+    case 'room_not_found':
+      return 'rooms.refused.notFound'
+    case 'server_unreachable':
+      return 'rooms.refused.serverUnreachable'
+    default:
+      return 'rooms.refused.generic'
   }
 }

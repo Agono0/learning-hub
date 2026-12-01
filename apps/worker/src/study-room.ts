@@ -1,8 +1,19 @@
 /**
- * StudyRoom Durable Object — manages real-time study sessions,
- * pomodoro sync, participant presence and room chat.
+ * StudyRoom Durable Object — manages real-time study sessions, the shared room
+ * timer, participant presence and room chat.
+ *
+ * The timer is server-authoritative (AMB-803): this object owns a SharedTimer,
+ * only the host (or anyone, when the room sets permission 'anyone') may start,
+ * pause or resume a block, and a storage alarm ends a running block on time even
+ * when nobody is connected. Clients render from `room.timer` plus a measured
+ * clock offset; they never decide when a block ends.
  */
-import { ROOM_MAX_PARTICIPANTS, WS_MAX_MESSAGE_CHARS, parseJoinParticipant } from './validation'
+import {
+  ROOM_MAX_PARTICIPANTS,
+  WS_MAX_MESSAGE_CHARS,
+  parseJoinParticipant,
+  parseRoomInit,
+} from './validation'
 import {
   JOIN_ASSERTION_MAX_TTL_MS,
   joinAssertionPayload,
@@ -14,6 +25,15 @@ import {
   type StudyRoomParticipant,
   type StudyRoomState,
 } from '@learning-hub/core/online'
+import {
+  IDLE_TIMER,
+  clampBlockMs,
+  pauseBlock,
+  resumeBlock,
+  roomBlockMs,
+  settleTimer,
+  startBlock,
+} from '@learning-hub/core/ambient/shared-timer'
 
 interface WsSessionAttachment {
   participantId?: string
@@ -22,12 +42,54 @@ interface WsSessionAttachment {
 /** Most unexpired join-assertion ids remembered per room; beyond this, joins are refused. */
 const MAX_REMEMBERED_JTIS = 1000
 
+/** The room object needs a clock it can be told about, so the timer rules stay testable. */
+export type StudyRoomEnv = IdentityEnv & { now?: () => number }
+
+/**
+ * Rebuilds a stored room into the authoritative shape. Rooms written before the timer moved
+ * server-side carry only `timerExpiresAt`; that instant becomes a running block with its real
+ * duration, which is then settled against the clock. A block that ran out while the object was
+ * evicted therefore comes back ended instead of resuming a dead timer.
+ */
+export function upgradeRoom(stored: StudyRoomState, nowMs: number): StudyRoomState {
+  const room: StudyRoomState = { ...stored }
+  // Clear stale participants on boot
+  room.participants = []
+  if (!room.timer) {
+    const end = room.timerExpiresAt ? Date.parse(room.timerExpiresAt) : Number.NaN
+    const durationMs = roomBlockMs(
+      room.isBreak === true,
+      room.pomodoroWorkMinutes,
+      room.pomodoroBreakMinutes,
+    )
+    room.timer = Number.isFinite(end)
+      ? { ...IDLE_TIMER, status: 'running', startedAtMs: end - durationMs, durationMs }
+      : { ...IDLE_TIMER }
+  }
+  room.timer = settleTimer(room.timer, nowMs)
+  if (room.hostId === undefined) room.hostId = null
+  return room
+}
+
+/**
+ * The reply for a code that no room was ever created under. A room object exists for any name the
+ * platform derives, so "never created" has to be tracked explicitly; otherwise an unknown code
+ * gets an empty room that looks real and the client joins nothing.
+ */
+function roomNotFound(): Response {
+  return Response.json({ ok: false, error: 'room_not_found' }, { status: 404 })
+}
+
 export class StudyRoom {
   private state: DurableObjectState
   private room: StudyRoomState
-  private env: IdentityEnv
+  private env: StudyRoomEnv
+  /** True once /init has created the room, or a stored room was restored on boot. */
+  private initialized = false
+  /** Settles when the boot-time restore has finished; every request waits for it. */
+  private ready: Promise<unknown>
 
-  constructor(state: DurableObjectState, env: IdentityEnv = {}) {
+  constructor(state: DurableObjectState, env: StudyRoomEnv = {}) {
     this.state = state
     this.env = env
     this.room = {
@@ -37,43 +99,70 @@ export class StudyRoom {
       pomodoroWorkMinutes: 25,
       pomodoroBreakMinutes: 5,
       isBreak: false,
-      timerExpiresAt: null,
+      timer: { ...IDLE_TIMER },
+      hostId: null,
       participants: [],
     }
 
-    // Restore persisted state if available
-    this.state.blockConcurrencyWhile(async () => {
+    // Restore persisted state if available. A code that was never created has nothing stored, so
+    // the object stays uninitialized and answers 404 rather than inventing an empty room.
+    this.ready = this.state.blockConcurrencyWhile(async () => {
       const stored = await this.state.storage.get<StudyRoomState>('room')
       if (stored) {
-        this.room = stored
-        // Clear stale participants on boot
-        this.room.participants = []
+        this.room = upgradeRoom(stored, this.nowMs())
+        this.initialized = true
       }
     })
   }
 
+  /** Server clock. Injected in tests; the platform clock in production. */
+  private nowMs(): number {
+    return this.env.now ? this.env.now() : Date.now()
+  }
+
   async fetch(request: Request): Promise<Response> {
+    // The boot restore decides whether this code ever had a room, so it must land first.
+    await this.ready
     const url = new URL(request.url)
 
-    // Room info endpoint (HTTP GET)
+    // Room info endpoint (HTTP GET). The timer is settled against the server clock first, so a
+    // block that ran out while the object slept is never reported as still running.
     if (request.method === 'GET' && url.pathname.endsWith('/info')) {
-      return Response.json({ ok: true, room: this.room })
+      if (!this.initialized) return roomNotFound()
+      await this.settleRoomTimer()
+      return Response.json({ ok: true, room: this.room, serverNowMs: this.nowMs() })
     }
 
-    // Room init endpoint (HTTP POST)
+    // Room init endpoint (HTTP POST). Settings come from the creator's request, so they are
+    // validated rather than trusted; the timer always starts idle and the first joiner is host.
     if (request.method === 'POST' && url.pathname.endsWith('/init')) {
-      const body = (await request.json()) as Partial<StudyRoomState>
+      const raw: unknown = await request.json().catch(() => null)
+      const parsed = parseRoomInit(raw)
+      if (!parsed.ok) return Response.json({ ok: false, error: parsed.error }, { status: 400 })
+      const v = parsed.value
       this.room = {
         ...this.room,
-        ...body,
+        ...(v.code ? { code: v.code } : {}),
+        title: v.title,
+        topic: v.topic,
+        timerMode: v.timerMode,
+        pomodoroWorkMinutes: v.pomodoroWorkMinutes,
+        pomodoroBreakMinutes: v.pomodoroBreakMinutes,
+        isBreak: false,
+        timer: { ...IDLE_TIMER, permission: v.permission },
+        hostId: null,
         participants: [],
       }
       await this.state.storage.put('room', this.room)
-      return Response.json({ ok: true, room: this.room })
+      await this.state.storage.deleteAlarm()
+      this.initialized = true
+      return Response.json({ ok: true, room: this.room, serverNowMs: this.nowMs() })
     }
 
-    // WebSocket Upgrade
+    // WebSocket Upgrade. A socket to a code that was never created is refused with the same 404,
+    // so a wrong code never opens a socket that silently joins nothing.
     if (request.headers.get('Upgrade')?.toLowerCase() === 'websocket') {
+      if (!this.initialized) return roomNotFound()
       const pair = new WebSocketPair()
       const [client, server] = Object.values(pair)
 
@@ -119,17 +208,47 @@ export class StudyRoom {
           } as StudyRoomParticipant
           ws.serializeAttachment({ ...attach, participantId: p.id } as WsSessionAttachment)
           this.room.participants = [...this.room.participants.filter((x) => x.id !== p.id), p]
+          // The first person in the room hosts the timer; a late joiner never takes it over.
+          if (!this.room.hostId) this.room.hostId = p.id
+          this.room.timer = settleTimer(this.room.timer, this.nowMs())
+          // A client cannot know the id the server chose for it (anonymous joins get one here),
+          // so it is told once, on this socket, which participant and which host it is.
+          try {
+            ws.send(
+              JSON.stringify({
+                type: 'welcome',
+                participantId: p.id,
+                hostId: this.room.hostId,
+                serverNowMs: this.nowMs(),
+              }),
+            )
+          } catch {
+            // socket already gone; the state broadcast below still reaches the rest
+          }
           await this.persistAndBroadcast()
           break
         }
 
+        case 'timer_start': {
+          await this.startTimer(ws, data.isBreak === true)
+          break
+        }
+
+        case 'timer_pause': {
+          await this.pauseTimer(ws)
+          break
+        }
+
+        case 'timer_resume': {
+          await this.resumeTimer(ws)
+          break
+        }
+
         case 'timer_toggle': {
-          this.room.isBreak = !this.room.isBreak
-          const minutes = this.room.isBreak
-            ? this.room.pomodoroBreakMinutes
-            : this.room.pomodoroWorkMinutes
-          this.room.timerExpiresAt = new Date(Date.now() + minutes * 60 * 1000).toISOString()
-          await this.persistAndBroadcast()
+          // Legacy frame from clients that predate the enforced timer. It keeps its old meaning
+          // (flip work/break and start the new block) but goes through the same permission,
+          // duration and alarm rules, so it cannot be used to bypass them.
+          await this.startTimer(ws, !this.room.isBreak)
           break
         }
 
@@ -266,6 +385,14 @@ export class StudyRoom {
     const attach = ws.deserializeAttachment() as WsSessionAttachment | null
     if (attach?.participantId) {
       this.room.participants = this.room.participants.filter((x) => x.id !== attach.participantId)
+      // The host role passes to the longest-present participant. With nobody left it is unset,
+      // so a later joiner becomes host instead of inheriting control of an empty room.
+      if (this.room.hostId === attach.participantId) {
+        const next = [...this.room.participants].sort((a, b) =>
+          a.joinedAt.localeCompare(b.joinedAt),
+        )[0]
+        this.room.hostId = next ? next.id : null
+      }
       await this.persistAndBroadcast()
     }
   }
@@ -274,9 +401,124 @@ export class StudyRoom {
     await this.webSocketClose(ws)
   }
 
+  /** The participant behind this socket, or null before it joined. */
+  private actorOf(ws: WebSocket): string | null {
+    const attach = ws.deserializeAttachment() as WsSessionAttachment | null
+    return attach?.participantId ?? null
+  }
+
+  /** Refuses a timer frame without closing the socket: the room stays usable. */
+  private sendTimerRefused(ws: WebSocket, reason: string): void {
+    try {
+      ws.send(JSON.stringify({ type: 'timer_refused', code: reason }))
+    } catch {
+      // socket already gone
+    }
+  }
+
+  /** The block length comes from the room settings, never from the client. */
+  private blockDuration(isBreak: boolean): number {
+    return clampBlockMs(
+      roomBlockMs(isBreak, this.room.pomodoroWorkMinutes, this.room.pomodoroBreakMinutes),
+    )
+  }
+
+  /**
+   * Starts a block on the server clock. A running block is settled first, so an expired one is
+   * never extended by a late start, and the permission rule decides who may do it at all.
+   */
+  private async startTimer(ws: WebSocket, isBreak: boolean): Promise<void> {
+    const actor = this.actorOf(ws)
+    if (!actor) {
+      this.sendTimerRefused(ws, 'not-allowed')
+      return
+    }
+    const now = this.nowMs()
+    const result = startBlock(
+      settleTimer(this.room.timer, now),
+      actor,
+      this.room.hostId,
+      this.blockDuration(isBreak),
+      now,
+    )
+    if (!result.ok) {
+      this.sendTimerRefused(ws, result.reason)
+      return
+    }
+    this.room.timer = result.timer
+    this.room.isBreak = isBreak
+    await this.commitTimer()
+  }
+
+  private async pauseTimer(ws: WebSocket): Promise<void> {
+    const actor = this.actorOf(ws)
+    if (!actor) {
+      this.sendTimerRefused(ws, 'not-allowed')
+      return
+    }
+    const result = pauseBlock(this.room.timer, actor, this.room.hostId, this.nowMs())
+    if (!result.ok) {
+      this.sendTimerRefused(ws, result.reason)
+      return
+    }
+    this.room.timer = result.timer
+    await this.commitTimer()
+  }
+
+  private async resumeTimer(ws: WebSocket): Promise<void> {
+    const actor = this.actorOf(ws)
+    if (!actor) {
+      this.sendTimerRefused(ws, 'not-allowed')
+      return
+    }
+    const result = resumeBlock(this.room.timer, actor, this.room.hostId, this.nowMs())
+    if (!result.ok) {
+      this.sendTimerRefused(ws, result.reason)
+      return
+    }
+    this.room.timer = result.timer
+    await this.commitTimer()
+  }
+
+  /** Persists, tells everyone, and moves the alarm to the block's real end. */
+  private async commitTimer(): Promise<void> {
+    await this.persistAndBroadcast()
+    await this.scheduleAlarm()
+  }
+
+  /** One alarm per room, at the running block's end; none while paused, idle or ended. */
+  private async scheduleAlarm(): Promise<void> {
+    const timer = this.room.timer
+    if (timer.status === 'running' && timer.startedAtMs !== null) {
+      await this.state.storage.setAlarm(timer.startedAtMs + timer.durationMs)
+      return
+    }
+    await this.state.storage.deleteAlarm()
+  }
+
+  /** Ends a block whose time is up. Returns true when this call changed the room. */
+  private async settleRoomTimer(): Promise<boolean> {
+    const settled = settleTimer(this.room.timer, this.nowMs())
+    if (settled === this.room.timer) return false
+    this.room.timer = settled
+    await this.persistAndBroadcast()
+    await this.scheduleAlarm()
+    return true
+  }
+
+  /**
+   * The platform alarm: a block ends on time whether or not anyone is connected. Without it a
+   * room whose members all closed their tabs would keep a finished block "running" forever.
+   */
+  async alarm(): Promise<void> {
+    await this.settleRoomTimer()
+  }
+
   private async persistAndBroadcast(): Promise<void> {
     await this.state.storage.put('room', this.room)
-    this.broadcastRaw(JSON.stringify({ type: 'state', room: this.room }))
+    // The server clock rides along with every state frame so clients can measure their offset
+    // and render the same number without trusting their own clock.
+    this.broadcastRaw(JSON.stringify({ type: 'state', room: this.room, serverNowMs: this.nowMs() }))
   }
 
   private broadcastRaw(payload: string): void {

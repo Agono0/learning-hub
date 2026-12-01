@@ -2,6 +2,7 @@
 import { z } from 'zod'
 import { automationsRepo } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
 
 type Ctx = { params: Promise<{ id: string }> }
@@ -19,12 +20,14 @@ function owned(id: string, workspaceId: string) {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const { workspaceId } = readQuery(req, querySchema)
   return Response.json({ rule: owned(id, workspaceId) })
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const body = await readJson(req, patchSchema)
   owned(id, body.workspaceId)
@@ -32,6 +35,7 @@ export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const { workspaceId } = readQuery(req, querySchema)
   owned(id, workspaceId)

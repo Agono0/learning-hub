@@ -1,5 +1,13 @@
 import { readFile } from 'node:fs/promises'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+import { activateCell } from './cell-helpers'
+
+/** A grid cell shows text until it is opened, so read the value through the editor it opens. */
+async function expectCellValue(page: Page, label: string, value: string) {
+  await activateCell(page, label)
+  await expect(page.getByLabel(label, { exact: true })).toHaveValue(value)
+  await page.keyboard.press('Escape')
+}
 test('snapshot row selection, typed bulk clear, undo, hidden selection and trash restore', async ({
   page,
 }) => {
@@ -23,8 +31,9 @@ test('snapshot row selection, typed bulk clear, undo, hidden selection and trash
   await page.getByRole('checkbox', { name: 'Select rows: Two', exact: true }).check()
   const bulk = page.getByRole('region', { name: 'Selected row actions', exact: true }).first()
   await bulk.getByLabel('Property', { exact: true }).selectOption({ label: 'Score' })
+  // The bulk value field is a form field, so it is already open: Enter commits it (DBS-220 rule 2).
   await bulk.getByLabel('Score for Untitled', { exact: true }).fill('42')
-  await bulk.getByRole('button', { name: 'Save cell', exact: true }).click()
+  await bulk.getByLabel('Score for Untitled', { exact: true }).press('Enter')
   await bulk.getByRole('button', { name: 'Preview selected changes', exact: true }).click()
   await expect(
     bulk.getByText(
@@ -33,14 +42,14 @@ test('snapshot row selection, typed bulk clear, undo, hidden selection and trash
     ),
   ).toBeVisible()
   await bulk.getByRole('button', { name: 'Apply reviewed changes', exact: true }).click()
-  await expect(page.getByLabel('Score for One', { exact: true })).toHaveValue('42')
-  await expect(page.getByLabel('Score for Two', { exact: true })).toHaveValue('42')
+  await expectCellValue(page, 'Score for One', '42')
+  await expectCellValue(page, 'Score for Two', '42')
   await bulk.getByLabel('Edit mode', { exact: true }).selectOption('clear')
   await bulk.getByRole('button', { name: 'Preview selected changes', exact: true }).click()
   await bulk.getByRole('button', { name: 'Apply reviewed changes', exact: true }).click()
-  await expect(page.getByLabel('Score for One', { exact: true })).toHaveValue('')
+  await expectCellValue(page, 'Score for One', '')
   await bulk.getByRole('button', { name: 'Undo last bulk action', exact: true }).click()
-  await expect(page.getByLabel('Score for One', { exact: true })).toHaveValue('42')
+  await expectCellValue(page, 'Score for One', '42')
   await page.getByLabel('Search this collection', { exact: true }).fill('One')
   await expect(
     page.getByText('2 selected (1 outside current window)', { exact: true }),
@@ -83,7 +92,7 @@ test('snapshot row selection, typed bulk clear, undo, hidden selection and trash
   await trash.getByRole('button', { name: 'Apply reviewed changes', exact: true }).click()
   await expect(page.getByRole('link', { name: 'One', exact: true })).toBeVisible()
   await page.reload({ waitUntil: 'domcontentloaded' })
-  await expect(page.getByLabel('Score for One', { exact: true })).toHaveValue('42')
+  await expectCellValue(page, 'Score for One', '42')
   await expect(
     page.getByText('0 selected (0 outside current window)', { exact: true }),
   ).toBeVisible()
