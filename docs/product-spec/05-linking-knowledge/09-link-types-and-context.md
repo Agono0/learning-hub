@@ -93,7 +93,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] The inverse label never appears in the page body.
 - **Test plan:** inverse table test; mutual pair test; contradiction pair test; prerequisite cycle test.
 - **Sources:** `../research/logseq-inventory-01-outliner-block-references.md` (relation display, behavior only); the inverse table is ours.
-- **Baseline:** [ ] no inverse labels, no pair detection and no cycle detection exist.
+- **Baseline:** [x] rules 1, 2, 3, 4, 5 and 6 in packages/core/src/knowledge-graph/link-inverse.ts (inverseOf, mutualPairs, contradictionPairs, prereqCycles, relationRows): the fixed inverse table with an unknown type falling back to related, a mutual pair read once per panel with the inverse label, a contradiction pair reported once with a warning on both rows, a prerequisite cycle marked on every page in it and never dropped, and every label a catalog key so the inverse never reaches the body. Labels are in the lane A4 catalog in EN and AR. [ ] rule 7 (mutual pairs in the link analytics report) is not wired: mutualPairs exists and the report does not call it. [ ] the relations panel itself is not built.
 - **Arabic and RTL:** Inverse labels are localized words. The panel row follows the interface direction, and page titles on both sides keep their own direction.
 
 ### KNW-183 [ ] Link to a block
