@@ -19,6 +19,7 @@ import {
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
+import { requirePrincipal } from '@/lib/auth'
 
 const courseId = z.number().int().positive()
 
@@ -43,6 +44,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const LEARNER = (await courseActor(req)).actorId
   const url = new URL(req.url)
   const raw = url.searchParams.get('courseId')
@@ -63,6 +65,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   const LEARNER = (await courseActor(req)).actorId
   const now = Date.now()
