@@ -20,7 +20,7 @@ import {
   type ImportUndoPlan,
 } from '@learning-hub/core/capture/import-undo'
 import { getDb, type LearningHubDB } from '../index'
-import { cards, decks, revlog } from '../schema'
+import { cards, decks, revlog, revlogUndos } from '../schema'
 import { computeRecordNaturalKey } from '../sync'
 import { recordDeletionTombstone } from './sync-meta'
 import { withTransaction } from '../transaction'
@@ -120,8 +120,10 @@ export function undoImport(
           .run()
       }
     }
-    // What is left in the deck is deleted with its review log rows (only ever present in
-    // delete-all, since keep-reviewed moved every card that had history).
+    // What is left in the deck is deleted. Review log rows (only ever present in delete-all, since
+    // keep-reviewed moved every card that had history) are never deleted, Hard Rule #8: each gets an
+    // append-only `revlog_undos` tombstone instead, so every reader that skips undone reviews
+    // treats the deleted cards' history as never having happened.
     const rest = tx
       .select({ id: cards.id })
       .from(cards)
@@ -130,7 +132,16 @@ export function undoImport(
       .map((r) => r.id)
     for (let i = 0; i < rest.length; i += CHUNK) {
       const ids = rest.slice(i, i + CHUNK)
-      tx.delete(revlog).where(inArray(revlog.cardId, ids)).run()
+      const history = tx
+        .select({ id: revlog.id, cardId: revlog.cardId })
+        .from(revlog)
+        .where(inArray(revlog.cardId, ids))
+        .all()
+      for (let j = 0; j < history.length; j += CHUNK) {
+        tx.insert(revlogUndos)
+          .values(history.slice(j, j + CHUNK).map((h) => ({ revlogId: h.id, cardId: h.cardId })))
+          .run()
+      }
       tx.delete(cards).where(inArray(cards.id, ids)).run()
     }
     removed = rest.length
