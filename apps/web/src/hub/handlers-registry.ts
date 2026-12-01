@@ -1310,3 +1310,11 @@ add('ink/presets', inkPresetsRoute)
 // L6d: anchored reader highlights for PDF pages and text blocks (spec 18/03 ANN-001/002; migration 387).
 import * as readerHighlightsRoute from '../server/handlers/reader/highlights/route'
 add('reader/highlights', readerHighlightsRoute)
+
+// L6d: reading state and the page text layer for the reader (spec 18/02 PDF-001, PDF-002, PDF-004).
+import * as readerPositionRoute from '../server/handlers/reader/documents/[documentId]/position/route'
+import * as readerBookmarksRoute from '../server/handlers/reader/documents/[documentId]/bookmarks/route'
+import * as readerPagesRoute from '../server/handlers/reader/documents/[documentId]/pages/route'
+add('reader/documents/[documentId]/position', readerPositionRoute)
+add('reader/documents/[documentId]/bookmarks', readerBookmarksRoute)
+add('reader/documents/[documentId]/pages', readerPagesRoute)
