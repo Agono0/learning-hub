@@ -31,7 +31,7 @@ A local-first app holds the only copy of a learner's work for as long as it is o
   - [ ] Orphan counts are reported per kind.
 - **Test plan:** corruption tests with fixture files; a hash comparison test.
 - **Sources:** none external.
-- **Baseline:** [~] The app opens a database and runs migrations. [ ] No integrity check, no diagnostics record.
+- **Baseline:** [~] The app opens a database and runs migrations, backup files carry checksums (`packages/db/src/backup-checksum.ts`, HIS-055), and `packages/db/src/sync-status.ts` maps an integrity or checksum failure to `integrity_failed`. Diagnostics surfaces exist in `apps/web/src/components/SyncDiagnosticsPanel.tsx` and `apps/web/src/components/settings/DiagnosticsSection.tsx`. What is absent is a database integrity check: nothing runs `PRAGMA integrity_check` anywhere under `packages/db/src`, and there is no diagnostics record table, so a result cannot be kept.
 - **Arabic and RTL:** Diagnostics labels are localized; counts use locale digits and table names stay in Latin where shown.
 
 ### HIS-231 The recovery screen
@@ -61,7 +61,7 @@ A local-first app holds the only copy of a learner's work for as long as it is o
   - [ ] Sync stops on damage detection.
 - **Test plan:** corruption tests with fixtures; a file existence assertion after start fresh.
 - **Sources:** none external.
-- **Baseline:** [ ] No recovery screen exists.
+- **Baseline:** [~] No dedicated recovery screen, but parts of one exist: `apps/web/app/api/recovery/deletions/route.ts` serves the deletion log, and the diagnostics section is a settings surface. Nothing puts a restore-from-diagnostics action in front of a user.
 - **Arabic and RTL:** The screen is one localized paragraph and three labelled actions; the file path is shown in an LTR span.
 
 ### HIS-232 Resyncing a device from scratch
@@ -122,7 +122,7 @@ A local-first app holds the only copy of a learner's work for as long as it is o
 - **Test plan:** fixture tests per condition; a snapshot assertion.
 - **Sources:** none external. The 100 row threshold is a proposal.
 - **Arabic and RTL:** The repair list is plain rows; counts use locale digits and reasons are localized.
-- **Baseline:** [ ] No integrity check and no repair path exist.
+- **Baseline:** [ ] No database integrity check and no database repair path exist. `packages/core/src/comments/repair.ts` repairs comment anchors, which is a different thing, and `packages/core/src/blocks/date.ts` carries a date repair helper. Nothing verifies or rebuilds the database itself.
 
 ### HIS-234 When two devices disagree about a page
 
