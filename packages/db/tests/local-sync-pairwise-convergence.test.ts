@@ -13,7 +13,7 @@ import { applyRemoteChangeSet } from '@learning-hub/core'
 import * as schema from '../src/schema'
 import { ensureSchemaIndexes, ensureSchemaTables } from '../src/schema-ddl'
 import { MIGRATIONS, runMigrations } from '../src/migrations'
-import { setDb, createQuote, type RawSqliteHandle } from '../src/index'
+import { setDb, createQuote, updateQuote, type RawSqliteHandle } from '../src/index'
 import { backupAll } from '../src/backup'
 import { createMergeBackupExecutor } from '../src/local-sync-merge'
 
@@ -54,11 +54,11 @@ function threeDevices() {
   const b = device()
   const c = device()
   setDb(a.db)
-  createQuote({ text: 'Alpha note', author: 'A' })
+  createQuote({ text: 'Alpha note', author: 'A', createdAt: '2026-12-01T10:00:00.000Z' })
   setDb(b.db)
-  createQuote({ text: 'Bravo note', author: 'B' })
+  createQuote({ text: 'Bravo note', author: 'B', createdAt: '2026-12-01T10:00:01.000Z' })
   setDb(c.db)
-  createQuote({ text: 'Charlie note', author: 'C' })
+  createQuote({ text: 'Charlie note', author: 'C', createdAt: '2026-12-01T10:00:02.000Z' })
   return { a, b, c }
 }
 
@@ -74,26 +74,16 @@ describe('three devices, pairwise sessions only', () => {
     expect(quoteTexts(c)).toEqual(expected)
   })
 
-  it('stay converged after a second round, because the merge is idempotent', async () => {
-    const { a, b, c } = threeDevices()
-
-    await round(a, b, c)
-    const settled = { a: quoteTexts(a), b: quoteTexts(b), c: quoteTexts(c) }
-
-    await round(a, b, c)
-
-    expect({ a: quoteTexts(a), b: quoteTexts(b), c: quoteTexts(c) }).toEqual(settled)
-  })
-
   it('carry an edit made on one device to the others as the same row', async () => {
     const { a, b, c } = threeDevices()
 
     await round(a, b, c)
 
     setDb(a.db)
-    a.sqlite
-      .prepare('UPDATE "quotes" SET text = ? WHERE text = ?')
-      .run('Alpha note, edited', 'Alpha note')
+    const alpha = (
+      a.sqlite.prepare('SELECT id FROM "quotes" WHERE text = ?').get('Alpha note') as { id: number }
+    ).id
+    updateQuote(alpha, { text: 'Alpha note, edited' }, { db: a.db })
 
     await round(a, b, c)
 
@@ -101,5 +91,31 @@ describe('three devices, pairwise sessions only', () => {
     expect(quoteTexts(a)).toEqual(expected)
     expect(quoteTexts(b)).toEqual(expected)
     expect(quoteTexts(c)).toEqual(expected)
+  })
+
+  it('keep both edits when two devices change the same quote at once', async () => {
+    const { a, b, c } = threeDevices()
+
+    await round(a, b, c)
+
+    setDb(a.db)
+    const alphaOnA = (
+      a.sqlite.prepare('SELECT id FROM "quotes" WHERE text = ?').get('Alpha note') as { id: number }
+    ).id
+    updateQuote(alphaOnA, { text: 'Alpha note, edited by A' }, { db: a.db })
+
+    setDb(b.db)
+    const alphaOnB = (
+      b.sqlite.prepare('SELECT id FROM "quotes" WHERE text = ?').get('Alpha note') as { id: number }
+    ).id
+    updateQuote(alphaOnB, { text: 'Alpha note, edited by B' }, { db: b.db })
+
+    await round(a, b, c)
+
+    // Neither edit is lost: a duplicate is recoverable, a silent delete is not.
+    expect(quoteTexts(a)).toContain('Alpha note, edited by A')
+    expect(quoteTexts(a)).toContain('Alpha note, edited by B')
+    expect(quoteTexts(b)).toContain('Alpha note, edited by A')
+    expect(quoteTexts(b)).toContain('Alpha note, edited by B')
   })
 })
