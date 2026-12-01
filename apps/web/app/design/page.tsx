@@ -18,7 +18,11 @@ export default function DesignPage() {
         icon={<PaintBucket size={24} aria-hidden />}
         title={t('design.title')}
         subtitle={t('design.subtitle')}
-        actions={<Link href="/marketplace"><Button variant="secondary">{t('design.openMarketplace')}</Button></Link>}
+        actions={
+          <Link href="/marketplace">
+            <Button variant="secondary">{t('design.openMarketplace')}</Button>
+          </Link>
+        }
       />
       <DesignEditor t={t} />
     </div>

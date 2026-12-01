@@ -21,7 +21,12 @@ export function makeCacheEntry(
   fetchedAt: string,
   body: { items: Listing[]; total: number },
 ): CatalogCacheEntry {
-  return { key, etag, fetchedAt, body: { total: body.total, items: body.items.slice(0, CATALOG_CACHE_ITEMS) } }
+  return {
+    key,
+    etag,
+    fetchedAt,
+    body: { total: body.total, items: body.items.slice(0, CATALOG_CACHE_ITEMS) },
+  }
 }
 
 export interface CacheView {

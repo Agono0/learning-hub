@@ -56,7 +56,10 @@ export function itemState(input: {
   ownListing: boolean
 }): ItemState {
   const { listing, installed } = input
-  const edited = !!installed && input.currentFingerprint !== null && input.currentFingerprint !== installed.fingerprint
+  const edited =
+    !!installed &&
+    input.currentFingerprint !== null &&
+    input.currentFingerprint !== installed.fingerprint
   const updateAvailable = !!installed && listing.version > installed.version
   const notRecommended = !listing.passesAA
   let primary: ItemAction = 'install'
@@ -102,7 +105,11 @@ export function summarizeChanges(from: DesignSystem, to: DesignSystem): ChangeSu
   const fonts = diffRecord('', from.type, to.type).filter((k) => !['scale', 'bodySize'].includes(k))
   const shape = [
     ...diffRecord('', from.shape, to.shape),
-    ...diffRecord('type.', { scale: from.type.scale, bodySize: from.type.bodySize }, { scale: to.type.scale, bodySize: to.type.bodySize }),
+    ...diffRecord(
+      'type.',
+      { scale: from.type.scale, bodySize: from.type.bodySize },
+      { scale: to.type.scale, bodySize: to.type.bodySize },
+    ),
     ...diffRecord('motion.', from.motion, to.motion),
   ]
   const other: string[] = []

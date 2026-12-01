@@ -95,7 +95,9 @@ function compare(sort: ListingSort): (a: Listing, b: Listing) => number {
 }
 
 export function parseSort(value: string | null | undefined): ListingSort {
-  return (LISTING_SORTS as readonly string[]).includes(value ?? '') ? (value as ListingSort) : 'newest'
+  return (LISTING_SORTS as readonly string[]).includes(value ?? '')
+    ? (value as ListingSort)
+    : 'newest'
 }
 
 /** Offset cursors are plain non-negative integers; anything else restarts at the top. */
@@ -130,7 +132,8 @@ export function queryCatalog(
     items,
     total: matched.length,
     sort,
-    nextCursor: offset + LISTING_PAGE_SIZE < matched.length ? String(offset + LISTING_PAGE_SIZE) : null,
+    nextCursor:
+      offset + LISTING_PAGE_SIZE < matched.length ? String(offset + LISTING_PAGE_SIZE) : null,
     filters,
     suggestRemove,
   }

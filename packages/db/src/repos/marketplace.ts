@@ -65,7 +65,10 @@ function installCounts(db: Db): Map<string, number> {
   return new Map(rows.map((r) => [r.listingId, r.installs]))
 }
 
-function toListing(row: typeof marketplaceListings.$inferSelect, counts: Map<string, number>): Listing {
+function toListing(
+  row: typeof marketplaceListings.$inferSelect,
+  counts: Map<string, number>,
+): Listing {
   const doc = coerceDocument(row.doc)
   return {
     ...buildListing({
@@ -108,8 +111,13 @@ export function getListing(
   const id = listingId.trim()
   const counts = installCounts(db)
   const builtin = builtinListings().find((l) => l.id === id)
-  if (builtin) return { listing: { ...builtin, installCount: counts.get(id) ?? 0 }, withdrawn: false }
-  const row = db.select().from(marketplaceListings).where(eq(marketplaceListings.listingId, id)).get()
+  if (builtin)
+    return { listing: { ...builtin, installCount: counts.get(id) ?? 0 }, withdrawn: false }
+  const row = db
+    .select()
+    .from(marketplaceListings)
+    .where(eq(marketplaceListings.listingId, id))
+    .get()
   if (!row) return null
   return { listing: toListing(row, counts), withdrawn: row.withdrawnAt !== null }
 }
@@ -168,7 +176,12 @@ export function publishListing(
     const changed = docFingerprint(before) !== docFingerprint(doc)
     const version = changed ? Math.max(existing.version + 1, input.version ?? 0) : existing.version
     tx.update(marketplaceListings)
-      .set({ version, doc: payload, updatedAt: changed ? now : existing.updatedAt, withdrawnAt: null })
+      .set({
+        version,
+        doc: payload,
+        updatedAt: changed ? now : existing.updatedAt,
+        withdrawnAt: null,
+      })
       .where(eq(marketplaceListings.id, existing.id))
       .run()
     return { listing: getListing(doc.id, tx)!.listing, created: false, versionBumped: changed }
@@ -183,7 +196,8 @@ export function withdrawListing(listingId: string, db: Db = getDb()): boolean {
     .where(eq(marketplaceListings.listingId, listingId.trim()))
     .get()
   if (!row) throw new MarketplaceStateError('No such listing.', 404)
-  if (row.source !== 'own') throw new MarketplaceStateError('Only your own listings can be unpublished.')
+  if (row.source !== 'own')
+    throw new MarketplaceStateError('Only your own listings can be unpublished.')
   if (row.withdrawnAt) return false
   db.update(marketplaceListings)
     .set({ withdrawnAt: new Date().toISOString() })
@@ -208,7 +222,12 @@ export function getInstall(listingId: string, db: Db = getDb()): InstallRecord |
   const row = db
     .select()
     .from(marketplaceInstalls)
-    .where(and(eq(marketplaceInstalls.listingId, listingId.trim()), isNull(marketplaceInstalls.removedAt)))
+    .where(
+      and(
+        eq(marketplaceInstalls.listingId, listingId.trim()),
+        isNull(marketplaceInstalls.removedAt),
+      ),
+    )
     .get()
   return row ? toRecord(row) : null
 }
@@ -252,7 +271,10 @@ function snapshot(tx: Transaction, designId: string, version: number, doc: Desig
 }
 
 /** Kept versions of an installed design, newest first (rollback menu). */
-export function designHistory(designId: string, db: Db = getDb()): Array<{ version: number; savedAt: string }> {
+export function designHistory(
+  designId: string,
+  db: Db = getDb(),
+): Array<{ version: number; savedAt: string }> {
   return db
     .select()
     .from(designVersions)
@@ -276,7 +298,10 @@ export function installListing(
   if (found.withdrawn) throw new MarketplaceStateError('This listing is no longer available.')
   const { listing } = found
   if (opts.activate && !listing.passesAA) {
-    throw new MarketplaceGateError('This design fails required contrast pairs and cannot be activated.', listing.failingPairs)
+    throw new MarketplaceGateError(
+      'This design fails required contrast pairs and cannot be activated.',
+      listing.failingPairs,
+    )
   }
   return run(db, (tx) => {
     if (getInstall(listing.id, tx)) throw new MarketplaceStateError('Already installed.')
@@ -295,12 +320,28 @@ export function installListing(
       .get()
     if (prior) {
       tx.update(marketplaceInstalls)
-        .set({ designId, version: listing.version, fingerprint, installs: prior.installs + 1, removedAt: null, installedAt: now, updatedAt: now })
+        .set({
+          designId,
+          version: listing.version,
+          fingerprint,
+          installs: prior.installs + 1,
+          removedAt: null,
+          installedAt: now,
+          updatedAt: now,
+        })
         .where(eq(marketplaceInstalls.id, prior.id))
         .run()
     } else {
       tx.insert(marketplaceInstalls)
-        .values({ listingId: listing.id, designId, version: listing.version, fingerprint, installs: 1, installedAt: now, updatedAt: now })
+        .values({
+          listingId: listing.id,
+          designId,
+          version: listing.version,
+          fingerprint,
+          installs: 1,
+          installedAt: now,
+          updatedAt: now,
+        })
         .run()
     }
     snapshot(tx, designId, listing.version, doc)
@@ -328,7 +369,9 @@ export function updateInstall(
     if (listing.version <= record.version) throw new MarketplaceStateError('Already up to date.')
     const edited = isEditedLocally(record, tx)
     if (edited && !opts.saveAsNew) {
-      throw new MarketplaceStateError('The installed copy was edited. Save the update as a new design.')
+      throw new MarketplaceStateError(
+        'The installed copy was edited. Save the update as a new design.',
+      )
     }
     const now = new Date().toISOString()
     if (edited) {

@@ -158,7 +158,9 @@ export function FileQuarantineStudio() {
           </Button>
         </div>
         {queued && (
-          <p className="mt-2 text-xs text-secondary">{t('quarantine.queue.done', { id: queued })}</p>
+          <p className="mt-2 text-xs text-secondary">
+            {t('quarantine.queue.done', { id: queued })}
+          </p>
         )}
       </section>
 

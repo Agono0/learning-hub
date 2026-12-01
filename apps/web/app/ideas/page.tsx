@@ -646,12 +646,17 @@ export default function IdeasPage() {
           </button>
         </div>
       )}
-      <AlertDialog open={pendingDelete !== null} onOpenChange={(open) => !open && setPendingDelete(null)}>
+      <AlertDialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => !open && setPendingDelete(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this idea?</AlertDialogTitle>
             <AlertDialogDescription>
-              {pendingDelete ? `"${pendingDelete.title}" will be removed. This cannot be undone.` : ''}
+              {pendingDelete
+                ? `"${pendingDelete.title}" will be removed. This cannot be undone.`
+                : ''}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

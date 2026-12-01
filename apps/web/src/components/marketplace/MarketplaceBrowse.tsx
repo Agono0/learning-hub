@@ -92,24 +92,53 @@ export function MarketplaceBrowse({ t, onOpen }: { t: T; onOpen: (id: string) =>
     setFilters((f) => ({ ...f, [key]: value }))
 
   const chips: Array<{ id: string; label: string; clear: () => void }> = []
-  if (filters.q.trim()) chips.push({ id: 'q', label: `“${filters.q.trim()}”`, clear: () => set('q', '') })
-  if (filters.source) chips.push({ id: 'source', label: t(`marketplace.source.${filters.source}`), clear: () => set('source', '') })
-  if (filters.arabic) chips.push({ id: 'arabic', label: t('marketplace.filter.arabic'), clear: () => set('arabic', false) })
-  if (filters.aa) chips.push({ id: 'aa', label: t('marketplace.filter.aa'), clear: () => set('aa', false) })
-  if (filters.license) chips.push({ id: 'license', label: t(`marketplace.license.${filters.license}`), clear: () => set('license', '') })
-  if (filters.recent) chips.push({ id: 'recent', label: t('marketplace.filter.recent', { days: filters.recent }), clear: () => set('recent', 0) })
+  if (filters.q.trim())
+    chips.push({ id: 'q', label: `“${filters.q.trim()}”`, clear: () => set('q', '') })
+  if (filters.source)
+    chips.push({
+      id: 'source',
+      label: t(`marketplace.source.${filters.source}`),
+      clear: () => set('source', ''),
+    })
+  if (filters.arabic)
+    chips.push({
+      id: 'arabic',
+      label: t('marketplace.filter.arabic'),
+      clear: () => set('arabic', false),
+    })
+  if (filters.aa)
+    chips.push({ id: 'aa', label: t('marketplace.filter.aa'), clear: () => set('aa', false) })
+  if (filters.license)
+    chips.push({
+      id: 'license',
+      label: t(`marketplace.license.${filters.license}`),
+      clear: () => set('license', ''),
+    })
+  if (filters.recent)
+    chips.push({
+      id: 'recent',
+      label: t('marketplace.filter.recent', { days: filters.recent }),
+      clear: () => set('recent', 0),
+    })
 
   return (
     <div className="space-y-4">
       {stale && (
-        <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-[16px] bg-amber-500/15 px-3 py-2 text-sm text-status-warning-text">
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-[16px] bg-amber-500/15 px-3 py-2 text-sm text-status-warning-text"
+        >
           <span className="inline-flex items-center gap-2">
             <WifiOff size={16} aria-hidden />
             {data
               ? t('marketplace.stale.banner', { time: new Date(data.fetchedAt).toLocaleString() })
               : t('marketplace.stale.none')}
           </span>
-          <Button variant="secondary" icon={<RefreshCw size={14} aria-hidden />} onClick={() => void load()}>
+          <Button
+            variant="secondary"
+            icon={<RefreshCw size={14} aria-hidden />}
+            onClick={() => void load()}
+          >
             {t('marketplace.stale.retry')}
           </Button>
         </div>
@@ -132,29 +161,57 @@ export function MarketplaceBrowse({ t, onOpen }: { t: T; onOpen: (id: string) =>
             onChange={(e) => set('sort', e.target.value as BrowseFilters['sort'])}
           >
             {SORTS.map((s) => (
-              <option key={s} value={s}>{t(`marketplace.sort.${s}`)}</option>
+              <option key={s} value={s}>
+                {t(`marketplace.sort.${s}`)}
+              </option>
             ))}
           </SelectField>
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <Toggle label={t('marketplace.filter.arabic')} checked={filters.arabic} onChange={(v: boolean) => set('arabic', v)} />
-          <Toggle label={t('marketplace.filter.aa')} checked={filters.aa} onChange={(v: boolean) => set('aa', v)} />
-          <SelectField label={t('marketplace.filter.source')} value={filters.source} onChange={(e) => set('source', e.target.value)}>
+          <Toggle
+            label={t('marketplace.filter.arabic')}
+            checked={filters.arabic}
+            onChange={(v: boolean) => set('arabic', v)}
+          />
+          <Toggle
+            label={t('marketplace.filter.aa')}
+            checked={filters.aa}
+            onChange={(v: boolean) => set('aa', v)}
+          />
+          <SelectField
+            label={t('marketplace.filter.source')}
+            value={filters.source}
+            onChange={(e) => set('source', e.target.value)}
+          >
             <option value="">{t('marketplace.filter.any')}</option>
             {['builtin', 'own', 'imported'].map((s) => (
-              <option key={s} value={s}>{t(`marketplace.source.${s}`)}</option>
+              <option key={s} value={s}>
+                {t(`marketplace.source.${s}`)}
+              </option>
             ))}
           </SelectField>
-          <SelectField label={t('marketplace.filter.license')} value={filters.license} onChange={(e) => set('license', e.target.value)}>
+          <SelectField
+            label={t('marketplace.filter.license')}
+            value={filters.license}
+            onChange={(e) => set('license', e.target.value)}
+          >
             <option value="">{t('marketplace.filter.any')}</option>
             {['cc0', 'cc-by', 'all-rights'].map((s) => (
-              <option key={s} value={s}>{t(`marketplace.license.${s}`)}</option>
+              <option key={s} value={s}>
+                {t(`marketplace.license.${s}`)}
+              </option>
             ))}
           </SelectField>
-          <SelectField label={t('marketplace.filter.recency')} value={String(filters.recent)} onChange={(e) => set('recent', Number(e.target.value))}>
+          <SelectField
+            label={t('marketplace.filter.recency')}
+            value={String(filters.recent)}
+            onChange={(e) => set('recent', Number(e.target.value))}
+          >
             <option value="0">{t('marketplace.filter.any')}</option>
             {[7, 30, 90].map((d) => (
-              <option key={d} value={d}>{t('marketplace.filter.recent', { days: d })}</option>
+              <option key={d} value={d}>
+                {t('marketplace.filter.recent', { days: d })}
+              </option>
             ))}
           </SelectField>
         </div>
@@ -177,40 +234,76 @@ export function MarketplaceBrowse({ t, onOpen }: { t: T; onOpen: (id: string) =>
       </div>
 
       <p className="text-xs text-secondary" aria-live="polite">
-        {data ? t('marketplace.results.count', { count: data.total, sort: t(`marketplace.sort.${data.sort}`) }) : ''}
+        {data
+          ? t('marketplace.results.count', {
+              count: data.total,
+              sort: t(`marketplace.sort.${data.sort}`),
+            })
+          : ''}
       </p>
 
       {loading && !data ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[0, 1, 2].map((i) => <Skeleton key={i} className="h-56" />)}
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-56" />
+          ))}
         </div>
       ) : items.length === 0 ? (
-        <EmptyState icon={<Search size={20} aria-hidden />} title={t('marketplace.empty.title')}
+        <EmptyState
+          icon={<Search size={20} aria-hidden />}
+          title={t('marketplace.empty.title')}
           action={
             data?.suggestRemove ? (
-              <Button variant="secondary" onClick={() => {
-                const k = data.suggestRemove!.key
-                setFilters((f) => ({ ...f, ...(k === 'q' ? { q: '' } : k === 'arabic' ? { arabic: false } : k === 'aa' ? { aa: false } : k === 'license' ? { license: '' } : k === 'source' ? { source: '' } : k === 'recentDays' ? { recent: 0 } : {}) }))
-              }}>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  const k = data.suggestRemove!.key
+                  setFilters((f) => ({
+                    ...f,
+                    ...(k === 'q'
+                      ? { q: '' }
+                      : k === 'arabic'
+                        ? { arabic: false }
+                        : k === 'aa'
+                          ? { aa: false }
+                          : k === 'license'
+                            ? { license: '' }
+                            : k === 'source'
+                              ? { source: '' }
+                              : k === 'recentDays'
+                                ? { recent: 0 }
+                                : {}),
+                  }))
+                }}
+              >
                 {t('marketplace.empty.suggest', { filter: data.suggestRemove.key })}
               </Button>
             ) : undefined
           }
         >
-          {chips.length > 0 ? t('marketplace.empty.filters', { filters: chips.map((c) => c.label).join(', ') }) : t('marketplace.empty.none')}
+          {chips.length > 0
+            ? t('marketplace.empty.filters', { filters: chips.map((c) => c.label).join(', ') })
+            : t('marketplace.empty.none')}
         </EmptyState>
       ) : (
         <>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => (
               <li key={item.id} className="flex">
-                <ListingCard item={item} installedVersion={data?.installs[item.id]} t={t} onOpen={onOpen} />
+                <ListingCard
+                  item={item}
+                  installedVersion={data?.installs[item.id]}
+                  t={t}
+                  onOpen={onOpen}
+                />
               </li>
             ))}
           </ul>
           {cursor && (
             <div className="flex justify-center">
-              <Button variant="secondary" loading={more} onClick={() => void loadMore()}>{t('marketplace.more')}</Button>
+              <Button variant="secondary" loading={more} onClick={() => void loadMore()}>
+                {t('marketplace.more')}
+              </Button>
             </div>
           )}
         </>

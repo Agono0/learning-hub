@@ -36,7 +36,8 @@ import {
 
 let db: LearningHubDB
 
-const mine = (id = 'dusk-theme', name = 'Dusk') => duplicateDesignSystem(BUILTIN_DESIGNS[1], id, name)
+const mine = (id = 'dusk-theme', name = 'Dusk') =>
+  duplicateDesignSystem(BUILTIN_DESIGNS[1], id, name)
 const tweak = (doc: ReturnType<typeof mine>, accent: string) => ({
   ...doc,
   seeds: { ...doc.seeds, light: { ...doc.seeds.light, accent } },
@@ -76,7 +77,11 @@ describe('catalog', () => {
     expect(() => publishListing({ doc: BUILTIN_DESIGNS[0] }, db)).toThrow()
     const base = mine('bad-theme', 'Bad')
     const grey = { bg: '#808080', surface: '#808080', text: '#808080', accent: '#808080' }
-    const worse = { ...base, seeds: { light: grey, dark: grey }, overrides: { light: {}, dark: {} } }
+    const worse = {
+      ...base,
+      seeds: { light: grey, dark: grey },
+      overrides: { light: {}, dark: {} },
+    }
     expect(() => publishListing({ doc: worse }, db)).toThrow(MarketplaceGateError)
   })
 })

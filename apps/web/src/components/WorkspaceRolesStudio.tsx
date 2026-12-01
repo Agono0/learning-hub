@@ -262,7 +262,9 @@ export function WorkspaceRolesStudio() {
                         />
                         <span className="text-sm">
                           {item.label}
-                          <span className="block font-mono text-[11px] text-secondary">{item.id}</span>
+                          <span className="block font-mono text-[11px] text-secondary">
+                            {item.id}
+                          </span>
                         </span>
                       </label>
                     </li>

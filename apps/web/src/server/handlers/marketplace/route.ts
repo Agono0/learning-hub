@@ -60,10 +60,14 @@ function parseQuery(url: URL): ListingQuery {
   return {
     q: (p.get('q') ?? '').slice(0, 120),
     kind: p.get('type') === 'theme' ? 'theme' : undefined,
-    source: (SOURCES as readonly string[]).includes(source ?? '') ? (source as ListingQuery['source']) : undefined,
+    source: (SOURCES as readonly string[]).includes(source ?? '')
+      ? (source as ListingQuery['source'])
+      : undefined,
     arabic: bool(p.get('arabic')) || undefined,
     aa: bool(p.get('aa')) || undefined,
-    license: (LICENSES as readonly string[]).includes(license ?? '') ? (license as ListingQuery['license']) : undefined,
+    license: (LICENSES as readonly string[]).includes(license ?? '')
+      ? (license as ListingQuery['license'])
+      : undefined,
     recentDays: Number.isInteger(recent) && recent > 0 && recent <= 3650 ? recent : undefined,
     sort: parseSort(p.get('sort')),
     cursor: p.get('cursor') ?? undefined,
@@ -85,8 +89,12 @@ export const GET = withRoute(async (request: Request) => {
     swatch: { light: swatchOf(doc.seeds.light), dark: swatchOf(doc.seeds.dark) },
   }))
   const etag = catalogEtag(page.items, page.total)
-  if (request.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers: { etag } })
-  return Response.json({ ...page, items, installs, fetchedAt: new Date().toISOString() }, { headers: { etag } })
+  if (request.headers.get('if-none-match') === etag)
+    return new Response(null, { status: 304, headers: { etag } })
+  return Response.json(
+    { ...page, items, installs, fetchedAt: new Date().toISOString() },
+    { headers: { etag } },
+  )
 })
 
 function itemResponse(id: string): Response {
@@ -117,7 +125,12 @@ function itemResponse(id: string): Response {
     changes: 'theme' as const,
     update:
       installed && current && listing.version > installed.version
-        ? { from: installed.version, to: listing.version, summary: summarizeChanges(current, listing.doc), editedLocally: isEditedLocally(installed) }
+        ? {
+            from: installed.version,
+            to: listing.version,
+            summary: summarizeChanges(current, listing.doc),
+            editedLocally: isEditedLocally(installed),
+          }
         : null,
     history: installed ? designHistory(installed.designId) : [],
   })
@@ -130,15 +143,30 @@ const postSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('unpublish'), id: z.string().min(1) }),
   /** Import a listing pack: a design document or a share string, listed as someone else's work. */
   z.object({ action: z.literal('import'), doc: packInput }),
-  z.object({ action: z.literal('install'), id: z.string().min(1), activate: z.boolean().optional() }),
-  z.object({ action: z.literal('update'), id: z.string().min(1), saveAsNew: z.boolean().optional() }),
-  z.object({ action: z.literal('rollback'), id: z.string().min(1), version: z.number().int().min(1) }),
+  z.object({
+    action: z.literal('install'),
+    id: z.string().min(1),
+    activate: z.boolean().optional(),
+  }),
+  z.object({
+    action: z.literal('update'),
+    id: z.string().min(1),
+    saveAsNew: z.boolean().optional(),
+  }),
+  z.object({
+    action: z.literal('rollback'),
+    id: z.string().min(1),
+    version: z.number().int().min(1),
+  }),
   z.object({ action: z.literal('remove'), id: z.string().min(1) }),
 ])
 
 function failure(error: unknown): Response {
   if (error instanceof DesignValidationError) {
-    return Response.json({ error: safeMessage(error), issues: redactValue(error.issues) }, { status: 400 })
+    return Response.json(
+      { error: safeMessage(error), issues: redactValue(error.issues) },
+      { status: 400 },
+    )
   }
   if (error instanceof MarketplaceGateError) {
     return Response.json({ error: safeMessage(error), failing: error.failing }, { status: 422 })
@@ -162,7 +190,10 @@ export const POST = withRoute(async (request: Request) => {
         if (typeof doc === 'string' && doc.trim().startsWith('lhd1.')) {
           const decoded = decodeShareString(doc)
           if (!decoded.ok) {
-            return Response.json({ error: 'Share string is not valid.', issues: decoded.issues }, { status: 400 })
+            return Response.json(
+              { error: 'Share string is not valid.', issues: decoded.issues },
+              { status: 400 },
+            )
           }
           doc = decoded.value
         }
@@ -178,7 +209,10 @@ export const POST = withRoute(async (request: Request) => {
         return Response.json({ unpublished: withdrawListing(body.id) })
       case 'install': {
         const r = installListing(body.id, { activate: body.activate })
-        return Response.json({ record: r.record, designId: r.design.id, activated: r.activated }, { status: 201 })
+        return Response.json(
+          { record: r.record, designId: r.design.id, activated: r.activated },
+          { status: 201 },
+        )
       }
       case 'update': {
         const r = updateInstall(body.id, { saveAsNew: body.saveAsNew })

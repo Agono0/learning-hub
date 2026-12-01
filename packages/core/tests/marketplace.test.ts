@@ -32,8 +32,13 @@ describe('listings', () => {
   })
   it('detects an Arabic pairing from the document fonts', () => {
     expect(all.every((l) => l.supportsArabic)).toBe(true)
-    const doc = { ...BUILTIN_DESIGNS[0], type: { ...BUILTIN_DESIGNS[0].type, arabicDisplay: 'sans', arabicBody: 'sans' } }
-    expect(buildListing({ doc, version: 1, source: 'own', now: '2026-12-01T00:00:00Z' }).supportsArabic).toBe(false)
+    const doc = {
+      ...BUILTIN_DESIGNS[0],
+      type: { ...BUILTIN_DESIGNS[0].type, arabicDisplay: 'sans', arabicBody: 'sans' },
+    }
+    expect(
+      buildListing({ doc, version: 1, source: 'own', now: '2026-12-01T00:00:00Z' }).supportsArabic,
+    ).toBe(false)
   })
 })
 
@@ -57,7 +62,11 @@ describe('queryCatalog', () => {
     expect(page.suggestRemove?.key).toBe('q')
   })
   it('pages at 24 and hands back a cursor only when more remain', () => {
-    const many = Array.from({ length: 30 }, (_, i) => ({ ...all[0], id: `item-${String(i).padStart(2, '0')}`, name: `Item ${i}` }))
+    const many = Array.from({ length: 30 }, (_, i) => ({
+      ...all[0],
+      id: `item-${String(i).padStart(2, '0')}`,
+      name: `Item ${i}`,
+    }))
     const first = queryCatalog(many, { sort: 'name' }, NOW)
     expect(first.items).toHaveLength(LISTING_PAGE_SIZE)
     expect(first.nextCursor).toBe('24')
@@ -77,21 +86,68 @@ describe('queryCatalog', () => {
 
 describe('install state', () => {
   const l = all[0]
-  const rec = { listingId: l.id, designId: 'x-copy', version: 1, fingerprint: docFingerprint(l.doc) }
+  const rec = {
+    listingId: l.id,
+    designId: 'x-copy',
+    version: 1,
+    fingerprint: docFingerprint(l.doc),
+  }
   it('offers install, update, installed', () => {
-    expect(itemState({ listing: l, installed: null, currentFingerprint: null, offline: false, ownListing: false }).primary).toBe('install')
-    expect(itemState({ listing: l, installed: rec, currentFingerprint: rec.fingerprint, offline: false, ownListing: false }).primary).toBe('installed')
-    expect(itemState({ listing: { ...l, version: 2 }, installed: rec, currentFingerprint: rec.fingerprint, offline: false, ownListing: false }).primary).toBe('update')
+    expect(
+      itemState({
+        listing: l,
+        installed: null,
+        currentFingerprint: null,
+        offline: false,
+        ownListing: false,
+      }).primary,
+    ).toBe('install')
+    expect(
+      itemState({
+        listing: l,
+        installed: rec,
+        currentFingerprint: rec.fingerprint,
+        offline: false,
+        ownListing: false,
+      }).primary,
+    ).toBe('installed')
+    expect(
+      itemState({
+        listing: { ...l, version: 2 },
+        installed: rec,
+        currentFingerprint: rec.fingerprint,
+        offline: false,
+        ownListing: false,
+      }).primary,
+    ).toBe('update')
   })
   it('blocks install offline and flags local edits', () => {
-    const s = itemState({ listing: l, installed: null, currentFingerprint: null, offline: true, ownListing: false })
+    const s = itemState({
+      listing: l,
+      installed: null,
+      currentFingerprint: null,
+      offline: true,
+      ownListing: false,
+    })
     expect(s.canInstall).toBe(false)
     expect(s.blockedReason).toBe('offline')
-    const e = itemState({ listing: { ...l, version: 2 }, installed: rec, currentFingerprint: 'deadbeef', offline: false, ownListing: false })
+    const e = itemState({
+      listing: { ...l, version: 2 },
+      installed: rec,
+      currentFingerprint: 'deadbeef',
+      offline: false,
+      ownListing: false,
+    })
     expect(e.editedLocally).toBe(true)
   })
   it('a failing listing is not recommended and cannot be activated', () => {
-    const s = itemState({ listing: { ...l, passesAA: false }, installed: null, currentFingerprint: null, offline: false, ownListing: false })
+    const s = itemState({
+      listing: { ...l, passesAA: false },
+      installed: null,
+      currentFingerprint: null,
+      offline: false,
+      ownListing: false,
+    })
     expect(s.notRecommended).toBe(true)
     expect(s.canActivate).toBe(false)
   })
@@ -100,7 +156,11 @@ describe('install state', () => {
 describe('updates and history', () => {
   it('summarizes changed seeds, tokens and fonts by path', () => {
     const a = BUILTIN_DESIGNS[0]
-    const b = { ...a, seeds: { ...a.seeds, light: { ...a.seeds.light, accent: '#123456' } }, type: { ...a.type, display: 'serif' } }
+    const b = {
+      ...a,
+      seeds: { ...a.seeds, light: { ...a.seeds.light, accent: '#123456' } },
+      type: { ...a.type, display: 'serif' },
+    }
     const s = summarizeChanges(a, b)
     expect(s.seeds).toEqual(['light.accent'])
     expect(s.fonts).toEqual(a.type.display === 'serif' ? [] : ['display'])
@@ -123,7 +183,10 @@ describe('updates and history', () => {
 
 describe('offline cache', () => {
   it('caps at 100, marks stale offline or after a day, and reports removed items', () => {
-    const entry = makeCacheEntry('k', catalogEtag(all, all.length), '2026-12-01T00:00:00Z', { items: all, total: all.length })
+    const entry = makeCacheEntry('k', catalogEtag(all, all.length), '2026-12-01T00:00:00Z', {
+      items: all,
+      total: all.length,
+    })
     expect(viewCache(entry, true, NOW + 1000).stale).toBe(false)
     expect(viewCache(entry, false, NOW + 1000).installDisabled).toBe(true)
     expect(viewCache(entry, true, NOW + 25 * 3600_000).stale).toBe(true)

@@ -102,14 +102,21 @@ export function writeCatalogCache(key: string, etag: string, res: BrowseResponse
 }
 
 function pickMeta(res: BrowseResponse) {
-  return { sort: res.sort, filters: res.filters, installs: res.installs, nextCursor: res.nextCursor }
+  return {
+    sort: res.sort,
+    filters: res.filters,
+    installs: res.installs,
+    nextCursor: res.nextCursor,
+  }
 }
 
 export function readCatalogCache(): { entry: CatalogCacheEntry; res: BrowseResponse } | null {
   try {
     const raw = window.localStorage.getItem(CACHE_KEY)
     if (!raw) return null
-    const parsed = JSON.parse(raw) as CatalogCacheEntry & { body: { meta?: Partial<BrowseResponse> } }
+    const parsed = JSON.parse(raw) as CatalogCacheEntry & {
+      body: { meta?: Partial<BrowseResponse> }
+    }
     if (!parsed?.body || !Array.isArray(parsed.body.items)) return null
     const items = parsed.body.items.slice(0, CATALOG_CACHE_ITEMS) as unknown as BrowseItem[]
     const meta = parsed.body.meta ?? {}

@@ -283,7 +283,9 @@ export function SessionsStudio() {
         ) : (
           <>
             {capNoteKey(list?.capped ?? false) && (
-              <p className="text-xs text-secondary">{t('sessions.capped', { n: list?.total ?? 0 })}</p>
+              <p className="text-xs text-secondary">
+                {t('sessions.capped', { n: list?.total ?? 0 })}
+              </p>
             )}
             <ul className="space-y-2">
               {rows.map((row) => {

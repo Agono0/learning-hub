@@ -272,9 +272,7 @@ export function StepUpStudio() {
                         autoComplete="off"
                       />
                     </label>
-                    {formError ? (
-                      <p className="text-xs text-danger-text">{t(formError)}</p>
-                    ) : null}
+                    {formError ? <p className="text-xs text-danger-text">{t(formError)}</p> : null}
                     <div className="flex items-center gap-2">
                       <Button type="submit" disabled={busy}>
                         {busy ? t('stepup.submit.busy') : t('stepup.submit')}

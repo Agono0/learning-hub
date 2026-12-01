@@ -29,7 +29,10 @@ export default function MarketplacePage() {
     const url = next ? `/marketplace?id=${encodeURIComponent(next)}` : '/marketplace'
     window.history.pushState(null, '', url)
     setId(next)
-    if (!next) requestAnimationFrame(() => window.scrollTo({ top: Number(sessionStorage.getItem('lh.market.scroll') ?? 0) }))
+    if (!next)
+      requestAnimationFrame(() =>
+        window.scrollTo({ top: Number(sessionStorage.getItem('lh.market.scroll') ?? 0) }),
+      )
     else {
       sessionStorage.setItem('lh.market.scroll', String(window.scrollY))
       window.scrollTo({ top: 0 })
@@ -43,10 +46,16 @@ export default function MarketplacePage() {
         title={t('marketplace.title')}
         subtitle={t('marketplace.subtitle')}
         actions={
-          <Link href="/design"><Button variant="secondary">{t('marketplace.openEditor')}</Button></Link>
+          <Link href="/design">
+            <Button variant="secondary">{t('marketplace.openEditor')}</Button>
+          </Link>
         }
       />
-      {id ? <MarketplaceDetail id={id} t={t} onBack={() => open(null)} /> : <MarketplaceBrowse t={t} onOpen={open} />}
+      {id ? (
+        <MarketplaceDetail id={id} t={t} onBack={() => open(null)} />
+      ) : (
+        <MarketplaceBrowse t={t} onOpen={open} />
+      )}
     </div>
   )
 }
