@@ -130,3 +130,15 @@ export function passageLabelKeys(): string[] {
     ...(['empty', 'cross-block', 'too-long', 'no-note'] as const).map(passageRefusalKey),
   ]
 }
+
+/**
+ * The inverse of `passageWikiForm`: `[[Title#^block|text]]` back to a passage. The title is the
+ * note's current title, so the note id is supplied by the caller who resolved it.
+ */
+export function parsePassageWiki(form: string, noteId: string): Passage | null {
+  const match = /^\[\[[^\]|]*#\^([^\]|]+)(?:\|([\s\S]*))?\]\]$/.exec(form.trim())
+  if (!match || !noteId) return null
+  const blockId = match[1]!.trim()
+  if (!blockId) return null
+  return { noteId, blockId, start: 0, end: 0, text: (match[2] ?? '').trim() }
+}
