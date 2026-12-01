@@ -383,6 +383,7 @@
     "api/pages/[id]/access-requests",
     "api/pages/[id]/access-requests/[requestId]/decide",
     "api/pages/[id]/anchors",
+    "api/pages/[id]/preview",
     "api/pages/[id]/apply-template",
     "api/pages/[id]/archive",
     "api/pages/[id]/audit",
