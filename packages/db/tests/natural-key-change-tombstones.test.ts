@@ -20,6 +20,7 @@ import { createNote, updateNote } from '../src/repos/notes'
 import { createRoutine, updateRoutine } from '../src/repos/focus-extras'
 import { createCanvas, updateCanvas } from '../src/repos/canvas'
 import { createSource, updateSource } from '../src/repos/reading'
+import { createIfThenPlan, updateIfThenPlan } from '../src/repos/goals'
 import { computeRecordNaturalKey } from '../src/sync'
 
 function freshDb(): LearningHubDB {
@@ -94,6 +95,15 @@ const EDITABLE_KEY_TABLES: {
       const row = createSource({ title: 'Original source', content: 'Body' }, { db })
       const oldKey = storedKey(db, 'sources', row.id)
       updateSource(row.id, { title: 'Renamed source' }, { db })
+      return { oldKey }
+    },
+  },
+  {
+    table: 'ifthen_plans',
+    edit: (db) => {
+      const row = createIfThenPlan({ condition: 'When tired', action: 'Walk' } as never, { db })
+      const oldKey = storedKey(db, 'ifthen_plans', row.id)
+      updateIfThenPlan(row.id, { condition: 'When rested' }, { db })
       return { oldKey }
     },
   },
