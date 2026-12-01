@@ -125,6 +125,8 @@ export const SKIP_TABLES = new Set([
   'workspace_blocks',
   // Page history (bundle 6a): per device, like the page bodies it snapshots.
   'page_snapshots',
+  // Template apply trace (lane A3, migration 285): one row per page, per device.
+  'page_template_applications',
   'history_restores',
   'history_purges',
   // Template version history (lane A3, migration 283): composite key, per device like the bodies.
@@ -154,6 +156,24 @@ export const SKIP_TABLES = new Set([
   'vault_shred_log',
   // Voice tutor practice sessions (migration 333): per device, like the other single-device study records.
   'tutor_practice_sessions',
+  // Platform intake (migrations 409, 410): what this device set aside and its half-done imports. Never merged in.
+  'platform_intake_log',
+  'import_manifests',
+  // Link analytics lane (migrations 289, 290): both describe the page projection, which is not synced.
+  'mention_ignores',
+  'link_stats_cache',
+  // Page presence (migration 391): who is on a page right now. Short lived, meaningless on another device.
+  'presence_sessions',
+  // Collab op log (migration 392): ops travel through the collab transport; a snapshot merge would duplicate them.
+  'collab_ops',
+  // Pairs and discovery (migrations 219, 421, 422) and publish-to-web (427): a trust decision, an
+  // opaque key_ref, a nearby sighting or a public-page token belongs to THIS device. Never in a bundle.
+  'trusted_peers',
+  'discovered_peers',
+  'peer_identity',
+  'published_pages',
+  'published_page_tokens',
+  'page_reports',
   'focus_bridge',
   // Device-local key pair: never merged in from another device's snapshot.
   'online_identity',
