@@ -29,7 +29,7 @@ A conflict is shown once and then forgotten. Nothing records that it happened, w
   - [ ] A record is written in the same transaction as the content.
 - **Test plan:** unit tests per resolution path; a test that no body text appears in the record; a transaction test.
 - **Sources:** none external.
-- **Baseline:** [ ] Conflicts are surfaced in the UI and leave no stored record.
+- **Baseline:** [~] The store exists and nothing uses it. `sync_merge_conflicts` is defined in `packages/db/src/schema.ts` and created by `packages/db/src/migrations/083-sync-merge-conflicts.ts`, with columns for the report, table, winner, the conflicting columns and both timestamps. No code writes or reads it: the only references are the schema, that migration and the migrations index. So conflicts are still surfaced in the UI and leave no stored record in practice, and the table is the place to start.
 - **Arabic and RTL:** No direction-specific behavior; field names are internal keys and are not shown.
 
 ### HIS-261 The learner's conflict list
