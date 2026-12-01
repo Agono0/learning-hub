@@ -21,7 +21,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Budget met on core tasks.
 - **Test plan:** Manual count.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the budget is now owned by `packages/core/src/cognitive/budget.ts` (verified by running, 5 cases in `packages/core/tests/budget.test.ts`): `STEP_BUDGETS` holds the proposed budget per core task (capture in 2, file in 3), `budgetFor` separates a task with no budget from a budget of zero, `checkSteps` measures a task and reports how many steps over it is, `stepRegressions` flags the tasks that gained a step between two measurements, and `BUDGET_EXCEPTIONS` lists the tasks allowed to exceed theirs with the reason beside each. Still open: nothing measures real screens, so no build has been checked against the table yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-002 Consistent placement
