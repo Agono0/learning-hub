@@ -144,6 +144,52 @@ describe('inertBackground', () => {
     expect(state(all)).toBe('content:live outer-dialog:live inner-dialog:live parent:live header:live')
   })
 
+  // React can detach a node between the open and the close: a conditional branch unmounts, a list
+  // re-orders, a portal host moves. The record is keyed by the element itself, not by its position,
+  // so the restore still clears the flag on a node that has been taken out and put back. A node that
+  // kept `inert` while detached would come back as a stuck piece of the page.
+  it('clears a sibling that was detached while the overlay was open', () => {
+    const dialog = node('dialog')
+    const aside = node('aside')
+    const section = parent(dialog, aside)
+    const body = node('body')
+    section.parentElement = body
+    body.children.push(section)
+
+    const restore = inertBackground(dialog, body)
+    expect(aside.hasAttribute('inert')).toBe(true)
+
+    section.children = section.children.filter((c) => c !== aside)
+    aside.parentElement = null
+    restore()
+
+    expect(aside.hasAttribute('inert')).toBe(false)
+    // The element is still the same object, so putting it back shows a live node rather than a stuck one.
+    section.children.push(aside)
+    aside.parentElement = section
+    expect(aside.hasAttribute('inert')).toBe(false)
+  })
+
+  it('keeps a detached sibling inert until the last overlay holding it restores', () => {
+    const content = node('content')
+    const outerDialog = node('outer-dialog')
+    const innerDialog = node('inner-dialog')
+    const section = parent(content, outerDialog, innerDialog)
+    const body = node('body')
+    section.parentElement = body
+    body.children.push(section)
+
+    const restoreOuter = inertBackground(outerDialog, body)
+    const restoreInner = inertBackground(innerDialog, body)
+    section.children = section.children.filter((c) => c !== content)
+    content.parentElement = null
+
+    restoreOuter()
+    expect(content.hasAttribute('inert')).toBe(true)
+    restoreInner()
+    expect(content.hasAttribute('inert')).toBe(false)
+  })
+
   // A restore can run twice (StrictMode, a keyed remount, a cleanup that runs again). The second
   // call must not decrement another open overlay's hold on the same element.
   it('does not release a second time when its restore is called twice', () => {
