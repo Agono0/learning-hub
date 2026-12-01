@@ -137,6 +137,7 @@
     "api/curriculum/assignments",
     "api/curriculum/completion-audits",
     "api/curriculum/course-lifecycle",
+    "api/curriculum/learner-record",
     "api/curriculum/courses",
     "api/curriculum/courses/[id]",
     "api/curriculum/courses/[id]/certificate",

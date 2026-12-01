@@ -159,6 +159,7 @@ import { designMarketplaceMigration } from './205-design-marketplace'
 import { pageDesignerLayoutMigration } from './207-page-designer-layout'
 import { courseAnnouncementsMigration } from './211-course-announcements'
 import { completionAuditsMigration } from './212-completion-audits'
+import { learnerRecordNoticesMigration } from './213-learner-record-notices'
 import { syncStatusMigration } from './217-sync-status'
 import { deletionLogMigration } from './218-deletion-log'
 import { automationRuleTemplateMigration } from './223-automation-rule-template'
@@ -189,6 +190,7 @@ import { notificationSnoozesMigration } from './079-notification-snoozes'
 import { journalReflectionsMigration } from './259-journal-reflections'
 import { journalAiConsentMigration } from './260-journal-ai-consent'
 import { quoteSourceRotationMigration } from './261-quote-source-rotation'
+import { analogyApprenticeshipProgressMigration } from './265-analogy-apprenticeship-progress'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -357,6 +359,7 @@ export const MIGRATIONS: readonly Migration[] = [
   pageDesignerLayoutMigration,
   courseAnnouncementsMigration,
   completionAuditsMigration,
+  learnerRecordNoticesMigration,
   syncStatusMigration,
   deletionLogMigration,
   trustedPeersMigration,
@@ -368,6 +371,7 @@ export const MIGRATIONS: readonly Migration[] = [
   journalReflectionsMigration,
   journalAiConsentMigration,
   quoteSourceRotationMigration,
+  analogyApprenticeshipProgressMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

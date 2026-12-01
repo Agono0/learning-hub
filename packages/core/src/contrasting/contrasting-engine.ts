@@ -181,17 +181,21 @@ export function evaluateContrastingAttempt(
   const strengths: string[] = []
   const vulnerabilities: string[] = []
 
+  // A dimension named twice is one discrimination, not two: de-duplicate the
+  // selection before any score counts it (RSN-151).
+  const selectedDimensionIds = [...new Set(submission.selectedDimensionIds)]
+
   // 1. Feature Discrimination Rigor Score (FDRS)
   const deepDimensions = caseSet.dimensions.filter((d) => d.isDeepDimension)
   const distractorDimensions = caseSet.dimensions.filter((d) => !d.isDeepDimension)
 
-  const identifiedDeepDimensions = submission.selectedDimensionIds.filter((id) =>
+  const identifiedDeepDimensions = selectedDimensionIds.filter((id) =>
     deepDimensions.some((d) => d.id === id),
   )
   const missedDeepDimensions = deepDimensions
-    .filter((d) => !submission.selectedDimensionIds.includes(d.id))
+    .filter((d) => !selectedDimensionIds.includes(d.id))
     .map((d) => d.name)
-  const superficialDistractorsChosen = submission.selectedDimensionIds
+  const superficialDistractorsChosen = selectedDimensionIds
     .filter((id) => distractorDimensions.some((d) => d.id === id))
     .map((id) => caseSet.dimensions.find((d) => d.id === id)?.name ?? id)
 
