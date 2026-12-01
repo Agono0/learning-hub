@@ -151,6 +151,7 @@
     "api/curriculum/completion-audits",
     "api/curriculum/course-lifecycle",
     "api/curriculum/learner-export",
+    "api/curriculum/exam-attempts",
     "api/curriculum/learner-record",
     "api/curriculum/courses",
     "api/curriculum/courses/[id]",
