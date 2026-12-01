@@ -102,6 +102,12 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'Assessment in progress: nothing moves while the timer runs.',
   },
+  'invite.accept': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The invite state card lands once and settles; the single primary action is the focus.',
+    reduced: 'fade',
+  },
   'story.hero': {
     archetype: 'scrub-story',
     purpose: 'explain hierarchy',
