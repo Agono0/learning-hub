@@ -253,9 +253,9 @@ export const MIGRATIONS: readonly Migration[] = [
   examDatesMigration,
   academicCalendarsMigration,
   pageDesignerLayoutMigration,
-  savedSearchesMigration,
   automationRuleTemplateMigration,
   automationRunKindMigration,
+  savedSearchesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
