@@ -35,6 +35,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { HoverLiftSection } from './widgets'
 import type { WidgetProps } from './widgets'
 import { countLabel, forecastBars, heatTintPercent, heatmapIsEmpty } from './momentum-model'
+import { useDashCopy } from '@/lib/dashboard-copy'
 
 /** One row of the analytics heatmap/forecast series (`{ date, count }`). */
 interface AnalyticsPoint {
@@ -117,6 +118,11 @@ function ForecastBar({
  * miniature scale.
  */
 export function AnalyticsGlimpseWidget(_props: WidgetProps) {
+  const { c } = useDashCopy()
+  const reviews = (n: number) =>
+    c('dash.glimpse.reviewCount', countLabel(n, 'review', 'reviews'), { count: n })
+  const cardsDue = (n: number) =>
+    c('dash.loop.cardsDue', countLabel(n, 'card due', 'cards due'), { count: n })
   const { data, isLoading, isError, error } = useQuery<AnalyticsGlimpseResponse>({
     queryKey: ['analytics', 'glimpse'],
     queryFn: () =>
@@ -133,10 +139,10 @@ export function AnalyticsGlimpseWidget(_props: WidgetProps) {
     <HoverLiftSection className="panel h-full">
       <SectionHeader
         icon={Activity}
-        title="Momentum"
+        title={c('dash.widget.analytics-glimpse', 'Momentum')}
         action={
           <Link href="/analytics" className="text-xs text-ac-text hover:underline">
-            analytics →
+            {c('dash.timeline.analytics', 'analytics →')}
           </Link>
         }
       />
@@ -148,8 +154,10 @@ export function AnalyticsGlimpseWidget(_props: WidgetProps) {
         </div>
       ) : isError ? (
         <Callout tone="danger">
-          Couldn&apos;t load your momentum data —{' '}
-          {error instanceof Error ? error.message : 'try again'}
+          {c('dash.glimpse.error', "Couldn't load your momentum data — {reason}", {
+            reason:
+              error instanceof Error ? error.message : c('dash.common.tryAgainLower', 'try again'),
+          })}
         </Callout>
       ) : (
         <>
@@ -167,8 +175,8 @@ export function AnalyticsGlimpseWidget(_props: WidgetProps) {
                       inline span would ignore h-5/w-5). */}
                   <span
                     role="img"
-                    aria-label={`${h.date}: ${countLabel(h.count, 'review', 'reviews')}`}
-                    title={`${h.date}: ${countLabel(h.count, 'review', 'reviews')}`}
+                    aria-label={`${h.date}: ${reviews(h.count)}`}
+                    title={`${h.date}: ${reviews(h.count)}`}
                     className="block h-5 w-5 rounded-[3px]"
                     style={{
                       backgroundColor: `color-mix(in oklab, var(--ac-strong) ${heatTintPercent(h.count, heatMax)}%, transparent)`,
@@ -176,7 +184,11 @@ export function AnalyticsGlimpseWidget(_props: WidgetProps) {
                   />
                 </StaggerItem>
               ))}
-              {heatmapIsEmpty(heatmap) && <p className="text-sm text-tertiary">No reviews yet.</p>}
+              {heatmapIsEmpty(heatmap) && (
+                <p className="text-sm text-tertiary">
+                  {c('dash.glimpse.empty', 'No reviews yet.')}
+                </p>
+              )}
             </Stagger>
           </div>
 
@@ -187,9 +199,13 @@ export function AnalyticsGlimpseWidget(_props: WidgetProps) {
               two axis labels reads like a broken chart; only the honest
               empty-state copy remains. */}
           <div className="mt-4">
-            <p className="text-xs text-tertiary">Cards due — next 7 days</p>
+            <p className="text-xs text-tertiary">
+              {c('dash.glimpse.next7', 'Cards due — next 7 days')}
+            </p>
             {forecast.length === 0 ? (
-              <p className="mt-1 text-sm text-tertiary">Nothing scheduled yet.</p>
+              <p className="mt-1 text-sm text-tertiary">
+                {c('dash.glimpse.nothing', 'Nothing scheduled yet.')}
+              </p>
             ) : (
               <>
                 <div className="mt-1 flex h-16 items-end gap-px">
@@ -197,7 +213,7 @@ export function AnalyticsGlimpseWidget(_props: WidgetProps) {
                     <div
                       key={f.date}
                       role="img"
-                      aria-label={`${f.date === 'overdue' ? 'Overdue' : f.date}: ${countLabel(f.count, 'card due', 'cards due')}`}
+                      aria-label={`${f.date === 'overdue' ? c('dash.glimpse.overdue', 'Overdue') : f.date}: ${cardsDue(f.count)}`}
                       title={`${f.date}: ${f.count}`}
                       className="group relative flex-1"
                     >
@@ -210,8 +226,14 @@ export function AnalyticsGlimpseWidget(_props: WidgetProps) {
                   ))}
                 </div>
                 <div className="mt-1 flex justify-between text-xs text-neutral-600 dark:text-faint">
-                  <span>{forecast[0]?.date === 'overdue' ? 'overdue' : 'today'}</span>
-                  <span>+{FORECAST_DAYS}d</span>
+                  <span>
+                    {forecast[0]?.date === 'overdue'
+                      ? c('dash.glimpse.overdueLower', 'overdue')
+                      : c('dash.glimpse.today', 'today')}
+                  </span>
+                  <span>
+                    {c('dash.glimpse.plus7', `+${FORECAST_DAYS}d`, { days: FORECAST_DAYS })}
+                  </span>
                 </div>
               </>
             )}

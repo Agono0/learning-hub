@@ -25,6 +25,7 @@ import { motionOK, Stagger, StaggerItem } from '@/lib/motion'
 import { useGlobalTimer } from '@/lib/use-global-timer'
 import { progress01 } from '@learning-hub/core/focus-timer'
 import type { WidgetDef } from './widgets'
+import { useDashCopy } from '@/lib/dashboard-copy'
 
 const QUICK_MINUTES = [15, 25, 45, 60]
 
@@ -85,8 +86,17 @@ function SpringRing({ value, size, label }: SpringRingProps): ReactElement {
 }
 
 export function TimerWidget() {
+  const { c, bidi, locale } = useDashCopy()
   const timer = useGlobalTimer()
   const { state } = timer
+  const phaseLabel =
+    state.phase === 'focusing'
+      ? c('dash.timer.phase.focusing', timer.phaseLabel)
+      : state.phase === 'breaking'
+        ? c('dash.timer.phase.breaking', timer.phaseLabel)
+        : state.phase === 'paused'
+          ? c('dash.timer.phase.paused', timer.phaseLabel)
+          : timer.phaseLabel
   const running =
     state.phase === 'focusing' || state.phase === 'breaking' || state.phase === 'paused'
   // The engine's own fraction: a break's ring is measured against the break, not the focus length.
@@ -94,13 +104,16 @@ export function TimerWidget() {
   const awaitingBreak = state.phase === 'awaiting_break'
 
   return (
-    <section className="panel space-y-3" aria-label="Focus timer">
+    <section className="panel space-y-3" aria-label={c('dash.widget.timer', 'Focus timer')}>
       {running ? (
         <div className="flex flex-wrap items-center gap-4">
           <SpringRing
             value={Math.max(0, Math.min(1, progress))}
             size={84}
-            label={`${timer.phaseLabel}, ${timer.clock} remaining`}
+            label={c('dash.timer.ring', `${timer.phaseLabel}, ${timer.clock} remaining`, {
+              phase: phaseLabel,
+              clock: timer.clock,
+            })}
           />
           <div className="min-w-0 flex-1 space-y-1">
             <p className="text-3xl font-semibold tabular-nums" aria-hidden>
@@ -112,14 +125,33 @@ export function TimerWidget() {
                 dot
                 pulse={state.phase !== 'paused'}
               >
-                {timer.phaseLabel}
+                {phaseLabel}
               </Badge>
-              {state.task && <span className="truncate text-sm text-secondary">{state.task}</span>}
+              {state.task && (
+                <span className="truncate text-sm text-secondary">
+                  <bdi>{state.task}</bdi>
+                </span>
+              )}
             </div>
             <p className="text-xs text-tertiary">
               {state.phase === 'breaking'
-                ? `Ends at ${new Date(state.endsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-                : `Cycle ${state.cycle + 1} · auto-break ${state.autoBreak ? 'on' : 'off'}`}
+                ? c(
+                    'dash.timer.endsAt',
+                    `Ends at ${new Date(state.endsAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}`,
+                    {
+                      time: new Date(state.endsAt).toLocaleTimeString(locale, {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      }),
+                    },
+                  )
+                : state.autoBreak
+                  ? c('dash.timer.cycleOn', `Cycle ${state.cycle + 1} · auto-break on`, {
+                      cycle: state.cycle + 1,
+                    })
+                  : c('dash.timer.cycleOff', `Cycle ${state.cycle + 1} · auto-break off`, {
+                      cycle: state.cycle + 1,
+                    })}
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-1">
               {state.phase === 'paused' ? (
@@ -128,7 +160,7 @@ export function TimerWidget() {
                   icon={<Play className="h-3.5 w-3.5" aria-hidden />}
                   onClick={timer.resume}
                 >
-                  Resume
+                  {c('dash.timer.resume', 'Resume')}
                 </Button>
               ) : (
                 <Button
@@ -136,7 +168,7 @@ export function TimerWidget() {
                   icon={<Pause className="h-3.5 w-3.5" aria-hidden />}
                   onClick={timer.pause}
                 >
-                  Pause
+                  {c('dash.timer.pause', 'Pause')}
                 </Button>
               )}
               <Button
@@ -144,10 +176,10 @@ export function TimerWidget() {
                 icon={<Square className="h-3.5 w-3.5" aria-hidden />}
                 onClick={timer.cancel}
               >
-                End
+                {c('dash.timer.end', 'End')}
               </Button>
               <Link href="/focus" className="text-xs underline underline-offset-2 text-secondary">
-                Open Focus
+                {c('dash.timer.openFocus', 'Open Focus')}
               </Link>
             </div>
           </div>
@@ -155,14 +187,18 @@ export function TimerWidget() {
       ) : awaitingBreak ? (
         <div className="space-y-3">
           <p className="text-sm font-medium">
-            Focus block done{state.task ? `: ${state.task}` : ''}. Take a break?
+            {state.task
+              ? c('dash.timer.doneTask', `Focus block done: ${state.task}. Take a break?`, {
+                  task: bidi(state.task),
+                })
+              : c('dash.timer.done', 'Focus block done. Take a break?')}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="primary" onClick={timer.continueToBreak}>
-              Start break
+              {c('dash.timer.startBreak', 'Start break')}
             </Button>
             <Button variant="ghost" onClick={timer.cancel}>
-              Skip break
+              {c('dash.timer.skipBreak', 'Skip break')}
             </Button>
           </div>
         </div>
@@ -170,7 +206,9 @@ export function TimerWidget() {
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <Timer className="h-4 w-4 text-indigo-400" aria-hidden />
-            <p className="text-sm font-medium">Start a focus block</p>
+            <p className="text-sm font-medium">
+              {c('dash.stat.startFocus', 'Start a focus block')}
+            </p>
           </div>
           <Stagger className="flex flex-wrap gap-2">
             {QUICK_MINUTES.map((m, i) => (
@@ -180,15 +218,18 @@ export function TimerWidget() {
                   onClick={() => void timer.start({ plannedMinutes: m })}
                   loading={false}
                 >
-                  {m} min
+                  {m} {c('dash.stat.min', 'min')}
                 </Button>
               </StaggerItem>
             ))}
           </Stagger>
           <p className="text-xs text-tertiary">
-            The timer keeps running and notifies you — even if you leave this page.{' '}
+            {c(
+              'dash.timer.keepsRunning',
+              'The timer keeps running and notifies you — even if you leave this page.',
+            )}{' '}
             <Link href="/focus" className="underline underline-offset-2">
-              Full focus tools
+              {c('dash.timer.fullTools', 'Full focus tools')}
             </Link>
           </p>
         </div>

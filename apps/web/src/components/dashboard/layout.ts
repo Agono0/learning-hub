@@ -68,13 +68,19 @@ export function dashboardView(state: { hasData: boolean; isError: boolean }): Da
 }
 
 /** "just now", "3 minutes ago", "2 hours ago": age of the data on screen. */
-export function dataAgeLabel(updatedAt: number, now: number): string {
+export function dataAgeLabel(
+  updatedAt: number,
+  now: number,
+  c: (key: string, fallback: string, params?: Record<string, number>) => string = (_k, f) => f,
+): string {
   const sec = Math.max(0, Math.round((now - updatedAt) / 1000))
-  if (sec < 45) return 'just now'
+  if (sec < 45) return c('dash.time.justNow', 'just now')
   const min = Math.round(sec / 60)
-  if (min < 60) return `${min} minute${min === 1 ? '' : 's'} ago`
+  if (min < 60) {
+    return c('dash.time.minutesAgo', `${min} minute${min === 1 ? '' : 's'} ago`, { count: min })
+  }
   const hr = Math.round(min / 60)
-  if (hr < 48) return `${hr} hour${hr === 1 ? '' : 's'} ago`
+  if (hr < 48) return c('dash.time.hoursAgo', `${hr} hour${hr === 1 ? '' : 's'} ago`, { count: hr })
   const day = Math.round(hr / 24)
-  return `${day} days ago`
+  return c('dash.time.daysAgo', `${day} days ago`, { count: day })
 }

@@ -33,6 +33,8 @@ import { ProfileTunedBanner } from '@/components/dashboard/ProfileTunedBanner'
 import { NextUpCard } from '@/components/dashboard/NextUpCard'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'
+import { useDashCopy } from '@/lib/dashboard-copy'
+import { formatDate } from '@learning-hub/core/i18n/index'
 import { ClayIn, staggerDelay } from '@/lib/motion'
 import {
   dashboardView,
@@ -89,6 +91,13 @@ function Entrance({ step, children, className, as = 'div' }: EntranceProps) {
   )
 }
 
+/** Which landmark a fresh-start label names (the core labels are English prose). */
+function freshReason(label: string): 'new-year' | 'new-month' | 'new-week' {
+  if (label.startsWith('January')) return 'new-year'
+  if (label.startsWith('the 1st')) return 'new-month'
+  return 'new-week'
+}
+
 export default function DashboardPage() {
   const {
     data: d,
@@ -110,6 +119,8 @@ export default function DashboardPage() {
   const { widgets, order, setOrder } = useDashboardWidgets()
   const locale = useStoredSetting<string>('language.locale')
   const { t: tr, dir: textDir } = createTranslator(locale)
+  const cp = useDashCopy()
+  const { c } = cp
   const bp = useBreakpoint()
   const layout = useDashboardLayout(widgets, order)
   const [customizing, setCustomizing] = React.useState(false)
@@ -130,14 +141,14 @@ export default function DashboardPage() {
     // whether "Try again" can plausibly work.
     const err = classifyRequestError(queryError)
     return (
-      <Callout tone="danger" title="Couldn't load today's dashboard">
+      <Callout tone="danger" title={c('dash.page.loadError', "Couldn't load today's dashboard")}>
         <div className="mt-1 space-y-2">
           <p>
             <span className="font-medium">{err.title}.</span> {err.recovery}
           </p>
           {err.canRetry && (
             <Button variant="secondary" onClick={() => void refetch()}>
-              Try again
+              {c('dash.page.tryAgain', 'Try again')}
             </Button>
           )}
         </div>
@@ -147,7 +158,11 @@ export default function DashboardPage() {
 
   if (!d) {
     return (
-      <div className="space-y-5" aria-busy="true" aria-label="Loading dashboard">
+      <div
+        className="space-y-5"
+        aria-busy="true"
+        aria-label={c('dash.page.loading', 'Loading dashboard')}
+      >
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2">
             <Skeleton className="h-9 w-36" />
@@ -175,6 +190,8 @@ export default function DashboardPage() {
   }
 
   const level = levelFromXp(d.xpTotal)
+  const freshDate = (loc: string) =>
+    formatDate(new Date(), loc, { weekday: 'long', month: 'long', day: 'numeric', year: undefined })
 
   // Fresh-start nudge (Dai, Milkman & Riis 2014): after a streak breaks, the
   // next temporal landmark is a good reset day — but only while the break is
@@ -189,16 +206,17 @@ export default function DashboardPage() {
   const rows = groupWidgetRows(widgets).map((row) =>
     row.map((w) => {
       const Widget = w.component
+      const title = c(`dash.widget.${w.id}`, w.title)
       return {
         id: w.id,
         span: w.span,
         node: (
-          <ErrorBoundary key={w.id} label={w.title} resetKey={dataUpdatedAt}>
+          <ErrorBoundary key={w.id} label={title} resetKey={dataUpdatedAt}>
             <Widget data={d} />
           </ErrorBoundary>
         ),
         chrome: Boolean(w.chrome),
-        title: w.title,
+        title,
       }
     }),
   )
@@ -250,10 +268,14 @@ export default function DashboardPage() {
       {view === 'ready-stale' && (
         <div role="status" className="flex flex-wrap items-center gap-2 text-xs text-tertiary">
           <span>
-            Could not refresh, showing data from {dataAgeLabel(dataUpdatedAt, Date.now())}.
+            {c(
+              'dash.page.stale',
+              `Could not refresh, showing data from ${dataAgeLabel(dataUpdatedAt, Date.now())}.`,
+              { age: dataAgeLabel(dataUpdatedAt, Date.now(), c) },
+            )}
           </span>
           <button type="button" className="btn-ghost text-xs" onClick={() => void refetch()}>
-            Try again
+            {c('dash.page.tryAgain', 'Try again')}
           </button>
         </div>
       )}
@@ -273,13 +295,11 @@ export default function DashboardPage() {
         >
           <div className="flex items-center gap-2 text-sm font-medium text-indigo-300">
             <Sparkles className="h-4 w-4" />
-            Fresh start —{' '}
-            {new Date().toLocaleDateString('en-US', {
-              weekday: 'long',
-              month: 'long',
-              day: 'numeric',
-            })}
-            . Today is a perfect day to begin again.
+            {c(
+              'dash.page.freshStart',
+              `Fresh start — ${freshDate('en-US')}. Today is a perfect day to begin again.`,
+              { date: freshDate(cp.locale) },
+            )}
           </div>
         </Entrance>
       )}
@@ -288,7 +308,11 @@ export default function DashboardPage() {
         <Entrance step={ENTRANCE_SLOT.nudge} className="panel">
           <div className="flex items-center gap-2 text-sm text-neutral-600 dark:text-secondary">
             <Sprout className="h-4 w-4 shrink-0 text-status-success-text" />
-            <span>Fresh start: {nudge.label}</span>
+            <span>
+              {c('dash.page.nudge', `Fresh start: ${nudge.label}`, {
+                label: c(`dash.fresh.${freshReason(nudge.label)}`, nudge.label),
+              })}
+            </span>
           </div>
         </Entrance>
       )}
@@ -306,7 +330,11 @@ export default function DashboardPage() {
       {customizing && layout.doc ? (
         <DashboardCustomizer
           initial={layout.doc}
-          widgets={widgets.map((w) => ({ id: w.id, title: w.title, span: w.span }))}
+          widgets={widgets.map((w) => ({
+            id: w.id,
+            title: c(`dash.widget.${w.id}`, w.title),
+            span: w.span,
+          }))}
           bp={bp}
           rtl={textDir === 'rtl'}
           t={tr}
@@ -325,7 +353,11 @@ export default function DashboardPage() {
             if (!w) return null
             const Widget = w.component
             return (
-              <ErrorBoundary key={w.id} label={w.title} resetKey={dataUpdatedAt}>
+              <ErrorBoundary
+                key={w.id}
+                label={c(`dash.widget.${w.id}`, w.title)}
+                resetKey={dataUpdatedAt}
+              >
                 <Widget data={d} />
               </ErrorBoundary>
             )
@@ -345,7 +377,9 @@ export default function DashboardPage() {
                   {cell.chrome && (
                     <div className="absolute -top-2 right-2 z-10 hidden gap-1 group-hover/widget:flex [@media(pointer:coarse)]:flex">
                       <IconButton
-                        label={`Move ${cell.title} earlier`}
+                        label={c('dash.page.moveEarlier', `Move ${cell.title} earlier`, {
+                          title: cell.title,
+                        })}
                         disabled={rowIdx === 0 && cell.id === order[0]}
                         onClick={() => move(cell.id, -1)}
                         className="rounded-md border border-neutral-200 bg-white p-1.5 text-faint shadow-xs hover:text-neutral-700 dark:border-(--hub-border) dark:bg-(--hub-panel) dark:hover:text-neutral-200"
@@ -353,7 +387,9 @@ export default function DashboardPage() {
                         <ArrowUp className="h-3 w-3" />
                       </IconButton>
                       <IconButton
-                        label={`Move ${cell.title} later`}
+                        label={c('dash.page.moveLater', `Move ${cell.title} later`, {
+                          title: cell.title,
+                        })}
                         disabled={cell.id === order[order.length - 1]}
                         onClick={() => move(cell.id, 1)}
                         className="rounded-md border border-neutral-200 bg-white p-1.5 text-faint shadow-xs hover:text-neutral-700 dark:border-(--hub-border) dark:bg-(--hub-panel) dark:hover:text-neutral-200"

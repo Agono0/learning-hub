@@ -27,6 +27,7 @@ import {
 import { apiSend } from '@/lib/transport'
 import { Button, Callout, IconButton, useToast } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
+import { useDashCopy } from '@/lib/dashboard-copy'
 
 /** Parse + validate the stored record; anything malformed counts as absent. */
 function readAppliedRecord(): ProfileAppliedRecord | null {
@@ -40,6 +41,7 @@ function readAppliedRecord(): ProfileAppliedRecord | null {
 export function ProfileTunedBanner() {
   const qc = useQueryClient()
   const { toast } = useToast()
+  const { c, bidi } = useDashCopy()
   const [record, setRecord] = useState<ProfileAppliedRecord | null>(null)
 
   useEffect(() => {
@@ -62,7 +64,11 @@ export function ProfileTunedBanner() {
       void qc.invalidateQueries({ queryKey: queryKeys.settings })
     },
     onError: (e: Error) => {
-      toast({ title: 'Undo failed', description: e.message, tone: 'danger' })
+      toast({
+        title: c('dash.tuned.undoFailed', 'Undo failed'),
+        description: e.message,
+        tone: 'danger',
+      })
     },
   })
 
@@ -71,16 +77,26 @@ export function ProfileTunedBanner() {
 
   return (
     <div className="relative">
-      <Callout tone="accent" title={`Tuned for ${record.archetypeLabel}`}>
+      <Callout
+        tone="accent"
+        title={c('dash.tuned.title', `Tuned for ${record.archetypeLabel}`, {
+          name: bidi(record.archetypeLabel),
+        })}
+      >
         {lines.length > 0 ? (
           <ul className="mt-1 space-y-0.5 text-xs">
             {lines.map((line) => (
-              <li key={line}>{line}</li>
+              <li key={line}>
+                <bdi dir="ltr">{line}</bdi>
+              </li>
             ))}
           </ul>
         ) : (
           <p className="mt-0.5 text-xs">
-            Your settings already matched this profile — nothing was changed.
+            {c(
+              'dash.tuned.nochange',
+              'Your settings already matched this profile — nothing was changed.',
+            )}
           </p>
         )}
         <div className="mt-2">
@@ -89,12 +105,12 @@ export function ProfileTunedBanner() {
             loading={undoMutation.isPending}
             onClick={() => undoMutation.mutate(record)}
           >
-            Undo
+            {c('dash.tuned.undo', 'Undo')}
           </Button>
         </div>
       </Callout>
       <IconButton
-        label="Dismiss tuning summary"
+        label={c('dash.tuned.dismiss', 'Dismiss tuning summary')}
         size="sm"
         className="absolute end-1 top-1"
         onClick={clearRecord}
