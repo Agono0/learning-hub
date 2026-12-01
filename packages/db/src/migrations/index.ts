@@ -171,12 +171,14 @@ import { savedSearchesMigration } from './229-saved-searches'
 import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
 import { pageTemplateVersionsMigration } from './283-page-template-versions'
+import { navPinsMigration } from './284-nav-pins'
 import { pageTemplateApplicationsMigration } from './285-page-template-applications'
 import { historyRetentionMigration } from './307-history-retention'
 import { vaultKeyRecordsMigration } from './313-vault-key-records'
 import { vaultSecuritySettingsMigration } from './314-vault-security-settings'
 import { vaultShredLogMigration } from './315-vault-shred-log'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
+import { sceneSlotBoundariesMigration } from './330-scene-slot-boundaries'
 import { practiceStudioSessionsMigration } from './337-practice-studio-sessions'
 import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
 import { sitesMigration } from './397-sites'
@@ -237,6 +239,12 @@ import { examProfileVersionPassagesMigration } from './370-exam-profile-version-
 import { examBlueprintsMigration } from './371-exam-blueprints'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
+import { workspaceMemberActorMigration } from './431-workspace-member-actor'
+import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
+import { cardReplaceUndoMigration } from './450-card-replace-undo'
+import { deckDailyGoalMigration } from './451-deck-daily-goal'
+import { cardContentVersionsMigration } from './452-card-content-versions'
+import { savedSelectionsMigration } from './453-saved-selections'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -422,6 +430,7 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteSourceRotationMigration,
   analogyApprenticeshipProgressMigration,
   pageTemplateVersionsMigration,
+  navPinsMigration,
   pageTemplateApplicationsMigration,
   mentionIgnoresMigration,
   linkStatsCacheMigration,
@@ -440,6 +449,7 @@ export const MIGRATIONS: readonly Migration[] = [
   vaultSecuritySettingsMigration,
   vaultShredLogMigration,
   planChangeRequestsMigration,
+  sceneSlotBoundariesMigration,
   tutorPracticeSessionsMigration,
   practiceStudioSessionsMigration,
   practiceStudioAttemptsMigration,
@@ -463,8 +473,14 @@ export const MIGRATIONS: readonly Migration[] = [
   sitesMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
+  calendarFeedTokensMigration,
   deckPauseMigration,
   vacationMigration,
+  workspaceMemberActorMigration,
+  cardReplaceUndoMigration,
+  deckDailyGoalMigration,
+  cardContentVersionsMigration,
+  savedSelectionsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

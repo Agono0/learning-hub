@@ -18,12 +18,14 @@ import {
   purchaseMarketItem,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const purchaseSchema = z.object({
   itemId: z.string().min(1),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const catalog = getMarketCatalog()
   const balance = getCoinBalance('default')
   return Response.json({
@@ -34,6 +36,7 @@ export const GET = withRoute(async () => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, purchaseSchema)
   let result: ReturnType<typeof purchaseMarketItem>
   try {
