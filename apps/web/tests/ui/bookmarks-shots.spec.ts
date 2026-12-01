@@ -71,6 +71,7 @@ for (const size of SIZES)
       expect(moved.ok()).toBeTruthy()
 
       await page.setViewportSize({ width: size.width, height: size.height })
+      await page.addInitScript(() => localStorage.setItem('lh-onboarding-dismissed', '1'))
       await prepare(page, look)
       await page.addInitScript((id) => {
         window.localStorage.setItem('pages-active-workspace', id)
