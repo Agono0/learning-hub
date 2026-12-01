@@ -20,7 +20,7 @@
  * - seat-affecting actions (accept, revoke, domain join) go through the one
  *   seat counter in core (ENT-004 rule 1), never a local re-count.
  */
-import { and, desc, eq, gt, isNull } from 'drizzle-orm'
+import { and, desc, eq, gt, isNull, ne } from 'drizzle-orm'
 import {
   decideCustomRoleCreate,
   decideDomainJoin,
@@ -1260,6 +1260,8 @@ export function acceptInvite(
       .get()
     if (!invite) throw new ValidationError('this invite link is not valid')
     const ws = tx.select().from(workspaces).where(eq(workspaces.id, invite.workspaceId)).get()
+    // PRM-108 rule 6: a suspended principal is not "already a member under
+    // another address" for this invite; acceptance restores its own row.
     const already = tx
       .select({ id: workspaceMembers.id })
       .from(workspaceMembers)
@@ -1268,6 +1270,7 @@ export function acceptInvite(
           eq(workspaceMembers.workspaceId, invite.workspaceId),
           eq(workspaceMembers.email, invite.email),
           isNull(workspaceMembers.removedAt),
+          ne(workspaceMembers.state, 'suspended'),
         ),
       )
       .get()
@@ -1320,9 +1323,13 @@ export function acceptInvite(
         })
         .where(eq(workspaceMembers.id, memberId))
         .run()
-      // Rule 4: they come back with NO access. Any grant their old row still
-      // carried goes, so a re-invite is never a quiet restore.
-      tx.delete(pageShareGrants).where(eq(pageShareGrants.principalId, memberId)).run()
+      // PRM-104 rule 4: a removed principal comes back with NO access, so the
+      // grants its old row still carried go. PRM-108 rule 6 is the exception
+      // that must not be broken here: a SUSPENDED principal keeps its grants,
+      // so a re-invite restores the access it had.
+      if (previous.removedAt) {
+        tx.delete(pageShareGrants).where(eq(pageShareGrants.principalId, memberId)).run()
+      }
     } else {
       tx.insert(workspaceMembers)
         .values({

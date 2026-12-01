@@ -30,6 +30,10 @@ import {
   listWorkspaceAudit,
   memberLimitState,
   mergePrincipals,
+  pageWorkspaces,
+  getPageGrant,
+  setPageGrant,
+  workspacePages,
   removeMember,
   restorePrincipal,
   setMemberHandle,
@@ -371,5 +375,48 @@ describe('PRM-104 rule 4: a re-invite reuses the principal id', () => {
         .all()
         .filter((m) => m.email === 'back@studio.com'),
     ).toHaveLength(1)
+  })
+})
+
+describe('PRM-108 rule 6: a re-invite restores a suspended principal and keeps its grants', () => {
+  it('reactivates the suspended row on the same id with its page grant intact', () => {
+    const { workspaceId, admin, invite } = setup()
+    suspendPrincipal({ workspaceId, actorId: admin.id, memberId: admin.id }, { db, now: NOW })
+    db.insert(pageWorkspaces).values({ id: workspaceId, name: 'Studio', createdAt: 1 }).run()
+    db.insert(workspacePages)
+      .values({
+        id: `page-${Math.random().toString(36).slice(2, 8)}`,
+        workspaceId,
+        parentId: null,
+        kind: 'doc',
+        title: 'Handbook',
+        icon: null,
+        cover: null,
+        properties: {},
+        position: 'a',
+        locked: false,
+        createdAt: 1,
+        updatedAt: 1,
+        deletedAt: null,
+        deletedRootId: null,
+      })
+      .run()
+    const pageId = db.select().from(workspacePages).all().at(-1)!.id
+    setPageGrant({ pageId, principalId: admin.id, level: 'edit' }, { db, now: 2 })
+
+    const accepted = acceptInvite(
+      { token: invite.token, signedInEmail: 'ada@studio.com', acceptedBy: 'u-ada' },
+      { db, now: NOW },
+    )
+
+    expect(accepted.memberId).toBe(admin.id)
+    const row = db
+      .select()
+      .from(workspaceMembers)
+      .all()
+      .find((m) => m.id === admin.id)!
+    expect(row.state).toBe('active')
+    expect(row.deactivatedAt).toBeNull()
+    expect(getPageGrant({ pageId, principalId: admin.id }, { db })?.level).toBe('edit')
   })
 })
