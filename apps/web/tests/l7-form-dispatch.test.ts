@@ -3,11 +3,14 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'l7-dispatch-')), 'db.sqlite')
+// Automation routes need a verified principal (#439). Every request carries the owner session;
+// the public submit route ignores it, so the same helper serves the whole file.
 const url = (p: string) => `http://localhost${p}`
 const post = (body: unknown) => ({
   method: 'POST',
-  headers: { 'content-type': 'application/json' },
+  headers: { ...ownerHeaders(), 'content-type': 'application/json' },
   body: JSON.stringify(body),
 })
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
@@ -99,7 +102,10 @@ it('a recorded submission fires the form rule once; a duplicate fires nothing', 
   const runsOf = async () =>
     (
       (await (
-        await autoRuns.GET(new Request(url('/api/x?workspaceId=' + W)), ctx(ruleId))
+        await autoRuns.GET(
+          new Request(url('/api/x?workspaceId=' + W), { headers: ownerHeaders() }),
+          ctx(ruleId),
+        )
       ).json()) as { runs: { kind: string; status: string }[] }
     ).runs
   expect(await runsOf()).toHaveLength(1)
@@ -142,7 +148,10 @@ it('a rule for another form or workspace hears nothing', async () => {
   expect(res.status).toBe(201)
   const runs = (
     (await (
-      await autoRuns.GET(new Request(url('/api/x?workspaceId=' + W)), ctx(ruleOnB))
+      await autoRuns.GET(
+        new Request(url('/api/x?workspaceId=' + W), { headers: ownerHeaders() }),
+        ctx(ruleOnB),
+      )
     ).json()) as { runs: unknown[] }
   ).runs
   expect(runs).toHaveLength(0)
