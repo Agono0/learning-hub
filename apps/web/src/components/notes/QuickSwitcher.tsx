@@ -244,7 +244,7 @@ export function QuickSwitcher() {
                       </span>
                     )}
                   </span>
-                  <span className="ml-2 shrink-0 text-[10px] uppercase text-faint">
+                  <span className="ms-2 shrink-0 text-[10px] uppercase text-faint">
                     {t(`switcher.kind.${row.item.kind}`)}
                   </span>
                 </Command.Item>

@@ -159,3 +159,46 @@ describe('OnlineSocket give-up and retry (COL-1850, COL-1851)', () => {
     expect(FakeWS.instances.length).toBe(n)
   })
 })
+
+describe('OnlineSocket room frames', () => {
+  it('routes the welcome frame and keeps the socket open on a timer refusal', () => {
+    vi.stubGlobal('WebSocket', FakeWS)
+    const welcomes: unknown[] = []
+    const refusals: string[] = []
+    const refused: string[] = []
+    const statuses: string[] = []
+    const s = new OnlineSocket({
+      url: 'ws://test.invalid/x',
+      onState: () => {},
+      onStatusChange: (st) => statuses.push(st),
+      onWelcome: (w) => welcomes.push(w),
+      onTimerRefused: (code) => refusals.push(code),
+      onRefused: (code) => refused.push(code),
+    })
+    s.connect()
+    const ws = FakeWS.instances.at(-1)!
+    ws.open()
+
+    ws.onmessage?.({
+      data: JSON.stringify({
+        type: 'welcome',
+        participantId: 'anon_abc',
+        hostId: 'anon_abc',
+        serverNowMs: 1000,
+      }),
+    })
+    expect(welcomes).toEqual([{ participantId: 'anon_abc', hostId: 'anon_abc', serverNowMs: 1000 }])
+
+    ws.onmessage?.({ data: JSON.stringify({ type: 'timer_refused', code: 'not-allowed' }) })
+    expect(refusals).toEqual(['not-allowed'])
+    // A refused timer frame is not a join refusal: the socket stays connected and usable.
+    expect(ws.closed).toBe(false)
+    expect(statuses.at(-1)).toBe('connected')
+    expect(s.send({ type: 'timer_start' })).toBeUndefined()
+    expect(ws.sent.map((x) => JSON.parse(x).type)).toEqual(['timer_start'])
+
+    // A join refusal still reaches the join handler (which stops reconnection).
+    ws.onmessage?.({ data: JSON.stringify({ type: 'error', code: 'replayed' }) })
+    expect(refused).toEqual(['replayed'])
+  })
+})
