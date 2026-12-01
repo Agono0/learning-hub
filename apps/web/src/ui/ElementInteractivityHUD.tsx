@@ -16,6 +16,7 @@ import {
   type ScaffoldPhase,
 } from '@learning-hub/core/interactivity'
 import { Badge } from './Feedback'
+import { MotionSurface } from '@/motion'
 
 export interface ElementInteractivityHUDProps {
   readonly loadBreakdown: ElementCognitiveLoadBreakdown
@@ -73,7 +74,7 @@ export function ElementInteractivityHUD({
   const markerY = mapCoordY(efficiency.zPerformance)
 
   return (
-    <div className="panel-inset p-5 space-y-5">
+    <MotionSurface id="hud.element-interactivity" className="panel-inset p-5 space-y-5">
       {/* Top Header & Badges */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/60 dark:border-(--hub-border)/60 pb-3">
         <div className="space-y-1">
@@ -128,17 +129,17 @@ export function ElementInteractivityHUD({
           {/* Stacked bar */}
           <div className="relative h-6 w-full overflow-hidden rounded-md bg-neutral-100/80 dark:bg-(--hub-panel-2)/80">
             <div
-              className="absolute left-0 top-0 h-full bg-sky-600 dark:bg-sky-500 transition-all duration-300"
+              className="absolute left-0 top-0 h-full bg-sky-600 dark:bg-sky-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{ width: `${intrinsicPct}%` }}
               title={`Intrinsic: ${loadBreakdown.intrinsicLoad}`}
             />
             <div
-              className="absolute top-0 h-full bg-amber-500 dark:bg-amber-400 transition-all duration-300"
+              className="absolute top-0 h-full bg-amber-500 dark:bg-amber-400 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{ left: `${intrinsicPct}%`, width: `${extraneousPct}%` }}
               title={`Extraneous: ${loadBreakdown.extraneousLoad}`}
             />
             <div
-              className="absolute top-0 h-full bg-emerald-500 dark:bg-emerald-400 transition-all duration-300"
+              className="absolute top-0 h-full bg-emerald-500 dark:bg-emerald-400 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{ left: `${intrinsicPct + extraneousPct}%`, width: `${germanePct}%` }}
               title={`Germane: ${loadBreakdown.germaneLoad}`}
             />
@@ -178,7 +179,7 @@ export function ElementInteractivityHUD({
             </div>
             <div className="h-1.5 w-full bg-neutral-100 dark:bg-(--hub-panel-2) rounded-full overflow-hidden">
               <div
-                className="h-full bg-indigo-600 transition-all duration-300"
+                className="h-full bg-indigo-600 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
                 style={{ width: `${chunkingScore * 100}%` }}
               />
             </div>
@@ -314,6 +315,6 @@ export function ElementInteractivityHUD({
           </div>
         </div>
       </div>
-    </div>
+    </MotionSurface>
   )
 }

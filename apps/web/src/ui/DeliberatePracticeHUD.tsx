@@ -16,6 +16,7 @@ import {
   type ZPDFrontierState,
 } from '@learning-hub/core/deliberate'
 import { Badge } from './Feedback'
+import { MotionSurface } from '@/motion'
 
 export interface DeliberatePracticeHUDProps {
   readonly zpdFrontier: ZPDFrontierState
@@ -64,7 +65,7 @@ export function DeliberatePracticeHUD({
   const slipShare = (errorTaxonomy.attentionalSlipCount / totalErrors) * 100
 
   return (
-    <div className="panel p-5 space-y-5">
+    <MotionSurface id="hud.deliberate-practice" className="panel p-5 space-y-5">
       {/* Top Header & Tiers */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
         <div className="space-y-1">
@@ -123,7 +124,7 @@ export function DeliberatePracticeHUD({
             />
             {/* Current rolling accuracy */}
             <div
-              className={`h-full transition-all duration-300 ${
+              className={`h-full transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300 ${
                 zpdFrontier.isOptimalZPD
                   ? 'bg-emerald-500'
                   : zpdFrontier.rollingAccuracy > 0.85
@@ -164,22 +165,22 @@ export function DeliberatePracticeHUD({
             {errorTaxonomy.totalErrors > 0 ? (
               <>
                 <div
-                  className="h-full bg-rose-500 transition-all duration-300"
+                  className="h-full bg-rose-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
                   style={{ width: `${miscShare}%` }}
                   title={`Misconceptions: ${errorTaxonomy.misconceptionCount}`}
                 />
                 <div
-                  className="h-full bg-amber-500 transition-all duration-300"
+                  className="h-full bg-amber-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
                   style={{ width: `${procShare}%` }}
                   title={`Procedural Lapses: ${errorTaxonomy.proceduralLapseCount}`}
                 />
                 <div
-                  className="h-full bg-violet-500 transition-all duration-300"
+                  className="h-full bg-violet-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
                   style={{ width: `${boundShare}%` }}
                   title={`Boundary Oversights: ${errorTaxonomy.boundaryOversightCount}`}
                 />
                 <div
-                  className="h-full bg-cyan-500 transition-all duration-300"
+                  className="h-full bg-cyan-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
                   style={{ width: `${slipShare}%` }}
                   title={`Attentional Slips: ${errorTaxonomy.attentionalSlipCount}`}
                 />
@@ -261,6 +262,6 @@ export function DeliberatePracticeHUD({
         </div>
         <Badge tone="cyan">EMT Grounded</Badge>
       </div>
-    </div>
+    </MotionSurface>
   )
 }
