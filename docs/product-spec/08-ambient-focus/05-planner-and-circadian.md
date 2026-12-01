@@ -136,7 +136,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Override fatigue rule works.
 - **Test plan:** unit (window and override counters), UI (three paths), manual script (clock change past midnight).
 - **Sources:** our design.
-- **Baseline:** `[ ]` none.
+- **Baseline:** `[~]` partly built 2026-12-01. `packages/core/src/planner/windows.ts` has the window rules: `windowCovers` and `windowEnded` (both ends inclusive, and the mode ends the day after the exam date), `activeWindows`, `mergeWindows` (overlapping windows fold into the earlier start and later end with the merge named, the answer does not depend on input order, and the tighter capacity split wins), `nonExamCapacity` (thirty percent by default, clamped to zero to one) and `planWindowDay` (weak topics first, never more than twice in a day, everything else up to the split, and what does not fit is deferred with its id kept rather than deleted; a window with no exam material says so). Tests: `packages/core/tests/planner-windows.test.ts`. What is still open: the `plan_windows` table and `POST /api/planner/windows`, the `plan.window.started` and `plan.window.ended` events, the badge and the capacity split control, creating a window from an exam date in one click, and recording the deferrals.
 - **Arabic and RTL:** Times use the locale clock, and the sheet mirrors with the primary action on the reading side.
 
 ### AMB-505 Calendar conflicts and external events
