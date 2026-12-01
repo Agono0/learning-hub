@@ -27,7 +27,10 @@ test('range paste, fill handle, undo, and import as a new database', async ({ pa
   await expect(rows).toHaveCount(3)
   const qtyBox = (n: number) => rows.nth(n).locator(`td[data-property-id="${qty}"]`)
   const qtyCell = (n: number) => qtyBox(n).locator('input')
-  const qtyText = (n: number) => qtyBox(n).getByRole('button')
+  // The cell's own button, by the label it carries: the active cell also holds the fill handle, so
+  // asking the cell for "a button" would find two.
+  const qtyText = (title: string) =>
+    page.getByRole('button', { name: `Qty for ${title}`, exact: true })
   // A two-row paste from the first Qty cell: one value is read, one is not.
   // The cell has to be open for the paste to land in its editor (DBS-220 rule 4).
   await activateCell(qtyBox(0), 'Qty for A')
@@ -42,8 +45,8 @@ test('range paste, fill handle, undo, and import as a new database', async ({ pa
   await expect(status).toContainText('1 cells could not be read and were left unchanged.')
   // Read the cells the way a user does: closed, showing text.
   await page.keyboard.press('Escape')
-  await expect(qtyText(0)).toHaveText('7')
-  await expect(qtyText(1)).toHaveText('')
+  await expect(qtyText('A')).toHaveText('7')
+  await expect(qtyText('B')).toHaveText('')
   for (const [width, dark] of [
     [1280, false],
     [1280, true],
@@ -64,7 +67,7 @@ test('range paste, fill handle, undo, and import as a new database', async ({ pa
   await page.evaluate(() => document.documentElement.classList.remove('dark'))
   await status.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect(status).toContainText('Undone.')
-  await expect(qtyText(0)).toHaveText('')
+  await expect(qtyText('A')).toHaveText('')
   // Fill: copy 7 down one row with the keyboard path of the fill handle.
   // Wait for the edit to be saved: the fill reads the saved value of the anchor cell.
   const saved = page.waitForResponse(
@@ -75,12 +78,12 @@ test('range paste, fill handle, undo, and import as a new database', async ({ pa
   await qtyCell(0).fill('7')
   await qtyCell(0).press('Enter')
   await saved
-  await expect(qtyText(0)).toHaveText('7')
+  await expect(qtyText('A')).toHaveText('7')
   await activateCell(qtyBox(0), 'Qty for A')
   await page.getByTestId('fill-handle').focus()
   await page.keyboard.press('ArrowDown')
   await expect(status).toContainText('Filled 1 cells.')
-  await expect(qtyText(1)).toHaveText('7')
+  await expect(qtyText('B')).toHaveText('7')
   // Import the whole database JSON as a NEW database and land on it.
   const exported = await page.request.get(`${path}/export${scope}&format=json`)
   expect(exported.ok()).toBe(true)

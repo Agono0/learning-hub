@@ -190,7 +190,11 @@ export function DatabaseCellEditor({
         }}
         onKeyDown={(e) => {
           if (e.key === 'Escape') {
+            // DBS-325 rule 3: Escape cancels the open editor, and only with no editor open does it
+            // clear the selection. The key stops here so cancelling an edit cannot also drop the
+            // rows the user picked.
             e.preventDefault()
+            e.stopPropagation()
             onDone?.()
           }
         }}

@@ -92,9 +92,18 @@ test('rows keep their fixed height and the group select-all is partly selected',
   const first = await rows.first().boundingBox()
   const second = await rows.nth(1).boundingBox()
   expect(first?.height).toBeTruthy()
-  // Every data row is the same height, and no row grew to fit an editor.
+  // Every data row is the same height, and the height is the one the table sets on the row rather
+  // than one the content asks for: the row carries its height as an inline style.
   expect(Math.abs((first?.height ?? 0) - (second?.height ?? 0))).toBeLessThanOrEqual(1)
-  expect(first?.height ?? 0).toBeLessThanOrEqual(120)
+  const promised = await rows.first().evaluate((row) => parseFloat((row as HTMLElement).style.height))
+  expect(promised).toBeGreaterThan(0)
+  expect(Math.abs((first?.height ?? 0) - promised)).toBeLessThanOrEqual(1)
+  // And opening a cell's editor does not grow its row: the editor lives inside the fixed cell.
+  await activateCell(page, NOTE)
+  await expect(page.getByRole('textbox', { name: NOTE, exact: true })).toBeVisible()
+  const open = await rows.first().boundingBox()
+  expect(Math.abs((open?.height ?? 0) - (first?.height ?? 0))).toBeLessThanOrEqual(1)
+  await page.keyboard.press('Escape')
 
   const groupSelect = page.locator('input[type="checkbox"][aria-label*=":"]').first()
   if (await groupSelect.count()) {
