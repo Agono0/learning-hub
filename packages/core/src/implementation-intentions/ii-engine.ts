@@ -37,6 +37,7 @@
  */
 
 import { z } from 'zod'
+import { hashString } from '../math'
 import {
   AUTOMATICITY_CURVE_DEFAULTS,
   CANONICAL_PLAN_TEMPLATES,
@@ -363,8 +364,12 @@ export { getPlanTemplateById, OBSTACLE_LIBRARY }
 export function instantiateTemplate(templateId: string, goal: string): IfThenPlan {
   const template = getPlanTemplateById(templateId)
   if (!template) throw new Error(`Unknown plan template: ${templateId}`)
+  // Two goals built from one template are two different plans, so the goal is
+  // part of the id (IMI-103). FNV-1a keeps it stable for the same goal and
+  // dependency-free, which the CLI, MCP and web surfaces all share.
+  const goalKey = hashString(goal).toString(36)
   return IfThenPlanSchema.parse({
-    id: `plan-${templateId}`,
+    id: `plan-${templateId}-${goalKey}`,
     goal,
     trigger: template.triggerFrame,
     triggerKind: template.triggerKind,
@@ -382,8 +387,14 @@ export function instantiateTemplate(templateId: string, goal: string): IfThenPla
  * Generate FSRS-6 cards teaching plan anatomy: one card per template
  * (reconstruct the if-then structure for a goal) plus one card per obstacle
  * in the library (name the MCII coping response pattern).
+ *
+ * Obstacle cards follow the request (IMI-103). An explicit `obstacleIds` list
+ * selects those obstacles; a `templateIds` subset with no `obstacleIds` asks for
+ * no obstacle cards; no filter at all keeps the whole library. A one-template
+ * export used to return that card plus all 20-odd obstacle cards, which made a
+ * focused deck impossible.
  */
-export function generateIIFSRSCards(templateIds?: string[]): IICard[] {
+export function generateIIFSRSCards(templateIds?: string[], obstacleIds?: string[]): IICard[] {
   const templates = templateIds
     ? templateIds
         .map((id) => getPlanTemplateById(id))
@@ -399,7 +410,12 @@ export function generateIIFSRSCards(templateIds?: string[]): IICard[] {
       sourceRef: `ii-template:${t.id}`,
     })
   }
-  for (const o of OBSTACLE_LIBRARY) {
+  const obstacles = obstacleIds
+    ? OBSTACLE_LIBRARY.filter((o) => obstacleIds.includes(o.id))
+    : templateIds
+      ? []
+      : OBSTACLE_LIBRARY
+  for (const o of obstacles) {
     cards.push({
       front: `MCII drill: your goal is blocked by "${o.obstacle}". What does the obstacle-targeting if-then response look like?`,
       back: `${o.responsePattern}\nWhy: mental contrasting + implementation intention (Oettingen & Gollwitzer 2010).`,
