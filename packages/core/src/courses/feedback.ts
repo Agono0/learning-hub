@@ -17,7 +17,7 @@
  * Pure: the caller stores notes, replies and issues.
  */
 
-export const NOTE_MAX = 1000
+export const FEEDBACK_NOTE_MAX = 1000
 export const KINDS = ['unclear', 'error', 'suggestion'] as const
 export type NoteKind = (typeof KINDS)[number]
 
@@ -38,22 +38,25 @@ export interface Note {
   readAt?: number
 }
 
-export type NoteRefusal = 'too-long' | 'unknown-kind' | 'empty'
+export type FeedbackNoteRefusal = 'too-long' | 'unknown-kind' | 'empty'
 
-export function checkNote(input: { kind: string; body: string }): NoteRefusal | null {
+export function checkFeedbackNote(input: {
+  kind: string
+  body: string
+}): FeedbackNoteRefusal | null {
   if (!(KINDS as readonly string[]).includes(input.kind)) return 'unknown-kind'
   if (input.body.trim() === '') return 'empty'
-  if (input.body.length > NOTE_MAX) return 'too-long'
+  if (input.body.length > FEEDBACK_NOTE_MAX) return 'too-long'
   return null
 }
 
 /** The count shown beside a refused note, so the learner knows how far over it is. */
 export function lengthStatement(body: string): string {
-  return `${body.length} of ${NOTE_MAX} characters`
+  return `${body.length} of ${FEEDBACK_NOTE_MAX} characters`
 }
 
 /** A note is written locally first and sent when the connection returns. */
-export function createNote(input: {
+export function createFeedbackNote(input: {
   id: string
   unitId: string
   edition: string
@@ -77,7 +80,7 @@ export function createNote(input: {
 }
 
 /** Withdrawing is allowed until the author has read the note. */
-export function withdraw(
+export function withdrawNote(
   note: Note,
 ): { ok: true; note: Note } | { ok: false; refused: 'already-read' } {
   if (note.state === 'read') return { ok: false, refused: 'already-read' }
@@ -102,7 +105,7 @@ export function reply(input: {
   body: string
   at: number
 }): Reply | null {
-  if (input.body.trim() === '' || input.body.length > NOTE_MAX) return null
+  if (input.body.trim() === '' || input.body.length > FEEDBACK_NOTE_MAX) return null
   return { noteId: input.note.id, authorId: input.authorId, body: input.body, at: input.at }
 }
 

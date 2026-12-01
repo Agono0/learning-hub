@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   ANONYMOUS_LINE,
-  EDIT_WINDOW_MS,
+  QUESTION_EDIT_WINDOW_MS,
   QUESTION_MAX,
   REMOVED_LINE,
   ask,
@@ -105,14 +105,14 @@ describe('editing', () => {
     const inside = edit({
       question: question(),
       body: 'Edited',
-      at: 1000 + EDIT_WINDOW_MS,
+      at: 1000 + QUESTION_EDIT_WINDOW_MS,
       editor: { kind: 'author' },
     })
     expect(inside.ok && inside.question.body).toBe('Edited')
     const outside = edit({
       question: question(),
       body: 'Edited',
-      at: 1000 + EDIT_WINDOW_MS + 1,
+      at: 1000 + QUESTION_EDIT_WINDOW_MS + 1,
       editor: { kind: 'author' },
     })
     expect(outside).toEqual({ ok: false, refused: 'window-closed' })
@@ -122,10 +122,10 @@ describe('editing', () => {
     const out = edit({
       question: question(),
       body: 'Tidied',
-      at: 1000 + EDIT_WINDOW_MS * 10,
+      at: 1000 + QUESTION_EDIT_WINDOW_MS * 10,
       editor: { kind: 'teacher' },
     })
-    expect(out.ok && out.question.editedAt).toBe(1000 + EDIT_WINDOW_MS * 10)
+    expect(out.ok && out.question.editedAt).toBe(1000 + QUESTION_EDIT_WINDOW_MS * 10)
   })
 })
 

@@ -2,11 +2,11 @@
 import { describe, expect, it } from 'vitest'
 import {
   KINDS,
-  NOTE_MAX,
+  FEEDBACK_NOTE_MAX,
   authorSees,
-  checkNote,
+  checkFeedbackNote,
   closeIssue,
-  createNote,
+  createFeedbackNote,
   fixMessages,
   groupNotes,
   inbox,
@@ -15,7 +15,7 @@ import {
   mergeNotes,
   noteCounts,
   reply,
-  withdraw,
+  withdrawNote,
   type Note,
 } from '../src/courses/feedback'
 
@@ -34,22 +34,24 @@ const note = (over: Partial<Note> = {}): Note => ({
 describe('a learner note', () => {
   it('allows three kinds and nothing else', () => {
     expect(KINDS).toEqual(['unclear', 'error', 'suggestion'])
-    expect(checkNote({ kind: 'unclear', body: 'x' })).toBeNull()
-    expect(checkNote({ kind: 'rating', body: 'x' })).toBe('unknown-kind')
+    expect(checkFeedbackNote({ kind: 'unclear', body: 'x' })).toBeNull()
+    expect(checkFeedbackNote({ kind: 'rating', body: 'x' })).toBe('unknown-kind')
   })
 
   it('refuses a note over a thousand characters and says how far over it is', () => {
-    expect(checkNote({ kind: 'error', body: 'x'.repeat(NOTE_MAX) })).toBeNull()
-    expect(checkNote({ kind: 'error', body: 'x'.repeat(NOTE_MAX + 1) })).toBe('too-long')
+    expect(checkFeedbackNote({ kind: 'error', body: 'x'.repeat(FEEDBACK_NOTE_MAX) })).toBeNull()
+    expect(checkFeedbackNote({ kind: 'error', body: 'x'.repeat(FEEDBACK_NOTE_MAX + 1) })).toBe(
+      'too-long',
+    )
     expect(lengthStatement('x'.repeat(1001))).toBe('1001 of 1000 characters')
   })
 
   it('refuses an empty note', () => {
-    expect(checkNote({ kind: 'error', body: '   ' })).toBe('empty')
+    expect(checkFeedbackNote({ kind: 'error', body: '   ' })).toBe('empty')
   })
 
   it('stamps the edition the learner was on and starts pending', () => {
-    const created = createNote({
+    const created = createFeedbackNote({
       id: 'n1',
       unitId: 'u1',
       edition: '2026-spring',
@@ -64,9 +66,9 @@ describe('a learner note', () => {
 
   it('withdraws until the author reads it and refuses after', () => {
     const sent = note()
-    const out = withdraw(sent)
+    const out = withdrawNote(sent)
     expect(out.ok && out.note.state).toBe('withdrawn')
-    expect(withdraw(markRead(sent, 20))).toEqual({ ok: false, refused: 'already-read' })
+    expect(withdrawNote(markRead(sent, 20))).toEqual({ ok: false, refused: 'already-read' })
   })
 
   it('is anonymous by default and named only when the learner chose to share', () => {
@@ -122,7 +124,7 @@ describe("the author's inbox", () => {
     })
     expect(reply({ note: note(), authorId: 't1', body: '  ', at: 40 })).toBeNull()
     expect(
-      reply({ note: note(), authorId: 't1', body: 'x'.repeat(NOTE_MAX + 1), at: 40 }),
+      reply({ note: note(), authorId: 't1', body: 'x'.repeat(FEEDBACK_NOTE_MAX + 1), at: 40 }),
     ).toBeNull()
   })
 })

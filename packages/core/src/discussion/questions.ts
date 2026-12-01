@@ -14,7 +14,7 @@
  */
 
 export const QUESTION_MAX = 1000
-export const EDIT_WINDOW_MS = 15 * 60 * 1000
+export const QUESTION_EDIT_WINDOW_MS = 15 * 60 * 1000
 
 export interface Question {
   id: string
@@ -114,7 +114,7 @@ export function edit(input: {
   | { ok: false; refused: 'too-long' | 'empty' | 'window-closed' } {
   const check = checkQuestion({ body: input.body })
   if (check === 'too-long' || check === 'empty') return { ok: false, refused: check }
-  if (input.editor.kind === 'author' && input.at - input.question.at > EDIT_WINDOW_MS) {
+  if (input.editor.kind === 'author' && input.at - input.question.at > QUESTION_EDIT_WINDOW_MS) {
     return { ok: false, refused: 'window-closed' }
   }
   return { ok: true, question: { ...input.question, body: input.body, editedAt: input.at } }

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   ANSWER_MAX,
-  EDIT_WINDOW_MS,
+  ANSWER_EDIT_WINDOW_MS,
   UNANSWERED_AFTER_MS,
   accept,
   answer,
@@ -63,20 +63,16 @@ describe('the accepted answer', () => {
   it('keeps exactly one accepted answer per question', () => {
     const answers = [make({ id: 'a1' }), make({ id: 'a2' })]
     const first = accept({ answers, answerId: 'a1', by: { kind: 'asker' } })
-    expect(
-      first.ok === undefined && first.answers.filter((a) => a.accepted).map((a) => a.id),
-    ).toEqual(['a1'])
-    if (first.ok === undefined) {
-      const second = accept({ answers: first.answers, answerId: 'a2', by: { kind: 'teacher' } })
-      expect(
-        second.ok === undefined && second.answers.filter((a) => a.accepted).map((a) => a.id),
-      ).toEqual(['a2'])
-    }
+    if (!first.ok) throw new Error('the asker may accept an answer')
+    expect(first.answers.filter((a) => a.accepted).map((a) => a.id)).toEqual(['a1'])
+    const second = accept({ answers: first.answers, answerId: 'a2', by: { kind: 'teacher' } })
+    if (!second.ok) throw new Error('a teacher may accept an answer')
+    expect(second.answers.filter((a) => a.accepted).map((a) => a.id)).toEqual(['a2'])
   })
 
   it('changes no score, streak or league figure', () => {
     const out = accept({ answers: [make()], answerId: 'a1', by: { kind: 'teacher' } })
-    expect(out.ok === undefined && out.scoreChanged).toBe(false)
+    expect(out.ok && out.scoreChanged).toBe(false)
   })
 
   it('refuses an answer that is not on the question', () => {
@@ -106,24 +102,24 @@ describe('ordering and editing', () => {
     const inside = editAnswer({
       answer: make(),
       body: 'Clearer',
-      at: 10 + EDIT_WINDOW_MS,
+      at: 10 + ANSWER_EDIT_WINDOW_MS,
       editor: { kind: 'author' },
     })
     expect(inside.ok && inside.answer.body).toBe('Clearer')
     const outside = editAnswer({
       answer: make(),
       body: 'Clearer',
-      at: 10 + EDIT_WINDOW_MS + 1,
+      at: 10 + ANSWER_EDIT_WINDOW_MS + 1,
       editor: { kind: 'author' },
     })
     expect(outside).toEqual({ ok: false, refused: 'window-closed' })
     const teacher = editAnswer({
       answer: make(),
       body: 'Clearer',
-      at: 10 + EDIT_WINDOW_MS * 4,
+      at: 10 + ANSWER_EDIT_WINDOW_MS * 4,
       editor: { kind: 'teacher' },
     })
-    expect(teacher.ok && teacher.answer.editedAt).toBe(10 + EDIT_WINDOW_MS * 4)
+    expect(teacher.ok && teacher.answer.editedAt).toBe(10 + ANSWER_EDIT_WINDOW_MS * 4)
   })
 })
 

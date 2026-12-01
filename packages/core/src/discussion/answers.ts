@@ -15,7 +15,7 @@
  */
 
 export const ANSWER_MAX = 2000
-export const EDIT_WINDOW_MS = 15 * 60 * 1000
+export const ANSWER_EDIT_WINDOW_MS = 15 * 60 * 1000
 export const UNANSWERED_AFTER_MS = 7 * 24 * 60 * 60 * 1000
 
 export interface Answer {
@@ -67,10 +67,13 @@ export function accept(input: {
   answers: readonly Answer[]
   answerId: string
   by: { kind: 'asker' } | { kind: 'teacher' }
-}): { answers: Answer[]; scoreChanged: false } | { ok: false; refused: 'no-power' | 'not-found' } {
+}):
+  | { ok: true; answers: Answer[]; scoreChanged: false }
+  | { ok: false; refused: 'no-power' | 'not-found' } {
   if (!input.answers.some((a) => a.id === input.answerId))
     return { ok: false, refused: 'not-found' }
   return {
+    ok: true,
     answers: input.answers.map((a) => ({ ...a, accepted: a.id === input.answerId })),
     scoreChanged: false,
   }
@@ -99,7 +102,7 @@ export function editAnswer(input: {
 }): { ok: true; answer: Answer } | { ok: false; refused: 'too-long' | 'empty' | 'window-closed' } {
   const check = checkAnswer(input.body)
   if (check) return { ok: false, refused: check }
-  if (input.editor.kind === 'author' && input.at - input.answer.at > EDIT_WINDOW_MS) {
+  if (input.editor.kind === 'author' && input.at - input.answer.at > ANSWER_EDIT_WINDOW_MS) {
     return { ok: false, refused: 'window-closed' }
   }
   return { ok: true, answer: { ...input.answer, body: input.body, editedAt: input.at } }

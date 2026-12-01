@@ -2,8 +2,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   EDIT_WINDOW_MS,
-  NOTE_MAX,
-  checkNote,
+  RELEASE_NOTE_MAX,
+  checkReleaseNote,
   createNote,
   editNote,
   noteBlock,
@@ -21,9 +21,9 @@ const note = () =>
 
 describe('release notes', () => {
   it('refuses a note over five hundred characters', () => {
-    expect(checkNote('x'.repeat(NOTE_MAX))).toBeNull()
-    expect(checkNote('x'.repeat(NOTE_MAX + 1))).toBe('too-long')
-    expect(checkNote('  ')).toBe('empty')
+    expect(checkReleaseNote('x'.repeat(RELEASE_NOTE_MAX))).toBeNull()
+    expect(checkReleaseNote('x'.repeat(RELEASE_NOTE_MAX + 1))).toBe('too-long')
+    expect(checkReleaseNote('  ')).toBe('empty')
   })
 
   it('keeps the note with its edition and language', () => {
@@ -56,7 +56,7 @@ describe('release notes', () => {
   })
 
   it('refuses an over-long edit even inside the window', () => {
-    expect(editNote(note(), 'x'.repeat(NOTE_MAX + 1), 1001)).toEqual({
+    expect(editNote(note(), 'x'.repeat(RELEASE_NOTE_MAX + 1), 1001)).toEqual({
       ok: false,
       refused: 'too-long',
     })

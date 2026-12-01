@@ -11,7 +11,7 @@
  * Pure: the caller stores notes and their history.
  */
 
-export const NOTE_MAX = 500
+export const RELEASE_NOTE_MAX = 500
 export const EDIT_WINDOW_MS = 10 * 60 * 1000
 
 export interface ReleaseNote {
@@ -26,9 +26,9 @@ export interface ReleaseNote {
 
 export type NoteRefusal = 'too-long' | 'empty'
 
-export function checkNote(body: string): NoteRefusal | null {
+export function checkReleaseNote(body: string): NoteRefusal | null {
   if (body.trim() === '') return 'empty'
-  if (body.length > NOTE_MAX) return 'too-long'
+  if (body.length > RELEASE_NOTE_MAX) return 'too-long'
   return null
 }
 
@@ -49,7 +49,7 @@ export function editNote(
   at: number,
 ):
   { ok: true; note: ReleaseNote } | { ok: false; refused: 'too-long' | 'empty' | 'window-closed' } {
-  const check = checkNote(body)
+  const check = checkReleaseNote(body)
   if (check) return { ok: false, refused: check }
   if (at - note.at > EDIT_WINDOW_MS) return { ok: false, refused: 'window-closed' }
   return {
