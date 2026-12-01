@@ -76,6 +76,13 @@ export function InsightsSection() {
 
       {q.isLoading && <p className="text-sm text-faint">Crunching your logs…</p>}
 
+      {/* LSI-702: a refresh over stale data says so instead of looking frozen. */}
+      {!q.isLoading && q.isFetching && (
+        <p role="status" className="text-xs text-tertiary">
+          Updating…
+        </p>
+      )}
+
       {q.isError && (
         <div className="flex items-center gap-2 text-sm text-tertiary">
           <span>Could not load insights.</span>
