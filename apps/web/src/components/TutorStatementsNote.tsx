@@ -18,6 +18,18 @@ export const STATEMENT_KEYS = [
   'l9.statement.safeguarding',
 ] as const
 
+/** The four sentences, rendered from the same keys wherever the spec puts them (SOC-1108 rules 1 and 6). */
+export function StatementList({ locale }: { locale: string }) {
+  const t = createTranslator(locale)
+  return (
+    <ul className="list-disc space-y-1 ps-5 text-xs text-faint" data-testid="tutor-statement-list">
+      {STATEMENT_KEYS.map((k) => (
+        <li key={k}>{t.t(k)}</li>
+      ))}
+    </ul>
+  )
+}
+
 export interface PauseView {
   paused: boolean
   until?: number
@@ -37,11 +49,7 @@ export function TutorStatements({ locale, pause }: { locale: string; pause?: Pau
           })}
         </p>
       ) : null}
-      <ul className="list-disc space-y-1 ps-5 text-xs text-faint">
-        {STATEMENT_KEYS.map((k) => (
-          <li key={k}>{t.t(k)}</li>
-        ))}
-      </ul>
+      <StatementList locale={locale} />
     </Panel>
   )
 }
