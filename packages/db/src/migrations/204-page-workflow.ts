@@ -9,7 +9,7 @@ import type { Migration } from './runner'
  *   color are the workspace's.
  * - `page_status`: one row per page that has a status other than none. A page with no row has none,
  *   so a new page needs no write (PGS-460 rule 5).
- * - `page_reviews` and `review_votes`: a review request and one row per named reviewer. A reviewer
+ * - `page_approval_requests` and `review_votes`: a review request and one row per named reviewer. A reviewer
  *   starts as `pending`. `page_updated_at` is the page's edit time at the request, which is how an
  *   edit after the request flags earlier approvals (PGS-461 rule 6).
  * - `page_freshness`: the review interval, the last reviewed day and who, and the verification.
@@ -39,7 +39,7 @@ export const pageWorkflowMigration: Migration = {
     ctx.raw.exec(
       `CREATE INDEX IF NOT EXISTS "page_status_ws_idx" ON "page_status" ("workspace_id", "status_key");`,
     )
-    ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "page_reviews" (
+    ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "page_approval_requests" (
       "id" TEXT PRIMARY KEY,
       "workspace_id" TEXT NOT NULL,
       "page_id" TEXT NOT NULL,
@@ -53,7 +53,7 @@ export const pageWorkflowMigration: Migration = {
       "overdue_notified_at" INTEGER
     );`)
     ctx.raw.exec(
-      `CREATE INDEX IF NOT EXISTS "page_reviews_page_idx" ON "page_reviews" ("page_id", "state");`,
+      `CREATE INDEX IF NOT EXISTS "page_approval_requests_page_idx" ON "page_approval_requests" ("page_id", "state");`,
     )
     ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "review_votes" (
       "review_id" TEXT NOT NULL,

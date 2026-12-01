@@ -8699,8 +8699,8 @@ export const pageStatus = table(
 export type PageStatusRow = typeof pageStatus.$inferSelect
 
 /** A review request on a page (PGS-461, migration 204). */
-export const pageReviews = table(
-  'page_reviews',
+export const pageApprovalRequests = table(
+  'page_approval_requests',
   {
     id: text('id').primaryKey(),
     workspaceId: text('workspace_id').notNull(),
@@ -8716,9 +8716,9 @@ export const pageReviews = table(
     closedAt: integer('closed_at'),
     overdueNotifiedAt: integer('overdue_notified_at'),
   },
-  (t) => [index('page_reviews_page_idx').on(t.pageId, t.state)],
+  (t) => [index('page_approval_requests_page_idx').on(t.pageId, t.state)],
 )
-export type PageReviewRow = typeof pageReviews.$inferSelect
+export type PageApprovalRequestRow = typeof pageApprovalRequests.$inferSelect
 
 /** One named reviewer of a review and their vote (PGS-461). */
 export const reviewVotes = table(

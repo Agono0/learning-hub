@@ -720,7 +720,7 @@ export async function executeCloudSync(opts: {
       'note_system_settings',
       'workspace_statuses',
       'page_status',
-      'page_reviews',
+      'page_approval_requests',
       'review_votes',
       'page_freshness',
       'agenda_skips',

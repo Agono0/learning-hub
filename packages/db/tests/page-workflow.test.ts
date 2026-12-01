@@ -31,7 +31,7 @@ describe('migration 204', () => {
     for (const table of [
       'workspace_statuses',
       'page_status',
-      'page_reviews',
+      'page_approval_requests',
       'review_votes',
       'page_freshness',
     ]) {

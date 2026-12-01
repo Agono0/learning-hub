@@ -138,7 +138,7 @@ export const SKIP_TABLES = new Set([
   'note_system_settings',
   'workspace_statuses',
   'page_status',
-  'page_reviews',
+  'page_approval_requests',
   'review_votes',
   'page_freshness',
   'agenda_skips',

@@ -38,7 +38,7 @@ import { getDb, type LearningHubDB } from '../index'
 import {
   pageAuditLog,
   pageFreshness,
-  pageReviews,
+  pageApprovalRequests,
   pageStatus,
   reviewVotes,
   workspacePages,
@@ -227,8 +227,8 @@ export function setPageStatus(
 function openReview(db: Db, pageId: string) {
   return db
     .select()
-    .from(pageReviews)
-    .where(and(eq(pageReviews.pageId, pageId), eq(pageReviews.state, 'open')))
+    .from(pageApprovalRequests)
+    .where(and(eq(pageApprovalRequests.pageId, pageId), eq(pageApprovalRequests.state, 'open')))
     .get()
 }
 
@@ -249,7 +249,7 @@ export interface ReviewView {
 
 function reviewView(
   db: Db,
-  row: typeof pageReviews.$inferSelect,
+  row: typeof pageApprovalRequests.$inferSelect,
   pageUpdatedAt: number,
   now: number,
 ): ReviewView {
@@ -314,7 +314,7 @@ export function requestPageReview(
   const now = input.now ?? Date.now()
   const id = `rev-${now.toString(36)}-${Math.random().toString(36).slice(2, 8)}`
   db.transaction((tx) => {
-    tx.insert(pageReviews)
+    tx.insert(pageApprovalRequests)
       .values({
         id,
         workspaceId: input.workspaceId,
@@ -346,7 +346,7 @@ export function requestPageReview(
       now,
     })
   })
-  const row = db.select().from(pageReviews).where(eq(pageReviews.id, id)).get()!
+  const row = db.select().from(pageApprovalRequests).where(eq(pageApprovalRequests.id, id)).get()!
   return { ok: true, review: reviewView(db, row, page.updatedAt, now) }
 }
 
@@ -368,8 +368,13 @@ export function voteReview(
 ): VoteResult {
   const review = db
     .select()
-    .from(pageReviews)
-    .where(and(eq(pageReviews.id, input.reviewId), eq(pageReviews.workspaceId, input.workspaceId)))
+    .from(pageApprovalRequests)
+    .where(
+      and(
+        eq(pageApprovalRequests.id, input.reviewId),
+        eq(pageApprovalRequests.workspaceId, input.workspaceId),
+      ),
+    )
     .get()
   if (!review) return { ok: false, problem: 'not-found' }
   if (review.state !== 'open') return { ok: false, problem: 'closed' }
@@ -398,9 +403,9 @@ export function voteReview(
       .all()
     const state = reviewStateFor(votes)
     if (state !== 'open')
-      tx.update(pageReviews)
+      tx.update(pageApprovalRequests)
         .set({ state, closedAt: now })
-        .where(eq(pageReviews.id, review.id))
+        .where(eq(pageApprovalRequests.id, review.id))
         .run()
     log(
       tx as unknown as Db,
@@ -420,7 +425,11 @@ export function voteReview(
         now,
       })
   })
-  const row = db.select().from(pageReviews).where(eq(pageReviews.id, review.id)).get()!
+  const row = db
+    .select()
+    .from(pageApprovalRequests)
+    .where(eq(pageApprovalRequests.id, review.id))
+    .get()!
   const page = livePage(db, review.workspaceId, review.pageId)
   return { ok: true, review: reviewView(db, row, page?.updatedAt ?? now, now) }
 }
@@ -432,17 +441,22 @@ export function cancelReview(
 ): { ok: true } | { ok: false; problem: 'not-found' | 'not-author' | 'closed' } {
   const review = db
     .select()
-    .from(pageReviews)
-    .where(and(eq(pageReviews.id, input.reviewId), eq(pageReviews.workspaceId, input.workspaceId)))
+    .from(pageApprovalRequests)
+    .where(
+      and(
+        eq(pageApprovalRequests.id, input.reviewId),
+        eq(pageApprovalRequests.workspaceId, input.workspaceId),
+      ),
+    )
     .get()
   if (!review) return { ok: false, problem: 'not-found' }
   if (review.requestedBy !== input.actorId) return { ok: false, problem: 'not-author' }
   if (review.state !== 'open') return { ok: false, problem: 'closed' }
   const now = input.now ?? Date.now()
   db.transaction((tx) => {
-    tx.update(pageReviews)
+    tx.update(pageApprovalRequests)
       .set({ state: 'canceled', closedAt: now })
-      .where(eq(pageReviews.id, review.id))
+      .where(eq(pageApprovalRequests.id, review.id))
       .run()
     log(
       tx as unknown as Db,
@@ -505,9 +519,14 @@ export function listMyReviews(
   const now = input.now ?? Date.now()
   const open = db
     .select()
-    .from(pageReviews)
-    .where(and(eq(pageReviews.workspaceId, input.workspaceId), eq(pageReviews.state, 'open')))
-    .orderBy(asc(pageReviews.requestedAt))
+    .from(pageApprovalRequests)
+    .where(
+      and(
+        eq(pageApprovalRequests.workspaceId, input.workspaceId),
+        eq(pageApprovalRequests.state, 'open'),
+      ),
+    )
+    .orderBy(asc(pageApprovalRequests.requestedAt))
     .all()
   const out: MyReviewItem[] = []
   for (const row of open) {
@@ -759,9 +778,9 @@ export function getPageWorkflow(
     openReview(db, input.pageId) ??
     db
       .select()
-      .from(pageReviews)
-      .where(eq(pageReviews.pageId, input.pageId))
-      .orderBy(desc(pageReviews.requestedAt))
+      .from(pageApprovalRequests)
+      .where(eq(pageApprovalRequests.pageId, input.pageId))
+      .orderBy(desc(pageApprovalRequests.requestedAt))
       .limit(1)
       .get()
   const review = reviewRow ? reviewView(db, reviewRow, page.updatedAt, now) : null
