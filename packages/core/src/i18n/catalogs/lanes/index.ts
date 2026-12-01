@@ -40,6 +40,7 @@ import * as a16captureclipper from './a16-capture-clipper'
 import * as a16capturequick from './a16-capture-quick'
 import * as a16captureshare from './a16-capture-share'
 import * as a16capturetemplates from './a16-capture-templates'
+import * as a16cs from './a16-capture-settings'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -78,6 +79,7 @@ export const LANE_FILES = {
   'a16-capture-quick': a16capturequick,
   'a16-capture-share': a16captureshare,
   'a16-capture-templates': a16capturetemplates,
+  'a16-capture-settings': a16cs,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

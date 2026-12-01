@@ -1,0 +1,66 @@
+/**
+ * Capture address management (spec 17.07, CST-005).
+ *
+ * Copy puts the whole address on the clipboard with a two second confirmation. Rotation warns that
+ * the old address keeps working for a day. The held list shows sender, subject and time with release
+ * and delete per item. Both lists accept a full address or a domain, and a domain rule is shown with
+ * its item count.
+ */
+
+export const ADDRESS_COPY_CONFIRM_MS = 2000
+
+/** Copy the full address and confirm for two seconds (rule 1). */
+export function copyAddress(address: string): {
+  clipboard: string
+  confirmMs: number
+  masked: false
+} {
+  return { clipboard: address, confirmMs: ADDRESS_COPY_CONFIRM_MS, masked: false }
+}
+
+/** Rotation warns about the grace window before it happens (rule 2). */
+export function rotationWarning(): { template: string; graceHours: number; asksFirst: true } {
+  return { template: 'capture.settings.rotationWarning', graceHours: 24, asksFirst: true }
+}
+
+/** The held list with both actions per row (rule 3). */
+export function heldRows(
+  held: { id: string; sender: string; subject: string; receivedAt: number }[],
+): {
+  rows: {
+    id: string
+    sender: string
+    subject: string
+    receivedAt: number
+    release: true
+    delete: true
+  }[]
+} {
+  return {
+    rows: held.map((item) => ({ ...item, release: true as const, delete: true as const })),
+  }
+}
+
+/** A rule accepts a full address or a domain (rule 4). */
+export function ruleKind(rule: string): { kind: 'address' | 'domain' | 'invalid'; value: string } {
+  const value = rule.trim().toLowerCase()
+  if (value.includes('@')) {
+    return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)
+      ? { kind: 'address', value }
+      : { kind: 'invalid', value }
+  }
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(value)
+    ? { kind: 'domain', value }
+    : { kind: 'invalid', value }
+}
+
+/** A domain rule shows how many items it covers (rule 5). */
+export function domainCount(rule: string, senders: string[]): { rule: string; items: number } {
+  const parsed = ruleKind(rule)
+  if (parsed.kind !== 'domain') return { rule: parsed.value, items: 0 }
+  const suffix = `@${parsed.value}`
+  return {
+    rule: parsed.value,
+    items: senders.filter((sender) => sender.toLowerCase().endsWith(suffix)).length,
+  }
+}
