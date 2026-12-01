@@ -36,20 +36,66 @@ function savedDashboard() {
     grid: { columns: 12, rowHeight: 24, gap: 12 },
     breakpoints: { sm: 0, md: 720, lg: 1100 },
     items: [
-      { id: 'daily-loop-1', widget: 'daily-loop', config: {}, pos: { lg: { x: 0, y: 0, w: 12, h: 10 }, md: { x: 0, y: 0, w: 12, h: 10 }, sm: { x: 0, y: 0, w: 12, h: 10 } } },
-      { id: 'stats-1', widget: 'stats', config: {}, pos: { lg: { x: 0, y: 10, w: 12, h: 6 }, md: { x: 0, y: 10, w: 12, h: 6 }, sm: { x: 0, y: 10, w: 12, h: 6 } } },
-      { id: 'agenda-1', widget: 'agenda', config: {}, pos: { lg: { x: 0, y: 16, w: 6, h: 8 }, md: { x: 0, y: 16, w: 6, h: 8 }, sm: { x: 0, y: 16, w: 12, h: 8 } } },
-      { id: 'quote-1', widget: 'quote', config: {}, pos: { lg: { x: 6, y: 16, w: 6, h: 8 }, md: { x: 6, y: 16, w: 6, h: 8 }, sm: { x: 0, y: 24, w: 12, h: 8 } } },
+      {
+        id: 'daily-loop-1',
+        widget: 'daily-loop',
+        config: {},
+        pos: {
+          lg: { x: 0, y: 0, w: 12, h: 10 },
+          md: { x: 0, y: 0, w: 12, h: 10 },
+          sm: { x: 0, y: 0, w: 12, h: 10 },
+        },
+      },
+      {
+        id: 'stats-1',
+        widget: 'stats',
+        config: {},
+        pos: {
+          lg: { x: 0, y: 10, w: 12, h: 6 },
+          md: { x: 0, y: 10, w: 12, h: 6 },
+          sm: { x: 0, y: 10, w: 12, h: 6 },
+        },
+      },
+      {
+        id: 'agenda-1',
+        widget: 'agenda',
+        config: {},
+        pos: {
+          lg: { x: 0, y: 16, w: 6, h: 8 },
+          md: { x: 0, y: 16, w: 6, h: 8 },
+          sm: { x: 0, y: 16, w: 12, h: 8 },
+        },
+      },
+      {
+        id: 'quote-1',
+        widget: 'quote',
+        config: {},
+        pos: {
+          lg: { x: 6, y: 16, w: 6, h: 8 },
+          md: { x: 6, y: 16, w: 6, h: 8 },
+          sm: { x: 0, y: 24, w: 12, h: 8 },
+        },
+      },
     ],
   }
   return { doc, updatedAt: '2026-12-01T04:00:00.000Z' }
 }
 
-type Row = { id: string; name: string; surface: string; position: number; items: number; updatedAt: string }
+type Row = {
+  id: string
+  name: string
+  surface: string
+  position: number
+  items: number
+  updatedAt: string
+}
 
 /** In-memory /api/layouts so create, save, duplicate, rename and archive behave like the real handler. */
 function fakeLayouts(seed: 'none' | 'one') {
-  const store = new Map<string, { doc: Record<string, unknown> & { name: string }; updatedAt: string }>()
+  const store = new Map<
+    string,
+    { doc: Record<string, unknown> & { name: string }; updatedAt: string }
+  >()
   if (seed === 'one') store.set('dashboard-default', savedDashboard())
   const list = (): Row[] =>
     [...store.entries()].map(([id, entry], i) => ({
@@ -74,7 +120,13 @@ function fakeLayouts(seed: 'none' | 'one') {
       }
       return route.fulfill({ json: { layouts: list() } })
     }
-    const body = request.postDataJSON() as { action: string; id?: string; doc?: Record<string, unknown>; newId?: string; name?: string }
+    const body = request.postDataJSON() as {
+      action: string
+      id?: string
+      doc?: Record<string, unknown>
+      newId?: string
+      name?: string
+    }
     switch (body.action) {
       case 'create': {
         const doc = body.doc as Record<string, unknown> & { id: string; name: string }
@@ -112,7 +164,9 @@ async function open(page: Page, look: (typeof LOOKS)[number], seed: 'none' | 'on
   await prepare(page, look)
   await page.addInitScript(() => window.localStorage.setItem('lh-onboarding-dismissed', '1'))
   if (seed === 'one') {
-    await page.addInitScript(() => window.localStorage.setItem('lh.dashboard.layout.active.v1', 'dashboard-default'))
+    await page.addInitScript(() =>
+      window.localStorage.setItem('lh.dashboard.layout.active.v1', 'dashboard-default'),
+    )
   }
   await page.route('**/api/layouts**', fakeLayouts(seed))
   await page.route('**/api/dashboard', (route) => route.fulfill({ json: DASHBOARD }))
@@ -120,7 +174,9 @@ async function open(page: Page, look: (typeof LOOKS)[number], seed: 'none' | 'on
   await page.route('**/api/insights/untested', (route) => route.fulfill({ json: { items: [] } }))
   await page.route('**/api/insights', (route) => route.fulfill({ json: { items: [] } }))
   await page.route('**/api/prototype-exemplar', (route) => route.fulfill({ json: { items: [] } }))
-  await page.route('**/api/plugins/contributions', (route) => route.fulfill({ json: { dashboardWidgets: [] } }))
+  await page.route('**/api/plugins/contributions', (route) =>
+    route.fulfill({ json: { dashboardWidgets: [] } }),
+  )
   await page.goto('/')
   await applyLook(page, look)
 }
@@ -137,7 +193,9 @@ for (const look of LOOKS) {
     await open(page, look, 'none')
     const customize = page.getByRole('button', { name: /تخصيص|Customize/ })
     await expect(customize).toBeVisible({ timeout: 45000 })
-    await expect(page.getByRole('button', { name: /Shipped dashboard|اللوحة الافتراضية/ })).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: /Shipped dashboard|اللوحة الافتراضية/ }),
+    ).toBeVisible()
     await shot(page, `dashboard-layout-shipped-${suffix}`)
   })
 
@@ -184,10 +242,16 @@ for (const look of LOOKS) {
     const hit = await dialog.evaluate((el) => {
       const rect = el.getBoundingClientRect()
       const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
-      return { inside: Boolean(top && el.contains(top)), inBody: el.parentElement === document.body }
+      return {
+        inside: Boolean(top && el.contains(top)),
+        inBody: el.parentElement === document.body,
+      }
     })
     expect(hit.inside, 'the open switcher must be on top of the dashboard, not under it').toBe(true)
-    expect(hit.inBody, 'the switcher panel must be portaled out of the header stacking context').toBe(true)
+    expect(
+      hit.inBody,
+      'the switcher panel must be portaled out of the header stacking context',
+    ).toBe(true)
     expect(look.alpha, 'switcher panel background must be opaque').toBe(1)
     expect(look.opacity).toBe(1)
     expect(look.blend).toBe('normal')

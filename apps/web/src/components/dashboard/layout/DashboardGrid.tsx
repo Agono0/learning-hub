@@ -6,12 +6,25 @@
  * reading order stays). DOM order is reading order, so Tab follows what the learner sees.
  */
 import React, { useEffect, useState } from 'react'
-import { BREAKPOINT_MIN, layoutFor, readingOrder, type Breakpoint, type LayoutDoc } from '@learning-hub/core/layout-engine'
+import {
+  BREAKPOINT_MIN,
+  layoutFor,
+  readingOrder,
+  type Breakpoint,
+  type LayoutDoc,
+} from '@learning-hub/core/layout-engine'
 
 export function useBreakpoint(): Breakpoint {
   const [bp, setBp] = useState<Breakpoint>('lg')
   useEffect(() => {
-    const read = () => setBp(window.innerWidth >= BREAKPOINT_MIN.lg ? 'lg' : window.innerWidth >= BREAKPOINT_MIN.md ? 'md' : 'sm')
+    const read = () =>
+      setBp(
+        window.innerWidth >= BREAKPOINT_MIN.lg
+          ? 'lg'
+          : window.innerWidth >= BREAKPOINT_MIN.md
+            ? 'md'
+            : 'sm',
+      )
     read()
     window.addEventListener('resize', read)
     return () => window.removeEventListener('resize', read)
@@ -35,7 +48,10 @@ export function DashboardGrid({
   return (
     <div
       className="grid gap-3"
-      style={{ gridTemplateColumns: 'repeat(12, minmax(0, 1fr))', gridAutoRows: 'minmax(24px, auto)' }}
+      style={{
+        gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
+        gridAutoRows: 'minmax(24px, auto)',
+      }}
       data-testid="dashboard-grid"
     >
       {readingOrder(slots).map((id) => {
@@ -46,7 +62,10 @@ export function DashboardGrid({
           <div
             key={id}
             className="min-w-0"
-            style={{ gridColumn: `${slot.box.x + 1} / span ${slot.box.w}`, gridRow: `${slot.box.y + 1} / span ${slot.box.h}` }}
+            style={{
+              gridColumn: `${slot.box.x + 1} / span ${slot.box.w}`,
+              gridRow: `${slot.box.y + 1} / span ${slot.box.h}`,
+            }}
           >
             {node ?? <div className="panel text-sm text-secondary">{unsupportedLabel}</div>}
           </div>

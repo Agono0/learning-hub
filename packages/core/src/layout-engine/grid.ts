@@ -3,9 +3,21 @@
  * compaction, the small-screen derivation, RTL mirroring and keyboard move/resize. Our own implementation,
  * pure and synchronous. Order is always y, then x, then id, so the same input gives the same output.
  */
-import { BREAKPOINTS, GRID_COLUMNS, type Box, type Breakpoint, type LayoutDoc, type Placement } from './schema'
+import {
+  BREAKPOINTS,
+  GRID_COLUMNS,
+  type Box,
+  type Breakpoint,
+  type LayoutDoc,
+  type Placement,
+} from './schema'
 
-export interface SizeLimits { minW: number; minH: number; maxW: number; maxH: number }
+export interface SizeLimits {
+  minW: number
+  minH: number
+  maxW: number
+  maxH: number
+}
 export const DEFAULT_LIMITS: SizeLimits = { minW: 1, minH: 1, maxW: GRID_COLUMNS, maxH: 200 }
 
 export function overlaps(a: Box, b: Box): boolean {
@@ -15,7 +27,11 @@ export function overlaps(a: Box, b: Box): boolean {
 const byReading = (a: { box: Box; id: string }, b: { box: Box; id: string }) =>
   a.box.y - b.box.y || a.box.x - b.box.x || a.id.localeCompare(b.id)
 
-export interface Slot { id: string; box: Box; lock?: boolean }
+export interface Slot {
+  id: string
+  box: Box
+  lock?: boolean
+}
 
 /**
  * Resolve overlaps by pushing items down, then compact upward so no item floats above free space. Locked items
@@ -26,7 +42,12 @@ export function resolveLayout(slots: readonly Slot[], priority: readonly string[
   const prio = new Set(priority)
   const clamp = (b: Box): Box => {
     const w = Math.max(1, Math.min(GRID_COLUMNS, Math.trunc(b.w)))
-    return { x: Math.max(0, Math.min(GRID_COLUMNS - w, Math.trunc(b.x))), y: Math.max(0, Math.trunc(b.y)), w, h: Math.max(1, Math.trunc(b.h)) }
+    return {
+      x: Math.max(0, Math.min(GRID_COLUMNS - w, Math.trunc(b.x))),
+      y: Math.max(0, Math.trunc(b.y)),
+      w,
+      h: Math.max(1, Math.trunc(b.h)),
+    }
   }
   const items = slots.map((s) => ({ ...s, box: clamp(s.box) }))
   const placed: Slot[] = []
@@ -48,9 +69,17 @@ export function resolveLayout(slots: readonly Slot[], priority: readonly string[
 }
 
 /** Resolve one breakpoint of a document; items without a box there are derived first. */
-export function layoutFor(doc: LayoutDoc, bp: Breakpoint, priority: readonly string[] = []): Slot[] {
+export function layoutFor(
+  doc: LayoutDoc,
+  bp: Breakpoint,
+  priority: readonly string[] = [],
+): Slot[] {
   const visible = doc.items.filter((p) => !p.hidden)
-  const slots: Slot[] = deriveBoxes(visible, bp).map(({ id, box }) => ({ id, box, lock: visible.find((p) => p.id === id)?.lock }))
+  const slots: Slot[] = deriveBoxes(visible, bp).map(({ id, box }) => ({
+    id,
+    box,
+    lock: visible.find((p) => p.id === id)?.lock,
+  }))
   return resolveLayout(slots, priority)
 }
 
@@ -58,13 +87,21 @@ export function layoutFor(doc: LayoutDoc, bp: Breakpoint, priority: readonly str
  * A breakpoint with no stored box takes it from the next larger one (lg, then md), and sm stacks everything in
  * reading order in one column (DSG-002.2). Reading order comes from lg, falling back to md, then insertion.
  */
-export function deriveBoxes(items: readonly Placement[], bp: Breakpoint): Array<{ id: string; box: Box }> {
-  const chain: Breakpoint[] = bp === 'lg' ? ['lg', 'md', 'sm'] : bp === 'md' ? ['md', 'lg', 'sm'] : ['sm']
+export function deriveBoxes(
+  items: readonly Placement[],
+  bp: Breakpoint,
+): Array<{ id: string; box: Box }> {
+  const chain: Breakpoint[] =
+    bp === 'lg' ? ['lg', 'md', 'sm'] : bp === 'md' ? ['md', 'lg', 'sm'] : ['sm']
   const own = items.filter((p) => p.pos[bp])
   if (own.length === items.length) return items.map((p) => ({ id: p.id, box: p.pos[bp]! }))
   if (bp === 'sm') {
     const ordered = items
-      .map((p, i) => ({ p, box: p.pos.lg ?? p.pos.md ?? { x: 0, y: i * 4, w: GRID_COLUMNS, h: 4 }, i }))
+      .map((p, i) => ({
+        p,
+        box: p.pos.lg ?? p.pos.md ?? { x: 0, y: i * 4, w: GRID_COLUMNS, h: 4 },
+        i,
+      }))
       .sort((a, b) => a.box.y - b.box.y || a.box.x - b.box.x || a.p.id.localeCompare(b.p.id))
     let y = 0
     return ordered.map(({ p, box }) => {
@@ -92,7 +129,12 @@ export function readingOrder(slots: readonly Slot[]): string[] {
 }
 
 export type Direction = 'left' | 'right' | 'up' | 'down'
-const DELTA: Record<Direction, [number, number]> = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }
+const DELTA: Record<Direction, [number, number]> = {
+  left: [-1, 0],
+  right: [1, 0],
+  up: [0, -1],
+  down: [0, 1],
+}
 
 /** Keyboard move by one cell (DSG-003.4). In RTL, left and right swap so arrows follow what the user sees. */
 export function moveSlot(slots: readonly Slot[], id: string, dir: Direction, rtl = false): Slot[] {
@@ -101,18 +143,30 @@ export function moveSlot(slots: readonly Slot[], id: string, dir: Direction, rtl
   const eff: Direction = rtl ? (dir === 'left' ? 'right' : dir === 'right' ? 'left' : dir) : dir
   const [dx, dy] = DELTA[eff]
   const box = { ...target.box, x: target.box.x + dx, y: target.box.y + dy }
-  return resolveLayout(slots.map((s) => (s.id === id ? { ...s, box } : s)), [id])
+  return resolveLayout(
+    slots.map((s) => (s.id === id ? { ...s, box } : s)),
+    [id],
+  )
 }
 
 /** Keyboard resize by one cell with the widget's own limits. */
-export function resizeSlot(slots: readonly Slot[], id: string, dir: Direction, limits: SizeLimits = DEFAULT_LIMITS, rtl = false): Slot[] {
+export function resizeSlot(
+  slots: readonly Slot[],
+  id: string,
+  dir: Direction,
+  limits: SizeLimits = DEFAULT_LIMITS,
+  rtl = false,
+): Slot[] {
   const target = slots.find((s) => s.id === id)
   if (!target || target.lock) return [...slots]
   const eff: Direction = rtl ? (dir === 'left' ? 'right' : dir === 'right' ? 'left' : dir) : dir
   const [dx, dy] = DELTA[eff]
   const w = Math.max(limits.minW, Math.min(limits.maxW, target.box.w + dx))
   const h = Math.max(limits.minH, Math.min(limits.maxH, target.box.h + dy))
-  return resolveLayout(slots.map((s) => (s.id === id ? { ...s, box: { ...s.box, w, h } } : s)), [id])
+  return resolveLayout(
+    slots.map((s) => (s.id === id ? { ...s, box: { ...s.box, w, h } } : s)),
+    [id],
+  )
 }
 
 /** First free slot for a new widget of a given size: scan rows top to bottom (DSG-004 add by keyboard). */
@@ -136,19 +190,29 @@ export function applySlots(doc: LayoutDoc, bp: Breakpoint, slots: readonly Slot[
   const byId = new Map(slots.map((s) => [s.id, s.box]))
   return {
     ...doc,
-    items: doc.items.map((p) => (byId.has(p.id) ? { ...p, pos: { ...p.pos, [bp]: byId.get(p.id)! } } : p)),
+    items: doc.items.map((p) =>
+      byId.has(p.id) ? { ...p, pos: { ...p.pos, [bp]: byId.get(p.id)! } } : p,
+    ),
   }
 }
 
 export { BREAKPOINTS }
 
 /** Put one slot at an absolute box (pointer drag and drop); the rest flow around it. Locked items refuse. */
-export function placeSlot(slots: readonly Slot[], id: string, box: Box, limits: SizeLimits = DEFAULT_LIMITS): Slot[] {
+export function placeSlot(
+  slots: readonly Slot[],
+  id: string,
+  box: Box,
+  limits: SizeLimits = DEFAULT_LIMITS,
+): Slot[] {
   const target = slots.find((s) => s.id === id)
   if (!target || target.lock) return [...slots]
   const w = Math.max(limits.minW, Math.min(limits.maxW, box.w))
   const h = Math.max(limits.minH, Math.min(limits.maxH, box.h))
-  return resolveLayout(slots.map((s) => (s.id === id ? { ...s, box: { ...box, w, h } } : s)), [id])
+  return resolveLayout(
+    slots.map((s) => (s.id === id ? { ...s, box: { ...box, w, h } } : s)),
+    [id],
+  )
 }
 
 /** Remove a placement (hide keeps its place in the document; remove drops it). */
@@ -157,7 +221,12 @@ export function removePlacement(doc: LayoutDoc, id: string): LayoutDoc {
 }
 
 /** Add a placement at the first free slot of every breakpoint; ids are made unique by suffix. */
-export function addPlacement(doc: LayoutDoc, widget: string, size: { w: number; h: number }, config: Record<string, unknown> = {}): LayoutDoc {
+export function addPlacement(
+  doc: LayoutDoc,
+  widget: string,
+  size: { w: number; h: number },
+  config: Record<string, unknown> = {},
+): LayoutDoc {
   const taken = new Set(doc.items.map((p) => p.id))
   let id = widget
   for (let n = 2; taken.has(id); n++) id = `${widget}-${n}`

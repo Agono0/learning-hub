@@ -72,36 +72,74 @@ function summary(row: Row): LayoutSummary {
     archivedAt: row.archivedAt,
   }
 }
-const find = (db: Db, id: string) => db.select().from(designerLayouts).where(eq(designerLayouts.layoutId, id)).get()
+const find = (db: Db, id: string) =>
+  db.select().from(designerLayouts).where(eq(designerLayouts.layoutId, id)).get()
 
 export function listLayouts(surface?: 'dashboard' | 'page', db: Db = getDb()): LayoutSummary[] {
   const rows = db
     .select()
     .from(designerLayouts)
-    .where(surface ? and(isNull(designerLayouts.archivedAt), eq(designerLayouts.surface, surface)) : isNull(designerLayouts.archivedAt))
+    .where(
+      surface
+        ? and(isNull(designerLayouts.archivedAt), eq(designerLayouts.surface, surface))
+        : isNull(designerLayouts.archivedAt),
+    )
     .orderBy(asc(designerLayouts.position), asc(designerLayouts.id))
     .all()
   return rows.map(summary)
 }
 
-export function getLayout(id: string, db: Db = getDb()): { doc: LayoutDoc; updatedAt: string; archived: boolean } | null {
+export function getLayout(
+  id: string,
+  db: Db = getDb(),
+): { doc: LayoutDoc; updatedAt: string; archived: boolean } | null {
   const row = find(db, id.trim())
-  return row ? { doc: row.doc as unknown as LayoutDoc, updatedAt: row.updatedAt, archived: row.archivedAt !== null } : null
+  return row
+    ? {
+        doc: row.doc as unknown as LayoutDoc,
+        updatedAt: row.updatedAt,
+        archived: row.archivedAt !== null,
+      }
+    : null
 }
 
-export function createLayout(input: { doc: unknown }, db: Db = getDb()): { doc: LayoutDoc; updatedAt: string } {
+export function createLayout(
+  input: { doc: unknown },
+  db: Db = getDb(),
+): { doc: LayoutDoc; updatedAt: string } {
   const doc = normalizeLayout(input.doc)
   const existing = find(db, doc.id)
-  if (existing && existing.archivedAt === null) throw new LayoutConflictError(`A layout with id "${doc.id}" already exists.`)
-  const live = db.select({ n: count() }).from(designerLayouts).where(isNull(designerLayouts.archivedAt)).get()?.n ?? 0
-  if (live >= MAX_LAYOUTS) throw new LayoutConflictError(`Too many layouts (limit ${MAX_LAYOUTS}). Remove one first.`)
+  if (existing && existing.archivedAt === null)
+    throw new LayoutConflictError(`A layout with id "${doc.id}" already exists.`)
+  const live =
+    db.select({ n: count() }).from(designerLayouts).where(isNull(designerLayouts.archivedAt)).get()
+      ?.n ?? 0
+  if (live >= MAX_LAYOUTS)
+    throw new LayoutConflictError(`Too many layouts (limit ${MAX_LAYOUTS}). Remove one first.`)
   const now = new Date().toISOString()
   const payload = doc as unknown as Record<string, unknown>
   if (existing) {
-    db.update(designerLayouts).set({ name: doc.name, surface: doc.surface, doc: payload, archivedAt: null, updatedAt: now }).where(eq(designerLayouts.id, existing.id)).run()
+    db.update(designerLayouts)
+      .set({ name: doc.name, surface: doc.surface, doc: payload, archivedAt: null, updatedAt: now })
+      .where(eq(designerLayouts.id, existing.id))
+      .run()
   } else {
-    const max = db.select({ p: designerLayouts.position }).from(designerLayouts).all().reduce((m, r) => Math.max(m, r.p), -1)
-    db.insert(designerLayouts).values({ layoutId: doc.id, name: doc.name, surface: doc.surface, doc: payload, position: max + 1, createdAt: now, updatedAt: now }).run()
+    const max = db
+      .select({ p: designerLayouts.position })
+      .from(designerLayouts)
+      .all()
+      .reduce((m, r) => Math.max(m, r.p), -1)
+    db.insert(designerLayouts)
+      .values({
+        layoutId: doc.id,
+        name: doc.name,
+        surface: doc.surface,
+        doc: payload,
+        position: max + 1,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .run()
   }
   return { doc, updatedAt: now }
 }
@@ -120,24 +158,39 @@ export function saveLayout(
   db: Db = getDb(),
 ): { doc: LayoutDoc; updatedAt: string } {
   const row = find(db, id.trim())
-  if (!row || row.archivedAt !== null) throw new LayoutConflictError(`No layout with id "${id}".`, 404)
+  if (!row || row.archivedAt !== null)
+    throw new LayoutConflictError(`No layout with id "${id}".`, 404)
   if (input.expectedUpdatedAt && input.expectedUpdatedAt !== row.updatedAt) {
-    throw new LayoutConflictError('This layout was changed on another device. Reload to see the newer version.')
+    throw new LayoutConflictError(
+      'This layout was changed on another device. Reload to see the newer version.',
+    )
   }
   const doc = normalizeLayout(input.doc)
   if (doc.id !== row.layoutId) {
-    throw new LayoutValidationError('A layout cannot change its id.', [{ path: 'id', message: 'does not match' }])
+    throw new LayoutValidationError('A layout cannot change its id.', [
+      { path: 'id', message: 'does not match' },
+    ])
   }
   if (doc.surface !== row.surface) {
-    throw new LayoutValidationError('A layout cannot change its surface.', [{ path: 'surface', message: 'does not match' }])
+    throw new LayoutValidationError('A layout cannot change its surface.', [
+      { path: 'surface', message: 'does not match' },
+    ])
   }
   const now = nextStamp(row.updatedAt)
-  db.update(designerLayouts).set({ name: doc.name, doc: doc as unknown as Record<string, unknown>, updatedAt: now }).where(eq(designerLayouts.id, row.id)).run()
+  db.update(designerLayouts)
+    .set({ name: doc.name, doc: doc as unknown as Record<string, unknown>, updatedAt: now })
+    .where(eq(designerLayouts.id, row.id))
+    .run()
   return { doc, updatedAt: now }
 }
 
 /** Duplicate under a fresh id (DSG-007.3). Applying a template uses the same path (DSG-008.2). */
-export function duplicateLayout(id: string, newId: string, name: string, db: Db = getDb()): { doc: LayoutDoc; updatedAt: string } {
+export function duplicateLayout(
+  id: string,
+  newId: string,
+  name: string,
+  db: Db = getDb(),
+): { doc: LayoutDoc; updatedAt: string } {
   const src = getLayout(id, db)
   if (!src) throw new LayoutConflictError(`No layout with id "${id}".`, 404)
   return createLayout({ doc: { ...src.doc, id: newId, name } }, db)
@@ -146,17 +199,29 @@ export function duplicateLayout(id: string, newId: string, name: string, db: Db 
 export function renameLayout(id: string, name: string, db: Db = getDb()): boolean {
   const row = find(db, id.trim())
   const next = name.trim().slice(0, 80)
-  if (!row || row.archivedAt !== null) throw new LayoutConflictError(`No layout with id "${id}".`, 404)
-  if (!next) throw new LayoutValidationError('Name is required.', [{ path: 'name', message: 'required' }])
+  if (!row || row.archivedAt !== null)
+    throw new LayoutConflictError(`No layout with id "${id}".`, 404)
+  if (!next)
+    throw new LayoutValidationError('Name is required.', [{ path: 'name', message: 'required' }])
   const doc = { ...(row.doc as unknown as LayoutDoc), name: next }
-  db.update(designerLayouts).set({ name: next, doc: doc as unknown as Record<string, unknown>, updatedAt: new Date().toISOString() }).where(eq(designerLayouts.id, row.id)).run()
+  db.update(designerLayouts)
+    .set({
+      name: next,
+      doc: doc as unknown as Record<string, unknown>,
+      updatedAt: new Date().toISOString(),
+    })
+    .where(eq(designerLayouts.id, row.id))
+    .run()
   return true
 }
 
 export function archiveLayout(id: string, db: Db = getDb()): boolean {
   const row = find(db, id.trim())
   if (!row || row.archivedAt !== null) return false
-  db.update(designerLayouts).set({ archivedAt: new Date().toISOString(), updatedAt: new Date().toISOString() }).where(eq(designerLayouts.id, row.id)).run()
+  db.update(designerLayouts)
+    .set({ archivedAt: new Date().toISOString(), updatedAt: new Date().toISOString() })
+    .where(eq(designerLayouts.id, row.id))
+    .run()
   return true
 }
 

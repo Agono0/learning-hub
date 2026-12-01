@@ -15,25 +15,38 @@ export interface LayoutSummaryRow {
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
-export interface Choice { id: string; label: string }
+export interface Choice {
+  id: string
+  label: string
+}
 
 /** Starter layouts, in spec order, labelled in the active locale. */
 export function templateChoices(t: T): Choice[] {
-  return LAYOUT_TEMPLATES.map((template) => ({ id: template.id, label: t(`designer.layout.template.${template.id}`) }))
+  return LAYOUT_TEMPLATES.map((template) => ({
+    id: template.id,
+    label: t(`designer.layout.template.${template.id}`),
+  }))
 }
 
 /** Saved dashboards, in switcher order. A layout saved without a name still gets a label. */
 export function layoutChoices(layouts: readonly LayoutSummaryRow[], t: T): Choice[] {
   return [...layouts]
     .sort((a, b) => a.position - b.position || a.id.localeCompare(b.id))
-    .map((layout) => ({ id: layout.id, label: layout.name.trim() || t('designer.layout.untitled') }))
+    .map((layout) => ({
+      id: layout.id,
+      label: layout.name.trim() || t('designer.layout.untitled'),
+    }))
 }
 
 /**
  * Which dashboard is active after deleting one. The shipped dashboard (null) is always a valid landing spot, so a
  * delete can never leave the page without a layout.
  */
-export function activeAfterDelete(layouts: readonly LayoutSummaryRow[], deletedId: string, activeId: string | null): string | null {
+export function activeAfterDelete(
+  layouts: readonly LayoutSummaryRow[],
+  deletedId: string,
+  activeId: string | null,
+): string | null {
   if (activeId !== deletedId) return activeId
   const rest = layouts.filter((l) => l.id !== deletedId)
   if (rest.length === 0) return null
@@ -54,5 +67,8 @@ export function duplicateName(name: string, existing: readonly string[]): string
 }
 
 export function newLayoutId(base: string, layouts: readonly LayoutSummaryRow[]): string {
-  return nextLayoutId(base, layouts.map((l) => l.id))
+  return nextLayoutId(
+    base,
+    layouts.map((l) => l.id),
+  )
 }

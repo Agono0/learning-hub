@@ -157,11 +157,12 @@ export function templateDoc(
 
 /** Stable, human-readable id for a new layout, unique against the ids already in use. */
 export function nextLayoutId(base: string, taken: readonly string[]): string {
-  const slug = base
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 40) || 'layout'
+  const slug =
+    base
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40) || 'layout'
   const used = new Set(taken)
   if (!used.has(slug)) return slug
   for (let n = 2; n < 1000; n += 1) {

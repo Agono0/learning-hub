@@ -40,7 +40,12 @@ type T = (key: string, params?: Record<string, string | number>) => string
 const ROW_PX = 24
 const GAP_PX = 12
 const UNIT = ROW_PX + GAP_PX
-const ARROWS: Record<string, Direction> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }
+const ARROWS: Record<string, Direction> = {
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+}
 
 export function DashboardCustomizer({
   initial,
@@ -80,16 +85,13 @@ export function DashboardCustomizer({
   const title = (widget: string) => meta.get(widget)?.title ?? widget
   const titleOf = (id: string) => title(doc.items.find((p) => p.id === id)?.widget ?? id)
 
-  const apply = useCallback(
-    (next: LayoutDoc) => {
-      setSession((s) => {
-        const n = commit(s, next)
-        writeDraft(isDirty(n) ? n.present : null)
-        return n
-      })
-    },
-    [],
-  )
+  const apply = useCallback((next: LayoutDoc) => {
+    setSession((s) => {
+      const n = commit(s, next)
+      writeDraft(isDirty(n) ? n.present : null)
+      return n
+    })
+  }, [])
   const applyDoc = (nextSlots: Slot[]) => apply(applySlots(doc, bp, nextSlots))
 
   // ── keyboard ──
@@ -117,10 +119,20 @@ export function DashboardCustomizer({
     const dir = ARROWS[e.key]
     if (dir && heldHere) {
       e.preventDefault()
-      const next = e.shiftKey ? resizeSlot(held!.slots, id, dir, undefined, rtl) : moveSlot(held!.slots, id, dir, rtl)
+      const next = e.shiftKey
+        ? resizeSlot(held!.slots, id, dir, undefined, rtl)
+        : moveSlot(held!.slots, id, dir, rtl)
       setHeld({ id, slots: next })
       const b = next.find((s) => s.id === id)!.box
-      setAnnounce(t(e.shiftKey ? 'designer.layout.resized' : 'designer.layout.moved', { name: titleOf(id), x: b.x + 1, y: b.y + 1, w: b.w, h: b.h }))
+      setAnnounce(
+        t(e.shiftKey ? 'designer.layout.resized' : 'designer.layout.moved', {
+          name: titleOf(id),
+          x: b.x + 1,
+          y: b.y + 1,
+          w: b.w,
+          h: b.h,
+        }),
+      )
     }
   }
 
@@ -138,7 +150,10 @@ export function DashboardCustomizer({
     const move = (ev: PointerEvent) => {
       const dx = Math.round(((rtl ? -1 : 1) * (ev.clientX - startX)) / colW)
       const dy = Math.round((ev.clientY - startY) / UNIT)
-      const box = mode === 'move' ? { ...start, x: start.x + dx, y: Math.max(0, start.y + dy) } : { ...start, w: start.w + dx, h: start.h + dy }
+      const box =
+        mode === 'move'
+          ? { ...start, x: start.x + dx, y: Math.max(0, start.y + dy) }
+          : { ...start, w: start.w + dx, h: start.h + dy }
       latest = placeSlot(slots, id, box)
       setHeld({ id, slots: latest })
     }
@@ -156,12 +171,25 @@ export function DashboardCustomizer({
   const placedWidgets = new Set(visible.map((p) => p.widget))
   const hiddenIds = doc.items.filter((p) => p.hidden).map((p) => p.widget)
   const q = query.trim().toLowerCase()
-  const catalog = widgets.filter((w) => (!placedWidgets.has(w.id) || hiddenIds.includes(w.id)) && (!q || w.title.toLowerCase().includes(q)))
+  const catalog = widgets.filter(
+    (w) =>
+      (!placedWidgets.has(w.id) || hiddenIds.includes(w.id)) &&
+      (!q || w.title.toLowerCase().includes(q)),
+  )
   function addWidget(w: WidgetMeta) {
     const hidden = doc.items.find((p) => p.widget === w.id && p.hidden)
     if (hidden) {
-      const free = firstFreeSlot(layoutFor({ ...doc, items: visible }, bp), WIDGET_SIZE[w.span].w, WIDGET_SIZE[w.span].h)
-      apply({ ...doc, items: doc.items.map((p) => (p.id === hidden.id ? { ...p, hidden: false, pos: { ...p.pos, [bp]: free } } : p)) })
+      const free = firstFreeSlot(
+        layoutFor({ ...doc, items: visible }, bp),
+        WIDGET_SIZE[w.span].w,
+        WIDGET_SIZE[w.span].h,
+      )
+      apply({
+        ...doc,
+        items: doc.items.map((p) =>
+          p.id === hidden.id ? { ...p, hidden: false, pos: { ...p.pos, [bp]: free } } : p,
+        ),
+      })
     } else {
       apply(addPlacement(doc, w.id, WIDGET_SIZE[w.span]))
     }
@@ -179,7 +207,11 @@ export function DashboardCustomizer({
       toast({ tone: 'success', title: t('designer.layout.saved') })
       onClose()
     } catch (e) {
-      toast({ tone: 'danger', title: t('designer.layout.saveFailed'), description: e instanceof Error ? e.message : String(e) })
+      toast({
+        tone: 'danger',
+        title: t('designer.layout.saveFailed'),
+        description: e instanceof Error ? e.message : String(e),
+      })
     } finally {
       setSaving(false)
     }
@@ -194,27 +226,73 @@ export function DashboardCustomizer({
 
   return (
     <div className="space-y-4">
-      <div className="panel flex flex-wrap items-center gap-2" role="toolbar" aria-label={t('designer.layout.toolbar')}>
-        <Button variant="secondary" icon={<Undo2 size={16} aria-hidden />} disabled={!canUndo(session)} onClick={() => setSession((s) => undo(s))}>{t('designer.layout.undo')}</Button>
-        <Button variant="secondary" icon={<Redo2 size={16} aria-hidden />} disabled={!canRedo(session)} onClick={() => setSession((s) => redo(s))}>{t('designer.layout.redo')}</Button>
-        <Button variant="secondary" icon={<Wand2 size={16} aria-hidden />} onClick={() => applyDoc(tidy(slots))}>{t('designer.layout.tidy')}</Button>
+      <div
+        className="panel flex flex-wrap items-center gap-2"
+        role="toolbar"
+        aria-label={t('designer.layout.toolbar')}
+      >
+        <Button
+          variant="secondary"
+          icon={<Undo2 size={16} aria-hidden />}
+          disabled={!canUndo(session)}
+          onClick={() => setSession((s) => undo(s))}
+        >
+          {t('designer.layout.undo')}
+        </Button>
+        <Button
+          variant="secondary"
+          icon={<Redo2 size={16} aria-hidden />}
+          disabled={!canRedo(session)}
+          onClick={() => setSession((s) => redo(s))}
+        >
+          {t('designer.layout.redo')}
+        </Button>
+        <Button
+          variant="secondary"
+          icon={<Wand2 size={16} aria-hidden />}
+          onClick={() => applyDoc(tidy(slots))}
+        >
+          {t('designer.layout.tidy')}
+        </Button>
         <span className="ms-auto" />
-        <Button variant="ghost" onClick={cancel}>{t('designer.layout.discard')}</Button>
-        <Button loading={saving} disabled={!isDirty(session)} onClick={() => void save()}>{t('designer.layout.save')}</Button>
+        <Button variant="ghost" onClick={cancel}>
+          {t('designer.layout.discard')}
+        </Button>
+        <Button loading={saving} disabled={!isDirty(session)} onClick={() => void save()}>
+          {t('designer.layout.save')}
+        </Button>
       </div>
 
       {draft && (
         <Callout tone="neutral" title={t('designer.layout.draft.title')}>
           <div className="flex flex-wrap items-center gap-2">
             <span>{t('designer.layout.draft.body')}</span>
-            <Button variant="secondary" onClick={() => { apply(draft); setDraft(null) }}>{t('designer.layout.draft.restore')}</Button>
-            <Button variant="ghost" onClick={() => { writeDraft(null); setDraft(null) }}>{t('designer.layout.draft.dismiss')}</Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                apply(draft)
+                setDraft(null)
+              }}
+            >
+              {t('designer.layout.draft.restore')}
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                writeDraft(null)
+                setDraft(null)
+              }}
+            >
+              {t('designer.layout.draft.dismiss')}
+            </Button>
           </div>
         </Callout>
       )}
 
       <p className="text-xs text-secondary">{t('designer.layout.help')}</p>
-      <p className="sr-only" role="status" aria-live="polite">{announce}</p>
+      <p className="sr-only" role="status" aria-live="polite">
+        {announce}
+      </p>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <div
@@ -226,7 +304,9 @@ export function DashboardCustomizer({
             gridAutoRows: `${ROW_PX}px`,
             gap: `${GAP_PX}px`,
             minHeight: rows * UNIT,
-            backgroundImage: held ? 'linear-gradient(to right, rgba(127,127,127,.12) 1px, transparent 1px)' : undefined,
+            backgroundImage: held
+              ? 'linear-gradient(to right, rgba(127,127,127,.12) 1px, transparent 1px)'
+              : undefined,
             backgroundSize: held ? `calc((100% + ${GAP_PX}px) / 12) 100%` : undefined,
           }}
           data-testid="customizer-grid"
@@ -240,14 +320,26 @@ export function DashboardCustomizer({
                 tabIndex={0}
                 role="button"
                 aria-roledescription={t('designer.layout.roledesc')}
-                aria-label={t('designer.layout.itemLabel', { name: title(p.widget), x: s.box.x + 1, y: s.box.y + 1, w: s.box.w, h: s.box.h })}
+                aria-label={t('designer.layout.itemLabel', {
+                  name: title(p.widget),
+                  x: s.box.x + 1,
+                  y: s.box.y + 1,
+                  w: s.box.w,
+                  h: s.box.h,
+                })}
                 aria-pressed={isHeld}
                 onKeyDown={(e) => onKey(e, s.id)}
                 className={`panel relative flex min-w-0 flex-col justify-between overflow-hidden p-3 outline-offset-2 transition-shadow focus-visible:outline-2 ${isHeld ? 'ring-2 ring-indigo-500' : ''}`}
-                style={{ gridColumn: `${s.box.x + 1} / span ${s.box.w}`, gridRow: `${s.box.y + 1} / span ${s.box.h}` }}
+                style={{
+                  gridColumn: `${s.box.x + 1} / span ${s.box.w}`,
+                  gridRow: `${s.box.y + 1} / span ${s.box.h}`,
+                }}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="flex min-w-0 items-center gap-1.5 text-sm font-semibold" dir="auto">
+                  <span
+                    className="flex min-w-0 items-center gap-1.5 text-sm font-semibold"
+                    dir="auto"
+                  >
                     <button
                       type="button"
                       tabIndex={-1}
@@ -259,11 +351,18 @@ export function DashboardCustomizer({
                     </button>
                     <span className="truncate">{title(p.widget)}</span>
                   </span>
-                  <button type="button" onClick={() => hideWidget(s.id)} aria-label={t('designer.layout.remove', { name: title(p.widget) })} className="rounded-md p-1 text-secondary hover:bg-black/5 dark:hover:bg-white/10">
+                  <button
+                    type="button"
+                    onClick={() => hideWidget(s.id)}
+                    aria-label={t('designer.layout.remove', { name: title(p.widget) })}
+                    className="rounded-md p-1 text-secondary hover:bg-black/5 dark:hover:bg-white/10"
+                  >
                     <X size={16} aria-hidden />
                   </button>
                 </div>
-                <span className="text-xs text-secondary">{t('designer.layout.size', { w: s.box.w, h: s.box.h })}</span>
+                <span className="text-xs text-secondary">
+                  {t('designer.layout.size', { w: s.box.w, h: s.box.h })}
+                </span>
                 <span
                   role="presentation"
                   onPointerDown={(e) => startPointer(e, s.id, 'resize')}
@@ -276,15 +375,32 @@ export function DashboardCustomizer({
 
         <aside className="panel space-y-3" aria-label={t('designer.layout.catalog')}>
           <h2 className="text-sm font-semibold">{t('designer.layout.catalog')}</h2>
-          <TextField label={t('designer.layout.search')} type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <TextField
+            label={t('designer.layout.search')}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
           {catalog.length === 0 ? (
             <p className="text-sm text-secondary">{t('designer.layout.catalog.empty')}</p>
           ) : (
             <ul className="space-y-1.5">
               {catalog.map((w) => (
-                <li key={w.id} className="flex items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-sm">
-                  <span dir="auto" className="truncate">{w.title}</span>
-                  <Button variant="ghost" icon={<Plus size={14} aria-hidden />} onClick={() => addWidget(w)} aria-label={t('designer.layout.add', { name: w.title })}>{t('designer.layout.addShort')}</Button>
+                <li
+                  key={w.id}
+                  className="flex items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-sm"
+                >
+                  <span dir="auto" className="truncate">
+                    {w.title}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    icon={<Plus size={14} aria-hidden />}
+                    onClick={() => addWidget(w)}
+                    aria-label={t('designer.layout.add', { name: w.title })}
+                  >
+                    {t('designer.layout.addShort')}
+                  </Button>
                 </li>
               ))}
             </ul>

@@ -19,7 +19,11 @@ export const DRAFT_KEY = 'lh.dashboard.layout.draft.v1'
 export const ACTIVE_KEY = 'lh.dashboard.layout.active.v1'
 export const WIDGET_SIZE = { full: { w: 12, h: 8 }, half: { w: 6, h: 8 } } as const
 
-export interface WidgetMeta { id: string; title: string; span: 'full' | 'half' }
+export interface WidgetMeta {
+  id: string
+  title: string
+  span: 'full' | 'half'
+}
 
 /** Make sure every registered widget has a placement, appended at the first free slot (new plugin widgets). */
 export function withMissingWidgets(doc: LayoutDoc, widgets: readonly WidgetMeta[]): LayoutDoc {
@@ -80,9 +84,14 @@ export interface DashboardLayoutState {
   remove: () => Promise<void>
 }
 
-export function useDashboardLayout(widgets: readonly WidgetMeta[], _order: readonly string[]): DashboardLayoutState {
+export function useDashboardLayout(
+  widgets: readonly WidgetMeta[],
+  _order: readonly string[],
+): DashboardLayoutState {
   const [layouts, setLayouts] = useState<LayoutSummaryRow[]>([])
-  const [active, setActive] = useState<{ id: string; doc: LayoutDoc; updatedAt: string } | null>(null)
+  const [active, setActive] = useState<{ id: string; doc: LayoutDoc; updatedAt: string } | null>(
+    null,
+  )
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const widgetsRef = useRef(widgets)
@@ -93,10 +102,15 @@ export function useDashboardLayout(widgets: readonly WidgetMeta[], _order: reado
     return res.layouts ?? []
   }, [])
 
-  const loadOne = useCallback(async (id: string): Promise<{ id: string; doc: LayoutDoc; updatedAt: string } | null> => {
-    const res = await apiGet<{ doc: LayoutDoc; updatedAt: string }>(`/api/layouts?id=${encodeURIComponent(id)}`)
-    return res?.doc ? { id, doc: res.doc, updatedAt: res.updatedAt } : null
-  }, [])
+  const loadOne = useCallback(
+    async (id: string): Promise<{ id: string; doc: LayoutDoc; updatedAt: string } | null> => {
+      const res = await apiGet<{ doc: LayoutDoc; updatedAt: string }>(
+        `/api/layouts?id=${encodeURIComponent(id)}`,
+      )
+      return res?.doc ? { id, doc: res.doc, updatedAt: res.updatedAt } : null
+    },
+    [],
+  )
 
   // First load: the saved list, then the dashboard this device was last on (or the shipped one).
   useEffect(() => {
@@ -138,7 +152,10 @@ export function useDashboardLayout(widgets: readonly WidgetMeta[], _order: reado
             doc: body,
             expectedUpdatedAt: prev,
           })
-        : await apiSend<{ doc: LayoutDoc; updatedAt: string }>('/api/layouts', 'POST', { action: 'create', doc: body })
+        : await apiSend<{ doc: LayoutDoc; updatedAt: string }>('/api/layouts', 'POST', {
+            action: 'create',
+            doc: body,
+          })
       setActive({ id: targetId, doc: res.doc, updatedAt: res.updatedAt })
       writeActiveId(targetId)
       writeDraft(null)
@@ -207,7 +224,10 @@ export function useDashboardLayout(widgets: readonly WidgetMeta[], _order: reado
       const id = newLayoutId(templateId, layouts)
       const body = templateDoc(templateId, { id, name })
       try {
-        const res = await apiSend<{ doc: LayoutDoc; updatedAt: string }>('/api/layouts', 'POST', { action: 'create', doc: body })
+        const res = await apiSend<{ doc: LayoutDoc; updatedAt: string }>('/api/layouts', 'POST', {
+          action: 'create',
+          doc: body,
+        })
         setActive({ id, doc: res.doc, updatedAt: res.updatedAt })
         writeActiveId(id)
         setError(null)

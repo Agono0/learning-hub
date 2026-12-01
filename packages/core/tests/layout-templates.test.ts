@@ -10,13 +10,23 @@ import {
   DASHBOARD_LAYOUT_ID,
 } from '@learning-hub/core/layout-engine'
 
-function overlaps(a: { x: number; y: number; w: number; h: number }, b: { x: number; y: number; w: number; h: number }) {
+function overlaps(
+  a: { x: number; y: number; w: number; h: number },
+  b: { x: number; y: number; w: number; h: number },
+) {
   return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
 }
 
 describe('layout templates (DSG-008)', () => {
   it('ships the six starter layouts from the spec', () => {
-    expect(LAYOUT_TEMPLATES.map((t) => t.id)).toEqual(['minimal', 'focus', 'exam-prep', 'reading', 'gamer', 'planner'])
+    expect(LAYOUT_TEMPLATES.map((t) => t.id)).toEqual([
+      'minimal',
+      'focus',
+      'exam-prep',
+      'reading',
+      'gamer',
+      'planner',
+    ])
     expect(findTemplate('focus')?.name).toBe('Focus')
     expect(findTemplate('nope')).toBeNull()
   })

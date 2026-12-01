@@ -212,7 +212,7 @@ export function VaultHealthStudio() {
             </Button>
           ) : null}
         </div>
-        {error ? <p className="mt-2 text-xs text-red-600 dark:text-red-400">{t(error)}</p> : null}
+        {error ? <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">{t(error)}</p> : null}
       </section>
 
       {!report ? (

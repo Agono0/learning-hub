@@ -42,7 +42,6 @@ import {
   rowKey,
 } from '@/components/dashboard/layout'
 
-
 /**
  * Fixed sequence slots for the dashboard's mount choreography. Each animated
  * block takes one slot; the motion foundation staggers slots 40ms apart and
@@ -330,40 +329,40 @@ export default function DashboardPage() {
         />
       ) : (
         <>
-      {rows.map((row, rowIdx) => (
-        <Entrance
-          key={rowKey(rowIdx)}
-          as="section"
-          step={ENTRANCE_SLOT.rowsBase + rowIdx}
-          className={rowClassName(row)}
-        >
-          {row.map((cell) => (
-            <div key={cell.id} className="group/widget relative">
-              {cell.chrome && (
-                <div className="absolute -top-2 right-2 z-10 hidden gap-1 group-hover/widget:flex [@media(pointer:coarse)]:flex">
-                  <IconButton
-                    label={`Move ${cell.title} earlier`}
-                    disabled={rowIdx === 0 && cell.id === order[0]}
-                    onClick={() => move(cell.id, -1)}
-                    className="rounded-md border border-neutral-200 bg-white p-1.5 text-faint shadow-xs hover:text-neutral-700 dark:border-(--hub-border) dark:bg-(--hub-panel) dark:hover:text-neutral-200"
-                  >
-                    <ArrowUp className="h-3 w-3" />
-                  </IconButton>
-                  <IconButton
-                    label={`Move ${cell.title} later`}
-                    disabled={cell.id === order[order.length - 1]}
-                    onClick={() => move(cell.id, 1)}
-                    className="rounded-md border border-neutral-200 bg-white p-1.5 text-faint shadow-xs hover:text-neutral-700 dark:border-(--hub-border) dark:bg-(--hub-panel) dark:hover:text-neutral-200"
-                  >
-                    <ArrowDown className="h-3 w-3" />
-                  </IconButton>
+          {rows.map((row, rowIdx) => (
+            <Entrance
+              key={rowKey(rowIdx)}
+              as="section"
+              step={ENTRANCE_SLOT.rowsBase + rowIdx}
+              className={rowClassName(row)}
+            >
+              {row.map((cell) => (
+                <div key={cell.id} className="group/widget relative">
+                  {cell.chrome && (
+                    <div className="absolute -top-2 right-2 z-10 hidden gap-1 group-hover/widget:flex [@media(pointer:coarse)]:flex">
+                      <IconButton
+                        label={`Move ${cell.title} earlier`}
+                        disabled={rowIdx === 0 && cell.id === order[0]}
+                        onClick={() => move(cell.id, -1)}
+                        className="rounded-md border border-neutral-200 bg-white p-1.5 text-faint shadow-xs hover:text-neutral-700 dark:border-(--hub-border) dark:bg-(--hub-panel) dark:hover:text-neutral-200"
+                      >
+                        <ArrowUp className="h-3 w-3" />
+                      </IconButton>
+                      <IconButton
+                        label={`Move ${cell.title} later`}
+                        disabled={cell.id === order[order.length - 1]}
+                        onClick={() => move(cell.id, 1)}
+                        className="rounded-md border border-neutral-200 bg-white p-1.5 text-faint shadow-xs hover:text-neutral-700 dark:border-(--hub-border) dark:bg-(--hub-panel) dark:hover:text-neutral-200"
+                      >
+                        <ArrowDown className="h-3 w-3" />
+                      </IconButton>
+                    </div>
+                  )}
+                  {cell.node}
                 </div>
-              )}
-              {cell.node}
-            </div>
+              ))}
+            </Entrance>
           ))}
-        </Entrance>
-      ))}
         </>
       )}
     </div>

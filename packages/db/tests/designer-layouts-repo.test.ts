@@ -62,10 +62,18 @@ describe('designer layouts', () => {
   })
   it('detects a stale save and refuses id or surface changes', () => {
     const { updatedAt } = createLayout({ doc: doc() }, db)
-    saveLayout('morning', { doc: doc('morning', { name: 'Morning 2' }), expectedUpdatedAt: updatedAt }, db)
-    expect(() => saveLayout('morning', { doc: doc(), expectedUpdatedAt: updatedAt }, db)).toThrow(/another device/)
+    saveLayout(
+      'morning',
+      { doc: doc('morning', { name: 'Morning 2' }), expectedUpdatedAt: updatedAt },
+      db,
+    )
+    expect(() => saveLayout('morning', { doc: doc(), expectedUpdatedAt: updatedAt }, db)).toThrow(
+      /another device/,
+    )
     expect(() => saveLayout('morning', { doc: doc('other') }, db)).toThrow(LayoutValidationError)
-    expect(() => saveLayout('morning', { doc: doc('morning', { surface: 'page' }) }, db)).toThrow(LayoutValidationError)
+    expect(() => saveLayout('morning', { doc: doc('morning', { surface: 'page' }) }, db)).toThrow(
+      LayoutValidationError,
+    )
   })
   it('duplicates, renames, reorders and archives; re-creating an archived id restores it', () => {
     createLayout({ doc: doc() }, db)

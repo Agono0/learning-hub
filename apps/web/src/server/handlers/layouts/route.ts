@@ -40,14 +40,26 @@ export const GET = withRoute(async (request: Request) => {
     return Response.json({ doc: found.doc, updatedAt: found.updatedAt, archived: found.archived })
   }
   const surface = url.searchParams.get('surface')
-  return Response.json({ layouts: listLayouts(surface === 'dashboard' || surface === 'page' ? surface : undefined) })
+  return Response.json({
+    layouts: listLayouts(surface === 'dashboard' || surface === 'page' ? surface : undefined),
+  })
 })
 
 const docInput = z.record(z.string(), z.unknown())
 const postSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('create'), doc: docInput }),
-  z.object({ action: z.literal('save'), id: z.string().min(1), doc: docInput, expectedUpdatedAt: z.string().optional() }),
-  z.object({ action: z.literal('duplicate'), id: z.string().min(1), newId: z.string().min(1).max(64), name: z.string().min(1).max(80) }),
+  z.object({
+    action: z.literal('save'),
+    id: z.string().min(1),
+    doc: docInput,
+    expectedUpdatedAt: z.string().optional(),
+  }),
+  z.object({
+    action: z.literal('duplicate'),
+    id: z.string().min(1),
+    newId: z.string().min(1).max(64),
+    name: z.string().min(1).max(80),
+  }),
   z.object({ action: z.literal('rename'), id: z.string().min(1), name: z.string().min(1).max(80) }),
   z.object({ action: z.literal('archive'), id: z.string().min(1) }),
   z.object({ action: z.literal('reorder'), order: z.array(z.string().min(1)).max(100) }),
@@ -55,7 +67,10 @@ const postSchema = z.discriminatedUnion('action', [
 
 function failure(error: unknown): Response {
   if (error instanceof LayoutValidationError) {
-    return Response.json({ error: safeMessage(error), issues: redactValue(error.issues) }, { status: 400 })
+    return Response.json(
+      { error: safeMessage(error), issues: redactValue(error.issues) },
+      { status: 400 },
+    )
   }
   if (error instanceof LayoutConflictError) {
     return Response.json({ error: safeMessage(error) }, { status: error.status })
@@ -70,7 +85,9 @@ export const POST = withRoute(async (request: Request) => {
       case 'create':
         return Response.json(createLayout({ doc: body.doc }), { status: 201 })
       case 'save':
-        return Response.json(saveLayout(body.id, { doc: body.doc, expectedUpdatedAt: body.expectedUpdatedAt }))
+        return Response.json(
+          saveLayout(body.id, { doc: body.doc, expectedUpdatedAt: body.expectedUpdatedAt }),
+        )
       case 'duplicate':
         return Response.json(duplicateLayout(body.id, body.newId, body.name), { status: 201 })
       case 'rename':

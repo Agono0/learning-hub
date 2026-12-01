@@ -65,7 +65,9 @@ export function LayoutSwitcher({
   useEffect(() => setCanPortal(true), [])
 
   const current = layouts.find((l) => l.id === activeId) ?? null
-  const currentLabel = current ? current.name.trim() || t('designer.layout.untitled') : t('designer.layout.shipped')
+  const currentLabel = current
+    ? current.name.trim() || t('designer.layout.untitled')
+    : t('designer.layout.shipped')
   const templates = templateChoices(t)
   const names = layouts.map((l) => l.name)
 
@@ -100,13 +102,10 @@ export function LayoutSwitcher({
     }
   }, [open, place])
 
-  const close = useCallback(
-    (restore: boolean) => {
-      setOpen(false)
-      if (restore) trigger.current?.focus()
-    },
-    [],
-  )
+  const close = useCallback((restore: boolean) => {
+    setOpen(false)
+    if (restore) trigger.current?.focus()
+  }, [])
 
   // Outside click: the trigger and the portaled panel both count as inside.
   useEffect(() => {
@@ -150,13 +149,19 @@ export function LayoutSwitcher({
       aria-label={t('designer.layout.switcher.title')}
       style={
         anchor
-          ? { top: anchor.top, ...(anchor.dir === 'rtl' ? { left: anchor.left } : { right: anchor.right }) }
+          ? {
+              top: anchor.top,
+              ...(anchor.dir === 'rtl' ? { left: anchor.left } : { right: anchor.right }),
+            }
           : undefined
       }
       className="fixed z-[60] w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-white/60 bg-white p-2 shadow-2xl dark:border-white/10 dark:bg-(--hub-panel)"
     >
       {error ? (
-        <p role="alert" className="mb-2 rounded-lg bg-danger-soft px-2.5 py-2 text-xs text-danger-text">
+        <p
+          role="alert"
+          className="mb-2 rounded-lg bg-danger-soft px-2.5 py-2 text-xs text-danger-text"
+        >
           {error}
         </p>
       ) : null}
@@ -176,12 +181,16 @@ export function LayoutSwitcher({
             }}
             className={cx(
               'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm transition-colors hover:bg-(--hub-panel-2)',
-              activeId === null ? 'font-medium text-neutral-900 dark:text-neutral-100' : 'text-secondary',
+              activeId === null
+                ? 'font-medium text-neutral-900 dark:text-neutral-100'
+                : 'text-secondary',
             )}
           >
             <span className="min-w-0 flex-1 truncate">
               {t('designer.layout.shipped')}
-              {activeId === null ? <Check className="ms-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden /> : null}
+              {activeId === null ? (
+                <Check className="ms-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />
+              ) : null}
             </span>
           </button>
         </li>
@@ -196,12 +205,16 @@ export function LayoutSwitcher({
               }}
               className={cx(
                 'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm transition-colors hover:bg-(--hub-panel-2)',
-                layout.id === activeId ? 'font-medium text-neutral-900 dark:text-neutral-100' : 'text-secondary',
+                layout.id === activeId
+                  ? 'font-medium text-neutral-900 dark:text-neutral-100'
+                  : 'text-secondary',
               )}
             >
               <span className="min-w-0 flex-1 truncate">
                 {layout.name.trim() || t('designer.layout.untitled')}
-                {layout.id === activeId ? <Check className="ms-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden /> : null}
+                {layout.id === activeId ? (
+                  <Check className="ms-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />
+                ) : null}
               </span>
               <span className="shrink-0 text-[11px] text-tertiary">
                 {t('designer.layout.switcher.items', { n: layout.items })}
@@ -236,7 +249,9 @@ export function LayoutSwitcher({
             <TextField
               label={t('designer.layout.switcher.name')}
               value={draftName}
-              onChange={(event: React.ChangeEvent<HTMLInputElement>) => setDraftName(event.target.value)}
+              onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
+                setDraftName(event.target.value)
+              }
               maxLength={80}
               autoFocus
             />
@@ -259,7 +274,9 @@ export function LayoutSwitcher({
           </div>
         ) : confirming ? (
           <div className="space-y-2 px-1 py-1">
-            <p className="text-sm text-secondary">{t('designer.layout.switcher.deleteBody', { name: currentLabel })}</p>
+            <p className="text-sm text-secondary">
+              {t('designer.layout.switcher.deleteBody', { name: currentLabel })}
+            </p>
             <div className="flex items-center gap-2">
               <Button
                 type="button"
@@ -350,7 +367,13 @@ export function LayoutSwitcher({
       >
         <LayoutTemplate className="h-4 w-4 shrink-0" aria-hidden />
         <span className="truncate">{currentLabel}</span>
-        <ChevronDown className={cx('h-3.5 w-3.5 shrink-0 opacity-60 transition-transform', open && 'rotate-180')} aria-hidden />
+        <ChevronDown
+          className={cx(
+            'h-3.5 w-3.5 shrink-0 opacity-60 transition-transform',
+            open && 'rotate-180',
+          )}
+          aria-hidden
+        />
       </button>
 
       {open && canPortal ? createPortal(panelNode, document.body) : null}
