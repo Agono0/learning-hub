@@ -18,6 +18,8 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { VacationSwitch } from '@/components/decks/VacationSwitch'
 import { BulkReplaceDialog } from '@/components/cards/BulkReplaceDialog'
 import { CardVersions } from '@/components/cards/CardVersions'
+import { DeckColorPicker } from '@/components/decks/DeckColorPicker'
+import { deckColorChip } from '@learning-hub/core/decks/color'
 import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -28,6 +30,7 @@ import {
   Pencil,
   Play,
   Plus,
+  Printer,
   Replace,
   Shuffle,
   SlidersHorizontal,
@@ -97,6 +100,7 @@ interface DeckInfo {
   due: number
   dailyGoal?: number | null
   reviewsToday?: number
+  color?: string | null
   newCards: number
 }
 /** Read the option columns off a deck row. Missing or null columns fall back to the defaults in the sheet. */
@@ -463,6 +467,11 @@ export default function DecksPage() {
                     onSelect: () => setInterleaveOpen(true),
                   },
                   {
+                    label: t.t('l11b.print.menu'),
+                    icon: <Printer className="h-4 w-4" />,
+                    onSelect: () => router.push(`/print?deckId=${activeDeck}`),
+                  },
+                  {
                     label: t('l7.decks.tools.workload'),
                     icon: <Gauge className="h-4 w-4 text-status-info-text" />,
                     onSelect: () => router.push('/workload'),
@@ -537,6 +546,12 @@ export default function DecksPage() {
                   setDeckFsrsNote(null)
                 }}
               >
+                {d.color ? (
+                  <span
+                    aria-hidden
+                    className={`me-1.5 inline-block h-2.5 w-2.5 rounded-full ${deckColorChip(d.color)}`}
+                  />
+                ) : null}
                 {d.emoji} {d.name}
                 <span className="ms-2 text-xs text-tertiary">
                   {d.due}/{d.total} due
@@ -633,6 +648,11 @@ export default function DecksPage() {
                 </option>
               ))}
             </SelectField>
+            <DeckColorPicker
+              deckId={selectedDeckObj.id}
+              color={selectedDeckObj.color ?? null}
+              onChanged={invalidate}
+            />
             <Button variant="secondary" onClick={() => setOptionsDeckId(selectedDeckObj.id)}>
               <SlidersHorizontal className="h-4 w-4" aria-hidden /> {optionsLabel}
             </Button>
