@@ -200,6 +200,14 @@ export const en: Record<string, string> = {
   'l6.reader.theme.dark': 'Dark',
   'l6.reader.theme.contrast': 'High contrast',
   'l6.reader.theme.eink': 'E-ink',
+  // Accessibility report for a reading list (spec 18/07 RAX-010).
+  'l6.report.title': 'Reading list accessibility',
+  'l6.report.ok': 'Ready',
+  'l6.report.needsWork': 'Needs work',
+  'l6.report.issue.taggedPdf': 'the PDF is not tagged',
+  'l6.report.issue.captions': 'no captions',
+  'l6.report.issue.language': 'no language declared',
+  'l6.report.issue.altText': 'images without alt text',
 }
 
 export const ar: Record<string, string> = {
@@ -393,4 +401,12 @@ export const ar: Record<string, string> = {
   'l6.reader.theme.dark': 'داكن',
   'l6.reader.theme.contrast': 'تباين عالٍ',
   'l6.reader.theme.eink': 'حبر إلكتروني',
+  // تقرير الوصول لقائمة القراءة (المواصفة 18/07).
+  'l6.report.title': 'وصول قائمة القراءة',
+  'l6.report.ok': 'جاهز',
+  'l6.report.needsWork': 'يحتاج عملاً',
+  'l6.report.issue.taggedPdf': 'ملف PDF غير موسوم',
+  'l6.report.issue.captions': 'لا ترجمة نصية',
+  'l6.report.issue.language': 'اللغة غير محددة',
+  'l6.report.issue.altText': 'صور بلا نص بديل',
 }
