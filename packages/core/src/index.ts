@@ -223,3 +223,8 @@ export * as shortcutBindings from './settings/shortcut-bindings'
 export * as reminderSchedule from './reminders/schedule'
 export * as localeNegotiation from './i18n/locale-negotiation'
 export * as messageLint from './i18n/message-lint'
+
+export * as linkIntegrity from './links/integrity'
+export * as citationGrammar from './links/citation-grammar'
+export * as glossary from './links/glossary'
+export * as entityLinks from './knowledge-graph/entity-links'
