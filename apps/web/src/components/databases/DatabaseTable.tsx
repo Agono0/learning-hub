@@ -527,12 +527,6 @@ export function DatabaseTable({
                               groupRowIds(item.key).some((id) => selected.includes(id)) &&
                               !groupRowIds(item.key).every((id) => selected.includes(id))
                             }
-                            ref={(node) => {
-                              if (!node) return
-                              const ids = groupRowIds(item.key)
-                              const picked = ids.filter((id) => selected.includes(id)).length
-                              node.indeterminate = picked > 0 && picked < ids.length
-                            }}
                             onChange={(e) => selectGroup(groupRowIds(item.key), e.target.checked)}
                           />
                         )}

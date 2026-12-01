@@ -26,6 +26,11 @@ export function DatabaseCheckbox({
     <input
       type="checkbox"
       checked={Boolean(checked)}
+      // The DOM flag as well as the dash: assistive tech reads a checkbox as mixed from this, and
+      // an appearance-none box paints nothing for it on its own.
+      ref={(node) => {
+        if (node) node.indeterminate = mixed
+      }}
       className={`h-5 w-5 shrink-0 cursor-pointer appearance-none rounded-[4px] border border-neutral-400 bg-white bg-center bg-no-repeat align-middle dark:border-neutral-500 dark:bg-neutral-900 ${className}`}
       style={
         on

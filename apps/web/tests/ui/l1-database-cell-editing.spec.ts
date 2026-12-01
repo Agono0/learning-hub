@@ -107,11 +107,27 @@ test('rows keep their fixed height and the group select-all is partly selected',
   expect(Math.abs((open?.height ?? 0) - (first?.height ?? 0))).toBeLessThanOrEqual(1)
   await page.keyboard.press('Escape')
 
-  const groupSelect = page.locator('input[type="checkbox"][aria-label*=":"]').first()
-  if (await groupSelect.count()) {
-    await page.waitForFunction(() => {
-      const box = document.querySelector<HTMLInputElement>('input[type="checkbox"]')
-      return box ? box.indeterminate || box.checked : true
-    })
-  }
+  // DBS-327: with a group open and only some of its rows picked, the group's select-all reads as
+  // partly selected, and so does the header's. Both rows have to share a group value for that, so
+  // the second row gets the same note, and the view groups by Note.
+  await activateCell(page, 'Note for Two')
+  await page.getByLabel('Note for Two', { exact: true }).fill('First note')
+  await page.getByLabel('Note for Two', { exact: true }).press('Enter')
+  await expect(page.getByRole('button', { name: 'Note for Two', exact: true })).toHaveText(
+    'First note',
+  )
+  const viewSettings = page
+    .locator('summary')
+    .filter({ hasText: /^View settings/ })
+    .first()
+  await viewSettings.click()
+  await page.getByLabel('Group by', { exact: true }).selectOption({ label: 'Note' })
+  await viewSettings.click()
+  await page.getByRole('checkbox', { name: 'Select rows: One', exact: true }).check()
+  const headerSelect = page.getByRole('checkbox', { name: 'Select rows', exact: true })
+  const groupSelect = page.getByRole('checkbox', { name: 'Select rows: First note', exact: true })
+  await expect(headerSelect).not.toBeChecked()
+  await expect(headerSelect).toHaveJSProperty('indeterminate', true)
+  await expect(groupSelect).not.toBeChecked()
+  await expect(groupSelect).toHaveJSProperty('indeterminate', true)
 })
