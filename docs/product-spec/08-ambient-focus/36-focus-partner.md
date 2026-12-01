@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No room or group created.
 - **Test plan:** manual script (two devices), payload inspection (only shared fields), unit (third invite refused).
 - **Sources:** our design.
-- **Baseline:** `[~]` `apps/worker/src/study-room.ts` implements rooms; a two person pairing is not confirmed.
+- **Baseline:** `[x]` `packages/core/src/focus/partner/pairing.ts` holds the invite that creates a two person pairing, the confirmation on each device before it starts, the shared state of running, ended and the planned end, the refusal of a third person with its reason, the end that tells the other person once, no room, channel or shared record, and leaving in one action; `apps/worker/src/study-room.ts` still holds rooms; the pairing panel is not built.
 - **Arabic and RTL:** The panel is translated and mirrored; names keep their own direction.
 
 ### AMB-3401 What each person keeps private
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Payload test enforces three fields.
 - **Test plan:** unit (payload test), review (no other read path), copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no pairing privacy rules.
+- **Baseline:** `[x]` `packages/core/src/focus/partner/privacy.ts` holds the three field payload, the list of what never crosses (scene, sound, volume, breaks, notes, reflections, subject, pause, break, mute, looking away), the time zone, local time and device that stay private, the running or ended state as all the other person sees, no record access and no directory; the transport is not built.
 - **Arabic and RTL:** The note is translated; no field names are exposed that would reveal more.
 
 ### AMB-3402 Starting together and starting late
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Unconfirmed pairing expires in 5 minutes.
 - **Test plan:** manual script (late join), unit (expiry), review (no length mutation).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no pairing sync.
+- **Baseline:** `[x]` `packages/core/src/focus/partner/timing.ts` holds the three second shared count, the late joiner's own moment, the shared end from the earlier starter, the ended state at the shared end with one notice, the rule that no length changes, the five minute invite expiry and a person's own countdown landing on the shared second; the sync is not built.
 - **Arabic and RTL:** The count is rendered per device in its language; the end time uses locale format.
 
 ### AMB-3403 When one person ends early
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No duration comparison.
 - **Test plan:** manual script (end from one device), copy review, payload inspection.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no early end rules.
+- **Baseline:** `[x]` `packages/core/src/focus/partner/early-end.ts` holds the one line notice with no reason, the remaining session untouched, the prohibited blaming copy, no duration shown, no shared record, no question about why and nothing outside the panel; the panel is not built.
 - **Arabic and RTL:** The line is translated with the same neutrality; no judgement is added in translation.
 
 ### AMB-3404 Pairing with a person who is not in your workspace
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Service resolves through membership.
 - **Test plan:** permission test (invite list), unit (membership resolution), integration (lost access).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no membership rule.
+- **Baseline:** `[x]` `packages/core/src/focus/partner/membership.ts` holds pairing only inside a shared workspace, no raw address and no guest link, the invite that names the person as the workspace does, nothing revealed about the other workspace, the end at the next session boundary when access is lost and membership resolved through the workspace; the invite list is not built.
 - **Arabic and RTL:** Invite list mirrors; names keep their own direction.
 
 ### AMB-3405 What a pairing never claims
@@ -161,7 +161,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No history endpoint.
 - **Test plan:** copy review, unit (endpoint test), review (no comparison path).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no statement.
+- **Baseline:** `[x]` `packages/core/src/focus/partner/claims.ts` holds the prohibited accountability copy, no shared goal, joint streak or weekly summary, no history of the other person, no reminder about them, no comparison of lengths and no history endpoint; the panel copy is not written.
 - **Arabic and RTL:** The sentence is translated with the same limits; no pressure wording is added.
 
 ### AMB-3406 Pairing and a shared device
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No invite notifications on shared devices.
 - **Test plan:** manual script (shared device with an active pairing), unit (sign out path).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no shared device rules for pairing.
+- **Baseline:** `[x]` `packages/core/src/focus/partner/shared-device.ts` holds pairing hidden and unstartable before sign in, no name on a shared display or in public space mode, the sign out that ends a running pairing and leaves no state, the panel that shows only the state, no invite notification and a start screen that reads no pairing state; the shared device switch is not wired.
 - **Arabic and RTL:** No text is added on shared surfaces; any translated label is used only after sign in.
