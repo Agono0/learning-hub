@@ -11,10 +11,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   2. Verified: the header has an `h2` title and an icon button labelled 'Close dialog' (44 pixel target per the component comment); the body scroll is locked by setting `document.body.style.overflow = 'hidden'` and restored on close.
   3. Verified: a backdrop click calls `onClose`; the backdrop is `aria-hidden`.
   4. Verified: Escape calls `onClose` through `FocusTrap` (UIC-002).
-  5. Gap 1: initial focus always goes to the Close button (`initialFocusRef={closeButtonRef}`), so an alertdialog for a permanent delete starts focus on Close, not on Cancel; the destructive pattern (CNF-001) needs focus on Cancel. Proposal: new prop `initialFocus` ref passed through.
-  6. Gap 2: the Close label is English only; new prop `closeLabel` with the translated text.
-  7. Gap 3: a backdrop click on an alertdialog should not close it, because a stray click would dismiss a confirm; proposal: ignore backdrop clicks when `role` is alertdialog.
-  8. Gap 4: the rest of the page is not made inert, so a screen reader virtual cursor can leave the dialog on some platforms; proposal: set `inert` on the app root while open.
+  5. Filled, not a gap: initial focus is caller-controlled. `initialFocusRef` is a prop (`apps/web/src/ui/Modal.tsx:37`) and is passed to the trap at `:105`, defaulting to the Close button when the caller supplies nothing, so an alertdialog can start on Cancel.
+  6. Filled: the Close label is caller-supplied. `closeLabel` is a prop (`apps/web/src/ui/Modal.tsx:31`), defaults to 'Close dialog' at `:71`, and reaches the icon button at `:135`.
+  7. Filled: a backdrop click does not dismiss an alertdialog unless the caller opts in. `dismissOnBackdrop` (`apps/web/src/ui/Modal.tsx:39`) is applied at `:97` through `backdropDismisses` (`apps/web/src/lib/control-a11y.ts:49-54`), which returns false for an alertdialog unless the prop says otherwise.
+  8. Still a gap: the rest of the page is not made inert, so a screen-reader virtual cursor can leave the dialog on some platforms. Nothing in `apps/web/src/ui/Modal.tsx` sets `inert`; `apps/web/src/ui/FocusTrap.tsx:23` only filters elements that are already inside an inert or hidden ancestor.
 - **Data:** No data. Props (verified): `open, onClose, title, description?, children, footer?, size (sm md lg xl), role, className`.
 - **API and events:** No API. Proposed new props: `initialFocus`, `closeLabel`, `dismissOnBackdrop`.
 - **UI:** A centered panel with title, optional description, body, optional footer; sizes max-w-md, lg, 2xl, 4xl.
@@ -26,9 +26,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The Close label shows the translated text in Arabic.
   - [ ] While open the app root is inert and the body does not scroll.
   - [ ] Closing returns focus to the opener.
-- **Test plan:** No test file for this component was found in `apps/web/tests` (searched by name). New component tests: `modal_has_dialog_semantics`, `modal_alertdialog_role_prop`, `modal_describedby_only_with_description`, `alertdialog_initial_focus_cancel`, `alertdialog_backdrop_click_ignored`, `modal_body_scroll_locked_and_restored`, `modal_close_label_translated`.
+- **Test plan:** Tests exist. `apps/web/tests/overlay-accessibility.test.ts:51` covers the modal name, the localized close label and RTL; `apps/web/tests/modal-dialog.test.ts` covers dialog and alertdialog roles, `aria-modal`, a description only when one exists, the close label, nothing rendered while closed, and the backdrop refusal (mutation-verified: removing the alertdialog branch fails the suite). Still unpinned: initial focus on Cancel, the inert root, and the scroll-lock restore.
 - **Sources:** `apps/web/src/ui/Modal.tsx` (read in full).
-- **Baseline:** `[~]` dialog semantics, title and description wiring, scroll lock, Escape and backdrop close exist (`apps/web/src/ui/Modal.tsx`, verified). The four gaps are `[ ]`.
+- **Baseline:** `[x]` dialog semantics, title and description wiring, scroll lock, Escape and backdrop close exist (`apps/web/src/ui/Modal.tsx`, verified). Of the four recorded gaps, three are filled and were never gaps on this tree - initial focus (`:37`, `:105`), close label (`:31`, `:71`, `:135`) and the alertdialog backdrop refusal (`:39`, `:97`, `apps/web/src/lib/control-a11y.ts:49-54`). One remains: `[ ]` the app root is not inert while the dialog is open.
 - **Arabic and RTL:** The panel mirrors in RTL; the Close button sits at the inline end (it uses `justify-between` and negative margin on the right side, which needs logical margins in RTL; unverified).
 
 ### UIC-002 Focus trap rules
