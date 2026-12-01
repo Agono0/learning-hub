@@ -345,6 +345,7 @@
     "api/marketplace/reports",
     "api/me",
     "api/me/access",
+    "api/me/handle-available",
     "api/mentions/ignore",
     "api/metrics/focus",
     "api/metrics/streak",

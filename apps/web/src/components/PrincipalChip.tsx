@@ -1,0 +1,44 @@
+'use client'
+
+/**
+ * The state chip for a principal (spec 11 PRM-108).
+ *
+ * A chip is shown INSTEAD of a role whenever the state is what removes
+ * access: a pending invitee and a suspended or deleted account cannot read a
+ * page whatever role they carry, so showing "editor" beside them would be a
+ * lie the members table and the share dialog both repeat. Each state has one
+ * tone and one translated word, and the chip keeps a fixed height so Arabic,
+ * which sets a taller line, does not change the row rhythm.
+ */
+import type { PrincipalState } from '@learning-hub/core/workspace'
+import { createTranslator } from '@learning-hub/core'
+import { useStoredSetting } from '@/lib/settings-store'
+
+/** One tone per state, from the theme's own semantic tokens. */
+const TONE: Record<PrincipalState, string> = {
+  active: 'bg-hub-panel-2 text-body border-hub-border',
+  pending: 'bg-hub-panel-2 text-tertiary border-hub-border',
+  suspended: 'bg-amber-500/15 text-status-warning-text border-hub-border',
+  deleted: 'bg-hub-panel-2 text-faint border-hub-border',
+}
+
+export function PrincipalChip({
+  state,
+  title,
+}: {
+  state: PrincipalState
+  /** The tooltip line that says what access remains. */
+  title?: string
+}) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
+  return (
+    <span
+      data-principal-state={state}
+      title={title ?? t(`principal.state.${state}.help`)}
+      className={`inline-flex h-[22px] items-center whitespace-nowrap rounded-full border px-2 text-xs leading-[22px] ${TONE[state]}`}
+    >
+      {t(`principal.state.${state}`)}
+    </span>
+  )
+}

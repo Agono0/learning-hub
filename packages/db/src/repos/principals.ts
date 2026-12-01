@@ -120,7 +120,7 @@ export function listPrincipals(
       ),
     )
     .all()
-  return rows.map((row) => {
+  const entries = rows.map((row) => {
     const state = principalStateOf(row)
     const access = principalStateAccess(state)
     return {
@@ -143,6 +143,33 @@ export function listPrincipals(
         null,
     }
   })
+  // PRM-108 rule 1: an invite that has not been accepted is a principal row
+  // too, rendered as Pending. It carries no access and no seat, and its id is
+  // the invite id so a client never confuses it with a member row.
+  const knownEmails = new Set(rows.map((row) => row.email))
+  const pendingOnly: PrincipalEntry[] = invites
+    .filter((invite) => !knownEmails.has(invite.email))
+    .map((invite) => ({
+      id: `invite:${invite.id}`,
+      email: invite.email,
+      displayName: invite.email,
+      handle: null,
+      role: invite.role,
+      state: 'pending' as const,
+      canRead: false,
+      selectable: true,
+      countsAsSeat: false,
+      emailVerifiedAt: null,
+      deactivatedAt: null,
+      removedAt: null,
+      pendingInvite: {
+        id: invite.id,
+        email: invite.email,
+        role: invite.role,
+        invitedAt: invite.createdAt,
+      },
+    }))
+  return [...entries, ...pendingOnly]
 }
 
 /**
