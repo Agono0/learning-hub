@@ -466,6 +466,14 @@ describe('Tier 1: MCP Server Tools Execution', () => {
       expect(item.recallPauseMs).toBeLessThanOrEqual(8000)
     }
 
+    // The tool cap of 100 is lower than the repo clamp, so 150 must be refused, not clamped.
+    const overLimit = await client.callTool<string>('audio_schedule', {
+      kind: 'commute',
+      limit: 150,
+    })
+    expect(String(overLimit)).toContain('Input validation error')
+    expect(String(overLimit)).toContain('<=100')
+
     // A deck filter the tool did not have: an unknown deck yields an empty queue, not every card.
     const emptyDeckRes = await client.callTool<{ ok: boolean; count: number; queue: unknown[] }>(
       'audio_schedule',
