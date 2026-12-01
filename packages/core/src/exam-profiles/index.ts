@@ -1,0 +1,12 @@
+/**
+ * Exam system profiles (spec 24/01 to 24/05). Public surface of the domain:
+ * the data model, validation, the assembly and timing bridge, paper scoring,
+ * versioning and the bundled starting points.
+ */
+export * from './types'
+export * from './validate'
+export * from './sections'
+export * from './scoring'
+export * from './versions'
+export * from './presets'
+export * from './paper'
