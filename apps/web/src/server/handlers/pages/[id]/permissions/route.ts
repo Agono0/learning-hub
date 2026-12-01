@@ -22,6 +22,7 @@ import {
 import { availableStates } from '@learning-hub/core/pages/link-access'
 import { levelRank } from '@learning-hub/core/pages/share-levels'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import {
   conflict,
   pageAction,
@@ -33,6 +34,7 @@ import {
 } from '../../_collab'
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   return pageAction(() => {
@@ -71,6 +73,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 const bodySchema = z.object({ inherit: z.boolean(), confirm: z.boolean().default(false) }).strict()
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   const input = await readJson(req, bodySchema)

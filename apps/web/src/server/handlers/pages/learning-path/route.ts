@@ -34,6 +34,7 @@ import {
   type PrereqEdge,
 } from '@learning-hub/core/pages/learning-path'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../_collab'
 
 export interface PageGraphInput {
@@ -93,6 +94,7 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const workspaceId = pageScope(req)
   const { targetId } = readQuery(req, querySchema)
   const { concepts, edges, mastered } = pageConcepts(workspaceId)
@@ -125,6 +127,7 @@ const bodySchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const workspaceId = pageScope(req)
   const { targetId, action, lockReason } = await readJson(req, bodySchema)
   const now = Date.now()

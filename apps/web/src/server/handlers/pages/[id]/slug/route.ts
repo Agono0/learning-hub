@@ -7,18 +7,21 @@
 import { z } from 'zod'
 import { listStoredPageSlugs, setStoredPageSlug } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'
 
 const body = z.object({ slug: z.string().max(80).nullable().optional() }).strict()
 type Context = { params: Promise<{ id: string }> }
 
 export const GET = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   pageScope(req)
   return Response.json({ slugs: listStoredPageSlugs(id) })
 })
 
 export const PUT = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const workspaceId = pageScope(req)
   const { slug } = await readJson(req, body)

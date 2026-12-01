@@ -90,6 +90,7 @@ function snapshot(pageId: string, selfId: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const principal = requirePrincipal(req, { capability: PRESENCE_CAPABILITY })
   const query = readQuery(req, readQuerySchema)
   return pageAction(() => {
@@ -99,6 +100,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const principal = requirePrincipal(req, { capability: PRESENCE_CAPABILITY })
   readQuery(req, postQuerySchema)
   const body = await readJson(req, heartbeatSchema)
@@ -120,6 +122,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const principal = requirePrincipal(req, { capability: PRESENCE_CAPABILITY })
   const query = readQuery(req, closeQuerySchema)
   return pageAction(() => {

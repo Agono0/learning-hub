@@ -32,6 +32,7 @@ import {
   textToRuns,
 } from '@learning-hub/core/blocks/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'
 
 type Context = { params: Promise<{ id: string }> }
@@ -134,6 +135,7 @@ function blockError(error: unknown): never {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const workspaceId = pageScope(req)
   return pageAction(() => {
@@ -144,6 +146,7 @@ export const GET = withRoute(async (req: Request, ctx: Context) => {
 })
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const workspaceId = pageScope(req)
   const input = await readJson(req, body)
@@ -303,6 +306,7 @@ const opsBody = z.object({ ops: z.array(blockOpSchema).min(1).max(200) }).strict
 
 /** PATCH: `{ ops: [...] }` applied in order, answering with the resulting tree. */
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const workspaceId = pageScope(req)
   const input = await readJson(req, opsBody)

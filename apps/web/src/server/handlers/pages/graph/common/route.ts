@@ -27,6 +27,7 @@ import {
   suggestBridges,
 } from '@learning-hub/core/pages/index'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../_collab'
 import { linkTypeMap, typeOfStep } from '../../_link-types'
 
@@ -89,12 +90,14 @@ function pairView(workspaceId: string, from: string, to: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const workspaceId = pageScope(req)
   const query = readQuery(req, querySchema)
   return Response.json(pairView(workspaceId, query.from, query.to))
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const workspaceId = pageScope(req)
   const body = await readJson(req, acceptSchema)
   const view = pairView(workspaceId, body.from, body.to)

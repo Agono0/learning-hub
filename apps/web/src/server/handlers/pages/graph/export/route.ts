@@ -14,6 +14,7 @@ import {
   pageLink,
 } from '@learning-hub/core/knowledge-graph/insight-export'
 import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../_collab'
 import { graphFacts } from '../insights/route'
 
@@ -22,6 +23,7 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const workspaceId = pageScope(req)
   const { format } = readQuery(req, querySchema)
   const computedAt = Date.now()

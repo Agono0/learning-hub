@@ -1,5 +1,6 @@
 import { storedPageAnchors } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'
 
 type Context = { params: Promise<{ id: string }> }
@@ -9,6 +10,7 @@ type Context = { params: Promise<{ id: string }> }
  * Headings list the first of each text (the one a link resolves to); blocks carry the id a `#^ID` link uses.
  */
 export const GET = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   return pageAction(() => Response.json(storedPageAnchors(id, pageScope(req))))
 })

@@ -1,7 +1,9 @@
 import { changeStoredPageTree } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   return pageAction(() =>
     Response.json(changeStoredPageTree(id, pageScope(req), { kind: 'restore' })),
