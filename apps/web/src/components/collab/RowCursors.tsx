@@ -3,6 +3,7 @@ import React from 'react'
 import { clampLabel, initialsOf, labelFits } from '@learning-hub/core/collab-presence'
 import type { Translate } from './PresenceStack'
 import type { RemoteCursor } from './useRemoteCursors'
+import { MotionSurface } from '@/motion'
 
 /**
  * Who else has the caret in this row. A colored bar on the row's inline-start edge and a name label on
@@ -23,7 +24,7 @@ export function RowCursors({
   const others = cursors.filter((c) => c.userId !== self)
   if (others.length === 0) return null
   return (
-    <>
+    <MotionSurface id="collab.row-cursors" as="div" className="contents">
       <span
         aria-hidden="true"
         data-testid="row-cursor-bar"
@@ -48,6 +49,6 @@ export function RowCursors({
           )
         })}
       </span>
-    </>
+    </MotionSurface>
   )
 }

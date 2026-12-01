@@ -108,6 +108,21 @@ export const MOTION_SURFACES = {
     note: 'Hero storytelling: scroll-scrubbed, GPU-only, off under reduced motion and below the high tier.',
     tier: 'high-only',
   },
+  'collab.presence-panel': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Presence is polled; a panel that twitches on every beat would read as a glitch.',
+  },
+  'collab.live-switch': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A settings switch: nothing moves while it is being flipped.',
+  },
+  'collab.row-cursors': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Caret marks update as people type; motion would fight the text.',
+  },
 } as const satisfies Record<string, MotionSurfaceSpec>
 
 /** Every registered surface id. Using an unregistered id is a type error. */

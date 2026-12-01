@@ -1,6 +1,7 @@
 'use client'
 import React from 'react'
 import { initialsOf, stackLayout, type PresenceState } from '@learning-hub/core/collab-presence'
+import { MotionSurface } from '@/motion'
 
 export type Translate = (key: string, params?: Record<string, string | number>) => string
 
@@ -92,74 +93,79 @@ export function PresencePanelView({
 }) {
   const others = people.filter((p) => p.userId !== self)
   return (
-    <section
-      data-testid="presence-panel"
-      aria-label={t('collab.presence.title')}
-      className="mt-6 rounded-2xl border border-neutral-200/70 bg-white/60 p-4 backdrop-blur dark:border-neutral-700/60 dark:bg-neutral-900/50"
-    >
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
-          {t('collab.presence.title')}
-        </h2>
-        <PresenceStack people={people} self={self} t={t} />
-      </div>
-      {error ? (
-        <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
-          {error}
-        </p>
-      ) : null}
-      {loading && people.length === 0 ? (
-        <p aria-live="polite" className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
-          {t('collab.presence.loading')}
-        </p>
-      ) : null}
-      {!loading && !error && others.length === 0 ? (
-        <p
-          data-testid="presence-empty"
-          className="mt-3 text-sm text-neutral-500 dark:text-neutral-400"
-        >
-          {t('collab.presence.only-you')}
-        </p>
-      ) : null}
-      <ul className="mt-3 space-y-2">
-        {people.map((p) => (
-          <li
-            key={p.userId}
-            data-testid={`presence-row-${p.userId}`}
-            className="flex flex-wrap items-center gap-2 rounded-xl bg-neutral-900/[0.03] p-2 dark:bg-white/5"
+    <MotionSurface id="collab.presence-panel" as="div" className="contents">
+      <section
+        data-testid="presence-panel"
+        aria-label={t('collab.presence.title')}
+        className="mt-6 rounded-2xl border border-neutral-200/70 bg-white/60 p-4 backdrop-blur dark:border-neutral-700/60 dark:bg-neutral-900/50"
+      >
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
+            {t('collab.presence.title')}
+          </h2>
+          <PresenceStack people={people} self={self} t={t} />
+        </div>
+        {error ? (
+          <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
+            {error}
+          </p>
+        ) : null}
+        {loading && people.length === 0 ? (
+          <p aria-live="polite" className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
+            {t('collab.presence.loading')}
+          </p>
+        ) : null}
+        {!loading && !error && others.length === 0 ? (
+          <p
+            data-testid="presence-empty"
+            className="mt-3 text-sm text-neutral-500 dark:text-neutral-400"
           >
-            <span
-              aria-hidden="true"
-              style={{ backgroundColor: p.color }}
-              className="inline-block h-3 w-3 rounded-full"
-            />
-            <span dir="auto" className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
-              {personName(p, self, t)}
-            </span>
-            <span className="text-xs text-neutral-600 dark:text-neutral-300">
-              {t(`collab.presence.state.${p.state}`)}
-            </span>
-            {p.deviceCount > 1 ? (
-              <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                {t('collab.presence.devices', { count: p.deviceCount })}
+            {t('collab.presence.only-you')}
+          </p>
+        ) : null}
+        <ul className="mt-3 space-y-2">
+          {people.map((p) => (
+            <li
+              key={p.userId}
+              data-testid={`presence-row-${p.userId}`}
+              className="flex flex-wrap items-center gap-2 rounded-xl bg-neutral-900/[0.03] p-2 dark:bg-white/5"
+            >
+              <span
+                aria-hidden="true"
+                style={{ backgroundColor: p.color }}
+                className="inline-block h-3 w-3 rounded-full"
+              />
+              <span
+                dir="auto"
+                className="text-sm font-medium text-neutral-800 dark:text-neutral-200"
+              >
+                {personName(p, self, t)}
               </span>
-            ) : null}
-            {p.tabCount > 1 ? (
-              <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                {t('collab.presence.tabs', { count: p.tabCount })}
+              <span className="text-xs text-neutral-600 dark:text-neutral-300">
+                {t(`collab.presence.state.${p.state}`)}
               </span>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-      <label className="mt-3 flex min-h-11 items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
-        <input
-          type="checkbox"
-          checked={hidden}
-          onChange={(e) => onHiddenChange(e.target.checked)}
-        />
-        {t('collab.presence.hide')}
-      </label>
-    </section>
+              {p.deviceCount > 1 ? (
+                <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                  {t('collab.presence.devices', { count: p.deviceCount })}
+                </span>
+              ) : null}
+              {p.tabCount > 1 ? (
+                <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                  {t('collab.presence.tabs', { count: p.tabCount })}
+                </span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+        <label className="mt-3 flex min-h-11 items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
+          <input
+            type="checkbox"
+            checked={hidden}
+            onChange={(e) => onHiddenChange(e.target.checked)}
+          />
+          {t('collab.presence.hide')}
+        </label>
+      </section>
+    </MotionSurface>
   )
 }
