@@ -3,10 +3,12 @@
  * `@learning-hub/core/courses`; this file reads and writes `course_prerequisites`,
  * `course_prerequisite_exceptions` and `course_notices_sent` and applies those rules.
  */
-import { and, eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray, sql } from 'drizzle-orm'
 import {
   canDeleteCourse,
   conditionChangeImpact,
+  learnerTrackOrder,
+  trackOrderMismatches,
   validateNewPrerequisite,
   type ConditionChangeImpact,
   type CoursePrerequisite,
@@ -15,6 +17,8 @@ import {
   type EnrolledLearner,
   type PrerequisiteCondition,
   type PrerequisiteError,
+  type TrackMember,
+  type TrackOrderMismatch,
 } from '@learning-hub/core/courses'
 import { getDb, type LearningHubDB } from '../index'
 import { courseRecords } from './lifecycle'
@@ -24,6 +28,9 @@ import {
   coursePrerequisiteExceptions,
   coursePrerequisites,
   courses,
+  decks,
+  enrollments,
+  tracks,
 } from '../schema'
 
 /** All prerequisite edges, as the core rules expect them. */
@@ -194,4 +201,96 @@ export function deleteCourseGuarded(
   if (recorded > 0) return { allowed: false, dependents: [], records }
   deleteCourse(courseId, db)
   return decision
+}
+
+// ── LMS-211: the reach list on a shared deck ─────────────────────────────────
+
+export interface DeckReachEntry {
+  courseId: string
+  title: string
+  language: string | null
+  learnerCount: number
+}
+
+/**
+ * Who an edit to this deck reaches, before it is saved (LMS-211 rule 3): every course that
+ * points at the deck by `courses.deckId`, with the active learners behind each. Returns null
+ * when the deck does not exist, so the editor can say so instead of showing an empty list.
+ */
+export function deckReachFor(deckId: number, database?: LearningHubDB): DeckReachEntry[] | null {
+  const db = database ?? getDb()
+  const deck = db.select({ id: decks.id }).from(decks).where(eq(decks.id, deckId)).get()
+  if (!deck) return null
+  const using = db
+    .select({
+      courseId: courses.id,
+      title: courses.title,
+      language: courses.language,
+    })
+    .from(courses)
+    .where(eq(courses.deckId, deckId))
+    .all()
+  if (using.length === 0) return []
+  const counts = db
+    .select({ courseId: enrollments.courseId, learners: sql<number>`count(*)` })
+    .from(enrollments)
+    .where(
+      and(
+        inArray(
+          enrollments.courseId,
+          using.map((c) => c.courseId),
+        ),
+        eq(enrollments.state, 'active'),
+      ),
+    )
+    .groupBy(enrollments.courseId)
+    .all()
+  const byCourse = new Map(counts.map((c) => [c.courseId, Number(c.learners)]))
+  return using.map((c) => ({
+    courseId: String(c.courseId),
+    title: c.title,
+    language: c.language ?? null,
+    learnerCount: byCourse.get(c.courseId) ?? 0,
+  }))
+}
+
+// ── LMS-212: a track's order against its courses' prerequisites ──────────────
+
+/**
+ * The track's courses in their stored order, plus the order a learner walks (prerequisites
+ * first) and every prerequisite the stored order contradicts (LMS-212 rules 1 and 2).
+ * Returns null when the track does not exist.
+ */
+export function trackOrderView(
+  trackId: number,
+  database?: LearningHubDB,
+): {
+  trackId: number
+  title: string
+  members: TrackMember[]
+  learnerOrder: TrackMember[]
+  mismatches: TrackOrderMismatch[]
+} | null {
+  const db = database ?? getDb()
+  const track = db
+    .select({ id: tracks.id, title: tracks.title })
+    .from(tracks)
+    .where(eq(tracks.id, trackId))
+    .get()
+  if (!track) return null
+  const members: TrackMember[] = db
+    .select({ courseId: courses.id, title: courses.title, position: courses.order })
+    .from(courses)
+    .where(eq(courses.trackId, trackId))
+    .all()
+    .map((c) => ({ courseId: String(c.courseId), title: c.title, position: c.position }))
+    .sort((a, b) => a.position - b.position || a.title.localeCompare(b.title))
+  const prerequisites = listCoursePrerequisites(db)
+  return {
+    trackId: track.id,
+    title: track.title,
+    members,
+    learnerOrder: learnerTrackOrder(members, prerequisites),
+    mismatches: trackOrderMismatches(members, prerequisites),
+  }
 }

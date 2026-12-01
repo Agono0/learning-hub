@@ -123,6 +123,7 @@ import * as dashboard from '../server/handlers/dashboard/route'
 import * as dashboardAgendaSkip from '../server/handlers/dashboard/agenda-skip/route'
 import * as decksId from '../server/handlers/decks/[id]/route'
 import * as decksIdPause from '../server/handlers/decks/[id]/pause/route'
+import * as decksIdReach from '../server/handlers/decks/[id]/reach/route'
 import * as decksIdDailyGoal from '../server/handlers/decks/[id]/daily-goal/route'
 import * as cardsIdVersions from '../server/handlers/cards/[id]/versions/route'
 import * as selections from '../server/handlers/selections/route'
@@ -461,6 +462,7 @@ import * as curriculumCourseLifecycle from '../server/handlers/curriculum/course
 import * as courseByIdRoute from '../server/handlers/courses/[id]/route'
 import * as curriculumEnrolments from '../server/handlers/curriculum/enrolments/route'
 import * as curriculumCourses from '../server/handlers/curriculum/courses/route'
+import * as curriculumTracksIdOrder from '../server/handlers/curriculum/tracks/[id]/order/route'
 import * as curriculumCourseId from '../server/handlers/curriculum/courses/[id]/route'
 import * as curriculumCourseExport from '../server/handlers/curriculum/courses/[id]/export/route'
 import * as curriculumCourseExam from '../server/handlers/curriculum/courses/[id]/exam/route'
@@ -707,6 +709,7 @@ add('dashboard/agenda-skip', dashboardAgendaSkip)
 add('decks', decks)
 add('decks/[id]', decksId)
 add('decks/[id]/pause', decksIdPause)
+add('decks/[id]/reach', decksIdReach)
 add('decks/[id]/daily-goal', decksIdDailyGoal)
 add('cards/[id]/versions', cardsIdVersions)
 add('selections', selections)
@@ -1022,6 +1025,7 @@ add('curriculum/accommodations', curriculumAccommodations)
 add('curriculum/course-lifecycle', curriculumCourseLifecycle)
 add('courses/[id]', courseByIdRoute)
 add('curriculum/courses', curriculumCourses)
+add('curriculum/tracks/[id]/order', curriculumTracksIdOrder)
 add('curriculum/courses/[id]', curriculumCourseId)
 add('curriculum/courses/[id]/export', curriculumCourseExport)
 add('curriculum/courses/[id]/exam', curriculumCourseExam)

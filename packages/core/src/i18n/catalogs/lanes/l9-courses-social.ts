@@ -1326,6 +1326,17 @@ export const en: Record<string, string> = {
   'l9.cert.err.revoked': 'This certificate is revoked.',
   'l9.cert.err.rate_limited': 'Too many checks. Wait a minute.',
   'l9.cert.err.generic': 'That did not work. Try again.',
+  // ── LMS-211 / LMS-212: the dependency views an author reads ──
+  'l9.deps.deck.title': 'Who this deck reaches',
+  'l9.deps.deck.shared': 'More than one course uses this deck.',
+  'l9.deps.deck.single': 'One course uses this deck.',
+  'l9.deps.deck.learners': 'Learners reached',
+  'l9.deps.deck.courseLearners': 'Learners on this course',
+  'l9.deps.deck.empty': 'No course uses this deck yet.',
+  'l9.deps.track.title': 'Track order',
+  'l9.deps.track.clear': 'The order matches every prerequisite.',
+  'l9.deps.track.learnerOrder': 'The order a learner walks',
+  'l9.deps.error': 'Could not load this view. Try again in a moment.',
 }
 
 export const ar: Record<string, string> = {
@@ -2629,4 +2640,15 @@ export const ar: Record<string, string> = {
   'l9.cert.err.revoked': 'هذه الشهادة ملغاة.',
   'l9.cert.err.rate_limited': 'عدد الفحوص كبير. انتظر دقيقة.',
   'l9.cert.err.generic': 'لم تنجح العملية. حاول مرة أخرى.',
+  // ── LMS-211 / LMS-212: the dependency views an author reads ──
+  'l9.deps.deck.title': 'من تصل إليهم هذه المجموعة',
+  'l9.deps.deck.shared': 'أكثر من دورة تستخدم هذه المجموعة.',
+  'l9.deps.deck.single': 'دورة واحدة تستخدم هذه المجموعة.',
+  'l9.deps.deck.learners': 'المتعلمون الذين تصلهم',
+  'l9.deps.deck.courseLearners': 'المتعلمون في هذه الدورة',
+  'l9.deps.deck.empty': 'لا تستخدم أي دورة هذه المجموعة بعد.',
+  'l9.deps.track.title': 'ترتيب المسار',
+  'l9.deps.track.clear': 'الترتيب يوافق كل متطلب سابق.',
+  'l9.deps.track.learnerOrder': 'الترتيب الذي يسلكه المتعلم',
+  'l9.deps.error': 'تعذر تحميل هذا العرض. حاول بعد قليل.',
 }

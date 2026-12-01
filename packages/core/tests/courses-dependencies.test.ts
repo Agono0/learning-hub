@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
   canDeleteCourse,
+  canEditSharedDeck,
+  cardRemovalOutcome,
+  deckReach,
+  learnerTrackOrder,
+  separatePrerequisiteLists,
+  trackOrderMismatches,
+  validateTrackMembership,
   canOpenCourse,
   conditionChangeImpact,
   prerequisiteStatuses,
@@ -139,5 +146,128 @@ describe('learner record retention', () => {
       inCourseView: false,
       inLearnerRecord: true,
     })
+  })
+})
+
+describe('LMS-211 a deck that two courses use', () => {
+  const arabic = { courseId: 'c1', title: 'Arabic One', language: 'ar', learnerCount: 12 }
+  const english = { courseId: 'c2', title: 'English One', language: 'en', learnerCount: 5 }
+
+  it('lists every course that uses the deck and the learners behind each', () => {
+    const reach = deckReach(7, [english, arabic])
+    expect(reach.shared).toBe(true)
+    expect(reach.totalLearners).toBe(17)
+    expect(reach.courses.map((c) => c.courseId)).toEqual(['c1', 'c2'])
+  })
+
+  it('calls a deck used by one course unshared', () => {
+    const reach = deckReach(7, [arabic])
+    expect(reach.shared).toBe(false)
+    expect(reach.totalLearners).toBe(12)
+  })
+
+  it('states the deck language through the LMS-187 line', () => {
+    expect(deckReach(7, [arabic, english]).languageKey).toBe('l9.lang.deckMixed')
+    expect(deckReach(7, [arabic]).languageKey).toBe('l9.lang.deckOne')
+    expect(deckReach(7, [{ ...arabic, language: null }]).languageKey).toBe('l9.lang.deckNone')
+  })
+
+  it('archives a removed card and keeps the history of learners who studied it', () => {
+    const removal = cardRemovalOutcome(['u2', 'u1', 'u2'])
+    expect(removal.archived).toBe(true)
+    expect(removal.deleted).toBe(false)
+    expect(removal.keepsHistoryFor).toEqual(['u1', 'u2'])
+  })
+
+  it('lets the owner edit and asks a co-author for the deck permission', () => {
+    expect(
+      canEditSharedDeck({ actorId: 'o1', deckOwnerId: 'o1', holdsDeckPermission: false }),
+    ).toEqual({ allowed: true, as: 'owner' })
+    expect(
+      canEditSharedDeck({ actorId: 'a2', deckOwnerId: 'o1', holdsDeckPermission: true }),
+    ).toEqual({ allowed: true, as: 'co-author' })
+    const refused = canEditSharedDeck({
+      actorId: 'a2',
+      deckOwnerId: 'o1',
+      holdsDeckPermission: false,
+    })
+    expect(refused.allowed).toBe(false)
+    expect(refused.allowed === false && refused.code).toBe('needs_permission')
+  })
+})
+
+describe('LMS-212 a track that orders courses with dependencies', () => {
+  const members = [
+    { courseId: 'basic', title: 'Basics', position: 0 },
+    { courseId: 'advanced', title: 'Advanced', position: 1 },
+    { courseId: 'extra', title: 'Extras', position: 2 },
+  ]
+  const reversed: CoursePrerequisite[] = [
+    { courseId: 'basic', requiresCourseId: 'advanced', condition: 'passed' },
+  ]
+
+  it('states a reversed prerequisite and puts the prerequisite first for the learner', () => {
+    const mismatches = trackOrderMismatches(members, reversed)
+    expect(mismatches).toHaveLength(1)
+    expect(mismatches[0]!.message).toBe(
+      '"Basics" comes before "Advanced", which it requires. Learners see "Advanced" first.',
+    )
+    expect(learnerTrackOrder(members, reversed).map((m) => m.courseId)).toEqual([
+      'advanced',
+      'basic',
+      'extra',
+    ])
+  })
+
+  it('keeps the track order when no prerequisite contradicts it', () => {
+    const forward: CoursePrerequisite[] = [
+      { courseId: 'advanced', requiresCourseId: 'basic', condition: 'passed' },
+    ]
+    expect(trackOrderMismatches(members, forward)).toEqual([])
+    expect(learnerTrackOrder(members, forward).map((m) => m.courseId)).toEqual([
+      'basic',
+      'advanced',
+      'extra',
+    ])
+  })
+
+  it('ignores prerequisites whose courses are not in the track', () => {
+    const outside: CoursePrerequisite[] = [
+      { courseId: 'elsewhere', requiresCourseId: 'advanced', condition: 'completed' },
+    ]
+    expect(trackOrderMismatches(members, outside)).toEqual([])
+  })
+
+  it('keeps every course when the order forms a cycle', () => {
+    const cycle: CoursePrerequisite[] = [
+      { courseId: 'basic', requiresCourseId: 'advanced', condition: 'passed' },
+      { courseId: 'advanced', requiresCourseId: 'basic', condition: 'passed' },
+    ]
+    const order = learnerTrackOrder(members, cycle)
+    expect(order.map((m) => m.courseId).sort()).toEqual(['advanced', 'basic', 'extra'])
+  })
+
+  it('refuses the same course twice and names it', () => {
+    const refusal = validateTrackMembership([
+      { courseId: 'basic', title: 'Basics' },
+      { courseId: 'basic', title: 'Basics' },
+    ])
+    expect(refusal).toEqual({
+      code: 'duplicate',
+      courseId: 'basic',
+      title: 'Basics',
+      message: '"Basics" is already in this track.',
+    })
+    expect(validateTrackMembership([{ courseId: 'basic', title: 'Basics' }])).toBeNull()
+  })
+
+  it('keeps a track prerequisite apart from its courses prerequisites', () => {
+    const all: CoursePrerequisite[] = [
+      { courseId: 'track-9', requiresCourseId: 'intro', condition: 'completed' },
+      { courseId: 'advanced', requiresCourseId: 'basic', condition: 'passed' },
+    ]
+    const lists = separatePrerequisiteLists('track-9', all)
+    expect(lists.track.map((p) => p.requiresCourseId)).toEqual(['intro'])
+    expect(lists.courses.map((p) => p.requiresCourseId)).toEqual(['basic'])
   })
 })
