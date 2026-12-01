@@ -1,10 +1,12 @@
 /** /api/social/safeguarding through the handler: checks, matching gate, reports, links. */
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-safe-api-')), 's.db')
+
+vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
 let R: typeof import('../src/server/handlers/social/safeguarding/route')
 const req = (body: unknown) =>

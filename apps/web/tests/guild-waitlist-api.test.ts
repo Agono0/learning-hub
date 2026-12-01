@@ -1,10 +1,12 @@
 /** /api/social/guild-waitlist through the handler: limit, line, offers and the leader rule. */
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-waitlist-api-')), 'w.db')
+
+vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
 let R: typeof import('../src/server/handlers/social/guild-waitlist/route')
 let db: typeof import('@learning-hub/db')

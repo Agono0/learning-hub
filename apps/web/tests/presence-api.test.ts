@@ -1,10 +1,12 @@
 /** /api/social/presence and /api/social/room-codes through the handlers. */
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-pres-')), 'r.db')
+
+vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
 let P: typeof import('../src/server/handlers/social/presence/route')
 let C: typeof import('../src/server/handlers/social/room-codes/route')

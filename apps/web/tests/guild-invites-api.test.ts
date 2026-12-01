@@ -3,12 +3,14 @@
  * used-up code look the same, a guild with approval makes a request, and a sole leader cannot
  * leave without naming a successor.
  */
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-guild-inv-')), 'g.db')
+
+vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
 type Mods = {
   route: typeof import('../src/server/handlers/social/guild-invites/route')

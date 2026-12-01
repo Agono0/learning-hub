@@ -1,10 +1,12 @@
 /** Every social write meets the suspension gate, and the join and publish counters apply. */
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-guard-cov-')), 'r.db')
+
+vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
 let Invites: typeof import('../src/server/handlers/social/guild-invites/route')
 let Waitlist: typeof import('../src/server/handlers/social/guild-waitlist/route')

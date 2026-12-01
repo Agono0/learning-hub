@@ -1,10 +1,12 @@
 /** /api/curriculum/extensions: one learner moves, the reason is required, the course end holds. */
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-extapi-')), 'r.db')
+
+vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
 const DAY = 24 * 60 * 60 * 1000
 const now = Date.now()
