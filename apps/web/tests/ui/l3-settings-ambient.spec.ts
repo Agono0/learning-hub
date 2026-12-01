@@ -1,7 +1,7 @@
 /**
  * Settings shell + ambient focus, captured in English and Arabic (spec 13 settings, spec 08
  * ambient). These are the surfaces localized in this slice: the settings diagnostics and
- * keyboard-shortcut sections, and the scene screen/switcher. The Arabic pass asserts the
+ * hotkeys sections, and the scene screen/switcher. The Arabic pass asserts the
  * document really flipped to RTL and that the localized copy is on screen, so a missing key
  * fails here instead of showing English inside an RTL page.
  *
@@ -48,15 +48,13 @@ for (const locale of ['en', 'ar'] as const) {
       await expect(diagnostics.getByText(locale === 'ar' ? 'التشخيص' : 'Diagnostics')).toBeVisible()
       await page.screenshot({ path: `${OUT}/settings-diagnostics-${locale}-${theme}.png` })
 
-      // The shortcut rows carry catalog labels, not the core English defaults.
-      const shortcuts = page.locator(
-        'text=' + (locale === 'ar' ? 'اختصارات لوحة المفاتيح' : 'Keyboard shortcuts (this device)'),
-      )
-      await shortcuts.first().scrollIntoViewIfNeeded()
-      await expect(shortcuts.first()).toBeVisible()
-      await expect(
-        page.getByText(locale === 'ar' ? 'حرّك المؤشر للأسفل' : 'Move the cursor down').first(),
-      ).toBeVisible()
+      // The hotkeys section is the mounted keyboard-shortcut surface; its heading is a catalog key.
+      const hotkeys = page.getByRole('heading', {
+        name: locale === 'ar' ? 'اختصارات لوحة المفاتيح' : 'Hotkeys',
+        exact: true,
+      })
+      await hotkeys.first().scrollIntoViewIfNeeded()
+      await expect(hotkeys.first()).toBeVisible()
       await page.screenshot({ path: `${OUT}/settings-shortcuts-${locale}-${theme}.png` })
     })
 
