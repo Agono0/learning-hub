@@ -49,6 +49,7 @@ export default function PairPage() {
     <main dir={dir} className="mx-auto max-w-md space-y-5 p-6">
       <h1 className="text-xl font-semibold">{t('l5auth.title')}</h1>
       <p className="text-sm opacity-80">{t('l5auth.subtitle')}</p>
+      <p className="text-sm">{t('l5auth.reassure')}</p>
       <form onSubmit={submit} className="space-y-4">
         <label className="block space-y-1">
           <span className="text-sm">{t('l5auth.field.label')}</span>
