@@ -168,6 +168,7 @@
     "api/curriculum/courses/[id]/certificate",
     "api/curriculum/courses/[id]/exam",
     "api/curriculum/courses/[id]/export",
+    "api/curriculum/courses/[id]/log",
     "api/curriculum/enrolments",
     "api/curriculum/exam",
     "api/curriculum/exam/simulator",
