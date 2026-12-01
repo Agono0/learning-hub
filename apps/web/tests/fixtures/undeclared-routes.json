@@ -135,6 +135,7 @@
     "api/curriculum/accommodations",
     "api/curriculum/announcements",
     "api/curriculum/assignments",
+    "api/curriculum/completion-audits",
     "api/curriculum/course-lifecycle",
     "api/curriculum/courses",
     "api/curriculum/courses/[id]",
