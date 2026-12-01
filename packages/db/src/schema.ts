@@ -7377,6 +7377,38 @@ export const pairedDevices = table(
 export type PairedDeviceRow = typeof pairedDevices.$inferSelect
 
 /**
+ * Plan-change requests (migration 319, spec 15.36 PLC-001 to PLC-003): a member asks the owner for a bigger
+ * plan because a limit bit. One open row per member per limit (partial unique index). The decision keeps the
+ * price facts as the owner saw them. A request is a hosted workspace record, so it sits on the sync skip list.
+ */
+export const planChangeRequests = table(
+  'plan_change_requests',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    memberId: text('member_id').notNull(),
+    limitKey: text('limit_key').notNull(),
+    reason: text('reason').notNull(),
+    planTo: text('plan_to').notNull(),
+    state: text('state').$type<'open' | 'approved' | 'declined' | 'expired' | 'moot'>().notNull(),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+    expiresAt: text('expires_at').notNull(),
+    decidedBy: text('decided_by'),
+    decidedAt: text('decided_at'),
+    decisionNote: text('decision_note'),
+    decisionFacts: text('decision_facts', { mode: 'json' }).$type<unknown>(),
+  },
+  (t) => [
+    index('plan_change_requests_ws_idx').on(t.workspaceId, t.createdAt),
+    uniqueIndex('plan_change_requests_open_uq')
+      .on(t.workspaceId, t.memberId, t.limitKey)
+      .where(sql`"state" = 'open'`),
+  ],
+)
+export type PlanChangeRequestRow = typeof planChangeRequests.$inferSelect
+
+/**
  * Link events (migration 194, spec 05.23 KNW-370): one row per link add
  * or remove in a workspace, written in the same transaction as the link
  * write (rule 5). Ids only, never link text (rule 6). Local-only: the
