@@ -1763,6 +1763,10 @@ export const quickCaptures = table(
     /** `note:<id>` or `card:<id>`; null when accepted before destinations were recorded. */
     acceptedRef: text('accepted_ref'),
     discardedAt: text('discarded_at'),
+    /** Inbox rules (migration 230): set by a `pin` action. Nullable with a default, like triageState, so a sync merge of an older device's row (no pinned value) does not fail on NOT NULL; null reads as false. */
+    pinned: integer('pinned', { mode: 'boolean' }).default(false),
+    /** Inbox rules (migration 230): set by a `file-to-course` action. */
+    course: text('course'),
   },
   (t) => [index('quick_captures_processed_idx').on(t.processed)],
 )
@@ -7070,6 +7074,70 @@ export const savedSearches = table(
   ],
 )
 export type SavedSearchRow = typeof savedSearches.$inferSelect
+
+// ─── Capture: inbox rules (L6, spec 17.25 RLS-001/002, migration 230) ───────
+
+/**
+ * One inbox rule per row, keyed by `ruleKey` (the core rule id, `rule_<n>`): the unique index and
+ * the sync natural key `rule:<ruleKey>` let the same rule merge across devices (RLS-002 rule 6).
+ * `position` is the list order, which is the run order (RLS-001 rule 4). A rule is one condition
+ * and one action; the allowed values are the core `RuleConditionType` and `RuleActionType` unions.
+ */
+export const captureRules = table(
+  'capture_rules',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The core rule id; the uniqueness and sync-merge key. */
+    ruleKey: text('rule_key').notNull(),
+    conditionType: text('condition_type').notNull(), // 'source' | 'contains' | 'has-tag'
+    conditionValue: text('condition_value').notNull(),
+    actionType: text('action_type').notNull(), // 'add-tag' | 'file-to-course' | 'pin'
+    actionValue: text('action_value').notNull().default(''),
+    /** Paused rules stay listed and do nothing (RLS-002 rule 5). */
+    enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
+    position: integer('position').notNull().default(0),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    /** Tombstone: set when the rule is deleted, so sync carries the deletion across devices. */
+    deletedAt: text('deleted_at'),
+  },
+  // Partial: only live rows hold the key, so a tombstoned rule's key can be recreated.
+  (t) => [
+    uniqueIndex('capture_rules_rule_key_uq')
+      .on(t.ruleKey)
+      .where(sql`"deleted_at" IS NULL`),
+  ],
+)
+export type CaptureRuleRow = typeof captureRules.$inferSelect
+
+/**
+ * The rule application log (RLS-002 rules 3 and 4): the newest 100 entries device-wide, each with
+ * the before-state of the one field its action changed, so undo restores exactly the last run of
+ * one rule and never a later rule's work. Device-local audit: the integrator adds this table to
+ * the sync SKIP list (undo of a remote device makes no sense here).
+ */
+export const captureRuleLog = table(
+  'capture_rule_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    captureId: integer('capture_id').notNull(),
+    ruleKey: text('rule_key').notNull(),
+    actionType: text('action_type').notNull(),
+    actionValue: text('action_value').notNull().default(''),
+    tagsBefore: text('tags_before', { mode: 'json' }).$type<string[]>(),
+    courseBefore: text('course_before'),
+    pinnedBefore: integer('pinned_before', { mode: 'boolean' }),
+    appliedAt: text('applied_at').notNull(),
+    /** All entries of one run share this stamp; undo selects the rule's newest runId. */
+    runId: text('run_id').notNull(),
+  },
+  (t) => [index('capture_rule_log_capture_idx').on(t.captureId)],
+)
+export type CaptureRuleLogRow = typeof captureRuleLog.$inferSelect
 /**
  * Saved graph filters (spec 05.22 KNW-360 data). Scope is personal or workspace; the filter model
  * itself lives in `@learning-hub/core/knowledge-graph/filter`. Added by lane 7, migration 193.

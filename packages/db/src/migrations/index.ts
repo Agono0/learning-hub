@@ -161,6 +161,7 @@ import { deletionLogMigration } from './218-deletion-log'
 import { automationRuleTemplateMigration } from './223-automation-rule-template'
 import { automationRunKindMigration } from './224-automation-run-kind'
 import { savedSearchesMigration } from './229-saved-searches'
+import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
 import { analogyApprenticeshipProgressMigration } from './265-analogy-apprenticeship-progress'
 import { trustedPeersMigration } from './219-trusted-peers'
@@ -354,6 +355,7 @@ export const MIGRATIONS: readonly Migration[] = [
   automationRuleTemplateMigration,
   automationRunKindMigration,
   savedSearchesMigration,
+  captureRulesMigration,
   pairedDevicesMigration,
   analogyApprenticeshipProgressMigration,
 ]
