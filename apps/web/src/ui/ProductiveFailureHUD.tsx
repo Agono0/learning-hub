@@ -29,12 +29,18 @@ export interface ProductiveFailureHUDProps {
   metrics: PFMetrics
   activeScenarioTitle?: string
   className?: string
+  /** Replaces the PFI figure when the session is not scored (for example, generation was skipped). */
+  pfiNote?: string | null
+  /** Replaces the CIG figure while the learner has not given all three self ratings. */
+  cigNote?: string | null
 }
 
 export function ProductiveFailureHUD({
   metrics,
   activeScenarioTitle,
   className = '',
+  pfiNote = null,
+  cigNote = null,
 }: ProductiveFailureHUDProps) {
   const masteryMeta: Record<
     PFMetrics['masteryBand'],
@@ -110,10 +116,16 @@ export function ProductiveFailureHUD({
             <Sparkles className="w-3.5 h-3.5 text-status-warning-text" />
           </div>
           <div className="flex items-baseline gap-1">
-            <span className="text-xl font-bold font-mono text-strong">
-              {`${metrics.productiveFailureIndex}%`}
-            </span>
-            <span className="text-[11px] text-secondary">overall</span>
+            {pfiNote ? (
+              <span className="text-xs font-semibold text-secondary">{pfiNote}</span>
+            ) : (
+              <>
+                <span className="text-xl font-bold font-mono text-strong">
+                  {`${metrics.productiveFailureIndex}%`}
+                </span>
+                <span className="text-[11px] text-secondary">overall</span>
+              </>
+            )}
           </div>
           <p className="text-[10px] text-tertiary line-clamp-2">Synergistic learning efficiency</p>
         </div>
@@ -180,17 +192,25 @@ export function ProductiveFailureHUD({
             Consolidation Integration Gain (CIG)
           </span>
           <div className="flex items-center gap-2">
-            <span className="font-mono font-semibold text-strong">
-              {`${metrics.consolidationIntegrationGain}%`}
-            </span>
-            <span className="text-[11px] text-tertiary">
-              (Φ = {metrics.failureToMasteryRatio.toFixed(2)}x)
-            </span>
+            {cigNote ? (
+              <span className="text-[11px] font-semibold text-secondary">{cigNote}</span>
+            ) : (
+              <>
+                <span className="font-mono font-semibold text-strong">
+                  {`${metrics.consolidationIntegrationGain}%`}
+                </span>
+                <span className="text-[11px] text-tertiary">
+                  (Φ = {metrics.failureToMasteryRatio.toFixed(2)}x)
+                </span>
+              </>
+            )}
           </div>
         </div>
-        <ProgressBar
-          value={Math.max(0, Math.min(1.0, metrics.consolidationIntegrationGain / 100))}
-        />
+        {!cigNote && (
+          <ProgressBar
+            value={Math.max(0, Math.min(1.0, metrics.consolidationIntegrationGain / 100))}
+          />
+        )}
       </div>
 
       {/* Qualitative Feedback banner */}

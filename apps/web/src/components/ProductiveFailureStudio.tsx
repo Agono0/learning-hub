@@ -19,6 +19,16 @@ import {
   type PFScenario,
   type StudentGeneratedRepresentation,
 } from '@learning-hub/core/productive-failure'
+import {
+  allRatingsSet,
+  consolidationGainText,
+  consolidationLocked,
+  impasseSummary,
+  nextStepForScore,
+  PF_SUMMARY_NOTE,
+  pfiText,
+  RATINGS_PENDING_TEXT,
+} from '@/lib/pf-studio'
 import { Badge, Button, Panel, ProductiveFailureHUD, Tabs } from '@/ui'
 import {
   AlertTriangle,
@@ -60,7 +70,8 @@ export function ProductiveFailureStudio() {
   const [activeExemplarId, setActiveExemplarId] = useState<string | null>(null)
 
   // --- 2. Impasse Analysis State ---
-  const impasseEncountered = true
+  // Null until the learner answers: a "no" is recorded as no impasse, never assumed.
+  const [impasseReported, setImpasseReported] = useState<boolean | null>(null)
   const [failureMode, setFailureMode] = useState<string>('')
   const [testedBoundaries, setTestedBoundaries] = useState<string[]>([])
   const [knowledgeGap, setKnowledgeGap] = useState<string>('')
@@ -68,9 +79,12 @@ export function ProductiveFailureStudio() {
   const [impasseDepth, setImpasseDepth] = useState<number>(75)
 
   // --- 3. Canonical Consolidation State ---
-  const [featureAlignment, setFeatureAlignment] = useState<number>(85)
-  const [parameterMapping, setParameterMapping] = useState<number>(80)
-  const [invariantGrasp, setInvariantGrasp] = useState<number>(85)
+  // Unset until the learner moves each slider, so no rating is ever invented for them.
+  const [featureAlignment, setFeatureAlignment] = useState<number | null>(null)
+  const [parameterMapping, setParameterMapping] = useState<number | null>(null)
+  const [invariantGrasp, setInvariantGrasp] = useState<number | null>(null)
+  // True once the learner chooses to see the canonical solution without generating first.
+  const [skippedGeneration, setSkippedGeneration] = useState(false)
 
   // --- 4. Adaptive Transfer State ---
   const [transferAnswers, setTransferAnswers] = useState<Record<string, string>>({})
@@ -158,6 +172,11 @@ export function ProductiveFailureStudio() {
     setKnowledgeGap('')
     setAffectiveRating(4)
     setImpasseDepth(75)
+    setImpasseReported(null)
+    setSkippedGeneration(false)
+    setFeatureAlignment(null)
+    setParameterMapping(null)
+    setInvariantGrasp(null)
     setTransferAnswers({})
     setTransferSubmitted({})
     setTransferConfidences({})
@@ -168,7 +187,7 @@ export function ProductiveFailureStudio() {
   // --- Dynamic Cognitive Metrics ---
   const metrics: PFMetrics = useMemo(() => {
     const impasseData: ImpasseAnalysis = {
-      impasseEncountered,
+      impasseEncountered: impasseReported === true,
       failureModeIdentified:
         failureMode || 'Recognized heuristic breakdown under non-standard distributions',
       boundaryConditionsTested:
@@ -196,15 +215,15 @@ export function ProductiveFailureStudio() {
       representations: activeRepresentations,
       impasse: impasseData,
       consolidationRatings: {
-        featureAlignment,
-        parameterMapping,
-        invariantGrasp,
+        featureAlignment: featureAlignment ?? 0,
+        parameterMapping: parameterMapping ?? 0,
+        invariantGrasp: invariantGrasp ?? 0,
       },
       transferResults,
     })
   }, [
     activeRepresentations,
-    impasseEncountered,
+    impasseReported,
     failureMode,
     testedBoundaries,
     knowledgeGap,
@@ -229,10 +248,35 @@ export function ProductiveFailureStudio() {
     setTimeout(() => setDeckExported(false), 3000)
   }
 
+  // Order guard and the honest labels (PFS-003): the canonical solution waits for one of the
+  // learner's own representations or an explicit skip.
+  const locked = consolidationLocked({
+    ownRepresentations: userRepresentations.length,
+    skippedGeneration,
+  })
+  const ratingsRated = allRatingsSet([featureAlignment, parameterMapping, invariantGrasp])
+  const impasse = impasseSummary({
+    reported: impasseReported,
+    iss: metrics.impasseSensitivityScore,
+  })
+  const pfiNote = pfiText({ skippedGeneration })
+  const transferNextStep = nextStepForScore(metrics.adaptiveTransferScore)
+
   return (
     <div className="space-y-6 max-w-6xl mx-auto px-4 py-6">
       {/* Real-time Telemetry HUD */}
-      <ProductiveFailureHUD metrics={metrics} activeScenarioTitle={scenario.title} />
+      <ProductiveFailureHUD
+        metrics={metrics}
+        activeScenarioTitle={scenario.title}
+        pfiNote={pfiNote}
+        cigNote={
+          ratingsRated
+            ? null
+            : consolidationGainText({ rated: false, cig: metrics.consolidationIntegrationGain })
+        }
+      />
+      <p className="text-[11px] text-tertiary">{PF_SUMMARY_NOTE}</p>
+      {transferNextStep && <p className="text-[11px] text-secondary">{transferNextStep}</p>}
 
       {/* Main Studio Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
@@ -567,6 +611,42 @@ export function ProductiveFailureStudio() {
               </Badge>
             </div>
 
+            {/* Did you get stuck? (PFS-003 rule 5) */}
+            <div className="panel-inset p-3.5 space-y-2">
+              <span className="text-xs font-semibold text-strong">Did you get stuck?</span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-pressed={impasseReported === true}
+                  onClick={() => setImpasseReported(true)}
+                  className={`px-3 py-1.5 rounded-lg border text-xs min-h-[44px] ${
+                    impasseReported === true
+                      ? 'border-rose-500 bg-rose-50/40 dark:bg-rose-950/20 text-strong font-semibold'
+                      : 'border-neutral-200 dark:border-(--hub-border) text-secondary'
+                  }`}
+                >
+                  Yes
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={impasseReported === false}
+                  onClick={() => setImpasseReported(false)}
+                  className={`px-3 py-1.5 rounded-lg border text-xs min-h-[44px] ${
+                    impasseReported === false
+                      ? 'border-indigo-500 bg-indigo-50/40 dark:bg-indigo-950/20 text-strong font-semibold'
+                      : 'border-neutral-200 dark:border-(--hub-border) text-secondary'
+                  }`}
+                >
+                  No
+                </button>
+              </div>
+              <p className="text-[11px] text-secondary">
+                Impasse depth (ISS):{' '}
+                <span className="font-mono font-bold text-strong">{impasse.value}</span>
+                {impasse.text ? ` — ${impasse.text}` : ''}
+              </p>
+            </div>
+
             {/* Boundary Condition Test Grid */}
             <div className="space-y-3">
               <span className="text-xs font-semibold text-strong flex items-center gap-1.5">
@@ -708,217 +788,261 @@ export function ProductiveFailureStudio() {
       {/* TAB 3: CANONICAL CONSOLIDATION & JUXTAPOSITION MATRIX */}
       {activeTab === 'consolidation' && (
         <div className="space-y-6">
-          {/* Formal Principle Showcase */}
-          <Panel className="p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
-              <div>
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-ac-text dark:text-indigo-400">
-                  Phase 2: Canonical Assembly
-                </span>
-                <h2 className="text-base font-bold text-strong">
-                  {scenario.canonicalConsolidation.expertPrincipleTitle}
-                </h2>
-                <p className="text-xs text-secondary">
-                  Expert formalization resolving structural invariants
-                </p>
+          {locked ? (
+            <Panel className="p-5 space-y-3">
+              <h2 className="text-base font-bold text-strong">
+                Write one representation of your own first
+              </h2>
+              <p className="text-xs text-secondary leading-relaxed">
+                Productive failure works in one order: try it yourself, then see the canonical
+                solution. The consolidation tab opens after your first representation, or you can
+                skip generation and say so.
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="primary"
+                  onClick={() => setActiveTab('exploration')}
+                  className="text-xs px-3 py-1.5"
+                >
+                  Back to exploration
+                </Button>
+                <Button
+                  variant="ghost"
+                  onClick={() => setSkippedGeneration(true)}
+                  className="text-xs px-3 py-1.5"
+                >
+                  Skip, show me
+                </Button>
               </div>
-              <Badge tone="success" className="text-xs">
-                Canonical Model
-              </Badge>
-            </div>
-
-            {/* Formal Formula Box */}
-            <div className="p-4 rounded-xl bg-neutral-900 text-neutral-100 dark:bg-black border border-neutral-800 space-y-2">
-              <span className="text-[10px] uppercase font-mono tracking-wider text-tertiary">
-                Formal Mathematical & Architectural Model:
-              </span>
-              <div className="font-mono text-sm sm:text-base font-bold text-status-warning-text overflow-x-auto py-1">
-                {scenario.canonicalConsolidation.formalFormulaOrModel}
-              </div>
-            </div>
-
-            {/* Formal Parameters Decomposition */}
-            <div className="space-y-2">
-              <span className="text-xs font-semibold text-strong">
-                Formal Parameter Decomposition:
-              </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-                {scenario.canonicalConsolidation.formalParameters.map((param, idx) => (
-                  <div key={idx} className="panel-inset p-3 space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono font-bold text-xs px-1.5 py-0.5 rounded bg-neutral-200 dark:bg-(--hub-panel-2) text-strong">
-                        {param.symbol}
-                      </span>
-                      <span className="text-[10px] text-tertiary">{param.name}</span>
-                    </div>
-                    <p className="text-xs text-strong font-medium">{param.meaning}</p>
-                    <p className="text-[10px] text-secondary leading-tight">
-                      {param.cognitiveRole}
+            </Panel>
+          ) : (
+            <>
+              {/* Formal Principle Showcase */}
+              <Panel className="p-5 space-y-4">
+                <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
+                  <div>
+                    <span className="text-[10px] font-semibold tracking-wider uppercase text-ac-text dark:text-indigo-400">
+                      Phase 2: Canonical Assembly
+                    </span>
+                    <h2 className="text-base font-bold text-strong">
+                      {scenario.canonicalConsolidation.expertPrincipleTitle}
+                    </h2>
+                    <p className="text-xs text-secondary">
+                      Expert formalization resolving structural invariants
                     </p>
                   </div>
-                ))}
-              </div>
-            </div>
-          </Panel>
+                  <Badge tone="success" className="text-xs">
+                    Canonical Model
+                  </Badge>
+                </div>
 
-          {/* Juxtaposition & Comparison Matrix */}
-          <Panel className="p-5 space-y-4">
-            <div className="border-b border-neutral-200 dark:border-(--hub-border) pb-2">
-              <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
-                <Compass className="w-4 h-4 text-ac-text" />
-                SGR vs CER Juxtaposition Matrix (Loibl et al. 2017)
-              </h3>
-              <p className="text-xs text-secondary">
-                Direct side-by-side contrast between intuitive constructs and expert formulations.
-              </p>
-            </div>
+                {/* Formal Formula Box */}
+                <div className="p-4 rounded-xl bg-neutral-900 text-neutral-100 dark:bg-black border border-neutral-800 space-y-2">
+                  <span className="text-[10px] uppercase font-mono tracking-wider text-tertiary">
+                    Formal Mathematical & Architectural Model:
+                  </span>
+                  <div className="font-mono text-sm sm:text-base font-bold text-status-warning-text overflow-x-auto py-1">
+                    {scenario.canonicalConsolidation.formalFormulaOrModel}
+                  </div>
+                </div>
 
-            <div className="space-y-3">
-              {scenario.canonicalConsolidation.juxtapositionMappings.map((mapping, idx) => {
-                const alignmentTones: Record<
-                  typeof mapping.alignmentStatus,
-                  'success' | 'warning' | 'neutral'
-                > = {
-                  convergent: 'success',
-                  incomplete: 'neutral',
-                  divergent: 'warning',
-                }
-                return (
-                  <div key={idx} className="panel-inset p-3.5 space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 dark:border-(--hub-border)/60 pb-2">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-strong">
-                          Intuitive: &quot;{mapping.studentConcept}&quot;
-                        </span>
-                        <span className="text-xs text-secondary">vs</span>
-                        <span className="text-xs font-bold text-ac-text dark:text-indigo-400">
-                          Canonical: &quot;{mapping.canonicalConcept}&quot;
-                        </span>
-                      </div>
-                      <Badge
-                        tone={alignmentTones[mapping.alignmentStatus]}
-                        className="text-[10px] uppercase font-mono"
-                      >
-                        {mapping.alignmentStatus}
-                      </Badge>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                      <div className="space-y-1">
-                        <span className="text-[11px] font-semibold text-secondary">
-                          Pedagogical Mapping:
-                        </span>
-                        <p className="text-secondary leading-relaxed">{mapping.explanation}</p>
-                      </div>
-                      <div className="space-y-1">
-                        <span className="text-[11px] font-semibold text-strong">
-                          Contrastive Insight:
-                        </span>
-                        <p className="text-strong leading-relaxed bg-amber-500/10 p-2 rounded border border-amber-500/20">
-                          {mapping.contrastiveInsight}
+                {/* Formal Parameters Decomposition */}
+                <div className="space-y-2">
+                  <span className="text-xs font-semibold text-strong">
+                    Formal Parameter Decomposition:
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                    {scenario.canonicalConsolidation.formalParameters.map((param, idx) => (
+                      <div key={idx} className="panel-inset p-3 space-y-1">
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono font-bold text-xs px-1.5 py-0.5 rounded bg-neutral-200 dark:bg-(--hub-panel-2) text-strong">
+                            {param.symbol}
+                          </span>
+                          <span className="text-[10px] text-tertiary">{param.name}</span>
+                        </div>
+                        <p className="text-xs text-strong font-medium">{param.meaning}</p>
+                        <p className="text-[10px] text-secondary leading-tight">
+                          {param.cognitiveRole}
                         </p>
                       </div>
-                    </div>
+                    ))}
                   </div>
-                )
-              })}
-            </div>
+                </div>
+              </Panel>
 
-            {/* Why Intuition Failed vs How Expert Model Solves It */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-              <div className="p-3.5 rounded-xl border border-rose-200 dark:border-rose-900/40 bg-rose-50/20 dark:bg-rose-950/20 space-y-1.5">
-                <span className="text-xs font-bold text-danger-text dark:text-danger-text flex items-center gap-1.5">
-                  <XCircle className="w-3.5 h-3.5" />
-                  Why Intuition Failed:
-                </span>
-                <p className="text-xs text-secondary leading-relaxed">
-                  {scenario.canonicalConsolidation.whyIntuitionFailed}
+              {/* Juxtaposition & Comparison Matrix */}
+              <Panel className="p-5 space-y-4">
+                <div className="border-b border-neutral-200 dark:border-(--hub-border) pb-2">
+                  <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
+                    <Compass className="w-4 h-4 text-ac-text" />
+                    SGR vs CER Juxtaposition Matrix (Loibl et al. 2017)
+                  </h3>
+                  <p className="text-xs text-secondary">
+                    Direct side-by-side contrast between intuitive constructs and expert
+                    formulations.
+                  </p>
+                </div>
+
+                <div className="space-y-3">
+                  {scenario.canonicalConsolidation.juxtapositionMappings.map((mapping, idx) => {
+                    const alignmentTones: Record<
+                      typeof mapping.alignmentStatus,
+                      'success' | 'warning' | 'neutral'
+                    > = {
+                      convergent: 'success',
+                      incomplete: 'neutral',
+                      divergent: 'warning',
+                    }
+                    return (
+                      <div key={idx} className="panel-inset p-3.5 space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 dark:border-(--hub-border)/60 pb-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-bold text-strong">
+                              Intuitive: &quot;{mapping.studentConcept}&quot;
+                            </span>
+                            <span className="text-xs text-secondary">vs</span>
+                            <span className="text-xs font-bold text-ac-text dark:text-indigo-400">
+                              Canonical: &quot;{mapping.canonicalConcept}&quot;
+                            </span>
+                          </div>
+                          <Badge
+                            tone={alignmentTones[mapping.alignmentStatus]}
+                            className="text-[10px] uppercase font-mono"
+                          >
+                            {mapping.alignmentStatus}
+                          </Badge>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                          <div className="space-y-1">
+                            <span className="text-[11px] font-semibold text-secondary">
+                              Pedagogical Mapping:
+                            </span>
+                            <p className="text-secondary leading-relaxed">{mapping.explanation}</p>
+                          </div>
+                          <div className="space-y-1">
+                            <span className="text-[11px] font-semibold text-strong">
+                              Contrastive Insight:
+                            </span>
+                            <p className="text-strong leading-relaxed bg-amber-500/10 p-2 rounded border border-amber-500/20">
+                              {mapping.contrastiveInsight}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+
+                {/* Why Intuition Failed vs How Expert Model Solves It */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                  <div className="p-3.5 rounded-xl border border-rose-200 dark:border-rose-900/40 bg-rose-50/20 dark:bg-rose-950/20 space-y-1.5">
+                    <span className="text-xs font-bold text-danger-text dark:text-danger-text flex items-center gap-1.5">
+                      <XCircle className="w-3.5 h-3.5" />
+                      Why Intuition Failed:
+                    </span>
+                    <p className="text-xs text-secondary leading-relaxed">
+                      {scenario.canonicalConsolidation.whyIntuitionFailed}
+                    </p>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-900/40 bg-emerald-50/20 dark:bg-emerald-950/20 space-y-1.5">
+                    <span className="text-xs font-bold text-status-success-text dark:text-status-success-text flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      How Expert Model Solves It:
+                    </span>
+                    <p className="text-xs text-secondary leading-relaxed">
+                      {scenario.canonicalConsolidation.howExpertModelSolvesIt}
+                    </p>
+                  </div>
+                </div>
+              </Panel>
+
+              {/* Consolidation Self-Evaluation Sliders */}
+              <Panel className="p-5 space-y-4">
+                <h3 className="text-sm font-bold text-strong">
+                  Consolidation Integration Self-Rating (CIG):
+                </h3>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                  <div className="space-y-1.5">
+                    <div className="flex justify-between">
+                      <span className="text-secondary">Feature Alignment:</span>
+                      <span className="font-mono font-bold text-strong">
+                        {featureAlignment === null ? 'Not set' : `${featureAlignment}%`}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={featureAlignment ?? 50}
+                      onChange={(e) => setFeatureAlignment(Number(e.target.value))}
+                      className="w-full accent-indigo-500 cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex justify-between">
+                      <span className="text-secondary">Parameter Mapping:</span>
+                      <span className="font-mono font-bold text-strong">
+                        {parameterMapping === null ? 'Not set' : `${parameterMapping}%`}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={parameterMapping ?? 50}
+                      onChange={(e) => setParameterMapping(Number(e.target.value))}
+                      className="w-full accent-indigo-500 cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex justify-between">
+                      <span className="text-secondary">Structural Invariant:</span>
+                      <span className="font-mono font-bold text-strong">
+                        {invariantGrasp === null ? 'Not set' : `${invariantGrasp}%`}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={invariantGrasp ?? 50}
+                      onChange={(e) => setInvariantGrasp(Number(e.target.value))}
+                      className="w-full accent-indigo-500 cursor-pointer"
+                    />
+                  </div>
+                </div>
+
+                <p className="text-[11px] text-secondary">
+                  {ratingsRated
+                    ? `Consolidation integration gain: ${metrics.consolidationIntegrationGain}%`
+                    : RATINGS_PENDING_TEXT}
                 </p>
+              </Panel>
+
+              <div className="flex justify-between items-center">
+                <Button
+                  variant="ghost"
+                  onClick={() => setActiveTab('impasse')}
+                  className="text-xs px-3 py-1.5 text-secondary"
+                >
+                  Back to Impasse
+                </Button>
+                <Button
+                  variant="primary"
+                  onClick={() => setActiveTab('transfer')}
+                  className="text-xs px-4 py-2 flex items-center gap-1.5"
+                >
+                  Test Adaptive Transfer Probes
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Button>
               </div>
-
-              <div className="p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-900/40 bg-emerald-50/20 dark:bg-emerald-950/20 space-y-1.5">
-                <span className="text-xs font-bold text-status-success-text dark:text-status-success-text flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  How Expert Model Solves It:
-                </span>
-                <p className="text-xs text-secondary leading-relaxed">
-                  {scenario.canonicalConsolidation.howExpertModelSolvesIt}
-                </p>
-              </div>
-            </div>
-          </Panel>
-
-          {/* Consolidation Self-Evaluation Sliders */}
-          <Panel className="p-5 space-y-4">
-            <h3 className="text-sm font-bold text-strong">
-              Consolidation Integration Self-Rating (CIG):
-            </h3>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-              <div className="space-y-1.5">
-                <div className="flex justify-between">
-                  <span className="text-secondary">Feature Alignment:</span>
-                  <span className="font-mono font-bold text-strong">{featureAlignment}%</span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={featureAlignment}
-                  onChange={(e) => setFeatureAlignment(Number(e.target.value))}
-                  className="w-full accent-indigo-500 cursor-pointer"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex justify-between">
-                  <span className="text-secondary">Parameter Mapping:</span>
-                  <span className="font-mono font-bold text-strong">{parameterMapping}%</span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={parameterMapping}
-                  onChange={(e) => setParameterMapping(Number(e.target.value))}
-                  className="w-full accent-indigo-500 cursor-pointer"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex justify-between">
-                  <span className="text-secondary">Structural Invariant:</span>
-                  <span className="font-mono font-bold text-strong">{invariantGrasp}%</span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={invariantGrasp}
-                  onChange={(e) => setInvariantGrasp(Number(e.target.value))}
-                  className="w-full accent-indigo-500 cursor-pointer"
-                />
-              </div>
-            </div>
-          </Panel>
-
-          <div className="flex justify-between items-center">
-            <Button
-              variant="ghost"
-              onClick={() => setActiveTab('impasse')}
-              className="text-xs px-3 py-1.5 text-secondary"
-            >
-              Back to Impasse
-            </Button>
-            <Button
-              variant="primary"
-              onClick={() => setActiveTab('transfer')}
-              className="text-xs px-4 py-2 flex items-center gap-1.5"
-            >
-              Test Adaptive Transfer Probes
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Button>
-          </div>
+            </>
+          )}
         </div>
       )}
 
