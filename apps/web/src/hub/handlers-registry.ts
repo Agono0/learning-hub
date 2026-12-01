@@ -1448,6 +1448,10 @@ add('ambient/presets/[id]', ambientPresetsId)
 import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
 import * as a4NotificationsDigest from '../server/handlers/notifications/digest/route'
+import * as a4NotificationsDigestDue from '../server/handlers/notifications/digest/due/route'
+import * as a4NotificationsDigestSettings from '../server/handlers/notifications/digest/settings/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
 add('notifications/digest', a4NotificationsDigest)
+add('notifications/digest/due', a4NotificationsDigestDue)
+add('notifications/digest/settings', a4NotificationsDigestSettings)

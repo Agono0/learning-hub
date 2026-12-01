@@ -9,22 +9,7 @@
  * center's history feed, whose channel catalog belongs to another lane.
  */
 import { z } from 'zod'
-import {
-  buildDigest,
-  digestEnabled,
-  nextDigestAt,
-  shiftForQuietHours,
-  type DigestEvent,
-} from '@learning-hub/core/notification-center/digest'
-import {
-  deliveredDigestKeys,
-  digestPeriodStart,
-  latestDigestRun,
-  listDigestEvents,
-  listStoredPages,
-  markDigestDelivered,
-  recordDigestRun,
-} from '@learning-hub/db'
+import { latestDigestRun, runDigestFor, saveDigestSettings } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { LOCAL_ACTOR_ID, newId, pageScope } from '../../pages/_collab'
@@ -37,15 +22,13 @@ const runSchema = z
     frequency: z.enum(['hourly', 'daily']).nullable().optional(),
     emailEnabled: z.boolean().optional(),
     localHour: z.number().int().min(0).max(23).optional(),
-    /** End of the quiet window when the moment is quiet, so delivery moves rather than drops. */
-    quietUntil: z.number().int().min(0).nullable().optional(),
+    quietStart: z.number().int().min(0).max(1439).nullable().optional(),
+    quietEnd: z.number().int().min(0).max(1439).nullable().optional(),
     /** Overrides for a test or a backfill; the default period is the last day. */
     since: z.number().int().min(0).optional(),
     until: z.number().int().min(0).optional(),
   })
   .strict()
-
-const DAY = 24 * 60 * 60 * 1000
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
@@ -60,61 +43,38 @@ export const POST = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
   const input = await readJson(req, runSchema)
   const now = Date.now()
-  const until = input.until ?? now
-  const since = input.since ?? digestPeriodStart(LOCAL_ACTOR_ID, until - DAY)
-  const enabled = digestEnabled({
-    frequency: input.frequency ?? null,
-    emailEnabled: input.emailEnabled ?? false,
-  })
-  if (!enabled.send)
-    return Response.json({ ok: true, sent: false, reason: 'digest.off', digest: null })
-
-  const pageIds = listStoredPages(workspaceId, true).map((page) => page.id)
-  const events: DigestEvent[] = listDigestEvents({
-    userId: LOCAL_ACTOR_ID,
-    visiblePageIds: pageIds,
-    since,
-    until,
-  })
-  const already = deliveredDigestKeys(
-    LOCAL_ACTOR_ID,
-    events.map((event) => event.id),
+  if (
+    input.frequency !== undefined ||
+    input.emailEnabled !== undefined ||
+    input.localHour !== undefined ||
+    input.quietStart !== undefined ||
+    input.quietEnd !== undefined
   )
-  const digest = buildDigest({
-    events: events.filter((event) => !already.has(event.id)),
-    visiblePageIds: new Set(pageIds),
-    periodStart: since,
-    periodEnd: until,
-  })
-  if (!digest) return Response.json({ ok: true, sent: false, reason: 'digest.empty', digest: null })
-
-  const runId = newId('digest')
-  const run = recordDigestRun(
-    {
-      id: runId,
+    saveDigestSettings({
       userId: LOCAL_ACTOR_ID,
-      periodStart: since,
-      periodEnd: until,
-      eventCount: digest.deliveredIds.length,
-    },
-    { now },
-  )
-  markDigestDelivered({ userId: LOCAL_ACTOR_ID, runId, keys: digest.deliveredIds }, { now })
-  const deliveredAt = shiftForQuietHours({ at: now, quietUntil: input.quietUntil ?? null })
-  const next = nextDigestAt({
-    frequency: input.frequency ?? 'daily',
-    localHour: input.localHour ?? 8,
+      ...(input.frequency === undefined ? {} : { frequency: input.frequency }),
+      ...(input.emailEnabled === undefined ? {} : { emailEnabled: input.emailEnabled }),
+      ...(input.localHour === undefined ? {} : { localHour: input.localHour }),
+      ...(input.quietStart === undefined ? {} : { quietStart: input.quietStart }),
+      ...(input.quietEnd === undefined ? {} : { quietEnd: input.quietEnd }),
+    })
+  const result = runDigestFor({
+    userId: LOCAL_ACTOR_ID,
+    workspaceId,
     now,
-    lastRunAt: now,
+    ...(input.since === undefined ? {} : { since: input.since }),
+    ...(input.until === undefined ? {} : { until: input.until }),
   })
+  if (!result.sent)
+    return Response.json({ ok: true, sent: false, reason: result.reason, digest: null })
   return Response.json({
     ok: true,
     sent: true,
-    inApp: enabled.inApp,
-    email: enabled.email,
-    run,
-    digest,
-    deliveredAt,
-    nextAt: next,
+    inApp: true,
+    email: result.settings.emailEnabled,
+    run: result.run,
+    digest: result.digest,
+    deliveredAt: result.deliveredAt,
+    nextAt: result.nextAt,
   })
 })
