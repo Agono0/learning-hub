@@ -5,13 +5,15 @@ import { queryId } from '@/lib/query-params'
 import { z } from 'zod'
 import { addFriend, deleteFriend, generateUserStatsEnvelope, listFriends } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const addFriendSchema = z.object({
   alias: z.string().min(1).max(50),
   gistUrl: z.string().url(),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'social.leaderboard' })
   const userStats = generateUserStatsEnvelope()
   const friends = listFriends()
 
@@ -41,12 +43,14 @@ export const GET = withRoute(async () => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'social.leaderboard' })
   const body = await readJson(req, addFriendSchema)
   const created = addFriend(body.alias, body.gistUrl)
   return Response.json({ ok: true, friend: created })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'social.leaderboard' })
   const url = new URL(req.url)
   const id = queryId(url.searchParams, 'id')
   if (id === null) throw new ApiError(400, 'id parameter required')

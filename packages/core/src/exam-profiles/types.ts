@@ -80,6 +80,11 @@ export interface ExamProfileConfig {
   timing: ExamTiming
   scoring: ExamScoring
   sections: readonly ExamSection[]
+  /**
+   * False when a shared profile disallows offline runs; pack downloads then
+   * refuse with the named reason (ARE-089 rule 4). Absent means allowed.
+   */
+  offlineAllowed?: boolean
 }
 
 /** A profile as the user writes it, before it has an id or a version. */

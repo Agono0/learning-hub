@@ -34,6 +34,16 @@ export const POSTS: [string, () => Promise<RouteModule>, unknown][] = [
     { action: 'confirm', alias: 'ann', sessionId: 'nope' },
   ],
   [
+    'social/tutor-attendance',
+    () => import('../../src/server/handlers/social/tutor-attendance/route'),
+    { action: 'join', alias: 'ann', sessionId: 'nope' },
+  ],
+  [
+    'social/tutor-negotiation',
+    () => import('../../src/server/handlers/social/tutor-negotiation/route'),
+    { action: 'cap', alias: 'ann', cap: 3 },
+  ],
+  [
     'social/safeguarding',
     () => import('../../src/server/handlers/social/safeguarding/route'),
     { action: 'check', alias: 'ann', check: 'account_standing' },
@@ -144,6 +154,16 @@ export const GETS: [string, () => Promise<RouteModule>, string][] = [
     'social/tutor-sessions',
     () => import('../../src/server/handlers/social/tutor-sessions/route'),
     '',
+  ],
+  [
+    'social/tutor-attendance',
+    () => import('../../src/server/handlers/social/tutor-attendance/route'),
+    '?sessionId=nope',
+  ],
+  [
+    'social/tutor-negotiation',
+    () => import('../../src/server/handlers/social/tutor-negotiation/route'),
+    '?tutor=tom',
   ],
   ['social/safeguarding', () => import('../../src/server/handlers/social/safeguarding/route'), ''],
   ['social/buddies', () => import('../../src/server/handlers/social/buddies/route'), ''],

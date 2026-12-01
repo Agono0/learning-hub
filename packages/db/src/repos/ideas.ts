@@ -11,7 +11,7 @@ import {
   type IdeaLinkType,
   type IdeaStage,
 } from '@learning-hub/core'
-import { pendingTombstone } from '../sync'
+import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
 import { getDb, type LearningHubDB } from '../index'
 import { ideaLinks, ideas, projects } from '../schema'
 import { withTransaction } from '../transaction'
@@ -217,6 +217,7 @@ export function updateIdea(
   patch: PatchIdeaInput,
   opts: { now?: Date; db?: LearningHubDB } = {},
 ): { idea: IdeaRow | null; project?: ProjectRow } {
+  const commitKeyChange = pendingKeyChangeTombstone('ideas', id, (opts.db ?? getDb()).$client)
   return withTransaction((tx) => {
     const existing = tx.select().from(ideas).where(eq(ideas.id, id)).get()
     if (!existing) return { idea: null }
@@ -261,6 +262,7 @@ export function updateIdea(
     if (patch.projectId !== undefined) next.projectId = patch.projectId
 
     const [updated] = tx.update(ideas).set(next).where(eq(ideas.id, id)).returning().all()
+    if (updated) commitKeyChange()
     return { idea: updated ?? null, project: createdProject }
   }, opts.db)
 }

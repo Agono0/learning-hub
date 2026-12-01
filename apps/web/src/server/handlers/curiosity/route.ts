@@ -149,6 +149,15 @@ export const POST = withRoute(async (req) => {
 
   if (body.action === 'metrics') {
     const mystery = findMystery(body.mysteryId)
+    // A clue count above the mystery's own clue total is not a state this
+    // mystery can be in; rejecting it keeps the tension and multiplier honest
+    // instead of silently damping past zero (RSN-181).
+    if (body.cluesRevealedCount > mystery.clues.length) {
+      throw new ApiError(
+        400,
+        `cluesRevealedCount ${body.cluesRevealedCount} exceeds the ${mystery.clues.length} clues this mystery has`,
+      )
+    }
     return Response.json({
       ok: true,
       metrics: computeCuriosityMetrics(
