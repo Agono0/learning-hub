@@ -61,7 +61,7 @@ A workspace setting change can move a due date, expose content to a new audience
   - [ ] Owner CSV export states the keys it covers.
 - **Test plan:** route tests per role; a projection assertion.
 - **Sources:** none external.
-- **Baseline:** [ ] No settings record exists.
+- **Baseline:** [ ] No settings change is visible to a member who can see the value. The record itself exists: `workspace_settings` (`packages/db/src/schema.ts:3987`, one row per workspace and key) and `workspace_audit_log` (`:4048`, append-only), and every settings write records an entry with the actor, the key and both values (`packages/db/src/repos/workspace-admin.ts:657-664`). What does not exist is the visibility this entry asks for: `visibleRows` (`packages/core/src/access/audit-view.ts:134`) gives a member only rows where they are the actor or the target, so a value they can see can change under them with nothing shown. Ruled 2026-12-02: the spec is the intent and the code follows it. The behaviour change is a separate PR on `visibleRows`, and this entry stays unticked until it lands.
 - **Arabic and RTL:** The actor column is a name with `dir="auto"`; the table mirrors as a list in narrow widths instead of reversing columns.
 
 ### HIS-222 Putting a setting back
