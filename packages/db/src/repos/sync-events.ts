@@ -150,3 +150,35 @@ export function readSyncEvents(options: ReadSyncEventsOptions = {}): SyncEventPa
     hasMore: rows.length > limit,
   }
 }
+
+/** The newest seq in the stream, or 0 when it is empty. */
+export function newestSyncEventSeq(opts: Opts = {}): number {
+  const db = opts.db ?? getDb()
+  return (
+    db.select({ seq: syncEvents.seq }).from(syncEvents).orderBy(desc(syncEvents.seq)).limit(1).get()
+      ?.seq ?? 0
+  )
+}
+
+/**
+ * Whether the row an event names is present now. The table name is checked against sqlite_master
+ * before it is quoted into SQL, so a name that is not a real table answers false instead of
+ * reaching the database. A table with no `id` column cannot answer for a subject id, and answers
+ * false rather than throwing: the stream only names rows, so "not present" is the honest answer.
+ */
+export function hasSyncSubject(table: string, id: string, opts: Opts = {}): boolean {
+  const db = opts.db ?? getDb()
+  const handle = db.$client
+  const known = handle
+    .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?")
+    .get(table)
+  if (!known) return false
+  try {
+    const row = handle
+      .prepare(`SELECT 1 FROM "${table}" WHERE CAST(id AS TEXT) = ? LIMIT 1`)
+      .get(id)
+    return Boolean(row)
+  } catch {
+    return false
+  }
+}

@@ -8684,4 +8684,12 @@ export const syncEvents = table(
   ],
 )
 export type SyncEventRow = typeof syncEvents.$inferSelect
+
+/** Where each stream listener stopped (migration 425): one row per listener name. */
+export const syncListenerCursors = table('sync_listener_cursors', {
+  listener: text('listener').primaryKey(),
+  cursor: text('cursor').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type SyncListenerCursorRow = typeof syncListenerCursors.$inferSelect
 // ==== end lane L26 / spec 26 discovery additions ===============================

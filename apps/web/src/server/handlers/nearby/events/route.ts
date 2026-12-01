@@ -6,9 +6,13 @@
  * pages through, and a cursor that does not fit the stream is an error rather than an empty page.
  *
  * GET ?cursor=seq:N&limit=50   events after the cursor, one page, plus the next cursor.
+ * POST                          one poll of the held-event queue: what the stream says has arrived
+ *                               is released, what has not stays held, and a gap is reported.
  */
 import { syncEventsRepo } from '@learning-hub/db'
 import { ApiError, withRoute } from '@/lib/api'
+import { heldEventQueue } from '@/server/nearby/held-event-singleton'
+import { pollHeldEvents } from '@/server/nearby/held-event-listener'
 import { requirePrincipal } from '../access'
 
 export const GET = withRoute(async (req: Request) => {
@@ -42,4 +46,23 @@ export const GET = withRoute(async (req: Request) => {
     // A malformed or past-the-end cursor is a disagreement between listener and stream; say it.
     throw new ApiError(422, err instanceof Error ? err.message : 'event stream read failed')
   }
+})
+
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const poll = pollHeldEvents({ queue: heldEventQueue })
+  return Response.json({
+    ok: true,
+    released: poll.released.map((event) => ({
+      id: event.id,
+      itemId: event.itemId,
+      hlc: event.hlc,
+    })),
+    appliedNow: poll.appliedNow,
+    stillHeld: poll.stillHeld,
+    cursor: poll.cursor,
+    pages: poll.pages,
+    // A listener that lost its place says so here instead of pretending continuity.
+    gap: poll.gap,
+  })
 })

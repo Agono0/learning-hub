@@ -105,6 +105,7 @@ export const DEVICE_LOCAL_TABLES: ReadonlySet<string> = new Set([
   'sync_sessions',
   // The history-event stream is this device's own log of what changed on it.
   'sync_events',
+  'sync_listener_cursors',
   'published_pages',
   'published_page_tokens',
   'page_reports',
