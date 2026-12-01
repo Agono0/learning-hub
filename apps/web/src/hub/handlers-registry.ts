@@ -504,6 +504,7 @@ import * as conceptualChange from '../server/handlers/conceptual-change/route'
 import * as deliberate from '../server/handlers/deliberate/route'
 import * as scaffolding from '../server/handlers/scaffolding/route'
 import * as updateNotes from '../server/handlers/update/notes/route'
+import * as workspacesIdRoute from '../server/handlers/workspaces/[id]/route'
 import * as workspacesSlugAvailableRoute from '../server/handlers/workspaces/slug-available/route'
 import * as workspacesSlugRoute from '../server/handlers/workspaces/slug/route'
 import * as workspacesDeleteEmptyRoute from '../server/handlers/workspaces/delete-empty/route'
@@ -1058,6 +1059,7 @@ add('deliberate', deliberate)
 add('scaffolding', scaffolding)
 add('share-channels', shareChannels)
 add('update/notes', updateNotes)
+add('workspaces/[id]', workspacesIdRoute)
 add('workspaces/slug-available', workspacesSlugAvailableRoute)
 add('workspaces/slug', workspacesSlugRoute)
 add('workspaces/delete-empty', workspacesDeleteEmptyRoute)
@@ -1381,6 +1383,23 @@ add('sites/[id]/pages/[pageId]/verify', sitesPageVerifyRoute)
 add('s/[publicId]', publicSiteRoute)
 import * as publicSiteSitemapRoute from '../server/handlers/s/[publicId]/sitemap.xml/route'
 add('s/[publicId]/sitemap.xml', publicSiteSitemapRoute)
+// A4: link analytics, graph queries and mention scan (spec 05 KNW-160, 161, 310, 311, 362).
+import * as a4LinksStats from '../server/handlers/links/stats/route'
+import * as a4LinksStatsVault from '../server/handlers/links/stats/vault/route'
+import * as a4LinksBacklinks from '../server/handlers/links/backlinks/route'
+import * as a4LinksHealth from '../server/handlers/links/health/route'
+import * as a4LinksQuery from '../server/handlers/links/query/route'
+import * as a4LinksCommon from '../server/handlers/links/common/route'
+import * as a4PagesIdMentionsScan from '../server/handlers/pages/[id]/mentions/scan/route'
+import * as a4MentionsIgnore from '../server/handlers/mentions/ignore/route'
+add('links/stats', a4LinksStats)
+add('links/stats/vault', a4LinksStatsVault)
+add('links/backlinks', a4LinksBacklinks)
+add('links/health', a4LinksHealth)
+add('links/query', a4LinksQuery)
+add('links/common', a4LinksCommon)
+add('pages/[id]/mentions/scan', a4PagesIdMentionsScan)
+add('mentions/ignore', a4MentionsIgnore)
 
 // A14 follow-up: study capacity settings and the plan drift/regenerate routes
 // (spec 19.03 PLN-125/PLN-126).
