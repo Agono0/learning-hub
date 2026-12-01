@@ -42,7 +42,14 @@ export function checkDraft(input: unknown): RuleDraft {
 }
 
 export function createRule(
-  input: { workspaceId: string; ownerId: string; draft: unknown; now?: number },
+  input: {
+    workspaceId: string
+    ownerId: string
+    draft: unknown
+    /** The template the draft came from, recorded for explanation only (AUA-003 rule 8). */
+    template?: { id: string; version: number }
+    now?: number
+  },
   db: LearningHubDB = getDb(),
 ): AutomationRuleRow {
   const d = checkDraft(input.draft)
@@ -76,6 +83,8 @@ export function createRule(
     conditions: d.conditions as unknown as Record<string, unknown>[],
     actions: d.actions as unknown as Record<string, unknown>[],
     lastSlotAt: null,
+    templateId: input.template?.id ?? null,
+    templateVersion: input.template?.version ?? null,
     createdAt: now,
     updatedAt: now,
     deletedAt: null,

@@ -24,7 +24,7 @@ const draft = {
 describe('migrations', () => {
   it('100-102 are registered in order', () => {
     assertMigrationOrder(MIGRATIONS)
-    for (const id of [100, 101, 102]) expect(MIGRATIONS.some((m) => m.id === id)).toBe(true)
+    for (const id of [100, 101, 102, 223]) expect(MIGRATIONS.some((m) => m.id === id)).toBe(true)
   })
 })
 
@@ -299,5 +299,21 @@ describe('API keys', () => {
         db,
       ),
     ).toThrow(/not available/)
+  })
+})
+
+describe('rule template provenance (AUA-003)', () => {
+  it('stores the template id and version for explanation, and nothing links back', async () => {
+    const db = await setup()
+    const r = auto.createRule(
+      { workspaceId: 'w', ownerId: 'u', draft, template: { id: 'weekly-review', version: 1 } },
+      db,
+    )
+    expect(r.templateId).toBe('weekly-review')
+    expect(r.templateVersion).toBe(1)
+    // An authored rule carries no provenance.
+    const plain = auto.createRule({ workspaceId: 'w', ownerId: 'u', draft }, db)
+    expect(plain.templateId).toBeNull()
+    expect(plain.templateVersion).toBeNull()
   })
 })

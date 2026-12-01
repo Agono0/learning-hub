@@ -495,6 +495,8 @@ import * as l7AutomationsIdRuns from '../server/handlers/automations/[id]/runs/r
 import * as l7AutomationsDateSources from '../server/handlers/automations/date-sources/route'
 import * as l7AutomationsIdUpcoming from '../server/handlers/automations/[id]/upcoming/route'
 import * as l7AutomationsDryRun from '../server/handlers/automations/dry-run/route'
+import * as l7AutomationsTemplates from '../server/handlers/automations/templates/route'
+import * as l7AutomationsFromTemplate from '../server/handlers/automations/from-template/route'
 import * as l7Webhooks from '../server/handlers/webhooks/route'
 import * as l7WebhooksId from '../server/handlers/webhooks/[id]/route'
 import * as l7WebhooksIdRotate from '../server/handlers/webhooks/[id]/rotate/route'
@@ -760,6 +762,8 @@ add('automations/[id]/runs', l7AutomationsIdRuns)
 add('automations/dry-run', l7AutomationsDryRun)
 add('automations/date-sources', l7AutomationsDateSources)
 add('automations/[id]/upcoming', l7AutomationsIdUpcoming)
+add('automations/templates', l7AutomationsTemplates)
+add('automations/from-template', l7AutomationsFromTemplate)
 add('webhooks', l7Webhooks)
 add('webhooks/[id]', l7WebhooksId)
 add('webhooks/[id]/rotate', l7WebhooksIdRotate)

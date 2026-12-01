@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'l7-api-')), 'db.sqlite')
-let H: Record<string, any>
+type Handler = (req: Request, ctx?: unknown) => Promise<Response>
+let H: Record<string, Record<string, Handler>>
 const req = (path: string, method = 'GET', body?: unknown) =>
   new Request(`http://localhost/api/${path}`, {
     method,
@@ -25,6 +26,8 @@ beforeAll(async () => {
     rotate: await import('@/server/handlers/webhooks/[id]/rotate/route'),
     deliveries: await import('@/server/handlers/webhooks/[id]/deliveries/route'),
     catalog: await import('@/server/handlers/webhooks/catalog/route'),
+    templates: await import('@/server/handlers/automations/templates/route'),
+    fromTemplate: await import('@/server/handlers/automations/from-template/route'),
     events: await import('@/server/handlers/webhooks/events/route'),
     keys: await import('@/server/handlers/api-keys/route'),
     keyId: await import('@/server/handlers/api-keys/[id]/route'),
@@ -182,4 +185,67 @@ it('API keys: value once, scopes validated, admin scopes refused, rotate and rev
   const { key: next } = await rot.json()
   expect((await H.keyId.DELETE(req(`x?workspaceId=${W}`, 'DELETE'), ctx(next.id))).status).toBe(200)
   expect((await H.keyId.DELETE(req(`x?workspaceId=${W}`, 'DELETE'), ctx(next.id))).status).toBe(404)
+})
+
+it('lists starter templates with their placeholders and samples (AUA-003)', async () => {
+  const res = await H.templates.GET(req('automations/templates'))
+  expect(res.status).toBe(200)
+  const { templates } = (await res.json()) as {
+    templates: {
+      id: string
+      writesPerEvent: boolean
+      placeholders: { key: string }[]
+    }[]
+  }
+  expect(templates.length).toBeGreaterThanOrEqual(3)
+  const track = templates.find((x) => x.id === 'track-in-database')
+  expect(track?.writesPerEvent).toBe(true)
+  expect(track?.placeholders.map((p) => p.key)).toEqual(['databaseId'])
+  // No template carries a secret-shaped field.
+  expect(JSON.stringify(templates)).not.toMatch(/token|password|secret/i)
+})
+
+it('creates a disabled rule from a template and keeps its provenance', async () => {
+  const bad = await H.fromTemplate.POST(
+    req('automations/from-template', 'POST', {
+      workspaceId: W,
+      actorId: 'u',
+      templateId: 'track-in-database',
+      fills: {},
+    }),
+  )
+  expect(bad.status).toBe(422)
+  expect((await bad.json()).detail.code).toBe('template_fill')
+  const res = await H.fromTemplate.POST(
+    req('automations/from-template', 'POST', {
+      workspaceId: W,
+      actorId: 'u',
+      templateId: 'weekly-review',
+      fills: { weekday: '5', hour: '18', timeZone: 'Africa/Cairo' },
+    }),
+  )
+  expect(res.status).toBe(201)
+  const { rule } = await res.json()
+  expect(rule.enabled).toBe(false)
+  expect(rule.templateId).toBe('weekly-review')
+  expect(rule.templateVersion).toBe(1)
+  expect(rule.trigger.schedule.timeZone).toBe('Africa/Cairo')
+  // The created rule is ordinary: it lists with the workspace's rules.
+  const list = (await (await H.auto.GET(req(`automations?workspaceId=${W}`))).json()) as {
+    rules: { id: string }[]
+  }
+  expect(list.rules.some((r) => r.id === rule.id)).toBe(true)
+})
+
+it('rejects an unknown template id', async () => {
+  const res = await H.fromTemplate.POST(
+    req('automations/from-template', 'POST', {
+      workspaceId: W,
+      actorId: 'u',
+      templateId: 'nope',
+      fills: {},
+    }),
+  )
+  expect(res.status).toBe(422)
+  expect((await res.json()).detail.code).toBe('template_unknown')
 })

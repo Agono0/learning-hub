@@ -43,6 +43,25 @@ export interface RuleView {
   conditions: { path: string; operator: string; value?: unknown }[]
   actions: { type: string; params: Record<string, unknown> }[]
 }
+export interface TemplatePlaceholderView {
+  key: string
+  kind: 'id' | 'string' | 'number' | 'timezone'
+  required: boolean
+  labelKey: string
+  hintKey: string
+  min?: number
+  max?: number
+  default?: string
+}
+export interface RuleTemplateView {
+  id: string
+  version: number
+  nameKey: string
+  descriptionKey: string
+  writesPerEvent: boolean
+  placeholders: TemplatePlaceholderView[]
+  sample: Record<string, unknown>
+}
 export interface RunView {
   id: string
   status: string
@@ -240,6 +259,15 @@ export const l7 = {
   deleteRule: (id: string) => call<unknown>(`automations/${id}?${ws}`, 'DELETE'),
   runs: (id: string) =>
     call<{ runs: RunView[] }>(`automations/${id}/runs?${ws}&limit=10`).then((r) => r.runs),
+  templates: () =>
+    call<{ templates: RuleTemplateView[] }>('automations/templates').then((r) => r.templates),
+  createFromTemplate: (templateId: string, fills: Record<string, string>) =>
+    call<{ rule: RuleView }>('automations/from-template', 'POST', {
+      workspaceId: WORKSPACE_ID,
+      actorId: ACTOR_ID,
+      templateId,
+      fills,
+    }),
   dryRun: (rule: unknown, data: Record<string, unknown>) =>
     call<DryRunView>('automations/dry-run', 'POST', { rule, sample: { sourceId: 'sample', data } }),
   catalog: () => call<{ events: string[] }>('webhooks/catalog').then((r) => r.events),

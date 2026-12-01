@@ -19,10 +19,12 @@ import {
   Toggle,
 } from '@/ui'
 import { useConfirm } from '@/components/ui/use-confirm'
+import { instantiateTemplate } from '@learning-hub/core/automations'
 import {
   l7,
   type DateSourceView,
   type DryRunView,
+  type RuleTemplateView,
   type RuleView,
   type RunView,
   type UpcomingView,
@@ -40,6 +42,7 @@ export function RulesPanel({ t }: { t: Translator['t'] }) {
   const [rules, setRules] = useState<RuleView[] | null>(null)
   const [error, setError] = useState(false)
   const [open, setOpen] = useState(false)
+  const [templatesOpen, setTemplatesOpen] = useState(false)
   const [runs, setRuns] = useState<Record<string, RunView[]>>({})
   const [upcoming, setUpcoming] = useState<Record<string, UpcomingView>>({})
   const { ask, confirmDialog } = useConfirm()
@@ -82,7 +85,10 @@ export function RulesPanel({ t }: { t: Translator['t'] }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
+        <Button variant="ghost" onClick={() => setTemplatesOpen(true)}>
+          {t('l7.templates.new')}
+        </Button>
         <Button onClick={() => setOpen(true)}>{t('l7.rules.new')}</Button>
       </div>
       {error && <Callout tone="danger">{t('l7.common.error')}</Callout>}
@@ -157,6 +163,16 @@ export function RulesPanel({ t }: { t: Translator['t'] }) {
           </li>
         ))}
       </ul>
+      {templatesOpen && (
+        <TemplateSheet
+          t={t}
+          onClose={() => setTemplatesOpen(false)}
+          onSaved={() => {
+            setTemplatesOpen(false)
+            load()
+          }}
+        />
+      )}
       {open && (
         <RuleSheet
           t={t}
@@ -477,6 +493,141 @@ function RuleSheet({
               <div>{t('l7.rules.dryrun.missing', { paths: dry.unresolved.join(', ') })}</div>
             )}
           </Callout>
+        )}
+        {error && <Callout tone="danger">{error}</Callout>}
+      </div>
+    </Sheet>
+  )
+}
+
+/**
+ * Create a rule from a starter template (AUA-003). The picker explains each template in one
+ * line, names each placeholder, and warns when the rule writes on every event (rule 5).
+ * "Preview" replays the template's sample through the server's dry run with the owner's
+ * fills (rule 4); the created rule starts disabled like any new rule and never links back
+ * to the template (rule 8), so it edits and pauses like an authored one.
+ */
+function TemplateSheet({
+  t,
+  onClose,
+  onSaved,
+}: {
+  t: Translator['t']
+  onClose: () => void
+  onSaved: () => void
+}) {
+  const [templates, setTemplates] = useState<RuleTemplateView[] | null>(null)
+  const [selectedId, setSelectedId] = useState('')
+  const [fills, setFills] = useState<Record<string, string>>({})
+  const [dry, setDry] = useState<DryRunView | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    l7.templates().then(
+      (list) => {
+        setTemplates(list)
+        setSelectedId((cur) => cur || list[0]?.id || '')
+      },
+      () => setError(t('l7.common.error')),
+    )
+  }, [t])
+
+  const selected = templates?.find((x) => x.id === selectedId) ?? null
+
+  // The draft the preview and the server both check: same template code as the create
+  // route, so a fill the form accepts cannot fail creation.
+  const draft = () => (selected ? instantiateTemplate(selected.id, fills).draft : null)
+
+  const preview = async () => {
+    setError(null)
+    try {
+      const d = draft()
+      if (!d || !selected) return
+      setDry(await l7.dryRun(d, selected.sample))
+    } catch {
+      setDry(null)
+      setError(t('l7.templates.fill.error'))
+    }
+  }
+  const save = async () => {
+    setError(null)
+    if (!selected) return
+    try {
+      await l7.createFromTemplate(selected.id, fills)
+      onSaved()
+    } catch {
+      setError(t('l7.templates.fill.error'))
+    }
+  }
+
+  return (
+    <Sheet
+      open
+      onClose={onClose}
+      title={t('l7.templates.new')}
+      closeLabel={t('l7.common.close')}
+      footer={
+        <>
+          <Button variant="ghost" onClick={() => void preview()}>
+            {t('l7.templates.preview')}
+          </Button>
+          <Button onClick={() => void save()}>{t('l7.common.create')}</Button>
+        </>
+      }
+    >
+      <div className="space-y-3">
+        {templates === null && !error && (
+          <p className="text-sm text-tertiary">{t('l7.common.loading')}</p>
+        )}
+        {templates?.length === 0 && (
+          <EmptyState title={t('l7.templates.none.title')}>
+            {t('l7.templates.none.body')}
+          </EmptyState>
+        )}
+        {templates && templates.length > 0 && (
+          <SelectField
+            label={t('l7.templates.pick')}
+            value={selectedId}
+            onChange={(e) => {
+              setSelectedId(e.target.value)
+              setFills({})
+              setDry(null)
+            }}
+          >
+            {templates.map((x) => (
+              <option key={x.id} value={x.id}>
+                {t(x.nameKey)}
+              </option>
+            ))}
+          </SelectField>
+        )}
+        {selected && (
+          <div className="space-y-3" data-testid="l7-template-setup">
+            <p className="text-sm text-tertiary">{t(selected.descriptionKey)}</p>
+            {selected.writesPerEvent && (
+              <Callout tone="warning">{t('l7.templates.writes')}</Callout>
+            )}
+            {selected.placeholders.map((ph) => (
+              <TextField
+                key={ph.key}
+                label={t(ph.labelKey)}
+                hint={t(ph.hintKey)}
+                type={ph.kind === 'number' ? 'number' : 'text'}
+                min={ph.min}
+                max={ph.max}
+                dir={ph.kind === 'string' ? 'auto' : 'ltr'}
+                value={fills[ph.key] ?? ph.default ?? ''}
+                onChange={(e) => setFills((f) => ({ ...f, [ph.key]: e.target.value }))}
+              />
+            ))}
+            {dry && (
+              <Callout tone={dry.wouldRun ? 'success' : 'warning'}>
+                {dry.wouldRun
+                  ? t('l7.rules.dryrun.yes')
+                  : t('l7.rules.dryrun.no', { reason: dry.reason ?? '' })}
+              </Callout>
+            )}
+          </div>
         )}
         {error && <Callout tone="danger">{error}</Callout>}
       </div>

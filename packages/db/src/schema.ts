@@ -4581,6 +4581,9 @@ export const automationRules = table(
     actions: text('actions', { mode: 'json' }).$type<Record<string, unknown>[]>().notNull(),
     /** Last schedule slot handled, so an outage yields one catch-up fire (AUE-002 rule 5). */
     lastSlotAt: integer('last_slot_at'),
+    /** Which template made this rule, for explanation only (AUA-003 rule 8). Null when authored. */
+    templateId: text('template_id'),
+    templateVersion: integer('template_version'),
     /** When a person last re-armed the rule; older failed runs no longer count (AFN-002 rule 3). */
     streakResetAt: integer('streak_reset_at'),
     createdAt: integer('created_at').notNull(),
