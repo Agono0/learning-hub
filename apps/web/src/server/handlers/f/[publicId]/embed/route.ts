@@ -28,8 +28,12 @@ import { withRoute } from '@/lib/api'
 import { publicIdParam } from '../../../forms/guard'
 import { formHasFileUpload, plainQuestionsOf } from '../plain/questions'
 
-/** The embed document's headers, apart from the frame policy the owner sets. */
-function embedHeaders(ancestors: string): Record<string, string> {
+/**
+ * The embed document's headers, apart from the frame policy the owner sets.
+ * Shared with the single-question embed (EMB-004 rule 5), so the two surfaces
+ * cannot drift into different script or referrer stances.
+ */
+export function embedHeaders(ancestors: string): Record<string, string> {
   return {
     'content-type': 'text/html; charset=utf-8',
     'referrer-policy': 'no-referrer',

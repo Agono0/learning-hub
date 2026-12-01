@@ -13,13 +13,14 @@ import {
   embedDecision,
   frameAncestors,
   parseEmbedOrigins,
+  singleQuestionDecision,
   type EmbedMode,
 } from '@learning-hub/core/forms'
 import { embedSnippetHtml } from '@learning-hub/core/sites'
 import { withRoute, ApiError } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { formParams, notFound } from '../../guard'
-import { formHasFileUpload } from '../../../f/[publicId]/plain/questions'
+import { formHasFileUpload, plainQuestionsOf } from '../../../f/[publicId]/plain/questions'
 
 /** The settings as the panel reads them, plus the snippet when it may be offered. */
 function embedState(req: Request, formId: string, hasFileUpload: boolean) {
@@ -39,6 +40,28 @@ function embedState(req: Request, formId: string, hasFileUpload: boolean) {
           title: form.title,
         })
       : null
+  // EMB-004: every question can be embedded alone, with its own snippet, and
+  // each one says why when it cannot — a conditional question (rule 6) or a
+  // file question (rule 7). The snippet is offered only when the form itself
+  // may be embedded, because the single-question route obeys the same policy
+  // (rule 5).
+  const questions = plainQuestionsOf(form).map((question) => {
+    const single = singleQuestionDecision({ field: question, hasFileUpload })
+    return {
+      id: question.id,
+      label: question.label,
+      embeddable: single.embeddable,
+      refusal: single.refusal,
+      snippet:
+        decision.embeddable && single.embeddable && form.publicId
+          ? embedSnippetHtml({
+              url: `${origin}/api/f/${form.publicId}/q/${question.id}`,
+              title: `${form.title} — ${question.label}`,
+              height: 240,
+            })
+          : null,
+    }
+  })
   return {
     mode,
     origins,
@@ -47,6 +70,10 @@ function embedState(req: Request, formId: string, hasFileUpload: boolean) {
     refusal: decision.refusal,
     frameAncestors: decision.embeddable ? frameAncestors({ mode, origins }) : "'none'",
     snippet,
+    // Rule 4: the owner's switch for the "open the full form" link after a
+    // single question is answered. On unless turned off.
+    singleQuestionFullLink: embed?.singleQuestionFullLink !== 0,
+    questions,
   }
 }
 
@@ -63,7 +90,11 @@ export const PATCH = withRoute(async (req: Request) => {
   const { id } = formParams(req)
   const form = getForm(id)
   if (!form) return notFound()
-  const body = (await req.json().catch(() => ({}))) as { mode?: string; origins?: unknown }
+  const body = (await req.json().catch(() => ({}))) as {
+    mode?: string
+    origins?: unknown
+    singleQuestionFullLink?: unknown
+  }
   const mode: EmbedMode = body.mode === 'anyone' ? 'anyone' : 'restricted'
   const rawOrigins = Array.isArray(body.origins) ? body.origins.map(String) : []
   const { origins, invalid } = parseEmbedOrigins(rawOrigins)
@@ -85,10 +116,18 @@ export const PATCH = withRoute(async (req: Request) => {
       undefined,
       'embed_file_upload',
     )
-  const saved = upsertFormEmbed(id, { mode, allowedOrigins: origins })
+  const saved = upsertFormEmbed(id, {
+    mode,
+    allowedOrigins: origins,
+    // Only a real boolean moves the switch; a missing field keeps it as it was.
+    ...(typeof body.singleQuestionFullLink === 'boolean'
+      ? { singleQuestionFullLink: body.singleQuestionFullLink }
+      : {}),
+  })
   logFormAction(id, principal.actorId, 'embed.settings.changed', {
     mode: saved.mode,
     origins: saved.allowedOrigins,
+    singleQuestionFullLink: saved.singleQuestionFullLink !== 0,
   })
   return Response.json({ embed: embedState(req, id, hasFileUpload) })
 })

@@ -5,7 +5,7 @@
  * submission's form version (rule 3) on the client side.
  */
 import { z } from 'zod'
-import { getForm, listSubmissions } from '@learning-hub/db'
+import { countSubmissions, getForm, listSubmissions } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { formParams, notFound } from '../../guard'
@@ -21,5 +21,16 @@ export const GET = withRoute(async (req: Request) => {
   const { id } = formParams(req)
   if (!getForm(id)) return notFound()
   const { status, cursor, limit } = readQuery(req, querySchema)
-  return Response.json(listSubmissions(id, { status, cursor, limit }))
+  const page = listSubmissions(id, { status, cursor, limit })
+  // EMB-004 rule 9: single-question answers are counted apart from whole-form
+  // responses, and the inbox says so where it shows the numbers. The completion
+  // rate a form reports uses the complete count only, so a question answered on
+  // someone else's site never reads as a half-finished form.
+  return Response.json({
+    ...page,
+    counts: {
+      complete: countSubmissions(id, { partial: 'exclude' }),
+      partial: countSubmissions(id, { partial: 'only' }),
+    },
+  })
 })

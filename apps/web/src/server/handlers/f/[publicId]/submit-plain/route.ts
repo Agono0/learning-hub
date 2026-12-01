@@ -10,6 +10,11 @@
  *
  * The answer is a page, not JSON: a browser with no scripts can only follow a
  * link or read text, so the reference is printed and every refusal is listed.
+ *
+ * `?question=<fieldId>` is the single-question embed's post (EMB-004): only
+ * that question's answer is read, the rest of the form is not required, and
+ * the response is marked partial by the server from the URL, never from a
+ * body field a respondent could set on their own.
  */
 import { getFormByPublicId, listFormFields, readFormEmbed } from '@learning-hub/db'
 import { createTranslator } from '@learning-hub/core/i18n/index'
@@ -73,8 +78,11 @@ export const POST = withRoute(async (req: Request) => {
   // policy and the embed client on its result page, but only when the form is
   // embeddable at all — a crafted ?embed=1 on an unembeddable form keeps
   // frame-ancestors 'none' (EMB-003).
-  const embedRow =
-    new URL(req.url).searchParams.get('embed') === '1' ? readFormEmbed(form.id) : null
+  const params = new URL(req.url).searchParams
+  // EMB-004 rule 1: the single-question embed names its question in the path of
+  // the page that posted, and the id travels in the action's query.
+  const questionId = params.get('question')
+  const embedRow = params.get('embed') === '1' ? readFormEmbed(form.id) : null
   const embedInput = {
     mode: embedRow?.mode ?? 'restricted',
     origins: embedRow?.allowedOrigins ?? [],
@@ -86,10 +94,23 @@ export const POST = withRoute(async (req: Request) => {
       : null
 
   // The field ids the page posted are the answers map's keys, so nothing is
-  // guessed from a label the owner could change.
+  // guessed from a label the owner could change. A single-question post reads
+  // only its own question, so a stray field in the body cannot widen it.
   const posted = await req.formData()
   const answers: Record<string, unknown> = {}
-  for (const field of listFormFields(form.id)) {
+  const fields = listFormFields(form.id)
+  if (questionId !== null && !fields.some((field) => field.id === questionId))
+    return new Response(
+      plainProblemHtml({
+        title: form.title,
+        messages: [t('l7.embed.q.gone.body')],
+        backHref,
+        language,
+        words,
+      }),
+      { status: 404, headers: pageHeaders(embed) },
+    )
+  for (const field of questionId === null ? fields : fields.filter((f) => f.id === questionId)) {
     const key = `q_${field.id}`
     if (!posted.has(key)) continue
     const type = String(field.propertyType).replace(/_/g, '-')
@@ -115,6 +136,9 @@ export const POST = withRoute(async (req: Request) => {
       answers,
       idempotencyKey: idempotencyKey.length >= 8 ? idempotencyKey : undefined,
       _hp: String(posted.get('_hp') ?? '') || undefined,
+      // The partial marker is the route's decision (EMB-004 rule 2): the
+      // question came from the URL the server rendered, not from the body.
+      ...(questionId === null ? {} : { partialOnly: questionId }),
     }),
   })
   const result = await submitJson(forwarded)
@@ -126,7 +150,19 @@ export const POST = withRoute(async (req: Request) => {
     formError?: string | null
   }
   if (result.ok && body.ok && body.reference) {
-    const page = plainResultHtml({ title: form.title, reference: body.reference, language, words })
+    // EMB-004 rule 4: after one question, offer the whole form, unless the
+    // owner turned that off in the embed settings.
+    const link =
+      questionId !== null && embedRow?.singleQuestionFullLink !== 0
+        ? { href: `/f/${publicId}`, label: t('l7.embed.q.openFull') }
+        : undefined
+    const page = plainResultHtml({
+      title: form.title,
+      reference: body.reference,
+      language,
+      link,
+      words,
+    })
     return new Response(
       // The accepted page tells the parent the form was submitted (rule 1).
       embed ? withEmbedClient(page, { ...embed, submitted: true }) : page,

@@ -55,6 +55,8 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/f/[publicId]/plain': 'a published form, opened as plain HTML when JavaScript is off',
   'api/f/[publicId]/submit-plain': 'a public plain-HTML form submission',
   'api/f/[publicId]/embed': 'a published form inside a frame the owner allowed',
+  'api/f/[publicId]/q/[fieldId]':
+    'one question of a published form, embedded alone on a site the owner allowed',
   'api/embed/client.js': 'the static script an embed loads from this origin',
   'api/f/[publicId]/upload': 'a public form upload',
   'api/auth/pair': 'redeems a one-time pairing secret; there is no session yet',

@@ -667,6 +667,8 @@ add('f/[publicId]/plain', fPublicPlain)
 add('f/[publicId]/submit-plain', fPublicSubmitPlain)
 import * as fPublicEmbed from '../server/handlers/f/[publicId]/embed/route'
 add('f/[publicId]/embed', fPublicEmbed)
+import * as fPublicQuestion from '../server/handlers/f/[publicId]/q/[fieldId]/route'
+add('f/[publicId]/q/[fieldId]', fPublicQuestion)
 import * as embedClientJsRoute from '../server/handlers/embed/client.js/route'
 add('embed/client.js', embedClientJsRoute)
 import * as formsIdEmbed from '../server/handlers/forms/[id]/embed/route'
