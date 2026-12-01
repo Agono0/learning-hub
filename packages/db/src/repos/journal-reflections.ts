@@ -1,6 +1,6 @@
 import { and, asc, eq } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../index'
-import { journalReflections } from '../schema'
+import { journalReflections, type JournalReflectionRow } from '../schema'
 
 /**
  * Weekly journal reflections (JRA-602): the answer a learner writes under one of the
@@ -11,7 +11,9 @@ import { journalReflections } from '../schema'
  * storing a blank one, so "answered" and "skipped" never look the same.
  */
 
-export type JournalReflectionRow = typeof journalReflections.$inferSelect
+// The row type lives on schema.ts, which `index.ts` already re-exports; exporting it
+// again from this repo would make `export * from './schema'` and `export * from './repos'`
+// ambiguous (TS2308).
 
 export interface SaveReflectionInput {
   weekStart: string
