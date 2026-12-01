@@ -7,6 +7,9 @@
  *        (executeReview — FSRS/XP/mastery are never touched by hand), records the
  *        session with the number of cards actually graded, and mints a TMR cue for
  *        each graded card so tonight's sleep replay covers today's commute.
+ *
+ * Access: `requirePrincipal` is the first call in both handlers, so a request with no credential is
+ * 401 and no review is graded for it.
  */
 import { z } from 'zod'
 import {
@@ -21,6 +24,7 @@ import {
   recordCircadianAudioSession,
 } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const commuteQuerySchema = z.object({
   deckId: z.coerce.number().int().positive().optional(),
@@ -29,6 +33,7 @@ const commuteQuerySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const query = readQuery(req, commuteQuerySchema)
   const cards = getDueCardsForAudio(query.limit, query.deckId)
 
@@ -50,6 +55,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, circadianAudioSessionPayloadSchema)
 
   // 1. Grade each hands-free input through the single grading path. One bad card

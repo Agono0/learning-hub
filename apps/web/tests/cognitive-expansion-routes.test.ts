@@ -119,6 +119,18 @@ describe('/api/audio/circadian/commute', () => {
     )
   })
 
+  it('refuses a commute request with no credential', async () => {
+    expect((await M.commute.GET(new Request(`${BASE}/api/audio/circadian/commute`))).status).toBe(
+      401,
+    )
+    const bare = new Request(`${BASE}/api/audio/circadian/commute`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ sessionMode: 'commute', cardsReviewed: 0, durationSeconds: 0 }),
+    })
+    expect((await M.commute.POST(bare)).status).toBe(401)
+  })
+
   it('records a partial round: three of twelve graded, then the tab closes', async () => {
     const res = await M.commute.POST(
       post('/api/audio/circadian/commute', {
