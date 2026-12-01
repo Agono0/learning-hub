@@ -180,6 +180,17 @@ export const lhcfCourseSchema = z.object({
   outcomes: z.array(z.string().trim().min(1).max(300)).max(20).default([]),
   /** Prior knowledge expected (free text). */
   prerequisites: z.array(z.string().trim().min(1).max(300)).max(20).default([]),
+  /**
+   * Courses this one requires, by slug (LMS-213). A slug the app does not have is an unresolved
+   * dependency: the course still imports, stays a draft, and publishing is refused until the
+   * author links it. Never a placeholder course.
+   */
+  requiresCourses: z.array(slugSchema).max(20).default([]),
+  /**
+   * The question bank this course's exam draws from (LMS-210, LMS-213). A bank the app does not
+   * have is imported as a copy of the document's exercises, so the course is usable without it.
+   */
+  questionBankRef: z.string().trim().min(1).max(120).optional(),
   audience: z.string().trim().max(500).optional(),
   author: z.string().trim().max(200).optional(),
   /** Who/what produced it — e.g. "Claude", "ChatGPT", "hand-written". */
