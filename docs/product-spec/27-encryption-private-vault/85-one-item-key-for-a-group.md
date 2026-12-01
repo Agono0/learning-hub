@@ -29,7 +29,7 @@ A group share needs the item key to reach many people. These entries say how tha
   - [ ] The growth limit is stated.
 - **Test plan:** a wrap count test, a batch test, a revoke test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` wraps a key per reader and has no group key.
+- **Baseline:** `[~]` no wrap is made for a member. `KeyRing` at `packages/core/src/private-vault/key-ring.ts:37` holds exactly two slots for one vault, `passphrase` and `recovery` (`KeyMethod` at `:19`), and sharing is a server side permission: `LINK_ROLES` at `packages/core/src/access/share-link.ts:13`, `resolveLink` at `:75`, `checkGrantCeiling` at `packages/core/src/access/ceiling.ts:27`. A member reads by grant, and the item is not wrapped to anyone.
 - **Arabic and RTL:** The count uses Arabic digits.
 
 ### ENC-841 Adding a member to a group share
@@ -59,7 +59,7 @@ A group share needs the item key to reach many people. These entries say how tha
   - [ ] The no server key limit is stated.
 - **Test plan:** a queue test, a waiting test, a duplicate test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: adding a member is a grant change (`checkGrantCeiling` at `packages/core/src/access/ceiling.ts:27`), and nothing queues a wrap. There is no queue to run, so no key holder's client has anything to drain.
 - **Arabic and RTL:** The state is Arabic.
 
 ### ENC-842 Removing a member from a group share
@@ -89,7 +89,7 @@ A group share needs the item key to reach many people. These entries say how tha
   - [ ] The permission change limit is stated.
 - **Test plan:** a removal test, a rotation test, a defer test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: removal is a grant change and the key is never rotated for it. The only rotations in the tree are `changePassphrase` at `packages/core/src/private-vault/key-ring.ts:260` and `rotateRecoveryKey` at `:324`, both of which rewrite this vault's own slots and know nothing about members.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-843 A group with a hundred members
@@ -119,7 +119,7 @@ A group share needs the item key to reach many people. These entries say how tha
   - [ ] The time limit is stated.
 - **Test plan:** a count test, a partial test, a duplicate test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: there is no wrap progress to show, since no wrap is made. The only counted queues are the scan queue (`queueHealth` at `packages/core/src/security/quarantine.ts:141`) and link expiry choices (`LINK_EXPIRY_CHOICES` at `packages/core/src/access/share-link.ts:16`), neither of which counts members.
 - **Arabic and RTL:** The count uses Arabic digits.
 
 ### ENC-844 A group share on an item under a hold
@@ -149,7 +149,7 @@ A group share needs the item key to reach many people. These entries say how tha
   - [ ] The membership limit is stated.
 - **Test plan:** a hold test, a defer test, a notice test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no hold and no share meet, because no group wrap exists. The scan hold (`canServe` at `packages/core/src/security/quarantine.ts:41`) is per file and has no notion of a member, so there is no record for it to annotate.
 - **Arabic and RTL:** The note is Arabic.
 
 ### ENC-845 A wrap made for a member who then leaves the group
@@ -179,7 +179,7 @@ A group share needs the item key to reach many people. These entries say how tha
   - [ ] The queue limit is stated.
 - **Test plan:** a departure test, a queue test, a rejoin test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no wrap outlives a member because none is made. Membership is a grant, and removing it leaves no key material behind to delete.
 - **Arabic and RTL:** The mark is Arabic.
 
 ### ENC-846 A group key that someone asks for
@@ -209,7 +209,7 @@ A group share needs the item key to reach many people. These entries say how tha
   - [ ] The storage limit is stated.
 - **Test plan:** a scan test, a copy review, a details test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: nothing explains a group key, and there is no group key to ask for. `KeyMethod` at `packages/core/src/private-vault/key-ring.ts:19` has two values, both of them about one vault's own key.
 - **Arabic and RTL:** The sentence is Arabic.
 
 ### ENC-847 A group share and a member with no device
@@ -239,7 +239,7 @@ A group share needs the item key to reach many people. These entries say how tha
   - [ ] The permission versus wrap limit is stated.
 - **Test plan:** a waiting test, a key test, an expiry test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: nothing publishes a device key, so there is no state in which a member waits for a wrap. `packages/core/src/identity-crypto.ts` can make a P-256 pair and sign a registration, and no workspace holds or awaits a published key.
 - **Arabic and RTL:** The state is Arabic.
 
 ### ENC-848 A wrap that fails for one member
@@ -269,7 +269,7 @@ A group share needs the item key to reach many people. These entries say how tha
   - [ ] The republish limit is stated.
 - **Test plan:** a failure test, a partial test, a report test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no wrap, no retry, no per member failure record. The only failure accounting near this area is the scan transition list (`applyScanResult` at `packages/core/src/security/quarantine.ts:78`), which is about files.
 - **Arabic and RTL:** The report is Arabic.
 
 ### ENC-849 What a group share cannot promise
@@ -299,5 +299,5 @@ A group share needs the item key to reach many people. These entries say how tha
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no limits text for a group share exists, and nothing in the vault lane's copy mentions a group.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
