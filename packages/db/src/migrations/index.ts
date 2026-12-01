@@ -278,6 +278,7 @@ import { publishToWebMigration } from './427-publish-to-web'
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { discoveredPeersMigration } from './421-discovered-peers'
 import { peerIdentityMigration } from './422-peer-identity'
+import { syncSessionsMigration } from './423-sync-sessions'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { reviewApprovalsMigration } from './527-review-approvals'
@@ -585,6 +586,7 @@ export const MIGRATIONS: readonly Migration[] = [
   pdfOutlineMigration,
   discoveredPeersMigration,
   peerIdentityMigration,
+  syncSessionsMigration,
   publishToWebMigration,
   calendarFeedTokensMigration,
   deckPauseMigration,

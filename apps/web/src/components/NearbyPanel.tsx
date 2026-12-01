@@ -32,6 +32,14 @@ export interface PeerRow {
   active: boolean
   pairedAt: number
   lastSyncAt: number | null
+  /** What the newest exchange with this device did, when one has run (LSYN-037 rule 1). */
+  lastSession?: {
+    state: 'done' | 'failed'
+    endedAt: number
+    inserted: number
+    updated: number
+    tombstoned: number
+  } | null
   revokedAt: number | null
 }
 
@@ -147,7 +155,17 @@ export function TrustedDevicesList({
                   {peer.active
                     ? peer.lastSyncAt === null
                       ? t('nearby.devices.neverSynced')
-                      : t('nearby.devices.lastSync', { time: formatTime(peer.lastSyncAt) })
+                      : `${t('nearby.devices.lastSync', { time: formatTime(peer.lastSyncAt) })}${
+                          peer.lastSession && peer.lastSession.state === 'done'
+                            ? ` · ${t('nearby.devices.lastResult', {
+                                count: String(
+                                  peer.lastSession.inserted +
+                                    peer.lastSession.updated +
+                                    peer.lastSession.tombstoned,
+                                ),
+                              })}`
+                            : ''
+                        }`
                     : t('nearby.devices.revoked')}
                 </p>
               </div>

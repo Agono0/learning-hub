@@ -207,6 +207,24 @@ describe('GET /api/nearby/session', () => {
       const body = (await res.json()) as { ok: boolean; session: { state: string } }
       expect(body.ok).toBe(true)
       expect(body.session.state).toBe('done')
+
+      // The record outlives the process: it is a row now, not a ring entry (LSYN-002 rule 2).
+      const listed = await H.GET(new Request(URL_BASE))
+      const records = (await listed.json()) as {
+        records: { id: string; state: string; summary?: { inserted: number } }[]
+      }
+      const record = records.records.find((entry) => entry.id === proof.sessionId)
+      expect(record?.state).toBe('done')
+      expect(record?.summary).toBeDefined()
+
+      // The device list can say what the last exchange did, from the same records.
+      const peersRoute = await import('@/server/handlers/nearby/peers/route')
+      const peerList = await peersRoute.GET(new Request('http://localhost/api/nearby/peers'))
+      const peersBody = (await peerList.json()) as {
+        peers: { pairId: string; lastSession: { state: string } | null }[]
+      }
+      const peer = peersBody.peers.find((entry) => entry.pairId === 'pair-dev-run')
+      expect(peer?.lastSession?.state).toBe('done')
     } finally {
       held.server.stop()
       await bridge.close()

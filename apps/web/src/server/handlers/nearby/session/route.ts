@@ -40,7 +40,13 @@
  */
 import { z } from 'zod'
 import { LanSessionServer, SessionAdmission, peerLabel } from '@learning-hub/core'
-import { createMergeBackupExecutor, backupAll, trustedPeersRepo } from '@learning-hub/db'
+import type { SessionSummary, SyncSessionRecord } from '@learning-hub/core'
+import {
+  backupAll,
+  createMergeBackupExecutor,
+  syncSessionsRepo,
+  trustedPeersRepo,
+} from '@learning-hub/db'
 import { createLanBridge, type LanBridge } from '@/server/nearby/lan-bridge'
 import {
   createHostSession,
@@ -55,6 +61,50 @@ import { requirePrincipal } from '../access'
 function labelFor(pairId: string): string {
   const peer = trustedPeersRepo.getTrustedPeer(pairId)
   return peer ? peerLabel(peer) : pairId
+}
+
+/** How much history the sheet reads back, and how long records are kept. */
+const RECENT_RECORDS_LIMIT = 50
+const RECORD_RETENTION_MS = 30 * 24 * 60 * 60_000
+
+interface PresentedRecord extends SyncSessionRecord {
+  peerLabel: string
+  summary?: SessionSummary
+}
+
+/** Terminal records, newest first, from the `sync_sessions` table (migration 423). */
+function recentRecords(): PresentedRecord[] {
+  syncSessionsRepo.pruneSyncSessions({ before: Date.now() - RECORD_RETENTION_MS })
+  return syncSessionsRepo.listSyncSessions({ limit: RECENT_RECORDS_LIMIT }).map((row) => ({
+    id: row.id,
+    peerId: row.peerId,
+    transport: row.transport,
+    role: row.role,
+    state: row.state,
+    startedAt: row.startedAt,
+    endedAt: row.endedAt,
+    bytesIn: row.bytesIn,
+    bytesOut: row.bytesOut,
+    lastAckedChunk: row.lastAckedChunk,
+    lastError: row.lastErrorCode
+      ? {
+          code: row.lastErrorCode as NonNullable<SyncSessionRecord['lastError']>['code'],
+          message: row.lastErrorMessage ?? undefined,
+        }
+      : null,
+    peerLabel: labelFor(row.peerId),
+    summary:
+      row.state === 'done'
+        ? {
+            inserted: row.inserted,
+            updated: row.updated,
+            tombstoned: row.tombstoned,
+            cardsToReplay: row.cardsToReplay,
+            bytesIn: row.bytesIn,
+            bytesOut: row.bytesOut,
+          }
+        : undefined,
+  }))
 }
 
 /**
@@ -77,6 +127,27 @@ const admission = new SessionAdmission({
   },
   onSessionEnded: (sessionId) => {
     void stopServing(sessionId)
+  },
+  // One row per terminal session, so the history outlives this process (LSYN-002 rule 2).
+  onRecord: (entry, summary) => {
+    syncSessionsRepo.recordSyncSession({
+      id: entry.id,
+      peerId: entry.peerId,
+      transport: entry.transport,
+      role: entry.role,
+      state: entry.state,
+      startedAt: entry.startedAt,
+      endedAt: entry.endedAt,
+      bytesIn: entry.bytesIn,
+      bytesOut: entry.bytesOut,
+      lastAckedChunk: entry.lastAckedChunk,
+      lastErrorCode: entry.lastError?.code ?? null,
+      lastErrorMessage: entry.lastError?.message ?? null,
+      inserted: summary?.inserted ?? 0,
+      updated: summary?.updated ?? 0,
+      tombstoned: summary?.tombstoned ?? 0,
+      cardsToReplay: summary?.cardsToReplay ?? 0,
+    })
   },
 })
 
@@ -156,7 +227,7 @@ export const GET = withRoute(async (req: Request) => {
   return Response.json({
     ok: true,
     sessions: admission.active(),
-    records: admission.records(),
+    records: recentRecords(),
     queue: admission.queueSnapshot(),
   })
 })

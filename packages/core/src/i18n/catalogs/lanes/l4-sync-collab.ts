@@ -109,6 +109,13 @@ export const en: Record<string, string> = {
   'nearby.session.limited':
     'That device tried again too soon after the last sync. Try again in a minute.',
   'nearby.session.startError': 'The sync could not start. Try again.',
+  'nearby.sync.run': 'Sync now',
+  'nearby.devices.lastResult': '{count} changes last sync',
+  'nearby.sync.done': 'Synced: {inserted} added, {updated} updated.',
+  'nearby.sync.failed': 'The sync did not finish. Try again.',
+  'nearby.sync.noKey': 'This device has to pair again before it can sync.',
+  'nearby.sync.noAddress': 'No address for that device yet. Scan once, or start a session on it.',
+  'nearby.sync.unreachable': 'That device did not answer. Check it is on and on this network.',
   'nearby.session.error': 'The sync did not go through. Try again.',
 }
 
@@ -217,5 +224,12 @@ export const ar: Record<string, string> = {
   'nearby.session.limited':
     'حاول ذلك الجهاز مرة أخرى بعد المزامنة الأخيرة بوقت قصير. حاول بعد دقيقة.',
   'nearby.session.startError': 'تعذر بدء المزامنة. حاول مرة أخرى.',
+  'nearby.sync.run': 'زامن الآن',
+  'nearby.devices.lastResult': '{count} تغيير في آخر مزامنة',
+  'nearby.sync.done': 'تمت المزامنة: {inserted} مضاف، {updated} محدّث.',
+  'nearby.sync.failed': 'لم تكتمل المزامنة. حاول مرة أخرى.',
+  'nearby.sync.noKey': 'يجب إعادة اقتران هذا الجهاز قبل المزامنة.',
+  'nearby.sync.noAddress': 'لا يوجد عنوان لهذا الجهاز بعد. امسح مرة واحدة أو ابدأ جلسة عليه.',
+  'nearby.sync.unreachable': 'هذا الجهاز لم يستجب. تأكد من أنه يعمل وعلى نفس الشبكة.',
   'nearby.session.error': 'لم تتم المزامنة. حاول مرة أخرى.',
 }
