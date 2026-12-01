@@ -250,6 +250,15 @@ describe('GET /api/nearby/session', () => {
     expect(body.port).toBeGreaterThan(1024)
     expect(body.session.role).toBe('host')
     expect(body.discovery.advertising).toBe(true)
+
+    // The sheet can see what this device is serving and on what port.
+    const listed = await H.GET(new Request(URL_BASE))
+    const state = (await listed.json()) as {
+      hosting: { sessionId: string; peerLabel: string; port: number }[]
+    }
+    const entry = state.hosting.find((item) => item.sessionId === body.session.id)
+    expect(entry?.port).toBe(body.port)
+    expect(entry?.peerLabel).toBe('Host phone')
     const stop = await post({ action: 'stop', sessionId: body.session.id })
     expect(stop.status).toBe(200)
   })

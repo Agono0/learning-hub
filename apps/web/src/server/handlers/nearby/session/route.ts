@@ -235,11 +235,21 @@ function pruneResumeCaches(now: number): void {
   }
 }
 
-/** Hosted sessions by id: the listener, the bridge and the host-side handlers. */
+/** Hosted sessions by id: the listener, the bridge, the handlers and the port it took. */
 const serving = new Map<
   string,
-  { bridge: LanBridge; server: LanSessionServer; host: HostSession }
+  { bridge: LanBridge; server: LanSessionServer; host: HostSession; port: number; peerId: string }
 >()
+
+/** What the sheet shows while this device is hosting: which device, and on what port. */
+function hostingView() {
+  return [...serving.entries()].map(([sessionId, entry]) => ({
+    sessionId,
+    peerId: entry.peerId,
+    peerLabel: labelFor(entry.peerId),
+    port: entry.port,
+  }))
+}
 
 /** A session dials the local network only (DISC-009): loopback, RFC 1918 or link-local. */
 function isLocalNetworkHost(host: string): boolean {
@@ -259,7 +269,12 @@ function isLocalNetworkHost(host: string): boolean {
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   pruneTerminal(Date.now())
-  return Response.json({ ok: true, sessions: activeSessions(), records: recentRecords() })
+  return Response.json({
+    ok: true,
+    sessions: activeSessions(),
+    hosting: hostingView(),
+    records: recentRecords(),
+  })
 })
 
 export const POST = withRoute(async (req: Request) => {
@@ -449,7 +464,13 @@ export const POST = withRoute(async (req: Request) => {
     })
     held.server = server
     server.start()
-    serving.set(proof.sessionId, { bridge, server, host })
+    serving.set(proof.sessionId, {
+      bridge,
+      server,
+      host,
+      port,
+      peerId: peer.pairId,
+    })
     // Bind first, advertise second: the SRV record can only carry a port that answers
     // (DISC-009 rule 5).
     const discovery = discoveryService.serveOn(port, body.instanceName)
