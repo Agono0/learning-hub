@@ -25,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Audio continues.
 - **Test plan:** manual on devices (unverified until run).
 - **Sources:** platform authentication APIs (unverified, not fetched).
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the lock's decisions are now owned by `packages/core/src/privacy/lock.ts` (verified by running, 9 cases in `packages/core/tests/privacy-lock.test.ts`): `DEFAULT_LOCK_DELAY` is `off`; `LOCK_DELAYS` is off, immediately, one, five and fifteen minutes and never; `lockState` shows the lock once the app has been in the background past the delay and hides the content in the switcher; `authRoute` is always the platform prompt with the platform passcode as the fallback, never a PIN of our own; `continuesWhileLocked` keeps audio, reminders and a study timer running; and the choice is stored per device (`LOCK_SETTING_SCOPE`). The spec named `privacy/lock.ts` here and `time/lock.ts` in TMP-004 with the same test file name for both; one owner is built at this path and both baselines point at it. Still open: no setting screen calls it, and the platform prompt itself is unverified on devices.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LKS-002 Privacy screen and screenshots

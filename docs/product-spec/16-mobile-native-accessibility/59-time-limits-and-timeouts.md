@@ -87,7 +87,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Draft survives lock.
 - **Test plan:** Manual.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the delay choice is owned by `packages/core/src/privacy/lock.ts`, the same module as LKS-001 (verified by running, 9 cases in `packages/core/tests/privacy-lock.test.ts`): the options are one, five and fifteen minutes plus immediately, off and never; `delayNote` explains what "never" means; `authRoute` falls back to the platform passcode when the biometric prompt fails; `lockState` keeps the draft whether or not the lock shows; and `LOCK_SETTING_SCOPE` keeps the choice per device. Still open: no setting screen shows the options or the note.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMP-005 Timed one time codes
