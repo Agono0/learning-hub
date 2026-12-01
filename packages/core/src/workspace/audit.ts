@@ -57,6 +57,12 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   'page.read',
   'denied',
   'denials.repeated',
+  'plan_request.created',
+  'plan_request.updated',
+  'plan_request.approved',
+  'plan_request.declined',
+  'plan_request.expired',
+  'plan_request.moot',
 ] as const
 
 export type WorkspaceAuditAction = (typeof WORKSPACE_AUDIT_ACTIONS)[number]

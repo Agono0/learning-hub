@@ -204,9 +204,11 @@ export function extractIncidentalGlossTokens(
 ): GlossToken[] {
   // The capture group keeps separators as their own tokens (so the text can be
   // re-rendered verbatim); split also emits '' between adjacent separators — drop those.
-  const words = text.split(/(\s+|[.,!?;:()[\]{}"])/).filter((t) => t !== '')
+  // Arabic punctuation is a separator too: without it, "كتاب،" arrives with the comma
+  // attached and never matches the card front "كتاب" (MTC-701).
+  const words = text.split(GLOSS_SEPARATOR_PATTERN).filter((t) => t !== '')
   return words.map((token) => {
-    const clean = token.toLowerCase().trim()
+    const clean = normalizeGlossWord(token)
     const target = targetVocabMap.get(clean)
     if (target) {
       return {
@@ -223,6 +225,62 @@ export function extractIncidentalGlossTokens(
       isKnown: true,
     }
   })
+}
+
+/** Whitespace runs plus Latin and Arabic sentence punctuation, kept as tokens. */
+const GLOSS_SEPARATOR_PATTERN = /(\s+|[.,!?;:()[\]{}"]|[\u060C\u061B\u061F\u00AB\u00BB])/
+
+/** Trim and lower-case one token for lookup. Diacritics are NOT folded (MTC-701 rule 5). */
+export function normalizeGlossWord(token: string): string {
+  return token.trim().toLowerCase()
+}
+
+/** How many cards the reader's gloss list considers (MTC-701 rule 2). */
+export const INCIDENTAL_GLOSS_CARD_LIMIT = 200
+
+/** A card front must be longer than this to gloss a word (MTC-701 rule 1). */
+export const INCIDENTAL_GLOSS_MIN_FRONT_LENGTH = 3
+
+export interface IncidentalGlossVocabulary {
+  /** Normalized single-word front → card id and back text. */
+  map: Map<string, { cardId: number; definition: string }>
+  /** How many cards the map was built from (never more than the limit). */
+  consideredCards: number
+  /** True when the card list was longer than the limit, so the list is partial. */
+  truncated: boolean
+}
+
+/**
+ * Build the reader's incidental gloss vocabulary from a card list.
+ *
+ * Only the first `limit` cards are considered, and only a single-word front longer
+ * than two characters with a non-empty back can gloss anything. A phrase front
+ * never matches, because tokens are single words (MTC-701 rules 1 to 4). The
+ * returned `truncated` flag is what lets the reader say the list is partial instead
+ * of silently hiding the rest of the vocabulary.
+ */
+export function buildIncidentalGlossMap(
+  cards: ReadonlyArray<{ id: number; front: string; back: string | null }>,
+  limit: number = INCIDENTAL_GLOSS_CARD_LIMIT,
+): IncidentalGlossVocabulary {
+  const considered = cards.slice(0, Math.max(0, limit))
+  const map = new Map<string, { cardId: number; definition: string }>()
+
+  for (const card of considered) {
+    const front = normalizeGlossWord(card.front)
+    const back = (card.back ?? '').trim()
+    if (front.length < INCIDENTAL_GLOSS_MIN_FRONT_LENGTH) continue
+    if (/\s/.test(front)) continue
+    if (back.length === 0) continue
+    if (map.has(front)) continue
+    map.set(front, { cardId: card.id, definition: back })
+  }
+
+  return {
+    map,
+    consideredCards: considered.length,
+    truncated: cards.length > considered.length,
+  }
 }
 
 export * from './alertness'
