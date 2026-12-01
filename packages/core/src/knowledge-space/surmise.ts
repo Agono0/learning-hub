@@ -310,8 +310,20 @@ export function buildQuasiOrdinalKnowledgeSpace(
 export function validateSurmiseSystem(system: SurmiseSystem): { valid: boolean; errors: string[] } {
   const errors: string[] = []
   const itemIds = new Set(system.items.map((i) => i.id))
+  const seenTargets = new Set<string>()
 
   for (const clause of system.clauses) {
+    if (seenTargets.has(clause.targetId)) {
+      errors.push(
+        `Item '${clause.targetId}' has more than one clause. The later clause replaces the earlier one, so drop one.`,
+      )
+    }
+    seenTargets.add(clause.targetId)
+    if (clause.clauses.some((path) => path.length === 0)) {
+      errors.push(
+        `A clause for '${clause.targetId}' has an empty path, which needs nothing and frees the item.`,
+      )
+    }
     if (!itemIds.has(clause.targetId)) {
       errors.push(`Clause target item '${clause.targetId}' not found in domain items.`)
     }
@@ -324,6 +336,20 @@ export function validateSurmiseSystem(system: SurmiseSystem): { valid: boolean; 
         }
       }
     }
+  }
+
+  // A single prerequisite path is a plain prerequisite link, so the clause graph
+  // carries enough to report items that have to be learned together.
+  const relations: Array<{ prerequisiteId: string; targetId: string }> = []
+  for (const clause of system.clauses) {
+    for (const path of clause.clauses) {
+      if (path.length === 1 && path[0] !== clause.targetId) {
+        relations.push({ prerequisiteId: path[0]!, targetId: clause.targetId })
+      }
+    }
+  }
+  for (const cycle of detectSurmiseCycles(Array.from(itemIds), relations)) {
+    errors.push(`Items ${cycle.join(', ')} each need the other, so they are learned together.`)
   }
 
   return {

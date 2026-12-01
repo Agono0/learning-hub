@@ -13,6 +13,7 @@ import {
   generateStatesFromSurmiseClauses,
   surmiseSizeRefusal,
   buildQuasiOrdinalKnowledgeSpace,
+  validateSurmiseSystem,
 } from '../src/knowledge-space/surmise'
 import type {
   KSTItem,
@@ -115,5 +116,46 @@ describe('well graded flag', () => {
     ]
     const space = buildQuasiOrdinalKnowledgeSpace('loop', 'Loop', [item('a'), item('b')], relations)
     expect(space.isWellGraded).toBe(false)
+  })
+})
+
+describe('system validation extras', () => {
+  const base = (clauses: SurmiseClause[]): SurmiseSystem => ({
+    items: ['a', 'b'].map(item),
+    clauses,
+  })
+
+  it('reports an item with more than one clause', () => {
+    const result = validateSurmiseSystem(
+      base([
+        { targetId: 'b', clauses: [['a']] },
+        { targetId: 'b', clauses: [['a']] },
+      ]),
+    )
+    expect(result.valid).toBe(false)
+    expect(result.errors.join(' ')).toContain('more than one clause')
+  })
+
+  it('reports an empty path, which frees the item', () => {
+    const result = validateSurmiseSystem(base([{ targetId: 'b', clauses: [[]] }]))
+    expect(result.valid).toBe(false)
+    expect(result.errors.join(' ')).toContain('empty path')
+  })
+
+  it('reports items that each need the other', () => {
+    const result = validateSurmiseSystem(
+      base([
+        { targetId: 'a', clauses: [['b']] },
+        { targetId: 'b', clauses: [['a']] },
+      ]),
+    )
+    expect(result.valid).toBe(false)
+    expect(result.errors.join(' ')).toContain('learned together')
+  })
+
+  it('accepts a clean system', () => {
+    const result = validateSurmiseSystem(base([{ targetId: 'b', clauses: [['a']] }]))
+    expect(result.valid).toBe(true)
+    expect(result.errors).toEqual([])
   })
 })
