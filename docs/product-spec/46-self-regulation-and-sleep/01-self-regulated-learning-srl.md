@@ -159,22 +159,22 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Parent / sub-features:** gaps for 46.01.
 - **What it does:** AS-BUILT: diverges from the surface it sits beside. The SRL studio is a client-only calculator: no API route exists, a refresh loses the session, and no history of maturity over time is kept. `srlEvaluateInputSchema` (forethought, performance and reflection scores each 0 to 10, optional `challengeId`) is exported from core but referenced only by a contract-schema test, and its 0..10 scale differs from the engine's 0..1 scale. These are findings to fix or accept, not wanted behavior.
 - **Rules and edge cases:**
-  - 1. No route `/api/srl` exists on web or in `apps/server`; the studio makes no network call.
-  - 2. Session state is lost on reload; no row records a session, so the index cannot be trended.
+  - 1. Built: `/api/srl/sessions` exists (GET history or one session, POST `start` and `complete`) and the studio calls it. `requirePrincipal` is the first call in both handlers and the owner is the principal's actor id.
+  - 2. Built: a cycle is a `srl_sessions` row. The studio resumes the open cycle of the challenge it is on, so a reload keeps the plan, and each completed cycle stores the three phase scores and the index they produce, so the index can be trended.
   - 3. `srlEvaluateInputSchema` expects 0..10 while the engine expects 0..1; wiring it as is would silently clamp every score above 1.
   - 4. Copy deck reports success regardless of the clipboard result (MTC-106).
   - 5. The studio and the `SelfRegulatedLearningSession` class duplicate the scoring rules, so a change to one does not reach the other.
   - 6. The page header mixes author citations into user-facing copy.
-- **Data:** no storage. Proposal only: a `srl_sessions` table would start at the next free migration number (`proposal`).
-- **API and events:** proposal: `POST /api/srl/sessions` and `GET /api/srl/sessions`; not built.
-- **UI:** no change to the studio is implied until the product decision is made.
+- **Data:** built: `srl_sessions` (migration 272, inside the reserved 271-276 block) holds the plan as the learner set it, the three phase scores and the index and tier on completion. Every read and write filters by owner, and completing twice is a no-op that keeps the index the learner already saw.
+- **API and events:** built: `GET /api/srl/sessions` (newest first, `?limit=`, or `?id=` for one) and `POST /api/srl/sessions` with `action: 'start'` or `action: 'complete'`. Strict schemas, so a body that names an owner is refused. The scores are 0..1, the engine's scale.
+- **UI:** built: the studio opens or resumes one cycle per challenge, and a `Save this cycle` button at the end of the reflection phase stores it and reports the stored index and how many cycles are on record. The button stays disabled until a causal attribution is chosen, because that is what closes the reflection phase.
 - **Repo placement:** `packages/core/src/srl/self-regulated-learning-engine.ts` (schema and class); `apps/web/src/components/SelfRegulatedLearningStudio.tsx` (duplicate rules); `packages/core/tests/td02-contract-schemas.test.ts` (only reference).
 - **Dependencies:** MTC-101 to MTC-106.
 - **Acceptance:**
   - [ ] `rg srlEvaluateInputSchema` outside core tests returns no route or UI use until a route is added.
-  - [ ] If persistence is added, a reload restores the last session and the index history shows more than one point.
+  - [~] A reload restores the open cycle; the studio shows how many cycles are on record, not yet the index over time.
   - [ ] The scale of any new input schema matches the engine (0..1) or documents a conversion.
 - **Test plan:** a grep-based guard test for unused exports; a route test once a route exists.
 - **Sources:** `packages/core/src/srl/self-regulated-learning-engine.ts`, `apps/web/src/components/SelfRegulatedLearningStudio.tsx`, `packages/core/tests/td02-contract-schemas.test.ts`; read. Not verified: the 0..10 versus 0..1 scale difference (rule 3) and the clipboard behavior (rule 4); the missing route and the schema references were checked.
-- **Baseline:** [ ] no persisted SRL session exists.
+- **Baseline:** [~] persistence, the route and the studio wiring are built. Still open: `srlEvaluateInputSchema`'s 0..10 scale, the scoring rules duplicated between the studio and the `SelfRegulatedLearningSession` class, and the author citations in the page header.
 - **Arabic and RTL:** not applicable.
