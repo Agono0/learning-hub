@@ -10,6 +10,9 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+const authed = (url: string, init?: RequestInit) =>
+  new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init?.headers ?? {}) } })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-features-test-')), 'features.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -82,7 +85,7 @@ beforeAll(async () => {
 describe('Feature Domains Handlers Integration', () => {
   describe('Calendar Handler (/api/calendar)', () => {
     it('GET /api/calendar returns a valid iCalendar feed', async () => {
-      const res = await M.calendar.GET(new Request('http://localhost/api/calendar'))
+      const res = await M.calendar.GET(authed('http://localhost/api/calendar'))
       expect(res.status).toBe(200)
       expect(res.headers.get('content-type')).toContain('text/calendar')
       const text = await res.text()
@@ -95,7 +98,7 @@ describe('Feature Domains Handlers Integration', () => {
     let createdCanvasId: number
 
     it('POST /api/canvas creates a new canvas and GET /api/canvas lists it', async () => {
-      const createReq = new Request('http://localhost/api/canvas', {
+      const createReq = authed('http://localhost/api/canvas', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ title: 'Cognitive Architecture Board' }),
@@ -116,14 +119,14 @@ describe('Feature Domains Handlers Integration', () => {
 
     it('GET, PATCH, and DELETE /api/canvas/[id] manages canvas elements', async () => {
       const getRes = await M.canvasId.GET(
-        new Request(`http://localhost/api/canvas/${createdCanvasId}`),
+        authed(`http://localhost/api/canvas/${createdCanvasId}`),
         {
           params: Promise.resolve({ id: String(createdCanvasId) }),
         },
       )
       expect(getRes.status).toBe(200)
 
-      const patchReq = new Request(`http://localhost/api/canvas/${createdCanvasId}`, {
+      const patchReq = authed(`http://localhost/api/canvas/${createdCanvasId}`, {
         method: 'PATCH',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -138,7 +141,7 @@ describe('Feature Domains Handlers Integration', () => {
       expect(patchRes.status).toBe(200)
 
       const delRes = await M.canvasId.DELETE(
-        new Request(`http://localhost/api/canvas/${createdCanvasId}`),
+        authed(`http://localhost/api/canvas/${createdCanvasId}`),
         {
           params: Promise.resolve({ id: String(createdCanvasId) }),
         },
@@ -151,7 +154,7 @@ describe('Feature Domains Handlers Integration', () => {
     let distractionId: number
 
     it('POST, GET, and DELETE /api/distractions manages declared distractions', async () => {
-      const createReq = new Request('http://localhost/api/distractions', {
+      const createReq = authed('http://localhost/api/distractions', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ name: 'Doom Scrolling App', kind: 'app' }),
@@ -170,14 +173,14 @@ describe('Feature Domains Handlers Integration', () => {
       }
       expect(listData.distractions.some((d) => d.id === distractionId)).toBe(true)
 
-      const delReq = new Request(`http://localhost/api/distractions?id=${distractionId}`)
+      const delReq = authed(`http://localhost/api/distractions?id=${distractionId}`)
       const delRes = await M.distractions.DELETE(delReq)
       expect(delRes.status).toBe(200)
     })
 
     it('POST and GET /api/friction records gate outcomes and enforces reflection on proceeding', async () => {
       // Proceeding without reflection must fail with 400
-      const badReq = new Request('http://localhost/api/friction', {
+      const badReq = authed('http://localhost/api/friction', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ trigger: 'distraction', proceeded: true }),
@@ -186,7 +189,7 @@ describe('Feature Domains Handlers Integration', () => {
       expect(badRes.status).toBe(400)
 
       // Recording with reflection succeeds
-      const goodReq = new Request('http://localhost/api/friction', {
+      const goodReq = authed('http://localhost/api/friction', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -212,7 +215,7 @@ describe('Feature Domains Handlers Integration', () => {
 
   describe('Memory Palace Handler (/api/palace)', () => {
     it('POST /api/palace creates palace and GET /api/palace lists palaces', async () => {
-      const createReq = new Request('http://localhost/api/palace', {
+      const createReq = authed('http://localhost/api/palace', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -242,7 +245,7 @@ describe('Feature Domains Handlers Integration', () => {
 
   describe('Physio Tracking Handler (/api/physio)', () => {
     it('POST /api/physio logs sleep & exercise and GET /api/physio provides insights', async () => {
-      const postReq = new Request('http://localhost/api/physio', {
+      const postReq = authed('http://localhost/api/physio', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -259,7 +262,7 @@ describe('Feature Domains Handlers Integration', () => {
       const postRes = await M.physio.POST(postReq)
       expect([200, 201]).toContain(postRes.status)
 
-      const getReq = new Request('http://localhost/api/physio?bedtime=23')
+      const getReq = authed('http://localhost/api/physio?bedtime=23')
       const getRes = await M.physio.GET(getReq)
       expect(getRes.status).toBe(200)
       const data = (await getRes.json()) as { insights: unknown[]; history: unknown[] }
@@ -270,7 +273,7 @@ describe('Feature Domains Handlers Integration', () => {
 
   describe('World Economy Handlers (/api/world/*)', () => {
     it('GET /api/world/state returns world state, avatar, and balance', async () => {
-      const res = await M.worldState.GET(new Request('http://localhost/api/world/state'))
+      const res = await M.worldState.GET(authed('http://localhost/api/world/state'))
       expect(res.status).toBe(200)
       const data = (await res.json()) as {
         ok: boolean
@@ -285,7 +288,7 @@ describe('Feature Domains Handlers Integration', () => {
     })
 
     it('GET /api/world/market returns marketplace catalog', async () => {
-      const res = await M.worldMarket.GET(new Request('http://localhost/api/world/market'))
+      const res = await M.worldMarket.GET(authed('http://localhost/api/world/market'))
       expect(res.status).toBe(200)
       const data = (await res.json()) as { ok: boolean; catalog: unknown[]; balance: number }
       expect(data.ok).toBe(true)
@@ -293,15 +296,13 @@ describe('Feature Domains Handlers Integration', () => {
     })
 
     it('GET /api/world/avatar and GET /api/world/plots return user avatar and forest plots', async () => {
-      const avRes = await M.worldAvatar.GET(new Request('http://localhost/api/world/avatar'))
+      const avRes = await M.worldAvatar.GET(authed('http://localhost/api/world/avatar'))
       expect(avRes.status).toBe(200)
       const avData = (await avRes.json()) as { ok: boolean; avatar: { userId: string } }
       expect(avData.ok).toBe(true)
       expect(avData.avatar.userId).toBe('default')
 
-      const plotRes = await M.worldPlots.GET(
-        new Request('http://localhost/api/world/plots?limit=50'),
-      )
+      const plotRes = await M.worldPlots.GET(authed('http://localhost/api/world/plots?limit=50'))
       expect(plotRes.status).toBe(200)
       const plotData = (await plotRes.json()) as { ok: boolean; plots: unknown[] }
       expect(plotData.ok).toBe(true)
@@ -311,7 +312,7 @@ describe('Feature Domains Handlers Integration', () => {
 
   describe('Timeline, Commitments & Quotes Handlers', () => {
     it('GET /api/timeline returns aggregated activity timeline', async () => {
-      const res = await M.timeline.GET(new Request('http://localhost/api/timeline?days=7'))
+      const res = await M.timeline.GET(authed('http://localhost/api/timeline?days=7'))
       expect(res.status).toBe(200)
       const data = (await res.json()) as { ok: boolean; entries: unknown[] }
       expect(data.ok).toBe(true)
@@ -319,7 +320,7 @@ describe('Feature Domains Handlers Integration', () => {
     })
 
     it('POST and GET /api/commitments manages pre-commitment contracts', async () => {
-      const postReq = new Request('http://localhost/api/commitments', {
+      const postReq = authed('http://localhost/api/commitments', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -335,14 +336,14 @@ describe('Feature Domains Handlers Integration', () => {
       const data = (await res.json()) as { commitment: { id: number; title: string } }
       expect(data.commitment.id).toBeDefined()
 
-      const listRes = await M.commitments.GET(new Request('http://localhost/api/commitments'))
+      const listRes = await M.commitments.GET(authed('http://localhost/api/commitments'))
       expect(listRes.status).toBe(200)
       const listData = (await listRes.json()) as { commitments: Array<{ title: string }> }
       expect(listData.commitments.some((c) => c.title === 'Daily Review Discipline')).toBe(true)
     })
 
     it('POST, GET, and PATCH /api/quotes manages motivational quotes', async () => {
-      const postReq = new Request('http://localhost/api/quotes', {
+      const postReq = authed('http://localhost/api/quotes', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -357,11 +358,11 @@ describe('Feature Domains Handlers Integration', () => {
       const data = (await res.json()) as { quote: { id: number; text: string } }
       expect(data.quote.id).toBeDefined()
 
-      const getReq = new Request('http://localhost/api/quotes?mode=daily')
+      const getReq = authed('http://localhost/api/quotes?mode=daily')
       const getRes = await M.quotes.GET(getReq)
       expect(getRes.status).toBe(200)
 
-      const patchReq = new Request('http://localhost/api/quotes', {
+      const patchReq = authed('http://localhost/api/quotes', {
         method: 'PATCH',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ id: data.quote.id, favorite: true }),
@@ -373,7 +374,7 @@ describe('Feature Domains Handlers Integration', () => {
 
   describe('Starter, Weekly, and Dashboard Handlers', () => {
     it('GET and POST /api/starter returns and seeds catalog packages', async () => {
-      const getRes = await M.starter.GET(new Request('http://localhost/api/starter'))
+      const getRes = await M.starter.GET(authed('http://localhost/api/starter'))
       expect(getRes.status).toBe(200)
       const data = (await getRes.json()) as { ok: boolean; courses: unknown[] }
       expect(data.ok).toBe(true)
@@ -381,7 +382,7 @@ describe('Feature Domains Handlers Integration', () => {
     })
 
     it('GET /api/weekly generates weekly review report with rule-based fallback and prompt envelope', async () => {
-      const res = await M.weekly.GET(new Request('http://localhost/api/weekly?tzOffset=0'))
+      const res = await M.weekly.GET(authed('http://localhost/api/weekly?tzOffset=0'))
       expect(res.status).toBe(200)
       const data = (await res.json()) as {
         metrics: unknown
@@ -398,7 +399,7 @@ describe('Feature Domains Handlers Integration', () => {
     })
 
     it('GET /api/dashboard returns the complete today dashboard view', async () => {
-      const res = await M.dashboard.GET(new Request('http://localhost/api/dashboard'))
+      const res = await M.dashboard.GET(authed('http://localhost/api/dashboard'))
       expect(res.status).toBe(200)
       const data = (await res.json()) as {
         dueCount: number
@@ -417,7 +418,7 @@ describe('Feature Domains Handlers Integration', () => {
       const todayKey = dayKey(new Date())
       M.db.db.insert(M.db.examDates).values({ title: 'Final', date: todayKey }).returning().get()
       try {
-        const res = await M.dashboard.GET(new Request('http://localhost/api/dashboard'))
+        const res = await M.dashboard.GET(authed('http://localhost/api/dashboard'))
         expect(res.status).toBe(200)
         const data = (await res.json()) as { agenda: Array<{ kind: string; detail?: string }> }
         expect(data.agenda.find((i) => i.kind === 'exam')?.detail).toBe('today')

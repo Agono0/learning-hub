@@ -2,6 +2,7 @@
  * Canvas views routes (spec 05.46 KNW-593): list, create with the cap and
  * name rules, rename, move and delete over a real database.
  */
+import { ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -18,7 +19,10 @@ let H: {
 const req = (path: string, method = 'GET', body?: unknown) =>
   new Request(`http://localhost/api/${path}`, {
     method,
-    headers: body === undefined ? {} : { 'content-type': 'application/json' },
+    headers: {
+      ...ownerHeaders(),
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 const ctx = (id: string, viewId = 'x') => ({ params: Promise.resolve({ id, viewId }) })

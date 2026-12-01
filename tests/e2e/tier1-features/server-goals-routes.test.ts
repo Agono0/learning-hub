@@ -4,6 +4,7 @@ import type { AddressInfo } from 'node:net'
 import { dispatch } from '../../../apps/server/src/routes'
 import { MAX_IF_THEN_CHARS } from '@learning-hub/core'
 import * as goalsRoute from '../../../apps/web/app/api/goals/route'
+import { ownerAuthHeaders } from '../helpers/api-client'
 
 /** Headless WOOP goals routes against the web handler on the same database. */
 let server: Server
@@ -28,10 +29,11 @@ const srvPost = async (body: unknown) => {
   return { status: res.status, body: await res.json() }
 }
 const webPost = async (body: unknown) => {
+  // The web handler sits behind `requirePrincipal`: send the owner's session like the app would.
   const res = await goalsRoute.POST(
     new Request('http://localhost/api/goals', {
       method: 'POST',
-      headers,
+      headers: { ...headers, ...(await ownerAuthHeaders()) },
       body: JSON.stringify(body),
     }),
   )

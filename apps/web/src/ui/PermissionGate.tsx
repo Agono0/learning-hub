@@ -77,7 +77,7 @@ export function PermissionGate({
             : t('permission.gate.needed', { name })}
         </p>
         <p className="mt-0.5 text-xs text-tertiary">
-          {copy(`permission.${permission}.deniedFirst`, def.deniedImpact[0] ?? '')}{' '}
+          {copy(`permission.${permission}.denied.0`, def.deniedImpact[0] ?? '')}{' '}
           {t('permission.gate.manage')}{' '}
           <Link href="/permissions" className="underline underline-offset-2">
             {t('permission.gate.permissions')}

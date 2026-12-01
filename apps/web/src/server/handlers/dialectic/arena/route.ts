@@ -43,6 +43,7 @@ import {
   submitDialecticVerdict,
 } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** Minimum verdict score (0–100) that earns XP — rewards a real synthesis, not "ok". */
 const VERDICT_XP_THRESHOLD = 40
@@ -109,6 +110,7 @@ function publicDebate(debate: NonNullable<ReturnType<typeof getDialecticDebate>>
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { id } = readQuery(req, debateQuerySchema)
 
   if (id !== undefined) {
@@ -137,6 +139,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, debateActionSchema)
 
   switch (body.action) {

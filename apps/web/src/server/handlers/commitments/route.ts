@@ -7,6 +7,7 @@ import {
   updateCommitment,
 } from '@learning-hub/db'
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/commitments?tzOffset=N — contracts + this week's honest report. */
 export async function GET(req: Request) {
@@ -42,6 +43,7 @@ const createCommitmentSchema = z.object({
 
 /** POST /api/commitments { title, metric, threshold, stakes?, endsAt? } */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, createCommitmentSchema)
   const row = createCommitment({
     title: body.title,
@@ -64,6 +66,7 @@ const patchCommitmentSchema = z.object({
 
 /** PATCH /api/commitments?id=N { title?, metric?, threshold?, stakes?, status?, endsAt? } */
 export const PATCH = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const id = Number.parseInt(new URL(req.url).searchParams.get('id') ?? '', 10)
   if (!Number.isInteger(id))
     return Response.json({ error: 'id query param required' }, { status: 400 })

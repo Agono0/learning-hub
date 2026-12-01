@@ -15,8 +15,10 @@ import { buildLocalGraphView, parseLocalGraphQuery } from '@learning-hub/core/kn
 import { withRoute } from '@/lib/api'
 import { pageAction } from '../../pages/_collab'
 import { mapProblem, pageScope } from '../_shared'
+import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const workspaceId = pageScope(req)
   const url = new URL(req.url)
   const noteId = url.searchParams.get('noteId') ?? url.searchParams.get('page') ?? ''

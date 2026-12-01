@@ -18,6 +18,8 @@ import React, { useEffect, useState } from 'react'
 import { fetchChannelNotes, type ChannelNotes } from '@/lib/updates'
 import type { UpdateChannel } from '@learning-hub/core/update'
 import { Markdown, Skeleton } from '@/ui'
+import { createTranslator } from '@learning-hub/core'
+import { useStoredSetting } from '@/lib/settings-store'
 
 interface ChangelogState {
   status: 'loading' | 'ready' | 'unavailable'
@@ -25,6 +27,8 @@ interface ChangelogState {
 }
 
 export function UpdateChangelog({ channel }: { channel: UpdateChannel }) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
   const [state, setState] = useState<ChangelogState>({ status: 'loading', notes: null })
 
   useEffect(() => {
@@ -44,36 +48,36 @@ export function UpdateChangelog({ channel }: { channel: UpdateChannel }) {
 
   return (
     <div className="rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)">
-      <p className="text-xs font-semibold text-tertiary">What's new on this channel</p>
+      <p className="text-xs font-semibold text-tertiary">{t('updates.changelog.title')}</p>
       {state.status === 'loading' ? (
         <div
           className="mt-2 space-y-2"
           role="status"
           aria-busy="true"
-          aria-label="Loading changelog"
+          aria-label={t('updates.changelog.loading')}
         >
           <Skeleton className="h-3 w-1/3" />
           <Skeleton className="h-3 w-full" />
           <Skeleton className="h-3 w-4/5" />
         </div>
       ) : state.status === 'unavailable' || !state.notes ? (
-        <p className="mt-2 text-sm text-secondary">
-          No changelog published for this channel right now — check back after the next release.
-        </p>
+        <p className="mt-2 text-sm text-secondary">{t('updates.changelog.none')}</p>
       ) : (
         <div className="mt-2 min-w-0 text-sm">
           <p className="text-xs text-tertiary">
-            Current: {state.notes.version}
             {state.notes.publishedAt
-              ? ` · published ${new Date(state.notes.publishedAt).toLocaleDateString()}`
-              : ''}
+              ? t('updates.changelog.published', {
+                  version: state.notes.version,
+                  date: new Date(state.notes.publishedAt).toLocaleDateString(locale || undefined),
+                })
+              : t('updates.changelog.current', { version: state.notes.version })}
           </p>
           {state.notes.notes ? (
             <div className="mt-1 [&>*:first-child]:mt-0">
               <Markdown>{state.notes.notes}</Markdown>
             </div>
           ) : (
-            <p className="mt-1 text-secondary">No notes for this build.</p>
+            <p className="mt-1 text-secondary">{t('updates.changelog.noNotes')}</p>
           )}
         </div>
       )}

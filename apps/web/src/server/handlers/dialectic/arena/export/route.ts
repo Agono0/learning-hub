@@ -7,12 +7,14 @@
 import { z } from 'zod'
 import { getDialecticDebate } from '@learning-hub/db'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const exportQuerySchema = z.object({
   id: z.coerce.number().int().positive(),
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { id } = readQuery(req, exportQuerySchema)
   const debate = getDialecticDebate(id)
   if (!debate) throw new ApiError(404, 'Debate not found')
