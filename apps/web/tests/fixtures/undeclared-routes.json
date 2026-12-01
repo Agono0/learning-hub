@@ -209,6 +209,8 @@
     "api/decks/[id]",
     "api/decks/[id]/daily-goal",
     "api/decks/[id]/pause",
+    "api/decks/[id]/reset-settings",
+    "api/decks/[id]/reset-settings/undo",
     "api/decks/doctor",
     "api/deliberate",
     "api/designs",

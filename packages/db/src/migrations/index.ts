@@ -241,6 +241,7 @@ import { savedSelectionsMigration } from './453-saved-selections'
 import { deckColorMigration } from './454-deck-color'
 import { deckExportableMigration } from './455-deck-exportable'
 import { deckPresetsMigration } from './456-deck-presets'
+import { deckSettingsUndosMigration } from './485-deck-settings-undos'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -473,6 +474,7 @@ export const MIGRATIONS: readonly Migration[] = [
   deckColorMigration,
   deckExportableMigration,
   deckPresetsMigration,
+  deckSettingsUndosMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
