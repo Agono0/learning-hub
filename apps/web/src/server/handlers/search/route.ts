@@ -11,10 +11,15 @@ import {
   searchAll,
   searchAllParsed,
   SEARCH_KINDS,
+  SUPPORTED_SEARCH_FILTERS,
   type SearchKind,
 } from '@learning-hub/db'
 import { searchTasks, taskToSearchDoc } from '@learning-hub/core'
-import { parseOperatorQuery, toParsedQuery } from '@learning-hub/core/search/query-parser'
+import {
+  OPERATORS,
+  parseOperatorQuery,
+  toParsedQuery,
+} from '@learning-hub/core/search/query-parser'
 import { db } from '@/lib/db'
 import { withRoute } from '@/lib/api'
 
@@ -106,6 +111,12 @@ export const GET = withRoute(async (req: Request) => {
     errors: operatorParsed.errors,
     filters: parsedQuery.filters,
     unsupported: result.unsupported,
+    // The page builds its operator help from these, so the sheet can never
+    // advertise a filter the executor does not apply.
+    operatorSupport: {
+      supported: [...SUPPORTED_SEARCH_FILTERS],
+      recognized: [...OPERATORS],
+    },
     ...(detailed
       ? {
           scope: kind,
