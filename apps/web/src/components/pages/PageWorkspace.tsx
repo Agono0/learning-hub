@@ -16,6 +16,7 @@ import { TemplatePicker } from './TemplatePicker'
 import { commandBus } from '@/lib/command-bus'
 import { acknowledgeEdit, queueEdit, saveFailed } from '@/lib/sync-state'
 import { LinksPanel } from './LinksPanel'
+import { PageCopyMenu } from './PageCopyMenu'
 import { DiscussionFooter } from './DiscussionFooter'
 import { ShareDialog } from './ShareDialog'
 import { SuggestionPanel } from './SuggestionPanel'
@@ -855,6 +856,20 @@ export function PageWorkspace() {
                     onChange={(e) => {
                       setTitle(e.target.value)
                       setDirty(true)
+                    }}
+                  />
+                  <PageCopyMenu
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    title={title}
+                    kind={detail.page.kind}
+                    markdown={markdown}
+                    t={(key, params) => translator.t(key, params)}
+                    onDuplicated={(id) => {
+                      void (async () => {
+                        await refresh(workspaceId)
+                        if (await mayLeave()) void openPage(id)
+                      })()
                     }}
                   />
                   <PageOutline

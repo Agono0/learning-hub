@@ -1459,3 +1459,7 @@ import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+
+// L2: duplicate a page (spec 04.40 PGS-510, PGS-514).
+import * as duplicateRoute from '../server/handlers/pages/[id]/duplicate/route'
+add('pages/[id]/duplicate', duplicateRoute)
