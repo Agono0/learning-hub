@@ -275,3 +275,4 @@ export * from './deck-daily-goal'
 export * from './card-versions'
 export * from './saved-selections'
 // ==== end lane 11b / spec 10.99 additions ===================================================
+export * from './peer-reviews'

@@ -4694,6 +4694,48 @@ export type PagePermissionSettingsRow = typeof pagePermissionSettings.$inferSele
  * lists and an approved access request writes. Inherited rows are not stored here; they are read
  * from the parent chain, so a break copies nothing and a restore deletes nothing.
  */
+export const pageReviewRequests = table(
+  'page_review_requests',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    authorId: text('author_id').notNull(),
+    mode: text('mode').$type<'named' | 'anonymous'>().notNull().default('named'),
+    dueAt: integer('due_at'),
+    /** The rubric as JSON, fixed once the first review lands (spec 09 COL-1071). */
+    rubric: text('rubric', { mode: 'json' })
+      .$type<{ name: string; comment?: string }[]>()
+      .notNull(),
+    cancelledAt: integer('cancelled_at'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('page_review_requests_page_idx').on(t.pageId, t.createdAt)],
+)
+
+export type PageReviewRequestRow = typeof pageReviewRequests.$inferSelect
+
+export const pageReviews = table(
+  'page_reviews',
+  {
+    id: text('id').primaryKey(),
+    requestId: text('request_id').notNull(),
+    reviewerId: text('reviewer_id').notNull(),
+    status: text('status').$type<'draft' | 'submitted' | 'withdrawn'>().notNull().default('draft'),
+    scores: text('scores', { mode: 'json' })
+      .$type<{ index: number; score: number; comment?: string }[]>()
+      .notNull(),
+    versionId: text('version_id'),
+    submittedAt: integer('submitted_at'),
+    openedAt: integer('opened_at'),
+    withdrawnAt: integer('withdrawn_at'),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [index('page_reviews_request_idx').on(t.requestId, t.status)],
+)
+
+export type PageReviewRow = typeof pageReviews.$inferSelect
+
 export const pageShareGrants = table(
   'page_share_grants',
   {
