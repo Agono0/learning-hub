@@ -1007,8 +1007,17 @@ function CardEditorModal({
     setOffer(draftOffer(window.localStorage, storageKey, savedState))
   }, [storageKey, savedState])
 
+  // A draft exists only once the learner has written something. Saving on mount would leave a draft
+  // behind just for opening a card, and the bar would then offer "unsaved work" that nobody wrote.
+  const initialSnapshot = useRef<string | null>(null)
   useEffect(() => {
     if (typeof window === 'undefined') return
+    const snapshot = JSON.stringify({ type, content: draft, tags, source })
+    if (initialSnapshot.current === null) {
+      initialSnapshot.current = snapshot
+      return
+    }
+    if (snapshot === initialSnapshot.current) return
     saveDraft(window.localStorage, storageKey, { type, content: draft, tags, source }, savedState)
   }, [storageKey, savedState, type, draft, tags, source])
 
