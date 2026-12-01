@@ -152,6 +152,44 @@ describe('write failures are reported', () => {
     expect(offenders).toEqual([])
   })
 
+  it('a note delete that failed offers no undo, because the note is still there', () => {
+    const src = read('../src/components/focus/SessionNotes.tsx')
+    const remove = src.slice(src.indexOf('const remove = async'))
+    const body = remove.slice(0, remove.indexOf('const restore'))
+    expect(body).toContain("reportWriteFailure(err, 'that note delete')")
+    expect(body.indexOf('setUndo(id)')).toBeGreaterThan(body.indexOf('catch'))
+  })
+
+  it('a failed range delete is not reported as an empty range', () => {
+    const src = read('../src/components/focus/SessionHistory.tsx')
+    expect(src).toContain("reportWriteFailure(err, 'that range delete')")
+    // Treating the failure as "0 deleted" told the person there was nothing there.
+    expect(src).not.toContain('.catch(() => null)')
+  })
+
+  it('the quick HUD reports a grade it could not post', () => {
+    const src = read('../src/components/QuickHudModal.tsx')
+    expect([...src.matchAll(/void apiSend\('\/api\/review', 'POST'/g)]).toHaveLength(2)
+    expect([
+      ...src.matchAll(/\.catch\(\(err\) => reportWriteFailure\(err, 'that grade'\)\)/g),
+    ]).toHaveLength(2)
+  })
+
+  it('a share that did not save puts the toggle back', () => {
+    const src = read('../src/components/StudyBuddiesPanel.tsx')
+    expect(src).toContain("reportWriteFailure(err, 'your share settings')")
+    expect(src).toContain('setShare(share)')
+  })
+
+  it('the studios report a write they could not complete', () => {
+    expect(read('../src/components/EmbodiedLearningStudio.tsx')).toContain(
+      "reportWriteFailure(err, 'that plan check')",
+    )
+    expect(read('../src/components/marketplace/DesignEditor.tsx')).toContain(
+      "reportWriteFailure(err, 'that design fix')",
+    )
+  })
+
   it('the toast host listens for a reported write failure', () => {
     const toast = read('../src/ui/Toast.tsx')
     expect(toast).toContain('WRITE_FAILED_EVENT')
