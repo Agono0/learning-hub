@@ -94,6 +94,8 @@ interface DeckInfo {
   pausedUntil?: string | null
   total: number
   due: number
+  dailyGoal?: number | null
+  reviewsToday?: number
   newCards: number
 }
 /** Read the option columns off a deck row. Missing or null columns fall back to the defaults in the sheet. */
@@ -220,7 +222,10 @@ export default function DecksPage() {
 
   const decks = useQuery<{ decks: DeckInfo[] }>({
     queryKey: queryKeys.decks,
-    queryFn: () => apiGet<{ decks: DeckInfo[] }>('/api/decks'),
+    queryFn: () =>
+      apiGet<{ decks: DeckInfo[] }>('/api/decks', {
+        offsetMinutes: new Date().getTimezoneOffset(),
+      }),
   })
   const cards = useQuery<{ cards: CardRow[] }>({
     queryKey: ['cards', activeDeck, filterTags, filterState],
@@ -540,6 +545,14 @@ export default function DecksPage() {
                     {Math.round(d.desiredRetention * 100)}%
                   </span>
                 )}
+                {d.dailyGoal ? (
+                  <span
+                    className="ml-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-status-warning-text"
+                    title={t.t('l11b.goal.rowTitle')}
+                  >
+                    {d.reviewsToday ?? 0}/{d.dailyGoal}
+                  </span>
+                ) : null}
                 {d.hasCustomWeights && (
                   <span className="ms-1 rounded bg-emerald-500/15 px-1.5 py-0.5 text-xs text-status-success-text">
                     21w
