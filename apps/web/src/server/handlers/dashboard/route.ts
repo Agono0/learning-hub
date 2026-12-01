@@ -34,6 +34,7 @@ import {
   buildNotifications,
   dayKey,
   examDaysLeft,
+  isWeekend,
   AGENDA_HREFS,
   FOCUS_TARGET_MINUTES,
   guardSection,
@@ -181,7 +182,9 @@ export const GET = withRoute(async (req: Request): Promise<Response> => {
         .from(examDates)
         .where(gte(examDates.date, today))
         .orderBy(asc(examDates.date))
-        .limit(2),
+        // More than the bell shows: the bell applies its own horizon (NTI-123), so a far
+        // exam must not take the second slot from a nearer one that was never fetched.
+        .limit(5),
     [],
     failed,
   )
@@ -194,7 +197,7 @@ export const GET = withRoute(async (req: Request): Promise<Response> => {
       context: l.courseTitle,
       at: l.startedAt,
     })),
-    ...upcomingExams.map((e): OpenLoop => ({
+    ...upcomingExams.slice(0, 2).map((e): OpenLoop => ({
       kind: 'exam',
       href: e.courseId != null ? `/courses/exam?id=${e.courseId}` : AGENDA_HREFS.exam,
       title: e.title,
@@ -299,13 +302,23 @@ export const GET = withRoute(async (req: Request): Promise<Response> => {
   const streakState = {
     current: streakRow?.current ?? 0,
     lastActiveDate: streakRow?.lastActiveDate ?? null,
+    // The protections that can still save a missed day (NTI-125).
+    freezes: streakRow?.freezes ?? 0,
+    weekendAmulet: streakRow?.weekendAmulet ?? false,
   }
   const notifications: NotificationItem[] = buildNotifications({
     dueCount,
     exams: upcomingExams.map((e) => ({ title: e.title, daysLeft: examDaysLeft(e.date, today) })),
     streak: streakState,
     today,
-    openLessons: inProgress.map((l) => ({ lessonId: l.lessonId, title: l.lessonTitle })),
+    // The streak buckets by the local day; the amulet only covers a weekend day, so the
+    // weekend question has to be asked in the same bucket.
+    isWeekendDay: isWeekend(now, tzOffsetFromQuery(req)),
+    openLessons: inProgress.map((l) => ({
+      lessonId: l.lessonId,
+      title: l.lessonTitle,
+      startedAt: l.startedAt,
+    })),
   })
 
   const payload: DashboardData = {
