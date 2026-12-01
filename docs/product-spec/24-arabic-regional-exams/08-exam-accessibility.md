@@ -21,7 +21,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A scripted screen-reader run completes a 5-question exam on one platform (manual).
 - **Test plan:** Manual SR script; unit announcer.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] the rules for this entry are built as pure modules with tests in `packages/core/tests/exam-a11y.test.ts`: `packages/core/src/exam-a11y/announce.ts:15` questionGroupLabel, `packages/core/src/exam-a11y/announce.ts:41` navigationAnnouncement, `packages/core/src/exam-a11y/announce.ts:67` announceEvent, `packages/core/src/exam-a11y/announce.ts:83` mapStateText, `packages/core/src/exam-a11y/announce.ts:98` dictationAlternative. The question group, the move announcement, the throttled event announcer, the map states as text and the dictation transcript alternative. Not built: the exam page that renders these, so no manual screen-reader or switch run has been made and no UI test exists yet.
 - **Arabic and RTL:** Announcements come from the catalog in the exam language.
 
 ### ARE-121 Keyboard-only exam completion
@@ -43,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A scripted keyboard-only run completes an exam without a pointer (manual).
 - **Test plan:** Manual script; UI focus tests.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] the rules for this entry are built as pure modules with tests in `packages/core/tests/exam-a11y.test.ts`: `packages/core/src/exam-a11y/keyboard.ts:9` examKeyAction, `packages/core/src/exam-a11y/keyboard.ts:23` submitControl, `packages/core/src/exam-a11y/keyboard.ts:32` trapFree, `packages/core/src/exam-a11y/keyboard.ts:42` focusRing, `packages/core/src/exam-a11y/keyboard.ts:47` examFocusOrder. The key map, the documented submit shortcut, the trap check, the focus ring width and the rtl-aware focus order. Not built: the exam page that renders these, so no manual screen-reader or switch run has been made and no UI test exists yet.
 - **Arabic and RTL:** Focus order reverses in RTL exams (ARE-063).
 
 ### ARE-122 Reading support inside exams
@@ -65,7 +65,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Aids on and off change no stored answer (test).
 - **Test plan:** UI; manual.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] the rules for this entry are built as pure modules with tests in `packages/core/tests/exam-a11y.test.ts`: `packages/core/src/exam-a11y/reading-aids.ts:14` aidAvailability, `packages/core/src/exam-a11y/reading-aids.ts:29` tashkeelAllowed, `packages/core/src/exam-a11y/reading-aids.ts:37` applyAids. Aid availability under a profile lock, tashkeel as a reading aid, and aids proven presentation-only. Not built: the exam page that renders these, so no manual screen-reader or switch run has been made and no UI test exists yet.
 - **Arabic and RTL:** Arabic line height and spacing follow I18N-003.
 
 ### ARE-123 Motor-impairment exam accommodations
@@ -86,7 +86,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] An ordering question completes without drag (UI test).
 - **Test plan:** UI; manual with one switch or voice tool.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] the rules for this entry are built as pure modules with tests in `packages/core/tests/exam-a11y.test.ts`: `packages/core/src/exam-a11y/motor.ts:6` MIN_TARGET_PX, `packages/core/src/exam-a11y/motor.ts:10` targetSize, `packages/core/src/exam-a11y/motor.ts:21` orderingWithoutDrag, `packages/core/src/exam-a11y/motor.ts:36` extendedTimeFactor, `packages/core/src/exam-a11y/motor.ts:47` hoverReveal. The 44 px minimum, the no-drag ordering alternative, the capped extended-time stack and hover reveals with focus and tap equivalents. Not built: the exam page that renders these, so no manual screen-reader or switch run has been made and no UI test exists yet.
 - **Arabic and RTL:** No direction-specific behavior beyond ARE-063.
 
 ### ARE-124 Cognitive load reductions
@@ -107,7 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Hidden timer still auto-submits at zero (test).
 - **Test plan:** Unit timing; UI.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] the rules for this entry are built as pure modules with tests in `packages/core/tests/exam-a11y.test.ts`: `packages/core/src/exam-a11y/cognitive.ts:7` hiddenTimer, `packages/core/src/exam-a11y/cognitive.ts:25` autoSubmitAt, `packages/core/src/exam-a11y/cognitive.ts:32` pagedPosition, `packages/core/src/exam-a11y/cognitive.ts:44` resultsVariant. The hidden-but-enforced timer, the auto-submit at zero, the one-question paging position and the simplified results. Not built: the exam page that renders these, so no manual screen-reader or switch run has been made and no UI test exists yet.
 - **Arabic and RTL:** Strings are catalog entries.
 
 ### ARE-125 Hearing accommodations in exams
@@ -127,7 +127,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] An audio question without transcript fails the health check (test).
 - **Test plan:** Unit validation; UI.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] the rules for this entry are built as pure modules with tests in `packages/core/tests/exam-a11y.test.ts`: `packages/core/src/exam-a11y/hearing.ts:7` dictationVariant, `packages/core/src/exam-a11y/hearing.ts:18` cue, `packages/core/src/exam-a11y/hearing.ts:28` audioHealthCheck. The transcript variant as a reading skill, sound-free cues with visual and haptic twins, and the audio-without-transcript health check. Not built: the exam page that renders these, so no manual screen-reader or switch run has been made and no UI test exists yet.
 - **Arabic and RTL:** Transcripts keep their content direction (LAN-003).
 
 ### ARE-126 Accessibility statement and self-test page
@@ -148,5 +148,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Each self-check item runs and reports (UI test).
 - **Test plan:** UI; manual.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] the rules for this entry are built as pure modules with tests in `packages/core/tests/exam-a11y.test.ts`: `packages/core/src/exam-a11y/statement.ts:13` selfCheckItems, `packages/core/src/exam-a11y/statement.ts:60` runSelfCheck, `packages/core/src/exam-a11y/statement.ts:75` statementEntryPoints, `packages/core/src/exam-a11y/statement.ts:80` statementSections. The self-check items in both locales, the run result, the two entry points and the statement sections. Not built: the exam page that renders these, so no manual screen-reader or switch run has been made and no UI test exists yet.
 - **Arabic and RTL:** The statement is fully translated (I18N-001).
