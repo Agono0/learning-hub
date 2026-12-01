@@ -84,7 +84,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       },
       next,
     )
-    if (via) say('Saved. Connected to Learning HUB.', false)
+    if (via === 'loopback-unverified')
+      say(
+        'Saved, but the app answered without proving it is Learning HUB. Update the app; if it is current, something else may be using the port. Until then the lock syncs through the verified web app or the last known lock.',
+        true,
+      )
+    else if (via) say('Saved. Connected to Learning HUB.', false)
     else say('Saved, but Learning HUB did not answer. Check the token, port and address.', true)
   })
 })

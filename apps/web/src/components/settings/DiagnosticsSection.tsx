@@ -16,6 +16,8 @@ import {
 } from '@learning-hub/core'
 import { appLog, type DiagnosticsLog, type LogEntry } from '@/lib/log'
 import { APP_VERSION } from '@/lib/updates'
+import { useStoredSetting } from '@/lib/settings-store'
+import { createTranslator } from '@learning-hub/core'
 import { Badge, Button, EmptyState } from '@/ui'
 
 export interface DiagnosticsSectionProps {
@@ -41,11 +43,17 @@ function platformName(): string {
 
 const LEVEL_TONE = { debug: 'neutral', info: 'neutral', warn: 'warning', error: 'danger' } as const
 
-function formatSize(bytes: number): string {
-  return bytes < 1024 ? `${bytes} bytes` : `${(bytes / 1024).toFixed(1)} KB`
+function formatSize(
+  bytes: number,
+  t: (key: string, params?: Record<string, string | number>) => string,
+): string {
+  return bytes < 1024
+    ? t('settings.diagnostics.sizeBytes', { size: bytes })
+    : t('settings.diagnostics.sizeKb', { size: (bytes / 1024).toFixed(1) })
 }
 
 export function DiagnosticsSection({ counts = {}, log = appLog }: DiagnosticsSectionProps) {
+  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
   const [entries, setEntries] = useState<LogEntry[]>(() => log.entries())
   const [exported, setExported] = useState(false)
 
@@ -85,22 +93,18 @@ export function DiagnosticsSection({ counts = {}, log = appLog }: DiagnosticsSec
   return (
     <div className="space-y-4" id="settings-diagnostics">
       <div>
-        <p className="label">Diagnostics</p>
-        <p className="text-xs text-tertiary">
-          For when something goes wrong. The file holds versions, counts and recent error codes. No
-          card text, deck names or notes. It never uploads; you decide who gets it.
-        </p>
+        <p className="label">{t('settings.diagnostics.title')}</p>
+        <p className="text-xs text-tertiary">{t('settings.diagnostics.intro')}</p>
       </div>
 
       <div className="rounded-[20px] border border-neutral-200 bg-white/60 p-4 backdrop-blur dark:border-(--hub-border) dark:bg-(--hub-panel)/60">
-        <p className="text-sm font-medium">Bundle preview</p>
+        <p className="text-sm font-medium">{t('settings.diagnostics.preview')}</p>
         <p className="mt-1 text-xs text-tertiary">
-          {preview.topLevelKeys.join(', ')} ({formatSize(preview.sizeBytes)})
+          {preview.topLevelKeys.join(', ')} ({formatSize(preview.sizeBytes, t)})
         </p>
         {!safe && (
           <p role="alert" className="mt-2 text-xs text-status-warning-text">
-            Something that looks like content was found, so export is off. Clear the log and try
-            again.
+            {t('settings.diagnostics.leak')}
           </p>
         )}
         <div className="mt-3 flex items-center gap-3">
@@ -108,13 +112,13 @@ export function DiagnosticsSection({ counts = {}, log = appLog }: DiagnosticsSec
             variant="secondary"
             onClick={exportBundle}
             disabled={!safe}
-            aria-label="Export the diagnostics file"
+            aria-label={t('settings.diagnostics.exportLabel')}
           >
-            <Download className="me-1.5 size-4" aria-hidden /> Export
+            <Download className="me-1.5 size-4" aria-hidden /> {t('settings.diagnostics.export')}
           </Button>
           {exported && (
             <span role="status" className="text-xs text-status-success-text">
-              Saved to your downloads.
+              {t('settings.diagnostics.saved')}
             </span>
           )}
         </div>
@@ -122,32 +126,37 @@ export function DiagnosticsSection({ counts = {}, log = appLog }: DiagnosticsSec
 
       <div>
         <div className="flex items-center justify-between gap-2">
-          <p className="text-sm font-medium">Recent log ({entries.length})</p>
+          <p className="text-sm font-medium">
+            {t('settings.diagnostics.recentLabel')} (
+            {t('settings.diagnostics.recent', { count: entries.length })})
+          </p>
           {entries.length > 0 && (
             <Button
               variant="ghost"
               className="px-2 py-1 text-tertiary"
-              aria-label="Clear the log"
+              aria-label={t('settings.diagnostics.clearLabel')}
               onClick={() => {
                 log.clear()
                 setEntries([])
                 setExported(false)
               }}
             >
-              <Trash2 className="me-1 size-3.5" aria-hidden /> Clear
+              <Trash2 className="me-1 size-3.5" aria-hidden /> {t('settings.diagnostics.clear')}
             </Button>
           )}
         </div>
         {entries.length === 0 ? (
-          <EmptyState title="No problems recorded">
-            Warnings and errors from this device show up here, as short codes.
+          <EmptyState title={t('settings.diagnostics.emptyTitle')}>
+            {t('settings.diagnostics.emptyBody')}
           </EmptyState>
         ) : (
           <ul className="mt-2 divide-y divide-neutral-200 text-sm dark:divide-(--hub-border)">
             {[...entries].reverse().map((e, i) => (
               <li key={`${e.at}-${i}`} className="flex items-center justify-between gap-3 py-2">
                 <span className="flex min-w-0 items-center gap-2">
-                  <Badge tone={LEVEL_TONE[e.level]}>{e.level}</Badge>
+                  <Badge tone={LEVEL_TONE[e.level]}>
+                    {t(`settings.diagnostics.level.${e.level}`)}
+                  </Badge>
                   <span dir="ltr" className="truncate font-mono text-xs">
                     {e.code}
                   </span>
