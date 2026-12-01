@@ -1,7 +1,8 @@
 /**
- * Message keys for a tutor stopping and returning (spec SOC-1106). Keys must be unique across the
- * whole catalog (tests/i18n-lanes.test.ts). Nothing here promises a learner a replacement session
- * or a penalty for anyone: a stop declines open requests and keeps every session already held.
+ * Message keys for a tutor stopping and returning (spec SOC-1106), and for the two refusals the ask
+ * route can now answer with (spec SOC-1107 rules 1 and 2). Keys must be unique across the whole
+ * catalog (tests/i18n-lanes.test.ts). Nothing here promises a learner a replacement session or a
+ * penalty for anyone: a stop declines open requests and keeps every session already held.
  */
 export const en: Record<string, string> = {
   'l9.lifecycle.title': 'Tutoring availability',
@@ -23,6 +24,10 @@ export const en: Record<string, string> = {
   'l9.lifecycle.block': 'Block',
   'l9.lifecycle.unblock': 'Lift',
   'l9.lifecycle.blockEmpty': 'Nobody is blocked.',
+  'l9.ask.err.paused':
+    'New requests are paused until {until}. You missed {count} sessions in the last 90 days, and a cancellation in time never counts.',
+  'l9.ask.err.askLimit':
+    'That is {limit} asks in seven days, the limit. You can ask again after {resets}.',
 }
 
 export const ar: Record<string, string> = {
@@ -44,4 +49,8 @@ export const ar: Record<string, string> = {
   'l9.lifecycle.block': 'احجب',
   'l9.lifecycle.unblock': 'ارفع الحجب',
   'l9.lifecycle.blockEmpty': 'لا أحد محجوب.',
+  'l9.ask.err.paused':
+    'الطلبات الجديدة متوقفة حتى {until}. فوّتت {count} جلسات خلال آخر 90 يومًا، والإلغاء في الوقت المناسب لا يُحتسب.',
+  'l9.ask.err.askLimit':
+    'هذا {limit} طلبات في سبعة أيام، وهو الحد. يمكنك الطلب مرة أخرى بعد {resets}.',
 }
