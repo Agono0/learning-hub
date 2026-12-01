@@ -116,9 +116,7 @@ export function GuildJoinRequestsPanel({
   const load = useCallback(async () => {
     if (guildId === null) return
     try {
-      const res = await apiGet<JoinRequestsView>(
-        `/api/social/guild-requests?guildId=${guildId}&alias=${encodeURIComponent(alias)}`,
-      )
+      const res = await apiGet<JoinRequestsView>(`/api/social/guild-requests?guildId=${guildId}`)
       setView(res)
       setState('ok')
     } catch {
@@ -141,7 +139,6 @@ export function GuildJoinRequestsPanel({
       await apiSend('/api/social/guild-requests', 'POST', {
         action: 'approval',
         guildId,
-        alias,
         approval: !view.approval,
       })
       await load()
@@ -156,7 +153,7 @@ export function GuildJoinRequestsPanel({
     if (guildId === null) return
     setBusy(true)
     try {
-      await apiSend('/api/social/guild-requests', 'POST', { action: 'request', guildId, alias })
+      await apiSend('/api/social/guild-requests', 'POST', { action: 'request', guildId })
       setNote(t.t('l9.requests.asked'))
       await load()
     } catch (err) {
@@ -172,7 +169,6 @@ export function GuildJoinRequestsPanel({
       await apiSend('/api/social/guild-requests', 'POST', {
         action: 'decide',
         requestId: id,
-        alias,
         decision,
         reason: reasons[id]?.trim() || null,
       })
