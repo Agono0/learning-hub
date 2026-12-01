@@ -20,7 +20,13 @@ async function seed(page: Page, posts: Record<string, unknown>[] = []) {
   })
   // The fresh test database has no saved plan: patch the live response with a 6 day weekly template.
   await page.route('**/api/study-plan**', async (route) => {
-    const res = await route.fetch()
+    let res
+    try {
+      res = await route.fetch()
+    } catch {
+      // A late refetch can still be running when the test finishes; there is no page left to serve.
+      return
+    }
     const body = await res.json()
     const blocks = [1, 2, 3, 4, 5, 6].map((d) => ({
       day: d,
