@@ -18,6 +18,12 @@ Read in the tree before writing:
   - 5. A workspace's internal sharing (its own members) follows the workspace's own surfaces and is not a public library; the distinction is stated so "we already have sharing" never mutates into a directory.
   - 6. If a public library is ever reconsidered, it arrives as its own spec folder with moderation, policy and ranking owned from the first entry, stated here so a future proposal knows its price.
   - 7. A test asserts no route enumerates decks across accounts.
+  - 8. The community library (`/api/online/library`) is the one permitted case, and it is permitted
+    because it already exists as a live feature rather than because a directory is wanted: it lists
+    items an author deliberately published to it, with its own moderation surface, and removing it
+    would take a working feature away from people to satisfy a document. The refusal above still
+    governs the app's own surfaces: no deck becomes reachable by browsing there, and a second
+    directory is a new decision, not an extension of this one.
 - **Data:** none.
 - **API and events:** none; the absence is the contract.
 - **UI:** the publish sheet's line stating link-only reach.
