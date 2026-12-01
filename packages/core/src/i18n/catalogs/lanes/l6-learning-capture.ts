@@ -222,6 +222,8 @@ export const en: Record<string, string> = {
   'l6.reader.history.offNote': 'Reading history is off, so nothing is recorded.',
   'l6.reader.finish.finished': 'Finished',
   'l6.reader.finish.reading': 'Reading',
+  'l6.reader.home.continue': 'Continue reading',
+  'l6.reader.conflict.choice': 'Two places in this document. Where do you want to go?',
 }
 
 export const ar: Record<string, string> = {
@@ -437,4 +439,6 @@ export const ar: Record<string, string> = {
   'l6.reader.history.offNote': 'سجل القراءة متوقف، فلا يُسجَّل شيء.',
   'l6.reader.finish.finished': 'منتهٍ',
   'l6.reader.finish.reading': 'قيد القراءة',
+  'l6.reader.home.continue': 'أكمل القراءة',
+  'l6.reader.conflict.choice': 'موضعان في هذا المستند. إلى أيهما تريد أن تذهب؟',
 }
