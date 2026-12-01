@@ -43,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Buttons carry verbs.
 - **Test plan:** Copy lint.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the labels are now owned by `packages/core/src/destructive/wording.ts` (verified by running, 5 cases in `packages/core/tests/wording.test.ts`): `confirmWording` builds the button from the verb and the thing ("Delete note", "Delete 12 notes") with Cancel as the default focus, and `isWeakConfirmLabel` catches the labels that name nothing, so a copy check can fail a button that says OK or Yes. The wording is catalog keys in `packages/core/src/i18n/catalogs/lanes/a16-destructive.ts`, English and Arabic. Still open: no dialog calls it, and the copy check is not wired into lint.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CNF-003 Bulk actions safety
