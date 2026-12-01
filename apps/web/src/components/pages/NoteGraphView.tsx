@@ -9,9 +9,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { GRAPH_VIEW_LIMIT, layoutForceGraph } from '@learning-hub/core/pages/index'
+import { createTranslator } from '@learning-hub/core/i18n/index'
 import { pagesRequest } from '@/lib/pages-api'
 import { pageLink } from '@/lib/page-navigation'
 import { resolveWorkspaceId } from '@/lib/notes-actions'
+import { useStoredSetting } from '@/lib/settings-store'
+import { LocalGraph } from '@/components/knowledge/LocalGraph'
 
 interface GraphNode {
   id: string
@@ -30,25 +33,54 @@ const PAD = 40
 
 export function NoteGraphView() {
   const router = useRouter()
+  const uiLocale = useStoredSetting<string>('language.locale')
+  const translator = useMemo(() => createTranslator(uiLocale), [uiLocale])
+  const t = useMemo(
+    () => (key: string, params?: Record<string, string | number>) => translator.t(key, params),
+    [translator],
+  )
+  const [workspaceId, setWorkspaceId] = useState<string | null>(null)
+  const [mode, setMode] = useState<'workspace' | 'local'>('workspace')
+  const [focusPageId, setFocusPageId] = useState<string | null>(null)
   const [graph, setGraph] = useState<{ nodes: GraphNode[]; edges: GraphEdge[] } | null>(null)
   const [failed, setFailed] = useState(false)
   const [query, setQuery] = useState('')
   const [orphans, setOrphans] = useState(true)
 
+  // A `?page=` deep link picks the local graph's focus page (read once on
+  // mount so the component stays a plain client component).
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get('page')
+    if (param) {
+      setFocusPageId(param)
+      setMode('local')
+    }
+  }, [])
+
   useEffect(() => {
     let live = true
     resolveWorkspaceId(pagesRequest, window.localStorage.getItem(WORKSPACE_KEY))
-      .then((id) =>
-        id
+      .then((id) => {
+        if (!live) return
+        setWorkspaceId(id)
+        return id
           ? pagesRequest<{ nodes: GraphNode[]; edges: GraphEdge[] }>('pages/graph', id)
-          : { nodes: [], edges: [] },
-      )
+          : { nodes: [], edges: [] }
+      })
       .then((g) => live && setGraph(g))
       .catch(() => live && setFailed(true))
     return () => {
       live = false
     }
   }, [])
+
+  // The local view needs a focus page; default to the most linked page so
+  // it never opens empty.
+  const localFocus =
+    focusPageId ??
+    (graph && graph.nodes.length > 0
+      ? [...graph.nodes].sort((a, b) => b.degree - a.degree)[0].id
+      : null)
 
   const shown = useMemo(() => {
     if (!graph) return { nodes: [] as GraphNode[], edges: [] as GraphEdge[], total: 0 }
@@ -75,6 +107,24 @@ export function NoteGraphView() {
     <main className="mx-auto max-w-4xl p-4" data-testid="note-graph">
       <h1 className="text-xl font-semibold">Graph view</h1>
       <div className="mt-3 flex flex-wrap items-center gap-4">
+        <div className="flex items-center gap-1" role="group" aria-label={t('graph.local.title')}>
+          <button
+            type="button"
+            onClick={() => setMode('workspace')}
+            aria-pressed={mode === 'workspace'}
+            className={`rounded-full px-3 py-1 text-sm ${mode === 'workspace' ? 'bg-blue-600 text-white' : 'border border-gray-300 dark:border-gray-700'}`}
+          >
+            {t('note-graph.mode.workspace')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('local')}
+            aria-pressed={mode === 'local'}
+            className={`rounded-full px-3 py-1 text-sm ${mode === 'local' ? 'bg-blue-600 text-white' : 'border border-gray-300 dark:border-gray-700'}`}
+          >
+            {t('note-graph.mode.local')}
+          </button>
+        </div>
         <label className="text-sm">
           Find a page{' '}
           <input
@@ -99,7 +149,33 @@ export function NoteGraphView() {
       {graph && graph.nodes.length === 0 && (
         <p className="mt-4 text-sm opacity-70">No pages yet. Create one to start the graph.</p>
       )}
-      {shown.nodes.length > 0 && (
+      {mode === 'local' && workspaceId && localFocus && (
+        <div className="mt-2">
+          {graph && graph.nodes.length > 1 && (
+            <label className="text-sm">
+              {t('note-graph.focus-page')}{' '}
+              <select
+                value={localFocus}
+                onChange={(e) => setFocusPageId(e.target.value)}
+                className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-700"
+              >
+                {graph.nodes.map((n) => (
+                  <option key={n.id} value={n.id}>
+                    {n.title || 'Untitled'}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <LocalGraph
+            t={t}
+            workspaceId={workspaceId}
+            pageId={localFocus}
+            onFocusPage={(id) => setFocusPageId(id)}
+          />
+        </div>
+      )}
+      {mode === 'workspace' && shown.nodes.length > 0 && (
         <svg
           role="group"
           aria-label="Pages and the links between them"

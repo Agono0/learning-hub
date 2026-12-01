@@ -175,6 +175,9 @@ export const en: Record<string, string> = {
   'graph.presets.unset-default': 'Unset default',
   'graph.presets.delete': 'Delete preset {name}',
   'graph.presets.broken': 'Missing source: {conditions}',
+  'note-graph.mode.workspace': 'Workspace graph',
+  'note-graph.mode.local': 'Local graph',
+  'note-graph.focus-page': 'Focus page',
 }
 
 export const ar: Record<string, string> = {
@@ -347,4 +350,7 @@ export const ar: Record<string, string> = {
   'graph.presets.unset-default': 'ألغ الافتراضي',
   'graph.presets.delete': 'احذف الإعداد {name}',
   'graph.presets.broken': 'مصدر مفقود: {conditions}',
+  'note-graph.mode.workspace': 'رسم مساحة العمل',
+  'note-graph.mode.local': 'الرسم المحلي',
+  'note-graph.focus-page': 'صفحة التركيز',
 }
