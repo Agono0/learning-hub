@@ -40,10 +40,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   2. Verified: the focusable list uses a selector of links with href, area, enabled inputs except hidden, select, textarea, button, iframe, object, embed, `[contenteditable]` and `[tabindex]` not equal to -1; elements with `offsetParent === null` (hidden) or a `disabled` attribute are filtered out.
   3. Verified: initial focus is set after 16 ms to `initialFocusRef` or the first focusable, else the container gets `tabindex=-1` and focus; with no focusables a Tab press is prevented.
   4. Verified: on cleanup the previously active element is focused again when `restoreFocus` is true (default).
-  5. Risk 1: the listener is on `document`, so with two traps open (a modal over a modal) both handle Tab; proposal: a stack so only the top trap acts.
-  6. Risk 2: `offsetParent` is null for `position: fixed` elements, so a fixed positioned button inside the trap is skipped; proposal: also test `getClientRects().length`.
-  7. Risk 3: Tab wrap only runs when focus is on the first or last element; if focus is on the container itself or outside, Tab is not captured; proposal: if `document.activeElement` is outside the container, move focus to the first element.
-  8. Risk 4: `onEscape` is in the effect dependency list, so a new function on every render restarts the trap and refocuses; callers must memoize it (`useCallback`).
+  5. Filled: the listener is on `document`, but a trap stack decides who acts. Each trap registers with `ownFocusTrap(doc)` and every handler returns early unless `owner.isTop()` (`apps/web/src/ui/FocusTrap.tsx:59`, `:62`, `:90`, `:97`), so with two traps open only the top one wraps focus. Covered by `apps/web/tests/overlay-accessibility.test.ts:20`.
+  6. Filled: the focusable filter no longer uses `offsetParent`. It tests `element.getClientRects().length > 0` and a computed `visibility` of anything but hidden (`apps/web/src/ui/FocusTrap.tsx:24-25`), so a fixed-positioned button inside the trap is reachable.
+  7. Filled: Tab is captured when focus is outside the container, on the container itself, or on the first or last element - the condition at `apps/web/src/ui/FocusTrap.tsx:85-88` covers all three and focuses the first or last candidate. A `focusin` listener (`:92-94`) also pulls focus back inside while the trap is top.
+  8. Filled: callers do not need to memoize. The effect depends only on `[active]` (`apps/web/src/ui/FocusTrap.tsx:108`); callbacks are read through a `latest` ref updated on every render (`:40-41`), so a new `onEscape` does not restart the trap or replay initial focus.
 - **Data:** No data. Props (verified): `children, active, onEscape, initialFocusRef, restoreFocus, className, as`.
 - **API and events:** No API.
 - **UI:** No visible UI; behavior only.
@@ -57,7 +57,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Focus returns to the opener on close.
 - **Test plan:** No test file for this component was found in `apps/web/tests` (searched by name). New: `tab_wraps_last_to_first`, `shift_tab_wraps_first_to_last`, `escape_calls_once_stops_propagation`, `no_focusables_tab_prevented`, `container_focused_when_empty`, `fixed_button_included_after_fix`, `nested_traps_only_top_acts_after_fix`, `unmemoized_onEscape_does_not_refocus_after_fix`, `restore_focus_on_unmount`.
 - **Sources:** `apps/web/src/ui/FocusTrap.tsx` (read in full).
-- **Baseline:** `[x]` the trap with wrapping, Escape and focus restore exists (`apps/web/src/ui/FocusTrap.tsx`, verified). The four risks are `[ ]` fixes.
+- **Baseline:** `[x]` the trap with wrapping, Escape and focus restore exists (`apps/web/src/ui/FocusTrap.tsx`, verified). All four recorded risks are already fixed on this tree - the trap stack (`:59`, `:62`, `:90`, `:97`), `getClientRects()` instead of `offsetParent` (`:24`), Tab capture when focus is outside or on the container (`:85-88`), and callbacks through a `latest` ref with `[active]` as the only dependency (`:40-41`, `:108`). The entry's four `[ ]` items were stale.
 - **Arabic and RTL:** Tab order follows DOM order so it is the same in RTL.
 
 ### UIC-003 Live announcer and offline banner
