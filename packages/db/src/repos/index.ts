@@ -4,6 +4,9 @@
  * as a second caller needs it.
  */
 export * from './arena'
+export * from './widget-presets'
+export * from './marketplace-trust'
+export * from './template-packs'
 export * from './curriculum'
 export * from './cognitive-trials'
 export * from './cards'
@@ -231,7 +234,16 @@ export * from './mixer-presets'
 
 export * as analogyProgressRepo from './analogy-progress'
 export * as examPacksRepo from './exam-packs'
+export * from './exam-attempts'
 export * from './certificate-lifecycle'
+
+// ==== lane 11b / spec 10.35: pausing a deck until a date (append-only region) ====================
+export * from './deck-pause'
+// ==== end lane 11b / spec 10.35 additions =====================================================
+
+// ==== lane 11b / spec 10.48: vacation mode (append-only region) =================================
+export * from './vacations'
+// ==== end lane 11b / spec 10.48 additions ====================================================
 export * from './completion-audits'
 export * as platformIntakeRepo from './platform-intake'
 export * from './link-analytics'

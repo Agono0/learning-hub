@@ -15,7 +15,7 @@ import {
 import { SESSION_MINUTES } from '@learning-hub/core/tutoring'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { bindCaller, callerAlias } from '@/server/social/identity'
+import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 
 const alias = z.string().trim().min(1).max(60)
 const requestId = z.string().min(1).max(64)
@@ -69,7 +69,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  const body = await readJson(req, bodySchema)
+  const body = await readJson(await withSessionAlias(req), bodySchema)
   await bindCaller(req, body)
   const now = Date.now()
   const fail = (error: { code: string }) =>
