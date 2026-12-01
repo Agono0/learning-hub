@@ -68,7 +68,7 @@ const GUARDED = [
 
 type Handler = Record<string, unknown>
 
-let handlers: Record<string, Handler> = {}
+const handlers: Record<string, Handler> = {}
 
 beforeAll(async () => {
   const modules = import.meta.glob('/src/server/handlers/**/route.ts', { eager: true }) as Record<
@@ -85,7 +85,8 @@ const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const
 
 describe('collaboration routes require an owner session', () => {
   it('knows every guarded route', () => {
-    for (const path of GUARDED) expect(handlers[path], `${path} has no handler module`).toBeDefined()
+    for (const path of GUARDED)
+      expect(handlers[path], `${path} has no handler module`).toBeDefined()
   })
 
   it('answers 401 on every route without a session', async () => {
@@ -93,13 +94,28 @@ describe('collaboration routes require an owner session', () => {
     for (const path of GUARDED) {
       const handler = handlers[path]!
       for (const method of METHODS) {
-        const fn = handler[method] as ((req: Request, ctx: unknown) => Promise<Response>) | undefined
+        const fn = handler[method] as
+          ((req: Request, ctx: unknown) => Promise<Response>) | undefined
         if (!fn) continue
-        const req = new Request(`http://localhost/api/${path}?workspaceId=01HZZZZZZZZZZZZZZZZZZZZZZZ`, {
-          method,
-          ...(method === 'GET' ? {} : { body: '{}', headers: { 'content-type': 'application/json' } }),
+        const req = new Request(
+          `http://localhost/api/${path}?workspaceId=01HZZZZZZZZZZZZZZZZZZZZZZZ`,
+          {
+            method,
+            ...(method === 'GET'
+              ? {}
+              : { body: '{}', headers: { 'content-type': 'application/json' } }),
+          },
+        )
+        const res = await fn(req, {
+          params: Promise.resolve({
+            id: 'x',
+            suggestionId: 'x',
+            requestId: 'x',
+            guestId: 'x',
+            version: 'x',
+            pageId: 'x',
+          }),
         })
-        const res = await fn(req, { params: Promise.resolve({ id: 'x', suggestionId: 'x', requestId: 'x', guestId: 'x', version: 'x', pageId: 'x' }) })
         if (res.status !== 401) failures.push(`${method} ${path} -> ${res.status}`)
       }
     }
