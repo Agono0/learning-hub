@@ -411,6 +411,38 @@ function main() {
   const results = verifyMap(root, rows, { unusedFiles, unusedSymbols, routes })
 
   const counts = STATUSES.map((s) => [s, results.filter((r) => r.status === s).length])
+  lines.push(
+    '## Legend and limits',
+    '',
+    'WIRED means a live UI file reaches the feature and a cited test file mentions the symbol or route. It is a ' +
+      'string match: it does not mean the test runs the chain and it does not mean the feature works. CONNECTED_UNPROVEN ' +
+      'is the same chain without that mention, so the gap between the two is one test mention, not a missing feature.',
+    '',
+    'Known limit: no route probe exists yet, so nothing here can reach WIRED on evidence of execution, only on evidence ' +
+      'of mention. The probe is the next version.',
+    '',
+    'Reachability: "live" comes from `knip --production`, which walks the import graph from the real entry points, so a ' +
+      'file imported only by another unused file is unused too (transitive). Two limits: packages/core/src/index.ts is an ' +
+      'entry, so every core file counts as reachable and a core symbol used only by a dormant core module still reads as ' +
+      'production-used (that can show BUILT_NOT_WIRED where the chain is dormant); and the check that a cited UI file ' +
+      'imports the symbol is one hop, the UI file itself. DORMANT is the reliable reading: no importer anywhere.',
+    '',
+    'Spec ids: doc paths are checked to exist. Bare ids (ENC-161, ARE-017, ARE-044, KNW-249/250, DBS-120, ADX-003, ADX-006) ' +
+      'are not resolved against the spec folder, and ARE-044 and ADX-003/006 come from code comments, not from a tracker. ' +
+      'Do not read them as authority.',
+    '',
+  )
+  if (
+    spawnSync('git', ['rev-parse', '--is-shallow-repository'], {
+      cwd: root,
+      encoding: 'utf8',
+    }).stdout.trim() === 'true'
+  )
+    lines.push(
+      'WARNING: this is a shallow clone. Git history is truncated, so a path that was deleted long ago reads as ' +
+        'CITATION_FALSE instead of MISSING.',
+      '',
+    )
   lines.push('## Counts', '', ...counts.map(([s, n]) => `- ${s}: ${n}`), '')
   const prevText = existsSync(snapFile) ? readFileSync(snapFile, 'utf8') : ''
   const changes = diffSnapshot(results, prevText)
