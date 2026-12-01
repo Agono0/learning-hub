@@ -146,6 +146,8 @@
     "api/curriculum/accommodations",
     "api/curriculum/announcements",
     "api/curriculum/assignments",
+    "api/curriculum/certificate-check",
+    "api/curriculum/certificate-lifecycle",
     "api/curriculum/completion-audits",
     "api/curriculum/course-lifecycle",
     "api/curriculum/learner-record",

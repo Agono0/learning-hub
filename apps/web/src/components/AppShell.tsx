@@ -18,17 +18,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
-import {
-  ChevronDown,
-  ChevronRight,
-  Cloud,
-  Home,
-  Menu,
-  RefreshCw,
-  Search,
-  Settings,
-  X,
-} from 'lucide-react'
+import { Cloud, Home, Menu, RefreshCw, Search, Settings, X } from 'lucide-react'
 import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
@@ -40,6 +30,7 @@ import {
   navItemLabel,
   navItemShortLabel,
 } from './nav'
+import { BranchedNav } from './nav/BranchedNav'
 import { PermissionNudge } from './PermissionNudge'
 import { TimerChip } from './TimerChip'
 import { NotificationBell } from './NotificationBell'
@@ -60,7 +51,6 @@ import { SnoozeRunner } from './NotificationSnooze'
 // restructure (docs/ux-audit.md P1-2); existing saved arrays predate it, so a
 // one-time key bump re-applies the calmer defaults instead of showing the new
 // group expanded for everyone.
-const DAILY_LEARN_HREFS = ['/', '/review', '/courses', '/decks', '/reading', '/planner', '/metrics']
 
 const COLLAPSED_STORAGE_KEY = 'lh-sidebar-collapsed-v2'
 
@@ -259,82 +249,14 @@ function Sidebar({ pathname }: { pathname: string | null }) {
         </button>
       </div>
 
-      <nav aria-label={t('shell.aria.main')} className="flex-1 space-y-3 overflow-y-auto px-2 pb-4">
-        {NAV.map((section) => {
-          const hasActiveItem = section.items.some((item) => isActive(pathname, item.href))
-          const isGroupCollapsed = collapsed.includes(section.group) && !hasActiveItem
-          // Daily core of the Learn group stays visible; the long tail folds into one disclosure.
-          const split = section.group === 'Learn'
-          const daily = split
-            ? section.items.filter((i) => DAILY_LEARN_HREFS.includes(i.href))
-            : section.items
-          const rest = split ? section.items.filter((i) => !DAILY_LEARN_HREFS.includes(i.href)) : []
-          const renderItem = (item: (typeof section.items)[number]) => {
-            const active = isActive(pathname, item.href)
-            const Icon = item.icon
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? 'page' : undefined}
-                className={`mb-0.5 flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors ${
-                  active
-                    ? 'nav-active font-medium text-ac-text dark:text-indigo-300'
-                    : 'text-tertiary hover:bg-neutral-100 dark:text-faint dark:hover:bg-(--hub-panel-2)'
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                {navItemLabel(item, t)}
-              </Link>
-            )
-          }
-          return (
-            <div key={section.group}>
-              <button
-                type="button"
-                onClick={() => toggleGroup(section.group)}
-                aria-expanded={!isGroupCollapsed}
-                className="[@media(pointer:coarse)]:min-h-11 flex w-full items-center justify-between rounded-md px-2 py-1 text-xs font-semibold uppercase tracking-widest text-faint transition-colors hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-(--hub-panel-2) dark:hover:text-secondary"
-              >
-                <span>{navGroupLabel(section.group, t)}</span>
-                <span className="flex items-center gap-1">
-                  {isGroupCollapsed && (
-                    <span className="rounded-full bg-neutral-200/70 px-1.5 text-[9px] tabular-nums text-tertiary dark:bg-(--hub-border)">
-                      {section.items.length}
-                    </span>
-                  )}
-                  {isGroupCollapsed ? (
-                    <ChevronRight className="h-3 w-3" />
-                  ) : (
-                    <ChevronDown className="h-3 w-3" />
-                  )}
-                </span>
-              </button>
-              {!isGroupCollapsed && (
-                <div className="mt-0.5">
-                  {daily.map(renderItem)}
-                  {rest.length > 0 && (
-                    <details
-                      className="group/more"
-                      open={rest.some((i) => isActive(pathname, i.href))}
-                    >
-                      <summary className="[@media(pointer:coarse)]:min-h-11 mb-0.5 flex cursor-pointer list-none items-center justify-between rounded-lg px-2 py-1.5 text-sm text-tertiary transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2) [&::-webkit-details-marker]:hidden">
-                        <span>{t('shell.learn.more')}</span>
-                        <span className="flex items-center gap-1">
-                          <span className="rounded-full bg-neutral-200/70 px-1.5 text-[9px] tabular-nums dark:bg-(--hub-border)">
-                            {rest.length}
-                          </span>
-                          <ChevronDown className="h-3 w-3 transition-transform group-open/more:rotate-180" />
-                        </span>
-                      </summary>
-                      {rest.map(renderItem)}
-                    </details>
-                  )}
-                </div>
-              )}
-            </div>
-          )
-        })}
+      <nav aria-label={t('shell.aria.main')} className="flex-1 overflow-y-auto px-2 pb-4">
+        <BranchedNav
+          pathname={pathname}
+          collapsed={collapsed}
+          onToggleGroup={toggleGroup}
+          t={t}
+          className="space-y-2"
+        />
       </nav>
 
       <div className="flex items-center justify-between gap-1 border-t border-neutral-200 px-2.5 py-2.5 dark:border-(--hub-border)">
@@ -562,36 +484,14 @@ function MoreSheet({ pathname, onClose }: { pathname: string | null; onClose: ()
             Search notes, cards, lessons…
           </button>
         </div>
-        <nav aria-label={t('shell.aria.allSections')} className="space-y-5 px-4 pb-2">
-          {NAV.map((section) => (
-            <div key={section.group}>
-              <div className="pb-2 text-[11px] font-semibold uppercase tracking-widest text-faint">
-                {navGroupLabel(section.group, t)}
-              </div>
-              <div className="grid grid-cols-3 gap-2 min-[420px]:grid-cols-4">
-                {section.items.map((item) => {
-                  const active = isActive(pathname, item.href)
-                  const Icon = item.icon
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={onClose}
-                      aria-current={active ? 'page' : undefined}
-                      className={`flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-xl px-1 text-center text-xs transition-colors ${
-                        active
-                          ? 'bg-indigo-600/15 font-medium text-ac-text dark:text-indigo-300'
-                          : 'bg-neutral-100 text-neutral-700 active:bg-neutral-200 dark:bg-(--hub-panel-2) dark:text-secondary dark:active:bg-(--hub-border)'
-                      }`}
-                    >
-                      <Icon className="h-5 w-5" />
-                      <span className="leading-tight">{navItemLabel(item, t)}</span>
-                    </Link>
-                  )
-                })}
-              </div>
-            </div>
-          ))}
+        <nav aria-label={t('shell.aria.allSections')} className="px-4 pb-2">
+          <BranchedNav
+            variant="sheet"
+            pathname={pathname}
+            onNavigate={onClose}
+            t={t}
+            className="space-y-1"
+          />
         </nav>
       </div>
     </div>
