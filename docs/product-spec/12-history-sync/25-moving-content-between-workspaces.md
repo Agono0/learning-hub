@@ -110,7 +110,7 @@ A page written in one workspace is often needed in another: a study group splits
   - [ ] The trash home becomes the destination.
 - **Test plan:** unit tests over version numbering; a restore test; a trash-home test.
 - **Sources:** none external.
-- **Baseline:** [ ] No cross-workspace move exists, so history cannot be continuous across one. The in-workspace re-parent writes a `move` action through `changeStoredPageTree` and leaves version numbering alone.
+- **Baseline:** [ ] No cross-workspace move exists, so history cannot be continuous across one. The in-workspace re-parent passes a `move` operation kind into `changeStoredPageTree` (`packages/db/src/repos/pages.ts:458`, whose union is move, trash and restore) and leaves version numbering alone, but it writes no audit row for it: `AuditAction` in `packages/core/src/pages/audit.ts` has no move kind and `action: 'move'` appears nowhere in `packages` or `apps`, so a move row in a timeline has nothing to read today.
 - **Arabic and RTL:** Workspace names keep their own direction; the move row is one Arabic-ready sentence.
 
 ### HIS-314 A move the destination refuses
