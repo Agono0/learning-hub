@@ -5477,6 +5477,16 @@ export const pageTemplateVersions = table(
   ],
 )
 export type PageTemplateVersionRow = typeof pageTemplateVersions.$inferSelect
+/** The last template applied to a page, for tracing a bad apply (spec 04 PGS-262, migration 285). */
+export const pageTemplateApplications = table('page_template_applications', {
+  pageId: text('page_id').primaryKey(),
+  workspaceId: text('workspace_id').notNull(),
+  templateId: text('template_id').notNull(),
+  templateVersion: integer('template_version').notNull(),
+  mode: text('mode').$type<'insert' | 'replace'>().notNull(),
+  appliedAt: integer('applied_at').notNull(),
+})
+export type PageTemplateApplicationRow = typeof pageTemplateApplications.$inferSelect
 // ─── Personal API tokens (spec 11.10, migration 097) ────────────────────────
 
 /**
@@ -7070,6 +7080,89 @@ export const designerLayouts = table(
   ],
 )
 
+/**
+ * Saved widget presets (spec 06.06 DSG-506, migration 295). Synced by `preset_id`: a preset is the
+ * learner's own saved configuration, so it should follow them between devices. Archived rows stay so
+ * a multi-device merge cannot resurrect a preset that was removed on purpose.
+ */
+export const widgetPresets = table(
+  'widget_presets',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    presetId: text('preset_id').notNull(),
+    name: text('name').notNull(),
+    widget: text('widget').notNull(),
+    config: text('config', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    /** Display order in the catalog's preset list. */
+    position: integer('position').notNull().default(0),
+    archivedAt: text('archived_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('widget_presets_preset_id_uq').on(t.presetId),
+    index('widget_presets_widget_idx').on(t.widget, t.position),
+  ],
+)
+export type WidgetPresetRow = typeof widgetPresets.$inferSelect
+
+/**
+ * Marketplace reports (spec 07.03 MKT-202, migration 296). Synced by `report_id`; one row per
+ * (item, reporter key), so one key counts once per item however many times it asks.
+ */
+export const libraryReports = table(
+  'library_reports',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    reportId: text('report_id').notNull(),
+    itemId: text('item_id').notNull(),
+    reporterKey: text('reporter_key').notNull(),
+    reason: text('reason').notNull(),
+    note: text('note'),
+    /** 1 when the reporter had installed or opened the item before reporting. */
+    engaged: integer('engaged').notNull().default(0),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('library_reports_report_id_uq').on(t.reportId),
+    uniqueIndex('library_reports_one_per_key_uq').on(t.itemId, t.reporterKey),
+    index('library_reports_item_idx').on(t.itemId, t.createdAt),
+  ],
+)
+export type LibraryReportRow = typeof libraryReports.$inferSelect
+
+/**
+ * Marketplace moderation actions (spec 07.03 MKT-202 and MKT-205, migration 297): every review
+ * decision and the appeal that followed it, kept for a year for audit.
+ */
+export const libraryActions = table(
+  'library_actions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    actionId: text('action_id').notNull(),
+    itemId: text('item_id').notNull(),
+    action: text('action').notNull(),
+    reason: text('reason'),
+    note: text('note'),
+    reviewer: text('reviewer').notNull(),
+    appealOf: text('appeal_of'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('library_actions_action_id_uq').on(t.actionId),
+    index('library_actions_item_idx').on(t.itemId, t.createdAt),
+  ],
+)
+export type LibraryActionRow = typeof libraryActions.$inferSelect
+
 // ─── Owner identity and pairing (migration 187, lane L5) ─────────────────────
 
 /**
@@ -7859,6 +7952,45 @@ export const mixerPresets = table(
   (t) => [index('mixer_presets_created_idx').on(t.createdAt)],
 )
 export type MixerPresetRow = typeof mixerPresets.$inferSelect
+
+/** Installed designer template packs (spec 06.05 DSG-400, migration 298). */
+export const templatePacks = table(
+  'template_packs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    packId: text('pack_id').notNull(),
+    version: integer('version').notNull(),
+    installedAt: text('installed_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('template_packs_pack_id_uq').on(t.packId)],
+)
+
+export type TemplatePackRow = typeof templatePacks.$inferSelect
+
+/** Items a pack created, with the local id each became (spec 06.05 DSG-400, migration 298). */
+export const templatePackItems = table(
+  'template_pack_items',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    packId: text('pack_id').notNull(),
+    itemId: text('item_id').notNull(),
+    localId: text('local_id').notNull(),
+    kind: text('kind').notNull(),
+    direction: text('direction').notNull().default('ltr'),
+    installedVersion: integer('installed_version').notNull(),
+    /** 1 once the user edits the item, which makes an update skip it. */
+    editedSinceInstall: integer('edited_since_install').notNull().default(0),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('template_pack_items_pack_item_uq').on(t.packId, t.itemId),
+    index('template_pack_items_local_idx').on(t.localId),
+  ],
+)
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Lane B4 — spec 39 file 08 (APT-801): analogy and apprenticeship progress.
