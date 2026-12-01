@@ -86,7 +86,8 @@ for (const look of LOOKS) {
   test(`tag detail view with usages (${tag})`, async ({ page }) => {
     await open(page, look, 'list')
     await page.getByRole('button', { name: /^science/ }).click()
-    await expect(page.getByText(/12 usages|12 استخداما/)).toBeVisible()
+    // Role-scoped: in Arabic the tree row for the tag also says '12 استخداما'.
+    await expect(page.getByRole('heading', { name: /12 usages|12 استخداما/ })).toBeVisible()
     await page.screenshot({ path: shotPath('tags', 'view', look) })
     expect(await fitsViewport(page)).toBe(true)
   })
