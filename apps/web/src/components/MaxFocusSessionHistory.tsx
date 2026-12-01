@@ -1,10 +1,12 @@
 'use client'
 
-import React from 'react'
+import React, { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { History } from 'lucide-react'
 import { Badge, Callout, EmptyState, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { createTranslator } from '@learning-hub/core'
+import { useStoredSetting } from '@/lib/settings-store'
 
 /**
  * Row shape of GET /api/focus/max/history (subset the UI renders).
@@ -32,10 +34,10 @@ export interface MaxFocusHistoryExit {
 /** Human copy per unlock reason (the session machine's union, M2-01). */
 export const EXIT_REASON_LABELS: Record<string, string> = {
   timer: 'ran to completion',
-  pin: 'exited with PIN + reason',
-  battery: 'unlocked — battery low',
-  failure: 'unlocked — watchdog failure',
-  tamper: 'unlocked — tamper detected',
+  pin: 'exited with PIN and a reason',
+  battery: 'unlocked, battery low',
+  failure: 'unlocked, watchdog failure',
+  tamper: 'unlocked, tamper detected',
 }
 
 /** Tone per unlock reason — one hue per meaning (danger stays rose). */
@@ -54,6 +56,14 @@ export const EXIT_REASON_TONES: Record<string, 'success' | 'warning' | 'danger' 
  * (M2-04); presentation only.
  */
 export function MaxFocusSessionHistory() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const tag = locale === 'ar' ? 'ar' : undefined
+  const reasonLabel = (reason: string) => {
+    const key = `maxfocus.history.reason.${reason}`
+    const text = t(key)
+    return text === key ? (EXIT_REASON_LABELS[reason] ?? reason) : text
+  }
   const history = useQuery({
     queryKey: ['focus-max-history'],
     queryFn: () =>
@@ -68,7 +78,7 @@ export function MaxFocusSessionHistory() {
   return (
     <div className="panel space-y-3">
       <p className="label flex items-center gap-2">
-        <History className="h-4 w-4 text-indigo-400" /> Max Focus history
+        <History className="h-4 w-4 text-indigo-400" /> {t('maxfocus.history.title')}
       </p>
 
       {history.isLoading ? (
@@ -77,15 +87,15 @@ export function MaxFocusSessionHistory() {
           <Skeleton className="h-10" />
         </div>
       ) : history.isError ? (
-        <Callout tone="danger" title="Couldn't load Max Focus history">
-          {(history.error as Error | null)?.message ?? 'Please try again in a moment.'}
+        <Callout tone="danger" title={t('maxfocus.history.loadError')}>
+          {(history.error as Error | null)?.message ?? t('maxfocus.history.retry')}
         </Callout>
       ) : sessions.length === 0 ? (
         <EmptyState
           icon={<History className="h-6 w-6" aria-hidden />}
-          title="No Max Focus sessions yet"
+          title={t('maxfocus.history.emptyTitle')}
         >
-          Locked blocks — and how they ended — will be listed here.
+          {t('maxfocus.history.emptyBody')}
         </EmptyState>
       ) : (
         <>
@@ -96,23 +106,26 @@ export function MaxFocusSessionHistory() {
                 <li key={s.id} className="flex items-center justify-between gap-3 py-2">
                   <div className="min-w-0">
                     <p className="truncate text-neutral-700 dark:text-neutral-200">
-                      {s.task ?? 'Max Focus session'}
+                      {s.task ?? t('maxfocus.history.sessionFallback')}
                     </p>
                     <p className="text-xs text-tertiary">
-                      {new Date(s.startedAt).toLocaleString()} · planned {s.plannedMinutes}m
-                      {s.actualMinutes != null ? ` · actual ${s.actualMinutes}m` : ''}
-                      {s.tier ? ` · ${s.tier} tier` : ''}
+                      {new Date(s.startedAt).toLocaleString(tag)} ·{' '}
+                      {t('maxfocus.history.planned', { minutes: s.plannedMinutes })}
+                      {s.actualMinutes != null
+                        ? ` · ${t('maxfocus.history.actual', { minutes: s.actualMinutes })}`
+                        : ''}
+                      {s.tier ? ` · ${t('maxfocus.history.tier', { tier: s.tier })}` : ''}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     {s.exitReason && (
                       <Badge tone={EXIT_REASON_TONES[s.exitReason] ?? 'neutral'}>
-                        {EXIT_REASON_LABELS[s.exitReason] ?? s.exitReason}
+                        {reasonLabel(s.exitReason)}
                       </Badge>
                     )}
                     {running && (
                       <Badge tone="accent" pulse>
-                        running
+                        {t('maxfocus.history.running')}
                       </Badge>
                     )}
                   </div>
@@ -122,14 +135,14 @@ export function MaxFocusSessionHistory() {
           </ul>
           {exits.length > 0 && (
             <div className="space-y-1.5">
-              <p className="label">Exit reflections (friction log)</p>
+              <p className="label">{t('maxfocus.history.reflections')}</p>
               <ul className="space-y-1">
                 {exits.map((e) => (
                   <li key={e.id} className="text-xs text-tertiary">
                     <span className="text-secondary">
-                      {new Date(e.createdAt).toLocaleDateString()}:
+                      {new Date(e.createdAt).toLocaleDateString(tag)}:
                     </span>{' '}
-                    {e.reflection ?? '(no reflection recorded)'}
+                    {e.reflection ?? t('maxfocus.history.noReflection')}
                   </li>
                 ))}
               </ul>

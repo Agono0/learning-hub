@@ -21,6 +21,9 @@ import { fetchPageAnchors, searchPages } from '@/lib/pages-api'
 import type { TriggerEvent, TriggerHandlers, TriggerKind } from '../contract'
 import { EditorMenuPopup, type MenuRow } from './EditorMenuPopup'
 
+/** Row id of the create-a-missing-page row; never a page id. */
+const CREATE_ROW_ID = '__create_page__'
+
 const ICONS: Record<string, string> = {
   text: 'T',
   h1: 'H1',
@@ -109,6 +112,24 @@ export function useEditorMenus({
     [event, hits, stage],
   )
 
+  /**
+   * The row that offers to write a link to a page that does not exist yet. It is
+   * only offered for a title the link form can hold and only when no page already
+   * matches it, so it never competes with a real hit.
+   */
+  const createRow = useMemo((): PageHit | null => {
+    if (event?.kind !== 'wikilink' || stage !== 'title' || !hits) return null
+    const typed = event.query.trim()
+    if (!typed || !isLinkableTitle(typed)) return null
+    const key = normalizePageTarget(typed)
+    if (ranked.some((h) => normalizePageTarget(h.title) === key)) return null
+    return { id: CREATE_ROW_ID, title: typed, kind: 'doc' }
+  }, [event, hits, ranked, stage])
+  const titleHits = useMemo(
+    () => (createRow ? [...ranked, createRow] : ranked),
+    [ranked, createRow],
+  )
+
   // The page a fragment points into: the current page, or the one page whose
   // title equals the typed title the way the link reader compares them.
   const target = useMemo((): {
@@ -176,7 +197,7 @@ export function useEditorMenus({
   }, [parts, targetId, anchors])
   const linkRowsRef = useRef<LinkRow[]>([])
   linkRowsRef.current = linkRows
-  hitsRef.current = ranked
+  hitsRef.current = titleHits
 
   // A new query or a new trigger starts at the first row and clears any notice.
   useEffect(() => {
@@ -307,10 +328,13 @@ export function useEditorMenus({
   } else if (event?.kind === 'wikilink') {
     const rows: MenuRow[] =
       stage === 'title'
-        ? ranked.map((p) => ({
+        ? titleHits.map((p) => ({
             id: p.id,
-            label: p.title.trim() || t('editor.autocomplete.untitled'),
-            hint: isLinkableTitle(p.title) ? undefined : '⚠',
+            label:
+              p.id === CREATE_ROW_ID
+                ? t('editor.autocomplete.create', { title: p.title })
+                : p.title.trim() || t('editor.autocomplete.untitled'),
+            hint: p.id === CREATE_ROW_ID ? undefined : isLinkableTitle(p.title) ? undefined : '⚠',
           }))
         : linkRows.map((r) => ({ id: r.id, label: r.label, hint: r.hint }))
     activeDescendant = rows.length ? `editor-link-list-${index}` : null

@@ -16,7 +16,8 @@ export function DatabaseSortEditor({
   onChange: (config: ViewConfig) => void
   t: Translate
 }) {
-  const active = properties.filter((p) => p.deletedAt === null)
+  // Formula values are computed on read, so they are not sortable yet.
+  const active = properties.filter((p) => p.deletedAt === null && p.type !== 'formula')
   const unused = active.find((p) => !config.sorts.some((s) => s.propertyId === p.id))
   return (
     <fieldset className="min-w-0 space-y-3">
