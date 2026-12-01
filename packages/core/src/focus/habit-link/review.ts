@@ -3,7 +3,11 @@
  * thirty days, as a duration, with no rate and no comparison.
  */
 
-import type { DaySlice } from '../long/day-boundary'
+/** A day of the window, as the view receives it. */
+export interface DaySummary {
+  day: string
+  minutes: number
+}
 
 /** Rule 1: the window the view covers. */
 export const REVIEW_DAYS = 30
@@ -55,6 +59,6 @@ export function exportTable(times: HabitTime[]): string[] {
 }
 
 /** Rule 1: daily slices roll up into the window. */
-export function withinWindow(slices: DaySlice[], days: number = REVIEW_DAYS): boolean {
+export function withinWindow(slices: DaySummary[], days: number = REVIEW_DAYS): boolean {
   return slices.length <= days
 }
