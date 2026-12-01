@@ -164,5 +164,5 @@ An offline queue exists, and a learner can see a count. What is in the queue, wh
   - [ ] Nothing is uploaded automatically.
 - **Test plan:** a seeded-queue test asserting the absence of content; a length test; a manual copy check.
 - **Sources:** none external.
-- **Baseline:** [ ] No diagnostic block exists for sync.
+- **Baseline:** [~] A sync diagnostic block exists: `getSyncDiagnostics` (`packages/db/src/sync-status.ts:356`) returns provider, encryption state, key version, revision, last sync time, the status view, computed pending changes, the last push with payload size and per-table counts, the last merge report, and totals of reports, failures and conflicts. It is served from `apps/web/src/server/handlers/sync/route.ts` and shown by `apps/web/src/components/SyncDiagnosticsPanel.tsx`, which can copy and download it. [ ] Missing: anything about the queue itself, which is what this entry is for: no per-item state, no stuck-item reason, and no queue block in the report.
 - **Arabic and RTL:** The block is English keys and values by design, since it is pasted into a report; the surrounding button label is Arabic-ready.
