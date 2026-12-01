@@ -94,6 +94,30 @@ it('picks only notes older than 30 days and keeps the same list for the day', as
   expect(again.day).toBe(first.day)
 })
 
+it('keeps daily notes and done notes out by default', async () => {
+  const { scope, make, age } = await setup('Resurface filters')
+  const daily = await make('Daily 2026-12-01')
+  const done = await make('Finished task')
+  const plain = await make('Plain old note')
+  await H.db
+    .getDb()
+    .run(
+      sql`UPDATE workspace_pages SET properties = ${JSON.stringify({ daily: '2026-12-01' })} WHERE id = ${daily.id}`,
+    )
+  await H.db
+    .getDb()
+    .run(
+      sql`UPDATE workspace_pages SET properties = ${JSON.stringify({ status: 'done' })} WHERE id = ${done.id}`,
+    )
+  age(60)
+  const res = await (await H.resurface.GET(req(`resurface?${scope}`))).json()
+  const ids = res.picks.map((p: { id: string }) => p.id)
+  expect(ids).toContain(plain.id)
+  expect(ids).not.toContain(daily.id)
+  expect(ids).not.toContain(done.id)
+  expect(res.empty).toBe(false)
+})
+
 it('turns resurfacing off at zero', async () => {
   const { scope, make, age } = await setup('Resurface off')
   await make('Old one')

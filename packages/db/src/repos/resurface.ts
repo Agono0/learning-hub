@@ -13,9 +13,26 @@ import {
   type ResurfacePick,
   type ResurfaceShown,
 } from '@learning-hub/core/knowledge/resurface'
+import {
+  DEFAULT_RESURFACE_FILTERS,
+  RESURFACE_STATUS_KEY,
+  filterResurfaceCandidates,
+  type ResurfaceFilterContext,
+} from '@learning-hub/core/knowledge/resurface-filter'
 import { PAGE_ARCHIVE_KEY } from '@learning-hub/core/pages/archive'
 import { getDb, type LearningHubDB } from '../index'
-import { resurfaceLog, resurfacePrefs, workspacePageLinks, workspacePages } from '../schema'
+import {
+  noteTagIndex,
+  resurfaceLog,
+  resurfacePrefs,
+  workspacePageLinks,
+  workspacePages,
+} from '../schema'
+
+/** A candidate plus what the filters read (KNW-552). */
+export type ResurfaceCandidateWithContext = ResurfaceCandidate & {
+  filterContext: ResurfaceFilterContext
+}
 
 const DAY_MS = 24 * 60 * 60 * 1000
 /** How recent a linking note must be for its link to count as recent (KNW-550 rule 3). */
@@ -52,7 +69,7 @@ export function resurfaceCandidates(
   workspaceId: string,
   now: number,
   db: LearningHubDB = getDb(),
-): ResurfaceCandidate[] {
+): ResurfaceCandidateWithContext[] {
   const pages = db
     .select()
     .from(workspacePages)
@@ -71,8 +88,20 @@ export function resurfaceCandidates(
     if ((updatedAt.get(link.sourcePageId) ?? 0) >= recentCut) recentTargets.add(target)
   }
   const prefs = resurfacePrefsMap(workspaceId, db)
+  const tags = new Map<string, string[]>()
+  for (const row of db
+    .select({ pageId: noteTagIndex.pageId, tag: noteTagIndex.tag })
+    .from(noteTagIndex)
+    .where(eq(noteTagIndex.workspaceId, workspaceId))
+    .all()) {
+    const list = tags.get(row.pageId) ?? []
+    list.push(row.tag)
+    tags.set(row.pageId, list)
+  }
   return pages.map((page) => {
     const pref = prefs.get(page.id)
+    const properties = (page.properties ?? {}) as Record<string, unknown>
+    const status = properties[RESURFACE_STATUS_KEY]
     return {
       id: page.id,
       title: page.title,
@@ -82,6 +111,12 @@ export function resurfaceCandidates(
       archived: isArchived(page.properties),
       trashed: page.deletedAt !== null,
       excluded: (pref?.excluded ?? false) || (pref?.snoozedUntil ?? 0) > now,
+      filterContext: {
+        spaceId: page.workspaceId,
+        tags: tags.get(page.id) ?? [],
+        daily: properties.daily !== undefined && properties.daily !== null,
+        status: typeof status === 'string' ? status : null,
+      },
     }
   })
 }
@@ -205,11 +240,13 @@ export function resurfaceForDay(
   now: number,
   count: number | undefined,
   db: LearningHubDB = getDb(),
-): { day: string; picks: ResurfacePick[]; pool: number } {
+): { day: string; picks: ResurfacePick[]; pool: number; empty: boolean } {
   const day = resurfaceDayKey(now)
   const shownToday = resurfaceToday(workspaceId, day, db)
-  if (shownToday.length > 0) return { day, picks: shownToday, pool: 0 }
-  const candidates = resurfaceCandidates(workspaceId, now, db)
+  if (shownToday.length > 0) return { day, picks: shownToday, pool: 0, empty: false }
+  const all = resurfaceCandidates(workspaceId, now, db)
+  // Filters run before the picks (KNW-552 rule 5).
+  const candidates = filterResurfaceCandidates(all, DEFAULT_RESURFACE_FILTERS)
   const picks = pickResurface({
     candidates,
     now,
@@ -226,5 +263,6 @@ export function resurfaceForDay(
       lastOpenedAt: titles.get(pick.id)?.lastOpenedAt ?? pick.lastOpenedAt,
     })),
     pool: candidates.length,
+    empty: candidates.length === 0,
   }
 }

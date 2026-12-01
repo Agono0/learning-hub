@@ -35,7 +35,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Zero disables.
 - **Test plan:** pick tests with a fake clock.
 - **Sources:** `../research/audit-learning-ink.md` (behavior only); our rules.
-- **Baseline:** [x] every pick rule in `packages/core/src/knowledge/resurface.ts` (`pickResurface`, `isResurfaceEligible`, `shownRecently`, `resurfaceCount`, `resurfaceDayKey`): a 30 day pool, archived, trashed and excluded notes out, a 14 day gap, 3 a day by default from 0 to 10 with 0 turning the feature off, ordered by a recent link, then more links, then the oldest, and stable for the day. [ ] the `resurface_log` table and migration 292 are not written yet, so nothing records what was shown. [ ] `GET /api/resurface` and the daily card do not exist. Rule 7 (title and last opened date) is carried by the pick shape and has no surface.
+- **Baseline:** [x] every pick rule in `packages/core/src/knowledge/resurface.ts` (`pickResurface`, `isResurfaceEligible`, `shownRecently`, `resurfaceCount`, `resurfaceDayKey`): a 30 day pool, archived, trashed and excluded notes out, a 14 day gap, 3 a day by default from 0 to 10 with 0 turning the feature off, ordered by a recent link, then more links, then the oldest, and stable for the day. [x] `resurface_log` and `resurface_prefs` in migration 292, and `GET /api/resurface?workspaceId=&count=` records the day's picks so the list cannot change under the person. [ ] the daily card is not built. [ ] the last opened signal is the page's `updated_at`: this build has no open tracking, so the signal is the closest one that exists.
 - **Arabic and RTL:** Dates use the user calendar.
 
 ### KNW-551 [ ] Responses
@@ -89,7 +89,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Private only to owner.
 - **Test plan:** filter tests.
 - **Sources:** `../research/audit-learning-ink.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] every filter rule in `packages/core/src/knowledge/resurface-filter.ts` (`resurfaceFilterReason`, `filterResurfaceCandidates`, `checkResurfaceFilters`, `parseStoredResurfaceFilters`, `isDoneStatus`): spaces and tags can be included or excluded, daily notes are out by default, notes whose status is done are out by default, filters run before the picks, an empty pool has its own message key, and a candidate only ever comes from what the caller already read for that person. [ ] the settings surface that stores a person's own filters is not built, so the defaults apply; `note_system_settings` is where they will live. [ ] the empty pool message text is not in the catalogs yet.
 - **Arabic and RTL:** Tag names keep direction.
 
 ### KNW-553 [ ] Reminders for resurfacing

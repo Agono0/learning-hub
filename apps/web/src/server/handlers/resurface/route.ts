@@ -27,6 +27,7 @@ export const GET = withRoute(async (req: Request) => {
     day: today.day,
     picks: today.picks,
     pool: today.pool,
+    empty: today.empty,
     excluded: resurfaceExclusions(workspaceId),
   })
 })
