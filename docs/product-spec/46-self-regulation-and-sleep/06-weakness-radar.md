@@ -122,7 +122,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Acceptance:**
   - [ ] One constant defines the leech threshold for both routes (target).
   - [ ] A decomposed original with `suspended` true does not appear again in the leech list.
-  - [ ] Applying the same candidates twice does not create duplicates (target).
+  - [x] Applying the same candidates twice does not create duplicates: `newDecompositionCandidates` (`packages/core/src/weakness.ts`) drops candidates the target deck already holds, ignoring case and spacing, and repeats inside one request; the POST answers `createdCount` and `skippedDuplicates`.
 - **Test plan:** unit test that both routes use the same threshold.
 - **Sources:** `apps/web/src/server/handlers/curriculum/skills/weakness-v2/route.ts`, `apps/web/src/server/handlers/curriculum/skills/route.ts`; read.
 - **Baseline:** [ ] targets not built.

@@ -162,7 +162,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
   - 1. No route `/api/srl` exists on web or in `apps/server`; the studio makes no network call.
   - 2. Session state is lost on reload; no row records a session, so the index cannot be trended.
   - 3. `srlEvaluateInputSchema` expects 0..10 while the engine expects 0..1; wiring it as is would silently clamp every score above 1.
-  - 4. Copy deck reports success regardless of the clipboard result (MTC-106).
+  - 4. AS-BUILT before the fix: Copy deck reported success regardless of the clipboard result (MTC-106). It now goes through `copyToClipboard` and the toast says when the copy failed.
   - 5. The studio and the `SelfRegulatedLearningSession` class duplicate the scoring rules, so a change to one does not reach the other.
   - 6. The page header mixes author citations into user-facing copy.
 - **Data:** no storage. Proposal only: a `srl_sessions` table would start at the next free migration number (`proposal`).
