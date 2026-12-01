@@ -252,6 +252,42 @@ function normalizeText(text: string): string {
   return text.toLowerCase().replace(/\s+/g, ' ').trim()
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/**
+ * Whole-word (or whole-phrase) match for a lexicon cue. Substring matching made
+ * "frank" fire the normative-comparison cue "rank" and "classic" fire "class";
+ * a cue is a word or phrase, so it only counts when it appears as one.
+ */
+function phraseMatcher(pattern: string): RegExp {
+  const trimmed = pattern.trim()
+  const start = /^\w/.test(trimmed) ? '\\b' : ''
+  const end = /\w$/.test(trimmed) ? '\\b' : ''
+  return new RegExp(`${start}${escapeRegExp(trimmed)}${end}`, 'i')
+}
+
+const CUE_MATCHERS = new Map<string, RegExp>()
+function cueMatches(text: string, pattern: string): boolean {
+  let matcher = CUE_MATCHERS.get(pattern)
+  if (!matcher) {
+    matcher = phraseMatcher(pattern)
+    CUE_MATCHERS.set(pattern, matcher)
+  }
+  return matcher.test(text)
+}
+
+const RISK_MATCHERS = new Map<string, RegExp>()
+function riskMatches(text: string, pattern: string): boolean {
+  let matcher = RISK_MATCHERS.get(pattern)
+  if (!matcher) {
+    matcher = phraseMatcher(pattern)
+    RISK_MATCHERS.set(pattern, matcher)
+  }
+  return matcher.test(text)
+}
+
 /**
  * Classify one feedback statement into a Hattie & Timperley (2007) level.
  *
@@ -270,7 +306,7 @@ export function classifyFeedbackStatement(statement: FeedbackStatement): Feedbac
     let score = 0
     for (const cue of FEEDBACK_CUE_LEXICON) {
       if (cue.level !== level) continue
-      if (text.includes(cue.pattern)) {
+      if (cueMatches(text, cue.pattern)) {
         matched.push(cue.id)
         score += cue.weight
       }
@@ -314,7 +350,7 @@ function detectFITRisks(text: string): FITRisk[] {
     'you are bad at',
     "you're bad at",
   ]
-  if (traitPatterns.some((p) => text.includes(p))) risks.add('trait_praise')
+  if (traitPatterns.some((p) => riskMatches(text, p))) risks.add('trait_praise')
 
   const normativePatterns = [
     'better than most',
@@ -326,7 +362,7 @@ function detectFITRisks(text: string): FITRisk[] {
     'rank',
     'percentile',
   ]
-  if (normativePatterns.some((p) => text.includes(p))) risks.add('normative_comparison')
+  if (normativePatterns.some((p) => riskMatches(text, p))) risks.add('normative_comparison')
 
   const contentFreePatterns = [
     'well done',
@@ -340,7 +376,7 @@ function detectFITRisks(text: string): FITRisk[] {
   ]
   const hasInformationalContent =
     /because|since|step|strategy|method|check|verify|error|mistake|concept|reason/.test(text)
-  if (contentFreePatterns.some((p) => text.includes(p)) && !hasInformationalContent) {
+  if (contentFreePatterns.some((p) => riskMatches(text, p)) && !hasInformationalContent) {
     risks.add('content_free_praise')
   }
 
@@ -354,7 +390,7 @@ function detectFITRisks(text: string): FITRisk[] {
     'you never',
     'disappointing',
   ]
-  if (egoThreatPatterns.some((p) => text.includes(p))) risks.add('ego_threat')
+  if (egoThreatPatterns.some((p) => riskMatches(text, p))) risks.add('ego_threat')
 
   return [...risks]
 }

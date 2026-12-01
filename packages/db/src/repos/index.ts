@@ -214,8 +214,11 @@ export * from './journal-reflections'
 export * from './insights'
 export * from './journal-ai-consent'
 // ==== end lane B3 / spec 33 additions ==========================================
+
+export * as analogyProgressRepo from './analogy-progress'
 export * as examPacksRepo from './exam-packs'
 
 // ==== lane 11b / spec 10.54: subscribable calendar feed addresses (append-only region) ==========
 export * from './calendar-feed-tokens'
 // ==== end lane 11b / spec 10.54 additions ======================================================
+export * from './learner-record'
