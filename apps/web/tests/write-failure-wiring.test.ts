@@ -35,8 +35,15 @@ describe('write failures are reported', () => {
     expect(page).toContain('writeFailureNotice')
   })
 
+  it('the quotes page reports a quote and a favourite that did not save', () => {
+    const page = read('../app/quotes/page.tsx')
+    expect(page).toContain("what: 'your quote'")
+    expect(page).toContain("what: 'that favourite'")
+  })
+
   it('every mutation on those pages declares an onError', () => {
     expect(mutationsWithoutErrorHandler(read('../app/review/page.tsx'))).toBe(0)
     expect(mutationsWithoutErrorHandler(read('../app/journal/page.tsx'))).toBe(0)
+    expect(mutationsWithoutErrorHandler(read('../app/quotes/page.tsx'))).toBe(0)
   })
 })

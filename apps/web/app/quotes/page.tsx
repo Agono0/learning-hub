@@ -5,7 +5,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Eye, EyeOff, Pencil, Plus, Quote, Search, Star, Trash2 } from 'lucide-react'
 import { QUOTE_TAGS, quoteTagVocabulary } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Button, Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
+import { Button, Callout, EmptyState, IconButton, PageHeader, Skeleton, useToast } from '@/ui'
+import { writeFailureNotice } from '@/lib/write-failure'
 import { ClayIn, Stagger, StaggerItem } from '@/lib/motion'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { SectionHeader } from '@/components/ui/section-header'
@@ -40,6 +41,14 @@ const splitTags = (v: string) =>
 
 export default function QuotesPage() {
   const qc = useQueryClient()
+  const { toast } = useToast()
+  const reportWriteFailure = (err: unknown, what: string) => {
+    const notice = writeFailureNotice(err, {
+      what,
+      online: typeof navigator === 'undefined' ? true : navigator.onLine,
+    })
+    toast({ title: notice.title, description: notice.description, tone: notice.tone })
+  }
   const [tag, setTag] = useState<string | 'all'>('all')
   const [search, setSearch] = useState('')
   const [showFavorites, setShowFavorites] = useState(false)
@@ -80,13 +89,29 @@ export default function QuotesPage() {
       setForm({ text: '', author: '', context: '', tags: '' })
       void qc.invalidateQueries({ queryKey: ['quotes'] })
     },
+    onError: (err) => {
+      // The form keeps its text: a quote that did not save must not be cleared away.
+      const notice = writeFailureNotice(err, {
+        what: 'your quote',
+        online: typeof navigator === 'undefined' ? true : navigator.onLine,
+      })
+      toast({ title: notice.title, description: notice.description, tone: notice.tone })
+    },
   })
 
   const toggleFavorite = useMutation({
     mutationFn: (q: QuoteRow) =>
       apiSend('/api/quotes', 'PATCH', { id: q.id, favorite: !q.favorite }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['quotes'] }),
-    onError: () => void qc.invalidateQueries({ queryKey: ['quotes'] }),
+    onError: (err) => {
+      // Refetching alone leaves the star looking flipped; say the change did not land.
+      const notice = writeFailureNotice(err, {
+        what: 'that favourite',
+        online: typeof navigator === 'undefined' ? true : navigator.onLine,
+      })
+      toast({ title: notice.title, description: notice.description, tone: notice.tone })
+      void qc.invalidateQueries({ queryKey: ['quotes'] })
+    },
   })
 
   const editQuote = useMutation({
@@ -101,16 +126,22 @@ export default function QuotesPage() {
       setEditingId(null)
       void qc.invalidateQueries({ queryKey: ['quotes'] })
     },
+    onError: (err) => {
+      // The editor stays open with the person's text: a failed edit must not close it.
+      reportWriteFailure(err, 'your edit')
+    },
   })
 
   const setHidden = useMutation({
     mutationFn: (q: QuoteRow) => apiSend(`/api/quotes/${q.id}`, 'PUT', { hidden: !q.hidden }),
     onSettled: () => void qc.invalidateQueries({ queryKey: ['quotes'] }),
+    onError: (err) => reportWriteFailure(err, 'that change'),
   })
 
   const removeQuote = useMutation({
     mutationFn: (q: QuoteRow) => apiSend(`/api/quotes/${q.id}`, 'DELETE'),
     onSettled: () => void qc.invalidateQueries({ queryKey: ['quotes'] }),
+    onError: (err) => reportWriteFailure(err, 'that deletion'),
   })
 
   const startEdit = (q: QuoteRow) => {
