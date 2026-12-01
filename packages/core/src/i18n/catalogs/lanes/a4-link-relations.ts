@@ -1,6 +1,9 @@
 /**
- * Message keys owned by lane A4 (spec 05 linking and knowledge graph). Add this lane's keys here, in
- * both locales, and nowhere else. Keys must be unique across the whole catalog
+ * Message keys owned by lane A4 (spec 05 linking and knowledge graph) for the typed relation words:
+ * the type as the writing side says it, the inverse as the reading side says it, and the relation
+ * states the panel shows. The resurface and preview keys live in a4-knowledge-links.ts; this file is
+ * separate so the two slices never edit the same path. Add keys here, in both locales, and nowhere
+ * else. Keys must be unique across the whole catalog
  * (tests/i18n-lanes.test.ts).
  *
  * A relation reads as its own word from the side that wrote it and as the inverse from the other
