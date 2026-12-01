@@ -185,6 +185,7 @@
     "api/databases/import",
     "api/decks",
     "api/decks/[id]",
+    "api/decks/[id]/pause",
     "api/decks/doctor",
     "api/deliberate",
     "api/designs",

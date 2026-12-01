@@ -215,3 +215,8 @@ export * from './insights'
 export * from './journal-ai-consent'
 // ==== end lane B3 / spec 33 additions ==========================================
 export * as examPacksRepo from './exam-packs'
+
+
+// ==== lane 11b / spec 10.35: pausing a deck until a date (append-only region) ====================
+export * from './deck-pause'
+// ==== end lane 11b / spec 10.35 additions =====================================================

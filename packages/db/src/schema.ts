@@ -130,6 +130,11 @@ export const decks = table(
     newCardOrder: text('new_card_order').default('added'),
     siblingHoldDays: integer('sibling_hold_days').default(1),
     easyWeekdays: integer('easy_weekdays').default(0),
+    /**
+     * The day this deck comes back from a pause (spec 10.35 CFD-001), `YYYY-MM-DD` in the owner's
+     * calendar, or null when the deck is not paused. A pause is a filter: no card row changes.
+     */
+    pausedUntil: text('paused_until'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
