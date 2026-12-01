@@ -24,6 +24,9 @@ export async function GET(req: Request) {
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const attempt = examProfilesRepo.getExamAttempt(id)
   if (!attempt) return Response.json({ error: 'Sitting not found' }, { status: 404 })
+  // The sitting screen labels sections by name and honours `lockOnLeave`, so it
+  // needs the profile's section list; the answer key stays behind (publicPaper).
+  const profile = examProfilesRepo.getExamProfile(attempt.profileId)
   return Response.json({
     attempt: {
       id: attempt.id,
@@ -39,6 +42,15 @@ export async function GET(req: Request) {
       bandNameAr: attempt.bandNameAr,
       answers: attempt.answers,
     },
+    profile: profile
+      ? { nameEn: profile.nameEn, nameAr: profile.nameAr, language: profile.language }
+      : null,
+    sections: attempt.configSnapshot.sections.map((s) => ({
+      id: s.id,
+      nameEn: s.nameEn,
+      nameAr: s.nameAr,
+      lockOnLeave: s.lockOnLeave,
+    })),
     paper: publicPaper(attempt.paper),
   })
 }

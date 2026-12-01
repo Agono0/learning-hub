@@ -259,11 +259,7 @@ export function examPoolForDecks(
 }
 
 /** Map one card row to a pool card, or null when it cannot be graded. */
-function poolCardFromRow(row: {
-  id: number
-  type: string
-  content: unknown
-}): ExamPoolCard | null {
+function poolCardFromRow(row: { id: number; type: string; content: unknown }): ExamPoolCard | null {
   const content = (row.content ?? {}) as Record<string, unknown>
   const own = (content[row.type] ?? content) as Record<string, unknown>
   if (row.type === 'mcq') {

@@ -17,10 +17,7 @@ export function resolveSectionCount(count: SectionCount, rand: () => number): nu
 }
 
 /** Planned sections with their counts resolved, ready for `assemblePaper`. */
-export function sectionSpecs(
-  config: ExamProfileConfig,
-  rand: () => number,
-): PlannedSection[] {
+export function sectionSpecs(config: ExamProfileConfig, rand: () => number): PlannedSection[] {
   return config.sections.map((section) => ({
     id: section.id,
     spec: {
@@ -35,10 +32,7 @@ export function sectionSpecs(
  * `randomSectionOrder` off it is the profile order; on, it is a seeded
  * shuffle, and the caller stores the result so a resumed sitting matches.
  */
-export function sectionOrder(
-  config: ExamProfileConfig,
-  rand: () => number,
-): string[] {
+export function sectionOrder(config: ExamProfileConfig, rand: () => number): string[] {
   const ids = config.sections.map((s) => s.id)
   if (!config.timing.randomSectionOrder) return ids
   const out = [...ids]
