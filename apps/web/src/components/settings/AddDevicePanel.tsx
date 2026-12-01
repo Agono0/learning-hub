@@ -43,7 +43,7 @@ export function AddDevicePanel() {
         {t('l5auth.device.button')}
       </Button>
       {failed ? (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-rose-600">
           {t('l5auth.device.error')}
         </p>
       ) : null}

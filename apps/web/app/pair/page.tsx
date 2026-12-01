@@ -73,7 +73,7 @@ export default function PairPage() {
           />
         </label>
         {message ? (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-rose-600">
             {message}
           </p>
         ) : null}
