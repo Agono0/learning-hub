@@ -36,6 +36,18 @@ function send(method: string, url: string, body?: unknown): Request {
     body: body !== undefined ? JSON.stringify(body) : undefined,
   })
 }
+/**
+ * Dates are relative to today because JRA-203 refuses anything more than seven days
+ * back: a fixed November date would now be outside the window and the test would be
+ * asserting the wrong thing.
+ */
+const daysAgo = (n: number): string =>
+  new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
+const D0 = daysAgo(0)
+const D1 = daysAgo(1)
+const D2 = daysAgo(2)
+const D3 = daysAgo(3)
+
 const post = (body: unknown) => M.route.POST(send('POST', '/api/journal', body))
 const del = (query: string) => M.route.DELETE(send('DELETE', `/api/journal${query}`))
 const journalXp = () =>
@@ -47,27 +59,27 @@ const journalXp = () =>
 
 describe('POST /api/journal', () => {
   it('creates the day with 201 and 15 XP, then updates with 200 and 0 XP', async () => {
-    const first = await post({ date: '2026-11-12', mood: 4, smallWins: 'x' })
+    const first = await post({ date: D0, mood: 4, smallWins: 'x' })
     expect(first.status).toBe(201)
     expect(await first.json()).toMatchObject({ created: true, xpAwarded: 15 })
-    const second = await post({ date: '2026-11-12', mood: 4, smallWins: 'y' })
+    const second = await post({ date: D0, mood: 4, smallWins: 'y' })
     expect(second.status).toBe(200)
     expect(await second.json()).toMatchObject({ created: false, xpAwarded: 0 })
   })
 
   it('rejects an empty entry with 400', async () => {
-    const res = await post({ date: '2026-11-14' })
+    const res = await post({ date: D2 })
     expect(res.status).toBe(400)
     const body = (await res.json()) as { errors: string[] }
     expect(body.errors.join(' ')).toContain('Write something')
   })
 
   it('accepts 2000/4000 characters and rejects one more with 400', async () => {
-    expect((await post({ date: '2026-11-15', smallWins: 'a'.repeat(2001) })).status).toBe(400)
-    expect((await post({ date: '2026-11-15', gratitude: 'a'.repeat(2001) })).status).toBe(400)
-    expect((await post({ date: '2026-11-15', worryDump: 'a'.repeat(4001) })).status).toBe(400)
+    expect((await post({ date: D3, smallWins: 'a'.repeat(2001) })).status).toBe(400)
+    expect((await post({ date: D3, gratitude: 'a'.repeat(2001) })).status).toBe(400)
+    expect((await post({ date: D3, worryDump: 'a'.repeat(4001) })).status).toBe(400)
     const ok = await post({
-      date: '2026-11-15',
+      date: D3,
       smallWins: 'a'.repeat(2000),
       worryDump: 'a'.repeat(4000),
     })
@@ -77,22 +89,22 @@ describe('POST /api/journal', () => {
 
 describe('DELETE /api/journal', () => {
   it('deletes an existing day: 200, row gone, tombstone recorded, XP kept', async () => {
-    await post({ date: '2026-11-11', smallWins: 'to delete' })
+    await post({ date: D0, smallWins: 'to delete' })
     const xpBefore = journalXp()
-    const res = await del('?date=2026-11-11')
+    const res = await del(`?date=${D0}`)
     expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ deleted: true, date: '2026-11-11' })
-    expect(M.db.getJournalEntry('2026-11-11')).toBeNull()
+    expect(await res.json()).toEqual({ deleted: true, date: D0 })
+    expect(M.db.getJournalEntry(D0)).toBeNull()
     const tomb = M.db
       .getRawDb()
       .prepare('SELECT COUNT(*) AS n FROM sync_tombstones WHERE table_name = ? AND record_key = ?')
-      .get('journal_entries', 'date:2026-11-11:type:') as { n: number }
+      .get('journal_entries', `date:${D0}:type:`) as { n: number }
     expect(tomb.n).toBe(1)
     expect(journalXp()).toBe(xpBefore)
   })
 
   it('returns 404 for a day with no entry', async () => {
-    const res = await del('?date=2026-11-11')
+    const res = await del(`?date=${D1}`)
     expect(res.status).toBe(404)
     expect(await res.json()).toEqual({ error: 'No entry for that date.' })
   })
@@ -102,10 +114,10 @@ describe('DELETE /api/journal', () => {
   })
 
   it('rewrite after delete pays 0 XP', async () => {
-    await post({ date: '2026-11-16', smallWins: 'first' })
-    await del('?date=2026-11-16')
+    await post({ date: D2, smallWins: 'first' })
+    await del(`?date=${D2}`)
     const xpBefore = journalXp()
-    const res = await post({ date: '2026-11-16', smallWins: 'again' })
+    const res = await post({ date: D2, smallWins: 'again' })
     expect(res.status).toBe(201)
     expect(await res.json()).toMatchObject({ created: true, xpAwarded: 0 })
     expect(journalXp()).toBe(xpBefore)
