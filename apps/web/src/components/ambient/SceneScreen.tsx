@@ -20,10 +20,16 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
 import { createTranslator, formatNumber, type Scene } from '@learning-hub/core'
 import { contentName } from '@learning-hub/core/ambient/content-names'
-import { APP_TAB_TITLE, sessionTitle } from '@learning-hub/core/ambient/session-title'
+import {
+  APP_TAB_TITLE,
+  sessionTitle,
+  sessionTitleActive,
+} from '@learning-hub/core/ambient/session-title'
+import { formatDocumentTitle, routeTitleKey, shouldWriteTitle } from '@/lib/route-titles'
 import { ambientEngine } from '@/lib/ambient-engine'
 import { SceneAudioControl } from '@/components/ambient/SceneAudioControl'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -63,6 +69,9 @@ export function SceneScreen({
   const [elapsed, setElapsed] = useState(0)
   const [announcement, setAnnouncement] = useState('')
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // The last title this screen wrote, so the shared slot can tell ours from another writer's.
+  const titleWritten = useRef<string | null>(null)
+  const pathname = usePathname()
   const locale = useStoredSetting<string>('language.locale')
   // The scene document carries the English name; the reviewed Arabic name and
   // the English fallback come from the content-name table (AMB-956).
@@ -150,14 +159,28 @@ export function SceneScreen({
   const remaining = totalSeconds !== undefined ? Math.max(0, totalSeconds - elapsed) : elapsed
   const done = totalSeconds !== undefined && remaining === 0
 
-  // The tab carries the session's time so it reads from another tab; at zero or
-  // with no session the app's own name stands alone (AMB-12200).
+  // The tab carries a running session's time so it reads from another tab; at
+  // zero or with no session the route's own title stands (AMB-12200). The route
+  // title (PGT-001) and a tracked task's title share `document.title`, so this
+  // takes the slot only when it is free or already ours, the rule RouteTitle
+  // follows, and hands it back on the way out.
+  const routeTitle = useMemo(() => {
+    const key = routeTitleKey(pathname ?? '/')
+    return key ? formatDocumentTitle(t(key)) : APP_TAB_TITLE
+  }, [pathname, t])
+
   useEffect(() => {
-    document.title = sessionTitle(running ? remaining : null)
+    const target = sessionTitleActive(running ? remaining : null)
+      ? sessionTitle(remaining)
+      : routeTitle
+    if (!shouldWriteTitle(document.title, titleWritten.current)) return
+    if (document.title !== target) document.title = target
+    titleWritten.current = target
     return () => {
-      document.title = APP_TAB_TITLE
+      document.title = routeTitle
+      titleWritten.current = routeTitle
     }
-  }, [running, remaining])
+  }, [running, remaining, routeTitle])
 
   useEffect(() => {
     if (done) announce(t('ambient.screen.complete'))
