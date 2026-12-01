@@ -25,9 +25,9 @@ export const en: Record<string, string> = {
   'l9.lifecycle.unblock': 'Lift',
   'l9.lifecycle.blockEmpty': 'Nobody is blocked.',
   'l9.ask.err.paused':
-    'New requests are paused until {until}. You missed {count} sessions in the last 90 days, and a cancellation in time never counts.',
+    "New requests are paused until {until}. That is after {count} missed sessions in the last 90 days; cancelling in good time doesn't count against you.",
   'l9.ask.err.askLimit':
-    'That is {limit} asks in seven days, the limit. You can ask again after {resets}.',
+    'You have used all {limit} asks for the next seven days. You can ask again after {resets}.',
 }
 
 export const ar: Record<string, string> = {
@@ -50,7 +50,7 @@ export const ar: Record<string, string> = {
   'l9.lifecycle.unblock': 'ارفع الحجب',
   'l9.lifecycle.blockEmpty': 'لا أحد محجوب.',
   'l9.ask.err.paused':
-    'الطلبات الجديدة متوقفة حتى {until}. فوّتت {count} جلسات خلال آخر 90 يومًا، والإلغاء في الوقت المناسب لا يُحتسب.',
+    'الطلبات الجديدة متوقفة حتى {until}. وذلك بعد {count} جلسات فائتة في آخر 90 يومًا؛ الإلغاء في الوقت المناسب لا يُحسب عليك.',
   'l9.ask.err.askLimit':
-    'هذا {limit} طلبات في سبعة أيام، وهو الحد. يمكنك الطلب مرة أخرى بعد {resets}.',
+    'استخدمت كل الطلبات المتاحة لك وعددها {limit} للسبعة أيام القادمة. يمكنك الطلب مرة أخرى بعد {resets}.',
 }
