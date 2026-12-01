@@ -170,6 +170,9 @@ import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
 import { pageTemplateVersionsMigration } from './283-page-template-versions'
 import { historyRetentionMigration } from './307-history-retention'
+import { vaultKeyRecordsMigration } from './313-vault-key-records'
+import { vaultSecuritySettingsMigration } from './314-vault-security-settings'
+import { vaultShredLogMigration } from './315-vault-shred-log'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
 import { practiceStudioSessionsMigration } from './337-practice-studio-sessions'
 import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
@@ -388,6 +391,9 @@ export const MIGRATIONS: readonly Migration[] = [
   analogyApprenticeshipProgressMigration,
   pageTemplateVersionsMigration,
   historyRetentionMigration,
+  vaultKeyRecordsMigration,
+  vaultSecuritySettingsMigration,
+  vaultShredLogMigration,
   planChangeRequestsMigration,
   tutorPracticeSessionsMigration,
   practiceStudioSessionsMigration,

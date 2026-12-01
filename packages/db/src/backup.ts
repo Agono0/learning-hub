@@ -91,6 +91,10 @@ export const DEVICE_LOCAL_TABLES: ReadonlySet<string> = new Set([
   'focus_bridge',
   'online_identity',
   'push_subscriptions',
+  // Wrapped vault keys, security state and the shred log never leave the device (ENC-051, ENC-058).
+  'vault_key_records',
+  'vault_security_settings',
+  'vault_shred_log',
 ])
 
 /**
