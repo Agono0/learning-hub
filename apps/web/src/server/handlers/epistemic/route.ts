@@ -17,6 +17,7 @@ import {
   StanzaWindowConfigSchema,
   STANDARD_EPISTEMIC_CODES,
   buildEpistemicDiscourseModel,
+  findUnknownAppliedCodes,
   bridgeEpistemicToCurriculum,
   type EpistemicDiscourseModel,
 } from '@learning-hub/core'
@@ -130,5 +131,7 @@ export const POST = withRoute(async (req: Request) => {
   return Response.json({
     model: activeModel,
     status: 'success',
+    // Applied codes that are not in the code list were left out of the network (RSN-111).
+    unknownCodeIds: findUnknownAppliedCodes(utterances, codes),
   })
 })
