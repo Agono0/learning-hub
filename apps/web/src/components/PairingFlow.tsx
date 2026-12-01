@@ -152,7 +152,6 @@ export function PairingFlow({
         })
     }, POLL_MS)
     return () => window.clearInterval(timer)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step.kind, relay, reset])
 
   function remember() {

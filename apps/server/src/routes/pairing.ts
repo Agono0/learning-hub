@@ -30,7 +30,6 @@ import {
   generatePairingCode,
   isExchangeLive,
   peerViewOf,
-  purgeableExchanges,
   type ExchangeRecord,
   type RateState,
 } from '@learning-hub/core/device-discovery'
@@ -62,13 +61,12 @@ export function createPairingMediator(options: PairingMediatorOptions = {}) {
   const claimRates = new Map<string, RateState>()
 
   function sweep(): void {
-    const dead = new Set(
-      purgeableExchanges(
-        [...entries.values()].map((e) => e.record),
-        now(),
-      ).map((r) => r.sessionId),
-    )
-    for (const id of dead) entries.delete(id)
+    // A completed pairing stays readable until it expires, so the device that confirmed first can still
+    // fetch its result. Only cancelled or expired records go.
+    const t = now()
+    for (const [id, entry] of entries) {
+      if (entry.record.state === 'cancelled' || t >= entry.record.expiresAtMs) entries.delete(id)
+    }
   }
 
   function entryFor(sessionId: string): Entry {
