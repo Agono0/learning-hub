@@ -3,14 +3,21 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
+import { makeTestOwner, type TestOwner } from './helpers/principal'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'l7-bundles-')), 'db.sqlite')
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- handler modules are loaded dynamically
 let H: Record<string, any>
 let ws = ''
 let owner = ''
+// The verified session of the workspace owner; every request carries its cookie.
+let session: TestOwner
 const req = (path: string, method = 'GET', body?: unknown) =>
   new Request(`http://localhost/api/${path}`, {
     method,
-    headers: body === undefined ? {} : { 'content-type': 'application/json' },
+    headers: {
+      ...(session?.request('/').headers ? Object.fromEntries(session.request('/').headers) : {}),
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 const q = () => `workspaceId=${ws}&actorId=${owner}`
@@ -37,6 +44,7 @@ beforeAll(async () => {
     .from(db.workspaceMembers)
     .all()
     .find((m) => m.workspaceId === ws)!.id
+  session = await makeTestOwner({ adoptActorId: owner })
 })
 
 it('makes a bundle, lists it and downloads a zip', async () => {
@@ -102,4 +110,19 @@ it('sets, reads and clears the schedule; refuses a bad hour; refuses a non-owner
   expect(stranger.status).toBe(403)
   const del = await H.sched.DELETE(req(`admin/export-schedule?${q()}`, 'DELETE'))
   expect((await del.json()).cleared).toBe(true)
+})
+
+it('refuses a request with no verified session, even with a valid owner id in the query', async () => {
+  const bare = new Request(`http://localhost/api/admin/export-bundles?${q()}`)
+  const res = await H.list.GET(bare)
+  expect([401, 403]).toContain(res.status)
+  const forged = await H.list.GET(
+    new Request(
+      `http://localhost/api/admin/export-bundles?workspaceId=${ws}&actorId=someone-else`,
+      {
+        headers: Object.fromEntries(session.request('/').headers),
+      },
+    ),
+  )
+  expect(forged.status).toBe(403)
 })
