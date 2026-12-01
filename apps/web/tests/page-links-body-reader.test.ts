@@ -12,6 +12,7 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import type { Run } from '@learning-hub/core/blocks/index'
 import { beforeAll, expect, it } from 'vitest'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'bodyreader-')), 'db.sqlite')
@@ -25,7 +26,7 @@ beforeAll(async () => {
 })
 
 /** A link run, written the way the editor writes one. */
-const pageLink = (title: string) => ({ t: '\ufffc', ref: { kind: 'page', title } })
+const pageLink = (title: string): Run => ({ t: '\ufffc', ref: { kind: 'page', title } })
 
 /** A workspace whose source page holds a link that only the block editor ever wrote. */
 function pageWithLinkWrittenInTheEditor() {
