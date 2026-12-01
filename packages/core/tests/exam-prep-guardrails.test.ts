@@ -117,7 +117,10 @@ describe('rest days (ARE-136)', () => {
   })
 
   it('moves a review off a rest day and reports where it went', () => {
-    const moves = redistributeFromRest(['2026-12-04', '2026-12-05', '2026-12-06', '2026-12-07'], [5, 6])
+    const moves = redistributeFromRest(
+      ['2026-12-04', '2026-12-05', '2026-12-06', '2026-12-07'],
+      [5, 6],
+    )
     expect(moves[0]).toEqual({ from: '2026-12-04', to: '2026-12-06' })
     expect(moves).toEqual([
       { from: '2026-12-04', to: '2026-12-06' },
