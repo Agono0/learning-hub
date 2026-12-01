@@ -35,7 +35,13 @@ export const POST = withRoute(async (req: Request) => {
   const exam = getReadinessExam(body.examId)
   if (!exam) return fail(404, { error: 'exam not found' })
 
-  const run = await runExamPrep({ examId: body.examId, perDay: body.perDay ?? 30 })
+  const run = await runExamPrep({
+    examId: body.examId,
+    target: 0.85,
+    perDay: body.perDay ?? 30,
+    minGain: 0.01,
+    maxReviewsPerCard: 3,
+  })
   if (!run.ok) return fail(run.status, { error: run.error })
 
   const inputs = {

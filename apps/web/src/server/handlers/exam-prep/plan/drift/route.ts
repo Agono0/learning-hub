@@ -40,7 +40,13 @@ export const GET = withRoute(async (req: Request) => {
     })
   }
 
-  const run = await runExamPrep({ examId, perDay: stored.inputs.perDay })
+  const run = await runExamPrep({
+    examId,
+    target: 0.85,
+    perDay: stored.inputs.perDay,
+    minGain: 0.01,
+    maxReviewsPerCard: 3,
+  })
   if (!run.ok) return fail(run.status, { error: run.error })
 
   const now = {
