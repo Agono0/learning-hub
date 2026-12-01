@@ -3,7 +3,6 @@
  * row per workspace with the body hash of each page for the incremental pass.
  */
 import { and, asc, eq, inArray } from 'drizzle-orm'
-import { defaultRegistry, parseBlock } from '@learning-hub/core/blocks/index'
 import { INDEX_VERSION } from '@learning-hub/core/link-index/state'
 import {
   buildSummary,
@@ -19,13 +18,8 @@ import {
 } from '@learning-hub/core/link-index/index'
 import type { Page, PageAlias } from '@learning-hub/core/pages/index'
 import { getDb, type LearningHubDB } from '../index'
-import {
-  linkIndexRows,
-  linkIndexState,
-  workspacePageAliases,
-  workspacePageBodies,
-  workspacePages,
-} from '../schema'
+import { readStoredPageBlocks } from './page-body'
+import { linkIndexRows, linkIndexState, workspacePageAliases, workspacePages } from '../schema'
 
 export interface LinkIndexRecord {
   id: string
@@ -344,14 +338,9 @@ export function rebuildLinkIndex(input: {
     for (const pageId of batch) {
       const page = byId.get(pageId)
       if (!page) continue
-      const body = db
-        .select()
-        .from(workspacePageBodies)
-        .where(eq(workspacePageBodies.pageId, pageId))
-        .get()
-      const blocks = Array.isArray(body?.blocks)
-        ? body.blocks.map((raw) => parseBlock(defaultRegistry, raw, pageId))
-        : []
+      // One body reader: a page edited in the block editor keeps its body in the rows, and reading
+      // the JSON copy here would index content the editor replaced (and drop the links it wrote).
+      const blocks = readStoredPageBlocks(db, pageId)
       const parsed = parsePageIndex({
         workspaceId: input.workspaceId,
         pageId,
