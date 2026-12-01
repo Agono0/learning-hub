@@ -53,7 +53,12 @@ Repo read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. 
   - [ ] Entries with credentials are rejected or stripped to the host (currently not met).
 - **Test plan:** unit table of inputs and outputs, including the credential and `::1` cases; the table doubles as a regression list for LOK-901.
 - **Sources:** `packages/core/src/focus-lock/index.ts` (read, verified); a dedicated core test file was not located, path `unknown`.
-- **Baseline:** [~] `packages/core/src/focus-lock/index.ts` implements the matching; credential and IPv6 handling are not right.
+- **Baseline:** [x] `packages/core/src/focus-lock/index.ts` `normalizeDomain` and
+  `isDomainAllowed`. Credential and IPv6 handling, which this baseline used to call wrong, are
+  both correct and pinned by tests: `packages/core/tests/focus-lock.test.ts` covers `::1`,
+  `[::1]:3000` and `http://[::1]:3000/x`, and `packages/core/tests/focus-blocklist.test.ts`
+  covers the credential refusal (`parseBlockEntry('user:pw@site.com')` is refused with
+  `credentials`). LOK-901 in `09-lock-gaps.md` records the same finding.
 - **Arabic and RTL:** domain text stays left to right. When shown inside Arabic text, wrap in a `bdi` element so punctuation does not reorder.
 
 ### LOK-103 Session allowlist presets and start limits
