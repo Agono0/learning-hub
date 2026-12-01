@@ -513,7 +513,7 @@ export function apprenticeshipCommand(args: string[]): void {
       continue
     }
     console.log(`
-🧭  Cognitive Apprenticeship Suite: ${suite.title}`)
+🧭  Cognitive Apprenticeship Suite: ${suite.title} (${suite.id})`)
     console.log(`   Domain: ${suite.domain} · Expert persona: ${suite.expertPersona}`)
     console.log(`   Problem: ${suite.problemContext.slice(0, 140)}…`)
     console.log(`   Mastery outcome: ${suite.targetMasteryOutcome.slice(0, 140)}…`)
