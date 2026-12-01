@@ -7,7 +7,7 @@
  * same order to keyboard users). The legend lists every group with its
  * node count and letter code, so color is never the only cue (rule 6).
  */
-import React, { useState } from 'react'
+import React, { useId, useState } from 'react'
 import {
   GRAPH_GROUP_CAP,
   GRAPH_GROUP_COLORS,
@@ -15,23 +15,6 @@ import {
   type GraphGroupColor,
 } from '@learning-hub/core/knowledge-graph/filter'
 import { ConditionRows, defaultCondition, type Translate } from './FilterPanel'
-
-/** The reason line the add button points at when the group cap is reached. */
-export const GROUPS_CAP_REASON_ID = 'graph-groups-cap'
-
-/**
- * aria wiring for the add-group button. It is `aria-disabled` rather than a native `disabled`
- * attribute so the cap reason stays announced; the handler keeps the click inert.
- */
-export function addGroupControl(capReached: boolean): {
-  'aria-disabled': boolean
-  'aria-describedby': string | undefined
-} {
-  return {
-    'aria-disabled': capReached,
-    'aria-describedby': capReached ? GROUPS_CAP_REASON_ID : undefined,
-  }
-}
 
 export interface GroupLegendEntry {
   name: string
@@ -58,6 +41,11 @@ export function newGroup(index: number): GraphGroup {
 
 export function Groups({ t, groups, onChange, legend = [] }: GroupsProps) {
   const [open, setOpen] = useState<number | null>(null)
+  // At the cap the add button keeps its reason reachable: it stays focusable, exposes aria-disabled,
+  // and points at the sentence below it, so a keyboard or screen reader user learns why it does
+  // nothing instead of finding a dead button with no explanation.
+  const atCap = groups.length >= GRAPH_GROUP_CAP
+  const capReasonId = useId()
 
   const move = (i: number, dir: -1 | 1) => {
     const j = i + dir
@@ -79,17 +67,18 @@ export function Groups({ t, groups, onChange, legend = [] }: GroupsProps) {
         <span className="font-medium">{t('graph.groups.title')}</span>
         <button
           type="button"
-          {...addGroupControl(groups.length >= GRAPH_GROUP_CAP)}
+          aria-disabled={atCap || undefined}
+          aria-describedby={atCap ? capReasonId : undefined}
           onClick={() => {
-            if (groups.length >= GRAPH_GROUP_CAP) return
+            if (atCap) return
             onChange([...groups, newGroup(groups.length)])
           }}
           className="rounded border border-gray-300 px-2 py-0.5 disabled:opacity-50 dark:border-gray-700"
         >
           {t('graph.groups.add')}
         </button>
-        {groups.length >= GRAPH_GROUP_CAP && (
-          <span id={GROUPS_CAP_REASON_ID} className="text-xs text-gray-500">
+        {atCap && (
+          <span id={capReasonId} className="text-xs text-gray-500">
             {t('graph.groups.cap', { cap: GRAPH_GROUP_CAP })}
           </span>
         )}
