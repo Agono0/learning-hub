@@ -46,8 +46,8 @@ for (const locale of ['en', 'ar'] as const) {
       await expect(page.locator('html')).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr')
 
       const detox = page.getByTestId('detox-wizard')
-      await detox.scrollIntoViewIfNeeded()
       await expect(detox.getByText(c.detox)).toBeVisible()
+      await detox.scrollIntoViewIfNeeded()
       await detox.getByRole('button').first().click()
       await expect(detox.getByText(c.step)).toBeVisible()
       await detox.screenshot({ path: `${OUT}/detox-${locale}-${width}.png` })
@@ -57,17 +57,18 @@ for (const locale of ['en', 'ar'] as const) {
         ['semantic', c.semantic],
       ] as const) {
         const panel = page.locator('section.panel', { hasText: text }).last()
-        await panel.scrollIntoViewIfNeeded()
         await expect(panel.getByText(text)).toBeVisible()
+        await panel.scrollIntoViewIfNeeded()
         await panel.screenshot({ path: `${OUT}/${name}-${locale}-${width}.png` })
       }
 
       const updates = page.locator('#settings-updates')
+      await expect(updates.getByText(c.channel).first()).toBeVisible()
       await updates.scrollIntoViewIfNeeded()
-      await expect(updates.getByText(c.channel)).toBeVisible()
       await updates.screenshot({ path: `${OUT}/updates-${locale}-${width}.png` })
 
       const diagnostics = page.locator('#settings-diagnostics')
+      await expect(diagnostics).toBeVisible()
       await diagnostics.scrollIntoViewIfNeeded()
       await diagnostics.screenshot({ path: `${OUT}/diagnostics-${locale}-${width}.png` })
     })
