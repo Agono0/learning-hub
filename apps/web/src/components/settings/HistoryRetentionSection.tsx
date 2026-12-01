@@ -12,7 +12,7 @@
  * All layout uses logical properties, so Arabic mirrors without extra code.
  */
 
-import { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { apiGet } from '@/lib/transport'
 import {
   confirmationRequired,
@@ -141,6 +141,61 @@ export function HistoryRetentionSection({ t }: { t: T }) {
     view !== null && (choice !== policy?.maxAgeDays || Number(maxVersions) !== policy?.maxVersions)
 
   return (
+    <HistoryRetentionView
+      t={t}
+      view={view}
+      choice={choice}
+      maxVersions={maxVersions}
+      busy={busy}
+      error={error}
+      notice={notice}
+      confirming={confirming}
+      dirty={dirty}
+      costs={costs}
+      onChoose={setChoice}
+      onMaxVersions={setMaxVersions}
+      onSave={() => void save(false)}
+      onConfirm={() => void save(true)}
+      onCancel={() => setConfirming(null)}
+    />
+  )
+}
+
+/** The section's markup, kept pure so the layout can be checked without a server. */
+export function HistoryRetentionView({
+  t,
+  view,
+  choice,
+  maxVersions,
+  busy,
+  error,
+  notice,
+  confirming,
+  dirty,
+  costs,
+  onChoose,
+  onMaxVersions,
+  onSave,
+  onConfirm,
+  onCancel,
+}: {
+  t: T
+  view: HistorySettingsView | null
+  choice: number | null | undefined
+  maxVersions: string
+  busy: boolean
+  error: string
+  notice: string
+  confirming: { versions: number; bytes: number } | null
+  dirty: boolean
+  costs: Map<string, { bytes: number; versions: number }>
+  onChoose: (days: number | null) => void
+  onMaxVersions: (value: string) => void
+  onSave: () => void
+  onConfirm: () => void
+  onCancel: () => void
+}) {
+  return (
     <section id="history-retention" aria-labelledby="history-retention-title" className="space-y-3">
       <div>
         <h2 id="history-retention-title" className="text-base font-medium">
@@ -183,13 +238,13 @@ export function HistoryRetentionSection({ t }: { t: T }) {
                   aria-checked={on}
                   className={`${chip} ${on ? chipOn : chipOff}`}
                   disabled={busy}
-                  onClick={() => setChoice(c.maxAgeDays)}
+                  onClick={() => onChoose(c.maxAgeDays)}
                 >
                   <span className="block">{choiceLabel(c.maxAgeDays, t)}</span>
                   <span className="block text-xs opacity-70">
                     {t('history.retention.cost', {
-                      bytes: formatBytes(costs.get(String(c.maxAgeDays))?.bytes ?? 0),
-                      count: costs.get(String(c.maxAgeDays))?.versions ?? 0,
+                      bytes: formatBytes(costs.get(String(c.maxAgeDays))?.bytes ?? c.bytes),
+                      count: costs.get(String(c.maxAgeDays))?.versions ?? c.versions,
                     })}
                   </span>
                 </button>
@@ -202,7 +257,7 @@ export function HistoryRetentionSection({ t }: { t: T }) {
               className="ms-2 min-h-11 w-24 rounded-lg border border-neutral-300 px-2 dark:border-neutral-600"
               inputMode="numeric"
               value={maxVersions}
-              onChange={(e) => setMaxVersions(e.target.value.replace(/[^0-9]/g, ''))}
+              onChange={(e) => onMaxVersions(e.target.value.replace(/[^0-9]/g, ''))}
               disabled={busy}
             />
           </label>
@@ -228,31 +283,16 @@ export function HistoryRetentionSection({ t }: { t: T }) {
                 })}
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  className={chip}
-                  disabled={busy}
-                  onClick={() => void save(true)}
-                >
+                <button type="button" className={chip} disabled={busy} onClick={onConfirm}>
                   {t('history.retention.confirm-yes')}
                 </button>
-                <button
-                  type="button"
-                  className={chip}
-                  disabled={busy}
-                  onClick={() => setConfirming(null)}
-                >
+                <button type="button" className={chip} disabled={busy} onClick={onCancel}>
                   {t('history.retention.confirm-no')}
                 </button>
               </div>
             </div>
           ) : (
-            <button
-              type="button"
-              className={chip}
-              disabled={busy || !dirty}
-              onClick={() => void save(false)}
-            >
+            <button type="button" className={chip} disabled={busy || !dirty} onClick={onSave}>
               {t('history.retention.save')}
             </button>
           )}
