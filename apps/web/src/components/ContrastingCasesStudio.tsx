@@ -267,7 +267,7 @@ export function ContrastingCasesStudio() {
                   </div>
                 </div>
 
-                <p className="text-[11px] text-secondary italic border-l-2 border-indigo-500 pl-2">
+                <p className="text-[11px] text-secondary italic border-s-2 border-indigo-500 ps-2">
                   &quot;{variant.visualHint}&quot;
                 </p>
               </div>
@@ -311,7 +311,7 @@ export function ContrastingCasesStudio() {
 
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('invention')} variant="primary">
-                Next: Invent Rule &amp; Order Variants <ChevronRight className="h-3.5 w-3.5 ml-1" />
+                Next: Invent Rule &amp; Order Variants <ChevronRight className="h-3.5 w-3.5 ms-1" />
               </Button>
             </div>
           </Panel>
@@ -443,7 +443,7 @@ export function ContrastingCasesStudio() {
 
               <Button onClick={handleRevealTelling} variant="primary">
                 Lock In &amp; Reveal &quot;A Time for Telling&quot;{' '}
-                <ChevronRight className="h-3.5 w-3.5 ml-1" />
+                <ChevronRight className="h-3.5 w-3.5 ms-1" />
               </Button>
             </div>
           </Panel>
@@ -508,7 +508,7 @@ export function ContrastingCasesStudio() {
 
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('transfer')} variant="primary">
-                Proceed to Far Transfer Challenge <ChevronRight className="h-3.5 w-3.5 ml-1" />
+                Proceed to Far Transfer Challenge <ChevronRight className="h-3.5 w-3.5 ms-1" />
               </Button>
             </div>
           </Panel>

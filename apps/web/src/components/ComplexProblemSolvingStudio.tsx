@@ -160,7 +160,7 @@ export function ComplexProblemSolvingStudio() {
                 key={sc.id}
                 type="button"
                 onClick={() => handleSelectScenario(sc.id)}
-                className={`p-3 rounded-lg border text-left transition-all ${
+                className={`p-3 rounded-lg border text-start transition-all ${
                   isSelected
                     ? 'border-cyan-500 bg-cyan-500/10 text-strong shadow-sm'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-secondary'
@@ -269,7 +269,7 @@ export function ComplexProblemSolvingStudio() {
                         </p>
                       </div>
 
-                      <div className="text-right shrink-0">
+                      <div className="text-end shrink-0">
                         <div
                           className={`text-base font-extrabold ${
                             isSafe
@@ -373,7 +373,7 @@ export function ComplexProblemSolvingStudio() {
                         <p className="text-xs text-secondary">{policy.rationalJustification}</p>
                       </div>
 
-                      <div className="text-right shrink-0">
+                      <div className="text-end shrink-0">
                         <div className="text-xs font-bold text-cyan-600 dark:text-cyan-400">
                           Direct:{' '}
                           {policy.directDelta > 0 ? `+${policy.directDelta}` : policy.directDelta}
@@ -392,7 +392,7 @@ export function ComplexProblemSolvingStudio() {
                           Delayed Cascades ({policy.delayedSideEffects.length}):
                         </div>
                         {policy.delayedSideEffects.map((se, idx) => (
-                          <div key={idx} className="text-secondary pl-4">
+                          <div key={idx} className="text-secondary ps-4">
                             • In +{se.delayPeriods} cycle(s): {se.description}
                           </div>
                         ))}
@@ -451,7 +451,7 @@ export function ComplexProblemSolvingStudio() {
                 Advance a decision cycle to inspect execution and delayed cascade resolution.
               </div>
             ) : (
-              <ul className="space-y-1.5 text-xs text-secondary pl-2">
+              <ul className="space-y-1.5 text-xs text-secondary ps-2">
                 {lastFeedback.map((fb, idx) => (
                   <li key={idx} className="flex items-start gap-1.5">
                     <span className="text-cyan-500 font-bold">•</span>
@@ -491,7 +491,7 @@ export function ComplexProblemSolvingStudio() {
                   <ShieldCheck className="h-3.5 w-3.5" />
                   {deck.length} Calibrated Cards Generated
                 </div>
-                <div className="max-h-60 overflow-y-auto space-y-2 pr-1">
+                <div className="max-h-60 overflow-y-auto space-y-2 pe-1">
                   {deck.map((card) => (
                     <div
                       key={card.id}
