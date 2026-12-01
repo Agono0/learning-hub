@@ -215,5 +215,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] No write is replayed from cache.
 - **Test plan:** unit on the source field, manual offline view of a cached screen, check of the seven day line.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no cache marking exists.
+- **Baseline:** `[~]` the marking is now owned by `apps/web/src/platform/cache.ts` (verified by running, 9 cases in `apps/web/tests/stale-data.test.ts`): `staleNotice` returns the one line with the age in relative words and nothing at all for a live read, `ageWords` builds that phrase with `Intl.RelativeTimeFormat` in the reader's language, `markedCount` marks a cached count instead of showing it as current, `refreshEnabled` offers refresh only while the connection is online, `documentCopy` dates a downloaded copy, `mayReplayWrite` is false for every source because writes belong to the offline queue (ODN-004), and past `STALE_AFTER_DAYS` (7) the line gets stronger. The wording is catalog keys in `packages/core/src/i18n/catalogs/lanes/a16-offline-stale.ts`, English and Arabic. Still open: the read paths do not set a source yet, so no screen shows the line, the refresh action or the stale count mark.
 - **Arabic and RTL:** relative times use locale wording and the line follows interface direction.
