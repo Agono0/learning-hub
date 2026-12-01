@@ -72,6 +72,16 @@ export function buildPaper(
   pool: readonly ExamPoolCard[],
   opts: BuildPaperOptions,
 ): ExamPaper {
+  // Partial credit is NOT IMPLEMENTED for the paper: `gradePaper` emits one part
+  // per question, so a `per_part` profile would be graded all-or-nothing with no
+  // sign that its rule was ignored. A configuration that cannot be honoured is
+  // refused here, at the one gate every paper passes through, before any assembly
+  // work runs (ARE-042 rule 3).
+  if (config.scoring.partialCredit === 'per_part') {
+    throw new Error(
+      'Assembly failed: partial_credit_not_implemented (scoring.partialCredit is per_part; the paper grades each question whole)',
+    )
+  }
   const rand = examSeededRandom(opts.seed)
   const specs = sectionSpecs(config, rand)
   const { check, results, report } = assemblePaper(pool, specs, opts.seed, {
