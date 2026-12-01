@@ -76,3 +76,110 @@ describe('the acting identity is the session', () => {
     })
   }
 })
+
+describe('workspace-admin routes: a member row is assumed through its actor id', () => {
+  it('403 for an unlinked row or another actor, and the linked owner row passes', async () => {
+    const { makeTestOwner } = await import('./helpers/principal')
+    const owner = await makeTestOwner()
+    const db = await import('@learning-hub/db')
+    const created = db.createWorkspace({
+      name: 'Claims',
+      slug: `claims-${Math.random().toString(36).slice(2, 7)}`,
+      creatorId: owner.actorId,
+      creatorEmail: 'o@claims.test',
+      creatorLanguage: 'en',
+    })
+    const ws = created.workspaceId
+    const members = db.listMembers(ws)
+    const ownerRow = members.find((m) => m.role === 'owner')!
+    const { ownerActorId: _unused } = await import('./helpers/principal')
+    void _unused
+    db.getDb()
+      .insert(db.workspaceMembers)
+      .values({
+        id: 'm-unlinked',
+        workspaceId: ws,
+        email: 'u@claims.test',
+        displayName: 'U',
+        role: 'editor',
+        state: 'active',
+      })
+      .run()
+    const { POST } = await import('@/server/handlers/workspaces/slug/route')
+    const call = (actorId: string) =>
+      POST(
+        owner.request('/api/workspaces/slug', {
+          method: 'POST',
+          json: { workspaceId: ws, actorId, newSlug: 'claims-new-slug' },
+        }),
+      )
+    expect((await call('m-unlinked')).status).toBe(403)
+    const linked = await call(ownerRow.id)
+    expect(linked.status).not.toBe(403)
+    expect(linked.status).not.toBe(401)
+    // the row that exists only for another actor
+    db.getDb()
+      .insert(db.workspaceMembers)
+      .values({
+        id: 'm-other',
+        workspaceId: ws,
+        email: 'x@claims.test',
+        displayName: 'X',
+        role: 'owner',
+        state: 'active',
+        actorId: 'someone-else',
+      })
+      .run()
+    expect((await call('m-other')).status).toBe(403)
+    const anon = await POST(
+      new Request('http://localhost/api/workspaces/slug', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: 'http://localhost' },
+        body: JSON.stringify({ workspaceId: ws, actorId: ownerRow.id, newSlug: 'x-new-slug' }),
+      }),
+    )
+    expect(anon.status).toBe(401)
+  })
+})
+
+describe('ownership transfer needs a linked target', () => {
+  it('400 when the new owner row has no actor id, and nothing changes', async () => {
+    const { makeTestOwner } = await import('./helpers/principal')
+    const owner = await makeTestOwner()
+    const db = await import('@learning-hub/db')
+    const created = db.createWorkspace({
+      name: 'Transfer',
+      slug: `transfer-${Math.random().toString(36).slice(2, 7)}`,
+      creatorId: owner.actorId,
+      creatorEmail: 'o@transfer.test',
+      creatorLanguage: 'en',
+    })
+    const ws = created.workspaceId
+    const ownerRow = db.listMembers(ws).find((m) => m.role === 'owner')!
+    db.getDb()
+      .insert(db.workspaceMembers)
+      .values({
+        id: 'm-target',
+        workspaceId: ws,
+        email: 't@transfer.test',
+        displayName: 'T',
+        role: 'editor',
+        state: 'active',
+      })
+      .run()
+    const { POST } = await import('@/server/handlers/admin/ownership/transfer/route')
+    const res = await POST(
+      owner.request('/api/admin/ownership/transfer', {
+        method: 'POST',
+        json: {
+          workspaceId: ws,
+          actorId: ownerRow.id,
+          newOwnerId: 'm-target',
+          oldOwnerNewRole: 'admin',
+        },
+      }),
+    )
+    expect(res.status).toBe(400)
+    expect(db.listMembers(ws).find((m) => m.id === ownerRow.id)?.role).toBe('owner')
+  })
+})

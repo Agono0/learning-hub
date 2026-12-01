@@ -17,7 +17,7 @@ import {
   type PrincipalEvidence,
   type PrincipalRefusal,
 } from '@learning-hub/core/auth/index'
-import { principalLookup } from '@learning-hub/db'
+import { memberActorId, principalLookup } from '@learning-hub/db'
 import { ApiError } from './api'
 import { isInProcess } from './in-process-mark'
 
@@ -171,6 +171,25 @@ export function requireWorkspaceMember(principal: Principal, workspaceId: string
  */
 export function assertClaim(principal: Principal, claimed: string | null | undefined): void {
   if (!claimMatches(principal, claimed)) {
+    throw new ApiError(403, 'Not allowed', undefined, 'actor_mismatch')
+  }
+}
+
+/**
+ * For the workspace-admin routes, whose `actorId` names a workspace MEMBER row, not an account:
+ * the session may act as that row only when the row carries the session's actor id. A row with no
+ * actor id cannot be assumed by any session (403). A row that does not exist is left to the
+ * service, which answers its own not-found.
+ */
+export function assertMemberClaim(
+  principal: Principal,
+  workspaceId: string,
+  memberId: string | null | undefined,
+): void {
+  if (memberId == null) return
+  const linked = memberActorId(workspaceId, memberId)
+  if (linked === undefined) return
+  if (linked === null || !claimMatches(principal, linked)) {
     throw new ApiError(403, 'Not allowed', undefined, 'actor_mismatch')
   }
 }

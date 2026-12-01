@@ -3863,10 +3863,16 @@ export const workspaceMembers = table(
     removedAt: text('removed_at'),
     /** 'transfer' | 'archive' | 'delete' once removed (ADX-003). */
     removalBranch: text('removal_branch'),
+    /**
+     * The account actor this member row may be assumed by. NULL means no session can act as the
+     * row (identity lane, migration 431).
+     */
+    actorId: text('actor_id'),
   },
   (t) => [
     uniqueIndex('workspace_members_ws_email_idx').on(t.workspaceId, t.email),
     index('workspace_members_ws_idx').on(t.workspaceId),
+    index('workspace_members_actor_idx').on(t.workspaceId, t.actorId),
   ],
 )
 
