@@ -1306,8 +1306,11 @@ import * as nearbyPeersRoute from '../server/handlers/nearby/peers/route'
 add('nearby/pairing', nearbyPairingRoute)
 add('nearby/peers', nearbyPeersRoute)
 
-// A14: course bundle import and dated plan blocks (spec 20.6 LMS-070, spec 19.2 PLN-110).
+// A14: course bundle import, dated plan blocks and accepting an exam plan (spec 20.6 LMS-070,
+// spec 19.2 PLN-110, spec 19.24 PLN-321).
 import * as curriculumImportBundleRoute from '../server/handlers/curriculum/import/bundle/route'
 import * as plannerBlocksRoute from '../server/handlers/planner/blocks/route'
+import * as examPrepAcceptRoute from '../server/handlers/exam-prep/accept/route'
 add('curriculum/import/bundle', curriculumImportBundleRoute)
 add('planner/blocks', plannerBlocksRoute)
+add('exam-prep/accept', examPrepAcceptRoute)

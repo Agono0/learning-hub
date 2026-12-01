@@ -136,3 +136,81 @@ export function previewAccept(
     },
   }
 }
+
+// ─── Placing the accepted blocks into a day (PLN-321) ────────────────────────
+
+/** A block already on the day, as minutes from local midnight. */
+export interface OccupiedInterval {
+  startMinute: number
+  endMinute: number
+}
+
+/** An accepted block with the time of day it was placed at. */
+export interface PlacedAcceptedBlock extends AcceptedBlock {
+  startMinute: number
+  endMinute: number
+}
+
+/** Accepted blocks start no earlier than this many minutes past local midnight (9:00). */
+export const DEFAULT_DAY_START_MINUTE = 9 * 60
+/** Nothing is placed at or after local midnight; a block that does not fit is reported unplaced. */
+export const DAY_END_MINUTE = 24 * 60
+
+export interface PlacementOfAccepted {
+  placed: PlacedAcceptedBlock[]
+  /** Days whose block did not fit before midnight, with the minutes that were not placed. */
+  unplaced: { date: string; minutes: number }[]
+}
+
+function overlaps(a: OccupiedInterval, startMinute: number, endMinute: number): boolean {
+  return startMinute < a.endMinute && a.startMinute < endMinute
+}
+
+/** The earliest start at or after `dayStart` whose block misses every interval already on the day. */
+function firstFit(
+  busy: readonly OccupiedInterval[],
+  minutes: number,
+  dayStart: number,
+): { startMinute: number; endMinute: number } | null {
+  let start = dayStart
+  for (;;) {
+    const end = start + minutes
+    if (end > DAY_END_MINUTE) return null
+    const clash = busy.find((a) => overlaps(a, start, end))
+    if (!clash) return { startMinute: start, endMinute: end }
+    start = clash.endMinute
+  }
+}
+
+/**
+ * Give each accepted block a time of day, around whatever is already planned (PLN-321 rule 4).
+ *
+ * The plan says how long a day's reviews take, not when the learner is free, so a block goes into
+ * the first gap of that day that holds it, from the day's study start. A block that cannot fit
+ * before midnight is returned in `unplaced` rather than shortened or dropped silently: the accept
+ * states the same figures before it creates anything (rule 7).
+ */
+export function placeAcceptedBlocks(
+  blocks: readonly AcceptedBlock[],
+  occupied: Readonly<Record<string, readonly OccupiedInterval[]>> = {},
+  opts: { dayStartMinute?: number } = {},
+): PlacementOfAccepted {
+  const dayStart = opts.dayStartMinute ?? DEFAULT_DAY_START_MINUTE
+  const busyByDate = new Map<string, OccupiedInterval[]>()
+  const placed: PlacedAcceptedBlock[] = []
+  const unplaced: { date: string; minutes: number }[] = []
+  for (const block of blocks) {
+    const minutes = Math.max(1, Math.round(block.minutes))
+    const busy = busyByDate.get(block.date) ?? [...(occupied[block.date] ?? [])]
+    busy.sort((a, b) => a.startMinute - b.startMinute)
+    busyByDate.set(block.date, busy)
+    const slot = firstFit(busy, minutes, dayStart)
+    if (!slot) {
+      unplaced.push({ date: block.date, minutes })
+      continue
+    }
+    busy.push(slot)
+    placed.push({ ...block, ...slot })
+  }
+  return { placed, unplaced }
+}

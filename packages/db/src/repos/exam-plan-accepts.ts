@@ -9,8 +9,10 @@
  * - the row is written in the same transaction as the blocks it describes.
  */
 import { eq } from 'drizzle-orm'
+import type { PlacedAcceptedBlock } from '@learning-hub/core'
 import { getDb, type LearningHubDB } from '../index'
-import { examPlanAccepts, type ExamPlanAcceptRow } from '../schema'
+import { withTransaction } from '../transaction'
+import { examPlanAccepts, plannedBlocks, type ExamPlanAcceptRow } from '../schema'
 
 export interface ExamPlanAcceptInput {
   examId: number
@@ -44,4 +46,64 @@ export function recordPlanAcceptance(
   if (existing) return { row: existing, created: false }
   const [row] = db.insert(examPlanAccepts).values(input).returning().all()
   return { row: row!, created: true }
+}
+
+/** One accept: the blocks to create and the decision to record, written together or not at all. */
+export interface AcceptExamPlanInput {
+  examId: number
+  examTitle: string
+  acceptedAt: string
+  plannedReviews: number
+  blocks: readonly PlacedAcceptedBlock[]
+}
+
+export type AcceptExamPlanResult =
+  | { created: true; blockCount: number; totalMinutes: number }
+  | { created: false; acceptedAt: string }
+
+/**
+ * Accept this exam's plan: create its study blocks and record the acceptance, in one transaction.
+ *
+ * A second accept returns the first acceptance's date with `created: false` instead of creating the
+ * blocks twice (PLN-321 rule 4). Blocks carry `source = 'exam-prep'` and the exam id, so the exam
+ * they serve stays visible after the acceptance row is read (rule 3).
+ */
+export function acceptExamPlan(
+  input: AcceptExamPlanInput,
+  opts: { db?: LearningHubDB } = {},
+): AcceptExamPlanResult {
+  return withTransaction((tx) => {
+    const db = tx as unknown as LearningHubDB
+    const existing = getPlanAcceptance(input.examId, { db })
+    if (existing) return { created: false as const, acceptedAt: existing.acceptedAt }
+    const totalMinutes = input.blocks.reduce((sum, b) => sum + b.minutes, 0)
+    if (input.blocks.length) {
+      tx.insert(plannedBlocks)
+        .values(
+          input.blocks.map((b) => ({
+            date: b.date,
+            startMinute: b.startMinute,
+            endMinute: b.endMinute,
+            minutes: b.minutes,
+            courseId: null,
+            examId: input.examId,
+            label: b.label,
+            source: 'exam-prep',
+          })),
+        )
+        .run()
+    }
+    recordPlanAcceptance(
+      {
+        examId: input.examId,
+        examTitle: input.examTitle,
+        acceptedAt: input.acceptedAt,
+        blockCount: input.blocks.length,
+        totalMinutes,
+        plannedReviews: input.plannedReviews,
+      },
+      { db },
+    )
+    return { created: true as const, blockCount: input.blocks.length, totalMinutes }
+  }, opts.db ?? getDb())
 }

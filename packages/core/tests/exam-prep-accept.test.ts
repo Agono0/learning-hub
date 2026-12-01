@@ -3,7 +3,14 @@
  * study blocks with the exam named on them, never a second acceptance.
  */
 import { describe, expect, it } from 'vitest'
-import { minutesForReviews, previewAccept, SECONDS_PER_REVIEW } from '../src/exam-prep/accept'
+import {
+  DAY_END_MINUTE,
+  DEFAULT_DAY_START_MINUTE,
+  minutesForReviews,
+  placeAcceptedBlocks,
+  previewAccept,
+  SECONDS_PER_REVIEW,
+} from '../src/exam-prep/accept'
 import type { PrepPlan } from '../src/exam-prep/model'
 
 const review = (cardId: number) => ({
@@ -138,5 +145,49 @@ describe('previewAccept', () => {
     expect(decision.ok).toBe(false)
     if (decision.ok) return
     expect(decision.reason).toBe('empty')
+  })
+})
+
+describe('placeAcceptedBlocks', () => {
+  it('starts the first block of an empty day at the study start', () => {
+    const { placed, unplaced } = placeAcceptedBlocks([
+      { date: '2026-12-02', minutes: 30, label: 'Final — reviews' },
+    ])
+    expect(unplaced).toEqual([])
+    expect(placed).toHaveLength(1)
+    expect(placed[0]).toMatchObject({
+      date: '2026-12-02',
+      startMinute: DEFAULT_DAY_START_MINUTE,
+      endMinute: DEFAULT_DAY_START_MINUTE + 30,
+      minutes: 30,
+      label: 'Final — reviews',
+    })
+  })
+
+  it('takes the first gap that holds the block instead of landing on another one', () => {
+    const { placed } = placeAcceptedBlocks(
+      [{ date: '2026-12-02', minutes: 30, label: 'Final — reviews' }],
+      { '2026-12-02': [{ startMinute: DEFAULT_DAY_START_MINUTE, endMinute: 10 * 60 }] },
+    )
+    expect(placed[0]!.startMinute).toBe(10 * 60)
+    expect(placed[0]!.endMinute).toBe(10 * 60 + 30)
+  })
+
+  it('never overlaps the blocks it places on the same day', () => {
+    const { placed } = placeAcceptedBlocks([
+      { date: '2026-12-02', minutes: 60, label: 'Final — reviews' },
+      { date: '2026-12-02', minutes: 60, label: 'Final — reviews' },
+    ])
+    expect(placed).toHaveLength(2)
+    expect(placed[0]!.endMinute).toBeLessThanOrEqual(placed[1]!.startMinute)
+  })
+
+  it('reports a block that cannot fit before midnight rather than shortening it', () => {
+    const { placed, unplaced } = placeAcceptedBlocks(
+      [{ date: '2026-12-02', minutes: 60, label: 'Final — reviews' }],
+      { '2026-12-02': [{ startMinute: DEFAULT_DAY_START_MINUTE, endMinute: DAY_END_MINUTE }] },
+    )
+    expect(placed).toEqual([])
+    expect(unplaced).toEqual([{ date: '2026-12-02', minutes: 60 }])
   })
 })

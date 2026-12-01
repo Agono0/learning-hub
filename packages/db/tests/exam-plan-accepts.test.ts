@@ -42,3 +42,50 @@ describe('exam plan acceptances', () => {
     expect(all).toHaveLength(1)
   })
 })
+
+describe('acceptExamPlan', () => {
+  const blocks = [
+    {
+      date: '2026-12-02',
+      startMinute: 540,
+      endMinute: 570,
+      minutes: 30,
+      label: 'Statistics final — reviews',
+    },
+    {
+      date: '2026-12-03',
+      startMinute: 540,
+      endMinute: 555,
+      minutes: 15,
+      label: 'Statistics final — reviews',
+    },
+  ]
+
+  it('creates the blocks and the acceptance together', () => {
+    const result = dbm.acceptExamPlan({
+      examId: 7,
+      examTitle: 'Statistics final',
+      acceptedAt: '2026-12-01T10:00:00.000Z',
+      plannedReviews: 90,
+      blocks,
+    })
+    expect(result).toEqual({ created: true, blockCount: 2, totalMinutes: 45 })
+    const stored = dbm.listPlannedBlocks({ from: '2026-12-02', to: '2026-12-03' })
+    expect(stored).toHaveLength(2)
+    expect(stored.map((b) => b.source)).toEqual(['exam-prep', 'exam-prep'])
+    expect(stored.map((b) => b.examId)).toEqual([7, 7])
+    expect(dbm.getPlanAcceptance(7)?.blockCount).toBe(2)
+  })
+
+  it('returns the first acceptance on a repeat and creates no second set of blocks', () => {
+    const again = dbm.acceptExamPlan({
+      examId: 7,
+      examTitle: 'Statistics final',
+      acceptedAt: '2026-12-02T10:00:00.000Z',
+      plannedReviews: 90,
+      blocks,
+    })
+    expect(again).toEqual({ created: false, acceptedAt: '2026-12-01T10:00:00.000Z' })
+    expect(dbm.listPlannedBlocks({ from: '2026-12-02', to: '2026-12-03' })).toHaveLength(2)
+  })
+})

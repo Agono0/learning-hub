@@ -207,6 +207,7 @@
     "api/exam-dates",
     "api/exam-dates/[id]",
     "api/exam-prep",
+    "api/exam-prep/accept",
     "api/exam-profiles",
     "api/exam-profiles/[id]",
     "api/exam-profiles/[id]/attempts",
