@@ -189,11 +189,11 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/planner/learning.ts` (`new`).
 - **Dependencies:** PLN-104, PLN-113, PLN-122.
 - **Acceptance:**
-  - [ ] A learned estimate needs 5 completed items and does not appear below that.
-  - [ ] No grade prediction exists anywhere in the planner responses.
-  - [ ] Reset returns every default in one action.
-  - [ ] No learned value comes from another account.
+  - [x] A learned estimate needs 5 completed items and does not appear below that.
+  - [x] No grade prediction exists anywhere in the planner responses.
+  - [x] Reset returns every default in one action.
+  - [x] No learned value comes from another account.
 - **Test plan:** unit tests at the sample threshold; a response review for prediction fields; handler test for reset.
 - **Sources:** our design. The refusal to predict a grade is deliberate and matches the honesty rule used in PLN-122 and SOC-208.
-- **Baseline:** `[ ]` no learned estimates.
+- **Baseline:** [~] The learning rules landed as `packages/core/src/planner/learning.ts`: `learnedEstimates` takes the median of the durations it is handed and drops any kind with fewer than five usable samples; `suggestEstimate` returns the suggestion with the line that says where it came from, and nothing at all below the threshold; `resetLearned` clears every value in one action; `hasPredictionField` refuses a grade, score or pass-chance field by name; `LEARNING_STATEMENT` carries the two lines the panel shows. Tests in `packages/core/tests/planner-learning.test.ts` cover the four acceptance items, the median against an outlier, and ignored zero and negative durations. Not done: the `learned_estimates` table and the two endpoints, which need a migration outside my reserved block, and the settings panel that accepts a suggestion.
 - **Arabic and RTL:** The two lines are translated sentences; medians are shown in minutes with locale digits.
