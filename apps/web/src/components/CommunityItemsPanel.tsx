@@ -235,9 +235,7 @@ export function CommunityItemsPanel({
   const load = useCallback(async () => {
     if (guildId === null) return
     try {
-      const res = await apiGet<CommunityItemsView>(
-        `/api/social/community-items?guildId=${guildId}&alias=${encodeURIComponent(alias)}`,
-      )
+      const res = await apiGet<CommunityItemsView>(`/api/social/community-items?guildId=${guildId}`)
       setView(res)
       setState('ok')
     } catch {
@@ -253,7 +251,7 @@ export function CommunityItemsPanel({
   const post = async (body: Record<string, unknown>, done: string) => {
     setBusy(true)
     try {
-      await apiSend('/api/social/community-items', 'POST', { ...body, guildId, alias })
+      await apiSend('/api/social/community-items', 'POST', { ...body, guildId })
       setNote(t.t(done))
       await load()
     } catch (err) {

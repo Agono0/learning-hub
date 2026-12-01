@@ -110,7 +110,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] No UI path suggests a pause from a date or place (code check).
 - **Test plan:** Unit; handler; UI.
 - **Sources:** Our design; demand unverified.
-- **Baseline:** [ ] not built.
+- **Baseline:** `[~]` `packages/core/src/settings/streak-pause.ts` holds the pause rules and the streak walk, tested; the repo, routes, streak display and the notification silence are not built.
 - **Arabic and RTL:** All strings are catalog entries.
 
 ### CAL-006 ICS feed import and refresh
@@ -133,5 +133,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] The import report lists each unsupported feature found.
 - **Test plan:** Unit parser fixtures; handler; UI.
 - **Sources:** Repo code (verified).
-- **Baseline:** [~] ICS parse and export exist; no feed subscription.
+- **Baseline:** `[~]` `packages/core/src/settings/calendar-feed.ts` holds the refresh schedule, status, unsupported-feature report and address label, tested; no feed table, routes or planner layer exist.
 - **Arabic and RTL:** Feed UI strings are catalog entries; event text keeps its own direction (LAN-003).
