@@ -24,11 +24,28 @@ async function seed(
   )
 }
 
+/**
+ * The paired smoke owner carries a stored theme in `user_settings`, and that wins over
+ * `localStorage` (see ThemeSync), so the seeded preference alone does not switch the theme.
+ * Set it through the app's own API from inside the page, which is same-origin.
+ */
+async function setServerTheme(page: import('@playwright/test').Page, theme: 'light' | 'dark') {
+  await page.goto('/')
+  await page.evaluate(async (t) => {
+    await fetch('/api/settings', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ theme: t }),
+    })
+  }, theme)
+}
+
 for (const locale of ['en', 'ar'] as const) {
   for (const theme of ['light', 'dark'] as const) {
     test(`desktop sidebar (${locale}, ${theme})`, async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 900 })
       await seed(page, locale, theme)
+      await setServerTheme(page, theme)
       await page.goto('/review')
       await page.waitForLoadState('networkidle')
       await expect(page.locator('html')).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr')
@@ -67,6 +84,7 @@ for (const locale of ['en', 'ar'] as const) {
     test(`phone tab bar and more sheet (${locale}, ${theme})`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 })
       await seed(page, locale, theme)
+      await setServerTheme(page, theme)
       await page.goto('/review')
       await page.waitForLoadState('networkidle')
       const tabs = page.getByRole('navigation', { name: locale === 'ar' ? 'الأساسية' : 'Primary' })
