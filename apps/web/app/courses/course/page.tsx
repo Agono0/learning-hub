@@ -11,7 +11,6 @@ import React from 'react'
 import { Suspense, useMemo, useState } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
-import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Award,
@@ -27,10 +26,15 @@ import {
   Play,
   Shuffle,
   Sparkles,
-  Trash2,
 } from 'lucide-react'
 import { curriculumApi, curriculumKeys, type CourseOverview } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
+import { CourseLanguageLine } from '@/components/CourseLanguageLine'
+import { CourseEnrolmentPanel } from '@/components/CourseEnrolmentPanel'
+import { CourseLifecyclePanel } from '@/components/CourseLifecyclePanel'
+import { useStoredSetting } from '@/lib/settings-store'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { languageState } from '@learning-hub/core/courses'
 import { CoveragePaceCard } from '@/components/CoveragePaceCard'
 import { apiDownload, apiGet } from '@/lib/transport'
 import {
@@ -48,16 +52,6 @@ import {
   TextArea,
 } from '@/ui'
 import { ClayIn, Reveal, staggerDelay } from '@/lib/motion'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 
 type Lesson = CourseOverview['modules'][number]['lessons'][number]
@@ -168,10 +162,10 @@ function ImproveSheet({
 
 function Course() {
   const id = useIdParam()
-  const router = useRouter()
+  const locale = useStoredSetting<string>('language.locale')
+  const t = createTranslator(locale)
   const qc = useQueryClient()
   const [improveOpen, setImproveOpen] = useState(false)
-  const [confirmDelete, setConfirmDelete] = useState(false)
   const { data, isLoading, error } = useQuery({
     queryKey: curriculumKeys.course(id ?? 0),
     queryFn: () => curriculumApi.course(id!),
@@ -182,13 +176,6 @@ function Course() {
     mutationFn: (v: { id: number; checked: boolean[] }) =>
       curriculumApi.setStageChecks(v.id, v.checked),
     onSuccess: refresh,
-  })
-  const remove = useMutation({
-    mutationFn: () => curriculumApi.deleteCourse(id!),
-    onSuccess: () => {
-      void refresh()
-      router.push('/courses')
-    },
   })
   // GSAP moment: the syllabus module cards rise in with a capped stagger when
   // the section scrolls into view. The section itself is owned by the framer
@@ -253,6 +240,7 @@ function Course() {
               </div>
               <div className="flex flex-wrap gap-1">
                 {course.level && <Badge>{course.level}</Badge>}
+                <Badge>{t.t(languageState(course.language).key)}</Badge>
                 <Badge>{course.track.title}</Badge>
                 {course.certified && (
                   <Badge tone="success">
@@ -268,6 +256,7 @@ function Course() {
               {next.title}
             </Link>
           )}
+          <CourseLanguageLine language={course.language} appLanguage={locale} locale={locale} />
           <Link
             href={`/review?courseId=${course.id}`}
             className="btn-ghost mt-2 w-full justify-center"
@@ -506,42 +495,12 @@ function Course() {
                 </Button>
               </>
             )}
-            <Button
-              variant="ghost"
-              className="text-danger-text"
-              icon={<Trash2 className="h-4 w-4" />}
-              onClick={() => setConfirmDelete(true)}
-            >
-              Delete course
-            </Button>
           </div>
         </Panel>
       </Reveal>
 
-      <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete course?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Deleting “{course.title}” removes its lessons, progress and exercise cards. Your
-              review history is kept.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              disabled={remove.isPending}
-              onClick={() => {
-                setConfirmDelete(false)
-                remove.mutate()
-              }}
-            >
-              Delete course
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <CourseEnrolmentPanel courseId={course.id} locale={locale} />
+      <CourseLifecyclePanel courseId={course.id} locale={locale} />
       <ImproveSheet courseId={course.id} open={improveOpen} onClose={() => setImproveOpen(false)} />
     </div>
   )

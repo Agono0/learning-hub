@@ -14,7 +14,9 @@ import {
   listGuildMembers,
   listGuilds,
 } from '@learning-hub/db'
-import { readJson, withRoute } from '@/lib/api'
+import { ApiError, readJson, withRoute } from '@/lib/api'
+import { bindCaller, callerAlias } from '@/server/social/identity'
+import { guardWrite, suspensionRefusal } from '@/server/social/write-guard'
 
 const guildActionSchema = z.discriminatedUnion('action', [
   z.object({
@@ -39,6 +41,8 @@ const guildActionSchema = z.discriminatedUnion('action', [
 ])
 
 export const GET = withRoute(async (req: Request) => {
+  // A guild list and roster are not public: the caller is the install's owner, always.
+  await callerAlias(req)
   const url = new URL(req.url)
   const id = url.searchParams.get('id')
 
@@ -65,8 +69,12 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, guildActionSchema)
-
+  const caller = await bindCaller(req, body)
   if (body.action === 'create') {
+    // The person who founds a guild is the caller; a leader alias is not something to choose.
+    if (body.leaderAlias !== caller.alias) {
+      throw new ApiError(403, 'not your handle', undefined, 'alias_mismatch')
+    }
     const taken = db.select({ id: guilds.id }).from(guilds).where(eq(guilds.name, body.name)).get()
     if (taken) {
       return Response.json({ ok: false, error: 'A guild with that name exists' }, { status: 409 })
@@ -76,6 +84,13 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (body.action === 'join') {
+    const refused = guardWrite({ guildId: body.guildId, alias: body.alias, action: 'join_request' })
+    if (refused) {
+      return Response.json(
+        { ok: false, error: refused.error, detail: refused.detail },
+        { status: refused.status },
+      )
+    }
     if (!joinGuild(body.guildId, body.alias)) {
       return Response.json({ ok: false, error: 'Guild not found' }, { status: 404 })
     }
@@ -83,6 +98,13 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (body.action === 'contribute') {
+    const suspended = suspensionRefusal(body.guildId, body.alias)
+    if (suspended) {
+      return Response.json(
+        { ok: false, error: suspended.error, detail: suspended.detail },
+        { status: suspended.status },
+      )
+    }
     if (!getGuild(body.guildId)) {
       return Response.json({ ok: false, error: 'Guild not found' }, { status: 404 })
     }

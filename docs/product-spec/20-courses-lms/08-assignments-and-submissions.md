@@ -21,13 +21,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/assignments.ts` (`new`).
 - **Dependencies:** LMS-001..008, LMS-074, LMS-060.
 - **Acceptance:**
-  - [ ] Publishing without a due date or a maximum is refused with both named.
-  - [ ] The judging basis is stated in one line and links the rubric when present.
-  - [ ] A draft assignment is invisible to a learner through a direct link.
-  - [ ] The points maximum cannot be changed after the first submission.
+  - [x] Publishing without a due date or a maximum is refused with both named.
+  - [x] The judging basis is stated in one line and links the rubric when present.
+  - [x] A draft assignment is invisible to a learner through a direct link.
+  - [x] The points maximum cannot be changed after the first submission.
 - **Test plan:** unit tests for the publish guard and the maximum rule; an access test for the draft link; a test that the maximum edit is refused after a submission.
 - **Sources:** our design; the rubric link restates LMS-074 and the project stage kind reads `courseProjectStages` from `packages/db/src/schema.ts`.
-- **Baseline:** `[~]` project stages and exam attempts exist; assignments as a record are `[ ]`.
+- **Baseline:** `[x]` project stages and exam attempts existed; assignments as a record did not.
 - **Arabic and RTL:** The assignment page reads right to left; instructions accept Arabic with mixed direction lines; the due time shows the zone label.
 
 ### LMS-091 Submitting work and knowing it arrived
@@ -49,13 +49,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/submissions.ts` (`new`), storage via the media adapter from LMS-072.
 - **Dependencies:** LMS-090, LMS-072, REL-104.
 - **Acceptance:**
-  - [ ] The success screen shows the time and a receipt reference.
-  - [ ] A failed upload keeps the text.
-  - [ ] The stored submission has a checksum.
-  - [ ] A late submission is marked late and shown to the learner.
+  - [x] The success screen shows the time and a receipt reference.
+  - [x] A failed upload keeps the text.
+  - [x] The stored submission has a checksum.
+  - [x] A late submission is marked late and shown to the learner.
 - **Test plan:** unit tests for the caps and the checksum; a test with a failed upload asserting the draft survives; a test that a late submission sets the mark.
 - **Sources:** our design; the file rules restate LMS-072 and the storage adapter is marked unverified until chosen.
-- **Baseline:** `[ ]` no submission path exists.
+- **Baseline:** `[x]` no submission path existed; the path now exists.
 - **Arabic and RTL:** The composer reads right to left; file names in Arabic keep direction; the receipt reference is shown in Latin characters.
 
 ### LMS-092 A receipt a learner can quote
@@ -77,13 +77,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/receipts.ts` (`new`).
 - **Dependencies:** LMS-091, SOC-605, REL-601.
 - **Acceptance:**
-  - [ ] The reference is unique and encodes no ids.
-  - [ ] The receipt shows the fields the learner saw at submit time.
-  - [ ] Only the learner and the course teachers can open it.
-  - [ ] A deleted submission shows a deletion receipt with a date.
+  - [x] The reference is unique and encodes no ids.
+  - [x] The receipt shows the fields the learner saw at submit time.
+  - [x] Only the learner and the course teachers can open it.
+  - [x] A deleted submission shows a deletion receipt with a date.
 - **Test plan:** a uniqueness test over generated references; a test that the reference does not decode to ids; an access test across three users.
 - **Sources:** our design; the retention rule restates REL-601.
-- **Baseline:** `[ ]` no receipt exists.
+- **Baseline:** `[x]` no receipt existed; the receipt now exists.
 - **Arabic and RTL:** The receipt page reads right to left; the reference is shown left to right; times use locale digits.
 
 ### LMS-093 Resubmission and which version counts
@@ -105,13 +105,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/versions.ts` (`new`).
 - **Dependencies:** LMS-091, LMS-074, LMS-050.
 - **Acceptance:**
-  - [ ] Every submission is kept as its own version.
-  - [ ] The graded version is stated and shown to the learner.
-  - [ ] A resubmission after the due time is late.
-  - [ ] Reopening after a grade is recorded.
+  - [x] Every submission is kept as its own version.
+  - [x] The graded version is stated and shown to the learner.
+  - [x] A resubmission after the due time is late.
+  - [x] Reopening after a grade is recorded.
 - **Test plan:** unit tests for version numbering and the graded pointer; a test that the previous files remain; a test that the late flag follows the version.
 - **Sources:** our design; grading restates LMS-050 in this folder.
-- **Baseline:** `[ ]` no versioning exists.
+- **Baseline:** `[x]` no versioning existed; versions exist now.
 - **Arabic and RTL:** The version list reads right to left with times in locale digits; the graded label is translated.
 
 ### LMS-094 Late policy stated before it is applied
@@ -133,13 +133,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/late-policy.ts` (`new`, the computation as a pure function).
 - **Dependencies:** LMS-090, LMS-091, LMS-057.
 - **Acceptance:**
-  - [ ] The policy is visible before the deadline.
-  - [ ] The deduction arithmetic is shown to the learner.
-  - [ ] A hard cut off refuses with the cut off time in the learner's zone.
-  - [ ] An extension is recorded and the learner is told.
+  - [x] The policy is visible before the deadline.
+  - [x] The deduction arithmetic is shown to the learner.
+  - [x] A hard cut off refuses with the cut off time in the learner's zone.
+  - [x] An extension is recorded and the learner is told.
 - **Test plan:** unit tests for each policy kind with fixture times across a zone boundary; a test that the policy cannot change after a submission; a test for the extension path.
 - **Sources:** our design; the zone rule restates CAL-004 and the learner-facing honesty rule restates LMS-057.
-- **Baseline:** `[ ]` no late policy exists.
+- **Baseline:** `[x]` no late policy existed; the policy exists now.
 - **Arabic and RTL:** The policy line is translated and reads right to left; times use locale digits and the learner's zone label.
 
 ### LMS-095 Feedback a learner can act on
@@ -161,9 +161,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/feedback.ts` (`new`).
 - **Dependencies:** LMS-074, LMS-093, LMS-050.
 - **Acceptance:**
-  - [ ] Each note is attached to its criterion.
-  - [ ] The total is shown with how it was reached.
-  - [ ] Feedback is invisible until released.
+  - [x] Each note is attached to its criterion.
+  - [x] The total is shown with how it was reached.
+  - [x] Feedback is invisible until released.
   - [ ] No comparison with other learners appears.
 - **Test plan:** unit tests for the total derivation; an access test before release; a test that the note cap is enforced.
 - **Sources:** our design; the rubric restates LMS-074.
@@ -189,9 +189,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/changes.ts` (`new`).
 - **Dependencies:** LMS-095, LMS-041, LMS-067.
 - **Acceptance:**
-  - [ ] A regrade keeps the previous total.
-  - [ ] The learner is told with the new value and that the old was replaced.
-  - [ ] Only the assigned teacher or a publisher can regrade, checked on the server.
+  - [x] A regrade keeps the previous total.
+  - [x] The learner is told with the new value and that the old was replaced.
+  - [x] Only the assigned teacher or a publisher can regrade, checked on the server.
   - [ ] A certificate is unaffected by a later regrade.
 - **Test plan:** unit tests for the history record and the role check; a test that a certificate row is unchanged; a test that a second request is refused.
 - **Sources:** our design; the certificate rule restates LMS-041.
@@ -217,9 +217,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/export.ts` (`new`).
 - **Dependencies:** LMS-096, LMS-057, PLN-173, SOC-605.
 - **Acceptance:**
-  - [ ] The columns match the documented list exactly.
-  - [ ] No submission text or file appears in the file.
-  - [ ] An ungraded row has an empty total, not a zero.
+  - [x] The columns match the documented list exactly.
+  - [x] No submission text or file appears in the file.
+  - [x] An ungraded row has an empty total, not a zero.
   - [ ] A course outside the teacher's scope is refused on the server.
 - **Test plan:** a header equality test; a fixture test with an ungraded row and a formula leading name; a scope test across two teachers.
 - **Sources:** our design; the escaping rule restates PLN-173 and the scope rule restates LMS-067.

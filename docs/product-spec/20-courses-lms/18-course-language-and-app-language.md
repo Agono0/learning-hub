@@ -2,6 +2,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-076 (authoring in Arabic and right to left) and LMS-160..175. Grounded in `packages/db/src/schema.ts` (`courses.language` as a plain text column with no default, `courses.level` for beginner/intermediate/advanced, `courses.spec` holding the validated LHCF document, `certificates` at line 569 with a JSON snapshot), the full-text table `fts_search` created in `packages/db/src/schema-ddl.ts`, and the import path that reads a course document by slug. The repo has no translation table, no per-course locale list, and no machine-translation call anywhere; those absences are stated here as findings.
 
+**As-built boundary (this build).** The language tag, the publish guard and the learner line hold through the import path and the enrolments route. Changing the language of an existing course through the app is refused with `403 authority_unavailable` (no verified caller), so a course takes its language from its own document and the panel's language field is turned off.
+
 ### LMS-184 A course declares the language it is written in
 
 - **Parent / sub-features:** LMS-020, area 20. Children LMS-185 (learner view), LMS-187 (translation).
@@ -21,10 +23,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/language.ts` (`new`).
 - **Dependencies:** LMS-020, LMS-062.
 - **Acceptance:**
-  - [ ] Language is a tag, required before publish.
-  - [ ] A null language reads as "not stated".
+  - [x] Language is a tag, required before publish.
+  - [x] A null language reads as "not stated".
   - [ ] A change to a published course carries the usual notice.
-  - [ ] A mixed-language track states it.
+  - [x] A mixed-language track states it.
 - **Test plan:** the publish-without-language refusal test; a legacy-null test; a track-mixed test.
 - **Sources:** `packages/db/src/schema.ts:355` (`language` column), LMS-062.
 - **Baseline:** `[~]` the column exists and is nullable; nothing requires or displays it.
@@ -49,10 +51,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/language.ts` (`new`).
 - **Dependencies:** LMS-184, LMS-140.
 - **Acceptance:**
-  - [ ] The mismatch is stated before enrolling.
-  - [ ] The interface language never changes to the course language.
-  - [ ] The filter states what it excluded.
-  - [ ] The language is named, not flagged.
+  - [x] The mismatch is stated before enrolling.
+  - [x] The interface language never changes to the course language.
+  - [x] The filter states what it excluded.
+  - [x] The language is named, not flagged.
 - **Test plan:** the Arabic-app-English-course test; a filter-count test; a no-favouring test on the catalogue order.
 - **Sources:** `packages/db/src/schema.ts:355`, LMS-140.
 - **Baseline:** `[ ]` no language line and no filter.
@@ -77,10 +79,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `apps/web/src/` (new work).
 - **Dependencies:** LMS-185, PLN-284.
 - **Acceptance:**
-  - [ ] Interface and content languages are independent.
-  - [ ] Direction comes from the text's own script.
-  - [ ] Numbers and dates follow the app setting.
-  - [ ] A lesson's text is never rewritten.
+  - [x] Interface and content languages are independent.
+  - [x] Direction comes from the text's own script.
+  - [x] Numbers and dates follow the app setting.
+  - [x] A lesson's text is never rewritten.
 - **Test plan:** the mixed-direction render test; a number-format test; a line-break test.
 - **Sources:** `packages/db/src/schema.ts:355` (`language`), PLN-284.
 - **Baseline:** `[ ]` no stated rule and no mixed-direction test.
