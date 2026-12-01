@@ -134,8 +134,7 @@ export function useDashboardLayout(
     return () => {
       live = false
     }
-    // The legacy order is read once; later reorders happen through the layout itself.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Loaded once: later reorders go through the layout itself, not through the legacy order.
   }, [])
 
   const doc = active ? withMissingWidgets(active.doc, widgets) : null
