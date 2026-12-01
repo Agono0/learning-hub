@@ -483,8 +483,12 @@ export function auditSpacing(behavior: MeasuredBehavior, windowDays = 7): Spacin
 export interface InterleavingAudit {
   /** Share of consecutive review pairs that switch decks (0–1) */
   switchRate: number
-  /** Longest run of consecutive same-deck reviews */
-  longestBlockRun: number
+  /**
+   * Upper bound on the longest run of consecutive same-deck reviews. Telemetry
+   * carries the same-deck pair count, not the run structure, so this is
+   * `pairs + 1` and never a measured run length.
+   */
+  longestBlockRunUpperBound: number
   /** Total reviews observed */
   totalReviews: number
   verdict: 'no_data' | 'blocked' | 'mostly_blocked' | 'interleaved' | 'well_interleaved'
@@ -501,7 +505,7 @@ export function auditInterleaving(behavior: MeasuredBehavior): InterleavingAudit
   if (totalReviews < 5 || distinctDecks < 2) {
     return {
       switchRate: 0,
-      longestBlockRun: 0,
+      longestBlockRunUpperBound: 0,
       totalReviews,
       verdict: 'no_data',
       guidance:
@@ -510,13 +514,13 @@ export function auditInterleaving(behavior: MeasuredBehavior): InterleavingAudit
   }
   const switchPairs = Math.max(0, totalReviews - 1 - consecutiveSameDeckReviews)
   const switchRate = Number(Math.min(1, switchPairs / Math.max(1, totalReviews - 1)).toFixed(3))
-  // Longest run upper-bound estimate from the same-deck pair count.
-  const longestBlockRun = consecutiveSameDeckReviews + 1
+  // Upper bound from the same-deck pair count; see the field comment.
+  const longestBlockRunUpperBound = consecutiveSameDeckReviews + 1
 
   let verdict: InterleavingAudit['verdict'] = 'interleaved'
   let guidance =
     'Your review sequence switches decks often — mixed retrieval is building the discrimination that blocked review skips.'
-  if (switchRate <= 0.2 && longestBlockRun >= 10) {
+  if (switchRate <= 0.2 && longestBlockRunUpperBound >= 10) {
     verdict = 'blocked'
     guidance =
       'Blocked practice: long single-deck runs. Blocked feels smooth and tests worse on mixed finals (Rohrer & Taylor 2007) — shuffle decks within the session.'
@@ -525,8 +529,9 @@ export function auditInterleaving(behavior: MeasuredBehavior): InterleavingAudit
     guidance =
       'Mostly blocked with some switching. Interleave a little more aggressively — alternating decks every few cards is the sweet spot.'
   } else if (switchRate >= 0.75) {
-    // switchRate is the primary signal; `longestBlockRun` is a same-deck PAIR
-    // upper bound, not a true run length, so it must not veto the verdict.
+    // switchRate is the primary signal; `longestBlockRunUpperBound` is a
+    // same-deck PAIR upper bound, not a true run length, so it must not veto
+    // the verdict.
     verdict = 'well_interleaved'
     guidance =
       'Well interleaved: rapid deck switching across the session. This is the discrimination-building schedule.'
@@ -534,7 +539,7 @@ export function auditInterleaving(behavior: MeasuredBehavior): InterleavingAudit
 
   return {
     switchRate,
-    longestBlockRun,
+    longestBlockRunUpperBound,
     totalReviews,
     verdict,
     guidance,

@@ -261,7 +261,7 @@ describe('interleaving audit (Rohrer & Taylor 2007)', () => {
     })
     expect(audit.verdict).toBe('blocked')
     expect(audit.switchRate).toBeLessThanOrEqual(0.2)
-    expect(audit.longestBlockRun).toBeGreaterThanOrEqual(10)
+    expect(audit.longestBlockRunUpperBound).toBeGreaterThanOrEqual(10)
     expect(audit.guidance).toContain('shuffle')
   })
 
