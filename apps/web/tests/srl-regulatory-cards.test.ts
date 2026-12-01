@@ -7,6 +7,8 @@ import { describe, expect, it } from 'vitest'
 import { CALIBRATED_SRL_CHALLENGES } from '@learning-hub/core'
 import {
   buildSrlRegulatoryCards,
+  copySrlDeck,
+  srlDeckJson,
   srlRegulatoryCardId,
   srlStabilityMultiplier,
 } from '@/lib/srl-regulatory-cards'
@@ -52,5 +54,28 @@ describe('buildSrlRegulatoryCards', () => {
     const cards = buildSrlRegulatoryCards(challenge, 'Finish chapter 4', 0.1)
     expect(cards[0]!.forethoughtPrompt).toContain('Finish chapter 4')
     expect(cards[1]!.forethoughtPrompt).not.toContain('Finish chapter 4')
+  })
+})
+
+describe('copySrlDeck', () => {
+  const cards = buildSrlRegulatoryCards(challenge, 'goal', 0.5)
+
+  it('writes the deck JSON and reports success', async () => {
+    const written: string[] = []
+    const result = await copySrlDeck(async (text) => {
+      written.push(text)
+    }, cards)
+    expect(result.ok).toBe(true)
+    expect(written).toHaveLength(1)
+    expect(written[0]).toBe(srlDeckJson(cards))
+    expect(JSON.parse(written[0]!)).toHaveLength(2)
+  })
+
+  it('reports a refused clipboard instead of claiming success', async () => {
+    const result = await copySrlDeck(async () => {
+      throw new Error('clipboard denied')
+    }, cards)
+    expect(result.ok).toBe(false)
+    expect(result.text).toBe(srlDeckJson(cards))
   })
 })
