@@ -10,20 +10,23 @@
 import { examDatesRepo } from '@learning-hub/db'
 import { validateExamDate } from '@learning-hub/core/exam-dates'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { routeId, type IdContext } from '../_shared'
 import { upsertExamDateSchema } from '../schema'
 
 /** GET /api/exam-dates/[id]. */
-export async function GET(_req: Request, ctx: IdContext) {
+export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const date = examDatesRepo.getExamDate(id)
   if (!date) return Response.json({ error: 'Exam date not found' }, { status: 404 })
   return Response.json({ date })
-}
+})
 
 /** PATCH /api/exam-dates/[id] { draft }. */
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const { draft } = await readJson(req, upsertExamDateSchema)
@@ -37,7 +40,8 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 /** DELETE /api/exam-dates/[id]. */
-export const DELETE = withRoute(async (_req: Request, ctx: IdContext) => {
+export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!examDatesRepo.deleteExamDate(id)) {
