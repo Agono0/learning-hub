@@ -7,6 +7,7 @@
  * survive any wording change.
  */
 import { desc, eq } from 'drizzle-orm'
+import type { CardFormat } from '@learning-hub/core'
 import { VERSION_CAP, trimVersions, type VersionSource } from '@learning-hub/core/cards/versions'
 import { getDb, withTransaction, type LearningHubDB } from '../index'
 import { cardContentVersions, cards } from '../schema'
@@ -92,7 +93,7 @@ export function restoreCardVersion(
       .run()
     const [updated] = tx
       .update(cards)
-      .set({ content: version.content as never, type: version.format })
+      .set({ content: version.content as never, type: version.format as CardFormat })
       .where(eq(cards.id, cardId))
       .returning()
       .all()
