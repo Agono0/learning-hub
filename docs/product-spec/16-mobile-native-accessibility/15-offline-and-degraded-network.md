@@ -134,7 +134,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A second reconnect does not double drain.
 - **Test plan:** unit with a mixed success and failure queue, manual reconnect with thirty queued writes.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no drain exists.
+- **Baseline:** `[~]` the drain's decisions are now owned by `packages/core/src/offline/drain.ts` (verified by running, 15 cases in `packages/core/tests/queue-drain.test.ts`): `nextBatch` sends the oldest pending writes, never more than `DRAIN_CONCURRENCY` (3); `drainProgressText` is a count rather than a spinner; `recordDrainOutcomes` counts a refusal and keeps going; `pauseDrain`/`resumeDrain` stop and restart the batches while the app is in the background; `canStartDrain` refuses a second drain while one runs; and `drainSummary` is the one line, announced politely and dismissible, with `queue.drain_started` and `queue.drain_finished` as the events. Still open: nothing calls it, so no reconnect actually drains, and no surface shows the count or the summary line yet.
 - **Arabic and RTL:** the summary follows interface language and counts format per locale.
 
 ### ODN-006 Slow network mode
