@@ -45,7 +45,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] The applied policy renders on the review (UI test).
 - **Test plan:** Unit grading tables per level; UI.
 - **Sources:** Research `diacritics-keyboard-inventory-09.md` (the policy is a stated candidate requirement there).
-- **Baseline:** [ ] not built.
+- **Baseline:** [x] built. `packages/core/src/exam-sim/answer-policy.ts:41` `effectivePolicy` resolves the policy per question from the deck default, the task and a question override; `packages/core/src/exam-sim/grading.ts:147` applies it in `matchTyped` and returns the applied policy so the review can print it. The vocabulary is `packages/core/src/i18n/arabic-text.ts:180` `ANSWER_STRICTNESS` (strict, ignore diacritics, ignore diacritics and hamza) with `MARK_SENSITIVE_DECK_KINDS` at `:184` forcing strict for mark, spelling and vocalization tasks. Not built: the deck settings picker and the policy line on the review, which are UI.
 - **Arabic and RTL:** Core Arabic requirement.
 
 ### ARE-042 Negative marking detail
@@ -67,7 +67,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] The three-line breakdown matches the stored rule (handler test).
 - **Test plan:** Unit; handler.
 - **Sources:** Our design; no board-specific fraction adopted.
-- **Baseline:** [ ] not built.
+- **Baseline:** [x] built. `packages/core/src/exam-sim/scoring.ts:60` `scoreSection` deducts `unit * negativeFraction` for a fully wrong answer only (a partial answer under `per_part` subtracts nothing), floors the final at zero and returns gross, deductions and final as the three figures. The fraction is validated in range by `:32` `validateScoringRule` and by `packages/core/src/exam-profiles/validate.ts:171`, and the profile carries it at `packages/core/src/exam-profiles/types.ts:67`. Not built: the pre-start info line and the results breakdown, which are UI.
 - **Arabic and RTL:** Breakdown labels are catalog entries; fractions render per LAN-006.
 
 ### ARE-043 Partial credit for multi-part answers
@@ -88,7 +88,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A 5-pair matching with 4 correct earns 0.8 under per-part and 0 under all-or-nothing (tests).
 - **Test plan:** Unit table.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [x] built. `packages/core/src/exam-sim/scoring.ts:47` `earnedFraction` credits each correct part when the rule is `per_part` (`:13`) and is all-or-nothing under `none`; `:60` sums the fractions and rounds once after summing, so thirds do not drift question by question.
 - **Arabic and RTL:** Fraction display per LAN-006.
 
 ### ARE-044 Multiple choice grading
@@ -109,7 +109,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A unit grading table covers the rules above for this type.
 - **Test plan:** Unit table; UI review snapshot.
 - **Sources:** Our design; Arabic rules per research where noted.
-- **Baseline:** [ ] not built; only generic correct or incorrect exists today (verified `ExamGradedResult.results`).
+- **Baseline:** [x] built. `packages/core/src/exam-sim/grading.ts:175` `gradeChoice`; scored by `packages/core/src/exam-sim/scoring.ts:60` `scoreSection`. The earlier baseline here cited `ExamGradedResult.results`, a symbol that exists nowhere in `packages`; it verified nothing and the grading it called unbuilt was shipped.
 - **Arabic and RTL:** Options keep their own direction per content (LAN-003).
 
 ### ARE-045 True or false grading
@@ -131,7 +131,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A unit grading table covers the rules above for this type.
 - **Test plan:** Unit table; UI review snapshot.
 - **Sources:** Our design; Arabic rules per research where noted.
-- **Baseline:** [ ] not built; only generic correct or incorrect exists today (verified `ExamGradedResult.results`).
+- **Baseline:** [x] built. `packages/core/src/exam-sim/grading.ts:215` `gradeTrueFalse`; scored by `packages/core/src/exam-sim/scoring.ts:60` `scoreSection`. The earlier baseline here cited `ExamGradedResult.results`, a symbol that exists nowhere in `packages`; it verified nothing and the grading it called unbuilt was shipped.
 - **Arabic and RTL:** Button labels are catalog entries.
 
 ### ARE-046 Typed answer grading
@@ -152,7 +152,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A unit grading table covers the rules above for this type.
 - **Test plan:** Unit table; UI review snapshot.
 - **Sources:** Our design; Arabic rules per research where noted.
-- **Baseline:** [ ] not built; only generic correct or incorrect exists today (verified `ExamGradedResult.results`).
+- **Baseline:** [x] built. `packages/core/src/exam-sim/grading.ts:225` `gradeTyped`; scored by `packages/core/src/exam-sim/scoring.ts:60` `scoreSection`. The earlier baseline here cited `ExamGradedResult.results`, a symbol that exists nowhere in `packages`; it verified nothing and the grading it called unbuilt was shipped.
 - **Arabic and RTL:** Core Arabic requirement; uses ARB-001 folding at the deck's strictness.
 
 ### ARE-047 Matching grading
@@ -175,7 +175,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A unit grading table covers the rules above for this type.
 - **Test plan:** Unit table; UI review snapshot.
 - **Sources:** Our design; Arabic rules per research where noted.
-- **Baseline:** [ ] not built; only generic correct or incorrect exists today (verified `ExamGradedResult.results`).
+- **Baseline:** [x] built. `packages/core/src/exam-sim/grading.ts:246` `gradeMatching`; scored by `packages/core/src/exam-sim/scoring.ts:60` `scoreSection`. The earlier baseline here cited `ExamGradedResult.results`, a symbol that exists nowhere in `packages`; it verified nothing and the grading it called unbuilt was shipped.
 - **Arabic and RTL:** Columns lay out per content direction.
 
 ### ARE-048 Ordering grading
@@ -195,7 +195,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A unit grading table covers the rules above for this type.
 - **Test plan:** Unit table; UI review snapshot.
 - **Sources:** Our design; Arabic rules per research where noted.
-- **Baseline:** [ ] not built; only generic correct or incorrect exists today (verified `ExamGradedResult.results`).
+- **Baseline:** [x] built. `packages/core/src/exam-sim/grading.ts:278` `gradeOrdering`; scored by `packages/core/src/exam-sim/scoring.ts:60` `scoreSection`. The earlier baseline here cited `ExamGradedResult.results`, a symbol that exists nowhere in `packages`; it verified nothing and the grading it called unbuilt was shipped.
 - **Arabic and RTL:** The list direction mirrors in RTL.
 
 ### ARE-049 Fill the blank grading
@@ -215,7 +215,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A unit grading table covers the rules above for this type.
 - **Test plan:** Unit table; UI review snapshot.
 - **Sources:** Our design; Arabic rules per research where noted.
-- **Baseline:** [ ] not built; only generic correct or incorrect exists today (verified `ExamGradedResult.results`).
+- **Baseline:** [x] built. `packages/core/src/exam-sim/grading.ts:305` `gradeFillBlank`; scored by `packages/core/src/exam-sim/scoring.ts:60` `scoreSection`. The earlier baseline here cited `ExamGradedResult.results`, a symbol that exists nowhere in `packages`; it verified nothing and the grading it called unbuilt was shipped.
 - **Arabic and RTL:** Blank inputs use dir=auto; isolation per `cldr-arabic-numbers-dates-bidi-04.md`.
 
 ### ARE-050 Numeric answer grading
@@ -235,7 +235,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A unit grading table covers the rules above for this type.
 - **Test plan:** Unit table; UI review snapshot.
 - **Sources:** Our design; Arabic rules per research where noted.
-- **Baseline:** [ ] not built; only generic correct or incorrect exists today (verified `ExamGradedResult.results`).
+- **Baseline:** [x] built. `packages/core/src/exam-sim/grading.ts:336` `gradeNumeric` and `:116` `parseExamNumber` for units and Arabic-Indic digits; scored by `packages/core/src/exam-sim/scoring.ts:60` `scoreSection`. The earlier baseline here cited `ExamGradedResult.results`, a symbol that exists nowhere in `packages`; it verified nothing and the grading it called unbuilt was shipped.
 - **Arabic and RTL:** Digit parsing per CLDR numeral families.
 
 ### ARE-051 Dictation grading
@@ -255,7 +255,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A unit grading table covers the rules above for this type.
 - **Test plan:** Unit table; UI review snapshot.
 - **Sources:** Our design; Arabic rules per research where noted.
-- **Baseline:** [ ] not built; only generic correct or incorrect exists today (verified `ExamGradedResult.results`).
+- **Baseline:** [ ] not built. The earlier baseline here cited `ExamGradedResult.results`, a symbol that exists nowhere in `packages`; it verified nothing. What exists is `packages/core/src/exam-sim/grading.ts:225` `gradeTyped`, which grades a typed answer and knows nothing about dictation.
 - **Arabic and RTL:** Core Arabic requirement.
 
 ### ARE-052 Oral reading grading
@@ -276,7 +276,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A unit grading table covers the rules above for this type.
 - **Test plan:** Unit table; UI review snapshot.
 - **Sources:** Our design; Arabic rules per research where noted.
-- **Baseline:** [ ] not built; only generic correct or incorrect exists today (verified `ExamGradedResult.results`).
+- **Baseline:** [ ] not built in this tree. The earlier baseline here cited `ExamGradedResult.results`, a symbol that exists nowhere in `packages`; it verified nothing. The oral reading rubric is written on `a16/spec-24-grading-gaps` (`packages/core/src/exam-sim/oral-reading.ts`) and is not on main yet.
 - **Arabic and RTL:** Rubric rows are bilingual fields.
 
 ### ARE-053 Regrade after an answer-key fix
