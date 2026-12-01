@@ -14,6 +14,7 @@ import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { hubFetch } from '@/lib/transport'
 import { Button } from '@/ui'
+import { FocusTrap } from '@/ui/FocusTrap'
 import { cx } from '@/ui/cx'
 
 type TagRecord = {
@@ -270,70 +271,72 @@ export function TagPane() {
           aria-modal="true"
           className="fixed inset-0 z-50 grid place-items-center bg-black/40"
         >
-          <div className="w-96 rounded-lg border border-border bg-surface p-4 shadow-lg">
-            {dialog.kind === 'rename' ? (
-              <>
-                <p className="mb-2 text-sm text-strong">
-                  {t('tags.rename.prompt', { name: dialog.tag.name })}
+          <FocusTrap className="contents">
+            <div className="w-96 rounded-lg border border-border bg-surface p-4 shadow-lg">
+              {dialog.kind === 'rename' ? (
+                <>
+                  <p className="mb-2 text-sm text-strong">
+                    {t('tags.rename.prompt', { name: dialog.tag.name })}
+                  </p>
+                  <input
+                    className="mb-3 w-full rounded-md border border-border bg-surface px-2 py-1.5 text-sm text-strong"
+                    value={dialog.value}
+                    onChange={(event) => setDialog({ ...dialog, value: event.target.value })}
+                    aria-label={t('tags.rename')}
+                  />
+                </>
+              ) : null}
+              {dialog.kind === 'merge' ? (
+                <>
+                  <p className="mb-2 text-sm text-strong">
+                    {t('tags.merge.prompt', { name: dialog.tag.name })}
+                  </p>
+                  <p className="mb-2 text-xs text-tertiary">
+                    {t('tags.merge.preview', { name: dialog.tag.name })}
+                  </p>
+                  <select
+                    className="mb-3 w-full rounded-md border border-border bg-surface px-2 py-1.5 text-sm text-strong"
+                    value={dialog.value}
+                    onChange={(event) => setDialog({ ...dialog, value: event.target.value })}
+                    aria-label={t('tags.merge')}
+                  >
+                    <option value="">—</option>
+                    {tags
+                      .filter((tag) => tag.id !== dialog.tag.id)
+                      .map((tag) => (
+                        <option key={tag.id} value={tag.id}>
+                          {tag.name}
+                        </option>
+                      ))}
+                  </select>
+                </>
+              ) : null}
+              {dialog.kind === 'delete' ? (
+                <p className="mb-3 text-sm text-strong">
+                  {dialog.children
+                    ? t('tags.delete.has-children', {
+                        name: dialog.tag.name,
+                        children: dialog.children.join(', '),
+                      })
+                    : t('tags.delete.confirm', { name: dialog.tag.name })}
                 </p>
-                <input
-                  className="mb-3 w-full rounded-md border border-border bg-surface px-2 py-1.5 text-sm text-strong"
-                  value={dialog.value}
-                  onChange={(event) => setDialog({ ...dialog, value: event.target.value })}
-                  aria-label={t('tags.rename')}
-                />
-              </>
-            ) : null}
-            {dialog.kind === 'merge' ? (
-              <>
-                <p className="mb-2 text-sm text-strong">
-                  {t('tags.merge.prompt', { name: dialog.tag.name })}
-                </p>
-                <p className="mb-2 text-xs text-tertiary">
-                  {t('tags.merge.preview', { name: dialog.tag.name })}
-                </p>
-                <select
-                  className="mb-3 w-full rounded-md border border-border bg-surface px-2 py-1.5 text-sm text-strong"
-                  value={dialog.value}
-                  onChange={(event) => setDialog({ ...dialog, value: event.target.value })}
-                  aria-label={t('tags.merge')}
+              ) : null}
+              <div className="flex justify-end gap-2">
+                <Button variant="ghost" onClick={() => setDialog(null)}>
+                  {t('tags.cancel')}
+                </Button>
+                <Button
+                  onClick={() => void act()}
+                  disabled={
+                    (dialog.kind === 'rename' && !dialog.value.trim()) ||
+                    (dialog.kind === 'merge' && !dialog.value)
+                  }
                 >
-                  <option value="">—</option>
-                  {tags
-                    .filter((tag) => tag.id !== dialog.tag.id)
-                    .map((tag) => (
-                      <option key={tag.id} value={tag.id}>
-                        {tag.name}
-                      </option>
-                    ))}
-                </select>
-              </>
-            ) : null}
-            {dialog.kind === 'delete' ? (
-              <p className="mb-3 text-sm text-strong">
-                {dialog.children
-                  ? t('tags.delete.has-children', {
-                      name: dialog.tag.name,
-                      children: dialog.children.join(', '),
-                    })
-                  : t('tags.delete.confirm', { name: dialog.tag.name })}
-              </p>
-            ) : null}
-            <div className="flex justify-end gap-2">
-              <Button variant="ghost" onClick={() => setDialog(null)}>
-                {t('tags.cancel')}
-              </Button>
-              <Button
-                onClick={() => void act()}
-                disabled={
-                  (dialog.kind === 'rename' && !dialog.value.trim()) ||
-                  (dialog.kind === 'merge' && !dialog.value)
-                }
-              >
-                {t('tags.confirm')}
-              </Button>
+                  {t('tags.confirm')}
+                </Button>
+              </div>
             </div>
-          </div>
+          </FocusTrap>
         </div>
       ) : null}
     </div>
