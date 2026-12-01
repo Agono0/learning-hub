@@ -12,3 +12,14 @@ export interface VerdictBody {
 export function verdictBody(debateId: number | null, text: string): VerdictBody {
   return { action: 'submit_verdict', id: debateId, verdict: text.trim() }
 }
+
+/**
+ * The shortest ruling the page accepts, in trimmed characters (DBA-101 rule 4). Fourteen cannot be
+ * submitted, fifteen can. Kept here so the gate and its test read the same number.
+ */
+export const MIN_VERDICT_LENGTH = 15
+
+/** Whether a ruling is long enough to submit: trimmed length, so padding never counts. */
+export function canSubmitVerdict(text: string): boolean {
+  return text.trim().length >= MIN_VERDICT_LENGTH
+}
