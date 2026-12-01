@@ -8,7 +8,11 @@ const outdir = join(__dirname, 'dist')
 mkdirSync(outdir, { recursive: true })
 
 await build({
-  entryPoints: [join(__dirname, 'src', 'service-worker.ts'), join(__dirname, 'src', 'popup.ts')],
+  entryPoints: [
+    join(__dirname, 'src', 'service-worker.ts'),
+    join(__dirname, 'src', 'popup.ts'),
+    join(__dirname, 'src', 'blocked.ts'),
+  ],
   bundle: true,
   outdir,
   format: 'esm',
