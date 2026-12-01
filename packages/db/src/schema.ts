@@ -7427,3 +7427,24 @@ export const presenceSessions = table(
   ],
 )
 export type PresenceSessionRow = typeof presenceSessions.$inferSelect
+
+/**
+ * Collaboration op log (migration 392, spec 09 COL-001). Append-only; `id` is the page's sequence
+ * number. On the sync skip list: ops travel through the collab transport.
+ */
+export const collabOps = table(
+  'collab_ops',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    pageId: text('page_id').notNull(),
+    opKey: text('op_key').notNull(),
+    replica: text('replica').notNull(),
+    opJson: text('op_json').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('collab_ops_key_uq').on(t.pageId, t.opKey),
+    index('collab_ops_page_idx').on(t.pageId, t.id),
+  ],
+)
+export type CollabOpRow = typeof collabOps.$inferSelect
