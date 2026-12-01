@@ -23,6 +23,8 @@ const patchSchema = z.object({
   settings: z.record(z.string(), z.unknown()).optional(),
   closesAt: z.string().datetime().nullable().optional(),
   maxResponses: z.number().int().min(1).nullable().optional(),
+  /** A stated window per attempt (TMF-001, spec 14.127), whole minutes. */
+  timeLimitMinutes: z.number().int().min(1).max(600).nullable().optional(),
   /** Explicit owner actions only (FRS-001 rule 1). */
   state: z.enum(['published', 'closed', 'draft']).optional(),
 })
@@ -73,6 +75,7 @@ export const PATCH = withRoute(async (req: Request) => {
     if (body.settings !== undefined) patch.settings = { ...form.settings, ...body.settings }
     if (body.closesAt !== undefined) patch.closesAt = body.closesAt
     if (body.maxResponses !== undefined) patch.maxResponses = body.maxResponses
+    if (body.timeLimitMinutes !== undefined) patch.timeLimitMinutes = body.timeLimitMinutes
     if (body.state !== undefined) {
       assertFormTransition(form.state, body.state)
       patch.state = body.state
