@@ -107,7 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The queue survives a restart.
 - **Test plan:** unit on ordering, collapsing and retry, manual offline edit and reconnect, restart with a non-empty queue.
 - **Sources:** our design; idempotency per CRL-001.
-- **Baseline:** `[ ]` no write queue exists.
+- **Baseline:** `[~]` the queue itself is built in `packages/core/src/offline/queue.ts` with `packages/core/tests/write-queue.test.ts` (17 cases, verified by running): order follows the reader's actions, a second edit to the same field of the same item collapses into the last one and keeps the first write's id and idempotency key so a retry cannot duplicate it, a write the server refuses is kept with its reason, and a write older than thirty days is reported once and still kept. Nothing here sends or stores anything: it is pure functions over an immutable array. Still open: no persistence, so rule 6 (survives a restart) is not met; no fetch wrapper enqueues into it; and the pending mark and the settings queue section do not exist yet.
 - **Arabic and RTL:** marks and counts follow interface direction.
 
 ### ODN-005 Reconnect that drains calmly
