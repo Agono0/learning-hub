@@ -245,7 +245,8 @@ export function BlockEditor({
     if (!el) return
     // Only take the caret when it is somewhere else: an answer that lands while the user is typing
     // in this row must not move their caret to the end.
-    if (document.activeElement === el) return
+    // A table or card block holds its own focus in a cell inside it, so that counts too.
+    if (el.contains(document.activeElement)) return
     el.focus()
     if (el instanceof HTMLTextAreaElement) el.setSelectionRange(el.value.length, el.value.length)
   }, [focusId, live])
