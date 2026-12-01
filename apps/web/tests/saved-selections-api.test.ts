@@ -61,9 +61,7 @@ describe('/api/selections', () => {
       selection: { id: number; name: string; description: { key: string }[] }
     }
     expect(body.selection.name).toBe('Verbs')
-    expect(body.selection.description.map((part) => part.key)).toContain(
-      'l11b.selection.part.tags',
-    )
+    expect(body.selection.description.map((part) => part.key)).toContain('l11b.selection.part.tags')
 
     const listed = (await (await list()).json()) as { selections: { name: string }[] }
     expect(listed.selections.map((row) => row.name)).toContain('Verbs')
