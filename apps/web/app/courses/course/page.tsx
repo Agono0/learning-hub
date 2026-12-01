@@ -32,6 +32,7 @@ import { useIdParam } from '@/lib/use-id-param'
 import { CourseLanguageLine } from '@/components/CourseLanguageLine'
 import { CourseAnnouncementsPanel } from '@/components/CourseAnnouncementsPanel'
 import { ExamAttemptsPanel } from '@/components/ExamAttemptsPanel'
+import { PassMarkPanel } from '@/components/PassMarkPanel'
 import { CertificatePanel } from '@/components/CertificatePanel'
 import { CompletionAuditPanel } from '@/components/CompletionAuditPanel'
 import { LearnerRecordPanel } from '@/components/LearnerRecordPanel'
@@ -526,6 +527,7 @@ function Course() {
 
       <CourseAnnouncementsPanel courseId={course.id} locale={locale} />
       <ExamAttemptsPanel courseId={course.id} locale={locale} />
+      <PassMarkPanel courseId={course.id} locale={locale} />
       <CompletionAuditPanel courseId={course.id} locale={locale} />
       <CertificatePanel courseId={course.id} locale={locale} />
       <LearnerRecordPanel courseId={course.id} locale={locale} />

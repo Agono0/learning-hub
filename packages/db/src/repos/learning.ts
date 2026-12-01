@@ -19,6 +19,7 @@ import {
   type LhcfCourse,
 } from '@learning-hub/core/curriculum'
 import { expiryFrom } from '@learning-hub/core/courses'
+import { effectivePassMark } from './pass-marks'
 import type { Exercise } from '@learning-hub/core/practice'
 import { getDb, type LearningHubDB } from '../index'
 import {
@@ -296,7 +297,7 @@ export function getCourseOverview(
     progress: courseProgress(ls),
     hasFinalExam: Boolean(spec?.finalExam),
     bestExamScore: best,
-    examPassScore: spec?.finalExam?.passScore ?? 0.8,
+    examPassScore: effectivePassMark(courseId, spec?.finalExam?.passScore ?? null, db) ?? 0.8,
     stagesTotal,
     stagesCompleted,
   })
@@ -333,7 +334,8 @@ export function getCourseOverview(
     exam: spec?.finalExam
       ? {
           questions: spec.finalExam.exercises.length,
-          passScore: spec.finalExam.passScore,
+          passScore:
+            effectivePassMark(courseId, spec.finalExam.passScore, db) ?? spec.finalExam.passScore,
           minutes: spec.finalExam.minutes ?? null,
           bestScore: best,
           attempts,
