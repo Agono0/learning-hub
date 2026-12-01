@@ -117,8 +117,9 @@ function mergeSpans(spans: PublicSpan[]): PublicSpan[] {
 }
 
 function sameSpan(a: PublicSpan, b: PublicSpan): boolean {
-  const keys: (keyof PublicSpan)[] = [...KEPT_MARKS, 'href']
-  return keys.every((key) => a[key] === b[key])
+  const left = a as unknown as Record<string, unknown>
+  const right = b as unknown as Record<string, unknown>
+  return [...KEPT_MARKS, 'href'].every((key) => left[key] === right[key])
 }
 
 function inlineSpan(run: Run, publishedTokens: ReadonlyMap<string, string>): PublicSpan | null {
@@ -163,10 +164,15 @@ function spansFromRuns(runs: Runs, publishedTokens: ReadonlyMap<string, string>)
       continue
     }
     const span: PublicSpan = { t: run.t }
-    for (const key of KEPT_MARKS) {
-      const value = run.m?.[key]
-      if (value !== undefined) (span as Record<string, unknown>)[key] = value
-    }
+    const marks = run.m
+    if (marks?.b) span.b = true
+    if (marks?.i) span.i = true
+    if (marks?.u) span.u = true
+    if (marks?.s) span.s = true
+    if (marks?.code) span.code = true
+    if (marks?.sup) span.sup = true
+    if (marks?.sub) span.sub = true
+    if (typeof marks?.lang === 'string') span.lang = marks.lang
     // A stored address is handed to a reader's browser only when it is a plain web address.
     const href = safeHref(run.m?.href)
     if (href) span.href = href
@@ -338,7 +344,10 @@ export interface PublicTokenInput {
  * parent that is no longer live does not answer either, so a takedown takes the branch down.
  */
 export function resolvePublicTokens(input: PublicTokenInput): Map<string, string> {
-  const own = new Map<string, { token: string; includeChildren: boolean }>()
+  const own = new Map<
+    string,
+    { token: string; includeChildren: boolean; parentPublication: string | null }
+  >()
   for (const row of input.published) own.set(row.pageId, row)
   const children = new Map<string | null, string[]>()
   for (const page of input.pages) {
