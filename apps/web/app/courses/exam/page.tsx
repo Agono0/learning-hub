@@ -7,7 +7,7 @@ import React from 'react'
  * grades every question and returns per-question feedback. The time limit is
  * shown as guidance only — a calm exam measures knowledge, not panic.
  */
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Award, CheckCircle2, Clock, XCircle } from 'lucide-react'
@@ -62,6 +62,24 @@ function Exam() {
     },
   })
 
+  // NTI-124: a reminder links to the exam itself with `&exam=<id>`. When that id is one
+  // of the exam dates tied to this course, the exam header is highlighted and scrolled
+  // to; when it is not, the page says so and offers the course view, which is what the
+  // link did before this existed. The match is decided by the course's own exam rows
+  // (`examIds` on the response), never by the id in the URL on its own.
+  const [requestedExam, setRequestedExam] = useState<number | null>(null)
+  const examRef = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get('exam')
+    const n = raw === null ? NaN : Number(raw)
+    setRequestedExam(Number.isInteger(n) && n > 0 ? n : null)
+  }, [])
+  const examIds = data?.examIds ?? []
+  const examMatches = requestedExam !== null && examIds.includes(requestedExam)
+  useEffect(() => {
+    if (examMatches) examRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }, [examMatches])
+
   if (id === null)
     return (
       <EmptyState
@@ -88,16 +106,34 @@ function Exam() {
       </Link>
       {/* Entrance beat: header first. SSR-safe — ClayIn renders the final state
           server-side and animates client-side only when motionOK() allows. */}
+      {requestedExam !== null && !examMatches && (
+        <Callout tone="neutral" title="That exam is not on this page">
+          The reminder pointed at exam {requestedExam}, which is not this course&apos;s exam.{' '}
+          <Link className="underline" href={`/courses/course?id=${id}`}>
+            Open the course
+          </Link>
+        </Callout>
+      )}
       <ClayIn>
-        <PageHeader
-          title="Final exam"
-          subtitle={`${data.exercises.length} questions · pass with ${Math.round(data.passScore * 100)}%${data.bestScore !== null ? ` · your best so far: ${Math.round(data.bestScore * 100)}%` : ''}`}
-          icon={
-            data.minutes ? (
-              <Clock className="h-5 w-5 text-faint" aria-label={`about ${data.minutes} minutes`} />
-            ) : undefined
-          }
-        />
+        <div
+          ref={examRef}
+          data-testid="exam-header"
+          data-highlighted={examMatches ? 'true' : 'false'}
+          className={examMatches ? 'rounded-xl ring-2 ring-(--ac-strong) ring-offset-2' : undefined}
+        >
+          <PageHeader
+            title="Final exam"
+            subtitle={`${data.exercises.length} questions · pass with ${Math.round(data.passScore * 100)}%${data.bestScore !== null ? ` · your best so far: ${Math.round(data.bestScore * 100)}%` : ''}`}
+            icon={
+              data.minutes ? (
+                <Clock
+                  className="h-5 w-5 text-faint"
+                  aria-label={`about ${data.minutes} minutes`}
+                />
+              ) : undefined
+            }
+          />
+        </div>
       </ClayIn>
 
       {result && (
