@@ -63,7 +63,7 @@ const ownerCookie = ((): string | null => {
     return null
   }
 })()
-const auth = ownerCookie ? { Cookie: ownerCookie } : {}
+const auth: Record<string, string> = ownerCookie ? { Cookie: ownerCookie } : {}
 
 test('allowed Host serves /api normally', async () => {
   expect((await send({ path: '/api/focus/max', headers: { ...auth } })).status).toBe(200)
