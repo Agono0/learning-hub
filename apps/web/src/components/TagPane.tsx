@@ -10,7 +10,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { ChevronDown, ChevronUp, Plus, Tag as TagIcon } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
 import { cx } from '@/ui/cx'
@@ -32,7 +32,7 @@ async function api(path: string, init?: RequestInit) {
 
 export function TagPane() {
   const locale = useStoredSetting<string>('language.locale')
-  const t = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useMemo(() => createTranslator(locale), [locale])
   const [tags, setTags] = useState<TagRecord[]>([])
   const [name, setName] = useState('')
   const [color, setColor] = useState('')
