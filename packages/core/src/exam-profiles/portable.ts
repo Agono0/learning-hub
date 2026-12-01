@@ -65,10 +65,7 @@ export interface ExamProfileImportViolation {
 
 /** Why a document never reached validation at all. */
 export type ExamProfileImportRefusal =
-  | 'not_an_object'
-  | 'wrong_format'
-  | 'format_version_invalid'
-  | 'format_version_newer'
+  'not_an_object' | 'wrong_format' | 'format_version_invalid' | 'format_version_newer'
 
 export interface ExamProfileImportSuccess {
   ok: true
@@ -195,7 +192,11 @@ const shapeViolation = (
 
 const isCount = (v: unknown): boolean =>
   (isNum(v) && Number.isInteger(v)) ||
-  (isRecord(v) && isNum(v.min) && isNum(v.max) && Number.isInteger(v.min) && Number.isInteger(v.max))
+  (isRecord(v) &&
+    isNum(v.min) &&
+    isNum(v.max) &&
+    Number.isInteger(v.min) &&
+    Number.isInteger(v.max))
 
 function sectionShape(section: unknown, index: number): ExamProfileImportViolation[] {
   const path = `config.sections[${index}]`
@@ -239,8 +240,10 @@ function configShape(config: unknown): ExamProfileImportViolation[] {
   if (!isRecord(scoring)) {
     out.push(shapeViolation('config.scoring'))
   } else {
-    if (!isNum(scoring.pointsPerQuestion)) out.push(shapeViolation('config.scoring.pointsPerQuestion'))
-    if (!isNum(scoring.negativeFraction)) out.push(shapeViolation('config.scoring.negativeFraction'))
+    if (!isNum(scoring.pointsPerQuestion))
+      out.push(shapeViolation('config.scoring.pointsPerQuestion'))
+    if (!isNum(scoring.negativeFraction))
+      out.push(shapeViolation('config.scoring.negativeFraction'))
     if (scoring.partialCredit !== 'none' && scoring.partialCredit !== 'per_part') {
       out.push(shapeViolation('config.scoring.partialCredit'))
     }
@@ -285,7 +288,6 @@ function configShape(config: unknown): ExamProfileImportViolation[] {
   return out
 }
 
-
 /**
  * Rebuild a config from only the fields the model has. A document is untrusted
  * input: an extra key inside a section (an answer key, say) must not reach the
@@ -329,17 +331,15 @@ function normalizeConfig(raw: Record<string, unknown>): ExamProfileConfig {
           typeof count === 'number'
             ? count
             : {
-                min: (count as { min: number }).min,
-                max: (count as { min: number }).max,
+                min: (count as { min: number; max: number }).min,
+                max: (count as { min: number; max: number }).max,
               },
         minutes: (section.minutes ?? null) as number | null,
         mix: mix.map((entry) => ({ type: entry.type as string, weight: entry.weight as number })),
         lockOnLeave: section.lockOnLeave as boolean,
       }
     }),
-    ...(raw.offlineAllowed === undefined
-      ? {}
-      : { offlineAllowed: raw.offlineAllowed as boolean }),
+    ...(raw.offlineAllowed === undefined ? {} : { offlineAllowed: raw.offlineAllowed as boolean }),
   }
 }
 

@@ -74,7 +74,11 @@ const stored = (over: Partial<ExamProfile> = {}): ExamProfile => ({
 
 /** The five shapes an export has to survive: presets, bands, weights, ranges, offline. */
 const FIXTURES: ExamProfileDraft[] = [
-  { ...draft(), ...findPreset('proposal-arabic-mcq')!, config: findPreset('proposal-arabic-mcq')!.config },
+  {
+    ...draft(),
+    ...findPreset('proposal-arabic-mcq')!,
+    config: findPreset('proposal-arabic-mcq')!.config,
+  },
   {
     ...draft(),
     ...findPreset('proposal-arabic-mixed-negative')!,
@@ -140,7 +144,12 @@ describe('the document (ARE-009 rule 1)', () => {
   })
 
   it('carries both names, the region tag and the source note', () => {
-    const d = draft({ nameEn: 'Paper', nameAr: 'ورقة', regionTag: 'eg-secondary', sourceNote: 'from the syllabus' })
+    const d = draft({
+      nameEn: 'Paper',
+      nameAr: 'ورقة',
+      regionTag: 'eg-secondary',
+      sourceNote: 'from the syllabus',
+    })
     const doc = toExamProfileDocument(d)
     expect([doc.nameEn, doc.nameAr, doc.regionTag, doc.sourceNote]).toEqual([
       'Paper',
@@ -159,16 +168,26 @@ describe('the document (ARE-009 rule 1)', () => {
     } as Partial<ExamProfile>)
     const doc = toExamProfileDocument(p) as unknown as Record<string, unknown>
     expect(Object.keys(doc).sort()).toEqual(
-      ['config', 'format', 'formatVersion', 'language', 'nameAr', 'nameEn', 'presetId', 'regionTag', 'sourceNote'].sort(),
+      [
+        'config',
+        'format',
+        'formatVersion',
+        'language',
+        'nameAr',
+        'nameEn',
+        'presetId',
+        'regionTag',
+        'sourceNote',
+      ].sort(),
     )
     expect(JSON.stringify(doc)).not.toContain('attempt')
   })
 
   it('stamps exportedAt only when the caller supplies one', () => {
     expect(toExamProfileDocument(draft()).exportedAt).toBeUndefined()
-    expect(toExamProfileDocument(draft(), { exportedAt: '2026-03-01T10:00:00.000Z' }).exportedAt).toBe(
-      '2026-03-01T10:00:00.000Z',
-    )
+    expect(
+      toExamProfileDocument(draft(), { exportedAt: '2026-03-01T10:00:00.000Z' }).exportedAt,
+    ).toBe('2026-03-01T10:00:00.000Z')
   })
 
   it('serializes as two-space JSON with a trailing newline', () => {
@@ -243,15 +262,15 @@ describe('import refusals (ARE-009 rule 3)', () => {
     expect(r.ok).toBe(false)
     if (r.ok) return
     expect(r.refusal).toBe('format_version_newer')
-    expect(r.params).toEqual({ found: EXAM_PROFILE_FORMAT_VERSION + 1, supported: EXAM_PROFILE_FORMAT_VERSION })
+    expect(r.params).toEqual({
+      found: EXAM_PROFILE_FORMAT_VERSION + 1,
+      supported: EXAM_PROFILE_FORMAT_VERSION,
+    })
     expect(r.messageKey).toBe('exam.profile.import.refusal.format_version_newer')
   })
 
   it('reads a newer version only when the caller says this build supports it', () => {
-    const r = importExamProfileDocument(
-      { ...doc(), formatVersion: 2 },
-      { supportedVersion: 2 },
-    )
+    const r = importExamProfileDocument({ ...doc(), formatVersion: 2 }, { supportedVersion: 2 })
     expect(r.ok).toBe(true)
   })
 })
@@ -365,7 +384,9 @@ describe('preset linking (ARE-009 rule 4)', () => {
   })
 
   it('exports the preset link a stored preset copy carries', () => {
-    const doc2 = toExamProfileDocument(stored({ origin: 'preset', presetId: 'proposal-timed-sections' }))
+    const doc2 = toExamProfileDocument(
+      stored({ origin: 'preset', presetId: 'proposal-timed-sections' }),
+    )
     expect(doc2.presetId).toBe('proposal-timed-sections')
     expect(EXAM_PROFILE_PRESETS.some((p) => p.id === doc2.presetId)).toBe(true)
   })
@@ -392,7 +413,9 @@ describe('Arabic content survives the file (24/01 Arabic and RTL)', () => {
         },
       }),
     })
-    const back = importExamProfileDocument(JSON.parse(serializeExamProfileDocument(toExamProfileDocument(d))))
+    const back = importExamProfileDocument(
+      JSON.parse(serializeExamProfileDocument(toExamProfileDocument(d))),
+    )
     expect(back.ok).toBe(true)
     if (!back.ok) return
     expect(back.draft.nameAr).toBe(nameAr)
