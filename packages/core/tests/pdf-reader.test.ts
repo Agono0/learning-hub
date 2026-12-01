@@ -40,6 +40,7 @@ import {
   matchBookmarks,
   sortBookmarks,
   type Bookmark,
+  type OutlineNode,
 } from '../src/pdf/outline'
 
 const word = (text: string, x: number, y: number, w = 0.1, h = 0.02): PdfWord => ({
@@ -229,7 +230,7 @@ describe('outline and bookmarks', () => {
   })
 
   it('flattens a tree deeper than four levels with a note', () => {
-    let deep: { title: string; page: number; children?: unknown[] } = { title: 'L5', page: 1 }
+    let deep: OutlineNode = { title: 'L5', page: 1 }
     for (let i = 4; i >= 1; i--) deep = { title: `L${i}`, page: i, children: [deep] }
     const { items, flattened } = flattenOutline([deep], 10)
     expect(flattened).toBe(true)
