@@ -183,6 +183,7 @@ export default function InboxRulesPage() {
                 )}
               </div>
               <Toggle
+                label={t('l6.rules.enabled')}
                 checked={r.enabled}
                 onChange={(enabled) => toggle.mutate({ ruleKey: r.id, enabled })}
               />
@@ -268,10 +269,7 @@ export default function InboxRulesPage() {
           <Button type="submit" disabled={add.isPending}>
             <ListPlus className="h-4 w-4" aria-hidden /> {t('l6.rules.add')}
           </Button>
-          <label className="flex items-center gap-2 text-sm">
-            <Toggle checked={stop} onChange={rememberStop} />
-            {t('l6.rules.stopOnFirst')}
-          </label>
+          <Toggle label={t('l6.rules.stopOnFirst')} checked={stop} onChange={rememberStop} />
           <Button
             variant="ghost"
             type="button"

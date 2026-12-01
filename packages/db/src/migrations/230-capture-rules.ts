@@ -57,7 +57,9 @@ export const captureRulesMigration: Migration = {
     ctx.raw.exec(
       `CREATE INDEX IF NOT EXISTS "capture_rule_log_capture_idx" ON "capture_rule_log" ("capture_id");`,
     )
-    ctx.addColumn('quick_captures', 'pinned', 'INTEGER NOT NULL DEFAULT 0')
+    // Nullable with DEFAULT 0 on purpose (same reason as 057's triage_state): the generic sync merge
+    // binds NULL for a column an older device's row does not carry, and NOT NULL would fail it.
+    ctx.addColumn('quick_captures', 'pinned', 'INTEGER DEFAULT 0')
     ctx.addColumn('quick_captures', 'course', 'TEXT')
   },
 }

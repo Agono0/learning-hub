@@ -1732,8 +1732,8 @@ export const quickCaptures = table(
     /** `note:<id>` or `card:<id>`; null when accepted before destinations were recorded. */
     acceptedRef: text('accepted_ref'),
     discardedAt: text('discarded_at'),
-    /** Inbox rules (migration 230): set by a `pin` action. */
-    pinned: integer('pinned', { mode: 'boolean' }).notNull().default(false),
+    /** Inbox rules (migration 230): set by a `pin` action. Nullable with a default, like triageState, so a sync merge of an older device's row (no pinned value) does not fail on NOT NULL; null reads as false. */
+    pinned: integer('pinned', { mode: 'boolean' }).default(false),
     /** Inbox rules (migration 230): set by a `file-to-course` action. */
     course: text('course'),
   },

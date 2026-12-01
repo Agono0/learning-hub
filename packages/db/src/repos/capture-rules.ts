@@ -126,7 +126,7 @@ export function listRuleLog(opts: Opts = {}): RuleLogEntry[] {
 }
 
 function trimLog(tx: Transaction): void {
-  db.run(sql`
+  tx.run(sql`
     DELETE FROM capture_rule_log
     WHERE id NOT IN (SELECT id FROM capture_rule_log ORDER BY id DESC LIMIT ${MAX_RULE_LOG})
   `)
@@ -163,7 +163,8 @@ export function applyRulesToCapture(
   withTransaction((tx) => {
     let tags = [...(capture.tags ?? [])]
     let course = capture.course
-    let pinned = capture.pinned
+    // `pinned` is nullable (an older device's merged row carries no value), and null reads as false.
+    let pinned = capture.pinned ?? false
     for (const applied of run.actions) {
       const { action } = applied
       const entry: Omit<RuleLogEntry, 'runId'> & { runId: string } = {
