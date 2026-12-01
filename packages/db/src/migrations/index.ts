@@ -188,6 +188,7 @@ import { notificationSnoozesMigration } from './079-notification-snoozes'
 import { journalReflectionsMigration } from './259-journal-reflections'
 import { journalAiConsentMigration } from './260-journal-ai-consent'
 import { quoteSourceRotationMigration } from './261-quote-source-rotation'
+import { analogyApprenticeshipProgressMigration } from './265-analogy-apprenticeship-progress'
 
 import { courseImportsMigration } from './349-course-imports'
 import { plannedBlocksMigration } from './350-planned-blocks'
@@ -371,6 +372,7 @@ export const MIGRATIONS: readonly Migration[] = [
   journalReflectionsMigration,
   journalAiConsentMigration,
   quoteSourceRotationMigration,
+  analogyApprenticeshipProgressMigration,
   courseImportsMigration,
   plannedBlocksMigration,
   examPlanAcceptsMigration,
