@@ -158,6 +158,23 @@ describe('public read', () => {
     expect(body.meta.robots).toBe('noindex, nofollow')
   })
 
+  it('serves a sitemap only after indexing is turned on', async () => {
+    const sitemap = await import('@/server/handlers/s/[publicId]/sitemap.xml/route')
+    const before = await sitemap.GET(new Request(url(`/api/s/${publicId}/sitemap.xml`)))
+    expect(before.status).toBe(404)
+    await H.site.PATCH(
+      owner(`/api/sites/${siteId}`, { method: 'PATCH', ...json({ indexable: true }) }),
+    )
+    const after = await sitemap.GET(new Request(url(`/api/s/${publicId}/sitemap.xml`)))
+    expect(after.status).toBe(200)
+    expect(after.headers.get('content-type')).toContain('xml')
+    const text = await after.text()
+    expect(text).toContain(`/s/${publicId}`)
+    await H.site.PATCH(
+      owner(`/api/sites/${siteId}`, { method: 'PATCH', ...json({ indexable: false }) }),
+    )
+  })
+
   it('serves a ticked child page by slug and answers not-found for the rest', async () => {
     const detail = await H.site.GET(owner(`/api/sites/${siteId}`))
     const site = ((await detail.json()) as { site: { pages: { pageId: string; slug: string }[] } })

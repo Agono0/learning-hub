@@ -6,7 +6,8 @@
     "api/f/[publicId]/upload",
     "api/auth/pair",
     "api/auth/setup",
-    "api/s/[publicId]"
+    "api/s/[publicId]",
+    "api/s/[publicId]/sitemap.xml"
   ],
   "undeclared": [
     "api/academic-calendars",

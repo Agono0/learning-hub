@@ -1323,3 +1323,5 @@ add('sites/[id]/unpublish', sitesIdUnpublishRoute)
 add('sites/[id]/rotate', sitesIdRotateRoute)
 add('sites/[id]/pages/[pageId]/verify', sitesPageVerifyRoute)
 add('s/[publicId]', publicSiteRoute)
+import * as publicSiteSitemapRoute from '../server/handlers/s/[publicId]/sitemap.xml/route'
+add('s/[publicId]/sitemap.xml', publicSiteSitemapRoute)
