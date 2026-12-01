@@ -1,6 +1,6 @@
 # 08.15 Ambient focus: accessibility pass
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/focus/page.tsx`, `apps/web/src/components/focus/SoundscapeBar.tsx`, `apps/web/src/lib/audio-engine.ts` and `apps/web/src/lib/speech.ts` (existing speech helpers). Everything below is our design unless a Sources line says otherwise.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/focus/page.tsx`, `apps/web/src/components/ambient/SceneAudioControl.tsx`, `apps/web/src/lib/audio-engine.ts` and `apps/web/src/lib/speech.ts` (existing speech helpers). Everything below is our design unless a Sources line says otherwise.
 
 ### AMB-1500 Screen reader model for the ambient screen
 
@@ -179,7 +179,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 - **Data:** separate volumes, mute flags.
 - **API and events:** none.
 - **UI:** two volume controls with numeric values and a mute each.
-- **Repo placement:** `apps/web/src/components/focus/SoundscapeBar.tsx` (extended).
+- **Repo placement:** `apps/web/src/components/ambient/SceneAudioControl.tsx` (extended).
 - **Dependencies:** AMB-1500, AMB-1003.
 - **Acceptance:**
   - [ ] Text equivalent for spoken content.
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Full function in silence.
 - **Test plan:** manual script (session with all audio off), UI (volume controls), a11y (text equivalents).
 - **Sources:** our design.
-- **Baseline:** `[~]` `SoundscapeBar.tsx` has playback controls; separate chime volume and silence guarantees are not confirmed.
+- **Baseline:** `[x]` corrected 2026-12-02: `SoundscapeBar.tsx` does not exist in this repo and never did. Playback controls live in `apps/web/src/components/ambient/SceneAudioControl.tsx`, mounted at `apps/web/src/components/ambient/SceneScreen.tsx:226`; a separate chime volume and the silence guarantees are in `packages/core/src/audio/safety.ts` and `packages/core/src/notifications/catalogue.ts`.
 - **Arabic and RTL:** Spoken content text equivalents are shown in the same language as the speech; the bar mirrors.

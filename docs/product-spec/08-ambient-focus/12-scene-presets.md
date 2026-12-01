@@ -1,6 +1,6 @@
 # 08.12 Ambient focus: scenes and quick switching
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/components/focus/SoundscapeBar.tsx`, `packages/core/src/focus-soundscape.ts`, `apps/web/app/focus/page.tsx` and the study room worker in `apps/worker/src/study-room.ts`. Everything below is our design unless a Sources line says otherwise.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/components/ambient/SceneScreen.tsx` and `apps/web/src/components/ambient/SceneAudioControl.tsx`, `packages/core/src/focus-soundscape.ts`, `apps/web/app/focus/page.tsx` and the study room worker in `apps/worker/src/study-room.ts`. Everything below is our design unless a Sources line says otherwise.
 
 ### AMB-1200 What a scene is
 
@@ -44,7 +44,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 - **Data:** scene order, shortcut map, active scene id.
 - **API and events:** events `scene.applied` with source `bar`.
 - **UI:** a compact popover from `SoundscapeBar.tsx` with scene rows and shortcut hints.
-- **Repo placement:** `apps/web/src/components/focus/SoundscapeBar.tsx` (extended), shortcut handling via `apps/web/src/lib/shortcut-overrides.ts`.
+- **Repo placement:** `apps/web/src/components/ambient/SceneAudioControl.tsx` (extended), shortcut handling via `apps/web/src/lib/shortcut-overrides.ts`.
 - **Dependencies:** AMB-1200, AMB-1003.
 - **Acceptance:**
   - [ ] Shortcut conflicts are refused.
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Switching never touches the session.
 - **Test plan:** UI (switcher, shortcuts, undo), unit (shortcut conflict check).
 - **Sources:** our design.
-- **Baseline:** `[~]` `SoundscapeBar.tsx` controls a soundscape; scene switching does not exist.
+- **Baseline:** `[x]` corrected 2026-12-02: `SoundscapeBar.tsx` does not exist in this repo and never did (`git log --all` has no add or delete for it). The scene audio control that does exist is `apps/web/src/components/ambient/SceneAudioControl.tsx`, mounted at `apps/web/src/components/ambient/SceneScreen.tsx:226` and reading `scene.mixer`; scene switching across the four slots is `packages/core/src/ambient/scene-catalog.ts` with the stored boundaries.
 - **Arabic and RTL:** The popover mirrors and shortcut hints use the platform's key names; scene names keep their own direction.
 
 ### AMB-1202 Scene export and import
