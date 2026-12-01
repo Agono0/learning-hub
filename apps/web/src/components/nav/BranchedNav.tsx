@@ -152,7 +152,9 @@ function BranchGroup({
       <div className="relative" style={{ height }}>
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 start-0 w-7 rtl:-scale-x-100"
+          data-nav-drawing=""
+          className="pointer-events-none absolute inset-y-0 start-0 rtl:-scale-x-100"
+          style={{ width: INDENT }}
         >
           <svg width={INDENT} height={height} className="overflow-visible" aria-hidden="true">
             <path
@@ -323,7 +325,7 @@ export function BranchedNav({
         return (
           <div key={section.group} className="flex flex-col">
             {variant === 'sheet' ? (
-              <div className="pt-2 pb-1 text-[11px] font-semibold uppercase tracking-widest text-faint">
+              <div className="pt-2 pb-1 text-[11px] font-semibold uppercase tracking-widest text-faint rtl:tracking-normal">
                 {navGroupLabel(section.group, t)}
               </div>
             ) : (
@@ -335,7 +337,7 @@ export function BranchedNav({
                 onClick={() => onToggleGroup?.(section.group)}
                 aria-expanded={open}
                 aria-controls={open ? panelId : undefined}
-                className="[@media(pointer:coarse)]:min-h-11 flex w-full items-center justify-between rounded-md px-2 py-1 text-xs font-semibold uppercase tracking-widest text-faint transition-colors hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-(--hub-panel-2) dark:hover:text-secondary"
+                className="[@media(pointer:coarse)]:min-h-11 flex w-full items-center justify-between rounded-md px-2 py-1 text-xs font-semibold uppercase tracking-widest text-faint transition-colors hover:bg-neutral-100 hover:text-neutral-600 rtl:tracking-normal dark:hover:bg-(--hub-panel-2) dark:hover:text-secondary"
               >
                 <span>{navGroupLabel(section.group, t)}</span>
                 <span className="flex items-center gap-1">

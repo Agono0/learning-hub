@@ -35,6 +35,17 @@ for (const locale of ['en', 'ar'] as const) {
     if (locale === 'ar') {
       await expect(nav.first().getByText('Dashboard')).toHaveCount(0)
     }
+    // The branch drawing must follow the labels: on the left in English, on the right in Arabic.
+    // A full-width box would leave the trunk stranded on the wrong edge while the labels mirror.
+    const drawing = await nav.first().locator('[data-nav-drawing]').first().boundingBox()
+    const navBox = await nav.first().boundingBox()
+    expect(drawing).not.toBeNull()
+    expect(navBox).not.toBeNull()
+    if (drawing && navBox) {
+      const drawingCenter = drawing.x + drawing.width / 2
+      const navCenter = navBox.x + navBox.width / 2
+      expect(locale === 'ar' ? drawingCenter > navCenter : drawingCenter < navCenter).toBe(true)
+    }
     await page.screenshot({ path: `${OUT}/sidebar-${locale}-1280.png` })
   })
 
