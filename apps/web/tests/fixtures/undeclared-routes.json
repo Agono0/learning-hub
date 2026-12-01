@@ -332,6 +332,8 @@
     "api/leagues",
     "api/leagues/remote",
     "api/link-index/diagnostics",
+    "api/links/ambiguous",
+    "api/links/ambiguous/resolve",
     "api/links/backlinks",
     "api/links/common",
     "api/links/health",

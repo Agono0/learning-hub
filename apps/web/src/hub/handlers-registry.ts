@@ -1444,3 +1444,8 @@ add('scenes/order', scenesOrder)
 add('scenes/slots', scenesSlots)
 add('ambient/presets', ambientPresets)
 add('ambient/presets/[id]', ambientPresetsId)
+// A4: ambiguous link list and pick (spec 05 KNW-247).
+import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
+import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
+add('links/ambiguous', a4LinksAmbiguous)
+add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
