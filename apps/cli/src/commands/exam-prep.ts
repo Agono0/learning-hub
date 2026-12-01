@@ -13,6 +13,7 @@ const USAGE = [
   'Usage: learning-hub exam-prep plan (--exam <id> | --date YYYY-MM-DD [--title T])',
   '                [--per-day N] [--target 0.5-0.99] [--rest 0,6] [--decks 1,2]',
   '                [--min-gain 0-0.5] [--max-per-card N] [--json]',
+  '                [--cram [--cram-window 1-14]]   rank by gain per minute, last days only',
 ].join('\n')
 
 const pct = (n: number) => `${Math.round(n * 100)}%`
@@ -52,6 +53,7 @@ export function parseExamPrepArgs(args: string[]): ExamPrepQuery {
   const minGain = gainRaw === undefined ? 0.01 : Number(gainRaw)
   if (!Number.isFinite(minGain) || minGain < 0 || minGain > 0.5)
     throw new Error('--min-gain must be between 0 and 0.5')
+  const cram = args.includes('--cram')
   const exam = flag(args, '--exam')
   const date = flag(args, '--date')
   if (exam === undefined && date === undefined)
@@ -66,6 +68,10 @@ export function parseExamPrepArgs(args: string[]): ExamPrepQuery {
     maxReviewsPerCard: intIn(flag(args, '--max-per-card'), '--max-per-card', 1, 10, 3),
     restWeekdays: intList(flag(args, '--rest'), '--rest', 0, 6, 7),
     deckIds: intList(flag(args, '--decks'), '--decks', 1, Number.MAX_SAFE_INTEGER, 200),
+    mode: cram ? 'cram' : 'normal',
+    ...(cram
+      ? { cramWindowDays: intIn(flag(args, '--cram-window'), '--cram-window', 1, 14, 3) }
+      : {}),
   }
 }
 
@@ -105,6 +111,18 @@ async function examPrepCmd(args: string[]) {
     if (d.rest) console.log(`${d.date}  rest`)
     else if (d.reviews.length)
       console.log(`${d.date}  ${d.reviews.length} reviews  (${pct(d.meanExamRecallAfter)})`)
+  }
+  if (plan.cram) {
+    const left = plan.cram.daysToExam
+    console.log(
+      `\nCram mode: ${left === null ? 'ranked' : left === 0 ? 'the exam is today, ranked' : `${left} ${left === 1 ? 'day' : 'days'} left, ranked`} by gain per minute.`,
+    )
+    console.log(
+      plan.cram.estimatedCards === 0
+        ? `Every card in this plan has a measured review time. The daily limit stays at ${plan.cram.perDay} reviews.`
+        : `${plan.cram.estimatedCards} ${plan.cram.estimatedCards === 1 ? 'card has' : 'cards have'} no measured review time and ${plan.cram.estimatedCards === 1 ? 'is' : 'are'} ranked on the ${Math.round(plan.cram.fallbackSeconds)} s median, so the ranking is partly estimated. The daily limit stays at ${plan.cram.perDay} reviews.`,
+    )
+    console.log(plan.cram.honestLine)
   }
   console.log(`\n${note}`)
   console.log('\nHow to read these numbers:')
