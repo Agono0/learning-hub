@@ -5,6 +5,7 @@
  * party boss raids, community library, and cryptographic signature envelopes.
  */
 import { z } from 'zod'
+import { IDLE_TIMER, sharedTimerSchema } from '../ambient/shared-timer'
 
 /** Character alphabet excluding ambiguous characters (0, O, 1, I, L). */
 export const ROOM_CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
@@ -43,8 +44,17 @@ export const studyRoomStateSchema = z.object({
   timerMode: z.enum(['pomodoro', 'freeform']).default('pomodoro'),
   pomodoroWorkMinutes: z.number().int().positive().default(25),
   pomodoroBreakMinutes: z.number().int().positive().default(5),
+  /** Which block the room is on (or would start next): a focus block or a break. */
   isBreak: z.boolean().default(false),
+  /**
+   * @deprecated Rooms written before the timer became authoritative stored only an expiry
+   * instant. The room object reads this once on boot to rebuild {@link timer}, then drops it.
+   */
   timerExpiresAt: z.string().nullable().optional(),
+  /** The server-owned block (AMB-803). Only the room object may change it. */
+  timer: sharedTimerSchema.default(IDLE_TIMER),
+  /** The participant allowed to start, pause and resume blocks while permission is 'host'. */
+  hostId: z.string().nullable().default(null),
   participants: z.array(studyRoomParticipantSchema).default([]),
 })
 export type StudyRoomState = z.infer<typeof studyRoomStateSchema>

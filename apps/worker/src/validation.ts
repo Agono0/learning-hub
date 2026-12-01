@@ -52,6 +52,58 @@ export function parseStatsSync(raw: unknown): Validated<StatsSync> {
 
 export const WS_MAX_MESSAGE_CHARS = 4096
 export const ROOM_MAX_PARTICIPANTS = 50
+/** Longest block a room may run: the core MAX_BLOCK_MS (4 h) expressed in minutes. */
+export const ROOM_MAX_BLOCK_MINUTES = 240
+
+export interface RoomInit {
+  code?: string
+  title: string
+  topic?: string
+  timerMode: 'pomodoro' | 'freeform'
+  pomodoroWorkMinutes: number
+  pomodoroBreakMinutes: number
+  permission: 'host' | 'anyone'
+}
+
+/**
+ * Room settings, validated before they reach the room object. The block length decides when the
+ * server ends a block, so minutes are refused outside 1..240 rather than clamped silently.
+ */
+export function parseRoomInit(raw: unknown): Validated<RoomInit> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw))
+    return { ok: false, error: 'Invalid body' }
+  const b = raw as Record<string, unknown>
+  if (typeof b.title !== 'string' || b.title.trim().length === 0 || b.title.length > 200)
+    return { ok: false, error: 'title required (max 80 characters)' }
+  if (b.topic !== undefined && (typeof b.topic !== 'string' || b.topic.length > 200))
+    return { ok: false, error: 'topic must be a string (max 80 characters)' }
+  const code =
+    typeof b.code === 'string' && /^[A-Za-z0-9_-]{4,32}$/.test(b.code) ? b.code : undefined
+  const timerMode = b.timerMode === undefined ? 'pomodoro' : b.timerMode
+  if (timerMode !== 'pomodoro' && timerMode !== 'freeform')
+    return { ok: false, error: 'timerMode must be pomodoro or freeform' }
+  const permission = b.permission === undefined ? 'host' : b.permission
+  if (permission !== 'host' && permission !== 'anyone')
+    return { ok: false, error: 'permission must be host or anyone' }
+  const work = intIn(b.pomodoroWorkMinutes, 1, ROOM_MAX_BLOCK_MINUTES)
+  const rest = intIn(b.pomodoroBreakMinutes, 1, ROOM_MAX_BLOCK_MINUTES)
+  if (work === null) return { ok: false, error: 'pomodoroWorkMinutes must be an integer 1-240' }
+  if (rest === null) return { ok: false, error: 'pomodoroBreakMinutes must be an integer 1-240' }
+  const { clean: title } = filterContentSafety(b.title.trim().slice(0, 80))
+  const topic = b.topic === undefined ? undefined : filterContentSafety(b.topic.slice(0, 80)).clean
+  return {
+    ok: true,
+    value: {
+      code,
+      title,
+      topic,
+      timerMode,
+      pomodoroWorkMinutes: work,
+      pomodoroBreakMinutes: rest,
+      permission,
+    },
+  }
+}
 const STATUSES = ['studying', 'break', 'idle']
 
 export interface JoinParticipant {

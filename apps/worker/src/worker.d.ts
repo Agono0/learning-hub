@@ -5,6 +5,9 @@ declare interface DurableObjectStorage {
   get<T = unknown>(key: string): Promise<T | undefined>
   put<T = unknown>(key: string, value: T): Promise<void>
   delete(key: string): Promise<boolean>
+  setAlarm(scheduledTimeMs: number): Promise<void>
+  getAlarm(): Promise<number | null>
+  deleteAlarm(): Promise<void>
 }
 
 /** Opaque Durable Object id (only passed back to `namespace.get`). */

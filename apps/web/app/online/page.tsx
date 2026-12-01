@@ -1,7 +1,10 @@
 'use client'
 
 import { SharedTimerChip } from '@/components/ambient/SharedTimerChip'
-import { timerFromRoom } from '@/lib/shared-timer-view'
+import { timerFromRoom, timerRefusalKey } from '@/lib/shared-timer-view'
+import { canControlTimer } from '@learning-hub/core/ambient/shared-timer'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import React from 'react'
 
 /**
@@ -157,6 +160,13 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
   const socketRef = useRef<OnlineSocket<StudyRoomState, RoomMessage> | null>(null)
   const [connStatus, setConnStatus] = useState<ConnectionStatus>('connecting')
   const [connAttempt, setConnAttempt] = useState<{ n: number; max: number } | null>(null)
+  // The server names this socket's participant (anonymous joins included) and the room host.
+  const [ownId, setOwnId] = useState<string | null>(null)
+  // Server clock minus this device's clock, measured on every join.
+  const [serverOffsetMs, setServerOffsetMs] = useState(0)
+  const [timerNotice, setTimerNotice] = useState<string | null>(null)
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
 
   const createRoomMutation = useMutation({
     mutationFn: (data: { title: string; pomodoroWorkMinutes: number }) =>
@@ -213,8 +223,14 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
       },
       onReconnecting: (n, max) => setConnAttempt({ n, max }),
       onChat: (msg) => setChatMessages((prev) => [...prev.slice(-40), msg]),
+      onWelcome: (welcome) => {
+        setOwnId(welcome.participantId)
+        setServerOffsetMs(welcome.serverNowMs - Date.now())
+      },
+      onTimerRefused: (code) => setTimerNotice(t(timerRefusalKey(code))),
       onRefused: (code) => {
         setJoinRefused(joinRefusalMessage(code))
+        setOwnId(null)
         setActiveRoom(null)
       },
       onOpen: (sock) => void joinOnOpen((frame) => sock.send(frame)),
@@ -237,6 +253,8 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
     socketRef.current = null
     setActiveRoom(null)
     setChatMessages([])
+    setOwnId(null)
+    setTimerNotice(null)
   }
 
   const handleSendChat = (e: React.FormEvent) => {
@@ -256,9 +274,23 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
     setTimeout(() => setCopied(false), 2000)
   }
 
-  const handleToggleTimer = () => {
-    socketRef.current?.send({ type: 'timer_toggle' })
+  /**
+   * Timer frames the room object enforces. Nothing is applied locally: the server decides and
+   * broadcasts the new block, so a refused frame leaves the room exactly as it was.
+   */
+  const sendTimerFrame = (
+    type: 'timer_start' | 'timer_pause' | 'timer_resume',
+    isBreak?: boolean,
+  ) => {
+    setTimerNotice(null)
+    socketRef.current?.send(isBreak === undefined ? { type } : { type, isBreak })
   }
+
+  const roomTimer = activeRoom ? timerFromRoom(activeRoom) : null
+  const canControl =
+    roomTimer !== null &&
+    ownId !== null &&
+    canControlTimer(roomTimer.permission, ownId, activeRoom?.hostId ?? null)
 
   return (
     <div className="space-y-6">
@@ -352,17 +384,28 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
                     onRetry={() => socketRef.current?.retry()}
                   />
                   <Badge tone={activeRoom.isBreak ? 'accent' : 'success'}>
-                    {activeRoom.isBreak ? 'BREAK TIME' : 'FOCUS SPRINT'}
+                    {activeRoom.isBreak
+                      ? t('rooms.timer.phase.break')
+                      : t('rooms.timer.phase.focus')}
                   </Badge>
                 </div>
                 <div className="mt-2">
                   <SharedTimerChip
                     roomName={activeRoom.title}
                     timer={timerFromRoom(activeRoom)}
+                    offsetMs={serverOffsetMs}
                     following={followingRoomTimer}
                     onFollowingChange={setFollowingRoomTimer}
                   />
                 </div>
+                {!canControl ? (
+                  <p className="mt-1 text-xs text-tertiary">{t('rooms.timer.hostOnly')}</p>
+                ) : null}
+                {timerNotice ? (
+                  <p role="status" className="mt-1 text-xs text-danger-text">
+                    {timerNotice}
+                  </p>
+                ) : null}
                 <div className="flex items-center gap-2 text-xs text-faint mt-1">
                   <span>Room Code:</span>
                   <button
@@ -379,10 +422,41 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <Button variant="ghost" onClick={handleToggleTimer}>
-                  <Timer className="h-4 w-4" /> Toggle Break / Work
-                </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                {roomTimer?.status === 'running' ? (
+                  <Button
+                    variant="ghost"
+                    disabled={!canControl}
+                    onClick={() => sendTimerFrame('timer_pause')}
+                  >
+                    <Timer className="h-4 w-4" /> {t('rooms.timer.action.pause')}
+                  </Button>
+                ) : roomTimer?.status === 'paused' ? (
+                  <Button
+                    variant="ghost"
+                    disabled={!canControl}
+                    onClick={() => sendTimerFrame('timer_resume')}
+                  >
+                    <Timer className="h-4 w-4" /> {t('rooms.timer.action.resume')}
+                  </Button>
+                ) : (
+                  <>
+                    <Button
+                      variant="ghost"
+                      disabled={!canControl}
+                      onClick={() => sendTimerFrame('timer_start', false)}
+                    >
+                      <Timer className="h-4 w-4" /> {t('rooms.timer.action.start')}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      disabled={!canControl}
+                      onClick={() => sendTimerFrame('timer_start', true)}
+                    >
+                      {t('rooms.timer.action.startBreak')}
+                    </Button>
+                  </>
+                )}
                 <Button variant="danger" onClick={handleLeave}>
                   Leave Room
                 </Button>
