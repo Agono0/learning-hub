@@ -19,6 +19,24 @@ export const en: Record<string, string> = {
   'collab.presence.hide': 'Do not show me to others on this page',
   'collab.presence.failed': 'Presence is unavailable right now. Your edits are not affected.',
   'collab.presence.loading': 'Checking who is here',
+  'notif.cat.collab': 'Collaboration',
+  'notif.channel.collab_mention.title': 'Mentions',
+  'notif.channel.collab_mention.description':
+    'Someone mentions you in a comment on a page you can read.',
+  'notif.channel.collab_reply.title': 'Comment replies',
+  'notif.channel.collab_reply.description': 'Someone replies in a comment thread you are part of.',
+  'notif.channel.collab_resolution.title': 'Thread resolutions',
+  'notif.channel.collab_resolution.description':
+    'A comment thread you are part of is resolved or reopened.',
+  'notif.channel.collab_access_granted.title': 'Access granted',
+  'notif.channel.collab_access_granted.description': 'You are given access to a page or workspace.',
+  'notif.channel.collab_access_removed.title': 'Access removed',
+  'notif.channel.collab_access_removed.description':
+    'Your access to a page or workspace is removed.',
+  'notif.channel.collab_assignment.title': 'Assignments',
+  'notif.channel.collab_assignment.description': 'A comment assigns you something to do.',
+  'notif.channel.collab_review_request.title': 'Review requests',
+  'notif.channel.collab_review_request.description': 'Someone asks you to review a page.',
 }
 
 export const ar: Record<string, string> = {
@@ -38,4 +56,19 @@ export const ar: Record<string, string> = {
   'collab.presence.hide': 'لا تُظهرني للآخرين في هذه الصفحة',
   'collab.presence.failed': 'الحضور غير متاح الآن. تعديلاتك لا تتأثر.',
   'collab.presence.loading': 'جار التحقق من الموجودين',
+  'notif.cat.collab': 'التعاون',
+  'notif.channel.collab_mention.title': 'الإشارات',
+  'notif.channel.collab_mention.description': 'شخص ما يشير إليك في تعليق على صفحة يمكنك قراءتها.',
+  'notif.channel.collab_reply.title': 'ردود التعليقات',
+  'notif.channel.collab_reply.description': 'شخص ما يرد في سلسلة تعليقات أنت جزء منها.',
+  'notif.channel.collab_resolution.title': 'حلول السلاسل',
+  'notif.channel.collab_resolution.description': 'سلسلة تعليقات أنت جزء منها تُحل أو يعاد فتحها.',
+  'notif.channel.collab_access_granted.title': 'منح الوصول',
+  'notif.channel.collab_access_granted.description': 'تحصل على وصول إلى صفحة أو مساحة عمل.',
+  'notif.channel.collab_access_removed.title': 'إزالة الوصول',
+  'notif.channel.collab_access_removed.description': 'يُزال وصولك إلى صفحة أو مساحة عمل.',
+  'notif.channel.collab_assignment.title': 'التكليفات',
+  'notif.channel.collab_assignment.description': 'تعليق ما يكلفك بمهمة.',
+  'notif.channel.collab_review_request.title': 'طلبات المراجعة',
+  'notif.channel.collab_review_request.description': 'شخص ما يطلب منك مراجعة صفحة.',
 }
