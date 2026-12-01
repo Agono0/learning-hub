@@ -30,6 +30,14 @@ const MAX_BYTES_EXCEPTIONS = [
   'databases/[id]/import/markdown/route.ts', // Markdown files for a database, capped at 4M characters of text
 ]
 
+/** Reads a plain arithmetic constant (`1024 * 1024`, `4096`) or gives null when it is not one. */
+function numeric(expr: string): number | null {
+  const clean = expr.trim()
+  if (!/^[\d_*+\s]+$/.test(clean) || clean === '') return null
+  const value = Number(Function(`return (${clean})`)())
+  return Number.isFinite(value) ? value : null
+}
+
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name)
@@ -135,8 +143,20 @@ describe('request-size policy is structural', () => {
   })
 
   it('the routes that raise maxBytes are exactly the reviewed exceptions', () => {
+    // A route may lower the cap without review: tightening a limit needs no exception, because the
+    // only risk the policy guards against is a body read past the default. A route that raises it,
+    // or whose limit cannot be read at all, must be in the reviewed list.
+    const raises = (file: string): boolean => {
+      const text = readFileSync(file, 'utf8')
+      const call = /readJson\([^)]*maxBytes:\s*([A-Za-z0-9_*+\s]+)/s.exec(text)
+      if (!call) return false
+      const token = call[1]!.trim()
+      const declared = new RegExp(`const\\s+${token}\\s*=\\s*([^\\n]+)`).exec(text)?.[1] ?? ''
+      const value = numeric(token) ?? numeric(declared)
+      return value === null || value > DEFAULT_JSON_BODY_BYTES
+    }
     const found = walk(HANDLERS)
-      .filter((f) => /readJson\([^)]*maxBytes/s.test(readFileSync(f, 'utf8')))
+      .filter(raises)
       .map((f) => relative(HANDLERS, f).split('\\').join('/'))
       .sort()
     expect(found).toEqual([...MAX_BYTES_EXCEPTIONS].sort())
