@@ -5616,3 +5616,65 @@ export const canvasViews = table(
   ],
 )
 export type CanvasViewRow = typeof canvasViews.$inferSelect
+
+/**
+ * Tag registry (spec 04.02 PGS-050, migration 196): one row per distinct tag
+ * name across inline `#tag` text, page tag properties and database
+ * multi-select tags. `nameNormalized` is the uniqueness and sync natural key
+ * (case folded, Arabic variants folded); `displayName` keeps the user's exact
+ * characters. The unique index is partial in the migration (live rows only);
+ * schema-ddl drops WHERE clauses, so the migration replaces the full index
+ * this declaration produces. Deletes are tombstones (`deletedAt`) so sync can
+ * carry them, and `updatedAt` is the last-write-wins clock.
+ */
+export const tags = table(
+  'tags',
+  {
+    id: text('id').primaryKey(),
+    nameNormalized: text('name_normalized').notNull(),
+    displayName: text('display_name').notNull(),
+    color: text('color'),
+    description: text('description'),
+    parentId: text('parent_id'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('tags_name_normalized_uq').on(t.nameNormalized),
+    index('tags_parent_idx').on(t.parentId),
+  ],
+)
+export type TagRow = typeof tags.$inferSelect
+
+/**
+ * One row per tag usage on a target (card, quote, idea, quick capture, and
+ * later page blocks). The natural key is (tagId, targetKind, targetId),
+ * unique over live rows only (migration 196). Tombstoned with the same sync
+ * rules as the registry itself.
+ */
+export const tagLinks = table(
+  'tag_links',
+  {
+    id: text('id').primaryKey(),
+    tagId: text('tag_id').notNull(),
+    targetKind: text('target_kind').notNull(),
+    targetId: text('target_id').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('tag_links_natural_uq').on(t.tagId, t.targetKind, t.targetId),
+    index('tag_links_target_idx').on(t.targetKind, t.targetId),
+  ],
+)
+export type TagLinkRow = typeof tagLinks.$inferSelect

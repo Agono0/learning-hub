@@ -1147,6 +1147,11 @@ add('curriculum/pace', curriculumPace)
 import * as studyDays from '../server/handlers/study-days/route'
 add('study-days', studyDays)
 
+// L2: tags registry (spec 04.02 PGS-050).
+import * as tagsRoute from '../server/handlers/tags/route'
+import * as tagsIdRoute from '../server/handlers/tags/[id]/route'
+add('tags', tagsRoute)
+add('tags/[id]', tagsIdRoute)
 // L2: canvas saved views (spec 05, migration 195).
 import * as canvasViewsRoute from '../server/handlers/canvas/[id]/views/route'
 import * as canvasViewsIdRoute from '../server/handlers/canvas/[id]/views/[viewId]/route'
