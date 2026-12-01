@@ -33,6 +33,7 @@ import {
   type SessionMergeExecutor,
   type SyncSession,
   type ChunkHeader,
+  type ChunkManifestEntry,
   decideFieldConflict,
   keepBothHistoryEntry,
   type ConflictHistoryEntry,
@@ -124,6 +125,23 @@ function sessionHeaders(endpoint: SessionEndpoint): Record<string, string> {
   return {
     [LAN_SESSION_ID_HEADER]: endpoint.sessionId,
     [LAN_SESSION_TOKEN_HEADER]: endpoint.token,
+  }
+}
+
+/**
+ * The manifest carries the chunk fields without the session id; the chunk utilities key on it
+ * (LSYN-069). One place builds the header so the two shapes cannot drift.
+ */
+function headerFor(sessionId: string, entry: ChunkManifestEntry): ChunkHeader {
+  return {
+    sessionId,
+    index: entry.index,
+    recordIndex: entry.recordIndex,
+    recordOffset: entry.recordOffset,
+    plainLength: entry.plainLength,
+    encoding: entry.encoding,
+    byteLength: entry.byteLength,
+    sha256: entry.sha256,
   }
 }
 
@@ -226,7 +244,7 @@ export async function runGuestSession(options: GuestSessionOptions): Promise<Ses
       else session.addProgress({ bytesIn: payload.byteLength })
       let plain: Uint8Array
       try {
-        plain = await verifyAndDecodeChunk(chunk, payload)
+        plain = await verifyAndDecodeChunk(headerFor(manifest.sessionId, chunk), payload)
       } catch (err) {
         return fail(session, {
           stage: 'transfer',
@@ -236,7 +254,7 @@ export async function runGuestSession(options: GuestSessionOptions): Promise<Ses
       }
       cache?.set(chunk.sha256, payload)
       const slices = slicesByRecord.get(chunk.recordIndex) ?? []
-      slices.push({ header: chunk, plain })
+      slices.push({ header: headerFor(manifest.sessionId, chunk), plain })
       slicesByRecord.set(chunk.recordIndex, slices)
       session.ackChunk(chunk.index)
     }
@@ -442,9 +460,9 @@ export function createHostSession(options: HostSessionOptions): HostSession {
             )
             return json({ error: 'invalid-manifest', message: 'chunk missing' }, 400)
           }
-          const plain = await verifyAndDecodeChunk(chunk, payload)
+          const plain = await verifyAndDecodeChunk(headerFor(manifest.sessionId, chunk), payload)
           const slices = slicesByRecord.get(chunk.recordIndex) ?? []
-          slices.push({ header: chunk, plain })
+          slices.push({ header: headerFor(manifest.sessionId, chunk), plain })
           slicesByRecord.set(chunk.recordIndex, slices)
         }
 

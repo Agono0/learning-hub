@@ -11,6 +11,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
+import type { LanBridge } from '../src/server/nearby/lan-bridge'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -85,7 +86,7 @@ function recordsIntoSink(): {
 interface HostHarness {
   port: number
   server: import('@learning-hub/core').LanSessionServer
-  bridge: BridgeModule['LanBridge']
+  bridge: LanBridge
   close(): Promise<void>
 }
 
