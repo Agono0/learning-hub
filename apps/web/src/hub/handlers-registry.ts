@@ -216,6 +216,7 @@ import * as captureItemRestore from '../server/handlers/capture/items/[id]/resto
 import * as captureRulesRoute from '../server/handlers/capture/rules/route'
 import * as captureRulesPreviewRoute from '../server/handlers/capture/rules/preview/route'
 import * as captureRulesUndoRoute from '../server/handlers/capture/rules/undo/route'
+import * as applyTemplateRoute from '../server/handlers/pages/[id]/apply-template/route'
 import * as savedSearchesRoute from '../server/handlers/saved-searches/route'
 import * as savedSearchesNameRoute from '../server/handlers/saved-searches/[name]/route'
 import * as hudQuickReview from '../server/handlers/hud/quick-review/route'
@@ -412,6 +413,13 @@ import * as worldAvatar from '../server/handlers/world/avatar/route'
 import * as worldPlots from '../server/handlers/world/plots/route'
 import * as worldVerifyReview from '../server/handlers/world/verify/review/route'
 import * as worldVerifyFocus from '../server/handlers/world/verify/focus/route'
+import * as focusBlocklist from '../server/handlers/focus/blocklist/route'
+import * as focusBlocklistId from '../server/handlers/focus/blocklist/[id]/route'
+import * as focusBlocklistCheck from '../server/handlers/focus/blocklist/check/route'
+import * as scenesOrder from '../server/handlers/scenes/order/route'
+import * as scenesSlots from '../server/handlers/scenes/slots/route'
+import * as ambientPresets from '../server/handlers/ambient/presets/route'
+import * as ambientPresetsId from '../server/handlers/ambient/presets/[id]/route'
 import * as worldSettings from '../server/handlers/world/settings/route'
 import * as worldLedger from '../server/handlers/world/ledger/route'
 import * as worldMarketRefund from '../server/handlers/world/market/refund/route'
@@ -428,6 +436,8 @@ import * as curriculumResult from '../server/handlers/curriculum/result/route'
 import * as curriculumGradebook from '../server/handlers/curriculum/gradebook/route'
 import * as curriculumExtensions from '../server/handlers/curriculum/extensions/route'
 import * as curriculumAnnouncements from '../server/handlers/curriculum/announcements/route'
+import * as curriculumCertificateCheck from '../server/handlers/curriculum/certificate-check/route'
+import * as curriculumCertificateLifecycle from '../server/handlers/curriculum/certificate-lifecycle/route'
 import * as curriculumCompletionAudits from '../server/handlers/curriculum/completion-audits/route'
 import * as curriculumLearnerRecord from '../server/handlers/curriculum/learner-record/route'
 import * as curriculumAccommodations from '../server/handlers/curriculum/accommodations/route'
@@ -764,6 +774,7 @@ add('capture/rules', captureRulesRoute)
 add('capture/rules/preview', captureRulesPreviewRoute)
 add('capture/rules/undo', captureRulesUndoRoute)
 // L6: saved searches, sync-backed (spec 17.22, QRY-001; migration 229).
+add('pages/[id]/apply-template', applyTemplateRoute)
 add('saved-searches', savedSearchesRoute)
 add('saved-searches/[name]', savedSearchesNameRoute)
 add('hud/quick-review', hudQuickReview)
@@ -971,6 +982,8 @@ add('curriculum/result', curriculumResult)
 add('curriculum/gradebook', curriculumGradebook)
 add('curriculum/extensions', curriculumExtensions)
 add('curriculum/announcements', curriculumAnnouncements)
+add('curriculum/certificate-check', curriculumCertificateCheck)
+add('curriculum/certificate-lifecycle', curriculumCertificateLifecycle)
 add('curriculum/completion-audits', curriculumCompletionAudits)
 add('curriculum/learner-record', curriculumLearnerRecord)
 add('curriculum/accommodations', curriculumAccommodations)
@@ -1065,6 +1078,9 @@ add('share-channels', shareChannels)
 add('update/notes', updateNotes)
 add('workspaces/[id]', workspacesIdRoute)
 add('workspaces/slug-available', workspacesSlugAvailableRoute)
+// A9: per-member usage view (spec 15.38).
+import * as workspacesUsageMembersRoute from '../server/handlers/workspaces/usage-members/route'
+add('workspaces/usage-members', workspacesUsageMembersRoute)
 add('workspaces/slug', workspacesSlugRoute)
 add('workspaces/delete-empty', workspacesDeleteEmptyRoute)
 // A9: plan-change requests (spec 15.36).
@@ -1409,3 +1425,12 @@ import * as collabPresenceRoute from '../server/handlers/collab/presence/route'
 add('collab/presence', collabPresenceRoute)
 import * as collabOpsRoute from '../server/handlers/collab/ops/route'
 add('collab/ops', collabOpsRoute)
+// Lane A6 (spec 08 ambient focus, spec 37 site blocking): block list, scene
+// order and slots, saved mixer presets.
+add('focus/blocklist', focusBlocklist)
+add('focus/blocklist/[id]', focusBlocklistId)
+add('focus/blocklist/check', focusBlocklistCheck)
+add('scenes/order', scenesOrder)
+add('scenes/slots', scenesSlots)
+add('ambient/presets', ambientPresets)
+add('ambient/presets/[id]', ambientPresetsId)
