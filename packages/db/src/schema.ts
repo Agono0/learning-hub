@@ -7741,6 +7741,111 @@ export const bookmarks = table(
 export type BookmarkRow = typeof bookmarks.$inferSelect
 
 /**
+ * Course import runs (migration 349, spec 20.6 LMS-070): one row per confirmed bundle import.
+ * It records which manifest was read, which course it became, how many units and lessons were
+ * created, how many files the manifest did not name, the bundle's size and who confirmed it. The
+ * row is written in the same transaction as the import, so a failed import leaves neither a course
+ * nor a run record. Imported lessons are drafts: nothing here publishes a course.
+ */
+export const courseImports = table(
+  'course_imports',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    manifestName: text('manifest_name').notNull(),
+    /** The course row this import created or updated; null only if the course was removed later. */
+    courseId: integer('course_id'),
+    courseSlug: text('course_slug').notNull(),
+    unitCount: integer('unit_count').notNull(),
+    lessonCount: integer('lesson_count').notNull(),
+    /** Files the bundle carried that the manifest did not name (LMS-070 rule 4). */
+    skippedCount: integer('skipped_count').notNull().default(0),
+    /** UTF-8 bytes of the whole bundle, the figure the 20 MB cap is checked against. */
+    byteSize: integer('byte_size').notNull().default(0),
+    /** The verified principal that confirmed the import; null on rows written before L5. */
+    authorId: text('author_id'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('course_imports_created_idx').on(t.createdAt)],
+)
+export type CourseImportRow = typeof courseImports.$inferSelect
+
+/**
+ * Planned study blocks (migration 350, spec 19.2 PLN-110 and 19.24 PLN-323): one row per dated
+ * study block the planner placed, so a plan is a week of real blocks rather than a weekly average.
+ * Times are minutes from local midnight on `date` (the learner's own day key), which keeps a block
+ * on the wall clock it was placed at across a DST change. `start_minute` is unique within a day, so
+ * two blocks can never overlap; replacing a week is a delete-then-insert in one transaction.
+ */
+export const plannedBlocks = table(
+  'planned_blocks',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** Local day key, YYYY-MM-DD, in the learner's calendar zone. */
+    date: text('date').notNull(),
+    startMinute: integer('start_minute').notNull(),
+    endMinute: integer('end_minute').notNull(),
+    minutes: integer('minutes').notNull(),
+    /** Course the block serves; null for review or catch-all blocks. */
+    courseId: integer('course_id'),
+    /** Exam the block is planned toward, when the plan was built for one. */
+    examId: integer('exam_id'),
+    label: text('label').notNull(),
+    /** Who placed it: 'study-plan' (the weekly template) or 'exam-prep' (a plan accepted for an exam). */
+    source: text('source').notNull().default('study-plan'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('planned_blocks_date_start_idx').on(t.date, t.startMinute)],
+)
+export type PlannedBlockRow = typeof plannedBlocks.$inferSelect
+
+/**
+ * Accepted exam plans (migration 351, spec 19.24 PLN-321): one row per exam whose review plan the
+ * learner accepted. It is what makes a second accept refusable with the first acceptance's date
+ * instead of doubling the week. The blocks themselves live in `planned_blocks` with
+ * `source = 'exam-prep'`; this row records only the decision. One row per exam (unique index).
+ */
+export const examPlanAccepts = table(
+  'exam_plan_accepts',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    examId: integer('exam_id').notNull(),
+    examTitle: text('exam_title').notNull(),
+    acceptedAt: text('accepted_at').notNull(),
+    blockCount: integer('block_count').notNull(),
+    totalMinutes: integer('total_minutes').notNull(),
+    plannedReviews: integer('planned_reviews').notNull(),
+  },
+  (t) => [uniqueIndex('exam_plan_accepts_exam_uq').on(t.examId)],
+)
+export type ExamPlanAcceptRow = typeof examPlanAccepts.$inferSelect
+
+/**
+ * Saved exam plans (migration 352, spec 19.24 PLN-325): the plan a learner comes back to, with the
+ * date it was computed and the assumptions it used. One row per exam, replaced on recompute, so a
+ * saved plan is never duplicated. Acceptance lives in `exam_plan_accepts`; the blocks live in
+ * `planned_blocks` with `source = 'exam-prep'`.
+ */
+export const savedExamPlans = table(
+  'saved_exam_plans',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    examId: integer('exam_id').notNull(),
+    /** When the plan was computed; the date every stale mark is stated against. */
+    computedAt: text('computed_at').notNull(),
+    /** The plan options and its figures, as JSON: what the saved plan was computed from. */
+    assumptionsJson: text('assumptions_json').notNull(),
+    /** Set when this saved plan's blocks were accepted (PLN-321). */
+    acceptedAt: text('accepted_at'),
+  },
+  (t) => [uniqueIndex('saved_exam_plans_exam_uq').on(t.examId)],
+)
+export type SavedExamPlanRow = typeof savedExamPlans.$inferSelect
+
+/**
  * Voice tutor practice sessions (migration 333, spec 46.05 MTC-504). Deliberately NOT a review: no grade,
  * no revlog reference and no FSRS columns, so nothing here can move a card's memory state. `cardId` is
  * nullable and has no foreign key: the tutor runs on a typed topic too, and deleting a card must not delete

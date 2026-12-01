@@ -1340,3 +1340,14 @@ import * as examPack from '../server/handlers/exam-packs/[id]/route'
 add('exam-packs', examPacks)
 add('exam-packs/[id]', examPack)
 add('practice-studio/sessions', practiceStudioSessions)
+
+// A14: course bundle import, dated plan blocks, accepting an exam plan and the saved plan
+// (spec 20.6 LMS-070, spec 19.2 PLN-110, spec 19.24 PLN-321/PLN-325).
+import * as curriculumImportBundleRoute from '../server/handlers/curriculum/import/bundle/route'
+import * as plannerBlocksRoute from '../server/handlers/planner/blocks/route'
+import * as examPrepAcceptRoute from '../server/handlers/exam-prep/accept/route'
+import * as examPrepPlanRoute from '../server/handlers/exam-prep/plan/route'
+add('curriculum/import/bundle', curriculumImportBundleRoute)
+add('planner/blocks', plannerBlocksRoute)
+add('exam-prep/accept', examPrepAcceptRoute)
+add('exam-prep/plan', examPrepPlanRoute)

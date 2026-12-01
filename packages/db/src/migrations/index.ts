@@ -200,6 +200,11 @@ import { analogyApprenticeshipProgressMigration } from './265-analogy-apprentice
 import { tutorPracticeSessionsMigration } from './333-tutor-practice-sessions'
 import { quoteOfDayMigration } from './363-quote-of-day'
 
+import { courseImportsMigration } from './349-course-imports'
+import { plannedBlocksMigration } from './350-planned-blocks'
+import { examPlanAcceptsMigration } from './351-exam-plan-accepts'
+import { savedExamPlansMigration } from './352-saved-exam-plans'
+
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
   curriculumV2,
@@ -387,6 +392,10 @@ export const MIGRATIONS: readonly Migration[] = [
   tutorPracticeSessionsMigration,
   practiceStudioSessionsMigration,
   practiceStudioAttemptsMigration,
+  courseImportsMigration,
+  plannedBlocksMigration,
+  examPlanAcceptsMigration,
+  savedExamPlansMigration,
   quoteOfDayMigration,
 ]
 
