@@ -81,3 +81,22 @@ it('rejects a file that is not a workbook', () => {
   expect(() => readXlsx(strToU8('not a zip at all'))).toThrow(/valid \.xlsx/)
   expect(() => readXlsx(zipSync({ 'a.txt': strToU8('x') }))).toThrow(/valid \.xlsx/)
 })
+
+it('decodes every XML entity and numeric reference in cell text', () => {
+  const sheet =
+    '<worksheet><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>&lt;b&gt;bold&lt;/b&gt; &quot;q&quot; &apos;s&apos; &amp; &#65;&#x42;</t></is></c>' +
+    '<c r="B1" t="inlineStr"><is><t>a&#0;b</t></is></c></row></sheetData></worksheet>'
+  const wb = readXlsx(
+    zipSync({
+      'xl/workbook.xml': strToU8(
+        '<workbook xmlns:r="x"><sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>',
+      ),
+      'xl/_rels/workbook.xml.rels': strToU8(
+        '<Relationships><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>',
+      ),
+      'xl/worksheets/sheet1.xml': strToU8(sheet),
+    }),
+  )
+  expect(wb.sheets[0].rows[0][0]).toBe(`<b>bold</b> "q" 's' & AB`)
+  expect(wb.sheets[0].rows[0][1]).toBe('ab')
+})
