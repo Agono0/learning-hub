@@ -10,12 +10,14 @@ import { z } from 'zod'
 import { incubatorScore } from '@learning-hub/core'
 import { listIdeasToResurface } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   limit: z.coerce.number().int().min(1).max(20).optional(),
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const q = readQuery(req, querySchema)
   const today = new Date()
   const rows = listIdeasToResurface(today, q.limit ?? 5)
