@@ -25,6 +25,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/blueprints': 'route.title.blueprints',
   '/boards': 'shell.nav.boards',
   '/canvas': 'shell.nav.canvas',
+  '/capture/share': 'l6c.title',
   '/categorization': 'route.title.categorization',
   '/causal': 'shell.nav.causal',
   '/cognitive-load': 'shell.nav.cognitive-load',
