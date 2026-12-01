@@ -6056,6 +6056,35 @@ export const tutorWeeklyCaps = table('tutor_weekly_caps', {
   updatedAt: integer('updated_at').notNull(),
 })
 
+/** One tutor stopping, then returning (SOC-1106). A time and a count, never content or a penalty. */
+export const tutorStops = table(
+  'tutor_stops',
+  {
+    id: text('id').primaryKey(),
+    tutor: text('tutor').notNull(),
+    stoppedAt: integer('stopped_at').notNull(),
+    declinedCount: integer('declined_count').notNull().default(0),
+    resumedAt: integer('resumed_at'),
+  },
+  (t) => [index('tutor_stops_tutor_idx').on(t.tutor, t.stoppedAt)],
+)
+export type TutorStopRow = typeof tutorStops.$inferSelect
+
+/** One learner a tutor will not take requests from (SOC-1107 rules 5 and 6). Never shown to them. */
+export const tutorBlocks = table(
+  'tutor_blocks',
+  {
+    tutor: text('tutor').notNull(),
+    learner: text('learner').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.tutor, t.learner] }),
+    index('tutor_blocks_learner_idx').on(t.learner),
+  ],
+)
+export type TutorBlockRow = typeof tutorBlocks.$inferSelect
+
 // ─── The moderation log (lane L9, migration 146) ────────────────────────────
 
 /** One moderator action, append-only: nothing updates or deletes a row (SOC-506). */
