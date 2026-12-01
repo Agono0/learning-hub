@@ -10,11 +10,27 @@
 const RECENT_KEY = 'lh-palette-recent-searches'
 const RECENT_LIMIT = 5
 
-/** Pure: add a query to the recents list (dedupe → front → cap). */
+/**
+ * The most characters of a query kept on the device. A recents list is a convenience, not an
+ * archive: a pasted paragraph is trimmed to something a person can recognise in a one-line row,
+ * and the device keeps no more of it than that.
+ */
+const RECENT_QUERY_MAX = 120
+
+/** Cut a stored query to the stored length, counting characters, not UTF-16 units. */
+function clampQuery(query: string): string {
+  const chars = Array.from(query)
+  return chars.length > RECENT_QUERY_MAX ? chars.slice(0, RECENT_QUERY_MAX).join('') : query
+}
+
+/** Pure: add a query to the recents list (clamp → dedupe → front → cap). */
 export function pushRecentSearch(list: string[], query: string): string[] {
-  const q = query.trim()
+  const q = clampQuery(query.trim())
   if (q.length < 2) return list
-  const next = [q, ...list.filter((item) => item.toLowerCase() !== q.toLowerCase())]
+  // Existing entries are clamped too, so a long query stored before the cap existed is the same
+  // entry as its cut form instead of a duplicate sitting next to it.
+  const base = list.map((item) => clampQuery(item.trim()))
+  const next = [q, ...base.filter((item) => item.toLowerCase() !== q.toLowerCase())]
   return next.slice(0, RECENT_LIMIT)
 }
 
@@ -27,6 +43,7 @@ export function getRecentSearches(): string[] {
     if (!Array.isArray(parsed)) return []
     return parsed
       .filter((x): x is string => typeof x === 'string' && x.trim().length >= 2)
+      .map((x) => clampQuery(x))
       .slice(0, RECENT_LIMIT)
   } catch {
     return []
@@ -61,3 +78,4 @@ export function clearRecentSearches(): void {
 }
 
 export const RECENT_SEARCH_LIMIT = RECENT_LIMIT
+export const RECENT_SEARCH_QUERY_MAX = RECENT_QUERY_MAX
