@@ -28,6 +28,7 @@ import {
   calculateSpatialAudioAttenuation,
   evaluateMnemonicStrength,
   generateArchetypeLoci,
+  lociToSources,
   generateRoomBoundaries,
   generateRoomDecorations,
   moveAlongYaw,
@@ -548,7 +549,9 @@ export function MemoryPalace3DStudio({
   // Archetype Switcher
   const handleSwitchArchetype = (newArchetype: EnvironmentArchetype) => {
     setArchetype(newArchetype)
-    const newLoci = generateArchetypeLoci(newArchetype, DEFAULT_SOURCES)
+    // Re-arrange the palace's own loci. The demo titles are only the starting point for a palace
+    // that has none (SPR-204 rule 6).
+    const newLoci = generateArchetypeLoci(newArchetype, lociToSources(loci))
     setLoci(newLoci)
     reviewSessionRef.current = new PalaceReviewSession(newLoci)
     setSelectedLocusId(null)
