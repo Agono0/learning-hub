@@ -25,7 +25,8 @@ import {
 } from '../src/repos/focus-extras'
 import { createCanvas, updateCanvas } from '../src/repos/canvas'
 import { createSource, updateSource } from '../src/repos/reading'
-import { createCommitment, createIfThenPlan, updateIfThenPlan } from '../src/repos/goals'
+import { createIfThenPlan, updateIfThenPlan } from '../src/repos/goals'
+import { createCommitment } from '../src/repos/commitments'
 import { createIdea, updateIdea } from '../src/repos/ideas'
 import { createPalace, updatePalace } from '../src/repos/memory'
 import { computeRecordNaturalKey } from '../src/sync'
@@ -175,7 +176,8 @@ describe('editing a natural-key field', () => {
 describe('known defects in computeRecordNaturalKey', () => {
   // commitments is keyed on `pledge`, a column the table does not have (its text column is
   // `title`) and on `created_at`, which it does not have either (it has `started_at`), so every
-  // row's key collapses to one identical string and two commitments always share it. Written as
+  // row's key collapses to the same literal `pledge::created:` (both values empty) and two commitments
+  // always share it. Written as
   // it.fails: it passes while the defect exists and starts failing the moment someone fixes it,
   // which is the signal to move it into the wired list above. goals has the same shape (keyed on
   // `title`, which goals does not have) and needs the same fix.
