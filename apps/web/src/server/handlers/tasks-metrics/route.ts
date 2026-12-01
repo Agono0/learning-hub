@@ -11,6 +11,7 @@ import { z } from 'zod'
 import { listMetricDays, upsertMetricDay } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { taskErrorResponse } from '../tasks/_shared'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   from: calendarDay.optional(),
@@ -19,6 +20,7 @@ const querySchema = z.object({
 
 /** GET /api/tasks-metrics. */
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const q = readQuery(req, querySchema)
   return Response.json({ days: listMetricDays({ from: q.from, to: q.to }) })
 })
@@ -33,6 +35,7 @@ const bodySchema = z.object({
 
 /** POST /api/tasks-metrics — upsert + merge. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   try {
     const body = await readJson(req, bodySchema)
     const day = upsertMetricDay(body.day, {

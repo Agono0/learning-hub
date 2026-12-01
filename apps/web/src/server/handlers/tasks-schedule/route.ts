@@ -11,6 +11,7 @@
 import { listTaskItems, sumTimeLogs } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
 import { z } from 'zod'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   days: z.coerce.number().int().min(1).max(90).default(30),
@@ -23,6 +24,7 @@ function daysAgo(n: number): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const q = readQuery(req, querySchema)
   const today = daysAgo(0)
   const days: string[] = []

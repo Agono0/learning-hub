@@ -11,6 +11,7 @@ import { z } from 'zod'
 import { getTaskItem, insertTimeLog } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { taskErrorResponse } from '../../tasks/_shared'
+import { requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.object({
   taskId: z.number().int().positive(),
@@ -21,6 +22,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   try {
     const body = await readJson(req, bodySchema)
     const task = getTaskItem(body.taskId)

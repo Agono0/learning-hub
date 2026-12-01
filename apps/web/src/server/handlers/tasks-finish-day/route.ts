@@ -13,12 +13,14 @@ import { z } from 'zod'
 import { listTaskItems, runArchivePass, sumTimeLogs } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { taskErrorResponse } from '../tasks/_shared'
+import { requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.object({
   day: calendarDay.optional(),
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   try {
     const body = await readJson(req, bodySchema)
     const day = body.day ?? new Date().toISOString().slice(0, 10)

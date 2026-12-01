@@ -10,6 +10,7 @@ import { calendarDay } from '@/lib/query-params'
 import { getTaskItem, listTimeLogs } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
 import { z } from 'zod'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   from: calendarDay.optional(),
@@ -22,6 +23,7 @@ function daysAgo(n: number): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const q = readQuery(req, querySchema)
   const from = q.from ?? daysAgo(6)
   const to = q.to ?? daysAgo(0)
