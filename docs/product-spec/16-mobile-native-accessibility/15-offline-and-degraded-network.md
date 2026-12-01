@@ -26,7 +26,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] One live region announces the state.
 - **Test plan:** unit on the state machine with a fake fetch, manual airplane mode, manual throttled network.
 - **Sources:** `apps/web/public/sw.js` (verified), `research/gap7-platform-accessibility-performance.md` (verified).
-- **Baseline:** `[~]` an offline page exists; there is no connection state.
+- **Baseline:** `[~]` the state rule is core's (`connectivityFrom` in `packages/core/src/platform-network/network.ts`, verified) and `apps/web/src/platform/connectivity.ts` is now the web owner that holds it: `observeConnection` takes the platform signal, the probe and our own API answer, holds the visible state through a flap, and returns the state, whether it changed and the banner to show. `apps/web/tests/connectivity.test.ts` covers it with 9 cases (verified by running). Still open: `OfflineBanner` still reads `navigator.onLine` directly, so no surface calls `observeConnection` yet.
 - **Arabic and RTL:** the banner follows interface direction.
 
 ### ODN-002 The banner that does not nag
@@ -53,7 +53,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] No toolbar overlaps it.
 - **Test plan:** UI test on the three states, visual check at 320 px, manual dismiss and reconnect.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no banner exists.
+- **Baseline:** `[~]` the banner decision exists as `bannerFor` and `keepsQueuedWrites` in `apps/web/src/platform/connectivity.ts` (verified by running, 9 cases): offline, a server problem and online read differently, and a state that is not online keeps a queued write rather than failing it. Still open: the visible banner component and its one action, which is the part a person sees.
 - **Arabic and RTL:** the banner mirrors in RTL and its icon sits on the leading edge.
 
 ### ODN-003 What works offline, and what says it cannot
