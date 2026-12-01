@@ -30,7 +30,7 @@ export function LocalList({ t, nodes, focusId, dimmed, onOpen }: LocalListProps)
           <button
             type="button"
             onClick={() => onOpen(n.id)}
-            className="flex w-full items-center justify-between gap-2 px-2 py-1.5 text-left text-sm hover:bg-gray-50 dark:hover:bg-gray-900"
+            className="flex w-full items-center justify-between gap-2 px-2 py-1.5 text-start text-sm hover:bg-gray-50 dark:hover:bg-gray-900"
             style={{ opacity: dimmed(n.id) ? 0.2 : 1 }}
             aria-current={n.id === focusId ? 'true' : undefined}
           >

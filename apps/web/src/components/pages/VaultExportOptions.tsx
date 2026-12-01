@@ -9,10 +9,7 @@ import type { Page } from '@learning-hub/core/pages/index'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { downloadVault } from '@/lib/vault-api'
-
-const btn = 'min-h-11 rounded-lg border border-neutral-300 px-3 py-2 dark:border-neutral-600'
-const field =
-  'min-h-11 w-full min-w-0 rounded-lg border border-neutral-300 bg-transparent px-2 dark:border-neutral-600'
+import { Button, SelectField } from '@/ui'
 
 export function VaultExportOptions({
   workspaceId,
@@ -31,63 +28,57 @@ export function VaultExportOptions({
   const [links, setLinks] = useState<'wikilink' | 'markdown'>('wikilink')
   const [root, setRoot] = useState('')
   const [withKids, setWithKids] = useState(true)
+  const layoutText = t(layout === 'flat' ? 'vault.export.flat' : 'vault.export.folders')
   return (
     <div className="space-y-2" data-testid="vault-export">
-      <label className="grid gap-1">
-        {t('vault.export.layout')}
-        <select
-          aria-label={t('vault.export.layout')}
-          className={field}
-          value={layout}
-          onChange={(e) => setLayout(e.target.value === 'flat' ? 'flat' : 'folders')}
-        >
-          <option value="folders">{t('vault.export.folders')}</option>
-          <option value="flat">{t('vault.export.flat')}</option>
-        </select>
-      </label>
-      <label className="grid gap-1">
-        {t('vault.export.links')}
-        <select
-          aria-label={t('vault.export.links')}
-          className={field}
-          value={links}
-          onChange={(e) => setLinks(e.target.value === 'markdown' ? 'markdown' : 'wikilink')}
-        >
-          <option value="wikilink">{t('vault.export.linksWiki')}</option>
-          <option value="markdown">{t('vault.export.linksMarkdown')}</option>
-        </select>
-      </label>
-      <label className="grid gap-1">
-        {t('vault.export.scope')}
-        <select
-          aria-label={t('vault.export.scope')}
-          className={field}
-          value={root}
-          onChange={(e) => setRoot(e.target.value)}
-        >
-          <option value="">{t('vault.export.everything')}</option>
-          {pages
-            .filter((p) => p.workspaceId === workspaceId && p.deletedAt === null)
-            .map((p) => (
-              <option key={p.id} value={p.id}>
-                {t('vault.export.onlyPage', { title: p.title || t('vault.untitled') })}
-              </option>
-            ))}
-        </select>
-      </label>
+      {/* A native select clips a long selected option in the narrow column, so the full choice
+          is repeated as the hint under it (and as a tooltip). */}
+      <SelectField
+        label={t('vault.export.layout')}
+        title={layoutText}
+        hint={layoutText}
+        value={layout}
+        onChange={(e) => setLayout(e.target.value === 'flat' ? 'flat' : 'folders')}
+      >
+        <option value="folders">{t('vault.export.folders')}</option>
+        <option value="flat">{t('vault.export.flat')}</option>
+      </SelectField>
+      <SelectField
+        label={t('vault.export.links')}
+        value={links}
+        onChange={(e) => setLinks(e.target.value === 'markdown' ? 'markdown' : 'wikilink')}
+      >
+        <option value="wikilink">{t('vault.export.linksWiki')}</option>
+        <option value="markdown">{t('vault.export.linksMarkdown')}</option>
+      </SelectField>
+      <SelectField
+        label={t('vault.export.scope')}
+        value={root}
+        onChange={(e) => setRoot(e.target.value)}
+      >
+        <option value="">{t('vault.export.everything')}</option>
+        {pages
+          .filter((p) => p.workspaceId === workspaceId && p.deletedAt === null)
+          .map((p) => (
+            <option key={p.id} value={p.id}>
+              {t('vault.export.onlyPage', { title: p.title || t('vault.untitled') })}
+            </option>
+          ))}
+      </SelectField>
       {root && (
         <label className="flex min-h-11 items-center gap-2">
           <input
             type="checkbox"
+            className="accent-(--ac-strong)"
             checked={withKids}
             onChange={(e) => setWithKids(e.target.checked)}
           />
           {t('vault.export.withDescendants')}
         </label>
       )}
-      <button
-        type="button"
-        className={btn}
+      <Button
+        variant="secondary"
+        className="min-h-11 w-full justify-center"
         disabled={busy || !workspaceId}
         onClick={() =>
           run(async () => {
@@ -101,7 +92,7 @@ export function VaultExportOptions({
         }
       >
         {t('vault.export.download')}
-      </button>
+      </Button>
     </div>
   )
 }
