@@ -14,6 +14,7 @@ import {
   reopenSettings,
 } from '@learning-hub/core/forms'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { formParams, guardFormError, notFound } from '../guard'
 
 const patchSchema = z.object({
@@ -42,6 +43,7 @@ const uploadsSettingSchema = z
   .nullable()
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { id } = formParams(req)
   const form = getForm(id)
   if (!form) return notFound()
@@ -49,6 +51,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { id } = formParams(req)
   const form = getForm(id)
   if (!form) return notFound()
@@ -88,6 +91,7 @@ export const PATCH = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { id } = formParams(req)
   if (!getForm(id)) return notFound()
   deleteForm(id)

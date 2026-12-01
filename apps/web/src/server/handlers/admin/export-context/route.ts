@@ -7,5 +7,9 @@
  */
 import { listExportContext } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
-export const GET = withRoute(async () => Response.json({ workspaces: listExportContext() }))
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  return Response.json({ workspaces: listExportContext() })
+})

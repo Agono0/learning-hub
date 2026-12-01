@@ -40,6 +40,7 @@ import { ensurePluginsLoaded } from '@/lib/plugins'
 import { setNetworkFetch } from '@learning-hub/ai-adapters'
 import { setRemoteFetch } from '../server/net'
 import { createBridgedFetch, type NetBridge } from './net-bridge'
+import { markInProcess } from '../lib/in-process-mark'
 
 /** DedicatedWorkerGlobalScope with the protocol's typed postMessage. */
 const ctx = self as unknown as {
@@ -151,7 +152,9 @@ function buildRequest(msg: HubRequestMessage): Request {
     }
     body = form
   }
-  return new Request(url, { method: msg.method, headers, body })
+  // The page and this worker share one webview: the request is the device owner's own, marked in
+  // a module-private set (never a header), see lib/in-process-mark.
+  return markInProcess(new Request(url, { method: msg.method, headers, body }))
 }
 
 /** Headers as a plain object (protocol contract: structured-cloneable). */

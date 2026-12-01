@@ -2,6 +2,7 @@
 import { z } from 'zod'
 import { automationsRepo } from '@learning-hub/db'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -9,6 +10,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const { workspaceId, limit } = readQuery(req, querySchema)
   const rule = automationsRepo.getRule(id)

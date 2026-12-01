@@ -1,6 +1,12 @@
 {
   "_comment": "Routes that answer without a declared capability yet (PRM-080). Generated from main plus open PRs 351, 354, 360, 370, 382, 384, 385, 386 and 387, plus the automations routes PR 375 merged into main: every apps/web/app/api/**/route.ts in the tree, minus the public ones, plus the same from each PR head (git fetch origin refs/pull/<n>/head, then git ls-tree). The route-access test fails for a route that is not here and not public, and for a route that becomes public but stays here, so the list only shrinks.",
-  "public": ["api/f/[publicId]", "api/f/[publicId]/submit", "api/f/[publicId]/upload"],
+  "public": [
+    "api/f/[publicId]",
+    "api/f/[publicId]/submit",
+    "api/f/[publicId]/upload",
+    "api/auth/pair",
+    "api/auth/setup"
+  ],
   "undeclared": [
     "api/academic-calendars",
     "api/academic-calendars/[id]",
@@ -47,6 +53,7 @@
     "api/audio/grade",
     "api/audio/tmr/cues",
     "api/audit",
+    "api/auth/pair-device",
     "api/auth/session-region",
     "api/auth/session-region/confirm",
     "api/auth/sessions",
@@ -275,6 +282,7 @@
     "api/leagues",
     "api/leagues/remote",
     "api/link-index/diagnostics",
+    "api/marketplace",
     "api/metrics/focus",
     "api/metrics/streak",
     "api/mindmaps",
@@ -383,6 +391,7 @@
     "api/reading/ingest",
     "api/reading/sq3r",
     "api/reciprocal-teaching",
+    "api/recovery/deletions",
     "api/reminders/click",
     "api/reminders/log",
     "api/reminders/plan",
@@ -446,6 +455,8 @@
     "api/tasks-sections",
     "api/tasks-sections/[id]",
     "api/tasks-sections/assignments",
+    "api/tags",
+    "api/tags/[id]",
     "api/tasks-tags",
     "api/tasks-tags/[id]",
     "api/tasks-time",

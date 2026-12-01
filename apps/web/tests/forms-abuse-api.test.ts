@@ -7,6 +7,13 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { solveChallenge } from '@learning-hub/core/forms'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-forms-abuse-')), 'forms.db')
 
@@ -39,7 +46,7 @@ const properties = [
 async function publishedForm(settings: Record<string, unknown> = {}) {
   const form = await readJson(
     await H.forms.POST(
-      new Request(
+      Req(
         url('/api/forms'),
         json('POST', {
           databaseId: 'db-a',
@@ -53,22 +60,20 @@ async function publishedForm(settings: Record<string, unknown> = {}) {
   )
   if (Object.keys(settings).length > 0) {
     const patched = await H.formId.PATCH(
-      new Request(url(`/api/forms/${form.id}`), json('PATCH', { settings })),
+      Req(url(`/api/forms/${form.id}`), json('PATCH', { settings })),
     )
     expect(patched.status).toBe(200)
   }
   const field = await readJson(
     await H.fields.POST(
-      new Request(
+      Req(
         url(`/api/forms/${form.id}/fields`),
         json('POST', { propertyId: 'p1', propertyType: 'text', label: 'Name' }),
       ),
     ),
   )
   const pub = await readJson(
-    await H.publish.POST(
-      new Request(url(`/api/forms/${form.id}/publish`), json('POST', { actorId: 'u' })),
-    ),
+    await H.publish.POST(Req(url(`/api/forms/${form.id}/publish`), json('POST', { actorId: 'u' }))),
   )
   return {
     formId: form.id as string,
@@ -85,7 +90,7 @@ describe('uploads (FFM-006)', () => {
     const { publicId, fieldId } = await publishedForm({ uploads: { maxFileBytes: 1000 } })
     const send = (mime: string, bytes: number[], name = 'a.png') =>
       H.upload.POST(
-        new Request(
+        Req(
           url(`/api/f/${publicId}/upload`),
           json('POST', { filename: name, mime, dataBase64: b64(bytes) }),
         ),
@@ -96,7 +101,7 @@ describe('uploads (FFM-006)', () => {
     const b = await readJson(await send('image/png', PNG, 'copy.png'))
     expect(b.hash).toBe(a.hash)
     expect(b.uploadId).not.toBe(a.uploadId)
-    const served = await H.serve.GET(new Request(url(`/api/forms/uploads/${a.hash}`)))
+    const served = await H.serve.GET(Req(url(`/api/forms/uploads/${a.hash}`)))
     expect(served.status).toBe(200)
     expect(served.headers.get('content-type')).toBe('image/png')
     expect(served.headers.get('content-disposition')).toBe('attachment')
@@ -104,18 +109,18 @@ describe('uploads (FFM-006)', () => {
     expect((await send('application/pdf', PNG)).status).toBe(400)
     const big = await send('image/png', [...PNG, ...new Array(2000).fill(0)])
     expect((await readJson(big)).limit).toBe(1000)
-    expect((await H.serve.GET(new Request(url('/api/forms/uploads/nothex')))).status).toBe(404)
+    expect((await H.serve.GET(Req(url('/api/forms/uploads/nothex')))).status).toBe(404)
 
     // A submission naming an unknown upload is refused as a whole.
     const bad = await H.submit.POST(
-      new Request(
+      Req(
         url(`/api/f/${publicId}/submit`),
         json('POST', { answers: { [fieldId]: 'x' }, uploadIds: ['nope'] }),
       ),
     )
     expect(bad.status).toBe(400)
     const ok = await H.submit.POST(
-      new Request(
+      Req(
         url(`/api/f/${publicId}/submit`),
         json('POST', { answers: { [fieldId]: 'x' }, uploadIds: [a.uploadId] }),
       ),
@@ -123,7 +128,7 @@ describe('uploads (FFM-006)', () => {
     expect(ok.status).toBe(201)
     // The same upload cannot be claimed twice.
     const again = await H.submit.POST(
-      new Request(
+      Req(
         url(`/api/f/${publicId}/submit`),
         json('POST', { answers: { [fieldId]: 'y' }, uploadIds: [a.uploadId] }),
       ),
@@ -134,7 +139,7 @@ describe('uploads (FFM-006)', () => {
   it('refuses uploads on a form that did not opt in', async () => {
     const { publicId } = await publishedForm()
     const res = await H.upload.POST(
-      new Request(
+      Req(
         url(`/api/f/${publicId}/upload`),
         json('POST', { filename: 'a.png', mime: 'image/png', dataBase64: b64(PNG) }),
       ),
@@ -149,7 +154,7 @@ describe('rate limit and challenge (FRS-005)', () => {
     const { publicId, fieldId } = await publishedForm()
     const post = (answer: string, extra: Record<string, unknown> = {}) =>
       H.submit.POST(
-        new Request(
+        Req(
           url(`/api/f/${publicId}/submit`),
           json('POST', { answers: { [fieldId]: answer }, ...extra }, ip),
         ),
@@ -171,7 +176,7 @@ describe('rate limit and challenge (FRS-005)', () => {
     const { publicId, fieldId } = await publishedForm()
     const post = () =>
       H.submit.POST(
-        new Request(
+        Req(
           url(`/api/f/${publicId}/submit`),
           json('POST', { answers: { [fieldId]: 'same' } }, { 'x-forwarded-for': '198.51.100.4' }),
         ),
