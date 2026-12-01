@@ -156,6 +156,7 @@ import { examProfilesMigration } from './199-exam-profiles'
 import { examDatesMigration } from './200-exam-dates'
 import { academicCalendarsMigration } from './201-academic-calendars'
 import { examPacksMigration } from './202-exam-packs'
+import { pageWorkflowMigration } from './204-page-workflow'
 import { designMarketplaceMigration } from './205-design-marketplace'
 import { pageDesignerLayoutMigration } from './207-page-designer-layout'
 import { courseAnnouncementsMigration } from './211-course-announcements'
@@ -399,6 +400,7 @@ export const MIGRATIONS: readonly Migration[] = [
   examDatesMigration,
   academicCalendarsMigration,
   examPacksMigration,
+  pageWorkflowMigration,
   designMarketplaceMigration,
   pageDesignerLayoutMigration,
   courseAnnouncementsMigration,

@@ -1449,3 +1449,25 @@ import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+
+// L2: page status, review requests, freshness and verification (spec 04.35 PGS-460 to PGS-465).
+import * as wfWorkflowRoute from '../server/handlers/pages/[id]/workflow/route'
+import * as wfStatusRoute from '../server/handlers/pages/[id]/status/route'
+import * as wfReviewsRoute from '../server/handlers/pages/[id]/reviews/route'
+import * as wfReviewIdRoute from '../server/handlers/pages/[id]/reviews/[reviewId]/route'
+import * as wfRenewRoute from '../server/handlers/pages/[id]/renew/route'
+import * as wfFreshnessRoute from '../server/handlers/pages/[id]/freshness/route'
+import * as wfVerifyRoute from '../server/handlers/pages/[id]/verify/route'
+import * as wfStatusesRoute from '../server/handlers/pages/statuses/route'
+import * as wfMyReviewsRoute from '../server/handlers/pages/reviews/route'
+import * as wfOutdatedRoute from '../server/handlers/pages/outdated/route'
+add('pages/[id]/workflow', wfWorkflowRoute)
+add('pages/[id]/status', wfStatusRoute)
+add('pages/[id]/reviews', wfReviewsRoute)
+add('pages/[id]/reviews/[reviewId]', wfReviewIdRoute)
+add('pages/[id]/renew', wfRenewRoute)
+add('pages/[id]/freshness', wfFreshnessRoute)
+add('pages/[id]/verify', wfVerifyRoute)
+add('pages/statuses', wfStatusesRoute)
+add('pages/reviews', wfMyReviewsRoute)
+add('pages/outdated', wfOutdatedRoute)
