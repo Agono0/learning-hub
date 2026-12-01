@@ -178,7 +178,7 @@ test.describe('filtering the catalogue by language', () => {
     const excludedBefore = await page.getByTestId('language-excluded').innerText()
     expect(excludedBefore).toMatch(/Showing every course/i)
 
-    await page.getByLabel('Language', { exact: true }).selectOption('ar')
+    await page.getByTestId('language-filter').selectOption('ar')
     await expect(page.getByTestId('language-excluded')).toContainText(/\d+/)
     const excludedText = await page.getByTestId('language-excluded').innerText()
     const hidden = Number(excludedText.replace(/\D+/g, ''))
