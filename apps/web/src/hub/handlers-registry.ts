@@ -1145,3 +1145,7 @@ add('exam-dates', examDates)
 add('exam-dates/[id]', examDate)
 add('academic-calendars', academicCalendars)
 add('academic-calendars/[id]', academicCalendar)
+import * as examPacks from '../server/handlers/exam-packs/route'
+import * as examPack from '../server/handlers/exam-packs/[id]/route'
+add('exam-packs', examPacks)
+add('exam-packs/[id]', examPack)
