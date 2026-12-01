@@ -214,8 +214,9 @@ export * from './journal-reflections'
 export * from './insights'
 export * from './journal-ai-consent'
 // ==== end lane B3 / spec 33 additions ==========================================
-export * as examPacksRepo from './exam-packs'
 
+export * as analogyProgressRepo from './analogy-progress'
+export * as examPacksRepo from './exam-packs'
 
 // ==== lane 11b / spec 10.35: pausing a deck until a date (append-only region) ====================
 export * from './deck-pause'
@@ -224,3 +225,4 @@ export * from './deck-pause'
 // ==== lane 11b / spec 10.48: vacation mode (append-only region) =================================
 export * from './vacations'
 // ==== end lane 11b / spec 10.48 additions ====================================================
+export * from './learner-record'
