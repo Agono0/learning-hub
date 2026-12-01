@@ -41,6 +41,10 @@ interface PreviewCapture {
   sourceTitle: string | null
 }
 
+/** The rounded glass surface the rest of the hub uses, with its dark-mode counterpart. */
+const GLASS =
+  'rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 backdrop-blur-md'
+
 const CONDITION_TYPES: RuleConditionType[] = ['source', 'contains', 'has-tag']
 /** Device-local key for the stop-on-first-match preview choice. */
 const STOP_KEY = 'l6.capture.rules.stopOnFirstMatch'
@@ -164,16 +168,23 @@ export default function InboxRulesPage() {
       {conflicts.length > 0 && <Callout tone="warning">{t('l6.rules.conflict')}</Callout>}
 
       {rulesQuery.isLoading ? (
-        <p className="text-sm text-tertiary">…</p>
+        <p role="status" className="text-sm text-tertiary">
+          {t('l6.rules.loading')}
+        </p>
+      ) : rulesQuery.isError ? (
+        // A failed read is its own state: never show "no rules yet" for rules we could not load.
+        <Callout tone="danger">
+          <span>{t('l6.rules.loadError')}</span>{' '}
+          <Button variant="ghost" type="button" onClick={() => void rulesQuery.refetch()}>
+            {t('l6.rules.retry')}
+          </Button>
+        </Callout>
       ) : rules.length === 0 ? (
         <EmptyState title={t('l6.rules.empty')} />
       ) : (
-        <ul className="m-0 list-none space-y-2 p-0">
+        <ul data-testid="rules-list" className="m-0 list-none space-y-2 p-0">
           {rules.map((r) => (
-            <li
-              key={r.id}
-              className="flex flex-wrap items-center gap-2 rounded-2xl border border-black/5 bg-white/60 p-3 backdrop-blur-sm"
-            >
+            <li key={r.id} className={`flex flex-wrap items-center gap-2 p-3 ${GLASS}`}>
               <div className="min-w-0 flex-1">
                 <p className={`text-sm ${r.enabled ? '' : 'opacity-60'}`}>
                   {conditionText(r)} → {actionText(r)}
@@ -208,7 +219,7 @@ export default function InboxRulesPage() {
       )}
 
       <form
-        className="space-y-3 rounded-2xl border border-black/5 bg-white/60 p-4 backdrop-blur-sm"
+        className={`space-y-3 p-4 ${GLASS}`}
         onSubmit={(e) => {
           e.preventDefault()
           add.mutate()
@@ -282,7 +293,7 @@ export default function InboxRulesPage() {
       </form>
 
       {preview.data && (
-        <section className="rounded-2xl border border-black/5 bg-white/60 p-4 backdrop-blur-sm">
+        <section data-testid="rules-preview" className={`p-4 ${GLASS}`}>
           {preview.data.preview.length === 0 ? (
             <p className="text-sm text-tertiary">{t('l6.rules.previewNone')}</p>
           ) : (
