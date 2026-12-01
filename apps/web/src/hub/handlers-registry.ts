@@ -1127,3 +1127,11 @@ add('curriculum/pace', curriculumPace)
 // L6: per study day focus and review totals in the learner zone (spec 19.4).
 import * as studyDays from '../server/handlers/study-days/route'
 add('study-days', studyDays)
+
+// L2: graph history (spec 05).
+import * as graphHistoryAt from '../server/handlers/graph/history/at/route'
+import * as graphHistoryClusters from '../server/handlers/graph/history/clusters/route'
+import * as graphHistoryStats from '../server/handlers/graph/history/stats/route'
+add('graph/history/at', graphHistoryAt)
+add('graph/history/clusters', graphHistoryClusters)
+add('graph/history/stats', graphHistoryStats)
