@@ -29,7 +29,7 @@ Support sometimes needs to see what a person sees. These entries say how that ac
   - [ ] The persuasion limit is stated.
 - **Test plan:** an agreement test, a refusal test, an admin test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` wraps keys per vault and has no support identity.
+- **Baseline:** `[~]` there is no support identity and no agreement model: `packages/core/src/support` does not exist on main, `packages/core/src/private-vault/key-ring.ts:37` holds two wraps and neither is for an agent, and `packages/core/src/private-vault/access-log.ts` records vault actions rather than an access agreement.
 - **Arabic and RTL:** The request is Arabic.
 
 ### ENC-821 What a support agent may see
@@ -59,7 +59,7 @@ Support sometimes needs to see what a person sees. These entries say how that ac
   - [ ] The name limit is stated.
 - **Test plan:** a scope test, a level test, a write refusal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no support access exists, so nothing bounds what an agent may see.
 - **Arabic and RTL:** The level labels are Arabic.
 
 ### ENC-822 A support window that ends
@@ -89,7 +89,7 @@ Support sometimes needs to see what a person sees. These entries say how that ac
   - [ ] The rotation limit is stated.
 - **Test plan:** a window test, an early end test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no agreement window exists; there is no 24-hour bound to enforce.
 - **Arabic and RTL:** The lengths use Arabic digits.
 
 ### ENC-823 A support agent who asks for more
@@ -119,7 +119,7 @@ Support sometimes needs to see what a person sees. These entries say how that ac
   - [ ] The reasonableness limit is stated.
 - **Test plan:** a repeat test, a scope test, a count test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no window exists, so a second request cannot be refused.
 - **Arabic and RTL:** The count uses Arabic digits.
 
 ### ENC-824 A support agent on a shared device
@@ -149,7 +149,7 @@ Support sometimes needs to see what a person sees. These entries say how that ac
   - [ ] The screenshot limit is stated.
 - **Test plan:** a disk scan test, a clear test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no agent client exists, so nothing clears agreed keys.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-825 The record of support access
@@ -179,7 +179,7 @@ Support sometimes needs to see what a person sees. These entries say how that ac
   - [ ] The what happened limit is stated.
 - **Test plan:** a record test, an owner view test, a retention test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no agreement record exists, and `access-log.ts` has no agent field.
 - **Arabic and RTL:** The history view is Arabic.
 
 ### ENC-826 A support agreement for an item under a hold
@@ -209,7 +209,7 @@ Support sometimes needs to see what a person sees. These entries say how that ac
   - [ ] The secrecy limit is stated.
 - **Test plan:** a hold test, a mark test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no hold and no support agreement exist, so the two cannot interact.
 - **Arabic and RTL:** The mark is Arabic.
 
 ### ENC-827 A support agent whose own account is compromised
@@ -239,7 +239,7 @@ Support sometimes needs to see what a person sees. These entries say how that ac
   - [ ] The manual decision limit is stated.
 - **Test plan:** a disable test, a notice test, a record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no agent identity exists to disable.
 - **Arabic and RTL:** The notice is Arabic.
 
 ### ENC-828 A support agreement the person cannot read
@@ -269,7 +269,7 @@ Support sometimes needs to see what a person sees. These entries say how that ac
   - [ ] The history limit is stated.
 - **Test plan:** a copy test, a prominence test, a wording review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no request screen exists, so there are no plain words for what an agreement allows.
 - **Arabic and RTL:** The sentences are Arabic.
 
 ### ENC-829 What support access cannot promise
@@ -299,5 +299,5 @@ Support sometimes needs to see what a person sees. These entries say how that ac
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: the lane catalog has no limits sentence about support access.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

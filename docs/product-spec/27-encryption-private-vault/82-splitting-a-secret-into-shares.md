@@ -29,7 +29,7 @@ Some secrets are too important for one person to hold. These entries say how the
   - [ ] The pieces limit is stated.
 - **Test plan:** a split test, a below threshold test, a record test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` derives keys with PBKDF2 and has no secret sharing.
+- **Baseline:** `[~]` no secret sharing exists. `packages/core/src/sync-crypto.ts` derives one key from a passphrase with PBKDF2, and there is no split module in `packages/core/src/private-vault`; the only `threshold` hits in `packages/core/src` are a11y contrast thresholds, unrelated.
 - **Arabic and RTL:** The split screen is Arabic.
 
 ### ENC-811 Choosing the threshold
@@ -59,7 +59,7 @@ Some secrets are too important for one person to hold. These entries say how the
   - [ ] The no change limit is stated.
 - **Test plan:** a threshold test, a loss count test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no threshold screen and no consequence copy exist.
 - **Arabic and RTL:** The sentence is Arabic with Arabic digits.
 
 ### ENC-812 Where the shares are kept
@@ -89,7 +89,7 @@ Some secrets are too important for one person to hold. These entries say how the
   - [ ] The loss margin limit is stated.
 - **Test plan:** a delivery test, a one per vault test, a record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no share exists to save or hold, so the never-keep-all rule has no code.
 - **Arabic and RTL:** The delivery screen is Arabic.
 
 ### ENC-813 Rebuilding a split secret
@@ -119,7 +119,7 @@ Some secrets are too important for one person to hold. These entries say how the
   - [ ] The compromised device limit is stated.
 - **Test plan:** a rebuild test, a wrong share test, a record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no rebuild path exists.
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-814 A share that a holder cannot find
@@ -149,7 +149,7 @@ Some secrets are too important for one person to hold. These entries say how the
   - [ ] The reversal limit is stated.
 - **Test plan:** a lost share test, a count test, a reversal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no share holder record exists, so nothing can be marked lost.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-815 A split secret that is a vault key
@@ -179,7 +179,7 @@ Some secrets are too important for one person to hold. These entries say how the
   - [ ] The combined access limit is stated.
 - **Test plan:** a custody test, a personal split test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no split exists, and no custody arrangement exists to classify one as workspace-level (see 80).
 - **Arabic and RTL:** The screens are Arabic.
 
 ### ENC-816 A split made on a device that is lost
@@ -209,7 +209,7 @@ Some secrets are too important for one person to hold. These entries say how the
   - [ ] The holder reliance limit is stated.
 - **Test plan:** a device loss test, a rebuild test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no split record exists to lose.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-817 A share delivered to someone who is not a member
@@ -239,7 +239,7 @@ Some secrets are too important for one person to hold. These entries say how the
   - [ ] The misdelivery limit is stated.
 - **Test plan:** a download test, a warning test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no share can be delivered to anyone.
 - **Arabic and RTL:** The warning is Arabic.
 
 ### ENC-818 A split that someone asks to inspect
@@ -269,7 +269,7 @@ Some secrets are too important for one person to hold. These entries say how the
   - [ ] The proof limit is stated.
 - **Test plan:** an admin view test, a scan test, a record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no split record exists for an auditor to read.
 - **Arabic and RTL:** The view is Arabic.
 
 ### ENC-819 What splitting cannot promise
@@ -299,5 +299,5 @@ Some secrets are too important for one person to hold. These entries say how the
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: the lane catalog has no limits sentence about splitting.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

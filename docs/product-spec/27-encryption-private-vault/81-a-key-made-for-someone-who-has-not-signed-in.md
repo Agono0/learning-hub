@@ -29,7 +29,7 @@ An invite has to hand over something before the person arrives. These entries sa
   - [ ] The server key limit is stated.
 - **Test plan:** a pending record test, a wrap test, a waiting test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` wraps a key per vault and has no pending invite wrap.
+- **Baseline:** `[~]` no invite wrap exists. `packages/core/src/identity-crypto.ts` can make a P-256 pair (`generateIdentityKeyPair`) and `packages/core/src/private-vault/key-ring.ts:37` holds exactly two wraps, passphrase and recovery, so there is no third destination for an invite and no pending state.
 - **Arabic and RTL:** The waiting line is Arabic.
 
 ### ENC-801 The first sign in of an invited person
@@ -59,7 +59,7 @@ An invite has to hand over something before the person arrives. These entries sa
   - [ ] The offline inviter limit is stated.
 - **Test plan:** a key test, a waiting test, a proof test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no first-sign-in key publication exists; `identityChallenge` and `identitySigningPayload` in `packages/core/src/identity-crypto.ts` sign a registration, and nothing waits for a wrap before showing an item.
 - **Arabic and RTL:** The waiting state is Arabic.
 
 ### ENC-802 An invite that is accepted on a device that already has a key
@@ -89,7 +89,7 @@ An invite has to hand over something before the person arrives. These entries sa
   - [ ] The blast radius limit is stated.
 - **Test plan:** a key reuse test, a replay test, a republication test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no device key is reused across workspaces, because no workspace holds a person's key.
 - **Arabic and RTL:** The settings line is Arabic.
 
 ### ENC-803 A wrap that goes to the wrong key
@@ -119,7 +119,7 @@ An invite has to hand over something before the person arrives. These entries sa
   - [ ] The intent limit is stated.
 - **Test plan:** a binding test, a refusal test, a list test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no wrap is bound to a person and a workspace. The only binding is `WrappedSlot.vaultId` at `packages/core/src/private-vault/key-ring.ts:33`, which names a vault, not a recipient.
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-804 An invitee who never signs in
@@ -149,7 +149,7 @@ An invite has to hand over something before the person arrives. These entries sa
   - [ ] The risk limit is stated.
 - **Test plan:** an expiry test, a message test, a list test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no invite exists, so nothing expires.
 - **Arabic and RTL:** The state is Arabic.
 
 ### ENC-805 Withdrawing an invite after the wrap
@@ -179,7 +179,7 @@ An invite has to hand over something before the person arrives. These entries sa
   - [ ] The local copy limit is stated.
 - **Test plan:** a withdrawal test, a rotation test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no invite and no wrap, so nothing can be withdrawn.
 - **Arabic and RTL:** The two lines are Arabic.
 
 ### ENC-806 A wrap made by a person who then leaves
@@ -209,7 +209,7 @@ An invite has to hand over something before the person arrives. These entries sa
   - [ ] The permanent copy limit is stated.
 - **Test plan:** a survival test, a removal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no wrap exists to outlive its maker.
 - **Arabic and RTL:** The maker line is Arabic.
 
 ### ENC-807 A new member added to many items at once
@@ -239,7 +239,7 @@ An invite has to hand over something before the person arrives. These entries sa
   - [ ] The progress limit is stated.
 - **Test plan:** a queue test, a batch test, a count test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no member-add path and no wrap queue exist.
 - **Arabic and RTL:** The count uses Arabic digits.
 
 ### ENC-808 A key registration that fails
@@ -269,7 +269,7 @@ An invite has to hand over something before the person arrives. These entries sa
   - [ ] The no route limit is stated.
 - **Test plan:** a failure test, a retry test, a record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no key registration path exists for a person, so there is no failed registration state.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-809 What an invite wrap cannot promise
@@ -299,5 +299,5 @@ An invite has to hand over something before the person arrives. These entries sa
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: the lane catalog has no limits sentence about an invite wrap.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
