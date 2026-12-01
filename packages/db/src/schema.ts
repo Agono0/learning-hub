@@ -739,6 +739,31 @@ export const journalEntries = table(
   (t) => [uniqueIndex('journal_date_idx').on(t.date)],
 )
 
+/**
+ * Weekly reflection answers (spec 33, JRA-602; planned there as PLN-251 `reflections`).
+ * One row per answered prompt of one week: the prompt text is copied in, so a later
+ * prompt-catalog change never moves an answer under a different question. A skipped
+ * prompt leaves no row, and an emptied answer deletes its row.
+ */
+export const journalReflections = table(
+  'journal_reflections',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    weekStart: text('week_start').notNull(), // Monday of the week, YYYY-MM-DD
+    promptIndex: integer('prompt_index').notNull(), // 0..2 within that week's triple
+    promptText: text('prompt_text').notNull(), // the prompt as shown when answered
+    answer: text('answer').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('journal_reflections_week_prompt_idx').on(t.weekStart, t.promptIndex)],
+)
+export type JournalReflectionRow = typeof journalReflections.$inferSelect
+
 /** Motivational quotes (seeded or user-added) with who/when/why context. */
 export const quotes = table('quotes', {
   id: integer('id').primaryKey({ autoIncrement: true }),

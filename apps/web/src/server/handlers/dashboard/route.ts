@@ -42,7 +42,7 @@ import {
   type AgendaItem,
   type NotificationItem,
 } from '@learning-hub/core'
-import { withRoute } from '@/lib/api'
+import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 
 /** One unfinished thing the dashboard invites the learner back to. */
 export interface OpenLoop {
@@ -106,9 +106,15 @@ function isFreshStartMoment(d: Date): boolean {
 }
 
 /** GET /api/dashboard */
-export const GET = withRoute(async (): Promise<Response> => {
+export const GET = withRoute(async (req: Request): Promise<Response> => {
   const now = new Date()
   const today = dayKey(now)
+  // Journal rows are keyed by the learner's LOCAL day (the page writes `date` from its own
+  // clock), so the "journaled today" fact must use the same day. Between local midnight and
+  // the UTC midnight the two keys disagree, and a UTC check would tell a learner who just
+  // wrote their entry to go and log a small win (JRA-202). Everything else on this payload
+  // stays on the UTC key it has always used.
+  const journalToday = dayKey(now, tzOffsetFromQuery(req))
   // Each section is read on its own (AGD-113): one failure is named in
   // `degraded` and its rows are left out, instead of failing the whole page.
   const failed: string[] = []
@@ -263,7 +269,7 @@ export const GET = withRoute(async (): Promise<Response> => {
       const [journalRow] = await db
         .select({ id: journalEntries.id })
         .from(journalEntries)
-        .where(eq(journalEntries.date, today))
+        .where(eq(journalEntries.date, journalToday))
         .limit(1)
       return journalRow != null
     },

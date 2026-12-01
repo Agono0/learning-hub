@@ -37,3 +37,24 @@ it('skips a soft agenda row for the day, rejects hard rows, and restores on undo
   }
   expect((await skip.POST(req('dashboard/agenda-skip', 'POST', { other: 1 }))).status).toBe(400)
 })
+it('reads "journaled today" on the local day the journal page writes (JRA-202)', async () => {
+  const dashboard = await import('@/server/handlers/dashboard/route')
+  const db = await import('@learning-hub/db')
+  const { dayKey } = await import('@learning-hub/core')
+  // A far-west offset whose local day is a different calendar day from UTC for most of the
+  // clock. The row is written for exactly that local day, so the assertion holds at any hour.
+  const tzOffset = 840
+  const localToday = dayKey(new Date(), tzOffset)
+  db.upsertJournalEntry({ date: localToday, smallWins: 'wrote today' })
+
+  const local = (await (
+    await dashboard.GET(req('dashboard?tzOffset=840'))
+  ).json()) as Dash
+  expect(local.agenda.some((i) => i.kind === 'journal')).toBe(false)
+
+  // Without the offset the handler falls back to the UTC day, which is the old behavior.
+  const utc = (await (await dashboard.GET(req('dashboard'))).json()) as Dash
+  if (localToday !== dayKey(new Date(), 0)) {
+    expect(utc.agenda.some((i) => i.kind === 'journal')).toBe(true)
+  }
+})
