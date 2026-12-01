@@ -17,6 +17,7 @@ import {
   paceLine,
 } from '@learning-hub/core/coverage-pace/index'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   courseId: z.coerce.number().int().positive(),
@@ -26,6 +27,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const parsed = querySchema.safeParse(Object.fromEntries(url.searchParams))
   if (!parsed.success) {

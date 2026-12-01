@@ -48,8 +48,8 @@ Repo read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. 
 - **Acceptance:**
   - [ ] Every refusal returns a status and a message that names the next step.
   - [ ] No message blames the user.
-  - [ ] Each error body carries a stable `code` (not built).
+  - [x] Each error body carries a stable `code`: `pin_required`, `pin_incorrect`, `pin_rate_limited`, `cooldown_active`, `exit_rejected`, `unknown_action` (`apps/web/src/server/handlers/focus/max/exit/route.ts`).
 - **Test plan:** handler tests assert status codes now; add assertions on `code` when added; copy review.
 - **Sources:** `apps/web/src/server/handlers/focus/max/exit/route.ts`, `packages/db/src/repos/focus-lock.ts`, `packages/core/src/focus-lock/index.ts` (read, verified).
-- **Baseline:** [~] `apps/web/src/server/handlers/focus/max/exit/route.ts` returns the messages; no codes, no translation.
+- **Baseline:** [x] `apps/web/src/server/handlers/focus/max/exit/route.ts` returns a stable `code` beside every refusal (audited 2026-12-01; the earlier baseline said there were none). Translation is still open and needs the client to read the code.
 - **Arabic and RTL:** messages are English literals. Translation needs codes first. A retry time in seconds should be formatted with locale digits by the client.

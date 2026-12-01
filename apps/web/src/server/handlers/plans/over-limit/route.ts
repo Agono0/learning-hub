@@ -19,8 +19,10 @@ import {
 import { latestOverLimitEvent, resolveWorkspaceEntitlements } from '@learning-hub/db'
 import { currentUsageByLimit } from '@/server/usage-readings'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const now = new Date().toISOString()
   const resolved = resolveWorkspaceEntitlements(now)
   const usage = currentUsageByLimit('UTC', now)
