@@ -3,6 +3,7 @@ import {
   localWallClockInstant,
   nextReminderAt,
   reminderAfterZoneChange,
+  reminderAlarm,
 } from '../src/habits/reminder-schedule'
 
 describe('localWallClockInstant', () => {
@@ -76,5 +77,22 @@ describe('reminderAfterZoneChange', () => {
     })
     expect(result.moved).toBe(false)
     expect(result.next).toBe('2026-03-01T07:00:00.000Z')
+  })
+})
+
+describe('reminderAlarm (AMB-302 rule 4)', () => {
+  it('uses the exact alarm when the capability was granted', () => {
+    expect(reminderAlarm({ exactAlarmsGranted: true, at: '2026-03-01T07:00:00.000Z' })).toEqual({
+      kind: 'exact',
+      at: '2026-03-01T07:00:00.000Z',
+      tellsTheUser: false,
+    })
+  })
+
+  it('falls back to an inexact time and stays silent about it', () => {
+    const alarm = reminderAlarm({ exactAlarmsGranted: false, at: '2026-03-01T07:00:00.000Z' })
+    expect(alarm.kind).toBe('inexact')
+    expect(alarm.at).toBe('2026-03-01T07:00:00.000Z')
+    expect(alarm.tellsTheUser).toBe(false)
   })
 })

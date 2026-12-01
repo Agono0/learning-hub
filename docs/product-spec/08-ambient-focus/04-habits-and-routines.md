@@ -82,7 +82,16 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Paused habits are silent.
 - **Test plan:** unit (scheduling across DST changes), UI (permission states), manual script (deny permission, confirm the banner).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no habit reminders.
+- **Baseline:** `[~]` the rules are built and tested; the UI and the notification centre wiring are
+  not. `packages/core/src/habits/reminders.ts` decides one reminder per habit per day, quiet hours
+  that drop instead of delaying, the 30 day permission re-ask and the reminder text.
+  `reminder-plan.ts` plans a day's reminders and names why each one was dropped.
+  `reminder-schedule.ts` turns a local cue into the next instant, recomputes it from the same local
+  cue after a zone change (rule 7), and picks an exact or inexact alarm without telling the user
+  (rule 4). Tests: `packages/core/tests/habits-rules.test.ts` and
+  `packages/core/tests/habit-reminder-schedule.test.ts`. Open: the time picker and quiet hours
+  settings row, the permission row, and the `habit.reminder.scheduled` / `habit.reminder.suppressed`
+  events from the notification centre.
 - **Arabic and RTL:** Reminder text is translated and kept under 90 characters in both languages; the time picker uses the locale clock format.
 
 ### AMB-303 Habit stacking and cues

@@ -64,3 +64,23 @@ export function reminderAfterZoneChange(input: {
     }),
   }
 }
+
+/** Rule 4: an exact alarm only when the user granted that capability. */
+export type AlarmKind = 'exact' | 'inexact'
+
+/**
+ * Rule 4: pick the alarm kind for a reminder. Without the exact alarm
+ * capability the reminder still goes out, on an inexact time, and nothing is
+ * shown to the user about it, so a missing permission is never an error state.
+ */
+export function reminderAlarm(input: { exactAlarmsGranted: boolean; at: string }): {
+  kind: AlarmKind
+  at: string
+  tellsTheUser: false
+} {
+  return {
+    kind: input.exactAlarmsGranted ? 'exact' : 'inexact',
+    at: input.at,
+    tellsTheUser: false,
+  }
+}
