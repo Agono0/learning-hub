@@ -40,6 +40,18 @@ import { pageAction, pageScope } from '../../route'
 
 type Context = { params: Promise<{ id: string }> }
 
+/**
+ * The page guards both verbs share: a locked page takes no write (409), a trashed page is missing
+ * (404) and an imported note snapshot stays read-only (400). POST and PATCH answer identically, so
+ * a caller cannot reach a locked page through the other verb.
+ */
+function assertPageWritable(detail: ReturnType<typeof getStoredPage>): void {
+  if (detail.page.locked) throw new ApiError(409, 'This page is locked')
+  if (detail.page.deletedAt !== null) throw new ApiError(404, 'Page not found')
+  if (detail.legacyNoteId !== null)
+    throw new ApiError(400, 'Imported note snapshots are read-only; edit the original note')
+}
+
 /** One item is a line of words, so a generous cap is still a line. */
 const MAX_ITEM_CHARS = 2000
 
@@ -141,10 +153,7 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
   const input = await readJson(req, body)
   return pageAction(() => {
     const detail = getStoredPage(id, workspaceId)
-    if (detail.page.locked) throw new ApiError(409, 'This page is locked')
-    if (detail.page.deletedAt !== null) throw new ApiError(404, 'Page not found')
-    if (detail.legacyNoteId !== null)
-      throw new ApiError(400, 'Imported note snapshots are read-only; edit the original note')
+    assertPageWritable(detail)
     const pageId = detail.page.id
     const tree = () => getPageTree(pageId)
     const itemId = 'itemId' in input ? input.itemId : null
@@ -334,6 +343,7 @@ export const PATCH = withRoute(async (req: Request, ctx: Context) => {
   const input = await readJson(req, opsBody)
   return pageAction(() => {
     const detail = getStoredPage(id, workspaceId)
+    assertPageWritable(detail)
     const pageId = detail.page.id
     try {
       for (const op of input.ops) applyBlockOp(pageId, op)
