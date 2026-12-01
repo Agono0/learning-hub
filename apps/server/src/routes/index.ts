@@ -27,6 +27,7 @@ import { shareChannelRoutes } from './share-channels'
 import { tasksRoutes } from './tasks'
 import { planningRoutes } from './planning'
 import { goalsRoutes } from './goals'
+import { pairingRoutes } from './pairing'
 import { type Route } from './shared'
 
 /**
@@ -57,6 +58,7 @@ export const routes: Route[] = [
   ...tasksRoutes,
   ...planningRoutes,
   ...goalsRoutes,
+  ...pairingRoutes,
 ]
 
 export async function prototypeExemplarRouteJson(
