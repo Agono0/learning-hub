@@ -7564,3 +7564,29 @@ export const savedExamPlans = table(
   (t) => [uniqueIndex('saved_exam_plans_exam_uq').on(t.examId)],
 )
 export type SavedExamPlanRow = typeof savedExamPlans.$inferSelect
+
+/**
+ * Exam plan versions (migration 354, spec 19/03 PLN-125): every regenerated plan, with the inputs it
+ * was made from and the plan itself, so the previous version stays readable for comparison. The
+ * newest three are kept per exam; older ones are pruned with a note. A version whose exam row is
+ * gone is orphaned and is never offered for regeneration.
+ */
+export const prepPlanVersions = table(
+  'prep_plan_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    examId: integer('exam_id').notNull(),
+    /** When this version was computed. */
+    createdAt: text('created_at').notNull(),
+    /** What produced it: 'exam-prep' for the review planner. */
+    mode: text('mode').notNull(),
+    /** Hash of the inputs, so two regenerations from the same state are recognisable. */
+    inputsHash: text('inputs_hash').notNull(),
+    /** The inputs themselves, as JSON: seen cards, mean recall, days left, per-day limit. */
+    inputsJson: text('inputs_json').notNull(),
+    /** The plan, as JSON. */
+    planJson: text('plan_json').notNull(),
+  },
+  (t) => [index('prep_plan_versions_exam_idx').on(t.examId, t.createdAt)],
+)
+export type PrepPlanVersionRow = typeof prepPlanVersions.$inferSelect
