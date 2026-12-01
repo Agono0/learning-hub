@@ -60,13 +60,14 @@ export const EXAM_PROFILE_PRESETS: readonly ExamProfilePreset[] = [
     nameAr: 'ورقة مختلطة بخصم على الخطأ',
     regionTag: 'any',
     language: 'ar',
-    sourceNote,
+    sourceNote:
+      'Editable starting point, not an official exam format. Credit per part is not offered yet, so this paper is marked all or nothing. Check the exam board’s current published rules before relying on these numbers.',
     config: {
       timing: { totalMinutes: 45, allowPause: false, randomSectionOrder: false },
       scoring: {
         pointsPerQuestion: 1,
         negativeFraction: 0.25,
-        partialCredit: 'per_part',
+        partialCredit: 'none',
         sectionWeights: { choice: 0.6, written: 0.4 },
         passFraction: 0.5,
         bands: passBands,
@@ -141,13 +142,14 @@ export const EXAM_PROFILE_PRESETS: readonly ExamProfilePreset[] = [
     nameAr: 'ورقة إجابات مكتوبة',
     regionTag: 'any',
     language: 'ar',
-    sourceNote,
+    sourceNote:
+      'Editable starting point, not an official exam format. Credit per part is not offered yet, so this paper is marked all or nothing. Check the exam board’s current published rules before relying on these numbers.',
     config: {
       timing: { totalMinutes: 20, allowPause: true, randomSectionOrder: false },
       scoring: {
         pointsPerQuestion: 2,
         negativeFraction: 0,
-        partialCredit: 'per_part',
+        partialCredit: 'none',
         sectionWeights: null,
         passFraction: null,
         bands: [],
