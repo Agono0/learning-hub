@@ -33,7 +33,7 @@ function make(storage = new MemStorage()) {
     mono: () => mono,
     bootId: 'boot-1',
     newId: () => `id-${++n}`,
-    iterations: 10_000,
+    iterations: 600_000,
   })
   return {
     c,
