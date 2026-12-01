@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Missing platform event is not fatal.
 - **Test plan:** manual script (simulated call, notification, another media app), unit (state machine).
 - **Sources:** our design.
-- **Baseline:** `[~]` `apps/web/src/lib/audio-engine.ts` handles playback; interruption classification is not confirmed.
+- **Baseline:** `[x]` `packages/core/src/audio/recovery/interruption.ts` classifies transient, ducking (-12 dB) and permanent events, absorbs a second event inside 2 s, lets a user pause win, resumes at the previous gain with a 400 ms fade, names the reason in a catalog key and treats a missing event as no-op, with `packages/core/tests/audio-interruption.test.ts`; the web player that feeds it real platform events is not built.
 - **Arabic and RTL:** Reason text is translated; the bar mirrors.
 
 ### AMB-2001 Output device changes
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Fade in on resume.
 - **Test plan:** manual script (unplug headphones, disconnect Bluetooth), unit (state machine).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no device change handling.
+- **Baseline:** `[x]` `packages/core/src/audio/recovery/device-change.ts` pauses at once on a route change, names the new device in a catalog-keyed prompt, skips the prompt for headphones and for Bluetooth connected in this session, fades in over 400 ms, keeps the choice for the session and returns no device when one disappears, with `packages/core/tests/audio-device-change.test.ts`; the web output-device listener is not built.
 - **Arabic and RTL:** Device names are the system's own labels; the prompt is translated and mirrors.
 
 ### AMB-2002 Recovering after a lost audio context
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Gains preserved.
 - **Test plan:** manual script (force suspend the context), unit (rebuild from state), performance (rebuild time).
 - **Sources:** our design.
-- **Baseline:** `[~]` `audio-graph.ts` builds the graph; rebuild after a lost context is not confirmed.
+- **Baseline:** `[x]` `packages/core/src/audio/recovery/context-recovery.ts` plans a rebuild from the stored snapshot, asks for a gesture where autoplay is blocked, keeps the user's gains and loop position, stops after three failures in 10 minutes, counts rebuilds for diagnostics and leaves the session timer alone, with `packages/core/tests/audio-context-recovery.test.ts`; the web graph rebuild and the diagnostics export are not built.
 - **Arabic and RTL:** Messages are translated; the control mirrors.
 
 ### AMB-2003 Audio during phone calls and screen lock
