@@ -97,7 +97,7 @@ export function normalizeWorkspaceRetention(
 const DAY_MS = 86_400_000
 
 /** The instant before which an item of this kind is past its period, or null when it never is. */
-export function retentionCutoffMs(period: RetentionPeriod, nowMs: number): number | null {
+export function workspaceRetentionCutoffMs(period: RetentionPeriod, nowMs: number): number | null {
   if (period === KEEP_FOREVER || !Number.isFinite(nowMs)) return null
   return nowMs - period * DAY_MS
 }
@@ -183,7 +183,7 @@ export function planWorkspaceRetentionRun(input: RetentionRunInput): RetentionRu
       keptPinned: 0,
       keptInPeriod: 0,
     }
-    const cutoff = retentionCutoffMs(period, input.nowMs)
+    const cutoff = workspaceRetentionCutoffMs(period, input.nowMs)
     const eligible: RetentionRunItem[] = []
     for (const item of items) {
       if (item.pinned) {
@@ -249,7 +249,7 @@ export function shorteningNotices(
     // keep-forever -> a number is a shortening; a number -> keep-forever is not.
     const shortens = to === KEEP_FOREVER ? false : from === KEEP_FOREVER || to < from
     if (!shortens) continue
-    const cutoff = retentionCutoffMs(to, nowMs)
+    const cutoff = workspaceRetentionCutoffMs(to, nowMs)
     const doomed = items.filter(
       (item) =>
         item.kind === kind &&
@@ -280,4 +280,70 @@ export function shorteningNotices(
 /** The UTC day of an instant, as the date a confirmation names. */
 export function isoDay(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10)
+}
+
+/** One kind's line in the record of a run (RET-001 rule 3). */
+export interface RetentionKindRecord {
+  kind: WorkspaceRetentionKind
+  period: RetentionPeriod
+  removedCount: number
+  oldestRemovedMs: number | null
+  newestRemovedMs: number | null
+  /** True when the run refused this kind rather than cleaning it. */
+  paused: boolean
+  /** How many rows the paused kind would have removed, when it paused. */
+  pausedEligible?: number
+}
+
+export interface RetentionRunRecord {
+  ranAtMs: number
+  kinds: RetentionKindRecord[]
+  removedTotal: number
+  pausedKinds: WorkspaceRetentionKind[]
+}
+
+/**
+ * Turn a plan into the record the job keeps and the owner reads: the count per kind, the oldest and
+ * newest item removed, and which kinds paused. Nothing here re-plans; it reports what the plan
+ * already decided, so the record cannot disagree with what the run did.
+ */
+export function retentionRunRecord(plan: RetentionRunPlan, ranAtMs: number): RetentionRunRecord {
+  return {
+    ranAtMs,
+    removedTotal: plan.removedTotal,
+    pausedKinds: [...plan.pausedKinds],
+    kinds: plan.kinds.map((run) => ({
+      kind: run.kind,
+      period: run.period,
+      removedCount: run.removedCount,
+      oldestRemovedMs: run.oldestRemovedMs,
+      newestRemovedMs: run.newestRemovedMs,
+      paused: run.paused !== undefined,
+      ...(run.paused === undefined ? {} : { pausedEligible: run.paused.eligible }),
+    })),
+  }
+}
+
+/** The record as one sentence an owner reads on the retention settings screen. */
+export function describeRetentionRun(record: RetentionRunRecord): string {
+  if (record.removedTotal === 0 && record.pausedKinds.length === 0) {
+    return `The run on ${isoDay(record.ranAtMs)} removed nothing; every kind is inside its period.`
+  }
+  const parts: string[] = []
+  if (record.removedTotal > 0) {
+    const oldest = record.kinds
+      .map((k) => k.oldestRemovedMs)
+      .filter((ms): ms is number => ms !== null)
+      .sort((a, b) => a - b)[0]
+    parts.push(
+      `removed ${record.removedTotal} ${record.removedTotal === 1 ? 'item' : 'items'}` +
+        (oldest === undefined ? '' : `, the oldest from ${isoDay(oldest)}`),
+    )
+  }
+  if (record.pausedKinds.length > 0) {
+    parts.push(
+      `paused ${record.pausedKinds.length} ${record.pausedKinds.length === 1 ? 'kind' : 'kinds'} (${record.pausedKinds.join(', ')}) because one pass would delete too much`,
+    )
+  }
+  return `The run on ${isoDay(record.ranAtMs)} ${parts.join(' and ')}.`
 }

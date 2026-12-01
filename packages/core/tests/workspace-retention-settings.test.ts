@@ -6,8 +6,10 @@ import {
   WORKSPACE_RETENTION_KINDS,
   isoDay,
   normalizeWorkspaceRetention,
+  describeRetentionRun,
   planWorkspaceRetentionRun,
-  retentionCutoffMs,
+  retentionRunRecord,
+  workspaceRetentionCutoffMs,
   shorteningNotices,
   type RetentionRunItem,
   type RetentionSettings,
@@ -128,7 +130,7 @@ describe('what one retention run does', () => {
     const logs = run('notification_logs', plan)
     expect(logs.removedIds).toEqual([])
     expect(logs.keptInPeriod).toBe(1)
-    expect(retentionCutoffMs(KEEP_FOREVER, NOW)).toBeNull()
+    expect(workspaceRetentionCutoffMs(KEEP_FOREVER, NOW)).toBeNull()
   })
 
   it('pauses a kind whose pass would delete more than the stated share', () => {
@@ -238,5 +240,59 @@ describe('the confirmation a shorter period needs', () => {
     expect(notices[0].from).toBe(KEEP_FOREVER)
     expect(notices[0].willDelete).toBe(0)
     expect(notices[0].sentence).toContain('nothing it holds is past the new period yet')
+  })
+})
+
+describe('the record a run leaves behind', () => {
+  it('reports the count per kind, the oldest and newest removed, and which kinds paused', () => {
+    const items: RetentionRunItem[] = [
+      item(1, 'version_history', daysAgo(120)),
+      item(2, 'version_history', daysAgo(200)),
+      item(3, 'version_history', daysAgo(5)),
+    ]
+    const plan = planWorkspaceRetentionRun({ settings: settings(), items, nowMs: NOW, share: 1 })
+    const record = retentionRunRecord(plan, NOW)
+    expect(record.ranAtMs).toBe(NOW)
+    expect(record.removedTotal).toBe(2)
+    const history = record.kinds.find((k) => k.kind === 'version_history')!
+    expect(history.removedCount).toBe(2)
+    expect(history.oldestRemovedMs).toBe(daysAgo(200))
+    expect(history.newestRemovedMs).toBe(daysAgo(120))
+    expect(history.paused).toBe(false)
+    expect(record.pausedKinds).toEqual([])
+  })
+
+  it('records a paused kind with how many rows it would have removed', () => {
+    const items: RetentionRunItem[] = []
+    for (let i = 1; i <= 20; i += 1) items.push(item(i, 'notification_logs', daysAgo(200 + i)))
+    const plan = planWorkspaceRetentionRun({ settings: settings(), items, nowMs: NOW })
+    const record = retentionRunRecord(plan, NOW)
+    const logs = record.kinds.find((k) => k.kind === 'notification_logs')!
+    expect(logs.paused).toBe(true)
+    expect(logs.removedCount).toBe(0)
+    expect(logs.pausedEligible).toBe(20)
+    expect(record.pausedKinds).toEqual(['notification_logs'])
+  })
+
+  it('says what happened in one sentence, including the quiet case', () => {
+    const busy = retentionRunRecord(
+      planWorkspaceRetentionRun({
+        settings: settings(),
+        items: [item(1, 'version_history', daysAgo(200))],
+        nowMs: NOW,
+        share: 1,
+      }),
+      NOW,
+    )
+    expect(describeRetentionRun(busy)).toBe(
+      `The run on ${isoDay(NOW)} removed 1 item, the oldest from ${isoDay(daysAgo(200))}.`,
+    )
+    const quiet = retentionRunRecord(
+      planWorkspaceRetentionRun({ settings: settings(), items: [], nowMs: NOW }),
+      NOW,
+    )
+    expect(describeRetentionRun(quiet)).toBe(
+      `The run on ${isoDay(NOW)} removed nothing; every kind is inside its period.`,
+    )
   })
 })
