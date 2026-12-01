@@ -6,6 +6,7 @@
     "api/f/[publicId]/upload",
     "api/auth/pair",
     "api/auth/setup",
+    "api/one-time/[id]/open",
     "api/s/[publicId]",
     "api/s/[publicId]/sitemap.xml"
   ],
@@ -654,7 +655,9 @@
     "api/sites/[id]/pages/[pageId]/verify",
     "api/sites/[id]/publish",
     "api/sites/[id]/rotate",
-    "api/sites/[id]/unpublish"
+    "api/sites/[id]/unpublish",
+    "api/one-time",
+    "api/one-time/[id]"
   ],
   "pending": []
 }

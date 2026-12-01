@@ -92,6 +92,11 @@ export function createOneTimeSecret(
   return { row, header }
 }
 
+export function getOneTimeSecretById(id: string, opts: Opts = {}): OneTimeSecretRow | undefined {
+  const db = opts.db ?? getDb()
+  return db.select().from(oneTimeSecrets).where(eq(oneTimeSecrets.id, id)).all()[0]
+}
+
 export function getOneTimeSecret(
   ownerId: string,
   id: string,
@@ -148,6 +153,33 @@ export function claimOneTimeRead(
     .run()
   if (res.changes === 0) return { ok: false, reason: 'used' }
   const updated = getOneTimeSecret(ownerId, id, { db, now })!
+  return { ok: true, row: updated, header: headerOf(updated) }
+}
+
+/**
+ * Claim a read from the link alone. This is the public path: the id plus the fragment is the
+ * capability, so there is no owner filter, and the same compare-and-set protects the last read.
+ */
+export function claimOneTimeReadById(id: string, opts: Opts = {}): ClaimOneTimeReadResult {
+  const now = opts.now ?? new Date()
+  const db = opts.db ?? getDb()
+  const row = getOneTimeSecretById(id, { db, now })
+  if (!row) return { ok: false, reason: 'not_found' }
+  const seen = headerOf(row)
+  const claim = claimRead(seen, now)
+  if (!claim.ok) return { ok: false, reason: claim.refusal ?? 'used' }
+  const next = claim.header!
+  const res = db
+    .update(oneTimeSecrets)
+    .set({
+      readCount: next.readCount,
+      usedAt: isoToMs(next.usedAt),
+      lastReadAt: Date.parse(oneTimeReadRecord(now).readAt),
+    })
+    .where(and(eq(oneTimeSecrets.id, id), eq(oneTimeSecrets.readCount, seen.readCount)))
+    .run()
+  if (res.changes === 0) return { ok: false, reason: 'used' }
+  const updated = getOneTimeSecretById(id, { db, now })!
   return { ok: true, row: updated, header: headerOf(updated) }
 }
 
