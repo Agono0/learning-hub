@@ -4,8 +4,9 @@
  */
 import { and, eq, ne } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, cards } from '@learning-hub/db'
+import { db, cards, recordCardVersion } from '@learning-hub/db'
 import { lintCard, validateCardContent, type LintResult } from '@learning-hub/core'
+import { contentChanged } from '@learning-hub/core/cards/versions'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
 const CARD_FORMATS = [
@@ -63,6 +64,22 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
       return Response.json({ error: 'invalid content', issues: validated.errors }, { status: 400 })
     }
     nextContent = validated.data
+  }
+
+  // Every real content edit keeps the version it replaces (spec 10.106 CVH-001.1).
+  if (
+    contentChanged(
+      { content: existing.content, type: existing.type },
+      { content: nextContent, type: nextType },
+    )
+  ) {
+    recordCardVersion({
+      cardId,
+      content: existing.content,
+      format: existing.type,
+      source: 'edit',
+      author: null,
+    })
   }
 
   const [card] = await db

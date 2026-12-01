@@ -21,6 +21,7 @@ import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, SelectField, Sheet, TextField, Toggle } from '@/ui'
 import { cx } from '@/ui/cx'
+import { DailyGoalRow } from '@/components/decks/DailyGoalRow'
 
 export interface DeckOptionsSheetProps {
   open: boolean
@@ -243,6 +244,8 @@ export function DeckOptionsSheet({
             </p>
           )}
         </fieldset>
+
+        {deckId ? <DailyGoalRow deckId={deckId} /> : null}
 
         {error && !error.field && <Callout tone="danger">{error.message}</Callout>}
       </form>
