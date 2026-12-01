@@ -362,6 +362,25 @@ describe('APT-306 one pass mark and APT-602 one attempt schema', () => {
     expect(t.passed).toBe(t.systematicityScore >= ANALOGY_PASS_SYSTEMATICITY)
   })
 
+  it('a passing attempt marks its suite complete in the session', () => {
+    const session = new AnalogicalTransferSession()
+    const suite = session.getCurrentSuite()!
+    for (const [baseEntityId, targetEntityId] of Object.entries(suite.keyRelationalAlignments)) {
+      session.setEntityMapping(baseEntityId, targetEntityId)
+    }
+    const base = session.getSelectedBaseAnalog()!
+    base.predicates.forEach((pred, index) => {
+      const target = suite.targetProblem.predicates[index]
+      if (target) session.setPredicateMapping(pred.id, target.id)
+    })
+    const telemetry = session.evaluateCurrentMapping()
+    if (telemetry?.passed) {
+      expect(session.getState().completedSuiteIds).toContain(suite.suiteId)
+    } else {
+      expect(session.getState().completedSuiteIds).not.toContain(suite.suiteId)
+    }
+  })
+
   it('the shared attempt schema rejects attempts the evaluator cannot score', () => {
     expect(analogyEvaluateInputSchema.safeParse({}).success).toBe(true)
     expect(

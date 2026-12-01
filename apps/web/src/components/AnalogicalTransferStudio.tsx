@@ -235,6 +235,19 @@ export function AnalogicalTransferStudio({
               </option>
             ))}
           </select>
+          {/* APT-306: which suites the learner has actually passed, judged by the one pass mark. */}
+          <span className="text-xs font-semibold text-faint">
+            Passed {sessionState.completedSuiteIds.length}/{Object.keys(initialSuites).length}
+          </span>
+          {sessionState.completedSuiteIds.map((id) => (
+            <span
+              key={id}
+              className="inline-flex items-center gap-1 rounded-lg border border-emerald-700/60 bg-emerald-900/30 px-2 py-0.5 text-[11px] font-semibold text-emerald-300"
+            >
+              <CheckCircle2 className="h-3 w-3" />
+              {initialSuites[id]?.title ?? id}
+            </span>
+          ))}
         </div>
 
         {/* Workspace Navigation Tabs */}
