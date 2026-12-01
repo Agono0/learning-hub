@@ -200,6 +200,7 @@ export function createSite(
     indexable: false,
     wiki: input.wiki === true,
     theme: null,
+    embedDomains: null,
     publicId: null,
     publishedAt: null,
     unpublishedAt: null,
@@ -391,7 +392,7 @@ export function updateSite(
   if (patch.mode !== undefined) set.mode = patch.mode
   if (patch.indexable !== undefined) set.indexable = patch.indexable
   if (patch.wiki !== undefined) set.wiki = patch.wiki
-  if (patch.theme !== undefined) set.embedDomains = patch.embedDomains ?? null
+  if (patch.embedDomains !== undefined) set.embedDomains = patch.embedDomains ?? null
   if (patch.theme !== undefined) set.theme = patch.theme
   db.update(sites).set(set).where(eq(sites.id, id)).run()
   audit(
@@ -960,7 +961,13 @@ export function addSiteAsset(
     const seen = tx.select().from(siteAssetBlobs).where(eq(siteAssetBlobs.hash, hash)).get()
     if (!seen)
       tx.insert(siteAssetBlobs)
-        .values({ hash, mime: input.mime, bytes: bytes.length, dataBase64: input.base64, createdAt: now })
+        .values({
+          hash,
+          mime: input.mime,
+          bytes: bytes.length,
+          dataBase64: input.base64,
+          createdAt: now,
+        })
         .run()
     tx.insert(siteAssets).values(row).run()
   }, db)

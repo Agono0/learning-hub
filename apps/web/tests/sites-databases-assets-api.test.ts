@@ -87,10 +87,31 @@ beforeAll(async () => {
 
 describe('owner routes need the owner', () => {
   it('refuses a request with no credential', async () => {
-    expect((await H.databases.PATCH(new Request(url(`/api/sites/${siteId}/databases/${databaseId}`), { method: 'PATCH', ...json({ viewId, columns: [titlePropId] }) }))).status).toBe(401)
-    expect((await H.databases.DELETE(new Request(url(`/api/sites/${siteId}/databases/${databaseId}`), { method: 'DELETE' }))).status).toBe(401)
+    expect(
+      (
+        await H.databases.PATCH(
+          new Request(url(`/api/sites/${siteId}/databases/${databaseId}`), {
+            method: 'PATCH',
+            ...json({ viewId, columns: [titlePropId] }),
+          }),
+        )
+      ).status,
+    ).toBe(401)
+    expect(
+      (
+        await H.databases.DELETE(
+          new Request(url(`/api/sites/${siteId}/databases/${databaseId}`), { method: 'DELETE' }),
+        )
+      ).status,
+    ).toBe(401)
     expect((await H.assets.GET(new Request(url(`/api/sites/${siteId}/assets`)))).status).toBe(401)
-    expect((await H.asset.DELETE(new Request(url(`/api/sites/${siteId}/assets/sa_x`), { method: 'DELETE' }))).status).toBe(401)
+    expect(
+      (
+        await H.asset.DELETE(
+          new Request(url(`/api/sites/${siteId}/assets/sa_x`), { method: 'DELETE' }),
+        )
+      ).status,
+    ).toBe(401)
   })
 })
 
@@ -104,7 +125,13 @@ describe('SIT-003 publish a database', () => {
     )
     expect(res.status).toBe(200)
     const detail = (await res.json()) as {
-      site: { databases: { databaseId: string; published: { viewId: string } | null }[] }
+      site: {
+        databases: {
+          databaseId: string
+          columns: { name: string }[]
+          published: { viewId: string } | null
+        }[]
+      }
     }
     const sheet = detail.site.databases.find((d) => d.databaseId === databaseId)
     expect(sheet?.published?.viewId).toBe(viewId)
@@ -166,7 +193,9 @@ describe('SIT-004 site assets', () => {
   it('adds an uploaded image and serves it from the site address with a year cache', async () => {
     const form = new FormData()
     form.set('file', new File([png], 'cover.png', { type: 'image/png' }))
-    const res = await H.assets.POST(owner(`/api/sites/${siteId}/assets`, { method: 'POST', body: form }))
+    const res = await H.assets.POST(
+      owner(`/api/sites/${siteId}/assets`, { method: 'POST', body: form }),
+    )
     expect(res.status).toBe(201)
     const { asset } = (await res.json()) as { asset: { path: string; kind: string } }
     expect(asset.kind).toBe('image')
@@ -195,7 +224,9 @@ describe('SIT-004 site assets', () => {
       owner(`/api/sites/${siteId}/assets`, { method: 'POST', body: withLicence }),
     )
     expect(ok.status).toBe(201)
-    const { asset } = (await ok.json()) as { asset: { assetId: string; kind: string; licence: string } }
+    const { asset } = (await ok.json()) as {
+      asset: { assetId: string; kind: string; licence: string }
+    }
     expect(asset.kind).toBe('font')
     expect(asset.licence).toBe('OFL 1.1')
   })
@@ -213,7 +244,9 @@ describe('SIT-004 site assets', () => {
   it('answers a range request for media bytes', async () => {
     const form = new FormData()
     form.set('file', new File([Buffer.from('0123456789')], 'clip.mp3', { type: 'audio/mpeg' }))
-    const res = await H.assets.POST(owner(`/api/sites/${siteId}/assets`, { method: 'POST', body: form }))
+    const res = await H.assets.POST(
+      owner(`/api/sites/${siteId}/assets`, { method: 'POST', body: form }),
+    )
     const { asset } = (await res.json()) as { asset: { path: string } }
     const ranged = await H.publicAsset.GET(
       new Request(url(`/api/s/${publicId}/assets/${asset.path}`), {

@@ -54,6 +54,9 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/auth/pair': 'redeems a one-time pairing secret; there is no session yet',
   'api/s/[publicId]': 'a published site page, opened by whoever holds the site link',
   'api/s/[publicId]/sitemap.xml': 'a published site sitemap, served only when indexing is on',
+  'api/s/[publicId]/assets/[path]': 'a published site asset, served from the site address',
+  'api/s/[publicId]/databases/[databaseId]':
+    'a published site table, read by whoever holds the site link',
   'api/auth/setup':
     'native first-run set-up; the handler itself refuses anything but an in-process call',
 }

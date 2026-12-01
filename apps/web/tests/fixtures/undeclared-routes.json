@@ -8,9 +8,6 @@
     "api/auth/setup",
     "api/s/[publicId]",
     "api/s/[publicId]/sitemap.xml",
-    "api/sites/[id]/assets",
-    "api/sites/[id]/assets/[assetId]",
-    "api/sites/[id]/databases/[databaseId]",
     "api/s/[publicId]/assets/[path]",
     "api/s/[publicId]/databases/[databaseId]"
   ],
@@ -641,7 +638,10 @@
     "api/sites/[id]/pages/[pageId]/verify",
     "api/sites/[id]/publish",
     "api/sites/[id]/rotate",
-    "api/sites/[id]/unpublish"
+    "api/sites/[id]/unpublish",
+    "api/sites/[id]/assets",
+    "api/sites/[id]/assets/[assetId]",
+    "api/sites/[id]/databases/[databaseId]"
   ],
   "pending": []
 }

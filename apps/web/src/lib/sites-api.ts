@@ -2,7 +2,7 @@
  * Browser client for the public-site routes (spec 14.4). One small wrapper so the workspace and
  * the public page share the transport rules (no raw fetch) and the same error shape.
  */
-import { apiGet, apiSend } from './transport'
+import { apiGet, apiSend, apiUpload } from './transport'
 
 export interface SitePageView {
   pageId: string
@@ -43,6 +43,49 @@ export interface SiteView {
   broken: { pageId: string; title: string }[]
   newPages: number
   editors: string[]
+  /** Third-party origins the owner opted into (SIT-004 rule 5). */
+  embedDomains: string[]
+  /** Every third-party domain the included pages would contact, with its opt-in state. */
+  thirdParty: { domain: string; allowed: boolean }[]
+  /** One sheet entry per included database page (SIT-003). */
+  databases: SiteDatabaseSheetView[]
+  /** The site's own assets (SIT-004). */
+  assets: SiteAssetView[]
+}
+
+/** The publish sheet's view of one database page: the views to pick, the columns to tick. */
+export interface SiteDatabaseSheetView {
+  databaseId: string
+  pageId: string
+  title: string
+  views: { id: string; name: string }[]
+  columns: { id: string; name: string; type: string }[]
+  published: { viewId: string; columns: string[]; maxRows: number } | null
+  warnings: { code: string; detail?: string }[]
+}
+
+export interface SiteAssetView {
+  assetId: string
+  kind: 'image' | 'font' | 'media'
+  path: string
+  filename: string
+  mime: string
+  bytes: number
+  licence: string | null
+  source: string | null
+}
+
+/** The public table of a published database (SIT-003). */
+export interface PublicSiteTable {
+  viewId: string
+  viewName: string
+  columns: { id: string; name: string; type: string }[]
+  rows: string[][]
+  total: number
+  offset: number
+  nextOffset: number | null
+  maxRows: number
+  capped: boolean
 }
 
 export interface SiteSummaryView {
