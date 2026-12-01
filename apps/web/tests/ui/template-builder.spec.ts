@@ -140,10 +140,13 @@ for (const look of LOOKS) {
       .click()
     const sources = page.getByTestId('style-sources')
     await expect(sources).toBeVisible()
-    await page
-      .getByLabel(/Text size|حجم النص/i)
-      .first()
-      .fill('22')
+    const size = page.getByLabel(/Text size|حجم النص/i).first()
+    // A value past the top of the range is pulled back, and the field says so.
+    await size.fill('999')
+    await expect(
+      page.getByText(/Kept inside the allowed range|تم ضبطه داخل النطاق المسموح/i),
+    ).toBeVisible()
+    await size.fill('22')
     await expect(sources).toContainText(/editing here|التعديل هنا/i)
 
     // Turn that layer into a named token: the source chip takes the name and the

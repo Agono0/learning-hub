@@ -205,8 +205,16 @@ function FieldRow({
     setDraft((d) => (d !== '' && Number(d) === Number(shown) ? d : shown))
   }, [shown, nodeId, breakpointId, layerId])
   const label = t(field.labelKey)
+  /** Set when the last value was outside the allowed range and got pulled back (rule 4). */
+  const [clamped, setClamped] = useState<string | null>(null)
   const apply = (raw: string | number) => {
-    if (styleValueFromInput(field, raw) === null) return
+    const value = styleValueFromInput(field, raw)
+    if (value === null) return
+    if ((value.type === 'length' || value.type === 'number') && field.min !== undefined) {
+      const n = value.number
+      const c = Math.min(field.max ?? n, Math.max(field.min, n))
+      setClamped(c === n ? null : String(c))
+    } else setClamped(null)
     run((d) => setStyleField(d, nodeId, field, raw, breakpointId, layerId))
   }
   let control: React.ReactNode
@@ -256,6 +264,11 @@ function FieldRow({
   return (
     <div className="space-y-1">
       {control}
+      {clamped && (
+        <p className="text-xs text-amber-700 dark:text-amber-400" role="status">
+          {t('template.style.clamped', { value: clamped })}
+        </p>
+      )}
       <div className="flex items-center gap-2 text-xs text-tertiary">
         <span>{t(`template.style.source.${state.source}`)}</span>
         {state.source === 'local' && (
