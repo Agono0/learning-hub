@@ -2,3 +2,4 @@
 export * from './webhooks/endpoints'
 export * from './webhooks/sign'
 export * from './webhooks/deliver'
+export * from './webhooks/catalog'

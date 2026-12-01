@@ -232,6 +232,12 @@ function EndpointSheet({
             ))}
           </div>
         </fieldset>
+        {/* The boundary, stated where an integrator looks: billing, sign-in and
+            audit events are never sent to a URL, and the no is ours to say
+            rather than something to infer from a missing checkbox (WNX-001). */}
+        <p className="text-xs text-tertiary" dir="auto">
+          {t('l7.hooks.catalog.exclusion')}
+        </p>
         {error && <Callout tone="danger">{error}</Callout>}
       </div>
     </Sheet>

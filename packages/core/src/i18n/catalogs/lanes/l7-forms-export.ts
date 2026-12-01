@@ -364,6 +364,9 @@ export const en: Record<string, string> = {
   'l7.rules.action.front': 'Card front',
   'l7.rules.action.back': 'Card back',
   'l7.run.step.skipped': 'not run',
+  // WNX-001 (spec 14.114): the catalog's boundary, said out loud.
+  'l7.hooks.catalog.exclusion':
+    'Billing, sign-in and audit events are never sent to a webhook: a URL is not a named reader. For those, use the invoice API or the audit export.',
   'l7.run.step.open': 'Open',
 }
 
@@ -721,5 +724,8 @@ export const ar: Record<string, string> = {
   'l7.rules.action.front': 'وجه البطاقة',
   'l7.rules.action.back': 'ظهر البطاقة',
   'l7.run.step.skipped': 'لم يُنفَّذ',
+  // WNX-001 (spec 14.114): حدود الكتالوج، مقالة بصريح.
+  'l7.hooks.catalog.exclusion':
+    'لا تُرسل أحداث الفوترة وتسجيل الدخول والتدقيق إلى ويب هوك أبدًا: الرابط ليس قارئًا معروفًا. لهذه استخدم واجهة الفواتير أو تصدير التدقيق.',
   'l7.run.step.open': 'فتح',
 }
