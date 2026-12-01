@@ -31,6 +31,7 @@ import * as a6 from './a6-ambient-blocklist'
 import * as l11bp from './l11b-deck-pause'
 import * as a16t from './a16-time-limits'
 import * as a16p from './a16-privacy-lock'
+import * as l11b from './l11b-calendar-feed'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -60,6 +61,7 @@ export const LANE_FILES = {
   'l11b-deck-pause': l11bp,
   'a16-time-limits': a16t,
   'a16-privacy-lock': a16p,
+  'l11b-calendar-feed': l11b,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
