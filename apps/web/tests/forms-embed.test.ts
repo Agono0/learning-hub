@@ -34,6 +34,7 @@ type H = {
   publish: typeof import('@/server/handlers/forms/[id]/publish/route')
   embed: typeof import('@/server/handlers/forms/[id]/embed/route')
   publicEmbed: typeof import('@/server/handlers/f/[publicId]/embed/route')
+  submitPlain: typeof import('@/server/handlers/f/[publicId]/submit-plain/route')
 }
 
 interface EmbedState {
@@ -48,6 +49,7 @@ let store: Store
 let h: H
 let formId = ''
 let publicId = ''
+let nameField = ''
 
 beforeAll(async () => {
   store = await import('@learning-hub/db')
@@ -58,6 +60,7 @@ beforeAll(async () => {
     publish: await import('@/server/handlers/forms/[id]/publish/route'),
     embed: await import('@/server/handlers/forms/[id]/embed/route'),
     publicEmbed: await import('@/server/handlers/f/[publicId]/embed/route'),
+    submitPlain: await import('@/server/handlers/f/[publicId]/submit-plain/route'),
   }
   const created = await h.forms.POST(
     owner('/api/forms', {
@@ -71,7 +74,7 @@ beforeAll(async () => {
     }),
   )
   formId = ((await created.json()) as { id: string }).id
-  await h.fields.POST(
+  const field = await h.fields.POST(
     owner(`/api/forms/${formId}/fields`, {
       propertyId: 'p1',
       propertyType: 'text',
@@ -79,6 +82,7 @@ beforeAll(async () => {
       required: true,
     }),
   )
+  nameField = ((await field.json()) as { id: string }).id
   const pub = await h.publish.POST(owner(`/api/forms/${formId}/publish`, { actorId: 'u-emb' }))
   publicId = ((await pub.json()) as { publicId: string }).publicId
 })
@@ -167,6 +171,58 @@ describe('the embed route', () => {
     await h.embed.PATCH(
       patch(`/api/forms/${formId}/embed`, { mode: 'restricted', origins: ['https://a.example'] }),
     )
+  })
+})
+
+describe('the framed post (EMB-003)', () => {
+  const framedPost = (query: string, key: string) =>
+    h.submitPlain.POST(
+      new Request(url(`/api/f/${publicId}/submit-plain${query}`), {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ [`q_${nameField}`]: 'Amal', idempotencyKey: key }).toString(),
+      }),
+    )
+
+  it("answers with the owner's list and the client when the form is embeddable", async () => {
+    const res = await framedPost('?embed=1', 'embed-key-0001')
+    expect(res.status).toBe(200)
+    const csp = res.headers.get('content-security-policy') ?? ''
+    expect(csp).toContain("frame-ancestors 'self' https://a.example")
+    expect(csp).toContain("script-src 'self'")
+    const html = await res.text()
+    expect(html).toContain('<script id="lh-embed-config" type="application/json">')
+    // The accepted page tells the parent the form was submitted (rule 1).
+    expect(html).toContain('"submitted":true')
+  })
+
+  it('keeps frame-ancestors none when ?embed=1 is crafted on a form nobody may frame', async () => {
+    // The parameter is a hint, never the decision: with the stored list empty
+    // the form is not embeddable, so the result page stays unframed and loads
+    // no client, whoever appended the parameter.
+    await h.embed.PATCH(patch(`/api/forms/${formId}/embed`, { mode: 'restricted', origins: [] }))
+    try {
+      const res = await framedPost('?embed=1', 'embed-key-0002')
+      expect(res.status).toBe(200)
+      const csp = res.headers.get('content-security-policy') ?? ''
+      expect(csp).toContain("frame-ancestors 'none'")
+      const html = await res.text()
+      expect(html).not.toContain('lh-embed-config')
+      expect(html).not.toContain('<script')
+    } finally {
+      await h.embed.PATCH(
+        patch(`/api/forms/${formId}/embed`, {
+          mode: 'restricted',
+          origins: ['https://a.example'],
+        }),
+      )
+    }
+  })
+
+  it('leaves a plain post unframed even when the form is embeddable', async () => {
+    const res = await framedPost('', 'embed-key-0003')
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-security-policy')).toContain("frame-ancestors 'none'")
   })
 })
 
