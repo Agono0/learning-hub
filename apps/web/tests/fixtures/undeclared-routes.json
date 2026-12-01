@@ -486,6 +486,8 @@
     "api/social/safeguarding",
     "api/social/seasons",
     "api/social/shared-decks",
+    "api/social/tutor-attendance",
+    "api/social/tutor-negotiation",
     "api/social/tutor-requests",
     "api/social/tutor-sessions",
     "api/social/tutors",

@@ -177,6 +177,9 @@ import { planChangeRequestsMigration } from './319-plan-change-requests'
 import { practiceStudioSessionsMigration } from './337-practice-studio-sessions'
 import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
 import { trustedPeersMigration } from './219-trusted-peers'
+import { tutorAttendanceMigration } from './343-tutor-attendance'
+import { tutorRequestCountersMigration } from './344-tutor-request-counters'
+import { tutorWeeklyCapsMigration } from './345-tutor-weekly-caps'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -398,6 +401,9 @@ export const MIGRATIONS: readonly Migration[] = [
   tutorPracticeSessionsMigration,
   practiceStudioSessionsMigration,
   practiceStudioAttemptsMigration,
+  tutorAttendanceMigration,
+  tutorRequestCountersMigration,
+  tutorWeeklyCapsMigration,
   courseImportsMigration,
   plannedBlocksMigration,
   examPlanAcceptsMigration,
