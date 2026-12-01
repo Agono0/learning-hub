@@ -9,6 +9,7 @@ import { and, asc, desc, eq } from 'drizzle-orm'
 import { requestExpired, validDeclineReason, type DeclineReason } from '@learning-hub/core/tutoring'
 import { getDb, type LearningHubDB } from '../index'
 import { tutorRequests } from '../schema'
+import { openRequestsFull, weeklyCapReached } from './tutor-attendance'
 
 export type TutorRequestState = 'pending' | 'accepted' | 'declined' | 'expired'
 
@@ -36,6 +37,8 @@ export type RequestError =
   | { code: 'expired' }
   | { code: 'bad_reason' }
   | { code: 'declined_twice' }
+  | { code: 'too_many_open' }
+  | { code: 'cap_reached' }
 
 /** Two declines and the tutor stops appearing for that learner (SOC-1102 rule 2). */
 export const DECLINES_BEFORE_SILENT = 2
@@ -98,6 +101,9 @@ export function askForTutor(
   if (declinesBetween(input.tutor, input.learner, db) >= DECLINES_BEFORE_SILENT) {
     return { ok: false, error: { code: 'declined_twice' } }
   }
+  if (openRequestsFull(input.learner, now, db)) {
+    return { ok: false, error: { code: 'too_many_open' } }
+  }
   const row: typeof tutorRequests.$inferInsert = {
     id: input.id,
     learner: input.learner,
@@ -156,6 +162,9 @@ export function answerRequest(
   if (requestExpired(row.createdAt, now)) return { ok: false, error: { code: 'expired' } }
   if (answer === 'decline') {
     if (!reason || !validDeclineReason(reason)) return { ok: false, error: { code: 'bad_reason' } }
+  }
+  if (answer === 'accept' && weeklyCapReached(alias, row.rangeStart, db)) {
+    return { ok: false, error: { code: 'cap_reached' } }
   }
   const state = answer === 'accept' ? 'accepted' : 'declined'
   db.update(tutorRequests)

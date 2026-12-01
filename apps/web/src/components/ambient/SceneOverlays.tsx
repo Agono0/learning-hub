@@ -6,12 +6,14 @@
  * One canvas draws every active overlay layer (rain, snow, stars, fireflies,
  * dust, leaves). Particles are decorative only: the canvas is aria-hidden,
  * pointer-events-none, and renders a single static frame under reduced
- * motion. Density scales with each overlay's intensity; wind tilts lateral
+ * motion, in a hidden tab, and on a low battery that is not charging
+ * (AMB-002.4). Density scales with each overlay's intensity; wind tilts lateral
  * drift. Counts are capped so 4 overlays never exceed ~400 live particles.
  */
 
 import { useEffect, useRef } from 'react'
 import { createRandom, type SceneOverlay } from '@learning-hub/core'
+import { useScenePower } from './useScenePower'
 
 interface Particle {
   x: number
@@ -140,6 +142,7 @@ export function SceneOverlays({
   className?: string
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const power = useScenePower()
   // Serialize to a stable key so the effect only re-runs on real changes.
   const key = JSON.stringify(overlays)
 
@@ -156,7 +159,9 @@ export function SceneOverlays({
     }))
 
     let raf = 0
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // One static frame instead of a loop when the user asked for less motion
+    // or when the frames would be spent on a hidden tab or a dying battery.
+    const still = power.paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const paint = (t: number) => {
       const { width: w, height: h } = canvas.getBoundingClientRect()
@@ -168,16 +173,16 @@ export function SceneOverlays({
       for (const { overlay, particles } of layers) {
         const wind = overlay.wind ?? 0
         for (const p of particles) {
-          if (!reduced) step(p, overlay.kind, wind, t)
+          if (!still) step(p, overlay.kind, wind, t)
           draw(ctx, p, overlay.kind, w, h, t)
         }
       }
-      if (!reduced) raf = requestAnimationFrame(paint)
+      if (!still) raf = requestAnimationFrame(paint)
     }
     raf = requestAnimationFrame(paint)
     return () => cancelAnimationFrame(raf)
-    // deps intentionally pinned to the overlay lifecycle
-  }, [key])
+    // deps intentionally pinned to the overlay lifecycle plus the power state
+  }, [key, power.paused])
 
   if (overlays.length === 0) return null
   return (

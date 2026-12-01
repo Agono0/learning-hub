@@ -11,6 +11,7 @@ import { z } from 'zod'
 import { buildCurriculumPrompt, buildImproveCurriculumPrompt } from '@learning-hub/core/curriculum'
 import { exportCurriculum } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const requestSchema = z.object({
   topic: z.string().trim().min(2, 'Tell us what you want to learn.').max(300),
@@ -25,6 +26,7 @@ const requestSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const query = Object.fromEntries(
     [...new URL(req.url).searchParams.entries()].filter(([, v]) => v.trim() !== ''),
   )
@@ -45,6 +47,7 @@ const improveSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, improveSchema)
   const course = exportCurriculum(body.courseId)
   if (!course) return Response.json({ error: 'course not found' }, { status: 404 })

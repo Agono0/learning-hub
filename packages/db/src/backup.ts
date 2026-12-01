@@ -91,6 +91,19 @@ export const DEVICE_LOCAL_TABLES: ReadonlySet<string> = new Set([
   'focus_bridge',
   'online_identity',
   'push_subscriptions',
+  // Wrapped vault keys, security state and the shred log never leave the device (ENC-051, ENC-058).
+  'vault_key_records',
+  'vault_security_settings',
+  'vault_shred_log',
+  // Pairs, discovery and publish-to-web tokens: trust decisions, opaque key_refs and share tokens
+  // for THIS device. A backup must not carry them and a restore must not overwrite them.
+  'trusted_peers',
+  'paired_devices',
+  'discovered_peers',
+  'peer_identity',
+  'published_pages',
+  'published_page_tokens',
+  'page_reports',
 ])
 
 /**

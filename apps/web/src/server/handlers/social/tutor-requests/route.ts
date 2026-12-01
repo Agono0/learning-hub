@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { answerRequest, askForTutor, requestsFor } from '@learning-hub/db'
 import { DECLINE_REASONS } from '@learning-hub/core/tutoring'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { bindCaller, callerAlias } from '@/server/social/identity'
+import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 import { limitRefusal } from '@/server/social/write-guard'
 
 const alias = z.string().trim().min(1).max(60)
@@ -42,6 +42,8 @@ const STATUS: Record<string, number> = {
   expired: 409,
   bad_reason: 400,
   declined_twice: 409,
+  too_many_open: 429,
+  cap_reached: 409,
 }
 
 function newId(): string {
@@ -57,7 +59,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readJson(req, bodySchema)
+  const body = await readJson(await withSessionAlias(req), bodySchema)
   const caller = await bindCaller(req, body)
   const now = Date.now()
   const fail = (error: { code: string }) =>
