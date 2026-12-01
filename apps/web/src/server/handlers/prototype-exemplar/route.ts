@@ -19,6 +19,11 @@
  * - `saveSession`: appends the completed session to the append-only ledger
  *   (a session is a completed event — no update, no delete, no resume)
  * - `listSessions`: recent ledger rows for the History section
+ * - `map`: a two-dimensional configuration for the set's items (CAT-707)
+ * - `evaluate` also carries `diagnostics`: the fuzziness-predicted typicality
+ *   (CAT-209), the prototype-versus-exemplar evidence ratio (CAT-510) and the
+ *   COVIS dual-system session evaluation (CAT-605); `deck` can return the
+ *   six-card calibrated deck instead of the four-card one (CAT-809)
  *
  * GET returns the canonical scenarios plus, when the device has any recorded
  * sessions, the last session and day-bucketed stats for the dashboard widget.
@@ -29,6 +34,9 @@
 import { z } from 'zod'
 import {
   CANONICAL_CATEGORIZATION_SETS,
+  buildCategorizationDiagnostics,
+  buildCategorizationMap,
+  buildEnhancedCategorizationDeck,
   categorizationSubmissionSchema,
   evaluateCategorizationSession,
   findCategorySet,
@@ -70,6 +78,12 @@ const postPrototypeExemplarBodySchema = z.discriminatedUnion('action', [
     action: z.literal('deck'),
     setId: z.string(),
     criBaseline: z.number().min(0).max(100).default(50),
+    /** CAT-809: six calibrated card types instead of the engine's four. */
+    enhanced: z.boolean().default(false),
+  }),
+  z.object({
+    action: z.literal('map'),
+    submission: categorizationSubmissionSchema,
   }),
   z.object({
     action: z.literal('saveSession'),
@@ -121,6 +135,19 @@ export const POST = withRoute(async (req) => {
     return Response.json({
       ok: true,
       evaluation,
+      // CAT-209, CAT-510, CAT-605: the module tree's comparisons, built from
+      // this submission so the studio and the API never disagree.
+      diagnostics: buildCategorizationDiagnostics(set, body.submission),
+    })
+  }
+
+  if (body.action === 'map') {
+    // CAT-707: positions from the item features; the learner's classifications
+    // and ratings ride along so the studio can colour the points.
+    const set = findCategorySet(body.submission.setId)
+    return Response.json({
+      ok: true,
+      map: buildCategorizationMap(set, body.submission),
     })
   }
 
@@ -179,6 +206,18 @@ export const POST = withRoute(async (req) => {
   })
   neutralEvaluation.cri = body.criBaseline
   const deck = generateCategorizationDeck(set, neutralEvaluation)
+  if (body.enhanced) {
+    // CAT-809: six card types, parameters calibrated from the diagnostics.
+    return Response.json({
+      ok: true,
+      deck,
+      enhancedDeck: buildEnhancedCategorizationDeck({
+        set,
+        submission: { setId: set.id, typicalityRatings: {}, classifications: {} },
+        criBaseline: body.criBaseline,
+      }),
+    })
+  }
   return Response.json({
     ok: true,
     deck,

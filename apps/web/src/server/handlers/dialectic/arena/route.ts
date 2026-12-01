@@ -14,6 +14,9 @@
  *      `submit_verdict`  → rule-based score of the closing ruling; stored with XP
  *                          (first verdict per debate only), atomically.
  *      `protege_explain` → Alex's honest rule-based reaction to an explanation.
+ *      `append_turn`     → grow a stored debate by one validated turn (DIA-106,
+ *                          DIA-504): unique turn id, trimmed text, transcript cap,
+ *                          one transaction; a ruling survives the append.
  */
 import { z } from 'zod'
 import {
@@ -33,6 +36,7 @@ import {
   type DebateTurn,
 } from '@learning-hub/core'
 import {
+  appendDialecticTurnSafely,
   getDialecticDebate,
   listDialecticDebates,
   recordDialecticDebate,
@@ -62,6 +66,11 @@ const debateActionSchema = z.discriminatedUnion('action', [
     action: z.literal('submit_verdict'),
     id: z.number().int().positive(),
     verdict: z.string().trim().min(15).max(5000),
+  }),
+  z.object({
+    action: z.literal('append_turn'),
+    id: z.number().int().positive(),
+    turn: debateTurnSchema,
   }),
   z.object({
     action: z.literal('protege_explain'),
@@ -191,6 +200,21 @@ export const POST = withRoute(async (req: Request) => {
         assessment,
         xpAwarded: saved.xpAwarded,
       })
+    }
+
+    case 'append_turn': {
+      const result = appendDialecticTurnSafely(body.id, body.turn)
+      if (!result.ok) {
+        if (result.reason === 'not_found') throw new ApiError(404, 'Debate not found')
+        if (result.reason === 'duplicate_turn_id') {
+          throw new ApiError(409, 'A turn with that id already exists in this debate')
+        }
+        if (result.reason === 'transcript_full') {
+          throw new ApiError(409, 'This debate holds the maximum number of turns')
+        }
+        throw new ApiError(422, 'The turn is not valid')
+      }
+      return Response.json({ ok: true, debate: publicDebate(result.debate) }, { status: 201 })
     }
 
     case 'protege_explain': {

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { signLockProof } from '@learning-hub/core/focus-lock'
-import { runSync, readBoundedJson, type SyncDeps } from '../src/sync'
+import { checkConnection, fallbackUrl, runSync, readBoundedJson, type SyncDeps } from '../src/sync'
 import type { ExtensionState, StoredLock } from '../src/state'
 
 const TOKEN = 'synthetic-pairing-token-not-a-real-secret'
@@ -465,5 +465,52 @@ describe('verified results and protocol edge cases', () => {
   it('a declared oversize content-length is refused without reading', async () => {
     const res = new Response('{}', { headers: { 'content-length': String(1024 * 1024) } })
     expect(await readBoundedJson(res)).toBeNull()
+  })
+})
+
+describe('configurable app origin', () => {
+  it('asks the saved origin, not a fixed host, and still needs a verified proof', async () => {
+    const h = harness({ pairingToken: TOKEN, appOrigin: 'https://app.example.org' }, async (u) =>
+      json({ proof: await goodProof(u) }),
+    )
+    expect(await runSync(h.deps)).toBe('fallback-verified')
+    expect(h.urls.some((u) => u.startsWith('https://app.example.org/api/focus/max?nonce='))).toBe(
+      true,
+    )
+    expect(h.urls.some((u) => u.startsWith('http://localhost:3000'))).toBe(false)
+  })
+
+  it('an origin that answers without a valid proof installs nothing', async () => {
+    const h = harness({ pairingToken: TOKEN, appOrigin: 'https://app.example.org' }, () =>
+      json({ active: true, domains: ['evil.example'] }),
+    )
+    expect(await runSync(h.deps)).toBe('none')
+    expect(h.rules).toEqual([])
+  })
+
+  it('falls back to the default origin when none is saved', () => {
+    expect(fallbackUrl({ loopbackPort: 1, lastKnownLock: null })).toBe(
+      'http://localhost:3000/api/focus/max',
+    )
+  })
+
+  it('checkConnection reports which path answered and needs a token', async () => {
+    const ok = harness({ pairingToken: TOKEN }, async (u) => json({ proof: await goodProof(u) }))
+    expect(
+      await checkConnection(ok.deps, {
+        pairingToken: TOKEN,
+        loopbackPort: 47615,
+        lastKnownLock: null,
+      }),
+    ).toBe('fallback-verified')
+    const bad = harness({ pairingToken: TOKEN }, () => json({ nope: true }))
+    expect(
+      await checkConnection(bad.deps, {
+        pairingToken: TOKEN,
+        loopbackPort: 47615,
+        lastKnownLock: null,
+      }),
+    ).toBeNull()
+    expect(await checkConnection(bad.deps, { loopbackPort: 47615, lastKnownLock: null })).toBeNull()
   })
 })
