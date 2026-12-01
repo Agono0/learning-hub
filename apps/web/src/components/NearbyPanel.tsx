@@ -23,6 +23,9 @@ export interface FoundRow {
   instanceName: string
   deviceId?: string
   state: string
+  /** The address its SRV record carried; present once the peer is resolved. */
+  host?: string
+  port?: number
 }
 
 export interface PeerRow {
@@ -432,6 +435,51 @@ export function NearbyPanel({ locale }: { locale?: string }) {
     [t, loadSessions],
   )
 
+  /**
+   * Starts a real exchange with a device that is already paired and advertising a listener
+   * (LSYN-006). The session id and proof are derived on both sides from the pair key, so nothing
+   * secret travels in this request.
+   */
+  const runSync = useCallback(
+    async (peer: PeerRow, host: string, port: number) => {
+      setSyncBusy(true)
+      setSessionNotice(null)
+      try {
+        const result = await apiSend<{
+          ok: boolean
+          counts?: { inserted: number; updated: number }
+          error?: { code: string } | null
+        }>('/api/nearby/session', 'POST', {
+          action: 'run',
+          pairId: peer.pairId,
+          host,
+          port,
+        })
+        if (result.ok) {
+          setSessionNotice({
+            tone: 'success',
+            text: t('nearby.sync.done', {
+              inserted: String(result.counts?.inserted ?? 0),
+              updated: String(result.counts?.updated ?? 0),
+            }),
+          })
+        } else {
+          setSessionNotice({ tone: 'danger', text: t('nearby.sync.failed') })
+        }
+        loadSessions()
+      } catch (err) {
+        const code = err instanceof HubApiError ? err.code : null
+        setSessionNotice({
+          tone: 'danger',
+          text: code === 'pair_key_unavailable' ? t('nearby.sync.noKey') : t('nearby.sync.failed'),
+        })
+      } finally {
+        setSyncBusy(false)
+      }
+    },
+    [t, loadSessions],
+  )
+
   const cancelSync = useCallback(
     async (session: SessionView) => {
       setSyncBusy(true)
@@ -668,25 +716,45 @@ export function NearbyPanel({ locale }: { locale?: string }) {
                     <p className="text-sm text-white/50">{t('nearby.discovery.none')}</p>
                   ) : (
                     <ul className="flex flex-col gap-2">
-                      {found.map((device) => (
-                        <li
-                          key={`${device.instanceName}-${device.deviceId ?? ''}`}
-                          className="flex items-center justify-between gap-2"
-                        >
-                          <span className="text-sm text-white/80">{device.instanceName}</span>
-                          <Button
-                            variant="ghost"
-                            onClick={() => {
-                              setPeerName(device.instanceName)
-                              setPeerDeviceId(device.deviceId ?? '')
-                              setPairError(null)
-                              setSheet('enter')
-                            }}
+                      {found.map((device) => {
+                        // A found device that is already paired can be synced from here; the pair
+                        // key is what proves the session, so the button needs no code.
+                        const paired = (peers ?? []).find(
+                          (peer) =>
+                            peer.revokedAt === null &&
+                            device.deviceId !== undefined &&
+                            peer.deviceId === device.deviceId,
+                        )
+                        return (
+                          <li
+                            key={`${device.instanceName}-${device.deviceId ?? ''}`}
+                            className="flex items-center justify-between gap-2"
                           >
-                            {t('nearby.discovery.pair')}
-                          </Button>
-                        </li>
-                      ))}
+                            <span className="text-sm text-white/80">{device.instanceName}</span>
+                            <span className="flex items-center gap-2">
+                              {paired && device.host && device.port ? (
+                                <Button
+                                  disabled={syncBusy}
+                                  onClick={() => void runSync(paired, device.host!, device.port!)}
+                                >
+                                  {t('nearby.sync.run')}
+                                </Button>
+                              ) : null}
+                              <Button
+                                variant="ghost"
+                                onClick={() => {
+                                  setPeerName(device.instanceName)
+                                  setPeerDeviceId(device.deviceId ?? '')
+                                  setPairError(null)
+                                  setSheet('enter')
+                                }}
+                              >
+                                {t('nearby.discovery.pair')}
+                              </Button>
+                            </span>
+                          </li>
+                        )
+                      })}
                     </ul>
                   )}
                 </>

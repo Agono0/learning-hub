@@ -44,6 +44,13 @@ const ADVERTISING_UNAVAILABLE = 'no LAN listener is running to advertise'
 
 export interface DiscoveryService {
   view(): DiscoveryView
+  /**
+   * Points the SRV record at a listener that is actually running and turns advertising on
+   * (DISC-009 rule 5). The listener binds first; this is the second half of that order.
+   */
+  serveOn(port: number, instanceName: string): DiscoveryView
+  /** Goodbye first, then stop advertising; the listener closes after this. */
+  stopServing(): DiscoveryView
   /** Starts a scan; a scan already running is restarted, never stacked (DISC-010 rule 6). */
   start(instanceName: string): Promise<DiscoveryView>
   stop(): DiscoveryView
@@ -63,13 +70,14 @@ export function sortDiscoveredPeers(peers: readonly DiscoveredPeer[]): Discovere
 export function createDiscoveryService(options: DiscoveryServiceOptions = {}): DiscoveryService {
   const peers = new Map<string, DiscoveredPeer>()
   let state: DiscoveryState = 'idle'
+  let listeningPort: number | null = null
   let error: string | null = null
   let controller: DiscoveryController | null = null
 
   const view = (): DiscoveryView => ({
     state,
-    advertising: false,
-    advertisingUnavailable: ADVERTISING_UNAVAILABLE,
+    advertising: listeningPort !== null,
+    advertisingUnavailable: listeningPort === null ? ADVERTISING_UNAVAILABLE : null,
     peers: sortDiscoveredPeers([...peers.values()].filter((peer) => peer.state !== 'lost')),
     error,
   })
@@ -131,9 +139,24 @@ export function createDiscoveryService(options: DiscoveryServiceOptions = {}): D
       state = error ? 'error' : controller.currentState
       return view()
     },
+    serveOn(port: number, instanceName: string): DiscoveryView {
+      if (!controller) controller = build(instanceName)
+      if (!error) state = controller.currentState
+      controller.setServicePort(port)
+      controller.setAdvertising(true)
+      listeningPort = port
+      state = controller.currentState
+      return view()
+    },
+    stopServing(): DiscoveryView {
+      controller?.setAdvertising(false)
+      listeningPort = null
+      return view()
+    },
     stop(): DiscoveryView {
       controller?.stop()
       controller = null
+      listeningPort = null
       state = 'idle'
       return view()
     },

@@ -95,6 +95,10 @@ export const en: Record<string, string> = {
     'Sync with {name} stopped while {stage}. Check the sync log before trying again.',
   'nearby.session.alreadyActive': 'A sync with {name} is already running.',
   'nearby.session.startError': 'The sync could not start. Try again.',
+  'nearby.sync.run': 'Sync now',
+  'nearby.sync.done': 'Synced: {inserted} added, {updated} updated.',
+  'nearby.sync.failed': 'The sync did not finish. Try again.',
+  'nearby.sync.noKey': 'This device has to pair again before it can sync.',
   'nearby.session.error': 'The sync did not go through. Try again.',
 }
 
@@ -190,5 +194,9 @@ export const ar: Record<string, string> = {
     'توقفت المزامنة مع {name} أثناء {stage}. راجع سجل المزامنة قبل إعادة المحاولة.',
   'nearby.session.alreadyActive': 'توجد مزامنة جارية بالفعل مع {name}.',
   'nearby.session.startError': 'تعذر بدء المزامنة. حاول مرة أخرى.',
+  'nearby.sync.run': 'زامن الآن',
+  'nearby.sync.done': 'تمت المزامنة: {inserted} مضاف، {updated} محدّث.',
+  'nearby.sync.failed': 'لم تكتمل المزامنة. حاول مرة أخرى.',
+  'nearby.sync.noKey': 'يجب إعادة اقتران هذا الجهاز قبل المزامنة.',
   'nearby.session.error': 'لم تتم المزامنة. حاول مرة أخرى.',
 }

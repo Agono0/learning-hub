@@ -8,9 +8,19 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-nearby-session-')), 't.db')
+
+// Advertising is exercised through a recording transport: no multicast socket in a test.
+vi.mock('@/server/nearby/discovery-singleton', async () => {
+  const { createDiscoveryService } = await import('@/server/nearby/discovery-service')
+  return {
+    discoveryService: createDiscoveryService({
+      transportFactory: () => ({ send: () => undefined, close: () => undefined }),
+    }),
+  }
+})
 
 type SessionRoute = typeof import('@/server/handlers/nearby/session/route')
 type TrustedPeers = typeof import('@learning-hub/db').trustedPeersRepo
@@ -158,20 +168,25 @@ describe('GET /api/nearby/session', () => {
     expect(records[0]?.lastError?.code).toBe('cancelled')
   })
 
-  it('runs a guest session against a live listener and finishes done (run action)', async () => {
+  it('runs a guest session against a live listener with a proof derived from the pair key', async () => {
     const core = await import('@learning-hub/core')
     const db = await import('@learning-hub/db')
     const { createLanBridge } = await import('@/server/nearby/lan-bridge')
     const { createHostSession } = await import('@/server/nearby/session-runner')
+    const { storePairKey, localDeviceId } = await import('@/server/nearby/pair-keys')
     pairDevice('dev-run', 'Runner phone')
-    const guest = await (async () => {
-      const res = await post({ action: 'start', pairId: 'pair-dev-run', role: 'guest' })
-      return ((await res.json()) as { session: { id: string } }).session
-    })()
-    const token = 'run-token-0123456789abcdef'
+    const pairKey = 'pair-passphrase-for-the-runner'
+    storePairKey('key-dev-run', pairKey)
+
+    // The peer computes the same proof from the same key: nothing about the session travels.
+    const proof = core.deriveSessionProof({
+      pairKey,
+      localDeviceId: 'dev-run',
+      peerDeviceId: localDeviceId(),
+    })
     const hostSession = new core.SyncSession({
-      id: guest.id,
-      peerId: 'peer-host-run',
+      id: proof.sessionId,
+      peerId: 'pair-dev-run',
       transport: 'lan',
       role: 'host',
       recorder: { record: () => {} },
@@ -185,15 +200,16 @@ describe('GET /api/nearby/session', () => {
     const bridge = createLanBridge((c) => held.server!.handleConnection(c))
     const port = await bridge.listen()
     held.server = new core.LanSessionServer({
-      sessionId: guest.id,
-      sessionToken: token,
+      sessionId: proof.sessionId,
+      sessionToken: proof.token,
       handlers: host.handlers,
       binder: bridge.binder,
     })
     held.server.start()
     try {
-      const res = await post({ action: 'run', sessionId: guest.id, host: '127.0.0.1', port, token })
+      const res = await post({ action: 'run', pairId: 'pair-dev-run', host: '127.0.0.1', port })
       const body = (await res.json()) as { ok: boolean; session: { state: string } }
+      expect(res.status).toBe(200)
       expect(body.ok).toBe(true)
       expect(body.session.state).toBe('done')
     } finally {
@@ -202,17 +218,40 @@ describe('GET /api/nearby/session', () => {
     }
   })
 
-  it('refuses to dial a host outside the local network', async () => {
-    pairDevice('dev-far', 'Far phone')
-    const res = await post({ action: 'start', pairId: 'pair-dev-far', role: 'guest' })
-    const { session } = (await res.json()) as { session: { id: string } }
-    const run = await post({
+  it('hosts a session and advertises the port the OS granted (serve action)', async () => {
+    const { storePairKey } = await import('@/server/nearby/pair-keys')
+    pairDevice('dev-serve', 'Host phone')
+    storePairKey('key-dev-serve', 'pair-passphrase-for-the-host')
+    const res = await post({ action: 'serve', pairId: 'pair-dev-serve', instanceName: 'host' })
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as {
+      port: number
+      session: { id: string; role: string; state: string }
+      discovery: { advertising: boolean }
+    }
+    expect(body.port).toBeGreaterThan(1024)
+    expect(body.session.role).toBe('host')
+    expect(body.discovery.advertising).toBe(true)
+    const stop = await post({ action: 'stop', sessionId: body.session.id })
+    expect(stop.status).toBe(200)
+  })
+
+  it('answers pair_key_unavailable when this process does not hold the pair key', async () => {
+    pairDevice('dev-nokey', 'No key phone')
+    const res = await post({
       action: 'run',
-      sessionId: session.id,
-      host: '8.8.8.8',
-      port: 4000,
-      token: 'far-token-0123456789abcdef',
+      pairId: 'pair-dev-nokey',
+      host: '127.0.0.1',
+      port: 4500,
     })
-    expect(run.status).toBe(422)
+    expect(res.status).toBe(409)
+  })
+
+  it('refuses to dial a host outside the local network', async () => {
+    const { storePairKey } = await import('@/server/nearby/pair-keys')
+    pairDevice('dev-far', 'Far phone')
+    storePairKey('key-dev-far', 'pair-passphrase-for-the-far-one')
+    const res = await post({ action: 'run', pairId: 'pair-dev-far', host: '8.8.8.8', port: 4000 })
+    expect(res.status).toBe(422)
   })
 })
