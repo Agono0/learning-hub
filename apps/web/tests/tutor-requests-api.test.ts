@@ -40,6 +40,22 @@ beforeAll(async () => {
   me = await (await import('./helpers/social-owner')).socialOwner('ann')
 })
 
+describe('nudgeFor', () => {
+  it('passes the answer through when the count works', () => {
+    expect(R.nudgeFor(() => true)).toBe(true)
+    expect(R.nudgeFor(() => false)).toBe(false)
+  })
+
+  it('downgrades a broken count to absent, so the list still returns', () => {
+    expect(
+      R.nudgeFor(() => {
+        throw new Error('count failed')
+      }),
+    ).toBe(false)
+    expect(R.nudgeFor(() => undefined as unknown as boolean)).toBe(false)
+  })
+})
+
 describe('tutor requests API', () => {
   it('sends an ask and shows it to the tutor and the learner', async () => {
     const res = await R.POST(as('ann').post(ask('ann', 'tom')))

@@ -143,3 +143,21 @@ describe('tutor requests', () => {
     ])
   })
 })
+
+describe('the decline times behind the nudge', () => {
+  it('gives one time per declined ask, and nothing for a pending one', () => {
+    R.askForTutor(ask('n1', 'tom'), NOW, db)
+    R.answerRequest('n1', 'tom', 'decline', 'busy', NOW + 1000, db)
+    R.askForTutor(ask('n2', 'sara'), NOW, db)
+    R.answerRequest('n2', 'sara', 'decline', 'busy', NOW + 2000, db)
+    R.askForTutor(ask('n3', 'omar'), NOW, db)
+    expect(R.learnerDeclineTimes('ann', db).sort((a, b) => a - b)).toEqual([NOW + 1000, NOW + 2000])
+  })
+
+  it('keeps one learner out of another learner count', () => {
+    R.askForTutor(ask('m1', 'tom', { learner: 'bob' }), NOW, db)
+    R.answerRequest('m1', 'tom', 'decline', 'busy', NOW + 500, db)
+    expect(R.learnerDeclineTimes('ann', db)).toEqual([])
+    expect(R.learnerDeclineTimes('bob', db)).toEqual([NOW + 500])
+  })
+})

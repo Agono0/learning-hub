@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
+  CourseNudge,
   IncomingRow,
   TutorRequestsPanel,
   askErrorKey,
@@ -37,6 +38,24 @@ describe('askErrorKey', () => {
     expect(askErrorKey('paused')).toBe('l9.ask.err.paused')
     expect(askErrorKey('ask_limit')).toBe('l9.ask.err.askLimit')
     expect(askErrorKey(undefined)).toBe('l9.ask.err.generic')
+  })
+})
+
+describe('CourseNudge', () => {
+  it('shows the one line and a way to dismiss it, in both languages', () => {
+    for (const locale of ['en', 'ar']) {
+      const translator = createTranslator(locale)
+      const view = { incoming: [], mine: [], nudge: true }
+      const markup = html(React.createElement(CourseNudge, { view, t: translator }))
+      expect(markup).toContain(translator.t('l9.ask.nudge'))
+      expect(markup).toContain(translator.t('l9.ask.nudgeDismiss'))
+      expect(markup).not.toContain('{')
+    }
+  })
+
+  it('stays away when the server did not ask for it', () => {
+    expect(html(React.createElement(CourseNudge, { view: null, t }))).toBe('')
+    expect(html(React.createElement(CourseNudge, { view: { incoming: [], mine: [] }, t }))).toBe('')
   })
 })
 
