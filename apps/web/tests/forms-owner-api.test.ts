@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { ownerHeaders } from './helpers/principal'
+import { ownerHeaders, ownerActorId } from './helpers/principal'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -55,7 +55,7 @@ async function publishedForm() {
         json('POST', {
           databaseId: 'db-o',
           workspaceId: 'ws-o',
-          ownerId: 'u',
+          ownerId: ownerActorId(),
           title: 'T',
           properties,
         }),
@@ -71,7 +71,9 @@ async function publishedForm() {
     ),
   )
   const pub = await readJson(
-    await H.publish.POST(Req(url(`/api/forms/${form.id}/publish`), json('POST', { actorId: 'u' }))),
+    await H.publish.POST(
+      Req(url(`/api/forms/${form.id}/publish`), json('POST', { actorId: ownerActorId() })),
+    ),
   )
   return {
     formId: form.id as string,
@@ -95,7 +97,10 @@ describe('version restore (FFM-008)', () => {
     const before = await readJson(await H.versions.GET(Req(url(`/api/forms/${formId}/versions`))))
     const first = before.versions[0].id as string
     const res = await H.restore.POST(
-      Req(url(`/api/forms/${formId}/versions/${first}/restore`), json('POST', { actorId: 'u' })),
+      Req(
+        url(`/api/forms/${formId}/versions/${first}/restore`),
+        json('POST', { actorId: ownerActorId() }),
+      ),
     )
     expect(res.status).toBe(201)
     const body = await readJson(res)
@@ -103,7 +108,10 @@ describe('version restore (FFM-008)', () => {
     const after = await readJson(await H.versions.GET(Req(url(`/api/forms/${formId}/versions`))))
     expect(after.versions.length).toBe(before.versions.length + 1)
     const missing = await H.restore.POST(
-      Req(url(`/api/forms/${formId}/versions/nope/restore`), json('POST', { actorId: 'u' })),
+      Req(
+        url(`/api/forms/${formId}/versions/nope/restore`),
+        json('POST', { actorId: ownerActorId() }),
+      ),
     )
     expect(missing.status).toBe(404)
   })
@@ -127,7 +135,7 @@ describe('burst purge (FRS-005 rule 8)', () => {
       await H.purge.POST(
         Req(
           url(`/api/forms/${formId}/purge-burst`),
-          json('POST', { actorId: 'u', sampleId: sample, ...window }),
+          json('POST', { actorId: ownerActorId(), sampleId: sample, ...window }),
         ),
       ),
     )
@@ -137,7 +145,7 @@ describe('burst purge (FRS-005 rule 8)', () => {
       await H.purge.POST(
         Req(
           url(`/api/forms/${formId}/purge-burst`),
-          json('POST', { actorId: 'u', sampleId: sample, confirm: true, ...window }),
+          json('POST', { actorId: ownerActorId(), sampleId: sample, confirm: true, ...window }),
         ),
       ),
     )
@@ -180,7 +188,7 @@ describe('deletion requests (FRS-006 rule 10)', () => {
     const resolved = await H.delOne.PATCH(
       Req(
         url(`/api/forms/${formId}/deletion-requests/${requestId}`),
-        json('PATCH', { actorId: 'u', decision: 'delete' }),
+        json('PATCH', { actorId: ownerActorId(), decision: 'delete' }),
       ),
     )
     expect(resolved.status).toBe(200)
