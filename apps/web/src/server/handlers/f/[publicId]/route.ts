@@ -60,6 +60,9 @@ export const GET = withRoute(async (req: Request) => {
       language: settings.language ?? 'en',
       consentText: settings.consentText ?? '',
       sensitiveDataWarning: settings.collectsSensitiveData === true,
+      // TMF-001 rule 1: the window is disclosed before anyone starts, so the
+      // page needs it with the rest of the definition. Null means untimed.
+      timeLimitMinutes: form.timeLimitMinutes ?? null,
       fields,
       // FFM-006 rule 1: the per-file and per-submission limits and the
       // accepted types are shown before upload. The daily storage cap is

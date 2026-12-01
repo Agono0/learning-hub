@@ -244,6 +244,9 @@ export const POST = withRoute(async (req: Request) => {
       duplicate: outcome.kind === 'duplicate',
       reference: submission.id,
       submittedAt: submission.createdAt,
+      // TMF-001 rule 4: the page tells a respondent when the clock, not the
+      // person, sent the answers they had written.
+      submittedBy: outcome.submission.submittedBy ?? null,
       token: outcome.kind === 'created' ? outcome.token : undefined,
     },
     { status: outcome.kind === 'created' ? 201 : 200 },

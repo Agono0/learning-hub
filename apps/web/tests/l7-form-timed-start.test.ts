@@ -41,6 +41,8 @@ type Handlers = {
   publish: typeof import('@/server/handlers/forms/[id]/publish/route')
   start: typeof import('@/server/handlers/f/[publicId]/start/route')
   submit: typeof import('@/server/handlers/f/[publicId]/submit/route')
+  publicForm: typeof import('@/server/handlers/f/[publicId]/route')
+  draft: typeof import('@/server/handlers/forms/[id]/draft/route')
   responses: typeof import('@/server/handlers/forms/[id]/responses/route')
   db: typeof import('@learning-hub/db')
 }
@@ -55,6 +57,8 @@ beforeAll(async () => {
     publish: await import('@/server/handlers/forms/[id]/publish/route'),
     start: await import('@/server/handlers/f/[publicId]/start/route'),
     submit: await import('@/server/handlers/f/[publicId]/submit/route'),
+    publicForm: await import('@/server/handlers/f/[publicId]/route'),
+    draft: await import('@/server/handlers/forms/[id]/draft/route'),
     responses: await import('@/server/handlers/forms/[id]/responses/route'),
     db: await import('@learning-hub/db'),
   }
@@ -275,5 +279,44 @@ describe('submitting a timed attempt (TMF-001 rules 3 and 4)', () => {
       ),
     )
     expect(good.status).toBe(201)
+  })
+})
+
+describe('a timed form says so, and refuses to be resumable (TMF-001 rule 6, TMF-002)', () => {
+  it('states the window with the published definition, before anyone starts', async () => {
+    const timed = await makePublished(20)
+    const timedBody = await readJson(await H.publicForm.GET(Req(url(`/api/f/${timed.publicId}`))))
+    expect(timedBody.timeLimitMinutes).toBe(20)
+
+    const untimed = await makePublished(null)
+    const plain = await readJson(await H.publicForm.GET(Req(url(`/api/f/${untimed.publicId}`))))
+    expect(plain.timeLimitMinutes).toBeNull()
+  })
+
+  it('refuses a draft with its reason, so save-and-resume cannot contradict the clock', async () => {
+    const { formId, publicId } = await makePublished(10)
+    const attempt = await readJson(
+      await H.start.POST(Req(url(`/api/f/${publicId}/start`), post({}))),
+    )
+    const refused = await H.draft.POST(
+      Req(
+        url(`/api/forms/${formId}/draft`),
+        post({ token: 'draft-token-0123456789', answers: {} }),
+      ),
+    )
+    expect(refused.status).toBe(409)
+    expect((await readJson(refused)).code).toBe('timed_form_no_resume')
+    expect(attempt.token).toBeTruthy()
+  })
+
+  it('still saves a draft on an untimed form', async () => {
+    const { formId } = await makePublished(null)
+    const res = await H.draft.POST(
+      Req(
+        url(`/api/forms/${formId}/draft`),
+        post({ token: 'draft-token-0123456789', answers: {} }),
+      ),
+    )
+    expect(res.status).toBe(201)
   })
 })

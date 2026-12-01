@@ -6,7 +6,7 @@
  */
 import { z } from 'zod'
 import { getForm, saveFormDraft } from '@learning-hub/db'
-import { FORM_LIMITS } from '@learning-hub/core/forms'
+import { FORM_LIMITS, FormError, assertResumeAllowed } from '@learning-hub/core/forms'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { formParams, notFound } from '../../guard'
@@ -19,7 +19,18 @@ const bodySchema = z.object({
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const { id } = formParams(req)
-  if (!getForm(id)) return notFound()
+  const form = getForm(id)
+  if (!form) return notFound()
+  // TMF-001 rule 6: a resumable timed form is a contradiction. The draft is
+  // refused here rather than silently ignored, and the refusal carries the
+  // reason so the builder can explain the switch instead of hiding it.
+  try {
+    assertResumeAllowed(form.timeLimitMinutes !== null)
+  } catch (e) {
+    if (e instanceof FormError)
+      return Response.json({ error: e.message, code: e.code }, { status: 409 })
+    throw e
+  }
   const body = await readJson(req, bodySchema)
   saveFormDraft(id, body.token, body.answers, FORM_LIMITS.draftRetentionDays)
   return Response.json(

@@ -26,6 +26,8 @@ interface FormSummary {
   ownerId: string
   publicId: string | null
   settings: Record<string, unknown>
+  /** TMF-001: the stated window in minutes, null when the form is untimed. */
+  timeLimitMinutes: number | null
 }
 
 type Tab = 'fields' | 'responses' | 'versions' | 'abuse' | 'settings'
@@ -168,9 +170,10 @@ export function FormsWorkspace() {
           {tab === 'abuse' ? <FormAbusePanel formId={form.id} ownerId={form.ownerId} /> : null}
           {tab === 'settings' ? (
             <FormSettingsPanel
-              key={form.id + JSON.stringify(form.settings)}
+              key={form.id + JSON.stringify(form.settings) + String(form.timeLimitMinutes)}
               formId={form.id}
               settings={form.settings}
+              timeLimitMinutes={form.timeLimitMinutes}
               saved={loadForms}
             />
           ) : null}
