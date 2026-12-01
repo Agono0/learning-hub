@@ -261,6 +261,7 @@
     "api/images/[id]",
     "api/implementation-intentions",
     "api/import",
+    "api/import/undo",
     "api/ingest/multimodal",
     "api/inquiry",
     "api/insights",
