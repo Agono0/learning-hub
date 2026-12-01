@@ -103,6 +103,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/notifications': 'shell.nav.notifications',
   '/online': 'shell.nav.online',
   '/pair': 'route.title.pair',
+  '/practice-studio': 'route.title.practice-studio',
   '/palace': 'shell.nav.palace',
   '/palace-3d': 'shell.nav.palace-3d',
   '/peer-instruction': 'shell.nav.peer-instruction',
@@ -182,6 +183,7 @@ export const EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
   '/f': 'public form, title is the form name',
   '/p': 'published page, title is the page name',
   '/p/canvas': 'published canvas, title is the canvas name',
+  '/print': 'print sheet, the document title is the deck name in the header line',
   '/p/print': 'print view of a published page',
   '/s/[publicId]/[[...path]]': 'public share, title is the shared item name',
 }

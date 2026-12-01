@@ -9,7 +9,7 @@
  * repos/page-note-bridge.ts and the block operations in repos/blocks.ts. A change that exposes block
  * operations to a caller, or edits one of those writers, must hook versioning in the same change.
  */
-import { and, asc, desc, eq, gte, lt } from 'drizzle-orm'
+import { and, asc, desc, eq, lt } from 'drizzle-orm'
 import {
   defaultRegistry,
   exportMarkdown,
@@ -19,12 +19,18 @@ import {
 } from '@learning-hub/core/blocks/index'
 import { PageError, type Page } from '@learning-hub/core/pages/index'
 import {
+  DIFF_CACHE_TTL_MS,
+  DiffCache,
   HistoryError,
   MAX_NAME_CHARS,
   MAX_PINS,
   applySnapshot,
   contentHash,
+  diffCacheKey,
+  diffSummary,
   diffVersions,
+  isHugeDiff,
+  trimHugeDiff,
   documentOrder,
   encodeSnapshot,
   payloadChecksum,
@@ -37,6 +43,7 @@ import {
   type SnapshotPageProps,
   type SnapshotPayload,
   type SnapshotReason,
+  type DiffSummary,
   type StoredBlock,
   type VersionDiff,
 } from '@learning-hub/core/history/index'
@@ -350,6 +357,7 @@ export function recordPageBodySnapshot(
     now: input.now,
   })
   applyRetention(handle, input.pageId, input.now)
+  diffCache.dropPage(input.pageId)
   return version
 }
 
@@ -363,11 +371,7 @@ export interface HistoryVersion {
   title: string
   bytes: number
   authorId: string
-  /**
-   * Whether the stored data can rebuild this version right now: its own checksum and every
-   * delta base back to a full snapshot are readable (HIS-021 rule 9). A damaged chain leaves the
-   * version listed but not restorable, so the panel can say so before the click.
-   */
+  /** False when this row is damaged, so the list can say so before the user clicks (HIS-021 rule 9). */
   restorable: boolean
 }
 
@@ -511,45 +515,12 @@ export function listStoredPageHistory(
     .all()
   // One extra row tells the list whether a Load more action is worth showing.
   const page = limit > 0 ? rows.slice(0, limit) : rows
-  // Restorability walks the whole page in version order: a delta can only rebuild when its own
-  // checksum and its predecessor's state are intact, so one ascending pass answers every row.
-  const ascending = [...rows].reverse()
-  // A paged window can start on a delta, so the chain from its nearest earlier full snapshot is
-  // loaded too; otherwise the window's first delta would look unreadable.
-  let context: typeof rows = []
-  const first = ascending[0]
-  if (first && first.kind === 'delta') {
-    const full = db
-      .select()
-      .from(pageSnapshots)
-      .where(
-        and(
-          eq(pageSnapshots.pageId, pageId),
-          eq(pageSnapshots.kind, 'full'),
-          lt(pageSnapshots.version, first.version),
-        ),
-      )
-      .orderBy(desc(pageSnapshots.version))
-      .limit(1)
-      .all()[0]
-    if (full)
-      context = db
-        .select()
-        .from(pageSnapshots)
-        .where(
-          and(
-            eq(pageSnapshots.pageId, pageId),
-            gte(pageSnapshots.version, full.version),
-            lt(pageSnapshots.version, first.version),
-          ),
-        )
-        .orderBy(asc(pageSnapshots.version))
-        .all()
-  }
-  const states = loadStates([...context, ...ascending])
-  const restorable = new Map(
-    ascending.map((r, i) => [r.version, states[context.length + i] !== null]),
-  )
+  // Decoding once tells every row whether its own snapshot still reads; a damaged row is listed
+  // but cannot be restored or exported, and the panel says so before the click. Deltas only read
+  // in version order, and this query is newest first, so the pass runs oldest first.
+  const oldestFirst = [...rows].sort((a, b) => a.version - b.version)
+  const states = loadStates(oldestFirst)
+  const readable = new Map(oldestFirst.map((r, i) => [r.version, states[i] != null]))
   return {
     hasMore: limit > 0 ? rows.length > limit : false,
     versions: page.map((r) => {
@@ -569,7 +540,7 @@ export function listStoredPageHistory(
         title,
         bytes: r.bytes,
         authorId: r.authorId,
-        restorable: restorable.get(r.version) ?? false,
+        restorable: readable.get(r.version) === true,
       }
     }),
   }
@@ -607,23 +578,63 @@ export function getStoredPageVersion(
 }
 
 /** Compare two versions by block id. Without `to`, `from` is compared with the page body now. */
+const diffCache = new DiffCache<{ diff: VersionDiff; notice?: string }>({
+  ttlMs: DIFF_CACHE_TTL_MS,
+})
+
+/** Drop the ten-minute diff cache. Tests call it between cases; nothing else needs to. */
+export function clearStoredPageDiffCache(): void {
+  diffCache.clear()
+}
+
+function renderedDiff(
+  diff: VersionDiff,
+  full = false,
+): { diff: VersionDiff; summary: DiffSummary; truncated: boolean } {
+  // A download asks for the entries a rendered diff would have left out.
+  return full
+    ? { diff, summary: diffSummary(diff), truncated: isHugeDiff(diff) }
+    : trimHugeDiff(diff)
+}
+
 export function diffStoredPageVersions(
   pageId: string,
   workspaceId: string,
   from: number,
   to: number | null,
   db: LearningHubDB = getDb(),
-): { from: number; to: number | null; diff: VersionDiff; notice?: string } {
+  opts: { full?: boolean } = {},
+): {
+  from: number
+  to: number | null
+  diff: VersionDiff
+  summary: DiffSummary
+  truncated: boolean
+  notice?: string
+} {
   assertHistoryPage(db, pageId, workspaceId)
+  // Only a pair of stored versions is cached: a diff against the body now changes on every save.
+  const key = to === null ? null : diffCacheKey({ pageId, from, to })
+  const cached = key === null ? undefined : diffCache.get(key)
+  if (cached)
+    return {
+      from,
+      to,
+      ...renderedDiff(cached.diff, opts.full),
+      ...(cached.notice === undefined ? {} : { notice: cached.notice }),
+    }
   const older = readHistoryVersion(db, pageId, from)
   const newer = to === null ? null : readHistoryVersion(db, pageId, to)
   const current =
     newer === null ? (readPageBlocks(pageId, db).map((b) => ({ ...b })) as StoredBlock[]) : null
+  const diff = diffVersions(older.blocks, newer ? newer.blocks : current!)
+  const notice = older.notice ?? newer?.notice
+  if (key !== null) diffCache.set(key, notice === undefined ? { diff } : { diff, notice })
   return {
     from: older.version,
     to: newer ? newer.version : null,
-    diff: diffVersions(older.blocks, newer ? newer.blocks : current!),
-    notice: older.notice ?? newer?.notice,
+    ...renderedDiff(diff, opts.full),
+    ...(notice === undefined ? {} : { notice }),
   }
 }
 
@@ -751,6 +762,8 @@ export function recordPageRestore(
     blocks: StoredBlock[]
     props: SnapshotPageProps
     now: number
+    /** Set for a block-scoped restore: the ids the user chose. Absent means the whole page. */
+    scope?: { blockIds: readonly string[] }
   },
 ): number {
   const rows = rowsOf(handle, input.pageId)
@@ -774,11 +787,16 @@ export function recordPageRestore(
       pageId: input.pageId,
       fromVersion: input.fromVersion,
       toVersion: version,
-      scopeJson: JSON.stringify(['body', 'title', 'icon', 'cover', 'properties']),
+      scopeJson: JSON.stringify(
+        input.scope
+          ? { blocks: input.scope.blockIds }
+          : ['body', 'title', 'icon', 'cover', 'properties'],
+      ),
       createdAt: input.now,
     })
     .run()
   applyRetention(handle, input.pageId, input.now)
+  diffCache.dropPage(input.pageId)
   return version
 }
 
@@ -815,12 +833,15 @@ export function applyStoredPageRetention(
   db: LearningHubDB = getDb(),
 ): { removed: number[]; kept: number } {
   const plan = planStoredPageRetention(pageId, workspaceId, now, db)
-  if (plan.remove.length > 0)
+  if (plan.remove.length > 0) {
     withTransaction((tx) => {
       // The same sweep the automatic and settings purges use: kept chains are rewritten so
       // later versions still rebuild, the purge is logged to history_purges, and
       // history.purged reports the count and bytes (HIS-022 rule 4).
       applyRetention(tx as unknown as LearningHubDB, pageId, now, undefined, 'sweep')
     }, db)
+    // A purged version must not keep answering from the cache.
+    diffCache.dropPage(pageId)
+  }
   return { removed: plan.remove, kept: plan.kept }
 }
