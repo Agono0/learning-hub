@@ -639,6 +639,53 @@ export function PageWorkspace() {
             onOpen={async (id) => {
               if (await mayLeave()) openPage(id)
             }}
+            onMove={(id, newParent, index) =>
+              void action(async () => {
+                await pagesRequest(`pages/${id}/move`, workspaceId, 'POST', {
+                  parentId: newParent,
+                  index,
+                })
+                await refresh(workspaceId)
+                if (detail?.page.id === id) openPage(id)
+                setNotice(tr('pagesWs.moved'))
+              })
+            }
+            onRename={async (id) => {
+              if (!(await mayLeave())) return
+              if (detail?.page.id !== id) openPage(id)
+              setTimeout(
+                () => document.querySelector<HTMLInputElement>('#page-title')?.focus(),
+                150,
+              )
+            }}
+            onCopyLink={(id) =>
+              void action(async () => {
+                await navigator.clipboard.writeText(
+                  new URL(pageLink(id), window.location.origin).href,
+                )
+                setNotice(tr('pagesWs.copied'))
+              })
+            }
+            onTrash={async (id) => {
+              const target = pages.find((p) => p.id === id)
+              if (!target || target.locked || !(await mayLeave())) return
+              if (
+                await ask({
+                  title: tr('pagesWs.trashTitle'),
+                  confirmLabel: tr('pagesWs.trash'),
+                  destructive: true,
+                })
+              )
+                void action(async () => {
+                  await pagesRequest(`pages/${id}`, workspaceId, 'DELETE')
+                  if (detail?.page.id === id) {
+                    setDetail(null)
+                    setDirty(false)
+                    navigatePage(null)
+                  }
+                  await refresh(workspaceId)
+                })
+            }}
           />
           {recents.some((r) => pages.some((p) => p.id === r.id)) && (
             <details className="mt-4 border-t pt-3">
