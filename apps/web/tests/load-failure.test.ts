@@ -59,6 +59,18 @@ describe('a failed load is not an empty page', () => {
     expect(page.indexOf('items.isError')).toBeLessThan(page.indexOf('Nothing here'))
   })
 
+  it('the focus metrics section does not report zero minutes when the read failed', () => {
+    const section = read('../src/components/metrics/FocusMetricsSection.tsx')
+    expect(section).toContain('what="your focus time"')
+    expect(section.indexOf('focus.isError')).toBeLessThan(section.indexOf('label="Today"'))
+  })
+
+  it('exam packs does not say none are installed when the list never loaded', () => {
+    const studio = read('../src/components/exam-profiles/ExamPacksStudio.tsx')
+    expect(studio).toContain('what="your exam packs"')
+    expect(studio.indexOf('packsQ.isError')).toBeLessThan(studio.indexOf('exam.packs.empty.title'))
+  })
+
   it('motivation does not report level 1 and a zero streak when the streak never loaded', () => {
     const page = read('../app/motivation/page.tsx')
     expect(page).toContain('what="your level and streak"')
