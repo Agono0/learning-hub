@@ -806,6 +806,13 @@ export const quotes = table('quotes', {
   language: text('language').notNull().default('en'),
   /** Hidden quotes stay in the library but are skipped by the daily and random picks (QTS-603). */
   hidden: integer('hidden', { mode: 'boolean' }).notNull().default(false),
+  // ==== lane B3 / spec 34 (QTS-603): keep these two columns together ====
+  // A wholesale take of main's schema.ts drops this block. Re-apply it whole.
+  /** Where the quote came from: a book, a talk, a person. Free text, at most 200 characters. */
+  source: text('source'),
+  /** How the quote is offered: the daily pick, a weekly one, or only by hand (QTS-603, migration 261). */
+  rotation: text('rotation').notNull().default('daily'),
+  // ==== end lane B3 / spec 34 ====
   createdAt: text('created_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
@@ -1763,6 +1770,10 @@ export const quickCaptures = table(
     /** `note:<id>` or `card:<id>`; null when accepted before destinations were recorded. */
     acceptedRef: text('accepted_ref'),
     discardedAt: text('discarded_at'),
+    /** Inbox rules (migration 230): set by a `pin` action. Nullable with a default, like triageState, so a sync merge of an older device's row (no pinned value) does not fail on NOT NULL; null reads as false. */
+    pinned: integer('pinned', { mode: 'boolean' }).default(false),
+    /** Inbox rules (migration 230): set by a `file-to-course` action. */
+    course: text('course'),
   },
   (t) => [index('quick_captures_processed_idx').on(t.processed)],
 )
@@ -6245,6 +6256,27 @@ export const extensions = table(
 )
 export type ExtensionRow = typeof extensions.$inferSelect
 
+/** A message to everyone enrolled in a course (migration 211, LMS-192). No reply, no reaction. */
+export const courseAnnouncements = table(
+  'course_announcements',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    authorId: text('author_id').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    postedAt: integer('posted_at').notNull(),
+    /** The enrolled learners it reached when it was posted. */
+    recipients: integer('recipients').notNull(),
+    /** Withdrawing hides it from the course page and keeps the record. */
+    withdrawnAt: integer('withdrawn_at'),
+  },
+  (t) => [index('course_announcements_course_idx').on(t.courseId, t.postedAt)],
+)
+export type CourseAnnouncementRow = typeof courseAnnouncements.$inferSelect
+
 /** A reopen after a grade, recorded so resubmitting is never silent (LMS-093 rule 6). */
 export const submissionReopens = table(
   'submission_reopens',
@@ -7070,6 +7102,70 @@ export const savedSearches = table(
   ],
 )
 export type SavedSearchRow = typeof savedSearches.$inferSelect
+
+// ─── Capture: inbox rules (L6, spec 17.25 RLS-001/002, migration 230) ───────
+
+/**
+ * One inbox rule per row, keyed by `ruleKey` (the core rule id, `rule_<n>`): the unique index and
+ * the sync natural key `rule:<ruleKey>` let the same rule merge across devices (RLS-002 rule 6).
+ * `position` is the list order, which is the run order (RLS-001 rule 4). A rule is one condition
+ * and one action; the allowed values are the core `RuleConditionType` and `RuleActionType` unions.
+ */
+export const captureRules = table(
+  'capture_rules',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The core rule id; the uniqueness and sync-merge key. */
+    ruleKey: text('rule_key').notNull(),
+    conditionType: text('condition_type').notNull(), // 'source' | 'contains' | 'has-tag'
+    conditionValue: text('condition_value').notNull(),
+    actionType: text('action_type').notNull(), // 'add-tag' | 'file-to-course' | 'pin'
+    actionValue: text('action_value').notNull().default(''),
+    /** Paused rules stay listed and do nothing (RLS-002 rule 5). */
+    enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
+    position: integer('position').notNull().default(0),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    /** Tombstone: set when the rule is deleted, so sync carries the deletion across devices. */
+    deletedAt: text('deleted_at'),
+  },
+  // Partial: only live rows hold the key, so a tombstoned rule's key can be recreated.
+  (t) => [
+    uniqueIndex('capture_rules_rule_key_uq')
+      .on(t.ruleKey)
+      .where(sql`"deleted_at" IS NULL`),
+  ],
+)
+export type CaptureRuleRow = typeof captureRules.$inferSelect
+
+/**
+ * The rule application log (RLS-002 rules 3 and 4): the newest 100 entries device-wide, each with
+ * the before-state of the one field its action changed, so undo restores exactly the last run of
+ * one rule and never a later rule's work. Device-local audit: the integrator adds this table to
+ * the sync SKIP list (undo of a remote device makes no sense here).
+ */
+export const captureRuleLog = table(
+  'capture_rule_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    captureId: integer('capture_id').notNull(),
+    ruleKey: text('rule_key').notNull(),
+    actionType: text('action_type').notNull(),
+    actionValue: text('action_value').notNull().default(''),
+    tagsBefore: text('tags_before', { mode: 'json' }).$type<string[]>(),
+    courseBefore: text('course_before'),
+    pinnedBefore: integer('pinned_before', { mode: 'boolean' }),
+    appliedAt: text('applied_at').notNull(),
+    /** All entries of one run share this stamp; undo selects the rule's newest runId. */
+    runId: text('run_id').notNull(),
+  },
+  (t) => [index('capture_rule_log_capture_idx').on(t.captureId)],
+)
+export type CaptureRuleLogRow = typeof captureRuleLog.$inferSelect
 /**
  * Saved graph filters (spec 05.22 KNW-360 data). Scope is personal or workspace; the filter model
  * itself lives in `@learning-hub/core/knowledge-graph/filter`. Added by lane 7, migration 193.
@@ -7265,3 +7361,46 @@ export const linkEvents = table(
   ],
 )
 export type LinkEventRow = typeof linkEvents.$inferSelect
+
+// ==== lane B3 / spec 33 additions (append-only region) ==========================
+// Kept at the tail on purpose: additive only, no edits above this line, so a
+// forward merge of main never conflicts with other lanes' schema work.
+/**
+ * Weekly reflection answers (spec 33, JRA-602; planned there as PLN-251 `reflections`).
+ * One row per answered prompt of one week: the prompt text is copied in, so a later
+ * prompt-catalog change never moves an answer under a different question. A skipped
+ * prompt leaves no row, and an emptied answer deletes its row.
+ */
+export const journalReflections = table(
+  'journal_reflections',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    weekStart: text('week_start').notNull(), // Monday of the week, YYYY-MM-DD
+    promptIndex: integer('prompt_index').notNull(), // 0..2 within that week's triple
+    promptText: text('prompt_text').notNull(), // the prompt as shown when answered
+    answer: text('answer').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('journal_reflections_week_prompt_idx').on(t.weekStart, t.promptIndex)],
+)
+export type JournalReflectionRow = typeof journalReflections.$inferSelect
+
+/**
+ * Journal AI consent (spec 33, JRA-502; migration 260). One row per install, and its
+ * absence means off: nothing of a journal entry goes to a provider until the learner
+ * opts in here. The row holds only that switch, never any journal text.
+ */
+export const journalAiConsent = table('journal_ai_consent', {
+  id: text('id').primaryKey().default('default'),
+  journalText: integer('journal_text', { mode: 'boolean' }).notNull().default(false),
+  updatedAt: text('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+})
+export type JournalAiConsentRow = typeof journalAiConsent.$inferSelect
+// ==== end lane B3 / spec 33 additions ==========================================

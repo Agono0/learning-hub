@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { checkHostUrl, classifyIp } from '../src/share-channels/host-policy'
+import { checkHostUrl, classifyIp, type HostPolicyOptions } from '../src/share-channels/host-policy'
 
-const ok = (u: string, opts?: { allowHttpLoopback?: boolean }) => checkHostUrl(u, opts).ok
-const reason = (u: string, opts?: { allowHttpLoopback?: boolean }) => {
+const ok = (u: string, opts?: HostPolicyOptions) => checkHostUrl(u, opts).ok
+const reason = (u: string, opts?: HostPolicyOptions) => {
   const v = checkHostUrl(u, opts)
   return v.ok ? null : v.reason
 }
@@ -112,6 +112,41 @@ describe('checkHostUrl (string-level host policy)', () => {
   it('does not resolve names: a public name that points inward still passes (documented gap)', () => {
     // This is the known limit of a string policy. Connect-time checks live in the runtime.
     expect(ok('https://rebind.attacker.example')).toBe(true)
+  })
+
+  it('allowPairedLan admits https LAN destinations for a paired session only', () => {
+    const lan = { allowPairedLan: true }
+    expect(ok('https://192.168.1.20:5317', lan)).toBe(true)
+    expect(ok('https://10.0.0.8:5317', lan)).toBe(true)
+    expect(ok('https://172.16.0.2:5317', lan)).toBe(true)
+    expect(ok('https://169.254.1.1:5317', lan)).toBe(true)
+    expect(ok('https://[fd00::1]:5317', lan)).toBe(true)
+    expect(ok('https://[fe80::1]:5317', lan)).toBe(true)
+    expect(ok('https://desk-mac.local:5317', lan)).toBe(true)
+  })
+
+  it('allowPairedLan still requires TLS and keeps every other refusal', () => {
+    const lan = { allowPairedLan: true }
+    // TLS comes from the pairing exchange: there is no plain-http LAN path (LSYN-001 rule 3).
+    expect(reason('http://192.168.1.20:5317', lan)).toMatch(/https is required/)
+    expect(reason('http://desk-mac.local', lan)).toMatch(/https is required/)
+    // Loopback stays behind its own dev gate.
+    expect(reason('https://127.0.0.1:5317', lan)).toMatch(/loopback/)
+    // Other internal suffixes, single-label names, reserved ranges and credentials stay refused.
+    expect(reason('https://printer.lan', lan)).toMatch(/internal/)
+    expect(reason('https://router.home.arpa', lan)).toMatch(/internal/)
+    expect(reason('https://intranet', lan)).toMatch(/single-label/)
+    expect(reason('https://[::ffff:192.168.1.2]', lan)).toBe(null) // embedded v4 private, admitted
+    expect(reason('https://user:pw@192.168.1.20', lan)).toMatch(/credentials/)
+    expect(reason('https://[2001:db8::1]', lan)).toMatch(/reserved/)
+  })
+
+  it('allowPairedLan does not open loopback, and loopback does not open LAN', () => {
+    expect(ok('https://192.168.1.20', { allowHttpLoopback: true })).toBe(false)
+    expect(ok('https://127.0.0.1', { allowPairedLan: true })).toBe(false)
+    expect(ok('http://127.0.0.1:4173', { allowHttpLoopback: true, allowPairedLan: true })).toBe(
+      true,
+    )
   })
 })
 

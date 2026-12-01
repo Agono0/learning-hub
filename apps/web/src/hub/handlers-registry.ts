@@ -212,6 +212,9 @@ import * as captureItemAccept from '../server/handlers/capture/items/[id]/accept
 import * as captureItemDefer from '../server/handlers/capture/items/[id]/defer/route'
 import * as captureItemDiscard from '../server/handlers/capture/items/[id]/discard/route'
 import * as captureItemRestore from '../server/handlers/capture/items/[id]/restore/route'
+import * as captureRulesRoute from '../server/handlers/capture/rules/route'
+import * as captureRulesPreviewRoute from '../server/handlers/capture/rules/preview/route'
+import * as captureRulesUndoRoute from '../server/handlers/capture/rules/undo/route'
 import * as savedSearchesRoute from '../server/handlers/saved-searches/route'
 import * as savedSearchesNameRoute from '../server/handlers/saved-searches/[name]/route'
 import * as hudQuickReview from '../server/handlers/hud/quick-review/route'
@@ -226,6 +229,7 @@ import * as images from '../server/handlers/images/route'
 import * as importRoute from '../server/handlers/import/route'
 import * as journalAi from '../server/handlers/journal/ai/route'
 import * as journalWeekly from '../server/handlers/journal/weekly/route'
+import * as journalReflections from '../server/handlers/journal/reflections/route'
 import * as scenes from '../server/handlers/scenes/route'
 import * as sessionNotesId from '../server/handlers/session-notes/[id]/route'
 import * as sessionNotes from '../server/handlers/session-notes/route'
@@ -415,6 +419,7 @@ import * as curriculumModeration from '../server/handlers/curriculum/moderation/
 import * as curriculumResult from '../server/handlers/curriculum/result/route'
 import * as curriculumGradebook from '../server/handlers/curriculum/gradebook/route'
 import * as curriculumExtensions from '../server/handlers/curriculum/extensions/route'
+import * as curriculumAnnouncements from '../server/handlers/curriculum/announcements/route'
 import * as curriculumAccommodations from '../server/handlers/curriculum/accommodations/route'
 import * as curriculumCourseLifecycle from '../server/handlers/curriculum/course-lifecycle/route'
 import * as courseByIdRoute from '../server/handlers/courses/[id]/route'
@@ -743,6 +748,10 @@ add('capture/items/[id]/accept', captureItemAccept)
 add('capture/items/[id]/defer', captureItemDefer)
 add('capture/items/[id]/discard', captureItemDiscard)
 add('capture/items/[id]/restore', captureItemRestore)
+// L6: inbox rules with preview and undo (spec 17.25, RLS-001/002; migration 230).
+add('capture/rules', captureRulesRoute)
+add('capture/rules/preview', captureRulesPreviewRoute)
+add('capture/rules/undo', captureRulesUndoRoute)
 // L6: saved searches, sync-backed (spec 17.22, QRY-001; migration 229).
 add('saved-searches', savedSearchesRoute)
 add('saved-searches/[name]', savedSearchesNameRoute)
@@ -766,6 +775,7 @@ add('metrics/streak', metricsStreak)
 add('journal', journal)
 add('journal/ai', journalAi)
 add('journal/weekly', journalWeekly)
+add('journal/reflections', journalReflections)
 add('mindmaps', mindmaps)
 add('mindmaps/[id]', mindmapsId)
 add('mindmaps/[id]/cards', mindmapsIdCards)
@@ -941,6 +951,7 @@ add('curriculum/moderation', curriculumModeration)
 add('curriculum/result', curriculumResult)
 add('curriculum/gradebook', curriculumGradebook)
 add('curriculum/extensions', curriculumExtensions)
+add('curriculum/announcements', curriculumAnnouncements)
 add('curriculum/accommodations', curriculumAccommodations)
 add('curriculum/course-lifecycle', curriculumCourseLifecycle)
 add('courses/[id]', courseByIdRoute)

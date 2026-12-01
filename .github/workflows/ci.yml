@@ -4,6 +4,10 @@ name: CI
 # scripts/ci-changes.test.mjs) reads the files this push or pull request touched
 # and decides which jobs run. A change only pays for the checks that can be
 # affected by it:
+#   draft PR             -> cheap set only: plan, typecheck, lint/format/commitlint,
+#                           unit and affected-workspace tests. Build, e2e, the
+#                           Playwright shards, share/a11y dev suites, prod checks and
+#                           the native bundle wait until the PR is marked Ready.
 #   docs only            -> nothing (commitlint on PRs, the gate passes)
 #   native shell only    -> typecheck/lint of what changed, native-check.yml owns Rust
 #   one workspace        -> that workspace plus its dependents, vitest --changed
@@ -25,6 +29,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    # ready_for_review is not a default type: without it, marking a draft Ready
+    # would not start the run that the deferred jobs are waiting for.
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
@@ -124,6 +131,8 @@ jobs:
           FULL: ${{ needs.changes.outputs.full }}
           WORKSPACES: ${{ needs.changes.outputs.typecheck_workspaces }}
           E2E_TYPES: ${{ needs.changes.outputs.typecheck_e2e }}
+          # apps/web tsc aborts with exit 134 (heap OOM) on the 7 GB runner; the build job runs at 6144 for the same reason.
+          NODE_OPTIONS: --max-old-space-size=6144
         run: |
           if [ "$FULL" = "true" ]; then
             npm run typecheck
@@ -222,7 +231,7 @@ jobs:
   e2e:
     name: E2E tests
     needs: changes
-    if: needs.changes.outputs.e2e_mode != 'none'
+    if: needs.changes.outputs.e2e_mode != 'none' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -264,7 +273,7 @@ jobs:
   build:
     name: Production build
     needs: changes
-    if: needs.changes.outputs.build == 'true'
+    if: needs.changes.outputs.build == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -325,7 +334,7 @@ jobs:
     # timed out leagues.spec.ts's serial lifecycle (run 45900585357).
     # Full runs use 4 shards; a spec-only change runs just those specs in one.
     needs: [changes, build]
-    if: needs.changes.outputs.ui_mode != 'none'
+    if: needs.changes.outputs.ui_mode != 'none' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -427,7 +436,7 @@ jobs:
   ui-dev-share:
     name: Share wizard UI (dev mode, loopback http)
     needs: changes
-    if: needs.changes.outputs.ui_mode == 'full'
+    if: needs.changes.outputs.ui_mode == 'full' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     # Separate from the production smoke: the share wizard publish/join flow
     # needs plain-http loopback invites, which production refuses. This job
     # runs ONLY share-wizard-publish-join.spec.ts against `next dev` with
@@ -483,7 +492,7 @@ jobs:
   ui-dev-a11y:
     name: Accessibility fixtures (dev mode)
     needs: changes
-    if: needs.changes.outputs.a11y_dev == 'true'
+    if: needs.changes.outputs.a11y_dev == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -520,7 +529,7 @@ jobs:
     name: Production visual pass, pinned fetch smoke
     # Full browser runs only: a spec-only change never touches what these prove.
     needs: [changes, build]
-    if: needs.changes.outputs.ui_mode == 'full'
+    if: needs.changes.outputs.ui_mode == 'full' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -602,7 +611,7 @@ jobs:
     # Not built on pushes to main: release builds run only on a tag or manual
     # dispatch (native.yml, nightly.yml).
     needs: changes
-    if: needs.changes.outputs.native_bundle == 'true' && github.event_name != 'push'
+    if: needs.changes.outputs.native_bundle == 'true' && github.event_name != 'push' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
