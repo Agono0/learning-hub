@@ -37,7 +37,7 @@ describe('the session path', () => {
 describe('the queue', () => {
   it('caps at 200 items', () => {
     expect(QUEUE_CAP).toBe(200)
-    let queue = Array.from({ length: 200 }, (_, index) => item(String(index)))
+    const queue = Array.from({ length: 200 }, (_, index) => item(String(index)))
     const result = enqueue(queue, item('200'))
     expect(result.queue).toHaveLength(200)
     expect(result.dropped).toHaveLength(1)
