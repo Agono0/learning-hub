@@ -27,7 +27,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Scenes come
   - [ ] No line shown.
 - **Test plan:** unit (hidden flag round trip), UI (scene list), manual script (hide a scene, look at the list).
 - **Sources:** our design.
-- **Baseline:** [x] built 2026-12-01. The flag is stored (migration 355 creates `scene_prefs` on `packages/db/src/schema.ts`, one row per scene with `hidden` and `updated_at`), written by `setSceneHidden` and read by `listHiddenSceneIds` in `packages/db/src/repos/scenes.ts`, set through `PATCH /api/scenes/:id` (`requirePrincipal` first, 404 for a missing scene), and the list leaves the scene out through `visibleScenes` in `apps/web/src/components/ambient/SceneSwitcher.tsx`. Built as `/api/scenes/:id`, not the `/api/focus/scenes/:id` this file proposed, to sit with the scenes routes that already exist.
+- **Baseline:** [x] built 2026-12-01. The flag is stored (a migration creates `scene_prefs` on `packages/db/src/schema.ts`, one row per scene with `hidden` and `updated_at`; its number is assigned at merge as main max+1, so no number is stated here), written by `setSceneHidden` and read by `listHiddenSceneIds` in `packages/db/src/repos/scenes.ts`, set through `PATCH /api/scenes/:id` (`requirePrincipal` first, 404 for a missing scene), and the list leaves the scene out through `visibleScenes` in `apps/web/src/components/ambient/SceneSwitcher.tsx`. Built as `/api/scenes/:id`, not the `/api/focus/scenes/:id` this file proposed, to sit with the scenes routes that already exist.
 - **Arabic and RTL:** Scene names follow the page's direction and a Latin scene name keeps its own direction inside an Arabic list.
 
 ### AMB-14101 A session that uses a hidden scene
