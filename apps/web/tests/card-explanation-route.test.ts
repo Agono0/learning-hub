@@ -17,8 +17,17 @@ let H: {
 }
 const ctx = (id: string | number) => ({ params: Promise.resolve({ id: String(id) }) })
 
+// The route decides "today" from the clock, so the fixture's due date is computed from it too:
+// a hardcoded date turns this test red the day it arrives. offsetMinutes=0 keeps the day UTC.
+const DAY_MS = 86_400_000
+const dueAt = new Date(Date.now() + 2 * DAY_MS).toISOString()
+const dueDay = dueAt.slice(0, 10)
+
 const get = async (id: string | number, headers: Record<string, string> = ownerHeaders()) =>
-  H.route.GET(new Request(`http://localhost/api/cards/${id}/explanation`, { headers }), ctx(id))
+  H.route.GET(
+    new Request(`http://localhost/api/cards/${id}/explanation?offsetMinutes=0`, { headers }),
+    ctx(id),
+  )
 
 let reviewedCardId = 0
 let newCardId = 0
@@ -45,7 +54,7 @@ beforeAll(async () => {
         deckId: deck!.id,
         type: 'basic',
         content: { front: 'q', back: 'a' } as never,
-        due: '2026-12-02T05:00:00.000Z',
+        due: dueAt,
         state: 2,
         reps: 3,
         lastReview: '2026-11-28T05:00:00.000Z',
@@ -93,7 +102,7 @@ describe('GET /api/cards/:id/explanation', () => {
       steps: { key: string; field: string | null; values: Record<string, unknown> }[]
     }
     expect(body.verdict).toBe('not-due')
-    expect(body.dueDay).toBe('2026-12-02')
+    expect(body.dueDay).toBe(dueDay)
     const interval = body.steps.find((s) => s.field === 'revlog.scheduled_days')
     expect(interval?.values).toMatchObject({ days: 4, elapsed: 3 })
     const grade = body.steps.find((s) => s.field === 'revlog.rating')

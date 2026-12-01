@@ -124,7 +124,14 @@ export const en: Record<string, string> = {
   'l6.explain.suspended':
     'It is suspended, so it stays out of every session until you unsuspend it.',
   'l6.explain.buried': 'It is buried while its sibling is being learned, so it waits for that.',
+  'l6.explain.unavailable':
+    "The card's scheduling record could not be read, so there is nothing honest to show.",
   'l6.explain.paused': 'The deck is paused, so nothing in it is due until the pause ends.',
+  'l6.explain.open': 'Why now?',
+  'l6.explain.title': 'Why this card is due now',
+  'l6.explain.subtitle':
+    "Each line below is read from this card's own scheduling record, newest first.",
+  'l6.explain.close': 'Close',
   'l6.deckOptions.button': 'Options',
   'l6.ink.title': 'Ink',
   'l6.ink.subtitle':
@@ -331,6 +338,11 @@ export const ar: Record<string, string> = {
   'l6.explain.suspended': 'إنها معلّقة، فتبقى خارج كل جلسة حتى تلغي تعليقها.',
   'l6.explain.buried': 'إنها مدفونة ريثما تُتعلَّم شقيقتها، لذلك تنتظر ذلك.',
   'l6.explain.paused': 'المجموعة موقوفة، فلا شيء فيها مستحق حتى ينتهي الإيقاف.',
+  'l6.explain.unavailable': 'تعذّرت قراءة سجل جدولة البطاقة، فلا يوجد ما يُعرض بصدق.',
+  'l6.explain.open': 'لماذا الآن؟',
+  'l6.explain.title': 'لماذا هذه البطاقة مستحقة الآن',
+  'l6.explain.subtitle': 'كل سطر أدناه مقروء من سجل جدولة هذه البطاقة نفسها، الأحدث أولًا.',
+  'l6.explain.close': 'إغلاق',
   'l6.deckOptions.button': 'الخيارات',
   'l6.ink.title': 'الحبر',
   'l6.ink.subtitle': 'اكتب أو ارسم بالقلم. تبقى الخطوط قابلة للتعديل ويُحفظ كل شيء على هذا الجهاز.',
