@@ -25,7 +25,8 @@ export function guard<T>(fn: () => T): T {
           : err.problem === 'name-taken' || err.problem === 'full'
             ? 409
             : 400
-      throw new ApiError(status, err.message, { code: err.problem })
+      // The stable machine-readable tag belongs in `code`, not in `detail` (see ApiError).
+      throw new ApiError(status, err.message, undefined, err.problem)
     }
     throw err
   }
