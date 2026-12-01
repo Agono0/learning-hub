@@ -249,6 +249,7 @@
     "api/leagues",
     "api/leagues/remote",
     "api/link-index/diagnostics",
+    "api/marketplace",
     "api/metrics/focus",
     "api/metrics/streak",
     "api/mindmaps",
