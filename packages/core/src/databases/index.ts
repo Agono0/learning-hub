@@ -1,6 +1,7 @@
 export * from './types'
 export * from './properties'
 export * from './validation'
+export * from './rules'
 export * from './integrity'
 export * from './operations'
 export * from './operators'

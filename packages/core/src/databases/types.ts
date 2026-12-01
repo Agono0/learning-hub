@@ -18,6 +18,12 @@ export const DATABASE_LIMITS = {
   sorts: 8,
   /** Relations a row may point at through one property. */
   relations: 1000,
+  /** Validation rules one property may carry (DBS-466). */
+  rulesPerProperty: 10,
+  /** Longest accepted rule pattern; longer patterns are refused, not run (DBS-466 rule 2). */
+  rulePatternChars: 200,
+  /** Longest input a rule is run against; longer values are refused, not scanned. */
+  ruleInputChars: 10000,
 } as const
 export const PROPERTY_TYPES = [
   'title',
@@ -60,6 +66,25 @@ export const ROLLUP_AGGREGATIONS = [
   'show_values',
 ] as const
 export type RollupAggregation = (typeof ROLLUP_AGGREGATIONS)[number]
+/** Rule kinds v1 supports, per property type (DBS-466 rule 1). */
+export const VALIDATION_RULE_KINDS = [
+  'min_length',
+  'max_length',
+  'pattern',
+  'min',
+  'max',
+  'earliest',
+  'latest',
+  'domain',
+] as const
+export type ValidationRuleKind = (typeof VALIDATION_RULE_KINDS)[number]
+export interface ValidationRule {
+  kind: ValidationRuleKind
+  /** Length, bound or pattern text; a date bound is an ISO day, a domain is a bare host. */
+  value: string | number
+  /** Author message per locale, English as the fallback (DBS-466 rule 3). */
+  messages?: Record<string, string>
+}
 export interface PropertyConfig {
   options?: SelectOption[]
   format?: 'plain' | 'percent' | 'currency'
@@ -75,6 +100,10 @@ export interface PropertyConfig {
   targetPropertyId?: string
   /** Aggregation a rollup applies (DBS-021, DBS-150). */
   aggregation?: RollupAggregation
+  /** Soft in the grid, hard in forms and the API (DBS-464). */
+  required?: boolean
+  /** Per-property validation rules (DBS-466). */
+  rules?: ValidationRule[]
 }
 export interface DatabaseProperty {
   id: string
