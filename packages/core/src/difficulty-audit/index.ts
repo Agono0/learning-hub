@@ -312,12 +312,15 @@ export interface FluencyIllusionRisk {
   risk: number
   /** Low-utility share of self-reported minutes (0–1), or null when unreported */
   techniqueShareLow: number | null
-  /** Telemetry signal: retrieval minutes relative to a 60-min weekly floor */
+  /** Telemetry signal: retrieval minutes relative to a 60-min/week floor scaled to the window */
   retrievalAdequacy: number | null
   /** Qualitative label for the HUD */
   label: 'low' | 'moderate' | 'elevated' | 'high'
   drivers: string[]
 }
+
+/** Retrieval minutes per week that count as fully adequate for the window. */
+const RETRIEVAL_FLOOR_PER_WEEK = 60
 
 /**
  * Fluency-illusion risk composes two honest inputs:
@@ -325,7 +328,9 @@ export interface FluencyIllusionRisk {
  *      create the illusion directly), and
  *   2. retrieval adequacy — measured retrieval practice minutes vs a modest
  *      60-min/week floor, because a retrieval-starved week leans on passive
- *      review no matter what is self-reported.
+ *      review no matter what is self-reported. The floor is scaled to the
+ *      window the self-report names, so a 28-day audit is not judged against
+ *      one week's worth of retrieval.
  * When either input is missing the other carries the estimate and the driver
  * list says so — never a fabricated number.
  */
@@ -338,7 +343,8 @@ export function fluencyIllusionRisk(
 
   const techniqueShareLow =
     mix.totalMinutes > 0 ? Number((mix.lowUtilityMinutes / mix.totalMinutes).toFixed(3)) : null
-  const retrievalAdequacy = Math.min(1, measured.retrievalMinutes / 60)
+  const floorMinutes = (RETRIEVAL_FLOOR_PER_WEEK * behavior.windowDays) / 7
+  const retrievalAdequacy = Math.min(1, measured.retrievalMinutes / floorMinutes)
 
   let risk = 0
   if (techniqueShareLow !== null) {
@@ -354,7 +360,9 @@ export function fluencyIllusionRisk(
 
   risk += 0.35 * (1 - retrievalAdequacy)
   if (retrievalAdequacy < 0.25) {
-    drivers.push('Measured retrieval practice this week is under 15 minutes')
+    drivers.push(
+      `Measured retrieval practice this window is under ${Math.round(floorMinutes * 0.25)} minutes`,
+    )
   }
 
   const clamped = Number(Math.max(0, Math.min(1, risk)).toFixed(3))

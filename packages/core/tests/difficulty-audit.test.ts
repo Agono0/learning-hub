@@ -168,6 +168,29 @@ describe('fluency-illusion risk composition', () => {
     const risk = fluencyIllusionRisk(HEALTHY, { ...MEASURED_HEALTHY, retrievalMinutes: 600 })
     expect(risk.retrievalAdequacy).toBe(1)
   })
+
+  it('scales the retrieval floor to the window the self-report names', () => {
+    // 180 min over a 28-day window is 45 min/week: three quarters of the
+    // 60-min/week floor, not the full adequacy a 7-day window would give.
+    const month = fluencyIllusionRisk(
+      { ...HEALTHY, windowDays: 28 },
+      { ...MEASURED_HEALTHY, retrievalMinutes: 180 },
+    )
+    expect(month.retrievalAdequacy).toBeCloseTo(0.75, 3)
+    const week = fluencyIllusionRisk(HEALTHY, { ...MEASURED_HEALTHY, retrievalMinutes: 180 })
+    expect(week.retrievalAdequacy).toBe(1)
+  })
+
+  it('states the scaled shortfall in minutes, not a fixed 15', () => {
+    // 28-day floor is 240 min, so the under-a-quarter driver names 60 minutes.
+    const month = fluencyIllusionRisk(
+      { ...HEALTHY, windowDays: 28 },
+      { ...MEASURED_HEALTHY, retrievalMinutes: 0 },
+    )
+    expect(month.drivers.some((d) => d.includes('under 60 minutes'))).toBe(true)
+    const week = fluencyIllusionRisk(HEALTHY, { ...MEASURED_HEALTHY, retrievalMinutes: 0 })
+    expect(week.drivers.some((d) => d.includes('under 15 minutes'))).toBe(true)
+  })
 })
 
 describe('spacing audit (Cepeda et al. 2006)', () => {
