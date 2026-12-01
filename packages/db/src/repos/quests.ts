@@ -5,6 +5,7 @@
 import { and, eq, gte, lt, lte, sql } from 'drizzle-orm'
 import {
   ACHIEVEMENTS,
+  achievementProgress,
   dayKey,
   generateDailyQuests,
   unlockedAchievementKeys,
@@ -431,15 +432,24 @@ export function evaluateAndUnlockAchievements(
     }
   }
 
+  // The catalog carries the requirement and the distance to it, so a locked
+  // badge shows "7 of 30" instead of a bare lock (ECO-809). The numbers come
+  // from the same counters the unlock check reads, so the two cannot disagree.
+  const progressByKey = new Map(achievementProgress(stats).map((p) => [p.key, p]))
   const catalog = ACHIEVEMENTS.map((a) => {
     const row = byKey.get(a.key)
     const unlocked = unlockedNow.includes(a.key)
+    const progress = progressByKey.get(a.key)
     return {
       key: a.key,
       title: a.title,
       description: a.description,
       unlocked,
       unlockedAt: unlocked ? (row?.unlockedAt == null ? nowIso : row.unlockedAt) : null,
+      metric: a.metric,
+      target: a.target,
+      current: progress?.current ?? 0,
+      ratio: unlocked ? 1 : (progress?.ratio ?? 0),
     }
   })
 
