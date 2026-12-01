@@ -37,10 +37,7 @@ function base(overrides: Partial<CERArgumentSubmission> = {}): CERArgumentSubmis
 describe('TAP ladder monotonicity (DIA-914)', () => {
   it('does not drop below level 2 when a rebuttal is added without a warrant', () => {
     const withoutRebuttal = evaluateCERArgument(debate, base())
-    const withRebuttal = evaluateCERArgument(
-      debate,
-      base({ userRebuttalStatement: REBUTTAL_LONG }),
-    )
+    const withRebuttal = evaluateCERArgument(debate, base({ userRebuttalStatement: REBUTTAL_LONG }))
 
     expect(withoutRebuttal.tapLevel).toBe(2)
     expect(withRebuttal.tapLevel).toBe(2)
@@ -69,7 +66,11 @@ describe('TAP ladder monotonicity (DIA-914)', () => {
     const three = evaluateCERArgument(
       debate,
       base({
-        selectedEvidenceIds: ['ev-amoc-sst-autocorr', 'ev-amoc-paleo-glacier', 'ev-amoc-cmip6-bias'],
+        selectedEvidenceIds: [
+          'ev-amoc-sst-autocorr',
+          'ev-amoc-paleo-glacier',
+          'ev-amoc-cmip6-bias',
+        ],
         selectedPrincipleIds: ['princ-salt-advection'],
         userRebuttalStatement: REBUTTAL_LONG,
       }),
@@ -136,7 +137,10 @@ describe('genuine evidence must support the chosen claim (DIA-903)', () => {
   })
 
   it('scores off-side evidence lower than on-side evidence of the same reliability', () => {
-    const onSide = evaluateCERArgument(debate, base({ selectedEvidenceIds: ['ev-amoc-sst-autocorr'] }))
+    const onSide = evaluateCERArgument(
+      debate,
+      base({ selectedEvidenceIds: ['ev-amoc-sst-autocorr'] }),
+    )
     const offSide = evaluateCERArgument(
       debate,
       base({ selectedEvidenceIds: ['ev-amoc-rapid-array'] }),
