@@ -8,6 +8,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { Copy } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { drillLogBody } from '@/lib/interference-drill'
 import { EmptyState, PageHeader, Panel } from '@/ui'
 import type { Drill, InfAudit, InfReport, PairReport } from '@learning-hub/core/interference'
 
@@ -86,13 +87,7 @@ export default function InterferencePage() {
     if (!drill) return
     const r = right + (correct ? 1 : 0)
     if (step + 1 >= drill.items.length) {
-      await act({
-        action: 'drill-log',
-        a: drill.a,
-        b: drill.b,
-        correct: r,
-        total: drill.items.length,
-      })
+      await act(drillLogBody(drill, r))
       setDrill(null)
       await load()
       return
