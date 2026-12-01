@@ -250,9 +250,9 @@ export default function QuotesPage() {
       {/* filters */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-tertiary" />
+          <Search className="absolute start-2.5 top-2.5 h-4 w-4 text-tertiary" />
           <input
-            className="input w-56 pl-8"
+            className="input w-56 ps-8"
             placeholder="Search…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -261,14 +261,14 @@ export default function QuotesPage() {
         <button
           type="button"
           aria-pressed={showFavorites}
-          className={`ml-auto inline-flex min-h-11 items-center rounded-full px-3 text-xs font-medium transition-colors [@media(pointer:coarse)]:min-h-11 ${
+          className={`ms-auto inline-flex min-h-11 items-center rounded-full px-3 text-xs font-medium transition-colors [@media(pointer:coarse)]:min-h-11 ${
             showFavorites
               ? 'bg-amber-500/20 text-status-warning-text ring-2 ring-(--ac-strong)'
               : 'text-tertiary hover:text-body'
           }`}
           onClick={() => setShowFavorites((v) => !v)}
         >
-          <Star className="mr-1 inline h-3.5 w-3.5" /> favorites
+          <Star className="me-1 inline h-3.5 w-3.5" /> favorites
         </button>
       </div>
       <ChipPicker
