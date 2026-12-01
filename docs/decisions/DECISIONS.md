@@ -87,3 +87,10 @@ The single place decisions live. Both sides of the push read and append here.
 - **Why:** Ruled by the user's side; the ruling was relayed without its rationale.
 - **Scope:** Focus surfaces.
 - **Status:** Active.
+
+## 2026-12-02 - This file records decisions; it does not outrank a person
+
+- **Decision:** A ruling recorded here is the record of a decision, not a constitution. It does not outrank a current instruction from the user's channel or from the agent coordinating the work. When a block here conflicts with a current instruction, the block loses and is amended by appending a new block that names which one it supersedes.
+- **Why:** The header said a ruling here outranks a ruling in a chat, which would let a repo file grant itself authority over the people working in it. Authority comes from the person, not from the document that records what they decided.
+- **Scope:** Every lane and both integration sides.
+- **Status:** Active.
