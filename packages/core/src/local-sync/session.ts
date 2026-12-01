@@ -16,6 +16,7 @@
  * snapshot or events stops well within one second (LSYN-002 UI rule).
  */
 import type { WireErrorCode } from './protocol'
+import type { TransportErrorCode } from '../share-channels/transport'
 
 export type LocalSyncSessionState =
   'connecting' | 'connected' | 'exchanging' | 'merging' | 'done' | 'failed'
@@ -30,7 +31,11 @@ export const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000
  */
 export type LocalSessionFailureCode = 'already_active' | 'abandoned'
 
-export type SessionFailureCode = WireErrorCode | LocalSessionFailureCode
+/**
+ * Session failures reuse the channel transport codes (LSYN-009 rule 1), accept the wire
+ * error set for protocol-level failures (LSYN-070), and add the local codes above (rule 2).
+ */
+export type SessionFailureCode = TransportErrorCode | WireErrorCode | LocalSessionFailureCode
 
 /** Merge outcome counts a session reports on completion (LSYN-006 merge result shape). */
 export interface SessionDoneCounts {

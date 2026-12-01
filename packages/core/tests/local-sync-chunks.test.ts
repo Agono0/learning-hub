@@ -113,9 +113,7 @@ describe('split and reassembly (LSYN-069 rules 1 and 2)', () => {
     for (const header of headers) assertChunkSizeWithinCap(header.byteLength)
     const byRecord = await roundTrip(headers, payloads)
     for (let i = 0; i < records.length; i++) {
-      expect(Buffer.from(reassembleRecord(byRecord.get(i)!)).equals(Buffer.from(records[i]))).toBe(
-        true,
-      )
+      expect(reassembleRecord(byRecord.get(i)!)).toEqual(records[i])
     }
   })
 
