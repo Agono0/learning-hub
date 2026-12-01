@@ -278,7 +278,7 @@ export function SchemaDistillationStudio({
                 <button
                   key={s.id}
                   onClick={() => handleSchemaChange(s.id)}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
+                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                     isSelected
                       ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
                       : 'bg-white/5 text-secondary hover:bg-white/10 hover:text-white'
@@ -303,7 +303,7 @@ export function SchemaDistillationStudio({
           </IconButton>
           <button
             onClick={handleResetSchema}
-            className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-secondary hover:bg-white/10 hover:text-white transition-all"
+            className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-secondary hover:bg-white/10 hover:text-white transition"
             title="Reset Schema to Default"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -327,7 +327,7 @@ export function SchemaDistillationStudio({
             setActiveTab('hierarchy_web')
             hapticLight()
           }}
-          className={`flex items-center gap-2 border-b-2 px-5 py-3 transition-all ${
+          className={`flex items-center gap-2 border-b-2 px-5 py-3 transition ${
             activeTab === 'hierarchy_web'
               ? 'border-indigo-500 text-indigo-400 bg-indigo-500/10'
               : 'border-transparent text-faint hover:text-slate-200'
@@ -342,7 +342,7 @@ export function SchemaDistillationStudio({
             setActiveTab('proposition_builder')
             hapticLight()
           }}
-          className={`flex items-center gap-2 border-b-2 px-5 py-3 transition-all ${
+          className={`flex items-center gap-2 border-b-2 px-5 py-3 transition ${
             activeTab === 'proposition_builder'
               ? 'border-indigo-500 text-indigo-400 bg-indigo-500/10'
               : 'border-transparent text-faint hover:text-slate-200'
@@ -362,7 +362,7 @@ export function SchemaDistillationStudio({
             setActiveTab('misconception_crucible')
             hapticLight()
           }}
-          className={`flex items-center gap-2 border-b-2 px-5 py-3 transition-all ${
+          className={`flex items-center gap-2 border-b-2 px-5 py-3 transition ${
             activeTab === 'misconception_crucible'
               ? 'border-indigo-500 text-indigo-400 bg-indigo-500/10'
               : 'border-transparent text-faint hover:text-slate-200'
@@ -382,7 +382,7 @@ export function SchemaDistillationStudio({
             setActiveTab('fsrs_tree')
             hapticLight()
           }}
-          className={`flex items-center gap-2 border-b-2 px-5 py-3 transition-all ${
+          className={`flex items-center gap-2 border-b-2 px-5 py-3 transition ${
             activeTab === 'fsrs_tree'
               ? 'border-indigo-500 text-indigo-400 bg-indigo-500/10'
               : 'border-transparent text-faint hover:text-slate-200'
@@ -427,7 +427,7 @@ export function SchemaDistillationStudio({
                         <div
                           key={node.id}
                           onClick={() => handleSelectConcept(node.id)}
-                          className={`cursor-pointer rounded-xl border p-4 transition-all ${
+                          className={`cursor-pointer rounded-xl border p-4 transition ${
                             isSelected
                               ? 'border-indigo-500 bg-indigo-500/15 shadow-lg shadow-indigo-500/20'
                               : 'border-white/5 bg-slate-950/60 hover:border-white/20 hover:bg-white/[0.03]'
@@ -559,7 +559,7 @@ export function SchemaDistillationStudio({
                     setActiveTab('proposition_builder')
                     hapticLight()
                   }}
-                  className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-indigo-600 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 transition-all"
+                  className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-indigo-600 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 transition"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Synthesize Proposition with {activeConcept.label}</span>
@@ -647,7 +647,7 @@ export function SchemaDistillationStudio({
                     <button
                       key={t}
                       onClick={() => setBuilderType(t)}
-                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all ${
+                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
                         builderType === t
                           ? 'bg-indigo-600 text-white'
                           : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
@@ -728,7 +728,7 @@ export function SchemaDistillationStudio({
               <div className="flex justify-end pt-2">
                 <button
                   onClick={handleAddProposition}
-                  className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 transition-all"
+                  className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 transition"
                 >
                   <Plus className="h-4 w-4" />
                   <span>Synthesize Proposition</span>
@@ -762,7 +762,7 @@ export function SchemaDistillationStudio({
                 return (
                   <div
                     key={anomaly.id}
-                    className={`rounded-2xl border p-5 transition-all ${
+                    className={`rounded-2xl border p-5 transition ${
                       isRepaired
                         ? 'border-emerald-500/30 bg-emerald-950/20 opacity-75'
                         : anomaly.severity === 'high'
@@ -810,7 +810,7 @@ export function SchemaDistillationStudio({
                         />
                         <button
                           onClick={() => handleRepairAnomaly(anomaly.id, targetLink)}
-                          className="rounded-xl bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white shadow-md shadow-emerald-600/30 hover:bg-emerald-500 transition-all"
+                          className="rounded-xl bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white shadow-md shadow-emerald-600/30 hover:bg-emerald-500 transition"
                         >
                           Apply Repair
                         </button>
@@ -849,7 +849,7 @@ export function SchemaDistillationStudio({
 
             <button
               onClick={handleExportFSRSCards}
-              className="flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-emerald-600/30 hover:bg-emerald-500 transition-all"
+              className="flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-emerald-600/30 hover:bg-emerald-500 transition"
             >
               <Download className="h-4 w-4" />
               <span>Download Schema Cards (JSON)</span>

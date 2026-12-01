@@ -293,7 +293,7 @@ export function AdaptiveExamStudio({
   return (
     <div
       className={cx(
-        'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-all',
+        'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition',
         className,
       )}
     >
@@ -403,7 +403,7 @@ export function AdaptiveExamStudio({
             <button
               type="button"
               onClick={handleStartExam}
-              className="inline-flex items-center gap-2 rounded-2xl border border-indigo-500/40 bg-indigo-600/30 px-6 py-3 text-sm font-bold text-white hover:bg-indigo-600/50 shadow-xl transition-all"
+              className="inline-flex items-center gap-2 rounded-2xl border border-indigo-500/40 bg-indigo-600/30 px-6 py-3 text-sm font-bold text-white hover:bg-indigo-600/50 shadow-xl transition"
             >
               <Play className="h-4 w-4" />
               <span>Begin Adaptive Examination</span>
@@ -451,7 +451,7 @@ export function AdaptiveExamStudio({
                     hapticLight()
                   }}
                   className={cx(
-                    'flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-all',
+                    'flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition',
                     flaggedQuestions.has(currentItem.id)
                       ? 'border-amber-500/40 bg-amber-500/20 text-status-warning-text'
                       : 'border-white/10 bg-white/5 text-faint hover:text-white',
@@ -486,7 +486,7 @@ export function AdaptiveExamStudio({
                         }
                       }}
                       className={cx(
-                        'group flex items-center justify-between gap-3 rounded-xl border p-4 transition-all cursor-pointer',
+                        'group flex items-center justify-between gap-3 rounded-xl border p-4 transition cursor-pointer',
                         isEliminated
                           ? 'border-white/5 bg-slate-950/40 opacity-40 line-through text-tertiary'
                           : isSelected
@@ -497,7 +497,7 @@ export function AdaptiveExamStudio({
                       <div className="flex items-center gap-3">
                         <span
                           className={cx(
-                            'flex h-6 w-6 items-center justify-center rounded-lg text-xs font-bold font-mono transition-all',
+                            'flex h-6 w-6 items-center justify-center rounded-lg text-xs font-bold font-mono transition',
                             isSelected
                               ? 'bg-indigo-500 text-white'
                               : 'bg-white/10 text-faint group-hover:text-white',
@@ -533,7 +533,7 @@ export function AdaptiveExamStudio({
                   type="button"
                   disabled={selectedOption === null}
                   onClick={handleSubmitAnswer}
-                  className="flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-600/30 px-6 py-2.5 text-xs font-bold text-white hover:bg-indigo-600/50 disabled:opacity-40 transition-all shadow-sm"
+                  className="flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-600/30 px-6 py-2.5 text-xs font-bold text-white hover:bg-indigo-600/50 disabled:opacity-40 transition shadow-sm"
                 >
                   <span>Submit & Route Next</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -582,7 +582,7 @@ export function AdaptiveExamStudio({
                   <button
                     type="button"
                     onClick={handleStartExam}
-                    className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-secondary hover:text-white transition-all"
+                    className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-secondary hover:text-white transition"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span>Retake</span>
@@ -670,7 +670,7 @@ export function AdaptiveExamStudio({
                     <button
                       type="button"
                       onClick={handleExportRemedialCards}
-                      className="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-status-warning-text hover:bg-amber-500/20 transition-all shadow-sm"
+                      className="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-status-warning-text hover:bg-amber-500/20 transition shadow-sm"
                     >
                       <Download className="h-3.5 w-3.5" />
                       <span>Export to FSRS Deck</span>
@@ -717,14 +717,14 @@ export function AdaptiveExamStudio({
                       <button
                         type="button"
                         onClick={() => handleRelearningAttempt(false)}
-                        className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-bold text-danger-text hover:bg-rose-500/20 transition-all"
+                        className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-bold text-danger-text hover:bg-rose-500/20 transition"
                       >
                         Reset Streak (Incorrect)
                       </button>
                       <button
                         type="button"
                         onClick={() => handleRelearningAttempt(true)}
-                        className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-bold text-status-success-text hover:bg-emerald-500/20 transition-all"
+                        className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-bold text-status-success-text hover:bg-emerald-500/20 transition"
                       >
                         Correct Recall (+1 Streak)
                       </button>

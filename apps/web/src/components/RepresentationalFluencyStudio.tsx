@@ -247,7 +247,7 @@ export function RepresentationalFluencyStudio() {
               key={pr.id}
               type="button"
               onClick={() => setSelectedProblemId(pr.id)}
-              className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
+              className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition border ${
                 pr.id === selectedProblemId
                   ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/40 text-status-info-text dark:text-status-info-text shadow-xs'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
@@ -275,7 +275,7 @@ export function RepresentationalFluencyStudio() {
         <button
           type="button"
           onClick={() => setView('multimodal_explorer')}
-          className={`p-3 rounded-xl border text-start transition-all ${
+          className={`p-3 rounded-xl border text-start transition ${
             view === 'multimodal_explorer'
               ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20 ring-1 ring-sky-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
@@ -301,7 +301,7 @@ export function RepresentationalFluencyStudio() {
             setView('translation_crucible')
             setTranslationStartMs(Date.now())
           }}
-          className={`p-3 rounded-xl border text-start transition-all ${
+          className={`p-3 rounded-xl border text-start transition ${
             view === 'translation_crucible'
               ? 'border-violet-500 bg-violet-50/40 dark:bg-violet-950/20 ring-1 ring-violet-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
@@ -321,7 +321,7 @@ export function RepresentationalFluencyStudio() {
         <button
           type="button"
           onClick={() => setView('fsrs_deck')}
-          className={`p-3 rounded-xl border text-start transition-all ${
+          className={`p-3 rounded-xl border text-start transition ${
             view === 'fsrs_deck'
               ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20 ring-1 ring-emerald-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
@@ -393,7 +393,7 @@ export function RepresentationalFluencyStudio() {
                     key={m}
                     type="button"
                     onClick={() => handleSelectPrimaryModality(m)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
                       primaryModality === m
                         ? 'bg-sky-600 text-white shadow-xs'
                         : 'bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong border border-neutral-200 dark:border-(--hub-border)'
@@ -417,7 +417,7 @@ export function RepresentationalFluencyStudio() {
                         key={m}
                         type="button"
                         onClick={() => handleSelectSecondaryModality(m)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
                           secondaryModality === m
                             ? 'bg-violet-600 text-white shadow-xs'
                             : 'bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong border border-neutral-200 dark:border-(--hub-border)'
@@ -597,7 +597,7 @@ export function RepresentationalFluencyStudio() {
               return (
                 <div
                   key={challenge.id}
-                  className={`p-5 rounded-2xl border transition-all ${
+                  className={`p-5 rounded-2xl border transition ${
                     isCompleted
                       ? isCorrect
                         ? 'border-emerald-500/50 bg-emerald-50/20 dark:bg-emerald-950/10'
@@ -645,7 +645,7 @@ export function RepresentationalFluencyStudio() {
                           type="button"
                           disabled={isCompleted}
                           onClick={() => handleAnswerChallenge(challenge, opt)}
-                          className={`p-3 rounded-xl border text-start text-xs font-medium transition-all ${
+                          className={`p-3 rounded-xl border text-start text-xs font-medium transition ${
                             isCompleted
                               ? opt === challenge.correctTargetElement
                                 ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 font-bold'
