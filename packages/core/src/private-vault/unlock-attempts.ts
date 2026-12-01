@@ -177,3 +177,41 @@ export function wipeResult(): {
     logFields: ['at', 'action'],
   }
 }
+
+/** ENC-1050: the wait gate runs before the derivation, and the derivation itself is slow. */
+export const UNLOCK_WORK_MS = 1_000
+
+export function unlockWork(input: {
+  gateOpen: boolean
+  pasted: boolean
+  pasteForbidden: boolean
+  automationSignal: boolean
+}): {
+  runsDerivation: boolean
+  refusesThePaste: boolean
+  trustsTheInputAsAPerson: boolean
+  workMs: number
+} {
+  const refusesThePaste = input.pasted && input.pasteForbidden
+  const trusted = !input.automationSignal
+  return {
+    runsDerivation: input.gateOpen && !refusesThePaste,
+    refusesThePaste,
+    trustsTheInputAsAPerson: trusted,
+    workMs: input.gateOpen && !refusesThePaste ? UNLOCK_WORK_MS : 0,
+  }
+}
+
+/** ENC-1051: what failed tries cannot promise. */
+export const UNLOCK_ATTEMPT_LIMITS = [
+  'cannotStopAGuessAgainstACopyOfTheVault',
+  'cannotTellAChildFromAnAttacker',
+  'cannotProtectAWeakPassphrase',
+  'cannotHoldAgainstRootAccess',
+  'cannotRecoverAForgottenPassphrase',
+  'cannotTellThePersonWhoTried',
+] as const
+
+export function unlockAttemptLimits(): readonly string[] {
+  return UNLOCK_ATTEMPT_LIMITS
+}
