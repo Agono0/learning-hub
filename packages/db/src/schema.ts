@@ -1,4 +1,5 @@
 import type { LearnerProfile } from '@learning-hub/core'
+import { sql } from 'drizzle-orm'
 /**
  * Learning HUB — complete SQLite schema (Drizzle ORM).
  * Dates are ISO-8601 strings; JSON payloads use text({ mode: 'json' }).
@@ -5489,6 +5490,12 @@ export const canvasViews = table(
       .$defaultFn(() => new Date().toISOString()),
     deletedAt: text('deleted_at'),
   },
-  (t) => [uniqueIndex('canvas_views_canvas_name_uq').on(t.canvasId, t.name)],
+  (t) => [
+    // Live rows only: a soft-deleted view never blocks reusing its name.
+    // Migration 195 drop-then-creates the same predicate on existing databases.
+    uniqueIndex('canvas_views_canvas_name_uq')
+      .on(t.canvasId, t.name)
+      .where(sql`deleted_at IS NULL`),
+  ],
 )
 export type CanvasViewRow = typeof canvasViews.$inferSelect

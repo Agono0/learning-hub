@@ -23,8 +23,13 @@ export const canvasViewsMigration: Migration = {
       "updated_at" TEXT NOT NULL,
       "deleted_at" TEXT
     );`)
+    // Partial on live rows only, so a soft-deleted view never blocks its name.
+    // Drop-then-create: databases that already built the unpredicated index
+    // (this migration's first cut, or the fresh-DB schema DDL, which renders
+    // no WHERE until the integration PR) get it replaced either way.
+    ctx.raw.exec(`DROP INDEX IF EXISTS "canvas_views_canvas_name_uq";`)
     ctx.raw.exec(
-      `CREATE UNIQUE INDEX IF NOT EXISTS "canvas_views_canvas_name_uq" ON "canvas_views" ("canvas_id", "name");`,
+      `CREATE UNIQUE INDEX IF NOT EXISTS "canvas_views_canvas_name_uq" ON "canvas_views" ("canvas_id", "name") WHERE "deleted_at" IS NULL;`,
     )
   },
 }
