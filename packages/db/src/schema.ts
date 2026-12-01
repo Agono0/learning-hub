@@ -7404,3 +7404,32 @@ export const inkPresets = table(
   ],
 )
 export type InkPresetRow = typeof inkPresets.$inferSelect
+
+/** Reader highlights (migration 387, spec 18/03): anchored highlights on PDF pages and text blocks, synced by `highlightKey`. */
+export const readerHighlights = table(
+  'reader_highlights',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    highlightKey: text('highlight_key').notNull(),
+    sourceId: integer('source_id').notNull(),
+    blockPath: text('block_path').notNull(),
+    blockHash: text('block_hash').notNull(),
+    quote: text('quote').notNull(),
+    anchorJson: text('anchor_json').notNull(),
+    color: text('color').notNull().default('yellow'),
+    note: text('note'),
+    page: integer('page'),
+    rectsJson: text('rects_json'),
+    status: text('status').notNull().default('ok'),
+    authorId: text('author_id').notNull(),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+    deletedAt: text('deleted_at'),
+    mergedInto: text('merged_into'),
+  },
+  (t) => [
+    uniqueIndex('reader_highlights_key_uq').on(t.highlightKey),
+    index('reader_highlights_source_idx').on(t.sourceId, t.blockPath),
+  ],
+)
+export type ReaderHighlightRow = typeof readerHighlights.$inferSelect

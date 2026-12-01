@@ -486,6 +486,8 @@ export function computeRecordNaturalKey(
       return `page:${str(row['page_key'])}`
     case 'ink_strokes':
       return `page:${str(row['page_key'])}:stroke:${str(row['stroke_key'])}`
+    case 'reader_highlights':
+      return `hl:${str(row['highlight_key'])}`
     case 'ink_presets':
       return `user:${str(row['user_id'])}:preset:${str(row['preset_key'])}`
     case 'concept_dependencies':

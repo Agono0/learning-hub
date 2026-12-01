@@ -166,6 +166,7 @@ import { pairedDevicesMigration } from './241-paired-devices'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { inkPagesMigration } from './385-ink-pages'
 import { inkPresetsMigration } from './386-ink-presets'
+import { readerHighlightsMigration } from './387-reader-highlights'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -360,6 +361,7 @@ export const MIGRATIONS: readonly Migration[] = [
   pairedDevicesMigration,
   inkPagesMigration,
   inkPresetsMigration,
+  readerHighlightsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

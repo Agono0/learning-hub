@@ -1307,3 +1307,6 @@ import * as inkStrokesRoute from '../server/handlers/ink/[ownerType]/[ownerId]/s
 import * as inkPresetsRoute from '../server/handlers/ink/presets/route'
 add('ink/[ownerType]/[ownerId]/strokes', inkStrokesRoute)
 add('ink/presets', inkPresetsRoute)
+// L6d: anchored reader highlights for PDF pages and text blocks (spec 18/03 ANN-001/002; migration 387).
+import * as readerHighlightsRoute from '../server/handlers/reader/highlights/route'
+add('reader/highlights', readerHighlightsRoute)

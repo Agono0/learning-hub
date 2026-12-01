@@ -586,6 +586,7 @@
     "api/world/plots",
     "api/ink/[ownerType]/[ownerId]/strokes",
     "api/ink/presets",
+    "api/reader/highlights",
     "api/world/settings",
     "api/world/state",
     "api/world/verify/focus",
