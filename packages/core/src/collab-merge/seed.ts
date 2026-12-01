@@ -8,6 +8,7 @@
  */
 import { buildTree, toBlockMap, type Block, type TreeNode } from '../blocks/tree'
 import { PageDoc, type Op } from './page-doc'
+import { diffText } from './text-diff'
 
 export const SEED_REPLICA = 'seed'
 
@@ -35,6 +36,34 @@ export function seedOps(blocks: readonly SeedBlock[]): Op[] {
   blocks.forEach((block, index) => {
     ops.push(doc.insertBlock(index, block.id))
     if (block.text.length > 0) ops.push(...doc.insertText(block.id, 0, block.text))
+  })
+  return ops
+}
+
+/**
+ * Ops that bring an already-seeded doc back in line with the saved page (ADR 0005, rollback
+ * re-entry). While live editing was off, text edits went straight to the saved page and the op log
+ * fell behind; on the off-to-on transition the host rebuilds the doc from its log, emits these
+ * corrective ops once, and every replica converges on the saved page again. Text only: a block the
+ * doc does not know is inserted with its text; a text that diverged is patched with one diff. Block
+ * deletions and reorders made while off stay on the saved-page path and are NOT mirrored, so a
+ * block the saved page no longer has keeps its doc entry (inert: the editor renders rows from the
+ * saved page, never from the doc). Deterministic in the doc state and the snapshot, so two hosts
+ * reconciling at once produce identical op keys and the store dedups them.
+ */
+export function reseedOps(doc: PageDoc, blocks: readonly SeedBlock[]): Op[] {
+  const ops: Op[] = []
+  const live = doc.blockIds()
+  blocks.forEach((block, index) => {
+    if (!live.includes(block.id)) {
+      ops.push(doc.insertBlock(Math.min(index, doc.blockIds().length), block.id))
+    }
+    const change = diffText(doc.textOf(block.id), block.text)
+    if (change) {
+      if (change.remove > 0) ops.push(...doc.deleteText(block.id, change.index, change.remove))
+      if (change.insert.length > 0)
+        ops.push(...doc.insertText(block.id, change.index, change.insert))
+    }
   })
   return ops
 }
