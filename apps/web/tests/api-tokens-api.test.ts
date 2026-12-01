@@ -6,6 +6,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-tokens-api-')), 't.db')
 
@@ -39,18 +46,13 @@ const readJson = async (res: Response) =>
   (await res.json()) as Record<string, any>
 
 describe('listing', () => {
-  it('starts empty and offers nothing to a member who is not in the workspace', async () => {
-    const body = await readJson(
-      await H.tokens.GET(new Request(url('/api/workspace/tokens?workspaceId=w1&actorId=nobody'))),
-    )
-    expect(body.tokens).toEqual([])
-    expect(body.offerable).toEqual([])
+  it('refuses an actorId that is not the verified owner', async () => {
+    const res = await H.tokens.GET(Req(url('/api/workspace/tokens?workspaceId=w1&actorId=nobody')))
+    expect(res.status).toBe(403)
   })
 
   it('refuses a request with no workspace', async () => {
-    const res = await H.tokens.GET(
-      new Request(url('/api/workspace/tokens?workspaceId=&actorId=u1')),
-    )
+    const res = await H.tokens.GET(Req(url('/api/workspace/tokens?workspaceId=&actorId=u1')))
     expect(res.status).toBeGreaterThanOrEqual(400)
   })
 })
@@ -58,7 +60,7 @@ describe('listing', () => {
 describe('creating', () => {
   it('refuses a creator who is not a member, since their capabilities are unknown', async () => {
     const res = await H.tokens.POST(
-      new Request(
+      Req(
         url('/api/workspace/tokens'),
         post({
           workspaceId: 'w1',
@@ -74,7 +76,7 @@ describe('creating', () => {
 
   it('refuses a missing expiry', async () => {
     const res = await H.tokens.POST(
-      new Request(
+      Req(
         url('/api/workspace/tokens'),
         post({
           workspaceId: 'w1',
@@ -89,7 +91,7 @@ describe('creating', () => {
 
   it('refuses a label that is too long', async () => {
     const res = await H.tokens.POST(
-      new Request(
+      Req(
         url('/api/workspace/tokens'),
         post({
           workspaceId: 'w1',
@@ -107,20 +109,14 @@ describe('creating', () => {
 describe('rotation and revocation', () => {
   it('refuses a token that does not exist', async () => {
     const res = await H.rotate.POST(
-      new Request(
-        url('/api/workspace/tokens/rotate'),
-        post({ workspaceId: 'w1', tokenId: 'nope' }),
-      ),
+      Req(url('/api/workspace/tokens/rotate'), post({ workspaceId: 'w1', tokenId: 'nope' })),
     )
     expect(res.status).toBeGreaterThanOrEqual(400)
   })
 
   it('refuses to revoke a token in another workspace', async () => {
     const res = await H.revoke.POST(
-      new Request(
-        url('/api/workspace/tokens/revoke'),
-        post({ workspaceId: 'w2', tokenId: 'nope' }),
-      ),
+      Req(url('/api/workspace/tokens/revoke'), post({ workspaceId: 'w2', tokenId: 'nope' })),
     )
     expect(res.status).toBeGreaterThanOrEqual(400)
   })

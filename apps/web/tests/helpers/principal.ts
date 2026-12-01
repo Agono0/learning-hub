@@ -9,7 +9,7 @@
  * Set `process.env.LEARNING_HUB_DB` to a temp file BEFORE importing handlers, as the other route
  * suites do. Never import this from application code.
  */
-import { initDb, issuePairing, redeemPairing } from '@learning-hub/db'
+import { getDb, initDb, issuePairing, redeemPairing } from '@learning-hub/db'
 
 export interface TestOwner {
   actorId: string
@@ -54,4 +54,27 @@ export async function makeTestOwner(
     },
     bearer: (token) => ({ authorization: `Bearer ${token}`, host }),
   }
+}
+
+let cached: { dbPath: string | undefined; headers: Record<string, string> } | null = null
+
+/**
+ * Synchronous owner headers for suites that build requests in a plain `req()` helper. Pairs once
+ * per database file through the real pairing code (call after LEARNING_HUB_DB is set), then
+ * returns the same-origin session headers. Spread it into the request headers.
+ */
+export function ownerHeaders(origin = 'http://localhost'): Record<string, string> {
+  const dbPath = process.env.LEARNING_HUB_DB
+  if (cached && cached.dbPath === dbPath) return cached.headers
+  const db = getDb()
+  const issued = issuePairing({ owner: { mode: 'fresh' }, issuedVia: 'cli' }, { db })
+  const r = redeemPairing({ secret: issued.secret, kind: 'browser', deviceLabel: 'test' }, { db })
+  if (!r.ok) throw new Error(`test owner pairing failed: ${r.refusal}`)
+  const headers = {
+    cookie: `lh_session=${encodeURIComponent(r.token)}`,
+    host: new URL(origin).host,
+    'sec-fetch-site': 'same-origin',
+  }
+  cached = { dbPath, headers }
+  return headers
 }
