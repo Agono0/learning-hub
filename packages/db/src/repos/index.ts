@@ -172,6 +172,7 @@ export * from './owner-auth'
 export * as examProfilesRepo from './exam-profiles'
 export * as examDatesRepo from './exam-dates'
 export * as savedSearchesRepo from './saved-searches'
+export * as navPinsRepo from './nav-pins'
 export * from './course-dependencies'
 export * from './guild-invites'
 export * from './guild-waitlist'
@@ -250,6 +251,10 @@ export * from './vacations'
 export * from './completion-audits'
 export * as platformIntakeRepo from './platform-intake'
 export * from './link-analytics'
+
+// ==== lane 11b / spec 10.54: subscribable calendar feed addresses (append-only region) ==========
+export * from './calendar-feed-tokens'
+// ==== end lane 11b / spec 10.54 additions ======================================================
 export * from './learner-record'
 export * as importUndoRepo from './import-undo'
 export * from './course-imports'

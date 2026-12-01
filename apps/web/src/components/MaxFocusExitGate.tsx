@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { AlertTriangle, ShieldAlert, ShieldCheck } from 'lucide-react'
-import { createPinVault, pinVaultSchema, type PinVault } from '@learning-hub/core'
+import { createPinVault, pinVaultSchema, toAsciiDigits, type PinVault } from '@learning-hub/core'
 import { apiSend } from '@/lib/transport'
 import { Button, Callout, TextArea, TextField } from '@/ui'
 
@@ -171,7 +171,7 @@ export function MaxFocusExitGate({
               inputMode="numeric"
               autoComplete="new-password"
               value={setupPin}
-              onChange={(e) => setSetupPin(e.target.value.replace(/\D/g, '').slice(0, 12))}
+              onChange={(e) => setSetupPin(toAsciiDigits(e.target.value).slice(0, 12))}
             />
             <TextField
               label="Repeat the PIN"
@@ -179,7 +179,7 @@ export function MaxFocusExitGate({
               inputMode="numeric"
               autoComplete="new-password"
               value={setupPin2}
-              onChange={(e) => setSetupPin2(e.target.value.replace(/\D/g, '').slice(0, 12))}
+              onChange={(e) => setSetupPin2(toAsciiDigits(e.target.value).slice(0, 12))}
               error={
                 setupPin2.length > 0 && setupPin2 !== setupPin ? 'PINs do not match yet' : undefined
               }
@@ -240,7 +240,7 @@ export function MaxFocusExitGate({
         inputMode="numeric"
         autoComplete="current-password"
         value={pin}
-        onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 12))}
+        onChange={(e) => setPin(toAsciiDigits(e.target.value).slice(0, 12))}
       />
       {error && (
         <Callout tone="danger" title="Exit refused">

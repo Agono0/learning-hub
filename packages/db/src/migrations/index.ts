@@ -171,6 +171,7 @@ import { savedSearchesMigration } from './229-saved-searches'
 import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
 import { pageTemplateVersionsMigration } from './283-page-template-versions'
+import { navPinsMigration } from './284-nav-pins'
 import { pageTemplateApplicationsMigration } from './285-page-template-applications'
 import { historyRetentionMigration } from './307-history-retention'
 import { vaultKeyRecordsMigration } from './313-vault-key-records'
@@ -241,6 +242,7 @@ import { examProfileVersionCorpusMigration } from './368-exam-profile-version-co
 import { pdfOutlineMigration } from './411-pdf-outline'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
+import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -426,6 +428,7 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteSourceRotationMigration,
   analogyApprenticeshipProgressMigration,
   pageTemplateVersionsMigration,
+  navPinsMigration,
   pageTemplateApplicationsMigration,
   mentionIgnoresMigration,
   linkStatsCacheMigration,
@@ -471,6 +474,7 @@ export const MIGRATIONS: readonly Migration[] = [
   platformIntakeLogMigration,
   importManifestsMigration,
   pdfOutlineMigration,
+  calendarFeedTokensMigration,
   deckPauseMigration,
   vacationMigration,
 ]
