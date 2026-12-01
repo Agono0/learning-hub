@@ -164,6 +164,14 @@ export const SKIP_TABLES = new Set([
   'presence_sessions',
   // Collab op log (migration 392): ops travel through the collab transport; a snapshot merge would duplicate them.
   'collab_ops',
+  // Pairs and discovery (migrations 219, 421, 422) and publish-to-web (427): a trust decision, an
+  // opaque key_ref, a nearby sighting or a public-page token belongs to THIS device. Never in a bundle.
+  'trusted_peers',
+  'discovered_peers',
+  'peer_identity',
+  'published_pages',
+  'published_page_tokens',
+  'page_reports',
   'focus_bridge',
   // Device-local key pair: never merged in from another device's snapshot.
   'online_identity',
