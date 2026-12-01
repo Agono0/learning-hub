@@ -104,7 +104,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Every registered shortcut appears in the map (CI check against the registry).
 - **Test plan:** CI; UI.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** `[~]` `buildShortcutMap` and `bindingLabel` in `packages/core/src/settings/shortcut-bindings.ts` are tested; there is no shortcut registry in the app and no settings page.
 - **Arabic and RTL:** Glyph direction rule is the Arabic-specific part.
 
 ### KBD-002 Custom shortcuts
@@ -125,7 +125,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A conflicting binding refuses with the colliding action named (unit test).
 - **Test plan:** Unit; UI.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** `[~]` `rebind`, `resetBindings`, `sanitizeOverrides` and the reserved list are tested; no editor UI, no device storage and the reserved list is `[unverified]`.
 - **Arabic and RTL:** Action names are catalog entries.
 
 ### KBD-003 Review and exam input speed settings
