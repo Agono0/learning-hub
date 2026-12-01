@@ -1,5 +1,6 @@
 import * as devicesPairing from '../server/handlers/devices/pairing/route'
 import * as devicesPairingRelay from '../server/handlers/devices/pairing/relay/route'
+import * as practiceStudioSessions from '../server/handlers/practice-studio/sessions/route'
 import * as databaseChartRoute from '../server/handlers/databases/[id]/chart/route'
 import * as l5WorkspaceTokensRoute from '../server/handlers/workspace/tokens/route'
 import * as l5WorkspaceRegionRoute from '../server/handlers/workspace/region/route'
@@ -231,6 +232,7 @@ import * as ideas from '../server/handlers/ideas/route'
 import * as imagesId from '../server/handlers/images/[id]/route'
 import * as images from '../server/handlers/images/route'
 import * as importRoute from '../server/handlers/import/route'
+import * as importUndoRoute from '../server/handlers/import/undo/route'
 import * as journalAi from '../server/handlers/journal/ai/route'
 import * as journalWeekly from '../server/handlers/journal/weekly/route'
 import * as journalReflections from '../server/handlers/journal/reflections/route'
@@ -330,6 +332,7 @@ import * as pagesHistoryDiff from '../server/handlers/pages/[id]/history/diff/ro
 import * as pagesHistoryVersion from '../server/handlers/pages/[id]/history/[version]/route'
 import * as pagesHistoryRestore from '../server/handlers/pages/[id]/history/[version]/restore/route'
 import * as pagesHistoryPin from '../server/handlers/pages/[id]/history/[version]/pin/route'
+import * as settingsHistory from '../server/handlers/settings/history/route'
 import * as pagesHistoryRetention from '../server/handlers/pages/[id]/history/retention/route'
 import * as pageWorkspaces from '../server/handlers/workspaces/route'
 import * as notesExport from '../server/handlers/notes/export/route'
@@ -349,6 +352,7 @@ import * as physio from '../server/handlers/physio/route'
 import * as quests from '../server/handlers/quests/route'
 import * as quotes from '../server/handlers/quotes/route'
 import * as quotesId from '../server/handlers/quotes/[id]/route'
+import * as quotesMilestone from '../server/handlers/quotes/milestone/route'
 import * as highlightsList from '../server/handlers/highlights/route'
 import * as highlightsBulk from '../server/handlers/highlights/bulk/route'
 import * as highlightsCards from '../server/handlers/highlights/cards/route'
@@ -424,6 +428,7 @@ import * as curriculumResult from '../server/handlers/curriculum/result/route'
 import * as curriculumGradebook from '../server/handlers/curriculum/gradebook/route'
 import * as curriculumExtensions from '../server/handlers/curriculum/extensions/route'
 import * as curriculumAnnouncements from '../server/handlers/curriculum/announcements/route'
+import * as curriculumCompletionAudits from '../server/handlers/curriculum/completion-audits/route'
 import * as curriculumLearnerRecord from '../server/handlers/curriculum/learner-record/route'
 import * as curriculumAccommodations from '../server/handlers/curriculum/accommodations/route'
 import * as curriculumCourseLifecycle from '../server/handlers/curriculum/course-lifecycle/route'
@@ -774,6 +779,8 @@ add('ideas/resurface', ideasResurface)
 add('images', images)
 add('images/[id]', imagesId)
 add('import', importRoute)
+// L6: undo of a deck import (spec 17.70 IRS-002), preview and run.
+add('import/undo', importUndoRoute)
 add('scenes', scenes)
 add('session-notes', sessionNotes)
 add('session-notes/[id]', sessionNotesId)
@@ -818,6 +825,7 @@ add('pages/[id]/history/[version]', pagesHistoryVersion)
 add('pages/[id]/history/[version]/restore', pagesHistoryRestore)
 add('pages/[id]/history/[version]/pin', pagesHistoryPin)
 add('pages/[id]/history/retention', pagesHistoryRetention)
+add('settings/history', settingsHistory)
 add('vault/export', vaultExport)
 add('vault/import', vaultImport)
 add('vault/runs', vaultRuns)
@@ -886,6 +894,7 @@ add('physio', physio)
 add('quests', quests)
 add('quotes', quotes)
 add('quotes/[id]', quotesId)
+add('quotes/milestone', quotesMilestone)
 add('reading', reading)
 add('reading/[id]', readingId)
 add('reading/highlights', readingHighlights)
@@ -961,6 +970,7 @@ add('curriculum/result', curriculumResult)
 add('curriculum/gradebook', curriculumGradebook)
 add('curriculum/extensions', curriculumExtensions)
 add('curriculum/announcements', curriculumAnnouncements)
+add('curriculum/completion-audits', curriculumCompletionAudits)
 add('curriculum/learner-record', curriculumLearnerRecord)
 add('curriculum/accommodations', curriculumAccommodations)
 add('curriculum/course-lifecycle', curriculumCourseLifecycle)
@@ -1055,6 +1065,13 @@ add('update/notes', updateNotes)
 add('workspaces/slug-available', workspacesSlugAvailableRoute)
 add('workspaces/slug', workspacesSlugRoute)
 add('workspaces/delete-empty', workspacesDeleteEmptyRoute)
+// A9: plan-change requests (spec 15.36).
+import * as workspacesPlanRequestsRoute from '../server/handlers/workspaces/plan-requests/route'
+import * as workspacesPlanRequestsApproveRoute from '../server/handlers/workspaces/plan-requests/approve/route'
+import * as workspacesPlanRequestsDeclineRoute from '../server/handlers/workspaces/plan-requests/decline/route'
+add('workspaces/plan-requests', workspacesPlanRequestsRoute)
+add('workspaces/plan-requests/approve', workspacesPlanRequestsApproveRoute)
+add('workspaces/plan-requests/decline', workspacesPlanRequestsDeclineRoute)
 add('workspaces/invites', workspacesInvitesRoute)
 add('workspaces/invites/resend', workspacesInvitesResendRoute)
 add('workspaces/invites/revoke', workspacesInvitesRevokeRoute)
@@ -1319,12 +1336,15 @@ add('academic-calendars', academicCalendars)
 add('academic-calendars/[id]', academicCalendar)
 add('devices/pairing', devicesPairing)
 add('devices/pairing/relay', devicesPairingRelay)
-// L4: nearby pairing and trusted devices (spec 26-local-sync DISC-031..035).
+// L4: nearby pairing and trusted devices (spec 26-local-sync DISC-031..035, LSYN-002).
 import * as nearbyPairingRoute from '../server/handlers/nearby/pairing/route'
 import * as nearbyPeersRoute from '../server/handlers/nearby/peers/route'
+import * as nearbySessionRoute from '../server/handlers/nearby/session/route'
 add('nearby/pairing', nearbyPairingRoute)
 add('nearby/peers', nearbyPeersRoute)
+add('nearby/session', nearbySessionRoute)
 import * as examPacks from '../server/handlers/exam-packs/route'
 import * as examPack from '../server/handlers/exam-packs/[id]/route'
 add('exam-packs', examPacks)
 add('exam-packs/[id]', examPack)
+add('practice-studio/sessions', practiceStudioSessions)

@@ -31,6 +31,7 @@ import { curriculumApi, curriculumKeys, type CourseOverview } from '@/lib/curric
 import { useIdParam } from '@/lib/use-id-param'
 import { CourseLanguageLine } from '@/components/CourseLanguageLine'
 import { CourseAnnouncementsPanel } from '@/components/CourseAnnouncementsPanel'
+import { CompletionAuditPanel } from '@/components/CompletionAuditPanel'
 import { LearnerRecordPanel } from '@/components/LearnerRecordPanel'
 import { CourseEnrolmentPanel } from '@/components/CourseEnrolmentPanel'
 import { CourseLifecyclePanel } from '@/components/CourseLifecyclePanel'
@@ -498,10 +499,31 @@ function Course() {
               </>
             )}
           </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              className="btn-ghost [@media(pointer:coarse)]:min-h-11"
+              href={`/courses/assignments?courseId=${course.id}`}
+            >
+              {t.t('l9.staff.assign.title')}
+            </Link>
+            <Link
+              className="btn-ghost [@media(pointer:coarse)]:min-h-11"
+              href={`/courses/gradebook?courseId=${course.id}`}
+            >
+              {t.t('l9.staff.gb.title')}
+            </Link>
+            <Link
+              className="btn-ghost [@media(pointer:coarse)]:min-h-11"
+              href={`/courses/moderation?courseId=${course.id}`}
+            >
+              {t.t('l9.staff.mod.title')}
+            </Link>
+          </div>
         </Panel>
       </Reveal>
 
       <CourseAnnouncementsPanel courseId={course.id} locale={locale} />
+      <CompletionAuditPanel courseId={course.id} locale={locale} />
       <LearnerRecordPanel courseId={course.id} locale={locale} />
       <CourseEnrolmentPanel courseId={course.id} locale={locale} />
       <CourseLifecyclePanel courseId={course.id} locale={locale} />

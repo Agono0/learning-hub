@@ -43,6 +43,9 @@ function VoiceTutorContent() {
   const [isSpeaking, setIsSpeaking] = useState(false)
   const [speechEnabled, setSpeechEnabled] = useState(true)
   const [isPending, setIsPending] = useState(false)
+  // The practice record's id (MTC-504). The server opens it on the start call and every later turn is
+  // folded into it, so one conversation is one row the next review can read.
+  const [sessionId, setSessionId] = useState<string | null>(null)
 
   const { data: cardsData } = useQuery<{
     cards: Array<{ id: number; front?: string; back?: string; content?: Record<string, unknown> }>
@@ -72,6 +75,7 @@ function VoiceTutorContent() {
         ok: boolean
         spokenReply: string
         nextRung: number
+        sessionId?: string
       }>('/api/tutor/voice-session', 'POST', {
         action: 'start',
         topic: topic.trim(),
@@ -90,6 +94,7 @@ function VoiceTutorContent() {
 
       setTurns([initialTurn])
       setCurrentRung(res.nextRung)
+      setSessionId(res.sessionId ?? null)
       setSessionActive(true)
 
       if (speechEnabled) {
@@ -130,6 +135,7 @@ function VoiceTutorContent() {
         isHintRequest: boolean
       }>('/api/tutor/voice-session', 'POST', {
         action: 'turn',
+        sessionId: sessionId ?? undefined,
         topic: topic.trim(),
         cardId: selectedCardId ?? undefined,
         userTranscript: userText.trim(),

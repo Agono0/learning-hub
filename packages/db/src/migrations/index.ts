@@ -159,6 +159,7 @@ import { examPacksMigration } from './202-exam-packs'
 import { designMarketplaceMigration } from './205-design-marketplace'
 import { pageDesignerLayoutMigration } from './207-page-designer-layout'
 import { courseAnnouncementsMigration } from './211-course-announcements'
+import { completionAuditsMigration } from './212-completion-audits'
 import { learnerRecordNoticesMigration } from './213-learner-record-notices'
 import { syncStatusMigration } from './217-sync-status'
 import { deletionLogMigration } from './218-deletion-log'
@@ -168,6 +169,10 @@ import { savedSearchesMigration } from './229-saved-searches'
 import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
 import { pageTemplateVersionsMigration } from './283-page-template-versions'
+import { historyRetentionMigration } from './307-history-retention'
+import { planChangeRequestsMigration } from './319-plan-change-requests'
+import { practiceStudioSessionsMigration } from './337-practice-studio-sessions'
+import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
 import { trustedPeersMigration } from './219-trusted-peers'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
@@ -196,6 +201,8 @@ import { widgetPresetsMigration } from './295-widget-presets'
 import { libraryReportsMigration } from './296-library-reports'
 import { libraryActionsMigration } from './297-library-actions'
 import { templatePacksMigration } from './298-template-packs'
+import { tutorPracticeSessionsMigration } from './333-tutor-practice-sessions'
+import { quoteOfDayMigration } from './363-quote-of-day'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -364,6 +371,7 @@ export const MIGRATIONS: readonly Migration[] = [
   designMarketplaceMigration,
   pageDesignerLayoutMigration,
   courseAnnouncementsMigration,
+  completionAuditsMigration,
   learnerRecordNoticesMigration,
   syncStatusMigration,
   deletionLogMigration,
@@ -382,6 +390,12 @@ export const MIGRATIONS: readonly Migration[] = [
   libraryReportsMigration,
   libraryActionsMigration,
   templatePacksMigration,
+  historyRetentionMigration,
+  planChangeRequestsMigration,
+  tutorPracticeSessionsMigration,
+  practiceStudioSessionsMigration,
+  practiceStudioAttemptsMigration,
+  quoteOfDayMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
