@@ -379,6 +379,8 @@ import * as socialSafeguarding from '../server/handlers/social/safeguarding/rout
 import * as socialTutorSessions from '../server/handlers/social/tutor-sessions/route'
 import * as socialGuildReports from '../server/handlers/social/guild-reports/route'
 import * as socialTutorRequests from '../server/handlers/social/tutor-requests/route'
+import * as socialTutorAttendance from '../server/handlers/social/tutor-attendance/route'
+import * as socialTutorNegotiation from '../server/handlers/social/tutor-negotiation/route'
 import * as socialModerationLog from '../server/handlers/social/moderation-log/route'
 import * as socialEnforcement from '../server/handlers/social/enforcement/route'
 import * as socialLimits from '../server/handlers/social/limits/route'
@@ -919,6 +921,8 @@ add('social/safeguarding', socialSafeguarding)
 add('social/tutor-sessions', socialTutorSessions)
 add('social/guild-reports', socialGuildReports)
 add('social/tutor-requests', socialTutorRequests)
+add('social/tutor-attendance', socialTutorAttendance)
+add('social/tutor-negotiation', socialTutorNegotiation)
 add('social/moderation-log', socialModerationLog)
 add('social/enforcement', socialEnforcement)
 add('social/limits', socialLimits)
