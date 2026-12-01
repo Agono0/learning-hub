@@ -59,6 +59,18 @@ describe('a failed load is not an empty page', () => {
     expect(page.indexOf('items.isError')).toBeLessThan(page.indexOf('Nothing here'))
   })
 
+  it('motivation does not report level 1 and a zero streak when the streak never loaded', () => {
+    const page = read('../app/motivation/page.tsx')
+    expect(page).toContain('what="your level and streak"')
+    expect(page.indexOf('status.isError')).toBeLessThan(page.indexOf('XP total'))
+  })
+
+  it('the planner does not read as nothing planned when the study plan never loaded', () => {
+    const page = read('../app/planner/page.tsx')
+    expect(page).toContain('what="your study plan"')
+    expect(page.indexOf('isError &&')).toBeLessThan(page.indexOf('<CatchUpCard'))
+  })
+
   it('finish-day does not say the day is still open when the tasks never loaded', () => {
     const page = read('../app/tasks/finish-day/page.tsx')
     expect(page).toContain('what="today\'s tasks"')
