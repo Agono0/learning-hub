@@ -62,3 +62,25 @@ it('marks the damaged version as not restorable and leaves the others alone', ()
   // The baseline before the damage still reads, so the list keeps working.
   expect(byVersion.get(1)).toBe(true)
 })
+
+it('exports a version as JSON without restoring it or writing a new version', () => {
+  const { ws, id } = fixture('Export json')
+  const before = listStoredPageHistory(id, ws, db).versions.length
+  const file = exportStoredPageVersion(id, ws, 1, 'json', db)
+  expect(file.filename).toBe('sprint-notes-v1.json')
+  expect(file.contentType).toContain('application/json')
+  const parsed = JSON.parse(file.body)
+  expect(parsed.page).toEqual({ id, title: 'Sprint Notes' })
+  expect(parsed.version.number).toBe(1)
+  expect(parsed.markdown).toContain('One')
+  expect(parsed.blocks.length).toBeGreaterThan(0)
+  expect(listStoredPageHistory(id, ws, db).versions).toHaveLength(before)
+})
+
+it('exports a version as Markdown', () => {
+  const { ws, id } = fixture('Export markdown')
+  const file = exportStoredPageVersion(id, ws, 2, 'markdown', db)
+  expect(file.filename).toBe('sprint-notes-v2.md')
+  expect(file.contentType).toContain('text/markdown')
+  expect(file.body).toContain('Two')
+})
