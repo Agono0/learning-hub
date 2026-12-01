@@ -65,8 +65,25 @@ export interface RuleTemplateView {
 export interface RunView {
   id: string
   status: string
+  /** 'live' for a triggered run, 'backfill' for a one-time history run (ARH-001 rule 3). */
+  kind: string
   startedAt: number
   error: string | null
+}
+export interface BackfillPreviewView {
+  eligible: boolean
+  matched?: number
+  runnable?: number
+  duplicates?: number
+  remaining?: number
+  sample?: { sourceId: string; actions: { type: string; params: Record<string, unknown> }[] } | null
+}
+export interface BackfillSummaryView {
+  matched: number
+  ran: number
+  duplicates: number
+  remaining: number
+  failed: number
 }
 export interface EndpointView {
   id: string
@@ -257,6 +274,9 @@ export const l7 = {
       enabled,
     }),
   deleteRule: (id: string) => call<unknown>(`automations/${id}?${ws}`, 'DELETE'),
+  backfillPreview: (id: string) => call<BackfillPreviewView>(`automations/${id}/backfill?${ws}`),
+  backfill: (id: string) =>
+    call<BackfillSummaryView>(`automations/${id}/backfill`, 'POST', { workspaceId: WORKSPACE_ID }),
   runs: (id: string) =>
     call<{ runs: RunView[] }>(`automations/${id}/runs?${ws}&limit=10`).then((r) => r.runs),
   templates: () =>

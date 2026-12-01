@@ -108,6 +108,7 @@ import { indexVersionMigration } from './163-index-version'
 import { indexQuarantineMigration } from './164-index-quarantine'
 import { studyDaysMigration } from './186-study-days'
 import { automationRuleTemplateMigration } from './223-automation-rule-template'
+import { automationRunKindMigration } from './224-automation-run-kind'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -244,6 +245,7 @@ export const MIGRATIONS: readonly Migration[] = [
   indexQuarantineMigration,
   studyDaysMigration,
   automationRuleTemplateMigration,
+  automationRunKindMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

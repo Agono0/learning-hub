@@ -4624,6 +4624,8 @@ export const automationRuns = table(
     runKey: text('run_key').notNull(),
     sourceId: text('source_id').notNull(),
     status: text('status').notNull(),
+    /** 'live' for a triggered run, 'backfill' for a one-time history run (ARH-001 rule 3). */
+    kind: text('kind').notNull().default('live'),
     depth: integer('depth').notNull().default(0),
     attempt: integer('attempt').notNull().default(1),
     nextAttemptAt: integer('next_attempt_at'),

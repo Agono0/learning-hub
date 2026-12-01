@@ -23,6 +23,7 @@ import { instantiateTemplate } from '@learning-hub/core/automations'
 import {
   l7,
   type DateSourceView,
+  type BackfillPreviewView,
   type DryRunView,
   type RuleTemplateView,
   type RuleView,
@@ -43,6 +44,8 @@ export function RulesPanel({ t }: { t: Translator['t'] }) {
   const [error, setError] = useState(false)
   const [open, setOpen] = useState(false)
   const [templatesOpen, setTemplatesOpen] = useState(false)
+  // The backfill offer for the rule just enabled, when it has a history to meet (ARH-001).
+  const [backfillRule, setBackfillRule] = useState<RuleView | null>(null)
   const [runs, setRuns] = useState<Record<string, RunView[]>>({})
   const [upcoming, setUpcoming] = useState<Record<string, UpcomingView>>({})
   const { ask, confirmDialog } = useConfirm()
@@ -56,6 +59,9 @@ export function RulesPanel({ t }: { t: Translator['t'] }) {
     try {
       await l7.setRuleEnabled(r.id, enabled)
       load()
+      // Enabling arms future triggers only; history is a separate, confirmed act (ARH-001
+      // rule 1). Offer the counted backfill when this rule can meet it.
+      if (enabled && r.triggerKind === 'form_submitted') setBackfillRule(r)
     } catch {
       setError(true)
     }
@@ -153,6 +159,9 @@ export function RulesPanel({ t }: { t: Translator['t'] }) {
                     <Badge tone={RUN_TONE[run.status] ?? 'neutral'}>
                       {t(`l7.run.${run.status}`)}
                     </Badge>
+                    {run.kind === 'backfill' && (
+                      <Badge tone="neutral">{t('l7.run.backfill')}</Badge>
+                    )}
                     <span className="text-tertiary" dir="ltr">
                       {new Date(run.startedAt).toLocaleString()}
                     </span>
@@ -163,6 +172,17 @@ export function RulesPanel({ t }: { t: Translator['t'] }) {
           </li>
         ))}
       </ul>
+      {backfillRule && (
+        <BackfillSheet
+          t={t}
+          rule={backfillRule}
+          onClose={() => setBackfillRule(null)}
+          onDone={() => {
+            setBackfillRule(null)
+            load()
+          }}
+        />
+      )}
       {templatesOpen && (
         <TemplateSheet
           t={t}
@@ -630,6 +650,96 @@ function TemplateSheet({
           </div>
         )}
         {error && <Callout tone="danger">{error}</Callout>}
+      </div>
+    </Sheet>
+  )
+}
+
+/**
+ * The one-time backfill offer (ARH-001): how many existing responses match, what the first
+ * send will say (the oldest match rendered by the same planner that sends, ARH-002), and a
+ * confirm that runs them under the rule's normal idempotency keys and quota. Declining
+ * changes nothing: the rule simply fires from now on (rule 1).
+ */
+function BackfillSheet({
+  t,
+  rule,
+  onClose,
+  onDone,
+}: {
+  t: Translator['t']
+  rule: RuleView
+  onClose: () => void
+  onDone: () => void
+}) {
+  const [preview, setPreview] = useState<BackfillPreviewView | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(false)
+
+  useEffect(() => {
+    l7.backfillPreview(rule.id).then(setPreview, () => setError(true))
+  }, [rule.id])
+
+  const confirm = async () => {
+    setBusy(true)
+    try {
+      await l7.backfill(rule.id)
+      onDone()
+    } catch {
+      setBusy(false)
+      setError(true)
+    }
+  }
+
+  return (
+    <Sheet
+      open
+      onClose={onClose}
+      title={t('l7.backfill.title')}
+      closeLabel={t('l7.common.close')}
+      footer={
+        preview?.eligible && (preview.runnable ?? 0) > 0 ? (
+          <Button onClick={() => void confirm()} disabled={busy}>
+            {t('l7.backfill.confirm', { count: preview.runnable ?? 0 })}
+          </Button>
+        ) : undefined
+      }
+    >
+      <div className="space-y-3" data-testid="l7-backfill">
+        {preview === null && !error && (
+          <p className="text-sm text-tertiary">{t('l7.common.loading')}</p>
+        )}
+        {preview && !preview.eligible && (
+          <p className="text-sm text-tertiary">{t('l7.backfill.none')}</p>
+        )}
+        {preview?.eligible && (
+          <>
+            {(preview.runnable ?? 0) === 0 ? (
+              <p className="text-sm text-tertiary">{t('l7.backfill.done')}</p>
+            ) : (
+              <p className="text-sm">{t('l7.backfill.count', { count: preview.runnable ?? 0 })}</p>
+            )}
+            {(preview.remaining ?? 0) > 0 && (
+              <Callout tone="warning">
+                {t('l7.backfill.quota', { count: preview.remaining ?? 0 })}
+              </Callout>
+            )}
+            {preview.sample && (
+              <div className="rounded-xl bg-neutral-50 p-3 text-sm dark:bg-white/5">
+                <div className="font-medium">{t('l7.backfill.sample')}</div>
+                {preview.sample.actions.map((a, i) => (
+                  <div key={i} className="mt-1" dir="auto">
+                    {String(a.params['title'] ?? a.type)}
+                    {a.params['body'] !== undefined && (
+                      <div className="text-tertiary">{String(a.params['body'])}</div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+        {error && <Callout tone="danger">{t('l7.common.error')}</Callout>}
       </div>
     </Sheet>
   )

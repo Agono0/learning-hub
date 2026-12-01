@@ -228,6 +228,16 @@ export const en: Record<string, string> = {
   'l7.templates.weekly.hour.hint': 'From 0 to 23, in your timezone.',
   'l7.templates.weekly.zone': 'Timezone',
   'l7.templates.weekly.zone.hint': 'For example Africa/Cairo.',
+  'l7.run.backfill': 'Backfill',
+  'l7.backfill.title': 'Run over existing responses?',
+  'l7.backfill.count':
+    '{count} existing responses match this rule. They never fired it - run them once now, or leave them.',
+  'l7.backfill.confirm': 'Run {count} now',
+  'l7.backfill.quota':
+    "{count} more match but exceed this rule's own limit for the period. They stay untouched.",
+  'l7.backfill.sample': 'The first message, as it will arrive',
+  'l7.backfill.none': 'This rule has no stored history to run over.',
+  'l7.backfill.done': 'Every matching response has already run. Nothing left to send.',
 }
 
 export const ar: Record<string, string> = {
@@ -453,4 +463,14 @@ export const ar: Record<string, string> = {
   'l7.templates.weekly.hour.hint': 'من 0 إلى 23، بتوقيتك.',
   'l7.templates.weekly.zone': 'المنطقة الزمنية',
   'l7.templates.weekly.zone.hint': 'مثال: Africa/Cairo.',
+  'l7.run.backfill': 'تعبئة سابقة',
+  'l7.backfill.title': 'تشغيل على الردود الموجودة؟',
+  'l7.backfill.count':
+    '{count} من الردود الموجودة تطابق هذه القاعدة. لم تُشغّلها من قبل - شغّلها مرة واحدة الآن أو اتركها.',
+  'l7.backfill.confirm': 'شغّل {count} الآن',
+  'l7.backfill.quota':
+    '{count} أخرى مطابقة لكنها تتجاوز حد هذه القاعدة للفترة الحالية. تبقى كما هي.',
+  'l7.backfill.sample': 'الرسالة الأولى، كما ستصل',
+  'l7.backfill.none': 'لا يوجد لهذه القاعدة سجلّ محفوظ لتشغيله.',
+  'l7.backfill.done': 'كل رد مطابق تم تشغيله بالفعل. لا شيء متبقٍّ للإرسال.',
 }

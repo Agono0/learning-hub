@@ -24,7 +24,8 @@ const draft = {
 describe('migrations', () => {
   it('100-102 are registered in order', () => {
     assertMigrationOrder(MIGRATIONS)
-    for (const id of [100, 101, 102, 223]) expect(MIGRATIONS.some((m) => m.id === id)).toBe(true)
+    for (const id of [100, 101, 102, 223, 224])
+      expect(MIGRATIONS.some((m) => m.id === id)).toBe(true)
   })
 })
 
