@@ -96,6 +96,33 @@ for (const look of LOOKS) {
     await page.screenshot({ path: shotPath('template-editor', 'phone', look), fullPage: true })
   })
 
+  test(`template editor: input widgets are read only until preview mode (${name})`, async ({
+    page,
+  }) => {
+    await prepare(page, look)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await openEditor(page)
+    await applyLook(page, look)
+
+    await page.getByRole('button', { name: /^Note field$|^حقل ملاحظات$/ }).click()
+    await page.getByRole('button', { name: /^Confidence rating$|^تقييم الثقة$/ }).click()
+    await expect(canvas(page).getByRole('textbox')).toBeDisabled()
+    await expect(canvas(page).getByTestId('input-preview-only').first()).toBeVisible()
+
+    // Preview mode turns them on: type a note and pick a rating.
+    await page.getByRole('button', { name: /Preview mode|وضع المعاينة/i }).click()
+    const note = canvas(page).getByRole('textbox')
+    await expect(note).toBeEnabled()
+    await note.fill('Spacing beats cramming')
+    await expect(note).toHaveValue('Spacing beats cramming')
+    const stars = canvas(page).getByRole('radio')
+    await stars.nth(3).click()
+    await expect(stars.nth(3)).toHaveAttribute('aria-checked', 'true')
+    await expect(stars.nth(0)).toHaveAttribute('aria-checked', 'false')
+
+    await page.screenshot({ path: shotPath('template-editor', 'inputs', look), fullPage: true })
+  })
+
   test(`template editor: copy and paste a node (${name})`, async ({ page }) => {
     await prepare(page, look)
     await page.setViewportSize({ width: 1440, height: 900 })
