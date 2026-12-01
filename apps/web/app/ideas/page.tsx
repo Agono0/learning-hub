@@ -26,6 +26,7 @@ import { Callout, EmptyState, PageHeader, Skeleton, useToast } from '@/ui'
 import { ClayIn } from '@/lib/motion'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 
 interface Idea {
@@ -62,6 +63,7 @@ export default function IdeasPage() {
   // reads Arabic here too (AGD-115 pattern, spec folder 32).
   const locale = useStoredSetting<string>('language.locale')
   const { t: tr } = createTranslator(locale)
+  const { ask, confirmDialog } = useConfirm()
   const { data: aiStatus } = useAiStatus()
   const manual = aiStatus?.configured === false
   // The board pages: 200 rows at a time, and `total` says how many exist, so a
@@ -397,9 +399,14 @@ export default function IdeasPage() {
                       <button
                         className="btn-ghost text-xs text-rose-400"
                         onClick={() => {
-                          if (confirm(`Delete "${idea.title}"? This cannot be undone.`)) {
-                            deleteIdea.mutate(idea.id)
-                          }
+                          void ask({
+                            title: `Delete "${idea.title}"?`,
+                            description: 'This cannot be undone.',
+                            confirmLabel: 'Delete',
+                            destructive: true,
+                          }).then((ok) => {
+                            if (ok) deleteIdea.mutate(idea.id)
+                          })
                         }}
                       >
                         <Trash2 className="h-3 w-3" /> Delete
@@ -639,6 +646,7 @@ export default function IdeasPage() {
           </button>
         </div>
       )}
+      {confirmDialog}
     </ClayIn>
   )
 }
