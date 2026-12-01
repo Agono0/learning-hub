@@ -161,6 +161,7 @@ import { pageDesignerLayoutMigration } from './207-page-designer-layout'
 import { courseAnnouncementsMigration } from './211-course-announcements'
 import { completionAuditsMigration } from './212-completion-audits'
 import { learnerRecordNoticesMigration } from './213-learner-record-notices'
+import { courseExamSettingsMigration } from './214-course-exam-settings'
 import { certificateLifecycleMigration } from './215-certificate-lifecycle'
 import { syncStatusMigration } from './217-sync-status'
 import { deletionLogMigration } from './218-deletion-log'
@@ -233,6 +234,8 @@ import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
 import { examPassagesMigration } from './369-exam-passages'
 import { examProfileVersionPassagesMigration } from './370-exam-profile-version-passages'
+import { deckPauseMigration } from './429-deck-pause'
+import { vacationMigration } from './430-vacation-mode'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -403,6 +406,7 @@ export const MIGRATIONS: readonly Migration[] = [
   courseAnnouncementsMigration,
   completionAuditsMigration,
   learnerRecordNoticesMigration,
+  courseExamSettingsMigration,
   certificateLifecycleMigration,
   syncStatusMigration,
   deletionLogMigration,
@@ -457,6 +461,8 @@ export const MIGRATIONS: readonly Migration[] = [
   sitesMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
+  deckPauseMigration,
+  vacationMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

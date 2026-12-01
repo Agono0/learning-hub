@@ -2,7 +2,7 @@
  * FSRS-6 optimization, evaluation, rescheduling, and append-only Undo
  * repository — shared across Web handlers, MCP tools, CLI, and headless server.
  */
-import { and, desc, eq, inArray, lte, sql } from 'drizzle-orm'
+import { and, desc, eq, inArray, lte, notInArray, sql } from 'drizzle-orm'
 import {
   buildSession,
   evaluateFsrsWeights,
@@ -18,6 +18,7 @@ import {
 import { getDb, type LearningHubDB } from '../index'
 import { CardNotFoundError, ValidationError } from '../review-service'
 import { cards, decks, revlog, revlogUndos, userSettings } from '../schema'
+import { pausedDeckIds } from './deck-pause'
 import { withTransaction } from '../transaction'
 
 /** Snapshot of card FSRS fields restored by an Undo operation. */
@@ -386,6 +387,14 @@ export function undoCardReview(
 
 const DAY_MS = 86_400_000
 
+/**
+ * The day a pause is read against. A pause stores the owner's calendar day; the queue has no zone of
+ * its own, so it reads the day in UTC, which is at most a few hours early or late at the boundary.
+ */
+function todayKey(now: Date): string {
+  return now.toISOString().slice(0, 10)
+}
+
 /** Options for the shared review due queue. */
 export interface DueQueueOptions {
   /** Max cards returned (default 20, capped at 100 by the callers' clamps). */
@@ -426,6 +435,10 @@ export function dueQueue(opts: DueQueueOptions = {}): (typeof cards.$inferSelect
     lte(cards.due, new Date(now.getTime() + 7 * DAY_MS).toISOString()),
   ]
   if (opts.deckId !== undefined) filters.push(eq(cards.deckId, opts.deckId))
+  // A paused deck is out of the queue for its span (spec 10.35 CFD-002): a filter, so no card row and
+  // no due date is touched, and the deck rejoins by itself the day it comes back.
+  const pausedIds = pausedDeckIds(todayKey(now), database)
+  if (pausedIds.length > 0) filters.push(notInArray(cards.deckId, pausedIds))
   const candidateRows = database
     .select()
     .from(cards)
