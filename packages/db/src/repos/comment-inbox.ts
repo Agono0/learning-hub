@@ -37,7 +37,7 @@ export interface InboxQuery {
   limit?: number
 }
 
-export interface InboxResult {
+export interface CommentInboxResult {
   entries: InboxEntry[]
   hasMore: boolean
   nextOffset: number
@@ -50,7 +50,7 @@ export interface InboxResult {
 export function listCommentInbox(
   input: InboxQuery,
   opts: { db?: LearningHubDB } = {},
-): InboxResult {
+): CommentInboxResult {
   const entries = listAllInboxEntries(input.workspaceId, input.viewerId, opts)
   // No filter means `all`: membership still decides, so a thread that does not
   // concern the reader never reaches the list.
