@@ -806,6 +806,13 @@ export const quotes = table('quotes', {
   language: text('language').notNull().default('en'),
   /** Hidden quotes stay in the library but are skipped by the daily and random picks (QTS-603). */
   hidden: integer('hidden', { mode: 'boolean' }).notNull().default(false),
+  // ==== lane B3 / spec 34 (QTS-603): keep these two columns together ====
+  // A wholesale take of main's schema.ts drops this block. Re-apply it whole.
+  /** Where the quote came from: a book, a talk, a person. Free text, at most 200 characters. */
+  source: text('source'),
+  /** How the quote is offered: the daily pick, a weekly one, or only by hand (QTS-603, migration 261). */
+  rotation: text('rotation').notNull().default('daily'),
+  // ==== end lane B3 / spec 34 ====
   createdAt: text('created_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
@@ -6249,6 +6256,27 @@ export const extensions = table(
 )
 export type ExtensionRow = typeof extensions.$inferSelect
 
+/** A message to everyone enrolled in a course (migration 211, LMS-192). No reply, no reaction. */
+export const courseAnnouncements = table(
+  'course_announcements',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    authorId: text('author_id').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    postedAt: integer('posted_at').notNull(),
+    /** The enrolled learners it reached when it was posted. */
+    recipients: integer('recipients').notNull(),
+    /** Withdrawing hides it from the course page and keeps the record. */
+    withdrawnAt: integer('withdrawn_at'),
+  },
+  (t) => [index('course_announcements_course_idx').on(t.courseId, t.postedAt)],
+)
+export type CourseAnnouncementRow = typeof courseAnnouncements.$inferSelect
+
 /** A reopen after a grade, recorded so resubmitting is never silent (LMS-093 rule 6). */
 export const submissionReopens = table(
   'submission_reopens',
@@ -7334,6 +7362,48 @@ export const linkEvents = table(
 )
 export type LinkEventRow = typeof linkEvents.$inferSelect
 
+// ==== lane B3 / spec 33 additions (append-only region) ==========================
+// Kept at the tail on purpose: additive only, no edits above this line, so a
+// forward merge of main never conflicts with other lanes' schema work.
+/**
+ * Weekly reflection answers (spec 33, JRA-602; planned there as PLN-251 `reflections`).
+ * One row per answered prompt of one week: the prompt text is copied in, so a later
+ * prompt-catalog change never moves an answer under a different question. A skipped
+ * prompt leaves no row, and an emptied answer deletes its row.
+ */
+export const journalReflections = table(
+  'journal_reflections',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    weekStart: text('week_start').notNull(), // Monday of the week, YYYY-MM-DD
+    promptIndex: integer('prompt_index').notNull(), // 0..2 within that week's triple
+    promptText: text('prompt_text').notNull(), // the prompt as shown when answered
+    answer: text('answer').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('journal_reflections_week_prompt_idx').on(t.weekStart, t.promptIndex)],
+)
+export type JournalReflectionRow = typeof journalReflections.$inferSelect
+
+/**
+ * Journal AI consent (spec 33, JRA-502; migration 260). One row per install, and its
+ * absence means off: nothing of a journal entry goes to a provider until the learner
+ * opts in here. The row holds only that switch, never any journal text.
+ */
+export const journalAiConsent = table('journal_ai_consent', {
+  id: text('id').primaryKey().default('default'),
+  journalText: integer('journal_text', { mode: 'boolean' }).notNull().default(false),
+  updatedAt: text('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+})
+export type JournalAiConsentRow = typeof journalAiConsent.$inferSelect
+// ==== end lane B3 / spec 33 additions ==========================================
 /**
  * Public sites (migration 397, spec 14.4 SIT-001). One row per published page tree: the root
  * page, the access mode, the head settings and the public address. `public_id` is null while the
