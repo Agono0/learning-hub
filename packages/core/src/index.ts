@@ -207,3 +207,5 @@ export * from './local-sync/manifest-adapter'
 export * from './local-sync/errors'
 export * from './local-sync/lan-transport'
 export * from './local-sync/merge-adapter'
+
+export * from './discovery'
