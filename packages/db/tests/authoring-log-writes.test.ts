@@ -3,6 +3,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { lhcfCourseSchema } from '@learning-hub/core/curriculum/lhcf/schema'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-logw-')), 'r.db')
 let client: import('../src/index').LearningHubDB
@@ -77,5 +78,62 @@ describe('what writes a log row', () => {
     expect(L.listAuthoringLog(first.courseId).map((r) => r.action)).toEqual(['created'])
     cur.importCurriculum(doc as never, undefined, 'kim')
     expect(L.listAuthoringLog(first.courseId).map((r) => r.action)).toEqual(['created', 'updated'])
+  })
+
+  it('names the items an import changed, one row each, next to the course row', () => {
+    const lesson = { slug: 'l1', title: 'One', objective: 'Explain one' }
+    const doc = (title: string) =>
+      lhcfCourseSchema.parse({
+        lhcf: 1 as const,
+        slug: 'imported-items',
+        title: 'Items',
+        tags: [],
+        outcomes: [],
+        prerequisites: [],
+        requiresCourses: [],
+        skills: [],
+        modules: [{ slug: 'm1', title: 'One', lessons: [{ ...lesson, title }] }],
+        projects: [],
+        certificate: { minLessonCompletion: 1, requireFinalExam: true, requireProjects: true },
+      })
+    const first = cur.importCurriculum(doc('One'), undefined, 'kim')
+    // A brand-new course states its whole content: one row for the course, none per item.
+    expect(L.listAuthoringLog(first.courseId).map((r) => r.action)).toEqual(['created'])
+
+    cur.importCurriculum(doc('One, revised'), undefined, 'kim')
+    const rows = L.listAuthoringLog(first.courseId)
+    expect(rows.map((r) => r.action)).toEqual(['created', 'updated', 'updated'])
+    const item = rows.find((r) => r.targetKind === 'lesson')
+    expect(item).toMatchObject({ action: 'updated', targetKind: 'lesson', targetId: 'm1/l1' })
+    // The unit holding the lesson did not change, so it gets no row of its own.
+    expect(rows.filter((r) => r.targetKind === 'unit')).toEqual([])
+  })
+
+  it('names a lesson an import removed, and leaves an unchanged import with only the course row', () => {
+    const doc = (lessons: { slug: string; title: string; objective: string }[]) =>
+      lhcfCourseSchema.parse({
+        lhcf: 1 as const,
+        slug: 'imported-removals',
+        title: 'Removals',
+        tags: [],
+        outcomes: [],
+        prerequisites: [],
+        requiresCourses: [],
+        skills: [],
+        modules: [{ slug: 'm1', title: 'One', lessons }],
+        projects: [],
+        certificate: { minLessonCompletion: 1, requireFinalExam: true, requireProjects: true },
+      })
+    const one = { slug: 'l1', title: 'One', objective: 'Explain one' }
+    const two = { slug: 'l2', title: 'Two', objective: 'Explain two' }
+    const first = cur.importCurriculum(doc([one, two]), undefined, 'kim')
+    cur.importCurriculum(doc([one]), undefined, 'kim')
+    const removed = L.listAuthoringLog(first.courseId).filter((r) => r.targetKind === 'lesson')
+    expect(removed).toHaveLength(1)
+    expect(removed[0]).toMatchObject({ action: 'deleted', targetId: 'm1/l2' })
+
+    cur.importCurriculum(doc([one]), undefined, 'kim')
+    const last = L.listAuthoringLog(first.courseId)
+    expect(last.filter((r) => r.targetKind !== 'course')).toHaveLength(1)
   })
 })
