@@ -51,5 +51,5 @@ Header: repo checked at commit 57ec4eb of `docs/product-spec-1`. Template: `../0
   - [ ] Each gap is either fixed or explicitly accepted by the spec owner.
 - **Test plan:** none; this is a tracking entry. Fixes get their own tests in the entries that own the behavior.
 - **Sources:** repo verified at 57ec4eb: `packages/core/src/xp.ts`, `packages/db/src/repos/xp.ts`, `packages/core/src/ideas.ts`, `apps/web/app/ideas/page.tsx`, `apps/web/src/server/handlers/ideas/[id]/route.ts`, `apps/server/src/routes/ideas.ts`.
-- **Baseline:** [~] partly: the gaps exist in shipped code as described.
+- **Baseline:** [~] partly: items 1, 3, 5, 6, 7 and 8 are fixed on main (core selector route and page, tag chips and search, re-promote guard, 404 on a missing delete, project search link, delete button). Item 2, capture XP, is open and belongs to ECO-204 in folder 31.
 - **Arabic and RTL:** no direction-specific behavior.
