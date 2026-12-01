@@ -18,7 +18,9 @@ export const ownerAuthMigration: Migration = {
   name: 'owner-auth',
   up(ctx) {
     ctx.addColumn('user_sessions', 'token_hash', 'TEXT')
-    ctx.createIndex('user_sessions_token_hash_uq', 'user_sessions', ['token_hash'], { unique: true })
+    ctx.createIndex('user_sessions_token_hash_uq', 'user_sessions', ['token_hash'], {
+      unique: true,
+    })
     ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "owner_identity" (
       "id" TEXT PRIMARY KEY NOT NULL,
       "singleton" INTEGER NOT NULL DEFAULT 1,
@@ -27,7 +29,9 @@ export const ownerAuthMigration: Migration = {
       "pairing_id" TEXT NOT NULL,
       "created_at" TEXT NOT NULL
     );`)
-    ctx.createIndex('owner_identity_singleton_uq', 'owner_identity', ['singleton'], { unique: true })
+    ctx.createIndex('owner_identity_singleton_uq', 'owner_identity', ['singleton'], {
+      unique: true,
+    })
     ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "owner_pairings" (
       "id" TEXT PRIMARY KEY NOT NULL,
       "code_hash" TEXT NOT NULL,
@@ -38,7 +42,9 @@ export const ownerAuthMigration: Migration = {
       "adopt_actor_id" TEXT,
       "issued_via" TEXT NOT NULL
     );`)
-    ctx.createIndex('owner_pairings_code_hash_uq', 'owner_pairings', ['code_hash'], { unique: true })
+    ctx.createIndex('owner_pairings_code_hash_uq', 'owner_pairings', ['code_hash'], {
+      unique: true,
+    })
     ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "owner_pairing_failures" (
       "id" INTEGER PRIMARY KEY AUTOINCREMENT,
       "at" INTEGER NOT NULL

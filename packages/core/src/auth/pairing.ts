@@ -43,12 +43,7 @@ export interface PairingRecord {
 }
 
 export type PairingRefusal =
-  | 'malformed'
-  | 'unknown'
-  | 'expired'
-  | 'used'
-  | 'locked'
-  | 'owner_exists'
+  'malformed' | 'unknown' | 'expired' | 'used' | 'locked' | 'owner_exists'
 
 export type PairingDecision =
   | { ok: true; record: PairingRecord }
@@ -110,7 +105,8 @@ export function pairingLocked(
   nowMs: number,
 ): { locked: false } | { locked: true; retryAfterSeconds: number } {
   const recent = failureTimesMs.filter(
-    (t) => nowMs - t < Math.max(PAIRING_FAILURE_WINDOW_MINUTES, PAIRING_LOCKOUT_MINUTES) * MINUTE_MS,
+    (t) =>
+      nowMs - t < Math.max(PAIRING_FAILURE_WINDOW_MINUTES, PAIRING_LOCKOUT_MINUTES) * MINUTE_MS,
   )
   const inWindow = recent.filter((t) => nowMs - t < PAIRING_FAILURE_WINDOW_MINUTES * MINUTE_MS)
   if (inWindow.length < PAIRING_MAX_FAILURES) return { locked: false }
@@ -133,7 +129,8 @@ export function decidePairing(input: {
   nowMs: number
 }): PairingDecision {
   const lock = pairingLocked(input.failureTimesMs, input.nowMs)
-  if (lock.locked) return { ok: false, refusal: 'locked', retryAfterSeconds: lock.retryAfterSeconds }
+  if (lock.locked)
+    return { ok: false, refusal: 'locked', retryAfterSeconds: lock.retryAfterSeconds }
   if (input.ownerExists) return { ok: false, refusal: 'owner_exists' }
   const presented = input.presented.trim()
   if (!looksLikePairingSecret(presented)) return { ok: false, refusal: 'malformed' }

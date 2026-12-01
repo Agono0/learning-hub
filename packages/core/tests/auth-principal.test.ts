@@ -92,7 +92,9 @@ describe('resolvePrincipal', () => {
       ok: false,
       refusal: 'session_unknown',
     })
-    const revoked = lookup({ sessions: { [h]: session({ revokedAt: new Date(NOW).toISOString() }) } })
+    const revoked = lookup({
+      sessions: { [h]: session({ revokedAt: new Date(NOW).toISOString() }) },
+    })
     expect(resolvePrincipal({ sessionToken: token }, revoked, NOW)).toEqual({
       ok: false,
       refusal: 'session_revoked',

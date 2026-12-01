@@ -84,8 +84,7 @@ export type PrincipalRefusal =
   | 'actor_not_owner'
 
 export type PrincipalResult =
-  | { ok: true; principal: Principal }
-  | { ok: false; refusal: PrincipalRefusal; detail?: string }
+  { ok: true; principal: Principal } | { ok: false; refusal: PrincipalRefusal; detail?: string }
 
 /** Hash of a session token, domain separated so it cannot collide with key or pairing hashes. */
 export function hashSessionToken(token: string): string {
@@ -113,7 +112,9 @@ export function intersectCapabilities(
   b: readonly string[],
 ): readonly string[] {
   const covers = (set: readonly string[], cap: string): boolean =>
-    set.some((c) => c === CAP_ALL || c === cap || (c.endsWith(':*') && cap.startsWith(c.slice(0, -1))))
+    set.some(
+      (c) => c === CAP_ALL || c === cap || (c.endsWith(':*') && cap.startsWith(c.slice(0, -1))),
+    )
   const out = new Set<string>()
   for (const cap of a) if (covers(b, cap)) out.add(cap)
   for (const cap of b) if (covers(a, cap)) out.add(cap)
@@ -192,8 +193,7 @@ export function resolvePrincipal(
       return { ok: false, refusal: 'key_refused', detail: 'principal_removed' }
     }
     // A key can only narrow what its owner could do, never widen it.
-    const ownerCaps: readonly string[] =
-      owner !== null && key.actorId === owner ? [CAP_ALL] : []
+    const ownerCaps: readonly string[] = owner !== null && key.actorId === owner ? [CAP_ALL] : []
     return {
       ok: true,
       principal: {
@@ -214,7 +214,10 @@ export function resolvePrincipal(
  * actor, and the claim is only accepted when it equals the verified principal. Returns true when
  * the claim is absent or matches.
  */
-export function claimMatches(principal: Pick<Principal, 'actorId'>, claimed: string | null | undefined): boolean {
+export function claimMatches(
+  principal: Pick<Principal, 'actorId'>,
+  claimed: string | null | undefined,
+): boolean {
   if (claimed === undefined || claimed === null || claimed === '') return true
   return constantTimeEqual(claimed, principal.actorId)
 }
