@@ -16,6 +16,14 @@ export interface HostPolicyOptions {
    * plain http. Off by default. Never widens to LAN or private ranges.
    */
   allowHttpLoopback?: boolean
+  /**
+   * Admit LAN destinations - private and link-local IP literals and mDNS `.local` names - for
+   * one paired local-sync session (spec 26-local-sync LSYN-001 rule 1). Only the session layer
+   * sets this, for a session with an already-paired peer; it is never read from request input.
+   * TLS is still required (the pairing exchange supplies identity, there is no plain-http LAN
+   * path), and loopback stays behind {@link HostPolicyOptions.allowHttpLoopback} alone.
+   */
+  allowPairedLan?: boolean
 }
 
 export type HostPolicyVerdict = { ok: true; url: URL } | { ok: false; reason: string }
@@ -154,13 +162,21 @@ export function checkHostUrl(raw: string | URL, opts: HostPolicyOptions = {}): H
   let loopback = false
   if (ipReason !== 'not-an-ip') {
     if (ipReason === 'loopback') loopback = true
-    else if (ipReason !== null) return { ok: false, reason: `${ipReason} address` }
+    else if (ipReason !== null) {
+      // Paired sessions admit exactly the LAN ranges; every other non-public class stays refused.
+      const admittedLan =
+        opts.allowPairedLan === true && (ipReason === 'private' || ipReason === 'link-local')
+      if (!admittedLan) return { ok: false, reason: `${ipReason} address` }
+    }
   } else if (isLoopbackName(host)) {
     loopback = true
   } else if (!host.includes('.')) {
     return { ok: false, reason: 'single-label host names are not allowed' }
   } else if (INTERNAL_SUFFIXES.some((s) => host.endsWith(s))) {
-    return { ok: false, reason: 'internal host name' }
+    // mDNS instance names resolve under .local; the other internal suffixes stay refused.
+    if (!(opts.allowPairedLan === true && host.endsWith('.local'))) {
+      return { ok: false, reason: 'internal host name' }
+    }
   }
 
   if (loopback) {
