@@ -60,13 +60,19 @@ describe('splitInsights', () => {
 
 describe('evidenceLine', () => {
   it('says how many days the r rests on, so n=12 and n=55 do not read alike', () => {
-    expect(evidenceLine({ n: 12, pValue: 0.04 })).toBe('n=12 \u00b7 p=0.040')
-    expect(evidenceLine({ n: 55, pValue: 0.04 })).toBe('n=55 \u00b7 p=0.040')
+    expect(evidenceLine({ n: 12, pValue: 0.04, rankR: null })).toBe('n=12 \u00b7 p=0.040')
+    expect(evidenceLine({ n: 55, pValue: 0.04, rankR: null })).toBe('n=55 \u00b7 p=0.040')
   })
 
   it('drops the p value when r is null and keeps a tiny p readable', () => {
-    expect(evidenceLine({ n: 3, pValue: null })).toBe('n=3')
-    expect(evidenceLine({ n: 40, pValue: 0.0004 })).toBe('n=40 \u00b7 p=<0.001')
+    expect(evidenceLine({ n: 3, pValue: null, rankR: null })).toBe('n=3')
+    expect(evidenceLine({ n: 40, pValue: 0.0004, rankR: null })).toBe('n=40 \u00b7 p=<0.001')
+  })
+
+  it('shows the rank correlation beside r, so one extreme day is visible', () => {
+    expect(evidenceLine({ n: 40, pValue: 0.01, rankR: 0.51 })).toBe(
+      'n=40 \u00b7 p=0.010 \u00b7 rho=0.51',
+    )
   })
 })
 

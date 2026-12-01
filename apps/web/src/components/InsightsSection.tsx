@@ -55,16 +55,19 @@ export function insightsUrl(tzOffset: number): string {
 }
 
 /**
- * The evidence under one card, as one line: the days it rests on and the p value. `r` is in the
- * badge beside it, so it is not repeated.
+ * The evidence under one card, as one line: the days it rests on, the p value and the rank
+ * correlation. `r` is in the badge beside it, so it is not repeated.
  *
  * n is the point of it (LSI-803): the same strength word at n=12 and n=55 must not read alike,
  * and p says how easily n days of noise could have produced this r. Built as a single string so
  * the line is one text node; `·` separators keep it compact without a second label.
  */
-export function evidenceLine(i: Pick<Insight, 'n' | 'pValue'>): string {
+export function evidenceLine(i: Pick<Insight, 'n' | 'pValue' | 'rankR'>): string {
   const parts = [`n=${i.n}`]
   if (i.pValue != null) parts.push(`p=${i.pValue < 0.001 ? '<0.001' : i.pValue.toFixed(3)}`)
+  // The rank check: the same days correlated again, ignoring how extreme any one of them is.
+  // Showing it is the honest half of "one odd day can move r": a wide gap between the two says so.
+  if (i.rankR != null) parts.push(`rho=${i.rankR.toFixed(2)}`)
   return parts.join(' · ')
 }
 
