@@ -13,13 +13,18 @@
  */
 import React, { useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, RotateCcw, Sparkles, Sprout } from 'lucide-react'
+import { ArrowDown, ArrowUp, LayoutGrid, RotateCcw, Sparkles, Sprout } from 'lucide-react'
 import { levelFromXp } from '@learning-hub/core/xp'
 import { nextFreshStart, streakBrokeWithinDays } from '@learning-hub/core/freshStart'
 import { apiGet } from '@/lib/transport'
 import { BentoGrid, Button, Callout, IconButton, PageHeader, Skeleton } from '@/ui'
 import { TodayHeroTile, TodayStatTiles } from '@/components/dashboard/TodayHero'
 import { DEFAULT_ORDER, useDashboardWidgets } from '@/components/dashboard/widgets'
+import { DashboardGrid, useBreakpoint } from '@/components/dashboard/layout/DashboardGrid'
+import { DashboardCustomizer } from '@/components/dashboard/layout/DashboardCustomizer'
+import { useDashboardLayout } from '@/lib/dashboard-layout'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import { ErrorBoundary } from '@/ui'
 import { classifyRequestError } from '@/lib/use-api-error'
 import { QuickReviewWidget } from '@/components/QuickReviewWidget'
@@ -104,6 +109,11 @@ export default function DashboardPage() {
   })
 
   const { widgets, order, setOrder } = useDashboardWidgets()
+  const locale = useStoredSetting<string>('language.locale')
+  const { t: tr, dir: textDir } = createTranslator(locale)
+  const bp = useBreakpoint()
+  const layout = useDashboardLayout(widgets, order)
+  const [customizing, setCustomizing] = React.useState(false)
 
   function move(id: string, dir: -1 | 1) {
     const idx = order.indexOf(id)
@@ -206,10 +216,22 @@ export default function DashboardPage() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                className="btn-ghost inline-flex min-h-[44px] items-center justify-center gap-1.5"
+                aria-pressed={customizing}
+                disabled={layout.loading}
+                onClick={() => setCustomizing((v) => !v)}
+              >
+                <LayoutGrid className="h-4 w-4" aria-hidden /> {tr('designer.layout.customize')}
+              </button>
+              <button
+                type="button"
                 className="btn-ghost inline-flex min-h-[44px] min-w-[44px] items-center justify-center"
                 title={`Reset layout. ${ORDER_KEY_HINT}`}
                 aria-label="Reset layout"
-                onClick={() => setOrder(DEFAULT_ORDER)}
+                onClick={() => {
+                  setOrder(DEFAULT_ORDER)
+                  if (layout.persisted) void layout.reset()
+                }}
               >
                 <RotateCcw className="h-4 w-4" aria-hidden />
               </button>
@@ -274,6 +296,36 @@ export default function DashboardPage() {
 
       <NextUpCard data={d} />
 
+      {customizing && layout.doc ? (
+        <DashboardCustomizer
+          initial={layout.doc}
+          widgets={widgets.map((w) => ({ id: w.id, title: w.title, span: w.span }))}
+          bp={bp}
+          rtl={textDir === 'rtl'}
+          t={tr}
+          onSave={async (next) => {
+            await layout.save(next)
+          }}
+          onClose={() => setCustomizing(false)}
+        />
+      ) : layout.persisted && layout.doc ? (
+        <DashboardGrid
+          doc={layout.doc}
+          bp={bp}
+          unsupportedLabel={tr('designer.layout.unsupported')}
+          render={(widgetId) => {
+            const w = widgets.find((x) => x.id === widgetId)
+            if (!w) return null
+            const Widget = w.component
+            return (
+              <ErrorBoundary key={w.id} label={w.title} resetKey={dataUpdatedAt}>
+                <Widget data={d} />
+              </ErrorBoundary>
+            )
+          }}
+        />
+      ) : (
+        <>
       {rows.map((row, rowIdx) => (
         <Entrance
           key={rowKey(rowIdx)}
@@ -308,6 +360,8 @@ export default function DashboardPage() {
           ))}
         </Entrance>
       ))}
+        </>
+      )}
     </div>
   )
 }

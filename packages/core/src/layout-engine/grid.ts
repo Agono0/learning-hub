@@ -141,3 +141,30 @@ export function applySlots(doc: LayoutDoc, bp: Breakpoint, slots: readonly Slot[
 }
 
 export { BREAKPOINTS }
+
+/** Put one slot at an absolute box (pointer drag and drop); the rest flow around it. Locked items refuse. */
+export function placeSlot(slots: readonly Slot[], id: string, box: Box, limits: SizeLimits = DEFAULT_LIMITS): Slot[] {
+  const target = slots.find((s) => s.id === id)
+  if (!target || target.lock) return [...slots]
+  const w = Math.max(limits.minW, Math.min(limits.maxW, box.w))
+  const h = Math.max(limits.minH, Math.min(limits.maxH, box.h))
+  return resolveLayout(slots.map((s) => (s.id === id ? { ...s, box: { ...box, w, h } } : s)), [id])
+}
+
+/** Remove a placement (hide keeps its place in the document; remove drops it). */
+export function removePlacement(doc: LayoutDoc, id: string): LayoutDoc {
+  return { ...doc, items: doc.items.filter((p) => p.id !== id) }
+}
+
+/** Add a placement at the first free slot of every breakpoint; ids are made unique by suffix. */
+export function addPlacement(doc: LayoutDoc, widget: string, size: { w: number; h: number }, config: Record<string, unknown> = {}): LayoutDoc {
+  const taken = new Set(doc.items.map((p) => p.id))
+  let id = widget
+  for (let n = 2; taken.has(id); n++) id = `${widget}-${n}`
+  const pos: Placement['pos'] = {}
+  for (const bp of BREAKPOINTS) {
+    const slots = layoutFor(doc, bp)
+    pos[bp] = firstFreeSlot(slots, bp === 'sm' ? GRID_COLUMNS : size.w, size.h)
+  }
+  return { ...doc, items: [...doc.items, { id, widget, config, pos }] }
+}

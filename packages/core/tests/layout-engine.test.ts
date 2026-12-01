@@ -156,3 +156,22 @@ describe('legacy dashboard order migration', () => {
     expect(doc.items.find((i) => i.id === 'stats')!.pos.lg!.y).toBeGreaterThan(doc.items.find((i) => i.id === 'quote')!.pos.lg!.y)
   })
 })
+
+import { addPlacement, placeSlot, removePlacement } from '../src/layout-engine'
+
+describe('editing helpers', () => {
+  const doc = (parseLayoutDoc(base([item('a', 0, 0, 6, 4), item('b', 6, 0, 6, 4)])) as { ok: true; doc: LayoutDoc }).doc
+  it('places a slot at a box and pushes the rest', () => {
+    const out = placeSlot(layoutFor(doc, 'lg'), 'b', { x: 0, y: 0, w: 6, h: 4 })
+    expect(out.find((s) => s.id === 'b')!.box).toEqual({ x: 0, y: 0, w: 6, h: 4 })
+    expect(out.find((s) => s.id === 'a')!.box.y).toBe(4)
+  })
+  it('adds at a free slot with a unique id and removes', () => {
+    const next = addPlacement(doc, 'a', { w: 6, h: 4 })
+    expect(next.items.map((p) => p.id)).toEqual(['a', 'b', 'a-2'])
+    const box = next.items[2].pos.lg!
+    expect(overlaps(box, doc.items[0].pos.lg!)).toBe(false)
+    expect(next.items[2].pos.sm!.w).toBe(12)
+    expect(removePlacement(next, 'a-2').items).toHaveLength(2)
+  })
+})
