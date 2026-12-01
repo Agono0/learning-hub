@@ -185,7 +185,7 @@ export const cardContentVersions = table(
       .references(() => cards.id, { onDelete: 'cascade' }),
     author: text('author'),
     content: text('content', { mode: 'json' }).notNull(),
-    format: text('format').notNull(),
+    format: text('format').$type<CardFormat>().notNull(),
     source: text('source').notNull(),
     createdAt: text('created_at').notNull(),
   },
@@ -3835,7 +3835,7 @@ export const databaseViews = table(
       .references(() => databases.id),
     name: text('name').notNull(),
     layout: text('layout')
-      .$type<'table' | 'board' | 'calendar' | 'timeline' | 'chart' | 'list'>()
+      .$type<import('@learning-hub/core/databases/index').ViewLayout>()
       .notNull(),
     config: text('config', { mode: 'json' })
       .$type<import('@learning-hub/core/databases/index').ViewConfig>()
@@ -4916,7 +4916,7 @@ export type BuddyPeerCheckRow = typeof buddyPeerChecks.$inferSelect
 export const syncMergeReports = table('sync_merge_reports', {
   id: text('id').primaryKey(),
   at: integer('at').notNull(),
-  /** restore-merge (file), cloud-pull or cloud-sync. */
+  /** restore-merge (file), cloud-pull, cloud-sync or local-session. */
   source: text('source').notNull(),
   ok: integer('ok', { mode: 'boolean' }).notNull(),
   tablesProcessed: integer('tables_processed').notNull().default(0),
@@ -8014,6 +8014,8 @@ export const sceneSlots = table(
   {
     slot: text('slot').primaryKey(),
     sceneId: text('scene_id'),
+    /** Minutes from local midnight where the slot starts (AMB-1203 rule 1). */
+    startMinute: integer('start_minute').notNull().default(360),
     updatedAt: text('updated_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),

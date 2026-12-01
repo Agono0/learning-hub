@@ -25,6 +25,9 @@ import { DatabaseViewSettings } from './DatabaseViewSettings'
 import { databaseRequest, queryDatabaseDraft, databaseViewPayload } from '@/lib/databases-api'
 import { DatabaseTimeline } from './DatabaseTimeline'
 import { DatabaseChart } from './DatabaseChart'
+import { DatabaseFeed } from './DatabaseFeed'
+import { DatabaseForm } from './DatabaseForm'
+import { DatabaseGallery } from './DatabaseGallery'
 import { DatabaseCalendar } from './DatabaseCalendar'
 import { DatabaseTable } from './DatabaseTable'
 import { DatabaseTransfer } from './DatabaseTransfer'
@@ -493,6 +496,9 @@ export function DatabaseWorkspace() {
                 <option value="timeline">{t('database.timeline.title')}</option>
                 <option value="chart">{t('database.chart.title')}</option>
                 <option value="calendar">{t('database.calendar.title')}</option>
+                <option value="gallery">{t('database.views.gallery')}</option>
+                <option value="feed">{t('database.views.feed')}</option>
+                <option value="form">{t('database.views.form')}</option>
               </select>
             </label>
           </fieldset>
@@ -663,7 +669,77 @@ export function DatabaseWorkspace() {
               }}
             />
           )}
-          {!['calendar', 'timeline', 'chart'].includes(view.layout) && (
+          {view.layout === 'form' && (
+            <DatabaseForm
+              database={effectiveDatabase!}
+              view={{ ...view, config: effectiveConfig! }}
+              submit={async (title, values) => {
+                await databaseRequest(`databases/${id}/rows`, scope, 'POST', { title, values })
+                setOffset(0)
+                setRevision((r) => r + 1)
+              }}
+            />
+          )}
+          {(view.layout === 'gallery' || view.layout === 'feed') && (
+            <>
+              {view.layout === 'gallery' ? (
+                <DatabaseGallery
+                  database={effectiveDatabase!}
+                  view={{ ...view, config: effectiveConfig! }}
+                  result={result}
+                  selected={selection.ids}
+                  selectionLabel={t('database.bulk.selection')}
+                  toggleSelection={(rowId, range) => {
+                    try {
+                      setSelection(
+                        toggleRowSelection(
+                          selection,
+                          rowId,
+                          result.rows.map((r) => r.id),
+                          range,
+                        ),
+                      )
+                    } catch {
+                      setError(t('database.bulk.limit'))
+                    }
+                  }}
+                  edit={async (rowId, propertyId, value) => {
+                    await databaseRequest(`databases/${id}/rows/${rowId}`, scope, 'PATCH', {
+                      action: 'cell',
+                      propertyId,
+                      value,
+                    })
+                    setRevision((r) => r + 1)
+                  }}
+                  trash={async (rowId) =>
+                    action(async () => {
+                      await databaseRequest(`databases/${id}/rows/${rowId}`, scope, 'DELETE')
+                    })
+                  }
+                />
+              ) : (
+                <DatabaseFeed
+                  database={effectiveDatabase!}
+                  view={{ ...view, config: effectiveConfig! }}
+                  result={result}
+                  edit={async (rowId, propertyId, value) => {
+                    await databaseRequest(`databases/${id}/rows/${rowId}`, scope, 'PATCH', {
+                      action: 'cell',
+                      propertyId,
+                      value,
+                    })
+                    setRevision((r) => r + 1)
+                  }}
+                  trash={async (rowId) =>
+                    action(async () => {
+                      await databaseRequest(`databases/${id}/rows/${rowId}`, scope, 'DELETE')
+                    })
+                  }
+                />
+              )}
+            </>
+          )}
+          {!['calendar', 'timeline', 'chart', 'gallery', 'feed', 'form'].includes(view.layout) && (
             <>
               <p role="status" className="text-sm">
                 {t('database.bulk.counts', {
