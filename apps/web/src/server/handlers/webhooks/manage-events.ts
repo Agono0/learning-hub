@@ -32,10 +32,7 @@ const send: Sender = async (req) => {
 }
 
 export type WebhookManageEvent =
-  | 'webhook.secret.rotated'
-  | 'webhook.disabled'
-  | 'webhook.enabled'
-  | 'webhook.delivery.replayed'
+  'webhook.secret.rotated' | 'webhook.disabled' | 'webhook.enabled' | 'webhook.delivery.replayed'
 
 export async function emitWebhookManageEvent(
   type: WebhookManageEvent,

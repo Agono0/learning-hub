@@ -40,9 +40,9 @@ describe('orderForManage (WMG-001 rule 3)', () => {
     const dead = ep('c', { enabled: false, disabledAt: 9 })
     const healthyNew = ep('d', { lastDeliveryAt: 200 })
     const never = ep('e', { createdAt: 50 })
-    expect(
-      orderForManage([healthyOld, never, healthyNew, dead, failing]).map((e) => e.id),
-    ).toEqual(['b', 'c', 'd', 'a', 'e'])
+    expect(orderForManage([healthyOld, never, healthyNew, dead, failing]).map((e) => e.id)).toEqual(
+      ['b', 'c', 'd', 'a', 'e'],
+    )
   })
   it('keeps input order stable within a tie', () => {
     const a = ep('a', { failingSince: 1, failureCount: 1, createdAt: 1 })

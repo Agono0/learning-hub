@@ -34,9 +34,9 @@ const RANK: Record<ManageHealth, number> = { failing: 0, 'dead-lettered': 1, hea
  * most recently delivered; endpoints that never delivered sort below delivered ones, newest
  * first (WMG-001 rule 3).
  */
-export function orderForManage<T extends ManageHealthInput & { lastDeliveryAt: number | null; createdAt: number }>(
-  list: readonly T[],
-): T[] {
+export function orderForManage<
+  T extends ManageHealthInput & { lastDeliveryAt: number | null; createdAt: number },
+>(list: readonly T[]): T[] {
   return [...list].sort((a, b) => {
     const rank = RANK[manageHealth(a)] - RANK[manageHealth(b)]
     if (rank !== 0) return rank

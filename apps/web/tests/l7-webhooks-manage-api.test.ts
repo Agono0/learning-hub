@@ -54,10 +54,9 @@ it('every management route refuses a request without a principal', async () => {
     await rotate.POST(raw(`webhooks/${endpoint.id}/rotate`, 'POST', body), ctx(endpoint.id)),
     await disable.POST(raw(`webhooks/${endpoint.id}/disable`, 'POST', body), ctx(endpoint.id)),
     await enable.POST(raw(`webhooks/${endpoint.id}/enable`, 'POST', body), ctx(endpoint.id)),
-    await replay.POST(
-      raw(`webhooks/${endpoint.id}/deliveries/dlv_x/replay`, 'POST', body),
-      { params: Promise.resolve({ id: endpoint.id, deliveryId: 'dlv_x' }) },
-    ),
+    await replay.POST(raw(`webhooks/${endpoint.id}/deliveries/dlv_x/replay`, 'POST', body), {
+      params: Promise.resolve({ id: endpoint.id, deliveryId: 'dlv_x' }),
+    }),
   ]) {
     expect(res.status).toBe(401)
   }
@@ -112,9 +111,7 @@ it('replay queues the delivery again and emits the replayed event (WMG-002 rule 
     { params: Promise.resolve({ id: endpoint.id, deliveryId: 'dlv_nope' }) },
   )
   expect(miss.status).toBe(404)
-  expect(((await miss.json()) as { detail: { code: string } }).detail.code).toBe(
-    'delivery_missing',
-  )
+  expect(((await miss.json()) as { detail: { code: string } }).detail.code).toBe('delivery_missing')
 })
 
 it('disable stops and keeps, enable resumes; rotate shows once and audits (WMG-003)', async () => {
@@ -159,9 +156,7 @@ it('disable stops and keeps, enable resumes; rotate shows once and audits (WMG-0
   const rows = getDb()
     .select()
     .from(workspaceAuditLog)
-    .where(
-      and(eq(workspaceAuditLog.workspaceId, W), eq(workspaceAuditLog.target, endpoint.id)),
-    )
+    .where(and(eq(workspaceAuditLog.workspaceId, W), eq(workspaceAuditLog.target, endpoint.id)))
     .all()
   const actions = rows.map((r) => r.action).sort()
   expect(actions).toEqual(['webhook.disabled', 'webhook.enabled', 'webhook.secret.rotated'])

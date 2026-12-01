@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { eq } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
 import { DELIVERY_BODY_RETENTION_MS } from '@learning-hub/core/webhooks'
+import type { LearningHubDB } from '../src/index'
 import * as hooks from '../src/repos/webhooks'
 import { workspaceAuditLog } from '../src/schema'
 
@@ -13,7 +14,7 @@ async function setup() {
   return initDb({ path: join(mkdtempSync(join(tmpdir(), 'l7wmg-')), 'db.sqlite') })
 }
 
-async function endpointWithDelivery(db: any, now: number) {
+async function endpointWithDelivery(db: LearningHubDB, now: number) {
   const { endpoint, secret } = hooks.createEndpoint(
     { workspaceId: 'w', url: 'https://hooks.example.com/in', events: ['goal.completed'], now },
     db,
@@ -34,7 +35,7 @@ async function endpointWithDelivery(db: any, now: number) {
   return { endpoint, secret, delivery }
 }
 
-const auditRows = (db: any, action: string) =>
+const auditRows = (db: LearningHubDB, action: string) =>
   db.select().from(workspaceAuditLog).where(eq(workspaceAuditLog.action, action)).all()
 
 describe('replay (WMG-002 rules 4 and 5)', () => {
@@ -109,19 +110,22 @@ describe('disable and enable (WMG-003 rules 4, 5, 7 and 8)', () => {
     // A disabled endpoint's pending retries are dropped by the sweep.
     hooks.replayDelivery(endpoint.id, delivery.id, { now }, db)
     expect(hooks.dueDeliveries(now, db).length).toBe(1)
-    const on = hooks.setEndpointEnabled(endpoint.id, 'w', true, {
-      actor: 'mem_2',
-      now: now + 1000,
-    }, db)!
+    const on = hooks.setEndpointEnabled(
+      endpoint.id,
+      'w',
+      true,
+      {
+        actor: 'mem_2',
+        now: now + 1000,
+      },
+      db,
+    )!
     expect(on.enabled).toBe(true)
     expect(on.disabledAt).toBeNull()
     expect(on.failureCount).toBe(0)
     expect(on.failingSince).toBeNull()
     expect(hooks.getEndpoint(endpoint.id, 'w', db)!.enabled).toBe(true)
-    const audits = [
-      ...auditRows(db, 'webhook.disabled'),
-      ...auditRows(db, 'webhook.enabled'),
-    ]
+    const audits = [...auditRows(db, 'webhook.disabled'), ...auditRows(db, 'webhook.enabled')]
     expect(audits).toHaveLength(2)
     expect(audits[0]).toMatchObject({ workspaceId: 'w', target: endpoint.id })
     expect(audits.map((a) => a.actor).sort()).toEqual(['mem_1', 'mem_2'])
