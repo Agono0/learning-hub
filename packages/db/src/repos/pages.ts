@@ -34,10 +34,15 @@ import { getPageTree, invalidatePageBlocks, readPageBlocks, reuseBlockIds } from
 import {
   readHistoryVersion,
   recordPageBodySnapshot,
+  pinRestoredVersionIfOld,
   recordPageRestore,
   snapshotProps,
 } from './page-history'
-import { diffVersions, type StoredBlock } from '@learning-hub/core/history/index'
+import {
+  diffVersions,
+  restoreSelectedBlocks,
+  type StoredBlock,
+} from '@learning-hub/core/history/index'
 
 function pageMap(db: LearningHubDB, workspaceId: string) {
   assertStoredWorkspace(workspaceId, db)
@@ -346,6 +351,7 @@ export function restoreStoredPageVersion(
   workspaceId: string,
   version: number,
   db: LearningHubDB = getDb(),
+  options: { blockIds?: readonly string[] } = {},
 ) {
   return withTransaction((tx) => {
     const handle = tx as unknown as LearningHubDB
@@ -377,14 +383,19 @@ export function restoreStoredPageVersion(
     const before = pages.get(id)!
     const previous = readPageBlocks(id, handle).map(serializeBlock) as StoredBlock[]
     // Replace semantics: the four page fields come from the version. A locked page throws here.
+    // A block-scoped restore keeps the page's own title, icon, cover and properties.
+    const scoped = options.blockIds !== undefined
+    const pageFields = scoped ? snapshotProps(before) : target.props
     const change = patchPage(pages, id, workspaceId, {
-      title: target.props.title,
-      icon: target.props.icon,
-      cover: target.props.cover,
-      properties: target.props.properties,
+      title: pageFields.title,
+      icon: pageFields.icon,
+      cover: pageFields.cover,
+      properties: pageFields.properties,
     })
     save(handle, change)
     const now = Date.now()
+    // A version outside the age window is pinned first, so no sweep below can delete it.
+    const pinned = pinRestoredVersionIfOld(handle, id, target.version, now)
     // Keep what is being replaced, even when the latest version was written a moment ago.
     recordPageBodySnapshot(handle, {
       pageId: id,
@@ -395,7 +406,10 @@ export function restoreStoredPageVersion(
       now,
       collapse: false,
     })
-    const restored = target.blocks.map((b) => ({ ...b, pageId: id }))
+    const partial = scoped
+      ? restoreSelectedBlocks(previous, target.blocks, options.blockIds!, now)
+      : null
+    const restored = (partial ? partial.blocks : target.blocks).map((b) => ({ ...b, pageId: id }))
     tx.insert(workspacePageBodies)
       .values({ pageId: id, blocks: restored, updatedAt: now })
       .onConflictDoUpdate({
@@ -412,14 +426,29 @@ export function restoreStoredPageVersion(
       blocks: restored,
       props: snapshotProps(change.changed[0]),
       now,
+      scope: partial ? { blockIds: partial.selected } : undefined,
     })
     const diff = diffVersions(previous, restored)
+    if (partial)
+      return {
+        version: newVersion,
+        restoredVersion: target.version,
+        notice: target.notice ?? null,
+        restoredFromTrash,
+        missingParentId,
+        scope: 'blocks' as const,
+        blocksAdded: partial.added.length,
+        blocksReplaced: partial.replaced.length,
+        blocksRemoved: partial.removed.length,
+      }
     return {
+      pinnedRestoredVersion: pinned,
       version: newVersion,
       restoredVersion: target.version,
       notice: target.notice ?? null,
       restoredFromTrash,
       missingParentId,
+      scope: 'page' as const,
       blocksAdded: diff.added.length,
       blocksReplaced: diff.changed.length,
       blocksRemoved: diff.removed.length,

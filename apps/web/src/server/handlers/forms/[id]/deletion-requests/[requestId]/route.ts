@@ -5,7 +5,7 @@
 import { z } from 'zod'
 import { getForm, resolveDeletionRequest } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { assertClaim, requirePrincipal } from '@/lib/auth'
 import { formParams, notFound, segmentAfter } from '../../../guard'
 
 const bodySchema = z.object({
@@ -14,10 +14,11 @@ const bodySchema = z.object({
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { id } = formParams(req)
   if (!getForm(id)) return notFound()
   const { actorId, decision } = await readJson(req, bodySchema)
+  assertClaim(principal, actorId)
   const done = resolveDeletionRequest(id, segmentAfter(req, 'deletion-requests'), decision, actorId)
   if (!done) return notFound()
   return Response.json({ requestId: done.id, status: done.status })

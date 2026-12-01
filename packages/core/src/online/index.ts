@@ -4,6 +4,7 @@
  * Implements room code generation, wire schemas for live study rooms,
  * party boss raids, community library, and cryptographic signature envelopes.
  */
+import { filterContentSafetyText } from './content-safety'
 import { z } from 'zod'
 import { IDLE_TIMER, sharedTimerSchema } from '../ambient/shared-timer'
 
@@ -138,20 +139,11 @@ export function canonicalSignaturePayload(
 
 // ─── Content Safety & Word Filter ──────────────────────────────────────────
 
-const BLOCKED_WORDS = ['spam', 'scam', 'phishing', 'hack', 'exploit', 'malware', 'warez']
-
 /**
- * Basic word and safety filter for public rooms, raids, and community items.
+ * Word and safety filter for public rooms, raids and community items. The list, the Arabic terms and
+ * the normalization live in online/content-safety.ts; this keeps the shape every caller already uses.
  */
 export function filterContentSafety(text: string): { clean: string; isClean: boolean } {
-  let clean = text
-  let isClean = true
-  for (const word of BLOCKED_WORDS) {
-    const regex = new RegExp(`\\b${word}\\b`, 'gi')
-    if (regex.test(clean)) {
-      isClean = false
-      clean = clean.replace(regex, '***')
-    }
-  }
-  return { clean, isClean }
+  const result = filterContentSafetyText(text)
+  return { clean: result.clean, isClean: result.isClean }
 }
