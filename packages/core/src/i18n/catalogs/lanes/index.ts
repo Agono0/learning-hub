@@ -27,6 +27,7 @@ import * as a3 from './a3-pages-workspace'
 import * as l8d from './l8d-platform'
 import * as a15 from './a15-settings-a11y'
 import * as a15t from './a15-route-titles'
+import * as a6 from './a6-ambient-blocklist'
 import * as l11bp from './l11b-deck-pause'
 
 export const LANE_FILES = {
@@ -53,6 +54,7 @@ export const LANE_FILES = {
   'l8d-platform': l8d,
   'a15-settings-a11y': a15,
   'a15-route-titles': a15t,
+  'a6-ambient-blocklist': a6,
   'l11b-deck-pause': l11bp,
 } as const
 

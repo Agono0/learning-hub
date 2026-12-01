@@ -40,10 +40,35 @@ export function calculateAudioRecallPauseMs(stability: number, priorLatencyMs?: 
 
 // ─── Targeted Memory Reactivation (TMR) Acoustic Signatures ─────────────────
 
+/**
+ * The one harmonic vocabulary both TMR surfaces share (spec 46.03 gap): the earcon
+ * generator and the tonight-plan builder used to carry two different lists, so one card
+ * could sound one way on the plan screen and another way in the night player.
+ */
+export const HARMONIC_TYPES = [
+  'major_triad',
+  'minor_triad',
+  'perfect_fifth',
+  'octave',
+  'octave_bloom',
+  'subharmonic',
+] as const
+export type HarmonicType = (typeof HARMONIC_TYPES)[number]
+
+/**
+ * Picks the harmonic type deterministically from the card id, so a card has ONE type
+ * everywhere it is played. Negative and fractional ids are folded first: an unguarded
+ * index would run off the table.
+ */
+export function deriveHarmonicType(cardId: number): HarmonicType {
+  const seed = Math.abs(Math.trunc(Number.isFinite(cardId) ? cardId : 0))
+  return HARMONIC_TYPES[seed % HARMONIC_TYPES.length]!
+}
+
 export const tmrEarconSchema = z.object({
   cardId: z.number().int().positive(),
   baseFrequency: z.number().min(120).max(880), // Harmonious vocal/earcon range
-  harmonicType: z.enum(['major_triad', 'minor_triad', 'perfect_fifth', 'octave']),
+  harmonicType: z.enum(HARMONIC_TYPES),
   durationMs: z.number().int().min(150).max(600).default(250),
   targetSleepStage: z.enum(['sws_nrem', 'rem', 'nap']).default('sws_nrem'),
   maxDbSpl: z.number().max(35).default(32), // Safe sub-awakening decibel ceiling
@@ -57,17 +82,12 @@ export type TmrEarcon = z.infer<typeof tmrEarconSchema>
 export function generateTmrEarcon(cardId: number): TmrEarcon {
   // Deterministic pentatonic scale base notes (Hz)
   const PENTATONIC_FREQS = [220.0, 246.94, 277.18, 329.63, 369.99, 440.0, 493.88, 554.37]
-  const HARMONICS: Array<'major_triad' | 'minor_triad' | 'perfect_fifth' | 'octave'> = [
-    'major_triad',
-    'minor_triad',
-    'perfect_fifth',
-    'octave',
-  ]
 
   // Non-negative integer seed: a negative/fractional id would index past the tables.
   const seed = Math.abs(Math.trunc(Number.isFinite(cardId) ? cardId : 0))
   const baseFreq = PENTATONIC_FREQS[seed % PENTATONIC_FREQS.length]!
-  const harmonicType = HARMONICS[Math.floor(seed / 7) % HARMONICS.length]!
+  // Same derivation the tonight-plan builder uses, so one card has one type.
+  const harmonicType = deriveHarmonicType(cardId)
 
   return {
     cardId,
@@ -83,11 +103,15 @@ export function generateTmrEarcon(cardId: number): TmrEarcon {
  * Frequency ratios (just intonation) of each earcon harmonic relative to its base
  * note: major triad 4:5:6, minor triad 10:12:15, perfect fifth 2:3, octave 1:2.
  */
-export const EARCON_HARMONIC_RATIOS: Record<TmrEarcon['harmonicType'], readonly number[]> = {
+export const EARCON_HARMONIC_RATIOS: Record<HarmonicType, readonly number[]> = {
   major_triad: [1, 1.25, 1.5],
   minor_triad: [1, 1.2, 1.5],
   perfect_fifth: [1, 1.5],
   octave: [1, 2],
+  // The two the plan vocabulary added: a fifth and an octave together, and a
+  // half-frequency undertone. Both stay inside the earcon's 120-880 Hz band.
+  octave_bloom: [1, 1.5, 2],
+  subharmonic: [1, 0.5],
 }
 
 /**

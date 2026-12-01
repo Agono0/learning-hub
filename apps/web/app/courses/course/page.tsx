@@ -31,6 +31,8 @@ import { curriculumApi, curriculumKeys, type CourseOverview } from '@/lib/curric
 import { useIdParam } from '@/lib/use-id-param'
 import { CourseLanguageLine } from '@/components/CourseLanguageLine'
 import { CourseAnnouncementsPanel } from '@/components/CourseAnnouncementsPanel'
+import { ExamAttemptsPanel } from '@/components/ExamAttemptsPanel'
+import { CertificatePanel } from '@/components/CertificatePanel'
 import { CompletionAuditPanel } from '@/components/CompletionAuditPanel'
 import { LearnerRecordPanel } from '@/components/LearnerRecordPanel'
 import { CourseEnrolmentPanel } from '@/components/CourseEnrolmentPanel'
@@ -523,7 +525,9 @@ function Course() {
       </Reveal>
 
       <CourseAnnouncementsPanel courseId={course.id} locale={locale} />
+      <ExamAttemptsPanel courseId={course.id} locale={locale} />
       <CompletionAuditPanel courseId={course.id} locale={locale} />
+      <CertificatePanel courseId={course.id} locale={locale} />
       <LearnerRecordPanel courseId={course.id} locale={locale} />
       <CourseEnrolmentPanel courseId={course.id} locale={locale} />
       <CourseLifecyclePanel courseId={course.id} locale={locale} />

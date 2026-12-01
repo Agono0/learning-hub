@@ -112,9 +112,7 @@ export function GuildReportsPanel({
   const load = useCallback(async () => {
     if (guildId === null) return
     try {
-      const res = await apiGet<ReportsView>(
-        `/api/social/guild-reports?guildId=${guildId}&alias=${encodeURIComponent(alias)}`,
-      )
+      const res = await apiGet<ReportsView>(`/api/social/guild-reports?guildId=${guildId}`)
       setView(res)
       setState('ok')
     } catch {
@@ -138,7 +136,6 @@ export function GuildReportsPanel({
       await apiSend('/api/social/guild-reports', 'POST', {
         action: 'file',
         guildId,
-        alias,
         itemKey: itemKey.trim(),
         reason,
         currentText: text,
@@ -157,7 +154,6 @@ export function GuildReportsPanel({
     try {
       await apiSend('/api/social/guild-reports', 'POST', {
         action: 'resolve',
-        alias,
         reportId: id,
         resolution,
         note: notes[id] ?? '',
