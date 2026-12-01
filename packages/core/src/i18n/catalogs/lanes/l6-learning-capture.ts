@@ -237,6 +237,7 @@ export const en: Record<string, string> = {
   'l6.reader.noBookmarks': 'No bookmarks yet.',
   'l6.reader.removeBookmark': 'Remove bookmark',
   'l6.reader.bookmarkBroken': 'past the last page in this version',
+  'route.title.reading.source': 'Reading a source',
   'l6.reader.outline': 'Document outline',
   'l6.reader.outlineFlattened':
     'This outline is deeper than four levels, so it is shown as one list.',
@@ -509,6 +510,7 @@ export const ar: Record<string, string> = {
   'l6.reader.noBookmarks': 'لا علامات بعد.',
   'l6.reader.removeBookmark': 'إزالة العلامة',
   'l6.reader.bookmarkBroken': 'بعد آخر صفحة في هذه النسخة',
+  'route.title.reading.source': 'قراءة مصدر',
   'l6.reader.outline': 'مخطط المستند',
   'l6.reader.outlineFlattened': 'هذا المخطط أعمق من أربعة مستويات، لذلك يظهر كقائمة واحدة.',
   'l6.reader.outlineBroken': 'لا صفحة له في هذا الملف',

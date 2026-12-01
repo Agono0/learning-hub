@@ -28,7 +28,7 @@ export interface StoredPosition extends ReadingPosition {
   updatedAt: string
 }
 
-export interface RecentDocument extends StoredPosition {}
+export type RecentDocument = StoredPosition
 
 export interface SaveBookmarkInput {
   key: string
