@@ -132,6 +132,8 @@ export const SKIP_TABLES = new Set([
   // Template version history (lane A3, migration 283): composite key, per device like the bodies.
   'page_template_versions',
   'note_tag_index',
+  'page_relations',
+  'related_hidden',
   'note_property_defs',
   'note_system_settings',
   'agenda_skips',
