@@ -16,6 +16,7 @@ import {
   groupCellValue,
   localLookup,
   isBoardDropTarget,
+  danglingRelations,
   relationLabels,
   type DatabaseProperty,
   type DatabaseRow,
@@ -403,9 +404,29 @@ export function DatabaseTable({
                     onClick={() => setEditing({ rowId: row.id, propertyId: p.id })}
                   >
                     {p.type === 'relation'
-                      ? relationLabels(cellValue(row, p), rowTitles)
-                          .map((ref) => ref.label || t('database.views.relationMissing'))
-                          .join(', ')
+                      ? (() => {
+                          const value = cellValue(row, p)
+                          const dangling = danglingRelations(
+                            value,
+                            new Set(rowTitles.keys()),
+                          ).length
+                          return (
+                            <>
+                              {relationLabels(value, rowTitles)
+                                .map((ref) => ref.label || t('database.views.relationMissing'))
+                                .join(', ')}
+                              {dangling > 0 && (
+                                <span
+                                  data-testid="relation-dangling-badge"
+                                  className="ms-1 inline-block rounded-full bg-amber-100 px-1.5 text-xs text-amber-900"
+                                  title={t('database.views.relationDangling', { count: dangling })}
+                                >
+                                  {dangling}
+                                </span>
+                              )}
+                            </>
+                          )
+                        })()
                       : cellText(row, p, locale, fmt.numerals, cellDate)}
                   </button>
                 ))}
