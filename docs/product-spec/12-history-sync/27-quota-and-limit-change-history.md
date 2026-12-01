@@ -1,8 +1,8 @@
 # 12.27 History of quota and limit changes
 
-Repo facts checked at commit 37105ab against `packages/core/src/share-channels/bounded-body.ts` (`MAX_ITEM_CONTENT_BYTES`, `MAX_VERSIONS_PER_MANIFEST`, `MAX_ITEMS_PER_VERSION`, `MAX_CONTENT_DEPTH`, `MAX_CONTENT_NODES`), `apps/worker/src/validation.ts` (`ROOM_MAX_PARTICIPANTS`, `WS_MAX_MESSAGE_CHARS`), HIS-220 (every workspace setting change is recorded), COL-242 (quotas per workspace and per member), COL-244 (changing a limit without breaking what exists). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 37105ab against `packages/core/src/share-channels/bounded-body.ts` (`MAX_ITEM_CONTENT_BYTES`, `MAX_VERSIONS_PER_MANIFEST`, `MAX_ITEMS_PER_VERSION`, `MAX_CONTENT_DEPTH`, `MAX_CONTENT_NODES`), `apps/worker/src/validation.ts` (`ROOM_MAX_PARTICIPANTS`, `WS_MAX_MESSAGE_CHARS`), and the limit tables in `packages/db/src/schema.ts`: `limit_versions` (key, value, unit, effectiveFrom, note, author, createdAt) and `limit_changes` (tableVersion, key, field, oldValue, newValue, reason, author, createdAt), written together by `packages/db/src/repos/plan-lifecycle.ts` in one transaction and read by `GET /api/plans/limits`. Also checked: HIS-220 (every workspace setting change is recorded), COL-242 (quotas per workspace and per member), COL-244 (changing a limit without breaking what exists). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
-A limit that moves is a change to what the app will accept. Today a limit is a constant in code, so a change ships with a release and leaves no record in the account that it affected. These entries state how limit changes are recorded, explained and reconciled with content that was accepted under the old value.
+A limit that moves is a change to what the app will accept. Some limits are constants in code, but the plan-limit table already has its own version rows and audit rows; what no entry below can rely on is a record of a release-driven constant change, a scope on the record, or a member-facing explanation.
 
 ### HIS-330 A limit change is recorded
 
@@ -28,7 +28,7 @@ A limit that moves is a change to what the app will accept. Today a limit is a c
   - [ ] The record is written in the same transaction.
 - **Test plan:** unit tests over the write path; a no-op test; a transaction test.
 - **Sources:** none external.
-- **Baseline:** [ ] Limits are constants with no change record.
+- **Baseline:** [~] A limit change is recorded, twice: `limit_versions` keeps one row per value with the unit, an `effectiveFrom`, a note and an author, and `limit_changes` keeps an audit row naming the table version, the field, the old and new value, the reason and the author. `packages/db/src/repos/plan-lifecycle.ts` writes both inside one transaction, and `GET /api/plans/limits` returns the newest 50 audit rows. What is missing: no workspace scope on either row, no app version for a release-driven change, no event, and no record for the constants that still live in code.
 - **Arabic and RTL:** Values and units use Western digits; the record sentence is Arabic-ready.
 
 ### HIS-331 Content accepted under an older limit
@@ -107,7 +107,7 @@ A limit that moves is a change to what the app will accept. Today a limit is a c
   - [ ] A later change blocks the restore with a reason.
 - **Test plan:** unit tests with fixed clocks; a mark-clearing test; a refusal test.
 - **Sources:** none external; the 30-day window is our proposal.
-- **Baseline:** [ ] No limit can be changed by an owner, so no restore path exists.
+- **Baseline:** [~] A limit can already be changed and the change is versioned with its effective date, but there is no undo: `limit_versions` appends, and nothing reads an older row back to restore it.
 - **Arabic and RTL:** The restore sentence is Arabic-ready; values use Western digits.
 
 ### HIS-334 Limit changes in export and backup
@@ -133,7 +133,7 @@ A limit that moves is a change to what the app will accept. Today a limit is a c
   - [ ] The cap is stated with its count.
 - **Test plan:** unit tests over backup and restore; an unknown-key test; a cap test.
 - **Sources:** none external; the 5,000 cap is our proposal.
-- **Baseline:** [ ] Limit changes are absent from export and backup because they are not recorded.
+- **Baseline:** [ ] Neither `limit_versions` nor `limit_changes` is referenced by the backup, the transfer export or the workspace export, so limit history exists in the database and travels nowhere.
 - **Arabic and RTL:** Section headings are Arabic-ready; keys stay Latin.
 
 ### HIS-335 What a limit change never rewrites
@@ -159,5 +159,5 @@ A limit that moves is a change to what the app will accept. Today a limit is a c
   - [ ] Quota counts are recomputed, not adjusted.
 - **Test plan:** unit tests asserting no write outside the limit record; a published-version test; an activity test.
 - **Sources:** none external.
-- **Baseline:** [ ] The boundary is undecided today because limits are constants.
+- **Baseline:** [ ] The boundary is undecided. Some limits are constants in code and some are rows in `limit_versions`, and nothing states what a change to either never rewrites.
 - **Arabic and RTL:** Copy is Arabic-ready; the rule is direction-neutral.
