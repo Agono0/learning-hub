@@ -32,7 +32,8 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { ChannelDetails, SuppressionFeed } from './NotificationExtras'
 import { SnoozeButtons, SnoozedPanel } from './NotificationSnooze'
-import { detectDeviceZone, type NotificationLogEntry } from '@learning-hub/core'
+import { createTranslator, detectDeviceZone, type NotificationLogEntry } from '@learning-hub/core'
+import { useStoredSetting } from '@/lib/settings-store'
 
 interface PrefsPayload {
   ok: boolean
@@ -52,20 +53,28 @@ interface LogPayload {
   }>
 }
 
-/** DND preset → label. */
-const DND_LABEL: Record<DndPreset, string> = {
-  '1h': '1 hour',
-  '3h': '3 hours',
-  until_tomorrow_morning: 'Until tomorrow morning',
-}
-
-/** formatDecision('suppress_quiet_hours') → 'Suppressed: quiet hours'. */
-function formatDecision(decision: string): string {
-  const words = decision.replace(/^suppress_/, 'suppressed: ').replaceAll('_', ' ')
-  return decision === 'deliver' ? 'Delivered' : words
-}
-
 export function NotificationCenter() {
+  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  /** Catalog copy when a key exists; the core English text otherwise. */
+  const copy = (key: string, fallback: string) => {
+    const v = t(key)
+    return v === key ? fallback : v
+  }
+  const channelTitle = (id: NotificationChannelId) =>
+    copy(`notif.channel.${id}.title`, NOTIFICATION_CHANNELS[id].title)
+  const channelDescription = (id: NotificationChannelId) =>
+    copy(`notif.channel.${id}.description`, NOTIFICATION_CHANNELS[id].description)
+  const formatDecision = (decision: string): string => {
+    const key = `notif.decision.${decision}`
+    const v = t(key)
+    if (v !== key) return v
+    return decision.replace(/^suppress_/, 'suppressed: ').replaceAll('_', ' ')
+  }
+  const formatRemaining = (ms: number): string => {
+    const minutes = Math.max(1, Math.round(ms / 60_000))
+    if (minutes < 60) return t('notif.left.m', { m: minutes })
+    return t('notif.left.hm', { h: Math.floor(minutes / 60), m: minutes % 60 })
+  }
   const queryClient = useQueryClient()
   const prefsQ = useQuery({
     queryKey: ['notifications', 'prefs'],
@@ -85,18 +94,18 @@ export function NotificationCenter() {
     if (prefsQ.data?.prefs && draft === null) setDraft(prefsQ.data.prefs)
   }, [prefsQ.data, draft])
   useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 60_000)
-    return () => clearInterval(t)
+    const timer = setInterval(() => setNow(new Date()), 60_000)
+    return () => clearInterval(timer)
   }, [])
 
   const save = useMutation({
     mutationFn: (prefs: NotificationPrefs) => apiSend('/api/notifications/prefs', 'PUT', prefs),
     onSuccess: () => {
-      setAnnounce('Notification preferences saved.')
+      setAnnounce(t('notif.announce.saved'))
       void queryClient.invalidateQueries({ queryKey: ['notifications', 'prefs'] })
       void queryClient.invalidateQueries({ queryKey: ['notifications', 'log'] })
     },
-    onError: () => setAnnounce('Could not save preferences — check your connection and try again.'),
+    onError: () => setAnnounce(t('notif.announce.saveFailed')),
   })
 
   const prefs = draft ?? prefsQ.data?.prefs ?? null
@@ -140,19 +149,18 @@ export function NotificationCenter() {
   }
 
   const testChannel = async (id: NotificationChannelId) => {
-    const def = NOTIFICATION_CHANNELS[id]
-    const ok = await deliverLocalNotification(def.title, `${def.description} (test)`)
-    setAnnounce(
-      ok
-        ? `Test notification sent for ${def.title}.`
-        : `Could not display the test for ${def.title} — check the permission below.`,
+    const name = channelTitle(id)
+    const ok = await deliverLocalNotification(
+      name,
+      t('notif.test.body', { description: channelDescription(id) }),
     )
+    setAnnounce(t(ok ? 'notif.announce.testSent' : 'notif.announce.testFailed', { name }))
   }
 
   if (prefsQ.isError) {
     return (
-      <Callout tone="danger" title="Couldn't load notification settings">
-        The settings service didn&apos;t respond. Retry in a moment — nothing was changed.
+      <Callout tone="danger" title={t('notif.loadError.title')}>
+        {t('notif.loadError.body')}
       </Callout>
     )
   }
@@ -173,18 +181,18 @@ export function NotificationCenter() {
         {announce}
       </p>
 
-      <PermissionGate permission="notifications" reason="OS delivery of the channels below" />
+      <PermissionGate permission="notifications" reason={t('notif.gate.reason')} />
 
       {/* Master switch + daily status */}
       <div className="panel space-y-3">
         <Toggle
           checked={prefs.masterEnabled}
           onChange={(v) => patch({ masterEnabled: v })}
-          label="Allow notifications"
-          description="Master switch — off means Learning HUB never contacts your device's notification system. In-app banners still work."
+          label={t('notif.master.label')}
+          description={t('notif.master.description')}
         />
         <p className="text-xs text-tertiary">
-          {prefsQ.data?.deliveredToday ?? 0} of {prefs.dailyCap} OS notifications used today.
+          {t('notif.usedToday', { used: prefsQ.data?.deliveredToday ?? 0, cap: prefs.dailyCap })}
         </p>
       </div>
 
@@ -192,16 +200,16 @@ export function NotificationCenter() {
       <div className="panel space-y-3">
         <div className="flex items-center gap-2">
           <Moon className="h-4 w-4 text-indigo-400" aria-hidden />
-          <h3 className="text-sm font-semibold">Do not disturb</h3>
+          <h3 className="text-sm font-semibold">{t('notif.dnd.title')}</h3>
           {dndActive && (
             <Badge tone="warning" dot pulse>
-              active · {formatRemaining(dndMsLeft)}
+              {t('notif.dnd.active', { left: formatRemaining(dndMsLeft) })}
             </Badge>
           )}
         </div>
         {dndActive ? (
           <Button variant="secondary" onClick={wake} loading={save.isPending}>
-            Turn off Do not disturb
+            {t('notif.dnd.off')}
           </Button>
         ) : (
           <div className="flex flex-wrap gap-2">
@@ -212,7 +220,7 @@ export function NotificationCenter() {
                 onClick={() => silence(preset)}
                 loading={save.isPending}
               >
-                {DND_LABEL[preset]}
+                {t(`notif.dnd.${preset}`)}
               </Button>
             ))}
           </div>
@@ -221,13 +229,13 @@ export function NotificationCenter() {
         <Toggle
           checked={prefs.quietHours.enabled}
           onChange={(v) => patch({ quietHours: { ...prefs.quietHours, enabled: v } })}
-          label="Quiet hours"
-          description="OS notifications are held during this window (they never queue up overnight — nothing waits for you in the morning)."
+          label={t('notif.quiet.label')}
+          description={t('notif.quiet.description')}
         />
         {prefs.quietHours.enabled && (
           <div className="grid grid-cols-2 gap-3">
             <TextField
-              label="From"
+              label={t('notif.quiet.from')}
               type="time"
               value={prefs.quietHours.start}
               onChange={(e) =>
@@ -235,7 +243,7 @@ export function NotificationCenter() {
               }
             />
             <TextField
-              label="Until"
+              label={t('notif.quiet.until')}
               type="time"
               value={prefs.quietHours.end}
               onChange={(e) => patch({ quietHours: { ...prefs.quietHours, end: e.target.value } })}
@@ -244,12 +252,12 @@ export function NotificationCenter() {
         )}
 
         <TextField
-          label="Daily OS notification cap"
+          label={t('notif.cap.label')}
           type="number"
           min={1}
           max={30}
           value={String(prefs.dailyCap)}
-          hint="After this many OS notifications in one day, the rest are held until tomorrow."
+          hint={t('notif.cap.hint')}
           onChange={(e) => {
             const n = Number(e.target.value)
             if (Number.isInteger(n) && n >= 1 && n <= 30) patch({ dailyCap: n })
@@ -266,7 +274,7 @@ export function NotificationCenter() {
         return (
           <div key={category} className="panel space-y-4">
             <h3 className="text-sm font-semibold capitalize">
-              {category === 'reviews' ? 'Reviews & streaks' : category}
+              {copy(`notif.cat.${category}`, category)}
             </h3>
             {channels.map((id) => {
               const def = NOTIFICATION_CHANNELS[id]
@@ -282,20 +290,20 @@ export function NotificationCenter() {
                   <Toggle
                     checked={cp.enabled}
                     onChange={(v) => patchChannel(id, { enabled: v })}
-                    label={def.title}
-                    description={def.description}
+                    label={channelTitle(id)}
+                    description={channelDescription(id)}
                   />
                   {cp.enabled && (
-                    <div className="flex flex-wrap items-center gap-2 pl-0 sm:pl-6">
+                    <div className="flex flex-wrap items-center gap-2 ps-0 sm:ps-6">
                       <div className="w-40">
                         <SelectField
-                          label="Delivery"
-                          aria-label={`Delivery surface for ${def.title}`}
+                          label={t('notif.delivery.label')}
+                          aria-label={t('notif.delivery.aria', { name: channelTitle(id) })}
                           value={cp.viaOs ? 'os' : 'in_app'}
                           onChange={(e) => patchChannel(id, { viaOs: e.target.value === 'os' })}
                         >
-                          <option value="os">OS notification</option>
-                          <option value="in_app">In-app only</option>
+                          <option value="os">{t('notif.delivery.os')}</option>
+                          <option value="in_app">{t('notif.delivery.inApp')}</option>
                         </SelectField>
                       </div>
                       <Button
@@ -303,7 +311,7 @@ export function NotificationCenter() {
                         icon={<SendHorizontal className="h-3.5 w-3.5" aria-hidden />}
                         onClick={() => void testChannel(id)}
                       >
-                        Test
+                        {t('notif.test')}
                       </Button>
                     </div>
                   )}
@@ -315,8 +323,8 @@ export function NotificationCenter() {
       })}
 
       {save.isError && (
-        <Callout tone="danger" title="Saving failed">
-          Your changes are kept on screen — press Save again when you&apos;re back online.
+        <Callout tone="danger" title={t('notif.save.failed.title')}>
+          {t('notif.save.failed.body')}
         </Callout>
       )}
 
@@ -328,11 +336,11 @@ export function NotificationCenter() {
           loading={save.isPending}
           disabled={!dirty}
         >
-          Save preferences
+          {t('notif.save')}
         </Button>
-        {dirty && <span className="text-xs text-tertiary">Unsaved changes</span>}
+        {dirty && <span className="text-xs text-tertiary">{t('notif.unsaved')}</span>}
         {!dirty && save.isSuccess && (
-          <span className="text-xs text-status-success-text">Saved.</span>
+          <span className="text-xs text-status-success-text">{t('notif.saved')}</span>
         )}
       </div>
 
@@ -340,8 +348,8 @@ export function NotificationCenter() {
       <div className="panel space-y-2">
         <div className="flex items-center gap-2">
           <Timer className="h-4 w-4 text-indigo-400" aria-hidden />
-          <h3 className="text-sm font-semibold">Recent activity</h3>
-          <span className="text-xs text-tertiary">delivered and held, newest first</span>
+          <h3 className="text-sm font-semibold">{t('notif.history.title')}</h3>
+          <span className="text-xs text-tertiary">{t('notif.history.sub')}</span>
         </div>
         {logQ.isLoading ? (
           <div aria-hidden className="animate-pulse space-y-2">
@@ -349,9 +357,7 @@ export function NotificationCenter() {
             <div className="h-8 rounded bg-neutral-200/80 dark:bg-(--hub-panel-2)" />
           </div>
         ) : (logQ.data?.entries.length ?? 0) === 0 ? (
-          <p className="text-sm text-tertiary">
-            Nothing yet — deliveries and suppressed notifications appear here as they happen.
-          </p>
+          <p className="text-sm text-tertiary">{t('notif.history.empty')}</p>
         ) : (
           <ul className="divide-y divide-neutral-200 dark:divide-(--hub-border)">
             {logQ.data!.entries.slice(0, 20).map((entry, i) => (
@@ -385,8 +391,8 @@ export function NotificationCenter() {
         )}
         {logQ.data && logQ.data.entries.length > 0 && (
           <p className="text-xs text-tertiary">
-            <BellOff className="mr-1 inline h-3 w-3" aria-hidden />
-            Suppressed notifications are listed too — nothing is hidden from you.
+            <BellOff className="me-1 inline h-3 w-3" aria-hidden />
+            {t('notif.history.note')}
           </p>
         )}
       </div>
@@ -414,11 +420,4 @@ export function NotificationCenter() {
       />
     </div>
   )
-}
-
-/** ms → "2h 14m" / "43m". */
-function formatRemaining(ms: number): string {
-  const minutes = Math.max(1, Math.round(ms / 60_000))
-  if (minutes < 60) return `${minutes}m`
-  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`
 }

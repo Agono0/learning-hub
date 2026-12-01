@@ -12,13 +12,16 @@ import { BellRing } from 'lucide-react'
 import { NotificationCenter } from '@/components/NotificationCenter'
 import { PageHeader } from '@/ui'
 import { ClayIn } from '@/lib/motion'
+import { createTranslator } from '@learning-hub/core'
+import { useStoredSetting } from '@/lib/settings-store'
 
 export default function NotificationsPage() {
+  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
   return (
     <ClayIn as="div" className="space-y-5 pb-8">
       <PageHeader
-        title="Notification Center"
-        subtitle="You decide what may reach you, when, and how much. Everything that was delivered — or held back — is listed honestly."
+        title={t('notif.page.title')}
+        subtitle={t('notif.page.subtitle')}
         icon={<BellRing className="h-5 w-5" />}
       />
       <NotificationCenter />
