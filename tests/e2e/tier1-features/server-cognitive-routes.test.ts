@@ -183,7 +183,7 @@ describe('Headless REST Server Cognitive Routes', () => {
         suiteKey: 'convergence_radiation_oncology',
         attempt: {
           suiteId: 'convergence_radiation_oncology',
-          selectedBaseAnalogId: 'military_raids',
+          selectedBaseAnalogId: 'base_general_fortress',
           entityMappings: [],
           predicateMappings: [],
           articulatedConvergenceSchema: 'Multiple weak rays converge on a hard target.',
@@ -199,6 +199,29 @@ describe('Headless REST Server Cognitive Routes', () => {
     expect(typeof data.telemetry.systematicityScore).toBe('number')
     expect(typeof data.telemetry.spontaneousTransferProbability).toBe('number')
     expect(typeof data.telemetry.feedbackMessage).toBe('string')
+  })
+
+  it('POST /cognitive/analogy rejects a base analog id the suite does not have', async () => {
+    // APT-802: an unknown base id used to score against base 0 and return 200.
+    const res = await fetch(`${baseUrl}/cognitive/analogy`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        attempt: {
+          suiteId: 'convergence_radiation_oncology',
+          selectedBaseAnalogId: 'military_raids',
+          entityMappings: [],
+          predicateMappings: [],
+          articulatedConvergenceSchema: 'Multiple weak rays converge on a hard target.',
+          confidenceScore: 3,
+          timeSpentMs: 60000,
+        },
+      }),
+    })
+    expect(res.status).toBe(404)
+    const data = await res.json()
+    expect(data.ok).toBe(false)
+    expect(String(data.error)).toContain('military_raids')
   })
 
   it('POST /cognitive/flexibility evaluates criss-cross attempts', async () => {
