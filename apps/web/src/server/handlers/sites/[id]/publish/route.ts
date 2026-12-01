@@ -4,7 +4,7 @@
  * would break every link already shared.
  */
 import { sitesRepo } from '@learning-hub/db'
-import { newPublicId } from '@learning-hub/core/sites'
+import { indexRebuiltPayload, newPublicId } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
@@ -20,6 +20,10 @@ export const POST = withRoute(async (req: Request) => {
     const bytes = globalThis.crypto.getRandomValues(new Uint8Array(10))
     const published = sitesRepo.publishSite(id, newPublicId(bytes))
     const ownHost = new URL(req.url).hostname
+    // NAV-002 rule 8: the index is rebuilt at publish, so search answers from the include list
+    // that was just made readable, and the editor can show when it last ran.
+    const rebuilt = indexRebuiltPayload(id, sitesRepo.siteIndexPages(id).length, Date.now())
+    void emitSiteEvent(rebuilt.name, site.workspaceId, rebuilt.data, [ownHost])
     void emitSiteEvent(
       'site.published',
       site.workspaceId,

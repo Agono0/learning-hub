@@ -32,7 +32,12 @@ const send: Sender = async (req) => {
 }
 
 export async function emitSiteEvent(
-  type: 'site.published' | 'site.unpublished' | 'site.link.rotated' | 'site.pages.changed',
+  type:
+    | 'site.published'
+    | 'site.unpublished'
+    | 'site.link.rotated'
+    | 'site.pages.changed'
+    | 'site.index.rebuilt',
   workspaceId: string,
   data: Record<string, unknown>,
   ownHosts: string[],
