@@ -282,31 +282,40 @@ export function calculateMurphyBrierDecomposition(trials: TrialMetacognitiveReco
 // 4. Full Calibration Profile Evaluator
 // ---------------------------------------------------------------------------
 
+/**
+ * Trials a calibration profile needs before any status other than `no_evidence` is honest
+ * (MTC-203). Four is the point where gamma has pairs to rank and every bin can hold a
+ * trial, so a one-trial session can no longer read as expertly calibrated.
+ */
+export const METACOGNITION_MIN_TRIALS = 4
+
+/** The empty and below-minimum profile: honest zeros, no score, no tier (MTC-203). */
+function noEvidenceProfile(sampleSize: number): MetacognitiveCalibrationProfile {
+  return {
+    sampleSize,
+    overallAccuracy: 0,
+    meanConfidence: 0,
+    brierScore: 0,
+    murphyDecomposition: { overallBrier: 0, reliability: 0, resolution: 0, uncertainty: 0 },
+    goodmanKruskalGamma: 0,
+    absoluteOverconfidenceBias: 0,
+    calibrationBins: [],
+    hypercorrectionOpportunityRate: 0,
+    hypercorrectionCount: 0,
+    // No evidence is not the best label: an unseen learner must not read as expert.
+    metacognitiveCalibrationIndex: 0,
+    status: 'no_evidence',
+    dominantCognitiveIllusion: null,
+    recommendations: ['Complete epistemic calibration trials to profile metacognitive monitoring.'],
+  }
+}
+
 export function evaluateMetacognitiveCalibrationProfile(
   trials: TrialMetacognitiveRecord[],
 ): MetacognitiveCalibrationProfile {
-  if (trials.length === 0) {
-    return {
-      sampleSize: 0,
-      overallAccuracy: 0,
-      meanConfidence: 0,
-      brierScore: 0,
-      murphyDecomposition: { overallBrier: 0, reliability: 0, resolution: 0, uncertainty: 0 },
-      goodmanKruskalGamma: 0,
-      absoluteOverconfidenceBias: 0,
-      calibrationBins: [],
-      hypercorrectionOpportunityRate: 0,
-      hypercorrectionCount: 0,
-      // No trials is no evidence, not the best label: an unseen learner must not read as expert.
-      metacognitiveCalibrationIndex: 0,
-      status: 'no_evidence',
-      dominantCognitiveIllusion: null,
-      recommendations: [
-        'Complete epistemic calibration trials to profile metacognitive monitoring.',
-      ],
-    }
+  if (trials.length < METACOGNITION_MIN_TRIALS) {
+    return noEvidenceProfile(trials.length)
   }
-
   const N = trials.length
   const correctCount = trials.filter((t) => t.isCorrect).length
   const overallAccuracy = Number((correctCount / N).toFixed(3))
