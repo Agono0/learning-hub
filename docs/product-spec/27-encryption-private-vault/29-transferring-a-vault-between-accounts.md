@@ -27,7 +27,7 @@ A person changes jobs or changes the account they use, and the vault has to foll
   - [ ] The key-isolation test exists.
 - **Test plan:** unit test over a fixture vault, manual script moving a small vault.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no transfer exists.
+- **Baseline:** `[ ]` no transfer exists. The nearest mechanism is a re-wrap of the same data key (`private-vault/key-ring.ts:260` `changePassphrase`, `:395` `upgradePassphraseSlot`).
 - **Arabic and RTL:** The two lists are Arabic headings with items underneath, and record titles keep their own direction.
 
 ### ENC-281 Re-encryption happens on the source device
@@ -55,7 +55,7 @@ A person changes jobs or changes the account they use, and the vault has to foll
   - [ ] The unwrap test exists.
 - **Test plan:** unit tests for wrapping and batching, manual script transferring 1,000 records.
 - **Sources:** our design; `research/sqlite-storage-guarantees-20.md` cited as an unverified reference for local commit behavior, ideas only.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing re-encrypts on a source device; `deriveAtRestKey` (`private-vault/at-rest.ts:88`) derives a key from a passphrase and no transfer path calls it.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ENC-282 The transfer record and revalidating it
@@ -83,7 +83,7 @@ A person changes jobs or changes the account they use, and the vault has to foll
   - [ ] The empty-response test exists.
 - **Test plan:** handler test for both responses, unit test for the unknown version.
 - **Sources:** our design; `research/http-conditional-caching-22.md` for revalidation wording, cited as an idea and unverified by its banner.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; there is no transfer record type. `access/move.ts:30` `decideMove` records a folder move decision, not a transfer.
 - **Arabic and RTL:** The last-checked time is shown in the interface calendar.
 
 ### ENC-283 Devices after a transfer
@@ -111,7 +111,7 @@ A person changes jobs or changes the account they use, and the vault has to foll
   - [ ] The offline test exists.
 - **Test plan:** unit test with a simulated offline device, manual script with two devices.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; there is no device list, so no device state survives a transfer.
 - **Arabic and RTL:** The removal notice is Arabic and names the number of records.
 
 ### ENC-284 What the old account keeps
@@ -139,7 +139,7 @@ A person changes jobs or changes the account they use, and the vault has to foll
   - [ ] The source-key test exists.
 - **Test plan:** unit test on the decrypt refusal, manual script with an excluded record.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; `private-vault/shred.ts:13` scopes a wipe and no path records what an old account keeps.
 - **Arabic and RTL:** The two counts are Arabic labels with Western digits.
 
 ### ENC-285 A transfer that stops halfway
@@ -167,7 +167,7 @@ A person changes jobs or changes the account they use, and the vault has to foll
   - [ ] The abandon test exists.
 - **Test plan:** unit tests with a fake clock, manual script cancelling mid transfer.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing. The only job with states is the at-rest job (`at-rest.ts:136,137`), and it resumes nothing.
 - **Arabic and RTL:** The days remaining is one Arabic sentence with a digit.
 
 ### ENC-286 Transfer while collaboration is on
@@ -195,7 +195,7 @@ A person changes jobs or changes the account they use, and the vault has to foll
   - [ ] The skip test exists.
 - **Test plan:** unit test with a mixed fixture, manual script on a shared vault.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; roles resolve in `packages/core/src/access/effective-role.ts` and no transfer consults them.
 - **Arabic and RTL:** The skip reason is one Arabic phrase per row, and titles keep their direction.
 
 ### ENC-287 Who is told about a transfer
@@ -223,7 +223,7 @@ A person changes jobs or changes the account they use, and the vault has to foll
   - [ ] The no-confirm test exists.
 - **Test plan:** handler tests for each notice, unit test for the step-up gate.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; `access/audit-view.ts` renders an audit and no transfer notice exists.
 - **Arabic and RTL:** Notices are Arabic and put the other account's address in a left-to-right run.
 
 ### ENC-288 Moving between workspaces of the same product
@@ -251,7 +251,7 @@ A person changes jobs or changes the account they use, and the vault has to foll
   - [ ] The approval tests exist.
 - **Test plan:** handler tests for approval and expiry, unit test for the key choice.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing. `access/move.ts:21` `audienceWidens` decides whether a move widens an audience, and it is about a folder, not an account.
 - **Arabic and RTL:** The approval row is Arabic and names both workspaces as written.
 
 ### ENC-289 What a transfer cannot carry
@@ -279,5 +279,5 @@ A person changes jobs or changes the account they use, and the vault has to foll
   - [ ] The limits test exists.
 - **Test plan:** unit test on the constant, manual read with a reviewer.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` no limits copy for a transfer.
 - **Arabic and RTL:** The five limits are Arabic sentences, each naming what does not move.

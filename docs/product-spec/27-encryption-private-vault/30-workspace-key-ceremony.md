@@ -27,7 +27,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The non-custodian test exists.
 - **Test plan:** unit test over a fixture workspace, handler test for the wrap count.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no workspace key exists.
+- **Baseline:** `[ ]` no workspace key exists; the personal key ring is the only key model (`key-ring.ts:199` `createKeyRing`).
 - **Arabic and RTL:** The custodian list is Arabic with names as written, and the key id stays Latin.
 
 ### ENC-291 Establishing the key with two people
@@ -55,7 +55,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The inactive-key test exists.
 - **Test plan:** unit tests per state, manual script running the ceremony with two accounts.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; `key-ring.ts:199` `createKeyRing` is one person's ceremony.
 - **Arabic and RTL:** The two ceremony steps are Arabic instructions, each one sentence.
 
 ### ENC-292 How a wrap is made
@@ -83,7 +83,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The cross-device test exists.
 - **Test plan:** unit tests for wrap creation and opening, handler test for replacement.
 - **Sources:** our design; `packages/core/src/identity-crypto.ts` provides the signing and key agreement pieces the device key uses (verified).
-- **Baseline:** `[~]` device keys exist in `packages/core/src/identity-crypto.ts`; no workspace wraps exist (verified).
+- **Baseline:** `[~]` signing exists for identity requests (`packages/core/src/identity-crypto.ts:130` `requestSigningPayload`) and the only wrap is the owner's data key (`key-ring.ts:37`); no workspace wrap exists.
 - **Arabic and RTL:** Device names are person-typed and follow the interface direction.
 
 ### ENC-293 Adding a custodian
@@ -111,7 +111,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The one-wrap test exists.
 - **Test plan:** handler test for the add path, unit test for the pending state.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; a role can be granted (`access/effective-role.ts`) and no custodian holds a wrap.
 - **Arabic and RTL:** The pending label is one Arabic word next to the name.
 
 ### ENC-294 Removing a custodian rotates the key
@@ -139,7 +139,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The rotation test exists.
 - **Test plan:** unit test for the epoch move, handler test for the refusal.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; rotation exists for the owner's key (`key-ring.ts:324` `rotateRecoveryKey`) and nothing rotates on a custodian change.
 - **Arabic and RTL:** The rotation statement is two Arabic sentences, and the epoch number is a digit.
 
 ### ENC-295 When a custodian is unavailable
@@ -167,7 +167,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The threshold tests exist.
 - **Test plan:** unit tests with a fake clock, handler test for the notice.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; there is no custodian record to be unavailable.
 - **Arabic and RTL:** The warning names the number of missing confirmations in Arabic with a digit.
 
 ### ENC-296 Recovery when the ceremony fails
@@ -195,7 +195,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The one-share test exists.
 - **Test plan:** unit tests with a fake clock, manual script running a recovery on a test workspace.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; `resetPassphraseWithRecovery` (`key-ring.ts:291`) is the only recovery and it is one person's.
 - **Arabic and RTL:** The countdown is Arabic text with hours and minutes.
 
 ### ENC-297 The ceremony is audited without key material
@@ -223,7 +223,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The field-set test exists.
 - **Test plan:** unit test over a fixture ceremony, handler test for read permissions.
 - **Sources:** our design.
-- **Baseline:** `[~]` the audit repo exists; no key rows are written (verified).
+- **Baseline:** `[~]` an audit surface exists (`access/audit-view.ts`; `packages/db/src/repos/page-audit.ts`) and no ceremony writes a row.
 - **Arabic and RTL:** Event rows are Arabic and the epoch appears as a digit.
 
 ### ENC-298 The service never runs a ceremony
@@ -251,7 +251,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The request-shape test exists.
 - **Test plan:** handler schema tests for each ceremony route, manual read of the route list.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; no server path runs a ceremony.
 - **Arabic and RTL:** The no-device state is one Arabic sentence naming the needed role.
 
 ### ENC-299 What the ceremony cannot protect
@@ -279,5 +279,5 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The limits test exists.
 - **Test plan:** unit test on the constant, manual read with a reviewer.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` no limits copy for the ceremony.
 - **Arabic and RTL:** The five limits are Arabic sentences, each naming the case.
