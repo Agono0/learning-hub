@@ -170,6 +170,8 @@ import { pairedDevicesMigration } from './241-paired-devices'
 import { pageTemplateVersionsMigration } from './283-page-template-versions'
 import { historyRetentionMigration } from './307-history-retention'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
+import { practiceStudioSessionsMigration } from './337-practice-studio-sessions'
+import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
@@ -197,6 +199,7 @@ import { journalReflectionsMigration } from './259-journal-reflections'
 import { journalAiConsentMigration } from './260-journal-ai-consent'
 import { quoteSourceRotationMigration } from './261-quote-source-rotation'
 import { analogyApprenticeshipProgressMigration } from './265-analogy-apprenticeship-progress'
+import { quoteOfDayMigration } from './363-quote-of-day'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -381,9 +384,12 @@ export const MIGRATIONS: readonly Migration[] = [
   pageTemplateVersionsMigration,
   historyRetentionMigration,
   planChangeRequestsMigration,
+  practiceStudioSessionsMigration,
+  practiceStudioAttemptsMigration,
   tutorAttendanceMigration,
   tutorRequestCountersMigration,
   tutorWeeklyCapsMigration,
+  quoteOfDayMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

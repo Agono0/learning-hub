@@ -4603,6 +4603,17 @@ export const agendaSkips = table(
   (t) => [primaryKey({ columns: [t.dayKey, t.kind] })],
 )
 export type AgendaSkipRow = typeof agendaSkips.$inferSelect
+/**
+ * The stored quote of the day (spec 34, QTS-505): the quote id chosen for one day key, so adding,
+ * deleting or syncing quotes mid-day cannot change the day's pick. Device-local, not synced: the
+ * id is a local row id and a sync would hand another device an id it does not have.
+ */
+export const quoteOfDay = table('quote_of_day', {
+  dayKey: text('day_key').primaryKey(),
+  quoteId: integer('quote_id').notNull(),
+  createdAt: integer('created_at').notNull(),
+})
+export type QuoteOfDayRow = typeof quoteOfDay.$inferSelect
 // ─── Courses that depend on each other (lane L9, migration 112) ──────────────
 
 /** A course requires another course, completed or passed (LMS-208). */
@@ -7611,6 +7622,56 @@ export const examPacks = table(
     index('exam_packs_state_idx').on(t.state),
   ],
 )
+/**
+ * Practice studio sessions (migration 337, specs 42 and 43). One row per sitting of retrieval practice
+ * (free recall, pretest, interference) run under load and scaffolding controls. `owner_id` is the verified
+ * principal's actor id, set by the route from the session and never read from a request body. The
+ * requested controls are stored as sent; the evaluation is stored on completion. Device-local (sync.ts
+ * SKIP_TABLES): a sitting belongs to the device it was done on.
+ */
+export const practiceStudioSessions = table(
+  'practice_studio_sessions',
+  {
+    id: text('id').primaryKey(),
+    ownerId: text('owner_id').notNull(),
+    studio: text('studio').$type<'free-recall' | 'pretest' | 'interference'>().notNull(),
+    topic: text('topic').notNull(),
+    controlsJson: text('controls_json').notNull(),
+    status: text('status').$type<'active' | 'completed'>().notNull().default('active'),
+    startedAt: text('started_at').notNull(),
+    completedAt: text('completed_at'),
+    evaluationJson: text('evaluation_json'),
+  },
+  (t) => [
+    index('practice_studio_sessions_owner_started_idx').on(t.ownerId, t.startedAt),
+    index('practice_studio_sessions_owner_studio_idx').on(t.ownerId, t.studio),
+  ],
+)
+export type PracticeStudioSessionRow = typeof practiceStudioSessions.$inferSelect
+
+/**
+ * Practice studio attempts (migration 338). Append-only: one row per answered item, numbered in order inside
+ * its session. There is no update and no delete in the repository, the same rule as `revlog`.
+ */
+export const practiceStudioAttempts = table(
+  'practice_studio_attempts',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    sessionId: text('session_id')
+      .notNull()
+      .references(() => practiceStudioSessions.id, { onDelete: 'cascade' }),
+    ownerId: text('owner_id').notNull(),
+    seq: integer('seq').notNull(),
+    itemKey: text('item_key').notNull(),
+    score: real('score').notNull(),
+    hintsUsed: integer('hints_used').notNull().default(0),
+    latencyMs: integer('latency_ms').notNull(),
+    confidence: real('confidence'),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('practice_studio_attempts_session_seq_uq').on(t.sessionId, t.seq)],
+)
+export type PracticeStudioAttemptRow = typeof practiceStudioAttempts.$inferSelect
 
 /**
  * Bookmarks (spec 04.02 PGS-051, migration 197): a bookmark stores a REF
