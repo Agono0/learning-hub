@@ -28,6 +28,7 @@ import * as l8d from './l8d-platform'
 import * as a15 from './a15-settings-a11y'
 import * as a6 from './a6-scene-tasks'
 import * as a15t from './a15-route-titles'
+import * as a6 from './a6-ambient-blocklist'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -54,6 +55,7 @@ export const LANE_FILES = {
   'a15-settings-a11y': a15,
   'a6-scene-tasks': a6,
   'a15-route-titles': a15t,
+  'a6-ambient-blocklist': a6,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
