@@ -4,20 +4,45 @@
  * pattern; composition lives in ./index.ts.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { resolveDbPath } from '@learning-hub/db'
-import { listPlugins } from '@learning-hub/core'
+import { getRawDb } from '@learning-hub/db'
+import {
+  listPlugins,
+  livenessPayload,
+  readinessHttpStatus,
+  resolveBuildInfo,
+  runReadiness,
+} from '@learning-hub/core'
 import { sendJson } from '../http'
 import type { Route } from './shared'
 
-/** GET /health — liveness + resolved DB path. */
+/**
+ * GET /health — liveness only. The version comes from the build (REL-2608) and
+ * the body carries no path or environment value (REL-2612): a filesystem path
+ * names a person's home directory.
+ */
 async function health(_req: IncomingMessage, res: ServerResponse): Promise<void> {
-  sendJson(res, 200, {
-    ok: true,
-    name: 'learning-hub-server',
-    version: '0.1.0',
-    uptimeSeconds: Math.round(process.uptime()),
-    db: resolveDbPath(),
-  })
+  sendJson(res, 200, livenessPayload(resolveBuildInfo(process.env), process.uptime()))
+}
+
+/**
+ * GET /ready — readiness, which is a different question from liveness
+ * (REL-2610). The database check is required: a server that cannot read its
+ * database is alive and cannot do its job. Plugins are optional, so a plugin
+ * that failed to load degrades the answer instead of blocking traffic.
+ */
+async function ready(_req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const payload = await runReadiness(
+    [
+      {
+        name: 'database',
+        required: true,
+        run: () => Boolean(getRawDb().prepare('SELECT 1 AS ok').get()),
+      },
+      { name: 'plugins', required: false, run: () => listPlugins().length > 0 },
+    ],
+    resolveBuildInfo(process.env),
+  )
+  sendJson(res, readinessHttpStatus(payload.status), payload)
 }
 
 /** GET /healthz — unauthenticated liveness probe (see guard.ts). Exactly `{"ok":true}`, nothing else. */
@@ -46,8 +71,14 @@ export const systemRoutes: Route[] = [
   {
     method: 'GET',
     path: '/health',
-    summary: 'liveness + resolved DB path',
+    summary: 'liveness: version, build, channel and uptime; no paths or environment values',
     handler: health,
+  },
+  {
+    method: 'GET',
+    path: '/ready',
+    summary: 'readiness: database required, plugins optional; 503 when a required check fails',
+    handler: ready,
   },
   {
     method: 'GET',

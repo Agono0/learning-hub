@@ -17,6 +17,7 @@ import { clientKey, rateLimited } from './rate-limit'
 import { authenticateRequest } from './signed-request'
 import { handleCrashTelemetry } from './telemetry'
 import { parseStatsSync } from './validation'
+import { readinessHttpStatus, resolveBuildInfo, runReadiness } from '@learning-hub/core/health'
 
 export { StudyRoom, BossRaid, LeagueRoom, PairingRoom }
 
@@ -34,6 +35,10 @@ function safeTags(raw: unknown): string[] {
 
 export interface Env {
   DB?: D1Database
+  /** Injected by the build; the health payload reports it instead of a literal (REL-2608). */
+  APP_VERSION?: string
+  APP_BUILD?: string
+  APP_CHANNEL?: string
   STUDY_ROOM?: DurableObjectNamespace
   BOSS_RAID?: DurableObjectNamespace
   LEAGUE_ROOM?: DurableObjectNamespace
@@ -95,6 +100,15 @@ function parseTags(raw: string | null): string[] {
   }
 }
 
+/** The build identity the worker reports; the build injects it, nothing is hardcoded. */
+function workerBuildInfo(env: Env) {
+  return resolveBuildInfo({
+    APP_VERSION: env.APP_VERSION,
+    APP_BUILD: env.APP_BUILD,
+    APP_CHANNEL: env.APP_CHANNEL,
+  })
+}
+
 function jsonResponse(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
@@ -138,11 +152,25 @@ export default {
     try {
       // ── Health ──────────────────────────────────────────────────────────
       if (path === '/health' || path === '/') {
+        const info = workerBuildInfo(env)
         return jsonResponse({
           ok: true,
           worker: 'learning-hub-engagement',
-          version: '1.0.0',
+          version: info.version,
+          build: info.build,
+          channel: info.channel,
         })
+      }
+
+      // Readiness is not liveness (REL-2610): it says whether the room
+      // bindings this worker needs are present. A missing binding degrades the
+      // answer; the worker still serves everything that needs no room.
+      if (path === '/ready') {
+        const payload = await runReadiness(
+          [{ name: 'room_binding', required: false, run: () => Boolean(env.STUDY_ROOM) }],
+          workerBuildInfo(env),
+        )
+        return jsonResponse(payload, readinessHttpStatus(payload.status))
       }
 
       // ── Auth: Register Device Key ────────────────────────────────────────
