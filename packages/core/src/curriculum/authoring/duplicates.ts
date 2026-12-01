@@ -157,7 +157,7 @@ export function duplicateFindings(
       mk(
         'dup.exercise-near-duplicate',
         p.b.path,
-        `Exercise is ${Math.round(p.score * 100)}% similar to ${p.a.path}.`,
+        `Is this exercise meant to repeat ${p.a.path}? The wording matches ${Math.round(p.score * 100)}%.`,
         `"${clip(questionKey(p.a), 60)}" vs "${clip(questionKey(p.b), 60)}"${p.sameAnswer ? '; same answer' : '; different answers'}.`,
         p.sameAnswer
           ? 'Remove one, or change what it asks.'
@@ -175,7 +175,7 @@ export function duplicateFindings(
       mk(
         'dup.exam-copies-lesson',
         examSide.path,
-        `Exam item resembles lesson exercise ${lessonSide.path}.`,
+        `Does this exam item copy lesson exercise ${lessonSide.path}?`,
         `Similarity ${Math.round(p.score * 100)}%: "${clip(questionKey(examSide), 70)}".`,
         'Reword the exam item to test transfer, or keep it if retention is the point.',
       ),
@@ -233,3 +233,93 @@ export function duplicateFindings(
       )
   return out
 }
+
+/** A pair the author said is meant to repeat, kept until either side's text changes. */
+export interface DuplicateDismissal {
+  /** The rule that raised it. */
+  ruleId: string
+  /** Where the finding points. */
+  path: string
+  /** FNV-1a of the evidence the author dismissed (rule 5). */
+  hash: string
+}
+
+const FNV_OFFSET = 0x811c9dc5
+const FNV_PRIME = 0x01000193
+
+/** A small stable hash of the text the author dismissed. Not a security hash. */
+export function duplicateTextHash(text: string): string {
+  let hash = FNV_OFFSET
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i)
+    hash = Math.imul(hash, FNV_PRIME) >>> 0
+  }
+  return hash.toString(16).padStart(8, '0')
+}
+
+/** True for a finding from this module: the ones a dismissal applies to. */
+export function isDuplicateFinding(f: Finding): boolean {
+  return f.ruleId.startsWith('dup.')
+}
+
+/** The dismissal to store when the author says a pair is intended. */
+export function dismissalFor(f: Finding): DuplicateDismissal {
+  return { ruleId: f.ruleId, path: f.path, hash: duplicateTextHash(f.evidence) }
+}
+
+/** A dismissal holds only while the text it was made about is unchanged (rule 5). */
+export function isDuplicateDismissed(
+  f: Finding,
+  dismissals: readonly DuplicateDismissal[],
+): boolean {
+  return dismissals.some(
+    (d) => d.ruleId === f.ruleId && d.path === f.path && d.hash === duplicateTextHash(f.evidence),
+  )
+}
+
+export interface DuplicateReview {
+  /** Duplicate findings the author has not dismissed, or whose text changed since. */
+  open: Finding[]
+  /** How many the author dismissed and that are still dismissed (rule 7). */
+  dismissedCount: number
+  /** Everything else, untouched. */
+  others: Finding[]
+}
+
+/** Split a report's findings into open duplicates, dismissed duplicates, and everything else. */
+export function applyDuplicateDismissals(
+  findings: readonly Finding[],
+  dismissals: readonly DuplicateDismissal[],
+): DuplicateReview {
+  const open: Finding[] = []
+  const others: Finding[] = []
+  let dismissedCount = 0
+  for (const f of findings) {
+    if (!isDuplicateFinding(f)) {
+      others.push(f)
+      continue
+    }
+    if (isDuplicateDismissed(f, dismissals)) dismissedCount += 1
+    else open.push(f)
+  }
+  return { open, dismissedCount, others }
+}
+
+/** Two decimal places when a score is shown to an author (LMS-274 rule 6). */
+export function formatDuplicateScore(score: number): string {
+  return (Math.round(score * 100) / 100).toFixed(2)
+}
+
+/**
+ * What the duplicate list cannot see (LMS-274). Stated once with the list, reopenable, and never
+ * shown to a learner.
+ */
+export const DUPLICATE_HELP = {
+  title: 'What the match can and cannot see',
+  lines: [
+    'Reworded duplicates can slip through: the score compares words, not meaning.',
+    'Two different questions that share words can match, and that is not a mistake in the course.',
+    'Spaced review repeats items on purpose, so honest repetition can match too.',
+  ],
+  footer: 'No tool replaces reading the pair yourself.',
+} as const

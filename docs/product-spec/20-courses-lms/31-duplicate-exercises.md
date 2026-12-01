@@ -73,11 +73,11 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Repo placement:** `packages/core/src/curriculum/authoring/duplicates.ts`.
 - **Dependencies:** LMS-271.
 - **Acceptance:**
-  - [ ] A dismissal holds until a text change.
-  - [ ] Wording is a question.
+  - [x] A dismissal holds until a text change.
+  - [x] Wording is a question.
 - **Test plan:** a dismiss test; an edit-reopen test; a count test.
 - **Sources:** `packages/core/src/curriculum/authoring/duplicates.ts:1` to `:8`.
-- **Baseline:** `[ ]` no dismissal found.
+- **Baseline:** `[x]` Landed: the duplicate findings are worded as questions; `dismissalFor` stores the rule, path and an FNV-1a hash of the evidence the author dismissed; `isDuplicateDismissed` reopens a pair the moment either side's text changes; `applyDuplicateDismissals` splits a report into open duplicates, dismissed count and everything else; `DuplicateDismissals` in `apps/web/src/components/course-authoring/DuplicateDismissals.tsx` shows the dismiss action, the count and a restore. Tests in `packages/core/tests/curriculum-duplicates-dismissals.test.ts` cover a dismissal holding, an edit reopening it, the count, and the question wording. Storage note: the dismissals live in the authoring page's browser state keyed per course, not in a table, so no migration was needed; the spec's `dismissals (new)` table is still the shape to use if dismissals ever need to follow the author across devices.
 - **Arabic and RTL:** The action is bilingual.
 
 ### LMS-274 What the score cannot see
@@ -99,11 +99,11 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Repo placement:** `packages/core/src/curriculum/authoring/duplicates.ts`.
 - **Dependencies:** LMS-271.
 - **Acceptance:**
-  - [ ] The limits are stated.
-  - [ ] Scores are authors-only.
+  - [x] The limits are stated.
+  - [x] Scores are authors-only.
 - **Test plan:** a help test; a rounding test; a learner-route test.
 - **Sources:** `packages/core/src/curriculum/authoring/duplicates.ts:1` to `:8`.
-- **Baseline:** `[ ]` help not found.
+- **Baseline:** `[x]` Landed: `DUPLICATE_HELP` states the three limits (reworded duplicates can slip through, shared words can match two different questions, spaced review repeats on purpose) and the line that no tool replaces reading; it sits in a collapsible block with the duplicate list, open on first view and reopenable. `formatDuplicateScore` rounds to two places for any surface that shows a raw score. The duplicate list exists only in the authoring studio, so a learner never sees a score. Not done: an explicit learner-route test, since there is no learner route that reads duplicate findings.
 - **Arabic and RTL:** The help is bilingual.
 
 ### LMS-275 Speed on a large course

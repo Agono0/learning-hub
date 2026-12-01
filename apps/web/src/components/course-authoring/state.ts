@@ -9,6 +9,13 @@ export const MAX_SOURCE_CHARS = 1_000_000
 export const TABS = ['review', 'alignment', 'refactor', 'compare', 'export'] as const
 export type TabId = (typeof TABS)[number]
 
+/** LMS-273: a dismissed pair, kept only while its text is unchanged. */
+export interface DismissedPair {
+  ruleId: string
+  path: string
+  hash: string
+}
+
 export interface AuthoringState {
   /** The course being edited (JSON, YAML or Markdown). */
   source: string
@@ -18,6 +25,8 @@ export interface AuthoringState {
   theirs: string
   /** Rule ids the author chose to hide. */
   ignored: string[]
+  /** Repeated pairs the author said are intended, with the text they were dismissed about. */
+  dismissed: DismissedPair[]
   tab: TabId
 }
 
@@ -26,6 +35,7 @@ export const defaultState = (): AuthoringState => ({
   base: '',
   theirs: '',
   ignored: [],
+  dismissed: [],
   tab: 'review',
 })
 
@@ -49,12 +59,28 @@ export function readState(raw: string | null): { state: AuthoringState; unreadab
   const ignored = Array.isArray(data.ignored)
     ? data.ignored.filter((x): x is string => typeof x === 'string' && x.length <= 80).slice(0, 200)
     : []
+  const dismissed = Array.isArray(data.dismissed)
+    ? data.dismissed
+        .filter(
+          (d): d is Record<string, string> =>
+            isRecord(d) &&
+            typeof d.ruleId === 'string' &&
+            d.ruleId.length <= 80 &&
+            typeof d.path === 'string' &&
+            d.path.length <= 200 &&
+            typeof d.hash === 'string' &&
+            d.hash.length <= 16,
+        )
+        .map((d) => ({ ruleId: d.ruleId, path: d.path, hash: d.hash }))
+        .slice(0, 500)
+    : []
   return {
     state: {
       source: text(data.source),
       base: text(data.base),
       theirs: text(data.theirs),
       ignored,
+      dismissed,
       tab,
     },
     unreadable: false,
