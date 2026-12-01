@@ -113,7 +113,7 @@ export function LayoutSwitcher({
           ref={panel}
           role="dialog"
           aria-label={t('designer.layout.switcher.title')}
-          className="panel-inset absolute end-0 z-50 mt-1.5 w-72 max-w-[calc(100vw-2rem)] p-2 shadow-xl"
+          className="absolute end-0 z-50 mt-1.5 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-white/60 bg-white p-2 shadow-2xl dark:border-white/10 dark:bg-neutral-900"
           onKeyDown={(event) => {
             if (event.key === 'Escape') {
               event.preventDefault()

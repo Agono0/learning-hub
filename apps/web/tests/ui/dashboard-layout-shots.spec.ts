@@ -153,6 +153,7 @@ for (const look of LOOKS) {
     await page.getByRole('button', { name: /تخصيص|Customize/ }).click()
     await expect(page.getByTestId('customizer-grid')).toBeVisible({ timeout: 20000 })
     await expect(page.getByRole('toolbar', { name: /Layout tools|أدوات التخطيط/ })).toBeVisible()
+    await page.getByTestId('customizer-grid').scrollIntoViewIfNeeded()
     await shot(page, `dashboard-layout-customize-${suffix}`)
   })
 
