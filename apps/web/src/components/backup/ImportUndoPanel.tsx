@@ -75,8 +75,14 @@ export function ImportUndoPanel() {
 
   // Spec: the dialog focuses Cancel. The modal focuses its close button first, so move focus once
   // the preview has rendered the buttons.
+  // The modal's focus trap moves focus to its close button on a later frame, and a fast preview
+  // can resolve before that happens, so focus now and once more after the trap has settled.
   useEffect(() => {
-    if (open && preview.data) document.getElementById(CANCEL_ID)?.focus()
+    if (!open || !preview.data) return
+    const focusCancel = () => document.getElementById(CANCEL_ID)?.focus()
+    focusCancel()
+    const timer = window.setTimeout(focusCancel, 120)
+    return () => window.clearTimeout(timer)
   }, [open, preview.data])
 
   const undo = useMutation({
