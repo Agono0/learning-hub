@@ -25,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] No crossing.
 - **Test plan:** unit with two profiles.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the profile rules are now owned by `packages/core/src/privacy/profiles.ts` (verified by running, 7 cases in `packages/core/tests/profiles.test.ts`): `switchProfile` keeps one profile active and locks the one it leaves, `unlockProfile` opens a locked profile after its own sign in, `storageKeyFor` keys every local entry by profile and `crossesProfiles` refuses a key from another profile, and `clearsCacheOnSignOut` clears only when the reader chose it. Still open: no profile switcher screen and no local store keyed this way yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PRO-002 Guest mode
