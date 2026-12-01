@@ -129,7 +129,7 @@ export const en: Record<string, string> = {
     'An export covers the whole range, not just the page on screen. It is recorded in the log.',
   'audit.export.refused': 'Exporting needs a role with the audit.read capability.',
   'vault.export.plaintextWarning':
-    'This download is a plain Markdown archive. It is not encrypted: anyone who gets the file can read every page in it.',
+    'This download is a plain Markdown archive. It is not encrypted: anyone who gets the file can read every page in it, and every page title and attachment file name is readable too.',
   'audit.row.before': 'before',
   'audit.row.after': 'after',
   'audit.row.noValue': 'No value',
@@ -762,7 +762,7 @@ export const ar: Record<string, string> = {
   'audit.export.hint': 'التصدير يشمل النطاق كله، لا الصفحة المعروضة فقط. ويُسجَّل في السجل.',
   'audit.export.refused': 'التصدير يحتاج دورًا يملك قدرة audit.read.',
   'vault.export.plaintextWarning':
-    'هذا التنزيل أرشيف Markdown عادي، وغير مشفّر: أي شخص يحصل على الملف يستطيع قراءة كل صفحة فيه.',
+    'هذا التنزيل أرشيف Markdown عادي، وغير مشفّر: أي شخص يحصل على الملف يستطيع قراءة كل صفحة فيه، وكذلك كل عنوان صفحة وكل اسم ملف مرفق.',
   'audit.row.before': 'قبل',
   'audit.row.after': 'بعد',
   'audit.row.noValue': 'بلا قيمة',
