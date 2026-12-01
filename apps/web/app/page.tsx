@@ -11,17 +11,21 @@
  * once, in sequence (Entrance → ClayIn; transform/opacity only, stagger capped
  * <300ms — the loading skeletons and error callout stay instant).
  */
-import React, { useMemo, useRef } from 'react'
+import React, { useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, RotateCcw, Sparkles, Sprout } from 'lucide-react'
+import { ArrowDown, ArrowUp, LayoutGrid, Sparkles, Sprout } from 'lucide-react'
 import { levelFromXp } from '@learning-hub/core/xp'
 import { nextFreshStart, streakBrokeWithinDays } from '@learning-hub/core/freshStart'
 import { apiGet } from '@/lib/transport'
-import { createTranslator } from '@learning-hub/core'
-import { useStoredSetting } from '@/lib/settings-store'
 import { BentoGrid, Button, Callout, IconButton, PageHeader, Skeleton } from '@/ui'
 import { TodayHeroTile, TodayStatTiles } from '@/components/dashboard/TodayHero'
 import { DEFAULT_ORDER, useDashboardWidgets } from '@/components/dashboard/widgets'
+import { DashboardGrid, useBreakpoint } from '@/components/dashboard/layout/DashboardGrid'
+import { DashboardCustomizer } from '@/components/dashboard/layout/DashboardCustomizer'
+import { LayoutSwitcher } from '@/components/dashboard/layout/LayoutSwitcher'
+import { useDashboardLayout } from '@/lib/dashboard-layout'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import { ErrorBoundary } from '@/ui'
 import { classifyRequestError } from '@/lib/use-api-error'
 import { QuickReviewWidget } from '@/components/QuickReviewWidget'
@@ -37,8 +41,6 @@ import {
   rowClassName,
   rowKey,
 } from '@/components/dashboard/layout'
-
-const ORDER_KEY_HINT = 'Order is saved on this device. Reset restores the default layout.'
 
 /**
  * Fixed sequence slots for the dashboard's mount choreography. Each animated
@@ -107,7 +109,10 @@ export default function DashboardPage() {
 
   const { widgets, order, setOrder } = useDashboardWidgets()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t: tr, dir: textDir } = createTranslator(locale)
+  const bp = useBreakpoint()
+  const layout = useDashboardLayout(widgets, order)
+  const [customizing, setCustomizing] = React.useState(false)
 
   function move(id: string, dir: -1 | 1) {
     const idx = order.indexOf(id)
@@ -204,8 +209,8 @@ export default function DashboardPage() {
           primary action, then the quick-review strip. */}
       <Entrance step={ENTRANCE_SLOT.header}>
         <PageHeader
-          title={t('dashboard.header.title')}
-          subtitle={t('dashboard.header.subtitle', {
+          title={tr('dashboard.header.title')}
+          subtitle={tr('dashboard.header.subtitle', {
             date: d.dateKey,
             level,
             xp: d.xpToday,
@@ -214,13 +219,29 @@ export default function DashboardPage() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="btn-ghost inline-flex min-h-[44px] min-w-[44px] items-center justify-center"
-                title={`Reset layout. ${ORDER_KEY_HINT}`}
-                aria-label="Reset layout"
-                onClick={() => setOrder(DEFAULT_ORDER)}
+                className="btn-ghost inline-flex min-h-[44px] items-center justify-center gap-1.5"
+                aria-pressed={customizing}
+                disabled={layout.loading}
+                onClick={() => setCustomizing((v) => !v)}
               >
-                <RotateCcw className="h-4 w-4" aria-hidden />
+                <LayoutGrid className="h-4 w-4" aria-hidden /> {tr('designer.layout.customize')}
               </button>
+              <LayoutSwitcher
+                layouts={layout.layouts}
+                activeId={layout.activeId}
+                t={tr}
+                disabled={layout.loading}
+                error={layout.error}
+                onSwitch={(id) => void layout.switchTo(id)}
+                onTemplate={(templateId, name) => void layout.applyTemplate(templateId, name)}
+                onDuplicate={(name) => void layout.duplicate(name)}
+                onRename={(name) => void layout.rename(name)}
+                onDelete={() => void layout.remove()}
+                onReset={() => {
+                  setOrder(DEFAULT_ORDER)
+                  void layout.reset()
+                }}
+              />
             </div>
           }
         />
@@ -282,40 +303,72 @@ export default function DashboardPage() {
 
       <NextUpCard data={d} />
 
-      {rows.map((row, rowIdx) => (
-        <Entrance
-          key={rowKey(rowIdx)}
-          as="section"
-          step={ENTRANCE_SLOT.rowsBase + rowIdx}
-          className={rowClassName(row)}
-        >
-          {row.map((cell) => (
-            <div key={cell.id} className="group/widget relative">
-              {cell.chrome && (
-                <div className="absolute -top-2 right-2 z-10 hidden gap-1 group-hover/widget:flex [@media(pointer:coarse)]:flex">
-                  <IconButton
-                    label={`Move ${cell.title} earlier`}
-                    disabled={rowIdx === 0 && cell.id === order[0]}
-                    onClick={() => move(cell.id, -1)}
-                    className="rounded-md border border-neutral-200 bg-white p-1.5 text-faint shadow-xs hover:text-neutral-700 dark:border-(--hub-border) dark:bg-(--hub-panel) dark:hover:text-neutral-200"
-                  >
-                    <ArrowUp className="h-3 w-3" />
-                  </IconButton>
-                  <IconButton
-                    label={`Move ${cell.title} later`}
-                    disabled={cell.id === order[order.length - 1]}
-                    onClick={() => move(cell.id, 1)}
-                    className="rounded-md border border-neutral-200 bg-white p-1.5 text-faint shadow-xs hover:text-neutral-700 dark:border-(--hub-border) dark:bg-(--hub-panel) dark:hover:text-neutral-200"
-                  >
-                    <ArrowDown className="h-3 w-3" />
-                  </IconButton>
+      {customizing && layout.doc ? (
+        <DashboardCustomizer
+          initial={layout.doc}
+          widgets={widgets.map((w) => ({ id: w.id, title: w.title, span: w.span }))}
+          bp={bp}
+          rtl={textDir === 'rtl'}
+          t={tr}
+          onSave={async (next) => {
+            await layout.save(next)
+          }}
+          onClose={() => setCustomizing(false)}
+        />
+      ) : layout.persisted && layout.doc ? (
+        <DashboardGrid
+          doc={layout.doc}
+          bp={bp}
+          unsupportedLabel={tr('designer.layout.unsupported')}
+          render={(widgetId) => {
+            const w = widgets.find((x) => x.id === widgetId)
+            if (!w) return null
+            const Widget = w.component
+            return (
+              <ErrorBoundary key={w.id} label={w.title} resetKey={dataUpdatedAt}>
+                <Widget data={d} />
+              </ErrorBoundary>
+            )
+          }}
+        />
+      ) : (
+        <>
+          {rows.map((row, rowIdx) => (
+            <Entrance
+              key={rowKey(rowIdx)}
+              as="section"
+              step={ENTRANCE_SLOT.rowsBase + rowIdx}
+              className={rowClassName(row)}
+            >
+              {row.map((cell) => (
+                <div key={cell.id} className="group/widget relative">
+                  {cell.chrome && (
+                    <div className="absolute -top-2 right-2 z-10 hidden gap-1 group-hover/widget:flex [@media(pointer:coarse)]:flex">
+                      <IconButton
+                        label={`Move ${cell.title} earlier`}
+                        disabled={rowIdx === 0 && cell.id === order[0]}
+                        onClick={() => move(cell.id, -1)}
+                        className="rounded-md border border-neutral-200 bg-white p-1.5 text-faint shadow-xs hover:text-neutral-700 dark:border-(--hub-border) dark:bg-(--hub-panel) dark:hover:text-neutral-200"
+                      >
+                        <ArrowUp className="h-3 w-3" />
+                      </IconButton>
+                      <IconButton
+                        label={`Move ${cell.title} later`}
+                        disabled={cell.id === order[order.length - 1]}
+                        onClick={() => move(cell.id, 1)}
+                        className="rounded-md border border-neutral-200 bg-white p-1.5 text-faint shadow-xs hover:text-neutral-700 dark:border-(--hub-border) dark:bg-(--hub-panel) dark:hover:text-neutral-200"
+                      >
+                        <ArrowDown className="h-3 w-3" />
+                      </IconButton>
+                    </div>
+                  )}
+                  {cell.node}
                 </div>
-              )}
-              {cell.node}
-            </div>
+              ))}
+            </Entrance>
           ))}
-        </Entrance>
-      ))}
+        </>
+      )}
     </div>
   )
 }

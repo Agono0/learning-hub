@@ -8,6 +8,19 @@ export interface ScopedSearchHit {
   href: string
   done?: boolean
 }
+/** PGS-041: one parse problem with its span in the typed query, for the underline UI. */
+export interface ScopedSearchError {
+  code: string
+  message: string
+  start: number
+  end: number
+}
+/** PGS-041: one applied operator filter, shown as a chip. */
+export interface ScopedSearchAppliedFilter {
+  key: string
+  value: string
+  negated?: boolean
+}
 export interface ScopedSearchResponse {
   ok: boolean
   hits: ScopedSearchHit[]
@@ -17,6 +30,12 @@ export interface ScopedSearchResponse {
   scope?: string
   limitedOverview?: boolean
   taskCap?: number | null
+  errors?: ScopedSearchError[]
+  filters?: ScopedSearchAppliedFilter[]
+  unsupported?: string[]
+  // Additive operator metadata: which filter keys the index applies and which it
+  // parses but ignores, so help text can never advertise a filter that does nothing.
+  operatorSupport?: { supported: string[]; recognized: string[] }
 }
 export interface SearchPageState {
   key: string

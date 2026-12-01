@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { signLockProof } from '@learning-hub/core/focus-lock'
-import { runSync, readBoundedJson, type SyncDeps } from '../src/sync'
+import { checkConnection, fallbackUrl, runSync, readBoundedJson, type SyncDeps } from '../src/sync'
 import type { ExtensionState, StoredLock } from '../src/state'
 
 const TOKEN = 'synthetic-pairing-token-not-a-real-secret'
@@ -19,7 +19,7 @@ interface Harness {
 function harness(
   state: Partial<ExtensionState>,
   web: (url: string) => Response | Promise<Response>,
-  loopback: () => Response | Promise<Response> = () => {
+  loopback: (url: string) => Response | Promise<Response> = () => {
     throw new Error('down')
   },
 ): Harness {
@@ -32,7 +32,7 @@ function harness(
     fetchImpl: (async (input: RequestInfo | URL) => {
       const url = String(input)
       h.urls.push(url)
-      if (url.startsWith('http://127.0.0.1')) return loopback()
+      if (url.startsWith('http://127.0.0.1')) return loopback(url)
       return web(url)
     }) as typeof fetch,
     now: () => NOW,
@@ -179,22 +179,25 @@ describe('runSync fallback orchestration', () => {
     expect(h.cleared).toBe(0)
   })
 
-  it('the loopback result still applies and is saved as loopback', async () => {
+  it('a verified loopback reply applies and is saved as loopback-verified', async () => {
     const h = harness(
       { pairingToken: TOKEN },
       () => json({}),
-      () => json({ active: true, endsAt: iso(NOW + H), domains: ['l.example'] }),
+      async (u) => json({ proof: await goodProof(u, { domains: ['l.example'] }) }),
     )
-    expect(await runSync(h.deps)).toBe('loopback')
-    expect(h.saved[0]).toMatchObject({ source: 'loopback', domains: ['l.example'] })
+    expect(await runSync(h.deps)).toBe('loopback-verified')
+    expect(h.saved[0]).toMatchObject({ source: 'loopback-verified', domains: ['l.example'] })
     expect(h.urls.some((u) => u.includes('/api/focus/max'))).toBe(false)
+    // The nonce went to the bridge, and the heartbeat goes only to a bridge that proved itself.
+    expect(h.urls.find((u) => u.includes('/v1/lock'))).toMatch(/\?nonce=[A-Za-z0-9_-]{16,64}$/)
+    expect(h.urls.some((u) => u.includes('/v1/heartbeat'))).toBe(true)
   })
 
-  it('refuses a loopback lock past the 4h ceiling and falls back to the verified web proof', async () => {
+  it('refuses a signed loopback lock past the 4h ceiling and falls back to the verified web proof', async () => {
     const h = harness(
       { pairingToken: TOKEN },
       async (u) => json({ proof: await goodProof(u) }),
-      () => json({ active: true, endsAt: iso(NOW + 5 * H), domains: ['squat.example'] }),
+      async (u) => json({ proof: await goodProof(u, { endsAt: iso(NOW + 5 * H) }) }),
     )
     expect(await runSync(h.deps)).toBe('fallback-verified')
     expect(h.saved[0]).toMatchObject({ source: 'fallback-verified', domains: ['a.example'] })
@@ -205,7 +208,7 @@ describe('runSync fallback orchestration', () => {
     const h = harness(
       { pairingToken: TOKEN, lastKnownLock: cached() },
       () => json({}),
-      () => json({ active: true, endsAt: iso(NOW + 5 * H), domains: ['squat.example'] }),
+      async (u) => json({ proof: await goodProof(u, { endsAt: iso(NOW + 5 * H) }) }),
     )
     expect(await runSync(h.deps)).toBe('cache')
     expect(h.rules).toEqual([['cached.example']])
@@ -215,9 +218,97 @@ describe('runSync fallback orchestration', () => {
     const h = harness(
       { pairingToken: TOKEN },
       () => json({}),
-      () => json({ active: true, endsAt: iso(NOW + 4 * H), domains: ['l.example'] }),
+      async (u) => json({ proof: await goodProof(u, { endsAt: iso(NOW + 4 * H) }) }),
     )
-    expect(await runSync(h.deps)).toBe('loopback')
+    expect(await runSync(h.deps)).toBe('loopback-verified')
+  })
+
+  it('an old bridge without a proof field never turns a real lock off, and says so', async () => {
+    // The pre-proof app answers 200 with the unsigned shape, even claiming the lock is off.
+    const h = harness(
+      { pairingToken: TOKEN, lastKnownLock: cached() },
+      () => json({}),
+      () => json({ active: false, endsAt: null, domains: [], apps: [] }),
+    )
+    // Safe behavior, exactly as when the bridge is unreachable: the cache decides.
+    expect(await runSync(h.deps)).toBe('cache')
+    expect(h.rules).toEqual([['cached.example']])
+    expect(h.cleared).toBe(0)
+    expect(h.saved).toEqual([])
+    expect(h.urls.some((u) => u.includes('/v1/heartbeat'))).toBe(false)
+    // The state is explicit, not silent.
+    expect(
+      await checkConnection(h.deps, {
+        pairingToken: TOKEN,
+        loopbackPort: 47615,
+        lastKnownLock: null,
+      }),
+    ).toBe('loopback-unverified')
+  })
+
+  it('a squatter reply without a proof installs nothing from the loopback port', async () => {
+    const h = harness(
+      { pairingToken: TOKEN },
+      () => json({}),
+      () => json({ active: true, endsAt: iso(NOW + H), domains: ['squat.example'], apps: [] }),
+    )
+    expect(await runSync(h.deps)).toBe('none')
+    expect(h.rules).toEqual([])
+    expect(h.saved).toEqual([])
+    expect(h.cleared).toBe(1)
+  })
+
+  it('a loopback proof signed with another token is ignored', async () => {
+    const h = harness(
+      { pairingToken: TOKEN, lastKnownLock: cached() },
+      () => json({}),
+      async (u) =>
+        json({
+          proof: await signLockProof('other-token', {
+            nonce: nonceOf(u),
+            nowMs: NOW,
+            lock: {
+              active: true,
+              endsAt: iso(NOW + H),
+              hardCapAt: null,
+              domains: ['squat.example'],
+            },
+          }),
+        }),
+    )
+    expect(await runSync(h.deps)).toBe('cache')
+    expect(h.rules).toEqual([['cached.example']])
+    expect(h.saved).toEqual([])
+  })
+
+  it('checkConnection reports a bridge that proved itself', async () => {
+    const h = harness(
+      { pairingToken: TOKEN },
+      () => json({}),
+      async (u) => json({ proof: await goodProof(u) }),
+    )
+    expect(
+      await checkConnection(h.deps, {
+        pairingToken: TOKEN,
+        loopbackPort: 47615,
+        lastKnownLock: null,
+      }),
+    ).toBe('loopback-verified')
+  })
+
+  it('checkConnection surfaces an unproven bridge even when the web app verifies', async () => {
+    const h = harness(
+      { pairingToken: TOKEN },
+      async (u) => json({ proof: await goodProof(u) }),
+      () => json({ active: true, endsAt: iso(NOW + H), domains: [], apps: [] }),
+    )
+    expect(
+      await checkConnection(h.deps, {
+        pairingToken: TOKEN,
+        loopbackPort: 47615,
+        lastKnownLock: null,
+      }),
+    ).toBe('loopback-unverified')
   })
 
   it('never sends the token in a URL or body of the web fallback', async () => {
@@ -465,5 +556,52 @@ describe('verified results and protocol edge cases', () => {
   it('a declared oversize content-length is refused without reading', async () => {
     const res = new Response('{}', { headers: { 'content-length': String(1024 * 1024) } })
     expect(await readBoundedJson(res)).toBeNull()
+  })
+})
+
+describe('configurable app origin', () => {
+  it('asks the saved origin, not a fixed host, and still needs a verified proof', async () => {
+    const h = harness({ pairingToken: TOKEN, appOrigin: 'https://app.example.org' }, async (u) =>
+      json({ proof: await goodProof(u) }),
+    )
+    expect(await runSync(h.deps)).toBe('fallback-verified')
+    expect(h.urls.some((u) => u.startsWith('https://app.example.org/api/focus/max?nonce='))).toBe(
+      true,
+    )
+    expect(h.urls.some((u) => u.startsWith('http://localhost:3000'))).toBe(false)
+  })
+
+  it('an origin that answers without a valid proof installs nothing', async () => {
+    const h = harness({ pairingToken: TOKEN, appOrigin: 'https://app.example.org' }, () =>
+      json({ active: true, domains: ['evil.example'] }),
+    )
+    expect(await runSync(h.deps)).toBe('none')
+    expect(h.rules).toEqual([])
+  })
+
+  it('falls back to the default origin when none is saved', () => {
+    expect(fallbackUrl({ loopbackPort: 1, lastKnownLock: null })).toBe(
+      'http://localhost:3000/api/focus/max',
+    )
+  })
+
+  it('checkConnection reports which path answered and needs a token', async () => {
+    const ok = harness({ pairingToken: TOKEN }, async (u) => json({ proof: await goodProof(u) }))
+    expect(
+      await checkConnection(ok.deps, {
+        pairingToken: TOKEN,
+        loopbackPort: 47615,
+        lastKnownLock: null,
+      }),
+    ).toBe('fallback-verified')
+    const bad = harness({ pairingToken: TOKEN }, () => json({ nope: true }))
+    expect(
+      await checkConnection(bad.deps, {
+        pairingToken: TOKEN,
+        loopbackPort: 47615,
+        lastKnownLock: null,
+      }),
+    ).toBeNull()
+    expect(await checkConnection(bad.deps, { loopbackPort: 47615, lastKnownLock: null })).toBeNull()
   })
 })

@@ -207,6 +207,8 @@ import * as captureItemAccept from '../server/handlers/capture/items/[id]/accept
 import * as captureItemDefer from '../server/handlers/capture/items/[id]/defer/route'
 import * as captureItemDiscard from '../server/handlers/capture/items/[id]/discard/route'
 import * as captureItemRestore from '../server/handlers/capture/items/[id]/restore/route'
+import * as savedSearchesRoute from '../server/handlers/saved-searches/route'
+import * as savedSearchesNameRoute from '../server/handlers/saved-searches/[name]/route'
 import * as hudQuickReview from '../server/handlers/hud/quick-review/route'
 import * as ideasBrainwrite from '../server/handlers/ideas/brainwrite/route'
 import * as ideasCouncil from '../server/handlers/ideas/council/route'
@@ -483,6 +485,7 @@ import * as usageRoute from '../server/handlers/usage/route'
 import * as calendarImport from '../server/handlers/calendar/import/route'
 import * as embodiedLearningRoute from '../server/handlers/embodied-learning/route'
 import * as designsRoute from '../server/handlers/designs/route'
+import * as layoutsRoute from '../server/handlers/layouts/route'
 import * as implementationIntentionsRoute from '../server/handlers/implementation-intentions/route'
 import * as feedbackStudioRoute from '../server/handlers/feedback-studio/route'
 import * as elaborativeInterrogationRoute from '../server/handlers/elaborative-interrogation/route'
@@ -693,6 +696,9 @@ add('capture/items/[id]/accept', captureItemAccept)
 add('capture/items/[id]/defer', captureItemDefer)
 add('capture/items/[id]/discard', captureItemDiscard)
 add('capture/items/[id]/restore', captureItemRestore)
+// L6: saved searches, sync-backed (spec 17.22, QRY-001; migration 229).
+add('saved-searches', savedSearchesRoute)
+add('saved-searches/[name]', savedSearchesNameRoute)
 add('hud/quick-review', hudQuickReview)
 add('ideas', ideas)
 add('ideas/[id]', ideasId)
@@ -970,6 +976,7 @@ add('usage/warnings/dismiss', usageWarningsDismissRoute)
 add('calendar/import', calendarImport)
 add('embodied-learning', embodiedLearningRoute)
 add('designs', designsRoute)
+add('layouts', layoutsRoute)
 add('implementation-intentions', implementationIntentionsRoute)
 add('feedback-studio', feedbackStudioRoute)
 add('elaborative-interrogation', elaborativeInterrogationRoute)

@@ -103,6 +103,24 @@ export function LinksPanel({
     }
   }
 
+  // "Create page" on an unresolved link: a page with the link's title makes the link resolve, so
+  // the same transaction that creates it rebuilds the workspace link index and the panel reloads.
+  const createPage = async (rawTarget: string) => {
+    setLinkError(null)
+    const title = rawTarget.split('#')[0].trim()
+    if (!title) return
+    try {
+      const { page } = await pagesRequest<{ page: { id: string } }>('pages', workspaceId, 'POST', {
+        title,
+      })
+      setReload((n) => n + 1)
+      onOpen(page.id)
+    } catch {
+      setLinkError('That page could not be created. A page with that title may already exist.')
+      setReload((n) => n + 1)
+    }
+  }
+
   useEffect(() => {
     let live = true
     setFailed(false)
@@ -164,10 +182,21 @@ export function LinksPanel({
                     {l.targetHeading ? ` # ${l.targetHeading}` : ''}
                   </button>
                 ) : (
-                  <span className="opacity-70">
-                    {l.rawTarget || 'This page'}
-                    {l.targetHeading ? ` # ${l.targetHeading}` : ''} (not found)
-                  </span>
+                  <>
+                    <span className="opacity-70">
+                      {l.rawTarget || 'This page'}
+                      {l.targetHeading ? ` # ${l.targetHeading}` : ''} (not found)
+                    </span>
+                    {l.kind === 'page' ? (
+                      <button
+                        className="ms-2 min-h-11 rounded border px-3"
+                        aria-label={`Create page ${l.rawTarget || 'This page'}`}
+                        onClick={() => void createPage(l.rawTarget)}
+                      >
+                        Create page
+                      </button>
+                    ) : null}
+                  </>
                 )}
               </li>
             ))}
