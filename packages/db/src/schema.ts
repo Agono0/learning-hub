@@ -5806,6 +5806,49 @@ export const tutorRequests = table(
 )
 export type TutorRequestRow = typeof tutorRequests.$inferSelect
 
+// ─── Tutoring attendance, counters and caps (lane A13, migrations 343 to 345) ───
+
+/** One side's recorded join of a tutoring session room (SOC-403). Attendance comes from this. */
+export const tutorSessionJoins = table(
+  'tutor_session_joins',
+  {
+    sessionId: text('session_id').notNull(),
+    side: text('side').$type<'tutor' | 'learner'>().notNull(),
+    joinedAt: integer('joined_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.sessionId, t.side] })],
+)
+
+/** A cancellation before the start (SOC-408). One per session; no money, fee or refund column. */
+export const tutorSessionCancellations = table('tutor_session_cancellations', {
+  sessionId: text('session_id').primaryKey(),
+  side: text('side').$type<'tutor' | 'learner'>().notNull(),
+  kind: text('kind').$type<'on_time' | 'late'>().notNull(),
+  at: integer('at').notNull(),
+})
+
+/** A counter-proposed time on a request, alternating sides (SOC-402 rule 5). */
+export const tutorRequestCounters = table(
+  'tutor_request_counters',
+  {
+    id: text('id').primaryKey(),
+    requestId: text('request_id').notNull(),
+    side: text('side').$type<'tutor' | 'learner'>().notNull(),
+    startsAt: integer('starts_at').notNull(),
+    minutes: integer('minutes').notNull(),
+    state: text('state').$type<'open' | 'accepted' | 'superseded' | 'ended'>().notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('tutor_request_counters_req_idx').on(t.requestId, t.createdAt)],
+)
+
+/** A tutor's weekly cap on accepted sessions (SOC-402 rule 7). Absent row means no cap. */
+export const tutorWeeklyCaps = table('tutor_weekly_caps', {
+  tutor: text('tutor').primaryKey(),
+  cap: integer('cap').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+
 // ─── The moderation log (lane L9, migration 146) ────────────────────────────
 
 /** One moderator action, append-only: nothing updates or deletes a row (SOC-506). */
