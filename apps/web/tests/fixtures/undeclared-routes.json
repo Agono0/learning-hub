@@ -112,6 +112,7 @@
     "api/capture/rules/undo",
     "api/cards",
     "api/cards/[id]",
+    "api/cards/[id]/note",
     "api/cards/bullet",
     "api/cards/from-text",
     "api/cards/occlusion",

@@ -65,6 +65,7 @@ import {
   type SuccessiveState,
 } from '@learning-hub/core/practice'
 import { apiGet, apiSend } from '@/lib/transport'
+import { CardNoteDisclosure } from '@/components/cards/CardNote'
 import { ReviewCapNotice } from '@/components/ReviewCapNotice'
 import { ExercisePractice, type PracticeResponse } from '@/ui/exercises'
 import {
@@ -1686,6 +1687,10 @@ function ReviewPageInner() {
                     </div>
                   </div>
                 )}
+                {/* PNT-001.2: the note is on demand and only after the answer. It is not
+                    mounted at all in the question phase, so it cannot leak. */}
+                {revealed ? <CardNoteDisclosure cardId={current.id} /> : null}
+
                 <CardFront
                   card={current}
                   revealed={revealed}
