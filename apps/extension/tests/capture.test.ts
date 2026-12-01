@@ -1,8 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   MAX_CARD_FRONT,
+  MAX_CLIP_QUEUE,
   buildCardCreate,
+  buildClipCapture,
   buildReaderIngest,
+  drainClipQueue,
+  enqueueClip,
   captureEndpoints,
   pickDeckId,
   resolveDeck,
@@ -74,5 +78,60 @@ describe('context-menu capture', () => {
       .mockResolvedValueOnce(Response.json({ decks: [] }))
       .mockResolvedValueOnce(Response.json({ decks: [{ id: 3 }] }))
     expect(await resolveDeck(fetchFn, ['a', 'b'])).toEqual({ base: 'b', deckId: 3 })
+  })
+})
+
+describe('clip to inbox', () => {
+  it('clips a selection with a cleaned address and tags', () => {
+    const req = buildClipCapture({
+      selection: '  key idea ',
+      pageUrl: 'https://Site.com/a?utm_source=x&id=1',
+      title: ' A  title ',
+      clientId: 'c1',
+    })
+    expect(req).toEqual({
+      path: '/api/hud/capture',
+      clientId: 'c1',
+      body: {
+        text: 'key idea',
+        sourceUrl: 'https://site.com/a?id=1',
+        sourceTitle: 'A title',
+        tags: ['web-clip', 'selection'],
+      },
+    })
+  })
+  it('falls back to a bookmark and skips non-web pages', () => {
+    expect(buildClipCapture({ pageUrl: 'https://a.dev/x', title: 'T' })?.body).toMatchObject({
+      text: 'T',
+      tags: ['web-clip'],
+    })
+    expect(buildClipCapture({ pageUrl: 'https://a.dev/x' })?.body).toMatchObject({
+      text: 'https://a.dev/x',
+    })
+    expect(buildClipCapture({ pageUrl: 'chrome://extensions', title: 'x' })).toBeNull()
+  })
+  it('queues without duplicates and refuses past the limit', () => {
+    const clip = { clientId: 'a', req: { path: '/p', body: {} }, queuedAt: 1 }
+    const one = enqueueClip([], clip)
+    expect(one.added).toBe(true)
+    expect(enqueueClip(one.queue, clip).added).toBe(false)
+    const full = Array.from({ length: MAX_CLIP_QUEUE }, (_, i) => ({ ...clip, clientId: `q${i}` }))
+    expect(enqueueClip(full, clip)).toMatchObject({ added: false, full: true })
+  })
+  it('drains oldest first and stops at the first miss', async () => {
+    const q = ['a', 'b', 'c'].map((id, i) => ({
+      clientId: id,
+      req: { path: `/${id}`, body: {} },
+      queuedAt: i,
+    }))
+    const calls: string[] = []
+    const fetchFn = vi.fn(async (url: string) => {
+      calls.push(url)
+      if (url.endsWith('/b')) throw new Error('offline')
+      return new Response('{}', { status: 200 })
+    })
+    const left = await drainClipQueue(fetchFn, ['http://x'], q)
+    expect(left.map((c) => c.clientId)).toEqual(['b', 'c'])
+    expect(calls).toEqual(['http://x/a', 'http://x/b'])
   })
 })
