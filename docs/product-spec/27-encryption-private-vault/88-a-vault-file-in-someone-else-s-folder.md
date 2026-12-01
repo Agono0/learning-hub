@@ -29,7 +29,7 @@ People put a vault file in a folder service they already pay for. These entries 
   - [ ] The file name limit is stated.
 - **Test plan:** a header test, a scan test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` encrypts the sync payload and has no export path.
+- **Baseline:** `[~]` there is no vault file to put in a folder, and what does leave the device is readable. `buildVaultArchive` at `packages/core/src/vault/export.ts:130` writes a plain Markdown archive with real titles in frontmatter (`pageFrontmatter` at `:77`) and real attachment names (`markdownAttachmentLinks` at `:115`). The encrypted envelope that exists is the sync payload (`encryptSyncPayload` at `packages/core/src/sync-crypto.ts:129`), which is not written anywhere as a file. So the opaque file this entry describes is not built, and today's export names every item on its face.
 - **Arabic and RTL:** The help text is Arabic.
 
 ### ENC-871 A file name that names nothing
@@ -59,7 +59,7 @@ People put a vault file in a folder service they already pay for. These entries 
   - [ ] The rename limit is stated.
 - **Test plan:** a name test, a rename test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no random file name exists. Names come from the page: `safeSegment` at `packages/core/src/vault/paths.ts:27`, `layoutPagePaths` at `:90`, capped at `MAX_NAME_CHARS` 120 at `:24`, and the archive's own name is chosen by `fileName` at `packages/core/src/vault/export.ts:248`. A file in a folder would name its page.
 - **Arabic and RTL:** The suggested name is Latin and the help is Arabic.
 
 ### ENC-872 Finding the vault file in a folder
@@ -89,7 +89,7 @@ People put a vault file in a folder service they already pay for. These entries 
   - [ ] The header read limit is stated.
 - **Test plan:** a scan test, an id test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: nothing looks for a vault file by id in a folder. The only vault id written into anything is `WrappedSlot.vaultId` at `packages/core/src/private-vault/key-ring.ts:33`, which sits inside the key ring and not in a header on a file.
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-873 Two devices writing the same file
@@ -119,7 +119,7 @@ People put a vault file in a folder service they already pay for. These entries 
   - [ ] The window limit is stated.
 - **Test plan:** a conflict test, a keep both test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no version check guards a file in a folder. `packages/core/src/vault/sync.ts` is upload batching (`BATCH_INTERVAL_MS` at `:14`, `shouldSendBatch` at `:34`) and `packages/core/src/local-sync/merge-adapter.ts` merges LAN records; neither reads a copy another service holds.
 - **Arabic and RTL:** The view is Arabic.
 
 ### ENC-874 A folder service that keeps versions
@@ -149,7 +149,7 @@ People put a vault file in a folder service they already pay for. These entries 
   - [ ] The old key limit is stated.
 - **Test plan:** a copy review, a help render test, a rotation test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no help text about a folder service keeping old versions exists, and the vault lane's copy does not mention a folder.
 - **Arabic and RTL:** The sentence is Arabic.
 
 ### ENC-875 What the folder service can learn
@@ -179,7 +179,7 @@ People put a vault file in a folder service they already pay for. These entries 
   - [ ] The owner limit is stated.
 - **Test plan:** a list test, a copy review, a render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no list of what a folder service sees, because nothing is written to a folder.
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-876 A folder that becomes public
@@ -209,7 +209,7 @@ People put a vault file in a folder service they already pay for. These entries 
   - [ ] The weak passphrase limit is stated.
 - **Test plan:** a download test, a copy review, a setup test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` uses PBKDF2 at 210,000 iterations with AES-256-GCM.
+- **Baseline:** `[~]` the encryption that would stand between a stranger and the items exists and the export does not use it. `encryptSyncPayload` at `packages/core/src/sync-crypto.ts:129` with PBKDF2 at 210,000 iterations (`DEFAULT_PBKDF2_ITERATIONS` at `:19`) and AES-256-GCM protects the sync payload, and `buildVaultArchive` at `packages/core/src/vault/export.ts:130` never calls it. A public folder holding today's export would expose every page, so the protection this entry promises is absent exactly where it would be needed. This line replaces one that cited the iteration count as if it answered the entry.
 - **Arabic and RTL:** The suggestion is Arabic.
 
 ### ENC-877 A folder that is deleted
@@ -239,7 +239,7 @@ People put a vault file in a folder service they already pay for. These entries 
   - [ ] The vanishing copy limit is stated.
 - **Test plan:** a missing file test, a report test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: nothing watches a folder copy, so nothing can report it missing or keep the local vault as the answer.
 - **Arabic and RTL:** The report is Arabic.
 
 ### ENC-878 A second folder as a copy
@@ -269,7 +269,7 @@ People put a vault file in a folder service they already pay for. These entries 
   - [ ] The stale copy limit is stated.
 - **Test plan:** a write test, a read test, a removal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no second folder. The path constants in the vault describe one layout: `VAULT_ATTACHMENT_DIR` at `packages/core/src/vault/types.ts:17` and `VAULT_FRONTMATTER_KEYS` at `:29`.
 - **Arabic and RTL:** The folder list is Arabic.
 
 ### ENC-879 What a folder copy cannot promise
@@ -299,5 +299,5 @@ People put a vault file in a folder service they already pay for. These entries 
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no limits text for a folder copy exists, because no folder copy is written.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
