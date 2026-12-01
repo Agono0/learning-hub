@@ -34,3 +34,31 @@ export function writeFailureNotice(
     tone: 'danger',
   }
 }
+
+/** Fired on `window` when a write reports that it did not land. */
+export const WRITE_FAILED_EVENT = 'lh:write-failed'
+
+export interface WriteFailedDetail {
+  notice: WriteFailureNotice
+}
+
+/**
+ * Report a write that did not land, from anywhere: a mutation's `onError`, or a
+ * caught `await apiSend(...)`. The toast host listens for {@link WRITE_FAILED_EVENT}
+ * and shows the notice, so a page needs no toast context of its own to be honest
+ * about a failure.
+ *
+ * @param what the thing the person was saving, in their words ("your deck")
+ */
+export function reportWriteFailure(err: unknown, what: string): WriteFailureNotice {
+  const notice = writeFailureNotice(err, {
+    what,
+    online: typeof navigator === 'undefined' ? true : navigator.onLine,
+  })
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(
+      new CustomEvent<WriteFailedDetail>(WRITE_FAILED_EVENT, { detail: { notice } }),
+    )
+  }
+  return notice
+}

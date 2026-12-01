@@ -4,12 +4,14 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from 'react'
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react'
+import { WRITE_FAILED_EVENT, type WriteFailedDetail } from '@/lib/write-failure'
 import { cx } from './cx'
 import { IconButton } from './IconButton'
 
@@ -111,6 +113,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     },
     [dismiss],
   )
+
+  // A write that did not land reaches the person from wherever it happened
+  // (reportWriteFailure), not only from the page that owns the mutation.
+  useEffect(() => {
+    const onWriteFailed = (event: Event) => {
+      const detail = (event as CustomEvent<WriteFailedDetail>).detail
+      if (detail?.notice) toast({ ...detail.notice, durationMs: 6000 })
+    }
+    window.addEventListener(WRITE_FAILED_EVENT, onWriteFailed)
+    return () => window.removeEventListener(WRITE_FAILED_EVENT, onWriteFailed)
+  }, [toast])
 
   const value = useMemo(() => ({ toast, dismiss }), [toast, dismiss])
 
