@@ -177,7 +177,7 @@ describe('fts search', () => {
 
     // Promoted-idea projects deep-link to the ideas page, not /courses.
     const projectHit = searchAll(db, 'consolidation').hits.find((h) => h.kind === 'project')
-    expect(projectHit?.href).toBe('/ideas')
+    expect(projectHit?.href).toBe(`/ideas?project=${projectHit?.id}`)
   })
 })
 

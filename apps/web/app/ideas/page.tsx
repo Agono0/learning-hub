@@ -6,7 +6,7 @@
  * AI or copy-envelope manual mode), brainwriting session (AI or 6-3-5 by
  * hand), incubator (decay + resurface), promote-to-project.
  */
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { GitMerge, Gavel, ListPlus, RefreshCcw, Rocket, Trash2, Users } from 'lucide-react'
 // subpath import (NOT the barrel) — keeps the client bundle free of the AI/db graph
@@ -28,6 +28,8 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { IdeaLinksPanel } from '@/components/ideas/IdeaLinksPanel'
+import { PromotedProjects, type PromotedProjectView } from '@/components/ideas/PromotedProjects'
 
 interface Idea {
   id: number
@@ -46,6 +48,7 @@ interface IdeaLink {
   fromIdeaId: number
   toIdeaId: number
   type: string
+  context?: string | null
 }
 
 const STAGES: IdeaStage[] = ['seed', 'growing', 'validated', 'project']
@@ -111,7 +114,40 @@ export default function IdeasPage() {
 
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: ['ideas'] })
+    void qc.invalidateQueries({ queryKey: ['idea-projects'] })
   }
+
+  // Promoted projects (IDE-121) and the link actions (IDE-106). The search hit for a project lands
+  // on `/ideas?project=<id>`, read once after mount so the page needs no Suspense boundary.
+  const projectsQuery = useQuery<{ projects: PromotedProjectView[] }>({
+    queryKey: ['idea-projects'],
+    queryFn: () => apiGet<{ projects: PromotedProjectView[] }>('/api/ideas/projects'),
+  })
+  const [highlightProject, setHighlightProject] = useState<number | null>(null)
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get('project')
+    const id = raw ? Number(raw) : NaN
+    if (Number.isInteger(id) && id > 0) setHighlightProject(id)
+  }, [])
+  useEffect(() => {
+    if (highlightProject == null || !projectsQuery.data) return
+    document.getElementById(`project-${highlightProject}`)?.scrollIntoView({ block: 'center' })
+  }, [highlightProject, projectsQuery.data])
+  const [linkError, setLinkError] = useState<string | null>(null)
+  const createLink = useMutation({
+    mutationFn: (input: { fromIdeaId: number; toIdeaId: number; type: string; context?: string }) =>
+      apiSend('/api/ideas/links', 'POST', input),
+    onSuccess: () => {
+      setLinkError(null)
+      invalidate()
+    },
+    onError: () => setLinkError(tr('ideas.links.error')),
+  })
+  const removeLink = useMutation({
+    mutationFn: (id: number) => apiSend(`/api/ideas/links?id=${id}`, 'DELETE'),
+    onSuccess: invalidate,
+    onError: () => setLinkError(tr('ideas.links.error')),
+  })
 
   const createIdea = useMutation({
     mutationFn: () => apiSend('/api/ideas', 'POST', { title }),
@@ -373,6 +409,18 @@ export default function IdeasPage() {
                         ))}
                       </div>
                     )}
+                    <div onClick={(e) => e.stopPropagation()}>
+                      <IdeaLinksPanel
+                        idea={idea}
+                        ideas={ideas}
+                        links={data?.links ?? []}
+                        tr={tr}
+                        busy={createLink.isPending}
+                        error={linkError}
+                        onCreate={(input) => createLink.mutate(input)}
+                        onRemove={(id) => removeLink.mutate(id)}
+                      />
+                    </div>
                     <div className="mt-2 flex flex-wrap gap-1" onClick={(e) => e.stopPropagation()}>
                       <button className="btn-ghost text-xs" onClick={() => setCouncilIdea(idea)}>
                         <Users className="h-3 w-3" /> Council
@@ -426,6 +474,13 @@ export default function IdeasPage() {
           </button>
         </div>
       )}
+
+      <PromotedProjects
+        items={projectsQuery.data?.projects ?? []}
+        highlightId={highlightProject}
+        isError={projectsQuery.isError}
+        tr={tr}
+      />
 
       <div className="grid gap-3 md:grid-cols-2">
         <section className="panel space-y-3">
