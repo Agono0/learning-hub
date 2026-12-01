@@ -117,3 +117,22 @@ export function annotationAnnouncement(quote: string): string {
   const text = quote.trim()
   return text.length <= ANNOUNCE_QUOTE_CHARS ? text : `${text.slice(0, ANNOUNCE_QUOTE_CHARS)}…`
 }
+
+/** Where the reader can land with `[` and `]`: every page that carries a heading, in order. */
+export function headingTargets(headings: readonly { page: number }[]): number[] {
+  return [...new Set(headings.map((h) => h.page).filter((page) => page > 0))].sort((a, b) => a - b)
+}
+
+/** Where the reader can land with `n` and `p`: every page that carries an annotation, in order. */
+export function annotationTargets(pages: readonly number[]): number[] {
+  return [...new Set(pages.filter((page) => page > 0))].sort((a, b) => a - b)
+}
+
+/** The page a heading or annotation step lands on, or null when there is nothing further that way. */
+export function stepTarget(
+  targets: readonly number[],
+  current: number,
+  step: 1 | -1,
+): number | null {
+  return stepIndex(targets, current, step)
+}

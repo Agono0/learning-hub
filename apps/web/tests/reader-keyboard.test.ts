@@ -2,6 +2,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   ANNOUNCE_QUOTE_CHARS,
+  annotationTargets,
+  headingTargets,
+  stepTarget,
   READER_LINE_PX,
   READER_SCREEN_OVERLAP_PX,
   annotationAnnouncement,
@@ -117,5 +120,22 @@ describe('landing on a heading or an annotation', () => {
     expect(stepIndex(marks, 9, 1)).toBeNull()
     expect(stepIndex(marks, 9, -1)).toBe(4)
     expect(stepIndex(marks, 1, -1)).toBeNull()
+  })
+})
+
+describe('targets for the heading and annotation keys', () => {
+  it('collects the pages that carry a heading, once each and in order', () => {
+    expect(headingTargets([{ page: 4 }, { page: 2 }, { page: 4 }])).toEqual([2, 4])
+  })
+
+  it('collects the pages that carry an annotation, once each and in order', () => {
+    expect(annotationTargets([9, 3, 9, 1])).toEqual([1, 3, 9])
+  })
+
+  it('steps to the next and previous target and stops at the ends', () => {
+    expect(stepTarget([1, 3, 9], 1, 1)).toBe(3)
+    expect(stepTarget([1, 3, 9], 9, 1)).toBeNull()
+    expect(stepTarget([1, 3, 9], 3, -1)).toBe(1)
+    expect(stepTarget([1, 3, 9], 1, -1)).toBeNull()
   })
 })
