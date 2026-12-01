@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { activateCell } from './cell-helpers'
 test('typed collection rows, views and row pages persist across reload', async ({ page }) => {
   await page.goto('/databases', { waitUntil: 'domcontentloaded' })
   page.once('dialog', (d) => d.accept('Database browser workspace'))
@@ -14,13 +15,17 @@ test('typed collection rows, views and row pages persist across reload', async (
   await page.getByLabel('Property name', { exact: true }).fill('Score')
   await page.getByLabel('Property type', { exact: true }).selectOption('number')
   await page.getByRole('button', { name: 'Add property', exact: true }).click()
+  // The grid shows text until a cell is opened, so open it the way a user does before typing.
+  await activateCell(page, 'Score for Book one')
   await page.getByLabel('Score for Book one', { exact: true }).fill('42')
   const saved = page.waitForResponse(
     (r) => r.url().includes('/rows/') && r.request().method() === 'PATCH' && r.ok(),
   )
   await page.getByLabel('Score for Book one', { exact: true }).press('Enter')
   await saved
+  await activateCell(page, 'Score for Book one')
   await expect(page.getByLabel('Score for Book one', { exact: true })).toHaveValue('42')
+  await page.keyboard.press('Escape')
   await page
     .locator('summary')
     .filter({ hasText: /^View settings$/ })
@@ -52,7 +57,9 @@ test('typed collection rows, views and row pages persist across reload', async (
   await expect(page.getByRole('heading', { name: 'قراءة / Reading', exact: true })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'Table copy', exact: true })).toBeVisible()
   await page.getByRole('tab', { name: 'Table copy', exact: true }).click()
+  await activateCell(page, 'Score for Book one')
   await expect(page.getByLabel('Score for Book one', { exact: true })).toHaveValue('42')
+  await page.keyboard.press('Escape')
   for (const theme of ['light', 'dark']) {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.evaluate((dark) => {
