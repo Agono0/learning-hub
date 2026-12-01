@@ -117,7 +117,11 @@ export function buildNotifications(input: NotificationsInput): NotificationItem[
         ? { detailKey: 'notifications.exam.today' }
         : { detailKey: 'notifications.exam.inDays', detailParams: { n: exam.daysLeft } }),
       dismissible: exam.daysLeft > 1,
-      href: exam.courseId ? `/courses/exam?id=${exam.courseId}` : AGENDA_HREFS.exam,
+      // NTI-124: the exam itself, not just the course. The page reads `exam` and falls
+      // back to the course view when the id is absent or unknown.
+      href: exam.courseId
+        ? `/courses/exam?id=${exam.courseId}${exam.id !== undefined ? `&exam=${exam.id}` : ''}`
+        : AGENDA_HREFS.exam,
     })
   }
 

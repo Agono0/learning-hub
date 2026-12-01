@@ -43,6 +43,34 @@ export function quoteTagVocabulary(
   return [...curated, ...[...extra].sort()]
 }
 
+/** Allowed values for a quote's rotation (QTS-603). */
+export const QUOTE_ROTATIONS = ['daily', 'weekly', 'manual'] as const
+export type QuoteRotation = (typeof QUOTE_ROTATIONS)[number]
+
+/** Allowed values for a quote's language (QTS-603). */
+export const QUOTE_LANGUAGES = ['en', 'ar', 'other'] as const
+export type QuoteLanguage = (typeof QUOTE_LANGUAGES)[number]
+
+/** Longest accepted `source` line on a quote (QTS-603). */
+export const QUOTE_SOURCE_MAX = 200
+
+/** Normalises a rotation, defaulting to 'daily' the way the column does. */
+export function normaliseQuoteRotation(value?: string | null): QuoteRotation {
+  const clean = (value ?? '').trim().toLowerCase()
+  return (QUOTE_ROTATIONS as readonly string[]).includes(clean) ? (clean as QuoteRotation) : 'daily'
+}
+
+/** True when the value is one of the three accepted languages. */
+export function isQuoteLanguage(value: unknown): value is QuoteLanguage {
+  return typeof value === 'string' && (QUOTE_LANGUAGES as readonly string[]).includes(value)
+}
+
+/** A source line, trimmed and capped, or null when empty. */
+export function normaliseQuoteSource(value?: string | null): string | null {
+  const clean = (value ?? '').trim()
+  return clean ? clean.slice(0, QUOTE_SOURCE_MAX) : null
+}
+
 export const QUOTE_CONTEXT_MAX = 140
 
 /** Most tags one quote may carry (QTS-202). */

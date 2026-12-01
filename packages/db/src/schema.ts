@@ -752,6 +752,10 @@ export const quotes = table('quotes', {
   language: text('language').notNull().default('en'),
   /** Hidden quotes stay in the library but are skipped by the daily and random picks (QTS-603). */
   hidden: integer('hidden', { mode: 'boolean' }).notNull().default(false),
+  /** Where the quote came from: a book, a talk, a person. Free text, at most 200 characters. */
+  source: text('source'),
+  /** How the quote is offered: the daily pick, a weekly one, or only by hand (QTS-603, migration 261). */
+  rotation: text('rotation').notNull().default('daily'),
   createdAt: text('created_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
