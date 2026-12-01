@@ -224,10 +224,15 @@ export function SelfRegulatedLearningStudio() {
     [challenge, goalStatement, metrics.cyclicalMaturityIndex],
   )
 
-  const handleCopyDeck = () => {
+  const handleCopyDeck = async () => {
     hapticLight()
-    navigator.clipboard.writeText(JSON.stringify(exportedCards, null, 2))
-    triggerToast('Copied FSRS Regulatory Flashcards to clipboard!')
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(exportedCards, null, 2))
+      triggerToast('Copied FSRS Regulatory Flashcards to clipboard!')
+    } catch {
+      // A denied clipboard used to report success anyway (MTC-106 rule 2).
+      triggerToast('Could not copy to the clipboard. Select the JSON and copy it by hand.')
+    }
   }
 
   // Active phase mapping for HUD
@@ -769,7 +774,11 @@ export function SelfRegulatedLearningStudio() {
               </p>
             </div>
 
-            <Button variant="secondary" onClick={handleCopyDeck} className="px-2.5 py-1 text-xs">
+            <Button
+              variant="secondary"
+              onClick={() => void handleCopyDeck()}
+              className="px-2.5 py-1 text-xs"
+            >
               <Copy className="mr-1.5 h-3.5 w-3.5" />
               Copy Deck JSON
             </Button>
