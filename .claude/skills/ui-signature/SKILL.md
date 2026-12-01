@@ -217,20 +217,43 @@ Sources: `ui-animation` + `emilkowalski-motion` + `motion-design` + `gsap-*`, me
    "Copied"); corner `Toast` only for results with no on-screen origin.
 5. **Entrance/exit patterns:** content enters with a 150-240ms fade + 12px rise from an
    already-visible default (no mount-on-load choreography for product pages — no scroll
-   reveals on product surfaces at all); exits collapse (height/opacity) rather than vanish.
+   reveals on product surfaces; story surfaces per §5.8 are the one exception); exits
+   collapse (height/opacity) rather than vanish.
    Sheets slide (`--ease-drawer`); centered dialogs scale from 0.96; toasts slide+fade in
    and collapse out.
 6. **List/dataset choreography:** grids and lists stagger on first render only (one-time),
    30-50ms, capped; removed rows animate out then collapse; skeleton→content crossfades
    with a 2px blur guard, never a hard swap.
-7. **GSAP usage policy (Next.js):** CSS transitions first. GSAP is justified only for
+7. **GSAP usage policy (Next.js):** CSS transitions first. GSAP is justified for
    (a) coordinated multi-beat sequences (session-complete, grade-commit), (b) number
-   count-up/odometer, (c) canvas/WebGL/3D surfaces, (d) future scroll-scrubbed art on
-   Persuade surfaces — none of which scroll-jacks. Rules: client components only (`'use
-   client'`), `gsap.context()` + revert on unmount, `gsap.matchMedia()` for reduced-motion
-   (drive duration to 0 or skip; never rely on the CSS kill-switch alone for JS motion), no
-   layout-property tweens, and it's a new dependency — justify it in the PR against this
-   policy before adding.
+   count-up/odometer, (c) canvas/WebGL/3D surfaces, (d) scroll-scrubbed story surfaces
+   (§5.8). Rules: client components only (`'use client'`), `useGSAP()` or
+   `gsap.context()` + revert on unmount, `gsap.matchMedia()` for reduced-motion (drive
+   duration to 0 or skip; never rely on the CSS kill-switch alone for JS motion), no
+   layout-property tweens, and a new plugin is justified in the PR against this policy.
+
+### 5.8 Story surfaces (scroll-driven storytelling)
+
+A **story surface** is a hero or a narrative section whose job is to explain the product. It
+is the only place scroll may drive motion; operate mode (§5.1-5.6) governs everything else.
+
+- **Scrubbing, not hijacking.** Comfortable scroll distances, `scrub: 1.2` at most, never
+  trap the user's scroll or eat the wheel; native scroll position stays the source of truth
+  so keyboard, trackpad and screen readers still work.
+- **`Lenis` is allowed, off by default.** A story-surface wrapper, never a global setting,
+  destroyed on unmount, and disabled outright under `prefers-reduced-motion: reduce`, e-ink
+  and the low device tier (native scroll instead).
+- **Reduced motion is an off-switch.** No scrub, no Lenis, no parallax; the section renders
+  its final composed state. `gsap.matchMedia()` + `MotionConfig reducedMotion="user"` enforce
+  it, with the CSS kill switch as the last line.
+- **GPU-only properties:** `transform`, `opacity`, `clip-path`. Never width/height/top/left/
+  margin/padding/border-width/box-shadow or a full-screen `filter: blur()` on scroll. CLS 0.
+- **Kinetic type is Latin-only.** SplitText must never run on Arabic: word- or line-level
+  masks only there (splitting breaks Arabic shaping and RTL order). Body copy is never split.
+- **Tiering and cleanup:** lazy/dynamic import, off-screen and hidden-tab loops paused, every
+  trigger killed on unmount, first thing dropped on the low tier.
+- **The static zones stay static:** dense text, long reading blocks, forms, tables and
+  repetitive controls are never animated by a story surface.
 8. **The map's 12 signature opportunities** (docs/ui-ux-map.md §6) — the target *feel*:
    - **Card reveal** (review): the app's signature moment — 200ms question→answer slide/fade
      (3D flip allowed for basic cards), `--ease-enter`.
@@ -271,7 +294,8 @@ Every UI PR passes all twelve. Fail any → fix before merge (tests never weaken
 7. **No raw hex / raw non-palette color utilities** — everything through `--hub-*`, `--n-*`,
    `--ac-*`, `--text-*`, `--danger-*`, `--status-*`.
 8. **Motion lawful:** reduced-motion + e-ink safe; transform/opacity only; tokens for
-   duration/easing; no `transition: all` in new code; no scroll-jacking; GSAP per §5.7.
+   duration/easing; no `transition: all` in new code; no scroll-jacking outside a story
+   surface (§5.8); GSAP per §5.7.
 9. **Kit-first:** `<Button>`/`TextField`/`SelectField`/`Sheet`/`EmptyState` used; no new raw
    `.btn`/`<select>`/`<input>` strings; a pattern repeated twice becomes a kit component.
 10. **360px:** no horizontal page scroll; wide content in `.scroll-x`; header actions wrap

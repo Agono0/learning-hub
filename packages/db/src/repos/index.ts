@@ -223,8 +223,10 @@ export * as vaultKeysRepo from './vault-keys'
 
 export * as analogyProgressRepo from './analogy-progress'
 export * as examPacksRepo from './exam-packs'
+export * from './certificate-lifecycle'
 export * from './completion-audits'
 export * as platformIntakeRepo from './platform-intake'
+export * from './link-analytics'
 export * from './learner-record'
 export * as importUndoRepo from './import-undo'
 export * from './course-imports'
@@ -237,6 +239,8 @@ export * as tutorPracticeSessionsRepo from './tutor-practice-sessions'
 export * from './exam-corpus'
 // ==== end lane A17 / spec 24 corpus additions ==================================
 export * as sitesRepo from './sites'
+export * as pagePresenceRepo from './page-presence'
+export * as collabOpsRepo from './collab-ops'
 // ==== lane A9 / spec 15 deactivation ============================================
 export * from './member-deactivation'
 // ==== end lane A9 / spec 15 deactivation ========================================

@@ -652,10 +652,53 @@ export const certificates = table(
     issuedAt: text('issued_at').notNull(),
     /** What was achieved at issue time (title, hours, exam score…). */
     snapshot: text('snapshot', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    /** 'issued' or 'revoked'. Expiry is read from `expiresAt`, never stored as a state. */
+    state: text('state').$type<'issued' | 'revoked'>().notNull().default('issued'),
+    revokedAt: text('revoked_at'),
+    /** Internal only: never part of what a code check returns (LMS-132 rule 3). */
+    revokeReason: text('revoke_reason'),
+    revokeNote: text('revoke_note'),
+    revokedBy: text('revoked_by'),
+    reissuedAt: text('reissued_at'),
+    /** Fixed at issue from the course's validity period; null means it does not expire. */
+    expiresAt: text('expires_at'),
+    /** A name the holder chose to show; null means the check hides it. */
+    holderName: text('holder_name'),
   },
   (t) => [
     uniqueIndex('certificates_course_idx').on(t.courseId),
     uniqueIndex('certificates_code_idx').on(t.code),
+  ],
+)
+
+/** The optional validity period a course states for its certificate, in months (LMS-134). */
+export const courseCertificateValidity = table('course_certificate_validity', {
+  courseId: integer('course_id')
+    .primaryKey()
+    .references(() => courses.id, { onDelete: 'cascade' }),
+  months: integer('months').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+  updatedBy: text('updated_by').notNull(),
+})
+
+/** Earlier issues of a certificate: a re-issue keeps the code, a re-certification retires it. */
+export const certificateHistory = table(
+  'certificate_history',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    certificateId: integer('certificate_id')
+      .notNull()
+      .references(() => certificates.id, { onDelete: 'cascade' }),
+    code: text('code').notNull(),
+    issuedAt: text('issued_at').notNull(),
+    expiresAt: text('expires_at'),
+    snapshotJson: text('snapshot_json').notNull(),
+    reason: text('reason').$type<'reissued' | 'recertified'>().notNull(),
+    recordedAt: integer('recorded_at').notNull(),
+  },
+  (t) => [
+    index('certificate_history_cert_idx').on(t.certificateId, t.recordedAt),
+    index('certificate_history_code_idx').on(t.code),
   ],
 )
 
@@ -7544,6 +7587,44 @@ export const planChangeRequests = table(
 export type PlanChangeRequestRow = typeof planChangeRequests.$inferSelect
 
 /**
+ * Mention ignores (migration 289, spec 05 KNW-311): an unlinked mention the person chose to hide,
+ * by one text (`match`) or for every match of the target on the page (`target`).
+ */
+export const mentionIgnores = table(
+  'mention_ignores',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    sourcePageId: text('source_page_id').notNull(),
+    targetPageId: text('target_page_id').notNull(),
+    scope: text('scope').$type<'match' | 'target'>().notNull(),
+    matchText: text('match_text').notNull().default(''),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('mention_ignores_uq').on(
+      t.workspaceId,
+      t.sourcePageId,
+      t.targetPageId,
+      t.scope,
+      t.matchText,
+    ),
+    index('mention_ignores_source_idx').on(t.workspaceId, t.sourcePageId),
+  ],
+)
+export type MentionIgnoreRow = typeof mentionIgnores.$inferSelect
+
+/** The last vault link report of a workspace (migration 290, spec 05 KNW-160 rule 5). A cache. */
+export const linkStatsCache = table('link_stats_cache', {
+  workspaceId: text('workspace_id').primaryKey(),
+  payload: text('payload').notNull(),
+  indexBuiltAt: integer('index_built_at'),
+  computedAt: integer('computed_at').notNull(),
+})
+export type LinkStatsCacheRow = typeof linkStatsCache.$inferSelect
+
+/**
  * Link events (migration 194, spec 05.23 KNW-370): one row per link add
  * or remove in a workspace, written in the same transaction as the link
  * write (rule 5). Ids only, never link text (rule 6). Local-only: the
@@ -8170,3 +8251,47 @@ export const siteEditors = table(
   (t) => [primaryKey({ columns: [t.siteId, t.principalId] })],
 )
 export type SiteEditorRow = typeof siteEditors.$inferSelect
+/**
+ * Page presence (migration 391, spec 09 COL-002). One row per open tab. Epoch milliseconds. Short
+ * lived and device-local: on the sync skip list.
+ */
+export const presenceSessions = table(
+  'presence_sessions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    pageId: text('page_id').notNull(),
+    userId: text('user_id').notNull(),
+    deviceId: text('device_id').notNull(),
+    tabId: text('tab_id').notNull(),
+    state: text('state').notNull(),
+    cursorJson: text('cursor_json'),
+    lastSeenAt: integer('last_seen_at').notNull(),
+    joinedAt: integer('joined_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('presence_sessions_tab_uq').on(t.pageId, t.userId, t.deviceId, t.tabId),
+    index('presence_sessions_page_seen_idx').on(t.pageId, t.lastSeenAt),
+  ],
+)
+export type PresenceSessionRow = typeof presenceSessions.$inferSelect
+
+/**
+ * Collaboration op log (migration 392, spec 09 COL-001). Append-only; `id` is the page's sequence
+ * number. On the sync skip list: ops travel through the collab transport.
+ */
+export const collabOps = table(
+  'collab_ops',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    pageId: text('page_id').notNull(),
+    opKey: text('op_key').notNull(),
+    replica: text('replica').notNull(),
+    opJson: text('op_json').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('collab_ops_key_uq').on(t.pageId, t.opKey),
+    index('collab_ops_page_idx').on(t.pageId, t.id),
+  ],
+)
+export type CollabOpRow = typeof collabOps.$inferSelect
