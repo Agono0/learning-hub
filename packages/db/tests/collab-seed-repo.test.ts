@@ -71,6 +71,48 @@ describe('393 collab seed', () => {
   })
 })
 
+describe('reconcilePage (off-to-on re-entry)', () => {
+  const replay = (pageId: string) => {
+    const rows = collabOpsRepo.listOpsSince(pageId, 0, 1000, { db })
+    const doc = new PageDoc('me')
+    doc.merge(rows.map((r) => JSON.parse(r.opJson) as Op))
+    return doc
+  }
+
+  it('appends corrective ops that realign the log with the saved page', () => {
+    repo.seedPage('p1', () => blocks, { db })
+    const edited = [
+      { id: 'b1', text: 'Hello, revised while off' },
+      { id: 'b2', text: 'مرحبا' },
+      { id: 'b3', text: 'added while off' },
+    ]
+    const result = repo.reconcilePage('p1', () => edited, { db })
+    expect(result).toEqual({ reconciled: true, ops: expect.any(Number) })
+    expect(result.ops).toBeGreaterThan(0)
+    expect(replay('p1').serialize()).toEqual(edited)
+  })
+
+  it('writes nothing when the log and the saved page agree, and is safe to run twice', () => {
+    repo.seedPage('p1', () => blocks, { db })
+    expect(repo.reconcilePage('p1', () => blocks, { db })).toEqual({ reconciled: true, ops: 0 })
+    const edited = [{ id: 'b1', text: 'Changed' }]
+    const first = repo.reconcilePage('p1', () => edited, { db })
+    const second = repo.reconcilePage('p1', () => edited, { db })
+    expect(first.ops).toBeGreaterThan(0)
+    expect(second.ops).toBe(0)
+    // b2 was deleted from the saved page while off: the doc keeps it (structure stays REST-owned),
+    // while b1's text realigns.
+    const doc = replay('p1')
+    expect(doc.textOf('b1')).toBe('Changed')
+    expect(doc.blockIds()).toContain('b2')
+  })
+
+  it('does nothing for a page that was never seeded', () => {
+    expect(repo.reconcilePage('nope', () => blocks, { db })).toEqual({ reconciled: false, ops: 0 })
+    expect(collabOpsRepo.listOpsSince('nope', 0, 1000, { db })).toHaveLength(0)
+  })
+})
+
 describe('394 collab flags', () => {
   it('is registered once and in order', () => {
     expect(() => assertMigrationOrder(MIGRATIONS)).not.toThrow()

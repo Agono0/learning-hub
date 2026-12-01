@@ -4,12 +4,16 @@
  *
  * GET ?workspaceId=   { live }   `collab.read`. Off unless switched on.
  * PUT ?workspaceId=  { live }    `settings.workspace`. Turning it off stops live sync on the next load
- *      and deletes no ops; turning it on again resumes from the stored log.
+ *      and deletes no ops. Turning it on again first realigns every seeded page's log with its saved
+ *      blocks (`collabSeedRepo.reconcilePage`, ADR 0005 re-entry), so edits made while it was off are
+ *      not clobbered by the older log; the reconcile runs before the flag flips, so a failed one keeps
+ *      the flag off, and it runs only on the off-to-on transition, never while already live.
  *
  * Every method calls requirePrincipal first. A workspace the principal is not in answers 403.
  */
 import { z } from 'zod'
-import { collabFlagRepo } from '@learning-hub/db'
+import { collabFlagRepo, collabSeedRepo, listStoredPages, readPageBlocks } from '@learning-hub/db'
+import { seedBlocksFromTree } from '@learning-hub/core/collab-merge'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../pages/route'
@@ -46,6 +50,14 @@ export const PUT = withRoute(async (req: Request) => {
   const body = await readJson(req, putBody)
   return pageAction(() => {
     const workspaceId = scoped(req, principal)
+    if (body.live && !collabFlagRepo.isLive(workspaceId)) {
+      const pages = new Set(listStoredPages(workspaceId).map((p) => p.id))
+      for (const pageId of collabSeedRepo.listSeededPageIds()) {
+        if (pages.has(pageId)) {
+          collabSeedRepo.reconcilePage(pageId, () => seedBlocksFromTree(readPageBlocks(pageId)))
+        }
+      }
+    }
     collabFlagRepo.setLive(workspaceId, body.live)
     return Response.json({ ok: true, live: body.live }, { headers: noStore })
   })

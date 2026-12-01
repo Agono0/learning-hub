@@ -3,6 +3,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { PageDoc, seedBlocksFromTree, type Op } from '@learning-hub/core/collab-merge'
 import { ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-live-')), 'api.db')
@@ -70,5 +71,64 @@ describe('/api/collab/live', () => {
   it('refuses a non-boolean body and a missing workspace', async () => {
     expect((await put('yes')).status).toBe(400)
     expect((await put(true, '')).status).toBe(400)
+  })
+
+  it('realigns a seeded page with its off-window edits on the off-to-on transition only', async () => {
+    const db = await import('@learning-hub/db')
+    const pages = await import('@/server/handlers/pages/route')
+    const blocks = await import('@/server/handlers/pages/[id]/blocks/route')
+    const post = (path: string, body: unknown) =>
+      new Request(`http://localhost/api/${path}`, {
+        method: 'POST',
+        headers: { ...ownerHeaders(), 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+    const patch = (path: string, body: unknown) =>
+      new Request(`http://localhost/api/${path}`, {
+        method: 'PATCH',
+        headers: { ...ownerHeaders(), 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+    const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
+    const doc = await (
+      await pages.POST(post(`pages?${scope}`, { title: 'Doc', markdown: 'Before' }))
+    ).json()
+    const pageId = doc.page.id as string
+
+    // On, seeded, off again: the starting point of a rollback.
+    await put(true)
+    db.collabSeedRepo.seedPage(pageId, () => seedBlocksFromTree(db.readPageBlocks(pageId)))
+    await put(false)
+
+    // The saved page keeps changing through the REST path while live editing is off.
+    const tree = await (
+      await blocks.GET(
+        new Request(`http://localhost/api/pages/${pageId}/blocks?${scope}`, {
+          headers: ownerHeaders(),
+        }),
+        ctx(pageId),
+      )
+    ).json()
+    const rowId = tree.blocks[0].id as string
+    await blocks.PATCH(
+      patch(`pages/${pageId}/blocks?${scope}`, {
+        ops: [{ kind: 'update', id: rowId, text: [{ t: 'Edited while off' }] }],
+      }),
+      ctx(pageId),
+    )
+
+    // Back on: the transition realigns the log with the saved page.
+    const seqBefore = db.collabOpsRepo.lastSeq(pageId)
+    await put(true)
+    const ops = db.collabOpsRepo.listOpsSince(pageId, 0, 1000)
+    const replay = new PageDoc('r')
+    replay.merge(ops.map((o) => JSON.parse(o.opJson) as Op))
+    expect(replay.textOf(rowId)).toBe('Edited while off')
+    expect(db.collabOpsRepo.lastSeq(pageId)).toBeGreaterThan(seqBefore)
+
+    // Already on: switching on again writes nothing.
+    const seqLive = db.collabOpsRepo.lastSeq(pageId)
+    await put(true)
+    expect(db.collabOpsRepo.lastSeq(pageId)).toBe(seqLive)
   })
 })
