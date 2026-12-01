@@ -3158,8 +3158,12 @@ export const scenes = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
     deletedAt: text('deleted_at'),
+    /** Catalog position (AMB-1206 rule 3); ties break by id. */
+    sortOrder: integer('sort_order').notNull().default(0),
+    /** Last time the user opened this scene, for the picker's recent row. */
+    lastUsedAt: text('last_used_at'),
   },
-  (t) => [index('scenes_updated_idx').on(t.updatedAt)],
+  (t) => [index('scenes_updated_idx').on(t.updatedAt), index('scenes_sort_idx').on(t.sortOrder)],
 )
 // ─── Plans and usage (bundle 9 slice 9e, spec 15.2/15.3) ────────────────────
 // Device-local by design (sync.ts SKIP_TABLES): entitlement and meter state is
@@ -7404,3 +7408,118 @@ export const journalAiConsent = table('journal_ai_consent', {
 })
 export type JournalAiConsentRow = typeof journalAiConsent.$inferSelect
 // ==== end lane B3 / spec 33 additions ==========================================
+// ─── Site block list and scene catalog (lane A6, spec 08 and 37) ────────────
+// The block list is what the user maintains by hand outside a lock; the lock's
+// allowlist stays the frozen authority while a session runs (LOK-101
+// extension). Entries are stored normalized, so matching is a pure core
+// function and never depends on what was typed.
+
+/** One domain the user does not want to open (LOK-101 extension). */
+export const focusBlocklist = table(
+  'focus_blocklist',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** Normalized hostname, never a URL (parseBlockEntry). */
+    pattern: text('pattern').notNull(),
+    /** `suffix` covers subdomains, `host` is the exact hostname. */
+    scope: text('scope').$type<'host' | 'suffix'>().notNull().default('suffix'),
+    /** Optional note the blocked page shows back to the user. */
+    note: text('note'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('focus_blocklist_pattern_uq').on(t.pattern, t.scope)],
+)
+export type FocusBlocklistRow = typeof focusBlocklist.$inferSelect
+
+/**
+ * How often each blocked host was actually attempted. One row per host, so a
+ * list of five hundred entries still reads in one query and the editor can put
+ * the sites that cost the most time at the top.
+ */
+export const focusBlocklistHits = table(
+  'focus_blocklist_hits',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The host that was attempted (normalized). */
+    host: text('host').notNull(),
+    /** The entry that blocked it, when one matched. */
+    pattern: text('pattern'),
+    /** Attempts counted so far. */
+    hits: integer('hits').notNull().default(0),
+    firstHitAt: text('first_hit_at').notNull(),
+    lastHitAt: text('last_hit_at').notNull(),
+  },
+  (t) => [uniqueIndex('focus_blocklist_hits_host_uq').on(t.host)],
+)
+export type FocusBlocklistHitRow = typeof focusBlocklistHits.$inferSelect
+
+/**
+ * Append-only log of navigation decisions taken outside the extension worker
+ * (web and native surfaces). The extension keeps its own friction rows; this
+ * table is what makes a server-side decision auditable after the fact (LOK-703
+ * adjacent), and it is never updated or deleted.
+ */
+export const focusNavigationDecisions = table(
+  'focus_navigation_decisions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    host: text('host').notNull(),
+    outcome: text('outcome').$type<'allow' | 'block'>().notNull(),
+    reason: text('reason').notNull(),
+    /** The block list entry responsible, when the block list decided. */
+    pattern: text('pattern'),
+    /** Which surface asked: web, extension or native. */
+    source: text('source').notNull().default('web'),
+    decidedAt: text('decided_at').notNull(),
+  },
+  (t) => [index('focus_navigation_decisions_time_idx').on(t.decidedAt)],
+)
+export type FocusNavigationDecisionRow = typeof focusNavigationDecisions.$inferSelect
+
+/**
+ * The scene a part of the day opens (AMB-1203). One row per slot, so moving a
+ * boundary or clearing a slot is a single upsert rather than a document edit.
+ */
+export const sceneSlots = table(
+  'scene_slots',
+  {
+    slot: text('slot').primaryKey(),
+    sceneId: text('scene_id'),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('scene_slots_scene_idx').on(t.sceneId)],
+)
+export type SceneSlotRow = typeof sceneSlots.$inferSelect
+
+/**
+ * Saved mixer presets (AMB-103). Channels only — never the background or the
+ * timer — so one preset applies across scenes. `sceneId` records the scene the
+ * preset was captured from, for the "used in" line; it is not a foreign key,
+ * because deleting a scene must not delete the preset.
+ */
+export const mixerPresets = table(
+  'mixer_presets',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    channels: text('channels', { mode: 'json' })
+      .$type<{ sound: string; volume: number; on: boolean; pan?: number; seed?: number }[]>()
+      .notNull(),
+    sceneId: text('scene_id'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('mixer_presets_created_idx').on(t.createdAt)],
+)
+export type MixerPresetRow = typeof mixerPresets.$inferSelect

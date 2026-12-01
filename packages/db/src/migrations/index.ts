@@ -164,6 +164,12 @@ import { automationRunKindMigration } from './224-automation-run-kind'
 import { savedSearchesMigration } from './229-saved-searches'
 import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
+import { focusBlocklistMigration } from './301-focus-blocklist'
+import { focusBlocklistHitsMigration } from './302-focus-blocklist-hits'
+import { sceneOrderMigration } from './303-scene-order'
+import { sceneSlotsMigration } from './304-scene-slots'
+import { mixerPresetsMigration } from './305-mixer-presets'
+import { focusNavigationDecisionsMigration } from './306-focus-navigation-decisions'
 import { trustedPeersMigration } from './219-trusted-peers'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
@@ -364,6 +370,14 @@ export const MIGRATIONS: readonly Migration[] = [
   journalReflectionsMigration,
   journalAiConsentMigration,
   quoteSourceRotationMigration,
+  // Lane A6 (spec 08 ambient focus, spec 37 site blocking). Numeric
+  // order; the block is 301-306 and nothing registers above 372.
+  focusBlocklistMigration,
+  focusBlocklistHitsMigration,
+  sceneOrderMigration,
+  sceneSlotsMigration,
+  mixerPresetsMigration,
+  focusNavigationDecisionsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
