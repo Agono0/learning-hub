@@ -194,6 +194,12 @@ export const en: Record<string, string> = {
   'l6.importUndo.errGeneric': 'Could not undo the import. Try again in a moment.',
   'l6.importUndo.loadError': 'Could not check this import. Try again in a moment.',
   'l6.importUndo.retry': 'Try again',
+  // 18.22 cleanup and notes export (ARV-007, ARV-008).
+  'l6.cleanup.duplicate': 'Duplicates',
+  'l6.cleanup.empty': 'Empty notes',
+  'l6.cleanup.unanchored': 'Marks that lost their place',
+  'l6.cleanup.clean': 'Nothing to clean up in this document.',
+  'l6.notes.export': 'Export notes',
 }
 
 export const ar: Record<string, string> = {
@@ -381,4 +387,9 @@ export const ar: Record<string, string> = {
   'l6.importUndo.errGeneric': 'تعذّر التراجع عن الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.loadError': 'تعذّر فحص هذا الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.retry': 'حاول مجددًا',
+  'l6.cleanup.duplicate': 'مكررة',
+  'l6.cleanup.empty': 'ملاحظات فارغة',
+  'l6.cleanup.unanchored': 'علامات فقدت موضعها',
+  'l6.cleanup.clean': 'لا شيء لتنظيفه في هذا المستند.',
+  'l6.notes.export': 'تصدير الملاحظات',
 }
