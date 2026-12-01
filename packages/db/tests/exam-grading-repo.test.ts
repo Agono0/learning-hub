@@ -11,18 +11,51 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import type { ExamProfileDraft } from '@learning-hub/core/exam-profiles'
+
+const profileDraft = (): ExamProfileDraft => ({
+  nameEn: 'Grading paper',
+  nameAr: 'ورقة تصحيح',
+  regionTag: 'any',
+  language: 'ar',
+  sourceNote: '',
+  config: {
+    timing: { totalMinutes: 60, allowPause: false, randomSectionOrder: false },
+    scoring: {
+      pointsPerQuestion: 1,
+      negativeFraction: 0,
+      partialCredit: 'none',
+      sectionWeights: null,
+      passFraction: 0.5,
+      bands: [],
+    },
+    sections: [
+      {
+        id: 'core',
+        nameEn: 'Core',
+        nameAr: 'أساسي',
+        count: 1,
+        minutes: null,
+        mix: [{ type: 'choice', weight: 1 }],
+        lockOnLeave: false,
+      },
+    ],
+  },
+})
 
 async function setup() {
   const { initDb } = await import('../src/index')
   const db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'examgrading-')), 'db.sqlite') })
+  const profiles = await import('../src/repos/exam-profiles')
+  const profile = profiles.createExamProfile(profileDraft(), { db })
   const { examAttempts } = await import('../src/schema')
   const grading = await import('../src/repos/exam-grading')
   const attempt = db
     .insert(examAttempts)
     .values({
-      profileId: 1,
-      profileVersion: 1,
-      configSnapshot: {} as never,
+      profileId: profile.id,
+      profileVersion: profile.version,
+      configSnapshot: profileDraft().config as never,
       paper: { sections: [] } as never,
       answers: [],
       status: 'submitted',
