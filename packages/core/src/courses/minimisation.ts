@@ -19,6 +19,7 @@ export interface MinimisationLine {
  * mirrors in Arabic without a table.
  */
 export const MINIMISATION_LINES: readonly MinimisationLine[] = [
+  { key: 'l9.keep.noTiming' },
   { key: 'l9.keep.noClicks' },
   { key: 'l9.keep.noDevice' },
   { key: 'l9.keep.noPrediction' },
