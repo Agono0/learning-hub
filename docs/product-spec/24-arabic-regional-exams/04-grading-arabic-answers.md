@@ -302,7 +302,7 @@ One fact explains both things this file got wrong. The grading engine shipped in
   - [ ] Prior result versions remain readable (test).
 - **Test plan:** Handler; unit; manual.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] built and wired for courses, not for exam sittings. `packages/core/src/grading/changes.ts:22` `canRegrade`, `:66` `canRequestRegrade`, `:27` `changeRecord` and `:56` `changeNotice`. Called by `apps/web/src/server/handlers/curriculum/grading/route.ts:21` (imports `regrade`) with `action: 'regrade'` at `apps/web/src/components/CourseGradingPanel.tsx:294`, and read back in `LearnerRecordPanel.tsx`. Not built: the same regrade on an exam sitting, which is where ARE-053 applies.
 - **Arabic and RTL:** Note strings are catalog entries.
 
 ### ARE-054 Teacher score override
@@ -324,7 +324,7 @@ One fact explains both things this file got wrong. The grading engine shipped in
   - [ ] The reason is required (validation test).
 - **Test plan:** Handler; UI.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] not built. No teacher score override exists in the exam path: `packages/core/src/exam-sim/` has no override export, and the grading route's actions do not include one.
 - **Arabic and RTL:** Reason displays in its written direction (LAN-003).
 
 ### ARE-055 Grade visibility timing
@@ -388,7 +388,7 @@ One fact explains both things this file got wrong. The grading engine shipped in
   - [ ] A fixture of three attempts computes the stated means (handler test).
 - **Test plan:** Handler; UI.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] not built. There is no exam-scoped score analytics export: `packages/core/src/` has no analytics module for exam attempts, and the exam-sim modules report per-paper scores only.
 - **Arabic and RTL:** Chart numerals per LAN-006; labels are catalog entries.
 
 ### ARE-058 Grading audit log
@@ -430,5 +430,5 @@ One fact explains both things this file got wrong. The grading engine shipped in
   - [ ] Each case has a grading unit test and a results snapshot.
 - **Test plan:** Unit; UI.
 - **Sources:** Our design.
-- **Baseline:** [ ] unspecified today.
+- **Baseline:** [~] partial. The zero floor is enforced at `packages/core/src/exam-sim/scoring.ts:60` `scoreSection` (`Math.max(0, gross - deductions)`), so a section of wrong answers lands at zero. Not built: the empty-exam and zero-question cases, which nothing refuses or reports.
 - **Arabic and RTL:** State strings are catalog entries.
