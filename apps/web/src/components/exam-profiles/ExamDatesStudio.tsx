@@ -20,7 +20,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, Pencil, Plus, Trash2 } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator, type MessageParams } from '@learning-hub/core'
 import {
   validateAcademicCalendar,
   validateExamDate,
@@ -107,7 +107,7 @@ function calendarDraftFrom(found: AcademicCalendarWithPeriods): AcademicCalendar
 }
 
 /** The countdown chip text for one date, in the reader's language. */
-function countdownText(daysLeft: number, t: (k: string, v?: Record<string, unknown>) => string) {
+function countdownText(daysLeft: number, t: (k: string, v?: MessageParams) => string) {
   if (daysLeft === 0) return t('exam.dates.today')
   if (daysLeft === 1) return t('exam.dates.dayLeft')
   if (daysLeft < 0) return t('exam.dates.passed', { count: -daysLeft })
