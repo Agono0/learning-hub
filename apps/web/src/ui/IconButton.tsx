@@ -48,6 +48,7 @@ export function IconButton({
   type,
   children,
   disabled,
+  onClick,
   ref,
   ...rest
 }: IconButtonProps) {
@@ -58,8 +59,17 @@ export function IconButton({
       aria-label={label}
       title={label}
       aria-busy={loading || undefined}
-      disabled={disabled || loading}
+      disabled={disabled}
+      aria-disabled={loading || undefined}
+      onClick={
+        loading
+          ? (event) => {
+              event.preventDefault()
+            }
+          : onClick
+      }
       className={cx(
+        loading && 'cursor-progress opacity-50',
         'inline-grid place-items-center rounded-lg transition-colors active:scale-[0.98] disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)',
         variant === 'ghost'
           ? 'text-tertiary hover:bg-neutral-100 hover:text-neutral-800 dark:hover:bg-(--hub-panel-2) dark:hover:text-neutral-200'

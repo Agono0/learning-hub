@@ -40,14 +40,25 @@ export function Button({
   className,
   children,
   type,
+  onClick,
   ...rest
 }: ButtonProps) {
   return (
     <button
       type={type ?? 'button'}
-      disabled={disabled || loading}
+      disabled={disabled}
+      // Loading keeps the button focusable: `disabled` would drop it from the tab order and lose
+      // the keyboard user's place. Clicks are ignored instead (spec 16.80 CTL-001 rule 5).
+      aria-disabled={loading || undefined}
       aria-busy={loading || undefined}
-      className={cx(VARIANT[variant], className)}
+      onClick={
+        loading
+          ? (event) => {
+              event.preventDefault()
+            }
+          : onClick
+      }
+      className={cx(VARIANT[variant], loading && 'cursor-progress opacity-50', className)}
       {...rest}
     >
       {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : icon}
