@@ -62,3 +62,37 @@ describe('CompareView formatting group (HIS-025 rule 4)', () => {
     expect(html).toContain('1 changed')
   })
 })
+
+describe('CompareView word spans (HIS-025 rule 3)', () => {
+  it('marks the added and removed words inside a changed block', () => {
+    const withWords: VersionDiff = {
+      ...diff,
+      changed: [
+        entry({
+          id: 'text',
+          before: 'the quick brown fox',
+          after: 'the quick red fox',
+          words: [
+            { op: 'same', text: 'the quick ' },
+            { op: 'remove', text: 'brown' },
+            { op: 'add', text: 'red' },
+            { op: 'same', text: ' fox' },
+          ],
+        }),
+      ],
+    }
+    const html = render(withWords)
+    expect(html).toContain('<ins class="bg-green-100 no-underline dark:bg-green-900">red</ins>')
+    expect(html).toContain('<del class="bg-red-100 dark:bg-red-900">brown</del>')
+    // One marked-up line replaces the plain Before and After pair.
+    expect(html).not.toContain('Before: ')
+    expect(html).toContain('the quick ')
+  })
+
+  it('keeps the plain before and after lines for a block with no word spans', () => {
+    const html = render({ ...diff, changed: [entry({ id: 'plain', before: 'old', after: 'new' })] })
+    expect(html).toContain('Before: ')
+    expect(html).toContain('After: ')
+    expect(html).not.toContain('<ins')
+  })
+})

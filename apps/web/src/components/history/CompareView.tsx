@@ -30,26 +30,47 @@ function Section({
         {title} ({entries.length})
       </h4>
       <ul className="mt-1 space-y-1">
-        {entries.slice(0, 50).map((e) => (
-          <li
-            key={`${title}-${e.id}`}
-            className="rounded-lg border border-neutral-200 p-2 text-sm dark:border-neutral-700"
-          >
-            <span className="text-xs uppercase opacity-60">{e.type}</span>
-            {side !== 'after' && e.before !== undefined && (
-              <p dir="auto" className="whitespace-pre-wrap break-words opacity-80">
-                {side === 'both' ? 'Before: ' : ''}
-                {e.before || '(no text)'}
-              </p>
-            )}
-            {side !== 'before' && e.after !== undefined && (
-              <p dir="auto" className="whitespace-pre-wrap break-words">
-                {side === 'both' ? 'After: ' : ''}
-                {e.after || '(no text)'}
-              </p>
-            )}
-          </li>
-        ))}
+        {entries.slice(0, 50).map((e) => {
+          // A block the diff could split carries word spans; an empty list is treated as none.
+          const spans = e.words && e.words.length > 0 ? e.words : null
+          return (
+            <li
+              key={`${title}-${e.id}`}
+              className="rounded-lg border border-neutral-200 p-2 text-sm dark:border-neutral-700"
+            >
+              <span className="text-xs uppercase opacity-60">{e.type}</span>
+              {spans && (
+                <p dir="auto" className="whitespace-pre-wrap break-words">
+                  {spans.map((span, index) =>
+                    span.op === 'same' ? (
+                      <span key={index}>{span.text}</span>
+                    ) : span.op === 'add' ? (
+                      <ins key={index} className="bg-green-100 no-underline dark:bg-green-900">
+                        {span.text}
+                      </ins>
+                    ) : (
+                      <del key={index} className="bg-red-100 dark:bg-red-900">
+                        {span.text}
+                      </del>
+                    ),
+                  )}
+                </p>
+              )}
+              {!spans && side !== 'after' && e.before !== undefined && (
+                <p dir="auto" className="whitespace-pre-wrap break-words opacity-80">
+                  {side === 'both' ? 'Before: ' : ''}
+                  {e.before || '(no text)'}
+                </p>
+              )}
+              {!spans && side !== 'before' && e.after !== undefined && (
+                <p dir="auto" className="whitespace-pre-wrap break-words">
+                  {side === 'both' ? 'After: ' : ''}
+                  {e.after || '(no text)'}
+                </p>
+              )}
+            </li>
+          )
+        })}
       </ul>
       {entries.length > 50 && (
         <p className="mt-1 text-xs opacity-70">Showing the first 50 of {entries.length}.</p>
