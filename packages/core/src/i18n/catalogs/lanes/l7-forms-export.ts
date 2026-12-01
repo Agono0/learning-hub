@@ -202,6 +202,12 @@ export const en: Record<string, string> = {
   'l7.date.upcoming.zone': 'Times are in {zone}.',
   'l7.date.sample': 'Sample day',
   'l7.date.kind.label': 'Date in a form',
+  'l7.vault.exportTitle': 'Export',
+  'l7.vault.importTitle': 'Import',
+  'l7.fileField.choose': 'Choose file',
+  'l7.fileField.chooseMany': 'Choose files',
+  'l7.fileField.none': 'No file chosen',
+  'l7.fileField.more': '{first} and {count} more',
 }
 
 export const ar: Record<string, string> = {
@@ -403,4 +409,10 @@ export const ar: Record<string, string> = {
   'l7.date.upcoming.zone': 'الأوقات بتوقيت {zone}.',
   'l7.date.sample': 'يوم تجريبي',
   'l7.date.kind.label': 'تاريخ في نموذج',
+  'l7.vault.exportTitle': 'تصدير',
+  'l7.vault.importTitle': 'استيراد',
+  'l7.fileField.choose': 'اختيار ملف',
+  'l7.fileField.chooseMany': 'اختيار ملفات',
+  'l7.fileField.none': 'لم يتم اختيار ملف',
+  'l7.fileField.more': '{first} و{count} آخرين',
 }
