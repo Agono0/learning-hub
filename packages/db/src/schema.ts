@@ -5373,6 +5373,32 @@ export const pageTemplates = table('page_templates', {
   updatedAt: integer('updated_at').notNull(),
 })
 export type PageTemplateRow = typeof pageTemplates.$inferSelect
+/**
+ * Previous bodies of a saved page template (spec 04 PGS-264). Saving an edit stores the body it
+ * replaced here, keyed by the version that body had, and the row is pruned after 30 days. The live
+ * template row is always the newest version, so this table only holds history.
+ */
+export const pageTemplateVersions = table(
+  'page_template_versions',
+  {
+    templateId: text('template_id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    version: integer('version').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    variables: text('variables', { mode: 'json' })
+      .$type<
+        { name: string; type: string; default?: string; prompt?: string; required?: boolean }[]
+      >()
+      .notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.templateId, t.version] }),
+    index('page_template_versions_workspace_idx').on(t.workspaceId, t.createdAt),
+  ],
+)
+export type PageTemplateVersionRow = typeof pageTemplateVersions.$inferSelect
 // ─── Personal API tokens (spec 11.10, migration 097) ────────────────────────
 
 /**
