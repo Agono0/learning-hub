@@ -176,7 +176,13 @@ import { vaultShredLogMigration } from './315-vault-shred-log'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
 import { practiceStudioSessionsMigration } from './337-practice-studio-sessions'
 import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
+import { sitesMigration } from './397-sites'
 import { trustedPeersMigration } from './219-trusted-peers'
+import { tutorAttendanceMigration } from './343-tutor-attendance'
+import { tutorRequestCountersMigration } from './344-tutor-request-counters'
+import { tutorWeeklyCapsMigration } from './345-tutor-weekly-caps'
+import { platformIntakeLogMigration } from './409-platform-intake-log'
+import { importManifestsMigration } from './410-import-manifests'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -209,6 +215,8 @@ import { examPlanAcceptsMigration } from './351-exam-plan-accepts'
 import { savedExamPlansMigration } from './352-saved-exam-plans'
 import { studyCapacityMigration } from './353-study-capacity'
 import { prepPlanVersionsMigration } from './354-prep-plan-versions'
+import { examCorpusMigration } from './367-exam-corpus'
+import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -400,6 +408,9 @@ export const MIGRATIONS: readonly Migration[] = [
   tutorPracticeSessionsMigration,
   practiceStudioSessionsMigration,
   practiceStudioAttemptsMigration,
+  tutorAttendanceMigration,
+  tutorRequestCountersMigration,
+  tutorWeeklyCapsMigration,
   courseImportsMigration,
   plannedBlocksMigration,
   examPlanAcceptsMigration,
@@ -407,6 +418,11 @@ export const MIGRATIONS: readonly Migration[] = [
   studyCapacityMigration,
   prepPlanVersionsMigration,
   quoteOfDayMigration,
+  examCorpusMigration,
+  examProfileVersionCorpusMigration,
+  sitesMigration,
+  platformIntakeLogMigration,
+  importManifestsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

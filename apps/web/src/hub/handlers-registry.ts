@@ -384,6 +384,8 @@ import * as socialSafeguarding from '../server/handlers/social/safeguarding/rout
 import * as socialTutorSessions from '../server/handlers/social/tutor-sessions/route'
 import * as socialGuildReports from '../server/handlers/social/guild-reports/route'
 import * as socialTutorRequests from '../server/handlers/social/tutor-requests/route'
+import * as socialTutorAttendance from '../server/handlers/social/tutor-attendance/route'
+import * as socialTutorNegotiation from '../server/handlers/social/tutor-negotiation/route'
 import * as socialModerationLog from '../server/handlers/social/moderation-log/route'
 import * as socialEnforcement from '../server/handlers/social/enforcement/route'
 import * as socialLimits from '../server/handlers/social/limits/route'
@@ -932,6 +934,8 @@ add('social/safeguarding', socialSafeguarding)
 add('social/tutor-sessions', socialTutorSessions)
 add('social/guild-reports', socialGuildReports)
 add('social/tutor-requests', socialTutorRequests)
+add('social/tutor-attendance', socialTutorAttendance)
+add('social/tutor-negotiation', socialTutorNegotiation)
 add('social/moderation-log', socialModerationLog)
 add('social/enforcement', socialEnforcement)
 add('social/limits', socialLimits)
@@ -1355,6 +1359,28 @@ add('curriculum/import/bundle', curriculumImportBundleRoute)
 add('planner/blocks', plannerBlocksRoute)
 add('exam-prep/accept', examPrepAcceptRoute)
 add('exam-prep/plan', examPrepPlanRoute)
+import * as platformIntakeRoute from '../server/handlers/platform/intake/route'
+// L8d: platform intake log and import manifests (spec 25 PLAT-538..553).
+add('platform/intake', platformIntakeRoute)
+// L7c: public sites (spec 14.4 SIT-001 to SIT-008, migration 397).
+import * as sitesRoute from '../server/handlers/sites/route'
+import * as sitesIdRoute from '../server/handlers/sites/[id]/route'
+import * as sitesIdPagesRoute from '../server/handlers/sites/[id]/pages/route'
+import * as sitesIdPublishRoute from '../server/handlers/sites/[id]/publish/route'
+import * as sitesIdUnpublishRoute from '../server/handlers/sites/[id]/unpublish/route'
+import * as sitesIdRotateRoute from '../server/handlers/sites/[id]/rotate/route'
+import * as sitesPageVerifyRoute from '../server/handlers/sites/[id]/pages/[pageId]/verify/route'
+import * as publicSiteRoute from '../server/handlers/s/[publicId]/route'
+add('sites', sitesRoute)
+add('sites/[id]', sitesIdRoute)
+add('sites/[id]/pages', sitesIdPagesRoute)
+add('sites/[id]/publish', sitesIdPublishRoute)
+add('sites/[id]/unpublish', sitesIdUnpublishRoute)
+add('sites/[id]/rotate', sitesIdRotateRoute)
+add('sites/[id]/pages/[pageId]/verify', sitesPageVerifyRoute)
+add('s/[publicId]', publicSiteRoute)
+import * as publicSiteSitemapRoute from '../server/handlers/s/[publicId]/sitemap.xml/route'
+add('s/[publicId]/sitemap.xml', publicSiteSitemapRoute)
 
 // A14 follow-up: study capacity settings and the plan drift/regenerate routes
 // (spec 19.03 PLN-125/PLN-126).
