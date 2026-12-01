@@ -4,11 +4,13 @@
  * vault zip (preview first, then commit the reviewed fingerprint), undo past imports, and
  * manage attachments. Canvases have their own page, linked from here.
  */
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useConfirm } from '@/components/ui/use-confirm'
+import { FileField } from '@/components/ui/file-field'
+import { Button, SelectField } from '@/ui'
 import { AttachmentManager } from './AttachmentManager'
 import { VaultExportOptions } from './VaultExportOptions'
 import {
@@ -21,9 +23,16 @@ import {
   type VaultRun,
 } from '@/lib/vault-api'
 
-const btn = 'min-h-11 rounded-lg border border-neutral-300 px-3 py-2 dark:border-neutral-600'
-const field =
-  'min-h-11 w-full min-w-0 rounded-lg border border-neutral-300 bg-transparent px-2 dark:border-neutral-600'
+/**
+ * Atelier look: sections are hairline cards (the same surface the neighbouring panels use),
+ * buttons are the shared `Button` (primary for the one action that changes data, secondary for
+ * the rest), selects are the shared `SelectField`, and the file picker is `FileField`. The
+ * panel lives in the narrow page-tree column, so everything stacks full width and nothing
+ * relies on a wide container.
+ */
+const section =
+  'min-w-0 space-y-3 rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border)'
+const linkBtn = 'btn-secondary min-h-11 flex-1 justify-center text-center'
 
 export function VaultPanel({
   workspaceId,
@@ -46,7 +55,7 @@ export function VaultPanel({
   const [onExisting, setOnExisting] = useState<OnExisting>('skip')
   const [parentId, setParentId] = useState('')
   const [runs, setRuns] = useState<VaultRun[]>([])
-  const zipInput = useRef<HTMLInputElement>(null)
+  const [zipName, setZipName] = useState<string[]>([])
 
   const reload = useCallback(async () => {
     if (!workspaceId) return
@@ -76,6 +85,7 @@ export function VaultPanel({
     guarded(async () => {
       setPreview(null)
       if (!file) return setArchive(null)
+      setZipName([file.name])
       const bytes = new Uint8Array(await file.arrayBuffer())
       setArchive(bytes)
       setPreview((await previewVault(workspaceId, bytes, onExisting, parent)).preview)
@@ -99,7 +109,7 @@ export function VaultPanel({
       })
       setArchive(null)
       setPreview(null)
-      if (zipInput.current) zipInput.current.value = ''
+      setZipName([])
       await reload()
       onImported()
     })
@@ -141,70 +151,67 @@ export function VaultPanel({
             {msg.text}
           </p>
         )}
-        <VaultExportOptions workspaceId={workspaceId} pages={pages} busy={busy} run={guarded} />
-        <a
-          className={`${btn} ms-2 inline-block`}
-          href={`/p/canvas?workspaceId=${encodeURIComponent(workspaceId)}`}
-        >
-          {t('vault.canvases.link')}
-        </a>
-        <a
-          className={`${btn} ms-2 inline-block`}
-          href={`/p/print?workspaceId=${encodeURIComponent(workspaceId)}`}
-        >
-          {t('vault.print.link')}
-        </a>
-        <div className="space-y-2">
-          <label className="grid gap-1">
-            {t('vault.import.file')}
-            <input
-              ref={zipInput}
-              type="file"
-              accept=".zip,application/zip"
-              disabled={busy}
-              className="min-h-11 w-full min-w-0 text-sm"
-              onChange={(e) => void pickZip(e.target.files?.[0])}
-            />
-          </label>
-          <label className="grid gap-1">
-            {t('vault.import.existing')}
-            <select
-              aria-label={t('vault.import.existing')}
-              className={field}
-              value={onExisting}
-              onChange={(e) => {
-                setOnExisting(e.target.value as OnExisting)
-                void repreview(e.target.value as OnExisting, parentId)
-              }}
+        <section className={section} data-testid="vault-export-section">
+          <h3 className="font-semibold">{t('l7.vault.exportTitle')}</h3>
+          <VaultExportOptions workspaceId={workspaceId} pages={pages} busy={busy} run={guarded} />
+          <div className="flex flex-wrap gap-2">
+            <a
+              className={linkBtn}
+              href={`/p/canvas?workspaceId=${encodeURIComponent(workspaceId)}`}
             >
-              <option value="skip">{t('vault.import.skip')}</option>
-              <option value="overwrite">{t('vault.import.overwrite')}</option>
-              <option value="copy">{t('vault.import.copy')}</option>
-            </select>
-          </label>
-          <label className="grid gap-1">
-            {t('vault.import.under')}
-            <select
-              aria-label={t('vault.import.under')}
-              className={field}
-              value={parentId}
-              onChange={(e) => {
-                setParentId(e.target.value)
-                void repreview(onExisting, e.target.value)
-              }}
-            >
-              <option value="">{t('vault.import.topLevel')}</option>
-              {pages
-                .filter((p) => p.workspaceId === workspaceId && p.deletedAt === null)
-                .map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.title || t('vault.untitled')}
-                  </option>
-                ))}
-            </select>
-          </label>
+              {t('vault.canvases.link')}
+            </a>
+            <a className={linkBtn} href={`/p/print?workspaceId=${encodeURIComponent(workspaceId)}`}>
+              {t('vault.print.link')}
+            </a>
+          </div>
+        </section>
+        <section className={section} data-testid="vault-import-section">
+          <h3 className="font-semibold">{t('l7.vault.importTitle')}</h3>
+          <FileField
+            label={t('vault.import.file')}
+            chooseLabel={t('l7.fileField.choose')}
+            emptyLabel={t('l7.fileField.none')}
+            accept=".zip,application/zip"
+            disabled={busy}
+            names={zipName}
+            onFiles={(files) => void pickZip(files[0])}
+          />
+          <SelectField
+            label={t('vault.import.existing')}
+            value={onExisting}
+            onChange={(e) => {
+              setOnExisting(e.target.value as OnExisting)
+              void repreview(e.target.value as OnExisting, parentId)
+            }}
+          >
+            <option value="skip">{t('vault.import.skip')}</option>
+            <option value="overwrite">{t('vault.import.overwrite')}</option>
+            <option value="copy">{t('vault.import.copy')}</option>
+          </SelectField>
+          <SelectField
+            label={t('vault.import.under')}
+            value={parentId}
+            onChange={(e) => {
+              setParentId(e.target.value)
+              void repreview(onExisting, e.target.value)
+            }}
+          >
+            <option value="">{t('vault.import.topLevel')}</option>
+            {pages
+              .filter((p) => p.workspaceId === workspaceId && p.deletedAt === null)
+              .map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.title || t('vault.untitled')}
+                </option>
+              ))}
+          </SelectField>
           {preview && (
-            <div role="status" className="space-y-2" data-testid="vault-preview">
+            <div
+              role="status"
+              className="space-y-2 rounded-lg bg-neutral-100 p-2 dark:bg-(--hub-panel-2)"
+              data-testid="vault-preview"
+            >
               <p>
                 {t('vault.import.preview', {
                   pages: preview.pages.length,
@@ -224,42 +231,36 @@ export function VaultPanel({
                   ))}
                 </ul>
               )}
-              <button
-                type="button"
-                className={btn}
+              <Button
+                className="min-h-11 w-full justify-center"
                 disabled={busy || preview.pages.length === 0}
                 onClick={() => void commit()}
               >
                 {t('vault.import.commit', { pages: preview.pages.length })}
-              </button>
+              </Button>
             </div>
           )}
-        </div>
-        <div>
+        </section>
+        <section className={section}>
           <h3 className="font-semibold">{t('vault.history.title')}</h3>
           {runs.length === 0 && <p className="text-xs opacity-70">{t('vault.history.empty')}</p>}
-          <ul className="space-y-1">
+          <ul className="space-y-2">
             {runs.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center gap-2">
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2">
                 <span className="min-w-0 break-words">
                   {new Date(r.createdAt).toLocaleString()}:{' '}
                   {t('vault.history.row', { pages: r.pages, files: r.files })}
                   {r.undone ? ` ${t('vault.history.undone')}` : ''}
                 </span>
                 {!r.undone && (
-                  <button
-                    type="button"
-                    className={btn}
-                    disabled={busy}
-                    onClick={() => void undo(r)}
-                  >
+                  <Button variant="secondary" disabled={busy} onClick={() => void undo(r)}>
                     {t('vault.history.undo')}
-                  </button>
+                  </Button>
                 )}
               </li>
             ))}
           </ul>
-        </div>
+        </section>
         <AttachmentManager
           workspaceId={workspaceId}
           onInsertEmbed={onInsertEmbed}

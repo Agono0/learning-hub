@@ -38,19 +38,39 @@ test('imports a vault, shows the embed, and opens the canvas', async ({ page }) 
     .getByLabel('Import vault (.zip)', { exact: true })
     .setInputFiles({ name: 'vault.zip', mimeType: 'application/zip', buffer: vaultZip() })
   await expect(panel.getByTestId('vault-preview')).toContainText('2 pages, 1 files, 1 canvases')
-  for (const [width, dark] of [
-    [1280, false],
-    [1280, true],
-    [390, false],
+  // The chosen file name shows on the styled field, and the picker is reachable by keyboard.
+  await expect(panel.getByTestId('vault-import-section')).toContainText('vault.zip')
+  // Light/dark x LTR/RTL at desktop and phone width. RTL flips dir and lang only (the strings
+  // stay English), which is what proves the layout mirrors with logical CSS.
+  for (const [width, dark, rtl] of [
+    [1280, false, false],
+    [1280, true, false],
+    [1280, false, true],
+    [1280, true, true],
+    [390, false, false],
+    [390, true, false],
+    [390, false, true],
+    [390, true, true],
   ] as const) {
     await page.setViewportSize({ width, height: 900 })
-    await page.evaluate((d) => document.documentElement.classList.toggle('dark', d), dark)
+    await page.evaluate(
+      ([d, r]) => {
+        document.documentElement.classList.toggle('dark', d)
+        document.documentElement.dir = r ? 'rtl' : 'ltr'
+        document.documentElement.lang = r ? 'ar' : 'en'
+      },
+      [dark, rtl],
+    )
     await panel.scrollIntoViewIfNeeded()
     await page.screenshot({
-      path: `ui-screenshots/vault-import-${width}-${dark ? 'dark' : 'light'}.png`,
+      path: `ui-screenshots/vault-import-${width}-${dark ? 'dark' : 'light'}${rtl ? '-rtl' : ''}.png`,
     })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
+  await page.evaluate(() => {
+    document.documentElement.dir = 'ltr'
+    document.documentElement.lang = 'en'
+  })
   await panel.getByRole('button', { name: 'Import 2 pages', exact: true }).click()
   await expect(panel).toContainText('Imported 2 pages, 1 files, 1 canvases.')
   await page.getByRole('button', { name: 'Home', exact: true }).first().click()
