@@ -1,5 +1,6 @@
 import * as devicesPairing from '../server/handlers/devices/pairing/route'
 import * as devicesPairingRelay from '../server/handlers/devices/pairing/relay/route'
+import * as practiceStudioSessions from '../server/handlers/practice-studio/sessions/route'
 import * as databaseChartRoute from '../server/handlers/databases/[id]/chart/route'
 import * as l5WorkspaceTokensRoute from '../server/handlers/workspace/tokens/route'
 import * as l5WorkspaceRegionRoute from '../server/handlers/workspace/region/route'
@@ -1329,3 +1330,4 @@ import * as examPacks from '../server/handlers/exam-packs/route'
 import * as examPack from '../server/handlers/exam-packs/[id]/route'
 add('exam-packs', examPacks)
 add('exam-packs/[id]', examPack)
+add('practice-studio/sessions', practiceStudioSessions)

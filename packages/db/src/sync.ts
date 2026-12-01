@@ -142,6 +142,9 @@ export const SKIP_TABLES = new Set([
   'sync_configs',
   // Paired devices (migration 241): a trust decision about one peer made on THIS device. Never merged in.
   'paired_devices',
+  // Practice studio sessions and attempts (migrations 337, 338): a sitting belongs to the device it was done on.
+  'practice_studio_sessions',
+  'practice_studio_attempts',
   // Plan-change requests (migration 319): a hosted workspace record, never merged from a device snapshot.
   'plan_change_requests',
   'focus_bridge',
