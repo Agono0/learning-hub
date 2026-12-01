@@ -122,6 +122,13 @@ import * as curriculum from '../server/handlers/curriculum/route'
 import * as dashboard from '../server/handlers/dashboard/route'
 import * as dashboardAgendaSkip from '../server/handlers/dashboard/agenda-skip/route'
 import * as decksId from '../server/handlers/decks/[id]/route'
+import * as decksIdPause from '../server/handlers/decks/[id]/pause/route'
+import * as decksIdDailyGoal from '../server/handlers/decks/[id]/daily-goal/route'
+import * as cardsIdVersions from '../server/handlers/cards/[id]/versions/route'
+import * as selections from '../server/handlers/selections/route'
+import * as selectionsId from '../server/handlers/selections/[id]/route'
+import * as selectionsIdRun from '../server/handlers/selections/[id]/run/route'
+import * as cardsIdRestoreVersion from '../server/handlers/cards/[id]/restore-version/route'
 import * as decksDoctor from '../server/handlers/decks/doctor/route'
 import * as decks from '../server/handlers/decks/route'
 import * as distractions from '../server/handlers/distractions/route'
@@ -151,6 +158,11 @@ import * as onlineRaids from '../server/handlers/online/raids/route'
 import * as socialFriendsSync from '../server/handlers/social/leaderboard/sync/route'
 import * as pluginContributions from '../server/handlers/plugins/contributions/route'
 import * as calendar from '../server/handlers/calendar/route'
+import * as vacationRoute from '../server/handlers/vacation/route'
+import * as calendarFeedTokensRoute from '../server/handlers/calendar-feed-tokens/route'
+import * as calendarFeedTokensIdRoute from '../server/handlers/calendar-feed-tokens/[id]/route'
+import * as calendarFeedTokensRotateRoute from '../server/handlers/calendar-feed-tokens/[id]/rotate/route'
+import * as calendarIcsTokenRoute from '../server/handlers/calendar.ics/[token]/route'
 import * as push from '../server/handlers/push/route'
 import * as goalsId from '../server/handlers/goals/[id]/route'
 import * as goalsIdQuotes from '../server/handlers/goals/[id]/quotes/route'
@@ -216,8 +228,13 @@ import * as captureItemRestore from '../server/handlers/capture/items/[id]/resto
 import * as captureRulesRoute from '../server/handlers/capture/rules/route'
 import * as captureRulesPreviewRoute from '../server/handlers/capture/rules/preview/route'
 import * as captureRulesUndoRoute from '../server/handlers/capture/rules/undo/route'
+import * as navPinsRoute from '../server/handlers/nav/pins/route'
 import * as applyTemplateRoute from '../server/handlers/pages/[id]/apply-template/route'
 import * as savedSearchesRoute from '../server/handlers/saved-searches/route'
+import * as widgetPresetsRoute from '../server/handlers/widget-presets/route'
+import * as marketplaceReportsRoute from '../server/handlers/marketplace/reports/route'
+import * as marketplaceModerateRoute from '../server/handlers/marketplace/moderate/route'
+import * as widgetPresetsArchiveRoute from '../server/handlers/widget-presets/archive/route'
 import * as savedSearchesNameRoute from '../server/handlers/saved-searches/[name]/route'
 import * as hudQuickReview from '../server/handlers/hud/quick-review/route'
 import * as ideasBrainwrite from '../server/handlers/ideas/brainwrite/route'
@@ -436,6 +453,7 @@ import * as curriculumResult from '../server/handlers/curriculum/result/route'
 import * as curriculumGradebook from '../server/handlers/curriculum/gradebook/route'
 import * as curriculumExtensions from '../server/handlers/curriculum/extensions/route'
 import * as curriculumAnnouncements from '../server/handlers/curriculum/announcements/route'
+import * as curriculumExamAttempts from '../server/handlers/curriculum/exam-attempts/route'
 import * as curriculumCertificateCheck from '../server/handlers/curriculum/certificate-check/route'
 import * as curriculumCertificateLifecycle from '../server/handlers/curriculum/certificate-lifecycle/route'
 import * as curriculumCompletionAudits from '../server/handlers/curriculum/completion-audits/route'
@@ -690,6 +708,13 @@ add('dashboard', dashboard)
 add('dashboard/agenda-skip', dashboardAgendaSkip)
 add('decks', decks)
 add('decks/[id]', decksId)
+add('decks/[id]/pause', decksIdPause)
+add('decks/[id]/daily-goal', decksIdDailyGoal)
+add('cards/[id]/versions', cardsIdVersions)
+add('selections', selections)
+add('selections/[id]', selectionsId)
+add('selections/[id]/run', selectionsIdRun)
+add('cards/[id]/restore-version', cardsIdRestoreVersion)
 add('decks/doctor', decksDoctor)
 add('distractions', distractions)
 add('embeddings/search', embeddingsSearch)
@@ -774,8 +799,13 @@ add('capture/rules', captureRulesRoute)
 add('capture/rules/preview', captureRulesPreviewRoute)
 add('capture/rules/undo', captureRulesUndoRoute)
 // L6: saved searches, sync-backed (spec 17.22, QRY-001; migration 229).
+add('nav/pins', navPinsRoute)
 add('pages/[id]/apply-template', applyTemplateRoute)
 add('saved-searches', savedSearchesRoute)
+add('widget-presets', widgetPresetsRoute)
+add('marketplace/reports', marketplaceReportsRoute)
+add('marketplace/moderate', marketplaceModerateRoute)
+add('widget-presets/archive', widgetPresetsArchiveRoute)
 add('saved-searches/[name]', savedSearchesNameRoute)
 add('hud/quick-review', hudQuickReview)
 add('ideas', ideas)
@@ -933,6 +963,11 @@ add('online/raids', onlineRaids)
 add('social/leaderboard/sync', socialFriendsSync)
 add('plugins/contributions', pluginContributions)
 add('calendar.ics', calendar)
+add('vacation', vacationRoute)
+add('calendar.ics/[token]', calendarIcsTokenRoute)
+add('calendar-feed-tokens', calendarFeedTokensRoute)
+add('calendar-feed-tokens/[id]', calendarFeedTokensIdRoute)
+add('calendar-feed-tokens/[id]/rotate', calendarFeedTokensRotateRoute)
 add('push', push)
 add('settings', settings)
 add('share/export', shareExport)
@@ -982,6 +1017,7 @@ add('curriculum/result', curriculumResult)
 add('curriculum/gradebook', curriculumGradebook)
 add('curriculum/extensions', curriculumExtensions)
 add('curriculum/announcements', curriculumAnnouncements)
+add('curriculum/exam-attempts', curriculumExamAttempts)
 add('curriculum/certificate-check', curriculumCertificateCheck)
 add('curriculum/certificate-lifecycle', curriculumCertificateLifecycle)
 add('curriculum/completion-audits', curriculumCompletionAudits)
@@ -1434,3 +1470,13 @@ add('scenes/order', scenesOrder)
 add('scenes/slots', scenesSlots)
 add('ambient/presets', ambientPresets)
 add('ambient/presets/[id]', ambientPresetsId)
+// A4: ambiguous link list and pick (spec 05 KNW-247).
+import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
+import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
+add('links/ambiguous', a4LinksAmbiguous)
+add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+// Lane 11b: find and replace across cards (spec 10.99 FNR-001).
+import * as l11bBulkReplace from '../server/handlers/cards/bulk-replace/route'
+import * as l11bBulkReplaceUndo from '../server/handlers/cards/bulk-replace/undo/route'
+add('cards/bulk-replace', l11bBulkReplace)
+add('cards/bulk-replace/undo', l11bBulkReplaceUndo)

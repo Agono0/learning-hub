@@ -137,11 +137,59 @@ export const decks = table(
     newCardOrder: text('new_card_order').default('added'),
     siblingHoldDays: integer('sibling_hold_days').default(1),
     easyWeekdays: integer('easy_weekdays').default(0),
+    /**
+     * The day this deck comes back from a pause (spec 10.35 CFD-001), `YYYY-MM-DD` in the owner's
+     * calendar, or null when the deck is not paused. A pause is a filter: no card row changes.
+     */
+    pausedUntil: text('paused_until'),
+    /**
+     * The learner's own daily review target for this deck (spec 10.110 DGT-001), or null when the
+     * deck has none. Aspirational: it never raises the day's work and missing it changes nothing.
+     */
+    dailyGoal: integer('daily_goal'),
+    /** A palette id from `@learning-hub/core/decks/color`, or null for none (spec 10.100 DCL-001). */
+    color: text('color'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
   (t) => [uniqueIndex('decks_name_idx').on(t.name)],
+)
+
+/**
+ * A saved custom selection (spec 10.111 FDK-001): the builder's own query parameters under a name.
+ * Membership is recomputed at every open; nothing here holds a card list.
+ */
+export const savedSelections = table(
+  'saved_selections',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    name: text('name').notNull(),
+    query: text('query', { mode: 'json' }).$type<Record<string, string>>().notNull(),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('saved_selections_name_idx').on(t.name)],
+)
+
+/**
+ * What a card used to say (spec 10.106 CVH-001): the content an edit replaced, its format, who
+ * changed it and why. Never scheduling state; deletes with the card.
+ */
+export const cardContentVersions = table(
+  'card_content_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    cardId: integer('card_id')
+      .notNull()
+      .references(() => cards.id, { onDelete: 'cascade' }),
+    author: text('author'),
+    content: text('content', { mode: 'json' }).notNull(),
+    format: text('format').$type<CardFormat>().notNull(),
+    source: text('source').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [index('card_content_versions_card_idx').on(t.cardId, t.createdAt)],
 )
 
 /** Reviewable cards with their full FSRS-6 memory state. */
@@ -188,6 +236,21 @@ export const cards = table(
 )
 
 /** Anki-compatible append-only review log. id = epoch ms of the review. */
+/**
+ * The undo journal for find and replace across cards (spec 10.99 FNR-001.4): one row per replacement,
+ * holding the field and, per card, the content it had before. Undo replays the row, so a bulk text
+ * replacement is one reversible step. `log_line` is the change-log entry by shape, never the strings.
+ */
+export const cardReplaceUndos = table('card_replace_undos', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  field: text('field').notNull(),
+  count: integer('count').notNull(),
+  logLine: text('log_line').notNull(),
+  payload: text('payload').notNull(),
+  createdAt: text('created_at').notNull(),
+  undoneAt: text('undone_at'),
+})
+
 export const revlog = table(
   'revlog',
   {
@@ -3772,7 +3835,7 @@ export const databaseViews = table(
       .references(() => databases.id),
     name: text('name').notNull(),
     layout: text('layout')
-      .$type<'table' | 'board' | 'calendar' | 'timeline' | 'chart' | 'list'>()
+      .$type<import('@learning-hub/core/databases/index').ViewLayout>()
       .notNull(),
     config: text('config', { mode: 'json' })
       .$type<import('@learning-hub/core/databases/index').ViewConfig>()
@@ -3858,10 +3921,16 @@ export const workspaceMembers = table(
     removedAt: text('removed_at'),
     /** 'transfer' | 'archive' | 'delete' once removed (ADX-003). */
     removalBranch: text('removal_branch'),
+    /**
+     * The account actor this member row may be assumed by. NULL means no session can act as the
+     * row (identity lane, migration 431).
+     */
+    actorId: text('actor_id'),
   },
   (t) => [
     uniqueIndex('workspace_members_ws_email_idx').on(t.workspaceId, t.email),
     index('workspace_members_ws_idx').on(t.workspaceId),
+    index('workspace_members_actor_idx').on(t.workspaceId, t.actorId),
   ],
 )
 
@@ -4847,7 +4916,7 @@ export type BuddyPeerCheckRow = typeof buddyPeerChecks.$inferSelect
 export const syncMergeReports = table('sync_merge_reports', {
   id: text('id').primaryKey(),
   at: integer('at').notNull(),
-  /** restore-merge (file), cloud-pull or cloud-sync. */
+  /** restore-merge (file), cloud-pull, cloud-sync or local-session. */
   source: text('source').notNull(),
   ok: integer('ok', { mode: 'boolean' }).notNull(),
   tablesProcessed: integer('tables_processed').notNull().default(0),
@@ -5477,6 +5546,22 @@ export const pageTemplateVersions = table(
   ],
 )
 export type PageTemplateVersionRow = typeof pageTemplateVersions.$inferSelect
+/** Favorites (spec 04 PGS-089, PGS-270, migration 284): pages an actor pinned, in their order. */
+export const navPins = table(
+  'nav_pins',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    actorId: text('actor_id').notNull(),
+    pageId: text('page_id').notNull(),
+    position: integer('position').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.actorId, t.pageId] }),
+    index('nav_pins_actor_idx').on(t.workspaceId, t.actorId, t.position),
+  ],
+)
+export type NavPinRow = typeof navPins.$inferSelect
 /** The last template applied to a page, for tracing a bad apply (spec 04 PGS-262, migration 285). */
 export const pageTemplateApplications = table('page_template_applications', {
   pageId: text('page_id').primaryKey(),
@@ -5970,6 +6055,35 @@ export const tutorWeeklyCaps = table('tutor_weekly_caps', {
   cap: integer('cap').notNull(),
   updatedAt: integer('updated_at').notNull(),
 })
+
+/** One tutor stopping, then returning (SOC-1106). A time and a count, never content or a penalty. */
+export const tutorStops = table(
+  'tutor_stops',
+  {
+    id: text('id').primaryKey(),
+    tutor: text('tutor').notNull(),
+    stoppedAt: integer('stopped_at').notNull(),
+    declinedCount: integer('declined_count').notNull().default(0),
+    resumedAt: integer('resumed_at'),
+  },
+  (t) => [index('tutor_stops_tutor_idx').on(t.tutor, t.stoppedAt)],
+)
+export type TutorStopRow = typeof tutorStops.$inferSelect
+
+/** One learner a tutor will not take requests from (SOC-1107 rules 5 and 6). Never shown to them. */
+export const tutorBlocks = table(
+  'tutor_blocks',
+  {
+    tutor: text('tutor').notNull(),
+    learner: text('learner').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.tutor, t.learner] }),
+    index('tutor_blocks_learner_idx').on(t.learner),
+  ],
+)
+export type TutorBlockRow = typeof tutorBlocks.$inferSelect
 
 // ─── The moderation log (lane L9, migration 146) ────────────────────────────
 
@@ -6500,6 +6614,16 @@ export const submissionReopens = table(
 )
 export type SubmissionReopenRow = typeof submissionReopens.$inferSelect
 
+/** Retake rules of a course's final exam (214, LMS-224): null means no gap and no limit. */
+export const courseExamSettings = table('course_exam_settings', {
+  courseId: integer('course_id')
+    .primaryKey()
+    .references(() => courses.id, { onDelete: 'cascade' }),
+  cooldownMinutes: integer('cooldown_minutes'),
+  maxAttempts: integer('max_attempts'),
+  updatedAt: integer('updated_at').notNull(),
+  updatedBy: text('updated_by').notNull(),
+})
 /** The one warning before a learner's record window ends, kept once it has been read (213, LMS-200). */
 export const learnerRecordNotices = table(
   'learner_record_notices',
@@ -7079,6 +7203,89 @@ export const designerLayouts = table(
     index('designer_layouts_surface_idx').on(t.surface, t.position),
   ],
 )
+
+/**
+ * Saved widget presets (spec 06.06 DSG-506, migration 295). Synced by `preset_id`: a preset is the
+ * learner's own saved configuration, so it should follow them between devices. Archived rows stay so
+ * a multi-device merge cannot resurrect a preset that was removed on purpose.
+ */
+export const widgetPresets = table(
+  'widget_presets',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    presetId: text('preset_id').notNull(),
+    name: text('name').notNull(),
+    widget: text('widget').notNull(),
+    config: text('config', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    /** Display order in the catalog's preset list. */
+    position: integer('position').notNull().default(0),
+    archivedAt: text('archived_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('widget_presets_preset_id_uq').on(t.presetId),
+    index('widget_presets_widget_idx').on(t.widget, t.position),
+  ],
+)
+export type WidgetPresetRow = typeof widgetPresets.$inferSelect
+
+/**
+ * Marketplace reports (spec 07.03 MKT-202, migration 296). Synced by `report_id`; one row per
+ * (item, reporter key), so one key counts once per item however many times it asks.
+ */
+export const libraryReports = table(
+  'library_reports',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    reportId: text('report_id').notNull(),
+    itemId: text('item_id').notNull(),
+    reporterKey: text('reporter_key').notNull(),
+    reason: text('reason').notNull(),
+    note: text('note'),
+    /** 1 when the reporter had installed or opened the item before reporting. */
+    engaged: integer('engaged').notNull().default(0),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('library_reports_report_id_uq').on(t.reportId),
+    uniqueIndex('library_reports_one_per_key_uq').on(t.itemId, t.reporterKey),
+    index('library_reports_item_idx').on(t.itemId, t.createdAt),
+  ],
+)
+export type LibraryReportRow = typeof libraryReports.$inferSelect
+
+/**
+ * Marketplace moderation actions (spec 07.03 MKT-202 and MKT-205, migration 297): every review
+ * decision and the appeal that followed it, kept for a year for audit.
+ */
+export const libraryActions = table(
+  'library_actions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    actionId: text('action_id').notNull(),
+    itemId: text('item_id').notNull(),
+    action: text('action').notNull(),
+    reason: text('reason'),
+    note: text('note'),
+    reviewer: text('reviewer').notNull(),
+    appealOf: text('appeal_of'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('library_actions_action_id_uq').on(t.actionId),
+    index('library_actions_item_idx').on(t.itemId, t.createdAt),
+  ],
+)
+export type LibraryActionRow = typeof libraryActions.$inferSelect
 
 // ─── Owner identity and pairing (migration 187, lane L5) ─────────────────────
 
@@ -7836,6 +8043,8 @@ export const sceneSlots = table(
   {
     slot: text('slot').primaryKey(),
     sceneId: text('scene_id'),
+    /** Minutes from local midnight where the slot starts (AMB-1203 rule 1). */
+    startMinute: integer('start_minute').notNull().default(360),
     updatedAt: text('updated_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -7869,6 +8078,45 @@ export const mixerPresets = table(
   (t) => [index('mixer_presets_created_idx').on(t.createdAt)],
 )
 export type MixerPresetRow = typeof mixerPresets.$inferSelect
+
+/** Installed designer template packs (spec 06.05 DSG-400, migration 298). */
+export const templatePacks = table(
+  'template_packs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    packId: text('pack_id').notNull(),
+    version: integer('version').notNull(),
+    installedAt: text('installed_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('template_packs_pack_id_uq').on(t.packId)],
+)
+
+export type TemplatePackRow = typeof templatePacks.$inferSelect
+
+/** Items a pack created, with the local id each became (spec 06.05 DSG-400, migration 298). */
+export const templatePackItems = table(
+  'template_pack_items',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    packId: text('pack_id').notNull(),
+    itemId: text('item_id').notNull(),
+    localId: text('local_id').notNull(),
+    kind: text('kind').notNull(),
+    direction: text('direction').notNull().default('ltr'),
+    installedVersion: integer('installed_version').notNull(),
+    /** 1 once the user edits the item, which makes an update skip it. */
+    editedSinceInstall: integer('edited_since_install').notNull().default(0),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('template_pack_items_pack_item_uq').on(t.packId, t.itemId),
+    index('template_pack_items_local_idx').on(t.localId),
+  ],
+)
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Lane B4 — spec 39 file 08 (APT-801): analogy and apprenticeship progress.
@@ -7946,6 +8194,17 @@ export const examPacks = table(
     index('exam_packs_state_idx').on(t.state),
   ],
 )
+
+/**
+ * Vacation mode (spec 10.48 VAC-001): one row per holiday, with the day every deck comes back.
+ * The decks are paused through `decks.paused_until`, so this table records the span only.
+ */
+export const vacations = table('vacations', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  startedAt: integer('started_at').notNull(),
+  returnDate: text('return_date').notNull(),
+  endedAt: integer('ended_at'),
+})
 /**
  * Practice studio sessions (migration 337, specs 42 and 43). One row per sitting of retrieval practice
  * (free recall, pretest, interference) run under load and scaffolding controls. `owner_id` is the verified
@@ -8376,6 +8635,27 @@ export const siteEditors = table(
   (t) => [primaryKey({ columns: [t.siteId, t.principalId] })],
 )
 export type SiteEditorRow = typeof siteEditors.$inferSelect
+
+/**
+ * Subscribable calendar feed addresses (spec 10.54, token signed). Only the address's sha256 is
+ * stored: the address is shown once when it is made, and rotating replaces it. A revoked row stays
+ * so the owner's list keeps its history. Device-local, like the other per-install settings.
+ */
+export const calendarFeedTokens = table(
+  'calendar_feed_tokens',
+  {
+    id: text('id').primaryKey(),
+    tokenHash: text('token_hash').notNull(),
+    label: text('label').notNull(),
+    /** Which parts of the calendar the address may read: exams, plan, due. */
+    scopes: text('scopes', { mode: 'json' }).$type<string[]>().notNull().default(['exams']),
+    createdAt: integer('created_at').notNull(),
+    lastUsedAt: integer('last_used_at'),
+    revokedAt: integer('revoked_at'),
+    rotatedFromHash: text('rotated_from_hash'),
+  },
+  (t) => [uniqueIndex('calendar_feed_tokens_hash_uq').on(t.tokenHash)],
+)
 /**
  * Page presence (migration 391, spec 09 COL-002). One row per open tab. Epoch milliseconds. Short
  * lived and device-local: on the sync skip list.

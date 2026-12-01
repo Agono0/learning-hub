@@ -191,3 +191,53 @@ function pairReidentifiedMoves(
     ],
   }
 }
+
+/** Past this many touched blocks a diff is summarized instead of rendered (HIS-025 rule 7). */
+export const MAX_RENDERED_DIFF_BLOCKS = 5000
+
+export interface DiffSummary {
+  added: number
+  removed: number
+  moved: number
+  changed: number
+  unchanged: number
+  /** Changed blocks whose visible text is equal, so only formatting or props differ. */
+  formattingOnly: number
+  /** Added + removed + changed: every block the two versions do not share. */
+  touched: number
+}
+
+export function diffSummary(diff: VersionDiff): DiffSummary {
+  const formattingOnly = diff.changed.filter((entry) => entry.formattingOnly === true).length
+  return {
+    added: diff.added.length,
+    removed: diff.removed.length,
+    moved: diff.moved.length,
+    changed: diff.changed.length,
+    unchanged: diff.unchanged,
+    formattingOnly,
+    touched: diff.added.length + diff.removed.length + diff.changed.length,
+  }
+}
+
+export function isHugeDiff(diff: VersionDiff): boolean {
+  return diffSummary(diff).touched > MAX_RENDERED_DIFF_BLOCKS
+}
+
+/**
+ * HIS-025 rule 7: over the limit the caller gets complete counts and a download instead of the
+ * entries. Only the per-block entries are dropped, and `truncated` says that they were.
+ */
+export function trimHugeDiff(diff: VersionDiff): {
+  diff: VersionDiff
+  summary: DiffSummary
+  truncated: boolean
+} {
+  const summary = diffSummary(diff)
+  if (summary.touched <= MAX_RENDERED_DIFF_BLOCKS) return { diff, summary, truncated: false }
+  return {
+    diff: { added: [], removed: [], moved: [], changed: [], unchanged: diff.unchanged },
+    summary,
+    truncated: true,
+  }
+}

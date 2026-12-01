@@ -8,8 +8,10 @@ import { slugify } from '@learning-hub/core/curriculum'
 import { exportCurriculum } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../_shared'
+import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   const course = id ? exportCurriculum(id) : null
   if (!course) return notFound('course')

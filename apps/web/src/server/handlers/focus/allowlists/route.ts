@@ -4,13 +4,16 @@
 import { focusAllowlistInputSchema } from '@learning-hub/core/focus-lock'
 import { createFocusAllowlist, listFocusAllowlists } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const allowlists = listFocusAllowlists()
   return Response.json({ ok: true, allowlists })
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, focusAllowlistInputSchema)
   try {
     const created = createFocusAllowlist(body)

@@ -14,6 +14,10 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
  */
 
 const DECK_NAME = 'Arena Spec Deck'
+
+// Owner-session writes must look same-origin; the API request context sends neither Origin
+// nor Sec-Fetch-Site, and guarded routes refuse a session write that is not same-origin.
+const SAME_ORIGIN = { Origin: `http://localhost:${process.env.UI_SMOKE_PORT ?? 3100}` }
 let deckSeq = 0
 const uniqueDeckName = (base: string): string => `${base} ${Date.now()}-${++deckSeq}`
 const CARD_COUNT = 6
@@ -50,6 +54,7 @@ async function expectSettled(page: Page, track: { lastReport: () => string }): P
 
 async function seedArenaDeck(request: APIRequestContext, count = CARD_COUNT): Promise<number> {
   const deckRes = await request.post('/api/decks', {
+    headers: SAME_ORIGIN,
     data: { name: uniqueDeckName(DECK_NAME), description: 'Playwright arena spec', emoji: '⚔️' },
   })
   expect(deckRes.ok(), `deck create: ${deckRes.status()} ${await deckRes.text()}`).toBeTruthy()
@@ -61,6 +66,7 @@ async function seedArenaDeck(request: APIRequestContext, count = CARD_COUNT): Pr
   const past = new Date(Date.now() - 86_400_000).toISOString()
   for (let i = 0; i < count; i++) {
     const cardRes = await request.post('/api/cards', {
+      headers: SAME_ORIGIN,
       data: {
         deckId,
         type: 'basic',
@@ -234,11 +240,13 @@ test('empty selection shows a recoverable notice instead of a broken session', a
 }) => {
   // A deck whose cards are all scheduled in the future → nothing due.
   const deckRes = await request.post('/api/decks', {
+    headers: SAME_ORIGIN,
     data: { name: uniqueDeckName('Arena Empty Deck'), description: 'Nothing due' },
   })
   const deck = await deckRes.json()
   const future = new Date(Date.now() + 30 * 86_400_000).toISOString()
   const cardRes = await request.post('/api/cards', {
+    headers: SAME_ORIGIN,
     data: {
       deckId: deck.deck.id,
       type: 'basic',

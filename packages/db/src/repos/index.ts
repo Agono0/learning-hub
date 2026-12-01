@@ -4,6 +4,9 @@
  * as a second caller needs it.
  */
 export * from './arena'
+export * from './widget-presets'
+export * from './marketplace-trust'
+export * from './template-packs'
 export * from './curriculum'
 export * from './cognitive-trials'
 export * from './cards'
@@ -169,6 +172,7 @@ export * from './owner-auth'
 export * as examProfilesRepo from './exam-profiles'
 export * as examDatesRepo from './exam-dates'
 export * as savedSearchesRepo from './saved-searches'
+export * as navPinsRepo from './nav-pins'
 export * from './course-dependencies'
 export * from './guild-invites'
 export * from './guild-waitlist'
@@ -182,6 +186,7 @@ export * from './shared-decks'
 export * from './tutor-availability'
 export * from './tutor-requests'
 export * from './tutor-attendance'
+export * from './tutor-lifecycle'
 export * from './moderation-log'
 export * from './enforcement'
 export * from './social-limits'
@@ -231,10 +236,23 @@ export * from './mixer-presets'
 
 export * as analogyProgressRepo from './analogy-progress'
 export * as examPacksRepo from './exam-packs'
+export * from './exam-attempts'
 export * from './certificate-lifecycle'
+
+// ==== lane 11b / spec 10.35: pausing a deck until a date (append-only region) ====================
+export * from './deck-pause'
+// ==== end lane 11b / spec 10.35 additions =====================================================
+
+// ==== lane 11b / spec 10.48: vacation mode (append-only region) =================================
+export * from './vacations'
+// ==== end lane 11b / spec 10.48 additions ====================================================
 export * from './completion-audits'
 export * as platformIntakeRepo from './platform-intake'
 export * from './link-analytics'
+
+// ==== lane 11b / spec 10.54: subscribable calendar feed addresses (append-only region) ==========
+export * from './calendar-feed-tokens'
+// ==== end lane 11b / spec 10.54 additions ======================================================
 export * from './learner-record'
 export * as importUndoRepo from './import-undo'
 export * from './course-imports'
@@ -250,3 +268,11 @@ export * as sitesRepo from './sites'
 export * as pagePresenceRepo from './page-presence'
 export * as collabOpsRepo from './collab-ops'
 export * from './page-template-applications'
+export * from './link-ambiguity'
+
+// ==== lane 11b / spec 10.99: find and replace across cards (append-only region) ==============
+export * from './card-replace'
+export * from './deck-daily-goal'
+export * from './card-versions'
+export * from './saved-selections'
+// ==== end lane 11b / spec 10.99 additions ===================================================
