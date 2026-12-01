@@ -13,7 +13,7 @@
  */
 import React, { useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, LayoutGrid, RotateCcw, Sparkles, Sprout } from 'lucide-react'
+import { ArrowDown, ArrowUp, LayoutGrid, Sparkles, Sprout } from 'lucide-react'
 import { levelFromXp } from '@learning-hub/core/xp'
 import { nextFreshStart, streakBrokeWithinDays } from '@learning-hub/core/freshStart'
 import { apiGet } from '@/lib/transport'
@@ -22,6 +22,7 @@ import { TodayHeroTile, TodayStatTiles } from '@/components/dashboard/TodayHero'
 import { DEFAULT_ORDER, useDashboardWidgets } from '@/components/dashboard/widgets'
 import { DashboardGrid, useBreakpoint } from '@/components/dashboard/layout/DashboardGrid'
 import { DashboardCustomizer } from '@/components/dashboard/layout/DashboardCustomizer'
+import { LayoutSwitcher } from '@/components/dashboard/layout/LayoutSwitcher'
 import { useDashboardLayout } from '@/lib/dashboard-layout'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -41,7 +42,6 @@ import {
   rowKey,
 } from '@/components/dashboard/layout'
 
-const ORDER_KEY_HINT = 'Order is saved on this device. Reset restores the default layout.'
 
 /**
  * Fixed sequence slots for the dashboard's mount choreography. Each animated
@@ -223,18 +223,22 @@ export default function DashboardPage() {
               >
                 <LayoutGrid className="h-4 w-4" aria-hidden /> {tr('designer.layout.customize')}
               </button>
-              <button
-                type="button"
-                className="btn-ghost inline-flex min-h-[44px] min-w-[44px] items-center justify-center"
-                title={`Reset layout. ${ORDER_KEY_HINT}`}
-                aria-label="Reset layout"
-                onClick={() => {
+              <LayoutSwitcher
+                layouts={layout.layouts}
+                activeId={layout.activeId}
+                t={tr}
+                disabled={layout.loading}
+                error={layout.error}
+                onSwitch={(id) => void layout.switchTo(id)}
+                onTemplate={(templateId, name) => void layout.applyTemplate(templateId, name)}
+                onDuplicate={(name) => void layout.duplicate(name)}
+                onRename={(name) => void layout.rename(name)}
+                onDelete={() => void layout.remove()}
+                onReset={() => {
                   setOrder(DEFAULT_ORDER)
-                  if (layout.persisted) void layout.reset()
+                  void layout.reset()
                 }}
-              >
-                <RotateCcw className="h-4 w-4" aria-hidden />
-              </button>
+              />
             </div>
           }
         />

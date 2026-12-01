@@ -1,6 +1,6 @@
 /**
- * Message keys owned by L11b page designer layout and dashboard customize mode (spec 06.01). Add this lane's
- * keys here, in both locales, and nowhere else. Keys must be unique across the whole catalog
+ * Message keys owned by L11b page designer layout and dashboard customize mode (spec 06.01, DSG-001..008). Add this
+ * lane's keys here, in both locales, and nowhere else. Keys must be unique across the whole catalog
  * (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
@@ -36,6 +36,28 @@ export const en: Record<string, string> = {
   "designer.layout.draft.body": "A draft from your last session is still on this device.",
   "designer.layout.draft.restore": "Restore draft",
   "designer.layout.draft.dismiss": "Dismiss",
+  "designer.layout.shipped": "Shipped dashboard",
+  "designer.layout.untitled": "Untitled dashboard",
+  "designer.layout.switcher.title": "Dashboards",
+  "designer.layout.switcher.open": "Dashboard: {name}. Open the list",
+  "designer.layout.switcher.dashboards": "Dashboards",
+  "designer.layout.switcher.templates": "Start from a template",
+  "designer.layout.switcher.items": "{n} widgets",
+  "designer.layout.switcher.name": "Dashboard name",
+  "designer.layout.switcher.rename": "Rename",
+  "designer.layout.switcher.renameSave": "Save name",
+  "designer.layout.switcher.cancel": "Cancel",
+  "designer.layout.switcher.duplicate": "Duplicate",
+  "designer.layout.switcher.delete": "Delete",
+  "designer.layout.switcher.deleteConfirm": "Delete dashboard",
+  "designer.layout.switcher.deleteBody": "Delete \"{name}\"? The widgets stay; only this arrangement goes.",
+  "designer.layout.switcher.reset": "Reset to the default dashboard",
+  "designer.layout.template.minimal": "Minimal",
+  "designer.layout.template.focus": "Focus",
+  "designer.layout.template.exam-prep": "Exam prep",
+  "designer.layout.template.reading": "Reading",
+  "designer.layout.template.gamer": "Gamer",
+  "designer.layout.template.planner": "Planner",
 }
 
 export const ar: Record<string, string> = {
@@ -71,4 +93,26 @@ export const ar: Record<string, string> = {
   "designer.layout.draft.body": "ما زالت مسودة من جلستك السابقة على هذا الجهاز.",
   "designer.layout.draft.restore": "استعادة المسودة",
   "designer.layout.draft.dismiss": "إخفاء",
+  "designer.layout.shipped": "اللوحة الافتراضية",
+  "designer.layout.untitled": "لوحة بلا اسم",
+  "designer.layout.switcher.title": "لوحات اليوم",
+  "designer.layout.switcher.open": "لوحة اليوم: {name}. افتح القائمة",
+  "designer.layout.switcher.dashboards": "لوحات اليوم",
+  "designer.layout.switcher.templates": "ابدأ من قالب",
+  "designer.layout.switcher.items": "{n} عنصر",
+  "designer.layout.switcher.name": "اسم اللوحة",
+  "designer.layout.switcher.rename": "إعادة تسمية",
+  "designer.layout.switcher.renameSave": "حفظ الاسم",
+  "designer.layout.switcher.cancel": "إلغاء",
+  "designer.layout.switcher.duplicate": "إنشاء نسخة",
+  "designer.layout.switcher.delete": "حذف",
+  "designer.layout.switcher.deleteConfirm": "حذف اللوحة",
+  "designer.layout.switcher.deleteBody": "حذف \"{name}\"؟ ستبقى العناصر؛ يذهب هذا الترتيب فقط.",
+  "designer.layout.switcher.reset": "العودة إلى اللوحة الافتراضية",
+  "designer.layout.template.minimal": "بسيط",
+  "designer.layout.template.focus": "تركيز",
+  "designer.layout.template.exam-prep": "تحضير الامتحان",
+  "designer.layout.template.reading": "قراءة",
+  "designer.layout.template.gamer": "لاعب",
+  "designer.layout.template.planner": "منظّم",
 }
