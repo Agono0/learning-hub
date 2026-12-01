@@ -126,6 +126,7 @@ export const SKIP_TABLES = new Set([
   // Page history (bundle 6a): per device, like the page bodies it snapshots.
   'page_snapshots',
   'history_restores',
+  'history_purges',
   // Template version history (lane A3, migration 283): composite key, per device like the bodies.
   'page_template_versions',
   'note_tag_index',
@@ -141,6 +142,8 @@ export const SKIP_TABLES = new Set([
   'sync_configs',
   // Paired devices (migration 241): a trust decision about one peer made on THIS device. Never merged in.
   'paired_devices',
+  // Plan-change requests (migration 319): a hosted workspace record, never merged from a device snapshot.
+  'plan_change_requests',
   'focus_bridge',
   // Device-local key pair: never merged in from another device's snapshot.
   'online_identity',

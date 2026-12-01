@@ -326,6 +326,7 @@ import * as pagesHistoryDiff from '../server/handlers/pages/[id]/history/diff/ro
 import * as pagesHistoryVersion from '../server/handlers/pages/[id]/history/[version]/route'
 import * as pagesHistoryRestore from '../server/handlers/pages/[id]/history/[version]/restore/route'
 import * as pagesHistoryPin from '../server/handlers/pages/[id]/history/[version]/pin/route'
+import * as settingsHistory from '../server/handlers/settings/history/route'
 import * as pagesHistoryRetention from '../server/handlers/pages/[id]/history/retention/route'
 import * as pageWorkspaces from '../server/handlers/workspaces/route'
 import * as notesExport from '../server/handlers/notes/export/route'
@@ -812,6 +813,7 @@ add('pages/[id]/history/[version]', pagesHistoryVersion)
 add('pages/[id]/history/[version]/restore', pagesHistoryRestore)
 add('pages/[id]/history/[version]/pin', pagesHistoryPin)
 add('pages/[id]/history/retention', pagesHistoryRetention)
+add('settings/history', settingsHistory)
 add('vault/export', vaultExport)
 add('vault/import', vaultImport)
 add('vault/runs', vaultRuns)
@@ -1051,6 +1053,13 @@ add('update/notes', updateNotes)
 add('workspaces/slug-available', workspacesSlugAvailableRoute)
 add('workspaces/slug', workspacesSlugRoute)
 add('workspaces/delete-empty', workspacesDeleteEmptyRoute)
+// A9: plan-change requests (spec 15.36).
+import * as workspacesPlanRequestsRoute from '../server/handlers/workspaces/plan-requests/route'
+import * as workspacesPlanRequestsApproveRoute from '../server/handlers/workspaces/plan-requests/approve/route'
+import * as workspacesPlanRequestsDeclineRoute from '../server/handlers/workspaces/plan-requests/decline/route'
+add('workspaces/plan-requests', workspacesPlanRequestsRoute)
+add('workspaces/plan-requests/approve', workspacesPlanRequestsApproveRoute)
+add('workspaces/plan-requests/decline', workspacesPlanRequestsDeclineRoute)
 add('workspaces/invites', workspacesInvitesRoute)
 add('workspaces/invites/resend', workspacesInvitesResendRoute)
 add('workspaces/invites/revoke', workspacesInvitesRevokeRoute)
