@@ -46,5 +46,5 @@
   - [ ] With the lesson query forced to throw, the response has no lesson rows and lists "lessons" as missing.
 - **Test plan:** Handler tests with mocked repo failures.
 - **Sources:** `apps/web/src/server/handlers/dashboard/route.ts` (read), `apps/web/app/page.tsx` (read, `isError` branch).
-- **Baseline:** [ ] `route.ts` has no per-section guards.
+- **Baseline:** [~] `route.ts` returns a `degraded` list and `NextUpCard.tsx` reads it; per-section coverage of every query is not re-verified here.
 - **Arabic and RTL:** The partial note needs an Arabic string; layout mirrors under RTL.

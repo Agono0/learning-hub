@@ -10,11 +10,13 @@ import { z } from 'zod'
 import { createTaskViewRow, listTaskViews } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { taskErrorResponse } from '../tasks/_shared'
+import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/tasks-views. */
-export async function GET() {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({ views: listTaskViews() })
-}
+})
 
 const createSchema = z.object({
   name: z.string().trim().min(1, 'A view needs a name').max(200),
@@ -26,6 +28,7 @@ const createSchema = z.object({
 
 /** POST /api/tasks-views — 201 with the row. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   try {
     const body = await readJson(req, createSchema)
     const view = createTaskViewRow(body)
