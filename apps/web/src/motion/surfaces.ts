@@ -108,6 +108,16 @@ export const MOTION_SURFACES = {
     note: 'The invite state card lands once and settles; the single primary action is the focus.',
     reduced: 'fade',
   },
+  'nav.sidebar': {
+    archetype: 'press',
+    purpose: 'confirm interaction',
+    note: 'The desktop main menu: no entrance, no height animation on expand. Its only motion is the accent reach stroke (stroke-dashoffset) and press feedback on the row.',
+  },
+  'nav.sheet': {
+    archetype: 'press',
+    purpose: 'confirm interaction',
+    note: 'The phone "All sections" sheet list: rows are already inside a drawer transition, so the list itself stays still and only confirms a tap.',
+  },
   'story.hero': {
     archetype: 'scrub-story',
     purpose: 'explain hierarchy',
