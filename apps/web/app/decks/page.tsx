@@ -21,7 +21,9 @@ import {
   FilePlus2,
   Gauge,
   Layers,
+  Pause,
   Pencil,
+  Play,
   Plus,
   Shuffle,
   SlidersHorizontal,
@@ -85,6 +87,8 @@ interface DeckInfo {
   newCardOrder?: string | null
   siblingHoldDays?: number | null
   easyWeekdays?: number | null
+  /** The day a pause ends (spec 10.35): null or absent means the deck is not paused. */
+  pausedUntil?: string | null
   total: number
   due: number
   newCards: number
@@ -262,6 +266,12 @@ export default function DecksPage() {
   })
   const [optionsDeckId, setOptionsDeckId] = useState<number | null>(null)
   const locale = useStoredSetting<string>('language.locale')
+  const t = useMemo(() => createTranslator(locale), [locale])
+  // Pausing a deck until a day (spec 10.35 CFD-001): the dialog names the deck and asks for the day
+  // it comes back. The pause writes nothing to a card, so there is no confirmation for a data change.
+  const [pauseFor, setPauseFor] = useState<{ id: number; name: string } | null>(null)
+  const [pauseUntil, setPauseUntil] = useState('')
+  const [pauseNote, setPauseNote] = useState<string | null>(null)
   const optionsLabel = useMemo(() => createTranslator(locale).t('l6.deckOptions.button'), [locale])
   const optionsDeck = decks.data?.decks.find((d) => d.id === optionsDeckId) ?? null
   const patchDeck = useMutation({
@@ -313,6 +323,27 @@ export default function DecksPage() {
   const deleteCard = useMutation({
     mutationFn: (id: number) => apiSend(`/api/cards/${id}`, 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['cards'] }),
+  })
+  // A pause and an early end both only move `decks.paused_until`, so the deck list is all that has to
+  // be re-read; the cards are untouched by design.
+  const pauseDeck = useMutation({
+    mutationFn: (payload: { id: number; until: string }) =>
+      apiSend(`/api/decks/${payload.id}/pause`, 'POST', {
+        until: payload.until,
+        today: new Date().toISOString().slice(0, 10),
+      }),
+    onSuccess: () => {
+      setPauseFor(null)
+      setPauseUntil('')
+      setPauseNote(null)
+      void qc.invalidateQueries({ queryKey: queryKeys.decks })
+    },
+    onError: () => setPauseNote(t.t('l11b.pause.failed')),
+  })
+  const endPause = useMutation({
+    mutationFn: (id: number) => apiSend(`/api/decks/${id}/pause`, 'DELETE'),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.decks }),
+    onError: () => setPauseNote(t.t('l11b.pause.endFailed')),
   })
 
   const deckName = (id: number) => decks.data?.decks.find((d) => d.id === id)?.name ?? `deck ${id}`
@@ -495,7 +526,34 @@ export default function DecksPage() {
                     <Hourglass className="h-3.5 w-3.5" aria-hidden /> blind
                   </span>
                 )}
+                {d.pausedUntil && (
+                  <span
+                    className="ml-1 rounded bg-sky-500/15 px-1.5 py-0.5 text-xs text-status-info-text"
+                    title={t.t('l11b.pause.body')}
+                  >
+                    <Pause className="h-3.5 w-3.5" aria-hidden />{' '}
+                    {t.t('l11b.pause.badge', { date: d.pausedUntil })}
+                  </span>
+                )}
               </button>
+              <IconButton
+                label={d.pausedUntil ? t.t('l11b.pause.end') : t.t('l11b.pause.button')}
+                onClick={() => {
+                  setPauseNote(null)
+                  if (d.pausedUntil) endPause.mutate(d.id)
+                  else {
+                    setPauseUntil('')
+                    setPauseFor({ id: d.id, name: d.name })
+                  }
+                }}
+                className="hover:text-status-info-text"
+              >
+                {d.pausedUntil ? (
+                  <Play className="h-3.5 w-3.5" />
+                ) : (
+                  <Pause className="h-3.5 w-3.5" />
+                )}
+              </IconButton>
               <IconButton
                 label="Delete deck"
                 onClick={() => setConfirmAction({ kind: 'deck', id: d.id, name: d.name })}
@@ -725,6 +783,60 @@ export default function DecksPage() {
         isOpen={interleaveOpen}
         onClose={() => setInterleaveOpen(false)}
       />
+
+      <AlertDialog
+        open={pauseFor !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPauseFor(null)
+            setPauseUntil('')
+            setPauseNote(null)
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t.t('l11b.pause.title', { name: pauseFor?.name ?? '' })}
+            </AlertDialogTitle>
+            <AlertDialogDescription>{t.t('l11b.pause.body')}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-1 py-2">
+            <label className="text-sm text-secondary" htmlFor="deck-pause-until">
+              {t.t('l11b.pause.until')}
+            </label>
+            <input
+              id="deck-pause-until"
+              type="date"
+              className="panel-inset h-11 w-full px-2 text-sm"
+              value={pauseUntil}
+              onChange={(e) => setPauseUntil(e.target.value)}
+            />
+            <p className="text-xs text-faint">{t.t('l11b.pause.openEnded')}</p>
+            {pauseNote ? (
+              <p role="alert" className="text-sm text-danger-text">
+                {pauseNote}
+              </p>
+            ) : null}
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t.t('l11b.pause.cancel')}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                if (!pauseFor) return
+                if (!pauseUntil) {
+                  e.preventDefault()
+                  setPauseNote(t.t('l11b.pause.needDate'))
+                  return
+                }
+                pauseDeck.mutate({ id: pauseFor.id, until: pauseUntil })
+              }}
+            >
+              {t.t('l11b.pause.confirm')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog
         open={confirmAction !== null}
