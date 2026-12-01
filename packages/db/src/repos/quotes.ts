@@ -11,7 +11,7 @@ import {
   quoteDuplicateKey,
   type QuoteLike,
 } from '@learning-hub/core'
-import { pendingTombstone } from '../sync'
+import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
 import { getDb, type LearningHubDB } from '../index'
 import { goals, goalsQuotes, quoteOfDay, quotes } from '../schema'
 import { withTransaction } from '../transaction'
@@ -241,7 +241,11 @@ export function updateQuote(
   if (patch.hidden !== undefined) values.hidden = patch.hidden
   if (patch.language !== undefined) values.language = patch.language.trim().toLowerCase() || 'en'
 
+  // An edit that changes the text or the author changes the row's natural key: tombstone the old
+  // key so the other devices follow the edit instead of keeping the stale row (LSYN-006/LSYN-020).
+  const commitKeyChange = pendingKeyChangeTombstone('quotes', id, db.$client)
   const [updated] = db.update(quotes).set(values).where(eq(quotes.id, id)).returning().all()
+  if (updated) commitKeyChange(updated as unknown as Record<string, unknown>)
   return updated ?? null
 }
 

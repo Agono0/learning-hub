@@ -14,6 +14,7 @@
 import { sql } from 'drizzle-orm'
 import { computeLearningInsights, dayKey, type DailyMetric } from '@learning-hub/core'
 import { db } from '@/lib/db'
+import { requirePrincipal } from '@/lib/auth'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 
 const WINDOW_DAYS = 60
@@ -26,6 +27,9 @@ const WINDOW_DAYS = 60
 export const MIN_MATURE_REVIEWS_PER_DAY = 5
 
 export const GET = withRoute(async (req: Request) => {
+  // Personal logs: the owner is the verified session's actor, never a query field. A scoped API key
+  // holds `insights.read` only if its scopes name it.
+  requirePrincipal(req, { capability: 'insights.read' })
   const tzOffset = tzOffsetFromQuery(req)
   const today = new Date()
   const dayMs = 24 * 60 * 60 * 1000
