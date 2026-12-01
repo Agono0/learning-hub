@@ -296,7 +296,7 @@ export function StudySessionStudio() {
           )}
 
           <Panel title="How to read this" data-testid="session-assumptions">
-            <ul className="list-disc space-y-1 pl-5 text-xs opacity-80">
+            <ul className="list-disc space-y-1 ps-5 text-xs opacity-80">
               {data.assumptions.map((a) => (
                 <li key={a}>{a}</li>
               ))}

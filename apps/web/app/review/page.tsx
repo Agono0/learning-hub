@@ -1117,7 +1117,7 @@ function ReviewPageInner() {
                   }`}
                 >
                   📚 {t('l7.review.allDecks')}
-                  <span className="ml-2 text-xs text-tertiary">
+                  <span className="ms-2 text-xs text-tertiary">
                     {t('l7.review.dueCount', {
                       count: (decksData?.decks ?? []).reduce((acc, d) => acc + d.due, 0),
                     })}
