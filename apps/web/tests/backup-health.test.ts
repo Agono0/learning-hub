@@ -3,6 +3,7 @@
  * says so, a recorded run fills the line with real facts, the banner waits 14 days and stays quiet
  * under 10 pages, and a dismissal hides it for 7 days.
  */
+import { ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -19,7 +20,10 @@ let H: {
 const req = (path: string, method = 'GET', body?: unknown) =>
   new Request(`http://localhost/api/${path}`, {
     method,
-    headers: body === undefined ? {} : { 'content-type': 'application/json' },
+    headers: {
+      ...ownerHeaders(),
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 

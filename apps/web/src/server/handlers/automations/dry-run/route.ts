@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { dryRun, type AutomationRule } from '@learning-hub/core/automations'
 import { automationsRepo } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
 
 const schema = z.object({
@@ -19,6 +20,7 @@ const schema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, schema)
   const draft = l7Guard(() => automationsRepo.checkDraft(body.rule))
   const now = Date.now()

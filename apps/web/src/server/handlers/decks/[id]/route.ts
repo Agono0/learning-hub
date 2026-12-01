@@ -10,6 +10,7 @@ import {
   db,
   cards,
   decks,
+  logDeletion,
   recordDeletionTombstone,
   withTransaction,
 } from '@learning-hub/db'
@@ -94,6 +95,8 @@ export const DELETE = withRoute(async (_req: Request, ctx: { params: Promise<{ i
     tx.delete(decks).where(eq(decks.id, deckId)).run()
   })
   if (nk) recordDeletionTombstone('decks', nk)
+  // HIS-073: deck deletes are hard deletes with no trash entry, so the row is permanent.
+  logDeletion({ itemType: 'deck', itemId: String(deckId), title: existing.name, permanent: true })
 
   return Response.json({ ok: true })
 })

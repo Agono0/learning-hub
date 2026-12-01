@@ -12,7 +12,7 @@
  *
  * All three render from src/components/nav.ts.
  */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createSyncBatcher, type SyncBatcher } from '@/lib/sync-batcher'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -29,7 +29,17 @@ import {
   Settings,
   X,
 } from 'lucide-react'
-import { DEFAULT_COLLAPSED_GROUPS, NAV, PRIMARY_NAV_ITEMS, isActive } from './nav'
+import { createTranslator } from '@learning-hub/core'
+import { useStoredSetting } from '@/lib/settings-store'
+import {
+  DEFAULT_COLLAPSED_GROUPS,
+  NAV,
+  PRIMARY_NAV_ITEMS,
+  isActive,
+  navGroupLabel,
+  navItemLabel,
+  navItemShortLabel,
+} from './nav'
 import { PermissionNudge } from './PermissionNudge'
 import { TimerChip } from './TimerChip'
 import { NotificationBell } from './NotificationBell'
@@ -54,7 +64,14 @@ const DAILY_LEARN_HREFS = ['/', '/review', '/courses', '/decks', '/reading', '/p
 
 const COLLAPSED_STORAGE_KEY = 'lh-sidebar-collapsed-v2'
 
+/** The shell's translate function, following the saved language setting. */
+function useShellT() {
+  const locale = useStoredSetting<string>('language.locale')
+  return useMemo(() => createTranslator(locale).t, [locale])
+}
+
 function Brand({ compact = false }: { compact?: boolean }) {
+  const t = useShellT()
   return (
     <div className="flex items-center gap-2">
       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-indigo-600 text-white">
@@ -63,7 +80,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
       {!compact && (
         <div>
           <div className="text-sm font-bold leading-tight">Learning HUB</div>
-          <div className="text-[10px] text-tertiary">research-backed learning</div>
+          <div className="text-[10px] text-tertiary">{t('shell.brand.tagline')}</div>
         </div>
       )}
     </div>
@@ -77,6 +94,7 @@ interface SyncSummary {
 }
 
 function useQuickCloudSync() {
+  const t = useShellT()
   const router = useRouter()
   const qc = useQueryClient()
   const { toast } = useToast()
@@ -124,13 +142,13 @@ function useQuickCloudSync() {
       }),
     onSuccess: (res) => {
       if (!res.ok) {
-        toast({ title: res.error ?? 'Cloud sync failed', tone: 'danger' })
+        toast({ title: res.error ?? t('shell.sync.failed'), tone: 'danger' })
         return
       }
       void qc.invalidateQueries()
       toast({
-        title: 'Cloud sync complete',
-        description: res.provider ? `Merged cleanly with ${res.provider}.` : undefined,
+        title: t('shell.sync.complete'),
+        description: res.provider ? t('shell.sync.merged', { provider: res.provider }) : undefined,
         tone: 'success',
       })
     },
@@ -158,6 +176,7 @@ function useQuickCloudSync() {
 
 /** Desktop sidebar (lg+) with progressive collapsible groups. */
 function Sidebar({ pathname }: { pathname: string | null }) {
+  const t = useShellT()
   const sync = useQuickCloudSync()
   const { data: settingsData } = useQuery<{
     settings?: { sidebarCollapsedGroups?: string[] | null }
@@ -232,7 +251,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
         >
           <span className="flex items-center gap-1.5">
             <Search className="h-3.5 w-3.5" />
-            Search…
+            {t('shell.search.placeholder')}
           </span>
           <kbd className="rounded bg-neutral-200/80 px-1.5 py-0.5 text-[10px] font-medium text-neutral-600 dark:bg-(--hub-border) dark:text-faint">
             ⌘K
@@ -240,7 +259,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
         </button>
       </div>
 
-      <nav aria-label="Main" className="flex-1 space-y-3 overflow-y-auto px-2 pb-4">
+      <nav aria-label={t('shell.aria.main')} className="flex-1 space-y-3 overflow-y-auto px-2 pb-4">
         {NAV.map((section) => {
           const hasActiveItem = section.items.some((item) => isActive(pathname, item.href))
           const isGroupCollapsed = collapsed.includes(section.group) && !hasActiveItem
@@ -265,7 +284,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
-                {item.label}
+                {navItemLabel(item, t)}
               </Link>
             )
           }
@@ -277,7 +296,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
                 aria-expanded={!isGroupCollapsed}
                 className="[@media(pointer:coarse)]:min-h-11 flex w-full items-center justify-between rounded-md px-2 py-1 text-xs font-semibold uppercase tracking-widest text-faint transition-colors hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-(--hub-panel-2) dark:hover:text-secondary"
               >
-                <span>{section.group}</span>
+                <span>{navGroupLabel(section.group, t)}</span>
                 <span className="flex items-center gap-1">
                   {isGroupCollapsed && (
                     <span className="rounded-full bg-neutral-200/70 px-1.5 text-[9px] tabular-nums text-tertiary dark:bg-(--hub-border)">
@@ -300,7 +319,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
                       open={rest.some((i) => isActive(pathname, i.href))}
                     >
                       <summary className="[@media(pointer:coarse)]:min-h-11 mb-0.5 flex cursor-pointer list-none items-center justify-between rounded-lg px-2 py-1.5 text-sm text-tertiary transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2) [&::-webkit-details-marker]:hidden">
-                        <span>More ways to learn</span>
+                        <span>{t('shell.learn.more')}</span>
                         <span className="flex items-center gap-1">
                           <span className="rounded-full bg-neutral-200/70 px-1.5 text-[9px] tabular-nums dark:bg-(--hub-border)">
                             {rest.length}
@@ -337,14 +356,18 @@ function Sidebar({ pathname }: { pathname: string | null }) {
             </span>
           )}
           <span className="truncate">
-            {sync.isPending ? 'Syncing…' : sync.configured ? 'Sync now' : 'Cloud sync'}
+            {sync.isPending
+              ? t('shell.sync.syncing')
+              : sync.configured
+                ? t('shell.sync.now')
+                : t('shell.sync.cloud')}
           </span>
         </button>
 
         <Link
           href="/settings"
-          title="Settings"
-          aria-label="Settings"
+          title={t('shell.settings')}
+          aria-label={t('shell.settings')}
           className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors ${
             isActive(pathname, '/settings')
               ? 'bg-indigo-600/15 text-ac-text dark:text-indigo-300'
@@ -369,6 +392,7 @@ const RAIL_COLLAPSED_STORAGE_KEY = 'lh-rail-collapsed-v2'
 
 /** Tablet icon rail (md – lg) with collapsible per-group sections (mirrors the sidebar). */
 function Rail({ pathname }: { pathname: string | null }) {
+  const t = useShellT()
   const sync = useQuickCloudSync()
 
   // Hydration-safe: initialize to the server-matching constant, then load the
@@ -407,16 +431,20 @@ function Rail({ pathname }: { pathname: string | null }) {
       <Brand compact />
       <div className="mt-2 flex flex-col items-center gap-1">
         <IconButton
-          label="Search"
-          title="Search (⌘K)"
+          label={t('shell.search.label')}
+          title={t('shell.search.title')}
           onClick={openCommandPalette}
           className="rounded-xl"
         >
           <Search className="h-5 w-5" />
         </IconButton>
         <IconButton
-          label="Cloud sync"
-          title={sync.configured ? `Sync (${sync.provider})` : 'Cloud Sync'}
+          label={t('shell.sync.cloud')}
+          title={
+            sync.configured
+              ? t('shell.sync.titleOn', { provider: sync.provider })
+              : t('shell.sync.cloud')
+          }
           onClick={sync.trigger}
           loading={sync.isPending}
           className="relative rounded-xl"
@@ -429,7 +457,7 @@ function Rail({ pathname }: { pathname: string | null }) {
         <NotificationBell align="start" />
       </div>
       <nav
-        aria-label="Main"
+        aria-label={t('shell.aria.main')}
         className="mt-2 flex w-full flex-1 flex-col items-center gap-1 overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))]"
       >
         {NAV.map((section, i) => {
@@ -445,8 +473,8 @@ function Rail({ pathname }: { pathname: string | null }) {
                 type="button"
                 onClick={() => toggleGroup(section.group)}
                 aria-expanded={!isGroupCollapsed}
-                aria-label={section.group}
-                title={section.group}
+                aria-label={navGroupLabel(section.group, t)}
+                title={navGroupLabel(section.group, t)}
                 className="[@media(pointer:coarse)]:min-h-11 grid min-h-11 w-11 place-items-center rounded-xl transition-colors text-faint hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-(--hub-panel-2) dark:hover:text-secondary"
               >
                 {GroupIcon && <GroupIcon className="h-5 w-5" />}
@@ -459,8 +487,8 @@ function Rail({ pathname }: { pathname: string | null }) {
                     <Link
                       key={item.href}
                       href={item.href}
-                      title={item.label}
-                      aria-label={item.label}
+                      title={navItemLabel(item, t)}
+                      aria-label={navItemLabel(item, t)}
                       aria-current={active ? 'page' : undefined}
                       className={`grid h-11 w-11 place-items-center rounded-xl transition-colors ${
                         active
@@ -482,6 +510,7 @@ function Rail({ pathname }: { pathname: string | null }) {
 
 /** Phone: everything, grouped, in a bottom sheet. */
 function MoreSheet({ pathname, onClose }: { pathname: string | null; onClose: () => void }) {
+  const t = useShellT()
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', onKey)
@@ -498,10 +527,10 @@ function MoreSheet({ pathname, onClose }: { pathname: string | null; onClose: ()
       className="fixed inset-0 z-50 md:hidden"
       role="dialog"
       aria-modal="true"
-      aria-label="All sections"
+      aria-label={t('shell.aria.allSections')}
     >
       <button
-        aria-label="Close"
+        aria-label={t('shell.close')}
         className="sheet-backdrop absolute inset-0 bg-black/50"
         onClick={onClose}
       />
@@ -512,7 +541,7 @@ function MoreSheet({ pathname, onClose }: { pathname: string | null; onClose: ()
             aria-hidden
           />
           <IconButton
-            label="Close"
+            label={t('shell.close')}
             size="lg"
             onClick={onClose}
             className="absolute right-2 top-2 rounded-full"
@@ -533,11 +562,11 @@ function MoreSheet({ pathname, onClose }: { pathname: string | null; onClose: ()
             Search notes, cards, lessons…
           </button>
         </div>
-        <nav aria-label="All sections" className="space-y-5 px-4 pb-2">
+        <nav aria-label={t('shell.aria.allSections')} className="space-y-5 px-4 pb-2">
           {NAV.map((section) => (
             <div key={section.group}>
               <div className="pb-2 text-[11px] font-semibold uppercase tracking-widest text-faint">
-                {section.group}
+                {navGroupLabel(section.group, t)}
               </div>
               <div className="grid grid-cols-3 gap-2 min-[420px]:grid-cols-4">
                 {section.items.map((item) => {
@@ -556,7 +585,7 @@ function MoreSheet({ pathname, onClose }: { pathname: string | null; onClose: ()
                       }`}
                     >
                       <Icon className="h-5 w-5" />
-                      <span className="leading-tight">{item.label}</span>
+                      <span className="leading-tight">{navItemLabel(item, t)}</span>
                     </Link>
                   )
                 })}
@@ -598,6 +627,7 @@ function TabPill() {
 
 /** Phone top bar + bottom tab bar (< md). */
 function PhoneChrome({ pathname }: { pathname: string | null }) {
+  const t = useShellT()
   const [moreOpen, setMoreOpen] = useState(false)
   const sync = useQuickCloudSync()
   const onPrimary = PRIMARY_NAV_ITEMS.some((i) => isActive(pathname, i.href))
@@ -611,12 +641,20 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
         <Brand compact />
         <span className="text-sm font-semibold tracking-tight">Learning HUB</span>
         <span className="ml-auto flex items-center gap-1">
-          <IconButton label="Search" onClick={openCommandPalette} className="rounded-lg">
+          <IconButton
+            label={t('shell.search.label')}
+            onClick={openCommandPalette}
+            className="rounded-lg"
+          >
             <Search className="h-4 w-4" />
           </IconButton>
           <IconButton
-            label="Cloud sync"
-            title={sync.configured ? `Sync (${sync.provider})` : 'Cloud Sync'}
+            label={t('shell.sync.cloud')}
+            title={
+              sync.configured
+                ? t('shell.sync.titleOn', { provider: sync.provider })
+                : t('shell.sync.cloud')
+            }
             onClick={sync.trigger}
             loading={sync.isPending}
             className="relative rounded-lg"
@@ -632,7 +670,7 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
       </header>
 
       <nav
-        aria-label="Primary"
+        aria-label={t('shell.aria.primary')}
         className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 print:hidden border-t border-neutral-200 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/92"
       >
         {PRIMARY_NAV_ITEMS.map((item) => {
@@ -649,7 +687,7 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
             >
               {active && <TabPill />}
               <Icon className="h-5 w-5" />
-              <span className="max-w-full truncate px-1">{item.shortLabel ?? item.label}</span>
+              <span className="max-w-full truncate px-1">{navItemShortLabel(item, t)}</span>
             </Link>
           )
         })}
@@ -664,7 +702,7 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
         >
           {!onPrimary && <TabPill />}
           <Menu className="h-5 w-5" />
-          More
+          {t('shell.more')}
         </button>
       </nav>
 
@@ -679,6 +717,7 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
  * restart — the user should export a backup before closing.
  */
 function StorageWarning() {
+  const t = useShellT()
   const [persistent, setPersistent] = useState<boolean | null>(() => hubStoragePersistent())
   useEffect(() => onHubStoragePersistence(setPersistent), [])
   if (persistent !== false) return null
@@ -687,17 +726,17 @@ function StorageWarning() {
       role="status"
       className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200"
     >
-      Storage is temporary on this device — your progress will be lost when the app closes. Export a
-      backup from{' '}
+      {t('shell.storage.before')}{' '}
       <Link href="/backup" className="underline">
-        Backup
+        {t('shell.nav.backup')}
       </Link>{' '}
-      before quitting.
+      {t('shell.storage.after')}
     </div>
   )
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const t = useShellT()
   const pathname = usePathname()
 
   // A published form (`/f`) is a public page for people with no account: no
@@ -721,7 +760,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           href="#main-content"
           className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-50 focus-visible:rounded-lg focus-visible:bg-indigo-600 focus-visible:px-3 focus-visible:py-2.5 focus-visible:text-sm focus-visible:font-medium focus-visible:text-white focus-visible:shadow-lg focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
         >
-          Skip to content
+          {t('shell.skip')}
         </a>
         <Sidebar pathname={pathname} />
         <Rail pathname={pathname} />

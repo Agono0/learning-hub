@@ -564,3 +564,41 @@ export function currentItem(pathname: string | null): NavItem | undefined {
     (i) => isActive(pathname, i.href) && (i.href !== '/' || normalizePath(pathname) === '/'),
   )
 }
+
+/** A translate function in the shape `createTranslator(locale).t` returns. */
+export type NavTranslate = (key: string, params?: Record<string, string | number>) => string
+
+/** Message-key slug for a nav href: "/" is "home", other slashes become dashes. */
+export function navSlug(href: string): string {
+  return href === '/' ? 'home' : href.replace(/^\/+|\/+$/g, '').replace(/\//g, '-')
+}
+
+function translated(t: NavTranslate, key: string, fallback: string): string {
+  const value = t(key)
+  return value === key || value === '' ? fallback : value
+}
+
+/** Localized page name; the English `label` stays the fallback and the palette default. */
+export function navItemLabel(item: NavItem, t: NavTranslate): string {
+  return translated(t, `shell.nav.${navSlug(item.href)}`, item.label)
+}
+
+/** Localized compact name for the phone tab bar, falling back to the full label. */
+export function navItemShortLabel(item: NavItem, t: NavTranslate): string {
+  if (item.shortLabel === undefined) return navItemLabel(item, t)
+  return translated(t, `shell.navShort.${navSlug(item.href)}`, item.shortLabel)
+}
+
+const GROUP_KEYS: Record<string, string> = {
+  Learn: 'learn',
+  'Practice studios': 'practiceStudios',
+  Explore: 'explore',
+  Discipline: 'discipline',
+  'Create & Analyze': 'createAnalyze',
+}
+
+/** Localized group heading. `group` itself stays the stable id for saved collapse state. */
+export function navGroupLabel(group: string, t: NavTranslate): string {
+  const key = GROUP_KEYS[group]
+  return key === undefined ? group : translated(t, `shell.group.${key}`, group)
+}

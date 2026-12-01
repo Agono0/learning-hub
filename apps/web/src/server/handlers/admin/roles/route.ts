@@ -9,6 +9,7 @@ import { z } from 'zod'
 import { createCustomRole, listCustomRoles } from '@learning-hub/db'
 import { BUILTIN_ROLE_CAPABILITIES, roleChecklist } from '@learning-hub/core/workspace'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
@@ -21,6 +22,7 @@ const bodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
   return Response.json({
     builtinRoles: BUILTIN_ROLE_CAPABILITIES,
@@ -30,6 +32,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   return Response.json(createCustomRole(body), { status: 201 })
 })

@@ -1,3 +1,5 @@
+import * as devicesPairing from '../server/handlers/devices/pairing/route'
+import * as devicesPairingRelay from '../server/handlers/devices/pairing/relay/route'
 import * as databaseChartRoute from '../server/handlers/databases/[id]/chart/route'
 import * as l5WorkspaceTokensRoute from '../server/handlers/workspace/tokens/route'
 import * as l5WorkspaceRegionRoute from '../server/handlers/workspace/region/route'
@@ -17,6 +19,9 @@ import * as l5AuthSessionsRevokeRoute from '../server/handlers/auth/sessions/rev
 import * as l5AuthSessionsRevokeOthersRoute from '../server/handlers/auth/sessions/revoke-others/route'
 import * as l5AuthSessionsTouchRoute from '../server/handlers/auth/sessions/touch/route'
 import * as l5AuthSessionsPersistentRoute from '../server/handlers/auth/sessions/persistent/route'
+import * as l5AuthPairRoute from '../server/handlers/auth/pair/route'
+import * as l5AuthPairDeviceRoute from '../server/handlers/auth/pair-device/route'
+import * as l5AuthSetupRoute from '../server/handlers/auth/setup/route'
 import * as l5SecurityQuarantineRoute from '../server/handlers/security/quarantine/route'
 import * as l5SecurityQuarantineQueueRoute from '../server/handlers/security/quarantine/queue/route'
 import * as l5StepUpRoute from '../server/handlers/auth/step-up/route'
@@ -367,6 +372,7 @@ import * as starter from '../server/handlers/starter/route'
 import * as streaks from '../server/handlers/streaks/route'
 import * as studyPlan from '../server/handlers/study-plan/route'
 import * as sync from '../server/handlers/sync/route'
+import * as recoveryDeletions from '../server/handlers/recovery/deletions/route'
 import * as weekly from '../server/handlers/weekly/route'
 import * as worldState from '../server/handlers/world/state/route'
 import * as worldMarket from '../server/handlers/world/market/route'
@@ -486,6 +492,7 @@ import * as usageRoute from '../server/handlers/usage/route'
 import * as calendarImport from '../server/handlers/calendar/import/route'
 import * as embodiedLearningRoute from '../server/handlers/embodied-learning/route'
 import * as designsRoute from '../server/handlers/designs/route'
+import * as marketplaceRoute from '../server/handlers/marketplace/route'
 import * as layoutsRoute from '../server/handlers/layouts/route'
 import * as implementationIntentionsRoute from '../server/handlers/implementation-intentions/route'
 import * as feedbackStudioRoute from '../server/handlers/feedback-studio/route'
@@ -861,6 +868,7 @@ add('starter', starter)
 add('streaks', streaks)
 add('study-plan', studyPlan)
 add('sync', sync)
+add('recovery/deletions', recoveryDeletions)
 add('weekly', weekly)
 add('curriculum/import', curriculumImport)
 add('curriculum/prompt', curriculumPrompt)
@@ -984,6 +992,7 @@ add('usage/warnings/dismiss', usageWarningsDismissRoute)
 add('calendar/import', calendarImport)
 add('embodied-learning', embodiedLearningRoute)
 add('designs', designsRoute)
+add('marketplace', marketplaceRoute)
 add('layouts', layoutsRoute)
 add('implementation-intentions', implementationIntentionsRoute)
 add('feedback-studio', feedbackStudioRoute)
@@ -1138,6 +1147,9 @@ add('auth/sessions/revoke', l5AuthSessionsRevokeRoute)
 add('auth/sessions/revoke-others', l5AuthSessionsRevokeOthersRoute)
 add('auth/sessions/touch', l5AuthSessionsTouchRoute)
 add('auth/sessions/persistent', l5AuthSessionsPersistentRoute)
+add('auth/pair', l5AuthPairRoute)
+add('auth/pair-device', l5AuthPairDeviceRoute)
+add('auth/setup', l5AuthSetupRoute)
 add('security/quarantine', l5SecurityQuarantineRoute)
 add('security/quarantine/queue', l5SecurityQuarantineQueueRoute)
 add('auth/step-up', l5StepUpRoute)
@@ -1149,6 +1161,16 @@ add('curriculum/pace', curriculumPace)
 import * as studyDays from '../server/handlers/study-days/route'
 add('study-days', studyDays)
 
+// L2: tags registry (spec 04.02 PGS-050).
+import * as tagsRoute from '../server/handlers/tags/route'
+import * as tagsIdRoute from '../server/handlers/tags/[id]/route'
+add('tags', tagsRoute)
+add('tags/[id]', tagsIdRoute)
+// L2: canvas saved views (spec 05, migration 195).
+import * as canvasViewsRoute from '../server/handlers/canvas/[id]/views/route'
+import * as canvasViewsIdRoute from '../server/handlers/canvas/[id]/views/[viewId]/route'
+add('canvas/[id]/views', canvasViewsRoute)
+add('canvas/[id]/views/[viewId]', canvasViewsIdRoute)
 // L2: local graph, saved filters and presets (spec 05.22 KNW-360, migration 193).
 import * as graphFiltersRoute from '../server/handlers/graph/filters/route'
 import * as graphFiltersIdRoute from '../server/handlers/graph/filters/[id]/route'
@@ -1186,3 +1208,5 @@ add('exam-dates', examDates)
 add('exam-dates/[id]', examDate)
 add('academic-calendars', academicCalendars)
 add('academic-calendars/[id]', academicCalendar)
+add('devices/pairing', devicesPairing)
+add('devices/pairing/relay', devicesPairingRelay)
