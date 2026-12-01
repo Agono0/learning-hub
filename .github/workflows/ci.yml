@@ -31,7 +31,8 @@ on:
     branches: [main]
     # ready_for_review is not a default type: without it, marking a draft Ready
     # would not start the run that the deferred jobs are waiting for.
-    types: [opened, synchronize, reopened, ready_for_review]
+    # edited re-runs the title check after a PR title is fixed.
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   workflow_dispatch:
 
 permissions:
@@ -48,9 +49,10 @@ env:
   # bundled CPU runtime, so skip it everywhere we npm ci.
   ONNXRUNTIME_NODE_INSTALL: skip
   NEXT_TELEMETRY_DISABLED: '1'
-  # Base of the diff every job compares against: the PR base, or the commit
+  # On a title edit (action `edited`) the base is the checked-out commit itself, so the planner sees an empty
+  # diff and every path-gated job skips; only the title check runs. Otherwise: the PR base, or the commit
   # before the push. Empty on manual runs (they run everything).
-  CI_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
+  CI_BASE: ${{ github.event_name == 'pull_request' && github.event.action == 'edited' && github.sha || github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
 
 jobs:
   # Job map:
@@ -173,8 +175,36 @@ jobs:
         if: needs.changes.outputs.check_api == 'true'
         run: npm run check:api
 
-      - name: Validate commit messages
+      # Only the squash subject (the PR title) reaches main, so the title is the
+      # required gate. Per-commit headers are linted by the non-blocking
+      # commitlint-range job below. The title goes through env, never the shell line.
+      - name: Validate PR title (squash subject)
         if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | npx commitlint
+
+  # Non-blocking: lints every commit header in base..head. Never required and not
+  # in `gate`'s needs, because squash merging drops these headers before main.
+  commitlint-range:
+    name: Commit headers in range (advisory)
+    if: github.event_name == 'pull_request' && github.event.action != 'edited'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Setup Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Validate commit messages in range
         run: npx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }}
 
   unit:

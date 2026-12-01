@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
 import { singleKeyAllowed } from '@learning-hub/core/pages/shortcut-a11y'
+import { OwnerRequest as Request } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'shortcut-setting-')), 'db.sqlite')
 
@@ -23,7 +24,7 @@ beforeAll(async () => {
 })
 
 it('starts on and can be turned off', async () => {
-  const before = await (await settings.GET()).json()
+  const before = await (await settings.GET(new Request('http://localhost/api/x'))).json()
   expect(before.settings.singleKeyShortcuts).toBe(true)
   const after = await (await settings.PUT(req('PUT', { singleKeyShortcuts: false }))).json()
   expect(after.settings.singleKeyShortcuts).toBe(false)
