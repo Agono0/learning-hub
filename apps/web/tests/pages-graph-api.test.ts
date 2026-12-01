@@ -34,7 +34,7 @@ it('serves the link graph, local graph, outgoing links and unlinked mentions, sc
 
   const g = await (await graph.GET(req(`pages/graph?${scope}`))).json()
   expect(g.nodes).toHaveLength(3)
-  expect(g.edges).toEqual([{ from: source.id, to: target.id, weight: 2 }])
+  expect(g.edges).toEqual([{ from: source.id, to: target.id, weight: 2, kinds: ['page'] }])
 
   const l = await (
     await local.GET(req(`pages/${target.id}/graph?${scope}&depth=2`), ctx(target.id))

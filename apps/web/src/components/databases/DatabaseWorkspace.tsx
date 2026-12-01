@@ -862,6 +862,28 @@ export function DatabaseWorkspace() {
                       : t('database.workspace.restoreProperty')}
                   </button>
                 )}
+                {p.type === 'formula' && (
+                  <button
+                    className={control}
+                    disabled={busy || p.deletedAt !== null}
+                    onClick={() => {
+                      const formula = window.prompt(
+                        t('database.workspace.formulaPrompt'),
+                        p.config.formula ?? '',
+                      )
+                      if (formula !== null)
+                        void action(async () => {
+                          await databaseRequest(`databases/${id}/properties`, scope, 'POST', {
+                            action: 'configure',
+                            id: p.id,
+                            config: { formula },
+                          })
+                        })
+                    }}
+                  >
+                    {t('database.workspace.editFormula')}
+                  </button>
+                )}
                 {['select', 'multi_select', 'number'].includes(p.type) && (
                   <button
                     className={control}

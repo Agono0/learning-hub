@@ -104,7 +104,7 @@ function Clause({
             onChange={(e) => chooseProperty(e.target.value)}
           >
             {state.properties
-              .filter((p) => p.deletedAt === null)
+              .filter((p) => p.deletedAt === null && p.type !== 'formula')
               .map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
