@@ -16,7 +16,7 @@
  * case).
  */
 import React from 'react'
-import { useWindowedList } from '@/lib/use-windowed-list'
+import { useWindowedList, windowCountText } from '@/lib/use-windowed-list'
 
 export interface WindowedTaskListProps<T> {
   items: readonly T[]
@@ -51,9 +51,14 @@ export function WindowedTaskList<T>({
   for (let i = startIndex; i < endIndex; i++) {
     const item = items[i]
     if (item === undefined) continue
+    // Only the visible slice is in the DOM, so without these a screen reader announces a 1200
+    // item list as "list, 20 items" and reads out positions that are wrong past the first window.
     visible.push(
       <div
         key={i}
+        role="listitem"
+        aria-setsize={items.length}
+        aria-posinset={i + 1}
         style={{ position: 'absolute', top: i * rowHeight, left: 0, right: 0, height: rowHeight }}
       >
         {renderItem(item, i)}
@@ -70,7 +75,11 @@ export function WindowedTaskList<T>({
       style={{ height, overflowY: 'auto' }}
       className={className}
     >
-      <div style={{ height: totalHeight, position: 'relative' }}>{visible}</div>
+      <p className="sr-only">{windowCountText(startIndex, endIndex, items.length)}</p>
+      {/* presentation: the listitems are owned by the list, not by this positioning wrapper */}
+      <div role="presentation" style={{ height: totalHeight, position: 'relative' }}>
+        {visible}
+      </div>
     </div>
   )
 }
