@@ -3,9 +3,11 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import {
   PROPERTY_TYPES,
+  findDuplicates,
   loadViewConfig,
   supportsUnique,
   validateView,
+  type DuplicateGroup,
   type ViewConfig,
   type CellValue,
   type DatabaseState,
@@ -36,6 +38,7 @@ import { DatabaseTransfer } from './DatabaseTransfer'
 import { DatabaseImportNew } from './DatabaseImportNew'
 import { DatabaseBulkActions } from './DatabaseBulkActions'
 import { DatabaseTrash } from './DatabaseTrash'
+import { DatabaseMergePanel } from './DatabaseMergePanel'
 import {
   toggleRowSelection,
   selectVisibleRows,
@@ -64,6 +67,7 @@ export function DatabaseWorkspace() {
     [error, setError] = useState(''),
     [loading, setLoading] = useState(false),
     [busy, setBusy] = useState(false)
+  const [mergeGroups, setMergeGroups] = useState<DuplicateGroup[] | null>(null)
   const [propertyType, setPropertyType] = useState<PropertyType>('text'),
     [propertyName, setPropertyName] = useState('')
   const [draft, setDraft] = useState<ViewDraft | null>(null),
@@ -187,6 +191,28 @@ export function DatabaseWorkspace() {
     }
   }
   /** Create a row, optionally already in a group (DBS-331); the title is asked first. */
+  async function applyMerge(
+    survivorId: string,
+    absorbedIds: string[],
+    picks: Record<string, string>,
+  ) {
+    if (!id) return
+    setBusy(true)
+    setError('')
+    try {
+      await databaseRequest(`databases/${id}/merge`, scope, 'POST', {
+        survivorId,
+        absorbedIds,
+        picks,
+      })
+      setMergeGroups(null)
+      setRevision((n) => n + 1)
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : String(failure))
+    } finally {
+      setBusy(false)
+    }
+  }
   async function addRow(group: { propertyId: string; value: CellValue } | null) {
     const title = window.prompt(t('database.workspace.rowTitle'))
     if (title === null) return
@@ -533,6 +559,13 @@ export function DatabaseWorkspace() {
             <button className={control} disabled={busy} onClick={() => void addRow(null)}>
               {t('database.workspace.newRow')}
             </button>
+            <button
+              className={control}
+              disabled={busy || !database}
+              onClick={() => setMergeGroups(findDuplicates(database!, {}))}
+            >
+              {t('database.merge.find')}
+            </button>
           </div>
           {search.trim() !== '' && (
             <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -553,6 +586,18 @@ export function DatabaseWorkspace() {
                 </button>
               </span>
             </div>
+          )}
+          {mergeGroups && database && (
+            <DatabaseMergePanel
+              state={database}
+              groups={mergeGroups}
+              busy={busy}
+              t={t}
+              onClose={() => setMergeGroups(null)}
+              onMerge={(survivorId, absorbedIds, picks) =>
+                void applyMerge(survivorId, absorbedIds, picks)
+              }
+            />
           )}
           {effectiveConfig && (
             <DatabaseViewSettings

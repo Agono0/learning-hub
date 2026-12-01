@@ -93,6 +93,15 @@ export const en: Record<string, string> = {
   'database.views.galleryEmpty': 'No cards yet.',
   'database.workspace.searchChip': 'Search',
   'database.workspace.clearSearch': 'Clear search',
+  'database.merge.title': 'Merge duplicates',
+  'database.merge.find': 'Find duplicates',
+  'database.merge.survivor': 'Keep',
+  'database.merge.apply': 'Merge',
+  'database.merge.close': 'Close',
+  'database.merge.empty': 'No duplicates found.',
+  'database.merge.combined': 'Combined',
+  'database.merge.sameValue': 'Same value',
+  'database.merge.similarTitle': 'Similar title',
 }
 export const ar: Record<string, string> = {
   ...Object.fromEntries(
@@ -128,4 +137,13 @@ export const ar: Record<string, string> = {
   'database.views.galleryEmpty': 'لا توجد بطاقات بعد.',
   'database.workspace.searchChip': 'بحث',
   'database.workspace.clearSearch': 'مسح البحث',
+  'database.merge.title': 'دمج المكرر',
+  'database.merge.find': 'ابحث عن المكرر',
+  'database.merge.survivor': 'احتفظ',
+  'database.merge.apply': 'دمج',
+  'database.merge.close': 'إغلاق',
+  'database.merge.empty': 'لا يوجد مكرر.',
+  'database.merge.combined': 'مجمّع',
+  'database.merge.sameValue': 'قيمة متطابقة',
+  'database.merge.similarTitle': 'عنوان مشابه',
 }
