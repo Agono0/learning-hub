@@ -223,3 +223,7 @@ export * as shortcutBindings from './settings/shortcut-bindings'
 export * as reminderSchedule from './reminders/schedule'
 export * as localeNegotiation from './i18n/locale-negotiation'
 export * as messageLint from './i18n/message-lint'
+
+export * as flakeReport from './tests/flake-report'
+export * as testQuarantine from './tests/quarantine'
+export * as flakeSignals from './tests/flake-signals'
