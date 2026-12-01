@@ -2,6 +2,7 @@ import { parseUpdatePointer, updateChannelSchema } from '@learning-hub/core/upda
 import { z } from 'zod'
 import { readQuery, withRoute } from '@/lib/api'
 import { remoteFetch } from '@/server/net'
+import { requirePrincipal } from '@/lib/auth'
 
 /**
  * GET /api/update/notes?channel=nightly|beta|stable (O1-26).
@@ -30,6 +31,7 @@ const POINTER_BASE =
   'https://github.com/Agono0/learning-hub/releases/download/channel-pointers/'
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { channel } = readQuery(req, querySchema)
   const url = `${POINTER_BASE}${channel}.json`
 
