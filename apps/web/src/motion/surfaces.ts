@@ -87,6 +87,16 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'A record of what the card said. Reading history should not be animated.',
   },
+  'decks.color': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A marker the learner picks and reads back. Colour is never information, so nothing here animates.',
+  },
+  'decks.export': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A permission with consequences outside the app; it states itself plainly and does not celebrate.',
+  },
   'decks.dailyGoal': {
     archetype: 'static',
     purpose: 'static',

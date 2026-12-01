@@ -12,6 +12,7 @@ import React from 'react'
  * drags ai.ts/better-sqlite3 into the client bundle).
  */
 import { DeckColorPicker } from '@/components/decks/DeckColorPicker'
+import { DeckExportToggle } from '@/components/decks/DeckExportToggle'
 import { deckColorChip } from '@learning-hub/core/decks/color'
 import { useMemo, useRef, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
@@ -619,6 +620,11 @@ export default function DecksPage() {
             <DeckColorPicker
               deckId={selectedDeckObj.id}
               color={(selectedDeckObj as { color?: string | null }).color ?? null}
+              onChanged={() => void decks.refetch()}
+            />
+            <DeckExportToggle
+              deckId={selectedDeckObj.id}
+              exportable={(selectedDeckObj as { exportable?: boolean }).exportable !== false}
               onChanged={() => void decks.refetch()}
             />
             <span className="font-medium text-secondary">{t('l7.decks.fsrsPreset')}</span>
