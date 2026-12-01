@@ -45,7 +45,7 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
 - **Dependencies:** DISC-967, DISC-642 (core free-recall module).
 - **Acceptance:**
   - [ ] The request body carries the current history array on every round.
-  - [ ] A failed score leaves the recall text and phase unchanged and shows the alert.
+  - [x] A failed score leaves the recall text and phase unchanged and shows the alert. `apps/web/tests/dom/free-recall-failed-score.test.tsx`
 - **Test plan:** handler integration exists as PLAT-1089; manual: throttle the network, submit, confirm the busy state and the error path.
 - **Sources:** repo verified at 3f69644: `apps/web/app/free-recall/page.tsx`.
 - **Baseline:** [x] implemented: the score wiring ships in `apps/web/app/free-recall/page.tsx`.
