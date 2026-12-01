@@ -19,6 +19,11 @@ import { editRuns, toPlainText, textToRuns, type Block } from '@learning-hub/cor
 import { fetchPageBlocks, sendBlockOps, type BlockOp } from '@/lib/blocks-api'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
+import { codePointOffset, diffText, mapOffset, utf16Offset } from '@learning-hub/core/collab-merge'
+import { RowCursors } from '../../collab/RowCursors'
+import { useCollabSession } from '../../collab/useCollabSession'
+import { useLiveFlag } from '../../collab/useLiveFlag'
+import { useRemoteCursors } from '../../collab/useRemoteCursors'
 import { blocksEditorEnabled } from './flag'
 import { intentFor, liveBlocks, opsForIntent, previousSibling, siblingIndex } from './block-editing'
 
@@ -99,6 +104,10 @@ export function BlockEditor({
   const enabled = blocksEditorEnabled()
   const locale = useStoredSetting<string>('language.locale')
   const { t } = createTranslator(locale)
+  const blocksRef = useRef<Block[]>([])
+  blocksRef.current = blocks
+  const persistTimers = useRef<Record<string, number>>({})
+  const liveFlag = useLiveFlag(workspaceId)
 
   useEffect(() => {
     let live = true
@@ -163,6 +172,61 @@ export function BlockEditor({
       }
     },
     [pageId, workspaceId],
+  )
+
+  /**
+   * A row's merged text changed because someone else typed. The field takes it and the caret keeps its
+   * place in the text; the merged text is then saved like any edit, so the saved page follows. Rows
+   * that are not on the screen are left to the next load.
+   */
+  const onRemoteText = useCallback(
+    ({ blockId, text }: { blockId: string; text: string }) => {
+      const el = refs.current[blockId]
+      if (!el || el.value === text) return
+      const change = diffText(el.value, text)
+      const focused = document.activeElement === el
+      const start = codePointOffset(el.value, el.selectionStart)
+      const end = codePointOffset(el.value, el.selectionEnd)
+      el.value = text
+      if (focused && change) {
+        el.setSelectionRange(
+          utf16Offset(text, mapOffset(start, change)),
+          utf16Offset(text, mapOffset(end, change)),
+        )
+      }
+      window.clearTimeout(persistTimers.current[blockId])
+      persistTimers.current[blockId] = window.setTimeout(() => {
+        const block = blocksRef.current.find((b) => b.id === blockId)
+        const field = refs.current[blockId]
+        if (!block || !field || field.value === toPlainText(block.text ?? [])) return
+        heldText.current[blockId] = field.value
+        void save([{ kind: 'update', id: blockId, text: editRuns(block.text ?? [], field.value) }])
+      }, 800)
+    },
+    [save],
+  )
+  const collab = useCollabSession({
+    workspaceId,
+    pageId,
+    enabled: liveFlag.live && loaded,
+    onRemoteText,
+  })
+  const cursors = useRemoteCursors({ workspaceId, pageId, enabled: liveFlag.live && loaded })
+  useEffect(
+    () => () => {
+      Object.values(persistTimers.current).forEach((id) => window.clearTimeout(id))
+    },
+    [],
+  )
+  const reportCaret = useCallback(
+    (blockId: string, el: HTMLTextAreaElement) => {
+      cursors.report(
+        blockId,
+        codePointOffset(el.value, el.selectionStart),
+        codePointOffset(el.value, el.selectionEnd),
+      )
+    },
+    [cursors],
   )
 
   const start = useCallback(
@@ -318,6 +382,15 @@ export function BlockEditor({
           {t('blocks.saving')}
         </span>
       )}
+      {liveFlag.live && collab.status !== 'off' && (
+        <span
+          role="status"
+          data-testid="live-editing-status"
+          className="block text-xs text-neutral-600 dark:text-neutral-300"
+        >
+          {t(`collab.live.status.${collab.status}`)}
+        </span>
+      )}
       <ul className="min-w-0 space-y-1">
         {loaded && (adopted !== null || live.length === 0) && (
           <li className="flex min-w-0 items-start gap-2">
@@ -343,6 +416,12 @@ export function BlockEditor({
                 const text = event.currentTarget.value.trim()
                 if (text) void start(text)
               }}
+              onInput={(event) => {
+                if (adopted) collab.localEdit(adopted.id, event.currentTarget.value)
+              }}
+              onSelect={(event) => {
+                if (adopted) reportCaret(adopted.id, event.currentTarget)
+              }}
               onBlur={(event) => {
                 if (!adopted) return
                 const next = event.currentTarget.value
@@ -362,7 +441,15 @@ export function BlockEditor({
             ? block.props !== null && (block.props as { checked?: boolean }).checked === true
             : (pendingRow?.checked ?? false)
           return (
-            <li key={entry.key} className="flex min-w-0 items-start gap-2">
+            <li key={entry.key} className="relative flex min-w-0 items-start gap-2">
+              {block ? (
+                <RowCursors
+                  cursors={cursors.cursors.filter((c) => c.blockId === block.id)}
+                  self={cursors.self}
+                  rowWidthPx={refs.current[block.id]?.clientWidth ?? 320}
+                  t={t}
+                />
+              ) : null}
               {type === 'to_do' ? (
                 <input
                   type="checkbox"
@@ -399,6 +486,12 @@ export function BlockEditor({
                 className={`min-w-0 flex-1 resize-none bg-transparent p-1 outline-none ${ROW_TEXT[type] ?? 'text-base'}`}
                 onKeyDown={(event) => {
                   if (block) void onKeyDown(event, block)
+                }}
+                onInput={(event) => {
+                  if (block) collab.localEdit(block.id, event.currentTarget.value)
+                }}
+                onSelect={(event) => {
+                  if (block) reportCaret(block.id, event.currentTarget)
                 }}
                 onBlur={(event) => {
                   if (!block) return
