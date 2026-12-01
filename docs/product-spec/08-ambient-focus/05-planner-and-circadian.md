@@ -109,7 +109,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No plan means no adherence figure.
 - **Test plan:** unit (carry rules and adherence math), UI (close day flow), manual script (replan after a missed morning).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no day close or carry over.
+- **Baseline:** `[~]` partly built 2026-12-01. `packages/core/src/planner/adherence.ts` has the close-day rules: `closeDay` groups done, partial, carried and dropped; `carryForward` counts the carry, keeps the item's own id, task id and date so nothing is duplicated, flags at three carries, and skips paused and archived items rather than resurrecting them; `adherence` gives planned and completed minutes with a percentage, and gives no figure at all for a day with no plan or no planned minutes, never more than a hundred; `replan` orders the unfinished items inside the capacity that is left and returns the previous order as its undo. Tests: `packages/core/tests/planner-adherence.test.ts`. What is still open: the `daily_plans` item columns and `tasks.carry_count`, `POST /api/planner/replan` and `/api/planner/close-day`, the `plan.closed` and `plan.item.carried` events, and the close-day sheet.
 - **Arabic and RTL:** The sheet and counts are localized; carried dates use the locale calendar.
 
 ### AMB-504 Late night guard
