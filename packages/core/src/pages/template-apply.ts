@@ -72,3 +72,12 @@ export function dedupeTemplateName(name: string, existing: readonly string[]): s
     if (!taken.has(candidate.toLocaleLowerCase())) return candidate
   }
 }
+
+/** The message key for an apply the server refused, from its machine-readable code and status. */
+export function applyFailureKey(status: number, code?: string): string {
+  if (code === 'locked') return 'pagesWs.apply.locked'
+  if (code === 'not-empty') return 'pagesWs.apply.notEmpty'
+  if (status === 404) return 'pagesWs.apply.missing'
+  if (status === 400) return 'pagesWs.apply.needsValues'
+  return 'pagesWs.apply.failed'
+}

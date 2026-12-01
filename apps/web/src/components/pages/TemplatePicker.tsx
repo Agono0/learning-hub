@@ -1,12 +1,19 @@
 'use client'
 import React, { useEffect, useState } from 'react'
 import { insertTemplateText } from '@learning-hub/core/note-system/index'
+import { applyFailureKey, isBlankBody } from '@learning-hub/core/pages/template-apply'
+import { applyTemplateToPage } from '@/lib/template-apply-api'
+import { HubApiError } from '@/lib/transport'
 import { noteTemplates, type StoredTemplateChoice } from '@/lib/notes-system-api'
 import { localDateString } from './DailyNotes'
 import { useNotesText } from './useNotesText'
 
 interface Props {
   workspaceId: string
+  /** The open page. With `onApplied` it turns on the replace action for a blank page. */
+  pageId?: string
+  /** The server saved a replace; the parent reloads the page. */
+  onApplied?: (pageId: string) => void | Promise<void>
   disabled: boolean
   classes: string
   title: string
@@ -28,6 +35,8 @@ interface Props {
  */
 export function TemplatePicker({
   workspaceId,
+  pageId,
+  onApplied,
   disabled,
   classes,
   title,
@@ -90,6 +99,29 @@ export function TemplatePicker({
     }
   }
 
+  const [retry, setRetry] = useState<StoredTemplateChoice | null>(null)
+  const canReplace = Boolean(pageId && onApplied) && isBlankBody(markdown)
+
+  /** Replace a blank page with a template. The server refuses a locked or non-blank page and rolls back on failure. */
+  async function replace(choice: StoredTemplateChoice) {
+    if (!pageId || !onApplied) return
+    setRetry(null)
+    try {
+      await applyTemplateToPage(workspaceId, pageId, { templateId: choice.id, mode: 'replace' })
+      await onApplied(pageId)
+      setMessage(t('pagesWs.apply.applied'))
+    } catch (e) {
+      if (e instanceof HubApiError) {
+        const detail = (e.detail ?? {}) as { title?: string }
+        setMessage(t(applyFailureKey(e.status, e.code), { title: detail.title ?? '' }))
+        if (applyFailureKey(e.status, e.code) === 'pagesWs.apply.failed') setRetry(choice)
+      } else {
+        setMessage(t('pagesWs.apply.failed'))
+        setRetry(choice)
+      }
+    }
+  }
+
   return (
     <section aria-label={t('notes.templates.title')} className="mt-3" data-testid="template-picker">
       <button
@@ -129,6 +161,15 @@ export function TemplatePicker({
                     <span className="block opacity-70">{c.variables.join(', ')}</span>
                   )}
                 </button>
+                {canReplace && (
+                  <button
+                    className="min-h-11 text-sm underline"
+                    disabled={disabled}
+                    onClick={() => void replace(c)}
+                  >
+                    {t('pagesWs.apply.replace')}
+                  </button>
+                )}
               </li>
             ))}
           </ul>
@@ -187,6 +228,11 @@ export function TemplatePicker({
       {message && (
         <p role="status" className="text-sm">
           {message}
+          {retry && (
+            <button className="ms-2 min-h-11 underline" onClick={() => void replace(retry)}>
+              {t('pagesWs.apply.retry')}
+            </button>
+          )}
         </p>
       )}
     </section>

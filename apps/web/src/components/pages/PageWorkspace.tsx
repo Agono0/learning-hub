@@ -898,6 +898,8 @@ export function PageWorkspace() {
                   {!detail.legacyNoteId && (
                     <TemplatePicker
                       workspaceId={workspaceId}
+                      pageId={detail.page.id}
+                      onApplied={reloadAfterRestore}
                       disabled={busy || readOnly}
                       classes={classes}
                       title={title}
