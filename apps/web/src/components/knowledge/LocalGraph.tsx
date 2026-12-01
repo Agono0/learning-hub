@@ -285,7 +285,7 @@ export function LocalGraph({
     return (
       <section
         aria-label={t('graph.local.title')}
-        className="p-4 text-sm text-red-600"
+        className="p-4 text-sm text-rose-600"
         data-testid="local-graph"
       >
         {t('graph.local.load-failed')}
@@ -319,7 +319,7 @@ export function LocalGraph({
             {d}
           </button>
         ))}
-        <span className="ml-2 text-sm font-medium">{t('graph.local.direction')}</span>
+        <span className="ms-2 text-sm font-medium">{t('graph.local.direction')}</span>
         {(
           [
             { value: 'all', key: 'both' },

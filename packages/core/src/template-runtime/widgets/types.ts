@@ -8,7 +8,7 @@ export type PropDef =
   | { type: 'choice'; options: readonly string[]; default: string }
   | { type: 'boolean'; default: boolean }
 
-export type WidgetGroup = 'layout' | 'content' | 'study' | 'progress'
+export type WidgetGroup = 'layout' | 'content' | 'study' | 'progress' | 'input'
 
 export interface WidgetProp {
   /** i18n key for the control label. */
@@ -25,6 +25,8 @@ export interface WidgetEntry {
   props: Readonly<Record<string, WidgetProp>>
   /** Study widgets read learner data and show an empty state when there is none (VTB-310 rule 7). */
   learnerData?: boolean
+  /** The learner types or taps a value here; it is learner owned state (VTB-310 rule 5, VTB-510). */
+  learnerInput?: boolean
   /** i18n key for a plain-words description (VTB-300 rule 1, used by the starter chooser). */
   descKey?: string
   /** True when the widget writes study activity, so a page that has none is notes-only (VTB-260 rule 4). */
