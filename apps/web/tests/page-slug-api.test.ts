@@ -2,6 +2,7 @@
  * Page slugs and their redirects (spec 04 PGS-364 to PGS-366): a page takes an address from its
  * title, a second save retires the first, and the retired address still resolves to the page.
  */
+import { ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -18,7 +19,10 @@ let H: {
 const req = (path: string, method = 'GET', body?: unknown) =>
   new Request(`http://localhost/api/${path}`, {
     method,
-    headers: body === undefined ? {} : { 'content-type': 'application/json' },
+    headers: {
+      ...ownerHeaders(),
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })

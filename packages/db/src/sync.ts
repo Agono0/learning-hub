@@ -79,6 +79,10 @@ const APPEND_ONLY_TABLES = new Set([
 ])
 
 export const SKIP_TABLES = new Set([
+  // Design marketplace (lane L11b, migration 205): device-local catalog, install records and rollback history.
+  'marketplace_listings',
+  'marketplace_installs',
+  'design_versions',
   // Inbox rules audit (lane L6): the before-state log is per device, so a remote device's undo history means nothing here.
   'capture_rule_log',
   // Automations, webhooks and API keys (lane L7): server-local, and secrets never sync.
@@ -86,6 +90,10 @@ export const SKIP_TABLES = new Set([
   'automation_runs',
   'automation_messages',
   'automation_notices',
+  // Export bundles hold member and audit data and run on this server only (lane L7).
+  'export_bundles',
+  'export_schedules',
+  'export_schedule_runs',
   'hub_events',
   'webhook_endpoints',
   'webhook_deliveries',
@@ -114,6 +122,8 @@ export const SKIP_TABLES = new Set([
   'db_views',
   'schema_migrations',
   'sync_configs',
+  // Paired devices (migration 241): a trust decision about one peer made on THIS device. Never merged in.
+  'paired_devices',
   'focus_bridge',
   // Device-local key pair: never merged in from another device's snapshot.
   'online_identity',
@@ -154,6 +164,11 @@ export const SKIP_TABLES = new Set([
   // Sessions (spec 11.31, migration 088): a session belongs to the device that holds it, and
   // merging another device's row would resurrect an ended session.
   'user_sessions',
+  // Owner identity and pairing (migration 187, lane L5): who owns THIS install and the one-time
+  // secrets that make an owner. Never merged from another device.
+  'owner_identity',
+  'owner_pairings',
+  'owner_pairing_failures',
   // Template builder (spec 49, migration 136): drafts, releases and installed copies stay on the device.
   'template_drafts',
   'template_releases',

@@ -60,14 +60,26 @@ export interface HubTunnelResponse {
 export class HubApiError extends Error {
   status: number
   detail?: unknown
+  /** The server's machine-readable reason, for example `auth_required` (absent on older routes). */
+  code?: string
 
-  constructor(status: number, message: string, detail?: unknown) {
+  constructor(status: number, message: string, detail?: unknown, code?: string) {
     super(message)
     this.name = 'HubApiError'
     this.status = status
     this.detail = detail
+    this.code = code
   }
 }
+
+/** Fired on `window` when the server says there is no usable owner session (401 sign-in codes). */
+export const AUTH_REQUIRED_EVENT = 'lh:auth-required'
+const SIGN_IN_CODES = new Set([
+  'auth_required',
+  'owner_uninitialized',
+  'session_expired',
+  'session_revoked',
+])
 
 /**
  * THE shared error path: build the failure for a non-ok response from the
@@ -77,6 +89,7 @@ export class HubApiError extends Error {
 export function throwForStatus(status: number, bodyText: string | null): never {
   let message = `Request failed (${status})`
   let detail: unknown
+  let code: string | undefined
   if (bodyText) {
     try {
       const parsed: unknown = JSON.parse(bodyText)
@@ -84,6 +97,8 @@ export function throwForStatus(status: number, bodyText: string | null): never {
         const envelope = parsed as { error?: unknown; message?: unknown; detail?: unknown }
         if (typeof envelope.error === 'string') message = envelope.error
         else if (typeof envelope.message === 'string') message = envelope.message
+        if (typeof (envelope as { code?: unknown }).code === 'string')
+          code = (envelope as { code: string }).code
         if (envelope.detail !== undefined) {
           detail = envelope.detail
           if (typeof envelope.detail === 'string') message += `: ${envelope.detail}`
@@ -93,7 +108,10 @@ export function throwForStatus(status: number, bodyText: string | null): never {
       message = bodyText.slice(0, 300)
     }
   }
-  throw new HubApiError(status, message, detail)
+  if (status === 401 && code && SIGN_IN_CODES.has(code) && typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(AUTH_REQUIRED_EVENT, { detail: { code } }))
+  }
+  throw new HubApiError(status, message, detail, code)
 }
 
 /**

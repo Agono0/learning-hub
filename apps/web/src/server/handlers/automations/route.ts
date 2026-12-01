@@ -8,6 +8,7 @@
 import { z } from 'zod'
 import { automationsRepo } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../l7-errors'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
@@ -18,11 +19,13 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
   return Response.json({ rules: automationsRepo.listRules(workspaceId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, postSchema)
   const rule = l7Guard(() =>
     automationsRepo.createRule({

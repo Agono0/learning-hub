@@ -1,3 +1,4 @@
+import path from 'node:path'
 import { defineConfig } from '@playwright/test'
 
 /**
@@ -34,6 +35,12 @@ export default defineConfig({
     // The M18 offline service worker would cache the app shell mid-test and
     // make assertions flaky — block it for determinism.
     serviceWorkers: 'block',
+    // The smoke server pairs an owner through the real pairing code and writes this file.
+    storageState: path.join(
+      __dirname,
+      '../../data/test-dbs',
+      `ui-owner-${process.env.UI_SMOKE_PORT ?? 3100}.json`,
+    ),
     // A failed test keeps its trace (test-results/<test>/trace.zip), which the CI failure
     // artifact step already uploads, so a flaky UI failure can be replayed step by step.
     trace: 'retain-on-failure',

@@ -7,11 +7,13 @@
 import { z } from 'zod'
 import { getForm, restoreFormVersion } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { formParams, notFound, segmentAfter } from '../../../../guard'
 
 const bodySchema = z.object({ actorId: z.string().trim().min(1).max(200) })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { id } = formParams(req)
   if (!getForm(id)) return notFound()
   const { actorId } = await readJson(req, bodySchema)

@@ -3,6 +3,7 @@
  * database and a real folder: the manifest, the split count, writing the files, verifying the
  * bytes on disk, and planning a restore into the workspace the backup came from.
  */
+import { ownerHeaders } from './helpers/principal'
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -11,7 +12,10 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'backuprun-')), 'd
 const req = (path: string, method = 'GET', body?: unknown) =>
   new Request(`http://localhost/api/${path}`, {
     method,
-    headers: body === undefined ? {} : { 'content-type': 'application/json' },
+    headers: {
+      ...ownerHeaders(),
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 

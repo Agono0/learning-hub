@@ -3,6 +3,7 @@ import {
   appendPageAudit,
   changeStoredPageTree,
   getStoredPage,
+  logDeletion,
   updateStoredPage,
 } from '@learning-hub/db'
 import { auditActionFor } from '@learning-hub/core/pages/audit'
@@ -61,6 +62,14 @@ export const DELETE = withRoute(async (req: Request, ctx: Context) => {
     const workspaceId = pageScope(req)
     const result = changeStoredPageTree(id, workspaceId, { kind: 'trash' })
     appendPageAudit({ workspaceId, pageId: id, action: 'trash' })
+    // HIS-073: a trashed page stays restorable, so the log row points at it and is not permanent.
+    logDeletion({
+      itemType: 'page',
+      itemId: id,
+      title: result.page.title,
+      trashEntryId: id,
+      permanent: false,
+    })
     return Response.json(result)
   })
 })

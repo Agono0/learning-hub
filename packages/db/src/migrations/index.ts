@@ -92,6 +92,9 @@ import { workspaceRegionMigration } from './095-workspace-region'
 import { pageWorkspaceRegionMigration } from './096-page-workspace-region'
 import { apiTokensMigration } from './097-api-tokens'
 import { automationMessagesMigration } from './105-automation-messages'
+import { exportBundlesMigration } from './106-export-bundles'
+import { exportSchedulesMigration } from './107-export-schedules'
+import { exportScheduleRunsMigration } from './108-export-schedule-runs'
 import { pageWidthMigration } from './109-page-width'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -108,10 +111,13 @@ import { indexVersionMigration } from './163-index-version'
 import { indexQuarantineMigration } from './164-index-quarantine'
 import { studyDaysMigration } from './186-study-days'
 import { canvasViewsMigration } from './195-canvas-views'
+import { designMarketplaceMigration } from './205-design-marketplace'
 import { pageDesignerLayoutMigration } from './207-page-designer-layout'
+import { deletionLogMigration } from './218-deletion-log'
 import { automationRuleTemplateMigration } from './223-automation-rule-template'
 import { automationRunKindMigration } from './224-automation-run-kind'
 import { captureRulesMigration } from './230-capture-rules'
+import { pairedDevicesMigration } from './241-paired-devices'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -232,6 +238,9 @@ export const MIGRATIONS: readonly Migration[] = [
   automationHealthMigration,
   automationDateFiresMigration,
   automationMessagesMigration,
+  exportBundlesMigration,
+  exportSchedulesMigration,
+  exportScheduleRunsMigration,
   pageWidthMigration,
   quoteLanguageHiddenMigration,
   agendaSkipsMigration,
@@ -248,10 +257,13 @@ export const MIGRATIONS: readonly Migration[] = [
   indexQuarantineMigration,
   studyDaysMigration,
   canvasViewsMigration,
+  designMarketplaceMigration,
   pageDesignerLayoutMigration,
+  deletionLogMigration,
   automationRuleTemplateMigration,
   automationRunKindMigration,
   captureRulesMigration,
+  pairedDevicesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
