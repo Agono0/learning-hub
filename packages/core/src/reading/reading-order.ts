@@ -78,3 +78,27 @@ export function anchorAfterReorder(
   const index = order.indexOf(anchor.blockId)
   return index === -1 ? null : { blockId: anchor.blockId, index }
 }
+
+/**
+ * Whether a page needs the order editor at all (RAX-003 rule 3). A page whose blocks run down one column reads
+ * the way it is drawn, so there is nothing to correct; a scanned page is offered the editor whatever its
+ * geometry, because its order comes from OCR and the reader cannot see the page to judge. Two blocks count as
+ * side by side when their vertical bands overlap and their horizontal ones do not.
+ */
+export function needsOrderEditor(
+  blocks: readonly TextBlock[],
+  opts: { scanned?: boolean } = {},
+): boolean {
+  if (opts.scanned === true) return true
+  if (blocks.length < 2) return false
+  const overlaps = (a: TextBlock, b: TextBlock) => a.y < b.y + b.h && b.y < a.y + a.h
+  const beside = (a: TextBlock, b: TextBlock) => a.x + a.w <= b.x || b.x + b.w <= a.x
+  for (let i = 0; i < blocks.length; i += 1) {
+    for (let j = i + 1; j < blocks.length; j += 1) {
+      const a = blocks[i]!
+      const b = blocks[j]!
+      if (overlaps(a, b) && beside(a, b)) return true
+    }
+  }
+  return false
+}

@@ -7,6 +7,7 @@ import {
   defaultReadingOrder,
   orderedText,
   type TextBlock,
+  needsOrderEditor,
 } from '../src/reading/reading-order'
 
 const block = (id: string, x: number, y: number, text = id): TextBlock => ({
@@ -90,5 +91,30 @@ describe('what follows a correction', () => {
       index: 2,
     })
     expect(anchorAfterReorder(['c'], { blockId: 'a' })).toBeNull()
+  })
+})
+
+describe('when the order editor is offered', () => {
+  const box = (id: string, x: number, y: number, w = 0.4, h = 0.1) => ({ id, text: id, x, y, w, h })
+
+  it('is offered for two columns', () => {
+    expect(needsOrderEditor([box('a', 0.05, 0.1), box('b', 0.55, 0.1), box('c', 0.05, 0.3)])).toBe(
+      true,
+    )
+  })
+
+  it('is not offered for a single column', () => {
+    expect(needsOrderEditor([box('a', 0.05, 0.1), box('b', 0.05, 0.3), box('c', 0.05, 0.5)])).toBe(
+      false,
+    )
+  })
+
+  it('is not offered for a page with nothing to order', () => {
+    expect(needsOrderEditor([])).toBe(false)
+    expect(needsOrderEditor([box('a', 0.05, 0.1)])).toBe(false)
+  })
+
+  it('is offered for a scanned page whatever its geometry', () => {
+    expect(needsOrderEditor([box('a', 0.05, 0.1)], { scanned: true })).toBe(true)
   })
 })
