@@ -51,7 +51,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Expiry.
 - **Test plan:** manual.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the session rules are now owned by `packages/core/src/privacy/guest.ts` (verified by running, 5 cases in `packages/core/tests/guest.test.ts`): `canStartGuest` needs the link to allow guests, `guestExpired` ends the session at `GUEST_SESSION_MS` (two hours), `guestCanCapture` is false and `guestClearsOnExit` is true, and `guestBanner` is the line that says it, in `packages/core/src/i18n/catalogs/lanes/a16-shared-device.ts` in English and Arabic. Still open: no guest route and no banner on a screen.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PRO-003 Public computer safety
