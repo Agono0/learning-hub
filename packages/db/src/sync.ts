@@ -159,6 +159,9 @@ export const SKIP_TABLES = new Set([
   // Platform intake (migrations 409, 410): what this device set aside and its half-done imports. Never merged in.
   'platform_intake_log',
   'import_manifests',
+  // Link analytics lane (migrations 289, 290): both describe the page projection, which is not synced.
+  'mention_ignores',
+  'link_stats_cache',
   'focus_bridge',
   // Device-local key pair: never merged in from another device's snapshot.
   'online_identity',
