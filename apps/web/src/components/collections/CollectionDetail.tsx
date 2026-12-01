@@ -92,8 +92,9 @@ export function CollectionDetail({ id }: { id: string }) {
         if (!ws) throw new Error('no-workspace')
         if (alive) setWorkspaceId(ws)
         const base = `workspaceId=${encodeURIComponent(ws)}`
+        const cid = encodeURIComponent(id)
         const [detail, pageList, shareList] = await Promise.all([
-          apiGet<CollectionDetailResponse>(`/api/collections/${encodeURIComponent(id)}?${base}`),
+          apiGet<CollectionDetailResponse>(`/api/collections/${cid}?${base}`),
           pagesRequest<{ pages: PageOption[] }>('pages', ws).catch(() => ({ pages: [] })),
           apiGet<{ shares: ShareRow[] }>(
             `/api/collections/${encodeURIComponent(id)}/share?${base}`,

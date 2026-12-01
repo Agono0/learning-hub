@@ -16,7 +16,7 @@ export interface AccessibleNote {
   id: string
   title: string
   /** Set when the note is in the trash. */
-  trashedAt?: string | null
+  trashedAt?: string | number | null
 }
 
 export interface CollectionItemView<T> {
