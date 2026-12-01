@@ -11,6 +11,7 @@ import * as l3 from './l3-designer-settings'
 import * as l3m from './l3-design-marketplace'
 import * as l3l from './l3-page-designer-layout'
 import * as l4 from './l4-sync-collab'
+import * as l4c from './l4c-collab'
 import * as l5 from './l5-security-vault'
 import * as l5o from './l5-owner-auth'
 import * as l6 from './l6-learning-capture'
@@ -35,6 +36,7 @@ export const LANE_FILES = {
   'l3-design-marketplace': l3m,
   'l3-page-designer-layout': l3l,
   'l4-sync-collab': l4,
+  'l4c-collab': l4c,
   'l5-security-vault': l5,
   'l5-owner-auth': l5o,
   'l6-learning-capture': l6,
