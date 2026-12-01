@@ -55,7 +55,9 @@ describe('Metacognitive Journal Studio Integration Suite', () => {
   })
 
   it('saves and retrieves metacognitive journal entries via API', async () => {
-    const today = '2026-11-17'
+    // A fixed date rots: the journal now refuses anything older than 7 days (JRA-203),
+    // so the day under test is today, computed the same way the route computes it (tzOffset 0).
+    const today = new Date().toISOString().slice(0, 10)
     const reflectionContent = formatGibbsMarkdown({
       description: 'Integration test reflection',
       feelings: 'Determined',
