@@ -10,6 +10,7 @@ import {
   type TemplateNode,
   type Value,
 } from '@learning-hub/core/template-doc'
+import { InputWidget, type InputBinding } from './InputWidgets'
 import { parseTable } from '@learning-hub/core/template-runtime'
 import {
   isHiddenAt,
@@ -55,6 +56,8 @@ export interface TemplateRenderProps {
   }
   /** Builder only: mark nodes whose binding fell back, with the error code (rule 6). */
   showBindingErrors?: boolean
+  /** Learner values of the input widgets. Without `onChange` the widgets draw read only. */
+  inputs?: InputBinding
 }
 
 const TONE: Record<string, string> = {
@@ -67,10 +70,12 @@ function Widget({
   node,
   t,
   bound,
+  inputs,
   children,
 }: {
   node: TemplateNode
   t: TemplateRenderProps['t']
+  inputs?: InputBinding
   /** Bound props win over the node's own values (VTB-140). */
   bound?: Record<string, unknown>
   children: ReactNode
@@ -407,6 +412,12 @@ function Widget({
         </ol>
       )
     }
+    case 'noteField':
+    case 'checklist':
+    case 'choice':
+    case 'reflectionPrompt':
+    case 'confidenceRating':
+      return <InputWidget nodeId={node.id} kind={node.kind} props={p} inputs={inputs} t={t} />
     default:
       return (
         <div className="rounded-xl border border-dashed border-(--hub-border) px-3 py-2 text-xs text-tertiary">
@@ -428,6 +439,7 @@ export function TemplateRender({
   onRunAction,
   data,
   showBindingErrors = false,
+  inputs,
 }: TemplateRenderProps) {
   const page = doc.pages.find((p) => p.id === pageId) ?? doc.pages[0]
   if (!page) return null
@@ -539,7 +551,7 @@ export function TemplateRender({
             })
           }
           return (
-            <Widget node={{ ...node, props }} t={t} bound={bound.values}>
+            <Widget node={{ ...node, props }} t={t} bound={bound.values} inputs={inputs}>
               {node.children.map((c) => draw(c, scope))}
             </Widget>
           )

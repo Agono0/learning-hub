@@ -157,6 +157,7 @@ export * from './template-builder'
 export * as studyDaysRepo from './study-days'
 
 export * as bookmarksRepo from './bookmarks'
+export * from './canvas-views'
 export * from './graph-presets'
 export * from './graph-facts'
 

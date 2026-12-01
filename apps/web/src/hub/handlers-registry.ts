@@ -1156,6 +1156,11 @@ add('bookmarks', bookmarksRoute)
 add('bookmarks/[id]', bookmarksIdRoute)
 add('bookmarks/groups', bookmarkGroupsRoute)
 add('bookmarks/groups/[id]', bookmarkGroupsIdRoute)
+// L2: canvas saved views (spec 05, migration 195).
+import * as canvasViewsRoute from '../server/handlers/canvas/[id]/views/route'
+import * as canvasViewsIdRoute from '../server/handlers/canvas/[id]/views/[viewId]/route'
+add('canvas/[id]/views', canvasViewsRoute)
+add('canvas/[id]/views/[viewId]', canvasViewsIdRoute)
 // L2: local graph, saved filters and presets (spec 05.22 KNW-360, migration 193).
 import * as graphFiltersRoute from '../server/handlers/graph/filters/route'
 import * as graphFiltersIdRoute from '../server/handlers/graph/filters/[id]/route'

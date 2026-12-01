@@ -84,6 +84,8 @@
     "api/calendar/import",
     "api/canvas",
     "api/canvas/[id]",
+    "api/canvas/[id]/views",
+    "api/canvas/[id]/views/[viewId]",
     "api/capture/items",
     "api/capture/items/[id]/accept",
     "api/capture/items/[id]/defer",

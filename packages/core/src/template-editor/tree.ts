@@ -176,15 +176,17 @@ export function addWidgetNear(
   const root = doc.pages[0]?.root
   if (!root) throw new CommandError('the template has no page')
   const props = defaultProps(kind)
+  // Input widgets hold learner values, so they start as input nodes (VTB-510 rule 1).
+  const lock = w.group === 'input' ? ('input' as const) : ('locked' as const)
   const sel = selectedId ? doc.nodes[selectedId] : undefined
-  if (!sel) return addNode(doc, { parentId: root, kind, props, lock: 'locked' })
+  if (!sel) return addNode(doc, { parentId: root, kind, props, lock })
   const selWidget = getWidget(sel.kind)
   if (selWidget?.acceptsChildren !== false)
-    return addNode(doc, { parentId: sel.id, kind, props, lock: 'locked' })
+    return addNode(doc, { parentId: sel.id, kind, props, lock })
   const parent = parentIdOf(doc, sel.id)
-  if (!parent) return addNode(doc, { parentId: root, kind, props, lock: 'locked' })
+  if (!parent) return addNode(doc, { parentId: root, kind, props, lock })
   const at = doc.nodes[parent].children.indexOf(sel.id) + 1
-  return addNode(doc, { parentId: parent, kind, props, lock: 'locked', index: at })
+  return addNode(doc, { parentId: parent, kind, props, lock, index: at })
 }
 
 /** Move a node one place among its siblings. Returns null at either end. */
