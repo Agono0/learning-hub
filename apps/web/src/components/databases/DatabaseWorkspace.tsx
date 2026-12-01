@@ -534,6 +534,26 @@ export function DatabaseWorkspace() {
               {t('database.workspace.newRow')}
             </button>
           </div>
+          {search.trim() !== '' && (
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-3 py-1 text-sm dark:border-neutral-600">
+                <span className="opacity-70">{t('database.workspace.searchChip')}</span>
+                <span dir="auto" className="max-w-64 truncate">
+                  {search.trim()}
+                </span>
+                <button
+                  type="button"
+                  aria-label={t('database.workspace.clearSearch')}
+                  onClick={() => {
+                    setSearch('')
+                    setOffset(0)
+                  }}
+                >
+                  {'×'}
+                </button>
+              </span>
+            </div>
+          )}
           {effectiveConfig && (
             <DatabaseViewSettings
               state={database}
