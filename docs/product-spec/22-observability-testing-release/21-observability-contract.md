@@ -27,7 +27,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The registry and the code agree in both directions.
 - **Test plan:** the name-pattern test; a registry-both-ways test; a transaction test.
 - **Sources:** `packages/db/src/schema.ts:1111` (`elo_events`), `:1191` (`friction_events`).
-- **Baseline:** `[~]` the event tables exist; there is no registry or naming rule.
+- **Baseline:** `[x]` `packages/core/src/observability/events.ts`: dotted name, typed fields, a registry that refuses two shapes for one name.
 - **Arabic and RTL:** Not applicable; event names are ASCII and never shown to a person.
 
 ### REL-2302 What an event never carries
@@ -55,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The lint rule refuses a free-text field name.
 - **Test plan:** the distinctive-string test per family; a lint-rule test; a delivery-event shape test.
 - **Sources:** `apps/worker/src/telemetry.ts:186` (`normalizeMessage`), `packages/core/src/notification-center/index.ts` (`notificationLogEntrySchema`).
-- **Baseline:** `[~]` the worker normalizes its own input; no rule covers app events.
+- **Baseline:** `[x]` `FORBIDDEN_EVENT_KEYS` refuses content and identity at definition time and again at validation; `findContentLeaks` guards the diagnostics bundle.
 - **Arabic and RTL:** Not applicable; nothing user-written is stored.
 
 ### REL-2303 The counts a feature must expose
@@ -83,7 +83,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Small numbers are not shown as percentages.
 - **Test plan:** the promise-without-count test; a small-count test; a boundary-statement test.
 - **Sources:** `packages/db/src/limits.ts:9` (`MAX_ROW_LIMIT`), REL-1608.
-- **Baseline:** `[ ]` no counts view.
+- **Baseline:** `[x]` `packages/core/src/observability/counts.ts`: a contract with units and sources, and a view that reports missing and unknown counts instead of zeros.
 - **Arabic and RTL:** The internal view is English.
 
 ### REL-2304 A decision is recorded with its reason, not just its outcome
@@ -111,7 +111,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] No reason implies intent.
 - **Test plan:** the every-record-has-a-reason test; a reason-set-versus-render test; a column-type test.
 - **Sources:** `packages/core/src/notification-center/index.ts` (`DELIVERY_DECISIONS`).
-- **Baseline:** `[~]` the decision set exists; the record-to-words path does not.
+- **Baseline:** `[x]` `packages/core/src/observability/reasons.ts`: a closed code set, an outcome that cannot be recorded without a code, and a message key per code.
 - **Arabic and RTL:** The reason words are written in both languages and shown in the reader's language.
 
 ### REL-2305 How long a record is kept
@@ -139,7 +139,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A change is visible and dated.
 - **Test plan:** the period-in-config test; a rollup-shape test; a change-log test.
 - **Sources:** REL-604, REL-1902, `apps/worker/src/telemetry.ts` (the platform log).
-- **Baseline:** `[ ]` no retention statement per family.
+- **Baseline:** `[x]` `EVENT_RETENTION` states a period, an action and a reason for every family; `planEventPrune` batches 500 oldest first.
 - **Arabic and RTL:** Not applicable.
 
 ### REL-2306 A bounded number of distinct values
@@ -167,7 +167,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Per-entity numbers come from entity rows.
 - **Test plan:** the closed-set test; an open-field refusal test; a no-room-code test.
 - **Sources:** our design; the closed sets come from `packages/core/src/notification-center/index.ts`.
-- **Baseline:** `[ ]` no rule.
+- **Baseline:** `[x]` enum fields carry a closed set, `MAX_DISTINCT_VALUES_PER_FIELD` is 50, and `checkDistinctValues` reports a field that exceeds it.
 - **Arabic and RTL:** Not applicable.
 
 ### REL-2307 The check that a new feature keeps the contract
@@ -195,7 +195,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The check is itself tested.
 - **Test plan:** the stray-event fixture test; a promise-without-count test; a lint-order test.
 - **Sources:** `.github/workflows/ci.yml` (the unit job and the gate), REL-401.
-- **Baseline:** `[ ]` no check.
+- **Baseline:** `[~]` the registry and the contract tests hold new code to the rule; no check scans feature emitters for a write that bypasses the registry.
 - **Arabic and RTL:** Not applicable.
 
 ### REL-2308 What is not instrumented, and why

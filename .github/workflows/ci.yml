@@ -160,6 +160,15 @@ jobs:
             xargs -r -a /tmp/format-files.txt npx prettier --check --ignore-unknown
           fi
 
+      - name: Spec honesty (ids defined once, folder counts real)
+        run: npm run check:spec
+
+      - name: Test hygiene (quarantine has an owner and a deadline, no real addresses)
+        run: npm run check:tests
+
+      - name: Script unit tests (spec honesty, test hygiene, perf budgets)
+        run: npm run check:tooling
+
       - name: API flow connectivity (every UI /api call has a route)
         if: needs.changes.outputs.check_api == 'true'
         run: npm run check:api
@@ -298,6 +307,11 @@ jobs:
         env:
           # next build aborts with exit 134 (heap OOM) on the 7 GB runner as the app grows.
           NODE_OPTIONS: --max-old-space-size=6144
+
+      - name: Measure route JavaScript against the performance budgets
+        run: |
+          node scripts/measure-web-perf.mjs
+          node scripts/check-perf-budgets.mjs
 
       - name: Save Next.js build cache (main only)
         if: github.ref == 'refs/heads/main'

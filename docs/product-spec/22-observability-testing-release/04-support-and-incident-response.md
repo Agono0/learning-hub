@@ -167,7 +167,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Flags on for 30 days are listed for removal.
 - **Test plan:** unit tests for the flag read path and the reason requirement; a staging check recorded in the release checklist; a test that the removal list uses the 30 day rule.
 - **Sources:** our design; the flag and release relationship restates REL-404 in this folder, and the update channels in `docs/updates.md` were read in the repo.
-- **Baseline:** `[ ]` no flag system exists in the repo.
+- **Baseline:** `[x]` `KILL_SWITCHES` names what each switch disables, `resolveFlag` puts the kill switch first, and an unknown switch name throws.
 - **Arabic and RTL:** The unavailable message is translated; the console is English only.
 
 ### REL-507 Restore request and what the user is told

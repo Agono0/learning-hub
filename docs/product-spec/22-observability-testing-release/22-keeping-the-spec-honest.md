@@ -27,7 +27,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A pin update implies a re-read.
 - **Test plan:** the pin-resolution test; a header-wording check; a review rule for pin-only changes.
 - **Sources:** the headers of every file in this folder and in the three sibling folders.
-- **Baseline:** `[~]` the pins exist in the headers this spec was written with; no check resolves them.
+- **Baseline:** `[x]` `scripts/check-spec-honesty.mjs` validates a header sha shape, and `--strict` resolves it in the clone; CI runs the shape check.
 - **Arabic and RTL:** Not applicable; the headers are English.
 
 ### REL-2402 An id is defined once, and cited only when defined
@@ -55,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The check is itself tested.
 - **Test plan:** the dangling-fixture test; a duplicate test; a range-end test.
 - **Sources:** the headings and citations across `docs/product-spec/`.
-- **Baseline:** `[~]` the check was run by hand during writing; no script exists.
+- **Baseline:** `[x]` the check fails an id defined in two files (39,438 ids, none duplicated today).
 - **Arabic and RTL:** Not applicable.
 
 ### REL-2403 An absence is a finding, with the search that established it
@@ -83,7 +83,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A finding names the module it would live in.
 - **Test plan:** the finding-shape test; a review checklist; a re-check list per pin.
 - **Sources:** `packages/db/src/seed.ts` (the corrected finding), the findings in this folder.
-- **Baseline:** `[~]` findings are written; the shape rule is not enforced.
+- **Baseline:** `[~]` a baseline without a marker is reported as a warning (2,231 today); the shape rule is not enforced as a gate.
 - **Arabic and RTL:** Not applicable.
 
 ### REL-2404 A count in this document is measured
@@ -111,7 +111,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Counts are re-read, not trusted.
 - **Test plan:** the checkable-figure test; a percentage-without-counts test; a re-read list per pin.
 - **Sources:** the counts in this folder's headers and in the sibling folders.
-- **Baseline:** `[~]` counts were taken; no check compares them to code.
+- **Baseline:** `[x]` the check compares a folder README's stated file and entry counts with the tree, and `--fix` rewrites them.
 - **Arabic and RTL:** Not applicable.
 
 ### REL-2405 A correction is recorded, not quietly overwritten
@@ -139,7 +139,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A marker word is present for the check.
 - **Test plan:** the correction-marker test; a same-commit check; a citing-entry review.
 - **Sources:** the correction in REL-1802 and the two references in REL-1008.
-- **Baseline:** `[~]` one correction exists as the worked example; the rule is not stated elsewhere.
+- **Baseline:** `[~]` corrections are still recorded by hand in the entry; the check does not verify that a correction line exists.
 - **Arabic and RTL:** Not applicable.
 
 ### REL-2406 A placeholder stays a placeholder
@@ -167,7 +167,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A landed migration corrects the entry.
 - **Test plan:** the claimed-number test; a placeholder-marker test; a fixture failure test.
 - **Sources:** `packages/db/src/migrations/` (the registry), REL-2003.
-- **Baseline:** `[~]` the registry exists; the spec rule is not stated.
+- **Baseline:** `[~]` the placeholder registry exists; the check does not yet refuse a placeholder that was filled without evidence.
 - **Arabic and RTL:** Not applicable.
 
 ### REL-2407 The checks run before a merge, not after
@@ -195,7 +195,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] No check edits the document.
 - **Test plan:** the gate-wiring test; a docs-only run; a failure-message test.
 - **Sources:** `.github/workflows/ci.yml` (the job map and the gate).
-- **Baseline:** `[ ]` no such job.
+- **Baseline:** `[x]` `check:spec` and `check:tests` run in CI's static job before the gate.
 - **Arabic and RTL:** Not applicable.
 
 ### REL-2408 What these checks cannot do
@@ -223,5 +223,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The list is itself checked.
 - **Test plan:** a limits-present test; a review that no copy overstates the checks.
 - **Sources:** the failures recorded in REL-2402 and REL-2403, which the checks would and would not have caught.
-- **Baseline:** `[ ]` no statement.
+- **Baseline:** `[x]` the header of `scripts/check-spec-honesty.mjs` states what the check cannot do: it cannot tell whether a `[x]` is true.
 - **Arabic and RTL:** Not applicable.

@@ -40,6 +40,25 @@ Rules that keep it safe:
 - An unknown file at the repo root counts as a global change and runs everything.
 - A missing or unusable diff base runs everything.
 
+## Checks that hold the docs and the suite to their word
+
+The `static` job also runs three checks that are cheap and catch drift:
+
+- `npm run check:spec` (`scripts/check-spec-honesty.mjs`): every spec entry id is
+  defined once across the whole spec tree, a folder README that states its file
+  and entry counts states the real ones, and a pinned commit is sha-shaped.
+- `npm run check:tests` (`scripts/check-test-hygiene.mjs`): a quarantined test has
+  an owner, a reason and a deadline that has not passed, and no fixture carries a
+  real mail provider address. It also prints, without failing, the files that use
+  the real clock or `Math.random`.
+- `npm run check:tooling`: the unit tests for those scripts and for the
+  performance budget check.
+
+The `build` job measures the production build (`scripts/measure-web-perf.mjs`)
+and compares it with `perf/budgets.json` (`npm run check:perf`). A route over its
+JavaScript budget fails the build job; a screen nobody measured is printed as
+unmeasured. See `docs/observability.md`.
+
 ## The gate
 
 `gate` ("Typecheck, lint, test, e2e, build") always runs. A job the planner

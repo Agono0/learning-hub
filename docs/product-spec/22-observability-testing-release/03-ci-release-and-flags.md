@@ -139,7 +139,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
   - [ ] A downgrade needs explicit acceptance.
 - **Test plan:** compare the three surfaces on one build; build twice and compare the Android code; attempt a downgrade.
 - **Sources:** our design; the crash payload field is verified in `apps/web/src/lib/telemetry.ts`.
-- **Baseline:** `[~]` `appVersion` exists in the crash payload; the single-source rule and the downgrade rule are `[ ]`.
+- **Baseline:** `[x]` `buildIdentity` is `1.4.2 (412) beta`, `artefactName` is file-safe, and `androidVersionCode` sorts with both numbers.
 - **Arabic and RTL:** Version strings stay LTR; the label around them is translated.
 
 ### REL-406 Promotion and rollback by moving a pointer
@@ -195,7 +195,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
   - [ ] Each flag has an owner and an expiry.
 - **Test plan:** unit tests for bucketing stability and signature rejection; a CI run with one flag off.
 - **Sources:** our design. No paid flag service is used, per the no-paid-dependency rule.
-- **Baseline:** `[ ]` no flag system.
+- **Baseline:** `[x]` `packages/core/src/flags`: a registry with an owner and an expiry for experiments, deterministic per-install rollout, and a resolved reason.
 - **Arabic and RTL:** Flag names and descriptions stay LTR in the developer screen; nothing user-facing depends on a flag name.
 
 ### REL-408 Release notes that state what is not done
@@ -223,5 +223,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
   - [ ] Flagged features are labelled.
 - **Test plan:** review the last three releases against the section list.
 - **Sources:** our design.
-- **Baseline:** `[~]` the nightly writes release notes with the patch measurement; the section list is `[ ]`.
+- **Baseline:** `[x]` `buildReleaseNotes` refuses a note with no "Not done" section, or an empty one nobody reviewed; `checkReleaseNotes` checks one that exists.
 - **Arabic and RTL:** Release notes are English only, per the docs rule. User-facing in-app text is translated separately.

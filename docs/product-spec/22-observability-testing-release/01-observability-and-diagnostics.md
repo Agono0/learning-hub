@@ -196,7 +196,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Budgets are absolute values in one file.
 - **Test plan:** run the check on a deliberately slowed branch; confirm the failure message; confirm a clean branch passes.
 - **Sources:** our design; the existing CI jobs and timeouts were read in `.github/workflows/ci.yml`.
-- **Baseline:** `[ ]` no budgets and no performance check. CI has static, unit, e2e, ui, prod and gate jobs.
+- **Baseline:** `[x]` `perf/budgets.json`, `scripts/measure-web-perf.mjs` (production build) and `scripts/check-perf-budgets.mjs` run in CI's build job; an unmeasured screen is printed, not assumed passing. Paint and interaction budgets are still unmeasured and say so.
 - **Arabic and RTL:** No direction-specific behaviour beyond the measured screens; RTL cost is measured on the same profile because one build renders both directions.
 
 ### REL-108 Local log levels, rotation and what a log may contain

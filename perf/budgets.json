@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "spec": "22/01 REL-107",
+  "note": "Absolute route-JavaScript budgets, in kB of the files the app-router manifest lists for a route. These are proposals, measured by scripts/measure-web-perf.mjs against the production build. The first numbers are ceilings that catch a gross regression; tighten them after a few runs, never raise one to make a run pass. Paint and interaction budgets are not here because nothing measures them yet, and the check prints the screens it could not measure instead of assuming they pass.",
+  "screens": [
+    { "id": "today", "route": "/today", "maxRouteJsKb": 1200 },
+    { "id": "decks", "route": "/decks", "maxRouteJsKb": 1200 },
+    { "id": "weekly", "route": "/weekly", "maxRouteJsKb": 1200 },
+    { "id": "analytics", "route": "/analytics", "maxRouteJsKb": 1200 },
+    { "id": "notes", "route": "/notes", "maxRouteJsKb": 1200 },
+    { "id": "settings", "route": "/settings", "maxRouteJsKb": 1200 }
+  ]
+}

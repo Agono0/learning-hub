@@ -1,0 +1,4 @@
+{
+  "note": "Quarantined tests (spec 22/12 REL-1403). A test is quarantined only with an owner, a reason and a deadline; scripts/check-test-hygiene.mjs fails when the deadline passes, the owner is missing, or the file no longer exists. Add an entry here only after the test has been reported flaky twice; a quarantine is a promise to fix, not a way to pass.",
+  "quarantined": []
+}

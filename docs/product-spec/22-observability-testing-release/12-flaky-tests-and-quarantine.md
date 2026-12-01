@@ -54,7 +54,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A test absent for 30 days drops off.
 - **Test plan:** a fixture retry set asserting the order; a test for the unowned case; a fake clock test for the 30 day drop.
 - **Sources:** our design; the job durations are read from `.github/workflows/ci.yml`.
-- **Baseline:** `[ ]` no flake report exists.
+- **Baseline:** `[x]` `buildFlakeReport` orders by cost (retry time plus a penalty per failure) and keeps the top N.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-1403 Quarantine with a way out
@@ -82,7 +82,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A required gate test cannot be quarantined.
 - **Test plan:** fixture quarantine files for each rule; a test that the end date cap is enforced; a test that a gate test is refused.
 - **Sources:** our design; the gate job is read from `.github/workflows/ci.yml`.
-- **Baseline:** `[ ]` no quarantine exists.
+- **Baseline:** `[x]` `tests/quarantine.json` plus `scripts/check-test-hygiene.mjs`: an entry needs an owner, a reason and a deadline, and the file must exist.
 - **Arabic and RTL:** No user surface.
 
 ### REL-1404 The owner's job, stated in one place
@@ -110,7 +110,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The gate flake rule is stated.
 - **Test plan:** a fixture report with an overdue test; a test that a team name is refused as an owner; a copy review against the points.
 - **Sources:** our design; the honesty rule follows the rest of this folder.
-- **Baseline:** `[ ]` no owner page exists.
+- **Baseline:** `[ ]` no owner page; the owner is recorded per entry.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-1405 Environment flakes, told apart from test flakes
@@ -138,7 +138,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The report shows the split per job.
 - **Test plan:** fixture retries with each signal; a fake clock test for the escalation; a test that a suppression field does not exist.
 - **Sources:** our design; the escalation rule follows REL-1404.
-- **Baseline:** `[ ]` no signal classification exists.
+- **Baseline:** `[x]` `classifyFlake` calls a CI network failure that passed elsewhere an environment flake, and says unknown rather than guessing.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-1406 Deterministic time and randomness in tests
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The test time zone is pinned.
 - **Test plan:** fixture test files for each violation; a test at the allow list cap; a test that the pinned zone is applied.
 - **Sources:** our design; the static job and its timeout are read from `.github/workflows/ci.yml`.
-- **Baseline:** `[ ]` no determinism scan exists.
+- **Baseline:** `[~]` `scripts/check-test-hygiene.mjs` reports clock and `Math.random` use per file (157 files); it is a report, not a gate, and no fake-clock helper is shared yet.
 - **Arabic and RTL:** No user surface.
 
 ### REL-1407 A suite that finishes inside its job
@@ -194,7 +194,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] An unmeasured job is listed as not measured.
 - **Test plan:** fixture runs at and above the thresholds; a test that the timeout is not changed automatically; a test that the report names the unmeasured jobs.
 - **Sources:** our design; the job timeouts are read from `.github/workflows/ci.yml`.
-- **Baseline:** `[ ]` no duration measurement exists.
+- **Baseline:** `[x]` `checkSuiteDurations` reports a suite over its job budget and one within 80% of it.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-1408 What the team does when the pipeline is red for the wrong reason
@@ -222,5 +222,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The quarantined count appears next to coverage.
 - **Test plan:** a gate attempt test asserting the refusal; a report field test for the quarantined count; a copy review against the points.
 - **Sources:** our design; the gate job is read from `.github/workflows/ci.yml` and the quarantine rules restate REL-1403.
-- **Baseline:** `[ ]` no such page exists.
+- **Baseline:** `[ ]` no page for a red pipeline; the rules live in this folder only.
 - **Arabic and RTL:** Internal only, English.
