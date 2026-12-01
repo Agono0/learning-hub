@@ -319,7 +319,7 @@ export function LocalGraph({
             {d}
           </button>
         ))}
-        <span className="ml-2 text-sm font-medium">{t('graph.local.direction')}</span>
+        <span className="ms-2 text-sm font-medium">{t('graph.local.direction')}</span>
         {(
           [
             { value: 'all', key: 'both' },
