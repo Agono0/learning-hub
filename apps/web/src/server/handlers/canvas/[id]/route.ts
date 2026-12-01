@@ -4,6 +4,7 @@
 import { z } from 'zod'
 import { deleteCanvas, getCanvas, logDeletion, updateCanvas } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** One draggable board element, as produced by the canvas page. */
 const canvasItemSchema = z.object({
@@ -43,6 +44,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
 }
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const canvasId = parseId(id)
   const body = await readJson(req, patchCanvasSchema)

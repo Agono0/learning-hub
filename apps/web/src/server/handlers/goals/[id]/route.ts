@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { eventBus, MAX_IF_THEN_CHARS, validateWoopGoal } from '@learning-hub/core'
 import { deleteGoal, getGoal, updateGoal } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -20,6 +21,7 @@ const patchGoalSchema = z.object({
 
 /** PATCH /api/goals/[id] — edit WOOP fields, status, or progress. */
 export const PATCH = withRoute(async (req: Request, { params }: Params) => {
+  requirePrincipal(req)
   const { id } = await params
   const goalId = Number.parseInt(id, 10)
   if (!Number.isInteger(goalId)) return Response.json({ error: 'Invalid id' }, { status: 400 })

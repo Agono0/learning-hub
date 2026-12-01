@@ -27,8 +27,10 @@ import { withRoute } from '@/lib/api'
 import { pageScope } from '../../_collab'
 import { cachedGraphCompute } from '../_compute'
 import { graphFacts } from '../insights/route'
+import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const workspaceId = pageScope(req)
   // KNW-209: served from the compute cache while the stored graph is unchanged.
   const { payload, cached } = cachedGraphCompute(workspaceId, 'metrics', 'workspace', () => {

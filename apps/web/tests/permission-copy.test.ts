@@ -12,14 +12,21 @@ const COMPONENTS = [
   'apps/web/src/components/PermissionCenter.tsx',
   'apps/web/src/components/PermissionNudge.tsx',
 ]
+/** Components read catalog copy through this helper, which falls back to PERMISSION_CATALOG. */
+const COPY_HELPER = 'apps/web/src/lib/permission-copy.ts'
 
 const read = (path: string) => readFileSync(join(process.cwd(), '..', '..', path), 'utf8')
 
 describe('permission copy', () => {
   it('is read from the catalog, not written into a component', () => {
-    for (const path of COMPONENTS) {
+    expect(read(COPY_HELPER), 'the helper falls back to the catalog').toContain(
+      'PERMISSION_CATALOG',
+    )
+    for (const path of [...COMPONENTS, COPY_HELPER]) {
       const source = read(path)
-      expect(source, `${path} imports the catalog`).toContain('PERMISSION_CATALOG')
+      if (path !== COPY_HELPER) {
+        expect(source, `${path} reads copy through the helper`).toContain('usePermissionCopy')
+      }
       for (const id of PERMISSION_IDS) {
         const def = PERMISSION_CATALOG[id]
         expect(source, `${path} repeats the ${id} summary`).not.toContain(def.summary)
