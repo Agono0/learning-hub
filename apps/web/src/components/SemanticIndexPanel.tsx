@@ -10,6 +10,8 @@ import { useQuery } from '@tanstack/react-query'
 import { Boxes, Loader2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getEmbeddingEngine } from '@/lib/embeddings-client'
+import { createTranslator } from '@learning-hub/core'
+import { useStoredSetting } from '@/lib/settings-store'
 
 interface IndexStatus {
   ok: boolean
@@ -19,6 +21,7 @@ interface IndexStatus {
 }
 
 export function SemanticIndexPanel() {
+  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
   const statusQuery = useQuery<IndexStatus>({
     queryKey: ['embeddings-status'],
     queryFn: () => apiGet('/api/embeddings/index'),
@@ -36,14 +39,14 @@ export function SemanticIndexPanel() {
   async function build() {
     setRunning(true)
     try {
-      setPhase('Loading model (first run downloads ~25 MB, cached afterwards)…')
+      setPhase(t('semantic.phase.loading'))
       const engine = await getEmbeddingEngine((info) => {
         if (typeof info.progress === 'number' && info.file) {
-          setPhase(`Loading model — ${Math.round(info.progress)}%`)
+          setPhase(t('semantic.phase.loadingPct', { pct: Math.round(info.progress) }))
         }
       })
       if (!engine.ready) {
-        setPhase('This device cannot run the model. Semantic search stays unavailable.')
+        setPhase(t('semantic.phase.unavailable'))
         return
       }
 
@@ -57,7 +60,7 @@ export function SemanticIndexPanel() {
       setProgress({ done: 0, total: pending0.items.length })
 
       for (let round = 0; round < 40; round++) {
-        setPhase(`Embedding batch ${round + 1}…`)
+        setPhase(t('semantic.phase.batch', { n: round + 1 }))
         const pending = await apiSend<{
           items: Array<{ kind: string; refId: number; text: string }>
         }>('/api/embeddings/index', 'POST', { action: 'pending', limit: 120 })
@@ -74,10 +77,10 @@ export function SemanticIndexPanel() {
         processed += pending.items.length
         setProgress({ done: processed, total: Math.max(processed, pending0.items.length) })
       }
-      setPhase(complete ? 'Index is up to date.' : 'Index build complete.')
+      setPhase(complete ? t('semantic.phase.upToDate') : t('semantic.phase.complete'))
       void statusQuery.refetch()
     } catch (err) {
-      setPhase(`Indexing failed: ${(err as Error).message}`)
+      setPhase(t('semantic.phase.failed', { message: (err as Error).message }))
     } finally {
       setRunning(false)
     }
@@ -91,13 +94,9 @@ export function SemanticIndexPanel() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="label flex items-center gap-1.5">
-            <Boxes className="h-3.5 w-3.5" /> Semantic search index
+            <Boxes className="h-3.5 w-3.5" /> {t('semantic.title')}
           </div>
-          <p className="mt-0.5 text-xs text-tertiary">
-            Runs an on-device MiniLM model (nothing leaves this machine) to power &ldquo;related
-            content&rdquo; panels and semantic search across notes, cards, lessons, journal, reading
-            and more.
-          </p>
+          <p className="mt-0.5 text-xs text-tertiary">{t('semantic.intro')}</p>
         </div>
         <button
           type="button"
@@ -106,7 +105,11 @@ export function SemanticIndexPanel() {
           className="btn shrink-0"
         >
           {running ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          {running ? 'Building…' : complete ? 'Refresh index' : 'Build index'}
+          {running
+            ? t('semantic.building')
+            : complete
+              ? t('semantic.refresh')
+              : t('semantic.build')}
         </button>
       </div>
 
@@ -133,12 +136,15 @@ export function SemanticIndexPanel() {
                     ? 'bg-emerald-600/10 text-status-success-text dark:text-status-success-text'
                     : 'bg-neutral-200/70 text-neutral-600 dark:bg-(--hub-border) dark:text-faint'
                 }`}
-                title={`${k.indexed}/${k.total} indexed`}
+                title={t('semantic.indexed', { indexed: k.indexed, total: k.total })}
               >
-                {k.kind} {k.indexed}/{k.total}
+                {k.kind}{' '}
+                <span dir="ltr">
+                  {k.indexed}/{k.total}
+                </span>
               </span>
             ))}
-          {totalRows === 0 && <span className="text-xs text-faint">Nothing to index yet.</span>}
+          {totalRows === 0 && <span className="text-xs text-faint">{t('semantic.nothing')}</span>}
         </div>
       )}
     </section>
