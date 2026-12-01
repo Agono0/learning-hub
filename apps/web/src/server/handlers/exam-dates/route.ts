@@ -11,6 +11,7 @@
 import { examDatesRepo } from '@learning-hub/db'
 import { validateExamDate, withCountdown } from '@learning-hub/core/exam-dates'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { upsertExamDateSchema } from './schema'
 
 /** The zone a date counts down in: its own when pinned, else the caller's. */
@@ -19,7 +20,8 @@ function countdownZone(dateZone: string | null, callerZone: string | null): stri
 }
 
 /** GET /api/exam-dates?archived=1&zone=Africa/Cairo. */
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const includeArchived = url.searchParams.get('archived') === '1'
   const callerZone = url.searchParams.get('zone')
@@ -31,10 +33,11 @@ export async function GET(req: Request) {
       return { ...date, daysLeft: row?.daysLeft ?? null, countdownZone: zone }
     }),
   })
-}
+})
 
 /** POST /api/exam-dates { draft }. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { draft } = await readJson(req, upsertExamDateSchema)
   const violations = validateExamDate(draft)
   if (violations.length > 0) {
