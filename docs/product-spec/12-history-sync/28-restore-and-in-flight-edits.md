@@ -41,7 +41,7 @@ A restore puts an older version back. If a member is typing in that page at the 
   4. The draft is never applied automatically, because the restore was deliberate.
   5. A draft left untouched for 7 days is removed and its removal is logged (proposal).
   6. A test asserts the draft exists after a restore and that it is not applied automatically.
-- **Data:** drafts table with a block reference; no new table beyond the existing drafts.
+- **Data:** drafts keyed to a block reference. There is no page-block draft store today: the drafts that exist are `form_drafts` (FFM-004, server-side answers kept 30 days) and database view drafts (`apps/web/src/lib/database-view-drafts.ts`), neither of which holds page text.
 - **API and events:** client-side handling of the remote change; no new event.
 - **UI:** one line with the two actions above the affected block.
 - **Repo placement:** `packages/core/src/restore/drafts.ts` (new); components in `apps/web/src/components/`.
@@ -157,5 +157,5 @@ A restore puts an older version back. If a member is typing in that page at the 
   - [ ] Stored queued versions remain.
 - **Test plan:** unit tests with a fixed clock; a later-edit refusal test; a version-presence test.
 - **Sources:** none external; the 24-hour window is our proposal.
-- **Baseline:** [ ] No undo of a restore exists; the replaced content is not kept as a version.
+- **Baseline:** [~] The undo target already exists. `restoreStoredPageVersion` (`packages/db/src/repos/pages.ts:349`) snapshots the body it is about to replace before it applies the restore, with the comment that it keeps what is being replaced even when the latest version was written a moment ago, so the replaced content is a version and can be restored again by number. What is missing is the undo itself: the timeline row offers no undo action and no route performs one.
 - **Arabic and RTL:** The undo action label is Arabic-ready; dates follow the learner's calendar setting.
