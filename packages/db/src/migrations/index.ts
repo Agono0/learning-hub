@@ -191,6 +191,7 @@ import { quoteSourceRotationMigration } from './261-quote-source-rotation'
 import { courseImportsMigration } from './349-course-imports'
 import { plannedBlocksMigration } from './350-planned-blocks'
 import { examPlanAcceptsMigration } from './351-exam-plan-accepts'
+import { savedExamPlansMigration } from './352-saved-exam-plans'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -371,6 +372,7 @@ export const MIGRATIONS: readonly Migration[] = [
   courseImportsMigration,
   plannedBlocksMigration,
   examPlanAcceptsMigration,
+  savedExamPlansMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

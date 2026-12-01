@@ -7486,3 +7486,25 @@ export const examPlanAccepts = table(
   (t) => [uniqueIndex('exam_plan_accepts_exam_uq').on(t.examId)],
 )
 export type ExamPlanAcceptRow = typeof examPlanAccepts.$inferSelect
+
+/**
+ * Saved exam plans (migration 352, spec 19.24 PLN-325): the plan a learner comes back to, with the
+ * date it was computed and the assumptions it used. One row per exam, replaced on recompute, so a
+ * saved plan is never duplicated. Acceptance lives in `exam_plan_accepts`; the blocks live in
+ * `planned_blocks` with `source = 'exam-prep'`.
+ */
+export const savedExamPlans = table(
+  'saved_exam_plans',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    examId: integer('exam_id').notNull(),
+    /** When the plan was computed; the date every stale mark is stated against. */
+    computedAt: text('computed_at').notNull(),
+    /** The plan options and its figures, as JSON: what the saved plan was computed from. */
+    assumptionsJson: text('assumptions_json').notNull(),
+    /** Set when this saved plan's blocks were accepted (PLN-321). */
+    acceptedAt: text('accepted_at'),
+  },
+  (t) => [uniqueIndex('saved_exam_plans_exam_uq').on(t.examId)],
+)
+export type SavedExamPlanRow = typeof savedExamPlans.$inferSelect
