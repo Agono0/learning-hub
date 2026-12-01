@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { db } from '@/lib/db'
 import { userSettings } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** The 10 one-time detox steps (dopamine-detox onboarding, stored in user_settings.detoxWizard). */
 export const DETOX_STEPS: { id: string; label: string; detail: string }[] = [
@@ -63,7 +64,8 @@ function getSettingsRow() {
 }
 
 /** GET /api/onboarding/detox — current wizard state + step definitions. */
-export async function GET() {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const row = getSettingsRow()
   const state = row?.detoxWizard ?? {}
   return Response.json({
@@ -71,7 +73,7 @@ export async function GET() {
     state,
     done: DETOX_STEPS.every((s) => state[s.id] === true),
   })
-}
+})
 
 const detoxStepSchema = z.object({
   step: z.string('step required'),
@@ -80,6 +82,7 @@ const detoxStepSchema = z.object({
 
 /** POST /api/onboarding/detox { step, done? } — mark one step complete (merge into JSON state). */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, detoxStepSchema)
   const stepDef = DETOX_STEPS.find((s) => s.id === body.step)
   if (!stepDef) return Response.json({ error: `Unknown step "${body.step}"` }, { status: 400 })
