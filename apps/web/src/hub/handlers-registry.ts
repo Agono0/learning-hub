@@ -1359,3 +1359,6 @@ add('curriculum/import/bundle', curriculumImportBundleRoute)
 add('planner/blocks', plannerBlocksRoute)
 add('exam-prep/accept', examPrepAcceptRoute)
 add('exam-prep/plan', examPrepPlanRoute)
+import * as platformIntakeRoute from '../server/handlers/platform/intake/route'
+// L8d: platform intake log and import manifests (spec 25 PLAT-538..553).
+add('platform/intake', platformIntakeRoute)

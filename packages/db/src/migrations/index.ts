@@ -180,6 +180,8 @@ import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
 import { tutorWeeklyCapsMigration } from './345-tutor-weekly-caps'
+import { platformIntakeLogMigration } from './409-platform-intake-log'
+import { importManifestsMigration } from './410-import-manifests'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -413,6 +415,8 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteOfDayMigration,
   examCorpusMigration,
   examProfileVersionCorpusMigration,
+  platformIntakeLogMigration,
+  importManifestsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

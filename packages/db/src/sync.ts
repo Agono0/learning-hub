@@ -154,6 +154,9 @@ export const SKIP_TABLES = new Set([
   'vault_shred_log',
   // Voice tutor practice sessions (migration 333): per device, like the other single-device study records.
   'tutor_practice_sessions',
+  // Platform intake (migrations 409, 410): what this device set aside and its half-done imports. Never merged in.
+  'platform_intake_log',
+  'import_manifests',
   'focus_bridge',
   // Device-local key pair: never merged in from another device's snapshot.
   'online_identity',
