@@ -23,8 +23,13 @@ describe('per-lane catalogs', () => {
     // en and ar are the merged catalogs: legacy keys plus every lane key, nothing swallowed.
     expect(Object.keys(en).length).toBe(Object.keys(ar).length)
     expect(Object.keys(en).length).toBeGreaterThanOrEqual(lanes)
+    // Count the merged catalog once, then check each lane key appears exactly once.
+    // The previous shape filtered the whole catalog per key, which is quadratic and
+    // times out on the suite's budget as lanes grow; same assertion, one pass.
+    const counts = new Map<string, number>()
+    for (const key of Object.keys(en)) counts.set(key, (counts.get(key) ?? 0) + 1)
     for (const key of seen.keys()) {
-      expect(Object.keys(en).filter((k) => k === key)).toHaveLength(1)
+      expect(counts.get(key)).toBe(1)
     }
   })
 
