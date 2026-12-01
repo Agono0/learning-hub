@@ -25,8 +25,12 @@
  * values canonicalized case-insensitively.
  *
  * One intentional divergence: `OR` separates disjunctive groups here, where
- * QRY-002 searches it as the literal word. The differential test's corpus
- * excludes a bare `OR` for that reason; every other query must agree.
+ * QRY-002 searches it as the literal word. The rule is exact and narrow: the
+ * uppercase word `OR`, unquoted, with whitespace around it, and only between
+ * groups that already have terms. A lowercase `or`, a quoted `"OR"`, and a
+ * leading or trailing `OR` all stay literal search terms. The differential
+ * test's corpus excludes a bare `OR` for that reason; every other query must
+ * agree.
  *
  * Positions are JavaScript string indices (UTF-16 code units) on the same
  * string the caller sent, so the page can slice with them directly.
@@ -309,7 +313,9 @@ export function parseOperatorQuery(input: string, options: ParseOptions = {}): O
     })
   }
 
-  for (const token of tokenize(cleaned)) {
+  const tokens = tokenize(cleaned)
+  for (let ti = 0; ti < tokens.length; ti += 1) {
+    const token = tokens[ti]
     const range = { start: token.start, end: token.end }
 
     // QRY-002: exclusions apply to free text only; `-tag:x` excludes the literal text `tag:x`.
@@ -333,7 +339,12 @@ export function parseOperatorQuery(input: string, options: ParseOptions = {}): O
       continue
     }
 
-    if (token.text === 'OR') {
+    // OR is the one divergence from QRY-002, and it is deliberately narrow:
+    // the exact uppercase word, unquoted, and only between groups that already
+    // have terms. Lowercase `or`, a quoted `"OR"`, and a leading or trailing OR
+    // all stay literal search terms.
+    const followedByTerm = tokens.slice(ti + 1).some((t) => t.text !== '')
+    if (!token.quoted && token.text === 'OR' && group.length > 0 && followedByTerm) {
       closeGroup()
       continue
     }

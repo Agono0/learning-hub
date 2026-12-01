@@ -60,6 +60,12 @@ export interface SearchHit {
 export interface ScopedSearchOptions {
   kind: SearchKind
   offset?: number
+  /**
+   * Pre-built FTS5 MATCH expression (PGS-041): lets a caller that already
+   * parsed the query keep phrases as phrases and exclusions as NOT, instead
+   * of going through `ftsExpression`'s plain OR-of-prefixes.
+   */
+  matchExpression?: string
 }
 
 export interface SearchResult {
@@ -249,12 +255,13 @@ export function searchAll(
   limit = 24,
   options?: ScopedSearchOptions,
 ): SearchResult {
-  const scoped = options !== undefined
-  const specs = scoped ? SPECS.filter((spec) => spec.kind === options.kind) : SPECS
+  // A caller may pass options for `matchExpression` alone, which is not a scope.
+  const scoped = options?.kind !== undefined
+  const specs = scoped ? SPECS.filter((spec) => spec.kind === options!.kind) : SPECS
   const boundedLimit = Number.isFinite(limit) ? Math.max(1, Math.min(100, Math.floor(limit))) : 24
   const offset =
-    scoped && Number.isFinite(options.offset)
-      ? Math.max(0, Math.min(5000, Math.floor(options.offset ?? 0)))
+    scoped && Number.isFinite(options!.offset)
+      ? Math.max(0, Math.min(5000, Math.floor(options!.offset ?? 0)))
       : 0
   const page = (hits: SearchHit[], mode: SearchResult['mode']): SearchResult => {
     if (!scoped) return { hits: hits.slice(0, boundedLimit), mode }
@@ -283,7 +290,7 @@ export function searchAll(
   }
 
   if (ftsAvailable) {
-    const match = ftsExpression(q)
+    const match = options?.matchExpression ?? ftsExpression(q)
     if (!match) return page([], 'fts5')
     const hits: SearchHit[] = []
     for (const spec of specs) {
@@ -331,4 +338,90 @@ export function searchAll(
       })
   }
   return page(hits, 'like')
+}
+
+/**
+ * Filtered search over the same index (spec 04.02 PGS-041). Takes the parsed
+ * query from `@learning-hub/core/search/query-parser` so there is exactly one
+ * parser and one executor: phrases stay phrases, exclusions become FTS5 `NOT`,
+ * and `kind:` narrows the index.
+ *
+ * Filters this index cannot answer yet (tag, source, before, after, has) are
+ * reported in `unsupported` rather than silently ignored, so the page can say
+ * what it did not apply. That is the same honesty the LIKE fallback uses when
+ * it reports its degraded mode.
+ */
+export interface ParsedSearchResult extends SearchResult {
+  unsupported: string[]
+}
+
+/** The MATCH expression for a parsed query: OR of phrases and prefixes, minus exclusions. */
+export function ftsExpressionFor(parsed: {
+  terms: string[]
+  phrases: string[]
+  excluded: string[]
+}): string {
+  const clean = (value: string) => value.replace(/["*()]/g, '').trim()
+  const parts: string[] = []
+  for (const phrase of parsed.phrases) {
+    const value = clean(phrase)
+    if (value) parts.push(`"${value}"`)
+  }
+  for (const term of parsed.terms) {
+    const value = clean(term)
+    if (value) parts.push(`"${value}"*`)
+  }
+  if (parts.length === 0) return ''
+  const positive = parts.length === 1 ? parts[0] : `(${parts.join(' OR ')})`
+  const excluded = parsed.excluded.map(clean).filter((value) => value.length > 0)
+  if (excluded.length === 0) return positive
+  const negative = excluded.map((value) => `"${value}"*`).join(' ')
+  return `(${positive}) NOT (${negative})`
+}
+
+/** Filters the FTS index answers; everything else comes back in `unsupported`. */
+const APPLIED_FILTERS: readonly string[] = ['kind']
+
+export function searchAllParsed(
+  db: LearningHubDB,
+  parsed: {
+    terms: string[]
+    phrases: string[]
+    excluded: string[]
+    filters: { key: string; value: string }[]
+  },
+  limit = 24,
+  options?: { extraUnsupported?: readonly string[] },
+): ParsedSearchResult {
+  const unsupported = parsed.filters
+    .map((f) => `${f.key}:${f.value}`)
+    .filter((f) => !APPLIED_FILTERS.includes(f.split(':')[0]))
+  for (const extra of options?.extraUnsupported ?? []) unsupported.push(extra)
+
+  const text = [...parsed.phrases.map((p) => `"${p}"`), ...parsed.terms].join(' ')
+  const match = ftsExpressionFor(parsed)
+  const kinds = parsed.filters
+    .filter((f) => f.key === 'kind')
+    .map((f) => f.value)
+    .filter((value): value is SearchKind => (SEARCH_KINDS as readonly string[]).includes(value))
+
+  if (!match) return { hits: [], mode: 'fts5', unsupported }
+
+  if (kinds.length === 0) {
+    const result = searchAll(db, text, limit, { matchExpression: match } as ScopedSearchOptions)
+    return { ...result, unsupported }
+  }
+
+  const perKind = Math.max(1, Math.ceil(limit / kinds.length))
+  const hits: SearchHit[] = []
+  let mode: SearchResult['mode'] = 'fts5'
+  for (const kind of kinds) {
+    const result = searchAll(db, text, perKind, {
+      kind,
+      matchExpression: match,
+    } as ScopedSearchOptions)
+    mode = result.mode
+    hits.push(...result.hits)
+  }
+  return { hits: hits.slice(0, limit), mode, unsupported }
 }
