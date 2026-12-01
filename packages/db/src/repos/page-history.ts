@@ -19,12 +19,18 @@ import {
 } from '@learning-hub/core/blocks/index'
 import { PageError, type Page } from '@learning-hub/core/pages/index'
 import {
+  DIFF_CACHE_TTL_MS,
+  DiffCache,
   HistoryError,
   MAX_NAME_CHARS,
   MAX_PINS,
   applySnapshot,
   contentHash,
+  diffCacheKey,
+  diffSummary,
   diffVersions,
+  isHugeDiff,
+  trimHugeDiff,
   documentOrder,
   exportVersion,
   encodeSnapshot,
@@ -38,6 +44,7 @@ import {
   type SnapshotPageProps,
   type SnapshotPayload,
   type SnapshotReason,
+  type DiffSummary,
   type StoredBlock,
   type VersionDiff,
   type VersionExportFile,
@@ -340,6 +347,7 @@ export function recordPageBodySnapshot(
     now: input.now,
   })
   applyRetention(handle, input.pageId, input.now)
+  diffCache.dropPage(input.pageId)
   return version
 }
 
@@ -353,6 +361,8 @@ export interface HistoryVersion {
   title: string
   bytes: number
   authorId: string
+  /** False when this row is damaged, so the list can say so before the user clicks (HIS-021 rule 9). */
+  restorable: boolean
 }
 
 export interface ReadVersion {
@@ -435,6 +445,12 @@ export function listStoredPageHistory(
     .all()
   // One extra row tells the list whether a Load more action is worth showing.
   const page = limit > 0 ? rows.slice(0, limit) : rows
+  // Decoding once tells every row whether its own snapshot still reads; a damaged row is listed
+  // but cannot be restored or exported, and the panel says so before the click. Deltas only read
+  // in version order, and this query is newest first, so the pass runs oldest first.
+  const oldestFirst = [...rows].sort((a, b) => a.version - b.version)
+  const states = loadStates(oldestFirst)
+  const readable = new Map(oldestFirst.map((r, i) => [r.version, states[i] != null]))
   return {
     hasMore: limit > 0 ? rows.length > limit : false,
     versions: page.map((r) => {
@@ -454,6 +470,7 @@ export function listStoredPageHistory(
         title,
         bytes: r.bytes,
         authorId: r.authorId,
+        restorable: readable.get(r.version) === true,
       }
     }),
   }
@@ -491,23 +508,63 @@ export function getStoredPageVersion(
 }
 
 /** Compare two versions by block id. Without `to`, `from` is compared with the page body now. */
+const diffCache = new DiffCache<{ diff: VersionDiff; notice?: string }>({
+  ttlMs: DIFF_CACHE_TTL_MS,
+})
+
+/** Drop the ten-minute diff cache. Tests call it between cases; nothing else needs to. */
+export function clearStoredPageDiffCache(): void {
+  diffCache.clear()
+}
+
+function renderedDiff(
+  diff: VersionDiff,
+  full = false,
+): { diff: VersionDiff; summary: DiffSummary; truncated: boolean } {
+  // A download asks for the entries a rendered diff would have left out.
+  return full
+    ? { diff, summary: diffSummary(diff), truncated: isHugeDiff(diff) }
+    : trimHugeDiff(diff)
+}
+
 export function diffStoredPageVersions(
   pageId: string,
   workspaceId: string,
   from: number,
   to: number | null,
   db: LearningHubDB = getDb(),
-): { from: number; to: number | null; diff: VersionDiff; notice?: string } {
+  opts: { full?: boolean } = {},
+): {
+  from: number
+  to: number | null
+  diff: VersionDiff
+  summary: DiffSummary
+  truncated: boolean
+  notice?: string
+} {
   assertHistoryPage(db, pageId, workspaceId)
+  // Only a pair of stored versions is cached: a diff against the body now changes on every save.
+  const key = to === null ? null : diffCacheKey({ pageId, from, to })
+  const cached = key === null ? undefined : diffCache.get(key)
+  if (cached)
+    return {
+      from,
+      to,
+      ...renderedDiff(cached.diff, opts.full),
+      ...(cached.notice === undefined ? {} : { notice: cached.notice }),
+    }
   const older = readHistoryVersion(db, pageId, from)
   const newer = to === null ? null : readHistoryVersion(db, pageId, to)
   const current =
     newer === null ? (readPageBlocks(pageId, db).map((b) => ({ ...b })) as StoredBlock[]) : null
+  const diff = diffVersions(older.blocks, newer ? newer.blocks : current!)
+  const notice = older.notice ?? newer?.notice
+  if (key !== null) diffCache.set(key, notice === undefined ? { diff } : { diff, notice })
   return {
     from: older.version,
     to: newer ? newer.version : null,
-    diff: diffVersions(older.blocks, newer ? newer.blocks : current!),
-    notice: older.notice ?? newer?.notice,
+    ...renderedDiff(diff, opts.full),
+    ...(notice === undefined ? {} : { notice }),
   }
 }
 
@@ -633,6 +690,7 @@ export function recordPageRestore(
     })
     .run()
   applyRetention(handle, input.pageId, input.now)
+  diffCache.dropPage(input.pageId)
   return version
 }
 
@@ -669,12 +727,15 @@ export function applyStoredPageRetention(
   db: LearningHubDB = getDb(),
 ): { removed: number[]; kept: number } {
   const plan = planStoredPageRetention(pageId, workspaceId, now, db)
-  if (plan.remove.length > 0)
+  if (plan.remove.length > 0) {
     withTransaction((tx) => {
       for (const version of plan.remove)
         tx.delete(pageSnapshots)
           .where(and(eq(pageSnapshots.pageId, pageId), eq(pageSnapshots.version, version)))
           .run()
     }, db)
+    // A purged version must not keep answering from the cache.
+    diffCache.dropPage(pageId)
+  }
   return { removed: plan.remove, kept: plan.kept }
 }

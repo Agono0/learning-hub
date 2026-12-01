@@ -176,6 +176,41 @@ describe('/api/audio/tmr/cues', () => {
     expect(body.minted).toBeGreaterThanOrEqual(1)
   })
 
+  it('refuses a cue request with no credential', async () => {
+    expect((await M.tmr.GET(new Request(`${BASE}/api/audio/tmr/cues`))).status).toBe(401)
+    const bare = new Request(`${BASE}/api/audio/tmr/cues`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'record_sleep_session', playedCount: 1, durationSeconds: 60 }),
+    })
+    expect((await M.tmr.POST(bare)).status).toBe(401)
+  })
+
+  it('record_sleep_session writes one sleep_tmr row for the night', async () => {
+    const res = await M.tmr.POST(
+      post('/api/audio/tmr/cues', {
+        action: 'record_sleep_session',
+        playedCount: 7,
+        durationSeconds: 3600,
+      }),
+    )
+    expect(res.status).toBe(201)
+    const body = await res.json()
+    expect(body.session.sessionMode).toBe('sleep_tmr')
+    expect(body.session.cardsReviewed).toBe(7)
+    expect(body.session.durationSeconds).toBe(3600)
+    // A body that carries a field the schema does not know is refused, not ignored.
+    const extra = await M.tmr.POST(
+      post('/api/audio/tmr/cues', {
+        action: 'record_sleep_session',
+        playedCount: 7,
+        durationSeconds: 3600,
+        ownerId: 'someone-else',
+      }),
+    )
+    expect(extra.status).toBe(400)
+  })
+
   it('record_sleep_playback counts sleep cues; unknown actions are 400', async () => {
     const res = await M.tmr.POST(
       post('/api/audio/tmr/cues', { action: 'record_sleep_playback', playedCardIds: [cardId] }),
