@@ -186,7 +186,7 @@ describe('related pages repository', () => {
     ).toBe(false)
     const links = db.select().from(workspacePageLinks).all()
     expect(links).toHaveLength(3)
-    const audit = listPageAudit('hub', db)
+    const audit = listPageAudit('hub', {}, db)
     const details = audit.map((a) => a.detail)
     expect(details).toContain('relation.added:kid-a')
     expect(details).toContain('relation.removed:kid-a')
