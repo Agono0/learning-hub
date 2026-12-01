@@ -23,6 +23,8 @@ export interface ExportLabels {
   source: string
   page: string
   note: string
+  /** Said beside an annotation whose quote is no longer in the text (RAX-007 rule 4). */
+  detached: string
 }
 
 export const EXPORT_LABELS_EN: ExportLabels = {
@@ -32,6 +34,7 @@ export const EXPORT_LABELS_EN: ExportLabels = {
   source: 'Source',
   page: 'page',
   note: 'Note',
+  detached: 'detached',
 }
 
 export const EXPORT_LABELS_AR: ExportLabels = {
@@ -41,6 +44,7 @@ export const EXPORT_LABELS_AR: ExportLabels = {
   source: 'المصدر',
   page: 'صفحة',
   note: 'ملاحظة',
+  detached: 'منفصل عن النص',
 }
 
 export interface ExportDocumentInput {

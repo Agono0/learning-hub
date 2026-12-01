@@ -453,6 +453,7 @@
     "api/quotes",
     "api/quotes/[id]",
     "api/quotes/milestone",
+    "api/reader/documents/[id]/export",
     "api/reader/documents/[id]/pages/[page]/order",
     "api/readiness",
     "api/reading",
