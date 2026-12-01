@@ -111,6 +111,7 @@ describe('fts search', () => {
       quickCaptures,
       sq3rSessions,
       chatSessions,
+      journalPrivacyRepo,
     } = await import('../src/index')
 
     await db.insert(journalEntries).values({
@@ -150,6 +151,10 @@ describe('fts search', () => {
       title: 'long-term potentiation chat',
       messages: [],
     })
+
+    // Journal text is searchable only after the owner opts in (spec 33.05 JRA-503).
+    expect(searchAll(db, 'hippocampus').hits.filter((h) => h.kind === 'journal')).toEqual([])
+    journalPrivacyRepo.updateJournalPrivacy({ searchEnabled: true }, { db })
 
     const res = searchAll(db, 'hippocampus')
     expect(res.mode).toBe('fts5')

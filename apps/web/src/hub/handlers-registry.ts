@@ -1305,3 +1305,7 @@ import * as nearbyPairingRoute from '../server/handlers/nearby/pairing/route'
 import * as nearbyPeersRoute from '../server/handlers/nearby/peers/route'
 add('nearby/pairing', nearbyPairingRoute)
 add('nearby/peers', nearbyPeersRoute)
+
+// A11: journal privacy, search off by default (spec 33.05 JRA-503).
+import * as journalPrivacyRoute from '../server/handlers/journal/privacy/route'
+add('journal/privacy', journalPrivacyRoute)

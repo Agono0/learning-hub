@@ -203,6 +203,7 @@ export * from './extensions'
 export * from './accommodations'
 export * from './lifecycle'
 export * as pairedDevicesRepo from './paired-devices'
+export * as journalPrivacyRepo from './journal-privacy'
 export * from './link-events'
 
 export * as trustedPeersRepo from './trusted-peers'

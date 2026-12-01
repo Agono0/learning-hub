@@ -142,11 +142,13 @@ export function journalCommand(args: string[]): void {
   }
 
   if (sub === 'show') {
-    const target = args[1] || dayKey(new Date(), 0)
+    // Today and "the last week" are the reader's local days (spec 33.07 JRA-704), not UTC days.
+    const localOffset = new Date().getTimezoneOffset()
+    const target = args[1] || dayKey(new Date(), localOffset)
     if (target === 'week') {
-      const now = new Date()
-      const from = dayKey(new Date(now.getTime() - 7 * 86_400_000), 0)
-      const to = dayKey(now, 0)
+      const to = dayKey(new Date(), localOffset)
+      // Seven local days: today and the six before it, counted on calendar dates so DST cannot shift them.
+      const from = dayKey(new Date(Date.parse(`${to}T00:00:00Z`) - 6 * 86_400_000), 0)
       const entries = listJournalEntries({ from, to })
       if (entries.length === 0) {
         console.log(`No journal entries between ${from} and ${to}.`)

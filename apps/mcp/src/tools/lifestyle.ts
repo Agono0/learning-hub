@@ -20,6 +20,7 @@ import {
   checkinHabit,
   getPhysioInsights,
   listHabits,
+  journalPrivacyRepo,
   searchJournalEntries,
   upsertJournalEntry,
   upsertPhysioLog,
@@ -145,7 +146,7 @@ export const lifestyleTools: RegisteredTool[] = [
 
   tool(
     'journal_search',
-    'Search daily journal entries by keyword query across wins, gratitude, worry dump, and AI insights.',
+    'Search daily journal entries by keyword query across wins, gratitude, worry dump, and AI insights. Returns nothing while the owner has journal search turned off (the default).',
     {
       q: z.string().min(1),
       from: z
@@ -158,6 +159,17 @@ export const lifestyleTools: RegisteredTool[] = [
         .optional(),
     },
     (args) => {
+      // Journal text is left out of search until the person turns it on in Settings > Privacy.
+      if (!journalPrivacyRepo.isJournalSearchEnabled()) {
+        return json({
+          ok: true,
+          query: args.q,
+          count: 0,
+          entries: [],
+          searchDisabled: true,
+          message: 'Journal search is off. The owner can turn it on in Settings > Privacy.',
+        })
+      }
       const entries = searchJournalEntries(args.q, { from: args.from, to: args.to })
       return json({
         ok: true,

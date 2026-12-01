@@ -3,6 +3,7 @@
  * - Quick Captures (inbox thoughts, external references)
  * - Card Vector Embeddings & Similarity Search
  */
+import { isJournalSearchEnabled } from './journal-privacy'
 import { rowLimit } from '../limits'
 import { and, desc, eq, not, sql } from 'drizzle-orm'
 import { cosineSimilarity } from '@learning-hub/core/embeddings'
@@ -308,8 +309,11 @@ export function getPendingEmbeddingTexts(
 ): Array<{ kind: EmbeddingKind; refId: number; text: string }> {
   const db = getDb()
   const out: Array<{ kind: EmbeddingKind; refId: number; text: string }> = []
+  // Journal text is not embedded until journal search is turned on (spec 33.05 JRA-503).
+  const journalOn = isJournalSearchEnabled(db)
   for (const kind of kinds) {
     if (!KIND_META_SQL[kind]) continue
+    if (kind === 'journal' && !journalOn) continue
     const rows = db.all<{ id: number; text: string }>(
       sql.raw(
         // Blank bodies are excluded in SQL (before LIMIT) so they can't crowd out real rows.
@@ -383,6 +387,9 @@ export function findRelatedEmbeddings(
     .where(sql`${embeddings.kind} = ${kind} AND ${embeddings.refId} = ${refId}`)
     .get()
   if (!target) return { found: false, hits: [] }
+  const journalOn = isJournalSearchEnabled(db)
+  // Vectors made while journal search was on stay stored; they are not read while it is off.
+  if (kind === 'journal' && !journalOn) return { found: false, hits: [] }
 
   // Drizzle select (not raw SQL) so the JSON `vector` column is decoded to number[].
   const rows = db
@@ -395,6 +402,7 @@ export function findRelatedEmbeddings(
   for (const row of rows) {
     const k = row.kind as EmbeddingKind
     if (!KIND_META_SQL[k]) continue
+    if (k === 'journal' && !journalOn) continue
     if (!Array.isArray(row.vector) || row.vector.length !== target.dim) continue
     const score = cosineSimilarity(target.vector, row.vector)
     if (score >= minScore) scored.push({ kind: k, refId: row.refId, score })
