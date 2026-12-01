@@ -27,6 +27,7 @@ import { createCanvas, updateCanvas } from '../src/repos/canvas'
 import { createSource, updateSource } from '../src/repos/reading'
 import { createIfThenPlan, updateIfThenPlan } from '../src/repos/goals'
 import { createIdea, updateIdea } from '../src/repos/ideas'
+import { createPalace, updatePalace } from '../src/repos/memory'
 import { computeRecordNaturalKey } from '../src/sync'
 
 function freshDb(): LearningHubDB {
@@ -129,6 +130,15 @@ const EDITABLE_KEY_TABLES: {
       const step = addRoutineStep(routine.id, { name: 'Stretch' } as never, { db })
       const oldKey = storedKey(db, 'routine_steps', step.id)
       updateRoutineStep(step.id, { name: 'Stretch and breathe' }, { db })
+      return { oldKey }
+    },
+  },
+  {
+    table: 'palaces',
+    edit: (db) => {
+      const palace = createPalace({ name: 'Original palace' } as never, { db })
+      const oldKey = storedKey(db, 'palaces', palace.palace.id)
+      updatePalace(palace.palace.id, { name: 'Renamed palace' }, { db })
       return { oldKey }
     },
   },
