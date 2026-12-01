@@ -659,3 +659,22 @@ export function toConsolidationCandidates(
     harmonicType: deriveHarmonicType(r.id),
   }))
 }
+
+/**
+ * Fallback master-gain for the night player's earcon audition, used when a profile
+ * carries no acoustic ceiling.
+ */
+export const AUDITION_GAIN_FALLBACK = 0.04
+
+/**
+ * Master-gain for the earcon audition, derived from the profile's acoustic ceiling.
+ * Audition obeys the same ceiling the night session does: a profile that allows
+ * 42 dBA gets 0.08, one capped at 25 dBA gets 0.02, and values between map linearly.
+ * Out-of-range ceilings clamp to those ends; a profile with no ceiling keeps 0.04.
+ */
+export function auditionGainForCeiling(maxAcousticDba: number | null | undefined): number {
+  if (maxAcousticDba == null || !Number.isFinite(maxAcousticDba)) return AUDITION_GAIN_FALLBACK
+  const ceiling = Math.min(42, Math.max(25, maxAcousticDba))
+  const gain = 0.02 + ((ceiling - 25) / 17) * 0.06
+  return Math.round(gain * 1000) / 1000
+}

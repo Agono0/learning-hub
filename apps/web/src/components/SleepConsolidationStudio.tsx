@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Bed, Eye, EyeOff, Moon, Play, ShieldCheck, Sliders, Sparkles, Square } from 'lucide-react'
 import { IconButton } from '@/ui'
 import {
+  auditionGainForCeiling,
   calculateSwsWindows,
   earconPartials,
   evaluateConsolidationGain,
@@ -25,6 +26,8 @@ export interface SleepConsolidationStudioProps {
   cues?: SleepCueQueueItem[]
   sleepHours?: number
   onRecordSleepPlayback?: (playedCardIds: number[]) => void
+  /** The profile's acoustic ceiling in dBA; audition follows it instead of a fixed gain. */
+  maxAcousticDba?: number
   className?: string
 }
 
@@ -32,6 +35,7 @@ export function SleepConsolidationStudio({
   cues = [],
   sleepHours = 8,
   onRecordSleepPlayback,
+  maxAcousticDba,
   className,
 }: SleepConsolidationStudioProps) {
   const [isNightActive, setIsNightActive] = useState(false)
@@ -132,9 +136,10 @@ export function SleepConsolidationStudio({
       const now = ctx.currentTime
       const durationSeconds = earcon.durationMs / 1000
 
+      const auditionGain = auditionGainForCeiling(maxAcousticDba)
       const masterGain = ctx.createGain()
       masterGain.gain.setValueAtTime(0.0001, now)
-      masterGain.gain.exponentialRampToValueAtTime(0.04, now + 0.05)
+      masterGain.gain.exponentialRampToValueAtTime(auditionGain, now + 0.05)
       masterGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSeconds)
       masterGain.connect(ctx.destination)
 

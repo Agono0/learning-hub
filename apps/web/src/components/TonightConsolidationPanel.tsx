@@ -10,7 +10,7 @@
  * the modelling assumptions — all honest, all labelled as advisory.
  */
 import { useMutation } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   AlertTriangle,
   BedDouble,
@@ -92,18 +92,27 @@ const TIER_TONE: Record<'optimal' | 'moderate' | 'marginal', string> = {
 
 export interface TonightConsolidationPanelProps {
   className?: string
+  /** Reports the ceiling the user set, so the night player's audition can follow it. */
+  onCeilingChange?: (dba: number) => void
 }
 
 /**
  * Interactive "tonight" planner. Time inputs feed a debounced plan mutation;
  * the hypnogram is drawn from the model segments (never invented client-side).
  */
-export function TonightConsolidationPanel({ className }: TonightConsolidationPanelProps) {
+export function TonightConsolidationPanel({
+  className,
+  onCeilingChange,
+}: TonightConsolidationPanelProps) {
   const [bedtime, setBedtime] = useState('23:00')
   const [wakeTime, setWakeTime] = useState('07:00')
   const [chronotype, setChronotype] = useState(0)
   const [sleepDebtHours, setSleepDebtHours] = useState(0)
   const [maxAcousticDba, setMaxAcousticDba] = useState(35)
+
+  useEffect(() => {
+    onCeilingChange?.(maxAcousticDba)
+  }, [maxAcousticDba, onCeilingChange])
 
   const planMutation = useMutation({
     mutationFn: () =>
