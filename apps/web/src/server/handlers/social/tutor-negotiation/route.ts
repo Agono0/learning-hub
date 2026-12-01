@@ -9,7 +9,7 @@ import {
   acceptCounter,
   capAvailability,
   counterRequest,
-  listCounters,
+  listRequestCounters,
   setWeeklyCap,
 } from '@learning-hub/db'
 import { SESSION_MINUTES } from '@learning-hub/core/tutoring'
@@ -64,7 +64,7 @@ export const GET = withRoute(async (req: Request) => {
   if (tutor) return Response.json({ ok: true, ...capAvailability(tutor, Date.now()) })
   const id = url.searchParams.get('requestId')
   if (!id) throw new ApiError(400, 'requestId or tutor is required', undefined, 'bad_request')
-  return Response.json({ ok: true, counters: listCounters(id) })
+  return Response.json({ ok: true, counters: listRequestCounters(id) })
 })
 
 export const POST = withRoute(async (req: Request) => {

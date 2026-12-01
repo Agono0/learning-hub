@@ -276,7 +276,7 @@ function requestSide(row: { tutor: string; learner: string }, alias: string): Si
   return sideOf(row, alias)
 }
 
-export function listCounters(requestId: string, database?: LearningHubDB): CounterView[] {
+export function listRequestCounters(requestId: string, database?: LearningHubDB): CounterView[] {
   const db = database ?? getDb()
   return db
     .select()
@@ -310,7 +310,9 @@ export function counterRequest(
   if (!side) return { ok: false, error: { code: 'not_party' } }
   if (req.state !== 'pending') return { ok: false, error: { code: 'not_pending' } }
   if (requestExpired(req.createdAt, now)) return { ok: false, error: { code: 'expired' } }
-  const history = listCounters(input.requestId, db).filter((c) => c.state !== 'ended')
+  const history = listRequestCounters(input.requestId, db)
+    .filter((c) => c.state !== 'ended')
+    .map((c) => ({ by: c.side }))
   const verdict = judgeCounter(history, side, input.startsAt, input.minutes, now)
   if (!verdict.ok) return { ok: false, error: { code: verdict.reason } }
   const row: typeof tutorRequestCounters.$inferInsert = {
@@ -368,7 +370,7 @@ export function acceptCounter(
   const side = requestSide(req, alias)
   if (!side) return { ok: false, error: { code: 'not_party' } }
   if (req.state !== 'pending') return { ok: false, error: { code: 'not_pending' } }
-  const open = listCounters(requestId, db).find((c) => c.state === 'open')
+  const open = listRequestCounters(requestId, db).find((c) => c.state === 'open')
   if (!open) return { ok: false, error: { code: 'no_open_counter' } }
   if (open.side === side) return { ok: false, error: { code: 'own_counter' } }
   if (now - open.createdAt > COUNTER_WAIT_MS) return { ok: false, error: { code: 'expired' } }
