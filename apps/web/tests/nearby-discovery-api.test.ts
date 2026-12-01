@@ -6,7 +6,14 @@
  * a recording fake, so nothing here touches a network.
  */
 import { describe, expect, it, vi } from 'vitest'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { buildResponse, serviceRecords } from '@learning-hub/core'
+
+// A scan now stores what it saw, so this test owns a throwaway database like the other nearby
+// tests do; nothing here may touch the developer database.
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-nearby-discovery-')), 't.db')
 
 const h = vi.hoisted(() => ({
   sent: [] as Uint8Array[],
@@ -133,5 +140,39 @@ describe('POST /api/nearby/discovery', () => {
       new Request(URL_BASE, { headers: { authorization: 'Bearer something' } }),
     )
     expect(res.status).toBe(401)
+  })
+
+  it('prunes sightings that went away long ago when a scan starts', async () => {
+    const { discoveredPeersRepo } = await import('@learning-hub/db')
+    const { SERVICE_TYPE } = await import('@learning-hub/core')
+    const longAgo = Date.now() - 10 * 24 * 60 * 60_000
+    discoveredPeersRepo.upsertDiscoveredPeer({
+      instanceName: 'gone-long-ago',
+      serviceType: SERVICE_TYPE,
+      transport: 'lan',
+      host: '192.168.1.44',
+      port: 5000,
+      txt: '{}',
+      firstSeen: longAgo,
+      lastSeen: longAgo,
+      state: 'lost',
+    })
+    discoveredPeersRepo.upsertDiscoveredPeer({
+      instanceName: 'gone-recently',
+      serviceType: SERVICE_TYPE,
+      transport: 'lan',
+      host: '192.168.1.45',
+      port: 5001,
+      txt: '{}',
+      firstSeen: Date.now() - 1_000,
+      lastSeen: Date.now() - 1_000,
+      state: 'lost',
+    })
+    await post({ action: 'start', instanceName: 'pruner' })
+    const names = discoveredPeersRepo
+      .listDiscoveredPeers({ includeLost: true })
+      .map((row) => row.instanceName)
+    expect(names).not.toContain('gone-long-ago')
+    expect(names).toContain('gone-recently')
   })
 })

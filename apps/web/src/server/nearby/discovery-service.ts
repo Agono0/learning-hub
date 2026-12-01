@@ -44,6 +44,9 @@ export interface DiscoveryServiceOptions {
 
 const ADVERTISING_UNAVAILABLE = 'no LAN listener is running to advertise'
 
+/** A lost peer's row is kept this long, so the sheet can show it went away, then it is pruned. */
+const LOST_PEER_RETENTION_MS = 7 * 24 * 60 * 60_000
+
 function advertisedDeviceId(): string {
   try {
     return peerIdentityRepo.getPeerIdentity()?.deviceId ?? 'unadvertised'
@@ -154,6 +157,13 @@ export function createDiscoveryService(options: DiscoveryServiceOptions = {}): D
         for (const [key, peer] of peers) {
           if (peer.instanceName === event.instanceName) peers.delete(key)
         }
+        // The stored sighting stays, marked lost, so a cached address is never mistaken for a live
+        // one and the row can be pruned later (DISC-004 rule 3, DISC-005 rule 4).
+        try {
+          discoveredPeersRepo.markPeerLost(SERVICE_TYPE, event.instanceName)
+        } catch {
+          // A storage failure must not stop a scan.
+        }
       }
       state = next.currentState
     })
@@ -164,6 +174,12 @@ export function createDiscoveryService(options: DiscoveryServiceOptions = {}): D
     view,
     async start(instanceName: string): Promise<DiscoveryView> {
       error = null
+      // Scans write sightings, so they also clear the ones that went away long ago.
+      try {
+        discoveredPeersRepo.pruneLostPeers(Date.now() - LOST_PEER_RETENTION_MS)
+      } catch {
+        // Pruning is housekeeping: a failure here must not stop the scan.
+      }
       if (!controller) controller = build(instanceName)
       controller.start('continuous')
       // A transport that could not open a socket leaves its message here: that is the honest state.
