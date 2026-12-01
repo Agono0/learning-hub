@@ -34,6 +34,7 @@ import { tasksOrganizeCommands } from './commands/tasks-organize'
 import { reviewCommands } from './commands/review'
 import { systemCommands } from './commands/system'
 import { todayStatsCommands } from './commands/today-stats'
+import { insightsCommands } from './commands/insights'
 import { workloadCommands } from './commands/workload'
 import { readinessCommands } from './commands/readiness'
 import { examPrepCommands } from './commands/exam-prep'
@@ -105,6 +106,7 @@ const builtinCommands: RegisteredCommand[] = [
   ...captureCommands,
   ...authCommands,
   ...todayStatsCommands,
+  ...insightsCommands,
   ...reviewCommands,
   ...focusCommands,
   ...systemCommands,
