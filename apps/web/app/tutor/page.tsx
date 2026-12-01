@@ -356,7 +356,7 @@ export default function TutorPage() {
                 <Lightbulb className="h-3.5 w-3.5" />{' '}
                 {manualData?.manual?.title ?? 'Self-explain mode'} — the ladder, asked to yourself
               </div>
-              <ol className="list-decimal space-y-1.5 pl-5 text-sm text-secondary">
+              <ol className="list-decimal space-y-1.5 ps-5 text-sm text-secondary">
                 {(manualData?.manual?.steps ?? ['Loading self-questioning prompts…']).map(
                   (s, i) => (
                     <li key={i}>{s}</li>
@@ -388,7 +388,7 @@ export default function TutorPage() {
                 scroll into view; new messages append un-animated (chat UX). The
                 panel wrapper is the framer Reveal's node — one owner per
                 element. */}
-            <div ref={streamBoxRef} className="flex-1 space-y-3 overflow-y-auto pr-1">
+            <div ref={streamBoxRef} className="flex-1 space-y-3 overflow-y-auto pe-1">
               {messages.length === 0 && (
                 <div className="grid h-full place-items-center text-center text-sm text-tertiary">
                   <div>
@@ -404,7 +404,7 @@ export default function TutorPage() {
                     key={i}
                     className={`max-w-[85%] rounded-xl px-3 py-2 text-sm whitespace-pre-wrap ${
                       m.role === 'user'
-                        ? 'ml-auto bg-indigo-600 text-white'
+                        ? 'ms-auto bg-indigo-600 text-white'
                         : 'bg-neutral-100 dark:bg-(--hub-panel-2)'
                     }`}
                   >
@@ -475,7 +475,7 @@ export default function TutorPage() {
                       Do it by hand — {summaryManualData.manual.title}
                     </div>
                     <p className="mb-2 text-xs text-tertiary">{summaryManualData.manual.summary}</p>
-                    <ol className="list-decimal space-y-1 pl-5 text-xs text-tertiary">
+                    <ol className="list-decimal space-y-1 ps-5 text-xs text-tertiary">
                       {summaryManualData.manual.steps.map((s, i) => (
                         <li key={i}>{s}</li>
                       ))}
@@ -485,7 +485,7 @@ export default function TutorPage() {
                 {summary.gaps.length > 0 && (
                   <div>
                     <div className="label mb-1">Gaps</div>
-                    <ul className="list-disc space-y-0.5 pl-5 text-xs">
+                    <ul className="list-disc space-y-0.5 ps-5 text-xs">
                       {summary.gaps.map((g, i) => (
                         <li key={i}>{g}</li>
                       ))}
@@ -495,7 +495,7 @@ export default function TutorPage() {
                 {summary.understood.length > 0 && (
                   <div>
                     <div className="label mb-1">Understood</div>
-                    <ul className="list-disc space-y-0.5 pl-5 text-xs text-tertiary">
+                    <ul className="list-disc space-y-0.5 ps-5 text-xs text-tertiary">
                       {summary.understood.map((g, i) => (
                         <li key={i}>{g}</li>
                       ))}
@@ -562,9 +562,9 @@ export default function TutorPage() {
             >
               <History className="h-3.5 w-3.5" /> Past sessions
               {sessionId != null && (
-                <span className="ml-1 normal-case text-faint">(session #{sessionId})</span>
+                <span className="ms-1 normal-case text-faint">(session #{sessionId})</span>
               )}
-              <span className="ml-auto">{sessionsOpen ? '−' : '+'}</span>
+              <span className="ms-auto">{sessionsOpen ? '−' : '+'}</span>
             </button>
             {sessionsOpen && (
               <ul className="mt-2 space-y-1">
@@ -572,13 +572,13 @@ export default function TutorPage() {
                   <li key={s2.id}>
                     <button
                       type="button"
-                      className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
+                      className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-start text-xs transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
                       onClick={() => void loadSession(s2.id)}
                     >
                       <span className="min-w-0 flex-1 truncate">
                         {s2.title || `Session ${s2.id}`}
                       </span>
-                      <span className="ml-2 shrink-0 text-xs text-faint">
+                      <span className="ms-2 shrink-0 text-xs text-faint">
                         {new Date(s2.createdAt).toLocaleDateString()}
                       </span>
                     </button>
@@ -599,7 +599,7 @@ export default function TutorPage() {
             <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-tertiary">
               <Lightbulb className="h-3.5 w-3.5" /> Hint ladder — one rung at a time
               {!canReveal && (
-                <span className="ml-auto normal-case text-faint">
+                <span className="ms-auto normal-case text-faint">
                   (make an attempt to unlock reveal)
                 </span>
               )}
