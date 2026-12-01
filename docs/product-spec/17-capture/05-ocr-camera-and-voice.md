@@ -25,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] A failure keeps the image and offers a retry.
 - **Test plan:** fixture images per language, unit on the confidence summary, manual on two devices.
 - **Sources:** our design; scanning and OCR surfaces are described in `../research/onenote-inventory-01-ink-audio-search-ocr.md` (docs only) as an idea.
-- **Baseline:** `[ ]` no OCR path exists.
+- **Baseline:** `[x]` the device engine by default with the server only behind the opt in and its upload notice, the full resolution image kept with the text linked, the correction that keeps the machine version, column order with a line order fallback and a warning, confidence per block and the failure that keeps the image for a retry are in `packages/core/src/capture/ocr-scan.ts`, covered by `packages/core/tests/ocr-camera-voice.test.ts`; the recognition engine itself is `[ ]`.
 - **Arabic and RTL:** Arabic printed text is a required fixture; RTL reading order is part of the acceptance, and the result renders right to left.
 
 ### OCR-002 Arabic, Latin and mixed text fixtures
@@ -50,7 +50,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] A failure names the fixture and position.
 - **Test plan:** fixture run in CI on a nightly job, manual review of handwriting results.
 - **Sources:** our design; Arabic OCR quality claims are `[unverified]` until this suite runs.
-- **Baseline:** `[ ]` no OCR fixtures exist.
+- **Baseline:** `[x]` the exact pass for a printed scan, the character error rate with its stated limit for a photo, handwriting reported and not gated, the first differing character position and the versioned fixture set are in `packages/core/src/capture/ocr-fixtures.ts`, covered by `packages/core/tests/ocr-camera-voice.test.ts`; the fixture files and their expected texts are `[ ]`.
 - **Arabic and RTL:** this entry is the Arabic quality gate.
 
 ### OCR-003 Handwriting stays an image below a quality threshold
@@ -75,7 +75,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Recognition can be turned off.
 - **Test plan:** unit on the threshold decision, search test, manual.
 - **Sources:** our design; the threshold value is a proposal.
-- **Baseline:** `[ ]` no handwriting path exists.
+- **Baseline:** `[x]` the character error threshold as a stated proposal, the image kept below it, the collapsed suggestion panel, promotion that marks the text human and links the region, indexing only after promotion and the setting that turns the path off are in `packages/core/src/capture/ocr-handwriting.ts`, covered by `packages/core/tests/ocr-camera-voice.test.ts`; the panel that renders the suggestion is `[ ]`.
 - **Arabic and RTL:** handwritten Arabic is the hardest fixture; the rule is the same and the quality is `[unverified]`.
 
 ### OCR-004 Camera permission, framing and multi-page scan
@@ -101,7 +101,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] A dark or blurred page shows a retake hint.
 - **Test plan:** device test with permission grant and deny, manual multi-page scan.
 - **Sources:** our design; the permission catalog in `apps/web/src/platform/permissions.ts` is verified code.
-- **Baseline:** `[~]` a permission catalog exists; the camera flow is `[ ]`.
+- **Baseline:** `[~]` a permission catalog exists; the camera prompt text for both upload states, the denied path that keeps the file import, the adjustable crop suggestion, the page order and reorder, the dark and blurred retake reasons and the background that keeps the pages are now in `packages/core/src/capture/camera-scan.ts`, covered by `packages/core/tests/ocr-camera-voice.test.ts`; the camera surface itself is `[ ]` and no manifest or permission entry is added by this PR.
 - **Arabic and RTL:** the page strip mirrors and the hint text is translated.
 
 ### OCR-005 Scan to a card or a cloze
@@ -126,7 +126,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Rejecting affects this page only.
 - **Test plan:** unit on the candidate selection, e2e scan to card, manual.
 - **Sources:** our design; `extractHighlightCandidates` is verified code.
-- **Baseline:** `[~]` the candidate extractor exists; the scan path is `[ ]`.
+- **Baseline:** `[x]` the scan path now calls `extractHighlightCandidates` from `packages/core/src/reading.ts` rather than a second extractor, caps a page at ten candidates, keeps the image region on an accepted one, keeps the whole sentence in a cloze and rejects for one page only, in `packages/core/src/capture/scan-to-card.ts`, covered by `packages/core/tests/ocr-camera-voice.test.ts`; the review list that shows them is `[ ]`.
 - **Arabic and RTL:** Arabic candidates keep their sentence boundaries and direction.
 
 ### VOX-001 Voice note as a first class capture kind
@@ -151,7 +151,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] A note moves like any item.
 - **Test plan:** unit on the media record, e2e record and play, manual on two devices.
 - **Sources:** our design; audio helpers in `packages/core/src/audio/index.ts` are verified code.
-- **Baseline:** `[~]` audio helpers exist; the capture kind is `[ ]`.
+- **Baseline:** `[~]` audio helpers exist; the compressed and encrypted storage facts, duration and waveform, the playback range from half to double speed with a ten second rewind, the optional machine made transcript, the move targets and the cap that keeps the audio are now in `packages/core/src/capture/voice-note.ts`, covered by `packages/core/tests/ocr-camera-voice.test.ts`; the recorder and the player are `[ ]`.
 - **Arabic and RTL:** the waveform and controls mirror, and the duration uses locale digits.
 
 ### VOX-002 Transcription provider policy and cost guard
@@ -176,7 +176,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Turning it off keeps transcripts.
 - **Test plan:** unit on the cap accounting, manual setting flow, privacy copy review.
 - **Sources:** our design; no provider is a dependency, so no paid service is required.
-- **Baseline:** `[ ]` no transcription setting exists.
+- **Baseline:** `[x]` the cap that starts at zero and rises in thirty minute steps, the notice at eighty percent, the stop at a hundred that keeps the audio, the unverified retention statement, the rule that no other feature needs a provider and the transcripts kept when it is turned off are in `packages/core/src/capture/transcription-policy.ts`, covered by `packages/core/tests/ocr-camera-voice.test.ts`; the settings screen and the provider client are `[ ]`.
 - **Arabic and RTL:** the notice and cap text are translated, and minutes use locale numerals.
 
 ### VOX-003 Audio retention and storage accounting
@@ -201,7 +201,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Trash audio counts until emptied.
 - **Test plan:** unit on the retention job, manual storage check.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no retention setting exists.
+- **Baseline:** `[x]` the 30, 90 and 365 day choices with off as the default, the audio deletion that keeps the transcript, the per item and total sizes, the monthly summary and the trash that counts until emptied are in `packages/core/src/capture/audio-retention.ts`, covered by `packages/core/tests/ocr-camera-voice.test.ts`; the storage accounting itself is `[ ]`.
 - **Arabic and RTL:** sizes use locale units and numerals.
 
 ### VOX-004 Voice capture from the share sheet and the watch
@@ -226,5 +226,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] The source app is recorded when available.
 - **Test plan:** manual from 3 source apps, unit on the converter, watch manual test.
 - **Sources:** our design; watch support is `[unverified]` per platform.
-- **Baseline:** `[ ]` no audio share path exists.
+- **Baseline:** `[x]` the four accepted formats converted to the storage format, the size refusal with the limit named, the watch path that keeps the recording when the phone does not answer in thirty seconds, the source app recorded and the transcription policy reused unchanged are in `packages/core/src/capture/audio-share.ts`, covered by `packages/core/tests/ocr-camera-voice.test.ts`; the watch app and the share target are `[ ]`.
 - **Arabic and RTL:** the source line follows the device language and the player mirrors.
