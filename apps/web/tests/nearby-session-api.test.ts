@@ -343,4 +343,60 @@ describe('GET /api/nearby/session', () => {
     expect(body.code).toBe('version_mismatch')
     expect(body.detail?.behind).toBe('remote')
   })
+
+  it('closes the listener when the hosted session ends, without anyone pressing stop', async () => {
+    const core = await import('@learning-hub/core')
+    const db = await import('@learning-hub/db')
+    const { storePairKey, localDeviceId } = await import('@/server/nearby/pair-keys')
+    pairDevice('dev-host-close', 'Host that closes')
+    const pairKey = 'pair-passphrase-for-closing'
+    storePairKey('key-dev-host-close', pairKey)
+    const served = await post({
+      action: 'serve',
+      pairId: 'pair-dev-host-close',
+      instanceName: 'closer',
+    })
+    const hosted = (await served.json()) as {
+      port: number
+      session: { id: string }
+      discovery?: { advertising: boolean; state: string }
+    }
+    const proof = core.deriveSessionProof({
+      pairKey,
+      localDeviceId: 'dev-host-close',
+      peerDeviceId: localDeviceId(),
+    })
+
+    // A guest that is not this route: it pushes one change set and acknowledges it, which is what
+    // drives the host session to done (LSYN-017 rule 5: that end closes the listener).
+    const built = await core.buildSessionManifest(proof.sessionId, [
+      new TextEncoder().encode(JSON.stringify(db.backupAll())),
+    ])
+    const headers = {
+      [core.LAN_SESSION_ID_HEADER]: proof.sessionId,
+      [core.LAN_SESSION_TOKEN_HEADER]: proof.token,
+    }
+    const base = `http://127.0.0.1:${hosted.port}`
+    for (let index = 0; index < built.manifest.chunks.length; index++) {
+      const res = await fetch(`${base}/sync/chunks/${index}`, {
+        method: 'PUT',
+        headers,
+        body: built.payloads[index] as Uint8Array,
+      })
+      expect(res.ok).toBe(true)
+    }
+    const ack = await fetch(`${base}/sync/ack`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ sessionId: proof.sessionId, manifest: built.manifest }),
+    })
+    expect(ack.ok).toBe(true)
+
+    const listed = await H.GET(new Request(URL_BASE))
+    const state = (await listed.json()) as { hosting: { sessionId: string }[] }
+    expect(state.hosting.some((entry) => entry.sessionId === hosted.session.id)).toBe(false)
+
+    // The port is closed, not just unlisted.
+    await expect(fetch(`${base}/sync/session/manifest`, { headers })).rejects.toBeTruthy()
+  })
 })

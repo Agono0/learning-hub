@@ -105,7 +105,17 @@ export function createLanBridge(
         if (!res.writableEnded) res.end()
       },
     }
-    await handle(connection)
+    try {
+      await handle(connection)
+    } catch (err) {
+      // A handler that throws must not drop the socket silently: the peer deserves an answer it
+      // can classify, and the connection stays accounted for.
+      if (!res.writableEnded) {
+        const message = err instanceof Error ? err.message : String(err)
+        res.writeHead(500, { 'content-type': 'application/json' })
+        res.end(JSON.stringify({ error: 'handler_failed', message }))
+      }
+    }
   }
 }
 

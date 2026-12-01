@@ -247,6 +247,21 @@ const serving = new Map<
   { bridge: LanBridge; server: LanSessionServer; host: HostSession; port: number; peerId: string }
 >()
 
+/**
+ * Tears a hosted session down in the order the spec asks for (DISC-004 rule 2, LSYN-017 rule 5):
+ * goodbye first, then the listener, then the port stays out of circulation. Idempotent, so the
+ * session's own end and an explicit stop cannot close the same listener twice.
+ */
+function closeHosted(sessionId: string): boolean {
+  const entry = serving.get(sessionId)
+  if (!entry) return false
+  serving.delete(sessionId)
+  discoveryService.stopServing()
+  entry.server.stop()
+  void entry.bridge.close()
+  return true
+}
+
 /** What the sheet shows while this device is hosting: which device, and on what port. */
 function hostingView() {
   return [...serving.entries()].map(([sessionId, entry]) => ({
@@ -324,12 +339,7 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (body.action === 'stop') {
-    const hosted = serving.get(body.sessionId)
-    if (!hosted) throw new ApiError(404, 'no hosted session with that id')
-    discoveryService.stopServing()
-    hosted.server.stop()
-    await hosted.bridge.close()
-    serving.delete(body.sessionId)
+    if (!closeHosted(body.sessionId)) throw new ApiError(404, 'no hosted session with that id')
     const stopped = sessionsById.get(body.sessionId)
     if (stopped && !stopped.isTerminal) stopped.cancel()
     return Response.json({ ok: true, session: stopped ? present(stopped) : null })
@@ -494,6 +504,16 @@ export const POST = withRoute(async (req: Request) => {
       host,
       port,
       peerId: peer.pairId,
+    })
+    // The session's own end closes the listener: a host that answered one exchange must not keep
+    // a port open afterwards (LSYN-017 rule 5).
+    session.onEvent((event) => {
+      if (event.type === 'state_change' && (event.state === 'done' || event.state === 'failed')) {
+        // The terminal event fires inside the handler that is still answering the peer, so the
+        // listener closes on the next turn of the loop: closing here would kill the response the
+        // peer is waiting for.
+        setImmediate(() => closeHosted(proof.sessionId))
+      }
     })
     // Bind first, advertise second: the SRV record can only carry a port that answers
     // (DISC-009 rule 5).
