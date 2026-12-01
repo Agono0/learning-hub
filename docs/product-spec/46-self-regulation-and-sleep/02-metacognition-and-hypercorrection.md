@@ -74,7 +74,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
   - [ ] `sampleSize` is present in every GET response.
 - **Test plan:** unit test on the empty and on the one-trial input.
 - **Sources:** `packages/core/src/metacognition/hypercorrection-engine.ts`, `apps/web/src/server/handlers/cognitive/metacognition/route.ts`; read.
-- **Baseline:** [ ] the empty state is not honest today.
+- **Baseline:** [x] stale: `evaluateMetacognitiveCalibrationProfile` already returns `no_evidence` with index 0 for zero trials (`packages/core/src/metacognition/hypercorrection-engine.ts`). The UI not-enough-data state is not built.
 - **Arabic and RTL:** The empty-history status 'expertly_calibrated' and its recommendation are English strings; the MCI value is numeric.
 
 ### MTC-204 Correction trials, the crucible and the relearning queue

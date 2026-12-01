@@ -167,6 +167,10 @@ export default function SleepTmrPage() {
     [],
   )
 
+  const nightStartedAtRef = useRef<number | null>(null)
+  const playedCountRef = useRef(0)
+  playedCountRef.current = playedCount
+
   const startNight = async () => {
     try {
       await getSharedAudioContext() // inside the click: unlock gesture
@@ -174,10 +178,22 @@ export default function SleepTmrPage() {
       /* ignore */
     }
     setPlayedCount(0)
+    nightStartedAtRef.current = Date.now()
     setNightMode(true)
   }
 
   const exitNight = () => {
+    // One record per night (spec 46.03 MTC-306): the count of cues played and how long the screen ran.
+    const startedAt = nightStartedAtRef.current
+    nightStartedAtRef.current = null
+    if (startedAt !== null) {
+      const seconds = Math.min(Math.max(Math.round((Date.now() - startedAt) / 1000), 0), 16 * 3600)
+      void apiSend('/api/audio/tmr/cues', 'POST', {
+        action: 'record_sleep_session',
+        cuesPlayed: Math.min(playedCountRef.current, 5000),
+        durationSeconds: seconds,
+      }).catch(() => undefined)
+    }
     setNightMode(false)
     void refetch()
   }
