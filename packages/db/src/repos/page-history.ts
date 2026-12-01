@@ -771,10 +771,10 @@ export function applyStoredPageRetention(
   const plan = planStoredPageRetention(pageId, workspaceId, now, db)
   if (plan.remove.length > 0)
     withTransaction((tx) => {
-      for (const version of plan.remove)
-        tx.delete(pageSnapshots)
-          .where(and(eq(pageSnapshots.pageId, pageId), eq(pageSnapshots.version, version)))
-          .run()
+      // The same sweep the automatic and settings purges use: kept chains are rewritten so
+      // later versions still rebuild, the purge is logged to history_purges, and
+      // history.purged reports the count and bytes (HIS-022 rule 4).
+      applyRetention(tx as unknown as LearningHubDB, pageId, now, undefined, 'sweep')
     }, db)
   return { removed: plan.remove, kept: plan.kept }
 }
