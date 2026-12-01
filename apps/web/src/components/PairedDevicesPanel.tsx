@@ -10,6 +10,7 @@ import { createTranslator } from '@learning-hub/core'
 import { MonitorSmartphone, ShieldCheck } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
 import { PairingFlow } from '@/components/PairingFlow'
 
 interface PairedDevice {
@@ -28,7 +29,9 @@ function formatWhen(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
 }
 
-export function PairedDevicesPanel({ locale = 'en' }: { locale?: string }) {
+export function PairedDevicesPanel({ locale: localeProp }: { locale?: string }) {
+  const stored = useStoredSetting<string>('language.locale')
+  const locale = localeProp ?? stored ?? 'en'
   const { t } = createTranslator(locale)
   const [devices, setDevices] = useState<PairedDevice[] | null>(null)
   const [failed, setFailed] = useState(false)

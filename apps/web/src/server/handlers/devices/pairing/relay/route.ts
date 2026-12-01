@@ -15,6 +15,11 @@
  * 5 s, the reply is capped at 16 KB and filtered to the documented fields, and upstream headers are never
  * returned. The short code goes only to the mediator the owner named, and nothing here logs it.
  *
+ * Known limit: the address check reads the literal host and does not resolve DNS, so a host name that
+ * resolves to a blocked address (DNS rebinding) is not caught. Refusing redirects closes the other route to
+ * the same place. The owner chose the address, and the route is the owner's own server, so this is recorded
+ * rather than engineered around.
+ *
  * Access: the route sits behind the existing host and origin guard. When requirePrincipal with owner
  * capability lands (#419) it becomes the first call in POST; it is not added here because it does not exist
  * on main yet.
