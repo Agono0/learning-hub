@@ -16,11 +16,7 @@ export const en: Record<string, string> = {
   'notifications.dismiss': 'Dismiss',
   'notifications.dismissed.show': 'Show dismissed ({n})',
   'notifications.exam.today': 'exam is today',
-  // Both locales declare the same six ICU categories; English only ever selects one and
-  // other, but the parity guard compares the declared set, and a branch text that starts
-  // with a bare Latin word reads as a placeholder to it. Branch texts start with #.
-  'notifications.exam.inDays':
-    '{n, plural, zero {# days from now} one {# day from now} two {# days from now} few {# days from now} many {# days from now} other {# days from now}}',
+  'notifications.exam.inDays': '{n, plural, one {in # day} other {in # days}}',
   'notifications.due.title': '{n, plural, one {# card due} other {# cards due}}',
   'notifications.due.detail': 'reviews keep the forgetting curve at bay',
   'notifications.streak.title': '{n}-day streak at risk',
@@ -68,8 +64,7 @@ export const en: Record<string, string> = {
   'ideas.error.detail': 'Your ideas are safe. The board just could not read them.',
   'ideas.error.retry': 'Try again',
   'notifications.streak.covered': 'a streak freeze would cover today',
-  'notifications.lesson.age':
-    '{days, plural, zero {# days paused} one {# day paused} two {# days paused} few {# days paused} many {# days paused} other {# days paused}}',
+  'notifications.lesson.age': '{days, plural, one {paused for # day} other {paused for # days}}',
   'notifications.gate.suppress_master': 'Notifications are off in settings.',
   'notifications.gate.suppress_dnd': 'Do not disturb is on.',
   'notifications.gate.suppress_quiet_hours': 'Quiet hours — no OS reminder right now.',

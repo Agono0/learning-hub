@@ -155,6 +155,7 @@ export * from './template-builder'
 
 export * as studyDaysRepo from './study-days'
 
-// ==== lane B3 / spec 33 additions (append-only region) ==========================
+// ==== lane B3 / specs 33 and 38 additions (append-only region) ==================
 export * from './journal-reflections'
+export * from './insights'
 // ==== end lane B3 / spec 33 additions ==========================================
