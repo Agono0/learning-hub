@@ -45,7 +45,10 @@ test('chart drafts, aggregates, table, negative refusal and narrow RTL rendering
       ).ok(),
     ).toBe(true)
   await page.reload({ waitUntil: 'domcontentloaded' })
-  await page.getByLabel('Group by', { exact: true }).selectOption(title)
+  await page
+    .getByRole('region', { name: 'Chart', exact: true })
+    .getByLabel('Group by', { exact: true })
+    .selectOption(title)
   await page.getByLabel('Aggregate', { exact: true }).selectOption('sum')
   await page.getByLabel('Number property', { exact: true }).selectOption(metric)
   await expect(page.getByLabel('Bar chart with zero baseline', { exact: true })).toBeVisible()
@@ -138,7 +141,10 @@ test('chart drafts, aggregates, table, negative refusal and narrow RTL rendering
     })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
-  await page.getByLabel('Group by', { exact: true }).selectOption(metric)
+  await page
+    .getByRole('region', { name: 'Chart', exact: true })
+    .getByLabel('Group by', { exact: true })
+    .selectOption(metric)
   await page.getByLabel('Chart type', { exact: true }).selectOption('line')
   await expect(
     page.getByRole('img', { name: 'Ordered line chart, gaps stay disconnected', exact: true }),

@@ -53,6 +53,9 @@ declare namespace chrome {
       remove(keys: string | string[]): Promise<void>
     }
     const local: StorageArea
+    const onChanged: {
+      addListener(cb: (changes: Record<string, unknown>, areaName: string) => void): void
+    }
   }
   namespace alarms {
     interface AlarmCreateInfo {

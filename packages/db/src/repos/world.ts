@@ -7,7 +7,7 @@
  * - World & Timer settings
  */
 import { rowLimit } from '../limits'
-import { desc, eq, sql } from 'drizzle-orm'
+import { and, desc, eq, gt, lt, sql } from 'drizzle-orm'
 import {
   computeLedgerSignature,
   DEFAULT_MARKET_CATALOG,
@@ -458,6 +458,313 @@ export function purchaseMarketItem(
       transaction: tx,
     }
   })
+}
+
+/**
+ * One-shot coin entries (spec 30/ECO-407). The ledger reference is the
+ * idempotency key: a second call with the same reason and reference returns
+ * the row already on the ledger and mints nothing, so replaying a focus
+ * session or a day never pays twice.
+ */
+export interface RecordCoinTransactionOnceResult {
+  applied: boolean
+  alreadyApplied: boolean
+  transaction: CoinLedgerRow
+  balance: number
+}
+
+export function recordCoinTransactionOnce(data: {
+  userId?: string
+  amount: number
+  reason: string
+  referenceId: string
+}): RecordCoinTransactionOnceResult {
+  const userId = data.userId ?? 'default'
+  const referenceId = (data.referenceId ?? '').trim()
+  if (!referenceId) throw new Error('A one-shot coin entry needs a reference id')
+  if (!Number.isInteger(data.amount) || data.amount <= 0) {
+    throw new Error('A one-shot coin entry must be a positive whole amount')
+  }
+  return withTransaction((db) => {
+    const prior = db
+      .select()
+      .from(studyCoinLedger)
+      .where(
+        and(
+          eq(studyCoinLedger.userId, userId),
+          eq(studyCoinLedger.reason, data.reason),
+          eq(studyCoinLedger.referenceId, referenceId),
+        ),
+      )
+      .orderBy(desc(studyCoinLedger.id))
+      .limit(1)
+      .get()
+    if (prior) {
+      return {
+        applied: false,
+        alreadyApplied: true,
+        transaction: prior,
+        balance: prior.balanceAfter,
+      }
+    }
+    const transaction = recordCoinTransactionInTx(db, {
+      userId,
+      amount: data.amount,
+      reason: data.reason,
+      referenceId,
+    })
+    return { applied: true, alreadyApplied: false, transaction, balance: transaction.balanceAfter }
+  })
+}
+
+/**
+ * Refund and reversal (spec 30/ECO-509). The ledger stays append-only: a refund
+ * posts a new opposite entry, and no row is ever updated or deleted. The
+ * idempotency key is carried in the reference, so repeating a key reports
+ * `alreadyApplied` and mints nothing; a second key for the same item is refused
+ * rather than paying the same purchase twice. The unlock is revoked in the same
+ * transaction that appends the entry.
+ */
+export const REFUND_REFERENCE_MARKER = '#refund#'
+
+export class ItemNotPurchasedError extends Error {
+  constructor(public readonly itemId: string) {
+    super(`Item ${itemId} has no purchase to refund`)
+    this.name = 'ItemNotPurchasedError'
+  }
+}
+
+export class ItemAlreadyRefundedError extends Error {
+  constructor(public readonly itemId: string) {
+    super(`Item ${itemId} was already refunded`)
+    this.name = 'ItemAlreadyRefundedError'
+  }
+}
+
+export function refundReferenceId(itemId: string, idempotencyKey: string): string {
+  return `${itemId}${REFUND_REFERENCE_MARKER}${idempotencyKey.trim()}`
+}
+
+export function isRefundReference(referenceId: string | null | undefined): boolean {
+  return typeof referenceId === 'string' && referenceId.includes(REFUND_REFERENCE_MARKER)
+}
+
+export interface RefundMarketPurchaseResult {
+  itemId: string
+  amount: number
+  applied: boolean
+  alreadyApplied: boolean
+  balance: number
+  transaction: CoinLedgerRow
+  avatar: UserAvatarRow
+}
+
+export function refundMarketPurchase(
+  itemId: string,
+  options: { idempotencyKey: string; userId?: string },
+): RefundMarketPurchaseResult {
+  const userId = options.userId ?? 'default'
+  const key = (options.idempotencyKey ?? '').trim()
+  if (!key) throw new Error('A refund needs an idempotency key')
+  const referenceId = refundReferenceId(itemId, key)
+
+  return withTransaction((db) => {
+    const prior = db
+      .select()
+      .from(studyCoinLedger)
+      .where(
+        and(
+          eq(studyCoinLedger.userId, userId),
+          eq(studyCoinLedger.reason, 'market_purchase'),
+          eq(studyCoinLedger.referenceId, referenceId),
+        ),
+      )
+      .orderBy(desc(studyCoinLedger.id))
+      .limit(1)
+      .get()
+    if (prior) {
+      return {
+        itemId,
+        amount: prior.amount,
+        applied: false,
+        alreadyApplied: true,
+        balance: prior.balanceAfter,
+        transaction: prior,
+        avatar: getUserAvatar(userId),
+      }
+    }
+
+    const otherRefund = db
+      .select()
+      .from(studyCoinLedger)
+      .where(
+        and(
+          eq(studyCoinLedger.userId, userId),
+          eq(studyCoinLedger.reason, 'market_purchase'),
+          sql`${studyCoinLedger.referenceId} LIKE ${`${itemId}${REFUND_REFERENCE_MARKER}%`}`,
+        ),
+      )
+      .limit(1)
+      .get()
+    if (otherRefund) throw new ItemAlreadyRefundedError(itemId)
+
+    const purchase = db
+      .select()
+      .from(studyCoinLedger)
+      .where(
+        and(
+          eq(studyCoinLedger.userId, userId),
+          eq(studyCoinLedger.reason, 'market_purchase'),
+          eq(studyCoinLedger.referenceId, itemId),
+          lt(studyCoinLedger.amount, 0),
+        ),
+      )
+      .orderBy(desc(studyCoinLedger.id))
+      .limit(1)
+      .get()
+    if (!purchase) throw new ItemNotPurchasedError(itemId)
+
+    const avatar = getUserAvatar(userId)
+    const owned =
+      avatar.unlockedCharacters.includes(itemId) ||
+      avatar.unlockedTrees.includes(itemId) ||
+      avatar.unlockedItems.includes(itemId)
+    if (!owned) throw new ItemNotPurchasedError(itemId)
+
+    // The refund returns exactly what the purchase charged, read from the
+    // ledger row rather than from today's catalog price.
+    const amount = Math.abs(purchase.amount)
+    const transaction = recordCoinTransactionInTx(db, {
+      userId,
+      amount,
+      reason: 'market_purchase',
+      referenceId,
+    })
+
+    const [updatedAvatar] = db
+      .update(userAvatars)
+      .set({
+        unlockedCharacters: avatar.unlockedCharacters.filter((id) => id !== itemId),
+        unlockedItems: avatar.unlockedItems.filter((id) => id !== itemId),
+        unlockedTrees: avatar.unlockedTrees.filter((id) => id !== itemId),
+        updatedAt: new Date().toISOString(),
+      })
+      .where(eq(userAvatars.userId, userId))
+      .returning()
+      .all()
+
+    return {
+      itemId,
+      amount,
+      applied: true,
+      alreadyApplied: false,
+      balance: transaction.balanceAfter,
+      transaction,
+      avatar: updatedAvatar!,
+    }
+  })
+}
+
+/**
+ * Daily study goal (spec 30/ECO-302). The `daily_study_goal` reason had no
+ * writer. The goal pays a fixed amount once per day key, and only when the day
+ * really holds enough verified reviews — the count comes from `revlog`, never
+ * from the caller.
+ */
+export const DAILY_STUDY_GOAL_COINS = 20
+export const DAILY_STUDY_GOAL_REVIEWS = 20
+
+export type DailyStudyGoalResult =
+  | ({ dateKey: string; reviewsToday: number } & RecordCoinTransactionOnceResult)
+  | { dateKey: string; reviewsToday: number; applied: false; alreadyApplied: false; unmet: true }
+
+export function claimDailyStudyGoal(dateKey: string, userId = 'default'): DailyStudyGoalResult {
+  const day = (dateKey ?? '').trim()
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+    throw new Error('A daily study goal needs a YYYY-MM-DD day key')
+  }
+  const startMs = Date.parse(`${day}T00:00:00Z`)
+  if (Number.isNaN(startMs)) throw new Error(`Unknown day ${day}`)
+  const endMs = startMs + 24 * 60 * 60 * 1000
+
+  const db = getDb()
+  const rows = db
+    .select({ id: revlog.id })
+    .from(revlog)
+    .where(and(gt(revlog.id, startMs - 1), lt(revlog.id, endMs)))
+    .all()
+  const reviewsToday = rows.length
+
+  if (reviewsToday < DAILY_STUDY_GOAL_REVIEWS) {
+    return { dateKey: day, reviewsToday, applied: false, alreadyApplied: false, unmet: true }
+  }
+
+  return {
+    dateKey: day,
+    reviewsToday,
+    ...recordCoinTransactionOnce({
+      userId,
+      amount: DAILY_STUDY_GOAL_COINS,
+      reason: 'daily_study_goal',
+      referenceId: `daily_study_goal:${day}`,
+    }),
+  }
+}
+
+/**
+ * Forest growth stages (spec 31/ECO-603). The `withered` stage was declared in
+ * the schema but nothing ever wrote it, so a plot sat on its insert default for
+ * ever. A plot grows with its age, and the whole forest withers once the user
+ * has planted nothing for a long while, which is the only idle signal the plot
+ * rows carry. `sweepForestPlotStages` is the writer and is idempotent.
+ */
+export const FOREST_GROWING_AFTER_DAYS = 1
+export const FOREST_MATURE_AFTER_DAYS = 7
+export const FOREST_WITHER_IDLE_DAYS = 14
+
+export function forestStageFor(
+  ageDays: number,
+  idleDays: number,
+): 'sapling' | 'growing' | 'mature' | 'withered' {
+  if (idleDays >= FOREST_WITHER_IDLE_DAYS) return 'withered'
+  if (ageDays >= FOREST_MATURE_AFTER_DAYS) return 'mature'
+  if (ageDays >= FOREST_GROWING_AFTER_DAYS) return 'growing'
+  return 'sapling'
+}
+
+export interface ForestStageSweepResult {
+  checked: number
+  changed: number
+  withered: number
+}
+
+export function sweepForestPlotStages(
+  userId = 'default',
+  now: Date = new Date(),
+): ForestStageSweepResult {
+  const db = getDb()
+  const plots = db.select().from(forestPlots).where(eq(forestPlots.userId, userId)).all()
+  if (!plots.length) return { checked: 0, changed: 0, withered: 0 }
+
+  const DAY = 86_400_000
+  const newest = plots.reduce(
+    (max, plot) => Math.max(max, Date.parse(plot.createdAt)),
+    Number.NEGATIVE_INFINITY,
+  )
+  const idleDays = (now.getTime() - newest) / DAY
+  let changed = 0
+  let withered = 0
+
+  for (const plot of plots) {
+    const ageDays = (now.getTime() - Date.parse(plot.createdAt)) / DAY
+    const stage = forestStageFor(ageDays, idleDays)
+    if (stage === 'withered') withered += 1
+    if (stage === plot.growthStage) continue
+    db.update(forestPlots).set({ growthStage: stage }).where(eq(forestPlots.id, plot.id)).run()
+    changed += 1
+  }
+
+  return { checked: plots.length, changed, withered }
 }
 
 export interface WorldSettingsRow {

@@ -1,3 +1,5 @@
+import { formatDate, formatTime } from '../i18n/index'
+import { withNumberingSystem, type NumeralPreference } from '../i18n/format-options'
 import {
   DATABASE_LIMITS,
   DatabaseError,
@@ -130,6 +132,14 @@ const specs: PropertySpec[] = [
       if (typeof value !== 'boolean') invalid('Checkbox must be boolean')
     },
   },
+  {
+    type: 'formula',
+    computed: true,
+    operators: [],
+    validate() {
+      invalid('A formula is computed and cannot be written as a cell')
+    },
+  },
   ...(['created_time', 'edited_time'] as const).map((type) => ({
     type,
     computed: true,
@@ -155,7 +165,9 @@ export function validatePropertyConfig(type: PropertyType, config: PropertyConfi
       ? ['format', 'decimals', 'currency']
       : ['select', 'multi_select'].includes(type)
         ? ['options']
-        : []
+        : type === 'formula'
+          ? ['formula']
+          : []
   if (Object.keys(config).some((k) => !allowed.includes(k)))
     invalid('Config is not valid for this property type')
   if (type === 'select' || type === 'multi_select') {
@@ -178,6 +190,10 @@ export function validatePropertyConfig(type: PropertyType, config: PropertyConfi
         invalid('Invalid or duplicate select option')
       ids.add(o.id)
     }
+  }
+  if (type === 'formula') {
+    if (typeof config.formula !== 'string' || config.formula.length > 100_000)
+      invalid('Formula config needs formula text of at most 100000 characters')
   }
   if (type === 'number') {
     if (config.format !== undefined && !['plain', 'percent', 'currency'].includes(config.format))
@@ -208,7 +224,84 @@ export function cellValue(row: DatabaseRow, p: DatabaseProperty): CellValue {
   if (p.type === 'edited_time') return row.updatedAt
   return row.values[p.id] ?? null
 }
-export function cellText(row: DatabaseRow, p: DatabaseProperty, locale = 'en'): string {
+/** Renders one cell date; the app's own date helper when the caller has one. */
+export type CellDateFormatter = (date: Date, options?: Intl.DateTimeFormatOptions) => string
+
+const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/
+const dateTimeParts = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/
+
+/**
+ * The wall clock a stored date value names, as a Date in UTC so formatting it
+ * with `timeZone: 'UTC'` shows that clock and nothing shifts with the viewer.
+ * A value with a timezone formats the instant in that zone instead.
+ */
+function storedClock(iso: string, tz?: string): { date: Date; timeZone: string } | null {
+  // A zone plus an offset names a real instant: show that zone's clock.
+  const instant = new Date(iso)
+  if (tz && dateTimeParts.test(iso) && !Number.isNaN(instant.getTime()))
+    return { date: instant, timeZone: tz }
+  const parts = dateTimeParts.exec(iso)
+  if (parts)
+    return {
+      date: new Date(Date.UTC(+parts[1]!, +parts[2]! - 1, +parts[3]!, +parts[4]!, +parts[5]!)),
+      timeZone: 'UTC',
+    }
+  const day = dateOnly.exec(iso)
+  if (day) return { date: new Date(Date.UTC(+day[1]!, +day[2]! - 1, +day[3]!)), timeZone: 'UTC' }
+  const parsed = new Date(iso)
+  return Number.isNaN(parsed.getTime()) ? null : { date: parsed, timeZone: 'UTC' }
+}
+
+/**
+ * A stored date value as people read it: the locale's month names through the
+ * date and time helpers, Gregorian calendar, the wall clock that was stored.
+ * The stored value is untouched, and a value the helpers cannot read keeps its
+ * stored text so nothing is lost on screen.
+ */
+export function dateCellText(
+  value: DateValue,
+  locale = 'en',
+  numerals?: NumeralPreference | string | null,
+  format?: CellDateFormatter,
+): string {
+  const one = (iso: string): string => {
+    const clock = storedClock(iso, value.hasTime ? value.tz : undefined)
+    if (!clock) return iso
+    const timeZone = clock.timeZone
+    if (value.hasTime) {
+      const options: Intl.DateTimeFormatOptions = {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone,
+      }
+      return format
+        ? format(clock.date, options)
+        : formatTime(clock.date, locale, { ...options, calendar: 'gregory' }, numerals)
+    }
+    const options: Intl.DateTimeFormatOptions = {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      timeZone,
+    }
+    return format
+      ? format(clock.date, options)
+      : formatDate(clock.date, locale, { ...options, calendar: 'gregory' }, numerals)
+  }
+  const start = one(value.start)
+  return value.end ? `${start} / ${one(value.end)}` : start
+}
+
+export function cellText(
+  row: DatabaseRow,
+  p: DatabaseProperty,
+  locale = 'en',
+  numerals?: NumeralPreference | string | null,
+  dateFormatter?: CellDateFormatter,
+): string {
   const value = cellValue(row, p)
   if (value === null) return ''
   if (p.type === 'select' || p.type === 'multi_select')
@@ -217,11 +310,13 @@ export function cellText(row: DatabaseRow, p: DatabaseProperty, locale = 'en'): 
       .join(', ')
   if (p.type === 'date') {
     const d = value as DateValue
-    return d.start + (d.end ? ` / ${d.end}` : '')
+    // Data paths (search, grouping, CSV) keep the stored text; screens pass a formatter.
+    if (!dateFormatter) return d.start + (d.end ? ` / ${d.end}` : '')
+    return dateCellText(d, locale, numerals, dateFormatter)
   }
   if (typeof value === 'number')
     return new Intl.NumberFormat(
-      locale,
+      numerals ? withNumberingSystem(locale, numerals) : locale,
       p.type === 'number'
         ? {
             style:
