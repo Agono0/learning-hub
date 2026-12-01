@@ -11,6 +11,7 @@
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useSearchParams } from 'next/navigation'
+import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowRight,
@@ -1026,6 +1027,7 @@ function ReviewPageInner() {
   }, [results])
 
   // ─── Setup screen ───
+  const deckCount = (decksData?.decks ?? []).length
   const setupDue = (decksData?.decks ?? [])
     .filter((d) =>
       multiDeckMode ? selectedDeckIds.includes(d.id) : deckId === null || d.id === deckId,
@@ -1050,21 +1052,32 @@ function ReviewPageInner() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-lg font-semibold">
-                {setupDue > 0 ? `${setupDue} cards due` : 'Nothing due right now'}
+                {deckCount === 0
+                  ? 'No decks yet'
+                  : setupDue > 0
+                    ? `${setupDue} cards due`
+                    : 'Nothing due right now'}
               </p>
               <p className="text-sm text-secondary">
-                {setupDue > 0
-                  ? 'Pick a deck below, or just start. You can stop any time.'
-                  : 'You can still practice ahead. Pick a deck below.'}
+                {deckCount === 0
+                  ? 'A review session needs a deck with a card in it. Create one, then come back here.'
+                  : setupDue > 0
+                    ? 'Pick a deck below, or just start. You can stop any time.'
+                    : 'You can still practice ahead. Pick a deck below.'}
               </p>
             </div>
-            <Button
-              variant="primary"
-              disabled={(decksData?.decks ?? []).length === 0}
-              onClick={() => setStarted(true)}
-            >
-              <Zap className="h-4 w-4" /> Start session
-            </Button>
+            {deckCount === 0 ? (
+              <Link
+                href="/decks"
+                className="btn inline-flex items-center [@media(pointer:coarse)]:min-h-11"
+              >
+                Go to decks
+              </Link>
+            ) : (
+              <Button variant="primary" onClick={() => setStarted(true)}>
+                <Zap className="h-4 w-4" /> Start session
+              </Button>
+            )}
           </div>
           <section className="space-y-3" aria-label="Deck selection">
             <SectionHeader
