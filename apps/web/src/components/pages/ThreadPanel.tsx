@@ -4,6 +4,14 @@ import { pagesRequest } from '@/lib/pages-api'
 import type { DiscussionComment } from './DiscussionFooter'
 import type { Translate } from './SuggestionPanel'
 
+export interface CommentReactionCount {
+  emoji: string
+  count: number
+  names: string[]
+  more: boolean
+  mine: boolean
+}
+
 export interface CommentThreadRow {
   id: string
   pageId: string
@@ -13,7 +21,13 @@ export interface CommentThreadRow {
   quote: string
   resolvedAt: number | null
   createdBy: string
-  comments: DiscussionComment[]
+  comments: Array<
+    DiscussionComment & {
+      hiddenAt?: number | null
+      hideReason?: string | null
+      reactions?: CommentReactionCount[]
+    }
+  >
 }
 
 const FALLBACK: Record<string, string> = {
@@ -24,9 +38,20 @@ const FALLBACK: Record<string, string> = {
   'threads.panel.resolve': 'Resolve',
   'threads.panel.reopen': 'Reopen',
   'threads.panel.resolved': 'Resolved',
+  'threads.panel.deleted': 'This comment was deleted.',
   'threads.panel.reply': 'Reply',
   'threads.panel.reply-failed': 'That reply did not send. Your text is still here.',
   'threads.panel.action-failed': 'That change did not save.',
+  'collab.comment.hidden': 'Hidden by a moderator',
+  'collab.comment.hide': 'Hide',
+  'collab.comment.unhide': 'Unhide',
+  'threads.panel.report': 'Report',
+  'collab.comment.hide.spam': 'Spam',
+  'collab.comment.hide.abuse': 'Abuse',
+  'collab.comment.hide.off-topic': 'Off topic',
+  'collab.comment.hide.personal-data': 'Personal data',
+  'collab.comment.edited': 'Edited',
+  'collab.comment.reaction': 'Reaction added',
 }
 
 const t0: Translate = (key) => FALLBACK[key] ?? key
@@ -46,6 +71,9 @@ export function ThreadPanelView({
   onReply,
   onResolve,
   onReopen,
+  onReact,
+  onHide,
+  onUnhide,
   t = t0,
 }: {
   threads: readonly CommentThreadRow[]
@@ -57,6 +85,9 @@ export function ThreadPanelView({
   onReply: (thread: CommentThreadRow, body: string) => void
   onResolve: (thread: CommentThreadRow) => void
   onReopen: (thread: CommentThreadRow) => void
+  onReact?: (commentId: string, emoji: string) => void
+  onHide?: (commentId: string, reason: string) => void
+  onUnhide?: (commentId: string) => void
   t?: Translate
 }) {
   return (
@@ -104,10 +135,84 @@ export function ThreadPanelView({
                 {thread.comments.map((comment) => (
                   <li
                     key={comment.id}
+                    data-testid={`comment-${comment.id}`}
                     className="text-sm text-start text-neutral-700 dark:text-neutral-300"
                   >
                     <span className="font-medium">{comment.authorId}</span>{' '}
-                    {comment.deletedAt ? 'This comment was deleted.' : comment.body}
+                    {comment.deletedAt
+                      ? t('threads.panel.deleted')
+                      : comment.hiddenAt
+                        ? t('collab.comment.hidden')
+                        : comment.body}
+                    {comment.editedAt && !comment.deletedAt && !comment.hiddenAt ? (
+                      <span className="ms-1 text-xs text-neutral-500 dark:text-neutral-400">
+                        · {t('collab.comment.edited')}
+                      </span>
+                    ) : null}
+                    {!comment.deletedAt ? (
+                      <span className="mt-1 flex flex-wrap items-center gap-1">
+                        {(comment.reactions ?? []).map((reaction) => (
+                          <button
+                            key={reaction.emoji}
+                            type="button"
+                            title={reaction.names.join(', ')}
+                            aria-pressed={reaction.mine}
+                            onClick={() => onReact?.(comment.id, reaction.emoji)}
+                            className={`min-h-8 rounded-full border px-2 text-xs ${
+                              reaction.mine
+                                ? 'border-indigo-400 bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200'
+                                : 'border-neutral-300/80 text-neutral-700 dark:border-neutral-600/80 dark:text-neutral-300'
+                            }`}
+                          >
+                            <span aria-hidden>{reaction.emoji}</span> {reaction.count}
+                            {reaction.more ? '+' : ''}
+                          </button>
+                        ))}
+                        {(['👍', '❤️', '❓'] as const)
+                          .filter(
+                            (emoji) => !(comment.reactions ?? []).some((r) => r.emoji === emoji),
+                          )
+                          .map((emoji) => (
+                            <button
+                              key={emoji}
+                              type="button"
+                              aria-label={`${t('collab.comment.reaction')} ${emoji}`}
+                              onClick={() => onReact?.(comment.id, emoji)}
+                              className="min-h-8 rounded-full border border-transparent px-2 text-xs opacity-60 hover:border-neutral-300/80 hover:opacity-100 dark:hover:border-neutral-600/80"
+                            >
+                              <span aria-hidden>{emoji}</span>
+                            </button>
+                          ))}
+                        {onHide ? (
+                          <select
+                            aria-label={t('collab.comment.hide')}
+                            defaultValue=""
+                            onChange={(event) => {
+                              if (event.target.value) onHide(comment.id, event.target.value)
+                              event.target.value = ''
+                            }}
+                            className="min-h-8 rounded-lg border border-neutral-300/80 bg-transparent px-1 text-xs text-neutral-700 dark:border-neutral-600/80 dark:text-neutral-300"
+                          >
+                            <option value="">{t('collab.comment.hide')}</option>
+                            <option value="spam">{t('collab.comment.hide.spam')}</option>
+                            <option value="abuse">{t('collab.comment.hide.abuse')}</option>
+                            <option value="off-topic">{t('collab.comment.hide.off-topic')}</option>
+                            <option value="personal-data">
+                              {t('collab.comment.hide.personal-data')}
+                            </option>
+                          </select>
+                        ) : null}
+                        {onUnhide && comment.hiddenAt ? (
+                          <button
+                            type="button"
+                            onClick={() => onUnhide(comment.id)}
+                            className="min-h-8 rounded-full border border-neutral-300/80 px-2 text-xs dark:border-neutral-600/80"
+                          >
+                            {t('collab.comment.unhide')}
+                          </button>
+                        ) : null}
+                      </span>
+                    ) : null}
                   </li>
                 ))}
               </ol>
@@ -240,6 +345,30 @@ export function ThreadPanel({
       onReply={(thread, body) => void act(thread, 'comments', { body, threadId: thread.id })}
       onResolve={(thread) => void act(thread, 'resolve')}
       onReopen={(thread) => void act(thread, 'reopen')}
+      onReact={(commentId, emoji) =>
+        void pagesRequest(
+          `comments/${encodeURIComponent(commentId)}/reactions`,
+          workspaceId,
+          'POST',
+          {
+            emoji,
+          },
+        )
+          .then(load)
+          .catch(() => setError(translate('threads.panel.action-failed')))
+      }
+      onHide={(commentId, reason) =>
+        void pagesRequest(`comments/${encodeURIComponent(commentId)}/hide`, workspaceId, 'POST', {
+          reason,
+        })
+          .then(load)
+          .catch(() => setError(translate('threads.panel.action-failed')))
+      }
+      onUnhide={(commentId) =>
+        void pagesRequest(`comments/${encodeURIComponent(commentId)}/hide`, workspaceId, 'DELETE')
+          .then(load)
+          .catch(() => setError(translate('threads.panel.action-failed')))
+      }
       t={translate}
     />
   )
