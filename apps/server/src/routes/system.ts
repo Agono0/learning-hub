@@ -5,13 +5,13 @@
  */
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { getRawDb } from '@learning-hub/db'
+import { listPlugins } from '@learning-hub/core'
 import {
-  listPlugins,
   livenessPayload,
   readinessHttpStatus,
   resolveBuildInfo,
   runReadiness,
-} from '@learning-hub/core'
+} from '@learning-hub/core/health'
 import { sendJson } from '../http'
 import type { Route } from './shared'
 
