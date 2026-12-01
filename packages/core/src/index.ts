@@ -209,3 +209,4 @@ export * from './local-sync/lan-transport'
 export * from './local-sync/merge-adapter'
 
 export * from './discovery'
+export * from './local-sync/lan-server'
