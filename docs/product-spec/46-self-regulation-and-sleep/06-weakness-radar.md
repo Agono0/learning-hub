@@ -111,13 +111,13 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **What it does:** AS-BUILT: diverges between sibling surfaces. The radar inside the skills route treats 8 lapses as a leech; weakness-v2 uses 5. The weakness page offers no history, so a learner cannot see whether a confusion pair or topic is improving. Decomposition has no duplicate guard.
 - **Rules and edge cases:**
   - 1. A card with 6 lapses appears in v2 but not in the skills radar.
-  - 2. `/weakness` has no trend or last-checked state; all values are recomputed on each load.
+  - 2. Built: `/weakness` now shows a history panel with the last-checked day, the number of days on record and which way the leech count and the high-confidence misses moved. The counts themselves are still recomputed on each load (rule 3); only one row a day is stored.
   - 3. The GET reads the whole unsuspended card set to compute forecasts, which grows with the library.
   - 4. Decomposition and the leech list share no setting for the threshold.
 - **Data:** proposal: one shared constant for the lapse threshold.
-- **API and events:** no new endpoint implied.
+- **API and events:** built: `GET /api/curriculum/skills/weakness-history` returns the owner's snapshots newest first plus the trend between the two newest, and `POST {}` records today's counts, replacing an earlier row of the same day. Both call `requirePrincipal` first and take the owner from the principal; the POST schema refuses any body field.
 - **UI:** no UI change implied.
-- **Repo placement:** `packages/core/src/weakness.ts`, `apps/web/src/server/handlers/curriculum/skills/weakness-v2/route.ts`, `apps/web/src/server/handlers/curriculum/skills/route.ts`, `apps/web/app/weakness/page.tsx`.
+- **Repo placement:** `packages/core/src/weakness.ts`, `apps/web/src/server/handlers/curriculum/skills/weakness-v2/route.ts`, `apps/web/src/server/handlers/curriculum/skills/route.ts`, `apps/web/app/weakness/page.tsx`; history: `packages/db/src/repos/weakness-snapshots.ts`, `apps/web/src/server/handlers/curriculum/skills/weakness-history/route.ts`, `apps/web/src/components/WeaknessHistoryPanel.tsx`.
 - **Dependencies:** MTC-601 to MTC-604.
 - **Acceptance:**
   - [ ] One constant defines the leech threshold for both routes (target).
@@ -126,4 +126,4 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** unit test that both routes use the same threshold.
 - **Sources:** `apps/web/src/server/handlers/curriculum/skills/weakness-v2/route.ts`, `apps/web/src/server/handlers/curriculum/skills/route.ts`; read.
 - **Baseline:** [ ] targets not built.
-- **Arabic and RTL:** both thresholds compare lapse counts, so script does not matter. No weakness history is stored, so there is no per-language record to keep. The summary strings are English templates around the leech preview or `card #id`.
+- **Arabic and RTL:** both thresholds compare lapse counts, so script does not matter. A history row stores a UTC day and three counts, never a string, so nothing language-specific is kept; the panel's labels come from lane catalog `a11-weakness-history.ts` in both locales, and the day and the deltas are wrapped in `dir="ltr"` so a signed number and a date read the same inside Arabic. The summary strings are English templates around the leech preview or `card #id`.
