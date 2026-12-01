@@ -153,6 +153,27 @@ export function detectSurmiseCycles(
 // ============================================================================
 
 /**
+ * Domains above this size are refused rather than enumerated.
+ * The state family of a flat domain reaches two to the power of the item count, the mask based
+ * search is capped at 32 bits, and the union closure rescans every pair on each round.
+ */
+export const MAX_ENUMERABLE_ITEMS = 20
+
+/**
+ * Says why a domain cannot be enumerated, or null when it can.
+ * Callers show this line instead of running out of memory on a large course path.
+ */
+export function surmiseSizeRefusal(itemCount: number): string | null {
+  if (!Number.isInteger(itemCount) || itemCount < 0) {
+    return `A domain of ${itemCount} items is not a whole count, so its states cannot be enumerated.`
+  }
+  if (itemCount > MAX_ENUMERABLE_ITEMS) {
+    return `This domain has ${itemCount} items. States are enumerated up to ${MAX_ENUMERABLE_ITEMS} items, because the count can reach two to the power of the item count. Split the domain or trim the items.`
+  }
+  return null
+}
+
+/**
  * Generates all order ideals (down-sets) of a quasi-order (Birkhoff 1937).
  * A set K is a down-set if for all q in K and p <= q, we have p in K.
  * The family of down-sets forms the unique quasi-ordinal knowledge space for (Q, <=).
@@ -160,13 +181,18 @@ export function detectSurmiseCycles(
 export function generateDownSets(
   itemIds: string[],
   closure: Map<string, Set<string>>,
+  options: { branch?: 'small' | 'large' } = {},
 ): Set<string>[] {
   const n = itemIds.length
+  const refusal = surmiseSizeRefusal(n)
+  if (refusal) throw new Error(refusal)
   const downSets: Set<string>[] = []
 
   // For domain sizes up to 16, power set search with early pruning
-  // For larger domains, iterative union closure of principal down-sets
-  if (n <= 16) {
+  // For larger domains, iterative union closure of principal down-sets.
+  // `branch` forces one side, so a test can compare them on the same domain.
+  const useSmall = options.branch ? options.branch === 'small' : n <= 16
+  if (useSmall) {
     const totalSubsets = 1 << n
     for (let mask = 0; mask < totalSubsets; mask++) {
       const candidate = new Set<string>()
@@ -241,6 +267,8 @@ export function buildQuasiOrdinalKnowledgeSpace(
   relations: SurmiseRelation[],
 ): KnowledgeStructure {
   const itemIds = items.map((i) => i.id)
+  const refusal = surmiseSizeRefusal(itemIds.length)
+  if (refusal) throw new Error(refusal)
   const closure = computeTransitiveClosure(itemIds, relations)
   const downSets = generateDownSets(itemIds, closure)
 
@@ -311,6 +339,8 @@ export function generateStatesFromSurmiseClauses(
 ): KnowledgeState[] {
   const itemIds = items.map((i) => i.id)
   const n = itemIds.length
+  const refusal = surmiseSizeRefusal(n)
+  if (refusal) throw new Error(refusal)
   const clauseMap = new Map<string, string[][]>()
 
   for (const c of clauses) {
