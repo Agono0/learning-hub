@@ -95,7 +95,7 @@ describe('hand-rolled icon buttons retired by IconButton', () => {
 
   it('PermissionNudge dismiss keeps its aria-label and uses IconButton', () => {
     const source = src('src/components/PermissionNudge.tsx')
-    expect(source).toContain('label={`Stop suggesting ${def.title}`}')
+    expect(source).toContain("label={pc.t('permission.nudge.stop', { name: title })}")
     expect(source).toContain('<IconButton')
     expect(source).not.toContain('inline-flex h-11 w-11')
     expect(typeof PermissionNudge).toBe('function')
