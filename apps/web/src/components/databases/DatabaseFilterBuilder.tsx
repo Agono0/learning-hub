@@ -13,7 +13,12 @@ import {
   type FilterCondition,
   type FilterOperator,
 } from '@learning-hub/core/databases/index'
-import { filterCount, newCondition, replaceFilter } from '@/lib/database-view-drafts'
+import {
+  chooseOperatorDraft,
+  filterCount,
+  newCondition,
+  replaceFilter,
+} from '@/lib/database-view-drafts'
 type Translate = (key: string, vars?: Record<string, string | number>) => string
 const control =
   'min-h-11 min-w-0 rounded border border-neutral-300 bg-transparent px-2 py-2 text-sm dark:border-neutral-600'
@@ -34,7 +39,12 @@ function Clause({
 }) {
   const p = state.properties.find((p) => p.id === clause.propertyId && p.deletedAt === null)!
   const resultType = computedResultTypes(state)[p.id]
-  const operator = canonicalOperator(p.type, clause.operator)
+  // An operator that needs an operand cannot be stored until the operand validates (DBS-415 rule
+  // 5), so a chosen operator waits here while the editor shows its field. Without this, choosing
+  // "contains" on a fresh clause had nowhere to live: the config was refused, the select snapped
+  // back to the old operator, and the operand field never rendered at all.
+  const [pendingOperator, setPendingOperator] = useState<FilterOperator | null>(null)
+  const operator = pendingOperator ?? canonicalOperator(p.type, clause.operator)
   const spec = operatorSpec(operator)
   const [raw, setRaw] = useState(
     clause.value === undefined || clause.value === null
@@ -74,6 +84,7 @@ function Clause({
     try {
       onChange(validateClause(p, next, resultType))
       setError('')
+      setPendingOperator(null)
     } catch {
       setError(t('database.views.invalid'))
     }
@@ -95,15 +106,12 @@ function Clause({
     setNote('')
     // The select can carry a legacy short id, so canonicalize before the registry is asked for a
     // spec: operatorSpec throws on an id it does not know (DBS-415 rule 4, DBS-101).
-    const operator = canonicalOperator(p.type, id)
-    // Keep the operand when it still parses for the new operator (DBS-415 rule 4).
-    try {
-      onChange(validateClause(p, { ...clause, operator }, resultType))
-      return
-    } catch {
-      setRaw('')
-      onChange({ propertyId: p.id, operator, ...defaults(p, operatorSpec(operator).operand) })
-    }
+    const { operator: next, commit: ready } = chooseOperatorDraft(p, clause, id, resultType)
+    setPendingOperator(ready ? null : next)
+    // Keep the operand when it still parses for the new operator; otherwise the clause stays as it
+    // was until the operand for the new operator validates (DBS-415 rules 4 and 5).
+    if (ready) onChange(ready)
+    else setRaw('')
   }
   const options = p.config.options ?? []
   return (
