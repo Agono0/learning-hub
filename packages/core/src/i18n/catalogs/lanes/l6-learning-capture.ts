@@ -214,6 +214,14 @@ export const en: Record<string, string> = {
   'l6.reader.keepAwake.released-idle': 'Paused after 30 idle minutes',
   'l6.reader.keepAwake.released-away': 'Paused while you are elsewhere',
   'l6.reader.keepAwake.battery': 'Keeping the screen on uses more battery.',
+  // Resume and reading history (spec 18/46).
+  'l6.reader.resume.estimated': 'Position estimated',
+  'l6.reader.resume.note': 'Resumed at {p}%',
+  'l6.reader.resume.startOver': 'Start over',
+  'l6.reader.recent.progress': '{p}% read',
+  'l6.reader.history.offNote': 'Reading history is off, so nothing is recorded.',
+  'l6.reader.finish.finished': 'Finished',
+  'l6.reader.finish.reading': 'Reading',
 }
 
 export const ar: Record<string, string> = {
@@ -421,4 +429,12 @@ export const ar: Record<string, string> = {
   'l6.reader.keepAwake.released-idle': 'أُوقف بعد 30 دقيقة دون لمس',
   'l6.reader.keepAwake.released-away': 'أُوقف لأنك لست في القارئ',
   'l6.reader.keepAwake.battery': 'إبقاء الشاشة مضيئة يستهلك بطارية أكثر.',
+  // الاستئناف وسجل القراءة (المواصفة 18/46).
+  'l6.reader.resume.estimated': 'الموضع تقديري',
+  'l6.reader.resume.note': 'استُئنف عند {p}%',
+  'l6.reader.resume.startOver': 'ابدأ من البداية',
+  'l6.reader.recent.progress': 'قُرئ {p}%',
+  'l6.reader.history.offNote': 'سجل القراءة متوقف، فلا يُسجَّل شيء.',
+  'l6.reader.finish.finished': 'منتهٍ',
+  'l6.reader.finish.reading': 'قيد القراءة',
 }
