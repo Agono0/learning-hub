@@ -6490,6 +6490,24 @@ export const certificateAuditLog = table(
   (t) => [index('certificate_audit_log_course_idx').on(t.courseId, t.at)],
 )
 
+/** A bulk re-certification run (LMS-137): its place, counts and state, so it can stop and resume. */
+export const recertificationRuns = table(
+  'recertification_runs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** Null means every course with a certificate. */
+    courseId: integer('course_id').references(() => courses.id, { onDelete: 'cascade' }),
+    startedBy: text('started_by').notNull(),
+    startedAt: integer('started_at').notNull(),
+    finishedAt: integer('finished_at'),
+    countsJson: text('counts_json').notNull(),
+    state: text('state').$type<'running' | 'stopped' | 'done'>().notNull().default('running'),
+    /** The last certificate id handled; the next batch starts after it. */
+    cursorCertificateId: integer('cursor_certificate_id').notNull().default(0),
+  },
+  (t) => [index('recertification_runs_state_idx').on(t.state, t.startedAt)],
+)
+
 /** A reopen after a grade, recorded so resubmitting is never silent (LMS-093 rule 6). */
 export const submissionReopens = table(
   'submission_reopens',
