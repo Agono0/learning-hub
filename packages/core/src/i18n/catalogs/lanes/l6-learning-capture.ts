@@ -194,8 +194,9 @@ export const en: Record<string, string> = {
   'l6.importUndo.errGeneric': 'Could not undo the import. Try again in a moment.',
   'l6.importUndo.loadError': 'Could not check this import. Try again in a moment.',
   'l6.importUndo.retry': 'Try again',
+  'l6.display.fixedNote':
+    'Display options apply to reflowable text. This PDF keeps its own layout.',
 }
-
 export const ar: Record<string, string> = {
   'l6.closeOut.once': 'عند إغلاق اليوم أو تخطيه يبقى كذلك على كل أجهزتك.',
   'l6.closeOut.error': 'تعذّر الحفظ. حاول مرة أخرى بعد قليل.',
@@ -381,4 +382,5 @@ export const ar: Record<string, string> = {
   'l6.importUndo.errGeneric': 'تعذّر التراجع عن الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.loadError': 'تعذّر فحص هذا الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.retry': 'حاول مجددًا',
+  'l6.display.fixedNote': 'خيارات العرض تنطبق على النص المتدفّق. هذا الملف يحتفظ بتنسيقه الأصلي.',
 }
