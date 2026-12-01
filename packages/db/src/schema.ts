@@ -7404,3 +7404,53 @@ export const journalAiConsent = table('journal_ai_consent', {
 })
 export type JournalAiConsentRow = typeof journalAiConsent.$inferSelect
 // ==== end lane B3 / spec 33 additions ==========================================
+/**
+ * Vault key records (migration 313, spec 27 ENC-032/060): one wrapped copy of a vault data key per method.
+ * Ciphertext and KDF parameters only. Device-local: on the sync skip list and the backup device-local list.
+ */
+export const vaultKeyRecords = table(
+  'vault_key_records',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    vaultId: text('vault_id').notNull(),
+    method: text('method').notNull(),
+    kdf: text('kdf').notNull(),
+    iterations: integer('iterations').notNull(),
+    cipher: text('cipher').notNull(),
+    salt: text('salt').notNull(),
+    iv: text('iv').notNull(),
+    wrapped: text('wrapped').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('vault_key_records_vault_method_uq').on(t.vaultId, t.method)],
+)
+export type VaultKeyRecordRow = typeof vaultKeyRecords.$inferSelect
+
+/** Vault security settings (migration 314, spec 27 ENC-055/060/066): a device-local singleton, id always 1. */
+export const vaultSecuritySettings = table('vault_security_settings', {
+  id: integer('id').primaryKey(),
+  atRest: text('at_rest').notNull().default('off'),
+  atRestParams: text('at_rest_params'),
+  atRestJobKind: text('at_rest_job_kind'),
+  atRestJobState: text('at_rest_job_state').notNull().default('idle'),
+  atRestJobCursor: integer('at_rest_job_cursor').notNull().default(0),
+  atRestJobTotal: integer('at_rest_job_total').notNull().default(0),
+  recoveryConfirmed: integer('recovery_confirmed').notNull().default(0),
+  upgradeOfferedVersion: text('upgrade_offered_version'),
+  updatedAt: text('updated_at').notNull(),
+})
+export type VaultSecuritySettingsRow = typeof vaultSecuritySettings.$inferSelect
+
+/** Vault shred log (migration 315, spec 27 ENC-067): one row per reset, wipe or account delete. */
+export const vaultShredLog = table(
+  'vault_shred_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    scope: text('scope').notNull(),
+    at: text('at').notNull(),
+    result: text('result').notNull(),
+    failedStep: text('failed_step'),
+  },
+  (t) => [index('vault_shred_log_at_idx').on(t.at)],
+)
+export type VaultShredLogRow = typeof vaultShredLog.$inferSelect
