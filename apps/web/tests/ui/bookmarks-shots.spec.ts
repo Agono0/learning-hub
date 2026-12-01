@@ -76,12 +76,29 @@ for (const size of SIZES)
       await page.addInitScript((id) => {
         window.localStorage.setItem('pages-active-workspace', id)
       }, workspaceId)
+      const diag: string[] = []
+      page.on('console', (m) => diag.push(`console.${m.type()}: ${m.text().slice(0, 300)}`))
+      page.on('pageerror', (e) => diag.push(`pageerror: ${String(e).slice(0, 300)}`))
+      page.on('response', (r) => {
+        if (r.url().includes('/api/')) diag.push(`${r.status()} ${r.url().slice(-90)}`)
+      })
       await page.goto('/bookmarks', { waitUntil: 'domcontentloaded' })
       await applyLook(page, look)
 
-      await expect(page.getByRole('heading', { name: t.heading, exact: true })).toBeVisible({
-        timeout: 25000,
-      })
+      try {
+        await expect(page.getByRole('heading', { name: t.heading, exact: true })).toBeVisible({
+          timeout: 25000,
+        })
+      } catch (err) {
+        const body = await page
+          .locator('body')
+          .innerText()
+          .catch(() => '<no body>')
+        throw new Error(
+          `bookmarks heading missing. url=${page.url()} body=${body.slice(0, 400)} diag=${diag.slice(0, 25).join(' | ')}`,
+          { cause: err },
+        )
+      }
       await expect(page.getByText('Shot Page', { exact: true })).toBeVisible()
       await expect(page.getByText('Spec link', { exact: true })).toBeVisible()
       await expect(page.getByRole('heading', { name: 'Reading', exact: true })).toBeVisible()
