@@ -25,6 +25,7 @@ export * from './fallback'
 export * from './collation'
 export * from './isolate'
 export * from './pseudo'
+export * from './dates'
 
 /** Locales with shipped catalogs. */
 export const SUPPORTED_LOCALES = ['en', 'ar'] as const

@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** none.
 - **API and events:** none.
 - **UI:** date components.
-- **Repo placement:** `packages/core/src/i18n/dates.ts` (new), tests `packages/core/tests/dates.test.ts` (new)
+- **Repo placement:** `packages/core/src/i18n/dates.ts` (built), tests `packages/core/tests/dates.test.ts` (built)
 - **Dependencies:** STL-007, AXR-007
 - **Acceptance:**
   - [ ] Locale format used.
@@ -25,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Spoken full date.
 - **Test plan:** unit with three zones.
 - **Sources:** `packages/core/src/reminders/index.ts` (verified) for time handling.
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` built in `packages/core/src/i18n/dates.ts` with `packages/core/tests/dates.test.ts` (18 cases, verified by running): calendar day keys read and diffed at UTC so a due date never shifts with a zone, relative day wording from `Intl.RelativeTimeFormat` inside a seven day window and null beyond it so the caller shows the date, the full spoken date with weekday, month, time and zone name, and both times with each zone named for an event in another zone. Still open: no view calls these yet. The agenda rows, the database calendar and the form response list still format their own dates, and `apps/web/src/components/forms/FormResponses.tsx` formats with the device locale rather than the app locale. Plain header dates and times stay with the existing owner `packages/core/src/i18n/index.ts` (`formatDate`, `formatTime`), and the designer date block keeps its own stricter year window in `packages/core/src/blocks/date.ts`; neither was forked.
 - **Arabic and RTL:** Arabic dates use the chosen digit set; Hijri display is optional and unverified.
 
 ### TZN-002 Week start and calendar views
