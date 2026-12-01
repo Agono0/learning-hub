@@ -194,8 +194,14 @@ export const en: Record<string, string> = {
   'l6.importUndo.errGeneric': 'Could not undo the import. Try again in a moment.',
   'l6.importUndo.loadError': 'Could not check this import. Try again in a moment.',
   'l6.importUndo.retry': 'Try again',
+  'l6.progress.finished': 'Finished',
+  'l6.progress.reading': 'Reading',
+  'l6.pace.default': 'About {minutes} min left at an average pace',
+  'l6.pace.own': 'About {minutes} min left at your pace',
+  'l6.modes.skim': 'Skim',
+  'l6.modes.study': 'Study',
+  'l6.focus.held': '{value} notifications were held while you were focused.',
 }
-
 export const ar: Record<string, string> = {
   'l6.closeOut.once': 'عند إغلاق اليوم أو تخطيه يبقى كذلك على كل أجهزتك.',
   'l6.closeOut.error': 'تعذّر الحفظ. حاول مرة أخرى بعد قليل.',
@@ -381,4 +387,11 @@ export const ar: Record<string, string> = {
   'l6.importUndo.errGeneric': 'تعذّر التراجع عن الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.loadError': 'تعذّر فحص هذا الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.retry': 'حاول مجددًا',
+  'l6.progress.finished': 'منتهٍ',
+  'l6.progress.reading': 'قيد القراءة',
+  'l6.pace.default': 'بقي نحو {minutes} دقيقة بمعدل متوسط',
+  'l6.pace.own': 'بقي نحو {minutes} دقيقة بمعدلك',
+  'l6.modes.skim': 'تصفّح سريع',
+  'l6.modes.study': 'دراسة',
+  'l6.focus.held': 'تم تعليق {value} إشعارًا أثناء التركيز.',
 }
