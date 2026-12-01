@@ -96,7 +96,7 @@ export function checkCounts(claims: readonly CountClaim[]): CountFinding[] {
   return claims
     .filter((claim) => claim.stated !== claim.actual)
     .map((claim) => ({
-      kind: 'count',
+      kind: 'count' as const,
       name: claim.name,
       stated: claim.stated,
       actual: claim.actual,

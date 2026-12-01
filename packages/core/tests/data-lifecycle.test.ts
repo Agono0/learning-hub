@@ -23,7 +23,7 @@ import {
   uncoveredTables,
   validateBackupRun,
   type BackupRun,
-} from '../src/retention'
+} from '../src/data-lifecycle'
 
 const DAY = 86_400_000
 const NOW = Date.UTC(2026, 11, 1)
