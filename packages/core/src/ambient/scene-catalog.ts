@@ -57,6 +57,21 @@ export interface SlotHours {
   night: number
 }
 
+/**
+ * Where each part of the day starts, in minutes from local midnight (AMB-1203
+ * rule 1: 06:00, 12:00, 18:00, 22:00). These are the values a fresh database
+ * carries; the user can move them, and the stored copy is what resolution
+ * reads.
+ */
+export const SLOT_BOUNDARY_MINUTES: SlotBoundaries = {
+  morning: 360,
+  day: 720,
+  evening: 1080,
+  night: 1320,
+}
+
+export type SlotBoundaries = Record<SceneSlot, number>
+
 /** A scene as the catalog sees it: the document plus its position. */
 export interface CatalogScene {
   id: string
@@ -168,6 +183,34 @@ export function slotForHour(hour: number, hours: SlotHours = DEFAULT_SLOT_HOURS)
 }
 
 /**
+ * True when the four boundaries can be stored: whole minutes inside one day,
+ * and increasing in the order the day runs, because `night` wraps past midnight
+ * into `morning`. A unique index cannot express that ordering, so it is checked
+ * here and refused at the editor.
+ */
+export function slotBoundariesValid(boundaries: SlotBoundaries): boolean {
+  const values = SCENE_SLOTS.map((slot) => boundaries[slot])
+  if (!values.every((value) => Number.isInteger(value) && value >= 0 && value <= 1439)) return false
+  return values.every((value, index) => index === 0 || value > values[index - 1]!)
+}
+
+/**
+ * The part of the day a minute belongs to (AMB-1203 rule 7). Minutes are
+ * device-local, never UTC: a zone change re-resolves the slot without touching
+ * a stored row.
+ */
+export function slotForMinute(
+  minute: number,
+  boundaries: SlotBoundaries = SLOT_BOUNDARY_MINUTES,
+): SceneSlot {
+  const m = ((Math.trunc(minute) % 1440) + 1440) % 1440
+  if (m >= boundaries.night || m < boundaries.morning) return 'night'
+  if (m < boundaries.day) return 'morning'
+  if (m < boundaries.evening) return 'day'
+  return 'evening'
+}
+
+/**
  * Resolves which scene a moment opens (AMB-1203 rule 4). A slot pointing at a
  * scene that is no longer installed falls back to the nearest earlier slot in
  * the day, then to `fallbackId`; when nothing resolves the result is null and
@@ -180,7 +223,31 @@ export function resolveSceneForSlot(
   fallbackId?: string | null,
   hours: SlotHours = DEFAULT_SLOT_HOURS,
 ): { slot: SceneSlot; sceneId: string | null; viaFallback: boolean } {
-  const slot = slotForHour(hour, hours)
+  return resolveSceneInSlot(slots, slotForHour(hour, hours), installedIds, fallbackId)
+}
+
+/**
+ * Resolves the scene for a moment, using the boundaries the user stored rather
+ * than the fixed hours (AMB-1203 rules 1, 6 and 7). Same fallback chain as
+ * {@link resolveSceneForSlot}: the current slot, then the nearest earlier slot
+ * in the day, then the last used scene.
+ */
+export function resolveSceneForSlotAtMinute(
+  slots: Partial<Record<SceneSlot, string | null | undefined>>,
+  minute: number,
+  installedIds: string[],
+  fallbackId?: string | null,
+  boundaries: SlotBoundaries = SLOT_BOUNDARY_MINUTES,
+): { slot: SceneSlot; sceneId: string | null; viaFallback: boolean } {
+  return resolveSceneInSlot(slots, slotForMinute(minute, boundaries), installedIds, fallbackId)
+}
+
+function resolveSceneInSlot(
+  slots: Partial<Record<SceneSlot, string | null | undefined>>,
+  slot: SceneSlot,
+  installedIds: string[],
+  fallbackId?: string | null,
+): { slot: SceneSlot; sceneId: string | null; viaFallback: boolean } {
   const installed = new Set(installedIds)
   const order = SCENE_SLOTS
   const startIndex = order.indexOf(slot)

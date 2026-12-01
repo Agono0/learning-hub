@@ -7,12 +7,14 @@
 import { z } from 'zod'
 import { claimDailyStudyGoal, getCoinBalance } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const claimSchema = z.object({
   dateKey: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, claimSchema)
   const result = claimDailyStudyGoal(body.dateKey, 'default')
   return Response.json({

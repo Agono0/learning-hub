@@ -1,0 +1,81 @@
+/**
+ * Message keys owned by lane 11b for the subscribable calendar feed (spec 10.54). Add this lane's
+ * keys here, in both locales, and nowhere else: no other lane edits this file, so parallel PRs never
+ * conflict on the catalog. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
+ */
+export const en: Record<string, string> = {
+  'l11b.feed.title': 'Subscribe to your calendar',
+  'l11b.feed.hint':
+    'Paste this address into Google Calendar, Apple Calendar or Outlook and your exams, study blocks and due cards appear there. Anyone who has the address can read those dates, so treat it like a password: make a new one whenever you need to.',
+  'l11b.feed.addressFor': 'Address for {label}',
+  'l11b.feed.shownOnce':
+    'Copy it now. The address is stored only as a hash, so this is the one time it can be shown. If you lose it, make a new one.',
+  'l11b.feed.copy': 'Copy address',
+  'l11b.feed.copied': 'Copied',
+  'l11b.feed.loading': 'Loading addresses…',
+  'l11b.feed.empty': 'No feed addresses yet',
+  'l11b.feed.emptyBody':
+    'Make one below and add it to your phone or desktop calendar app. It updates on its own.',
+  'l11b.feed.stopped': 'Stopped — a calendar app using it no longer updates',
+  'l11b.feed.lastRead': 'Last read {when}',
+  'l11b.feed.never': 'never',
+  'l11b.feed.made': 'Made {when}',
+  'l11b.feed.stopAsk': 'Stop this address?',
+  'l11b.feed.stopYes': 'Stop it',
+  'l11b.feed.stopNo': 'Keep it',
+  'l11b.feed.rotate': 'New address',
+  'l11b.feed.stop': 'Stop this address',
+  'l11b.feed.labelField': 'Name this address',
+  'l11b.feed.labelPlaceholder': 'My phone',
+  'l11b.feed.create': 'Make an address',
+  'l11b.feed.scopes': 'What it shows',
+  'l11b.feed.scope.exams': 'Exam dates',
+  'l11b.feed.scope.plan': 'Study plan',
+  'l11b.feed.scope.due': 'Cards due',
+  'l11b.feed.scopesCount':
+    '{count, plural, =0 {nothing} one {# part of your calendar} other {# parts of your calendar}}',
+  'l11b.feed.err.label': 'Give the address a name so you can tell them apart.',
+  'l11b.feed.err.load': 'The feed addresses could not be loaded.',
+  'l11b.feed.err.create': 'That address was not made. Try again.',
+  'l11b.feed.err.rotate': 'The address was not changed. Try again.',
+  'l11b.feed.err.stop': 'That address was not stopped. Try again.',
+  'l11b.feed.err.copy': 'The address could not be copied. Select it and copy it by hand.',
+}
+
+export const ar: Record<string, string> = {
+  'l11b.feed.title': 'اشترك في تقويمك',
+  'l11b.feed.hint':
+    'ألصق هذا العنوان في تقويم Google أو تقويم Apple أو Outlook لتظهر هناك مواعيد اختباراتك وجلسات خطتك والبطاقات المستحقة. أي شخص يملك العنوان يمكنه قراءة هذه المواعيد، فتعامل معه ككلمة مرور: أنشئ عنوانًا جديدًا متى احتجت.',
+  'l11b.feed.addressFor': 'العنوان الخاص بـ {label}',
+  'l11b.feed.shownOnce':
+    'انسخه الآن. يُحفظ العنوان بصيغة تجزئة فقط، لذا هذه هي المرة الوحيدة التي يمكن عرضه فيها. إن فقدته، أنشئ عنوانًا جديدًا.',
+  'l11b.feed.copy': 'نسخ العنوان',
+  'l11b.feed.copied': 'تم النسخ',
+  'l11b.feed.loading': 'جارٍ تحميل العناوين…',
+  'l11b.feed.empty': 'لا توجد عناوين بعد',
+  'l11b.feed.emptyBody': 'أنشئ عنوانًا أدناه وأضفه إلى تقويم هاتفك أو حاسوبك. يتحدّث من تلقاء نفسه.',
+  'l11b.feed.stopped': 'موقوف — التقويم الذي يستخدمه لم يعد يتحدّث',
+  'l11b.feed.lastRead': 'آخر قراءة {when}',
+  'l11b.feed.never': 'لم يُقرأ بعد',
+  'l11b.feed.made': 'أُنشئ {when}',
+  'l11b.feed.stopAsk': 'إيقاف هذا العنوان؟',
+  'l11b.feed.stopYes': 'أوقفه',
+  'l11b.feed.stopNo': 'أبقه',
+  'l11b.feed.rotate': 'عنوان جديد',
+  'l11b.feed.stop': 'إيقاف هذا العنوان',
+  'l11b.feed.labelField': 'اسم العنوان',
+  'l11b.feed.labelPlaceholder': 'هاتفي',
+  'l11b.feed.create': 'إنشاء عنوان',
+  'l11b.feed.scopes': 'ما يعرضه',
+  'l11b.feed.scope.exams': 'مواعيد الاختبارات',
+  'l11b.feed.scope.plan': 'خطة الدراسة',
+  'l11b.feed.scope.due': 'البطاقات المستحقة',
+  'l11b.feed.scopesCount':
+    '{count, plural, zero {لا شيء} one {جزء واحد من تقويمك} two {جزءان من تقويمك} few {# أجزاء من تقويمك} many {# جزءًا من تقويمك} other {# جزء من تقويمك}}',
+  'l11b.feed.err.label': 'أعطِ العنوان اسمًا حتى تستطيع التمييز بينها.',
+  'l11b.feed.err.load': 'تعذّر تحميل عناوين التغذية.',
+  'l11b.feed.err.create': 'لم يُنشأ العنوان. حاول مرة أخرى.',
+  'l11b.feed.err.rotate': 'لم يتغيّر العنوان. حاول مرة أخرى.',
+  'l11b.feed.err.stop': 'لم يتوقف العنوان. حاول مرة أخرى.',
+  'l11b.feed.err.copy': 'تعذّر نسخ العنوان. حدّده وانسخه يدويًا.',
+}
