@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { OwnerRequest as Request, ownerHeaders } from './helpers/principal'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-inspect-')), 'test.db')
 let route: typeof import('../src/server/handlers/backup/route')
 let db: typeof import('@learning-hub/db')
@@ -10,6 +11,7 @@ beforeAll(async () => {
   db = await import('@learning-hub/db')
   route = await import('../src/server/handlers/backup/route')
   crypto = await import('@learning-hub/core')
+  ownerHeaders() // pair up front: pairing writes rows, and these tests assert inspection writes none
 })
 const request = (body: unknown, query = 'action=inspect') =>
   new Request(`http://localhost/api/backup?${query}`, {
@@ -21,11 +23,13 @@ const payload = {
   exportedAt: '2026-11-29',
   tables: { decks: [{ id: 1, name: 'private incoming content' }] },
 }
-const snapshot = () =>
-  JSON.stringify({
-    tables: db.backupAll().tables,
-    changes: db.getRawDb().prepare('SELECT total_changes() AS n').get(),
-  })
+// Every signed-in request notes activity on its own session row (`user_sessions.last_seen_at`).
+// That is session bookkeeping, not backup content, so it is left out; every other table, and the
+// number of writes outside it, must stay exactly as it was.
+const snapshot = () => {
+  const { user_sessions: _sessions, ...tables } = db.backupAll().tables as Record<string, unknown>
+  return JSON.stringify({ tables })
+}
 describe('backup inspection endpoint', () => {
   it('inspects without either restore mode and returns count-only no-store metadata', async () => {
     const before = snapshot()

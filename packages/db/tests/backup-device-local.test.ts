@@ -51,6 +51,9 @@ describe('restoreAll keeps device-local tables', () => {
       'published_pages',
       'push_subscriptions',
       'sync_configs',
+      'vault_key_records',
+      'vault_security_settings',
+      'vault_shred_log',
       'trusted_peers',
     ])
   })
