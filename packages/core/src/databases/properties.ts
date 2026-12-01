@@ -200,18 +200,24 @@ export function validatePropertyConfig(type: PropertyType, config: PropertyConfi
   propertySpec(type)
   if (!config || typeof config !== 'object' || Array.isArray(config))
     invalid('Property config must be an object')
+  // `required` and `rules` are write-path policy (DBS-464, DBS-466) and belong to every type that
+  // a person can write, which excludes the computed ones: a formula cannot be required, because
+  // there is nothing to fill in.
+  const common = ['required', 'rules']
   const allowed =
     type === 'number'
-      ? ['format', 'decimals', 'currency']
+      ? [...common, 'format', 'decimals', 'currency']
       : ['select', 'multi_select'].includes(type)
-        ? ['options']
+        ? [...common, 'options']
         : type === 'formula'
           ? ['formula']
           : type === 'relation'
-            ? ['relationId', 'cardinality']
+            ? [...common, 'relationId', 'cardinality']
             : type === 'rollup'
               ? ['relationId', 'targetPropertyId', 'aggregation']
-              : []
+              : isIdProperty(type)
+                ? [...common, 'prefix', 'digits']
+                : common
   if (Object.keys(config).some((k) => !allowed.includes(k)))
     invalid('Config is not valid for this property type')
   if (type === 'select' || type === 'multi_select') {

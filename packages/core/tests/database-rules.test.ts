@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
   DATABASE_LIMITS,
+  DatabaseError,
   addProperty,
   addRow,
+  assertRowValid,
   createDatabase,
   isIncomplete,
   isRequired,
@@ -187,5 +189,45 @@ describe('validation rules', () => {
       value: 1,
     })
     expect(() => validateRuleConfig(withRules(many))).toThrow()
+  })
+})
+
+describe('write surface policy (DBS-464 rule 1)', () => {
+  it('lets a draft save an incomplete row and refuses the same row on commit', () => {
+    const s = seed()
+    const incomplete = s.rows.find((r) => r.id === id(21))!
+    expect(() => assertRowValid(s.properties, incomplete, 'draft')).not.toThrow()
+    expect(() => assertRowValid(s.properties, incomplete)).not.toThrow()
+    expect(() => assertRowValid(s.properties, incomplete, 'commit')).toThrow(DatabaseError)
+    // The title is always required, so it is the first property named on a row that has none.
+    expect(() => assertRowValid(s.properties, incomplete, 'commit')).toThrow(/"Title" is required/)
+    const titled = setCell(s, incomplete.id, id(4), 'Second order', 3)
+    const row = titled.rows.find((r) => r.id === incomplete.id)!
+    expect(() => assertRowValid(titled.properties, row, 'commit')).toThrow(/"Code" is required/)
+  })
+
+  it('accepts a complete row on commit', () => {
+    const s = seed()
+    const complete = s.rows.find((r) => r.id === id(20))!
+    const filled = setCell(setCell(s, complete.id, id(6), 'A-1', 3), complete.id, id(7), 5, 4)
+    const row = filled.rows.find((r) => r.id === complete.id)!
+    expect(() => assertRowValid(filled.properties, row, 'commit')).not.toThrow()
+  })
+
+  it('refuses a rule violation on commit and names the rule message', () => {
+    const s = seed()
+    const base = property(s, 6)
+    const rule: ValidationRule = { kind: 'min_length', value: 4 } as ValidationRule
+    const ruled: DatabaseState = {
+      ...s,
+      properties: s.properties.map((p) =>
+        p.id === base.id ? { ...p, config: { ...p.config, rules: [rule] } } : p,
+      ),
+    }
+    const complete = ruled.rows.find((r) => r.id === id(20))!
+    const filled = setCell(setCell(ruled, complete.id, id(6), 'A1', 3), complete.id, id(7), 5, 4)
+    const row = filled.rows.find((r) => r.id === complete.id)!
+    expect(() => assertRowValid(filled.properties, row, 'draft')).not.toThrow()
+    expect(() => assertRowValid(filled.properties, row, 'commit')).toThrow(/Too short/)
   })
 })

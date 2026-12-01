@@ -201,6 +201,37 @@ export function missingRequired(
     .map((p) => p.id)
 }
 
+/**
+ * Which surface is writing a row (DBS-464 rule 1): the grid drafts, so it saves an incomplete row
+ * and marks it, while forms and the API commit and reject it. One evaluator serves every path, so
+ * the difference is a policy at the edge and never a second set of checks.
+ */
+export type WriteSurface = 'draft' | 'commit'
+
+/**
+ * Enforces `required` and the per-property rules for a commit surface and does nothing on a draft
+ * one. The first offending property is the one reported, in property order, so the message a
+ * caller sees is stable and names the field to fix.
+ */
+export function assertRowValid(
+  properties: readonly DatabaseProperty[],
+  row: DatabaseRow,
+  surface: WriteSurface = 'draft',
+): void {
+  if (surface === 'draft') return
+  const missing = missingRequired(properties, row)
+  if (missing.length > 0) {
+    const property = properties.find((p) => p.id === missing[0])
+    throw new DatabaseError('required_missing', `"${property?.name ?? 'A property'}" is required`)
+  }
+  for (const property of properties) {
+    if (property.deletedAt !== null) continue
+    const value = property.type === 'title' ? row.title : (row.values[property.id] ?? null)
+    const violations = validateRules(property, value)
+    if (violations.length > 0) throw new DatabaseError('rule_violation', violations[0]!.message)
+  }
+}
+
 /** True when a row has at least one empty required cell; the grid marks these (DBS-464 rule 2). */
 export function isIncomplete(properties: readonly DatabaseProperty[], row: DatabaseRow): boolean {
   return missingRequired(properties, row).length > 0

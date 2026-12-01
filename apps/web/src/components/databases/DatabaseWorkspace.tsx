@@ -191,6 +191,7 @@ export function DatabaseWorkspace() {
     await action(async () => {
       await databaseRequest(`databases/${id}/rows`, scope, 'POST', {
         title,
+        surface: 'draft',
         ...(group ? { values: { [group.propertyId]: group.value } } : {}),
       })
       setOffset(0)
@@ -624,6 +625,7 @@ export function DatabaseWorkspace() {
                 await databaseRequest(`databases/${id}/rows`, scope, 'POST', {
                   title,
                   values: { [propertyId]: value },
+                  surface: 'draft',
                 })
                 setRevision((r) => r + 1)
               }}
@@ -674,7 +676,11 @@ export function DatabaseWorkspace() {
               database={effectiveDatabase!}
               view={{ ...view, config: effectiveConfig! }}
               submit={async (title, values) => {
-                await databaseRequest(`databases/${id}/rows`, scope, 'POST', { title, values })
+                await databaseRequest(`databases/${id}/rows`, scope, 'POST', {
+                  title,
+                  values,
+                  surface: 'commit',
+                })
                 setOffset(0)
                 setRevision((r) => r + 1)
               }}

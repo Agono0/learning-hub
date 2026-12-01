@@ -7,6 +7,8 @@ import {
   queryDatabase,
   isIdProperty,
   nextAutoNumber,
+  assertRowValid,
+  type WriteSurface,
   type ViewConfig,
   dbAssert,
   type CellValue,
@@ -47,7 +49,13 @@ export function databaseIdOfRow(rowId: string, db: LearningHubDB = getDb()): str
 export function createStoredDatabaseRow(
   id: string,
   workspaceId: string,
-  input: { title?: string; values?: Record<string, CellValue>; markdown?: string },
+  input: {
+    title?: string
+    values?: Record<string, CellValue>
+    markdown?: string
+    /** The grid drafts and may save an incomplete row; forms and the API commit (DBS-464 rule 1). */
+    surface?: WriteSurface
+  },
   db: LearningHubDB = getDb(),
 ) {
   return withTransaction((tx) => {
@@ -90,6 +98,9 @@ export function createStoredDatabaseRow(
       page.createdAt,
     )
     const row = after.rows.find((r) => r.id === rowId)!
+    // Required cells and per-property rules are a policy at the edge: a draft surface saves the
+    // row and the grid marks it incomplete, a commit surface refuses it inside the transaction.
+    assertRowValid(state.properties, row, input.surface ?? 'draft')
     handle
       .insert(databaseRows)
       .values({ id: row.id, databaseId: id, pageId: row.pageId, position: row.position })
