@@ -87,7 +87,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - [ ] The accident limit is stated.
 - **Test plan:** a wipe test, a warning test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the threshold and the signal exist in `packages/core/src/private-vault/unlock-attempts.ts`: `WIPE_THRESHOLD` is 15 and `recordWrong` returns `wipe: opts.wipeEnabled && wrongCount >= WIPE_THRESHOLD`. Not in this module and not verified in this read: the off-by-default setting, the local wipe of keys and ciphertext, the device log line with the time only, the warning shown at tries 10 to 14, and the restore path.
 - **Arabic and RTL:** The warning is Arabic.
 
 ### ENC-1047 Biometric tries are counted apart
@@ -115,7 +115,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - [ ] The platform limit is stated.
 - **Test plan:** a count test, a set test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the counting is built: `BIOMETRIC_MAX_TRIES` is 3, `recordBiometricFailure` counts biometric failures apart from passphrase tries and disables biometrics at three, `onBiometricSetChanged` disables on a changed enrolled set, and `recordSuccess` re-enables. Not verified: the screen that falls back to the passphrase after three tries.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1048 An unlock from a remote request
@@ -143,7 +143,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - [ ] The false screen limit is stated.
 - **Test plan:** an endpoint test, a refusal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the refusal is built: `refuseRemoteUnlock` returns `{ ok: false, error: 'unlock_not_remote' }` without a verdict. Not verified in this read: whether any server route can reach an unlock at all.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1049 Telling the person about failed tries
@@ -171,7 +171,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - [ ] The who limit is stated.
 - **Test plan:** a notice test, a clear test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the notice is built: `recordSuccess` returns `{ wrongCount, lastWrongWallMs }` and never the input. Not verified: the screen that shows it after a success.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1050 A program that guesses on the device
@@ -199,7 +199,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - [ ] The root limit is stated.
 - **Test plan:** a gate test, a timing test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` `gateAttempt` exists and the module states the gate runs before any key derivation, so a guess during the wait costs the device nothing. Not verified: the ordering in the callers, and the deliberately slow unlock call.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1051 What this cannot promise
@@ -229,5 +229,5 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the copy limit is stated in the module header: a person holding a copy of the vault can guess without the device counter, and the slow derivation is what protects a copy. Not verified: the one-place limits list this entry asks for.
 - **Arabic and RTL:** The limits text is Arabic.
