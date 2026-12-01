@@ -26,6 +26,7 @@ import { databaseRequest, queryDatabaseDraft, databaseViewPayload } from '@/lib/
 import { DatabaseTimeline } from './DatabaseTimeline'
 import { DatabaseChart } from './DatabaseChart'
 import { DatabaseFeed } from './DatabaseFeed'
+import { DatabaseForm } from './DatabaseForm'
 import { DatabaseGallery } from './DatabaseGallery'
 import { DatabaseCalendar } from './DatabaseCalendar'
 import { DatabaseTable } from './DatabaseTable'
@@ -668,6 +669,17 @@ export function DatabaseWorkspace() {
               }}
             />
           )}
+          {view.layout === 'form' && (
+            <DatabaseForm
+              database={effectiveDatabase!}
+              view={{ ...view, config: effectiveConfig! }}
+              submit={async (title, values) => {
+                await databaseRequest(`databases/${id}/rows`, scope, 'POST', { title, values })
+                setOffset(0)
+                setRevision((r) => r + 1)
+              }}
+            />
+          )}
           {(view.layout === 'gallery' || view.layout === 'feed') && (
             <>
               {view.layout === 'gallery' ? (
@@ -727,7 +739,7 @@ export function DatabaseWorkspace() {
               )}
             </>
           )}
-          {!['calendar', 'timeline', 'chart', 'gallery', 'feed'].includes(view.layout) && (
+          {!['calendar', 'timeline', 'chart', 'gallery', 'feed', 'form'].includes(view.layout) && (
             <>
               <p role="status" className="text-sm">
                 {t('database.bulk.counts', {
