@@ -8,6 +8,10 @@
  *
  * Always creates a NEW deck (name gets an "(import N)" suffix on collision) and
  * its cards; invalid card contents are skipped and reported, never half-inserted.
+ *
+ * `dryRun: true` (spec 17.70 IRS-003) runs the same parse, size checks, validation and deck-name
+ * choice, then returns before the transaction: nothing is written and no name is reserved. The
+ * answer carries the counts the real import would report plus a few sample cards.
  */
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
@@ -19,6 +23,7 @@ import {
   type CardContent,
   type CardFormat,
 } from '@learning-hub/core'
+import { pickSamples, type ImportPreview } from '@learning-hub/core/capture/import-preview'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
 /** The .apkg payload is base64 — capped at 50MB per the import contract. */
@@ -36,6 +41,8 @@ const importSchema = z.object({
   kind: z.enum(['apkg', 'txt', 'json']),
   payload: z.string().min(1, 'payload required'),
   deckName: z.string().trim().min(1).max(200).optional(),
+  /** Preview only: parse and validate, write nothing (IRS-003). */
+  dryRun: z.boolean().optional(),
 })
 
 /** Normalized card ready for insertion (validated). */
@@ -129,6 +136,22 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   const deckName = await uniqueDeckName(body.deckName ?? parsed.name)
+
+  if (body.dryRun) {
+    // Same numbers as the real import, from the same validation loop above, and no write. The
+    // deck name was only read (uniqueDeckName selects), so a dry run reserves nothing.
+    const preview: ImportPreview = {
+      ok: true,
+      dryRun: true,
+      wouldImport: valid.length,
+      wouldReject: rejectedCards,
+      skippedModels: parsed.skippedModels,
+      deckName,
+      samples: pickSamples(valid),
+    }
+    return Response.json(preview)
+  }
+
   const due = new Date().toISOString()
 
   const result = withTransaction((tx) => {

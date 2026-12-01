@@ -36,6 +36,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { summarizeImport } from '@/lib/import-summary'
 import { rememberLastImport } from '@/lib/last-import'
 import { ImportUndoPanel } from '@/components/backup/ImportUndoPanel'
+import { ImportPreviewPanel, type PendingImport } from '@/components/backup/ImportPreviewPanel'
 import { StatusLineView, type StatusLine } from '@/components/StatusLineView'
 import { SectionHeader } from '@/components/ui/section-header'
 import {
@@ -161,6 +162,9 @@ export default function BackupPage() {
   const restoreRef = useRef<HTMLInputElement | null>(null)
   const [dragging, setDragging] = useState(false)
   const [deckName, setDeckName] = useState('')
+  // A picked deck file waiting on its preview and the person's go-ahead (spec 17.70 IRS-003).
+  const [pendingImport, setPendingImport] = useState<PendingImport | null>(null)
+  const importPickId = useRef(0)
   const [status, setStatus] = useState<StatusLine[]>([])
   const [downloading, setDownloading] = useState(false)
   const [restorePassphrase, setRestorePassphrase] = useState('')
@@ -342,7 +346,21 @@ export default function BackupPage() {
       }
     },
     onError: (e) => log({ kind: 'error', text: e instanceof Error ? e.message : 'import failed' }),
+    // Whatever the outcome, the parked file is spent: a failed import is retried by picking again.
+    onSettled: () => setPendingImport(null),
   })
+
+  /** Park a deck file for its dry-run preview; nothing is written until the person confirms. */
+  const startPreview = (kind: PendingImport['kind'], payload: string, fileName: string) => {
+    importPickId.current += 1
+    setPendingImport({
+      id: importPickId.current,
+      kind,
+      payload,
+      fileName,
+      deckName: deckName || undefined,
+    })
+  }
 
   const restoreMutation = useMutation({
     mutationFn: (vars: { mode: 'merge' | 'replace'; data: unknown; passphrase?: string }) => {
@@ -397,7 +415,7 @@ export default function BackupPage() {
         return
       }
       const payload = bytesToBase64(new Uint8Array(await file.arrayBuffer()))
-      importMutation.mutate({ kind: 'apkg', payload, deckName: deckName || undefined })
+      startPreview('apkg', payload, file.name)
       return
     }
 
@@ -407,7 +425,7 @@ export default function BackupPage() {
     }
     const text = await file.text()
     if (file.name.endsWith('.txt')) {
-      importMutation.mutate({ kind: 'txt', payload: text, deckName: deckName || undefined })
+      startPreview('txt', text, file.name)
       return
     }
 
@@ -445,7 +463,7 @@ export default function BackupPage() {
       })
       return
     }
-    importMutation.mutate({ kind: 'json', payload: text, deckName: deckName || undefined })
+    startPreview('json', text, file.name)
   }
 
   const onDrop = (e: React.DragEvent) => {
@@ -908,6 +926,21 @@ export default function BackupPage() {
             }}
           />
         </div>
+        {pendingImport && (
+          <ImportPreviewPanel
+            key={pendingImport.id}
+            pending={pendingImport}
+            busy={importMutation.isPending}
+            onCancel={() => setPendingImport(null)}
+            onConfirm={() =>
+              importMutation.mutate({
+                kind: pendingImport.kind,
+                payload: pendingImport.payload,
+                deckName: pendingImport.deckName,
+              })
+            }
+          />
+        )}
         <ImportUndoPanel />
         {status.length > 0 && (
           <div className="space-y-1">

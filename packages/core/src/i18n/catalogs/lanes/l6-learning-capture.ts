@@ -194,6 +194,23 @@ export const en: Record<string, string> = {
   'l6.importUndo.errGeneric': 'Could not undo the import. Try again in a moment.',
   'l6.importUndo.loadError': 'Could not check this import. Try again in a moment.',
   'l6.importUndo.retry': 'Try again',
+  // Import preview before writing (spec 17.70 IRS-003)
+  'l6.importPreview.title': 'Check before importing',
+  'l6.importPreview.file': 'File: {name}',
+  'l6.importPreview.loading': 'Reading the file…',
+  'l6.importPreview.willImport':
+    '{n, plural, one {Will import # card} other {Will import # cards}}.',
+  'l6.importPreview.willReject':
+    '{n, plural, one {# card will be skipped because it fails validation.} other {# cards will be skipped because they fail validation.}}',
+  'l6.importPreview.willSkipModels':
+    '{n, plural, one {# note type is not supported} other {# note types are not supported}}: {names}.',
+  'l6.importPreview.newDeck': 'A new deck will be created: {name}',
+  'l6.importPreview.samples': 'First cards in the file',
+  'l6.importPreview.noSamples': 'Nothing in this file can be imported.',
+  'l6.importPreview.confirm': 'Import',
+  'l6.importPreview.cancel': 'Cancel',
+  'l6.importPreview.errorTitle': 'This file cannot be imported',
+  'l6.importPreview.errorGeneric': 'Could not read this file. Check the file and try again.',
 }
 
 export const ar: Record<string, string> = {
@@ -381,4 +398,18 @@ export const ar: Record<string, string> = {
   'l6.importUndo.errGeneric': 'تعذّر التراجع عن الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.loadError': 'تعذّر فحص هذا الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.retry': 'حاول مجددًا',
+  // معاينة الاستيراد قبل الكتابة (المواصفة 17.70 IRS-003)
+  'l6.importPreview.title': 'راجع قبل الاستيراد',
+  'l6.importPreview.file': 'الملف: {name}',
+  'l6.importPreview.loading': 'جارٍ قراءة الملف…',
+  'l6.importPreview.willImport': 'سيتم استيراد {n} بطاقة.',
+  'l6.importPreview.willReject': 'سيتم تخطي {n} بطاقة لأنها لا تجتاز التحقق.',
+  'l6.importPreview.willSkipModels': '{n} من أنواع الملاحظات غير مدعومة: {names}.',
+  'l6.importPreview.newDeck': 'ستُنشأ مجموعة جديدة: {name}',
+  'l6.importPreview.samples': 'أول البطاقات في الملف',
+  'l6.importPreview.noSamples': 'لا يوجد في هذا الملف ما يمكن استيراده.',
+  'l6.importPreview.confirm': 'استيراد',
+  'l6.importPreview.cancel': 'إلغاء',
+  'l6.importPreview.errorTitle': 'لا يمكن استيراد هذا الملف',
+  'l6.importPreview.errorGeneric': 'تعذّرت قراءة هذا الملف. تحقق منه وحاول مرة أخرى.',
 }
