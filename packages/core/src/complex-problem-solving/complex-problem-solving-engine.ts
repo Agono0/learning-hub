@@ -479,9 +479,16 @@ export function evaluateCPSSession(
 ): CPSSessionEvaluation {
   const scenario = getMicroWorldScenario(scenarioId) || CANONICAL_CPS_SCENARIOS[0]!
 
+  // The state arrives from a browser, so the executed list is only as trustworthy as
+  // the caller. An id this scenario does not define was never a decision it could take,
+  // and letting it through would let a client inflate side-effect anticipation and
+  // thematic focus by naming policies that do not exist (CPX-101, CPX-102).
+  const knownPolicyIds = new Set(scenario.availablePolicies.map((p) => p.id))
+  const executedPolicyIds = finalState.executedPolicyIds.filter((id) => knownPolicyIds.has(id))
+
   const dce = calculateDynamicControlEfficiency(scenario, finalState)
-  const seai = calculateSideEffectAnticipationIndex(scenario, finalState.executedPolicyIds)
-  const tfs = calculateThematicFocusScore(scenario, finalState.executedPolicyIds)
+  const seai = calculateSideEffectAnticipationIndex(scenario, executedPolicyIds)
+  const tfs = calculateThematicFocusScore(scenario, executedPolicyIds)
   const fmr = calculateFeedbackMonitoringRatio(scenario, finalState.inspectedVariables)
   const cpsi = calculateCompositeCPSIndex(dce, seai, tfs, fmr)
   const { tier, description } = determineCognitiveControlTier(cpsi)
@@ -507,7 +514,7 @@ export function evaluateCPSSession(
         'Kept repeating interventions in one domain while other critical variables were failing.',
       mitigation: 'Scan every critical variable each cycle and widen the interventions to match.',
     })
-  } else if (tfs < 60 && finalState.executedPolicyIds.length >= 3) {
+  } else if (tfs < 60 && executedPolicyIds.length >= 3) {
     detectedPathologies.push({
       pathology: 'thematic_vagabonding',
       title: 'Thematic Vagabonding',
