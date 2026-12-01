@@ -14,7 +14,8 @@
  * is what keeps the math O(1); variable-height lists need measurement
  * machinery that is not worth a dependency here.
  */
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createFrameWriter } from './scroll-frame'
 
 /** The visible-window math for one scroll position (pure, unit-tested). */
 export interface WindowRange {
@@ -61,6 +62,10 @@ export interface WindowedListApi {
   onScroll: React.UIEventHandler<HTMLElement>
   /** Attach to the outer scroll container (the hook reads its height). */
   viewportRef: React.RefObject<HTMLElement | null>
+  /** Attach to the scroll container: keeps a focused row's index, so focus survives a recycle. */
+  onFocus: React.FocusEventHandler<HTMLElement>
+  /** The row holding focus, or null; a renderer keeps it mounted even when the window moves past it. */
+  focusedIndex: number | null
 }
 
 export function useWindowedList(opts: {
@@ -73,9 +78,29 @@ export function useWindowedList(opts: {
   const { itemCount, rowHeight, overscan = 4, height = 600 } = opts
   const viewportRef = useRef<HTMLElement | null>(null)
   const [scrollTop, setScrollTop] = useState(0)
+  const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
+
+  // One state write per animation frame, not one per scroll event: a fast flick fires dozens of
+  // events per frame and each one would otherwise re-render the whole slice.
+  const writer = useRef<ReturnType<typeof createFrameWriter> | null>(null)
+  if (writer.current === null) writer.current = createFrameWriter(setScrollTop)
+
+  useEffect(() => {
+    const current = writer.current
+    return () => current?.dispose()
+  }, [])
 
   const onScroll = useCallback((event: React.UIEvent<HTMLElement>) => {
-    setScrollTop(event.currentTarget.scrollTop)
+    writer.current?.push(event.currentTarget.scrollTop)
+  }, [])
+
+  // A row that scrolls out of the window unmounts, and the browser drops the focus to the body.
+  // Remembering which row holds focus lets the window grow to keep it mounted.
+  const onFocus = useCallback((event: React.FocusEvent<HTMLElement>) => {
+    const row = (event.target as HTMLElement).closest?.('[data-row-index]')
+    const raw = row?.getAttribute('data-row-index')
+    const index = raw === null || raw === undefined ? NaN : Number(raw)
+    setFocusedIndex(Number.isFinite(index) ? index : null)
   }, [])
 
   // The height prop is the truth before the first client layout pass —
@@ -85,5 +110,5 @@ export function useWindowedList(opts: {
 
   const range = windowRange({ scrollTop, viewportHeight, rowHeight, itemCount, overscan })
 
-  return { ...range, onScroll, viewportRef }
+  return { ...range, onScroll, viewportRef, onFocus, focusedIndex }
 }
