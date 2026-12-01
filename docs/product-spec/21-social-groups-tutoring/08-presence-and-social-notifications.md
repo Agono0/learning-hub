@@ -21,13 +21,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/online/presence.ts` (`new`); realtime wiring where the room already connects.
 - **Dependencies:** SOC-303, SOC-304, SOC-605.
 - **Acceptance:**
-  - [ ] No last seen time exists on a profile.
-  - [ ] Presence drops within 60 seconds of a disconnect.
-  - [ ] A hidden user is not listed but sees others.
-  - [ ] Presence never appears in a league or a report.
+  - [x] No last seen time exists on a profile.
+  - [x] Presence drops within 60 seconds of a disconnect.
+  - [x] A hidden user is not listed but sees others.
+  - [x] Presence never appears in a league or a report.
 - **Test plan:** a realtime test with a simulated disconnect; a test that no presence column exists in the schema; an API test that the league payload has no presence field.
 - **Sources:** the verified flag and the room model are read from `packages/core/src/online/index.ts`.
-- **Baseline:** `[~]` rooms and the verified flag exist; presence state, hiding and the strip are `[ ]`.
+- **Baseline:** `[~]` presence beats, the 60 second drop, the hidden setting and the capped strip exist; the verified mark and realtime wiring are `[ ]`.
 - **Arabic and RTL:** Names in Arabic keep direction; the strip reads right to left; the count uses locale digits.
 
 ### SOC-802 Invitations with a stated lifetime
@@ -77,13 +77,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/online/room-code.ts` (`new`, generation and normalisation with tests).
 - **Dependencies:** SOC-303, SOC-802.
 - **Acceptance:**
-  - [ ] No generated code contains 0, 1, I, L or O.
-  - [ ] A code typed in lower case or with spaces joins the room.
-  - [ ] A released code is not reused for 24 hours.
-  - [ ] A wrong code does not reveal whether a room existed.
+  - [x] No generated code contains 0, 1, I, L or O.
+  - [x] A code typed in lower case or with spaces joins the room.
+  - [x] A released code is not reused for 24 hours.
+  - [x] A wrong code does not reveal whether a room existed.
 - **Test plan:** a generation test over many samples asserting the alphabet; a normalisation test for case, spaces and hyphens; a test for the reuse window and the rate limit.
 - **Sources:** the alphabet and code length are read from `packages/core/src/online/index.ts`.
-- **Baseline:** `[~]` code generation exists; normalisation, the reuse window and the rate limit are `[ ]`.
+- **Baseline:** `[~]` code generation, normalisation, the 24 hour reuse window and the five-a-minute wait exist; the room page's large code block and copy action are `[ ]`.
 - **Arabic and RTL:** The code is shown in Latin characters left to right inside an Arabic page, and the label around it is translated.
 
 ### SOC-804 Who may join a room, and what a closed room means

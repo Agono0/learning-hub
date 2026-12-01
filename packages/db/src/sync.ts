@@ -152,6 +152,11 @@ export const SKIP_TABLES = new Set([
   // Sessions (spec 11.31, migration 088): a session belongs to the device that holds it, and
   // merging another device's row would resurrect an ended session.
   'user_sessions',
+  // Owner identity and pairing (migration 187, lane L5): who owns THIS install and the one-time
+  // secrets that make an owner. Never merged from another device.
+  'owner_identity',
+  'owner_pairings',
+  'owner_pairing_failures',
   // Template builder (spec 49, migration 136): drafts, releases and installed copies stay on the device.
   'template_drafts',
   'template_releases',
