@@ -109,6 +109,8 @@ import { indexQuarantineMigration } from './164-index-quarantine'
 import { studyDaysMigration } from './186-study-days'
 import { canvasViewsMigration } from './195-canvas-views'
 import { pageDesignerLayoutMigration } from './207-page-designer-layout'
+import { automationRuleTemplateMigration } from './223-automation-rule-template'
+import { automationRunKindMigration } from './224-automation-run-kind'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -246,6 +248,8 @@ export const MIGRATIONS: readonly Migration[] = [
   studyDaysMigration,
   canvasViewsMigration,
   pageDesignerLayoutMigration,
+  automationRuleTemplateMigration,
+  automationRunKindMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

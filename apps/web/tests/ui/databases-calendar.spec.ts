@@ -138,10 +138,17 @@ test('calendar setup drafts, range rendering, overflow, zone navigation and day 
   await expect
     .poll(() => readDate('Week span'))
     .toEqual({ start: '2026-11-29', end: '2026-12-12', hasTime: false })
+  // Undo posts, then bumps the revision and the calendar refetches. Wait for that refetch to be
+  // answered so the next Review does not start while Undo is still settling.
+  const refetched = page.waitForResponse((response) =>
+    /\/api\/databases\/[^/]+\/calendar/.test(response.url()),
+  )
   await page.getByRole('button', { name: 'Undo last calendar change', exact: true }).click()
   await expect
     .poll(() => readDate('Week span'))
     .toEqual({ start: '2026-11-29', end: '2026-12-10', hasTime: false })
+  await refetched
+  await expect(page.getByRole('button', { name: 'Review date change', exact: true })).toBeEnabled()
   await page.getByLabel('Target day', { exact: true }).fill('2026-11-01')
   await page.getByRole('button', { name: 'Review date change', exact: true }).click()
   await expect(

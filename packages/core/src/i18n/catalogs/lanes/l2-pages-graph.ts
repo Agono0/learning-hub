@@ -53,6 +53,17 @@ export const en: Record<string, string> = {
   'guest.level-not-allowed':
     'A guest can view, comment or edit when the plan allows it, never more.',
   'guest.email-required': 'Enter an email address for the guest.',
+  'search.errors.aria': 'Query problems',
+  'search.error.unbalanced-quote': 'has an unclosed quote.',
+  'search.error.invalid-operator-value': 'does not take that value.',
+  'search.error.unknown-operator-value': 'is not a value this operator knows.',
+  'search.filters.applied': 'Filters',
+  'search.filters.unsupported': 'Not applied by this index yet: {list}.',
+  'search.help.title': 'Search operators',
+  'search.help.supported': 'Filters that work today: {list}',
+  'search.help.syntax':
+    'Quote a value with "double quotes". OR separates alternatives; - in front of a word excludes it; tag: matches the tag and its children, plain #bio does not.',
+  'search.help.not-applied': 'Recognized and reported, not applied yet: {list}',
   'canvas.minimap.show': 'Show minimap',
   'canvas.minimap.hide': 'Hide minimap',
   'canvas.minimap.summary': '{count} items at {zoom}%',
@@ -115,6 +126,17 @@ export const ar: Record<string, string> = {
   'guest.badge': 'ضيف، {count} صفحة',
   'guest.level-not-allowed': 'الضيف يعرض أو يعلّق أو يحرّر إذا سمحت الخطة، ولا يزيد على ذلك.',
   'guest.email-required': 'أدخل بريدا إلكترونيا للضيف.',
+  'search.errors.aria': 'مشاكل الاستعلام',
+  'search.error.unbalanced-quote': 'فيه علامة تنصيص غير مغلقة.',
+  'search.error.invalid-operator-value': 'لا يقبل هذه القيمة.',
+  'search.error.unknown-operator-value': 'ليست قيمة يعرفها هذا المعامل.',
+  'search.filters.applied': 'المرشحات',
+  'search.filters.unsupported': 'لم يطبقها هذا الفهرس بعد: {list}.',
+  'search.help.title': 'معاملات البحث',
+  'search.help.supported': 'المرشحات العاملة الآن: {list}',
+  'search.help.syntax':
+    'ضع القيمة بين علامتي تنصيص لتبقى كما هي. OR تفصل بين بدائل؛ و - قبل الكلمة تستبعدها؛ و tag: تطابق الوسم وأبناءه، والنص العادي #bio لا يفعل.',
+  'search.help.not-applied': 'معروفة ويُبلّغ عنها، ولم تُطبّق بعد: {list}',
   'canvas.minimap.show':
     '\u0625\u0638\u0647\u0627\u0631 \u0627\u0644\u062e\u0631\u064a\u0637\u0629 \u0627\u0644\u0645\u0635\u063a\u0631\u0629',
   'canvas.minimap.hide':
