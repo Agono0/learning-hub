@@ -206,4 +206,5 @@ export * as pairedDevicesRepo from './paired-devices'
 export * from './link-events'
 
 export * as trustedPeersRepo from './trusted-peers'
+export * from './announcements'
 export * as captureRulesRepo from './capture-rules'
