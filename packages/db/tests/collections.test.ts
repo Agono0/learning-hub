@@ -110,6 +110,18 @@ describe('collections repository', () => {
     expect(collectionsRepo.listCollections(SCOPE, { db })).toHaveLength(1)
   })
 
+  it("keeps one owner out of another owner's lists (KNW-520 rule 8)", () => {
+    const created = collectionsRepo.createCollection(SCOPE, { name: 'Owner only' }, { db })
+    if (!created.ok || !created.collection) return
+    const intruder = { workspaceId: WS, ownerId: 'someone-else' }
+    expect(collectionsRepo.listCollections(intruder, { db })).toHaveLength(0)
+    expect(collectionsRepo.getCollection(intruder, created.collection.id, { db })).toBeNull()
+    expect(collectionsRepo.addItem(intruder, created.collection.id, 'page_one', { db }).ok).toBe(
+      false,
+    )
+    expect(collectionsRepo.deleteCollection(intruder, created.collection.id, { db }).ok).toBe(false)
+  })
+
   it('refuses an empty or over-long name and a long description (rules 1 and 7)', () => {
     const empty = collectionsRepo.createCollection(SCOPE, { name: '   ' }, { db })
     expect(empty.ok).toBe(false)
