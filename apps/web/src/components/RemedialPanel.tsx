@@ -12,6 +12,7 @@ import { useState } from 'react'
 import type { RemedialCheckResult } from '@learning-hub/core/knowledge-graph'
 import { apiGet } from '@/lib/transport'
 import { cx } from '@/ui/cx'
+import { prereqCoverage, prereqLine, verdictSentence, type PrereqRow } from '@/lib/remedial-verdict'
 
 export interface RemedialPanelProps {
   /** Skill/concept titles offered as quick checks (from the curriculum list) */
@@ -21,7 +22,11 @@ export interface RemedialPanelProps {
 
 interface RemedialResponse {
   ok: boolean
-  result: RemedialCheckResult
+  /** Null for the two honest "cannot judge yet" answers, which come with a message instead. */
+  result: RemedialCheckResult | null
+  prereqs?: PrereqRow[]
+  coverage?: { withData: number; total: number }
+  message?: string
 }
 
 /**
@@ -74,8 +79,33 @@ export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) 
         <div className="h-12 animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-800" />
       )}
       {q.isError && (
-        <p className="text-xs text-danger-text dark:text-danger-text">Check failed — retry.</p>
+        <div className="flex items-center gap-2">
+          <p className="text-xs text-danger-text dark:text-danger-text">Check failed.</p>
+          <button
+            type="button"
+            onClick={() => void q.refetch()}
+            className="rounded-lg border border-neutral-300 px-2 py-1 text-xs dark:border-(--hub-border)"
+          >
+            Retry
+          </button>
+        </div>
       )}
+      {/* The route's own answer when it cannot judge yet: never an empty card. */}
+      <div role="status" aria-live="polite" className="space-y-2">
+        {q.data && !q.data.result && q.data.message && (
+          <p className="text-xs text-secondary dark:text-secondary">{q.data.message}</p>
+        )}
+        {q.data?.prereqs && q.data.prereqs.length > 0 && (
+          <ul className="space-y-1 text-xs text-secondary dark:text-secondary">
+            {q.data.prereqs.map((prereq) => (
+              <li key={prereq.name} className="flex items-center justify-between gap-2">
+                <span className="truncate">{prereq.name}</span>
+                <span className="font-mono text-tertiary">{prereqLine(prereq)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       {q.data?.result && (
         <div
           className={cx(
@@ -91,7 +121,12 @@ export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) 
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
           )}
           <div>
-            <strong>{q.data.result.blocked ? 'Pause recommended' : 'Clear to proceed'}</strong>
+            <strong>
+              {verdictSentence({
+                blocked: q.data.result.blocked,
+                coverage: prereqCoverage(q.data.prereqs ?? []),
+              })}
+            </strong>
             {q.data.result.reason && <p className="mt-1 leading-relaxed">{q.data.result.reason}</p>}
           </div>
         </div>
