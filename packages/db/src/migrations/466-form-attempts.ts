@@ -1,7 +1,7 @@
 import type { Migration } from './runner'
 
 /**
- * 432, attempts on a time-limited form (TMF-001, spec 14.127).
+ * 466, attempts on a time-limited form (TMF-001, spec 14.127).
  *
  * A timed form's clock is server state: the start is recorded when the first
  * answer arrives, so a refresh, a second tab or a closed page buys no time.
@@ -20,7 +20,7 @@ import type { Migration } from './runner'
  * untimed form keeps every existing behaviour.
  */
 export const formAttemptsMigration: Migration = {
-  id: 432,
+  id: 466,
   name: 'form-attempts',
   up(ctx) {
     const formColumns = ctx.raw.prepare(`PRAGMA table_info("forms")`).all() as Array<{
