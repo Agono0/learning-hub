@@ -12,6 +12,8 @@
 import { z } from 'zod'
 import {
   countAbuseEvent,
+  createStoredExecutor,
+  dispatchFormSubmission,
   claimUploads,
   countSubmissions,
   findStagedUploads,
@@ -171,6 +173,28 @@ export const POST = withRoute(async (req: Request) => {
   // response record above is already safe).
   if (outcome.kind === 'created')
     mirrorSubmissionToDatabase(form.id, form.databaseId, result.values)
+  // AUE-002's form trigger: a recorded response fires the workspace's matching
+  // form-submission rules. Best effort like the mirror above: a rule's failure
+  // lives in its own run record, never in the respondent's confirmation. A
+  // duplicate submission fires nothing (FRS-004 rule 2 already answered it).
+  if (outcome.kind === 'created') {
+    try {
+      await dispatchFormSubmission(
+        {
+          formId: form.id,
+          workspaceId: form.workspaceId,
+          submission: {
+            id: outcome.submission.id,
+            createdAt: outcome.submission.createdAt,
+            values: result.values,
+          },
+        },
+        { executor: createStoredExecutor() },
+      )
+    } catch {
+      // The dispatch is best effort; the submission is already safe.
+    }
+  }
   const submission = outcome.submission
   return Response.json(
     {
