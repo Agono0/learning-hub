@@ -89,6 +89,16 @@ export const COMPRESS_MIN_BYTES = 512
 export const COMPRESSED_FLAG = 1
 export const PLAIN_FLAG = 0
 
+/**
+ * The stored body layout is `[version, flag, payload]`, padded after that.
+ *
+ * The version byte exists because the flag byte on its own cannot be told apart from a body written
+ * before the flag existed: a reader would take the first plaintext byte as a flag and either drop it
+ * or hand a decompressor garbage. A body without this version is refused rather than guessed at.
+ */
+export const PAYLOAD_VERSION = 1
+export const PAYLOAD_HEADER_BYTES = 2
+
 export type Compressor = (bytes: Uint8Array) => Uint8Array
 
 /** Rule 1: the order, as one list a caller reads instead of guessing. */
@@ -133,9 +143,10 @@ export function compressThenPad(input: {
     compressedBytes: compressedBytes.byteLength,
   })
   const payload = decision.compress ? compressedBytes : input.plaintext
-  const body = new Uint8Array(1 + payload.byteLength)
-  body[0] = payloadFlag({ compressed: decision.compress })
-  body.set(payload, 1)
+  const body = new Uint8Array(PAYLOAD_HEADER_BYTES + payload.byteLength)
+  body[0] = PAYLOAD_VERSION
+  body[1] = payloadFlag({ compressed: decision.compress })
+  body.set(payload, PAYLOAD_HEADER_BYTES)
   const padded = padPlaintext(body, input.random)
   return {
     padded,
@@ -149,8 +160,9 @@ export function compressThenPad(input: {
 /** Read a padded body back: the flag first, then the payload the flag describes. */
 export function readPayload(padded: Uint8Array): { compressed: boolean; payload: Uint8Array } {
   const body = unpadPlaintext(padded)
-  if (body.byteLength < 1) throw new Error('padded body carries no flag')
-  return { compressed: body[0] === COMPRESSED_FLAG, payload: body.slice(1) }
+  if (body.byteLength < PAYLOAD_HEADER_BYTES || body[0] !== PAYLOAD_VERSION)
+    throw new Error('unrecognised vault payload format')
+  return { compressed: body[1] === COMPRESSED_FLAG, payload: body.slice(PAYLOAD_HEADER_BYTES) }
 }
 
 /** Rule 6: the stored size still falls inside the bucket on both paths. */

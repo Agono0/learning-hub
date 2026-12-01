@@ -3,9 +3,12 @@ import { describe, expect, it } from 'vitest'
 import {
   COMPRESSED_FLAG,
   COMPRESS_MIN_BYTES,
+  PAYLOAD_HEADER_BYTES,
+  PAYLOAD_VERSION,
   PLAIN_FLAG,
   compressDecision,
   compressThenPad,
+  padPlaintext,
   payloadFlag,
   payloadOrder,
   readPayload,
@@ -73,12 +76,36 @@ describe('ENC-166 compression before encryption', () => {
     )
   })
 
-  it('rules 4 and 5: the flag is a byte of the padded body, inside the ciphertext', () => {
+  it('rules 4 and 5: the header sits inside the padded body, version then flag', () => {
     expect(payloadFlag({ compressed: true })).toBe(COMPRESSED_FLAG)
     expect(payloadFlag({ compressed: false })).toBe(PLAIN_FLAG)
     const small = new Uint8Array(64).fill(3)
     const result = compressThenPad({ plaintext: small, compress, random })
-    expect(result.padded[4]).toBe(PLAIN_FLAG)
+    // The four length-prefix bytes come first, then the header this format pins.
+    expect(result.padded[4]).toBe(PAYLOAD_VERSION)
+    expect(result.padded[5]).toBe(PLAIN_FLAG)
+    expect(PAYLOAD_HEADER_BYTES).toBe(2)
+  })
+
+  it('pins the stored format, so the next change cannot silently break a stored body', () => {
+    const plaintext = new Uint8Array(
+      Buffer.from('a body long enough to compress well. '.repeat(60)),
+    )
+    const result = compressThenPad({ plaintext, compress, random })
+    const body = result.padded.slice(4)
+    expect(body[0]).toBe(PAYLOAD_VERSION)
+    expect(body[1]).toBe(COMPRESSED_FLAG)
+    expect(readPayload(result.padded).payload.byteLength).toBe(result.compressedBytes)
+  })
+
+  it('refuses a body written by the previous format instead of misreading its first byte', () => {
+    // Built by the old producer, not by a hand-written byte string: the previous format was exactly
+    // `padPlaintext(plaintext, random)` with no header at all.
+    const legacy = padPlaintext(new TextEncoder().encode('legacy body with no header'), random)
+    expect(() => readPayload(legacy)).toThrow('unrecognised vault payload format')
+    // And what the old reader would have done: taken the first plaintext byte as a flag and dropped
+    // it from the payload, which is a silent one-byte truncation when it happened to be 0.
+    expect(legacy[4]).toBe('l'.charCodeAt(0))
   })
 
   it('rule 6: the stored size stays in the bucket on both paths', () => {
