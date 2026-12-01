@@ -194,8 +194,16 @@ export const en: Record<string, string> = {
   'l6.importUndo.errGeneric': 'Could not undo the import. Try again in a moment.',
   'l6.importUndo.loadError': 'Could not check this import. Try again in a moment.',
   'l6.importUndo.retry': 'Try again',
+  'l6.arabicFonts.notoNaskh': 'Noto Naskh Arabic',
+  'l6.arabicFonts.amiri': 'Amiri',
+  'l6.arabicFonts.scheherazade': 'Scheherazade New',
+  'l6.arabicFonts.system': 'System Arabic',
+  'l6.arabicFonts.serif': 'System serif',
+  'l6.arabicFonts.latinOnly': 'This font has no Arabic letters, so an Arabic font is used instead.',
+  'l6.arabicFonts.preview': 'القراءة تجعل الفكر حيًّا، والصفحة الهادئة تجعل القراءة ممكنة.',
+  'l6.arabicFonts.downloadTooBig': 'This font is larger than the download limit.',
+  'l6.arabicFonts.cacheFull': 'There is no room for another font. Remove one you do not use.',
 }
-
 export const ar: Record<string, string> = {
   'l6.closeOut.once': 'عند إغلاق اليوم أو تخطيه يبقى كذلك على كل أجهزتك.',
   'l6.closeOut.error': 'تعذّر الحفظ. حاول مرة أخرى بعد قليل.',
@@ -381,4 +389,13 @@ export const ar: Record<string, string> = {
   'l6.importUndo.errGeneric': 'تعذّر التراجع عن الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.loadError': 'تعذّر فحص هذا الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.retry': 'حاول مجددًا',
+  'l6.arabicFonts.notoNaskh': 'نوتو نسخ العربية',
+  'l6.arabicFonts.amiri': 'أميري',
+  'l6.arabicFonts.scheherazade': 'شهرزاد الجديد',
+  'l6.arabicFonts.system': 'خط النظام العربي',
+  'l6.arabicFonts.serif': 'خط النظام المنسّق',
+  'l6.arabicFonts.latinOnly': 'هذا الخط لا يحوي حروفًا عربية، لذا يُستخدم خط عربي بدلًا منه.',
+  'l6.arabicFonts.preview': 'القراءة تجعل الفكر حيًّا، والصفحة الهادئة تجعل القراءة ممكنة.',
+  'l6.arabicFonts.downloadTooBig': 'حجم هذا الخط يتجاوز حد التنزيل.',
+  'l6.arabicFonts.cacheFull': 'لا توجد مساحة لخط آخر. أزل خطًا لا تستخدمه.',
 }
