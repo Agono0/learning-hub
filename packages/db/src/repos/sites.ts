@@ -164,6 +164,11 @@ export function createSite(
     wiki: input.wiki === true,
     theme: null,
     publicId: null,
+    // MSL-001: a new site declares no languages yet and has no primary one;
+    // the language screen sets them, and an empty list reads as "not declared"
+    // rather than as English.
+    languages: [],
+    primaryLanguage: '',
     publishedAt: null,
     unpublishedAt: null,
     createdAt: now,

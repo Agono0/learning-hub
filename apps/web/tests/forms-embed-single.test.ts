@@ -118,9 +118,7 @@ beforeAll(async () => {
 
 describe('the single-question page', () => {
   it("asks only its question, says it is one of many, and keeps the owner's frame policy", async () => {
-    const res = await h.question.GET(
-      new Request(url(`/api/f/${publicId}/q/${nameField}`)),
-    )
+    const res = await h.question.GET(new Request(url(`/api/f/${publicId}/q/${nameField}`)))
     expect(res.status).toBe(200)
     const csp = res.headers.get('content-security-policy') ?? ''
     // EMB-004 rule 5: the same allow-list as the full form's embed page.
@@ -147,18 +145,14 @@ describe('the single-question page', () => {
   })
 
   it('refuses a conditional question and says why (rule 6)', async () => {
-    const res = await h.question.GET(
-      new Request(url(`/api/f/${publicId}/q/${conditionalField}`)),
-    )
+    const res = await h.question.GET(new Request(url(`/api/f/${publicId}/q/${conditionalField}`)))
     const html = await res.text()
     expect(html).toContain('This question cannot be embedded on its own')
     expect(html).toContain('only appears when an earlier answer calls for it')
   })
 
   it('refuses every question when nobody may embed the form (rule 5)', async () => {
-    await h.embed.PATCH(
-      patch(`/api/forms/${formId}/embed`, { mode: 'restricted', origins: [] }),
-    )
+    await h.embed.PATCH(patch(`/api/forms/${formId}/embed`, { mode: 'restricted', origins: [] }))
     const res = await h.question.GET(new Request(url(`/api/f/${publicId}/q/${nameField}`)))
     expect(res.headers.get('content-security-policy')).toContain("frame-ancestors 'none'")
     expect(await res.text()).toContain('This form cannot be embedded here.')
@@ -170,12 +164,17 @@ describe('the single-question page', () => {
     )
   })
 
-  it("offers the settings for each question, with a snippet or the reason it has none", async () => {
+  it('offers the settings for each question, with a snippet or the reason it has none', async () => {
     const res = await h.embed.GET(owner(`/api/forms/${formId}/embed`))
     const { embed } = (await res.json()) as {
       embed: {
         singleQuestionFullLink: boolean
-        questions: { id: string; embeddable: boolean; refusal: string | null; snippet: string | null }[]
+        questions: {
+          id: string
+          embeddable: boolean
+          refusal: string | null
+          snippet: string | null
+        }[]
       }
     }
     expect(embed.singleQuestionFullLink).toBe(true)
