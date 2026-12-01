@@ -230,6 +230,7 @@ import { courseImportsMigration } from './349-course-imports'
 import { plannedBlocksMigration } from './350-planned-blocks'
 import { examPlanAcceptsMigration } from './351-exam-plan-accepts'
 import { savedExamPlansMigration } from './352-saved-exam-plans'
+import { scenePrefsMigration } from './355-scene-prefs'
 import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
 import { deckPauseMigration } from './429-deck-pause'
@@ -447,6 +448,7 @@ export const MIGRATIONS: readonly Migration[] = [
   plannedBlocksMigration,
   examPlanAcceptsMigration,
   savedExamPlansMigration,
+  scenePrefsMigration,
   // Lane A6 (spec 08 ambient focus, spec 37 site blocking). Numeric
   // order; the block is 301-306 and nothing registers above 372.
   quoteOfDayMigration,
