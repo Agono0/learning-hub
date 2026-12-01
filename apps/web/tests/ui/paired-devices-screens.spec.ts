@@ -86,8 +86,8 @@ for (const locale of ['en', 'ar'] as const) {
     await expect(page.getByText(/ABCD.?2345/)).toBeVisible()
     await page.screenshot({ path: `${OUT}/pair-code-${locale}.png`, fullPage: true })
     // The status poll answers with a peer, so the fingerprint screen appears.
-    await expect(page.getByText(THEIRS)).toBeVisible({ timeout: 10_000 })
-    await expect(page.getByText(MINE)).toBeVisible()
+    await expect(page.locator('dl').getByText(THEIRS)).toBeVisible({ timeout: 10_000 })
+    await expect(page.locator('dl').getByText(MINE)).toBeVisible()
     await page.screenshot({ path: `${OUT}/pair-compare-${locale}.png`, fullPage: true })
     await page.locator('#pair-heading').locator('xpath=..').getByRole('button').first().click()
     await expect(page.getByText('Phone', { exact: true }).first()).toBeVisible()
