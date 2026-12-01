@@ -126,12 +126,14 @@ export const SKIP_TABLES = new Set([
   // Page history (bundle 6a): per device, like the page bodies it snapshots.
   'page_snapshots',
   'history_restores',
+  'history_purges',
   // Template version history (lane A3, migration 283): composite key, per device like the bodies.
   'page_template_versions',
   'note_tag_index',
   'note_property_defs',
   'note_system_settings',
   'agenda_skips',
+  'quote_of_day',
   'databases',
   'db_properties',
   'db_rows',
@@ -143,6 +145,11 @@ export const SKIP_TABLES = new Set([
   'paired_devices',
   // Saved SRL sessions (migration 331): per device for now, like the other single-device study records.
   'srl_sessions',
+  // Practice studio sessions and attempts (migrations 337, 338): a sitting belongs to the device it was done on.
+  'practice_studio_sessions',
+  'practice_studio_attempts',
+  // Plan-change requests (migration 319): a hosted workspace record, never merged from a device snapshot.
+  'plan_change_requests',
   'focus_bridge',
   // Device-local key pair: never merged in from another device's snapshot.
   'online_identity',
