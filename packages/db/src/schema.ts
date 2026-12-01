@@ -6245,6 +6245,27 @@ export const extensions = table(
 )
 export type ExtensionRow = typeof extensions.$inferSelect
 
+/** A message to everyone enrolled in a course (migration 211, LMS-192). No reply, no reaction. */
+export const courseAnnouncements = table(
+  'course_announcements',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    authorId: text('author_id').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    postedAt: integer('posted_at').notNull(),
+    /** The enrolled learners it reached when it was posted. */
+    recipients: integer('recipients').notNull(),
+    /** Withdrawing hides it from the course page and keeps the record. */
+    withdrawnAt: integer('withdrawn_at'),
+  },
+  (t) => [index('course_announcements_course_idx').on(t.courseId, t.postedAt)],
+)
+export type CourseAnnouncementRow = typeof courseAnnouncements.$inferSelect
+
 /** A reopen after a grade, recorded so resubmitting is never silent (LMS-093 rule 6). */
 export const submissionReopens = table(
   'submission_reopens',
