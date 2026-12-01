@@ -34,6 +34,7 @@ import {
   buildNotifications,
   dayKey,
   examDaysLeft,
+  isWeekend,
   AGENDA_HREFS,
   FOCUS_TARGET_MINUTES,
   guardSection,
@@ -42,7 +43,7 @@ import {
   type AgendaItem,
   type NotificationItem,
 } from '@learning-hub/core'
-import { withRoute } from '@/lib/api'
+import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 
 /** One unfinished thing the dashboard invites the learner back to. */
 export interface OpenLoop {
@@ -106,9 +107,15 @@ function isFreshStartMoment(d: Date): boolean {
 }
 
 /** GET /api/dashboard */
-export const GET = withRoute(async (): Promise<Response> => {
+export const GET = withRoute(async (req: Request): Promise<Response> => {
   const now = new Date()
   const today = dayKey(now)
+  // Journal rows are keyed by the learner's LOCAL day (the page writes `date` from its own
+  // clock), so the "journaled today" fact must use the same day. Between local midnight and
+  // the UTC midnight the two keys disagree, and a UTC check would tell a learner who just
+  // wrote their entry to go and log a small win (JRA-202). Everything else on this payload
+  // stays on the UTC key it has always used.
+  const journalToday = dayKey(now, tzOffsetFromQuery(req))
   // Each section is read on its own (AGD-113): one failure is named in
   // `degraded` and its rows are left out, instead of failing the whole page.
   const failed: string[] = []
@@ -175,7 +182,9 @@ export const GET = withRoute(async (): Promise<Response> => {
         .from(examDates)
         .where(gte(examDates.date, today))
         .orderBy(asc(examDates.date))
-        .limit(2),
+        // More than the bell shows: the bell applies its own horizon (NTI-123), so a far
+        // exam must not take the second slot from a nearer one that was never fetched.
+        .limit(5),
     [],
     failed,
   )
@@ -188,7 +197,7 @@ export const GET = withRoute(async (): Promise<Response> => {
       context: l.courseTitle,
       at: l.startedAt,
     })),
-    ...upcomingExams.map((e): OpenLoop => ({
+    ...upcomingExams.slice(0, 2).map((e): OpenLoop => ({
       kind: 'exam',
       href: e.courseId != null ? `/courses/exam?id=${e.courseId}` : AGENDA_HREFS.exam,
       title: e.title,
@@ -263,7 +272,7 @@ export const GET = withRoute(async (): Promise<Response> => {
       const [journalRow] = await db
         .select({ id: journalEntries.id })
         .from(journalEntries)
-        .where(eq(journalEntries.date, today))
+        .where(eq(journalEntries.date, journalToday))
         .limit(1)
       return journalRow != null
     },
@@ -293,13 +302,23 @@ export const GET = withRoute(async (): Promise<Response> => {
   const streakState = {
     current: streakRow?.current ?? 0,
     lastActiveDate: streakRow?.lastActiveDate ?? null,
+    // The protections that can still save a missed day (NTI-125).
+    freezes: streakRow?.freezes ?? 0,
+    weekendAmulet: streakRow?.weekendAmulet ?? false,
   }
   const notifications: NotificationItem[] = buildNotifications({
     dueCount,
     exams: upcomingExams.map((e) => ({ title: e.title, daysLeft: examDaysLeft(e.date, today) })),
     streak: streakState,
     today,
-    openLessons: inProgress.map((l) => ({ lessonId: l.lessonId, title: l.lessonTitle })),
+    // The streak buckets by the local day; the amulet only covers a weekend day, so the
+    // weekend question has to be asked in the same bucket.
+    isWeekendDay: isWeekend(now, tzOffsetFromQuery(req)),
+    openLessons: inProgress.map((l) => ({
+      lessonId: l.lessonId,
+      title: l.lessonTitle,
+      startedAt: l.startedAt,
+    })),
   })
 
   const payload: DashboardData = {

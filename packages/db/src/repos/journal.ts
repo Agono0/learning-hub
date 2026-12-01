@@ -103,7 +103,7 @@ function journalTombstoneKey(date: string): string {
  */
 export function upsertJournalEntry(
   input: UpsertJournalInput,
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; suppressXp?: boolean } = {},
 ): { entry: JournalEntryRow; created: boolean; xpAwarded: number } {
   return withTransaction((tx) => {
     const [existing] = tx
@@ -146,7 +146,9 @@ export function upsertJournalEntry(
     const paidBefore = listTombstones({ tableName: 'journal_entries', database }).some(
       (t) => t.recordKey === key,
     )
-    if (paidBefore) return { entry: row!, created: true, xpAwarded: 0 }
+    // A back-dated entry (JRA-203) counts as a day but earns no XP: the award belongs
+    // to writing on the day, so the caller suppresses it inside the window.
+    if (paidBefore || opts.suppressXp) return { entry: row!, created: true, xpAwarded: 0 }
     awardXp(tx, { source: 'journal', meta: { date: input.date } })
     return { entry: row!, created: true, xpAwarded: XP_REWARDS.journal }
   }, opts.db)
