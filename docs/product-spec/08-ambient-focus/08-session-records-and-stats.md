@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Time zones never rewrite history.
 - **Test plan:** unit (streak over 120 days with rest days and gaps), UI (cards), manual script (correct a session and watch the streak).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no study streak from sessions.
+- **Baseline:** `[x]` built. `packages/core/src/focus/streak.ts` has `computeStreak`, `focusedSecondsByDay`, `weeklyGoalProgress`, the default minimum of 10 minutes with the 5 to 60 range and the weekly goal range of 60 to 2,000. Corrected 2026-12-01; the card and `GET /api/metrics/streak` were not checked.
 - **Arabic and RTL:** Cards mirror, digits follow the locale, and day names are localized.
 
 ### AMB-904 Weekly review prompt
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Sparse weeks get the short form.
 - **Test plan:** unit (suggestion selection), UI (card states), manual script (skip and confirm no repeat).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no weekly review.
+- **Baseline:** `[~]` partly built 2026-12-01. `packages/core/src/focus/weekly-review.ts` has the rules: `defaultReviewSchedule` and `nextReviewAt` (first day of the week at 18:00), `weekNumbers` (sessions, minutes, best and quietest day, active days), `reviewSuggestions` (at most two, none under three sessions), `clampQuestion` (500 characters, refused rather than cut), `buildWeeklyReview` (short form for a sparse week), `shouldPrompt` (a skipped or completed week is not asked again) and `reviewPage`. Tests: `packages/core/tests/focus-weekly-review.test.ts`. What is still open: `user_prefs.weekly_review`, `POST /api/reviews/weekly`, the `review.completed` and `review.skipped` events, and the card.
 - **Arabic and RTL:** The card is translated and mirrors; the week label names the configured first day in Arabic.
 
 ### AMB-905 Journal prompts and templates
