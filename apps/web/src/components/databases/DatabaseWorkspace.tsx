@@ -12,6 +12,7 @@ import {
 } from '@learning-hub/core/databases/index'
 import { apiGet, apiSend } from '@/lib/transport'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   readViewDraft,
@@ -56,12 +57,14 @@ export function DatabaseWorkspace() {
   const [offset, setOffset] = useState(0),
     [search, setSearch] = useState(''),
     [error, setError] = useState(''),
+    [loading, setLoading] = useState(false),
     [busy, setBusy] = useState(false)
   const [propertyType, setPropertyType] = useState<PropertyType>('text'),
     [propertyName, setPropertyName] = useState('')
   const [draft, setDraft] = useState<ViewDraft | null>(null),
     [revision, setRevision] = useState(0)
   const locale = useStoredSetting<string>('language.locale')
+  const fmt = useAppFormatters()
   const { t } = createTranslator(locale)
   const [selection, setSelection] = useState<RowSelection>({ ids: [], anchor: null })
   const sequence = useRef(0)
@@ -128,6 +131,7 @@ export function DatabaseWorkspace() {
     }
     let alive = true
     const n = ++sequence.current
+    setLoading(true)
     databaseRequest<{ database: DatabaseState }>(`databases/${id}`, scope)
       .then(async ({ database: d }) => {
         const selected = d.views.some((v) => v.id === viewId) ? viewId : d.defaultViewId
@@ -151,8 +155,15 @@ export function DatabaseWorkspace() {
           setDraft(local)
         }
       })
-      .catch((e) => {
-        if (alive) setError(e.message)
+      .catch((e: unknown) => {
+        // A refused row query is a state of this surface, not a blank grid: name it, in the
+        // reader's language, even when the rejection carries no message of its own.
+        const message =
+          e instanceof Error && e.message ? e.message : t('database.workspace.rowsFailed')
+        if (alive && n === sequence.current) setError(message)
+      })
+      .finally(() => {
+        if (alive && n === sequence.current) setLoading(false)
       })
     return () => {
       alive = false
@@ -165,10 +176,22 @@ export function DatabaseWorkspace() {
       await fn()
       setRevision((r) => r + 1)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Request failed')
+      setError(e instanceof Error ? e.message : t('database.workspace.requestFailed'))
     } finally {
       setBusy(false)
     }
+  }
+  /** Create a row, optionally already in a group (DBS-331); the title is asked first. */
+  async function addRow(group: { propertyId: string; value: CellValue } | null) {
+    const title = window.prompt(t('database.workspace.rowTitle'))
+    if (title === null) return
+    await action(async () => {
+      await databaseRequest(`databases/${id}/rows`, scope, 'POST', {
+        title,
+        ...(group ? { values: { [group.propertyId]: group.value } } : {}),
+      })
+      setOffset(0)
+    })
   }
   async function refreshList() {
     const r = await databaseRequest<{ databases: Summary[] }>('databases', scope)
@@ -217,7 +240,7 @@ export function DatabaseWorkspace() {
       setOffset(0)
       setRevision((r) => r + 1)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Invalid view')
+      setError(e instanceof Error ? e.message : t('database.workspace.invalidView'))
     }
   }
 
@@ -236,28 +259,34 @@ export function DatabaseWorkspace() {
       onAuxClickCapture={carryPageScope}
     >
       <header className="mb-6">
-        <p className="text-xs uppercase tracking-widest opacity-60">Local workspace</p>
-        <h1 className="mt-2 text-3xl font-semibold">Databases</h1>
-        <p className="mt-2 text-sm opacity-70">
-          Typed collections and row pages. Local only, not shared or synced.
+        <p className="text-xs uppercase tracking-widest opacity-60">
+          {t('database.workspace.local')}
         </p>
+        <h1 className="mt-2 text-3xl font-semibold">{t('database.workspace.title')}</h1>
+        <p className="mt-2 text-sm opacity-70">{t('database.workspace.subtitle')}</p>
       </header>
       {error && (
         <p role="alert" className="mb-4 rounded-lg border border-rose-400 p-3">
           {error}
         </p>
       )}
+      {loading &&
+        (view === undefined || !['calendar', 'timeline', 'chart'].includes(view.layout)) && (
+          <p role="status" className="mb-4 text-sm opacity-70">
+            {t('database.workspace.loadingRows')}
+          </p>
+        )}
       <fieldset disabled={busy} className="mb-5 flex min-w-0 flex-wrap items-end gap-3">
-        <legend className="sr-only">Choose a collection</legend>
+        <legend className="sr-only">{t('database.workspace.chooseCollection')}</legend>
         <label className="grid min-w-0 gap-1">
-          Workspace
+          {t('database.workspace.workspace')}
           <select
-            aria-label="Database workspace"
+            aria-label={t('database.workspace.label')}
             className={control}
             value={scope}
             onChange={(e) => setScope(e.target.value)}
           >
-            <option value="">Choose workspace</option>
+            <option value="">{t('database.workspace.chooseWorkspace')}</option>
             {workspaces.map((w) => (
               <option key={w.id} value={w.id}>
                 {w.name}
@@ -268,7 +297,7 @@ export function DatabaseWorkspace() {
         <button
           className={control}
           onClick={() => {
-            const name = window.prompt('Workspace name')
+            const name = window.prompt(t('database.workspace.workspaceName'))
             if (name?.trim())
               void action(async () => {
                 const r = await apiSend<{ workspace: { id: string; name: string } }>(
@@ -281,12 +310,12 @@ export function DatabaseWorkspace() {
               })
           }}
         >
-          New workspace
+          {t('database.workspace.newWorkspace')}
         </button>
         <label className="grid min-w-0 gap-1">
-          Collection
+          {t('database.workspace.collection')}
           <select
-            aria-label="Collection"
+            aria-label={t('database.workspace.collection')}
             className={control}
             value={id}
             onChange={(e) => {
@@ -296,7 +325,7 @@ export function DatabaseWorkspace() {
               setId(e.target.value)
             }}
           >
-            <option value="">Choose collection</option>
+            <option value="">{t('database.workspace.chooseCollectionOption')}</option>
             {collections.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.title}
@@ -308,7 +337,7 @@ export function DatabaseWorkspace() {
           className={control}
           disabled={!scope}
           onClick={() => {
-            const title = window.prompt('Collection name')
+            const title = window.prompt(t('database.workspace.collectionName'))
             if (title?.trim())
               void action(async () => {
                 const r = await databaseRequest<{ database: DatabaseState }>(
@@ -324,7 +353,7 @@ export function DatabaseWorkspace() {
               })
           }}
         >
-          New collection
+          {t('database.workspace.newCollection')}
         </button>
       </fieldset>
       {scope && (
@@ -351,7 +380,7 @@ export function DatabaseWorkspace() {
               className={control}
               disabled={busy}
               onClick={() => {
-                const title = window.prompt('Collection name', database.title)
+                const title = window.prompt(t('database.workspace.collectionName'), database.title)
                 if (title?.trim())
                   void action(async () => {
                     await databaseRequest(`databases/${id}`, scope, 'PATCH', { title })
@@ -359,18 +388,18 @@ export function DatabaseWorkspace() {
                   })
               }}
             >
-              Rename collection
+              {t('database.workspace.renameCollection')}
             </button>
             <a
               className={`${control} underline`}
               href={`/p?pageId=${encodeURIComponent(database.pageId)}`}
             >
-              Open collection page
+              {t('database.workspace.openCollection')}
             </a>
           </div>
           <div
             role="tablist"
-            aria-label="Database views"
+            aria-label={t('database.workspace.views')}
             className="mb-3 flex gap-2 overflow-x-auto"
           >
             {database.views.map((v) => (
@@ -389,32 +418,32 @@ export function DatabaseWorkspace() {
             ))}
           </div>
           <fieldset disabled={busy} className="mb-4 flex min-w-0 flex-wrap gap-2">
-            <legend className="sr-only">View actions</legend>
+            <legend className="sr-only">{t('database.workspace.viewActions')}</legend>
             <button
               className={control}
               onClick={() => {
-                const name = window.prompt('View name')
+                const name = window.prompt(t('database.workspace.viewName'))
                 if (name?.trim())
                   void action(() => viewAction({ action: 'add', name, layout: 'table' }))
               }}
             >
-              Add view
+              {t('database.workspace.addView')}
             </button>
             <button
               className={control}
               onClick={() => void action(() => viewAction({ action: 'duplicate', id: viewId }))}
             >
-              Duplicate view
+              {t('database.workspace.duplicateView')}
             </button>
             <button
               className={control}
               onClick={() => {
-                const name = window.prompt('View name', view.name)
+                const name = window.prompt(t('database.workspace.viewName'), view.name)
                 if (name?.trim())
                   void action(() => viewAction({ action: 'update', view: { ...view, name } }))
               }}
             >
-              Rename view
+              {t('database.workspace.renameView')}
             </button>
             <button
               className={control}
@@ -422,21 +451,21 @@ export function DatabaseWorkspace() {
               onClick={async () => {
                 if (
                   await ask({
-                    title: 'Delete this view?',
-                    description: 'Rows are kept.',
-                    confirmLabel: 'Delete view',
+                    title: t('database.workspace.deleteViewTitle'),
+                    description: t('database.workspace.deleteViewBody'),
+                    confirmLabel: t('database.workspace.deleteView'),
                     destructive: true,
                   })
                 )
                   void action(() => viewAction({ action: 'delete', id: viewId }))
               }}
             >
-              Delete view
+              {t('database.workspace.deleteView')}
             </button>
             <label className="flex flex-wrap items-center gap-2">
-              Layout
+              {t('database.workspace.layout')}
               <select
-                aria-label="View layout"
+                aria-label={t('database.workspace.viewLayout')}
                 className={control}
                 value={view.layout}
                 onChange={(e) =>
@@ -458,8 +487,8 @@ export function DatabaseWorkspace() {
                   )
                 }
               >
-                <option value="table">Table</option>
-                <option value="board">Board</option>
+                <option value="table">{t('database.workspace.table')}</option>
+                <option value="board">{t('database.workspace.board')}</option>
                 <option value="list">{t('database.presentation.list')}</option>
                 <option value="timeline">{t('database.timeline.title')}</option>
                 <option value="chart">{t('database.chart.title')}</option>
@@ -469,9 +498,9 @@ export function DatabaseWorkspace() {
           </fieldset>
           <div className="mb-4 flex flex-wrap items-end gap-3">
             <label className="grid min-w-0 flex-1 gap-1">
-              Search this collection
+              {t('database.workspace.search')}
               <input
-                aria-label="Search this collection"
+                aria-label={t('database.workspace.search')}
                 dir="auto"
                 className={control}
                 value={search}
@@ -481,19 +510,8 @@ export function DatabaseWorkspace() {
                 }}
               />
             </label>
-            <button
-              className={control}
-              disabled={busy}
-              onClick={() => {
-                const title = window.prompt('Row title')
-                if (title !== null)
-                  void action(async () => {
-                    await databaseRequest(`databases/${id}/rows`, scope, 'POST', { title })
-                    setOffset(0)
-                  })
-              }}
-            >
-              New row
+            <button className={control} disabled={busy} onClick={() => void addRow(null)}>
+              {t('database.workspace.newRow')}
             </button>
           </div>
           {effectiveConfig && (
@@ -649,8 +667,8 @@ export function DatabaseWorkspace() {
             <>
               <p role="status" className="text-sm">
                 {t('database.bulk.counts', {
-                  count: new Intl.NumberFormat(locale).format(selection.ids.length),
-                  hidden: new Intl.NumberFormat(locale).format(
+                  count: fmt.number(selection.ids.length),
+                  hidden: fmt.number(
                     hiddenSelectedCount(
                       selection.ids,
                       result.rows.map((r) => r.id),
@@ -679,6 +697,14 @@ export function DatabaseWorkspace() {
                 changed={() => setRevision((r) => r + 1)}
                 selected={selection.ids}
                 selectionLabel={t('database.bulk.selection')}
+                createRow={addRow}
+                selectGroup={(rowIds, checked) => {
+                  try {
+                    setSelection(selectVisibleRows(selection, rowIds, checked))
+                  } catch {
+                    setError(t('database.bulk.limit'))
+                  }
+                }}
                 selectWindow={(checked) => {
                   try {
                     setSelection(
@@ -725,13 +751,16 @@ export function DatabaseWorkspace() {
               />
             </>
           )}
-          <nav aria-label="Row windows" className="my-4 flex flex-wrap items-center gap-3">
+          <nav
+            aria-label={t('database.workspace.rowWindows')}
+            className="my-4 flex flex-wrap items-center gap-3"
+          >
             <button
               className={control}
               disabled={busy || offset === 0}
               onClick={() => setOffset(Math.max(0, offset - 100))}
             >
-              Previous rows
+              {t('database.workspace.previousRows')}
             </button>
             <span role="status" dir="ltr">
               {result.total ? offset + 1 : 0} to {offset + result.rows.length} of {result.total}
@@ -741,12 +770,12 @@ export function DatabaseWorkspace() {
               disabled={busy || result.nextOffset === null}
               onClick={() => setOffset(result.nextOffset!)}
             >
-              Next rows
+              {t('database.workspace.nextRows')}
             </button>
           </nav>
           <details className="mt-5 border-t pt-3">
             <summary className="min-h-11 cursor-pointer py-2 font-medium">
-              Properties and view settings
+              {t('database.workspace.settings')}
             </summary>
             <form
               className="my-3 flex flex-wrap gap-2"
@@ -763,9 +792,9 @@ export function DatabaseWorkspace() {
               }}
             >
               <label className="grid min-w-0 gap-1">
-                Property name
+                {t('database.workspace.propertyName')}
                 <input
-                  aria-label="Property name"
+                  aria-label={t('database.workspace.propertyName')}
                   className={control}
                   value={propertyName}
                   onChange={(e) => setPropertyName(e.target.value)}
@@ -774,9 +803,9 @@ export function DatabaseWorkspace() {
                 />
               </label>
               <label className="grid gap-1">
-                Property type
+                {t('database.workspace.propertyType')}
                 <select
-                  aria-label="Property type"
+                  aria-label={t('database.workspace.propertyType')}
                   className={control}
                   value={propertyType}
                   onChange={(e) => setPropertyType(e.target.value as PropertyType)}
@@ -789,19 +818,20 @@ export function DatabaseWorkspace() {
                 </select>
               </label>
               <button className={`${control} self-end`} disabled={busy}>
-                Add property
+                {t('database.workspace.addProperty')}
               </button>
             </form>
             {database.properties.map((p) => (
               <div key={p.id} className="my-2 flex flex-wrap items-center gap-2">
                 <span className="min-w-0 break-all" dir="auto">
-                  {p.name} ({p.type}){p.deletedAt !== null ? ' (trashed)' : ''}
+                  {p.name} ({p.type})
+                  {p.deletedAt !== null ? ` ${t('database.workspace.trashed')}` : ''}
                 </span>
                 <button
                   className={control}
                   disabled={busy || p.deletedAt !== null}
                   onClick={() => {
-                    const name = window.prompt('Property name', p.name)
+                    const name = window.prompt(t('database.workspace.propertyName'), p.name)
                     if (name?.trim())
                       void action(async () => {
                         await databaseRequest(`databases/${id}/properties`, scope, 'POST', {
@@ -812,7 +842,7 @@ export function DatabaseWorkspace() {
                       })
                   }}
                 >
-                  Rename
+                  {t('database.workspace.rename')}
                 </button>
                 {p.type !== 'title' && (
                   <button
@@ -827,7 +857,31 @@ export function DatabaseWorkspace() {
                       })
                     }
                   >
-                    {p.deletedAt === null ? 'Trash property' : 'Restore property'}
+                    {p.deletedAt === null
+                      ? t('database.workspace.trashProperty')
+                      : t('database.workspace.restoreProperty')}
+                  </button>
+                )}
+                {p.type === 'formula' && (
+                  <button
+                    className={control}
+                    disabled={busy || p.deletedAt !== null}
+                    onClick={() => {
+                      const formula = window.prompt(
+                        t('database.workspace.formulaPrompt'),
+                        p.config.formula ?? '',
+                      )
+                      if (formula !== null)
+                        void action(async () => {
+                          await databaseRequest(`databases/${id}/properties`, scope, 'POST', {
+                            action: 'configure',
+                            id: p.id,
+                            config: { formula },
+                          })
+                        })
+                    }}
+                  >
+                    {t('database.workspace.editFormula')}
                   </button>
                 )}
                 {['select', 'multi_select', 'number'].includes(p.type) && (
@@ -836,7 +890,7 @@ export function DatabaseWorkspace() {
                     disabled={busy || p.deletedAt !== null}
                     onClick={() => {
                       const raw = window.prompt(
-                        'Property configuration JSON',
+                        t('database.workspace.propertyConfig'),
                         JSON.stringify(p.config),
                       )
                       if (raw !== null)
@@ -849,7 +903,7 @@ export function DatabaseWorkspace() {
                         })
                     }}
                   >
-                    Configure
+                    {t('database.workspace.configure')}
                   </button>
                 )}
               </div>
@@ -858,7 +912,7 @@ export function DatabaseWorkspace() {
         </section>
       ) : (
         <p className="rounded-xl border border-neutral-200 p-6 dark:border-neutral-700">
-          Choose or create a collection to begin.
+          {t('database.workspace.empty')}
         </p>
       )}
       {confirmDialog}

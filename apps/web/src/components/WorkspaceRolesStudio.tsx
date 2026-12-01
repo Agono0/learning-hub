@@ -203,7 +203,7 @@ export function WorkspaceRolesStudio() {
                 </option>
               ))}
             </select>
-            <span id="roles-actor-hint" className="block text-xs text-muted">
+            <span id="roles-actor-hint" className="block text-xs text-faint">
               {t('roles.pick.actorHint')}
             </span>
           </label>
@@ -216,7 +216,7 @@ export function WorkspaceRolesStudio() {
         <section id="roles-create" className="glass space-y-4 rounded-3xl p-4 sm:p-5">
           <div>
             <h2 className="text-base font-medium">{t('roles.create.heading')}</h2>
-            <p className="text-sm text-muted">{t('roles.create.body')}</p>
+            <p className="text-sm text-faint">{t('roles.create.body')}</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <TextField
@@ -244,10 +244,10 @@ export function WorkspaceRolesStudio() {
 
           <fieldset className="space-y-4">
             <legend className="label">{t('roles.capabilities.heading')}</legend>
-            <p className="text-xs text-muted">{t('roles.capabilities.hint')}</p>
+            <p className="text-xs text-faint">{t('roles.capabilities.hint')}</p>
             {groups.map((group) => (
               <div key={group.area} className="space-y-2">
-                <h3 className="text-xs font-medium uppercase tracking-wide text-muted">
+                <h3 className="text-xs font-medium uppercase tracking-wide text-faint">
                   {t(`roles.area.${group.area}`)}
                 </h3>
                 <ul className="grid gap-2 sm:grid-cols-2">
@@ -262,7 +262,7 @@ export function WorkspaceRolesStudio() {
                         />
                         <span className="text-sm">
                           {item.label}
-                          <span className="block font-mono text-[11px] text-muted">{item.id}</span>
+                          <span className="block font-mono text-[11px] text-faint">{item.id}</span>
                         </span>
                       </label>
                     </li>
@@ -291,7 +291,7 @@ export function WorkspaceRolesStudio() {
       <section className="space-y-3" aria-busy={customRoles === null}>
         <div>
           <h2 className="text-base font-medium">{t('roles.custom.heading')}</h2>
-          <p className="text-sm text-muted">{t('roles.custom.body')}</p>
+          <p className="text-sm text-faint">{t('roles.custom.body')}</p>
         </div>
         {customRoles === null ? (
           <Skeleton className="h-24 w-full" />
@@ -312,16 +312,16 @@ export function WorkspaceRolesStudio() {
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="text-sm font-medium">{role.name}</span>
                     <Badge>{t(`roles.builtin.${role.baseRole}`)}</Badge>
-                    <span className="text-xs text-muted">
+                    <span className="text-xs text-faint">
                       {t('roles.role.caps', { granted: counts.granted, base: counts.base })}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-muted">
+                  <p className="mt-1 text-xs text-faint">
                     {removed.length === 0
                       ? t('roles.role.none')
                       : t('roles.role.removes', { list: removed.map((r) => r.label).join(', ') })}
                   </p>
-                  <p className="mt-1 font-mono text-[11px] text-muted">
+                  <p className="mt-1 font-mono text-[11px] text-faint">
                     {effectiveCapabilities(role).join(' ')}
                   </p>
                 </li>
@@ -334,7 +334,7 @@ export function WorkspaceRolesStudio() {
       <section className="space-y-3">
         <div>
           <h2 className="text-base font-medium">{t('roles.builtin.heading')}</h2>
-          <p className="text-sm text-muted">{t('roles.builtin.body')}</p>
+          <p className="text-sm text-faint">{t('roles.builtin.body')}</p>
         </div>
         <ul className="grid gap-3 sm:grid-cols-2">
           {ROLE_CHOICES.map((role) => {
@@ -342,9 +342,9 @@ export function WorkspaceRolesStudio() {
             return (
               <li key={role} className="glass rounded-2xl p-3 sm:p-4">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck aria-hidden className="size-4 text-muted" />
+                  <ShieldCheck aria-hidden className="size-4 text-faint" />
                   <span className="text-sm font-medium">{t(`roles.builtin.${role}`)}</span>
-                  <span className="text-xs text-muted">
+                  <span className="text-xs text-faint">
                     {t('roles.role.capCount', { n: summary.count })}
                   </span>
                 </div>
@@ -352,7 +352,7 @@ export function WorkspaceRolesStudio() {
                   {summary.labels.map((label) => (
                     <li
                       key={label}
-                      className="rounded-full border border-white/10 px-2 py-0.5 text-[11px] text-muted"
+                      className="rounded-full border border-white/10 px-2 py-0.5 text-[11px] text-faint"
                     >
                       {label}
                     </li>
