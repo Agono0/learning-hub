@@ -41,6 +41,7 @@ export class MergeRefusedError extends Error {
             ? 'Those are the same account'
             : 'Only an admin or the owner can merge accounts',
     )
+    this.code = reason
     this.name = 'MergeRefusedError'
   }
 }

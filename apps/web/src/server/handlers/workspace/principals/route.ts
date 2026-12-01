@@ -1,0 +1,28 @@
+/**
+ * GET /api/workspace/principals?workspaceId=&includeRemoved= — the member
+ * list with the principal columns (spec 11 PRM-108).
+ *
+ * The default list hides removed rows (PRM-104 rule 4); `includeRemoved=1`
+ * adds them so the `Show removed` toggle reads the same rows the audit trail
+ * names. Every row carries its state, whether that state still allows a read,
+ * and whether a picker may offer it, so the members table and the share dialog
+ * render one answer instead of two guesses.
+ */
+import { z } from 'zod'
+import { listPrincipals } from '@learning-hub/db'
+import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+const querySchema = z.object({
+  workspaceId: z.string().trim().min(1).max(200),
+  includeRemoved: z.enum(['0', '1']).optional(),
+})
+
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const query = readQuery(req, querySchema)
+  const principals = listPrincipals(query.workspaceId, {
+    includeRemoved: query.includeRemoved === '1',
+  })
+  return Response.json({ principals })
+})

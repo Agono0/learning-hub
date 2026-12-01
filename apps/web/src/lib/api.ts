@@ -13,7 +13,14 @@
  */
 import { z } from 'zod'
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
-import { CardNotFoundError, ValidationError } from '@learning-hub/db'
+import {
+  CardNotFoundError,
+  EmailTakenError,
+  HandleTakenError,
+  LimitReachedError,
+  MergeRefusedError,
+  ValidationError,
+} from '@learning-hub/db'
 
 /**
  * Timezone offset in `Date#getTimezoneOffset()` semantics — the client sends
@@ -249,6 +256,23 @@ export function withRoute<C = unknown>(
       if (err instanceof ApiError) return jsonError(err.status, err.message, err.detail, err.code)
       if (err instanceof CardNotFoundError) return jsonError(404, err.message)
       if (err instanceof ValidationError) return jsonError(400, err.message)
+      // Spec 11 PRM-101 and PRM-106: a taken handle or address, a refused merge
+      // and a full seat cap are conflicts, and each carries its own code.
+      if (
+        err instanceof HandleTakenError ||
+        err instanceof EmailTakenError ||
+        err instanceof MergeRefusedError
+      ) {
+        return jsonError(409, err.message, undefined, err.code)
+      }
+      if (err instanceof LimitReachedError) {
+        return jsonError(
+          409,
+          err.message,
+          { limit: err.limit, count: err.count, cap: err.cap },
+          err.code,
+        )
+      }
       // Spec 27.101: a route failure is logged as the five fields and a result code, never as the
       // error message, because a message can echo a request body.
       console.error(

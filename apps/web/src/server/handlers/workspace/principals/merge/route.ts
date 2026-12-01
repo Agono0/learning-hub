@@ -1,0 +1,26 @@
+/**
+ * POST /api/workspace/principals/merge — merge two principals into one
+ * (spec 11 PRM-101 rules 4 and 5).
+ *
+ * The body carries `listedGrantCount`: the number of grants the admin saw in
+ * the confirmation dialog. A list that no longer matches the rows refuses the
+ * merge, because the confirmation was given for a different set. Grants on a
+ * page both accounts hold refuse it too, rather than picking a winner.
+ */
+import { z } from 'zod'
+import { mergePrincipals } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+const bodySchema = z.object({
+  workspaceId: z.string().trim().min(1).max(200),
+  fromId: z.string().trim().min(1).max(200),
+  intoId: z.string().trim().min(1).max(200),
+  listedGrantCount: z.number().int().min(0).max(10_000),
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  const body = await readJson(req, bodySchema)
+  return Response.json(mergePrincipals({ ...body, actorId: principal.actorId }))
+})
