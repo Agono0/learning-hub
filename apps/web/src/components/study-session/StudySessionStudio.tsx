@@ -10,6 +10,7 @@
  * different set than the one you checked.
  */
 import React, { useState } from 'react'
+import { SavedSelections } from './SavedSelections'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiGet } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, Panel, SelectField, TextField } from '@/ui'
@@ -195,6 +196,8 @@ export function StudySessionStudio() {
           </p>
         </Panel>
       </form>
+
+      <SavedSelections applied={applied} />
 
       {applied === null && (
         <EmptyState title="Choose what to study">

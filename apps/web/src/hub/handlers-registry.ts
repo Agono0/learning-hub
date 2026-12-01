@@ -125,6 +125,9 @@ import * as decksId from '../server/handlers/decks/[id]/route'
 import * as decksIdPause from '../server/handlers/decks/[id]/pause/route'
 import * as decksIdDailyGoal from '../server/handlers/decks/[id]/daily-goal/route'
 import * as cardsIdVersions from '../server/handlers/cards/[id]/versions/route'
+import * as selections from '../server/handlers/selections/route'
+import * as selectionsId from '../server/handlers/selections/[id]/route'
+import * as selectionsIdRun from '../server/handlers/selections/[id]/run/route'
 import * as cardsIdRestoreVersion from '../server/handlers/cards/[id]/restore-version/route'
 import * as decksDoctor from '../server/handlers/decks/doctor/route'
 import * as decks from '../server/handlers/decks/route'
@@ -701,6 +704,9 @@ add('decks/[id]', decksId)
 add('decks/[id]/pause', decksIdPause)
 add('decks/[id]/daily-goal', decksIdDailyGoal)
 add('cards/[id]/versions', cardsIdVersions)
+add('selections', selections)
+add('selections/[id]', selectionsId)
+add('selections/[id]/run', selectionsIdRun)
 add('cards/[id]/restore-version', cardsIdRestoreVersion)
 add('decks/doctor', decksDoctor)
 add('distractions', distractions)

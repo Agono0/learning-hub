@@ -155,6 +155,22 @@ export const decks = table(
 )
 
 /**
+ * A saved custom selection (spec 10.111 FDK-001): the builder's own query parameters under a name.
+ * Membership is recomputed at every open; nothing here holds a card list.
+ */
+export const savedSelections = table(
+  'saved_selections',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    name: text('name').notNull(),
+    query: text('query', { mode: 'json' }).$type<Record<string, string>>().notNull(),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('saved_selections_name_idx').on(t.name)],
+)
+
+/**
  * What a card used to say (spec 10.106 CVH-001): the content an edit replaced, its format, who
  * changed it and why. Never scheduling state; deletes with the card.
  */
