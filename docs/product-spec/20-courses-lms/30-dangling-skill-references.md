@@ -103,7 +103,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] Drafts can be saved.
 - **Test plan:** a publish test; a draft test; a count test.
 - **Sources:** `packages/core/src/curriculum/authoring/dangling.ts:14`.
-- **Baseline:** `[ ]` publish gate not found.
+- **Baseline:** `[~]` the exact count landed as `danglingRefCount` in `packages/core/src/curriculum/authoring/dangling.ts` (rules 6 and 7), with the review's own list built from the same entries so the two cannot disagree. The publish gate is still missing because there is no publish path to gate: the course authoring studio keeps the draft in the browser and uploads nothing (`apps/web/src/components/course-authoring/CourseAuthoringStudio.tsx`), so refusing at publish needs a publish flow first.
 - **Arabic and RTL:** The count uses the user's numerals.
 
 ### LMS-269 Draft input is untrusted
@@ -151,9 +151,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Repo placement:** `packages/core/src/curriculum/authoring/dangling.ts`.
 - **Dependencies:** LMS-265, LMS-167.
 - **Acceptance:**
-  - [ ] A fix needs a choice.
-  - [ ] The check re-runs.
+  - [x] A fix needs a choice.
+  - [x] The check re-runs.
 - **Test plan:** a fix-one test; a fix-two test; an undo test.
 - **Sources:** `packages/core/src/curriculum/authoring/dangling.ts:14`.
-- **Baseline:** `[ ]` no fix flow found.
+- **Baseline:** `[x]` Landed: `danglingSkillRefEntries` gives each reference its owner, relation and missing slug; `danglingFixPreview` states what each fix changes; `applyDanglingFix` returns a fixed copy and never mutates the draft, so the edit can be undone from the text box; `DanglingFixes` in `apps/web/src/components/course-authoring/DanglingFixes.tsx` shows the two buttons per reference, a preview, and applies through the course text so the review runs again. Tests in `packages/core/tests/curriculum-dangling-fixes.test.ts` cover both fixes ending with an empty list, the previews, the no-mutation guarantee and no duplicate skill. Not done: the `course.reference.fixed` event and the per-edit log of LMS-167, since the studio has no server write path.
 - **Arabic and RTL:** The buttons are bilingual.

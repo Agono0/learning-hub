@@ -11,6 +11,7 @@ import {
   reviewMarkdown,
 } from './analysis'
 import { ActionHelpers } from './helpers'
+import { DanglingFixes } from './DanglingFixes'
 import { EXAMPLE_COURSE } from './example-course'
 import { ExportView, DiffList, MergeView, RefactorForm, SourceBox } from './ActionPanels'
 import {
@@ -199,6 +200,12 @@ export function CourseAuthoringStudio() {
               <SummaryBadges report={report} />
               <Disclaimer text={report.disclaimer} />
               <IgnoredRules ignored={state.ignored} onRestore={restore} />
+              {course !== null && (
+                <DanglingFixes
+                  course={course}
+                  onFixed={(fixed) => update({ source: courseToText(fixed) })}
+                />
+              )}
               <FindingList findings={report.findings} onIgnore={ignore} />
               <ActionHelpers
                 text={course ? reviewMarkdown(course, state.ignored) : ''}
