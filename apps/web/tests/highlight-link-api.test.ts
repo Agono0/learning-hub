@@ -1,8 +1,11 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'hlinkapi-')), 'db.sqlite')
+// The handler calls requirePrincipal first (family guard rule), so the suite runs as the real
+// paired owner: only the cookie is added, the actor stays genuine.
+vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 const call = (method: string, body: unknown) =>
   new Request('http://localhost/api/reading/highlights', {
     method,
