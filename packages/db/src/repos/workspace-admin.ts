@@ -274,16 +274,12 @@ export function changeWorkspaceSlug(
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
   return db.transaction((tx) => {
-    const settingActor = requireCapability(
+    requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
       input.actorId,
       'settings.workspace',
     )
-    // PRM-039 rule 1: read auditing changes what people expect, so only an owner turns it on or off.
-    if (input.key === 'auditReads' && settingActor.role !== 'owner') {
-      throw new ValidationError('only the workspace owner can change read auditing')
-    }
     const ws = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
     if (!ws) throw new ValidationError(`no workspace ${input.workspaceId}`)
     const decision = decideSlugChange({
