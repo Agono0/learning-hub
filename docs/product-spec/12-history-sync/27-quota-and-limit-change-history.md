@@ -16,7 +16,7 @@ A limit that moves is a change to what the app will accept. Some limits are cons
   5. Records are kept with the settings history and follow its retention (HIS-220).
   6. A record is written in the same transaction as the value change.
   7. A test asserts one record per change and none for a no-op.
-- **Data:** `limit_changes` (id, key, value_before, value_after, unit, scope, actor, app_version, at); migration: new migration, number assigned at implementation.
+- **Data:** `limit_changes` (id, key, value_before, value_after, unit, scope, actor, app_version, at); migration: created at merge; number assigned then as main max+1, with file name and id renumbered together; no number is stated here.
 - **API and events:** written by the limit write path; event `limit.changed`.
 - **UI:** a limit section in the workspace activity log for owner-driven changes.
 - **Repo placement:** `packages/core/src/limits/history.ts` (new); `packages/db/src/schema.ts`.

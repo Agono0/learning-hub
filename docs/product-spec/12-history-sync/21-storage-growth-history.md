@@ -17,7 +17,7 @@ The app can say how much storage is used now. It cannot say what grew, when it g
   6. A sample that fails to write is retried once and then skipped; a missing day is drawn as a gap, not as zero.
   7. The sample job is bounded and runs per account in small batches, so one large account does not delay others.
   8. A test asserts a sample per area per day and that a failed sample leaves a gap rather than a zero.
-- **Data:** `storage_samples` (account_id, area, day, bytes, rows); migration: new migration, number assigned at implementation.
+- **Data:** `storage_samples` (account_id, area, day, bytes, rows); migration: created at merge; number assigned then as main max+1, with file name and id renumbered together; no number is stated here.
 - **API and events:** written by a worker job; no user-facing event.
 - **UI:** none of its own; feeds HIS-271.
 - **Repo placement:** `apps/worker/src/storage-samples.ts` (new), `packages/db/src/repos/storage.ts` (new).
