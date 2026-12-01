@@ -29,6 +29,17 @@ for (const locale of ['en', 'ar'] as const) {
         page.getByRole('heading', { name: TITLE[locale], exact: true }).first(),
       ).toBeVisible()
 
+      // Sections reveal as they scroll into view; walk the page so the full-page shot shows them all.
+      await page.evaluate(async () => {
+        const step = Math.max(window.innerHeight - 100, 300)
+        for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
+          window.scrollTo(0, y)
+          await new Promise((r) => setTimeout(r, 120))
+        }
+        window.scrollTo(0, 0)
+      })
+      await page.waitForTimeout(400)
+
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
