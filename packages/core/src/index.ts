@@ -226,3 +226,5 @@ export * as messageLint from './i18n/message-lint'
 
 export * as determinismScan from './tests/determinism'
 export * as suiteDurations from './tests/durations'
+
+export * as fixtureLedger from './tests/fixtures'
