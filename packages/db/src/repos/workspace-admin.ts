@@ -54,6 +54,7 @@ import { sha256Hex } from '@learning-hub/core/crypto-sync'
 import { getDb, type LearningHubDB } from '../index'
 import { ValidationError } from '../review-service'
 import {
+  pageShareGrants,
   workspaceAuditLog,
   workspaceDeletions,
   workspaceDomains,
@@ -1290,19 +1291,52 @@ export function acceptInvite(
       alreadyMemberUnderAnotherAddress: !!already,
     })
     if (!decision.ok) throw new ValidationError(decision.reason)
-    const memberId = newId()
-    tx.insert(workspaceMembers)
-      .values({
-        id: memberId,
-        workspaceId: invite.workspaceId,
-        email: invite.email,
-        displayName: invite.email,
-        role: invite.role,
-        state: 'active',
-        joinedAt: now,
-        invitedBy: invite.invitedBy,
-      })
-      .run()
+    // PRM-104 rule 4: a re-invite REUSES the principal id, so the history stays
+    // continuous. It also has to: the unique (workspace_id, email) index keeps
+    // the removed row's address, so a second row for the same person would be
+    // refused by the database anyway.
+    const previous = tx
+      .select()
+      .from(workspaceMembers)
+      .where(
+        and(
+          eq(workspaceMembers.workspaceId, invite.workspaceId),
+          eq(workspaceMembers.email, invite.email),
+        ),
+      )
+      .get()
+    const memberId = previous?.id ?? newId()
+    if (previous) {
+      tx.update(workspaceMembers)
+        .set({
+          displayName: previous.displayName || invite.email,
+          role: invite.role,
+          state: 'active',
+          removedAt: null,
+          removalBranch: null,
+          deactivatedAt: null,
+          joinedAt: now,
+          invitedBy: invite.invitedBy,
+        })
+        .where(eq(workspaceMembers.id, memberId))
+        .run()
+      // Rule 4: they come back with NO access. Any grant their old row still
+      // carried goes, so a re-invite is never a quiet restore.
+      tx.delete(pageShareGrants).where(eq(pageShareGrants.principalId, memberId)).run()
+    } else {
+      tx.insert(workspaceMembers)
+        .values({
+          id: memberId,
+          workspaceId: invite.workspaceId,
+          email: invite.email,
+          displayName: invite.email,
+          role: invite.role,
+          state: 'active',
+          joinedAt: now,
+          invitedBy: invite.invitedBy,
+        })
+        .run()
+    }
     tx.update(workspaceInvites)
       .set({ acceptedAt: now, acceptedBy: input.acceptedBy })
       .where(eq(workspaceInvites.id, invite.id))

@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import {
+  acceptInvite,
   accessRevision,
   changePrincipalEmail,
   changeMemberRole,
@@ -334,5 +335,41 @@ describe('PRM-107 role ceiling', () => {
         { db, now: NOW },
       ),
     ).toThrow()
+  })
+})
+
+describe('PRM-104 rule 4: a re-invite reuses the principal id', () => {
+  it('brings a removed member back on the same row, with no access', () => {
+    const { workspaceId, owner } = setup()
+    const editorId = addMember(workspaceId, 'back@studio.com', 'Back', 'editor')
+    removeMember(
+      { workspaceId, actorId: owner.id, memberId: editorId, branch: 'archive' },
+      { db, now: NOW },
+    )
+    const invite = createInvite(
+      { workspaceId, actorId: owner.id, email: 'back@studio.com', role: 'viewer' },
+      { db, now: NOW },
+    )
+    const accepted = acceptInvite(
+      { token: invite.token, signedInEmail: 'back@studio.com', acceptedBy: 'u-back' },
+      { db, now: NOW },
+    )
+    expect(accepted.memberId).toBe(editorId)
+    const row = db
+      .select()
+      .from(workspaceMembers)
+      .all()
+      .find((m) => m.id === editorId)!
+    expect(row.removedAt).toBeNull()
+    expect(row.state).toBe('active')
+    expect(row.role).toBe('viewer')
+    // One row for the address, not two.
+    expect(
+      db
+        .select()
+        .from(workspaceMembers)
+        .all()
+        .filter((m) => m.email === 'back@studio.com'),
+    ).toHaveLength(1)
   })
 })
