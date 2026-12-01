@@ -365,6 +365,22 @@ export const en: Record<string, string> = {
   'l7.rules.action.back': 'Card back',
   'l7.run.step.skipped': 'not run',
   'l7.run.step.open': 'Open',
+  'l7.forms.publish.action': 'Publish form',
+  'l7.forms.publish.close.action': 'Close form',
+  'l7.forms.publish.reopen.action': 'Reopen form',
+  'l7.forms.publish.done': 'Published. The link now accepts responses.',
+  'l7.forms.publish.closed': 'The form is closed. The link answers the closed page.',
+  'l7.forms.publish.reopened': 'The form is open again, on the same link.',
+  'l7.forms.publish.error': 'That action could not be completed.',
+  'l7.forms.publish.fix': 'This form has broken fields. Fix them before publishing.',
+  'l7.forms.publish.ask.title': 'Publish without an opening moment?',
+  'l7.forms.publish.ask.body':
+    'This form has no scheduled opening, so it accepts responses as soon as it is published. You can set an opening moment later in Settings.',
+  'l7.forms.publish.ask.confirm': 'Publish open-ended',
+  'l7.forms.publish.close.title': 'Close this form?',
+  'l7.forms.publish.close.body':
+    'The link stops accepting responses. Reopening keeps the same link and clears the response limit.',
+  'l7.forms.publish.close.confirm': 'Close form',
 }
 
 export const ar: Record<string, string> = {
@@ -722,4 +738,20 @@ export const ar: Record<string, string> = {
   'l7.rules.action.back': 'ظهر البطاقة',
   'l7.run.step.skipped': 'لم يُنفَّذ',
   'l7.run.step.open': 'فتح',
+  'l7.forms.publish.action': 'نشر النموذج',
+  'l7.forms.publish.close.action': 'إغلاق النموذج',
+  'l7.forms.publish.reopen.action': 'إعادة فتح النموذج',
+  'l7.forms.publish.done': 'تم النشر. صار الرابط يقبل الردود.',
+  'l7.forms.publish.closed': 'أُغلق النموذج. يعرض الرابط صفحة الإغلاق.',
+  'l7.forms.publish.reopened': 'فُتح النموذج مرة أخرى على الرابط نفسه.',
+  'l7.forms.publish.error': 'تعذّر تنفيذ هذا الإجراء.',
+  'l7.forms.publish.fix': 'في هذا النموذج حقول معطوبة. أصلحها قبل النشر.',
+  'l7.forms.publish.ask.title': 'أنشر بلا موعد فتح؟',
+  'l7.forms.publish.ask.body':
+    'لا يوجد موعد فتح لهذا النموذج، لذا سيقبل الردود فور نشره. يمكنك تحديد موعد فتح لاحقًا من الإعدادات.',
+  'l7.forms.publish.ask.confirm': 'انشر بلا موعد',
+  'l7.forms.publish.close.title': 'أُغلق هذا النموذج؟',
+  'l7.forms.publish.close.body':
+    'يتوقف الرابط عن قبول الردود. إعادة الفتح تُبقي الرابط نفسه وتلغي حد الردود.',
+  'l7.forms.publish.close.confirm': 'إغلاق النموذج',
 }

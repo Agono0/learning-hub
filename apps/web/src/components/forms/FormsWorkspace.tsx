@@ -25,6 +25,8 @@ interface FormSummary {
   state: string
   ownerId: string
   publicId: string | null
+  /** Present once the scheduled-opening slice lands; null or absent today. */
+  opensAt?: string | null
   settings: Record<string, unknown>
 }
 
@@ -139,6 +141,14 @@ export function FormsWorkspace() {
               </span>
             ) : null}
           </div>
+          <FormPublishBar
+            formId={form.id}
+            state={form.state}
+            opensAt={form.opensAt ?? null}
+            ownerId={form.ownerId}
+            settings={form.settings}
+            changed={loadForms}
+          />
           <Tabs<Tab>
             label="Form tools"
             value={tab}
