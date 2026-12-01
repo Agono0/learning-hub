@@ -7,13 +7,15 @@
  * body, so a probe learns nothing from the difference.
  */
 import { sitesRepo } from '@learning-hub/db'
-import { siteMeta } from '@learning-hub/core/sites'
+import { siteCsp, siteMeta } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
 import { notFound, publicSiteIdParam } from '../../sites/guard'
 
 function publicHeaders(indexable: boolean): Record<string, string> {
   return {
     'referrer-policy': 'no-referrer',
+    // SIT-004 rule 6: script from the site's own origin only, so a pasted block cannot phone home.
+    'content-security-policy': siteCsp(),
     'cache-control': 'no-store',
     ...(indexable ? {} : { 'x-robots-tag': 'noindex, nofollow' }),
   }

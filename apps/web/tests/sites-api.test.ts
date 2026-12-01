@@ -189,6 +189,15 @@ describe('public read', () => {
     )
   })
 
+  it('answers a published page with a policy that blocks foreign script', async () => {
+    const res = await H.publicSite.GET(new Request(url(`/api/s/${publicId}`)))
+    expect(res.status).toBe(200)
+    expect(res.headers.get('referrer-policy')).toBe('no-referrer')
+    const csp = res.headers.get('content-security-policy') ?? ''
+    expect(csp).toContain("script-src 'self'")
+    expect(csp).toContain("frame-src 'none'")
+  })
+
   it('serves a ticked child page by slug and answers not-found for the rest', async () => {
     const detail = await H.site.GET(owner(`/api/sites/${siteId}`))
     const site = ((await detail.json()) as { site: { pages: { pageId: string; slug: string }[] } })

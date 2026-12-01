@@ -100,3 +100,34 @@ function escapeXml(text: string): string {
 export function indexingWarningKeys(indexable: boolean): string[] {
   return indexable ? ['l7.sites.index.on.warn'] : ['l7.sites.index.off.note']
 }
+
+/**
+ * The content security policy a published page answers with (SIT-004 rule 6).
+ *
+ * Script comes from the site's own origin only, so a block cannot pull in someone else's code and
+ * a third party script never runs because the owner pasted it. An embed the owner opted into is
+ * the one exception, and it has to name its origins: nothing is allowed by wildcard. Styles allow
+ * inline because the site renders the owner's theme tokens as inline custom properties, and frames
+ * stay off unless an embed needs them.
+ */
+export function siteCsp(embedOrigins: readonly string[] = []): string {
+  const origins = embedOrigins
+    .map((origin) => origin.trim())
+    .filter((origin) => /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(origin))
+  const script = ["'self'", ...origins].join(' ')
+  const frame = origins.length > 0 ? origins.join(' ') : "'none'"
+  return [
+    "default-src 'self'",
+    `script-src ${script}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "media-src 'self'",
+    "font-src 'self'",
+    `frame-src ${frame}`,
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+  ].join('; ')
+}

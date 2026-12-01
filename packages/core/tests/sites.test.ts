@@ -25,7 +25,7 @@ import {
   rotatePatch,
   unpublishPatch,
 } from '../src/sites/lifecycle'
-import { previewDescription, siteMeta, sitemapXml } from '../src/sites/meta'
+import { previewDescription, siteCsp, siteMeta, sitemapXml } from '../src/sites/meta'
 import {
   pagesNeedingReview,
   resetOnEdit,
@@ -264,6 +264,25 @@ describe('SIT-006 head meta', () => {
   it('has no sitemap without entries', () => {
     expect(sitemapXml([])).toBeNull()
     expect(sitemapXml([{ loc: 'https://x/s/1', lastmod: '2026-12-01' }])).toContain('<loc>')
+  })
+})
+
+describe('SIT-004 published page policy', () => {
+  it('blocks script from another origin by default and frames entirely', () => {
+    const csp = siteCsp()
+    expect(csp).toContain("script-src 'self'")
+    expect(csp).toContain("frame-src 'none'")
+    expect(csp).toContain("object-src 'none'")
+    expect(csp).not.toContain('unsafe-eval')
+    expect(csp).not.toContain('*')
+  })
+
+  it('names an opted-in embed origin instead of allowing every frame', () => {
+    const csp = siteCsp(['https://player.example.com'])
+    expect(csp).toContain('frame-src https://player.example.com')
+    expect(csp).toContain("script-src 'self' https://player.example.com")
+    // Anything that is not an https origin is dropped rather than trusted.
+    expect(siteCsp(['javascript:alert(1)', '*', 'http://plain.example.com'])).toBe(siteCsp())
   })
 })
 
