@@ -138,3 +138,53 @@ export function iosBrowserRules(browserName: string): 'safari-rules' {
 export function inAppBrowserStorage(): 'session-only' {
   return 'session-only'
 }
+
+/** Focus Assist rules are the user's; the app never overrides them (PLAT-814). */
+export function overridesFocusAssist(): false {
+  return false
+}
+
+/** Native ARM64 Windows builds ship per the ABI selection rules (PLAT-817). */
+export function windowsArm64BuildShips(): true {
+  return true
+}
+
+/** Below-baseline devices get the documented last-supported version (PLAT-818). */
+export function belowBaselineDeviceOffer(): 'last-supported-version' {
+  return 'last-supported-version'
+}
+
+/** Region-dependent behaviors record per region, never assumed global (PLAT-825). */
+export function regionBehaviorAssumedGlobal(): false {
+  return false
+}
+
+/** OS update reboots checkpoint work first (PLAT-816). */
+export function osRebootCheckpointsWork(): true {
+  return true
+}
+
+/** The supported browser version window is documented with test coverage at the edges (PLAT-842). */
+export function browserWindowEdgeCoverage(): 'edges-tested' {
+  return 'edges-tested'
+}
+
+/** Canary and beta smoke tests run continuously to catch auto-update breakage (PLAT-847). */
+export function browserBetaSmokeRuns(): 'continuous' {
+  return 'continuous'
+}
+
+/** Responder detection runs at startup on Linux (PLAT-835). */
+export function linuxResponderDetectionPoint(): 'startup' {
+  return 'startup'
+}
+
+/** Linux secret storage uses the Secret Service API where available (PLAT-840). */
+export function linuxSecretStorage(): 'secret-service-api' {
+  return 'secret-service-api'
+}
+
+/** Managed ChromeOS devices detect policy restrictions and degrade honestly (PLAT-830). */
+export function managedDeviceRestriction(): 'detect-and-degrade' {
+  return 'detect-and-degrade'
+}

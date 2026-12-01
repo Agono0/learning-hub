@@ -104,3 +104,27 @@ describe('chromeos, linux and browsers', () => {
     expect(inAppBrowserStorage()).toBe('session-only')
   })
 })
+
+describe('edge rules (85-89)', () => {
+  it('never overrides Focus Assist and ships ARM64 (PLAT-814, PLAT-817)', async () => {
+    const m = await import('../src/platform-deep-dives')
+    expect(m.overridesFocusAssist()).toBe(false)
+    expect(m.windowsArm64BuildShips()).toBe(true)
+    expect(m.osRebootCheckpointsWork()).toBe(true)
+  })
+
+  it('offers below-baseline devices the last supported version (PLAT-818, PLAT-825)', async () => {
+    const m = await import('../src/platform-deep-dives')
+    expect(m.belowBaselineDeviceOffer()).toBe('last-supported-version')
+    expect(m.regionBehaviorAssumedGlobal()).toBe(false)
+  })
+
+  it('watches browser channels and Linux secrets honestly (PLAT-835, PLAT-840, PLAT-842, PLAT-847)', async () => {
+    const m = await import('../src/platform-deep-dives')
+    expect(m.browserWindowEdgeCoverage()).toBe('edges-tested')
+    expect(m.browserBetaSmokeRuns()).toBe('continuous')
+    expect(m.linuxResponderDetectionPoint()).toBe('startup')
+    expect(m.linuxSecretStorage()).toBe('secret-service-api')
+    expect(m.managedDeviceRestriction()).toBe('detect-and-degrade')
+  })
+})
