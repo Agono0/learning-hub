@@ -26,7 +26,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A failed reading changes nothing.
 - **Test plan:** unit on the fallback, manual on a platform without thermal API, check of the network payloads.
 - **Sources:** `research/android-platform-07.md` (verified, provisional).
-- **Baseline:** `[ ]` no device state is read.
+- **Baseline:** `[~]` the reading rules are now owned by `apps/web/src/platform/device-state.ts` (verified by running, 5 cases in `apps/web/tests/device-state.test.ts`): `UNKNOWN_DEVICE_STATE` is a value of its own rather than zero, `shouldReadDeviceState` reads on foreground and at most once a minute otherwise, `DEVICE_STATE_PERSISTED` and `DEVICE_STATE_SENT` are both false so the values are held in memory only, `mergeReading` leaves the previous state in place when a reading fails, and `showsDeviceLine` is true only when a rule is acting. Still open: no native plugin reads the values and no surface calls this yet.
 - **Arabic and RTL:** the active rule line follows interface direction.
 
 ### BTH-002 Low battery behaviour
