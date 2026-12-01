@@ -3,9 +3,8 @@
  * keyset paging, who sees which rows, empty states, and CSV and JSON export. The rows come
  * from `workspace_audit_log` (ADX-001 rule 10), which is append-only; nothing here writes.
  *
- * As built: the log has actor, action, target, old value, new value and time. It has no
- * `surface`, `prev_hash` or client meta columns, so hash chaining (PRM-043) and surface
- * filters are NOT implemented here. They need a schema change and are a later slice.
+ * The hash chain, surface and actor attribution live in `./audit-chain` (PRM-043, PRM-044);
+ * denied-attempt sampling lives in `./audit-denials` (PRM-047).
  */
 
 export interface AuditRow {
@@ -18,6 +17,18 @@ export interface AuditRow {
   newValue: unknown
   /** ISO 8601, UTC. */
   at: string
+  /** PRM-044. Rows written before 415 have none; readers treat them as `principal` on `web`. */
+  actorType?: string
+  actorTokenId?: string | null
+  onBehalfOf?: string | null
+  surface?: string
+  surfaceDetail?: string | null
+  /** PRM-042: a plain-text snapshot, so a deleted target still reads. */
+  targetTitle?: string | null
+  /** PRM-047: set on `denied` events. */
+  capabilityId?: string | null
+  /** Hashed client details, admins only and only when the workspace records them (PRM-040 rule 4). */
+  clientMeta?: string | null
 }
 
 export interface AuditFilter {
@@ -162,7 +173,18 @@ export function auditActionKey(action: string, known: readonly string[]): string
   return known.includes(action) ? `audit.action.${action}` : 'audit.action.unknown'
 }
 
-const CSV_COLUMNS = ['id', 'at', 'actor', 'action', 'target', 'old_value', 'new_value'] as const
+const CSV_COLUMNS = [
+  'id',
+  'at',
+  'actor',
+  'actor_type',
+  'surface',
+  'action',
+  'target',
+  'target_title',
+  'old_value',
+  'new_value',
+] as const
 
 /** A cell that starts with a formula character is prefixed so a spreadsheet shows text (injection guard). */
 function csvCell(raw: string): string {
@@ -179,8 +201,11 @@ export function exportCsv(rows: readonly AuditRow[]): string {
         String(r.id),
         r.at,
         r.actor,
+        r.actorType ?? 'principal',
+        r.surface ?? 'web',
         r.action,
         r.target,
+        r.targetTitle ?? '',
         summarizeValue(r.oldValue),
         summarizeValue(r.newValue),
       ]
@@ -191,7 +216,7 @@ export function exportCsv(rows: readonly AuditRow[]): string {
   return `\uFEFF${lines.join('\r\n')}\r\n`
 }
 
-export const AUDIT_EXPORT_SCHEMA_VERSION = 1
+export const AUDIT_EXPORT_SCHEMA_VERSION = 2
 
 /** PRM-041 rule 6: a JSON export carries a schema version so a later reader can migrate it. */
 export function exportJson(rows: readonly AuditRow[], exportedAt: string): string {
@@ -202,8 +227,11 @@ export function exportJson(rows: readonly AuditRow[], exportedAt: string): strin
       id: r.id,
       at: r.at,
       actor: r.actor,
+      actorType: r.actorType ?? 'principal',
+      surface: r.surface ?? 'web',
       action: r.action,
       target: r.target,
+      targetTitle: r.targetTitle ?? null,
       oldValue: r.oldValue ?? null,
       newValue: r.newValue ?? null,
     })),

@@ -20,6 +20,7 @@ import {
 } from '@learning-hub/core/admin-export'
 import { ValidationError } from '../review-service'
 import { getDb, type LearningHubDB } from '../index'
+import { appendAuditEvent } from './workspace-audit-trail'
 import { workspaceAuditLog, workspaceInvites, workspaceMembers, workspaces } from '../schema'
 
 type Opts = { db?: LearningHubDB; now?: string }
@@ -126,17 +127,15 @@ export function exportAuditLog(
     .all()
   const out = auditCsv({ workspaceId, range, runAt, rows })
   // The self-audit row (AEX-003): range and row count, never the file.
-  db.insert(workspaceAuditLog)
-    .values({
-      workspaceId,
-      actor: actor.id,
-      action: 'audit.exported',
-      target: workspaceId,
-      oldValue: null,
-      newValue: { from: range.from, to: range.to, rows: out.rowCount },
-      at: runAt,
-    })
-    .run()
+  appendAuditEvent(db, {
+    workspaceId,
+    actor: actor.id,
+    action: 'audit.exported',
+    target: workspaceId,
+    oldValue: null,
+    newValue: { from: range.from, to: range.to, rows: out.rowCount },
+    at: runAt,
+  })
   return out
 }
 

@@ -162,8 +162,12 @@ describe('export (PRM-041)', () => {
     const csv = exportCsv([row(1, '2026-06-01T10:00:00.000Z')])
     expect(csv.startsWith('\uFEFF')).toBe(true)
     const lines = csv.slice(1).split('\r\n')
-    expect(lines[0]).toBe('id,at,actor,action,target,old_value,new_value')
-    expect(lines[1]).toBe('1,2026-06-01T10:00:00.000Z,a1,member.role.changed,m1,viewer,editor')
+    expect(lines[0]).toBe(
+      'id,at,actor,actor_type,surface,action,target,target_title,old_value,new_value',
+    )
+    expect(lines[1]).toBe(
+      '1,2026-06-01T10:00:00.000Z,a1,principal,web,member.role.changed,m1,,viewer,editor',
+    )
   })
   it('quotes commas, quotes and newlines and guards formula cells', () => {
     const csv = exportCsv([
@@ -187,13 +191,16 @@ describe('export (PRM-041)', () => {
     const json = JSON.parse(
       exportJson([row(1, '2026-06-01T10:00:00.000Z')], '2026-06-30T00:00:00Z'),
     )
-    expect(json.schemaVersion).toBe(1)
+    expect(json.schemaVersion).toBe(2)
     expect(Object.keys(json.rows[0])).toEqual([
       'id',
       'at',
       'actor',
+      'actorType',
+      'surface',
       'action',
       'target',
+      'targetTitle',
       'oldValue',
       'newValue',
     ])

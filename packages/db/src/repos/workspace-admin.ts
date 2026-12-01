@@ -50,6 +50,7 @@ import { countSeats, type SeatSubject } from '@learning-hub/core/plans'
 import { sha256Hex } from '@learning-hub/core/crypto-sync'
 import { getDb, type LearningHubDB } from '../index'
 import { ValidationError } from '../review-service'
+import { appendAuditEvent } from './workspace-audit-trail'
 import {
   workspaceAuditLog,
   workspaceDeletions,
@@ -90,17 +91,15 @@ function writeAudit(
     at?: string
   },
 ): void {
-  tx.insert(workspaceAuditLog)
-    .values({
-      workspaceId: entry.workspaceId,
-      actor: entry.actor,
-      action: entry.action,
-      target: entry.target,
-      oldValue: entry.oldValue ?? null,
-      newValue: entry.newValue ?? null,
-      at: entry.at ?? new Date().toISOString(),
-    })
-    .run()
+  appendAuditEvent(tx, {
+    workspaceId: entry.workspaceId,
+    actor: entry.actor,
+    action: entry.action,
+    target: entry.target,
+    oldValue: entry.oldValue ?? null,
+    newValue: entry.newValue ?? null,
+    at: entry.at,
+  })
 }
 
 /** Active owner count inside a transaction (the last-owner guards read this). */

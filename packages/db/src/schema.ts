@@ -3913,8 +3913,35 @@ export const workspaceAuditLog = table(
     oldValue: text('old_value', { mode: 'json' }).$type<unknown>(),
     newValue: text('new_value', { mode: 'json' }).$type<unknown>(),
     at: text('at').notNull(),
+    // 415 (PRM-040, PRM-042, PRM-043, PRM-044, PRM-047). Added columns; rows written before them keep
+    // the defaults, and a null `prev_hash` marks a legacy row the chain walk skips.
+    actorType: text('actor_type').notNull().default('principal'),
+    actorTokenId: text('actor_token_id'),
+    onBehalfOf: text('on_behalf_of'),
+    surface: text('surface').notNull().default('web'),
+    surfaceDetail: text('surface_detail'),
+    targetTitle: text('target_title'),
+    capabilityId: text('capability_id'),
+    prevHash: text('prev_hash'),
+    clientMetaJson: text('client_meta_json'),
   },
-  (t) => [index('workspace_audit_log_ws_at_idx').on(t.workspaceId, t.at)],
+  (t) => [
+    index('workspace_audit_log_ws_at_idx').on(t.workspaceId, t.at),
+    index('workspace_audit_log_ws_action_idx').on(t.workspaceId, t.action, t.at),
+  ],
+)
+/** Saved audit filters (PRM-045 rule 5): a named query per principal, never its results. */
+export const auditSavedFilters = table(
+  'audit_saved_filters',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    principalId: text('principal_id').notNull(),
+    name: text('name').notNull(),
+    filterJson: text('filter_json', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('audit_saved_filters_name_uq').on(t.workspaceId, t.principalId, t.name)],
 )
 // ─── Forms (bundle 9 slice 9b) ──────────────────────────────────────────────
 
