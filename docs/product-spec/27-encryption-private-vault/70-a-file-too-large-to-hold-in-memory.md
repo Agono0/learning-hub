@@ -29,7 +29,7 @@ The vault encrypts bytes, and some files do not fit in memory. These entries say
   - [ ] The partial read limit is stated.
 - **Test plan:** a chunk test, a swap test, a truncation test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` uses AES-256-GCM with a 12 byte iv for whole payloads and has no chunk path.
+- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` encrypts one whole plaintext under one 12-byte IV (`encryptSyncPayload`, AES-256-GCM) and has no chunk loop, no per-chunk nonce and no item key.
 - **Arabic and RTL:** The progress text is Arabic and the numbers use Arabic digits.
 
 ### ENC-691 Choosing the chunk size
@@ -59,7 +59,7 @@ The vault encrypts bytes, and some files do not fit in memory. These entries say
   - [ ] The overhead limit is stated.
 - **Test plan:** a size test, an old manifest test, a rewrite test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: there is no chunk size constant in `packages/core/src`; nothing splits a payload.
 - **Arabic and RTL:** No user facing text beyond the help, which is Arabic.
 
 ### ENC-692 A file that grows while it is being read
@@ -89,7 +89,7 @@ The vault encrypts bytes, and some files do not fit in memory. These entries say
   - [ ] The undetected change limit is stated.
 - **Test plan:** an append test, a removal test, a retry test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: `encryptSyncPayload` takes a string it already holds, so a file that grows during a read has no path to be half encrypted.
 - **Arabic and RTL:** The error is Arabic.
 
 ### ENC-693 A chunk that arrives corrupted
@@ -119,7 +119,7 @@ The vault encrypts bytes, and some files do not fit in memory. These entries say
   - [ ] The cross item limit is stated.
 - **Test plan:** a corruption test, a retry test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the opposite of per-chunk authentication exists: the envelope carries one GCM tag over the whole ciphertext, and `decryptSyncPayload` throws on any tamper. A corrupted chunk therefore fails the whole file, never alone.
 - **Arabic and RTL:** The failure text is Arabic with the index in Arabic digits.
 
 ### ENC-694 Resuming a large upload
@@ -149,7 +149,7 @@ The vault encrypts bytes, and some files do not fit in memory. These entries say
   - [ ] The store trust limit is stated.
 - **Test plan:** a resume test, a duplicate test, a cleanup test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no resume state exists. `encryptSyncPayload` is a single call and returns a finished envelope.
 - **Arabic and RTL:** The resume action is Arabic.
 
 ### ENC-695 A large file opened in a browser tab
@@ -179,7 +179,7 @@ The vault encrypts bytes, and some files do not fit in memory. These entries say
   - [ ] The disk paging limit is stated.
 - **Test plan:** a stream test, a fallback test, a name test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: there is no streaming reader in the tree; the envelope is base64 in one string.
 - **Arabic and RTL:** The message is Arabic and the file name keeps its direction.
 
 ### ENC-696 A file that is one byte over the limit
@@ -209,7 +209,7 @@ The vault encrypts bytes, and some files do not fit in memory. These entries say
   - [ ] The self split limit is stated.
 - **Test plan:** a limit test, a refusal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/bounded-body.ts` bounds request bodies and no item size limit exists.
+- **Baseline:** `[~]` the module this entry's line named, `packages/core/src/bounded-body.ts`, does not exist. What bounds sizes today: `apps/web/src/lib/api.ts` `readBodyText` refuses a declared `content-length` over the limit and counts the stream as well, and `apps/web/src/lib/private-vault-controller.ts` refuses a note over `MAX_BODY_LENGTH` 20,000 characters or a title over `MAX_TITLE_LENGTH` 120. No attachment size limit exists.
 - **Arabic and RTL:** The limit text uses Arabic digits.
 
 ### ENC-697 Deleting a large item while it is being written
@@ -239,7 +239,7 @@ The vault encrypts bytes, and some files do not fit in memory. These entries say
   - [ ] The offline device limit is stated.
 - **Test plan:** a delete during write test, a cleanup test, a key destruction test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: nothing tracks a write in progress, so a delete cannot win against one.
 - **Arabic and RTL:** The help note is Arabic.
 
 ### ENC-698 A large item copied between vaults
@@ -269,7 +269,7 @@ The vault encrypts bytes, and some files do not fit in memory. These entries say
   - [ ] The double storage limit is stated.
 - **Test plan:** a move test, a failure test, a size test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has one key derivation per vault and no move path.
+- **Baseline:** `[~]` `sync-crypto.ts` derives one key per passphrase and salt (`DEFAULT_PBKDF2_ITERATIONS` 210,000) and has no vault-to-vault move path at all.
 - **Arabic and RTL:** The progress text is Arabic.
 
 ### ENC-699 What chunked encryption cannot promise
@@ -299,5 +299,5 @@ The vault encrypts bytes, and some files do not fit in memory. These entries say
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: the lane catalog has no sentence about what chunked encryption proves.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

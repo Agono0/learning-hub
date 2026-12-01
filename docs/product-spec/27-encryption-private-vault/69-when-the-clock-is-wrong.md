@@ -29,7 +29,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The reference limit is stated.
 - **Test plan:** an offset test, a window test, a banner test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/identity-crypto.ts` uses ECDSA P-256 signatures with five minute windows.
+- **Baseline:** `[~]` `packages/core/src/identity-crypto.ts` holds `SIGNED_REQUEST_WINDOW_MS` 5 minutes and `JOIN_ASSERTION_MAX_TTL_MS` 5 minutes, both compared against the verifier's clock, and `requestSigningPayload` carries the timestamp. There is no reference-clock comparison anywhere in the module, so a disagreement is a refusal rather than a report.
 - **Arabic and RTL:** The banner is Arabic and the offset uses Arabic digits.
 
 ### ENC-681 A clock that is far ahead
@@ -59,7 +59,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The export path is stated.
 - **Test plan:** a read test, a sign refusal test, an export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: a clock far ahead produces the same window refusal as any other mismatch. There is no read-versus-sign split and no message of its own.
 - **Arabic and RTL:** The refusal is Arabic and the direction is stated in words.
 
 ### ENC-682 A clock that is far behind
@@ -89,7 +89,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The never synced limit is stated.
 - **Test plan:** an expiry test, an order test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: a clock behind is refused by the same window check with the same message, so the two cases are indistinguishable to the person.
 - **Arabic and RTL:** The message is Arabic with the offset in Arabic digits.
 
 ### ENC-683 A key window that expires while the device is offline
@@ -119,7 +119,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The months offline limit is stated.
 - **Test plan:** an offline test, an extension test, a long offline test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: nothing in `identity-crypto.ts` knows whether the device is offline. `verifyIdentityPayload` returns false on any error, which cannot tell an expired window from a failed signature.
 - **Arabic and RTL:** The waiting line is Arabic.
 
 ### ENC-684 A clock changed backwards on purpose
@@ -149,7 +149,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The owner control limit is stated.
 - **Test plan:** a clock back test, a counter reset test, a lock test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: the module has no monotonic counter. Both windows are compared against timestamps supplied by the caller, so a clock moved backwards is only as safe as the caller's source.
 - **Arabic and RTL:** No user facing text beyond the help, which is Arabic.
 
 ### ENC-685 Two devices with clocks that disagree
@@ -179,7 +179,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The local time limit is stated.
 - **Test plan:** an ordering test, a tie test, a history test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not found in the two modules these files place: neither `sync-crypto.ts` nor `identity-crypto.ts` carries a sequence number, so ordering between devices is not handled here at all.
 - **Arabic and RTL:** The history is Arabic and device names keep their direction.
 
 ### ENC-686 A time stamp that a person cannot edit
@@ -209,7 +209,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The claim versus fact limit is stated.
 - **Test plan:** a tamper test, a merge test, a re-sign test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/identity-crypto.ts` signs with ECDSA P-256 and covers no change time today.
+- **Baseline:** `[~]` `requestSigningPayload` binds the method, host, path and query, the timestamp and `digestHex` of the body, and `identitySigningPayload` binds the challenge to the alias. A request's time is therefore covered by a signature. A change's own time is not, because neither module signs a change payload.
 - **Arabic and RTL:** The integrity message is Arabic.
 
 ### ENC-687 A person who travels and changes their clock
@@ -239,7 +239,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The time server limit is stated.
 - **Test plan:** a zone test, a manual change test, a render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no time-zone handling and no clock-error distinction exists in the module, so the banner this entry asks for has nothing to read.
 - **Arabic and RTL:** The banner is Arabic and the zone name stays Latin.
 
 ### ENC-688 A key window on a device with no clock
@@ -269,7 +269,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The export path is stated.
 - **Test plan:** a grace test, a signing test, a reinstall test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: there is no grace window for a device with no usable clock; the window check simply refuses.
 - **Arabic and RTL:** The message is Arabic.
 
 ### ENC-689 What a correct clock cannot promise
@@ -299,5 +299,5 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: the lane catalog has no sentence about what a clock check proves.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
