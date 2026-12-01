@@ -179,14 +179,16 @@ import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
 import { sitesMigration } from './397-sites'
 import { mentionIgnoresMigration } from './289-mention-ignores'
 import { linkStatsCacheMigration } from './290-link-stats-cache'
-import { ideaLinkIntegrityMigration } from './361-idea-link-integrity'
-import { ideasProjectIndexMigration } from './362-ideas-project-index'
+import { presenceSessionsMigration } from './391-presence-sessions'
+import { collabOpsMigration } from './392-collab-ops'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
 import { tutorWeeklyCapsMigration } from './345-tutor-weekly-caps'
 import { platformIntakeLogMigration } from './409-platform-intake-log'
 import { importManifestsMigration } from './410-import-manifests'
+import { ideaLinkIntegrityMigration } from './361-idea-link-integrity'
+import { ideasProjectIndexMigration } from './362-ideas-project-index'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -424,6 +426,8 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteOfDayMigration,
   examCorpusMigration,
   examProfileVersionCorpusMigration,
+  presenceSessionsMigration,
+  collabOpsMigration,
   sitesMigration,
   platformIntakeLogMigration,
   importManifestsMigration,

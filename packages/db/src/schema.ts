@@ -8204,3 +8204,47 @@ export const siteEditors = table(
   (t) => [primaryKey({ columns: [t.siteId, t.principalId] })],
 )
 export type SiteEditorRow = typeof siteEditors.$inferSelect
+/**
+ * Page presence (migration 391, spec 09 COL-002). One row per open tab. Epoch milliseconds. Short
+ * lived and device-local: on the sync skip list.
+ */
+export const presenceSessions = table(
+  'presence_sessions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    pageId: text('page_id').notNull(),
+    userId: text('user_id').notNull(),
+    deviceId: text('device_id').notNull(),
+    tabId: text('tab_id').notNull(),
+    state: text('state').notNull(),
+    cursorJson: text('cursor_json'),
+    lastSeenAt: integer('last_seen_at').notNull(),
+    joinedAt: integer('joined_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('presence_sessions_tab_uq').on(t.pageId, t.userId, t.deviceId, t.tabId),
+    index('presence_sessions_page_seen_idx').on(t.pageId, t.lastSeenAt),
+  ],
+)
+export type PresenceSessionRow = typeof presenceSessions.$inferSelect
+
+/**
+ * Collaboration op log (migration 392, spec 09 COL-001). Append-only; `id` is the page's sequence
+ * number. On the sync skip list: ops travel through the collab transport.
+ */
+export const collabOps = table(
+  'collab_ops',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    pageId: text('page_id').notNull(),
+    opKey: text('op_key').notNull(),
+    replica: text('replica').notNull(),
+    opJson: text('op_json').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('collab_ops_key_uq').on(t.pageId, t.opKey),
+    index('collab_ops_page_idx').on(t.pageId, t.id),
+  ],
+)
+export type CollabOpRow = typeof collabOps.$inferSelect
