@@ -118,6 +118,7 @@ import { tagsRegistryMigration } from './196-tags-registry'
 import { examProfilesMigration } from './199-exam-profiles'
 import { examDatesMigration } from './200-exam-dates'
 import { academicCalendarsMigration } from './201-academic-calendars'
+import { examPacksMigration } from './202-exam-packs'
 import { designMarketplaceMigration } from './205-design-marketplace'
 import { pageDesignerLayoutMigration } from './207-page-designer-layout'
 import { syncStatusMigration } from './217-sync-status'
@@ -273,6 +274,7 @@ export const MIGRATIONS: readonly Migration[] = [
   examProfilesMigration,
   examDatesMigration,
   academicCalendarsMigration,
+  examPacksMigration,
   designMarketplaceMigration,
   pageDesignerLayoutMigration,
   syncStatusMigration,
