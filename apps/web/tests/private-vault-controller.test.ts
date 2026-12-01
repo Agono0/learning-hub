@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { unlockVaultKey } from '@learning-hub/core'
 import {
   MAX_ITEMS,
   MIN_PASSPHRASE_LENGTH,
@@ -340,5 +341,43 @@ describe('waitParts', () => {
     expect(waitParts(59_999)).toEqual({ unit: 'seconds', n: 60 })
     expect(waitParts(60_000)).toEqual({ unit: 'minutes', n: 1 })
     expect(waitParts(15 * 60_000)).toEqual({ unit: 'minutes', n: 15 })
+  })
+})
+
+describe('a row written before the sealed format carried a version', () => {
+  it('opens a stored item whose sealed row has no v at all', async () => {
+    const m = await created()
+    expect((await m.c.unlock(PW)).ok).toBe(true)
+    m.c.lock()
+    const raw = JSON.parse(m.storage.getItem(VAULT_STORAGE_KEY)!) as {
+      vaultId: string
+      wrapped: Parameters<typeof unlockVaultKey>[0]
+      items: Record<string, unknown>
+    }
+    const key = await unlockVaultKey(raw.wrapped, PW)
+    const iv = crypto.getRandomValues(new Uint8Array(12))
+    const body = JSON.stringify({ title: 'old', body: 'written before the upgrade' })
+    const ct = new Uint8Array(
+      await crypto.subtle.encrypt(
+        {
+          name: 'AES-GCM',
+          iv,
+          additionalData: new TextEncoder().encode(`lh-vault-item/v1|${raw.vaultId}|id-old`),
+        },
+        key,
+        new TextEncoder().encode(body),
+      ),
+    )
+    const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes))
+    raw.items['id-old'] = {
+      sealed: { iv: b64(iv), ciphertext: b64(ct) },
+      updatedAt: 1,
+    }
+    m.storage.setItem(VAULT_STORAGE_KEY, JSON.stringify(raw))
+
+    expect((await m.c.unlock(PW)).ok).toBe(true)
+    const got = await m.c.reveal('id-old')
+    expect(got.ok).toBe(true)
+    expect(got.ok && got.item.body).toBe('written before the upgrade')
   })
 })

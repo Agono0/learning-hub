@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import {
+  MAX_ITERATIONS,
+  MIN_ITERATIONS,
   SEALED_PADDED_VERSION,
   VaultCryptoError,
   createVaultKey,
   openItem,
   sealItem,
 } from '../src/private-vault'
-import { MAX_ITEM_BYTES, bucketSizes, sameBucket, splitParts } from '../src/vault/padding'
+import {
+  LENGTH_PREFIX_BYTES,
+  MAX_ITEM_BYTES,
+  bucketSizes,
+  sameBucket,
+  splitParts,
+} from '../src/vault/padding'
 
 const FAST = { iterations: 10_000 }
 const enc = new TextEncoder()
@@ -93,6 +101,34 @@ describe('padding on the live seal and open path (ENC-161)', () => {
   it('refuses a plaintext too large for one sealed body', async () => {
     const { key } = await createVaultKey('correct horse', 'v1', FAST)
     expect(await codeOf(sealItem(key, 'v1', 'i1', 'x'.repeat(MAX_ITEM_BYTES)))).toBe('too_large')
+  })
+
+  it('accepts an item at the size limit and refuses one byte past it', async () => {
+    const { key } = await createVaultKey('correct horse', 'v1', FAST)
+    const atLimit = MAX_ITEM_BYTES - LENGTH_PREFIX_BYTES
+    const sealed = await sealItem(key, 'v1', 'i1', 'x'.repeat(atLimit))
+    expect(bucketSizes()).toContain(ctBytes(sealed) - 16)
+    expect(ctBytes(sealed) - 16).toBeLessThanOrEqual(MAX_ITEM_BYTES)
+    expect(await openItem(key, 'v1', 'i1', sealed)).toHaveLength(atLimit)
+    expect(await codeOf(sealItem(key, 'v1', 'i1', 'x'.repeat(atLimit + 1)))).toBe('too_large')
+  })
+
+  it('refuses an iteration count above the ceiling and accepts one below it', async () => {
+    expect(
+      await codeOf(createVaultKey('correct horse', 'v1', { iterations: MAX_ITERATIONS + 1 })),
+    ).toBe('bad_params')
+    // The ceiling itself is a spec number (ENC-003 / ENC-066 rule 6), written out here so a change
+    // to it fails a test and forces the spec conversation rather than sliding through.
+    expect(await codeOf(createVaultKey('correct horse', 'v1', { iterations: 2_000_001 }))).toBe(
+      'bad_params',
+    )
+    expect(
+      await codeOf(createVaultKey('correct horse', 'v1', { iterations: MIN_ITERATIONS - 1 })),
+    ).toBe('bad_params')
+    const { wrapped, key } = await createVaultKey('correct horse', 'v1', FAST)
+    expect(wrapped.iterations).toBe(FAST.iterations)
+    const sealed = await sealItem(key, 'v1', 'i1', 'still fine')
+    expect(await openItem(key, 'v1', 'i1', sealed)).toBe('still fine')
   })
 
   it('splits a body over the 1 MiB part size', () => {

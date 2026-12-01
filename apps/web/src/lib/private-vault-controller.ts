@@ -135,7 +135,14 @@ export class PrivateVaultController {
     try {
       const parsed = JSON.parse(raw) as StoredVault
       if (parsed?.v !== 1 || !parsed.wrapped || !parsed.items) return null
-      return { ...parsed, relock: normalizeRelock(parsed.relock) }
+      // A row written before the sealed format carried a version has no `v` at all. It was never
+      // padded, so it is version 1. Filling it here, at the one place storage becomes a SealedItem,
+      // keeps the crypto from having to guess and keeps every such row opening after the upgrade.
+      const items: Record<string, StoredItem> = {}
+      for (const [id, stored] of Object.entries(parsed.items)) {
+        items[id] = { ...stored, sealed: { ...stored.sealed, v: stored.sealed.v ?? 1 } }
+      }
+      return { ...parsed, items, relock: normalizeRelock(parsed.relock) }
     } catch {
       return null
     }

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   KeyRingError,
+  MAX_ITERATIONS,
+  MIN_ITERATIONS,
   changePassphrase,
   createKeyRing,
   isOutdated,
@@ -156,5 +158,20 @@ describe('KDF upgrade (ENC-066)', () => {
     expect(await codeOf(upgradePassphraseSlot(ring, PASS, { iterations: 9_000_000 }))).toBe(
       'bad_params',
     )
+  })
+})
+
+describe('the slot path refuses the same iteration ceiling as the passphrase path', () => {
+  it('refuses a create above the ceiling and a slot that carries one', async () => {
+    expect(await codeOf(createKeyRing(PASS, 'v1', { iterations: MAX_ITERATIONS + 1 }))).toBe(
+      'bad_params',
+    )
+    expect(await codeOf(createKeyRing(PASS, 'v1', { iterations: MIN_ITERATIONS - 1 }))).toBe(
+      'bad_params',
+    )
+    const { ring } = await createKeyRing(PASS, 'v1', FAST)
+    expect(isWellFormedSlot(ring.passphrase)).toBe(true)
+    const tooBig = { ...ring.passphrase, iterations: MAX_ITERATIONS + 1 }
+    expect(isWellFormedSlot(tooBig)).toBe(false)
   })
 })

@@ -13,13 +13,23 @@
  * A missing or unparsable slot is "not set up", never a half-open vault (ENC-032 rule 5).
  */
 import { DEFAULT_PBKDF2_ITERATIONS } from '../sync-crypto'
-import { MIN_ITERATIONS, NONCE_BYTES, SALT_BYTES, VAULT_KEY_BYTES } from './vault-key'
+import {
+  MAX_ITERATIONS,
+  MIN_ITERATIONS,
+  NONCE_BYTES,
+  SALT_BYTES,
+  VAULT_KEY_BYTES,
+} from './vault-key'
 import { generateRecoveryKey, parseRecoveryKey } from './recovery-key'
 
 export type KeyMethod = 'passphrase' | 'recovery'
 
-/** Highest iteration count a stored row may carry (ENC-003 / ENC-066 rule 6). */
-export const MAX_ITERATIONS = 2_000_000
+/**
+ * Highest iteration count a stored row may carry (ENC-003 / ENC-066 rule 6). Declared once in
+ * ./vault-key and re-exported here: the passphrase path there and the slot path here must refuse
+ * the same ceiling, and two literals would drift.
+ */
+export { MAX_ITERATIONS }
 
 export interface WrappedSlot {
   v: 1

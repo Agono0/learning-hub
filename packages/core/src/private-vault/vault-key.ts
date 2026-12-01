@@ -24,6 +24,13 @@ export const VAULT_KEY_BYTES = 32
 export const NONCE_BYTES = 12
 export const SALT_BYTES = 16
 export const MIN_ITERATIONS = 10_000
+/**
+ * A ceiling on the stored iteration count. The count comes from the row, so a corrupt or hostile
+ * value would otherwise make the client derive for minutes: a hang on a phone and worse on a
+ * battery. Above this the row is refused as bad_params rather than silently clamped, because a
+ * clamped read would succeed with a weaker derivation than the row asked for.
+ */
+export const MAX_ITERATIONS = 2_000_000
 
 export interface WrappedVaultKey {
   v: 1
@@ -100,6 +107,7 @@ async function kekFromPassphrase(
   if (!Number.isInteger(iterations) || iterations < MIN_ITERATIONS) {
     throw new VaultCryptoError('bad_params')
   }
+  if (iterations > MAX_ITERATIONS) throw new VaultCryptoError('bad_params')
   const material = await crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, [
     'deriveKey',
   ])
