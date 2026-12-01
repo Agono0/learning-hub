@@ -87,6 +87,13 @@ export function planRun(rule: AutomationRule, subject: TriggerSubject, opts: Pla
 
 export interface ActionResult {
   ok: boolean
+  /**
+   * What the action produced, for the run log and for a later action or a reader of the log
+   * (AUA-001 rule 4, AUA-002 rule 8): the id of a created page, row or card, and the small
+   * facts needed to open it. Ids only - never a copy of a cell or a message body. The log
+   * stores it, so it is redacted exactly like params.
+   */
+  output?: Record<string, unknown>
   /** Failure detail for the log. */
   error?: { status?: number; code?: string; message: string }
 }
@@ -109,6 +116,8 @@ export interface StepLog {
   failure?: FailureClass
   message?: string
   params: unknown
+  /** The action's own output on success (see `ActionResult.output`); absent when it made none. */
+  output?: Record<string, unknown>
 }
 export interface RunResult {
   outcome: 'success' | 'partial' | 'failed'
@@ -141,7 +150,13 @@ export async function executeRun(
       }
     }
     if (res.ok) {
-      steps.push({ index, type: a.type, outcome: 'ok', params: redactSecrets(a.params) })
+      steps.push({
+        index,
+        type: a.type,
+        outcome: 'ok',
+        params: redactSecrets(a.params),
+        ...(res.output ? { output: redactSecrets(res.output) as Record<string, unknown> } : {}),
+      })
       continue
     }
     const cls = classifyFailure({
