@@ -25,7 +25,7 @@ function sources(dir: string, found: string[] = []): string[] {
   return found
 }
 
-/** Text of every `for (...) { ... }` body, with string literals and comments blanked. */
+/** Text of every loop body, with string literals and comments blanked. */
 function loopBodies(src: string): string[] {
   const blanked = src
     .replace(/\/\*[\s\S]*?\*\//g, ' ')
@@ -34,6 +34,21 @@ function loopBodies(src: string): string[] {
     .replace(/'(?:\\.|[^'])*'/g, '""')
     .replace(/"(?:\\.|[^"])*"/g, '""')
   const bodies: string[] = []
+  // A per-item query hides just as easily in `rows.map(async …)` as in a for loop.
+  for (const m of blanked.matchAll(/\.(?:map|forEach|flatMap)\(\s*async\s*\(/g)) {
+    const open = blanked.indexOf('{', m.index)
+    if (open < 0) continue
+    let depth = 0
+    let end = open
+    for (; end < blanked.length; end++) {
+      if (blanked[end] === '{') depth++
+      else if (blanked[end] === '}') {
+        depth--
+        if (depth === 0) break
+      }
+    }
+    bodies.push(blanked.slice(open, end + 1))
+  }
   const pattern = /for\s*\(/g
   let match: RegExpExecArray | null
   while ((match = pattern.exec(blanked))) {
