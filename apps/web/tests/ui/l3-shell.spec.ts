@@ -54,6 +54,13 @@ for (const locale of ['en', 'ar'] as const) {
         const navCenter = navBox.x + navBox.width / 2
         expect(locale === 'ar' ? drawingCenter > navCenter : drawingCenter < navCenter).toBe(true)
       }
+      // The shell mirrors too: the sidebar hugs the inline-start edge, the right in Arabic.
+      const asideBox = await page.locator('aside').first().boundingBox()
+      expect(asideBox).not.toBeNull()
+      if (asideBox) {
+        const asideCenter = asideBox.x + asideBox.width / 2
+        expect(locale === 'ar' ? asideCenter > 640 : asideCenter < 640).toBe(true)
+      }
       await page.screenshot({ path: `${OUT}/sidebar-${locale}-${theme}-1280.png` })
     })
 
