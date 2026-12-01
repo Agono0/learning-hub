@@ -5,7 +5,7 @@
  * 3. boss_status: inspect active solo boss battle health, revlog combat progress, and mythical boss roster.
  */
 import { z } from 'zod'
-import { BOSS_ROSTER } from '@learning-hub/core'
+import { BOSS_ROSTER, calculateAudioRecallPauseMs } from '@learning-hub/core'
 import {
   getActiveBossBattle,
   getDueCardsForAudio,
@@ -23,6 +23,8 @@ export const telemetryAudioTools: RegisteredTool[] = [
     {
       kind: z.enum(['commute', 'tmr']).optional(),
       action: z.enum(['get', 'mint']).optional(),
+      /** Restrict the commute queue to one deck; ignored by the tmr kind. */
+      deckId: z.number().int().positive().optional(),
       limit: z.number().int().positive().max(100).optional(),
       sinceHours: z.number().positive().max(72).optional(),
     },
@@ -52,17 +54,20 @@ export const telemetryAudioTools: RegisteredTool[] = [
         })
       }
 
-      const cards = getDueCardsForAudio(args.limit ?? 20)
+      const cards = getDueCardsForAudio(args.limit ?? 20, args.deckId)
       return json({
         ok: true,
         kind: 'commute',
         count: cards.length,
+        // The same pause the HTTP cue feed sends, so an agent that speaks the queue
+        // leaves the learner the same silent recall window (MTC-401, MTC-702).
         queue: cards.map((c) => ({
           id: c.id,
           deckName: c.deckName,
           spokenFront: c.spokenFront,
           back: c.back,
           stabilityDays: Math.round(c.stability * 10) / 10,
+          recallPauseMs: calculateAudioRecallPauseMs(c.stability),
         })),
       })
     },
