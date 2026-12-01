@@ -1,5 +1,12 @@
 import { z } from 'zod'
-import { QUOTE_CONTEXT_MAX, QUOTE_TAGS_MAX, normaliseQuoteTags } from '@learning-hub/core'
+import {
+  QUOTE_CONTEXT_MAX,
+  QUOTE_LANGUAGES,
+  QUOTE_ROTATIONS,
+  QUOTE_SOURCE_MAX,
+  QUOTE_TAGS_MAX,
+  normaliseQuoteTags,
+} from '@learning-hub/core'
 import { deleteQuote, findDuplicateQuote, getQuote, updateQuote } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
@@ -20,6 +27,14 @@ const putQuoteSchema = z
       .pipe(z.array(z.string()).max(QUOTE_TAGS_MAX))
       .optional(),
     hidden: z.boolean().optional(),
+    // QTS-603: validated here so a bad value is a 400, not a column the UI cannot render.
+    language: z.enum(QUOTE_LANGUAGES).optional(),
+    source: z
+      .string()
+      .max(QUOTE_SOURCE_MAX, `Source is at most ${QUOTE_SOURCE_MAX} characters.`)
+      .nullable()
+      .optional(),
+    rotation: z.enum(QUOTE_ROTATIONS).optional(),
   })
   .refine((b) => Object.values(b).some((v) => v !== undefined), 'Nothing to change.')
 
