@@ -66,6 +66,17 @@ describe('ENC-461 redaction at the edge', () => {
     expect(result.line).toBe('plain line with nothing to hide')
   })
 
+  it('rule 6: a filter that throws drops the line instead of writing it unfiltered', () => {
+    const hostile = Object.assign(new String('user@example.com'), {
+      replace: () => {
+        throw new Error('boom')
+      },
+    }) as unknown as string
+    const result = redactLine(hostile)
+    expect(result.line).toBeNull()
+    expect(result.droppedOnError).toBe(true)
+  })
+
   it('rule 7: the export path filters again with the same rules', () => {
     const again = exportRedactsAgain()
     expect(again.exportPathFilters).toBe(true)
