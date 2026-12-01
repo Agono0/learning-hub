@@ -389,6 +389,23 @@ export const en: Record<string, string> = {
   'l7.sites.lang.unavailable': 'not available yet',
   'l7.sites.lang.fallback':
     'This page is not available in that language yet, so you are reading it in {language}.',
+  'l7.noscript.requiredMark': '*',
+  'l7.noscript.conditional.note':
+    'This question always shows here, because this page works without scripts.',
+  'l7.noscript.submit': 'Send',
+  'l7.noscript.honeypot': 'Leave this empty',
+  'l7.noscript.page.note':
+    'This page works without scripts: every question is shown, in order, and one button sends your answers.',
+  'l7.noscript.file.needsScript':
+    'A file answer needs the full page with scripts. Everything else can be answered here.',
+  'l7.noscript.accepted': 'Thank you, your answer was received.',
+  'l7.noscript.reference': 'Reference',
+  'l7.noscript.refused': 'Your answer was not sent',
+  'l7.noscript.back': 'Back to the form',
+  'l7.noscript.missing': 'This form is not available.',
+  'l7.noscript.missing.body': 'The link may be old, or the owner may have closed the form.',
+  'l7.noscript.closed': 'This form is closed and accepts no answers.',
+  'l7.noscript.link': 'Open the version that works without scripts',
   'l7.run.step.open': 'Open',
 }
 
@@ -769,5 +786,21 @@ export const ar: Record<string, string> = {
   'l7.sites.lang.switcher': 'اللغة',
   'l7.sites.lang.unavailable': 'غير متوفرة بعد',
   'l7.sites.lang.fallback': 'هذه الصفحة غير متوفرة بهذه اللغة بعد، لذلك تقرأها بـ{language}.',
+  'l7.noscript.requiredMark': '*',
+  'l7.noscript.conditional.note': 'يظهر هذا السؤال دائمًا هنا، لأن هذه الصفحة تعمل بدون سكربتات.',
+  'l7.noscript.submit': 'إرسال',
+  'l7.noscript.honeypot': 'اترك هذا فارغًا',
+  'l7.noscript.page.note':
+    'هذه الصفحة تعمل بدون سكربتات: تُعرض كل الأسئلة بالترتيب، وزر واحد يرسل إجاباتك.',
+  'l7.noscript.file.needsScript':
+    'إجابة الملف تحتاج الصفحة الكاملة مع السكربتات. كل ما عدا ذلك يمكن الإجابة عليه هنا.',
+  'l7.noscript.accepted': 'شكرًا، تم استلام إجابتك.',
+  'l7.noscript.reference': 'المرجع',
+  'l7.noscript.refused': 'لم تُرسل إجابتك',
+  'l7.noscript.back': 'العودة إلى النموذج',
+  'l7.noscript.missing': 'هذا النموذج غير متاح.',
+  'l7.noscript.missing.body': 'قد يكون الرابط قديمًا، أو أغلق المالك النموذج.',
+  'l7.noscript.closed': 'هذا النموذج مغلق ولا يقبل إجابات.',
+  'l7.noscript.link': 'افتح النسخة التي تعمل بدون سكربتات',
   'l7.run.step.open': 'فتح',
 }

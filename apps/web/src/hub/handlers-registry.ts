@@ -85,6 +85,8 @@ import * as formsDraftToken from '../server/handlers/forms/draft/[token]/route'
 import * as formsSubmissionToken from '../server/handlers/forms/submission/[token]/route'
 import * as fPublic from '../server/handlers/f/[publicId]/route'
 import * as fPublicSubmit from '../server/handlers/f/[publicId]/submit/route'
+import * as fPublicPlain from '../server/handlers/f/[publicId]/plain/route'
+import * as fPublicSubmitPlain from '../server/handlers/f/[publicId]/submit-plain/route'
 import * as achievements from '../server/handlers/achievements/route'
 import * as aiChat from '../server/handlers/ai/chat/route'
 import * as aiChatSessions from '../server/handlers/ai/chat/sessions/route'
@@ -657,6 +659,8 @@ add('forms/draft/[token]', formsDraftToken)
 add('forms/submission/[token]', formsSubmissionToken)
 add('f/[publicId]', fPublic)
 add('f/[publicId]/submit', fPublicSubmit)
+add('f/[publicId]/plain', fPublicPlain)
+add('f/[publicId]/submit-plain', fPublicSubmitPlain)
 add('f/[publicId]/upload', fPublicUpload)
 add('achievements', achievements)
 add('ai/chat', aiChat)

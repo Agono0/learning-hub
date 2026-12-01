@@ -3,6 +3,8 @@
   "public": [
     "api/f/[publicId]",
     "api/f/[publicId]/submit",
+    "api/f/[publicId]/plain",
+    "api/f/[publicId]/submit-plain",
     "api/f/[publicId]/upload",
     "api/auth/pair",
     "api/auth/setup",

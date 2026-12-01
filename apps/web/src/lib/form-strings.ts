@@ -39,6 +39,7 @@ export interface FormStrings {
   honeypotLabel: string
   tooManyTries: string
   sendFailed: string
+  noScriptLink: string
   checkAnswers: string
   uploadFailedNetwork: string
   limits: (maxFiles: number, maxBytes: number, types: string[]) => string
@@ -113,6 +114,7 @@ const en: FormStrings = {
   honeypotLabel: 'Leave this empty',
   tooManyTries: 'Too many tries. Wait a moment and send again.',
   sendFailed: 'The form could not be sent. Your answers are still here, try again.',
+  noScriptLink: 'Scripts are off. Open the version of this form that works without them.',
   checkAnswers: 'The form could not be sent. Check your answers.',
   uploadFailedNetwork: 'The file could not be uploaded. Check your connection and retry.',
   bytes: (n) => sizeText(n, enNum, ['MB', 'KB', 'B']),
@@ -167,6 +169,7 @@ const ar: FormStrings = {
   honeypotLabel: 'اتركه فارغًا',
   tooManyTries: 'محاولات كثيرة. انتظر قليلًا ثم أرسل مرة أخرى.',
   sendFailed: 'تعذّر إرسال النموذج. إجاباتك ما زالت هنا، حاول مرة أخرى.',
+  noScriptLink: 'السكربتات متوقفة. افتح نسخة النموذج التي تعمل بدونها.',
   checkAnswers: 'تعذّر إرسال النموذج. راجع إجاباتك.',
   uploadFailedNetwork: 'تعذّر رفع الملف. تحقق من الاتصال وأعد المحاولة.',
   bytes: (n) => sizeText(n, arNum, arUnits),
