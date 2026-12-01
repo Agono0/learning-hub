@@ -95,3 +95,25 @@ describe('surmise enumeration bounds', () => {
     expect(smallKeys).toHaveLength(17)
   })
 })
+
+describe('well graded flag', () => {
+  it('marks a chain well graded', () => {
+    const ids = ['a', 'b', 'c']
+    const space = buildQuasiOrdinalKnowledgeSpace(
+      'chain',
+      'Chain',
+      ids.map(item),
+      chainRelations(ids),
+    )
+    expect(space.isWellGraded).toBe(true)
+  })
+
+  it('does not mark a space with a multi item cycle well graded', () => {
+    const relations: SurmiseRelation[] = [
+      { prerequisiteId: 'a', targetId: 'b', confidence: 1, rationale: 'loop' },
+      { prerequisiteId: 'b', targetId: 'a', confidence: 1, rationale: 'loop' },
+    ]
+    const space = buildQuasiOrdinalKnowledgeSpace('loop', 'Loop', [item('a'), item('b')], relations)
+    expect(space.isWellGraded).toBe(false)
+  })
+})

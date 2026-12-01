@@ -271,6 +271,7 @@ export function buildQuasiOrdinalKnowledgeSpace(
   if (refusal) throw new Error(refusal)
   const closure = computeTransitiveClosure(itemIds, relations)
   const downSets = generateDownSets(itemIds, closure)
+  const cycles = detectSurmiseCycles(itemIds, relations)
 
   // Sort states by size and canonical order
   const states: KnowledgeState[] = downSets
@@ -292,7 +293,9 @@ export function buildQuasiOrdinalKnowledgeSpace(
     states,
     isKnowledgeSpace: true,
     isQuasiOrdinal: true,
-    isWellGraded: true, // Quasi-ordinal spaces with no multi-item cycles are well-graded
+    // A quasi-ordinal space is well graded only when no items have to be learned together.
+    // With a multi-item cycle the level steps skip, so the flag follows the cycle check.
+    isWellGraded: cycles.length === 0,
     learningPathsCount: 0, // Computed in well-graded module
   }
 }
