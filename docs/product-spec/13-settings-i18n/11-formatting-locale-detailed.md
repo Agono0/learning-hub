@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] CI fails on an invalid message.
 - **Test plan:** Unit fixture table; CI job.
 - **Sources:** Research `icu-cldr-plurals-inventory-l10n-03.md` (grammar, other-mandatory, quoting, unknown-type behavior, MF2 draft status; verified quotes).
-- **Baseline:** [ ] not built.
+- **Baseline:** `[~]` `lintMessage` in `packages/core/src/i18n/message-lint.ts` checks unknown argument types, MF2 syntax, apostrophes before syntax characters and missing plural categories, on top of `validateMessage`; each rule has a fixture test. No CI step runs it over the catalogs yet.
 - **Arabic and RTL:** Arabic messages must cover all six categories or pass with a documented fallback to 'other'.
 
 ### FMT-005 Locale fallback chain
@@ -114,7 +114,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] ar-EG-u-nu-latn keeps patterns and swaps digits (unit test).
 - **Test plan:** Unit fixtures.
 - **Sources:** Research `cldr-arabic-numbers-dates-bidi-04.md` (ICU locale guide, verified quotes).
-- **Baseline:** [ ] not built.
+- **Baseline:** `[~]` `fallbackSteps` and `resolveLocale` in `packages/core/src/i18n/locale-negotiation.ts` follow the four ICU steps, keep keywords and name valid and actual locale, tested; the app still uses the shorter `localeChain`.
 - **Arabic and RTL:** Resolution decides which Arabic data renders.
 
 ### FMT-006 Accept-Language matching
@@ -136,7 +136,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] An explicit English choice beats an ar-first header on later visits (e2e).
 - **Test plan:** E2e header fixtures.
 - **Sources:** Research `cldr-arabic-numbers-dates-bidi-04.md` (ULocale.acceptLanguage exists; algorithm unread).
-- **Baseline:** [ ] not built.
+- **Baseline:** `[~]` `parseAcceptLanguage`, `matchAcceptLanguage` and `initialLocale` are tested, including a saved choice beating the header; the matching is our own algorithm, not the ICU one, and no request handler calls it.
 - **Arabic and RTL:** First-visit Arabic renders RTL server-side.
 
 ### FMT-007 Plural category test suite

@@ -97,7 +97,6 @@ export function JoinByCodeForm({ alias, t }: { alias: string; t: Translator }) {
           'POST',
           {
             action: 'join',
-            alias,
             code: tidyCode(code),
           },
         )
@@ -163,7 +162,7 @@ export function ManageInvites({
   const load = useCallback(async () => {
     try {
       const res = await apiGet<{ ok: boolean; invites: InviteRow[] }>(
-        `/api/social/guild-invites?guildId=${guildId}&alias=${encodeURIComponent(alias)}`,
+        `/api/social/guild-invites?guildId=${guildId}`,
       )
       setRows(res.invites)
       setError(null)
@@ -182,7 +181,6 @@ export function ManageInvites({
       const res = await apiSend<{ code: string }>('/api/social/guild-invites', 'POST', {
         action: 'create',
         guildId,
-        alias,
         lifetimeHours: hours,
       })
       setFreshCode(res.code)
@@ -195,7 +193,7 @@ export function ManageInvites({
   }
 
   const revoke = async (inviteId: string) => {
-    await apiSend('/api/social/guild-invites', 'POST', { action: 'revoke', inviteId, alias })
+    await apiSend('/api/social/guild-invites', 'POST', { action: 'revoke', inviteId })
     await load()
   }
 

@@ -66,6 +66,10 @@ export function normalizeDomain(input: string): string {
   }
   // Strip leading www.
   cleaned = cleaned.replace(/^www\./, '')
+  // A pasted entry may carry a leading dot (`.reddit.com` means the domain
+  // itself) or a trailing one (`reddit.com.` is a valid FQDN form); both are
+  // stripped so the stored pattern is a bare host that matches by label.
+  cleaned = cleaned.replace(/^\.+/, '').replace(/\.+$/, '')
   return cleaned
 }
 
@@ -153,6 +157,13 @@ export interface DnrRule {
 export function buildDnrRules(options: {
   domains: string[]
   extensionBlockedPath?: string
+  /**
+   * The user's site block list (LOK-101 extension, see `./blocklist`). Each
+   * entry becomes a priority 3 redirect, above the allowlist's 2, so a blocked
+   * host is redirected even when a saved allowlist also lists it. Omitted or
+   * empty means "no block list", which is the shipped behaviour.
+   */
+  blockedDomains?: string[]
 }): DnrRule[] {
   const blockedPath = options.extensionBlockedPath ?? '/blocked.html'
   const rules: DnrRule[] = []
@@ -201,6 +212,22 @@ export function buildDnrRules(options: {
       urlFilter: '[::1]',
     },
   })
+
+  // Priority 3: the user's own block list. Above the allow rules, so an
+  // entry that a saved allowlist also permits still blocks outside a lock;
+  // inside a lock the allowlist wins in `decideNavigation`, and this rule set
+  // is only applied by the extension while the lock is off.
+  for (const domain of uniqueBlocked(options.blockedDomains)) {
+    rules.push({
+      id: ruleId++,
+      priority: 3,
+      action: { type: 'redirect', redirect: { extensionPath: blockedPath } },
+      condition: {
+        requestDomains: [domain],
+        resourceTypes: ['main_frame'],
+      },
+    })
+  }
 
   // Priority 1: Catch-all redirect for all top-level main_frame navigations
   rules.push({
@@ -377,3 +404,14 @@ export * from './tiers'
 // PIN vault (M2-02) — PBKDF2 hashing + verification for the exit gate (M2-04).
 export * from './pin'
 export * from './fallback-proof'
+
+/** Normalizes and de-duplicates block list domains, dropping empties. */
+function uniqueBlocked(domains: string[] | undefined): string[] {
+  if (!domains || domains.length === 0) return []
+  const out = new Set<string>()
+  for (const d of domains) {
+    const norm = normalizeDomain(d)
+    if (norm) out.add(norm)
+  }
+  return [...out]
+}
