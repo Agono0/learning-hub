@@ -212,7 +212,10 @@ function pruneResumeCaches(now: number): void {
 }
 
 /** Listeners this process is hosting, by the session that owns each one. */
-const serving = new Map<string, { bridge: LanBridge; server: LanSessionServer }>()
+const serving = new Map<
+  string,
+  { bridge: LanBridge; server: LanSessionServer; port: number; peerId: string }
+>()
 
 /** Stops the listener a session was hosting, if it had one. Safe to call twice. */
 async function stopServing(sessionId: string): Promise<void> {
@@ -221,6 +224,16 @@ async function stopServing(sessionId: string): Promise<void> {
   serving.delete(sessionId)
   hosted.server.stop()
   await hosted.bridge.close()
+}
+
+/** What the sheet shows while this device is hosting: which device, and on what port. */
+function hostingView() {
+  return [...serving.entries()].map(([sessionId, entry]) => ({
+    sessionId,
+    peerId: entry.peerId,
+    peerLabel: labelFor(entry.peerId),
+    port: entry.port,
+  }))
 }
 
 /** A session dials the local network only (DISC-009): loopback, RFC 1918 or link-local. */
@@ -245,6 +258,7 @@ export const GET = withRoute(async (req: Request) => {
     ok: true,
     sessions: admission.active(),
     records: recentRecords(),
+    hosting: hostingView(),
     queue: admission.queueSnapshot(),
   })
 })
@@ -360,7 +374,7 @@ export const POST = withRoute(async (req: Request) => {
     })
     held.server = server
     server.start()
-    serving.set(session.id, { bridge, server })
+    serving.set(session.id, { bridge, server, port, peerId: session.snapshot().peerId })
     return Response.json({ ok: true, session: admission.present(session), port })
   }
 

@@ -240,6 +240,30 @@ describe('GET /api/nearby/session', () => {
     expect(run.status).toBe(422)
   })
 
+  it('hosts a session on the port the OS granted and lists it as hosting (serve action)', async () => {
+    const { storePairKey } = await import('@/server/nearby/pair-keys')
+    pairDevice('dev-serve', 'Host phone')
+    storePairKey('key-dev-serve', 'pair-passphrase-for-the-host')
+    const started = await post({ action: 'start', pairId: 'pair-dev-serve', role: 'host' })
+    const { session } = (await started.json()) as { session: { id: string } }
+    const res = await post({ action: 'serve', sessionId: session.id })
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as { port: number; session: { id: string; role: string } }
+    expect(body.port).toBeGreaterThan(1024)
+    expect(body.session.role).toBe('host')
+
+    // The sheet can see what this device is serving and on what port.
+    const listed = await H.GET(new Request(URL_BASE))
+    const state = (await listed.json()) as {
+      hosting: { sessionId: string; peerLabel: string; port: number }[]
+    }
+    const entry = state.hosting.find((item) => item.sessionId === body.session.id)
+    expect(entry?.port).toBe(body.port)
+    expect(entry?.peerLabel).toBe('Host phone')
+    const stop = await post({ action: 'cancel', sessionId: body.session.id })
+    expect(stop.status).toBe(200)
+  })
+
   it('answers pair_key_unavailable when this process does not hold the pair key', async () => {
     pairDevice('dev-nokey', 'No key phone')
     const res = await post({ action: 'start', pairId: 'pair-dev-nokey', role: 'guest' })

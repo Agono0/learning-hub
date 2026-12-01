@@ -107,6 +107,89 @@ function formatCodeInput(raw: string): string {
 }
 
 /**
+ * A device this one is hosting for (LSYN-019 rule 4): which device and on what port, with the one
+ * action that matters, stopping it. Presentational so a render test needs no network.
+ */
+export function HostingList({
+  hosting,
+  t,
+  onStop,
+  busy,
+}: {
+  hosting: { sessionId: string; peerLabel: string; port: number }[]
+  t: Translate
+  onStop: (sessionId: string) => void
+  busy: boolean
+}) {
+  if (hosting.length === 0) return null
+  return (
+    <section className="flex flex-col gap-3" aria-label={t('nearby.hosting.title')}>
+      <h2 className="text-sm font-medium text-white">{t('nearby.hosting.title')}</h2>
+      {hosting.map((entry) => (
+        <div
+          key={entry.sessionId}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-400/20 bg-cyan-400/5 p-4"
+        >
+          <p className="text-sm text-white/80">
+            {t('nearby.hosting.line', {
+              name: entry.peerLabel,
+              port: String(entry.port),
+            })}
+          </p>
+          <Button variant="ghost" disabled={busy} onClick={() => onStop(entry.sessionId)}>
+            {t('nearby.hosting.stop')}
+          </Button>
+        </div>
+      ))}
+    </section>
+  )
+}
+
+/**
+ * What the last few exchanges did, read from the stored records (LSYN-002 rule 2). A user who was
+ * not watching when a sync finished still sees the outcome here.
+ */
+export function RecentSyncsList({
+  records,
+  t,
+  formatTime,
+}: {
+  records: SessionRecordView[]
+  t: Translate
+  formatTime: (at: number) => string
+}) {
+  const shown = records.slice(0, 5)
+  if (shown.length === 0) return null
+  return (
+    <section className="flex flex-col gap-3" aria-label={t('nearby.history.title')}>
+      <h2 className="text-sm font-medium text-white">{t('nearby.history.title')}</h2>
+      <ul className="flex flex-col gap-2">
+        {shown.map((record) => {
+          const changes = record.summary
+            ? record.summary.inserted + record.summary.updated + record.summary.tombstoned
+            : 0
+          return (
+            <li
+              key={record.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 p-3 text-sm"
+            >
+              <span className="text-white/80">{record.peerLabel}</span>
+              <span className="text-xs text-white/60">
+                {record.state === 'done'
+                  ? t('nearby.history.done', { count: String(changes) })
+                  : t('nearby.history.failed')}
+                {' · '}
+                {formatTime(record.endedAt)}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
+/**
  * The trusted device list, presentational so a render test can cover the states without a
  * network: an active pair with a last sync, one never synced, and a revoked pair.
  */
@@ -345,6 +428,10 @@ export function NearbyPanel({ locale }: { locale?: string }) {
     text: string
   } | null>(null)
   const [syncBusy, setSyncBusy] = useState(false)
+  const [records, setRecords] = useState<SessionRecordView[]>([])
+  const [hosting, setHosting] = useState<{ sessionId: string; peerLabel: string; port: number }[]>(
+    [],
+  )
   // Records already known to the UI, so a finished session notifies exactly once. The first
   // poll seeds the set silently: history from before this page loaded is not news.
   const seenRecords = useRef<Set<string> | null>(null)
@@ -363,9 +450,15 @@ export function NearbyPanel({ locale }: { locale?: string }) {
   }, [loadPeers])
 
   const loadSessions = useCallback(() => {
-    apiGet<{ sessions: SessionView[]; records: SessionRecordView[] }>('/api/nearby/session')
+    apiGet<{
+      sessions: SessionView[]
+      records: SessionRecordView[]
+      hosting?: { sessionId: string; peerLabel: string; port: number }[]
+    }>('/api/nearby/session')
       .then((res) => {
         setActiveSessions(res.sessions)
+        setRecords(res.records)
+        setHosting(res.hosting ?? [])
         const seen = seenRecords.current
         if (seen === null) {
           seenRecords.current = new Set(res.records.map((record) => record.id))
@@ -462,6 +555,21 @@ export function NearbyPanel({ locale }: { locale?: string }) {
         } else {
           setSessionNotice({ tone: 'danger', text: t('nearby.session.startError') })
         }
+      } finally {
+        setSyncBusy(false)
+      }
+    },
+    [t, loadSessions],
+  )
+
+  const stopHosting = useCallback(
+    async (sessionId: string) => {
+      setSyncBusy(true)
+      try {
+        await apiSend('/api/nearby/session', 'POST', { action: 'cancel', sessionId })
+        loadSessions()
+      } catch {
+        setSessionNotice({ tone: 'danger', text: t('nearby.session.error') })
       } finally {
         setSyncBusy(false)
       }
@@ -620,6 +728,13 @@ export function NearbyPanel({ locale }: { locale?: string }) {
       {pairNotice ? <Callout tone="success">{pairNotice}</Callout> : null}
       {sessionNotice ? <Callout tone={sessionNotice.tone}>{sessionNotice.text}</Callout> : null}
 
+      <HostingList
+        hosting={hosting}
+        t={t}
+        onStop={(sessionId) => void stopHosting(sessionId)}
+        busy={syncBusy}
+      />
+
       {activeSessions.length > 0 ? (
         <section className="flex flex-col gap-3" aria-label={t('nearby.session.active.title')}>
           <h2 className="text-sm font-medium text-white">{t('nearby.session.active.title')}</h2>
@@ -670,6 +785,8 @@ export function NearbyPanel({ locale }: { locale?: string }) {
           />
         )}
       </section>
+
+      <RecentSyncsList records={records} t={t} formatTime={(at) => formatters.time(new Date(at))} />
 
       <Sheet
         open={sheet !== 'closed'}
