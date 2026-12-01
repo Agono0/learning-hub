@@ -110,14 +110,23 @@ import { synthesisDismissalsMigration } from './162-synthesis-dismissals'
 import { indexVersionMigration } from './163-index-version'
 import { indexQuarantineMigration } from './164-index-quarantine'
 import { studyDaysMigration } from './186-study-days'
+import { ownerAuthMigration } from './187-owner-auth'
+import { graphPresetsMigration } from './193-graph-presets'
 import { linkEventsMigration } from './194-link-events'
 import { canvasViewsMigration } from './195-canvas-views'
+import { tagsRegistryMigration } from './196-tags-registry'
+import { examProfilesMigration } from './199-exam-profiles'
+import { examDatesMigration } from './200-exam-dates'
+import { academicCalendarsMigration } from './201-academic-calendars'
 import { designMarketplaceMigration } from './205-design-marketplace'
 import { pageDesignerLayoutMigration } from './207-page-designer-layout'
+import { syncStatusMigration } from './217-sync-status'
 import { deletionLogMigration } from './218-deletion-log'
 import { automationRuleTemplateMigration } from './223-automation-rule-template'
 import { automationRunKindMigration } from './224-automation-run-kind'
+import { savedSearchesMigration } from './229-saved-searches'
 import { pairedDevicesMigration } from './241-paired-devices'
+import { trustedPeersMigration } from './219-trusted-peers'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -256,13 +265,22 @@ export const MIGRATIONS: readonly Migration[] = [
   indexVersionMigration,
   indexQuarantineMigration,
   studyDaysMigration,
+  ownerAuthMigration,
+  graphPresetsMigration,
   linkEventsMigration,
   canvasViewsMigration,
+  tagsRegistryMigration,
+  examProfilesMigration,
+  examDatesMigration,
+  academicCalendarsMigration,
   designMarketplaceMigration,
   pageDesignerLayoutMigration,
+  syncStatusMigration,
   deletionLogMigration,
+  trustedPeersMigration,
   automationRuleTemplateMigration,
   automationRunKindMigration,
+  savedSearchesMigration,
   pairedDevicesMigration,
 ]
 
