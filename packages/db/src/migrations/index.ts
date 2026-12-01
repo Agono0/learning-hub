@@ -87,6 +87,12 @@ import { calmSkyMigration } from './077-calm-sky'
 import { treeTintMigration } from './078-tree-tint'
 import { sessionRegionsMigration } from './092-session-regions'
 import { vaultHealthMarksMigration } from './093-vault-health-marks'
+import { courseDependenciesMigration } from './112-course-dependencies'
+import { guildInvitesMigration } from './113-guild-invites'
+import { studyBuddiesMigration } from './114-study-buddies'
+import { guildMutesMigration } from './115-guild-mutes'
+import { sharedDecksMigration } from './116-shared-decks'
+import { tutorAvailabilityMigration } from './117-tutor-availability'
 import { deckOptionsMigration } from './094-deck-options'
 import { workspaceRegionMigration } from './095-workspace-region'
 import { pageWorkspaceRegionMigration } from './096-page-workspace-region'
@@ -101,6 +107,36 @@ import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
+import { safeguardingMigration } from './142-safeguarding'
+import { tutorSessionsMigration } from './143-tutor-sessions'
+import { groupReportsMigration } from './144-group-reports'
+import { tutorRequestsMigration } from './145-tutor-requests'
+import { moderationLogMigration } from './146-moderation-log'
+import { enforcementMigration } from './147-enforcement'
+import { socialLimitsMigration } from './148-social-limits'
+import { copyrightMigration } from './149-copyright'
+import { communityItemsMigration } from './150-community-items'
+import { communityCopiesMigration } from './151-community-copies'
+import { communityReportsMigration } from './152-community-reports'
+import { groupMessagesMigration } from './153-group-messages'
+import { presenceRoomCodesMigration } from './154-presence-and-room-codes'
+import { subjectReportsMigration } from './155-subject-reports'
+import { guildLeavingMigration } from './156-guild-leaving'
+import { courseEnrolmentMigration } from './157-course-enrolment'
+import { courseAssignmentsMigration } from './166-course-assignments'
+import { courseSubmissionsMigration } from './167-course-submissions'
+import { courseLatePolicyAndVersionsMigration } from './168-course-late-policy-and-versions'
+import { courseGradingMigration } from './169-course-grading'
+import { courseMarkScalesMigration } from './170-course-mark-scales'
+import { courseModerationMigration } from './171-course-moderation'
+import { coursePassThresholdMigration } from './172-course-pass-threshold'
+import { markCorrectionsMigration } from './173-mark-corrections'
+import { courseGradebookMigration } from './174-course-gradebook'
+import { assignmentExtensionsMigration } from './175-assignment-extensions'
+import { accommodationReviewsMigration } from './176-accommodation-reviews'
+import { courseLifecycleMigration } from './177-course-lifecycle'
+import { trackCourseSkipsMigration } from './178-track-course-skips'
+import { courseAccessNoticesMigration } from './179-course-access-notices'
 import { templateBuilderMigration } from './136-template-builder'
 import { indexResolutionMigration } from './158-index-resolution'
 import { singleKeyShortcutsMigration } from './159-single-key-shortcuts'
@@ -125,6 +161,7 @@ import { deletionLogMigration } from './218-deletion-log'
 import { automationRuleTemplateMigration } from './223-automation-rule-template'
 import { automationRunKindMigration } from './224-automation-run-kind'
 import { savedSearchesMigration } from './229-saved-searches'
+import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
 import { trustedPeersMigration } from './219-trusted-peers'
 import type { Migration } from './runner'
@@ -251,12 +288,34 @@ export const MIGRATIONS: readonly Migration[] = [
   exportSchedulesMigration,
   exportScheduleRunsMigration,
   pageWidthMigration,
+  courseDependenciesMigration,
+  guildInvitesMigration,
+  studyBuddiesMigration,
+  guildMutesMigration,
+  sharedDecksMigration,
+  tutorAvailabilityMigration,
   quoteLanguageHiddenMigration,
   agendaSkipsMigration,
   focusPinAttemptsMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
   templateBuilderMigration,
+  safeguardingMigration,
+  tutorSessionsMigration,
+  groupReportsMigration,
+  tutorRequestsMigration,
+  moderationLogMigration,
+  enforcementMigration,
+  socialLimitsMigration,
+  copyrightMigration,
+  communityItemsMigration,
+  communityCopiesMigration,
+  communityReportsMigration,
+  groupMessagesMigration,
+  presenceRoomCodesMigration,
+  subjectReportsMigration,
+  guildLeavingMigration,
+  courseEnrolmentMigration,
   indexResolutionMigration,
   singleKeyShortcutsMigration,
   pageTemplatesMigration,
@@ -264,6 +323,20 @@ export const MIGRATIONS: readonly Migration[] = [
   synthesisDismissalsMigration,
   indexVersionMigration,
   indexQuarantineMigration,
+  courseAssignmentsMigration,
+  courseSubmissionsMigration,
+  courseLatePolicyAndVersionsMigration,
+  courseGradingMigration,
+  courseMarkScalesMigration,
+  courseModerationMigration,
+  coursePassThresholdMigration,
+  markCorrectionsMigration,
+  courseGradebookMigration,
+  assignmentExtensionsMigration,
+  accommodationReviewsMigration,
+  courseLifecycleMigration,
+  trackCourseSkipsMigration,
+  courseAccessNoticesMigration,
   studyDaysMigration,
   ownerAuthMigration,
   graphPresetsMigration,
@@ -281,6 +354,7 @@ export const MIGRATIONS: readonly Migration[] = [
   automationRuleTemplateMigration,
   automationRunKindMigration,
   savedSearchesMigration,
+  captureRulesMigration,
   pairedDevicesMigration,
 ]
 

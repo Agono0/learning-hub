@@ -8,12 +8,16 @@
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import {
+  courseRecords,
   deleteCourse,
   exportCurriculum,
   getCourseOverview,
   importCurriculum,
   listCourses,
+  lifecycleOf,
+  listCoursePrerequisites,
 } from '@learning-hub/db'
+import { canDeleteCourse, deleteGuard } from '@learning-hub/core/courses'
 import { lhcfCourseSchema, lhcfStats } from '@learning-hub/core/curriculum'
 import { ApiError, sendJson, readJson, readQuery } from '../http'
 import type { Route } from './shared'
@@ -87,9 +91,16 @@ async function postDeleteCourse(
   url: URL,
 ): Promise<void> {
   const q = readQuery(url, courseIdQuerySchema)
+  if (lifecycleOf(q.id) === null) throw new ApiError(404, 'course not found')
+  const dependencies = canDeleteCourse(String(q.id), listCoursePrerequisites())
+  if (!dependencies.allowed) throw new ApiError(409, 'course_has_dependents', dependencies)
+  // A course with a certificate, a submission or an exam attempt is never deleted (LMS-183).
+  const guard = deleteGuard(courseRecords(q.id))
+  if (!guard.ok)
+    throw new ApiError(409, guard.code, { reasons: guard.reasons, summary: guard.summary })
   // false → 404: the course never existed (or was already deleted).
-  if (!deleteCourse(q.id)) throw new ApiError(404, 'course not found')
-  sendJson(res, 200, { ok: true })
+  if (!deleteCourse(q.id)) throw new ApiError(409, 'course_changed')
+  sendJson(res, 200, { ok: true, summary: guard.summary, line: guard.line })
 }
 
 /** Route table for this area — concatenated in ./index.ts in the original routes.ts order. */

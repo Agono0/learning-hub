@@ -9,6 +9,7 @@ import { clusterLabel, type ClusterInfo } from '@learning-hub/core/knowledge-gra
 import { detectClusters, buildClusters } from '@learning-hub/core/pages/graph-clusters'
 import { backfillLinkEvents, listLinkEvents } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { LOCAL_ACTOR_ID, pageScope } from '../../../pages/_collab'
 import { graphAt } from '@learning-hub/core/knowledge-graph/index'
 import { getDb, workspacePages } from '@learning-hub/db'
@@ -25,6 +26,7 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const workspaceId = pageScope(req)
   const query = readQuery(req, querySchema)
   const at = Number(query.date) || Date.parse(query.date)
