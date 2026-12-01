@@ -59,6 +59,35 @@ export const en: Record<string, string> = {
   'devices.pair.error.mismatch':
     'The fingerprint did not match what the other device announced. Nothing was paired.',
   'devices.pair.error.generic': 'Pairing failed. Nothing was paired.',
+  // Local sync and discovery settings (spec 26, LSYN-021 to LSYN-028). Labels
+  // are plain statements of what the switch does, and every one names the safe
+  // default in its description.
+  'settings.discovery.enabled.label': 'Scan for nearby devices',
+  'settings.discovery.enabled.description':
+    'Look for other installs of this app on your network. Off stops scanning; pull to refresh in Nearby still runs one scan.',
+  'settings.discovery.advertise.label': 'Let other devices find this one',
+  'settings.discovery.advertise.description':
+    'Broadcast this device so nearby installs can ask to pair. Off by default, and pairing is still needed before anything syncs.',
+  'settings.discovery.instanceName.label': 'Name other devices see',
+  'settings.discovery.instanceName.description':
+    'Up to 30 characters. This is what another device shows when it finds this one, never the model or a serial number.',
+  'settings.discovery.backgroundScan.label': 'Keep scanning in the background',
+  'settings.discovery.backgroundScan.description':
+    'Scan for 15 seconds every 2 minutes while Nearby is closed. Off keeps scanning only while the sheet is open.',
+  'settings.discovery.advertiseScreenOff.label': 'Stay discoverable with the screen off',
+  'settings.discovery.advertiseScreenOff.description':
+    'Keep broadcasting while the screen is off. Off saves battery, and other devices will not see this one until the screen comes back on.',
+  'settings.discovery.stealth.label': 'Stealth mode',
+  'settings.discovery.stealth.description':
+    'Stop broadcasting and trim what this device says to the minimum, for shared or untrusted networks. Scanning keeps working.',
+  'settings.discovery.stealth.audienceNote':
+    'This device only. A paired device keeps syncing when you start a sync.',
+  'settings.sync.sessionBudget.label': 'Data per sync',
+  'settings.sync.sessionBudget.description':
+    'The most this device sends and receives in one sync session, from 100 MB to 50 GB. A running session keeps the limit it started with.',
+  'settings.sync.attachmentsOnDemand.label': 'Download attachments only when opened',
+  'settings.sync.attachmentsOnDemand.description':
+    'Sync notes and details first, then fetch files when you open them. Turning this off downloads every attachment from a trusted device.',
 }
 
 export const ar: Record<string, string> = {
@@ -115,4 +144,31 @@ export const ar: Record<string, string> = {
   'devices.pair.error.expired': 'انتهى هذا الاقتران أو أُلغي. ابدأ من جديد.',
   'devices.pair.error.mismatch': 'لم تطابق البصمة ما أعلنه الجهاز الآخر. لم يتم أي اقتران.',
   'devices.pair.error.generic': 'فشل الاقتران. لم يتم أي اقتران.',
+  // إعدادات المزامنة المحلية والاكتشاف (المواصفة 26، LSYN-021 إلى LSYN-028).
+  'settings.discovery.enabled.label': 'البحث عن أجهزة قريبة',
+  'settings.discovery.enabled.description':
+    'يبحث عن نسخ أخرى من التطبيق على شبكتك. الإيقاف يوقف البحث، لكن السحب للتحديث في «قريب» ينفذ بحثاً واحداً.',
+  'settings.discovery.advertise.label': 'السماح للأجهزة الأخرى بإيجاد هذا الجهاز',
+  'settings.discovery.advertise.description':
+    'يبث هذا الجهاز ليطلب منه المجاورون الاقتران. معطل افتراضياً، والاقتران مطلوب قبل أي مزامنة.',
+  'settings.discovery.instanceName.label': 'الاسم الذي تراه الأجهزة الأخرى',
+  'settings.discovery.instanceName.description':
+    'حتى 30 حرفاً. هذا ما يعرضه جهاز آخر عندما يجد هذا الجهاز، وليس الطراز أو الرقم التسلسلي.',
+  'settings.discovery.backgroundScan.label': 'متابعة البحث في الخلفية',
+  'settings.discovery.backgroundScan.description':
+    'يبحث 15 ثانية كل دقيقتين أثناء إغلاق نافذة «قريب». الإيقاف يجعل البحث فقط أثناء فتح النافذة.',
+  'settings.discovery.advertiseScreenOff.label': 'البقاء قابلاً للاكتشاف والشاشة مطفأة',
+  'settings.discovery.advertiseScreenOff.description':
+    'يواصل البث والشاشة مطفأة. الإيقاف يوفر البطارية، ولن ترى الأجهزة الأخرى هذا الجهاز حتى تعود الشاشة.',
+  'settings.discovery.stealth.label': 'وضع التخفي',
+  'settings.discovery.stealth.description':
+    'يوقف البث ويقلل ما يقوله هذا الجهاز إلى الحد الأدنى، للشبكات المشتركة أو غير الموثوقة. البحث يظل يعمل.',
+  'settings.discovery.stealth.audienceNote':
+    'هذا الجهاز فقط. الجهاز المقترن يظل يتزامن عندما تبدأ المزامنة.',
+  'settings.sync.sessionBudget.label': 'البيانات لكل مزامنة',
+  'settings.sync.sessionBudget.description':
+    'أقصى ما يرسله ويستقبله هذا الجهاز في جلسة مزامنة واحدة، من 100 ميجابايت إلى 50 جيجابايت. الجلسة الجارية تحتفظ بحدها الأول.',
+  'settings.sync.attachmentsOnDemand.label': 'تنزيل المرفقات عند فتحها فقط',
+  'settings.sync.attachmentsOnDemand.description':
+    'يزامن الملاحظات والتفاصيل أولاً ثم ينزل الملفات عند فتحها. إيقاف هذا ينزل كل المرفقات من جهاز موثوق.',
 }
