@@ -51,6 +51,25 @@ export const en: Record<string, string> = {
     '{pending} of {total} files are still waiting. Finished files will not import again.',
   'platform.intake.resume.discard': 'Discard the rest',
   'platform.intake.resume.discard.failed': 'Could not discard the import.',
+  'platform.storage.title': 'Storage on this device',
+  'platform.storage.usage': '{used} of about {quota} used',
+  'platform.storage.level.ok': 'Plenty of room',
+  'platform.storage.level.shed':
+    'Getting full. Caches are trimmed first, your notes are never touched.',
+  'platform.storage.level.notice': 'Almost full. Free some space so new work can be saved.',
+  'platform.storage.level.unknown': 'This browser does not report storage use.',
+  'platform.storage.persist.granted': 'Kept: the browser will not clear this data on its own.',
+  'platform.storage.persist.not_asked':
+    'Not protected yet. The browser may clear data when space runs low.',
+  'platform.storage.persist.denied': 'The browser declined to protect this data.',
+  'platform.storage.persist.unsupported': 'This browser has no storage protection option.',
+  'platform.private.banner.title': 'Private window: this data lasts only for this session',
+  'platform.private.banner.body': 'Unavailable here: {features}.',
+  'platform.private.banner.dismiss': 'Dismiss for this session',
+  'platform.private.feature.offline_reviews': 'offline reviews',
+  'platform.private.feature.sync_state': 'sync state',
+  'platform.private.feature.backups': 'backups',
+  'platform.private.feature.push': 'push reminders',
 }
 
 export const ar: Record<string, string> = {
@@ -103,4 +122,22 @@ export const ar: Record<string, string> = {
     'ما زال {pending} من {total} ملفًا ينتظر. لن يُستورد المنتهي منها مرة أخرى.',
   'platform.intake.resume.discard': 'تجاهل الباقي',
   'platform.intake.resume.discard.failed': 'تعذّر تجاهل الاستيراد.',
+  'platform.storage.title': 'التخزين على هذا الجهاز',
+  'platform.storage.usage': 'استُخدم {used} من نحو {quota}',
+  'platform.storage.level.ok': 'المساحة كافية',
+  'platform.storage.level.shed':
+    'المساحة تقترب من الامتلاء. تُقلَّص ذاكرة التخزين المؤقت أولًا، ولا تُمسّ ملاحظاتك.',
+  'platform.storage.level.notice': 'المساحة شبه ممتلئة. أخلِ بعض المساحة حتى يمكن حفظ العمل الجديد.',
+  'platform.storage.level.unknown': 'هذا المتصفح لا يعرض استخدام التخزين.',
+  'platform.storage.persist.granted': 'محفوظ: لن يمسح المتصفح هذه البيانات من تلقاء نفسه.',
+  'platform.storage.persist.not_asked': 'غير محمي بعد. قد يمسح المتصفح البيانات عند قلة المساحة.',
+  'platform.storage.persist.denied': 'رفض المتصفح حماية هذه البيانات.',
+  'platform.storage.persist.unsupported': 'لا يوفّر هذا المتصفح خيار حماية التخزين.',
+  'platform.private.banner.title': 'نافذة خاصة: تدوم هذه البيانات لهذه الجلسة فقط',
+  'platform.private.banner.body': 'غير متاح هنا: {features}.',
+  'platform.private.banner.dismiss': 'إخفاء لهذه الجلسة',
+  'platform.private.feature.offline_reviews': 'المراجعات دون اتصال',
+  'platform.private.feature.sync_state': 'حالة المزامنة',
+  'platform.private.feature.backups': 'النسخ الاحتياطية',
+  'platform.private.feature.push': 'التذكيرات الفورية',
 }

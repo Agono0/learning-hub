@@ -11,6 +11,11 @@ import { Link2 } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import {
+  dismissPrivateBanner,
+  readStorageHealth,
+  type StorageHealth,
+} from '@/platform/storage-health'
 
 interface IntakeState {
   events: {
@@ -31,6 +36,17 @@ function formatWhen(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
 }
 
+function formatBytes(bytes: number, locale: string): string {
+  const units = ['B', 'KB', 'MB', 'GB', 'TB']
+  let value = bytes
+  let i = 0
+  while (value >= 1024 && i < units.length - 1) {
+    value /= 1024
+    i += 1
+  }
+  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value)} ${units[i]}`
+}
+
 export function PlatformIntakePanel({ locale: localeProp }: { locale?: string }) {
   const stored = useStoredSetting<string>('language.locale')
   const locale = localeProp ?? stored ?? 'en'
@@ -38,6 +54,10 @@ export function PlatformIntakePanel({ locale: localeProp }: { locale?: string })
   const [state, setState] = useState<IntakeState | null>(null)
   const [failed, setFailed] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [health, setHealth] = useState<StorageHealth | null>(null)
+  useEffect(() => {
+    void readStorageHealth().then(setHealth)
+  }, [])
 
   const load = useCallback(() => {
     apiGet<IntakeState>('/api/platform/intake')
@@ -86,6 +106,52 @@ export function PlatformIntakePanel({ locale: localeProp }: { locale?: string })
       />
       <Callout tone="neutral">{t('platform.intake.note')}</Callout>
       {actionError ? <Callout tone="danger">{actionError}</Callout> : null}
+
+      {health?.privateMode.show ? (
+        <Callout tone="warning">
+          <span className="flex flex-col gap-2">
+            <strong>{t('platform.private.banner.title')}</strong>
+            <span>
+              {t('platform.private.banner.body', {
+                features: health.privateMode.unavailable
+                  .map((feature) => t(`platform.private.feature.${feature}`))
+                  .join(', '),
+              })}
+            </span>
+            <span>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  dismissPrivateBanner()
+                  setHealth({ ...health, privateMode: { show: false, unavailable: [] } })
+                }}
+              >
+                {t('platform.private.banner.dismiss')}
+              </Button>
+            </span>
+          </span>
+        </Callout>
+      ) : null}
+
+      {health ? (
+        <section className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+          <h2 className="text-sm font-medium text-white">{t('platform.storage.title')}</h2>
+          {health.quota.usageBytes !== null && health.quota.effectiveQuotaBytes !== null ? (
+            <p className="text-sm text-white/70">
+              {t('platform.storage.usage', {
+                used: formatBytes(health.quota.usageBytes, locale),
+                quota: formatBytes(health.quota.effectiveQuotaBytes, locale),
+              })}
+            </p>
+          ) : null}
+          <p className="text-sm text-white/70">
+            {t(`platform.storage.level.${health.quota.level}`)}
+          </p>
+          <p className="text-sm text-white/70">
+            {t(`platform.storage.persist.${health.persistence}`)}
+          </p>
+        </section>
+      ) : null}
 
       {open ? (
         <section
