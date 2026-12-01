@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import {
+  adjudicateCommitments,
   createCommitment,
   deleteCommitment,
   listCommitments,
@@ -10,8 +11,9 @@ import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 /** GET /api/commitments?tzOffset=N — contracts + this week's honest report. */
 export async function GET(req: Request) {
   const tz = tzOffsetFromQuery(req)
+  const adjudications = adjudicateCommitments({ tzOffset: tz })
   const result = listCommitments({ tzOffset: tz })
-  return Response.json(result)
+  return Response.json({ ...result, adjudications })
 }
 
 const createCommitmentSchema = z.object({
