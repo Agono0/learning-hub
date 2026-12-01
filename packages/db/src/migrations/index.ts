@@ -156,6 +156,7 @@ import { examDatesMigration } from './200-exam-dates'
 import { academicCalendarsMigration } from './201-academic-calendars'
 import { designMarketplaceMigration } from './205-design-marketplace'
 import { pageDesignerLayoutMigration } from './207-page-designer-layout'
+import { courseAnnouncementsMigration } from './211-course-announcements'
 import { syncStatusMigration } from './217-sync-status'
 import { deletionLogMigration } from './218-deletion-log'
 import { automationRuleTemplateMigration } from './223-automation-rule-template'
@@ -189,6 +190,9 @@ import { automationDateFiresMigration } from './104-automation-date-fires'
 import { streakPausesMigration } from './080-streak-pauses'
 import { calendarFeedsMigration } from './081-calendar-feeds'
 import { notificationSnoozesMigration } from './079-notification-snoozes'
+import { journalReflectionsMigration } from './259-journal-reflections'
+import { journalAiConsentMigration } from './260-journal-ai-consent'
+import { quoteSourceRotationMigration } from './261-quote-source-rotation'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -354,6 +358,7 @@ export const MIGRATIONS: readonly Migration[] = [
   academicCalendarsMigration,
   designMarketplaceMigration,
   pageDesignerLayoutMigration,
+  courseAnnouncementsMigration,
   syncStatusMigration,
   deletionLogMigration,
   trustedPeersMigration,
@@ -362,6 +367,9 @@ export const MIGRATIONS: readonly Migration[] = [
   savedSearchesMigration,
   captureRulesMigration,
   pairedDevicesMigration,
+  journalReflectionsMigration,
+  journalAiConsentMigration,
+  quoteSourceRotationMigration,
   inkPagesMigration,
   inkPresetsMigration,
   readerHighlightsMigration,
