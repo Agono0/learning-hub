@@ -2,6 +2,7 @@
  * The backup schedule (spec 04 PGS-341, PGS-342): it starts off, a partial update keeps the rest,
  * and a destination the app could not write to is refused before it is stored.
  */
+import { ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -16,7 +17,10 @@ let H: {
 const req = (path: string, method = 'GET', body?: unknown) =>
   new Request(`http://localhost/api/${path}`, {
     method,
-    headers: body === undefined ? {} : { 'content-type': 'application/json' },
+    headers: {
+      ...ownerHeaders(),
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 

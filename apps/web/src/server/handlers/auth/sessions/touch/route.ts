@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { requestDecision } from '@learning-hub/core/auth/index'
 import { getSession, touchSession } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.object({
   sessionId: z.string().trim().min(1).max(200),
@@ -14,6 +15,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   const session = getSession(body.sessionId)
   if (!session) return Response.json({ allow: false, reason: 'unknown', signIn: true })

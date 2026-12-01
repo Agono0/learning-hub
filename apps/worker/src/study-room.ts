@@ -71,10 +71,23 @@ export function upgradeRoom(stored: StudyRoomState, nowMs: number): StudyRoomSta
   return room
 }
 
+/**
+ * The reply for a code that no room was ever created under. A room object exists for any name the
+ * platform derives, so "never created" has to be tracked explicitly; otherwise an unknown code
+ * gets an empty room that looks real and the client joins nothing.
+ */
+function roomNotFound(): Response {
+  return Response.json({ ok: false, error: 'room_not_found' }, { status: 404 })
+}
+
 export class StudyRoom {
   private state: DurableObjectState
   private room: StudyRoomState
   private env: StudyRoomEnv
+  /** True once /init has created the room, or a stored room was restored on boot. */
+  private initialized = false
+  /** Settles when the boot-time restore has finished; every request waits for it. */
+  private ready: Promise<unknown>
 
   constructor(state: DurableObjectState, env: StudyRoomEnv = {}) {
     this.state = state
@@ -91,10 +104,14 @@ export class StudyRoom {
       participants: [],
     }
 
-    // Restore persisted state if available
-    this.state.blockConcurrencyWhile(async () => {
+    // Restore persisted state if available. A code that was never created has nothing stored, so
+    // the object stays uninitialized and answers 404 rather than inventing an empty room.
+    this.ready = this.state.blockConcurrencyWhile(async () => {
       const stored = await this.state.storage.get<StudyRoomState>('room')
-      if (stored) this.room = upgradeRoom(stored, this.nowMs())
+      if (stored) {
+        this.room = upgradeRoom(stored, this.nowMs())
+        this.initialized = true
+      }
     })
   }
 
@@ -104,11 +121,14 @@ export class StudyRoom {
   }
 
   async fetch(request: Request): Promise<Response> {
+    // The boot restore decides whether this code ever had a room, so it must land first.
+    await this.ready
     const url = new URL(request.url)
 
     // Room info endpoint (HTTP GET). The timer is settled against the server clock first, so a
     // block that ran out while the object slept is never reported as still running.
     if (request.method === 'GET' && url.pathname.endsWith('/info')) {
+      if (!this.initialized) return roomNotFound()
       await this.settleRoomTimer()
       return Response.json({ ok: true, room: this.room, serverNowMs: this.nowMs() })
     }
@@ -135,11 +155,14 @@ export class StudyRoom {
       }
       await this.state.storage.put('room', this.room)
       await this.state.storage.deleteAlarm()
+      this.initialized = true
       return Response.json({ ok: true, room: this.room, serverNowMs: this.nowMs() })
     }
 
-    // WebSocket Upgrade
+    // WebSocket Upgrade. A socket to a code that was never created is refused with the same 404,
+    // so a wrong code never opens a socket that silently joins nothing.
     if (request.headers.get('Upgrade')?.toLowerCase() === 'websocket') {
+      if (!this.initialized) return roomNotFound()
       const pair = new WebSocketPair()
       const [client, server] = Object.values(pair)
 

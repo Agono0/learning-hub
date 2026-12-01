@@ -524,3 +524,4 @@ export const LATEST_MIGRATION_ID: number = Math.max(...MIGRATIONS.map((m) => m.i
 export * from './automation-engine'
 export * from './webhook-delivery'
 export * from './automation-executors'
+export * from './legacy-actors'

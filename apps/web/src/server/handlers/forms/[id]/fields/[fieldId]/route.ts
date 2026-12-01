@@ -14,6 +14,7 @@ import {
 } from '@learning-hub/core/forms'
 import type { PropertyType } from '@learning-hub/core/databases/types'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { formParams, guardFormError, notFound, segmentAfter } from '../../../guard'
 
 const patchSchema = z
@@ -27,6 +28,7 @@ const patchSchema = z
   .strict()
 
 export const PATCH = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { id } = formParams(req)
   const field = getFormField(segmentAfter(req, 'fields'))
   if (!field || field.formId !== id) return notFound()
