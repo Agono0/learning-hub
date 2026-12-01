@@ -7745,8 +7745,8 @@ export type PairedDeviceRow = typeof pairedDevices.$inferSelect
  * tier and goal attainment are derived on the server from them. `ownerId` is the verified principal.
  * Append-only; device-local (sync skip list).
  */
-export const srlSessions = table(
-  'srl_sessions',
+export const srlCycles = table(
+  'srl_cycles',
   {
     id: text('id').primaryKey(),
     ownerId: text('owner_id').notNull(),
@@ -7761,9 +7761,9 @@ export const srlSessions = table(
     goalAttainment: integer('goal_attainment').notNull(),
     createdAt: text('created_at').notNull(),
   },
-  (t) => [index('srl_sessions_owner_created_idx').on(t.ownerId, t.createdAt)],
+  (t) => [index('srl_cycles_owner_created_idx').on(t.ownerId, t.createdAt)],
 )
-export type SrlSessionRow = typeof srlSessions.$inferSelect
+export type SrlCycleRow = typeof srlCycles.$inferSelect
 
 /**
  * Plan-change requests (migration 319, spec 15.36 PLC-001 to PLC-003): a member asks the owner for a bigger

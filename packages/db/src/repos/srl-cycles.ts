@@ -7,7 +7,7 @@
  */
 import { and, asc, desc, eq } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../index'
-import { srlSessions, type SrlSessionRow } from '../schema'
+import { srlCycles, type SrlCycleRow } from '../schema'
 
 type Opts = { db?: LearningHubDB; now?: Date; id?: string }
 
@@ -25,12 +25,12 @@ export interface SrlSessionRecord {
 }
 
 /** Hard ceiling on one read, so a long history never becomes an unbounded response. */
-export const SRL_SESSIONS_MAX_LIST = 200
+export const SRL_CYCLES_MAX_LIST = 200
 
-export function recordSrlSession(input: SrlSessionRecord, opts: Opts = {}): SrlSessionRow {
+export function recordSrlCycle(input: SrlSessionRecord, opts: Opts = {}): SrlCycleRow {
   const db = opts.db ?? getDb()
   return db
-    .insert(srlSessions)
+    .insert(srlCycles)
     .values({
       id: opts.id ?? crypto.randomUUID(),
       ownerId: input.ownerId,
@@ -50,17 +50,17 @@ export function recordSrlSession(input: SrlSessionRecord, opts: Opts = {}): SrlS
 }
 
 /** The owner's sessions, newest first. */
-export function listSrlSessions(
+export function listSrlCycles(
   ownerId: string,
   opts: Opts & { limit?: number } = {},
-): SrlSessionRow[] {
+): SrlCycleRow[] {
   const db = opts.db ?? getDb()
-  const limit = Math.min(Math.max(Math.trunc(opts.limit ?? 30), 1), SRL_SESSIONS_MAX_LIST)
+  const limit = Math.min(Math.max(Math.trunc(opts.limit ?? 30), 1), SRL_CYCLES_MAX_LIST)
   return db
     .select()
-    .from(srlSessions)
-    .where(eq(srlSessions.ownerId, ownerId))
-    .orderBy(desc(srlSessions.createdAt), desc(srlSessions.id))
+    .from(srlCycles)
+    .where(eq(srlCycles.ownerId, ownerId))
+    .orderBy(desc(srlCycles.createdAt), desc(srlCycles.id))
     .limit(limit)
     .all()
 }
@@ -70,7 +70,7 @@ export function srlIndexSeries(
   ownerId: string,
   opts: Opts & { limit?: number } = {},
 ): { createdAt: string; maturityIndex: number }[] {
-  return listSrlSessions(ownerId, opts)
+  return listSrlCycles(ownerId, opts)
     .map((r) => ({ createdAt: r.createdAt, maturityIndex: r.maturityIndex }))
     .reverse()
 }
@@ -79,23 +79,23 @@ export function getSrlSession(
   ownerId: string,
   id: string,
   opts: Opts = {},
-): SrlSessionRow | undefined {
+): SrlCycleRow | undefined {
   const db = opts.db ?? getDb()
   return db
     .select()
-    .from(srlSessions)
-    .where(and(eq(srlSessions.ownerId, ownerId), eq(srlSessions.id, id)))
+    .from(srlCycles)
+    .where(and(eq(srlCycles.ownerId, ownerId), eq(srlCycles.id, id)))
     .get()
 }
 
 /** Kept for callers that want the full history in time order (export). Bounded by the same ceiling. */
-export function listSrlSessionsAscending(ownerId: string, opts: Opts = {}): SrlSessionRow[] {
+export function listSrlCyclesAscending(ownerId: string, opts: Opts = {}): SrlCycleRow[] {
   const db = opts.db ?? getDb()
   return db
     .select()
-    .from(srlSessions)
-    .where(eq(srlSessions.ownerId, ownerId))
-    .orderBy(asc(srlSessions.createdAt), asc(srlSessions.id))
-    .limit(SRL_SESSIONS_MAX_LIST)
+    .from(srlCycles)
+    .where(eq(srlCycles.ownerId, ownerId))
+    .orderBy(asc(srlCycles.createdAt), asc(srlCycles.id))
+    .limit(SRL_CYCLES_MAX_LIST)
     .all()
 }

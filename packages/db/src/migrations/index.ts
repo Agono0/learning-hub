@@ -178,7 +178,7 @@ import { vaultKeyRecordsMigration } from './313-vault-key-records'
 import { vaultSecuritySettingsMigration } from './314-vault-security-settings'
 import { vaultShredLogMigration } from './315-vault-shred-log'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
-import { srlSessionsMigration } from './331-srl-sessions'
+import { srlCyclesMigration } from './490-srl-cycles'
 import { sceneSlotBoundariesMigration } from './330-scene-slot-boundaries'
 import { practiceStudioSessionsMigration } from './337-practice-studio-sessions'
 import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
@@ -447,7 +447,6 @@ export const MIGRATIONS: readonly Migration[] = [
   vaultSecuritySettingsMigration,
   vaultShredLogMigration,
   planChangeRequestsMigration,
-  srlSessionsMigration,
   sceneSlotBoundariesMigration,
   tutorPracticeSessionsMigration,
   practiceStudioSessionsMigration,
@@ -477,6 +476,7 @@ export const MIGRATIONS: readonly Migration[] = [
   deckDailyGoalMigration,
   cardContentVersionsMigration,
   savedSelectionsMigration,
+  srlCyclesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

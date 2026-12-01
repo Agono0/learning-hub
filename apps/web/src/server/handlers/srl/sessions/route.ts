@@ -12,7 +12,7 @@
  */
 import { z } from 'zod'
 import { deriveSrlSession, srlSessionInputSchema, srlTrend } from '@learning-hub/core'
-import { srlSessionsRepo } from '@learning-hub/db'
+import { srlCyclesRepo } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -22,10 +22,10 @@ const SRL_CAPABILITY = 'srl.sessions'
 const noStore = { 'cache-control': 'no-store' }
 
 const querySchema = z.object({
-  limit: z.coerce.number().int().min(1).max(srlSessionsRepo.SRL_SESSIONS_MAX_LIST).default(30),
+  limit: z.coerce.number().int().min(1).max(srlCyclesRepo.SRL_CYCLES_MAX_LIST).default(30),
 })
 
-type Row = ReturnType<typeof srlSessionsRepo.listSrlSessions>[number]
+type Row = ReturnType<typeof srlCyclesRepo.listSrlCycles>[number]
 
 function view(row: Row) {
   return {
@@ -44,14 +44,14 @@ function view(row: Row) {
 }
 
 function trendFor(ownerId: string, limit: number) {
-  const series = srlSessionsRepo.srlIndexSeries(ownerId, { limit })
+  const series = srlCyclesRepo.srlIndexSeries(ownerId, { limit })
   return srlTrend(series.map((p) => p.maturityIndex))
 }
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: SRL_CAPABILITY })
   const { limit } = readQuery(req, querySchema)
-  const rows = srlSessionsRepo.listSrlSessions(principal.actorId, { limit })
+  const rows = srlCyclesRepo.listSrlCycles(principal.actorId, { limit })
   return Response.json(
     { ok: true, sessions: rows.map(view), trend: trendFor(principal.actorId, limit) },
     { headers: noStore },
@@ -62,7 +62,7 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: SRL_CAPABILITY })
   const input = await readJson(req, srlSessionInputSchema)
   const derived = deriveSrlSession(input)
-  const row = srlSessionsRepo.recordSrlSession({
+  const row = srlCyclesRepo.recordSrlCycle({
     ownerId: principal.actorId,
     challengeId: input.challengeId ?? null,
     forethoughtScore: input.forethoughtScore,
