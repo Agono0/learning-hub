@@ -218,6 +218,74 @@ export const CALIBRATED_APPRENTICESHIP_SUITES: Record<string, CognitiveApprentic
         openArticulationScaffold:
           'Contrast how a naive engineer calculates committed entries vs how an expert Raft practitioner enforces the current-term replication bridge...',
       },
+      {
+        id: 'prompt_raft_term_monotonicity',
+        traceStepId: 'trace_raft_step1_election',
+        promptTitle: 'Articulation: Why a Higher Term Ends the Argument',
+        question:
+          'In Step 1 the architect increments currentTerm from 4 to 5 before asking for votes. When a leader later receives any RPC carrying a higher term, why does it abdicate immediately instead of defending its leadership?',
+        cognitiveSkillTested: 'Logical Clock Reasoning & Abdication Invariants',
+        options: [
+          {
+            id: 'opt_raft_term_abdicate',
+            text: 'Terms are Lamport logical clocks: a higher term proves the sender has seen a later point in cluster history, so the old leader adopts that term and steps down, or two leaders could serve the same cluster.',
+            tacitAlignmentScore: 1.0,
+            diagnosticFeedback:
+              'Correct. Monotonic terms are the cluster clock, and abdication on a higher term is what prevents split-brain.',
+            principleId: 'principle_term_monotonicity',
+          },
+          {
+            id: 'opt_raft_term_negotiate',
+            text: 'The leader should first attempt to renegotiate with the sender and keep serving writes while the two terms are reconciled.',
+            tacitAlignmentScore: 0.05,
+            diagnosticFeedback:
+              'That is the misconception the principle names: defending leadership against a higher term lets two leaders accept writes at once.',
+          },
+          {
+            id: 'opt_raft_term_wallclock',
+            text: 'Terms are wall-clock timestamps, so a higher term simply means the other machine has a more accurate clock.',
+            tacitAlignmentScore: 0.1,
+            diagnosticFeedback:
+              'Terms are logical, not physical: they count election rounds and order events, they do not measure time.',
+          },
+        ],
+        openArticulationScaffold:
+          'Explain what goes wrong in a 5-node cluster if a partitioned leader keeps accepting writes after hearing a term higher than its own...',
+      },
+      {
+        id: 'prompt_raft_log_matching',
+        traceStepId: 'trace_raft_step2_log_matching',
+        promptTitle: 'Articulation: The Inductive Prefix Check',
+        question:
+          'The expert checks only prevLogIndex and prevLogTerm on each AppendEntries, then decrements nextIndex on rejection, rather than sending a diff of the whole log. Why is that single check enough to guarantee the logs match?',
+        cognitiveSkillTested: 'Inductive Invariant Recognition',
+        options: [
+          {
+            id: 'opt_raft_log_induction',
+            text: 'Matching index and term imply an identical command and an identical prefix up to that index, by induction from the first entry, so checking the previous entry is enough to extend the match by one.',
+            tacitAlignmentScore: 1.0,
+            diagnosticFeedback:
+              'Correct. The Log Matching Property is inductive: equal index and term at the previous entry guarantees equal prefixes, so each AppendEntries extends the match by exactly one entry.',
+            principleId: 'principle_log_matching_induction',
+          },
+          {
+            id: 'opt_raft_log_hashes',
+            text: 'A Merkle tree or hash of the full log is required, otherwise the follower cannot know whether its prefix is right.',
+            tacitAlignmentScore: 0.2,
+            diagnosticFeedback:
+              'That is the misconception named in the principle: full-log hashes are unnecessary because the inductive prefix check already proves equality.',
+          },
+          {
+            id: 'opt_raft_log_overwrite',
+            text: 'The follower overwrites its entire log on every AppendEntries, so no consistency check is needed at all.',
+            tacitAlignmentScore: 0.0,
+            diagnosticFeedback:
+              'Overwriting everything would discard committed entries. The protocol only truncates from the first conflicting entry.',
+          },
+        ],
+        openArticulationScaffold:
+          'Walk through what the leader does after a follower rejects an AppendEntries with a log gap, and why that converges on the common prefix...',
+      },
     ],
     reflectionContrasts: [
       {
@@ -371,6 +439,74 @@ export const CALIBRATED_APPRENTICESHIP_SUITES: Record<string, CognitiveApprentic
         openArticulationScaffold:
           'Articulate the difference between linear constraints and non-linear gates in arithmetic circuits...',
       },
+      {
+        id: 'prompt_snark_polynomial_bundling',
+        traceStepId: 'trace_snark_step2_qap_interpolation',
+        promptTitle: 'Articulation: One Random Point Instead of a Million Gates',
+        question:
+          'The prover never shows the verifier a million gate checks. Why does evaluating the polynomial identity at a single secret random point stand in for every gate at once?',
+        cognitiveSkillTested: 'Probabilistic Verification Reasoning',
+        options: [
+          {
+            id: 'opt_snark_bundling_schwartz_zippel',
+            text: 'The gate coefficients become polynomials, and A(x)B(x) - C(x) divides by the vanishing polynomial exactly when every gate holds; by Schwartz-Zippel one random evaluation catches a false claim except with negligible probability.',
+            tacitAlignmentScore: 1.0,
+            diagnosticFeedback:
+              'Correct. Bundling the gates into polynomials and evaluating once at a secret random point turns a million checks into one, with error bounded by the polynomial degree.',
+            principleId: 'principle_polynomial_bundling_schwartz_zippel',
+          },
+          {
+            id: 'opt_snark_bundling_known_points',
+            text: 'Evaluating at a few publicly known points is enough, because the verifier can pick points that are convenient for everyone.',
+            tacitAlignmentScore: 0.1,
+            diagnosticFeedback:
+              'Known evaluation points let the prover forge a polynomial that agrees there and nowhere else. The point has to be secret and random.',
+          },
+          {
+            id: 'opt_snark_bundling_coefficients',
+            text: 'The verifier compares every coefficient of the interpolated polynomials, which is cheaper than checking the gates one by one.',
+            tacitAlignmentScore: 0.2,
+            diagnosticFeedback:
+              'Comparing coefficients is linear in the circuit size, which is exactly the cost the bundling is meant to remove.',
+          },
+        ],
+        openArticulationScaffold:
+          'Explain why the evaluation point must be secret, and what a prover could do if it knew the point in advance...',
+      },
+      {
+        id: 'prompt_snark_pairing_homomorphism',
+        traceStepId: 'trace_snark_step2_qap_interpolation',
+        promptTitle: 'Articulation: Multiplying Inside the Exponent',
+        question:
+          'The verifier must check P(tau) = H(tau) T(tau) without learning tau. Both sides move into the exponent of elliptic curve points, yet the verifier still needs a product of two encrypted values. What makes that possible?',
+        cognitiveSkillTested: 'Cryptographic Primitive Selection',
+        options: [
+          {
+            id: 'opt_snark_pairing_bilinear',
+            text: 'A bilinear pairing maps two encrypted values into the target group so that e(g1^a, g2^b) = e(g1, g2)^ab, which checks the product without revealing tau.',
+            tacitAlignmentScore: 1.0,
+            diagnosticFeedback:
+              'Correct. The pairing is what multiplies two hidden exponents; without it the verifier could not check a product of encrypted values.',
+            principleId: 'principle_pairing_homomorphism',
+          },
+          {
+            id: 'opt_snark_pairing_rsa',
+            text: 'Plain RSA or discrete log already allows multiplying two encrypted values directly in the exponent, so no new primitive is needed.',
+            tacitAlignmentScore: 0.05,
+            diagnosticFeedback:
+              'That is the misconception in the principle: groups used for discrete log give you no product of two hidden exponents. The bilinear map is the missing operation.',
+          },
+          {
+            id: 'opt_snark_pairing_decrypt',
+            text: 'The verifier decrypts both values with the toxic waste, multiplies them, and discards the result.',
+            tacitAlignmentScore: 0.0,
+            diagnosticFeedback:
+              'The toxic waste is destroyed precisely so that nobody, verifier included, can decrypt. Trust would collapse if the verifier held it.',
+          },
+        ],
+        openArticulationScaffold:
+          'Describe what the toxic waste is, who could forge proofs with it, and why the setup ceremony destroys it...',
+      },
     ],
     reflectionContrasts: [
       {
@@ -475,6 +611,40 @@ export const CALIBRATED_APPRENTICESHIP_SUITES: Record<string, CognitiveApprentic
         ],
         openArticulationScaffold:
           'Explain why negative values along the diagonal of a covariance matrix are physically impossible and mathematically catastrophic in state estimation...',
+      },
+      {
+        id: 'prompt_gnc_innovation_gating',
+        traceStepId: 'trace_gnc_step1_ekf_filtering',
+        promptTitle: 'Articulation: Rejecting a Reading the Hardware Accepted',
+        question:
+          'Plume dust blinds the radar altimeter and it reports a plausible but wrong range; the packet passes its checksum. Why does the expert still refuse to feed that measurement into the Kalman gain?',
+        cognitiveSkillTested: 'Outlier Gating & Covariance Protection',
+        options: [
+          {
+            id: 'opt_gnc_innovation_chi2',
+            text: 'A valid checksum only proves the packet arrived intact. The innovation residual and its covariance S give a Mahalanobis distance, and a reading past the chi-square threshold is rejected so a bad measurement cannot corrupt the state covariance.',
+            tacitAlignmentScore: 1.0,
+            diagnosticFeedback:
+              'Correct. Transport integrity is not measurement validity; the innovation chi-square gate is what protects the covariance from a plausible-looking outlier.',
+            principleId: 'principle_innovation_gating',
+          },
+          {
+            id: 'opt_gnc_innovation_checksum',
+            text: 'If the CRC passes, the measurement is trustworthy, so the filter should use it and rely on the covariance to absorb the error.',
+            tacitAlignmentScore: 0.05,
+            diagnosticFeedback:
+              'That is the misconception named in the principle: a CRC says nothing about whether the value is physically plausible.',
+          },
+          {
+            id: 'opt_gnc_innovation_disable',
+            text: 'The filter should stop updating entirely whenever any sensor looks suspicious, until a human clears it.',
+            tacitAlignmentScore: 0.2,
+            diagnosticFeedback:
+              'Gating rejects the offending measurement only. Stopping all updates would let the state drift on a vehicle that still has working sensors.',
+          },
+        ],
+        openArticulationScaffold:
+          'Explain what happens to the state covariance if a dust-induced false range is accepted, and how gating changes that...',
       },
     ],
     reflectionContrasts: [
