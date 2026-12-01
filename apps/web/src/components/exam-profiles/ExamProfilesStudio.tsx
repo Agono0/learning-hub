@@ -246,7 +246,7 @@ export function ExamProfilesStudio() {
 
       <section className="space-y-3">
         <h2 className="text-sm font-semibold">{t('exam.profiles.presets.title')}</h2>
-        <Callout tone="info">{t(PRESET_DISCLAIMER_KEY)}</Callout>
+        <Callout tone="accent">{t(PRESET_DISCLAIMER_KEY)}</Callout>
         <ul className="grid gap-3 sm:grid-cols-2">
           {EXAM_PROFILE_PRESETS.map((preset) => (
             <li key={preset.id}>
