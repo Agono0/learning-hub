@@ -244,6 +244,7 @@ import { deckPresetsMigration } from './456-deck-presets'
 import { deckSettingsUndosMigration } from './485-deck-settings-undos'
 import { revlogZoneMigration } from './486-revlog-zone'
 import { cardReportsMigration } from './487-card-reports'
+import { manifestUpdateNotesMigration } from './488-manifest-update-notes'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -479,6 +480,7 @@ export const MIGRATIONS: readonly Migration[] = [
   deckSettingsUndosMigration,
   revlogZoneMigration,
   cardReportsMigration,
+  manifestUpdateNotesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

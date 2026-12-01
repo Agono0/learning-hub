@@ -82,6 +82,8 @@ export const ChannelVersionSchema = z.object({
   version: z.number().int().positive(),
   publishedAt: z.string(),
   changelog: z.string().max(500).default(''),
+  /** The publisher's one-line note for this update (spec 10.112 UPN-001), capped and link-free. */
+  updateNote: z.string().max(140).optional(),
   /** Checksum over this version's items, for integrity verification. */
   checksum: z.string().min(4),
   items: z.array(ChannelItemSchema).max(MAX_ITEMS_PER_VERSION),
