@@ -68,6 +68,19 @@ describe('recovery key format (ENC-060)', () => {
     expect(codeOf(() => parseRecoveryKey('U' + flat.slice(1)))).toBe('bad_character')
   })
 
+  it('refuses an over-long or short key as a length fault, not a typo', () => {
+    const flat = formatRecoveryKey(new Uint8Array(20)).replace(/-/g, '')
+    expect(flat).toHaveLength(40)
+    expect(codeOf(() => parseRecoveryKey(flat + '0'))).toBe('bad_length')
+    expect(codeOf(() => parseRecoveryKey(flat.slice(0, 39)))).toBe('bad_length')
+  })
+
+  it('refuses to format raw bytes that are not the key length', () => {
+    expect(codeOf(() => formatRecoveryKey(new Uint8Array(19)))).toBe('bad_length')
+    expect(codeOf(() => formatRecoveryKey(new Uint8Array(21)))).toBe('bad_length')
+    expect(codeOf(() => formatRecoveryKey(new Uint8Array(0)))).toBe('bad_length')
+  })
+
   it('encodes known vectors', () => {
     expect(encodeCrockford(new Uint8Array([0]))).toBe('00')
     expect(encodeCrockford(new Uint8Array([255, 255, 255, 255, 255]))).toBe('ZZZZZZZZ')
