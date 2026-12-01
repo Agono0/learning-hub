@@ -17,6 +17,8 @@ import {
   setDb,
   shareLinks,
   touchShareLinkLastUsed,
+  workspaceAuditLog,
+  workspacePageBodies,
   workspacePages,
   type LearningHubDB,
 } from '../src/index'
@@ -28,7 +30,7 @@ beforeAll(async () => {
   setDb(db)
 })
 
-function seedPage(trashed = false): string {
+function seedPage(trashed = false, properties: Record<string, unknown> = {}): string {
   const ws = `ws-${Math.random().toString(36).slice(2, 8)}`
   db.insert(pageWorkspaces).values({ id: ws, name: 'Studio', createdAt: 1 }).run()
   const id = `page-${Math.random().toString(36).slice(2, 8)}`
@@ -41,7 +43,7 @@ function seedPage(trashed = false): string {
       title: 'Handbook',
       icon: null,
       cover: null,
-      properties: {},
+      properties,
       position: 'a',
       locked: false,
       createdAt: 1,
@@ -78,6 +80,63 @@ describe('share links', () => {
     )
     const resolved = await resolveShareLink(token, { db, now: 20 })
     expect(resolved).toMatchObject({ pageId, role: 'commenter' })
+  })
+
+  it('resolves the reader content: title, blocks, language and workspace name', async () => {
+    const pageId = seedPage(false, { language: 'ar-EG' })
+    db.insert(workspacePageBodies)
+      .values({ pageId, blocks: [{ type: 'paragraph', text: 'Salam' }], updatedAt: 1 })
+      .run()
+    const { token } = await createShareLink(
+      { pageId, role: 'viewer', createdBy: 'u1' },
+      { db, now: 10 },
+    )
+    const resolved = (await resolveShareLink(token, { db, now: 20 }))!
+    expect(resolved.title).toBe('Handbook')
+    expect(resolved.language).toBe('ar-EG')
+    expect(resolved.workspaceName).toBe('Studio')
+    expect(resolved.blocks).toEqual([{ type: 'paragraph', text: 'Salam' }])
+  })
+
+  it('writes one share_link.used audit row with the sampled touch', async () => {
+    const pageId = seedPage()
+    const { id, token } = await createShareLink(
+      { pageId, role: 'viewer', createdBy: 'u1' },
+      { db, now: 10 },
+    )
+    const first = (await resolveShareLink(token, { db, now: 20 }))!
+    // No workspace id: the sampled touch still runs, but writes no audit row.
+    expect(
+      touchShareLinkLastUsed({ linkId: id, lastUsedAt: first.lastUsedAt }, { db, now: 20 }),
+    ).toBe(true)
+    expect(
+      db
+        .select()
+        .from(workspaceAuditLog)
+        .all()
+        .filter((r) => r.action === 'share_link.used'),
+    ).toHaveLength(0)
+
+    // Past the five-minute window, the same sample writes the audit row.
+    const second = (await resolveShareLink(token, { db, now: 400_000 }))!
+    expect(
+      touchShareLinkLastUsed(
+        {
+          linkId: id,
+          lastUsedAt: second.lastUsedAt,
+          workspaceId: second.workspaceId,
+          pageId: second.pageId,
+        },
+        { db, now: 400_000 },
+      ),
+    ).toBe(true)
+    const rows = db
+      .select()
+      .from(workspaceAuditLog)
+      .all()
+      .filter((r) => r.action === 'share_link.used')
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ actor: 'system:share-link', target: pageId })
   })
 
   it('answers null for an unknown, revoked or expired token', async () => {

@@ -21,7 +21,7 @@ beforeAll(async () => {
   H = { share: await import('@/server/handlers/share/[token]/route') }
 })
 
-function seedPage(trashed = false): string {
+function seedPage(trashed = false, properties: Record<string, unknown> = {}): string {
   const db = dbm.getDb()
   const ws = `ws-${Math.random().toString(36).slice(2, 8)}`
   db.insert(dbm.pageWorkspaces).values({ id: ws, name: 'Studio', createdAt: 1 }).run()
@@ -35,7 +35,7 @@ function seedPage(trashed = false): string {
       title: 'Handbook',
       icon: null,
       cover: null,
-      properties: {},
+      properties,
       position: 'a',
       locked: false,
       createdAt: 1,
@@ -54,7 +54,19 @@ describe('the share reader route', () => {
   })
 
   it('reads a live link and grants only read to an anonymous visitor', async () => {
-    const pageId = seedPage()
+    const pageId = seedPage(false, { language: 'ar-EG' })
+    dbm
+      .getDb()
+      .insert(dbm.workspacePageBodies)
+      .values({
+        pageId,
+        blocks: [
+          { type: 'paragraph', text: 'First line' },
+          { type: 'image', caption: 'A caption' },
+        ],
+        updatedAt: 1,
+      })
+      .run()
     const { token } = await dbm.createShareLink(
       { pageId, role: 'commenter', createdBy: 'u1' },
       { db: dbm.getDb() },
@@ -65,6 +77,29 @@ describe('the share reader route', () => {
     expect(body.pageId).toBe(pageId)
     expect(body.capabilities).toEqual(['page.read'])
     expect(res.headers.get('cache-control')).toBe('no-store')
+    // What the reader needs: the page as text, where it came from, and its own direction.
+    expect(body.title).toBe('Handbook')
+    expect(body.workspaceName).toBe('Studio')
+    expect(body.direction).toBe('rtl')
+    expect(body.text).toEqual(['First line', 'A caption'])
+  })
+
+  it('records the read as one sampled audit row, not one per request (rule 6)', async () => {
+    const pageId = seedPage()
+    const { token } = await dbm.createShareLink(
+      { pageId, role: 'viewer', createdBy: 'u1' },
+      { db: dbm.getDb() },
+    )
+    await H.share.GET(req(), ctx(token))
+    await H.share.GET(req(), ctx(token))
+    const rows = dbm
+      .getDb()
+      .select()
+      .from(dbm.workspaceAuditLog)
+      .all()
+      .filter((r) => r.action === 'share_link.used' && r.target === pageId)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ actor: 'system:share-link' })
   })
 
   it('answers the same 404 for revoked and trashed, so existence does not leak', async () => {

@@ -93,3 +93,43 @@ export function shouldSampleLastUsed(lastUsedAtMs: number | null, nowMs: number)
   if (lastUsedAtMs === null) return true
   return nowMs - lastUsedAtMs >= SHARE_LAST_USED_SAMPLE_MS
 }
+
+/** Languages the reader renders right to left, so the page's own direction is never guessed. */
+const RTL_LANGUAGES = new Set(['ar', 'he', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi'])
+
+/** PRM-100 UI note: the reader sets `dir` from the page's content language, not the visitor's. */
+export function shareReaderDirection(language: string | null | undefined): 'ltr' | 'rtl' {
+  const base = (language ?? '').trim().toLowerCase().split(/[-_]/)[0] ?? ''
+  return RTL_LANGUAGES.has(base) ? 'rtl' : 'ltr'
+}
+
+/**
+ * The reader shows the page as text, not as an editor. Blocks arrive as the stored JSON array;
+ * this pulls the readable strings out of them in order so the reader can render them without
+ * shipping the editor, and anything unrecognised is skipped rather than shown as `[object]`.
+ */
+export function shareBlocksToText(blocks: unknown): string[] {
+  if (!Array.isArray(blocks)) return []
+  const out: string[] = []
+  const visit = (node: unknown): void => {
+    if (typeof node === 'string') {
+      if (node.trim()) out.push(node.trim())
+      return
+    }
+    if (Array.isArray(node)) {
+      for (const child of node) visit(child)
+      return
+    }
+    if (node && typeof node === 'object') {
+      const record = node as Record<string, unknown>
+      for (const key of ['text', 'content', 'caption', 'title', 'label']) {
+        const value = record[key]
+        if (typeof value === 'string' && value.trim()) out.push(value.trim())
+      }
+      if (Array.isArray(record.children)) visit(record.children)
+      if (Array.isArray(record.content)) visit(record.content)
+    }
+  }
+  visit(blocks)
+  return out
+}

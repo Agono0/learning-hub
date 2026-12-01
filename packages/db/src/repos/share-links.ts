@@ -14,7 +14,13 @@ import { and, eq, isNull } from 'drizzle-orm'
 import { hashLinkToken, newLinkToken, type LinkRole } from '@learning-hub/core/access/index'
 import { shouldSampleLastUsed } from '@learning-hub/core/permissions/index'
 import { getDb, type LearningHubDB } from '../index'
-import { shareLinks, workspacePages } from '../schema'
+import {
+  pageWorkspaces,
+  shareLinks,
+  workspaceAuditLog,
+  workspacePageBodies,
+  workspacePages,
+} from '../schema'
 
 function newId(): string {
   return `sl_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`
@@ -57,8 +63,16 @@ export async function createShareLink(
 export interface ResolvedShareLink {
   linkId: string
   pageId: string
+  workspaceId: string
   role: LinkRole
   lastUsedAt: number | null
+  /** The page's title and blocks, so the reader never ships the editor to show a page. */
+  title: string
+  blocks: unknown[]
+  /** The page's own content language, which decides the reader's direction. */
+  language: string | null
+  /** The workspace the page lives in, named so the reader can say where the page came from. */
+  workspaceName: string
 }
 
 /**
@@ -78,18 +92,55 @@ export async function resolveShareLink(
   if (row.expiresAt !== null && row.expiresAt <= now) return null
   const page = db.select().from(workspacePages).where(eq(workspacePages.id, row.pageId)).get()
   if (!page || page.deletedAt !== null) return null
-  return { linkId: row.id, pageId: row.pageId, role: row.role, lastUsedAt: row.lastUsedAt }
+  const body = db
+    .select()
+    .from(workspacePageBodies)
+    .where(eq(workspacePageBodies.pageId, page.id))
+    .get()
+  const workspace = db
+    .select()
+    .from(pageWorkspaces)
+    .where(eq(pageWorkspaces.id, page.workspaceId))
+    .get()
+  const properties = (page.properties ?? {}) as Record<string, unknown>
+  const language = typeof properties.language === 'string' ? properties.language : null
+  return {
+    linkId: row.id,
+    pageId: row.pageId,
+    workspaceId: page.workspaceId,
+    role: row.role,
+    lastUsedAt: row.lastUsedAt,
+    title: page.title,
+    blocks: body?.blocks ?? [],
+    language,
+    workspaceName: workspace?.name ?? '',
+  }
 }
 
 /** The sampled touch: one write per window, never one per read (rule 6). */
 export function touchShareLinkLastUsed(
-  input: { linkId: string; lastUsedAt: number | null },
+  input: { linkId: string; lastUsedAt: number | null; workspaceId?: string; pageId?: string },
   opts: { db?: LearningHubDB; now?: number } = {},
 ): boolean {
   const db = opts.db ?? getDb()
   const now = opts.now ?? Date.now()
   if (!shouldSampleLastUsed(input.lastUsedAt, now)) return false
   db.update(shareLinks).set({ lastUsedAt: now }).where(eq(shareLinks.id, input.linkId)).run()
+  // PRM-100: the same sample writes the audit row, so the log shows a link was used
+  // without becoming a request log (one row per window, never one per read).
+  if (input.workspaceId) {
+    db.insert(workspaceAuditLog)
+      .values({
+        workspaceId: input.workspaceId,
+        actor: 'system:share-link',
+        action: 'share_link.used',
+        target: input.pageId ?? input.linkId,
+        oldValue: null,
+        newValue: { linkId: input.linkId, sampled: true },
+        at: new Date(now).toISOString(),
+      })
+      .run()
+  }
   return true
 }
 

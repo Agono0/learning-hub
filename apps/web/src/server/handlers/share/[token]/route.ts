@@ -8,9 +8,17 @@
  * Unknown, revoked, expired and trashed answer one identical 404, so the answer cannot
  * be used to learn that a page exists (rule 5). The read never touches the page's
  * `updated_at` and never joins a presence channel (rule 6); the only write is the
- * sampled `last_used_at`.
+ * sampled `last_used_at` and the one audit row it carries.
+ *
+ * The answer carries what the reader page needs to render without an editor: the page's
+ * title, its blocks flattened to text, the workspace name, and the direction of the page's
+ * own language (never the visitor's).
  */
-import { decideShareRead } from '@learning-hub/core/permissions'
+import {
+  decideShareRead,
+  shareBlocksToText,
+  shareReaderDirection,
+} from '@learning-hub/core/permissions'
 import { resolveShareLink, touchShareLinkLastUsed } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 
@@ -41,9 +49,22 @@ export const GET = withRoute(async (_req: Request, ctx: Context) => {
     signedIn: false,
   })
   if (!decision.ok) return shareNotFound()
-  touchShareLinkLastUsed({ linkId: resolved.linkId, lastUsedAt: resolved.lastUsedAt })
+  touchShareLinkLastUsed({
+    linkId: resolved.linkId,
+    lastUsedAt: resolved.lastUsedAt,
+    workspaceId: resolved.workspaceId,
+    pageId: resolved.pageId,
+  })
   return Response.json(
-    { pageId: resolved.pageId, role: resolved.role, capabilities: decision.capabilities },
+    {
+      pageId: resolved.pageId,
+      workspaceName: resolved.workspaceName,
+      title: resolved.title,
+      text: shareBlocksToText(resolved.blocks),
+      direction: shareReaderDirection(resolved.language),
+      role: resolved.role,
+      capabilities: decision.capabilities,
+    },
     { headers: SHARE_HEADERS },
   )
 })

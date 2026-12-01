@@ -9,7 +9,9 @@ import {
   checkShareReadLimit,
   decideShareComment,
   decideShareRead,
+  shareBlocksToText,
   shareRateLimitKeys,
+  shareReaderDirection,
   shouldSampleLastUsed,
   SHARE_LAST_USED_SAMPLE_MS,
 } from '../src/permissions/anonymous'
@@ -76,5 +78,41 @@ describe('rate limit and the sampled touch (PRM-100 rules 4 and 6)', () => {
     expect(shouldSampleLastUsed(null, 1_000)).toBe(true)
     expect(shouldSampleLastUsed(1_000, 2_000)).toBe(false)
     expect(shouldSampleLastUsed(1_000, 1_000 + SHARE_LAST_USED_SAMPLE_MS)).toBe(true)
+  })
+})
+
+describe('the reader renders the page, not the visitor (PRM-100 UI note)', () => {
+  it('takes direction from the page language, including a regional tag', () => {
+    expect(shareReaderDirection('ar')).toBe('rtl')
+    expect(shareReaderDirection('ar-EG')).toBe('rtl')
+    expect(shareReaderDirection('he')).toBe('rtl')
+    expect(shareReaderDirection('en')).toBe('ltr')
+    expect(shareReaderDirection(null)).toBe('ltr')
+    expect(shareReaderDirection('')).toBe('ltr')
+  })
+
+  it('flattens blocks to their readable strings in order, skipping what it cannot read', () => {
+    const blocks = [
+      { type: 'paragraph', text: 'First line' },
+      { type: 'heading', content: '  Heading  ' },
+      { type: 'image', caption: 'A caption', src: 'x.png' },
+      { type: 'divider' },
+      { type: 'list', children: [{ text: 'Child one' }, { text: 'Child two' }] },
+      null,
+      42,
+    ]
+    expect(shareBlocksToText(blocks)).toEqual([
+      'First line',
+      'Heading',
+      'A caption',
+      'Child one',
+      'Child two',
+    ])
+  })
+
+  it('answers an empty list for anything that is not a block array', () => {
+    expect(shareBlocksToText(null)).toEqual([])
+    expect(shareBlocksToText({ text: 'x' })).toEqual([])
+    expect(shareBlocksToText([])).toEqual([])
   })
 })
