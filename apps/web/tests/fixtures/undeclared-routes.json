@@ -308,6 +308,8 @@
     "api/leagues",
     "api/leagues/remote",
     "api/link-index/diagnostics",
+    "api/links/ambiguous",
+    "api/links/ambiguous/resolve",
     "api/marketplace",
     "api/metrics/focus",
     "api/metrics/streak",

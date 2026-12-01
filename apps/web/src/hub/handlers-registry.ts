@@ -1309,3 +1309,8 @@ import * as examPacks from '../server/handlers/exam-packs/route'
 import * as examPack from '../server/handlers/exam-packs/[id]/route'
 add('exam-packs', examPacks)
 add('exam-packs/[id]', examPack)
+// A4: ambiguous link list and pick (spec 05 KNW-247).
+import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
+import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
+add('links/ambiguous', a4LinksAmbiguous)
+add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
