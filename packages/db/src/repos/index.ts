@@ -214,3 +214,8 @@ export * from './journal-reflections'
 export * from './insights'
 export * from './journal-ai-consent'
 // ==== end lane B3 / spec 33 additions ==========================================
+
+// ==== lane L26 / spec 26 discovery additions (append-only region) ================
+export * as discoveredPeersRepo from './discovered-peers'
+export * as peerIdentityRepo from './peer-identity'
+// ==== end lane L26 / spec 26 discovery additions ================================
