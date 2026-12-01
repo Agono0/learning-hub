@@ -62,12 +62,8 @@ export function createVerifyLimiter(
   }
 }
 
-/**
- * What a code check hands the public body builder. A type alias, not an interface: the extra fields a
- * caller may pass then still satisfy the index signature (an interface has none, so a `CodeCheck`
- * could not be passed to it without a cast).
- */
-export type VerifyInput = {
+/** What a code check hands the public body builder; extra fields are accepted and dropped. */
+export interface VerifyInput {
   found: boolean
   state?: CertificateDisplayState
   courseTitle?: string

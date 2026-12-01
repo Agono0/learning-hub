@@ -349,8 +349,12 @@ export function recertify(
   return { ok: true, value: { code, expiresAt } }
 }
 
-/** What anyone can see by checking a code. Never the score, the reason or the note. */
-export interface CodeCheck {
+/**
+ * What anyone can see by checking a code. Never the score, the reason or the note. A type alias, not
+ * an interface: the public body builder takes an input with an index signature, and only an object
+ * type literal is granted an implicit index signature, so an interface here would not be assignable.
+ */
+export type CodeCheck = {
   found: boolean
   state?: CertificateDisplayState
   courseTitle?: string
