@@ -20,7 +20,7 @@
  * - seat-affecting actions (accept, revoke, domain join) go through the one
  *   seat counter in core (ENT-004 rule 1), never a local re-count.
  */
-import { and, desc, eq, gt, isNull } from 'drizzle-orm'
+import { and, desc, eq, gt, isNull, ne } from 'drizzle-orm'
 import {
   decideCustomRoleCreate,
   decideDomainJoin,
@@ -106,6 +106,22 @@ function writeAudit(
 }
 
 /** Active owner count inside a transaction (the last-owner guards read this). */
+function adminCountExcept(tx: LearningHubDB, workspaceId: string, exceptId: string): number {
+  return tx
+    .select({ id: workspaceMembers.id })
+    .from(workspaceMembers)
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.role, 'admin'),
+        eq(workspaceMembers.state, 'active'),
+        isNull(workspaceMembers.removedAt),
+        ne(workspaceMembers.id, exceptId),
+      ),
+    )
+    .all().length
+}
+
 function ownerCount(tx: LearningHubDB, workspaceId: string): number {
   return tx
     .select({ id: workspaceMembers.id })
@@ -374,6 +390,11 @@ export function changeMemberRole(
       target: { ...target, lastActivityDate: target.lastActivityDate, joinedAt: target.joinedAt },
       newRole: input.newRole,
       ownerCount: ownerCount(tx as unknown as LearningHubDB, input.workspaceId),
+      otherAdminCount: adminCountExcept(
+        tx as unknown as LearningHubDB,
+        input.workspaceId,
+        input.memberId,
+      ),
     })
     if (!decision.ok) throw new ValidationError(decision.reason)
     tx.update(workspaceMembers)
@@ -383,7 +404,7 @@ export function changeMemberRole(
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
       actor: input.actorId,
-      action: 'member.role.changed',
+      action: decision.audit.action,
       target: input.memberId,
       oldValue: decision.audit.oldRole,
       newValue: decision.audit.newRole,
