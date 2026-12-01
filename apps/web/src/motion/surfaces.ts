@@ -65,7 +65,7 @@ export const MOTION_SURFACES = {
   'review.card-reveal': {
     archetype: 'masked-reveal',
     purpose: 'guide attention',
-    note: 'The signature Turn: the answer is uncovered along one axis in 200ms.',
+    note: 'The signature Turn: the answer is uncovered along one axis at duration.base / ease.enter; instant under reduced motion.',
   },
   'review.grade-commit': {
     archetype: 'press',
