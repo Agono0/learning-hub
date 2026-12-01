@@ -14,9 +14,7 @@ export const DROP_QUEUE_MAX = 20
 export const DROP_QUEUE_TTL_MS = 60_000
 
 export type DropPayload =
-  | { kind: 'text'; text: string }
-  | { kind: 'url'; url: string }
-  | { kind: 'files'; files: string[] }
+  { kind: 'text'; text: string } | { kind: 'url'; url: string } | { kind: 'files'; files: string[] }
 
 export type DropOutcome =
   | { kind: 'item'; itemKind: ShareKind; body: string }
