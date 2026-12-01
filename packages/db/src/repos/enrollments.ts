@@ -23,6 +23,7 @@ import {
 } from '@learning-hub/core/courses'
 import { publishLanguageProblem } from '@learning-hub/core/courses'
 import { getDb, type LearningHubDB } from '../index'
+import { appendAuthoringLog } from './authoring-log'
 import { courses, enrollments } from '../schema'
 
 export type EnrolmentFailure = EnrolmentErrorCode | 'unknown_course'
@@ -329,10 +330,12 @@ export function publishCourse(
   courseId: number,
   now: number = Date.now(),
   database?: LearningHubDB,
+  /** Who published, for the change log (LMS-167). Omitted by callers that have no actor. */
+  actorId?: string,
 ): PublishResult {
   const db = database ?? getDb()
   const existing = db
-    .select({ language: courses.language })
+    .select({ language: courses.language, spec: courses.spec })
     .from(courses)
     .where(eq(courses.id, courseId))
     .get()
@@ -345,7 +348,24 @@ export function publishCourse(
     .where(eq(courses.id, courseId))
     .returning({ id: courses.id })
     .all()[0]
-  return row ? { ok: true, publishedAt: now } : { ok: false, code: 'unknown_course' }
+  if (!row) return { ok: false, code: 'unknown_course' }
+  // LMS-167 rule 8: a successful publish writes exactly one row, and a refused publish writes
+  // none, because this runs after the update and after every refusal above.
+  if (actorId) {
+    appendAuthoringLog(
+      {
+        courseId,
+        version: existing.spec?.version ?? null,
+        actorId,
+        action: 'published',
+        targetKind: 'course',
+        targetId: String(courseId),
+        at: new Date(now).toISOString(),
+      },
+      db,
+    )
+  }
+  return { ok: true, publishedAt: now }
 }
 
 /** Archiving keeps enrolled learners' progress readable and opens no new lesson. */

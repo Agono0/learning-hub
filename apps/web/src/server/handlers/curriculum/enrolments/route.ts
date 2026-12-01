@@ -92,7 +92,7 @@ export const POST = withRoute(async (req: Request) => {
         ? Response.json({ ok: true, mode: body.mode })
         : fail('unknown_course')
     case 'publish': {
-      const res = publishCourse(body.courseId, now)
+      const res = publishCourse(body.courseId, now, undefined, LEARNER)
       if (res.ok) return Response.json({ ok: true, publishedAt: res.publishedAt })
       return Response.json(
         { ok: false, error: res.code, detail: { code: res.code, field: res.field } },

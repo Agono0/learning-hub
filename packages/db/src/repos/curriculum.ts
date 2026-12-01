@@ -26,6 +26,7 @@ import { canDeleteCourse, deleteGuard } from '@learning-hub/core/courses'
 import { courseRecords } from './lifecycle'
 import type { LearningHubDB } from '../index'
 import {
+  authoringLog,
   cards,
   courseProjectStages,
   coursePrerequisites,
@@ -124,6 +125,8 @@ function ensureDeck(tx: Transaction, course: LhcfCourse, existingDeckId: number 
 export function importCurriculum(
   course: LhcfCourse,
   database?: LearningHubDB,
+  /** Who imported it, for the change log (LMS-167). Omitted by callers that have no actor. */
+  actorId?: string,
 ): CurriculumImportReport {
   return withTransaction((tx) => {
     const stamp = now()
@@ -176,6 +179,22 @@ export function importCurriculum(
     const deckId = ensureDeck(tx, course, existing?.deckId ?? null)
     if (existing?.deckId !== deckId)
       tx.update(courses).set({ deckId }).where(eq(courses.id, courseId)).run()
+
+    // LMS-167: an import is an authoring change, so it leaves one row: created or updated,
+    // whichever the upsert did. Written inside the same transaction as the import itself.
+    if (actorId) {
+      tx.insert(authoringLog)
+        .values({
+          courseId,
+          version: course.version ?? null,
+          actorId,
+          action: existing ? 'updated' : 'created',
+          targetKind: 'course',
+          targetId: String(courseId),
+          at: stamp,
+        })
+        .run()
+    }
 
     // ── skills (global by name — knowledge is shared across courses) ──
     const skillIdBySlug = new Map<string, number>()

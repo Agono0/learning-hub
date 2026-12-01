@@ -52,6 +52,8 @@ const bodySchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('unretire'),
     courseId: z.number().int().positive(),
+    /** Who brought it back, for the change log (LMS-167). */
+    by: z.string().trim().min(1).optional(),
   }),
   z.object({
     action: z.literal('copy'),
@@ -178,7 +180,7 @@ export const POST = withRoute(async (req: Request) => {
       return res.ok ? Response.json({ ...res, ok: true }) : fail(res)
     }
     case 'unretire': {
-      const res = unretireCourse(body.courseId)
+      const res = unretireCourse(body.courseId, undefined, body.by)
       return res.ok ? Response.json({ ...res, ok: true }) : fail(res)
     }
     case 'copy': {
