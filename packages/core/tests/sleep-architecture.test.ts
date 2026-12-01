@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_NEURO_ACOUSTIC_PROFILE } from '../src/tmr/neuro-acoustic'
+import { generateTmrEarcon } from '../src/circadian/index'
 import {
   DEFAULT_TONIGHT_OPTIONS,
   auditNightAcoustics,
@@ -330,9 +331,19 @@ describe('deterministic tonal signatures', () => {
   })
 
   it('cycles harmonic types deterministically', () => {
-    expect(deriveHarmonicType(1)).toBe('perfect_fifth')
-    expect(deriveHarmonicType(4)).toBe('major_triad')
-    expect(deriveHarmonicType(5)).toBe('perfect_fifth')
+    // Six shared types, indexed by the card id (spec 46.03: one vocabulary, not two).
+    expect(deriveHarmonicType(1)).toBe('minor_triad')
+    expect(deriveHarmonicType(4)).toBe('octave_bloom')
+    expect(deriveHarmonicType(6)).toBe('major_triad')
+    expect(deriveHarmonicType(9)).toBe('octave')
+  })
+
+  it('gives one card one harmonic type on both surfaces', () => {
+    // The plan builder and the earcon generator must agree, or a card sounds one
+    // way on the plan screen and another way in the night player.
+    for (const id of [1, 4, 5, 7, 12, 33, 64]) {
+      expect(generateTmrEarcon(id).harmonicType).toBe(deriveHarmonicType(id))
+    }
   })
 
   it('converts raw DB rows into planner candidates with derived signatures', () => {
