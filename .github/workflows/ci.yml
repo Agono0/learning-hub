@@ -124,6 +124,8 @@ jobs:
           FULL: ${{ needs.changes.outputs.full }}
           WORKSPACES: ${{ needs.changes.outputs.typecheck_workspaces }}
           E2E_TYPES: ${{ needs.changes.outputs.typecheck_e2e }}
+          # apps/web tsc aborts with exit 134 (heap OOM) on the 7 GB runner; the build job runs at 6144 for the same reason.
+          NODE_OPTIONS: --max-old-space-size=6144
         run: |
           if [ "$FULL" = "true" ]; then
             npm run typecheck

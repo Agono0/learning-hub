@@ -35,6 +35,7 @@ import { reviewTools } from './tools/review'
 import { systemTools } from './tools/system'
 import { curriculumTools } from './tools/curriculum'
 import { lifestyleTools } from './tools/lifestyle'
+import { insightsTools } from './tools/insights'
 import { learningPathTools } from './tools/learning-path'
 import { readinessTools } from './tools/readiness'
 import { examPrepTools } from './tools/exam-prep'
@@ -87,6 +88,7 @@ async function main() {
     ...curriculumTools,
     ...cognitiveTools,
     ...lifestyleTools,
+    ...insightsTools,
     ...learningPathTools,
     ...readinessTools,
     ...examPrepTools,
