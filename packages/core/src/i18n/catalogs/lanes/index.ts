@@ -49,6 +49,7 @@ import * as a6st from './a6-scene-tasks'
 import * as a15t from './a15-route-titles'
 import * as a4d from './a4-link-display'
 import * as a15f from './a15-route-focus'
+import * as a4h from './a4-heading-anchors'
 import * as a6 from './a6-ambient-blocklist'
 import * as l11bg from './l11b-daily-goal'
 import * as l11bv from './l11b-card-versions'
@@ -133,6 +134,7 @@ export const LANE_FILES = {
   'a15-route-titles': a15t,
   'a4-link-display': a4d,
   'a15-route-focus': a15f,
+  'a4-heading-anchors': a4h,
   'a6-ambient-blocklist': a6,
   'l11b-card-note': l11bn,
   'l11b-card-replace': l11br,
