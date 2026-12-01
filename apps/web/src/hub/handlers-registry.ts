@@ -1309,3 +1309,5 @@ add('nearby/peers', nearbyPeersRoute)
 // L4c: page presence and live cursors (spec 09 COL-002, COL-003).
 import * as collabPresenceRoute from '../server/handlers/collab/presence/route'
 add('collab/presence', collabPresenceRoute)
+import * as collabOpsRoute from '../server/handlers/collab/ops/route'
+add('collab/ops', collabOpsRoute)
