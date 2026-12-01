@@ -15,75 +15,89 @@ type Handler = (req: Request) => Promise<Response>
 type Mod = Record<string, Handler>
 
 const ROUTES: Array<[string, () => Promise<Mod>, string[]]> = [
-  ['backup', () => import('../src/server/handlers/backup/route') as Promise<Mod>, ['GET', 'POST']],
+  [
+    'backup',
+    () => import('../src/server/handlers/backup/route') as unknown as unknown as Promise<Mod>,
+    ['GET', 'POST'],
+  ],
   [
     'settings',
-    () => import('../src/server/handlers/settings/route') as Promise<Mod>,
+    () => import('../src/server/handlers/settings/route') as unknown as unknown as Promise<Mod>,
     ['GET', 'PUT'],
   ],
   [
     'calendar-feeds',
-    () => import('../src/server/handlers/calendar-feeds/route') as Promise<Mod>,
+    () =>
+      import('../src/server/handlers/calendar-feeds/route') as unknown as unknown as Promise<Mod>,
     ['GET', 'POST', 'PATCH', 'DELETE'],
   ],
   [
     'calendar-feeds/refresh',
-    () => import('../src/server/handlers/calendar-feeds/refresh/route') as Promise<Mod>,
+    () =>
+      import('../src/server/handlers/calendar-feeds/refresh/route') as unknown as unknown as Promise<Mod>,
     ['POST'],
   ],
   [
     'push',
-    () => import('../src/server/handlers/push/route') as Promise<Mod>,
+    () => import('../src/server/handlers/push/route') as unknown as unknown as Promise<Mod>,
     ['GET', 'POST', 'DELETE'],
   ],
   [
     'online/identity',
-    () => import('../src/server/handlers/online/identity/route') as Promise<Mod>,
+    () =>
+      import('../src/server/handlers/online/identity/route') as unknown as unknown as Promise<Mod>,
     ['GET', 'POST'],
   ],
   [
     'online/buddies',
-    () => import('../src/server/handlers/online/buddies/route') as Promise<Mod>,
+    () =>
+      import('../src/server/handlers/online/buddies/route') as unknown as unknown as Promise<Mod>,
     ['GET', 'POST'],
   ],
   [
     'social/leaderboard',
-    () => import('../src/server/handlers/social/leaderboard/route') as Promise<Mod>,
+    () =>
+      import('../src/server/handlers/social/leaderboard/route') as unknown as unknown as Promise<Mod>,
     ['GET', 'POST', 'DELETE'],
   ],
   [
     'social/leaderboard/sync',
-    () => import('../src/server/handlers/social/leaderboard/sync/route') as Promise<Mod>,
+    () =>
+      import('../src/server/handlers/social/leaderboard/sync/route') as unknown as unknown as Promise<Mod>,
     ['POST'],
   ],
   [
     'leagues/remote',
-    () => import('../src/server/handlers/leagues/remote/route') as Promise<Mod>,
+    () =>
+      import('../src/server/handlers/leagues/remote/route') as unknown as unknown as Promise<Mod>,
     ['GET', 'POST'],
   ],
   [
     'anki/connect',
-    () => import('../src/server/handlers/anki/connect/route') as Promise<Mod>,
+    () => import('../src/server/handlers/anki/connect/route') as unknown as unknown as Promise<Mod>,
     ['GET', 'POST'],
   ],
   [
     'notes/import',
-    () => import('../src/server/handlers/notes/import/route') as Promise<Mod>,
+    () => import('../src/server/handlers/notes/import/route') as unknown as unknown as Promise<Mod>,
     ['GET', 'POST'],
   ],
   [
     'notes/import/mappings',
-    () => import('../src/server/handlers/notes/import/mappings/route') as Promise<Mod>,
+    () =>
+      import('../src/server/handlers/notes/import/mappings/route') as unknown as unknown as Promise<Mod>,
     ['GET', 'POST'],
   ],
   [
     'embeddings/index',
-    () => import('../src/server/handlers/embeddings/index/route') as Promise<Mod>,
+    () =>
+      import('../src/server/handlers/embeddings/index/route') as unknown as unknown as Promise<Mod>,
     ['GET', 'POST'],
   ],
   [
     'capture/rules',
-    () => import('../src/server/handlers/capture/rules/route') as Promise<Mod>,
+    () =>
+      import('../src/server/handlers/capture/rules/route') as unknown as unknown as Promise<Mod>,
     ['GET', 'POST'],
   ],
 ]
