@@ -17,8 +17,6 @@ export interface PdfWord {
   h: number
 }
 
-/** Two words whose boxes share a column if their horizontal centres are within this share of the page. */
-const COLUMN_TOLERANCE = 0.12
 /** A gutter narrower than this share of the page is a word gap, not a column break. */
 export const MIN_GUTTER = 0.04
 
