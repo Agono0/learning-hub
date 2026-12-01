@@ -88,7 +88,8 @@ describe('Tier 1: task tags, projects, sections and counters over CLI and MCP', 
     expect((await cli('counters', 'archive', id)).exitCode).toBe(0)
     expect((await cli('counters', 'list')).stdout).not.toContain('water')
     expect((await cli('counters', 'list', '--all')).stdout).toContain('[archived]')
-  })
+    // 12 sequential tsx CLI spawns exceed the 30s default under CI load.
+  }, 120000)
 
   it('MCP exposes the new tools', async () => {
     const names = (await client.listTools()).map((t) => t.name)

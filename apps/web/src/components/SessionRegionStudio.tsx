@@ -190,7 +190,9 @@ export function SessionRegionStudio() {
                       {t('region.answer.notMe')}
                     </Button>
                   </div>
-                  {error ? <p className="mt-2 text-xs text-danger-text">{t(error)}</p> : null}
+                  {error ? (
+                    <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">{t(error)}</p>
+                  ) : null}
                   {answered !== null ? (
                     <p className="mt-2 flex items-center gap-1 text-xs text-black/60 dark:text-white/60">
                       <ShieldCheck className="size-3.5" aria-hidden />

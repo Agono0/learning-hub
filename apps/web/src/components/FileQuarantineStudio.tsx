@@ -158,9 +158,7 @@ export function FileQuarantineStudio() {
           </Button>
         </div>
         {queued && (
-          <p className="mt-2 text-xs text-secondary">
-            {t('quarantine.queue.done', { id: queued })}
-          </p>
+          <p className="mt-2 text-xs text-faint">{t('quarantine.queue.done', { id: queued })}</p>
         )}
       </section>
 
@@ -170,7 +168,7 @@ export function FileQuarantineStudio() {
         </Callout>
       )}
 
-      <p className="text-xs text-secondary">
+      <p className="text-xs text-faint">
         {t('quarantine.summary', {
           pending: counts.pending,
           clean: counts.clean,
@@ -205,7 +203,7 @@ export function FileQuarantineStudio() {
                   <Badge tone={scan.state === 'pending' ? 'neutral' : 'warning'}>
                     {t(stateKey(scan.state))}
                   </Badge>
-                  <span className="text-xs text-secondary">
+                  <span className="text-xs text-faint">
                     {t('quarantine.row.queued', {
                       time: fmt.date(new Date(scan.queuedAt), {
                         dateStyle: 'medium',
@@ -213,11 +211,11 @@ export function FileQuarantineStudio() {
                       }),
                     })}
                   </span>
-                  <span className="text-xs text-secondary">
+                  <span className="text-xs text-faint">
                     {t('quarantine.row.transitions', { n: scan.transitions.length })}
                   </span>
                 </div>
-                <p className="mt-1 flex items-center gap-1 text-xs text-secondary">
+                <p className="mt-1 flex items-center gap-1 text-xs text-faint">
                   <ShieldAlert aria-hidden className="size-3.5" />
                   {t(`quarantine.denied.${scan.state}`)}
                 </p>
@@ -252,7 +250,7 @@ export function FileQuarantineStudio() {
         )}
       </section>
 
-      <p className="text-xs text-secondary">{t('quarantine.scope.note')}</p>
+      <p className="text-xs text-faint">{t('quarantine.scope.note')}</p>
     </div>
   )
 }
