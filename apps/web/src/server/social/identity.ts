@@ -5,11 +5,11 @@
  * is refused with 403 when it differs from the derived one. Aliases are display handles and
  * targets; they authenticate nothing.
  *
- * Dependency: `@/lib/auth` (`requirePrincipal`) is owned by the identity lane. It returns
- * `{ actorId, workspaceId, capabilities }` and throws a 401 ApiError when no session or token is
- * present. Nothing here stands in for it.
+ * `@/lib/auth` (`requirePrincipal`) is owned by the identity lane. It returns
+ * `{ actorId, workspaceId, capabilities }` and throws 401/403 ApiError when there is no valid
+ * session or token. Nothing here stands in for it.
  */
-import { getOnlineIdentity } from '@learning-hub/db'
+import { getOnlineIdentity, getOwnerActorId } from '@learning-hub/db'
 import { ApiError } from '@/lib/api'
 import { requirePrincipal, type Principal } from '@/lib/auth'
 
@@ -25,9 +25,10 @@ const ACTOR_FIELDS = ['alias', 'learner', 'player1Alias'] as const
 export async function callerOf(req: Request): Promise<Caller> {
   const principal = await requirePrincipal(req)
   const identity = getOnlineIdentity()
-  // Single alias store: online_identity holds the alias for the local actor. Another actor has no
-  // handle here until the identity lane confirms a multi-actor model and a store for it.
-  if (identity.userId !== principal.actorId) {
+  // One owner per install (identity lane): online_identity holds the owner's handle. A principal
+  // that is not the owner, such as a key scoped to another actor, has no handle here.
+  const owner = getOwnerActorId()
+  if (!owner || owner !== principal.actorId) {
     throw new ApiError(403, 'no handle for this account', undefined, 'no_handle')
   }
   const alias = identity.alias.trim()

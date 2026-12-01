@@ -6,9 +6,10 @@
  * (userId, learnerId) are targets and stay as sent. A role is derived from the principal's
  * capabilities, so `role` in a request is never read.
  *
- * Dependency: `@/lib/auth` is owned by the identity lane. `COURSE_STAFF_CAPABILITY` is the one
- * capability name this lane needs from it; the identity lane confirms or renames it.
+ * `@/lib/auth` is owned by the identity lane. `COURSE_STAFF_CAPABILITY` is the one capability this
+ * lane needs from it (confirmed by that lane). A full-access owner holds it through the wildcard.
  */
+import { hasCapability } from '@learning-hub/core/auth/index'
 import { ApiError } from '@/lib/api'
 import { requirePrincipal, type Principal } from '@/lib/auth'
 
@@ -35,7 +36,7 @@ export interface CourseActor {
 }
 
 function roleFor(principal: Principal): CourseRole {
-  return principal.capabilities.includes(COURSE_STAFF_CAPABILITY) ? 'publisher' : 'learner'
+  return hasCapability(principal, COURSE_STAFF_CAPABILITY) ? 'publisher' : 'learner'
 }
 
 /** The verified actor behind a request (401 when there is no session or token). */

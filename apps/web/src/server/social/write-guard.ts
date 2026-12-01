@@ -4,7 +4,7 @@
  * limit with the window and the reset time. Both are stated in the refusal, so a real person is
  * never left guessing, and neither ever applies to reading, reviews or study activity.
  */
-import { consumeAction, getOnlineIdentity, statusFor } from '@learning-hub/db'
+import { consumeAction, getOnlineIdentity, getOwnerActorId, statusFor } from '@learning-hub/db'
 import type { SocialAction } from '@learning-hub/core/moderation'
 
 export interface WriteRefusal {
@@ -30,8 +30,8 @@ export function suspensionRefusal(
  * verified principal (see identity.ts).
  */
 function limitKey(alias: string): string {
-  const identity = getOnlineIdentity()
-  return identity.alias.trim() === alias ? `actor:${identity.userId}` : alias
+  const owner = getOwnerActorId()
+  return owner && getOnlineIdentity().alias.trim() === alias ? `actor:${owner}` : alias
 }
 
 /** Counts one social action and refuses past the limit, naming the limit and the reset time. */
