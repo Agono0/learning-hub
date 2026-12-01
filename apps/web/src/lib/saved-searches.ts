@@ -22,6 +22,8 @@ export interface SavedSearch {
 /** The server's record adds the creation stamp; the UI shows name and query. */
 export interface RemoteSavedSearch extends SavedSearch {
   createdAt: string
+  /** Tag chips resolved server-side; a `dead` chip is a deleted tag (PGS-041 rule 6). */
+  tagChips?: import('@learning-hub/core/search/tag-chips').TagChip[]
 }
 
 /** Most saved searches kept per workspace. */

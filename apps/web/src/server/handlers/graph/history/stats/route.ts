@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { growthCsv } from '@learning-hub/core/knowledge-graph/index'
 import { backfillLinkEvents, storedGrowthStats } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { LOCAL_ACTOR_ID, pageScope } from '../../../pages/_collab'
 
 const querySchema = z
@@ -17,6 +18,7 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const workspaceId = pageScope(req)
   const query = readQuery(req, querySchema)
   backfillLinkEvents(workspaceId, LOCAL_ACTOR_ID)
