@@ -4644,6 +4644,31 @@ export const syncStatus = table('sync_status', {
   updatedAt: text('updated_at').notNull().default(''),
 })
 export type SyncStatusRow = typeof syncStatus.$inferSelect
+
+/**
+ * One row per paired device (spec 26-local-sync DISC-031/DISC-034): the pair's identity, the
+ * peer's display name, an opaque reference to the pair key in platform key storage (never the
+ * key itself), a local-only alias, and pairing/sync/revocation times. Device-local: never
+ * synced, never in backups (rule 3). A row with revoked_at set is inert (rule 5).
+ */
+export const trustedPeers = table(
+  'trusted_peers',
+  {
+    pairId: text('pair_id').primaryKey(),
+    /** The peer's stable device id; renames never change it (DISC-034 rule 2). */
+    deviceId: text('device_id').notNull(),
+    displayName: text('display_name').notNull(),
+    /** Opaque reference into platform key storage. Null after revocation (DISC-035 rule 1). */
+    keyRef: text('key_ref'),
+    /** Local-only alias; never sent to the peer (DISC-034 rule 4). */
+    alias: text('alias'),
+    pairedAt: integer('paired_at').notNull(),
+    lastSyncAt: integer('last_sync_at'),
+    revokedAt: integer('revoked_at'),
+  },
+  (t) => [uniqueIndex('trusted_peers_device_uq').on(t.deviceId)],
+)
+export type TrustedPeerRow = typeof trustedPeers.$inferSelect
 // ─── Automations, webhooks and API keys (lane L7, migrations 100-102) ────────
 // All of these are device-local (sync.ts SKIP_TABLES): rules and runs belong to the
 // server that runs them, and secrets and key hashes must never travel in a sync bundle.

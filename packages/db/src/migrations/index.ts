@@ -118,6 +118,7 @@ import { deletionLogMigration } from './218-deletion-log'
 import { automationRuleTemplateMigration } from './223-automation-rule-template'
 import { automationRunKindMigration } from './224-automation-run-kind'
 import { pairedDevicesMigration } from './241-paired-devices'
+import { trustedPeersMigration } from './219-trusted-peers'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -261,6 +262,7 @@ export const MIGRATIONS: readonly Migration[] = [
   designMarketplaceMigration,
   pageDesignerLayoutMigration,
   deletionLogMigration,
+  trustedPeersMigration,
   automationRuleTemplateMigration,
   automationRunKindMigration,
   pairedDevicesMigration,

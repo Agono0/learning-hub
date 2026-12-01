@@ -6,13 +6,16 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+const authed = (url: string, init?: RequestInit) =>
+  new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init?.headers ?? {}) } })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-malformed-')), 'm.db')
 
 type H = (req: Request, ctx?: unknown) => Promise<Response>
 const u = (p = '/api/x') => `http://localhost${p}`
 const post = (body: string | undefined) =>
-  new Request(u(), { method: 'POST', headers: { 'content-type': 'application/json' }, body })
+  authed(u(), { method: 'POST', headers: { 'content-type': 'application/json' }, body })
 
 let generation: H
 let epistemicPost: H
@@ -60,7 +63,7 @@ describe('/api/epistemic is wrapped (ApiError becomes JSON 400)', () => {
     expect(res.status).toBe(400)
     expect(((await res.json()) as { error: string }).error).toBeTruthy()
   })
-  it('GET works', async () => expect((await epistemicGet(new Request(u()))).status).toBe(200))
+  it('GET works', async () => expect((await epistemicGet(authed(u()))).status).toBe(200))
 })
 
 describe('POST /api/online/identity', () => {
@@ -80,24 +83,24 @@ describe('POST /api/online/identity', () => {
 
 describe('GET /api/search with control characters', () => {
   it.each(['%00', 'a%00b', '%01%02', 'x%7Fy', 'a%0Ab'])('q=%s does not 500', async (q) => {
-    expect((await search(new Request(u(`/api/search?q=${q}`)))).status).toBe(200)
+    expect((await search(authed(u(`/api/search?q=${q}`)))).status).toBe(200)
   })
   it('a normal term still works', async () => {
-    expect((await search(new Request(u('/api/search?q=hello')))).status).toBe(200)
+    expect((await search(authed(u('/api/search?q=hello')))).status).toBe(200)
   })
 })
 
 describe('tasks list + metrics GET answer a bad query with JSON 400', () => {
   it('tasks limit=abc', async () => {
-    const res = await tasksGet(new Request(u('/api/tasks?limit=abc')))
+    const res = await tasksGet(authed(u('/api/tasks?limit=abc')))
     expect(res.status).toBe(400)
   })
   it('tasks-metrics from=zzz', async () => {
-    const res = await metricsGet(new Request(u('/api/tasks-metrics?from=zzz')))
+    const res = await metricsGet(authed(u('/api/tasks-metrics?from=zzz')))
     expect(res.status).toBe(400)
   })
   it('valid queries still work', async () => {
-    expect((await tasksGet(new Request(u('/api/tasks')))).status).toBe(200)
-    expect((await metricsGet(new Request(u('/api/tasks-metrics')))).status).toBe(200)
+    expect((await tasksGet(authed(u('/api/tasks')))).status).toBe(200)
+    expect((await metricsGet(authed(u('/api/tasks-metrics')))).status).toBe(200)
   })
 })

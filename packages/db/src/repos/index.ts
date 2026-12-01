@@ -170,6 +170,8 @@ export * as savedSearchesRepo from './saved-searches'
 export * as pairedDevicesRepo from './paired-devices'
 export * from './link-events'
 
+export * as trustedPeersRepo from './trusted-peers'
+
 // ==== lane B3 / specs 33 and 38 additions (append-only region) ==================
 export * from './journal-reflections'
 export * from './insights'

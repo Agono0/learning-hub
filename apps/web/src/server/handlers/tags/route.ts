@@ -18,6 +18,7 @@
 import { z } from 'zod'
 import { tagsRepo } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const postSchema = z.object({
   name: z.string().min(1).max(200),
@@ -27,6 +28,7 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   if (url.searchParams.get('tree') === '1') return Response.json({ tree: tagsRepo.tagTree() })
   return Response.json({
@@ -35,6 +37,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, postSchema)
   const result = tagsRepo.createTag(body)
   if (!result.ok) return Response.json({ ok: false, error: result.error }, { status: 400 })
