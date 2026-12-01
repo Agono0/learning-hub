@@ -16,16 +16,15 @@
  * `updatedAt` last-write-wins, not SKIP-listed; partial natural keys from
  * migration 197.
  *
- * Seam: the tag kind lands after the tag registry (PR #447) merges — add one
- * entry to TARGET_CHECKS below (`tag: (target, scope, db) => ...`) and the
- * kind flows through add, broken detection and the route with no other
- * change. Until then the tag kind (and block/graph-view) is a 400, so
- * nothing unverifiable is ever stored.
+ * Kinds: page, url and tag (the registry id, resolved live: a rename or merge keeps
+ * the bookmark on the live tag, a deletion reads as broken). Block and graph-view stay a 400 until
+ * they can be verified, so nothing unverifiable is ever stored.
  */
 import { and, asc, eq, isNull } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../index'
 import { bookmarkGroups, bookmarks, type BookmarkGroupRow, type BookmarkRow } from '../schema'
 import { listStoredPages } from './pages'
+import { getTag } from './tags'
 import { appendEvent } from './webhooks'
 
 type Opts = { db?: LearningHubDB; now?: string }
@@ -77,11 +76,12 @@ const TARGET_CHECKS: Record<string, TargetCheck> = {
       return { ok: false }
     }
   },
-  // tag: add here after the tag registry (PR #447) merges — a one-line seam:
-  // tag: (target, _scope, db) => {
-  //   const tag = getTag(target, { db })
-  //   return tag ? { ok: true, title: tag.name } : { ok: false }
-  // },
+  // PGS-050 / PGS-051: a tag bookmark stores the registry id, so a rename never
+  // breaks it. Only a live registry entry is accepted; anything else is a 400.
+  tag: (target, _scope, db) => {
+    const tag = getTag(target, { db })
+    return tag ? { ok: true, title: tag.name } : { ok: false }
+  },
 }
 
 /** The kinds this build can verify; anything else is a 400, never stored. */
@@ -93,6 +93,9 @@ function isBroken(row: BookmarkRow, scope: Scope, db: LearningHubDB): boolean {
     const page = listStoredPages(scope.workspaceId, true, db).find((p) => p.id === row.target)
     return !page || page.deletedAt !== null
   }
+  // A deleted tag reads as broken until the bookmark is removed. Rename and merge move the
+  // bookmark to the live id (see followTagBookmarks in tags.ts), so only a delete breaks it.
+  if (row.kind === 'tag') return getTag(row.target, { db }) === null
   return false
 }
 
@@ -116,7 +119,8 @@ const toRecord = (row: BookmarkRow, scope: Scope, db: LearningHubDB): BookmarkRe
   id: row.id,
   kind: row.kind,
   target: row.target,
-  title: row.title,
+  // A tag bookmark shows the registry's current name, so a rename flows through.
+  title: (row.kind === 'tag' && getTag(row.target, { db })?.name) || row.title,
   groupId: row.groupId,
   sortKey: row.sortKey,
   broken: isBroken(row, scope, db),

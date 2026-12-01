@@ -10,6 +10,7 @@ it protects.
 | [0002](0002-versioned-idempotent-migrations.md) | Versioned, idempotent schema migrations for two drivers                        | Accepted |
 | [0003](0003-curriculum-format-lhcf.md)          | A portable curriculum format (LHCF) any AI can produce                         | Accepted |
 | [0004](0004-shared-cognitive-trial-repos.md)    | One derivation path for cross-host trial pipelines (shared repos, undo parity) | Accepted |
+| [0005](0005-collaboration-merge-model.md)       | Collaboration merge model: a sequence CRDT for block order and text            | Accepted |
 
 ## Writing a new ADR
 
