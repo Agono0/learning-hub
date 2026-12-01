@@ -11,6 +11,7 @@ import { eq } from 'drizzle-orm'
 import { cards, db, listSettledGradeLogs } from '@learning-hub/db'
 import { ARENA_GRADE_LOG_WINDOW, buildCardTimeline } from '@learning-hub/core'
 import { ApiError, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 function frontOf(content: unknown): string {
   let text = ''
@@ -27,6 +28,7 @@ function frontOf(content: unknown): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const id = Number(new URL(req.url).pathname.split('/').pop())
   if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'invalid card id')
 
