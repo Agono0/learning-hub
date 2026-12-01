@@ -284,7 +284,15 @@ export const GET = withRoute(async (req: Request): Promise<Response> => {
   // pending: focus, journal and quest rows are left out when their facts failed.
   const agenda: AgendaItem[] = buildAgenda({
     dueCount,
-    exams: upcomingExams.map((e) => ({ title: e.title, daysLeft: examDaysLeft(e.date, today) })),
+    exams: upcomingExams.map((e) => ({
+      // The row id travels with the fact: the core builds `exam:<id>` from it, so two exams
+      // that share a title keep distinct, rename-stable ids and the href links the exact exam
+      // (NTI-141). Dropping it here is what made ids fall back to the title.
+      id: e.id,
+      title: e.title,
+      daysLeft: examDaysLeft(e.date, today),
+      courseId: e.courseId,
+    })),
     inProgressLessons: inProgress.map((l) => ({
       lessonId: l.lessonId,
       title: l.lessonTitle,
@@ -308,7 +316,15 @@ export const GET = withRoute(async (req: Request): Promise<Response> => {
   }
   const notifications: NotificationItem[] = buildNotifications({
     dueCount,
-    exams: upcomingExams.map((e) => ({ title: e.title, daysLeft: examDaysLeft(e.date, today) })),
+    exams: upcomingExams.map((e) => ({
+      // The row id travels with the fact: the core builds `exam:<id>` from it, so two exams
+      // that share a title keep distinct, rename-stable ids and the href links the exact exam
+      // (NTI-141). Dropping it here is what made ids fall back to the title.
+      id: e.id,
+      title: e.title,
+      daysLeft: examDaysLeft(e.date, today),
+      courseId: e.courseId,
+    })),
     streak: streakState,
     today,
     // The streak buckets by the local day; the amulet only covers a weekend day, so the
