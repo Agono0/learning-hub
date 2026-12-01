@@ -109,6 +109,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/permissions': 'shell.nav.permissions',
   '/physiology': 'shell.nav.physiology',
   '/planner': 'shell.nav.planner',
+  '/practice-studio': 'route.title.practice-studio',
   '/pretest': 'shell.nav.pretest',
   '/private-vault': 'shell.nav.private-vault',
   '/productive-failure': 'shell.nav.productive-failure',
