@@ -77,6 +77,16 @@ export const MOTION_SURFACES = {
     purpose: 'reward',
     note: 'The one celebration: composed once, 1.5s ceiling, never replayed on re-render.',
   },
+  'sites.publicSearch': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A visitor search box and its results. A result list that animates reads as slow.',
+  },
+  'sites.publicNotFound': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The site not-found page. It is a dead end, so nothing moves.',
+  },
   'sites.nav': {
     archetype: 'static',
     purpose: 'static',

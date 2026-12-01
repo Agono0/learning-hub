@@ -1424,6 +1424,7 @@ import * as sitesIdRedirectsRoute from '../server/handlers/sites/[id]/redirects/
 import * as sitesIdNotFoundRoute from '../server/handlers/sites/[id]/not-found/route'
 import * as publicRobotsRoute from '../server/handlers/s/[publicId]/robots.txt/route'
 import * as publicSiteRoute from '../server/handlers/s/[publicId]/route'
+import * as publicSearchRoute from '../server/handlers/s/[publicId]/search/route'
 add('sites', sitesRoute)
 add('sites/[id]', sitesIdRoute)
 add('sites/[id]/pages', sitesIdPagesRoute)
@@ -1432,6 +1433,7 @@ add('sites/[id]/search', sitesIdSearchRoute)
 add('sites/[id]/redirects', sitesIdRedirectsRoute)
 add('sites/[id]/not-found', sitesIdNotFoundRoute)
 add('s/[publicId]/robots.txt', publicRobotsRoute)
+add('s/[publicId]/search', publicSearchRoute)
 add('sites/[id]/publish', sitesIdPublishRoute)
 add('sites/[id]/unpublish', sitesIdUnpublishRoute)
 add('sites/[id]/rotate', sitesIdRotateRoute)

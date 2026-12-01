@@ -9,7 +9,7 @@
  * a path that was renamed answers its stored redirect instead.
  */
 import { siteNavRepo, sitesRepo } from '@learning-hub/db'
-import { buildNavMenu, siteCsp, siteMeta } from '@learning-hub/core/sites'
+import { buildNavMenu, searchEnabled, siteCsp, siteMeta } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
 import { notFound, publicSiteIdParam } from '../../sites/guard'
 
@@ -39,7 +39,12 @@ export const GET = withRoute(async (req: Request) => {
     canonicalUrl: canonical,
     imageUrl: null,
   })
-  return Response.json({ site, meta }, { headers: publicHeaders(site.indexable) })
+  // Rule 9: the box is offered only when the site is big enough to have an index worth using.
+  const row = sitesRepo.siteByPublicId(publicId)
+  const search = {
+    enabled: row !== null && searchEnabled(siteNavRepo.listSearchDocs(row.id).length),
+  }
+  return Response.json({ site, meta, search }, { headers: publicHeaders(site.indexable) })
 })
 
 /**

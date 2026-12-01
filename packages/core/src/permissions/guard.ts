@@ -57,6 +57,8 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/s/[publicId]': 'a published site page, opened by whoever holds the site link',
   'api/s/[publicId]/sitemap.xml': 'a published site sitemap, served only when indexing is on',
   'api/s/[publicId]/robots.txt': 'the crawling rule for a published site, read by any crawler',
+  'api/s/[publicId]/search':
+    'a published site search, typed by whoever holds the site link; the answer holds published pages only',
   'api/auth/setup':
     'native first-run set-up; the handler itself refuses anything but an in-process call',
 }

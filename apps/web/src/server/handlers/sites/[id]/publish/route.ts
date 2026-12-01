@@ -3,7 +3,7 @@
  * A site that is already live is refused rather than silently re-addressed, because a new address
  * would break every link already shared.
  */
-import { sitesRepo } from '@learning-hub/db'
+import { siteNavRepo, sitesRepo } from '@learning-hub/db'
 import { newPublicId } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -19,6 +19,9 @@ export const POST = withRoute(async (req: Request) => {
   return guardSiteError(() => {
     const bytes = globalThis.crypto.getRandomValues(new Uint8Array(10))
     const published = sitesRepo.publishSite(id, newPublicId(bytes))
+    // NAV-002 rules 1 and 8: the index is built at publish, so a page that left the site is gone
+    // from results then, not on a later sweep.
+    const indexedPages = siteNavRepo.rebuildSearchIndex(id, Date.now())
     const ownHost = new URL(req.url).hostname
     void emitSiteEvent(
       'site.published',
@@ -29,6 +32,7 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({
       site: sitesRepo.getSiteDetail(id),
       url: `/s/${published.publicId}`,
+      indexedPages,
     })
   })
 })
