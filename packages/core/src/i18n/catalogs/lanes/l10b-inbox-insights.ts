@@ -63,6 +63,14 @@ export const en: Record<string, string> = {
   'ideas.error.title': 'Could not load the idea board.',
   'ideas.error.detail': 'Your ideas are safe. The board just could not read them.',
   'ideas.error.retry': 'Try again',
+  'notifications.streak.covered': 'a streak freeze would cover today',
+  'notifications.lesson.age': '{days, plural, one {paused for # day} other {paused for # days}}',
+  'notifications.gate.suppress_master': 'Notifications are off in settings.',
+  'notifications.gate.suppress_dnd': 'Do not disturb is on.',
+  'notifications.gate.suppress_quiet_hours': 'Quiet hours — no OS reminder right now.',
+  'notifications.gate.suppress_channel': 'This reminder channel is off in settings.',
+  'notifications.gate.suppress_channel_hours': "Outside this channel's allowed hours.",
+  'notifications.gate.suppress_cap': 'Daily notification cap reached.',
 }
 
 export const ar: Record<string, string> = {
@@ -130,4 +138,13 @@ export const ar: Record<string, string> = {
   'ideas.error.title': 'تعذّر تحميل لوحة الأفكار.',
   'ideas.error.detail': 'أفكارك بأمان. اللوحة فقط لم تستطع قراءتها.',
   'ideas.error.retry': 'حاول مرة أخرى',
+  'notifications.streak.covered': 'تجميد السلسلة سيغطي اليوم',
+  'notifications.lesson.age':
+    '{days, plural, zero {متوقف منذ # يوم} one {متوقف منذ يوم} two {متوقف منذ يومين} few {متوقف منذ # أيام} many {متوقف منذ # يومًا} other {متوقف منذ # يوم}}',
+  'notifications.gate.suppress_master': 'الإشعارات مغلقة من الإعدادات.',
+  'notifications.gate.suppress_dnd': 'وضع عدم الإزعاج مفعّل.',
+  'notifications.gate.suppress_quiet_hours': 'ساعات الهدوء — لا تذكير الآن.',
+  'notifications.gate.suppress_channel': 'قناة التذكير هذه مغلقة من الإعدادات.',
+  'notifications.gate.suppress_channel_hours': 'خارج ساعات هذه القناة المسموح بها.',
+  'notifications.gate.suppress_cap': 'تم الوصول إلى الحد اليومي للإشعارات.',
 }

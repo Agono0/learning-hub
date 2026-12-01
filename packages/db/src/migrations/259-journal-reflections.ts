@@ -5,9 +5,10 @@ import type { Migration } from './runner'
  * three weekly reflection prompts, keyed by week and prompt position. The prompt text is copied
  * into the row, so a later catalog edit never moves an answer under a different question.
  *
- * Lane B3 owns migration numbers 259 to 264; this file is the first of them. The shared registry
- * (`./index.ts`) is owned by the peer integrator, so this migration is registered there by them,
- * not in this PR. Fresh databases get the table from `schema.ts` through the runtime DDL.
+ * Numbering note: 259 is the first of the range reserved for this lane (259 to 264) by the
+ * integration lead's ownership map. The shared registry (`./index.ts`) is not edited by this
+ * PR; whoever owns the registry adds the entry. Fresh databases get the table from `schema.ts`
+ * through the runtime DDL either way.
  * Nothing existing is modified and the step is idempotent.
  */
 export const journalReflectionsMigration: Migration = {
