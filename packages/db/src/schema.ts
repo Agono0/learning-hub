@@ -43,6 +43,7 @@ import type {
   ExamProfileConfig,
   PaperScore,
 } from '@learning-hub/core/exam-profiles'
+import type { AcademicPeriodDraft } from '@learning-hub/core/exam-dates'
 
 // ─── Content ────────────────────────────────────────────────────────────────
 
@@ -510,6 +511,21 @@ export const examDates = table('exam_dates', {
   courseId: integer('course_id'),
   title: text('title').notNull(),
   date: text('date').notNull(), // ISO date
+  // spec 24/06 ARE-080: the columns below are additive; pre-24/06 rows read as
+  // an untimed, unzoned, unlinked date.
+  /** Start clock, HH:MM in `zoneId`; null for an all-day date. */
+  time: text('time'),
+  /** IANA zone the date is read in; null follows the reader's zone. */
+  zoneId: text('zone_id'),
+  /** The exam profile this date sits for (ARE-080 rule 2). */
+  profileId: integer('profile_id'),
+  /** Workspace that shared this date; members see it read-only (ARE-080 rule 3). */
+  workspaceId: text('workspace_id'),
+  notes: text('notes').notNull().default(''),
+  /** Relative weight when one plan splits capacity across exams (ARE-082 rule 3). */
+  weight: integer('weight').notNull().default(1),
+  /** Set when the date passed and the row moved to history (ARE-082 rule 4). */
+  archivedAt: text('archived_at'),
   createdAt: text('created_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
@@ -5356,14 +5372,9 @@ export const examAttempts = table(
       .references(() => examProfiles.id),
     /** The profile version this sitting was assembled from. */
     profileVersion: integer('profile_version').notNull(),
-    configSnapshot: text('config_snapshot', { mode: 'json' })
-      .$type<ExamProfileConfig>()
-      .notNull(),
+    configSnapshot: text('config_snapshot', { mode: 'json' }).$type<ExamProfileConfig>().notNull(),
     paper: text('paper', { mode: 'json' }).$type<ExamPaper>().notNull(),
-    answers: text('answers', { mode: 'json' })
-      .$type<ExamAnswerRecord[]>()
-      .notNull()
-      .default([]),
+    answers: text('answers', { mode: 'json' }).$type<ExamAnswerRecord[]>().notNull().default([]),
     status: text('status')
       .$type<'running' | 'submitted' | 'expired'>()
       .notNull()
@@ -5389,3 +5400,65 @@ export const examAttempts = table(
   ],
 )
 export type ExamAttemptRow = typeof examAttempts.$inferSelect
+
+// ─── Regional calendars and exam dates (spec 24/06 ARE-080, ARE-081) ───────
+
+/**
+ * An academic year as data: terms, breaks and exam windows, entered by the
+ * learner or shared by a workspace. The app ships no national calendar data
+ * (ARE-081 rule 2), so every row here came from a person. `version` matches
+ * the newest snapshot in `academic_calendar_versions`, so a plan anchored to
+ * a period survives an edit (ARE-081 rule 4).
+ */
+export const academicCalendars = table('academic_calendars', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  nameEn: text('name_en').notNull(),
+  nameAr: text('name_ar').notNull(),
+  /** Free text chosen by the author, never an enum (ARE-081 rule 1). */
+  regionTag: text('region_tag').notNull().default('any'),
+  sourceNote: text('source_note').notNull().default(''),
+  version: integer('version').notNull().default(1),
+  createdAt: text('created_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+  updatedAt: text('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+})
+
+/** One named period of a calendar, ordered by `position`. */
+export const academicPeriods = table(
+  'academic_periods',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    calendarId: integer('calendar_id')
+      .notNull()
+      .references(() => academicCalendars.id, { onDelete: 'cascade' }),
+    nameEn: text('name_en').notNull(),
+    nameAr: text('name_ar').notNull(),
+    /** ISO day keys, inclusive. */
+    startDate: text('start_date').notNull(),
+    endDate: text('end_date').notNull(),
+    position: integer('position').notNull().default(0),
+  },
+  (t) => [index('academic_periods_calendar_idx').on(t.calendarId)],
+)
+
+/** Append-only snapshots: one row per saved version of a calendar (ARE-081 rule 4). */
+export const academicCalendarVersions = table(
+  'academic_calendar_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    calendarId: integer('calendar_id')
+      .notNull()
+      .references(() => academicCalendars.id, { onDelete: 'cascade' }),
+    version: integer('version').notNull(),
+    periods: text('periods', { mode: 'json' }).$type<AcademicPeriodDraft[]>().notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('academic_calendar_versions_calendar_version_uq').on(t.calendarId, t.version),
+  ],
+)

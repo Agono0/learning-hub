@@ -356,6 +356,9 @@ export default function ExamSimulatorPage() {
                 >
                   {t('exam.profiles.title')}
                 </Link>
+                <Link href="/exam-sim/dates" className="text-sm font-medium text-ac-text underline">
+                  {t('exam.dates.title')}
+                </Link>
                 <Button
                   variant="ghost"
                   onClick={() => setViewMode((m) => (m === 'studio' ? 'classic' : 'studio'))}
