@@ -16,6 +16,7 @@ import {
   groupCellValue,
   localLookup,
   isBoardDropTarget,
+  isIdProperty,
   missingRequired,
   propertySpec,
   relationLabels,
@@ -379,14 +380,26 @@ export function DatabaseTable({
                   {rollupText(rollupTable.values.get(`${row.id}:${p.id}`))}
                 </span>
               )}
-              {propertySpec(p.type).readOnly && (
+              {isIdProperty(p.type) ? (
+                // A server-assigned id reads as a chip: monospace, left to right even in an RTL
+                // page, and never an editor (DBS-191 rule 4).
                 <span
-                  data-readonly-cell={`${row.id}:${p.id}`}
-                  dir="auto"
-                  className="block min-h-6 w-full break-words py-1"
+                  data-id-cell={`${row.id}:${p.id}`}
+                  dir="ltr"
+                  className="mt-1 inline-flex max-w-full items-center rounded-full bg-neutral-100 px-2 py-0.5 font-mono text-xs tabular-nums text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
                 >
                   {cellText(row, p, locale, fmt.numerals, cellDate)}
                 </span>
+              ) : (
+                propertySpec(p.type).readOnly && (
+                  <span
+                    data-readonly-cell={`${row.id}:${p.id}`}
+                    dir="auto"
+                    className="block min-h-6 w-full break-words py-1"
+                  >
+                    {cellText(row, p, locale, fmt.numerals, cellDate)}
+                  </span>
+                )
               )}
               {p.type !== 'title' &&
                 p.type !== 'formula' &&
