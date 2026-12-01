@@ -16,15 +16,18 @@ export function dictationVariant(question: { id: string; hasTranscript: boolean 
 
 /** Rule 2: time warnings and completions never rely on sound. */
 export function cue(kind: 'time_warning' | 'submitted'): {
-  sound: boolean
+  kind: 'time_warning' | 'submitted'
+  sound: false
   visualBanner: true
   haptic: true
 } {
-  return { sound: false, visualBanner: true, haptic: true }
+  return { kind, sound: false, visualBanner: true, haptic: true }
 }
 
 /** Rule 3: an audio question with no transcript fails the health check. */
-export function audioHealthCheck(content: readonly { id: string; hasAudio: boolean; hasTranscript: boolean }[]): {
+export function audioHealthCheck(
+  content: readonly { id: string; hasAudio: boolean; hasTranscript: boolean }[],
+): {
   failures: string[]
   passes: boolean
 } {

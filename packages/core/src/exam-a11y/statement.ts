@@ -12,11 +12,31 @@ export interface SelfCheckItem {
 /** Rule 2: the five checks, in the order a user meets them. */
 export function selfCheckItems(language: 'ar' | 'en'): SelfCheckItem[] {
   const en: SelfCheckItem[] = [
-    { id: 'screen_reader', label: 'Screen reader announces the question', fixHint: 'Turn on your screen reader and reload the page.' },
-    { id: 'keyboard', label: 'Keyboard reaches every control', fixHint: 'Press Tab from the top and check nothing traps focus.' },
-    { id: 'zoom', label: 'Text stays readable at 200 percent', fixHint: 'Zoom the page to 200 percent and check the question text.' },
-    { id: 'tts', label: 'Text to speech is available for dictation', fixHint: 'Enable a system voice in your device settings.' },
-    { id: 'reduced_motion', label: 'Reduced motion is respected', fixHint: 'Turn on reduced motion in your system settings.' },
+    {
+      id: 'screen_reader',
+      label: 'Screen reader announces the question',
+      fixHint: 'Turn on your screen reader and reload the page.',
+    },
+    {
+      id: 'keyboard',
+      label: 'Keyboard reaches every control',
+      fixHint: 'Press Tab from the top and check nothing traps focus.',
+    },
+    {
+      id: 'zoom',
+      label: 'Text stays readable at 200 percent',
+      fixHint: 'Zoom the page to 200 percent and check the question text.',
+    },
+    {
+      id: 'tts',
+      label: 'Text to speech is available for dictation',
+      fixHint: 'Enable a system voice in your device settings.',
+    },
+    {
+      id: 'reduced_motion',
+      label: 'Reduced motion is respected',
+      fixHint: 'Turn on reduced motion in your system settings.',
+    },
   ]
   if (language === 'en') return en
   const ar = [
@@ -57,8 +77,22 @@ export function statementEntryPoints(): { settings: true; preStart: true } {
 }
 
 /** Rule 1: the statement names known limits as well as behaviours, in the exam's language. */
-export function statementSections(language: 'ar' | 'en'): { behaviours: string[]; limits: string[] } {
+export function statementSections(language: 'ar' | 'en'): {
+  behaviours: string[]
+  limits: string[]
+} {
   return language === 'ar'
-    ? { behaviours: ['قارئ الشاشة', 'لوحة المفاتيح فقط', 'تكبير ٢٠٠ بالمئة', 'بديل نصي للإملاء'], limits: ['لا إدخال بخط اليد في الإصدار الأول', 'الرسوم التوضيحية لا تُوصف بعد'] }
-    : { behaviours: ['Screen reader', 'Keyboard only', '200 percent zoom', 'Transcript for dictation'], limits: ['No handwriting input in v1', 'Illustrations are not described yet'] }
+    ? {
+        behaviours: ['قارئ الشاشة', 'لوحة المفاتيح فقط', 'تكبير ٢٠٠ بالمئة', 'بديل نصي للإملاء'],
+        limits: ['لا إدخال بخط اليد في الإصدار الأول', 'الرسوم التوضيحية لا تُوصف بعد'],
+      }
+    : {
+        behaviours: [
+          'Screen reader',
+          'Keyboard only',
+          '200 percent zoom',
+          'Transcript for dictation',
+        ],
+        limits: ['No handwriting input in v1', 'Illustrations are not described yet'],
+      }
 }

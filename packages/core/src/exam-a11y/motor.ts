@@ -7,7 +7,10 @@ export const MIN_TARGET_PX = 44
 export const MAX_TIME_FACTOR = 3
 
 /** Rule 1: every interactive target, map cells and flag toggles included. */
-export function targetSize(widthPx: number, heightPx: number): {
+export function targetSize(
+  widthPx: number,
+  heightPx: number,
+): {
   passes: boolean
   minPx: number
 } {

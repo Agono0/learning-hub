@@ -3,17 +3,13 @@
  * move, Enter on the map, submit at the end of the tab order and via a documented shortcut with a
  * confirm, no trap, and a 3 pixel focus ring under increased contrast (spec 24.8).
  */
-export type ExamKeyAction =
-  | 'flag'
-  | 'next'
-  | 'previous'
-  | 'open_map'
-  | 'jump'
-  | 'submit'
-  | 'none'
+export type ExamKeyAction = 'flag' | 'next' | 'previous' | 'open_map' | 'jump' | 'submit' | 'none'
 
 /** Rule 2: the documented keys, and nothing that steals a typing key. */
-export function examKeyAction(key: string, context: 'question' | 'text_answer' | 'map'): ExamKeyAction {
+export function examKeyAction(
+  key: string,
+  context: 'question' | 'text_answer' | 'map',
+): ExamKeyAction {
   if (context === 'text_answer') return 'none'
   if (key === 'f' || key === 'F') return 'flag'
   if (key === 'ArrowRight' || key === 'ArrowDown') return 'next'

@@ -34,10 +34,14 @@ export function tashkeelAllowed(profile: AidProfile): { allowed: boolean; reason
 }
 
 /** Rule 3: aids are presentation only, so the stored answer is identical either way. */
-export function applyAids(answer: string, aids: readonly ReadingAid[]): {
+export function applyAids(
+  answer: string,
+  aids: readonly ReadingAid[],
+): {
   rendered: string
   storedAnswer: string
   presentationOnly: true
+  applied: ReadingAid[]
 } {
-  return { rendered: answer, storedAnswer: answer, presentationOnly: true }
+  return { rendered: answer, storedAnswer: answer, presentationOnly: true, applied: [...aids] }
 }

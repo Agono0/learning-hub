@@ -4,7 +4,10 @@
  * one step away (spec 24.8).
  */
 /** Rule 1: hiding the clock never stops it, and the pre-start screen says so. */
-export function hiddenTimer(remainingMs: number, hide: boolean): {
+export function hiddenTimer(
+  remainingMs: number,
+  hide: boolean,
+): {
   visible: boolean
   runs: true
   warnsOnlyAtEnd: boolean
@@ -26,7 +29,10 @@ export function autoSubmitAt(remainingMs: number): { submit: boolean; reason: st
 }
 
 /** Rule 2: paging replaces scrolling and keeps the position per question. */
-export function pagedPosition(current: number, visited: readonly number[]): {
+export function pagedPosition(
+  current: number,
+  visited: readonly number[],
+): {
   current: number
   restored: boolean
 } {

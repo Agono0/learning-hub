@@ -22,9 +22,19 @@ import {
   orderingWithoutDrag,
   targetSize,
 } from '../src/exam-a11y/motor'
-import { autoSubmitAt, hiddenTimer, pagedPosition, resultsVariant } from '../src/exam-a11y/cognitive'
+import {
+  autoSubmitAt,
+  hiddenTimer,
+  pagedPosition,
+  resultsVariant,
+} from '../src/exam-a11y/cognitive'
 import { audioHealthCheck, cue, dictationVariant } from '../src/exam-a11y/hearing'
-import { runSelfCheck, selfCheckItems, statementEntryPoints, statementSections } from '../src/exam-a11y/statement'
+import {
+  runSelfCheck,
+  selfCheckItems,
+  statementEntryPoints,
+  statementSections,
+} from '../src/exam-a11y/statement'
 
 const ARABIC_PROMPT = 'ما هو ناتج جمع ٣ و ٤؟'
 
@@ -66,7 +76,12 @@ describe('ARE-120 screen reader flow', () => {
       { index: 2, answered: false, flagged: true },
       { index: 3, answered: true, flagged: false },
     ])
-    expect(text).toEqual({ text: '2 answered, 1 unanswered, 1 flagged', answered: 2, unanswered: 1, flagged: 1 })
+    expect(text).toEqual({
+      text: '2 answered, 1 unanswered, 1 flagged',
+      answered: 2,
+      unanswered: 1,
+      flagged: 1,
+    })
   })
 
   it('offers the dictation transcript and marks it a different skill', () => {
@@ -87,7 +102,11 @@ describe('ARE-121 keyboard only', () => {
   })
 
   it('puts submit last and asks for confirmation', () => {
-    expect(submitControl('Ctrl+Enter')).toEqual({ tabOrder: 'last', shortcut: 'Ctrl+Enter', needsConfirm: true })
+    expect(submitControl('Ctrl+Enter')).toEqual({
+      tabOrder: 'last',
+      shortcut: 'Ctrl+Enter',
+      needsConfirm: true,
+    })
   })
 
   it('calls a region without an exit a trap', () => {
@@ -109,29 +128,42 @@ describe('ARE-121 keyboard only', () => {
 })
 
 describe('ARE-122 reading aids', () => {
-  const profile = { allowedAids: ['spacing', 'larger_text', 'tashkeel'] as const, readingWithoutDiacritics: false }
+  const profile = {
+    allowedAids: ['spacing', 'larger_text', 'tashkeel'] as const,
+    readingWithoutDiacritics: false,
+  }
 
   it('offers only what the profile allows and notes the lock before the start', () => {
-    const availability = aidAvailability({ ...profile, allowedAids: [...profile.allowedAids] }, ['spacing', 'line_focus'])
+    const availability = aidAvailability({ ...profile, allowedAids: [...profile.allowedAids] }, [
+      'spacing',
+      'line_focus',
+    ])
     expect(availability.available).toEqual(['spacing'])
     expect(availability.locked).toContain('line_focus')
     expect(availability.preStartNote).toBe(true)
   })
 
   it('withdraws tashkeel only for a reading-without-diacritics exam', () => {
-    expect(tashkeelAllowed({ ...profile, allowedAids: [...profile.allowedAids] }).allowed).toBe(true)
-    expect(
-      tashkeelAllowed({ allowedAids: ['tashkeel'], readingWithoutDiacritics: true }),
-    ).toEqual({ allowed: false, reason: 'reading_without_diacritics_assessment' })
+    expect(tashkeelAllowed({ ...profile, allowedAids: [...profile.allowedAids] }).allowed).toBe(
+      true,
+    )
+    expect(tashkeelAllowed({ allowedAids: ['tashkeel'], readingWithoutDiacritics: true })).toEqual({
+      allowed: false,
+      reason: 'reading_without_diacritics_assessment',
+    })
   })
 
   it('changes no stored answer when aids are on', () => {
     const answer = 'الإجابة: ٧'
-    expect(applyAids(answer, ['larger_text', 'spacing'])).toEqual({
+    const aided = applyAids(answer, ['larger_text', 'spacing'])
+    expect(aided).toEqual({
       rendered: answer,
       storedAnswer: answer,
       presentationOnly: true,
+      applied: ['larger_text', 'spacing'],
     })
+    expect(applyAids(answer, []).applied).toEqual([])
+    expect(aided.storedAnswer).toBe(applyAids(answer, []).storedAnswer)
   })
 })
 
@@ -197,6 +229,8 @@ describe('ARE-125 hearing accommodations', () => {
   it('never relies on sound for a cue', () => {
     expect(cue('time_warning').sound).toBe(false)
     expect(cue('submitted').visualBanner).toBe(true)
+    expect(cue('time_warning').kind).toBe('time_warning')
+    expect(cue('submitted').kind).toBe('submitted')
   })
 
   it('fails the health check on audio without a transcript', () => {

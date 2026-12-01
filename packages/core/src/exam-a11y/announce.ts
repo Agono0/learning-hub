@@ -48,7 +48,13 @@ export function navigationAnnouncement(input: {
   const language = input.language ?? 'en'
   const numerals: NumeralSystem = language === 'ar' ? 'arabic-indic' : 'western'
   const state =
-    language === 'ar' ? (input.answered ? 'تمت الإجابة' : 'بلا إجابة') : input.answered ? 'answered' : 'unanswered'
+    language === 'ar'
+      ? input.answered
+        ? 'تمت الإجابة'
+        : 'بلا إجابة'
+      : input.answered
+        ? 'answered'
+        : 'unanswered'
   const flag = input.flagged ? (language === 'ar' ? '، معلّم' : ', flagged') : ''
   const text =
     language === 'ar'
@@ -97,6 +103,9 @@ export function dictationAlternative(language: 'ar' | 'en'): {
   return {
     transcriptOffered: true,
     markedAsDifferentSkill: true,
-    label: language === 'ar' ? 'بديل نصي للسؤال الصوتي' : 'Transcript alternative for this audio question',
+    label:
+      language === 'ar'
+        ? 'بديل نصي للسؤال الصوتي'
+        : 'Transcript alternative for this audio question',
   }
 }
