@@ -3833,7 +3833,7 @@ export const databaseViews = table(
       .references(() => databases.id),
     name: text('name').notNull(),
     layout: text('layout')
-      .$type<'table' | 'board' | 'calendar' | 'timeline' | 'chart' | 'list'>()
+      .$type<import('@learning-hub/core/databases/index').ViewLayout>()
       .notNull(),
     config: text('config', { mode: 'json' })
       .$type<import('@learning-hub/core/databases/index').ViewConfig>()
@@ -8012,6 +8012,8 @@ export const sceneSlots = table(
   {
     slot: text('slot').primaryKey(),
     sceneId: text('scene_id'),
+    /** Minutes from local midnight where the slot starts (AMB-1203 rule 1). */
+    startMinute: integer('start_minute').notNull().default(360),
     updatedAt: text('updated_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
