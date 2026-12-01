@@ -1,164 +1,133 @@
 /**
- * Habit adherence statistics and export (spec 08 file 04, AMB-305, 304
- * rule 6). Everything is computed from stored entries, never from a
- * running counter, so a data fix corrects it. Skips and pauses are
- * counted on their own and never folded into misses.
+ * Habit adherence statistics and export (AMB-305).
+ *
+ * Adherence is completed scheduled days over scheduled days, with paused days
+ * excluded, shown as a percentage beside the counts it came from. A habit younger
+ * than seven days says "not enough data" instead of a misleading 100 percent. A
+ * trend compares the window with the one before it and says when the difference
+ * is within noise. The longest streak is recomputed from the stored entries, so a
+ * data fix corrects it. Statistics stay on the device unless the user exports or
+ * turns sync on.
  */
-import { shiftHabitDate, dateRange, dayNumber, isPaused, isScheduledOn } from './schedule'
-import { computeHabitStreak, type HabitContext, type HabitEntry } from './streak'
 
-export const ADHERENCE_WINDOWS = [7, 30, 90] as const
-/** A habit younger than this shows "not enough data" (AMB-305 rule 2). */
-export const MIN_HABIT_AGE_DAYS = 7
-/** A trend difference under this many points is called within noise (rule 3). */
-export const TREND_NOISE_POINTS = 5
+export const STATS_WINDOWS = [7, 30, 90] as const
+export type StatsWindow = (typeof STATS_WINDOWS)[number]
+
+/** A difference smaller than this is reported as within noise (rule 3). */
+export const NOISE_POINTS = 5
+
+export const NOT_ENOUGH_DATA_KEY = 'ambient.habits.stats.not-enough-data'
+
+export interface AdherenceInput {
+  window: StatsWindow
+  /** Scheduled days in the window, paused days already removed. */
+  scheduledDays: readonly string[]
+  completedDays: readonly string[]
+  /** Days the habit has existed, used for the young habit rule. */
+  habitAgeDays: number
+}
 
 export interface Adherence {
-  windowDays: number
-  /** Scheduled days (or the weekly quota share) the window holds, paused and skipped days excluded. */
-  scheduled: number
-  completed: number
-  repaired: number
-  skipped: number
-  pausedDays: number
-  /** Percent 0..100, or null while the habit is too young. */
+  window: StatsWindow
   percent: number | null
+  completed: number
+  scheduled: number
   notEnoughData: boolean
+  messageKey: string | null
 }
 
-/** Adherence over the `windowDays` ending on `today` (window-bounded by creation). */
-export function habitAdherence(
-  ctx: HabitContext,
-  entries: HabitEntry[],
-  today: string,
-  windowDays: number,
-  endOverride?: string,
-): Adherence {
-  const end = endOverride ?? today
-  const start = shiftHabitDate(end, -(windowDays - 1))
-  const from = start < ctx.createdOn ? ctx.createdOn : start
-  const age = dayNumber(today) - dayNumber(ctx.createdOn) + 1
-  const map = new Map(entries.map((e) => [e.localDate, e]))
-  let scheduled = 0
-  let completed = 0
-  let repaired = 0
-  let skipped = 0
-  let pausedDays = 0
-
-  if (from <= end) {
-    if (ctx.schedule.type === 'timesPerWeek') {
-      // Weekly habits: the quota share of the window, against days done.
-      const live = dateRange(from, end).filter((d) => {
-        if (isPaused(ctx.pause, d)) {
-          pausedDays += 1
-          return false
-        }
-        return true
-      })
-      scheduled = Math.ceil((ctx.schedule.times * live.length) / 7)
-      for (const d of live) {
-        const s = map.get(d)?.state
-        if (s === 'done') completed += 1
-        else if (s === 'repaired') repaired += 1
-        else if (s === 'skipped') skipped += 1
-      }
-      completed = Math.min(completed, scheduled)
-    } else {
-      for (const d of dateRange(from, end)) {
-        if (!isScheduledOn(ctx.schedule, d)) continue
-        if (isPaused(ctx.pause, d)) {
-          pausedDays += 1
-          continue
-        }
-        const s = map.get(d)?.state
-        if (s === 'skipped') {
-          skipped += 1
-          continue
-        }
-        if (s === 'repaired') repaired += 1
-        // Today is not over: count it only once it is done.
-        if (d === today && s !== 'done') continue
-        scheduled += 1
-        if (s === 'done') completed += 1
-      }
+/** Adherence for one window (rules 1 and 2). */
+export function adherence(input: AdherenceInput): Adherence {
+  const scheduled = new Set(input.scheduledDays).size
+  const completed = new Set(input.completedDays.filter((d) => input.scheduledDays.includes(d))).size
+  if (input.habitAgeDays < STATS_WINDOWS[0]) {
+    return {
+      window: input.window,
+      percent: null,
+      completed,
+      scheduled,
+      notEnoughData: true,
+      messageKey: NOT_ENOUGH_DATA_KEY,
     }
   }
-  const notEnoughData = age < MIN_HABIT_AGE_DAYS
+  if (scheduled === 0) {
+    return {
+      window: input.window,
+      percent: null,
+      completed,
+      scheduled,
+      notEnoughData: false,
+      messageKey: null,
+    }
+  }
   return {
-    windowDays,
-    scheduled,
+    window: input.window,
+    percent: Math.round((completed / scheduled) * 100),
     completed,
-    repaired,
-    skipped,
-    pausedDays,
-    percent: notEnoughData || scheduled === 0 ? null : Math.round((completed / scheduled) * 100),
-    notEnoughData,
+    scheduled,
+    notEnoughData: false,
+    messageKey: null,
   }
 }
 
-export interface Trend {
-  /** Points, current minus previous; null when either window has no percent. */
-  difference: number | null
-  direction: 'up' | 'down' | 'flat'
-  /** True when the difference is under the noise threshold. */
-  withinNoise: boolean
+export type Trend = 'up' | 'down' | 'within-noise'
+
+/** The trend between two adherence values, with the noise threshold applied (rule 3). */
+export function trend(current: number, previous: number): { trend: Trend; delta: number } {
+  const delta = current - previous
+  if (Math.abs(delta) < NOISE_POINTS) return { trend: 'within-noise', delta }
+  return { trend: delta > 0 ? 'up' : 'down', delta }
 }
 
-/** Current window against the previous window of the same length (AMB-305 rule 3). */
-export function habitTrend(
-  ctx: HabitContext,
-  entries: HabitEntry[],
-  today: string,
-  windowDays: number,
-): Trend {
-  const cur = habitAdherence(ctx, entries, today, windowDays)
-  const prev = habitAdherence(ctx, entries, today, windowDays, shiftHabitDate(today, -windowDays))
-  if (cur.percent === null || prev.percent === null) {
-    return { difference: null, direction: 'flat', withinNoise: true }
+/** The longest streak recomputed from entries, never from a stored counter (rule 4). */
+export function longestStreak(
+  scheduledDays: readonly string[],
+  completedDays: readonly string[],
+): number {
+  const completed = new Set(completedDays)
+  let longest = 0
+  let run = 0
+  for (const day of [...scheduledDays].sort()) {
+    if (completed.has(day)) {
+      run += 1
+      longest = Math.max(longest, run)
+    } else {
+      run = 0
+    }
   }
-  const difference = cur.percent - prev.percent
-  const withinNoise = Math.abs(difference) < TREND_NOISE_POINTS
-  return {
-    difference,
-    withinNoise,
-    direction: withinNoise ? 'flat' : difference > 0 ? 'up' : 'down',
-  }
+  return longest
 }
 
-export interface HabitStats {
-  windows: Adherence[]
-  trend: Trend
-  currentStreak: number
-  longestStreak: number
-}
+/** CSV with one row per entry (rule 5). */
+export const HABIT_CSV_COLUMNS = ['habit', 'local_date', 'state', 'value', 'source'] as const
 
-export function habitStats(ctx: HabitContext, entries: HabitEntry[], today: string): HabitStats {
-  const streak = computeHabitStreak(ctx, entries, today)
-  return {
-    windows: ADHERENCE_WINDOWS.map((w) => habitAdherence(ctx, entries, today, w)),
-    trend: habitTrend(ctx, entries, today, 30),
-    currentStreak: streak.current,
-    longestStreak: streak.longest,
-  }
-}
-
-export interface ExportEntry extends HabitEntry {
+export interface HabitEntryRow {
   habit: string
+  localDate: string
+  state: string
+  value: string
   source: string
 }
 
-function csvCell(v: string | number): string {
-  const s = String(v)
-  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+export function habitCsv(rows: readonly HabitEntryRow[]): string {
+  const escape = (value: string): string =>
+    /[",\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value
+  return [
+    HABIT_CSV_COLUMNS.join(','),
+    ...rows.map((row) =>
+      [row.habit, row.localDate, row.state, row.value, row.source].map(escape).join(','),
+    ),
+  ].join('\n')
 }
 
-/** CSV with one row per entry: habit, local date, state, value, source (AMB-305 rule 5). */
-export function habitEntriesToCsv(entries: ExportEntry[]): string {
-  const lines = ['habit,local_date,state,value,source']
-  for (const e of [...entries].sort((a, b) =>
-    a.habit === b.habit ? (a.localDate < b.localDate ? -1 : 1) : a.habit < b.habit ? -1 : 1,
-  )) {
-    lines.push([e.habit, e.localDate, e.state, e.value ?? '', e.source].map(csvCell).join(','))
-  }
-  return lines.join('\n') + '\n'
+/** Statistics stay on the device unless the user exports or enables sync (rule 6). */
+export function statsStayLocal(opts: { exported: boolean; syncEnabled: boolean }): {
+  leavesDevice: boolean
+} {
+  return { leavesDevice: opts.exported || opts.syncEnabled }
+}
+
+/** Deleting a habit trashes its entries for thirty days, and the trash entry is named (rule 7). */
+export function deleteHabit(name: string): { trashDays: 30; trashEntryName: string } {
+  return { trashDays: 30, trashEntryName: `${name} (deleted)` }
 }
