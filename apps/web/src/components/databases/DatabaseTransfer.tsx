@@ -114,7 +114,7 @@ export function DatabaseTransfer({
       const matches = database.properties.filter(
         (p) =>
           p.deletedAt === null &&
-          !['created_time', 'edited_time'].includes(p.type) &&
+          !['created_time', 'edited_time', 'formula'].includes(p.type) &&
           p.name.normalize('NFC').toLowerCase() === h.trim().normalize('NFC').toLowerCase(),
       )
       return matches.length === 1 ? matches[0].id : null

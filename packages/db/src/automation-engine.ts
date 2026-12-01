@@ -33,11 +33,13 @@ import {
   type Schedule,
   type Trigger,
   type TriggerSubject,
+  planBackfill,
+  type BackfillSource,
 } from '@learning-hub/core/automations'
 import { getDb, type LearningHubDB } from './index'
 import { formSubmissions, type AutomationRuleRow } from './schema'
 import { getForm } from './repos/forms'
-import { eq } from 'drizzle-orm'
+import { asc, eq } from 'drizzle-orm'
 import * as repo from './repos/automations'
 import { afterFailedRun } from './repos/automation-health'
 
@@ -346,4 +348,128 @@ export async function retryDueRuns(
     n += 1
   }
   return n
+}
+
+/**
+ * The stored responses of one form as backfill sources (ARH-001). A response's id is the
+ * run's source id, so the rule + response idempotency key dedupes a retry or a re-click
+ * (rule 3). Oldest first: the log reads the way history happened, and the sample's oldest
+ * match (ARH-002) is the first send. Capped so one confirm never queues an unbounded batch.
+ */
+const BACKFILL_SOURCE_CAP = 5000
+
+export function backfillSources(formId: string, db: LearningHubDB = getDb()): BackfillSource[] {
+  return db
+    .select()
+    .from(formSubmissions)
+    .where(eq(formSubmissions.formId, formId))
+    .orderBy(asc(formSubmissions.createdAt), asc(formSubmissions.id))
+    .limit(BACKFILL_SOURCE_CAP)
+    .all()
+    .map((s) => ({
+      id: s.id,
+      createdAt: s.createdAt,
+      data: {
+        payload: s.values,
+        meta: { formId: s.formId, responseId: s.id, submittedAt: s.createdAt },
+      },
+    }))
+}
+
+export interface BackfillSummary {
+  matched: number
+  ran: number
+  duplicates: number
+  /** Matched but over the rule's own quota: stated, never borrowed (rule 4). */
+  remaining: number
+  failed: number
+}
+
+/**
+ * Plan a rule's backfill without running it (ARH-001 rule 2, ARH-002): the enable screen's
+ * count and rendered sample. The rule is planned AS ENABLED, because the offer is part of
+ * the enable flow, where the rule is being turned on, and a paused reason belongs to the
+ * live engine, not to history the owner is about to send on purpose.
+ */
+export function planRuleBackfill(
+  row: AutomationRuleRow,
+  opts: { guard?: RunGuard; now?: number } = {},
+  db: LearningHubDB = getDb(),
+) {
+  const rule = { ...toRule(row), enabled: true }
+  delete rule.pausedReason
+  return planBackfill(rule, backfillSourcesForRule(row, db), {
+    seen: repo.runKeysFor(rule.id, db),
+    guard: opts.guard ?? defaultGuard,
+    now: opts.now ?? Date.now(),
+  })
+}
+
+function backfillSourcesForRule(row: AutomationRuleRow, db: LearningHubDB): BackfillSource[] {
+  const formId = (row.trigger as { formId?: string }).formId
+  return formId ? backfillSources(formId, db) : []
+}
+
+/**
+ * Run a rule's backfill: one run per matching stored response, claimed under the same run
+ * key a live trigger would use and named 'backfill' in the history (rule 3). A refusal is
+ * the quota cut (rule 4): it is counted and reported, but it does NOT pause the rule - the
+ * rule did nothing wrong; the owner simply asked for more than the period allows.
+ */
+export async function backfillRule(
+  row: AutomationRuleRow,
+  o: DispatchOptions,
+  db: LearningHubDB = getDb(),
+): Promise<BackfillSummary> {
+  const now = o.now ?? Date.now()
+  const rule = { ...toRule(row), enabled: true }
+  delete rule.pausedReason
+  const plan = planBackfill(rule, backfillSourcesForRule(row, db), {
+    seen: repo.runKeysFor(rule.id, db),
+    guard: o.guard ?? defaultGuard,
+    now,
+  })
+  const summary: BackfillSummary = {
+    matched: plan.matched,
+    ran: 0,
+    duplicates: plan.duplicates,
+    remaining: plan.remaining,
+    failed: 0,
+  }
+  for (const item of plan.runnable) {
+    const run = repo.claimRun(
+      {
+        ruleId: rule.id,
+        workspaceId: rule.workspaceId,
+        sourceId: item.sourceId,
+        kind: 'backfill',
+        depth: 0,
+        now,
+      },
+      db,
+    )
+    // Claimed already by a concurrent backfill click: not a send, not an error.
+    if (!run) {
+      summary.duplicates++
+      continue
+    }
+    repo.setRunPlan(run.id, item.actions, db)
+    const result = await executeRun(item.actions, o.executor, ctxOf(row))
+    const next = result.retryable ? backoffMs(run.attempt + 1, o.random) : null
+    const retryAt = next === null || run.attempt >= MAX_ATTEMPTS ? null : now + next
+    repo.finishRun(run.id, result, { retryAt, now }, db)
+    if (result.outcome === 'success') {
+      summary.ran++
+      continue
+    }
+    summary.failed++
+    if (
+      retryAt === null &&
+      rule.autoPause !== false &&
+      repo.consecutiveFailures(rule.id, db) >= FAILURE_PAUSE_THRESHOLD
+    )
+      repo.pauseRule(rule.id, 'failures', db, now)
+    if (retryAt === null) afterFailedRun(rule.id, db, now)
+  }
+  return summary
 }

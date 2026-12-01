@@ -156,6 +156,10 @@ export * as automationMessagesRepo from './automation-messages'
 export * from './template-builder'
 
 export * as studyDaysRepo from './study-days'
+export * from './canvas-views'
+export * from './graph-presets'
+export * from './graph-facts'
+
 export * as examProfilesRepo from './exam-profiles'
 export * as examDatesRepo from './exam-dates'
 export * as savedSearchesRepo from './saved-searches'
