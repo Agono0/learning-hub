@@ -170,10 +170,21 @@ import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
 import { pageTemplateVersionsMigration } from './283-page-template-versions'
 import { historyRetentionMigration } from './307-history-retention'
+import { vaultKeyRecordsMigration } from './313-vault-key-records'
+import { vaultSecuritySettingsMigration } from './314-vault-security-settings'
+import { vaultShredLogMigration } from './315-vault-shred-log'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
 import { practiceStudioSessionsMigration } from './337-practice-studio-sessions'
 import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
+import { sitesMigration } from './397-sites'
+import { mentionIgnoresMigration } from './289-mention-ignores'
+import { linkStatsCacheMigration } from './290-link-stats-cache'
 import { trustedPeersMigration } from './219-trusted-peers'
+import { tutorAttendanceMigration } from './343-tutor-attendance'
+import { tutorRequestCountersMigration } from './344-tutor-request-counters'
+import { tutorWeeklyCapsMigration } from './345-tutor-weekly-caps'
+import { platformIntakeLogMigration } from './409-platform-intake-log'
+import { importManifestsMigration } from './410-import-manifests'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -199,6 +210,13 @@ import { quoteSourceRotationMigration } from './261-quote-source-rotation'
 import { analogyApprenticeshipProgressMigration } from './265-analogy-apprenticeship-progress'
 import { tutorPracticeSessionsMigration } from './333-tutor-practice-sessions'
 import { quoteOfDayMigration } from './363-quote-of-day'
+
+import { courseImportsMigration } from './349-course-imports'
+import { plannedBlocksMigration } from './350-planned-blocks'
+import { examPlanAcceptsMigration } from './351-exam-plan-accepts'
+import { savedExamPlansMigration } from './352-saved-exam-plans'
+import { examCorpusMigration } from './367-exam-corpus'
+import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -382,12 +400,29 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteSourceRotationMigration,
   analogyApprenticeshipProgressMigration,
   pageTemplateVersionsMigration,
+  mentionIgnoresMigration,
+  linkStatsCacheMigration,
   historyRetentionMigration,
+  vaultKeyRecordsMigration,
+  vaultSecuritySettingsMigration,
+  vaultShredLogMigration,
   planChangeRequestsMigration,
   tutorPracticeSessionsMigration,
   practiceStudioSessionsMigration,
   practiceStudioAttemptsMigration,
+  tutorAttendanceMigration,
+  tutorRequestCountersMigration,
+  tutorWeeklyCapsMigration,
+  courseImportsMigration,
+  plannedBlocksMigration,
+  examPlanAcceptsMigration,
+  savedExamPlansMigration,
   quoteOfDayMigration,
+  examCorpusMigration,
+  examProfileVersionCorpusMigration,
+  sitesMigration,
+  platformIntakeLogMigration,
+  importManifestsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

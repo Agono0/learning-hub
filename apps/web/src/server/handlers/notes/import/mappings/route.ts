@@ -9,6 +9,7 @@
 import { z } from 'zod'
 import { listImportMappings, saveImportMapping } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const saveSchema = z.object({
   name: z.string().trim().min(1, 'name required').max(80),
@@ -17,7 +18,8 @@ const saveSchema = z.object({
   mapping: z.record(z.string(), z.unknown()),
 })
 
-export async function GET() {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'notes.import' })
   return Response.json({
     mappings: listImportMappings().map((row) => ({
       id: row.id,
@@ -29,9 +31,10 @@ export async function GET() {
       updatedAt: row.updatedAt,
     })),
   })
-}
+})
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'notes.import' })
   const body = await readJson(req, saveSchema)
   const row = saveImportMapping({
     name: body.name,

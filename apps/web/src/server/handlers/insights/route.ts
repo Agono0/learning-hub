@@ -14,6 +14,7 @@
  */
 import { computeLearningInsights } from '@learning-hub/core'
 import { MIN_MATURE_REVIEWS_PER_DAY, loadInsightInput } from '@learning-hub/db'
+import { requirePrincipal } from '@/lib/auth'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 
 /**
@@ -24,6 +25,9 @@ import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 export { MIN_MATURE_REVIEWS_PER_DAY }
 
 export const GET = withRoute(async (req: Request) => {
+  // Personal logs: the owner is the verified session's actor, never a query field. A scoped API key
+  // holds `insights.read` only if its scopes name it.
+  requirePrincipal(req, { capability: 'insights.read' })
   const input = loadInsightInput({ tzOffset: tzOffsetFromQuery(req) })
   return Response.json({ ok: true, ...computeLearningInsights(input) })
 })

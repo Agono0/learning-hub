@@ -15,9 +15,11 @@ import {
   type EmbeddingKind,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/embeddings/index — per-kind coverage + model info. */
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'embeddings.manage' })
   return Response.json({ ok: true, ...getEmbeddingStatus() })
 })
 
@@ -52,6 +54,7 @@ const actionSchema = z.discriminatedUnion('action', [
 
 /** POST /api/embeddings/index — { action: 'pending' | 'store' | 'related', … } */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'embeddings.manage' })
   const body = await readJson(req, actionSchema)
 
   if (body.action === 'pending') {
