@@ -5280,3 +5280,31 @@ export const studyDays = table(
   (t) => [uniqueIndex('study_days_day_uq').on(t.day)],
 )
 export type StudyDayRow = typeof studyDays.$inferSelect
+
+/**
+ * Link events (migration 194, spec 05.23 KNW-370): one row per link add
+ * or remove in a workspace, written in the same transaction as the link
+ * write (rule 5). Ids only, never link text (rule 6). Local-only: the
+ * log is excluded from sync, the public API and published pages
+ * (rule 7); account deletion replaces the actor (rule 8).
+ */
+export const linkEvents = table(
+  'link_events',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => pageWorkspaces.id),
+    sourceId: text('source_id').notNull(),
+    targetId: text('target_id'),
+    kind: text('kind').$type<'add' | 'remove'>().notNull(),
+    actorId: text('actor_id').notNull(),
+    createdAt: integer('created_at').notNull(),
+    backfilled: integer('backfilled', { mode: 'boolean' }).notNull().default(false),
+  },
+  (t) => [
+    index('link_events_workspace_time_idx').on(t.workspaceId, t.createdAt),
+    index('link_events_source_idx').on(t.sourceId),
+  ],
+)
+export type LinkEventRow = typeof linkEvents.$inferSelect
