@@ -1262,6 +1262,15 @@ import * as graphHistoryStats from '../server/handlers/graph/history/stats/route
 add('graph/history/at', graphHistoryAt)
 add('graph/history/clusters', graphHistoryClusters)
 add('graph/history/stats', graphHistoryStats)
+// L2: bookmarks and bookmark groups (spec 04.02 PGS-051).
+import * as bookmarksRoute from '../server/handlers/bookmarks/route'
+import * as bookmarksIdRoute from '../server/handlers/bookmarks/[id]/route'
+import * as bookmarkGroupsRoute from '../server/handlers/bookmarks/groups/route'
+import * as bookmarkGroupsIdRoute from '../server/handlers/bookmarks/groups/[id]/route'
+add('bookmarks', bookmarksRoute)
+add('bookmarks/[id]', bookmarksIdRoute)
+add('bookmarks/groups', bookmarkGroupsRoute)
+add('bookmarks/groups/[id]', bookmarkGroupsIdRoute)
 // L2: canvas saved views (spec 05, migration 195).
 import * as canvasViewsRoute from '../server/handlers/canvas/[id]/views/route'
 import * as canvasViewsIdRoute from '../server/handlers/canvas/[id]/views/[viewId]/route'
