@@ -1,5 +1,5 @@
 import { assertNoFormulaCycles, renameFormulaReferences } from './formula-bridge'
-import { validateRollup } from './rollup'
+import { validateRollup, validateRollupAggregation } from './rollup'
 import { between, rebalancedPositions } from '../blocks/order'
 import { propertySpec, validateCell } from './properties'
 import { defaultViewConfig, validateView } from './views'
@@ -104,6 +104,8 @@ export function addProperty(
   validateProperty(property)
   if (property.type === 'rollup')
     validateRollup({ ...state, properties: [...state.properties, property] }, property)
+  if (property.type === 'rollup')
+    validateRollupAggregation({ ...state, properties: [...state.properties, property] }, property)
   assertNoFormulaCycles([...state.properties, property])
   return {
     ...state,
@@ -321,6 +323,11 @@ export function configureProperty(
   const p = activeProperty(state, id),
     changed = { ...p, config: structuredClone(config) }
   validateProperty(changed)
+  if (changed.type === 'rollup')
+    validateRollupAggregation(
+      { ...state, properties: state.properties.map((p) => (p.id === id ? changed : p)) },
+      changed,
+    )
   assertNoFormulaCycles(state.properties.map((p) => (p.id === id ? changed : p)))
   for (const row of state.rows)
     if (Object.hasOwn(row.values, id)) validateCell(changed, row.values[id])
