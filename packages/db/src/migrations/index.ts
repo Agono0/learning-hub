@@ -189,6 +189,7 @@ import { journalReflectionsMigration } from './259-journal-reflections'
 import { journalAiConsentMigration } from './260-journal-ai-consent'
 import { quoteSourceRotationMigration } from './261-quote-source-rotation'
 import { deckPauseMigration } from './429-deck-pause'
+import { vacationMigration } from './430-vacation-mode'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -368,6 +369,7 @@ export const MIGRATIONS: readonly Migration[] = [
   journalAiConsentMigration,
   quoteSourceRotationMigration,
   deckPauseMigration,
+  vacationMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

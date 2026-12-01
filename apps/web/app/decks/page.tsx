@@ -15,6 +15,7 @@ import { useMemo, useRef, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import type { DeckOptions } from '@learning-hub/core/deck-options/index'
 import { useStoredSetting } from '@/lib/settings-store'
+import { VacationSwitch } from '@/components/decks/VacationSwitch'
 import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -451,6 +452,11 @@ export default function DecksPage() {
             Select a deck below to add or generate cards.
           </p>
         )}
+      </ClayIn>
+
+      {/* vacation mode (spec 10.48 VAC-001) — one switch over every deck */}
+      <ClayIn delayS={staggerDelay(1)}>
+        <VacationSwitch />
       </ClayIn>
 
       {/* deck rail — entrance beat 1 */}

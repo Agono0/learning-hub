@@ -220,3 +220,7 @@ export * as examPacksRepo from './exam-packs'
 // ==== lane 11b / spec 10.35: pausing a deck until a date (append-only region) ====================
 export * from './deck-pause'
 // ==== end lane 11b / spec 10.35 additions =====================================================
+
+// ==== lane 11b / spec 10.48: vacation mode (append-only region) =================================
+export * from './vacations'
+// ==== end lane 11b / spec 10.48 additions ====================================================

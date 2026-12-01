@@ -7446,3 +7446,14 @@ export const examPacks = table(
     index('exam_packs_state_idx').on(t.state),
   ],
 )
+
+/**
+ * Vacation mode (spec 10.48 VAC-001): one row per holiday, with the day every deck comes back.
+ * The decks are paused through `decks.paused_until`, so this table records the span only.
+ */
+export const vacations = table('vacations', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  startedAt: integer('started_at').notNull(),
+  returnDate: text('return_date').notNull(),
+  endedAt: integer('ended_at'),
+})

@@ -547,6 +547,7 @@
     "api/usage",
     "api/usage/warnings",
     "api/usage/warnings/dismiss",
+    "api/vacation",
     "api/vault/canvases",
     "api/vault/canvases/[id]",
     "api/vault/canvases/[id]/export",
