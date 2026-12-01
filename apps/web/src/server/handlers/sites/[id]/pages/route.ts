@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { sitesRepo } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../guard'
+import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
 
 const bodySchema = z.object({
   pages: z
@@ -22,7 +22,7 @@ const bodySchema = z.object({
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
-  const { id } = siteIdParam(req)
+  const id = siteIdParam(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()
   assertSiteWorkspace(principal, site.workspaceId)

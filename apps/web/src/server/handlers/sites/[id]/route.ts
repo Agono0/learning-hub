@@ -22,7 +22,7 @@ const patchSchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
-  const { id } = siteIdParam(req)
+  const id = siteIdParam(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()
   assertSiteWorkspace(principal, site.workspaceId)
@@ -31,7 +31,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const PATCH = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
-  const { id } = siteIdParam(req)
+  const id = siteIdParam(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()
   assertSiteWorkspace(principal, site.workspaceId)
@@ -46,7 +46,7 @@ export const PATCH = withRoute(async (req: Request) => {
 
 export const DELETE = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
-  const { id } = siteIdParam(req)
+  const id = siteIdParam(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()
   assertSiteWorkspace(principal, site.workspaceId)

@@ -11,7 +11,7 @@ import { emitSiteEvent } from '../../events'
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
-  const { id } = siteIdParam(req)
+  const id = siteIdParam(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()
   assertSiteWorkspace(principal, site.workspaceId)
