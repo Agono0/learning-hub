@@ -373,6 +373,8 @@ import * as worldVerifyReview from '../server/handlers/world/verify/review/route
 import * as worldVerifyFocus from '../server/handlers/world/verify/focus/route'
 import * as worldSettings from '../server/handlers/world/settings/route'
 import * as worldLedger from '../server/handlers/world/ledger/route'
+import * as worldMarketRefund from '../server/handlers/world/market/refund/route'
+import * as worldDailyGoal from '../server/handlers/world/daily-goal/route'
 import * as curriculumImport from '../server/handlers/curriculum/import/route'
 import * as curriculumPrompt from '../server/handlers/curriculum/prompt/route'
 import * as curriculumCourses from '../server/handlers/curriculum/courses/route'
@@ -863,6 +865,8 @@ add('world/verify/review', worldVerifyReview)
 add('world/verify/focus', worldVerifyFocus)
 add('world/settings', worldSettings)
 add('world/ledger', worldLedger)
+add('world/market/refund', worldMarketRefund)
+add('world/daily-goal', worldDailyGoal)
 add('audio/circadian/commute', audioCircadianCommute)
 add('audio/tmr/cues', audioTmrCues)
 add('cognitive/dual-coding', cognitiveDualCoding)
