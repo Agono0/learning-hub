@@ -9,6 +9,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { OwnerRequest as Request } from './helpers/principal'
 
 // single test file → single module registry; the db module reads this at import time
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-sp-tasks-handlers-')), 'tasks.db')

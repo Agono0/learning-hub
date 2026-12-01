@@ -17,12 +17,21 @@ type Handler = (req: Request, ctx: { params: Promise<Record<string, string>> }) 
 const LOAD: Record<string, () => Promise<Record<string, unknown>>> = {
   'arena/history/route': () => import('../src/server/handlers/arena/history/route'),
   'arena/route': () => import('../src/server/handlers/arena/route'),
+  'audio/circadian/commute/route': () =>
+    import('../src/server/handlers/audio/circadian/commute/route'),
+  'audio/digest/route': () => import('../src/server/handlers/audio/digest/route'),
+  'audio/tmr/cues/route': () => import('../src/server/handlers/audio/tmr/cues/route'),
 }
 
 const CASES: [string, string, string, unknown][] = [
   ['arena/route', 'GET', '/api/arena', undefined],
   ['arena/route', 'POST', '/api/arena', {}],
   ['arena/history/route', 'GET', '/api/arena/history', undefined],
+  ['audio/digest/route', 'GET', '/api/audio/digest', undefined],
+  ['audio/circadian/commute/route', 'GET', '/api/audio/circadian/commute', undefined],
+  ['audio/circadian/commute/route', 'POST', '/api/audio/circadian/commute', {}],
+  ['audio/tmr/cues/route', 'GET', '/api/audio/tmr/cues', undefined],
+  ['audio/tmr/cues/route', 'POST', '/api/audio/tmr/cues', {}],
 ]
 
 async function call(
