@@ -26,6 +26,7 @@ import {
   contentHash,
   diffVersions,
   documentOrder,
+  exportVersion,
   encodeSnapshot,
   payloadChecksum,
   DEFAULT_RETENTION_POLICY,
@@ -39,6 +40,8 @@ import {
   type SnapshotReason,
   type StoredBlock,
   type VersionDiff,
+  type VersionExportFile,
+  type VersionExportFormat,
 } from '@learning-hub/core/history/index'
 import { getDb, type LearningHubDB } from '../index'
 import {
@@ -506,6 +509,35 @@ export function diffStoredPageVersions(
     diff: diffVersions(older.blocks, newer ? newer.blocks : current!),
     notice: older.notice ?? newer?.notice,
   }
+}
+
+/**
+ * HIS-027 rule 5: a stored version as a downloadable file, without restoring it. The export reads
+ * the version and hands the pieces to `@learning-hub/core/history`, so nothing is written here.
+ */
+export function exportStoredPageVersion(
+  pageId: string,
+  workspaceId: string,
+  version: number,
+  format: VersionExportFormat = 'json',
+  db: LearningHubDB = getDb(),
+): VersionExportFile {
+  assertHistoryPage(db, pageId, workspaceId)
+  const read = getStoredPageVersion(pageId, workspaceId, version, db)
+  const title = String((read.props as { title?: unknown }).title ?? '')
+  return exportVersion(
+    {
+      pageId,
+      title,
+      version: read.version,
+      createdAt: read.createdAt,
+      name: read.name,
+      markdown: read.markdown,
+      blocks: readHistoryVersion(db, pageId, read.version).blocks,
+      props: read.props as unknown as Record<string, unknown>,
+    },
+    format,
+  )
 }
 
 export function pinStoredPageVersion(
