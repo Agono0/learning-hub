@@ -7,7 +7,9 @@
     "api/auth/pair",
     "api/auth/setup",
     "api/public/pages/[token]",
-    "api/public/pages/[token]/report"
+    "api/public/pages/[token]/report",
+    "api/s/[publicId]",
+    "api/s/[publicId]/sitemap.xml"
   ],
   "undeclared": [
     "api/academic-calendars",
@@ -419,6 +421,7 @@
     "api/plans/over-limit",
     "api/plans/seats",
     "api/plans/trial",
+    "api/platform/intake",
     "api/plugins/contributions",
     "api/practice/successive-relearning",
     "api/practice-studio/sessions",
@@ -616,7 +619,14 @@
     "api/world/state",
     "api/world/verify/focus",
     "api/world/verify/review",
-    "api/zpd"
+    "api/zpd",
+    "api/sites",
+    "api/sites/[id]",
+    "api/sites/[id]/pages",
+    "api/sites/[id]/pages/[pageId]/verify",
+    "api/sites/[id]/publish",
+    "api/sites/[id]/rotate",
+    "api/sites/[id]/unpublish"
   ],
   "pending": []
 }
