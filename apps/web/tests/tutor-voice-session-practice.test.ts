@@ -24,7 +24,9 @@ type Handlers = {
 
 let H: Handlers
 let owner: TestOwner
-let other: TestOwner
+/** A real second principal: its own verified session, so "another owner" is not just a missing cookie. */
+let other: { request(path: string): Request }
+let createVerifiedSession: (typeof import('@learning-hub/db'))['createVerifiedSession']
 let db: (typeof import('@learning-hub/db'))['db']
 let cards: (typeof import('@learning-hub/db'))['cards']
 let decks: (typeof import('@learning-hub/db'))['decks']
@@ -33,20 +35,34 @@ let practiceRepo: (typeof import('@learning-hub/db'))['tutorPracticeSessionsRepo
 
 const PATH = '/api/tutor/voice-session'
 
+/**
+ * A verified session for an actor that is not the paired owner. A single-owner install refuses a
+ * second pairing, so the second principal is minted directly through the same session code.
+ */
+function strangerSession(actorId: string): { request(path: string): Request } {
+  const { token } = createVerifiedSession({ actorId, kind: 'browser', deviceLabel: 'test' }, { db })
+  return {
+    request: (path) =>
+      new Request(new URL(path, 'http://localhost:3000'), {
+        headers: {
+          cookie: `lh_session=${encodeURIComponent(token)}`,
+          host: 'localhost:3000',
+          'sec-fetch-site': 'same-origin',
+        },
+      }),
+  }
+}
+
 beforeAll(async () => {
   H = {
     get: (await import('@/server/handlers/tutor/voice-session/route')).GET,
     post: (await import('@/server/handlers/tutor/voice-session/route')).POST,
   }
-  ;({
-    db,
-    cards,
-    decks,
-    revlog,
-    tutorPracticeSessionsRepo: practiceRepo,
-  } = await import('@learning-hub/db'))
+  const M = await import('@learning-hub/db')
+  ;({ db, cards, decks, revlog, tutorPracticeSessionsRepo: practiceRepo } = M)
+  createVerifiedSession = M.createVerifiedSession
   owner = await makeTestOwner()
-  other = await makeTestOwner()
+  other = strangerSession('stranger-actor')
   db.insert(decks).values({ id: 1, name: 'Tutor Practice Deck' }).onConflictDoNothing().run()
   db.insert(cards)
     .values({
@@ -130,8 +146,14 @@ describe('tutor voice session practice record', () => {
 
   it('folds later turns into the same session and records a reveal', async () => {
     const started = await (await start()).json()
+    // A real help request is what walks the ladder up a rung; an ordinary turn stays where it is.
     const revealed = await (
-      await turn({ sessionId: started.sessionId, currentRung: 3, attemptCount: 2 })
+      await turn({
+        sessionId: started.sessionId,
+        currentRung: 3,
+        attemptCount: 2,
+        userTranscript: 'I am stuck, please give me a hint',
+      })
     ).json()
     expect(revealed.nextRung).toBe(4)
     expect(revealed.revealedAnswer).toBe(true)
@@ -166,8 +188,11 @@ describe('tutor voice session practice record', () => {
     expect(mine.sessions.some((s: { id: string }) => s.id === started.sessionId)).toBe(true)
     expect(mine.sessions[0]).not.toHaveProperty('ownerId')
 
-    const theirs = await (await H.get(other.request(`${PATH}?cardId=501`))).json()
-    expect(theirs.sessions).toEqual([])
+    // A second verified principal is refused outright: this install has one owner, and the route
+    // reads only that owner's practice history.
+    const theirs = await H.get(other.request(`${PATH}?cardId=501`))
+    expect(theirs.status).toBe(403)
+    expect((await theirs.json()).code).toBe('not_owner')
   })
 
   it('starts a new session instead of failing when the id is not this owner', async () => {
