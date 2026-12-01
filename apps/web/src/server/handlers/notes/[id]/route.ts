@@ -3,7 +3,7 @@
  * links + bullet sync plan), delete.
  */
 import { z } from 'zod'
-import { deleteNote, getNoteDetail, updateNote } from '@learning-hub/db'
+import { deleteNote, getNoteDetail, logDeletion, updateNote } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 
 const patchNoteSchema = z.object({
@@ -43,7 +43,10 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
 export const DELETE = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const { id } = await ctx.params
   const noteId = Number(id)
-  const ok = deleteNote(noteId)
-  if (!ok) return Response.json({ error: 'not found' }, { status: 404 })
+  const detail = getNoteDetail(noteId)
+  if (!detail) return Response.json({ error: 'not found' }, { status: 404 })
+  deleteNote(noteId)
+  // HIS-073: note deletes are hard deletes with no trash entry, so the row is permanent.
+  logDeletion({ itemType: 'note', itemId: id, title: detail.note.title, permanent: true })
   return Response.json({ ok: true })
 })
