@@ -243,10 +243,33 @@ export function revokePublishedDescendants(
 }
 
 /** Every live row whose expiry date has passed, taken down. Returns what changed. */
+/**
+ * The sweep runs at most once a minute, and never twice at once. Expiry is enforced on read anyway
+ * (`isPublishedLive`), so the sweep only has to keep the rows honest — it does not have to run on
+ * every visitor's request, which would table-scan a public route. A publish write passes
+ * `force: true` so a change is reflected immediately.
+ */
+const SWEEP_INTERVAL_MS = 60_000
+let lastSweepAt = 0
+let sweepInFlight = false
+
 export function expirePublishedPages(
   now: number,
   db: LearningHubDB = getDb(),
+  opts: { force?: boolean } = {},
 ): PublishedPageRecord[] {
+  if (sweepInFlight) return []
+  if (!opts.force && now - lastSweepAt < SWEEP_INTERVAL_MS) return []
+  sweepInFlight = true
+  lastSweepAt = now
+  try {
+    return sweepExpiredPages(now, db)
+  } finally {
+    sweepInFlight = false
+  }
+}
+
+function sweepExpiredPages(now: number, db: LearningHubDB): PublishedPageRecord[] {
   const rows = db
     .select()
     .from(publishedPages)

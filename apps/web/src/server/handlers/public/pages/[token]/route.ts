@@ -34,9 +34,26 @@ import {
   publicViewText,
   resolvePublicTokens,
 } from '@learning-hub/core/pages/public-render'
+import { allowRead, clientAddress, clientKey } from '@/server/public-limits'
 import { withRoute } from '@/lib/api'
 
 type TokenContext = { params: Promise<{ token: string }> }
+
+/** The same neutral shape, for a caller that is reading too fast. */
+function throttled(): Response {
+  return Response.json(
+    { error: 'too_many_requests' },
+    {
+      status: 429,
+      headers: {
+        'X-Robots-Tag': 'noindex, nofollow',
+        'Cache-Control': 'no-store',
+        'Referrer-Policy': 'no-referrer',
+        'Retry-After': '60',
+      },
+    },
+  )
+}
 
 function gone(): Response {
   return Response.json(
@@ -52,11 +69,13 @@ function gone(): Response {
   )
 }
 
-export const GET = withRoute(async (_req: Request, ctx: TokenContext) => {
+export const GET = withRoute(async (req: Request, ctx: TokenContext) => {
   const token = (await ctx.params).token
+  const now = Date.now()
+  // A read is counted before the address is looked up, so a wrong guess costs the same as a hit.
+  if (!allowRead(clientKey(clientAddress(req)), now)) return throttled()
   if (!isValidPublishToken(token)) return gone()
 
-  const now = Date.now()
   // Expiry is enforced on read, so an address stops answering at its date without a scheduler.
   expirePublishedPages(now)
 

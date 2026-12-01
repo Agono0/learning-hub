@@ -15,6 +15,7 @@
  */
 import { z } from 'zod'
 import {
+  expirePublishedPages,
   getPagePermissionSettings,
   getPublishedPage,
   listLivePublishedPages,
@@ -198,6 +199,8 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     const { page } = scopedPage(pageId, workspaceId)
     const settings = getPagePermissionSettings(pageId)
     const now = Date.now()
+    // A publish write sweeps expired rows at once, so a change is never read against a stale sweep.
+    expirePublishedPages(now, undefined, { force: true })
     const previous = getPublishedPage(pageId)
     const pages = listStoredPages(workspaceId)
 
@@ -283,6 +286,8 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
   return pageAction(() => {
     scopedPage(pageId, workspaceId)
     const now = Date.now()
+    // A publish write sweeps expired rows at once, so a change is never read against a stale sweep.
+    expirePublishedPages(now, undefined, { force: true })
     const plan = planUpdatePublish({
       record: getPublishedPage(pageId),
       now,
@@ -314,6 +319,8 @@ export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   return pageAction(() => {
     scopedPage(pageId, workspaceId)
     const now = Date.now()
+    // A publish write sweeps expired rows at once, so a change is never read against a stale sweep.
+    expirePublishedPages(now, undefined, { force: true })
     const plan = planUnpublish({
       record: getPublishedPage(pageId),
       actorId: principal.actorId,

@@ -14,6 +14,9 @@ import { join } from 'node:path'
 import { expect, it } from 'vitest'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'pagespublish-')), 'db.sqlite')
+// The public routes honour X-Forwarded-For only behind a declared proxy, so the test declares one
+// and keeps telling visitors apart by the header.
+process.env.LH_TRUSTED_PROXIES = '*'
 
 const req = (path: string, method = 'GET', body?: unknown) =>
   new Request(`http://localhost/api/${path}`, {

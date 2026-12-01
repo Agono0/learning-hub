@@ -27,6 +27,7 @@ import {
   REPORT_WINDOW_MS,
   reporterKey,
 } from '@learning-hub/core/pages/public-render'
+import { allowReport, clientAddress, clientKey } from '@/server/public-limits'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
 type TokenContext = { params: Promise<{ token: string }> }
@@ -59,13 +60,6 @@ function gone(): Response {
   )
 }
 
-/** The reporting address: the proxy's first hop, or `unknown` when the install is reached directly. */
-function reportingAddress(req: Request): string {
-  const forwarded = req.headers.get('x-forwarded-for')
-  const first = forwarded?.split(',')[0]?.trim()
-  return first || req.headers.get('x-real-ip')?.trim() || 'unknown'
-}
-
 export const POST = withRoute(async (req: Request, ctx: TokenContext) => {
   const token = (await ctx.params).token
   const declared = Number(req.headers.get('content-length') ?? '0')
@@ -74,15 +68,24 @@ export const POST = withRoute(async (req: Request, ctx: TokenContext) => {
 
   const input = await readJson(req, reportSchema, { maxBytes: MAX_REPORT_BYTES })
   const now = Date.now()
+  const key = clientKey(clientAddress(req))
+  // Every attempt counts, including one about an address that does not exist: otherwise this
+  // endpoint would be a free oracle for guessing addresses.
+  if (!allowReport(key, now))
+    throw new ApiError(429, 'Too many reports', undefined, 'report_rate_limited')
   expirePublishedPages(now)
 
   const record = isValidPublishToken(token) ? getPublishedPageByToken(token) : null
   if (!record || !isPublishedLive(record, now)) return gone()
 
   const since = now - REPORT_WINDOW_MS
-  const key = reporterKey(publicReportKey(), reportingAddress(req))
-  const fromAddress = countRecentReportsFromReporter({ reporterKey: key, sinceMs: since })
-  const fromAddressAboutPage = countRecentReports({ token, reporterKey: key, sinceMs: since })
+  const reportKey = reporterKey(publicReportKey(), key)
+  const fromAddress = countRecentReportsFromReporter({ reporterKey: reportKey, sinceMs: since })
+  const fromAddressAboutPage = countRecentReports({
+    token,
+    reporterKey: reportKey,
+    sinceMs: since,
+  })
   const aboutPage = countRecentReportsForToken({ token, sinceMs: since })
   if (
     fromAddress >= REPORTS_PER_ADDRESS_PER_HOUR ||
@@ -96,7 +99,7 @@ export const POST = withRoute(async (req: Request, ctx: TokenContext) => {
     token,
     reason: input.reason,
     detail: input.detail ?? null,
-    reporterKey: key,
+    reporterKey: reportKey,
     now,
   })
   return Response.json(
