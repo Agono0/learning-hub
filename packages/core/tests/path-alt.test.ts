@@ -5,6 +5,7 @@
  * caps as the shortest search.
  */
 import { describe, expect, it } from 'vitest'
+import { MAX_PATH_STEPS } from '../src/pages/graph-analysis'
 import type { LinkGraph } from '../src/pages/link-graph'
 import {
   ALT_PATH_MAX_STEPS,
@@ -78,6 +79,10 @@ describe('alternatePaths', () => {
     expect(out.paths).toEqual([])
     expect(out.reason).toBe('depth')
     expect(ALT_PATH_MAX_STEPS).toBe(8)
+    // One rule at two sites: ALT_PATH_MAX_STEPS in knowledge-graph/path-alt.ts and
+    // MAX_PATH_STEPS in pages/graph-analysis.ts. The module imports the constant so a
+    // drift between two copies of a hop limit is impossible rather than merely unlikely.
+    expect(ALT_PATH_MAX_STEPS).toBe(MAX_PATH_STEPS)
     // One hop under the cap is found.
     const short = alternatePaths(graph(chain), 'n0', 'n8')
     expect(short.paths[0]?.steps).toBe(8)

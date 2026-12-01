@@ -18,10 +18,19 @@
  *
  * Pure: no clock, storage or network. The update times are passed in.
  */
+import { MAX_PATH_STEPS } from '../pages/graph-analysis'
 import type { LinkGraph } from '../pages/link-graph'
 
-/** KNW-541 rule 4 and KNW-543 rule 6: the search never goes further than this. */
-export const ALT_PATH_MAX_STEPS = 8
+/**
+ * KNW-541 rule 4 and KNW-543 rule 6: the search never goes further than this.
+ *
+ * One rule, two surfaces: this is the same hop limit the shortest search
+ * enforces as `MAX_PATH_STEPS` in `../pages/graph-analysis`, so it is imported
+ * rather than repeated. Two copies would drift silently - a route would be
+ * truncated at one depth on the alternates surface and another on the
+ * shortest-path surface, and nothing would fail.
+ */
+export const ALT_PATH_MAX_STEPS = MAX_PATH_STEPS
 /** KNW-541 rule 5 and KNW-543 rule 6: the search stops after this many notes. */
 export const ALT_PATH_VISITED_CAP = 5000
 /** KNW-543 rule 1: up to three further routes. */
