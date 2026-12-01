@@ -59,7 +59,8 @@ beforeAll(async () => {
 })
 
 async function hiddenIds(): Promise<string[]> {
-  const res = await M.scenes.GET()
+  // The list route reads the principal too, so it is called the way the app calls it.
+  const res = await M.scenes.GET(owner.request('http://localhost:3000/api/scenes'))
   const body = (await res.json()) as { hidden: string[] }
   return body.hidden
 }
