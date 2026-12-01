@@ -163,7 +163,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Occurrences are expanded per day.
 - **Test plan:** unit (conflict detection with fixtures), UI (banner), manual script (revoke calendar access).
 - **Sources:** our design.
-- **Baseline:** `[ ]` the planner does not read calendars.
+- **Baseline:** `[~]` partly built 2026-12-01. `packages/core/src/planner/calendar.ts` has the conflict rules over busy periods the feed has already expanded: `conflictsFor` (an overlap of five minutes or less is not a conflict, a period the calendar does not mark busy never conflicts, several periods add up), `allDayBlocksDay` (an all-day marker blocks the day only when marked busy), `nextFreeSlot` (the next slot that fits, and `null` rather than pushing work past the end of the day), and `replanAroundBusy` (conflicting blocks move and every move is listed, a pinned block never moves and is reported as a clash, blocks that cannot be placed are reported). Nothing here can write to a calendar, and no event title is carried. Tests: `packages/core/tests/planner-calendar.test.ts`. What is still open: reading the feed and its 24-hour cache, expanding recurring events into occurrences, the `plan.conflict.detected` event, the conflict banner and per-block icon, and the banner a read failure degrades to.
 - **Arabic and RTL:** Busy labels are localized, and the conflict banner mirrors; event titles keep their own direction.
 
 ### AMB-506 Exam window mode
