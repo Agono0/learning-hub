@@ -71,6 +71,17 @@ describe('rule storage', () => {
     expect(captureRulesRepo.removeRule(key, { db })).toBe(false)
   })
 
+  it('the live rule-key index is partial (a full index would block tombstoned keys)', () => {
+    // Same guard as saved_searches: ensureSchema drops WHERE clauses, so the partial index must
+    // be asserted from sqlite_master or a regression would silently block deleted keys.
+    const row = getRawDb()
+      .prepare(
+        "SELECT sql FROM sqlite_master WHERE type = 'index' AND name = 'capture_rules_rule_key_uq'",
+      )
+      .get() as { sql: string } | undefined
+    expect(row?.sql).toMatch(/WHERE\s+"?deleted_at"?\s+IS\s+NULL/i)
+  })
+
   it('deletes as a tombstone the sync engine can carry, and the key can be recreated', () => {
     // Same ruling as saved_searches: rules sync (rule:<ruleKey>), so a delete must leave a row
     // behind; the partial unique index frees the key for a fresh rule.
