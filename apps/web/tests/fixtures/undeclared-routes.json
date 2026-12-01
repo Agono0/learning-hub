@@ -367,6 +367,7 @@
     "api/notes/import/[id]/confirm",
     "api/notes/import/[id]/rollback",
     "api/notes/import/mappings",
+    "api/notifications/digest",
     "api/notifications/log",
     "api/notifications/prefs",
     "api/notifications/snooze",

@@ -234,6 +234,7 @@ import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
+import { digestDeliveriesMigration } from './476-digest-deliveries'
 import { digestRunsMigration } from './475-digest-runs'
 
 export const MIGRATIONS: readonly Migration[] = [
