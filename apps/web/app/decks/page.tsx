@@ -17,6 +17,7 @@ import type { DeckOptions } from '@learning-hub/core/deck-options/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { VacationSwitch } from '@/components/decks/VacationSwitch'
 import { BulkReplaceDialog } from '@/components/cards/BulkReplaceDialog'
+import { CardVersions } from '@/components/cards/CardVersions'
 import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -1094,6 +1095,8 @@ function CardEditorModal({
         )}
 
         {lint && <LintPanel lint={lint} />}
+
+        {existing ? <CardVersions cardId={existing.id} onRestored={onSaved} /> : null}
 
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>

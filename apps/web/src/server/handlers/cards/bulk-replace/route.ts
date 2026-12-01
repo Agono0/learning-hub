@@ -12,7 +12,7 @@
  */
 import { z } from 'zod'
 import { planReplace, replaceLogLine, writeField } from '@learning-hub/core/cards/find-replace'
-import { applyCardReplace, cardsForReplace } from '@learning-hub/db'
+import { applyCardReplace, cardsForReplace, recordCardVersion } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -68,6 +68,19 @@ export const POST = withRoute(async (req: Request) => {
       after: writeField(content, plan.field, match.after),
     }
   })
+  // One version per changed card, attributed to the bulk run (spec 10.106 CVH-001.5): the history
+  // says "changed by find-and-replace on <date>" instead of pretending a person retyped forty cards.
+  for (const card of cards) {
+    if (!plan.matches.some((match) => match.cardId === card.id)) continue
+    recordCardVersion({
+      cardId: card.id,
+      content: card.content,
+      format: card.type ?? 'basic',
+      source: 'bulk',
+      author: null,
+    })
+  }
+
   const undoId = applyCardReplace({ field: plan.field, logLine, entries })
   return Response.json({ ...preview, ran: true, undoId, logLine })
 })
