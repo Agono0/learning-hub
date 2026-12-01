@@ -131,3 +131,72 @@ export function linkMentionInRuns(
   }
   return done ? out : null
 }
+
+export interface PageMention {
+  targetPageId: string
+  blockId: string
+  /** The matched text as written. */
+  match: string
+  /** Character offset of the match in the block's masked plain text. */
+  index: number
+}
+
+/**
+ * The inverse of `findUnlinkedMentions`: which other pages this page's own blocks name, in one pass
+ * over the blocks instead of one pass per target page. The masking and word boundaries are the same,
+ * so a link or a code span never counts as a mention twice. A page never mentions itself, and the
+ * longest name wins, so "Annual Report" is not also counted as "Report".
+ */
+export function findMentionsInPage(input: {
+  blocks: readonly Block[]
+  pages: ReadonlyMap<
+    string,
+    { id: string; title: string; workspaceId: string; deletedAt: number | null }
+  >
+  aliasesByPage: ReadonlyMap<string, readonly string[]>
+  limit?: number
+}): PageMention[] {
+  const limit = input.limit ?? 500
+  const names: Array<{ needle: string; pageId: string }> = []
+  for (const page of input.pages.values()) {
+    if (page.deletedAt !== null) continue
+    for (const name of pageNames(page.title, input.aliasesByPage.get(page.id) ?? [])) {
+      const needle = name.trim().toLocaleLowerCase('en')
+      if (needle.length < 2) continue
+      names.push({ needle, pageId: page.id })
+    }
+  }
+  names.sort((a, b) => b.needle.length - a.needle.length)
+  const out: PageMention[] = []
+  for (const block of input.blocks) {
+    if (block.deletedAt !== null) continue
+    let text = ''
+    for (const run of block.text) {
+      if (run.ref || run.m?.code) text += ' '.repeat(Math.max(run.t.length, 1))
+      else text += run.t
+    }
+    if (!text.trim()) continue
+    const folded = text.toLocaleLowerCase('en')
+    const taken: Array<[number, number]> = []
+    for (const { needle, pageId } of names) {
+      if (pageId === block.pageId) continue
+      let from = 0
+      for (;;) {
+        const at = folded.indexOf(needle, from)
+        if (at < 0) break
+        from = at + needle.length
+        if (isWordChar(text[at - 1]) || isWordChar(text[at + needle.length])) continue
+        if (taken.some(([a, b]) => at < b && at + needle.length > a)) continue
+        taken.push([at, at + needle.length])
+        out.push({
+          targetPageId: pageId,
+          blockId: block.id,
+          match: text.slice(at, at + needle.length),
+          index: at,
+        })
+        if (out.length >= limit) return out
+      }
+    }
+  }
+  return out
+}
