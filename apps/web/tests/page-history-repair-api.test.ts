@@ -47,6 +47,7 @@ async function setup(name: string, saves: string[]) {
   const { page } = await (
     await H.pages.POST(req(`pages?${scope}`, 'POST', { title: 'P', markdown: saves[0] }))
   ).json()
+  // Rapid saves collapse into one delta version, so this yields v1 (full) plus one delta.
   for (const markdown of saves.slice(1))
     await H.detail.PATCH(req(`pages/${page.id}?${scope}`, 'PATCH', { markdown }), ctx(page.id))
   return { scope, id: page.id as string }
@@ -68,17 +69,18 @@ async function damage(pageId: string, version: number) {
 }
 
 it('repairs a damaged chain through the route and drops only the unreadable versions', async () => {
-  const { scope, id } = await setup('History repair', ['One', 'Two', 'Three', 'Four'])
+  const { scope, id } = await setup('History repair', ['One', 'Two'])
   await damage(id, 2)
-  const fallen = await (await H.one.GET(req(`pages/${id}/history/3?${scope}`), ctx(id, '3'))).json()
+  const fallen = await (await H.one.GET(req(`pages/${id}/history/2?${scope}`), ctx(id, '2'))).json()
   expect(fallen.notice).toContain('damaged')
+  expect(fallen.markdown).toContain('One')
 
   const res = await H.repair.POST(req(`pages/${id}/history/repair?${scope}`, 'POST'), ctx(id))
   expect(res.status).toBe(200)
   const body = await res.json()
   expect(body.repaired).toBe(true)
   expect(body.baseVersion).toBe(1)
-  expect(body.removedVersions).toEqual([2, 3, 4])
+  expect(body.removedVersions).toEqual([2])
 
   const list = await (await H.list.GET(req(`pages/${id}/history?${scope}`), ctx(id))).json()
   expect(list.versions.map((v: { version: number }) => v.version)).toEqual([1])
