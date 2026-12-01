@@ -3,6 +3,16 @@
  * locales, and nowhere else. Needs one line in lanes/index.ts at integration (the lead edits it).
  */
 export const en: Record<string, string> = {
+  'l5auth.firstRun.title': 'Set up this device',
+  'l5auth.firstRun.body':
+    'Your data stays on this device. This step makes you its owner so nobody else can open it.',
+  'l5auth.firstRun.keep': 'Keep my existing data',
+  'l5auth.firstRun.keepHelp':
+    'Everything you already have here stays yours and stays readable. Untick it to start with an empty owner.',
+  'l5auth.firstRun.start': 'Continue',
+  'l5auth.firstRun.starting': 'Setting up',
+  'l5auth.firstRun.error': 'Could not finish set-up. Try again.',
+  'l5auth.firstRun.error.owner': 'This device already has an owner. Reopen the app.',
   'l5auth.title': 'Pair this browser',
   'l5auth.subtitle': 'Paste the one-time code from your terminal or from a device you already use.',
   'l5auth.field.label': 'Pairing code',
@@ -28,6 +38,16 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
+  'l5auth.firstRun.title': 'إعداد هذا الجهاز',
+  'l5auth.firstRun.body':
+    'تبقى بياناتك على هذا الجهاز. تجعلك هذه الخطوة المالك الوحيد لها فلا يفتحها أحد غيرك.',
+  'l5auth.firstRun.keep': 'الاحتفاظ ببياناتي الحالية',
+  'l5auth.firstRun.keepHelp':
+    'كل ما لديك هنا يبقى لك ويبقى قابلا للقراءة. ألغِ التحديد لتبدأ بمالك فارغ.',
+  'l5auth.firstRun.start': 'متابعة',
+  'l5auth.firstRun.starting': 'جارٍ الإعداد',
+  'l5auth.firstRun.error': 'تعذر إكمال الإعداد. حاول مرة أخرى.',
+  'l5auth.firstRun.error.owner': 'لهذا الجهاز مالك بالفعل. أعد فتح التطبيق.',
   'l5auth.title': 'اقتران هذا المتصفح',
   'l5auth.subtitle': 'الصق الرمز المؤقت من الطرفية أو من جهاز تستخدمه بالفعل.',
   'l5auth.field.label': 'رمز الاقتران',
