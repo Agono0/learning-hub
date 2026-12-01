@@ -4773,6 +4773,23 @@ export const pageTurnIns = table('page_turn_ins', {
 })
 export type PageTurnInRow = typeof pageTurnIns.$inferSelect
 
+/** A member's name and color in one page workspace (spec 09 COL-1110 to COL-1115). */
+export const pageWorkspacePresence = table(
+  'page_workspace_presence',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    memberId: text('member_id').notNull(),
+    displayName: text('display_name'),
+    colorIndex: integer('color_index'),
+    young: integer('young', { mode: 'boolean' }).notNull().default(false),
+    joinedAt: integer('joined_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    removedAt: integer('removed_at'),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.memberId] })],
+)
+export type PageWorkspacePresenceRow = typeof pageWorkspacePresence.$inferSelect
+
 export const pageShareGrants = table(
   'page_share_grants',
   {

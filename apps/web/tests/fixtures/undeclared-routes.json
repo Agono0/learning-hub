@@ -639,6 +639,7 @@
     "api/workspace/tokens/rotate",
     "api/workspaces",
     "api/workspaces/[id]",
+    "api/workspaces/[id]/me",
     "api/workspaces/delete-empty",
     "api/workspaces/domains",
     "api/workspaces/domains/join",

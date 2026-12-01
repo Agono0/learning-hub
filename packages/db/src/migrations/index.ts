@@ -244,6 +244,7 @@ import { cardContentVersionsMigration } from './452-card-content-versions'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { peerReviewsMigration } from './480-peer-reviews'
 import { pageTurnInsMigration } from './481-page-turn-ins'
+import { workspacePresenceMigration } from './482-workspace-presence'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -479,6 +480,7 @@ export const MIGRATIONS: readonly Migration[] = [
   savedSelectionsMigration,
   peerReviewsMigration,
   pageTurnInsMigration,
+  workspacePresenceMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
