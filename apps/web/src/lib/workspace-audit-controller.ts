@@ -16,6 +16,9 @@ export interface AuditRowView {
   at: string
   oldValue: unknown
   newValue: unknown
+  actorType?: string
+  surface?: string
+  targetTitle?: string | null
 }
 
 export interface AuditFilterState {

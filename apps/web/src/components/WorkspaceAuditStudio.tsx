@@ -14,6 +14,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import { Download, RefreshCw, ScrollText, SlidersHorizontal } from 'lucide-react'
 import { Button, Callout, EmptyState, PageHeader, Skeleton, TextField } from '@/ui'
+import { AuditIntegrityPanel } from '@/components/AuditIntegrityPanel'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiDownload, apiGet } from '@/lib/transport'
 import {
@@ -381,6 +382,23 @@ export function WorkspaceAuditStudio() {
         )}
       </section>
 
+      {canReadAll && workspaceId && viewerId && (
+        <AuditIntegrityPanel
+          workspaceId={workspaceId}
+          viewerId={viewerId}
+          filter={filter}
+          onApply={(f) => {
+            const next = {
+              ...EMPTY_AUDIT_FILTER,
+              ...defaultRange(Date.now(), RETENTION_DAYS),
+              ...f,
+            }
+            setDraft(next)
+            setFilter(next)
+          }}
+        />
+      )}
+
       {clamped && <Callout tone="neutral">{t('audit.clamped')}</Callout>}
       {truncated && <Callout tone="warning">{t('audit.truncated')}</Callout>}
 
@@ -462,9 +480,22 @@ export function WorkspaceAuditStudio() {
                             <span className="truncate font-mono text-xs text-faint">
                               {row.target}
                             </span>
+                            {row.targetTitle && (
+                              <span className="truncate text-xs text-faint">
+                                {t('auditTrail.target.deleted', { title: row.targetTitle })}
+                              </span>
+                            )}
                             <span className="text-xs text-faint">
                               {t('audit.row.actor', { actor: memberLabel(row.actor) })}
+                              {row.actorType && row.actorType !== 'principal' && (
+                                <> ({t(`auditTrail.actor.${row.actorType}`)})</>
+                              )}
                             </span>
+                            {row.surface && row.surface !== 'web' && (
+                              <span className="text-xs text-faint">
+                                {t('auditTrail.surface.label', { surface: row.surface })}
+                              </span>
+                            )}
                           </div>
                           {(delta.before || delta.after) && (
                             <p className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[11px] text-faint">
