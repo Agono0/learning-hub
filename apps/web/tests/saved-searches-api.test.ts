@@ -42,6 +42,9 @@ beforeAll(async () => {
     "updated_at" TEXT NOT NULL,
     "deleted_at" TEXT
   );`)
+  // Like migration 229: ensureSchema may already have created a FULL index of this name (its DDL
+  // generator drops WHERE clauses), so drop it before creating the partial one.
+  dbm.getRawDb().exec(`DROP INDEX IF EXISTS "saved_searches_name_key_uq";`)
   dbm
     .getRawDb()
     .exec(
