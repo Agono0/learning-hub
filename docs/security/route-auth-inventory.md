@@ -32,6 +32,33 @@ the second group and wants `requirePrincipal` plus a 401 test.
 | `webhooks/catalog`            | GET                | inbound webhooks: the provider signs the request, not a session           |
 | `webhooks/events`             | GET                | inbound webhooks: the provider signs the request, not a session           |
 
+## Is there a global guard?
+
+Checked before treating any of the rows below as a hole. There is no global session check for API routes.
+
+- **`apps/web/proxy.ts`** (Next 16 middleware) runs on `/api/:path*` and enforces only the host and origin guard from `src/lib/host-guard.ts`. It refuses a foreign Host or a cross-site Origin. It never looks at a session, a cookie or a principal.
+- **`apps/web/app/layout.tsx`** is the UI shell (fonts, providers, `FirstRunGate`). It renders no API route and cannot protect one.
+- **No server-action wrapper**: API routes are plain `withRoute(...)` handlers, and `withRoute` maps errors to JSON without touching identity.
+- **Shared helpers do guard, but only in two areas.** `src/server/curriculum-identity.ts` (`courseActor`, `bindCourseActor`, `readCourseJson`) and `src/server/social/identity.ts` (`callerOf`, `bindCaller`, `callerAlias`, `withSessionAlias`) both call `requirePrincipal` internally, so a route that imports one is covered without naming the check itself.
+
+Counting that: of the 296 routes in the raw scan, **35 are covered by those helpers** (22 through the social identity helper, 13 through the curriculum identity helper), which leaves **261 that neither call `requirePrincipal` nor go through a helper that does**.
+
+## Probes: what a request with no session actually gets
+
+Five routes were called on a local dev server (`next dev`) against a throwaway database, with no cookie, no authorization header and no body:
+
+| Request                        | Status  | Body                                                     |
+| ------------------------------ | ------- | -------------------------------------------------------- |
+| `GET /api/bookmarks`           | **200** | `{"groups":[],"ungrouped":[]}`                           |
+| `GET /api/notes/export`        | **200** | a zip archive (`manifest.json` inside)                   |
+| `GET /api/reading/highlights`  | **200** | `{"highlights":[]}`                                      |
+| `GET /api/vault/log-policy`    | **200** | the log policy document                                  |
+| `GET /api/social/shared-decks` | 401     | `{"error":"Sign in to continue","code":"auth_required"}` |
+
+Two more, both unguarded but not answering 200 on this request: `api/databases/[id]/views` is POST-only and answered 405 to a GET, and `api/tasks/[id]` answered 400 `Invalid id`, which is the id check running before any identity check.
+
+The shape is clear: routes that go through a shared helper answer 401; the ones that do not answer 200 with real data. The 261 are real, not an artefact of how the scan reads code.
+
 ## Missing a check
 
 Grouped by the first path segment, with the handler file for each route.
