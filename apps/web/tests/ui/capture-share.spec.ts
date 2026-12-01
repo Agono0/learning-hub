@@ -30,6 +30,6 @@ test('a blocked scheme is not offered for saving or opening', async ({ page }) =
   await prepare(page, LOOKS[0]!)
   await page.goto('/capture/share')
   await page.locator('textarea').first().fill('javascript:alert(1)')
-  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(page.getByText('This code starts with a scheme')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Open link' })).toHaveCount(0)
 })
