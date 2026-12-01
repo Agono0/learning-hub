@@ -159,6 +159,7 @@ export * from './template-builder'
 export * as studyDaysRepo from './study-days'
 
 export * as tagsRepo from './tags'
+export * from './link-events'
 export * from './canvas-views'
 export * from './graph-presets'
 export * from './graph-facts'
@@ -167,6 +168,7 @@ export * as examProfilesRepo from './exam-profiles'
 export * as examDatesRepo from './exam-dates'
 export * as savedSearchesRepo from './saved-searches'
 export * as pairedDevicesRepo from './paired-devices'
+export * from './link-events'
 
 // ==== lane B3 / specs 33 and 38 additions (append-only region) ==================
 export * from './journal-reflections'
