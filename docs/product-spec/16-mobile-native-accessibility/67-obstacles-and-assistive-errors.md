@@ -65,7 +65,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Back keeps data.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the flow state is now owned by `packages/core/src/cognitive/steps.ts` (verified by running, 4 cases in `packages/core/tests/steps.test.ts`): `stepText` is the step line in the reader's language, `goBack` and `goForward` stop at both ends and never touch the answers, which is what makes going back lossless, `exitNeedsConfirm` asks only when there is something to lose, and `shouldSaveDraft` keeps the draft under the same condition. The wording is catalog keys in `packages/core/src/i18n/catalogs/lanes/a16-cognitive.ts`, English and Arabic. Still open: no flow uses it, so no screen shows the step line or keeps answers on the way back.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-004 Defaults and recognition over recall
