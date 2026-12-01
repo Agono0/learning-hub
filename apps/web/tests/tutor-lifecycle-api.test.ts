@@ -73,3 +73,23 @@ describe('stopping and returning', () => {
     expect(((await back.json()) as { profile: { paused: boolean } }).profile.paused).toBe(false)
   })
 })
+
+describe('blocking a learner', () => {
+  it('blocks and lists the handle, then lifts it', async () => {
+    const blocked = await R.POST(me.post({ action: 'block', alias: 'ann', learner: 'bob' }))
+    expect(blocked.status).toBe(200)
+    expect(((await blocked.json()) as { blocked: string[] }).blocked).toEqual(['bob'])
+
+    const lifted = await R.POST(me.post({ action: 'unblock', alias: 'ann', learner: 'bob' }))
+    expect(lifted.status).toBe(200)
+    const body = (await lifted.json()) as { removed: boolean; blocked: string[] }
+    expect(body.removed).toBe(true)
+    expect(body.blocked).toEqual([])
+  })
+
+  it('refuses a block on yourself', async () => {
+    const res = await R.POST(me.post({ action: 'block', alias: 'ann', learner: 'ann' }))
+    expect(res.status).toBe(400)
+    expect(((await res.json()) as { error: string }).error).toBe('same_person')
+  })
+})

@@ -18,6 +18,12 @@ export const LIFECYCLE_KEYS = [
   'l9.lifecycle.stop',
   'l9.lifecycle.resume',
   'l9.lifecycle.resumeHint',
+  'l9.lifecycle.blockTitle',
+  'l9.lifecycle.blockHint',
+  'l9.lifecycle.blockHandle',
+  'l9.lifecycle.block',
+  'l9.lifecycle.unblock',
+  'l9.lifecycle.blockEmpty',
 ] as const
 
 export const LIFECYCLE_ERROR_KEYS: Record<string, string> = {
@@ -40,6 +46,11 @@ export function TutorLifecycle({
   declinedCount,
   busy,
   error,
+  blocked,
+  handle,
+  onHandle,
+  onBlock,
+  onUnblock,
   onStop,
   onResume,
 }: {
@@ -48,6 +59,11 @@ export function TutorLifecycle({
   declinedCount?: number
   busy: boolean
   error: string | null
+  blocked: string[]
+  handle: string
+  onHandle: (value: string) => void
+  onBlock: () => void
+  onUnblock: (learner: string) => void
   onStop: () => void
   onResume: () => void
 }) {
@@ -71,6 +87,42 @@ export function TutorLifecycle({
           {t.t('l9.lifecycle.stop')}
         </Button>
       )}
+      <div className="space-y-2 border-t border-white/10 pt-2">
+        <h3 className="text-sm font-medium">{t.t('l9.lifecycle.blockTitle')}</h3>
+        <p className="text-xs text-faint">{t.t('l9.lifecycle.blockHint')}</p>
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="space-y-1 text-xs text-faint">
+            {t.t('l9.lifecycle.blockHandle')}
+            <input
+              value={handle}
+              onChange={(e) => onHandle(e.target.value)}
+              className="block rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+            />
+          </label>
+          <Button type="button" variant="secondary" disabled={busy} onClick={onBlock}>
+            {t.t('l9.lifecycle.block')}
+          </Button>
+        </div>
+        {blocked.length === 0 ? (
+          <p className="text-xs text-faint">{t.t('l9.lifecycle.blockEmpty')}</p>
+        ) : (
+          <ul className="space-y-1 text-sm" data-testid="blocked-list">
+            {blocked.map((learner) => (
+              <li key={learner} className="flex items-center gap-2">
+                <span dir="auto">{learner}</span>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => onUnblock(learner)}
+                >
+                  {t.t('l9.lifecycle.unblock')}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       {error ? (
         <p role="alert" className="text-xs" data-testid="lifecycle-error">
           {t.t(error)}
@@ -86,6 +138,8 @@ export function TutorLifecyclePanel({ alias, locale }: { alias: string; locale?:
   const [declinedCount, setDeclinedCount] = useState<number | undefined>(undefined)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [blocked, setBlocked] = useState<string[]>([])
+  const [handle, setHandle] = useState('')
 
   useEffect(() => {
     apiGet<{ profile: ProfileShape | null }>('/api/social/tutors')
@@ -114,6 +168,27 @@ export function TutorLifecyclePanel({ alias, locale }: { alias: string; locale?:
     [alias],
   )
 
+  const block = useCallback(
+    async (action: 'block' | 'unblock', learner: string) => {
+      setBusy(true)
+      setError(null)
+      try {
+        const res = await apiSend<{ blocked?: string[] }>('/api/social/tutors', 'POST', {
+          action,
+          alias,
+          learner,
+        })
+        setBlocked(res.blocked ?? [])
+        setHandle('')
+      } catch (e) {
+        setError(lifecycleErrorKey((e as { code?: string }).code))
+      } finally {
+        setBusy(false)
+      }
+    },
+    [alias],
+  )
+
   return (
     <TutorLifecycle
       locale={locale ?? stored ?? 'en'}
@@ -121,6 +196,11 @@ export function TutorLifecyclePanel({ alias, locale }: { alias: string; locale?:
       declinedCount={declinedCount}
       busy={busy}
       error={error}
+      blocked={blocked}
+      handle={handle}
+      onHandle={setHandle}
+      onBlock={() => void block('block', handle)}
+      onUnblock={(learner) => void block('unblock', learner)}
       onStop={() => void act('stop')}
       onResume={() => void act('resume')}
     />

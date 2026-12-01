@@ -16,6 +16,13 @@ export const en: Record<string, string> = {
   'l9.lifecycle.err.noWindows': 'Set at least one availability window before returning.',
   'l9.lifecycle.err.generic': 'That did not go through. Try again in a moment.',
   'l9.lifecycle.history': 'Stopped {stopped}, {count} declined',
+  'l9.lifecycle.blockTitle': 'Learners you do not take',
+  'l9.lifecycle.blockHint':
+    'A blocked learner is not told. They see the same answer as a decline, and you can lift it any time.',
+  'l9.lifecycle.blockHandle': 'Handle',
+  'l9.lifecycle.block': 'Block',
+  'l9.lifecycle.unblock': 'Lift',
+  'l9.lifecycle.blockEmpty': 'Nobody is blocked.',
 }
 
 export const ar: Record<string, string> = {
@@ -30,4 +37,11 @@ export const ar: Record<string, string> = {
   'l9.lifecycle.err.noWindows': 'اضبط وقت توفّر واحدًا على الأقل قبل العودة.',
   'l9.lifecycle.err.generic': 'لم يكتمل ذلك. حاول بعد قليل.',
   'l9.lifecycle.history': 'توقّف {stopped}، ورُفض {count}',
+  'l9.lifecycle.blockTitle': 'متعلمون لا تستقبلهم',
+  'l9.lifecycle.blockHint':
+    'المتعلم المحجوب لا يُبلَّغ. يرى الجواب نفسه الذي يراه عند الرفض، ويمكنك رفع الحجب في أي وقت.',
+  'l9.lifecycle.blockHandle': 'المعرّف',
+  'l9.lifecycle.block': 'احجب',
+  'l9.lifecycle.unblock': 'ارفع الحجب',
+  'l9.lifecycle.blockEmpty': 'لا أحد محجوب.',
 }

@@ -18,6 +18,11 @@ const panel = (over: Partial<React.ComponentProps<typeof TutorLifecycle>> = {}) 
     paused: false,
     busy: false,
     error: null,
+    blocked: [],
+    handle: '',
+    onHandle: () => {},
+    onBlock: () => {},
+    onUnblock: () => {},
     onStop: () => {},
     onResume: () => {},
     ...over,
@@ -61,5 +66,18 @@ describe('TutorLifecycle', () => {
   it('renders the refusal line when there is one', () => {
     const out = html(panel({ paused: true, error: 'l9.lifecycle.err.noWindows' }))
     expect(out).toContain('Set at least one availability window before returning')
+  })
+})
+
+describe('blocked learners', () => {
+  it('says nobody is blocked when the list is empty', () => {
+    expect(html(panel())).toContain('Nobody is blocked')
+  })
+
+  it('lists a blocked handle with the action to lift it', () => {
+    const out = html(panel({ blocked: ['bob'] }))
+    expect(out).toContain('bob')
+    expect(out).toContain('Lift')
+    expect(out).toContain('A blocked learner is not told')
   })
 })
