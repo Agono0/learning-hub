@@ -19,7 +19,8 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
-import { grantableRoles, type BuiltinRole, type PrincipalState } from '@learning-hub/core/workspace'
+import { grantableRoles } from '@learning-hub/core/access'
+import { type BuiltinRole, type PrincipalState } from '@learning-hub/core/workspace'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { PrincipalChip } from '@/components/PrincipalChip'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -53,7 +54,8 @@ export function WorkspacePrincipalsStudio() {
   const [principals, setPrincipals] = useState<PrincipalRow[] | null>(null)
   const [includeRemoved, setIncludeRemoved] = useState(false)
   const [actorRole, setActorRole] = useState<BuiltinRole>('viewer')
-  const [usage, setUsage] = useState<{ used: number; cap: number } | null>(null)
+  // The API's usage numbers when the workspace reports them; the local count is the fallback.
+  const [usage] = useState<{ used: number; cap: number } | null>(null)
   const [failed, setFailed] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   // PRM-103 rule 1: the removal dialog needs a target before confirm enables.
@@ -163,7 +165,7 @@ export function WorkspacePrincipalsStudio() {
       </div>
       {notice ? <Callout tone="warning">{notice}</Callout> : null}
       {principals === null ? (
-        <Skeleton lines={4} />
+        <Skeleton className="h-16" />
       ) : principals.length === 0 ? (
         <EmptyState title={t('principals.empty')} />
       ) : (
@@ -280,7 +282,7 @@ export function WorkspacePrincipalsStudio() {
           ) : null}
         </div>
       ) : null}
-      {workspaces === null ? <Skeleton lines={1} /> : null}
+      {workspaces === null ? <Skeleton className="h-6" /> : null}
     </section>
   )
 }

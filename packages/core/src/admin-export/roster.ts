@@ -18,7 +18,7 @@ export interface RosterMember {
   email: string
   displayName: string
   role: string
-  state: 'active' | 'invited' | 'suspended'
+  state: 'active' | 'invited' | 'suspended' | 'deleted'
   joinedAt: string | null
   pendingInvite?: { invitedAt: string } | null
 }
