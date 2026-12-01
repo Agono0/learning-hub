@@ -472,6 +472,8 @@
     "api/review/attempt-image",
     "api/review/stats",
     "api/review/undo",
+    "api/reviews",
+    "api/reviews/[id]",
     "api/saved-searches",
     "api/saved-searches/[name]",
     "api/scaffolding",
