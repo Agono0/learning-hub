@@ -1,3 +1,6 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
   INDEX_LOCATION,
@@ -54,5 +57,25 @@ describe('search index privacy (LSR-008)', () => {
     expect(includedInExport('everything')).toBe(true)
     expect(includedInExport('document')).toBe(false)
     expect(privacyRow()).toEqual({ label: 'l6.search.privacy.row', retention: 'same-as-document' })
+  })
+})
+
+describe('the query is never logged (LSR-008 rule 6)', () => {
+  // A source-level guard, not a comment: any logging call in the search modules fails this test, so the rule cannot
+  // be lost by someone adding one line during a debugging session.
+  it('no search module contains a logging call', () => {
+    const dir = fileURLToPath(new URL('../src/search/', import.meta.url))
+    const offenders: string[] = []
+    for (const file of readdirSync(dir).filter((name) => name.endsWith('.ts'))) {
+      const lines = readFileSync(join(dir, file), 'utf8').split('\n')
+      lines.forEach((line, index) => {
+        if (/console\s*\./.test(line)) offenders.push(`${file}:${index + 1} console`)
+        if (/\blogger\b/.test(line)) offenders.push(`${file}:${index + 1} logger`)
+        if (/\b(?:log|track|record|audit)\w*\s*\([^)]*\bquery\b/i.test(line)) {
+          offenders.push(`${file}:${index + 1} query passed to a log call`)
+        }
+      })
+    }
+    expect(offenders).toEqual([])
   })
 })
