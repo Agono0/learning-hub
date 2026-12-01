@@ -315,7 +315,10 @@ function ProjectDetailPageInner() {
                 className="min-h-[44px]"
                 disabled={bookmarkValue.trim().length === 0}
                 onClick={() => {
-                  setBookmarks([
+                  // Keep the rows already on screen. The store appended this one; replacing the
+                  // list with the new row alone hid every earlier bookmark until a reload.
+                  setBookmarks((prev) => [
+                    ...prev,
                     addBookmark({
                       projectId,
                       type: bookmarkType,
