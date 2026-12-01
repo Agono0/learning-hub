@@ -5,8 +5,14 @@
  * hours instead of reading as a refusal, and a tutor who declined this learner twice is not asked
  * again. There is no price, rating or score anywhere.
  */
-import { and, asc, desc, eq } from 'drizzle-orm'
-import { requestExpired, validDeclineReason, type DeclineReason } from '@learning-hub/core/tutoring'
+import { and, asc, desc, eq, gte } from 'drizzle-orm'
+import {
+  ASK_WINDOW_MS,
+  judgeAskLimit,
+  requestExpired,
+  validDeclineReason,
+  type DeclineReason,
+} from '@learning-hub/core/tutoring'
 import { getDb, type LearningHubDB } from '../index'
 import { tutorRequests } from '../schema'
 import { openRequestsFull, requestPauseFor, weeklyCapReached } from './tutor-attendance'
@@ -40,6 +46,7 @@ export type RequestError =
   | { code: 'too_many_open' }
   | { code: 'cap_reached' }
   | { code: 'paused'; until: number; count: number }
+  | { code: 'ask_limit'; limit: number; resetsAt: number; count: number }
 
 /** Two declines and the tutor stops appearing for that learner (SOC-1102 rule 2). */
 export const DECLINES_BEFORE_SILENT = 2
@@ -108,6 +115,28 @@ export function askForTutor(
   const pause = requestPauseFor(input.learner, now, db)
   if (pause.paused) {
     return { ok: false, error: { code: 'paused', until: pause.until, count: pause.count } }
+  }
+
+  // Ten asks in a rolling seven days, counted whether the tutor answered or not (SOC-1107 rule 1).
+  const recent = db
+    .select({ createdAt: tutorRequests.createdAt })
+    .from(tutorRequests)
+    .where(
+      and(
+        eq(tutorRequests.learner, input.learner),
+        gte(tutorRequests.createdAt, now - ASK_WINDOW_MS),
+      ),
+    )
+    .all()
+  const asks = judgeAskLimit(
+    recent.map((r) => r.createdAt),
+    now,
+  )
+  if (!asks.ok) {
+    return {
+      ok: false,
+      error: { code: 'ask_limit', limit: asks.limit, resetsAt: asks.resetsAt, count: asks.count },
+    }
   }
   const row: typeof tutorRequests.$inferInsert = {
     id: input.id,
