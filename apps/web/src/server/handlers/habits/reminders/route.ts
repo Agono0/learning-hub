@@ -6,7 +6,8 @@ import {
   listHabitEntries,
   listHabits,
 } from '@learning-hub/db'
-import { tzOffsetFromQuery } from '@/lib/api'
+import { tzOffsetFromQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** "HH:MM" to minutes from midnight. */
 function minutesOf(hhmm: string): number {
@@ -25,7 +26,8 @@ function minutesOf(hhmm: string): number {
  * from here; Ramadan quiet hours are applied by the client, which holds
  * the practice profile settings.
  */
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const nowMs = Date.now()
@@ -65,4 +67,4 @@ export async function GET(req: Request) {
     permission,
   })
   return Response.json(result)
-}
+})

@@ -31,6 +31,7 @@ import {
   appendAuditEvent,
   auditRetentionDays,
   loadMemberCapabilities,
+  recordDenial,
 } from './workspace-audit-trail'
 
 /** Rows read per request, after the range is applied in SQL. A larger log is cut and says so. */
@@ -97,6 +98,8 @@ export interface AuditQuery {
   cursor?: string
   limit?: number
   retentionDays?: number
+  /** The self view (PRM-046 rule 2): never the full log, and no client details, even for an admin. */
+  selfOnly?: boolean
 }
 
 export function queryWorkspaceAudit(
@@ -105,7 +108,8 @@ export function queryWorkspaceAudit(
 ) {
   const db = opts.db ?? getDb()
   const nowMs = opts.nowMs ?? Date.now()
-  const viewer = resolveAuditViewer(q.workspaceId, q.viewerMemberId, { db })
+  const resolved = resolveAuditViewer(q.workspaceId, q.viewerMemberId, { db })
+  const viewer = q.selfOnly ? { ...resolved, canReadAll: false } : resolved
   const range = clampRange(
     q.filter?.from,
     q.filter?.to,
@@ -158,6 +162,22 @@ export function exportWorkspaceAudit(
   const nowMs = opts.nowMs ?? Date.now()
   const viewer = resolveAuditViewer(input.workspaceId, input.viewerMemberId, { db })
   if (!viewer.canReadAll || !viewer.memberId) {
+    // A member who is refused an export is a sensitive denial (PRM-047); a non-member leaves nothing.
+    const who = loadMemberCapabilities(input.workspaceId, input.viewerMemberId, { db })
+    if (who.active && who.memberId) {
+      recordDenial(
+        {
+          workspaceId: input.workspaceId,
+          actor: who.memberId,
+          capabilityId: 'audit.read',
+          resolvedRole: who.role,
+          decisionSource: 'workspace_role',
+          kind: 'action',
+          target: input.workspaceId,
+        },
+        { db, nowMs },
+      )
+    }
     throw new ValidationError('your role does not include "audit.read"')
   }
   const range = clampRange(

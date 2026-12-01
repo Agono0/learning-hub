@@ -6,8 +6,11 @@
  */
 import { getImage } from '@learning-hub/db'
 import { getImageStore } from '@/server/storage'
+import { requirePrincipal } from '@/lib/auth'
+import { withRoute } from '@/lib/api'
 
-export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const row = getImage(Number(id))
   if (!row) return new Response('not found', { status: 404 })
@@ -19,4 +22,4 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
       'cache-control': 'public, max-age=31536000, immutable',
     },
   })
-}
+})

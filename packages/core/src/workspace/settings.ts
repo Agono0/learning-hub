@@ -105,7 +105,8 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
     key: 'auditReads',
     type: 'boolean',
     default: false,
-    effect: 'Whether a successful read of the full audit log is itself recorded (PRM-039).',
+    effect:
+      'Whether page reads by members are recorded with principal, page and time only. Owner only; anonymous link reads are never recorded (PRM-039).',
     minPlan: null,
   },
   {

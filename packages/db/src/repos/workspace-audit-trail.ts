@@ -656,3 +656,53 @@ export function deleteAuditFilter(
     .run()
   return (res as { changes?: number }).changes !== 0
 }
+
+// ─── Page reads (PRM-039) ───────────────────────────────────────────────────
+
+/**
+ * Record one page read when the workspace turned read auditing on. Stores the principal, the page
+ * and the time only: no scroll, no duration, no device (rule 2). An anonymous link read is never
+ * recorded (rule 3). Returns whether an event was written.
+ */
+export function recordPageRead(
+  input: { workspaceId: string; principalId: string | null; pageId: string; anonymous?: boolean },
+  opts: Opts = {},
+): boolean {
+  const db = opts.db ?? getDb()
+  if (input.anonymous || !input.principalId) return false
+  if (!readWorkspaceSettingValue<boolean>(db, input.workspaceId, 'auditReads', false)) return false
+  appendAuditEvent(db, {
+    workspaceId: input.workspaceId,
+    actor: input.principalId,
+    action: 'page.read',
+    target: input.pageId,
+    at: opts.now,
+  })
+  return true
+}
+
+/** A member's own read events, newest first (rule 5, the transparency half). */
+export function listMyReads(
+  workspaceId: string,
+  memberId: string,
+  opts: { db?: LearningHubDB; limit?: number } = {},
+) {
+  const db = opts.db ?? getDb()
+  return db
+    .select({
+      id: workspaceAuditLog.id,
+      pageId: workspaceAuditLog.target,
+      at: workspaceAuditLog.at,
+    })
+    .from(workspaceAuditLog)
+    .where(
+      and(
+        eq(workspaceAuditLog.workspaceId, workspaceId),
+        eq(workspaceAuditLog.actor, memberId),
+        eq(workspaceAuditLog.action, 'page.read'),
+      ),
+    )
+    .orderBy(desc(workspaceAuditLog.id))
+    .limit(Math.min(opts.limit ?? 100, 500))
+    .all()
+}

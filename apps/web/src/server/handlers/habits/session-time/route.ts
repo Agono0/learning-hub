@@ -1,6 +1,7 @@
 import { dayKey, habitTimeCsv, habitTimeTotals } from '@learning-hub/core'
 import { listHabits, listSessionRecords } from '@learning-hub/db'
-import { tzOffsetFromQuery } from '@/lib/api'
+import { tzOffsetFromQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /**
  * GET /api/habits/session-time?tzOffset=N[&format=csv] (AMB-405)
@@ -11,7 +12,8 @@ import { tzOffsetFromQuery } from '@/lib/api'
  * its past time and shows today's name. It reads session records only, never
  * a habit's schedule or completion. `format=csv` returns the plain table.
  */
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const tz = tzOffsetFromQuery(req)
   const today = dayKey(new Date(), tz)
   const habits = listHabits({ includeArchived: false, tzOffset: tz }).habits
@@ -34,4 +36,4 @@ export async function GET(req: Request) {
     })
   }
   return Response.json({ today, totals })
-}
+})

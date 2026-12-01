@@ -50,7 +50,7 @@ import { countSeats, type SeatSubject } from '@learning-hub/core/plans'
 import { sha256Hex } from '@learning-hub/core/crypto-sync'
 import { getDb, type LearningHubDB } from '../index'
 import { ValidationError } from '../review-service'
-import { appendAuditEvent } from './workspace-audit-trail'
+import { appendAuditEvent, loadMemberCapabilities } from './workspace-audit-trail'
 import {
   workspaceAuditLog,
   workspaceDeletions,
@@ -142,7 +142,9 @@ function requireCapability(
   const actor = requireMember(tx as unknown as LearningHubDB, workspaceId, actorId)
   if (actor.state !== 'active')
     throw new ValidationError('a suspended or removed member cannot act')
-  if (!roleCan({ baseRole: actor.role as never }, capability)) {
+  // Built-in and custom roles resolve the same way (ADX-002): a custom role id is not a base role.
+  const held = loadMemberCapabilities(workspaceId, actorId, { db: tx }).capabilities
+  if (!held.includes(capability)) {
     throw new ValidationError(`your role does not include "${capability}"`)
   }
   return actor
@@ -269,12 +271,16 @@ export function changeWorkspaceSlug(
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
   return db.transaction((tx) => {
-    requireCapability(
+    const settingActor = requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
       input.actorId,
       'settings.workspace',
     )
+    // PRM-039 rule 1: read auditing changes what people expect, so only an owner turns it on or off.
+    if (input.key === 'auditReads' && settingActor.role !== 'owner') {
+      throw new ValidationError('only the workspace owner can change read auditing')
+    }
     const ws = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
     if (!ws) throw new ValidationError(`no workspace ${input.workspaceId}`)
     const decision = decideSlugChange({
@@ -591,12 +597,16 @@ export function setWorkspaceSetting(
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
   return db.transaction((tx) => {
-    requireCapability(
+    const settingActor = requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
       input.actorId,
       'settings.workspace',
     )
+    // PRM-039 rule 1: read auditing changes what people expect, so only an owner turns it on or off.
+    if (input.key === 'auditReads' && settingActor.role !== 'owner') {
+      throw new ValidationError('only the workspace owner can change read auditing')
+    }
     const ws = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
     if (!ws) throw new ValidationError(`no workspace ${input.workspaceId}`)
     const current = tx
@@ -643,6 +653,17 @@ export function setWorkspaceSetting(
       newValue: input.value,
       at: now,
     })
+    if (input.key === 'auditReads' && input.value === true && current?.value !== true) {
+      writeAudit(tx as unknown as LearningHubDB, {
+        workspaceId: input.workspaceId,
+        actor: input.actorId,
+        action: 'audit.reads_enabled',
+        target: input.workspaceId,
+        oldValue: current?.value ?? false,
+        newValue: true,
+        at: now,
+      })
+    }
     return { key: input.key, value: input.value }
   })
 }

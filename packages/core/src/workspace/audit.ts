@@ -48,6 +48,8 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   'audit.exported',
   'audit.chain_broken',
   'audit.retention_run',
+  'audit.reads_enabled',
+  'page.read',
   'denied',
   'denials.repeated',
 ] as const
