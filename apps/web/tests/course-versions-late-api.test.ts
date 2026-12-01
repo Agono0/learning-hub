@@ -103,9 +103,7 @@ describe('versions', () => {
     expect(teacher.gradedId).toBe(view.versions[0]!.id)
     const closed = await S.POST(req({ action: 'submit', assignmentId: id, text: 'again' }))
     expect(((await closed.json()) as { error: string }).error).toBe('grade_closed')
-    expect(
-      (await A.POST(req({ action: 'reopen', assignmentId: id, reopenedBy: 'teacher' }))).status,
-    ).toBe(200)
+    expect((await A.POST(req({ action: 'reopen', assignmentId: id }))).status).toBe(200)
     expect((await S.POST(req({ action: 'submit', assignmentId: id, text: 'again' }))).status).toBe(
       200,
     )

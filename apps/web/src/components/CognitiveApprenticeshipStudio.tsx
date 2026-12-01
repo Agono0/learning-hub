@@ -18,6 +18,7 @@
  */
 
 import React, { useEffect, useMemo, useState } from 'react'
+import { loadAnalogyProgress, saveAnalogyProgress } from '@/lib/analogy-progress-api'
 import {
   type ApprenticeshipMetrics,
   type ApprenticeshipStage,
@@ -230,6 +231,88 @@ export function CognitiveApprenticeshipStudio() {
   // is applied only while its key still matches the current request, so a
   // stale in-flight response can never render for newer session state — the
   // identical offline engine computation covers the in-flight window.
+  // APT-801 (spec 39 file 08): the snapshot the learner left in this suite.
+  // Restore runs when the suite changes; save is debounced so a burst of
+  // clicks is one write. Identity is the session cookie, never a prop.
+  const STAGE_ORDER: ApprenticeshipStage[] = [
+    'modeling',
+    'coaching',
+    'scaffolding',
+    'articulation',
+    'reflection',
+    'exploration',
+  ]
+  const [progressRestored, setProgressRestored] = useState(false)
+  useEffect(() => {
+    let stale = false
+    setProgressRestored(false)
+    loadAnalogyProgress(selectedSuiteId)
+      .then((row) => {
+        if (stale) return
+        if (!row || row.surface !== 'apprenticeship') {
+          setProgressRestored(true)
+          return
+        }
+        const stage = STAGE_ORDER[row.stage - 1]
+        if (stage) setCurrentStage(stage)
+        setUnlockedPrincipleIds(new Set(row.principleIds))
+        const restored: Record<string, { optionId: string; score: number; principleId?: string }> =
+          {}
+        for (const [promptId, optionId] of Object.entries(row.answers)) {
+          const prompt = suite.prompts.find((item) => item.id === promptId)
+          const option = prompt?.options.find((item) => item.id === optionId)
+          if (option) {
+            restored[promptId] = {
+              optionId,
+              score: option.tacitAlignmentScore,
+              principleId: option.principleId,
+            }
+          }
+        }
+        setArticulationAnswers(restored)
+        setProgressRestored(true)
+      })
+      .catch(() => {
+        // Manual mode: the studio works exactly as before, unsaved.
+        if (!stale) setProgressRestored(true)
+      })
+    return () => {
+      stale = true
+    }
+  }, [selectedSuiteId])
+
+  useEffect(() => {
+    if (!progressRestored) return
+    const handle = window.setTimeout(() => {
+      void saveAnalogyProgress({
+        suiteId: selectedSuiteId,
+        surface: 'apprenticeship',
+        stage: STAGE_ORDER.indexOf(currentStage) + 1,
+        traceId: suite.traces[activeTraceIndex]?.id ?? null,
+        principleIds: [...unlockedPrincipleIds].sort(),
+        answers: Object.fromEntries(
+          Object.entries(articulationAnswers).map(([promptId, answer]) => [
+            promptId,
+            answer.optionId,
+          ]),
+        ),
+        apprenticeshipScore: Math.round(localMetrics.tacitExtractionRate * 100),
+      }).catch(() => {
+        // Manual mode: nothing is stored, the studio is unaffected.
+      })
+    }, 800)
+    return () => window.clearTimeout(handle)
+  }, [
+    progressRestored,
+    selectedSuiteId,
+    currentStage,
+    activeTraceIndex,
+    unlockedPrincipleIds,
+    articulationAnswers,
+    localMetrics.tacitExtractionRate,
+    suite,
+  ])
+
   const [apiMetrics, setApiMetrics] = useState<{
     key: string
     metrics: ApprenticeshipMetrics
