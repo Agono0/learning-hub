@@ -123,6 +123,7 @@
     "api/selections/[id]/run",
     "api/cards/bulk-replace",
     "api/cards/bulk-replace/undo",
+    "api/cards/[id]/explanation",
     "api/cards/bullet",
     "api/cards/from-text",
     "api/cards/occlusion",
