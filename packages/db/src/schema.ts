@@ -6297,6 +6297,21 @@ export const submissionReopens = table(
 )
 export type SubmissionReopenRow = typeof submissionReopens.$inferSelect
 
+/** The one warning before a learner's record window ends, kept once it has been read (213, LMS-200). */
+export const learnerRecordNotices = table(
+  'learner_record_notices',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    accessEndedAt: integer('access_ended_at').notNull(),
+    warnedAt: integer('warned_at').notNull(),
+  },
+  (t) => [uniqueIndex('learner_record_notices_course_user_idx').on(t.courseId, t.userId)],
+)
+
 /** The feedback for one submission version (LMS-095): picks, per-criterion notes, the total, release. */
 export const feedback = table(
   'feedback',
