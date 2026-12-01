@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { createMigrationContext, MIGRATIONS } from '../src/migrations'
 import { navPinsMigration } from '../src/migrations/284-nav-pins'
 import { getRawDb, initDb, setDb, type LearningHubDB } from '../src/index'
-import { archiveStoredPage, createStoredPage } from '../src/repos/pages'
+import { createStoredPage } from '../src/repos/pages'
 import { createPageWorkspace } from '../src/repos/workspaces'
 import { listPins, pinPage, reorderPin, unpinPage } from '../src/repos/nav-pins'
 
@@ -42,9 +42,9 @@ describe('migration 284 and favorites', () => {
   it('refuses a missing or foreign page and hides a trashed page until restore', () => {
     expect(pinPage(ws, 'me', 'N'.repeat(26), { db })).toEqual({ ok: false, error: 'invalid-page' })
     pinPage(ws, 'me', a, { db })
-    archiveStoredPage(a, ws, true, db)
+    getRawDb().prepare('UPDATE workspace_pages SET deleted_at = ? WHERE id = ?').run(1, a)
     expect(listPins(ws, 'me', { db })).toEqual([])
-    archiveStoredPage(a, ws, false, db)
+    getRawDb().prepare('UPDATE workspace_pages SET deleted_at = NULL WHERE id = ?').run(a)
     expect(listPins(ws, 'me', { db }).map((p) => p.pageId)).toEqual([a])
   })
 })
