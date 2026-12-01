@@ -715,6 +715,7 @@ export async function executeCloudSync(opts: {
       'note_property_defs',
       'note_system_settings',
       'agenda_skips',
+      'quote_of_day',
       'databases',
       'db_properties',
       'db_rows',

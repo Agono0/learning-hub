@@ -345,6 +345,7 @@ import * as physio from '../server/handlers/physio/route'
 import * as quests from '../server/handlers/quests/route'
 import * as quotes from '../server/handlers/quotes/route'
 import * as quotesId from '../server/handlers/quotes/[id]/route'
+import * as quotesMilestone from '../server/handlers/quotes/milestone/route'
 import * as highlightsList from '../server/handlers/highlights/route'
 import * as highlightsBulk from '../server/handlers/highlights/bulk/route'
 import * as highlightsCards from '../server/handlers/highlights/cards/route'
@@ -877,6 +878,7 @@ add('physio', physio)
 add('quests', quests)
 add('quotes', quotes)
 add('quotes/[id]', quotesId)
+add('quotes/milestone', quotesMilestone)
 add('reading', reading)
 add('reading/[id]', readingId)
 add('reading/highlights', readingHighlights)

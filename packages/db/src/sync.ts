@@ -130,6 +130,7 @@ export const SKIP_TABLES = new Set([
   'note_property_defs',
   'note_system_settings',
   'agenda_skips',
+  'quote_of_day',
   'databases',
   'db_properties',
   'db_rows',
