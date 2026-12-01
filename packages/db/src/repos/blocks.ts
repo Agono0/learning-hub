@@ -81,6 +81,7 @@ function blockToRow(block: Block): Row {
     props: (raw.props ?? {}) as Record<string, unknown>,
     text: (raw.text ?? []) as unknown[],
     position: block.position,
+    dir: block.dir ?? null,
     createdAt: block.createdAt,
     updatedAt: block.updatedAt,
     deletedAt: block.deletedAt,
@@ -380,7 +381,7 @@ export function movePageBlock(
 export function updatePageBlock(
   pageId: string,
   id: string,
-  patch: { text?: Runs; props?: unknown },
+  patch: { text?: Runs; props?: unknown; dir?: 'auto' | 'ltr' | 'rtl' },
   opts: { now?: number; db?: LearningHubDB } = {},
 ): Block[] {
   return applyOp(pageId, opts.db, (blocks) =>

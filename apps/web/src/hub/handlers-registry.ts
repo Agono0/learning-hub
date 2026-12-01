@@ -298,6 +298,7 @@ import * as threadsIdResolve from '../server/handlers/threads/[id]/resolve/route
 import * as threadsIdReopen from '../server/handlers/threads/[id]/reopen/route'
 import * as pagesIdPermissions from '../server/handlers/pages/[id]/permissions/route'
 import * as pagesIdGrants from '../server/handlers/pages/[id]/grants/route'
+import * as blocksIdDirection from '../server/handlers/blocks/[id]/route'
 import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics/route'
 // L2: saved page templates (spec 04 PGS-006, PGS-123).
 import * as pagesNewSettings from '../server/handlers/pages/new-settings/route'
@@ -1238,6 +1239,7 @@ add('pages/[id]/suggestions', pagesIdSuggestions)
 add('pages/[id]/suggestions/[suggestionId]/accept', pagesIdSuggestionAccept)
 add('pages/[id]/suggestions/[suggestionId]/reject', pagesIdSuggestionReject)
 add('pages/[id]/grants', pagesIdGrants)
+add('blocks/[id]', blocksIdDirection)
 add('link-index/diagnostics', linkIndexDiagnostics)
 add('pages/new-settings', pagesNewSettings)
 add('pages/graph/path', pagesGraphPath)
