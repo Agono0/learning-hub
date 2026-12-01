@@ -52,10 +52,7 @@ test('a reminder for this course exam highlights it and puts it in view', async 
   await expect(header).toHaveAttribute('data-highlighted', 'true')
   await expect(header).toHaveClass(/ring-2/)
   // The learner lands on the exam, not above it: the highlighted header is in view.
-  const box = await header.boundingBox()
-  expect(box).not.toBeNull()
-  expect(box!.y).toBeGreaterThanOrEqual(0)
-  expect(box!.y).toBeLessThan(200)
+  await expect(header).toBeInViewport()
 
   // Nothing tells them they are in the wrong place.
   await expect(page.getByText('That exam is not on this page')).toHaveCount(0)
@@ -70,9 +67,12 @@ test('a reminder for a different exam says so and offers the course', async ({ p
 
   await page.goto(`/courses/exam?id=${COURSE_ID}&exam=${EXAM_ID}`)
 
-  const notice = page.getByText('That exam is not on this page')
+  // The callout, not just its title: the title alone does not name the exam.
+  const notice = page
+    .locator('[role="status"]')
+    .filter({ hasText: 'That exam is not on this page' })
   await expect(notice).toBeVisible({ timeout: 60_000 })
-  await expect(notice).toContainText(`exam ${EXAM_ID}`)
+  await expect(notice).toContainText(`The reminder pointed at exam ${EXAM_ID}`)
   await expect(page.getByTestId('exam-header')).toHaveAttribute('data-highlighted', 'false')
   await expect(page.getByTestId('exam-header')).not.toHaveClass(/ring-2/)
 
@@ -89,7 +89,9 @@ test('a course with no scheduled exam rows treats the reminder as a mismatch', a
 
   await page.goto(`/courses/exam?id=${COURSE_ID}&exam=${EXAM_ID}`)
 
-  await expect(page.getByText('That exam is not on this page')).toBeVisible({ timeout: 60_000 })
+  await expect(
+    page.locator('[role="status"]').filter({ hasText: 'That exam is not on this page' }),
+  ).toBeVisible({ timeout: 60_000 })
   await expect(page.getByTestId('exam-header')).toHaveAttribute('data-highlighted', 'false')
 })
 
