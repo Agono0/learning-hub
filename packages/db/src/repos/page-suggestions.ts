@@ -13,8 +13,14 @@ export interface PageSuggestionRecord {
   workspaceId: string
   pageId: string
   blockId: string
-  kind: 'insert' | 'delete'
-  payload: { startOffset: number; endOffset: number; text: string }
+  kind: 'insert' | 'delete' | 'replace'
+  payload: {
+    startOffset: number
+    endOffset: number
+    text: string
+    /** Set on a replace only: the text that takes the struck range's place. */
+    replacement?: string
+  }
   createdBy: string
   createdAt: number
   updatedAt: number
