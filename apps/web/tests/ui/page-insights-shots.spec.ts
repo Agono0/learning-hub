@@ -1,5 +1,5 @@
 /**
- * Page counts and health checks (spec 04.35 PGS-370, PGS-374) on a real page in EN and AR, light and
+ * Page counts and health checks (spec 04.26 PGS-370, PGS-374) on a real page in EN and AR, light and
  * dark, desktop and phone. Seeds one workspace per file (the registry caps workspaces at 20 and the
  * shards share a database): one page with prose, an empty heading and a stale date. Screenshots go
  * to ui-screenshots/.

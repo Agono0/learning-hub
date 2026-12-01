@@ -1,5 +1,5 @@
 /**
- * Local page health checks (spec 04.35 PGS-374): empty headings and stale dates, run on demand and
+ * Local page health checks (spec 04.26 PGS-374): empty headings and stale dates, run on demand and
  * never editing the page. Each finding has a stable key for dismissals and a character range for
  * the jump action. Broken links need the server's link status and live in the link panel.
  */

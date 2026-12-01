@@ -13,7 +13,7 @@ import { MotionSurface } from '@/motion'
 import type { Translate } from './SuggestionPanel'
 
 /**
- * Page counts and local health checks (spec 04.35 PGS-370, PGS-374). Counts are computed here on the
+ * Page counts and local health checks (spec 04.26 PGS-370, PGS-374). Counts are computed here on the
  * device and update 500 ms after typing stops; nothing is sent to the server. Health checks run on
  * demand, never edit the page, jump to a finding, remember dismissals per page on this device, and
  * export only when the person copies the list.

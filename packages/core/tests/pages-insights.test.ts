@@ -1,5 +1,5 @@
 /**
- * Page counts and health checks (spec 04.35 PGS-370, PGS-374): segmentation in three scripts,
+ * Page counts and health checks (spec 04.26 PGS-370, PGS-374): segmentation in three scripts,
  * code kept out of words, reading time and rate, empty headings, stale dates, dismissals and the cap.
  */
 import { describe, expect, it } from 'vitest'

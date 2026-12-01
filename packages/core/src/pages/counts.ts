@@ -1,7 +1,7 @@
 import { copyPlainText } from './clipboard'
 
 /**
- * Word, character and reading time counts (spec 04.35 PGS-370). Pure and local: nothing here is sent
+ * Word, character and reading time counts (spec 04.26 PGS-370). Pure and local: nothing here is sent
  * anywhere. Words follow Unicode word segmentation, so Arabic, Chinese and Latin text each count by
  * their own script rules. Code blocks count as characters but not as words or reading time.
  */
