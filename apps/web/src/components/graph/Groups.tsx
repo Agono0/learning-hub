@@ -13,7 +13,7 @@ import {
   GRAPH_GROUP_COLORS,
   type GraphGroup,
   type GraphGroupColor,
-} from '@learning-hub/core/knowledge-graph/index'
+} from '@learning-hub/core/knowledge-graph/filter'
 import { ConditionRows, defaultCondition, type Translate } from './FilterPanel'
 
 export interface GroupLegendEntry {

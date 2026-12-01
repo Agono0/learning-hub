@@ -19,7 +19,7 @@ import {
   filterEdges,
   validateFilter,
   validateGroups,
-} from '@learning-hub/core/knowledge-graph/index'
+} from '@learning-hub/core/knowledge-graph/filter'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../_shared'
 

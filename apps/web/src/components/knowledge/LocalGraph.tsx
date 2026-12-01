@@ -24,7 +24,7 @@ import {
   type LocalGraphDirection,
   type LocalGraphEdge,
   type LocalGraphNode,
-} from '@learning-hub/core/knowledge-graph/index'
+} from '@learning-hub/core/knowledge-graph/local'
 import { pagesRequest } from '@/lib/pages-api'
 import { pageLink } from '@/lib/page-navigation'
 import { requestLayout, type LayoutPoint } from '@/lib/local-graph-layout'
@@ -110,7 +110,7 @@ export function LocalGraph({
     })
   const router = useRouter()
   const [depth, setDepth] = useState(1)
-  const [direction, setDirection] = useState<LocalGraphDirection>('both')
+  const [direction, setDirection] = useState<LocalGraphDirection>('all')
   const [data, setData] = useState<LocalResponse | null>(null)
   const [failed, setFailed] = useState(false)
   const [search, setSearch] = useState('')
@@ -320,15 +320,21 @@ export function LocalGraph({
           </button>
         ))}
         <span className="ml-2 text-sm font-medium">{t('graph.local.direction')}</span>
-        {(['both', 'out', 'in'] as const).map((dir) => (
+        {(
+          [
+            { value: 'all', key: 'both' },
+            { value: 'outgoing', key: 'out' },
+            { value: 'incoming', key: 'in' },
+          ] as const
+        ).map(({ value, key }) => (
           <button
-            key={dir}
+            key={value}
             type="button"
-            onClick={() => setDirection(dir)}
-            aria-pressed={direction === dir}
-            className={`rounded-full px-2 py-0.5 text-sm ${direction === dir ? 'bg-blue-600 text-white' : 'border border-gray-300 dark:border-gray-700'}`}
+            onClick={() => setDirection(value)}
+            aria-pressed={direction === value}
+            className={`rounded-full px-2 py-0.5 text-sm ${direction === value ? 'bg-blue-600 text-white' : 'border border-gray-300 dark:border-gray-700'}`}
           >
-            {t(`graph.local.direction.${dir}`)}
+            {t(`graph.local.direction.${key}`)}
           </button>
         ))}
         <button

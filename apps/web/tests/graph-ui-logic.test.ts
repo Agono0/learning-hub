@@ -9,7 +9,7 @@ import {
   FILTER_CONDITION_CAP,
   GRAPH_GROUP_CAP,
   GRAPH_GROUP_COLORS,
-} from '@learning-hub/core/knowledge-graph/index'
+} from '@learning-hub/core/knowledge-graph/filter'
 import { defaultCondition, operatorsFor } from '@/components/graph/FilterPanel'
 import { colorCode, newGroup } from '@/components/graph/Groups'
 import {

@@ -13,13 +13,18 @@
  *
  * Pure: no clock, storage or network.
  */
-import type { LinkGraph } from '../pages/link-graph'
+import type { GraphEdge, LinkGraph } from '../pages/link-graph'
 import {
   buildNeighborhood,
   NeighborhoodError,
   type Neighborhood,
   type NeighborhoodDirection,
+  type NeighborhoodNode,
 } from './neighborhood'
+
+/** Node and edge shapes the local view renders; aliases of the expansion types. */
+export type LocalGraphNode = NeighborhoodNode
+export type LocalGraphEdge = GraphEdge
 
 export const LOCAL_GRAPH_MIN_DEPTH = 1
 export const LOCAL_GRAPH_MAX_DEPTH = 3

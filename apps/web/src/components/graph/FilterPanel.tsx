@@ -14,7 +14,7 @@ import {
   type FilterField,
   type FilterOperator,
   type GraphFilter,
-} from '@learning-hub/core/knowledge-graph/index'
+} from '@learning-hub/core/knowledge-graph/filter'
 
 export type Translate = (key: string, vars?: Record<string, string | number>) => string
 
