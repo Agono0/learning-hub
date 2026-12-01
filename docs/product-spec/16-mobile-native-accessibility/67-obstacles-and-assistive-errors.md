@@ -43,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Table followed.
 - **Test plan:** Review.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the placement table is now owned by `packages/core/src/cognitive/placement.ts` (verified by running, 5 cases in `packages/core/tests/placement.test.ts`): `ACTION_PLACEMENTS` puts back at the leading edge, save and cancel at the trailing edge and the primary action in the primary slot; `isPlacedCorrectly` checks a screen against it; `physicalSide` mirrors the slot for a right to left language rather than moving it by hand; and `sameSlot` catches two actions that would share a place. Still open: no screen reads the table, so nothing enforces it yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-003 Progress in multi step flows
