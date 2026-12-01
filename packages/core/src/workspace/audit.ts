@@ -29,6 +29,9 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   'workspace.delete.completed',
   'workspace.deleted',
   'member.role.changed',
+  // PRM-105: a person lowering their own role is its own event, so the log can
+  // tell "an admin demoted someone" from "an admin demoted themselves".
+  'member.self_demoted',
   'member.removed',
   'member.joined',
   'member.content.transferred',
