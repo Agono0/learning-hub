@@ -130,9 +130,7 @@ export function EnforcementPanel({
   const load = useCallback(async () => {
     if (guildId === null) return
     try {
-      const res = await apiGet<EnforcementView>(
-        `/api/social/enforcement?guildId=${guildId}&alias=${encodeURIComponent(alias)}`,
-      )
+      const res = await apiGet<EnforcementView>(`/api/social/enforcement?guildId=${guildId}`)
       setView(res)
       setState('ok')
     } catch {
@@ -151,7 +149,7 @@ export function EnforcementPanel({
   const post = async (body: Record<string, unknown>, done: string) => {
     setBusy(true)
     try {
-      await apiSend('/api/social/enforcement', 'POST', { ...body, guildId, alias })
+      await apiSend('/api/social/enforcement', 'POST', { ...body, guildId })
       setNote(t.t(done))
       await load()
     } catch (err) {

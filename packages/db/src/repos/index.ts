@@ -234,7 +234,16 @@ export * from './mixer-presets'
 
 export * as analogyProgressRepo from './analogy-progress'
 export * as examPacksRepo from './exam-packs'
+export * from './exam-attempts'
 export * from './certificate-lifecycle'
+
+// ==== lane 11b / spec 10.35: pausing a deck until a date (append-only region) ====================
+export * from './deck-pause'
+// ==== end lane 11b / spec 10.35 additions =====================================================
+
+// ==== lane 11b / spec 10.48: vacation mode (append-only region) =================================
+export * from './vacations'
+// ==== end lane 11b / spec 10.48 additions ====================================================
 export * from './completion-audits'
 export * as platformIntakeRepo from './platform-intake'
 export * from './link-analytics'
@@ -253,6 +262,7 @@ export * as sitesRepo from './sites'
 export * as pagePresenceRepo from './page-presence'
 export * as collabOpsRepo from './collab-ops'
 export * from './page-template-applications'
+export * from './link-ambiguity'
 // ==== lane A9 / spec 15 deactivation ============================================
 export * from './member-deactivation'
 // ==== end lane A9 / spec 15 deactivation ========================================

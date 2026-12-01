@@ -137,6 +137,11 @@ export const decks = table(
     newCardOrder: text('new_card_order').default('added'),
     siblingHoldDays: integer('sibling_hold_days').default(1),
     easyWeekdays: integer('easy_weekdays').default(0),
+    /**
+     * The day this deck comes back from a pause (spec 10.35 CFD-001), `YYYY-MM-DD` in the owner's
+     * calendar, or null when the deck is not paused. A pause is a filter: no card row changes.
+     */
+    pausedUntil: text('paused_until'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -6504,6 +6509,16 @@ export const submissionReopens = table(
 )
 export type SubmissionReopenRow = typeof submissionReopens.$inferSelect
 
+/** Retake rules of a course's final exam (214, LMS-224): null means no gap and no limit. */
+export const courseExamSettings = table('course_exam_settings', {
+  courseId: integer('course_id')
+    .primaryKey()
+    .references(() => courses.id, { onDelete: 'cascade' }),
+  cooldownMinutes: integer('cooldown_minutes'),
+  maxAttempts: integer('max_attempts'),
+  updatedAt: integer('updated_at').notNull(),
+  updatedBy: text('updated_by').notNull(),
+})
 /** The one warning before a learner's record window ends, kept once it has been read (213, LMS-200). */
 export const learnerRecordNotices = table(
   'learner_record_notices',
@@ -8072,6 +8087,17 @@ export const examPacks = table(
     index('exam_packs_state_idx').on(t.state),
   ],
 )
+
+/**
+ * Vacation mode (spec 10.48 VAC-001): one row per holiday, with the day every deck comes back.
+ * The decks are paused through `decks.paused_until`, so this table records the span only.
+ */
+export const vacations = table('vacations', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  startedAt: integer('started_at').notNull(),
+  returnDate: text('return_date').notNull(),
+  endedAt: integer('ended_at'),
+})
 /**
  * Practice studio sessions (migration 337, specs 42 and 43). One row per sitting of retrieval practice
  * (free recall, pretest, interference) run under load and scaffolding controls. `owner_id` is the verified
