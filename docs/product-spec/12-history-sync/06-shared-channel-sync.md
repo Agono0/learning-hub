@@ -30,7 +30,7 @@ The engine's merge rules already exist and are correct as far as they go: learne
   - [ ] A dropped channel item keeps its local content and gains the removed flag.
 - **Test plan:** unit tests over the engine with fixture manifests; integration test through the local database.
 - **Sources:** none external. The merge rules are the repo's own.
-- **Baseline:** [x] The merge rules and the five tables exist. [ ] No removed flag, no stated scope test, no UI distinction for local-only channels.
+- **Baseline:** [~] The merge rules and the five tables exist, and a removal is recorded rather than only applied: `removedCount` on the update result (`packages/core/src/share-channels/engine.ts:151`, incremented at `:281-293`) and `removedIds` from the manifest diff (`:456`, `:477`). What is missing is the stated scope test and any UI distinction for local-only channels.
 - **Arabic and RTL:** Channel titles and item text follow `dir="auto"`. The removed tag is localized and sits at the logical end of the row.
 
 ### HIS-121 When a pull happens
@@ -59,7 +59,7 @@ The engine's merge rules already exist and are correct as far as they go: learne
   - [ ] A 410 host stops pulls and the page says so.
 - **Test plan:** unit tests for the scheduler with a fake clock; manual test on a metered connection.
 - **Sources:** none external. Intervals and the 2 MB threshold are proposals.
-- **Baseline:** [~] A subscription records `lastSyncAt` and the engine can detect a pending update. [ ] No trigger list, no backoff, no single-flight rule, no metered skip.
+- **Baseline:** [~] A subscription records `lastSyncAt`, the engine detects a pending update, and the transport retries with exponential backoff (`packages/core/src/share-channels/transport.ts:248-250`, waited at `:460` and `:507`). What is missing is the trigger list, a single-flight rule and the metered skip.
 - **Arabic and RTL:** Relative check times are localized; the refresh button label is a verb and stays at the inline-end of the header row.
 
 ### HIS-122 Pending versions and applying a chain
