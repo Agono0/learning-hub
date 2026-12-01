@@ -1,12 +1,31 @@
 import { z } from 'zod'
-import { changeStoredPageTree, getStoredPage, updateStoredPage } from '@learning-hub/db'
+import {
+  appendPageAudit,
+  changeStoredPageTree,
+  getStoredPage,
+  updateStoredPage,
+} from '@learning-hub/db'
+import { auditActionFor } from '@learning-hub/core/pages/audit'
+import {
+  COVER_KINDS,
+  PAGE_ICON_MAX,
+  parsePageCover,
+  parsePageIcon,
+} from '@learning-hub/core/pages/identity'
 import { readJson, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../route'
 const patch = z
   .object({
     title: z.string().max(4096).optional(),
-    icon: z.string().max(16).nullable().optional(),
+    icon: z.string().max(PAGE_ICON_MAX).nullable().optional(),
+    // A cover is a small record, so a bad one is refused instead of stored and guessed at later.
+    cover: z
+      .object({ kind: z.enum(COVER_KINDS), value: z.string().min(1).max(500) })
+      .strict()
+      .nullable()
+      .optional(),
     locked: z.boolean().optional(),
+    width: z.number().int().min(480).max(1200).nullable().optional(),
     markdown: z.string().max(500000).optional(),
   })
   .strict()
@@ -18,11 +37,30 @@ export const GET = withRoute(async (req: Request, ctx: Context) => {
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
   const { id } = await ctx.params,
     body = await readJson(req, patch)
-  return pageAction(() => Response.json({ page: updateStoredPage(id, pageScope(req), body) }))
+  return pageAction(() => {
+    const workspaceId = pageScope(req)
+    // An icon or a cover that cannot be painted is refused, never quietly stored as nothing.
+    if (body.icon != null && parsePageIcon(body.icon) === null)
+      return Response.json({ error: 'invalid-icon' }, { status: 400 })
+    if (body.cover != null && parsePageCover(body.cover) === null)
+      return Response.json({ error: 'invalid-cover' }, { status: 400 })
+    const page = updateStoredPage(id, workspaceId, body)
+    // The log records what the change was, not what a later diff guesses it was.
+    appendPageAudit({
+      workspaceId,
+      pageId: id,
+      action: auditActionFor(body),
+      detail: body.title ?? Object.keys(body).join(', '),
+    })
+    return Response.json({ page })
+  })
 })
 export const DELETE = withRoute(async (req: Request, ctx: Context) => {
   const { id } = await ctx.params
-  return pageAction(() =>
-    Response.json(changeStoredPageTree(id, pageScope(req), { kind: 'trash' })),
-  )
+  return pageAction(() => {
+    const workspaceId = pageScope(req)
+    const result = changeStoredPageTree(id, workspaceId, { kind: 'trash' })
+    appendPageAudit({ workspaceId, pageId: id, action: 'trash' })
+    return Response.json(result)
+  })
 })

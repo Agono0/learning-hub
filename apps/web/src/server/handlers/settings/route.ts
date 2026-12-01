@@ -5,6 +5,7 @@
  * providers come from @learning-hub/ai-adapters (imported via '@/lib/ai'),
  * so 'custom-endpoint' works end-to-end including the Test button.
  */
+import { safeMessage } from '../errors'
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { learnerProfileSchema } from '@learning-hub/core'
@@ -37,6 +38,8 @@ const putSettingsSchema = z.object({
   theme: z.enum(['dark', 'light', 'system', 'e-ink']).optional(),
   /** Tactile feedback (grading, session boundaries) — sensory features are opt-out. */
   hapticsEnabled: z.boolean().optional(),
+  /** Single printable key shortcuts; they still never act in a text field. */
+  singleKeyShortcuts: z.boolean().optional(),
   onboardingCompleted: z.boolean().optional(),
   sidebarCollapsedGroups: z.array(z.string().max(80)).max(20).nullable().optional(),
   remindersEnabled: z.boolean().optional(),
@@ -158,6 +161,7 @@ export const PUT = withRoute(async (req: Request) => {
     patch.sessionMinutes = Math.max(5, Math.min(180, Math.round(body.sessionMinutes)))
   if (body.theme !== undefined) patch.theme = body.theme
   if (body.hapticsEnabled !== undefined) patch.hapticsEnabled = body.hapticsEnabled
+  if (body.singleKeyShortcuts !== undefined) patch.singleKeyShortcuts = body.singleKeyShortcuts
   if (body.onboardingCompleted !== undefined) patch.onboardingCompleted = body.onboardingCompleted
   if (body.sidebarCollapsedGroups !== undefined)
     patch.sidebarCollapsedGroups = body.sidebarCollapsedGroups
@@ -218,6 +222,6 @@ export const POST = withRoute(async (req: Request) => {
     })
   } catch (e) {
     // the user is testing their own provider config here — the raw message IS the feature
-    return Response.json({ ok: false, error: e instanceof Error ? e.message : String(e) })
+    return Response.json({ ok: false, error: safeMessage(e) })
   }
 })

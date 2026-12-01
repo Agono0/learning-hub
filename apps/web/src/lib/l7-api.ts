@@ -198,6 +198,14 @@ export interface NoticeView {
   createdAt: number
 }
 
+export interface MessageView {
+  id: string
+  ruleId: string
+  title: string
+  body: string
+  createdAt: number
+}
+
 const bq = (w: string, a: string) =>
   `workspaceId=${encodeURIComponent(w)}&actorId=${encodeURIComponent(a)}`
 
@@ -213,6 +221,12 @@ export interface UpcomingView {
 }
 
 export const l7 = {
+  messages: () =>
+    call<{ messages: MessageView[] }>(`automation-messages?ownerId=${ACTOR_ID}`).then(
+      (r) => r.messages,
+    ),
+  dismissMessage: (id: string) =>
+    call<{ dismissed: boolean }>('automation-messages', 'POST', { id, ownerId: ACTOR_ID }),
   dateSources: () =>
     call<{ sources: DateSourceView[] }>(`automations/date-sources?${ws}`).then((r) => r.sources),
   upcoming: (id: string) => call<UpcomingView>(`automations/${id}/upcoming?${ws}`),

@@ -4,7 +4,7 @@ import { renderToString } from 'react-dom/server'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { createStarter } from '@learning-hub/core/template-editor'
 import { parseTemplateDocument, type TemplateDocument } from '@learning-hub/core/template-doc'
-import type { SourceResult } from '@learning-hub/core/template-runtime'
+import { sampleSource, type SourceResult } from '@learning-hub/core/template-runtime'
 import { TemplateRender } from '../src/components/template-runtime/TemplateRender'
 
 const en = createTranslator('en').t
@@ -78,5 +78,19 @@ describe('TemplateRender bindings (VTB-140)', () => {
       React.createElement(TemplateRender, { doc: boundDoc('Nothing yet'), width: 900, t: en }),
     )
     expect(html).toContain('Nothing yet')
+  })
+
+  it('a sample profile changes the bound value (VTB-220 rule 4)', () => {
+    const draw = (profile: 'new' | 'heavy') =>
+      renderToString(
+        React.createElement(TemplateRender, {
+          doc: boundDoc('No streak yet'),
+          width: 900,
+          t: en,
+          data: { source: sampleSource(profile) },
+        }),
+      )
+    expect(draw('new')).toContain('3')
+    expect(draw('heavy')).toContain('120')
   })
 })

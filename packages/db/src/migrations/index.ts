@@ -68,22 +68,56 @@ import { pageHistoryMigration } from './060-page-history'
 import { linkFragmentsMigration } from './061-link-fragments'
 import { noteSystemMigration } from './062-note-system'
 import { vaultFilesCanvasesMigration } from './063-vault-files-canvases'
+import { commentsMigration } from './070-comments'
+import { pageSuggestionsMigration } from './071-page-suggestions'
+import { accessRequestsMigration } from './072-access-requests'
+import { pageGuestsMigration } from './073-page-guests'
+import { linkIndexMigration } from './074-link-index'
+import { pagePermissionSettingsMigration } from './075-page-permission-settings'
+import { syncMergeReportsMigration } from './082-sync-merge-reports'
+import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
+import { pageLearningPlansMigration } from './084-page-learning-plans'
+import { pageLearningPlanItemsMigration } from './085-page-learning-plan-items'
+import { pageSlugsMigration } from './086-page-slugs'
+import { pageAuditLogMigration } from './087-page-audit-log'
+import { pageLinkAnnotationsMigration } from './098-page-link-annotations'
+import { backupSchedulesMigration } from './099-backup-schedules'
 import { reviewTargetMigration } from './076-review-target'
 import { calmSkyMigration } from './077-calm-sky'
 import { treeTintMigration } from './078-tree-tint'
-import { syncMergeReportsMigration } from './082-sync-merge-reports'
-import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
+import { sessionRegionsMigration } from './092-session-regions'
+import { vaultHealthMarksMigration } from './093-vault-health-marks'
 import { deckOptionsMigration } from './094-deck-options'
+import { workspaceRegionMigration } from './095-workspace-region'
+import { pageWorkspaceRegionMigration } from './096-page-workspace-region'
+import { apiTokensMigration } from './097-api-tokens'
+import { automationMessagesMigration } from './105-automation-messages'
 import { exportBundlesMigration } from './106-export-bundles'
 import { exportSchedulesMigration } from './107-export-schedules'
 import { exportScheduleRunsMigration } from './108-export-schedule-runs'
+import { pageWidthMigration } from './109-page-width'
+import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
+import { agendaSkipsMigration } from './119-agenda-skips'
+import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import { templateBuilderMigration } from './136-template-builder'
+import { indexResolutionMigration } from './158-index-resolution'
+import { singleKeyShortcutsMigration } from './159-single-key-shortcuts'
+import { pageTemplatesMigration } from './160-page-templates'
+import { newPageSettingsMigration } from './161-new-page-settings'
+import { synthesisDismissalsMigration } from './162-synthesis-dismissals'
+import { indexVersionMigration } from './163-index-version'
+import { indexQuarantineMigration } from './164-index-quarantine'
+import { studyDaysMigration } from './186-study-days'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
 import { workspaceAdminMigration } from './048-workspace-admin'
+import { userSessionsMigration } from './088-user-sessions'
+import { stepUpMigration } from './090-step-up'
+import { sessionWorkspaceMigration } from './091-session-workspace'
+import { fileScanStatesMigration } from './089-file-scan-states'
 import { pagesWorkspacesMigration } from './044-pages-workspaces'
 
 import { databasesMigration } from './047-databases'
@@ -160,6 +194,12 @@ export const MIGRATIONS: readonly Migration[] = [
   linkFragmentsMigration,
   noteSystemMigration,
   vaultFilesCanvasesMigration,
+  commentsMigration,
+  pageSuggestionsMigration,
+  accessRequestsMigration,
+  pageGuestsMigration,
+  linkIndexMigration,
+  pagePermissionSettingsMigration,
   reviewTargetMigration,
   calmSkyMigration,
   treeTintMigration,
@@ -168,18 +208,46 @@ export const MIGRATIONS: readonly Migration[] = [
   calendarFeedsMigration,
   syncMergeReportsMigration,
   syncMergeConflictsMigration,
+  pageLearningPlansMigration,
+  pageLearningPlanItemsMigration,
+  pageSlugsMigration,
+  pageAuditLogMigration,
+  userSessionsMigration,
+  fileScanStatesMigration,
+  stepUpMigration,
+  sessionWorkspaceMigration,
+  sessionRegionsMigration,
+  vaultHealthMarksMigration,
   deckOptionsMigration,
+  workspaceRegionMigration,
+  pageWorkspaceRegionMigration,
+  apiTokensMigration,
+  pageLinkAnnotationsMigration,
+  backupSchedulesMigration,
   automationsMigration,
   webhooksMigration,
   apiKeysMigration,
   automationHealthMigration,
   automationDateFiresMigration,
+  automationMessagesMigration,
   exportBundlesMigration,
   exportSchedulesMigration,
   exportScheduleRunsMigration,
+  pageWidthMigration,
+  quoteLanguageHiddenMigration,
+  agendaSkipsMigration,
+  focusPinAttemptsMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
   templateBuilderMigration,
+  indexResolutionMigration,
+  singleKeyShortcutsMigration,
+  pageTemplatesMigration,
+  newPageSettingsMigration,
+  synthesisDismissalsMigration,
+  indexVersionMigration,
+  indexQuarantineMigration,
+  studyDaysMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

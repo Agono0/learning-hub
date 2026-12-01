@@ -1,0 +1,18 @@
+/**
+ * Resolve a page slug (spec 04 PGS-366).
+ *
+ * GET /api/pages/slugs?workspaceId=&slug=   which page the slug lands on, and whether it is a redirect
+ */
+import { z } from 'zod'
+import { resolveStoredPageSlug } from '@learning-hub/db'
+import { readQuery, withRoute } from '@/lib/api'
+import { pageScope } from '../route'
+
+const query = z.object({ workspaceId: z.string().optional(), slug: z.string() }).strict()
+
+export const GET = withRoute(async (req: Request) => {
+  const workspaceId = pageScope(req)
+  const { slug } = readQuery(req, query)
+  const hit = resolveStoredPageSlug(workspaceId, slug)
+  return Response.json(hit ?? { pageId: null, redirect: false })
+})

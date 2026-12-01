@@ -26,6 +26,9 @@ import {
 } from 'lucide-react'
 import {
   PERMISSION_CATALOG,
+  permissionBlockedBy,
+  manualClaimAt,
+  statusForPermission,
   PERMISSION_IDS,
   isActionable,
   isSettled,
@@ -56,7 +59,7 @@ export const STATUS_PRESENTATION: Record<
 
 export function PermissionCenter() {
   const snapshot = usePermissionSnapshot()
-  const { prefs, decide, reset } = usePermissionPrefs()
+  const { prefs, decide, claim, reset } = usePermissionPrefs()
   const requestPermission = useRequestPermission()
 
   const [pendingId, setPendingId] = useState<PermissionId | null>(null)
@@ -174,7 +177,10 @@ export function PermissionCenter() {
       {/* One card per catalog permission */}
       {PERMISSION_IDS.map((id) => {
         const def = PERMISSION_CATALOG[id]
-        const status = snapshot.data?.[id] ?? 'undetermined'
+        // PRM-061 rule 2: a capability that cannot be queried reads as manual, never a fake granted.
+        const status = statusForPermission(id, snapshot.data?.[id])
+        // PRM-063 rule 1: a dependent capability says what it needs instead of offering a prompt.
+        const blockedBy = permissionBlockedBy(id, snapshot.data ?? {})
         const presentation = STATUS_PRESENTATION[status]
         const busy = pendingId === id
         const decision = prefs.decisions[id]
@@ -194,6 +200,11 @@ export function PermissionCenter() {
                   >
                     {presentation.label}
                   </Badge>
+                  {blockedBy && (
+                    <Badge tone="warning">
+                      Needs {PERMISSION_CATALOG[blockedBy].title.toLowerCase()}
+                    </Badge>
+                  )}
                 </h3>
                 <p className="mt-1 text-sm text-body">{def.summary}</p>
               </div>
@@ -204,7 +215,7 @@ export function PermissionCenter() {
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              {status === 'undetermined' && def.canRequest && (
+              {status === 'undetermined' && def.canRequest && !blockedBy && (
                 <Button variant="primary" loading={busy} onClick={() => void grant(id)}>
                   Grant access
                 </Button>
@@ -234,6 +245,20 @@ export function PermissionCenter() {
                   icon={<Clock aria-hidden />}
                 >
                   Ask me later
+                </Button>
+              )}
+              {status === 'manual' && (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    claim(id)
+                    setAnnounce(
+                      `${def.title}: recorded that you turned it on. We cannot check it from here, so the row keeps saying to check in OS settings.`,
+                    )
+                  }}
+                  icon={<CheckCircle2 aria-hidden />}
+                >
+                  {manualClaimAt(prefs, id) ? 'Claimed, check again' : 'I turned it on'}
                 </Button>
               )}
               {status === 'undetermined' && !def.canRequest && (

@@ -17,6 +17,7 @@ import {
   emptySnapshot,
   parsePermissionPrefs,
   withDecision,
+  claimManualPermission,
   type PermissionDecision,
   type PermissionId,
   type PermissionPromptPrefs,
@@ -267,6 +268,16 @@ export function recordPermissionDecision(
   decision: PermissionDecision,
 ): PermissionPromptPrefs {
   const next = withDecision(getPermissionPrefs(), id, decision)
+  savePermissionPrefs(next)
+  return next
+}
+
+/**
+ * Record the person's own claim that they turned a manual permission on (PRM-064 rule 5). It is a
+ * claim with a time, never a status: the app cannot verify it, so the row keeps saying `manual`.
+ */
+export function recordManualClaim(id: PermissionId, at: string = new Date().toISOString()) {
+  const next = claimManualPermission(getPermissionPrefs(), id, at)
   savePermissionPrefs(next)
   return next
 }

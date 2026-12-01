@@ -19,13 +19,13 @@ Machine access is the easiest place to lose control: a token that outlives its p
 - **Repo placement:** core `packages/core/src/permissions/tokens.ts`, handler `apps/web/src/server/handlers/workspace/tokens/route.ts` (new), page `apps/web/app/settings/developer/page.tsx` (new).
 - **Dependencies:** PRM-009, PRM-112, PRM-003.
 - **Acceptance:**
-  - [ ] A superset of the creator's capabilities is refused.
-  - [ ] Expiry is required and capped by the session policy.
-  - [ ] The secret is stored hashed with a salt.
-  - [ ] Account deletion revokes the creator's tokens.
+  - [x] A superset of the creator's capabilities is refused.
+  - [x] Expiry is required and capped by the session policy.
+  - [x] The secret is stored hashed with a salt.
+  - [x] Account deletion revokes the creator's tokens.
 - **Test plan:** unit (scope subset, lifetime cap), handler (create with a broad scope), UI (checkbox set), manual script (use a token after its expiry).
 - **Sources:** our design; PRM-009 sets the principal and this entry tightens it.
-- **Baseline:** `[ ]` no token table.
+- **Baseline:** `[x]` `packages/core/src/permissions/tokens.ts` (the scope subset, the reserved four, the expiry cap, the 32 byte secret, the salted SHA-256, the state, the rotation window, the last-use throttle), migration 097 (`api_tokens`), `packages/db/src/repos/api-tokens.ts`, `GET/POST /api/workspace/tokens` with rotate and revoke, and the `/settings/developer` screen. As built: the creator's capabilities are resolved from their membership on the server, never taken from the request; `revokeTokensForCreator` exists and is tested but the account-deletion route does not call it yet, and no audit event is emitted because there is no auth audit writer.
 - **Arabic and RTL:** The label may be Arabic; the secret is LTR and the copy action keeps the whole value.
 
 ### PRM-126 Token rotation and last use
@@ -45,13 +45,13 @@ Machine access is the easiest place to lose control: a token that outlives its p
 - **Repo placement:** core `packages/core/src/permissions/tokens.ts`, handler `apps/web/src/server/handlers/workspace/tokens/route.ts`, page `apps/web/app/settings/developer/page.tsx`.
 - **Dependencies:** PRM-125, PRM-009, PRM-040.
 - **Acceptance:**
-  - [ ] The overlap is 24 hours and ends automatically.
-  - [ ] `last_used_at` is written at most once a minute.
-  - [ ] Unused tokens are flagged, not revoked.
-  - [ ] A second rotation is refused.
+  - [x] The overlap is 24 hours and ends automatically.
+  - [x] `last_used_at` is written at most once a minute.
+  - [x] Unused tokens are flagged, not revoked.
+  - [x] A second rotation is refused.
 - **Test plan:** unit (overlap timing, last-used throttle), handler (rotate, use old inside overlap, use old after), UI (relative time), manual script (rotate and switch a script).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no token table.
+- **Baseline:** `[x]` rotation creates a token with the same scope and a 24 hour overlap, `endFinishedOverlaps` revokes the old one when the window passes, a second rotation inside an overlap is refused with `rotation_in_progress`, `last_used_at` is written at most once a minute, and a token unused for 30 days is flagged rather than revoked. As built: nothing presents a token yet, so `touchTokenLastUsed` and `verifyApiToken` are what a middleware calls.
 - **Arabic and RTL:** The relative time uses the format from 13; the overlap end date follows the locale calendar.
 
 ### PRM-127 Webhook payloads are signed

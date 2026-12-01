@@ -1,4 +1,25 @@
 import * as databaseChartRoute from '../server/handlers/databases/[id]/chart/route'
+import * as l5WorkspaceTokensRoute from '../server/handlers/workspace/tokens/route'
+import * as l5WorkspaceRegionRoute from '../server/handlers/workspace/region/route'
+import * as l5VaultLogPolicyRoute from '../server/handlers/vault/log-policy/route'
+import * as l5VaultMetadataPolicyRoute from '../server/handlers/vault/metadata-policy/route'
+import * as l5TelemetryPolicyRoute from '../server/handlers/telemetry/policy/route'
+import * as l5WorkspaceTokensRotateRoute from '../server/handlers/workspace/tokens/rotate/route'
+import * as l5WorkspaceTokensRevokeRoute from '../server/handlers/workspace/tokens/revoke/route'
+import * as l5SessionRegionRoute from '../server/handlers/auth/session-region/route'
+import * as l5SessionRegionConfirmRoute from '../server/handlers/auth/session-region/confirm/route'
+import * as l5VaultHealthMarksRoute from '../server/handlers/vault/health/marks/route'
+import * as l5AdminAuditRoute from '../server/handlers/admin/audit/route'
+import * as l5AdminAuditExportRoute from '../server/handlers/admin/audit/export/route'
+import * as l5AdminWorkspacesRoute from '../server/handlers/admin/workspaces/route'
+import * as l5AuthSessionsRoute from '../server/handlers/auth/sessions/route'
+import * as l5AuthSessionsRevokeRoute from '../server/handlers/auth/sessions/revoke/route'
+import * as l5AuthSessionsRevokeOthersRoute from '../server/handlers/auth/sessions/revoke-others/route'
+import * as l5AuthSessionsTouchRoute from '../server/handlers/auth/sessions/touch/route'
+import * as l5AuthSessionsPersistentRoute from '../server/handlers/auth/sessions/persistent/route'
+import * as l5SecurityQuarantineRoute from '../server/handlers/security/quarantine/route'
+import * as l5SecurityQuarantineQueueRoute from '../server/handlers/security/quarantine/queue/route'
+import * as l5StepUpRoute from '../server/handlers/auth/step-up/route'
 /**
  * Static handler registry for the hub worker — every runtime-neutral handler
  * under `src/server/handlers/**`, imported EAGERLY so the worker bundle is
@@ -93,6 +114,7 @@ import * as curriculumSkills from '../server/handlers/curriculum/skills/route'
 import * as curriculumGlossary from '../server/handlers/curriculum/glossary/route'
 import * as curriculum from '../server/handlers/curriculum/route'
 import * as dashboard from '../server/handlers/dashboard/route'
+import * as dashboardAgendaSkip from '../server/handlers/dashboard/agenda-skip/route'
 import * as decksId from '../server/handlers/decks/[id]/route'
 import * as decksDoctor from '../server/handlers/decks/doctor/route'
 import * as decks from '../server/handlers/decks/route'
@@ -125,6 +147,7 @@ import * as pluginContributions from '../server/handlers/plugins/contributions/r
 import * as calendar from '../server/handlers/calendar/route'
 import * as push from '../server/handlers/push/route'
 import * as goalsId from '../server/handlers/goals/[id]/route'
+import * as goalsIdQuotes from '../server/handlers/goals/[id]/quotes/route'
 import * as goals from '../server/handlers/goals/route'
 import * as tasksId from '../server/handlers/tasks/[id]/route'
 import * as tasksAttachmentsId from '../server/handlers/tasks-attachments/[id]/route'
@@ -189,6 +212,7 @@ import * as ideasBrainwrite from '../server/handlers/ideas/brainwrite/route'
 import * as ideasCouncil from '../server/handlers/ideas/council/route'
 import * as ideasEvolve from '../server/handlers/ideas/evolve/route'
 import * as ideasId from '../server/handlers/ideas/[id]/route'
+import * as ideasResurface from '../server/handlers/ideas/resurface/route'
 import * as ideas from '../server/handlers/ideas/route'
 import * as imagesId from '../server/handlers/images/[id]/route'
 import * as images from '../server/handlers/images/route'
@@ -237,6 +261,53 @@ import * as pagesIdGraph from '../server/handlers/pages/[id]/graph/route'
 import * as pagesIdMentions from '../server/handlers/pages/[id]/mentions/route'
 import * as pagesIdLinks from '../server/handlers/pages/[id]/links/route'
 import * as pagesIdAnchors from '../server/handlers/pages/[id]/anchors/route'
+import * as pagesIdComments from '../server/handlers/pages/[id]/comments/route'
+import * as pagesIdThreads from '../server/handlers/pages/[id]/threads/route'
+import * as threadsIdResolve from '../server/handlers/threads/[id]/resolve/route'
+import * as threadsIdReopen from '../server/handlers/threads/[id]/reopen/route'
+import * as pagesIdPermissions from '../server/handlers/pages/[id]/permissions/route'
+import * as pagesIdGrants from '../server/handlers/pages/[id]/grants/route'
+import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics/route'
+// L2: saved page templates (spec 04 PGS-006, PGS-123).
+import * as pagesNewSettings from '../server/handlers/pages/new-settings/route'
+import * as pagesGraphPath from '../server/handlers/pages/graph/shortest-path/route'
+import * as pagesGraphCommon from '../server/handlers/pages/graph/common/route'
+import * as pagesGraphSyntheses from '../server/handlers/pages/graph/syntheses/route'
+import * as templatesRoute from '../server/handlers/templates/route'
+import * as templatesPackImport from '../server/handlers/templates/pack/import/route'
+import * as templatesPackExport from '../server/handlers/templates/pack/export/route'
+import * as backupRun from '../server/handlers/backup/run/route'
+import * as backupWorkspace from '../server/handlers/backup/workspace/route'
+import * as backupSchedule from '../server/handlers/backup/schedule/route'
+import * as backupHealth from '../server/handlers/backup/health/route'
+import * as backupRestorePlan from '../server/handlers/backup/restore-plan/route'
+import * as pagesGraphInsights from '../server/handlers/pages/graph/insights/route'
+import * as pagesGraphMetrics from '../server/handlers/pages/graph/metrics/route'
+import * as pagesIdSlug from '../server/handlers/pages/[id]/slug/route'
+import * as pagesIdAudit from '../server/handlers/pages/[id]/audit/route'
+import * as auditRoute from '../server/handlers/audit/route'
+import * as pagesIdLinkAnnotations from '../server/handlers/pages/[id]/link-annotations/route'
+import * as pagesSlugs from '../server/handlers/pages/slugs/route'
+import * as homeRoute from '../server/handlers/home/route'
+import * as pagesGraphBridges from '../server/handlers/pages/graph/bridges/route'
+import * as pagesGraphOrphans from '../server/handlers/pages/graph/orphans/route'
+import * as pagesGraphPairs from '../server/handlers/pages/graph/pairs/route'
+import * as pagesGraphBrokenLinks from '../server/handlers/pages/graph/broken-links/route'
+import * as pagesGraphExport from '../server/handlers/pages/graph/export/route'
+import * as pagesLearningPath from '../server/handlers/pages/learning-path/route'
+import * as pagesBottlenecks from '../server/handlers/pages/learning-path/bottlenecks/route'
+import * as pagesIdLinkAccess from '../server/handlers/pages/[id]/link-access/route'
+import * as pagesIdLinkAccessRevoke from '../server/handlers/pages/[id]/link-access/revoke/route'
+import * as pagesIdAccessRequests from '../server/handlers/pages/[id]/access-requests/route'
+import * as pagesIdAccessRequestDecide from '../server/handlers/pages/[id]/access-requests/[requestId]/decide/route'
+import * as pagesIdGuests from '../server/handlers/pages/[id]/guests/route'
+import * as pagesIdGuest from '../server/handlers/pages/[id]/guests/[guestId]/route'
+import * as pagesIdGuestResend from '../server/handlers/pages/[id]/guests/[guestId]/resend/route'
+import * as pagesIdSuggestions from '../server/handlers/pages/[id]/suggestions/route'
+import * as pagesIdSuggestionAccept from '../server/handlers/pages/[id]/suggestions/[suggestionId]/accept/route'
+import * as pagesIdSuggestionReject from '../server/handlers/pages/[id]/suggestions/[suggestionId]/reject/route'
+import * as pagesIdBlocks from '../server/handlers/pages/[id]/blocks/route'
+import * as pagesIdArchive from '../server/handlers/pages/[id]/archive/route'
 import * as pagesMove from '../server/handlers/pages/[id]/move/route'
 import * as pagesRestore from '../server/handlers/pages/[id]/restore/route'
 import * as pagesHistory from '../server/handlers/pages/[id]/history/route'
@@ -244,6 +315,7 @@ import * as pagesHistoryDiff from '../server/handlers/pages/[id]/history/diff/ro
 import * as pagesHistoryVersion from '../server/handlers/pages/[id]/history/[version]/route'
 import * as pagesHistoryRestore from '../server/handlers/pages/[id]/history/[version]/restore/route'
 import * as pagesHistoryPin from '../server/handlers/pages/[id]/history/[version]/pin/route'
+import * as pagesHistoryRetention from '../server/handlers/pages/[id]/history/retention/route'
 import * as pageWorkspaces from '../server/handlers/workspaces/route'
 import * as notesExport from '../server/handlers/notes/export/route'
 import * as notesImport from '../server/handlers/notes/import/route'
@@ -261,6 +333,7 @@ import * as palace from '../server/handlers/palace/route'
 import * as physio from '../server/handlers/physio/route'
 import * as quests from '../server/handlers/quests/route'
 import * as quotes from '../server/handlers/quotes/route'
+import * as quotesId from '../server/handlers/quotes/[id]/route'
 import * as highlightsList from '../server/handlers/highlights/route'
 import * as highlightsBulk from '../server/handlers/highlights/bulk/route'
 import * as highlightsCards from '../server/handlers/highlights/cards/route'
@@ -439,6 +512,7 @@ import * as l7AdminExportContext from '../server/handlers/admin/export-context/r
 import * as l7AdminMembersExport from '../server/handlers/admin/members-export/route'
 import * as l7AdminAuditExport from '../server/handlers/admin/audit-export/route'
 import * as l7AutomationIndex from '../server/handlers/automation-index/route'
+import * as l7AutomationMessages from '../server/handlers/automation-messages/route'
 import * as l7AutomationNotices from '../server/handlers/automation-notices/route'
 import * as streakPausesRoute from '../server/handlers/streak-pauses/route'
 import * as calendarFeedsRoute from '../server/handlers/calendar-feeds/route'
@@ -538,6 +612,7 @@ add('curriculum/graph/dependencies', curriculumGraphDependencies)
 add('curriculum/graph/remedial', curriculumGraphRemedial)
 add('curriculum/skills', curriculumSkills)
 add('dashboard', dashboard)
+add('dashboard/agenda-skip', dashboardAgendaSkip)
 add('decks', decks)
 add('decks/[id]', decksId)
 add('decks/doctor', decksDoctor)
@@ -560,6 +635,7 @@ add('games', games)
 add('games/boss', gamesBoss)
 add('goals', goals)
 add('goals/[id]', goalsId)
+add('goals/[id]/quotes', goalsIdQuotes)
 add('tasks', tasks)
 add('tasks/[id]', tasksId)
 add('tasks/[id]/attachments', tasksAttachments)
@@ -624,6 +700,7 @@ add('ideas/[id]', ideasId)
 add('ideas/brainwrite', ideasBrainwrite)
 add('ideas/council', ideasCouncil)
 add('ideas/evolve', ideasEvolve)
+add('ideas/resurface', ideasResurface)
 add('images', images)
 add('images/[id]', imagesId)
 add('import', importRoute)
@@ -658,6 +735,8 @@ add('pages/[id]/graph', pagesIdGraph)
 add('pages/[id]/mentions', pagesIdMentions)
 add('pages/[id]/links', pagesIdLinks)
 add('pages/[id]/anchors', pagesIdAnchors)
+add('pages/[id]/blocks', pagesIdBlocks)
+add('pages/[id]/archive', pagesIdArchive)
 add('pages/[id]/move', pagesMove)
 add('pages/[id]/restore', pagesRestore)
 // The literal `diff` segment is registered before `[version]`: both are dynamic routes, so the
@@ -667,6 +746,7 @@ add('pages/[id]/history/diff', pagesHistoryDiff)
 add('pages/[id]/history/[version]', pagesHistoryVersion)
 add('pages/[id]/history/[version]/restore', pagesHistoryRestore)
 add('pages/[id]/history/[version]/pin', pagesHistoryPin)
+add('pages/[id]/history/retention', pagesHistoryRetention)
 add('vault/export', vaultExport)
 add('vault/import', vaultImport)
 add('vault/runs', vaultRuns)
@@ -700,6 +780,7 @@ add('admin/export-schedule', l7ExportSchedule)
 add('admin/export-context', l7AdminExportContext)
 add('automation-index', l7AutomationIndex)
 add('automation-notices', l7AutomationNotices)
+add('automation-messages', l7AutomationMessages)
 add('admin/members-export', l7AdminMembersExport)
 add('admin/audit-export', l7AdminAuditExport)
 add('pages/daily', pagesDaily)
@@ -730,6 +811,7 @@ add('palace/[id]', palaceId)
 add('physio', physio)
 add('quests', quests)
 add('quotes', quotes)
+add('quotes/[id]', quotesId)
 add('reading', reading)
 add('reading/[id]', readingId)
 add('reading/highlights', readingHighlights)
@@ -958,6 +1040,54 @@ add('databases/[id]/cells', databaseCellsRoute)
 
 add('databases/[id]/chart', databaseChartRoute)
 
+add('pages/[id]/comments', pagesIdComments)
+add('pages/[id]/threads', pagesIdThreads)
+add('threads/[id]/resolve', threadsIdResolve)
+add('threads/[id]/reopen', threadsIdReopen)
+add('pages/[id]/permissions', pagesIdPermissions)
+add('pages/[id]/link-access', pagesIdLinkAccess)
+add('pages/[id]/link-access/revoke', pagesIdLinkAccessRevoke)
+add('pages/[id]/access-requests', pagesIdAccessRequests)
+add('pages/[id]/access-requests/[requestId]/decide', pagesIdAccessRequestDecide)
+add('pages/[id]/guests', pagesIdGuests)
+add('pages/[id]/guests/[guestId]', pagesIdGuest)
+add('pages/[id]/guests/[guestId]/resend', pagesIdGuestResend)
+add('pages/[id]/suggestions', pagesIdSuggestions)
+add('pages/[id]/suggestions/[suggestionId]/accept', pagesIdSuggestionAccept)
+add('pages/[id]/suggestions/[suggestionId]/reject', pagesIdSuggestionReject)
+add('pages/[id]/grants', pagesIdGrants)
+add('link-index/diagnostics', linkIndexDiagnostics)
+add('pages/new-settings', pagesNewSettings)
+add('pages/graph/path', pagesGraphPath)
+add('pages/graph/common', pagesGraphCommon)
+add('pages/graph/syntheses', pagesGraphSyntheses)
+add('templates', templatesRoute)
+add('templates/pack/import', templatesPackImport)
+add('templates/pack/export', templatesPackExport)
+
+add('backup/run', backupRun)
+add('backup/workspace', backupWorkspace)
+add('backup/schedule', backupSchedule)
+add('backup/health', backupHealth)
+add('backup/restore-plan', backupRestorePlan)
+
+add('pages/graph/insights', pagesGraphInsights)
+add('pages/graph/metrics', pagesGraphMetrics)
+add('pages/[id]/slug', pagesIdSlug)
+add('pages/[id]/audit', pagesIdAudit)
+add('audit', auditRoute)
+add('pages/[id]/link-annotations', pagesIdLinkAnnotations)
+add('pages/slugs', pagesSlugs)
+add('home', homeRoute)
+add('pages/graph/bridges', pagesGraphBridges)
+add('pages/graph/orphans', pagesGraphOrphans)
+add('pages/graph/pairs', pagesGraphPairs)
+add('pages/graph/broken-links', pagesGraphBrokenLinks)
+
+add('pages/graph/export', pagesGraphExport)
+
+add('pages/learning-path', pagesLearningPath)
+add('pages/learning-path/bottlenecks', pagesBottlenecks)
 // L6: pasted markdown list bulk create (spec 17.76).
 import * as tasksPaste from '../server/handlers/tasks/paste/route'
 add('tasks/paste', tasksPaste)
@@ -966,6 +1096,42 @@ add('calendar-feeds', calendarFeedsRoute)
 add('notifications/snooze', notificationsSnoozeRoute)
 add('calendar-feeds/refresh', calendarFeedsRefreshRoute)
 
+// L5 personal API tokens (spec 11.10)
+add('workspace/tokens', l5WorkspaceTokensRoute)
+add('workspace/tokens/rotate', l5WorkspaceTokensRotateRoute)
+add('workspace/tokens/revoke', l5WorkspaceTokensRevokeRoute)
+
+// L5 workspace region (spec 11.18)
+add('workspace/region', l5WorkspaceRegionRoute)
+
+// L5 log policy (spec 27.101)
+add('vault/log-policy', l5VaultLogPolicyRoute)
+
+// L5 metadata policy (spec 27.17)
+add('vault/metadata-policy', l5VaultMetadataPolicyRoute)
+
+// L5 telemetry policy (spec 27.17, ENC-164)
+add('telemetry/policy', l5TelemetryPolicyRoute)
+// L5 region challenge and vault health (spec 11.31 and 27.129)
+add('auth/session-region', l5SessionRegionRoute)
+add('auth/session-region/confirm', l5SessionRegionConfirmRoute)
+add('vault/health/marks', l5VaultHealthMarksRoute)
+// L5 security and vault lane (spec 11 and 27)
+add('admin/audit', l5AdminAuditRoute)
+add('admin/audit/export', l5AdminAuditExportRoute)
+add('admin/workspaces', l5AdminWorkspacesRoute)
+add('auth/sessions', l5AuthSessionsRoute)
+add('auth/sessions/revoke', l5AuthSessionsRevokeRoute)
+add('auth/sessions/revoke-others', l5AuthSessionsRevokeOthersRoute)
+add('auth/sessions/touch', l5AuthSessionsTouchRoute)
+add('auth/sessions/persistent', l5AuthSessionsPersistentRoute)
+add('security/quarantine', l5SecurityQuarantineRoute)
+add('security/quarantine/queue', l5SecurityQuarantineQueueRoute)
+add('auth/step-up', l5StepUpRoute)
 // L6: syllabus coverage pace (spec 19, PLN-120/121).
 import * as curriculumPace from '../server/handlers/curriculum/pace/route'
 add('curriculum/pace', curriculumPace)
+
+// L6: per study day focus and review totals in the learner zone (spec 19.4).
+import * as studyDays from '../server/handlers/study-days/route'
+add('study-days', studyDays)

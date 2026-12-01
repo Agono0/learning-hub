@@ -10,6 +10,7 @@ import {
   type TemplateNode,
   type Value,
 } from '@learning-hub/core/template-doc'
+import { parseTable } from '@learning-hub/core/template-runtime'
 import {
   isHiddenAt,
   motionClass,
@@ -158,6 +159,180 @@ function Widget({
           <div className="pt-1 text-sm text-tertiary">{t('template.widget.dueCount.empty')}</div>
         </div>
       )
+    case 'table': {
+      const table = parseTable(String(p('rows') ?? ''), p('header') === true)
+      if (table.rows.length === 0 && !table.header)
+        return <div className="text-sm text-tertiary">{t('template.widget.table.empty')}</div>
+      return (
+        <div className="overflow-x-auto rounded-2xl border border-(--hub-border)">
+          <table className="w-full text-sm">
+            {table.header && (
+              <thead>
+                <tr className="border-b border-(--hub-border) text-start">
+                  {table.header.map((cell, i) => (
+                    <th
+                      key={i}
+                      scope="col"
+                      dir="auto"
+                      className="px-3 py-2 text-start font-medium text-strong"
+                    >
+                      {cell}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+            )}
+            <tbody>
+              {table.rows.map((row, r) => (
+                <tr key={r} className="border-b border-(--hub-border) last:border-0">
+                  {row.map((cell, c) => (
+                    <td key={c} dir="auto" className="px-3 py-2 text-secondary">
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {table.truncated && (
+            <div className="px-3 py-1.5 text-xs text-tertiary">
+              {t('template.widget.table.truncated')}
+            </div>
+          )}
+        </div>
+      )
+    }
+    case 'streak':
+    case 'examCountdown':
+    case 'levelBadge': {
+      const value = Number(
+        p(node.kind === 'streak' ? 'value' : node.kind === 'examCountdown' ? 'days' : 'level'),
+      )
+      return (
+        <div className="rounded-2xl border border-(--hub-border) px-4 py-3">
+          <div dir="auto" className="text-xs font-medium text-tertiary">
+            {p('caption') as string}
+          </div>
+          <div className="pt-0.5 text-lg font-medium tabular-nums text-strong">
+            {value > 0 ? (
+              value
+            ) : (
+              <span className="text-sm text-tertiary">{t('template.widget.noData')}</span>
+            )}
+          </div>
+        </div>
+      )
+    }
+    case 'progressRing':
+    case 'accuracyChart': {
+      const value = Math.max(0, Math.min(100, Number(p('value'))))
+      const bar =
+        node.kind === 'progressRing' ? (
+          <div
+            role="img"
+            aria-label={t('template.widget.progress', { percent: value })}
+            className="mt-1 h-2 w-full overflow-hidden rounded-full bg-(--hub-panel-2)"
+          >
+            <div className="h-full rounded-full bg-(--ac-mid)" style={{ width: `${value}%` }} />
+          </div>
+        ) : (
+          <div
+            role="img"
+            aria-label={t('template.widget.progress', { percent: value })}
+            className="mt-1 h-2 w-full overflow-hidden rounded-full bg-(--hub-panel-2)"
+          >
+            <div className="h-full rounded-full bg-(--ac-deep)" style={{ width: `${value}%` }} />
+          </div>
+        )
+      return (
+        <div className="rounded-2xl border border-(--hub-border) px-4 py-3">
+          <div className="flex items-baseline justify-between gap-2">
+            <span dir="auto" className="text-xs font-medium text-tertiary">
+              {p('caption') as string}
+            </span>
+            <span className="text-sm font-medium tabular-nums text-strong">
+              {value > 0 ? `${value}%` : ''}
+            </span>
+          </div>
+          {value > 0 ? (
+            bar
+          ) : (
+            <div className="pt-1 text-sm text-tertiary">{t('template.widget.noData')}</div>
+          )}
+        </div>
+      )
+    }
+    case 'heatmap':
+      return (
+        <div className="rounded-2xl border border-(--hub-border) px-4 py-3">
+          <div dir="auto" className="text-xs font-medium text-tertiary">
+            {p('caption') as string}
+          </div>
+          <div className="pt-1 text-sm text-tertiary">{t('template.widget.heatmap.empty')}</div>
+        </div>
+      )
+    case 'image':
+      // Assets are the only image source (VTB-310 rule 8); without one, the alt text stands in.
+      return (
+        <figure className="space-y-1">
+          <div
+            role="img"
+            aria-label={(p('alt') as string) || t('template.widget.image.empty')}
+            className="flex min-h-24 items-center justify-center rounded-2xl border border-dashed border-(--hub-border) px-4 py-6 text-xs text-tertiary"
+          >
+            {t('template.widget.image.empty')}
+          </div>
+          {(p('caption') as string) && (
+            <figcaption dir="auto" className="text-xs text-tertiary">
+              {p('caption') as string}
+            </figcaption>
+          )}
+        </figure>
+      )
+    case 'quote':
+      return (
+        <blockquote className="border-s-2 border-(--hub-border-strong) ps-3">
+          <p dir="auto" className="text-sm italic text-secondary">
+            {p('text') as string}
+          </p>
+          {(p('source') as string) && (
+            <footer dir="auto" className="pt-1 text-xs text-tertiary">
+              {p('source') as string}
+            </footer>
+          )}
+        </blockquote>
+      )
+    case 'link': {
+      const url = p('url') as string
+      return (
+        <span
+          dir="auto"
+          className="inline-flex items-center gap-1 rounded-xl text-sm text-(--ac-mid) underline underline-offset-2"
+          title={url || undefined}
+        >
+          {p('label') as string}
+          {!url && <span className="text-xs text-tertiary">{t('template.widget.link.empty')}</span>}
+        </span>
+      )
+    }
+    case 'icon': {
+      const name = p('name') as string
+      const glyph =
+        name === 'book'
+          ? '📖'
+          : name === 'clock'
+            ? '⏱'
+            : name === 'check'
+              ? '✓'
+              : name === 'leaf'
+                ? '🌿'
+                : '✦'
+      return (
+        <span role="img" aria-label={t(`template.prop.icon.${name}`)} className="text-lg">
+          {glyph}
+        </span>
+      )
+    }
     case 'reviewButton':
       return (
         <div className="rounded-2xl border border-(--hub-border) bg-(--hub-panel-2)/40 px-4 py-3">

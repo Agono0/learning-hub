@@ -16,6 +16,7 @@ import {
   type StoredDraft,
 } from '@learning-hub/core/template-editor'
 import type { TemplateDocument } from '@learning-hub/core/template-doc'
+import { getWidget } from '@learning-hub/core/template-runtime'
 import { Button, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { TemplateEditor } from './TemplateEditor'
@@ -47,7 +48,7 @@ export function StarterPicker({
   t,
   onPick,
 }: {
-  t: (key: string) => string
+  t: (key: string, values?: Record<string, string | number>) => string
   onPick: (id: StarterId) => void
 }) {
   return (
@@ -61,6 +62,13 @@ export function StarterPicker({
         >
           <div className="font-medium">{t(s.titleKey)}</div>
           <div className="text-sm text-tertiary">{t(s.descKey)}</div>
+          <div dir="auto" className="text-xs text-tertiary">
+            {s.uses.length === 0
+              ? t('template.starter.noWidgets')
+              : t('template.starter.uses', {
+                  list: s.uses.map((k) => t(getWidget(k)?.labelKey ?? k)).join(', '),
+                })}
+          </div>
         </button>
       ))}
     </div>

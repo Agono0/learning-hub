@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import {
   AGENDA_EXAM_WINDOW_DAYS,
+  AGENDA_HREFS,
   FOCUS_TARGET_MINUTES,
   buildAgenda,
   examDaysLeft,
+  guardSection,
+  isSkippableAgendaKind,
+  lessonHref,
   questAgendaLabel,
   type AgendaInput,
 } from '../src/agenda'
+import { buildNotifications } from '../src/notifications'
+import { createTranslator } from '../src/i18n/index'
 
 const base: AgendaInput = {
   dueCount: 0,
@@ -136,5 +142,118 @@ describe('questAgendaLabel', () => {
   it('returns empty for no items or all done', () => {
     expect(questAgendaLabel([])).toBe('')
     expect(questAgendaLabel([{ label: 'A', done: true }])).toBe('')
+  })
+})
+
+describe('skippedKinds (AGD-114)', () => {
+  const full: AgendaInput = {
+    ...base,
+    dueCount: 3,
+    exams: [{ title: 'Final', daysLeft: 2 }],
+    inProgressLessons: [{ lessonId: 7, title: 'Eigenvalues', courseTitle: 'LA' }],
+    quest: { title: 'Answer 20 cards', completed: false },
+  }
+
+  it('hides skipped soft rows and promotes the next one', () => {
+    const kinds = buildAgenda({ ...full, skippedKinds: ['journal', 'quest'] }).map((i) => i.kind)
+    expect(kinds).toEqual(['exam', 'review', 'lesson', 'focus'])
+  })
+
+  it('never hides an exam or a due-card row', () => {
+    const kinds = buildAgenda({ ...full, skippedKinds: ['exam', 'review', 'nonsense'] }).map(
+      (i) => i.kind,
+    )
+    expect(kinds).toContain('exam')
+    expect(kinds).toContain('review')
+    expect(isSkippableAgendaKind('review')).toBe(false)
+    expect(isSkippableAgendaKind('journal')).toBe(true)
+  })
+
+  it('leaves the list alone when nothing is skipped', () => {
+    expect(buildAgenda({ ...full, skippedKinds: [] })).toEqual(buildAgenda(full))
+  })
+})
+
+describe('agenda and notification links agree (AGD-102)', () => {
+  it('sends the same fact to the same place from both lists', () => {
+    const agenda = buildAgenda({
+      ...base,
+      dueCount: 2,
+      exams: [{ title: 'Final', daysLeft: 1 }],
+      inProgressLessons: [{ lessonId: 9, title: 'L', courseTitle: 'C' }],
+    })
+    const notes = buildNotifications({
+      dueCount: 2,
+      exams: [{ title: 'Final', daysLeft: 1 }],
+      streak: { current: 0, lastActiveDate: null },
+      today: '2026-11-29',
+      openLessons: [{ lessonId: 9, title: 'L' }],
+    })
+    const agendaHref = (k: string) => agenda.find((i) => i.kind === k)?.href
+    expect(notes.find((n) => n.id.startsWith('exam:'))?.href).toBe(agendaHref('exam'))
+    expect(notes.find((n) => n.id === 'due')?.href).toBe(agendaHref('review'))
+    expect(notes.find((n) => n.id.startsWith('lesson:'))?.href).toBe(agendaHref('lesson'))
+    expect(agendaHref('exam')).toBe(AGENDA_HREFS.exam)
+    expect(agendaHref('lesson')).toBe(lessonHref(9))
+  })
+})
+
+describe('row message keys (AGD-115)', () => {
+  const rows = buildAgenda({
+    ...base,
+    dueCount: 12,
+    exams: [{ title: 'Final', daysLeft: 3 }],
+    inProgressLessons: [{ lessonId: 1, title: 'درس', courseTitle: 'دورة' }],
+    focusMinutesToday: 10,
+    quest: { title: 'Answer 20', completed: false },
+  })
+
+  it('keeps the English title and detail and adds a key to every row', () => {
+    for (const r of rows) expect(r.titleKey).toMatch(/^agenda\.row\./)
+    expect(rows.find((r) => r.kind === 'review')?.title).toBe('Review 12 due cards')
+  })
+
+  it('resolves every key in English and Arabic with the right plural', () => {
+    const en = createTranslator('en')
+    const ar = createTranslator('ar')
+    for (const r of rows) {
+      expect(en.has(r.titleKey), r.titleKey).toBe(true)
+      expect(ar.has(r.titleKey), r.titleKey).toBe(true)
+      if (r.detailKey) {
+        expect(en.has(r.detailKey)).toBe(true)
+        expect(ar.has(r.detailKey)).toBe(true)
+      }
+    }
+    const review = rows.find((r) => r.kind === 'review')!
+    expect(en.t(review.titleKey, review.titleParams)).toBe('Review 12 due cards')
+    const one = buildAgenda({ ...base, dueCount: 1 })[0]!
+    expect(en.t(one.titleKey, one.titleParams)).toBe('Review 1 due card')
+    const two = buildAgenda({ ...base, dueCount: 2 })[0]!
+    expect(ar.t(two.titleKey, two.titleParams)).toContain('بطاقتين')
+    const exam = rows.find((r) => r.kind === 'exam')!
+    expect(en.t(exam.detailKey!, exam.detailParams)).toBe('in 3 days')
+    const lesson = rows.find((r) => r.kind === 'lesson')!
+    expect(ar.t(lesson.titleKey, lesson.titleParams)).toBe('تابع: درس')
+  })
+})
+
+describe('guardSection (AGD-113)', () => {
+  it('returns the value, or the fallback and the section name on failure', async () => {
+    const failures: string[] = []
+    expect(await guardSection('a', () => 5, 0, failures)).toBe(5)
+    expect(
+      await guardSection(
+        'b',
+        () => {
+          throw new Error('boom')
+        },
+        7,
+        failures,
+      ),
+    ).toBe(7)
+    expect(await guardSection('c', async () => Promise.reject(new Error('x')), 'z', failures)).toBe(
+      'z',
+    )
+    expect(failures).toEqual(['b', 'c'])
   })
 })
