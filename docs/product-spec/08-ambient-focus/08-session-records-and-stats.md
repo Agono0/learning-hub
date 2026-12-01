@@ -188,7 +188,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No other person's data is exported.
 - **Test plan:** unit (CSV escaping and JSON round trip), UI (dialog), manual script (open the CSV in a spreadsheet with Arabic).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no session export.
+- **Baseline:** `[~]` partly built 2026-12-01. `packages/core/src/focus/session-export.ts` has `sessionsToCsv` (BOM, stable columns, escaping), `sessionsToJson` and `parseExport` (only declared fields, so no participant handles), `scopeSessions` (date range and course), `mergeImport` (by session id, no duplicates) and `isLargeExport` (over 50,000). Tests: `packages/core/tests/focus-session-export.test.ts`. Still open: the export dialog, the size estimate, streaming to a file, and the journal half of the export.
 - **Arabic and RTL:** The BOM and UTF-8 encoding are required for Arabic; dates in CSV use ISO format with a separate local date column.
 
 ### AMB-907 Statistics accuracy rules
