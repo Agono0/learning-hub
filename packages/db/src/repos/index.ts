@@ -220,4 +220,5 @@ export * from './focus-blocklist'
 export * from './mixer-presets'
 // ==== end lane A6 / specs 08 and 37 additions ==================================
 
+export * as analogyProgressRepo from './analogy-progress'
 export * as examPacksRepo from './exam-packs'
