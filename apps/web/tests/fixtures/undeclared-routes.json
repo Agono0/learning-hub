@@ -122,6 +122,7 @@
     "api/cognitive/pretesting",
     "api/cognitive/structural-invariance",
     "api/cognitive/tmr",
+    "api/collab/presence",
     "api/collaborative",
     "api/commitments",
     "api/commitments/adjudicate",
