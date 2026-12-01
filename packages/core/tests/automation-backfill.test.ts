@@ -38,7 +38,11 @@ describe('canBackfill (rule 5)', () => {
   it('only a form-submission rule has a history to meet', () => {
     expect(canBackfill(rule())).toBe(true)
     expect(
-      canBackfill(rule({ trigger: { type: 'schedule', schedule: { every: 'day', at: '09:00', timeZone: 'UTC' } } })),
+      canBackfill(
+        rule({
+          trigger: { type: 'schedule', schedule: { every: 'day', at: '09:00', timeZone: 'UTC' } },
+        }),
+      ),
     ).toBe(false)
     expect(() => assertBackfillable(rule({ trigger: { type: 'manual' } }))).toThrowError(
       AutomationError,
