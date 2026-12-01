@@ -7366,7 +7366,10 @@ export const publishedPages = table(
   {
     pageId: text('page_id').primaryKey(),
     workspaceId: text('workspace_id').notNull(),
+    /** The address, kept so its owner can copy it again. Never used to look a page up. */
     token: text('token').notNull(),
+    /** sha256 of the address: the only column the public route searches. */
+    tokenHash: text('token_hash').notNull(),
     includeChildren: integer('include_children', { mode: 'boolean' }).notNull().default(false),
     searchIndex: integer('search_index', { mode: 'boolean' }).notNull().default(false),
     /** Property keys the publisher marked visible. Hidden by default (PGS-291 rule 2). */
@@ -7386,7 +7389,7 @@ export const publishedPages = table(
     reminderSentAt: integer('reminder_sent_at'),
   },
   (t) => [
-    uniqueIndex('published_pages_token_uq').on(t.token),
+    uniqueIndex('published_pages_token_hash_uq').on(t.tokenHash),
     index('published_pages_workspace_idx').on(t.workspaceId, t.revokedAt),
     index('published_pages_parent_idx').on(t.parentPublication),
   ],
@@ -7394,7 +7397,7 @@ export const publishedPages = table(
 
 /** Addresses this install has retired, so a token can never be issued to a second page. */
 export const publishedPageTokens = table('published_page_tokens', {
-  token: text('token').primaryKey(),
+  tokenHash: text('token_hash').primaryKey(),
   pageId: text('page_id').notNull(),
   retiredAt: integer('retired_at').notNull(),
 })
@@ -7405,14 +7408,15 @@ export const pageReports = table(
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
     pageId: text('page_id').notNull(),
-    token: text('token').notNull(),
+    /** sha256 of the address the report was about; the address itself is not stored here. */
+    tokenHash: text('token_hash').notNull(),
     reason: text('reason').notNull(),
     detail: text('detail'),
     reporterKey: text('reporter_key').notNull(),
     createdAt: integer('created_at').notNull(),
   },
   (t) => [
-    index('page_reports_token_time_idx').on(t.token, t.createdAt),
+    index('page_reports_token_time_idx').on(t.tokenHash, t.createdAt),
     index('page_reports_page_idx').on(t.pageId),
   ],
 )

@@ -24,6 +24,7 @@ export const publishToWebMigration: Migration = {
       "page_id" TEXT PRIMARY KEY NOT NULL,
       "workspace_id" TEXT NOT NULL,
       "token" TEXT NOT NULL,
+      "token_hash" TEXT NOT NULL,
       "include_children" INTEGER NOT NULL DEFAULT 0,
       "search_index" INTEGER NOT NULL DEFAULT 0,
       "visible_properties" TEXT NOT NULL DEFAULT '[]',
@@ -38,7 +39,7 @@ export const publishToWebMigration: Migration = {
       "reminder_sent_at" INTEGER
     );`)
     ctx.raw.exec(
-      `CREATE UNIQUE INDEX IF NOT EXISTS "published_pages_token_uq" ON "published_pages" ("token");`,
+      `CREATE UNIQUE INDEX IF NOT EXISTS "published_pages_token_hash_uq" ON "published_pages" ("token_hash");`,
     )
     ctx.raw.exec(
       `CREATE INDEX IF NOT EXISTS "published_pages_workspace_idx" ON "published_pages" ("workspace_id", "revoked_at");`,
@@ -47,21 +48,21 @@ export const publishToWebMigration: Migration = {
       `CREATE INDEX IF NOT EXISTS "published_pages_parent_idx" ON "published_pages" ("parent_publication");`,
     )
     ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "published_page_tokens" (
-      "token" TEXT PRIMARY KEY NOT NULL,
+      "token_hash" TEXT PRIMARY KEY NOT NULL,
       "page_id" TEXT NOT NULL,
       "retired_at" INTEGER NOT NULL
     );`)
     ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "page_reports" (
       "id" INTEGER PRIMARY KEY AUTOINCREMENT,
       "page_id" TEXT NOT NULL,
-      "token" TEXT NOT NULL,
+      "token_hash" TEXT NOT NULL,
       "reason" TEXT NOT NULL,
       "detail" TEXT,
       "reporter_key" TEXT NOT NULL,
       "created_at" INTEGER NOT NULL
     );`)
     ctx.raw.exec(
-      `CREATE INDEX IF NOT EXISTS "page_reports_token_time_idx" ON "page_reports" ("token", "created_at");`,
+      `CREATE INDEX IF NOT EXISTS "page_reports_token_time_idx" ON "page_reports" ("token_hash", "created_at");`,
     )
     ctx.raw.exec(
       `CREATE INDEX IF NOT EXISTS "page_reports_page_idx" ON "page_reports" ("page_id");`,

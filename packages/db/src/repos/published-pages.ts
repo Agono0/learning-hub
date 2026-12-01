@@ -7,7 +7,7 @@
  * to another page, and turning publish back on restores it.
  */
 import { and, eq, gte, isNull, lte, sql } from 'drizzle-orm'
-import type { PublishedPageRecord } from '@learning-hub/core/pages/publish'
+import { publishTokenHash, type PublishedPageRecord } from '@learning-hub/core/pages/publish'
 import { getDb, type LearningHubDB } from '../index'
 import { pageReports, publishedPages, publishedPageTokens } from '../schema'
 
@@ -47,7 +47,11 @@ export function getPublishedPageByToken(
   token: string,
   db: LearningHubDB = getDb(),
 ): PublishedPageRecord | null {
-  const row = db.select().from(publishedPages).where(eq(publishedPages.token, token)).get()
+  const row = db
+    .select()
+    .from(publishedPages)
+    .where(eq(publishedPages.tokenHash, publishTokenHash(token)))
+    .get()
   return row ? toRecord(row) : null
 }
 
@@ -86,12 +90,13 @@ export function listLivePublishedPages(
 
 /** True when the address has ever belonged to a page, so it can never be issued again. */
 export function publishTokenUsed(token: string, db: LearningHubDB = getDb()): boolean {
-  const live = db.select().from(publishedPages).where(eq(publishedPages.token, token)).get()
+  const hash = publishTokenHash(token)
+  const live = db.select().from(publishedPages).where(eq(publishedPages.tokenHash, hash)).get()
   if (live) return true
   const retired = db
     .select()
     .from(publishedPageTokens)
-    .where(eq(publishedPageTokens.token, token))
+    .where(eq(publishedPageTokens.tokenHash, hash))
     .get()
   return retired !== undefined
 }
@@ -106,6 +111,7 @@ export function savePublishedPage(
       pageId: record.pageId,
       workspaceId: record.workspaceId,
       token: record.token,
+      tokenHash: publishTokenHash(record.token),
       includeChildren: record.includeChildren,
       searchIndex: record.searchIndex,
       visibleProperties: [...record.visibleProperties],
@@ -123,6 +129,7 @@ export function savePublishedPage(
       target: publishedPages.pageId,
       set: {
         token: record.token,
+        tokenHash: publishTokenHash(record.token),
         includeChildren: record.includeChildren,
         searchIndex: record.searchIndex,
         visibleProperties: [...record.visibleProperties],
@@ -145,7 +152,11 @@ export function retirePublishToken(
   db: LearningHubDB = getDb(),
 ): void {
   db.insert(publishedPageTokens)
-    .values({ token: input.token, pageId: input.pageId, retiredAt: input.now })
+    .values({
+      tokenHash: publishTokenHash(input.token),
+      pageId: input.pageId,
+      retiredAt: input.now,
+    })
     .onConflictDoNothing()
     .run()
 }
@@ -270,7 +281,7 @@ export function recordPageReport(
   db.insert(pageReports)
     .values({
       pageId: input.pageId,
-      token: input.token,
+      tokenHash: publishTokenHash(input.token),
       reason: input.reason,
       detail: input.detail,
       reporterKey: input.reporterKey,
@@ -289,13 +300,47 @@ export function countRecentReports(
     .from(pageReports)
     .where(
       and(
-        eq(pageReports.token, input.token),
+        eq(pageReports.tokenHash, publishTokenHash(input.token)),
         eq(pageReports.reporterKey, input.reporterKey),
         gte(pageReports.createdAt, input.sinceMs),
       ),
     )
     .all()
   return rows.length
+}
+
+/** Reports one address received since `sinceMs`, whatever the reporter (a per page cap). */
+export function countRecentReportsForToken(
+  input: { token: string; sinceMs: number },
+  db: LearningHubDB = getDb(),
+): number {
+  return db
+    .select({ id: pageReports.id })
+    .from(pageReports)
+    .where(
+      and(
+        eq(pageReports.tokenHash, publishTokenHash(input.token)),
+        gte(pageReports.createdAt, input.sinceMs),
+      ),
+    )
+    .all().length
+}
+
+/** Reports one reporter sent about any published page since `sinceMs` (a per address cap). */
+export function countRecentReportsFromReporter(
+  input: { reporterKey: string; sinceMs: number },
+  db: LearningHubDB = getDb(),
+): number {
+  return db
+    .select({ id: pageReports.id })
+    .from(pageReports)
+    .where(
+      and(
+        eq(pageReports.reporterKey, input.reporterKey),
+        gte(pageReports.createdAt, input.sinceMs),
+      ),
+    )
+    .all().length
 }
 
 /** Reports a workspace owner can read back, newest first. */

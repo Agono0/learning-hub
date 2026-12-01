@@ -1,3 +1,5 @@
+import { sha256Hex } from '../crypto-sync'
+
 /**
  * Publishing a page to the web (spec 04 PGS-290 to PGS-295).
  *
@@ -16,10 +18,17 @@
  * link") is the grant, and this module only reads it. There is no second permission system here.
  */
 
-/** Crockford base32: no I, L, O or U, so a token read aloud or retyped cannot be ambiguous. */
+/**
+ * Crockford base32: no I, L, O or U, so a token read aloud or retyped cannot be ambiguous.
+ * 26 characters is 130 bits, which is what makes an address unguessable: nobody can walk the space
+ * of addresses to find a published page.
+ */
 export const PUBLISH_TOKEN_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
-export const PUBLISH_TOKEN_LENGTH = 12
-const TOKEN_RE = /^[0-9A-HJKMNP-TV-Z]{12}$/
+export const PUBLISH_TOKEN_LENGTH = 26
+/** The bits of randomness in one address, asserted by a test rather than assumed. */
+export const PUBLISH_TOKEN_BITS =
+  Math.floor(Math.log2(PUBLISH_TOKEN_ALPHABET.length)) * PUBLISH_TOKEN_LENGTH
+const TOKEN_RE = /^[0-9A-HJKMNP-TV-Z]{26}$/
 
 /** True for a well formed publish address. Anything else is a 404, never a near match. */
 export function isValidPublishToken(value: unknown): value is string {
@@ -40,6 +49,15 @@ export function newPublishToken(random: () => number = Math.random): string {
     out += PUBLISH_TOKEN_ALPHABET[byte % size]
   }
   return out
+}
+
+/**
+ * The stored form of an address. The public route looks a page up by this hash, never by the token
+ * itself, so a token cannot be recovered from the table by reading it, and the same convention the
+ * pairing and session code uses applies here (see `crypto-sync`).
+ */
+export function publishTokenHash(token: string): string {
+  return sha256Hex(`publish-token\n${token}`)
 }
 
 /** The public address of a published page. It carries no title and no workspace name. */

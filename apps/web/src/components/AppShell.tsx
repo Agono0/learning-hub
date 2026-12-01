@@ -744,7 +744,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isPublicForm = pathname === '/f' || pathname?.startsWith('/f/') === true
   // A published page (`/p/<address>`) is read by people with no account, so it gets no chrome and
   // no reminder scheduler either (PGS-294 rule 4). `/p` and `/p/print` stay inside the app.
-  const isPublicPage = /^\/p\/[0-9A-HJKMNP-TV-Z]{12}$/.test(pathname ?? '')
+  const isPublicPage = /^\/p\/[0-9A-HJKMNP-TV-Z]{26}$/.test(pathname ?? '')
   const isPublicSurface = isPublicForm || isPublicPage
 
   useEffect(() => {

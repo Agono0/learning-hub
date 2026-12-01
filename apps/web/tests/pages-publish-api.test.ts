@@ -90,7 +90,7 @@ it('publishes a page, serves it, and takes it down', async () => {
   const state = (await published.json()).publish
   expect(state.status).toBe('live')
   const token = state.token as string
-  expect(token).toHaveLength(12)
+  expect(token).toHaveLength(26)
   expect(token.toLowerCase()).not.toContain('handbook')
   expect(state.address).toBe(`/p/${token}`)
 
@@ -153,6 +153,25 @@ it('publishes a page, serves it, and takes it down', async () => {
   )
   expect(limited.status).toBe(429)
 
+  // 7b. The cap is per address: another visitor can still report the same page.
+  const otherVisitor = await reports.POST(
+    publicReq(`public/pages/${nextToken}/report`, 'POST', { reason: 'wrong' }, '198.51.100.4'),
+    tokenCtx(nextToken),
+  )
+  expect(otherVisitor.status).toBe(202)
+
+  // 7c. A report larger than a sentence is refused before it is read.
+  const huge = await reports.POST(
+    publicReq(
+      `public/pages/${nextToken}/report`,
+      'POST',
+      { reason: 'other', detail: 'x'.repeat(5000) },
+      '198.51.100.5',
+    ),
+    tokenCtx(nextToken),
+  )
+  expect([413, 400]).toContain(huge.status)
+
   // 8. Taking it down answers 404 on the next request, and the address is kept for next time.
   const taken = await publish.DELETE(
     req(`pages/${doc.id}/publish?${scope}`, 'DELETE', {}),
@@ -171,6 +190,18 @@ it('publishes a page, serves it, and takes it down', async () => {
     ctx(doc.id),
   )
   expect((await republished.json()).publish.token).toBe(nextToken)
+
+  // 9. An expiry date in the past stops the address on the next read, with the same body.
+  const live = db.getPublishedPage(doc.id)
+  expect(live).not.toBeNull()
+  db.savePublishedPage({ ...live!, expiresAt: Date.now() - 1000 })
+  const expired = await publicPages.GET(publicReq(`public/pages/${nextToken}`), tokenCtx(nextToken))
+  expect(expired.status).toBe(404)
+  const missing = await publicPages.GET(
+    publicReq('public/pages/ZZZZZZZZZZZZZZZZZZZZZZZZZZ'),
+    tokenCtx('ZZZZZZZZZZZZZZZZZZZZZZZZZZ'),
+  )
+  expect(await expired.text()).toBe(await missing.text())
 })
 
 it('answers the same 404 for an address that never existed', async () => {

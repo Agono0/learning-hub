@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   PUBLISH_TOKEN_ALPHABET,
+  PUBLISH_TOKEN_BITS,
   expiryReminderDue,
   isPublishedLive,
   isValidPublishToken,
@@ -19,6 +20,7 @@ import {
   previewText,
   previewTitle,
   publishStatus,
+  publishTokenHash,
   robotsDirective,
   zonedMidnight,
   type PublishedPageRecord,
@@ -48,7 +50,7 @@ function record(over: Partial<PublishedPageRecord> = {}): PublishedPageRecord {
   return {
     pageId: 'page-1',
     workspaceId: 'ws-1',
-    token: 'ABCDEFGHJKMN',
+    token: 'ABCDEFGHJKMNPQRSTVWXYZ0123',
     includeChildren: false,
     searchIndex: false,
     visibleProperties: [],
@@ -69,14 +71,17 @@ describe('the published address', () => {
   it('is twelve Crockford characters and validates only in that shape', () => {
     for (let i = 0; i < 50; i += 1) {
       const token = newPublishToken()
-      expect(token).toHaveLength(12)
+      expect(token).toHaveLength(26)
       expect(isValidPublishToken(token)).toBe(true)
       for (const char of token) expect(PUBLISH_TOKEN_ALPHABET).toContain(char)
     }
     expect(isValidPublishToken('short')).toBe(false)
-    expect(isValidPublishToken('ABCDEFGHJKM1')).toBe(true)
+    expect(isValidPublishToken('ABCDEFGHJKMN')).toBe(false)
+    // 130 bits of randomness: an address cannot be found by trying addresses.
+    expect(PUBLISH_TOKEN_BITS).toBeGreaterThanOrEqual(128)
+    expect(isValidPublishToken('ABCDEFGHJKMNPQRSTVWXYZ0123')).toBe(true)
     // I, L, O and U are not in the alphabet, so a token can never contain one.
-    expect(isValidPublishToken('ABCDEFGHJKMI')).toBe(false)
+    expect(isValidPublishToken('ABCDEFGHJKMNPQRSTVWXYZ012I')).toBe(false)
   })
 
   it('never contains the page title, whatever the page is called', () => {
@@ -84,6 +89,17 @@ describe('the published address', () => {
     for (const title of titles) {
       for (let i = 0; i < 25; i += 1) expect(newPublishToken()).not.toBe(title)
     }
+  })
+})
+
+describe('the stored form of an address', () => {
+  it('is a hash, so the table never holds a usable address', () => {
+    const token = newPublishToken()
+    const hash = publishTokenHash(token)
+    expect(hash).toMatch(/^[0-9a-f]{64}$/)
+    expect(hash).not.toContain(token)
+    expect(publishTokenHash(token)).toBe(hash)
+    expect(publishTokenHash(newPublishToken())).not.toBe(hash)
   })
 })
 
@@ -260,11 +276,11 @@ describe('the share preview', () => {
 
 describe('what a visitor sees', () => {
   const base = {
-    token: 'ABCDEFGHJKMN',
+    token: 'ABCDEFGHJKMNPQRSTVWXYZ0123',
     page: { id: 'page-1', title: 'Public page', icon: null, cover: null, properties: {} },
     publishedTokens: new Map([
-      ['page-1', 'ABCDEFGHJKMN'],
-      ['page-2', 'ZZZZZZZZZZZZ'],
+      ['page-1', 'ABCDEFGHJKMNPQRSTVWXYZ0123'],
+      ['page-2', 'ZZZZZZZZZZZZZZZZZZZZZZZZZZ'],
     ]),
   }
 
@@ -304,7 +320,7 @@ describe('what a visitor sees', () => {
     expect(spans[0]!.href).toBeUndefined()
     const linked = spans.filter((span) => span.href !== undefined)
     expect(linked).toHaveLength(1)
-    expect(linked[0]!.href).toBe('/p/ZZZZZZZZZZZZ')
+    expect(linked[0]!.href).toBe('/p/ZZZZZZZZZZZZZZZZZZZZZZZZZZ')
     expect(linked[0]!.t).toBe('Published')
   })
 
