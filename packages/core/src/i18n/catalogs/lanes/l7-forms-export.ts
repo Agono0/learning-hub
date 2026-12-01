@@ -420,6 +420,16 @@ export const en: Record<string, string> = {
   'l7.embed.unavailable.file': 'This form collects file uploads, so embedding is off.',
   'l7.embed.unavailable.list': 'The owner has not allowed any site to embed this form yet.',
   'l7.embed.open': 'Open the form',
+  'l7.embed.q.oneOfMany': 'This is one question of a longer form.',
+  'l7.embed.q.openFull': 'Open the full form',
+  'l7.embed.q.gone.title': 'This question is no longer on the form',
+  'l7.embed.q.gone.body':
+    'The form changed after this snippet was made, so there is nothing to ask here. Open the full form instead.',
+  'l7.embed.q.refused.title': 'This question cannot be embedded on its own',
+  'l7.embed.q.refused.conditional':
+    'It only appears when an earlier answer calls for it, so an embed would sometimes have nothing to ask.',
+  'l7.embed.q.refused.file':
+    'It asks for a file, and a file upload does not work reliably inside a frame on another site.',
   'l7.run.step.open': 'Open',
 }
 
@@ -829,5 +839,14 @@ export const ar: Record<string, string> = {
   'l7.embed.unavailable.file': 'هذا النموذج يجمع ملفات مرفوعة، لذلك التضمين متوقف.',
   'l7.embed.unavailable.list': 'لم يسمح المالك لأي موقع بتضمين هذا النموذج بعد.',
   'l7.embed.open': 'افتح النموذج',
+  'l7.embed.q.oneOfMany': 'هذا سؤال واحد من نموذج أطول.',
+  'l7.embed.q.openFull': 'افتح النموذج كاملاً',
+  'l7.embed.q.gone.title': 'هذا السؤال لم يبقَ في النموذج',
+  'l7.embed.q.gone.body':
+    'تغيّر النموذج بعد أخذ هذا المقطع، فلا يوجد ما يُسأل هنا. افتح النموذج كاملاً بدلاً من ذلك.',
+  'l7.embed.q.refused.title': 'لا يمكن تضمين هذا السؤال وحده',
+  'l7.embed.q.refused.conditional':
+    'لا يظهر إلا عندما يستدعيه جواب سابق، لذا قد لا يجد المُضمِّن ما يسأله في بعض الأحيان.',
+  'l7.embed.q.refused.file': 'إنه يطلب ملفًا، ورفع الملفات لا يعمل بثقة داخل إطار على موقع آخر.',
   'l7.run.step.open': 'فتح',
 }

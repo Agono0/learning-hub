@@ -189,6 +189,9 @@ export function plainFormHtml(input: {
   action: string
   idempotencyKey: string
   language?: string
+  /** A line above the questions that says what this page is, e.g. that it is
+   * one question of a longer form (EMB-004). Plain text, escaped here. */
+  contextNote?: string
   /** Words the page needs, so this module owns no interface language. */
   words: {
     requiredMark: string
@@ -203,6 +206,7 @@ export function plainFormHtml(input: {
   const questions = linearQuestions(input.questions)
   const body = `<h1>${escapeHtml(input.title)}</h1>
 ${input.description ? `<p>${escapeHtml(plainText(input.description))}</p>` : ''}
+${input.contextNote ? `<p class="hint">${escapeHtml(input.contextNote)}</p>` : ''}
 <p class="hint">${escapeHtml(input.words.noScriptNote)}</p>
 <form method="post" action="${escapeHtml(input.action)}" enctype="application/x-www-form-urlencoded">
 <input type="hidden" name="idempotencyKey" value="${escapeHtml(input.idempotencyKey)}">
@@ -229,11 +233,36 @@ export function plainResultHtml(input: {
   title: string
   reference: string
   language?: string
+  /** A way on from the confirmation, e.g. the full form after a single
+   * question was answered (EMB-004 rule 4). Omitted when the owner turned it
+   * off, so the page simply ends. */
+  link?: { href: string; label: string }
   words: { accepted: string; reference: string }
 }): string {
   const body = `<h1>${escapeHtml(input.words.accepted)}</h1>
 <p>${escapeHtml(input.title)}</p>
-<p>${escapeHtml(input.words.reference)}: <strong>${escapeHtml(input.reference)}</strong></p>`
+<p>${escapeHtml(input.words.reference)}: <strong>${escapeHtml(input.reference)}</strong></p>
+${input.link ? `<p><a href="${escapeHtml(input.link.href)}">${escapeHtml(input.link.label)}</a></p>` : ''}`
+  return page({ language: input.language, title: input.title, body, noIndex: true })
+}
+
+/**
+ * A page that states one thing and offers one way on (EMB-004 rule 10, and the
+ * refusals rule 6 and 7 need): a question that is gone, a question that cannot
+ * be embedded alone, or a form nobody may frame. It is a real page rather than
+ * an empty form, because a respondent who followed a working snippet deserves
+ * to read why the question is not there.
+ */
+export function statedPageHtml(input: {
+  title: string
+  heading: string
+  body: string
+  link?: { href: string; label: string }
+  language?: string
+}): string {
+  const body = `<h1>${escapeHtml(input.heading)}</h1>
+<p>${escapeHtml(input.body)}</p>
+${input.link ? `<p><a href="${escapeHtml(input.link.href)}">${escapeHtml(input.link.label)}</a></p>` : ''}`
   return page({ language: input.language, title: input.title, body, noIndex: true })
 }
 
