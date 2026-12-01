@@ -183,7 +183,7 @@ export const cardContentVersions = table(
       .references(() => cards.id, { onDelete: 'cascade' }),
     author: text('author'),
     content: text('content', { mode: 'json' }).notNull(),
-    format: text('format').notNull(),
+    format: text('format').$type<CardFormat>().notNull(),
     source: text('source').notNull(),
     createdAt: text('created_at').notNull(),
   },
