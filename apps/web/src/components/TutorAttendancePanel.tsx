@@ -134,7 +134,6 @@ export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?
     } catch {
       setCapLine(null)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [alias, loc])
 
   useEffect(() => {
