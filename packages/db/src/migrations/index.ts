@@ -92,6 +92,9 @@ import { workspaceRegionMigration } from './095-workspace-region'
 import { pageWorkspaceRegionMigration } from './096-page-workspace-region'
 import { apiTokensMigration } from './097-api-tokens'
 import { automationMessagesMigration } from './105-automation-messages'
+import { exportBundlesMigration } from './106-export-bundles'
+import { exportSchedulesMigration } from './107-export-schedules'
+import { exportScheduleRunsMigration } from './108-export-schedule-runs'
 import { pageWidthMigration } from './109-page-width'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -234,6 +237,9 @@ export const MIGRATIONS: readonly Migration[] = [
   automationHealthMigration,
   automationDateFiresMigration,
   automationMessagesMigration,
+  exportBundlesMigration,
+  exportSchedulesMigration,
+  exportScheduleRunsMigration,
   pageWidthMigration,
   quoteLanguageHiddenMigration,
   agendaSkipsMigration,

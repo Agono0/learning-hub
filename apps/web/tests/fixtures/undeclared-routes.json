@@ -14,7 +14,11 @@
     "api/admin/audit",
     "api/admin/audit-export",
     "api/admin/audit/export",
+    "api/admin/export-bundles",
+    "api/admin/export-bundles/[id]",
+    "api/admin/export-bundles/[id]/download",
     "api/admin/export-context",
+    "api/admin/export-schedule",
     "api/admin/members",
     "api/admin/members-export",
     "api/admin/members/remove",
@@ -548,10 +552,6 @@
     "api/zpd"
   ],
   "pending": [
-    "api/admin/export-bundles",
-    "api/admin/export-bundles/[id]",
-    "api/admin/export-bundles/[id]/download",
-    "api/admin/export-schedule",
     "api/curriculum/accommodations",
     "api/curriculum/assignments",
     "api/curriculum/enrolments",
