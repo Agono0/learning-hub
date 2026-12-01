@@ -22,6 +22,27 @@ export const QUOTE_TAGS = [
  * said it, when or why: 140 characters keeps it a line rather than a paragraph, and the
  * seed and the edit route both validate against this same number.
  */
+/**
+ * Tag chips for the library filter (QTS-202): the curated vocabulary first, in its own
+ * order, then any other tag the library actually carries, alphabetical. Data-driven, so
+ * a tag a learner typed is filterable without a code change, and the curated order is
+ * kept so the chips do not jump around as the library grows.
+ */
+export function quoteTagVocabulary(
+  quotes: Array<{ tags?: string[] | null }>,
+  curated: readonly string[] = [],
+): string[] {
+  const seen = new Set(curated)
+  const extra = new Set<string>()
+  for (const q of quotes) {
+    for (const tag of q.tags ?? []) {
+      const clean = tag.trim().toLowerCase()
+      if (clean && !seen.has(clean)) extra.add(clean)
+    }
+  }
+  return [...curated, ...[...extra].sort()]
+}
+
 export const QUOTE_CONTEXT_MAX = 140
 
 /** Most tags one quote may carry (QTS-202). */
