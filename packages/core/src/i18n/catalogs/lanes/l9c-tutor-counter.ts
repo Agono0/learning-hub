@@ -35,6 +35,8 @@ export const en: Record<string, string> = {
   'l9.statement.noPayment': 'No payment is taken here. Sessions have no price in the app.',
   'l9.statement.safeguarding':
     'The app cannot make a session safe. Use the report button in a session if something is wrong.',
+  'l9.statement.paused':
+    'New requests are paused until {until}. Three missed sessions inside 90 days pause them for 14 days. You missed {count}. Cancelling in time never counts as missed.',
 }
 
 export const ar: Record<string, string> = {
@@ -69,4 +71,6 @@ export const ar: Record<string, string> = {
   'l9.statement.noPayment': 'لا يُؤخذ أي دفع هنا. ليس للجلسات سعر في التطبيق.',
   'l9.statement.safeguarding':
     'لا يستطيع التطبيق جعل الجلسة آمنة. استخدم زر الإبلاغ داخل الجلسة إذا حدث ما يقلق.',
+  'l9.statement.paused':
+    'الطلبات الجديدة متوقفة حتى {until}. ثلاث جلسات فائتة خلال 90 يوماً توقفها 14 يوماً. فاتتك {count}. الإلغاء في الوقت لا يُحسب فوات.',
 }

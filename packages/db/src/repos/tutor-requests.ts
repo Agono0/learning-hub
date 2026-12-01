@@ -9,7 +9,7 @@ import { and, asc, desc, eq } from 'drizzle-orm'
 import { requestExpired, validDeclineReason, type DeclineReason } from '@learning-hub/core/tutoring'
 import { getDb, type LearningHubDB } from '../index'
 import { tutorRequests } from '../schema'
-import { openRequestsFull, weeklyCapReached } from './tutor-attendance'
+import { openRequestsFull, requestPauseFor, weeklyCapReached } from './tutor-attendance'
 
 export type TutorRequestState = 'pending' | 'accepted' | 'declined' | 'expired'
 
@@ -39,6 +39,7 @@ export type RequestError =
   | { code: 'declined_twice' }
   | { code: 'too_many_open' }
   | { code: 'cap_reached' }
+  | { code: 'paused'; until: number; count: number }
 
 /** Two declines and the tutor stops appearing for that learner (SOC-1102 rule 2). */
 export const DECLINES_BEFORE_SILENT = 2
@@ -103,6 +104,10 @@ export function askForTutor(
   }
   if (openRequestsFull(input.learner, now, db)) {
     return { ok: false, error: { code: 'too_many_open' } }
+  }
+  const pause = requestPauseFor(input.learner, now, db)
+  if (pause.paused) {
+    return { ok: false, error: { code: 'paused', until: pause.until, count: pause.count } }
   }
   const row: typeof tutorRequests.$inferInsert = {
     id: input.id,

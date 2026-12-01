@@ -8,6 +8,10 @@
 import { and, asc, eq, gte, lt } from 'drizzle-orm'
 import {
   COUNTER_WAIT_MS,
+  JOIN_CLOSES_AFTER_MS,
+  NO_SHOW_WINDOW_MS,
+  judgeRequestPause,
+  type RequestPause,
   MAX_OPEN_REQUESTS,
   WEEK_MS,
   attendanceOf,
@@ -385,4 +389,36 @@ export function acceptCounter(
       .run()
   })
   return { ok: true, counter: { ...open, state: 'accepted' } }
+}
+
+/**
+ * When `alias` did not attend a session that was held to its close: the end time of each, inside
+ * the no-show window. A cancelled session is never in this list. Support-only data; no listing shows it.
+ */
+export function ownNoShowTimes(alias: string, now: number, database?: LearningHubDB): number[] {
+  const db = database ?? getDb()
+  const rows = db
+    .select()
+    .from(tutorSessions)
+    .where(and(gte(tutorSessions.endsAt, now - NO_SHOW_WINDOW_MS), lt(tutorSessions.endsAt, now)))
+    .all()
+    .filter(
+      (r) => (r.tutor === alias || r.learner === alias) && now > r.endsAt + JOIN_CLOSES_AFTER_MS,
+    )
+  const out: number[] = []
+  for (const r of rows) {
+    const side: Side = r.tutor === alias ? 'tutor' : 'learner'
+    const view = attendanceView(r.id, alias, now, db)
+    if (view && view.outcome === `${side}_no_show`) out.push(r.endsAt)
+  }
+  return out
+}
+
+/** Whether `alias` may send new requests now, and if not, until when and why (a count, no score). */
+export function requestPauseFor(
+  alias: string,
+  now: number,
+  database?: LearningHubDB,
+): RequestPause {
+  return judgeRequestPause(ownNoShowTimes(alias, now, database), now)
 }

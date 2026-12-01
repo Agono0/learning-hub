@@ -33,3 +33,20 @@ describe('TutorStatements', () => {
     expect(out).not.toContain('top rated')
   })
 })
+
+describe('TutorStatements pause line', () => {
+  it('shows the end and the count only while paused', () => {
+    const paused = html(
+      React.createElement(TutorStatements, {
+        locale: 'en',
+        pause: { paused: true, until: Date.UTC(2026, 11, 20), count: 3 },
+      }),
+    )
+    expect(paused).toContain('request-pause')
+    expect(paused).toContain('You missed 3')
+    const clear = html(
+      React.createElement(TutorStatements, { locale: 'en', pause: { paused: false } }),
+    )
+    expect(clear).not.toContain('request-pause')
+  })
+})
