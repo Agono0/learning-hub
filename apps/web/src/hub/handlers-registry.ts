@@ -1309,3 +1309,6 @@ import * as examPacks from '../server/handlers/exam-packs/route'
 import * as examPack from '../server/handlers/exam-packs/[id]/route'
 add('exam-packs', examPacks)
 add('exam-packs/[id]', examPack)
+import * as platformIntakeRoute from '../server/handlers/platform/intake/route'
+// L8d: platform intake log and import manifests (spec 25 PLAT-538..553).
+add('platform/intake', platformIntakeRoute)

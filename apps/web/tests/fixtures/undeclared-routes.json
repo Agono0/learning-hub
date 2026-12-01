@@ -403,6 +403,7 @@
     "api/plans/over-limit",
     "api/plans/seats",
     "api/plans/trial",
+    "api/platform/intake",
     "api/plugins/contributions",
     "api/practice/successive-relearning",
     "api/productive-failure",
