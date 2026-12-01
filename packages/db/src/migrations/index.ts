@@ -152,10 +152,13 @@ import { linkEventsMigration } from './194-link-events'
 import { canvasViewsMigration } from './195-canvas-views'
 import { tagsRegistryMigration } from './196-tags-registry'
 import { bookmarksMigration } from './197-bookmarks'
+import { collectionsMigration } from './198-collections'
 import { examProfilesMigration } from './199-exam-profiles'
 import { examDatesMigration } from './200-exam-dates'
 import { academicCalendarsMigration } from './201-academic-calendars'
 import { examPacksMigration } from './202-exam-packs'
+import { pageRelationsMigration } from './203-page-relations'
+import { pageWorkflowMigration } from './204-page-workflow'
 import { designMarketplaceMigration } from './205-design-marketplace'
 import { pageDesignerLayoutMigration } from './207-page-designer-layout'
 import { courseAnnouncementsMigration } from './211-course-announcements'
@@ -163,6 +166,7 @@ import { completionAuditsMigration } from './212-completion-audits'
 import { learnerRecordNoticesMigration } from './213-learner-record-notices'
 import { courseExamSettingsMigration } from './214-course-exam-settings'
 import { certificateLifecycleMigration } from './215-certificate-lifecycle'
+import { recertificationRunsMigration } from './216-recertification-runs'
 import { syncStatusMigration } from './217-sync-status'
 import { deletionLogMigration } from './218-deletion-log'
 import { automationRuleTemplateMigration } from './223-automation-rule-template'
@@ -170,6 +174,9 @@ import { automationRunKindMigration } from './224-automation-run-kind'
 import { savedSearchesMigration } from './229-saved-searches'
 import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
+import { auditChainMigration } from './454-audit-chain'
+import { accessGrantsMigration } from './455-access-grants'
+import { formOpeningScheduleMigration } from './465-form-opening-schedule'
 import { pageTemplateVersionsMigration } from './283-page-template-versions'
 import { navPinsMigration } from './284-nav-pins'
 import { pageTemplateApplicationsMigration } from './285-page-template-applications'
@@ -178,28 +185,54 @@ import { vaultKeyRecordsMigration } from './313-vault-key-records'
 import { vaultSecuritySettingsMigration } from './314-vault-security-settings'
 import { vaultShredLogMigration } from './315-vault-shred-log'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
+import { studySessionsMigration } from './325-study-sessions'
+import { studySessionEditsMigration } from './326-study-session-edits'
 import { sceneSlotBoundariesMigration } from './330-scene-slot-boundaries'
+import { journalPrivacyMigration } from './332-journal-privacy'
+import { captureAutoTagPatternsMigration } from './327-capture-auto-tags'
+import { quickCapturesAutoTagsMigration } from './328-quick-captures-auto-tags'
 import { practiceStudioSessionsMigration } from './337-practice-studio-sessions'
 import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
+import { inkPagesMigration } from './385-ink-pages'
+import { inkPresetsMigration } from './386-ink-presets'
+import { readerHighlightsMigration } from './387-reader-highlights'
+import { readingPositionsMigration } from './388-reading-positions'
+import { readingBookmarksMigration } from './389-reading-bookmarks'
+import { pdfPagesMigration } from './390-pdf-pages'
 import { sitesMigration } from './397-sites'
 import { mentionIgnoresMigration } from './289-mention-ignores'
 import { linkStatsCacheMigration } from './290-link-stats-cache'
+import { pageCollectionsMigration } from './291-page-collections'
+import { noteResurfaceMigration } from './292-note-resurface'
 import { presenceSessionsMigration } from './391-presence-sessions'
 import { collabOpsMigration } from './392-collab-ops'
+import { commentInboxMigration } from './395-comment-inbox'
+import { commentModerationMigration } from './396-comment-moderation'
 import { focusBlocklistMigration } from './301-focus-blocklist'
 import { focusBlocklistHitsMigration } from './302-focus-blocklist-hits'
 import { sceneOrderMigration } from './303-scene-order'
 import { sceneSlotsMigration } from './304-scene-slots'
 import { mixerPresetsMigration } from './305-mixer-presets'
 import { focusNavigationDecisionsMigration } from './306-focus-navigation-decisions'
+import { captureClientIdMigration } from './379-capture-client-id'
+import { publishToWebMigration } from './427-publish-to-web'
+
+import { collabSeedsMigration } from './393-collab-seeds'
+import { collabFlagsMigration } from './394-collab-flags'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
 import { tutorWeeklyCapsMigration } from './345-tutor-weekly-caps'
 import { tutorLifecycleMigration } from './346-tutor-lifecycle'
 import { tutorBlocksMigration } from './347-tutor-blocks'
+import { inboundEndpointsMigration } from './400-inbound-endpoints'
 import { platformIntakeLogMigration } from './409-platform-intake-log'
 import { importManifestsMigration } from './410-import-manifests'
+import { ideaLinkIntegrityMigration } from './361-idea-link-integrity'
+import { ideasProjectIndexMigration } from './362-ideas-project-index'
+import { siteDatabasesMigration } from './398-site-databases'
+import { siteAssetsMigration } from './399-site-assets'
+import { pdfReadingOrderMigration } from './412-pdf-reading-order'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -223,19 +256,33 @@ import { journalReflectionsMigration } from './259-journal-reflections'
 import { journalAiConsentMigration } from './260-journal-ai-consent'
 import { quoteSourceRotationMigration } from './261-quote-source-rotation'
 import { analogyApprenticeshipProgressMigration } from './265-analogy-apprenticeship-progress'
+import { databaseAutoNumberMigration } from './277-database-auto-number'
+import { examGradingLifecycleMigration } from './271-exam-grading-lifecycle'
+import { srlSessionsMigration } from './272-srl-sessions'
 import { widgetPresetsMigration } from './295-widget-presets'
 import { libraryReportsMigration } from './296-library-reports'
 import { libraryActionsMigration } from './297-library-actions'
 import { templatePacksMigration } from './298-template-packs'
+import { memberDeactivationMigration } from './320-member-deactivation'
 import { tutorPracticeSessionsMigration } from './333-tutor-practice-sessions'
+import { weaknessSnapshotsMigration } from './334-weakness-snapshots'
 import { quoteOfDayMigration } from './363-quote-of-day'
 
 import { courseImportsMigration } from './349-course-imports'
 import { plannedBlocksMigration } from './350-planned-blocks'
 import { examPlanAcceptsMigration } from './351-exam-plan-accepts'
 import { savedExamPlansMigration } from './352-saved-exam-plans'
+import { studyCapacityMigration } from './353-study-capacity'
+import { prepPlanVersionsMigration } from './354-prep-plan-versions'
+import { scenePrefsMigration } from './355-scene-prefs'
 import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
+import { pdfOutlineMigration } from './411-pdf-outline'
+import { discoveredPeersMigration } from './421-discovered-peers'
+import { peerIdentityMigration } from './422-peer-identity'
+import { examPassagesMigration } from './369-exam-passages'
+import { examProfileVersionPassagesMigration } from './370-exam-profile-version-passages'
+import { peerSyncModeMigration } from './423-peer-sync-mode'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { workspaceMemberActorMigration } from './431-workspace-member-actor'
@@ -246,6 +293,80 @@ import { deckDailyGoalMigration } from './451-deck-daily-goal'
 import { cardContentVersionsMigration } from './452-card-content-versions'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { deckColorMigration } from './454-deck-color'
+import { cardNoteMigration } from './449-card-note'
+import { coursePassMarksMigration } from './441-course-pass-marks'
+import { formAttemptsMigration } from './466-form-attempts'
+import { reviewRequestsMigration } from './473-review-requests'
+import { inviteStatesAndCountersMigration } from './433-invite-states-and-counters'
+import { courseTeachersMigration } from './442-course-teachers'
+import { reviewApprovalsMigration } from './474-review-approvals'
+import { digestRunsMigration } from './475-digest-runs'
+import { deckExportableMigration } from './455-deck-exportable'
+import { reviewApprovalsMigration } from './474-review-approvals'
+import { deckExportableMigration } from './455-deck-exportable'
+import { digestDeliveriesMigration } from './476-digest-deliveries'
+import { digestRunsMigration } from './475-digest-runs'
+import { principalStatesAndLimitsMigration } from './434-principal-states-and-limits'
+import { deckExportableMigration } from './455-deck-exportable'
+import { deckPresetsMigration } from './456-deck-presets'
+import { deckExportableMigration } from './455-deck-exportable'
+import { deckPresetsMigration } from './456-deck-presets'
+import { deckSettingsUndosMigration } from './485-deck-settings-undos'
+import { deckExportableMigration } from './455-deck-exportable'
+import { deckPresetsMigration } from './456-deck-presets'
+import { deckSettingsUndosMigration } from './485-deck-settings-undos'
+import { revlogZoneMigration } from './486-revlog-zone'
+import { cardReportsMigration } from './487-card-reports'
+import { manifestUpdateNotesMigration } from './488-manifest-update-notes'
+import { digestSettingsMigration } from './477-digest-settings'
+import { digestDeliveriesMigration } from './476-digest-deliveries'
+import { digestRunsMigration } from './475-digest-runs'
+import { oneResponsePerMigration } from './465-one-response-per'
+import { sitePageLanguagesMigration } from './466-site-page-languages'
+import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
+import { discoveredPeersMigration } from './421-discovered-peers'
+import { peerIdentityMigration } from './422-peer-identity'
+import { peerSyncModeMigration } from './423-peer-sync-mode'
+import { discoveredPeersMigration } from './421-discovered-peers'
+import { peerIdentityMigration } from './422-peer-identity'
+import { discoveredPeersMigration } from './421-discovered-peers'
+import { peerIdentityMigration } from './422-peer-identity'
+import { syncSessionsMigration } from './423-sync-sessions'
+import { discoveredPeersMigration } from './421-discovered-peers'
+import { peerIdentityMigration } from './422-peer-identity'
+import { syncSessionsMigration } from './423-sync-sessions'
+import { syncEventsMigration } from './424-sync-events'
+import { syncListenerCursorsMigration } from './425-sync-listener-cursors'
+import { deckPauseMigration } from './429-deck-pause'
+import { vacationMigration } from './430-vacation-mode'
+import { questionBankVersionsMigration } from './443-question-bank-versions'
+import { sitePageLanguagesMigration } from './466-site-page-languages'
+import { siteLanguagesMigration } from './467-site-languages'
+import { grantExpiryMigration } from './478-grant-expiry'
+import { pageUnreadMigration } from './479-page-unread'
+import { pageOwnershipMigration } from './435-page-ownership'
+import { sitePageLanguagesMigration } from './466-site-page-languages'
+import { siteLanguagesMigration } from './467-site-languages'
+import { formEmbedsMigration } from './468-form-embeds'
+import { deckPresetsMigration } from './456-deck-presets'
+import { sitePageLanguagesMigration } from './466-site-page-languages'
+import { siteLanguagesMigration } from './467-site-languages'
+import { formEmbedsMigration } from './468-form-embeds'
+import { embedSingleQuestionMigration } from './469-embed-single-question'
+import { deckPresetsMigration } from './456-deck-presets'
+import { deckSettingsUndosMigration } from './485-deck-settings-undos'
+import { revlogZoneMigration } from './486-revlog-zone'
+import { cardReportsMigration } from './487-card-reports'
+import { manifestUpdateNotesMigration } from './488-manifest-update-notes'
+import { deckExportableMigration } from './455-deck-exportable'
+import { peerReviewsMigration } from './480-peer-reviews'
+import { pageTurnInsMigration } from './481-page-turn-ins'
+import { workspacePresenceMigration } from './482-workspace-presence'
+import { shareLinksMigration } from './489-share-links'
+import { annotationLogMigration } from './460-annotation-log'
+import { highlightTrashMigration } from './461-highlight-trash'
+import { highlightShownSnoozeMigration } from './462-highlight-shown-snooze'
+import { sourcePositionWordMigration } from './463-source-position-word'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -407,10 +528,13 @@ export const MIGRATIONS: readonly Migration[] = [
   canvasViewsMigration,
   tagsRegistryMigration,
   bookmarksMigration,
+  collectionsMigration,
   examProfilesMigration,
   examDatesMigration,
   academicCalendarsMigration,
   examPacksMigration,
+  pageRelationsMigration,
+  pageWorkflowMigration,
   designMarketplaceMigration,
   pageDesignerLayoutMigration,
   courseAnnouncementsMigration,
@@ -418,6 +542,7 @@ export const MIGRATIONS: readonly Migration[] = [
   learnerRecordNoticesMigration,
   courseExamSettingsMigration,
   certificateLifecycleMigration,
+  recertificationRunsMigration,
   syncStatusMigration,
   deletionLogMigration,
   trustedPeersMigration,
@@ -430,11 +555,16 @@ export const MIGRATIONS: readonly Migration[] = [
   journalAiConsentMigration,
   quoteSourceRotationMigration,
   analogyApprenticeshipProgressMigration,
+  databaseAutoNumberMigration,
+  examGradingLifecycleMigration,
+  srlSessionsMigration,
   pageTemplateVersionsMigration,
   navPinsMigration,
   pageTemplateApplicationsMigration,
   mentionIgnoresMigration,
   linkStatsCacheMigration,
+  pageCollectionsMigration,
+  noteResurfaceMigration,
   widgetPresetsMigration,
   libraryReportsMigration,
   libraryActionsMigration,
@@ -450,8 +580,15 @@ export const MIGRATIONS: readonly Migration[] = [
   vaultSecuritySettingsMigration,
   vaultShredLogMigration,
   planChangeRequestsMigration,
+  memberDeactivationMigration,
+  studySessionsMigration,
+  studySessionEditsMigration,
   sceneSlotBoundariesMigration,
+  journalPrivacyMigration,
+  captureAutoTagPatternsMigration,
+  quickCapturesAutoTagsMigration,
   tutorPracticeSessionsMigration,
+  weaknessSnapshotsMigration,
   practiceStudioSessionsMigration,
   practiceStudioAttemptsMigration,
   tutorAttendanceMigration,
@@ -463,26 +600,96 @@ export const MIGRATIONS: readonly Migration[] = [
   plannedBlocksMigration,
   examPlanAcceptsMigration,
   savedExamPlansMigration,
+  ideaLinkIntegrityMigration,
+  ideasProjectIndexMigration,
+  studyCapacityMigration,
+  prepPlanVersionsMigration,
+  scenePrefsMigration,
   // Lane A6 (spec 08 ambient focus, spec 37 site blocking). Numeric
   // order; the block is 301-306 and nothing registers above 372.
   quoteOfDayMigration,
   examCorpusMigration,
   examProfileVersionCorpusMigration,
+  captureClientIdMigration,
+  inkPagesMigration,
+  inkPresetsMigration,
+  readerHighlightsMigration,
+  readingPositionsMigration,
+  readingBookmarksMigration,
+  pdfPagesMigration,
+  examPassagesMigration,
+  examProfileVersionPassagesMigration,
   presenceSessionsMigration,
   collabOpsMigration,
+  collabSeedsMigration,
+  collabFlagsMigration,
+  commentInboxMigration,
+  commentModerationMigration,
   sitesMigration,
+  siteDatabasesMigration,
+  siteAssetsMigration,
+  inboundEndpointsMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
+  pdfOutlineMigration,
+  pdfReadingOrderMigration,
   calendarFeedTokensMigration,
+  publishToWebMigration,
+  discoveredPeersMigration,
+  peerIdentityMigration,
+  peerSyncModeMigration,
+  syncSessionsMigration,
+  syncEventsMigration,
+  syncListenerCursorsMigration,
   deckPauseMigration,
   vacationMigration,
   workspaceMemberActorMigration,
   authoringLogMigration,
+  inviteStatesAndCountersMigration,
   cardReplaceUndoMigration,
   deckDailyGoalMigration,
   cardContentVersionsMigration,
   savedSelectionsMigration,
   deckColorMigration,
+  auditChainMigration,
+  accessGrantsMigration,
+  cardNoteMigration,
+  coursePassMarksMigration,
+  formOpeningScheduleMigration,
+  formAttemptsMigration,
+  reviewRequestsMigration,
+  // Lane L12 (spec 20 courses, LMS-205). Reserved block 441-448; 441 is the pass mark and
+  // 442 the teaching roster.
+  courseTeachersMigration,
+  reviewApprovalsMigration,
+  digestRunsMigration,
+  deckExportableMigration,
+  principalStatesAndLimitsMigration,
+  deckPresetsMigration,
+  deckSettingsUndosMigration,
+  revlogZoneMigration,
+  cardReportsMigration,
+  manifestUpdateNotesMigration,
+  digestDeliveriesMigration,
+  digestSettingsMigration,
+  oneResponsePerMigration,
+  sitePageLanguagesMigration,
+  // Lane 12 (spec 20.21, LMS-210): question banks, their versions, and the version a course pins.
+  questionBankVersionsMigration,
+  siteLanguagesMigration,
+  grantExpiryMigration,
+  pageUnreadMigration,
+  pageOwnershipMigration,
+  formEmbedsMigration,
+  embedSingleQuestionMigration,
+  peerReviewsMigration,
+  pageTurnInsMigration,
+  workspacePresenceMigration,
+  shareLinksMigration,
+  annotationLogMigration,
+  highlightTrashMigration,
+  highlightShownSnoozeMigration,
+  sourcePositionWordMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

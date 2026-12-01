@@ -14,7 +14,10 @@ import * as l4 from './l4-sync-collab'
 import * as l4c from './l4c-collab'
 import * as l5 from './l5-security-vault'
 import * as l5o from './l5-owner-auth'
+import * as l5c from './l5c-permissions-audit'
+import * as a8 from './a8-vault-keys'
 import * as l6 from './l6-learning-capture'
+import * as l6c from './l6c-capture-surfaces'
 import * as l7 from './l7-forms-export'
 import * as l8 from './l8-platform-a11y'
 import * as l9 from './l9-courses-social'
@@ -27,20 +30,76 @@ import * as l10C from './l10c-studios'
 import * as l11 from './l11-template-builder'
 import * as l12 from './l12-device-discovery'
 import * as l13 from './l13-a2-databases'
+import * as l1c from './l1c-editor-ui'
 import * as a3 from './a3-pages-workspace'
+import * as a11 from './a11-metacognition'
 import * as l8d from './l8d-platform'
 import * as a15 from './a15-settings-a11y'
+import * as a6st from './a6-scene-tasks'
+import * as a16w from './a16-watched-folders'
 import * as a15t from './a15-route-titles'
+import * as a15f from './a15-route-focus'
+import * as a15n from './a15-announce'
+import * as a4 from './a4-knowledge-links'
+import * as a4r from './a4-link-relations'
+import * as a4g from './a4-graph-edges'
+import * as a4h from './a4-heading-anchors'
+import * as a16b from './a16b-cognitive-forms'
+import * as a4e from './a4-external-links'
+import * as a4d from './a4-link-display'
+import * as a4p from './a4-passage-links'
 import * as a6 from './a6-ambient-blocklist'
 import * as l11bg from './l11b-daily-goal'
 import * as l11bv from './l11b-card-versions'
 import * as l11bs from './l11b-saved-selections'
+import * as a11m from './a11-calibration-panel'
 import * as l11bpr from './l11b-print'
 import * as l11bdc from './l11b-deck-color'
+import * as l11bcd from './l11b-card-draft'
+import * as l11bsr from './l11b-share-reach'
+import * as l11brs from './l11b-deck-reset'
 import * as l11bp from './l11b-deck-pause'
+import * as l5d from './l5d-invites'
+import * as a7 from './a7-history-settings'
+import * as a16 from './a16-offline-stale'
+import * as a16t from './a16-time-limits'
+import * as a16p from './a16-privacy-lock'
+import * as a16d from './a16-destructive'
+import * as a16c from './a16-cognitive'
+import * as a16s from './a16-shared-device'
 import * as l7rf from './l7-review-flow'
+import * as l5e from './l5e-principals'
 import * as l11b from './l11b-calendar-feed'
+import * as a16l from './a16-large-lists'
+import * as a4lgf from './a4-local-graph-filters'
 import * as l11br from './l11b-card-replace'
+import * as a16 from './a16-idea-inbox'
+import * as l11b from './l11b-publish'
+import * as l11bn from './l11b-card-note'
+import * as a16s from './a16-settings-state'
+import * as a16o from './a16-offline-use'
+import * as a16m from './a16-maint'
+import * as a11w from './a11-weakness-history'
+import * as a16d from './a16-discover'
+import * as a16 from './a16-private-vault-offline'
+import * as a16k from './a16-keyfirst'
+import * as a16c from './a16-capture-clipper'
+import * as a16c from './a16-capture-quick'
+import * as a16cs from './a16-capture-settings'
+import * as a16captureclipper from './a16-capture-clipper'
+import * as a16capturequick from './a16-capture-quick'
+import * as a16captureaccessibi from './a16-capture-accessibility'
+import * as a16captureocr from './a16-capture-ocr'
+import * as a16capturereliabili from './a16-capture-reliability'
+import * as a16capturerouting from './a16-capture-routing'
+import * as a16capturesettings from './a16-capture-settings'
+import * as a16captureshare from './a16-capture-share'
+import * as a16capturetemplates from './a16-capture-templates'
+import * as a16conversionfideli from './a16-conversion-fidelity'
+import * as a16siteaccess from './a16-site-access'
+import * as a16watchedfolders from './a16-watched-folders'
+import * as a16ea from './a16-exam-a11y'
+import * as a16eg from './a16-exam-grading'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -53,7 +112,10 @@ export const LANE_FILES = {
   'l4c-collab': l4c,
   'l5-security-vault': l5,
   'l5-owner-auth': l5o,
+  'l5c-permissions-audit': l5c,
+  'a8-vault-keys': a8,
   'l6-learning-capture': l6,
+  'l6c-capture-surfaces': l6c,
   'l7-forms-export': l7,
   'l8-platform-a11y': l8,
   'l9-courses-social': l9,
@@ -66,20 +128,88 @@ export const LANE_FILES = {
   'l11-template-builder': l11,
   'l12-device-discovery': l12,
   'l13-a2-databases': l13,
+  'l1c-editor-ui': l1c,
   'a3-pages-workspace': a3,
+  'a11-metacognition': a11,
   'l8d-platform': l8d,
   'a15-settings-a11y': a15,
+  'a6-scene-tasks': a6st,
+  'a16-watched-folders': a16w,
   'a15-route-titles': a15t,
+  'a15-route-focus': a15f,
+  'a15-announce': a15n,
+  'a4-knowledge-links': a4,
+  'a4-link-relations': a4r,
+  'a4-graph-edges': a4g,
+  'a4-heading-anchors': a4h,
+  'a16b-cognitive-forms': a16b,
+  'a4-external-links': a4e,
+  'a4-link-display': a4d,
+  'a4-passage-links': a4p,
   'a6-ambient-blocklist': a6,
   'l11b-card-replace': l11br,
+  'l11b-print': l11bpr,
+  'l11b-deck-color': l11bdc,
   'l11b-card-versions': l11bv,
   'l11b-deck-color': l11bdc,
   'l11b-print': l11bpr,
   'l11b-saved-selections': l11bs,
   'l11b-daily-goal': l11bg,
+  'a11-calibration-panel': a11m,
+  'l11b-card-note': l11bn,
+  'l11b-card-draft': l11bcd,
+  'l11b-card-draft': l11bcd,
+  'l11b-share-reach': l11bsr,
+  'l11b-card-draft': l11bcd,
+  'l11b-share-reach': l11bsr,
+  'l11b-deck-reset': l11brs,
+  'l11b-card-draft': l11bcd,
+  'l11b-share-reach': l11bsr,
+  'l11b-deck-reset': l11brs,
+  'l11b-saved-selections': l11bs,
+  'l11b-daily-goal': l11bg,
   'l11b-deck-pause': l11bp,
+  'l5d-invites': l5d,
+  'a7-history-settings': a7,
+  'a16-offline-stale': a16,
+  'a16-time-limits': a16t,
+  'a16-privacy-lock': a16p,
+  'a16-destructive': a16d,
+  'a16-cognitive': a16c,
+  'a16-shared-device': a16s,
   'l7-review-flow': l7rf,
+  'l5e-principals': l5e,
   'l11b-calendar-feed': l11b,
+  'a16-idea-inbox': a16,
+  'l11b-publish': l11b,
+  'a16-large-lists': a16l,
+  'a16-settings-state': a16s,
+  'a16-offline-use': a16o,
+  'a16-maint': a16m,
+  'a11-weakness-history': a11w,
+  'a16-discover': a16d,
+  'a16-private-vault-offline': a16,
+  'a16-keyfirst': a16k,
+  'a16-capture-clipper': a16c,
+  'a16-capture-quick': a16c,
+  'a16-capture-settings': a16cs,
+  'a16-capture-clipper': a16captureclipper,
+  'a16-capture-quick': a16capturequick,
+  'a16-capture-accessibility': a16captureaccessibi,
+  'a16-capture-clipper': a16captureclipper,
+  'a16-capture-ocr': a16captureocr,
+  'a16-capture-quick': a16capturequick,
+  'a16-capture-reliability': a16capturereliabili,
+  'a16-capture-routing': a16capturerouting,
+  'a16-capture-settings': a16capturesettings,
+  'a16-capture-share': a16captureshare,
+  'a16-capture-templates': a16capturetemplates,
+  'a16-conversion-fidelity': a16conversionfideli,
+  'a16-site-access': a16siteaccess,
+  'a16-watched-folders': a16watchedfolders,
+  'a4-local-graph-filters': a4lgf,
+  'a16-exam-a11y': a16ea,
+  'a16-exam-grading': a16eg,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
