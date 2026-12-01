@@ -234,7 +234,7 @@ import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
-import { cardNoteMigration } from './431-card-note'
+import { cardNoteMigration } from './449-card-note'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
