@@ -175,3 +175,163 @@ describe('messages', () => {
     expect(msgs.listMessages('me', 200, db).some((m) => m.id === first.id)).toBe(false)
   })
 })
+
+/** Lane L7: the four write actions (create_page, create_row, update_row, add_card). */
+import { createStoredDatabase, changeStoredProperty } from '../src/repos/databases'
+import { findOrCreateDeck, listCardsByStability } from '../src/repos/cards'
+import {
+  addCardToDeck,
+  createPageInWorkspace,
+  createRowInDatabase,
+  updateRowCell,
+} from '../src/automation-executors'
+
+describe('create_page', () => {
+  it('creates a page, under a parent when named, and refuses a missing parent', async () => {
+    const db = await setup()
+    const parent = createStoredPage({ workspaceId: PERSONAL_PAGE_WORKSPACE, title: 'Parent' }, db)
+    const top = createPageInWorkspace(PERSONAL_PAGE_WORKSPACE, '', 'Top', db)
+    expect(top.ok).toBe(true)
+    expect(top.output?.pageId).toBeTruthy()
+    const child = createPageInWorkspace(PERSONAL_PAGE_WORKSPACE, parent.id, 'Child', db)
+    expect(child.ok).toBe(true)
+    const stored = getStoredPage(String(child.output?.pageId), PERSONAL_PAGE_WORKSPACE, db)
+    expect(stored.page.title).toBe('Child')
+    const missing = createPageInWorkspace(PERSONAL_PAGE_WORKSPACE, 'nope', 'X', db)
+    expect(missing.ok).toBe(false)
+    expect(missing.error?.status).toBe(404)
+    expect(createPageInWorkspace(PERSONAL_PAGE_WORKSPACE, '', '  ', db).error?.status).toBe(400)
+  })
+})
+
+describe('create_row and update_row', () => {
+  async function withDatabase() {
+    const db = await setup()
+    const base = createStoredDatabase({ workspaceId: PERSONAL_PAGE_WORKSPACE, title: 'Log' }, db)
+    changeStoredProperty(
+      base.id,
+      PERSONAL_PAGE_WORKSPACE,
+      { action: 'add', name: 'Done', type: 'checkbox' },
+      db,
+    )
+    changeStoredProperty(
+      base.id,
+      PERSONAL_PAGE_WORKSPACE,
+      {
+        action: 'add',
+        name: 'Mood',
+        type: 'select',
+        config: { options: [{ id: 'good', label: 'Good', color: 'green' }] },
+      },
+      db,
+    )
+    return { db, id: base.id }
+  }
+
+  it('creates a row from a field map, coercing each value like the import does', async () => {
+    const { db, id } = await withDatabase()
+    const res = createRowInDatabase(
+      PERSONAL_PAGE_WORKSPACE,
+      id,
+      JSON.stringify({ Title: 'Quest daily', Done: 'yes', Mood: 'Good' }),
+      db,
+    )
+    expect(res.ok).toBe(true)
+    const { queryStoredDatabase } = await import('../src/repos/database-rows')
+    const rows = queryStoredDatabase(id, PERSONAL_PAGE_WORKSPACE, {}, db).rows
+    expect(rows).toHaveLength(1)
+    expect(rows[0]!.title).toBe('Quest daily')
+  })
+
+  it('refuses an unknown field and a value the field rejects, naming the field', async () => {
+    const { db, id } = await withDatabase()
+    const unknown = createRowInDatabase(PERSONAL_PAGE_WORKSPACE, id, '{"Nope":"x"}', db)
+    expect(unknown.ok).toBe(false)
+    expect(unknown.error?.code).toBe('unknown_property')
+    const bad = createRowInDatabase(PERSONAL_PAGE_WORKSPACE, id, '{"Mood":"Great"}', db)
+    expect(bad.ok).toBe(false)
+    expect(bad.error?.status).toBe(400)
+    expect(bad.error?.message).toContain('Mood')
+    const notJson = createRowInDatabase(PERSONAL_PAGE_WORKSPACE, id, 'not json', db)
+    expect(notJson.error?.code).toBe('invalid_values')
+    // Nothing was written by any of the refusals.
+    const { queryStoredDatabase } = await import('../src/repos/database-rows')
+    expect(queryStoredDatabase(id, PERSONAL_PAGE_WORKSPACE, {}, db).rows).toHaveLength(0)
+  })
+
+  it('updates one cell by field name and refuses a missing row permanently', async () => {
+    const { db, id } = await withDatabase()
+    const made = createRowInDatabase(PERSONAL_PAGE_WORKSPACE, id, '{"Title":"A"}', db)
+    const rowId = String(made.output?.rowId)
+    const upd = updateRowCell(PERSONAL_PAGE_WORKSPACE, rowId, 'done', 'true', db)
+    expect(upd.ok).toBe(true)
+    expect(upd.output?.pageId).toBeTruthy()
+    const gone = updateRowCell(PERSONAL_PAGE_WORKSPACE, 'nope', 'Done', 'true', db)
+    expect(gone.error).toMatchObject({ status: 404, code: 'row_not_found' })
+  })
+})
+
+describe('add_card', () => {
+  it('adds a card to a deck and refuses a missing deck', async () => {
+    const db = await setup()
+    const deck = findOrCreateDeck('Rules deck', { db })
+    const res = addCardToDeck(deck.id, 'Front', 'Back', db)
+    expect(res.ok).toBe(true)
+    expect(res.output?.cardId).toBeGreaterThan(0)
+    const cards = listCardsByStability({ deckId: deck.id, db })
+    expect(cards).toHaveLength(1)
+    expect(addCardToDeck(999999, 'a', 'b', db).error).toMatchObject({
+      status: 404,
+      code: 'deck_not_found',
+    })
+    expect(addCardToDeck(deck.id, ' ', 'b', db).error?.status).toBe(400)
+  })
+})
+
+describe('write actions through the engine', () => {
+  it('a rule creates a page and a row, and the run log carries the created ids', async () => {
+    const db = await setup()
+    const base = createStoredDatabase({ workspaceId: PERSONAL_PAGE_WORKSPACE, title: 'Inbox' }, db)
+    const r = auto.createRule(
+      {
+        workspaceId: 'local',
+        ownerId: 'me',
+        draft: ruleDraft([
+          { type: 'create_page', params: { title: 'For {{payload.questId}}' } },
+          {
+            type: 'create_row',
+            params: { databaseId: base.id, values: '{"Title":"{{payload.questId}}"}' },
+          },
+        ]),
+      },
+      db,
+    )
+    auto.setEnabled(r.id, true, db)
+    const o = { executor: createStoredExecutor(db), guard: new RunGuard() }
+    expect((await dispatchEvent(ev('w1'), o, db)).ran).toBe(1)
+    const run = auto.listRuns(r.id, 10, db)[0]!
+    expect(run.status).toBe('success')
+    const steps = run.steps as { type: string; outcome: string; output?: Record<string, unknown> }[]
+    expect(steps.map((s) => s.outcome)).toEqual(['ok', 'ok'])
+    const pageId = String(steps[0]!.output?.pageId)
+    expect(getStoredPage(pageId, PERSONAL_PAGE_WORKSPACE, db).page.title).toBe('For daily')
+    expect(steps[1]!.output?.rowId).toBeTruthy()
+    expect(steps[1]!.output?.pageId).toBeTruthy()
+  })
+
+  it('a shared-workspace rule refuses every write action and writes nothing', async () => {
+    const db = await setup()
+    const exec = createStoredExecutor(db)
+    const ctx = { ruleId: 'r', workspaceId: 'shared-team', ownerId: 'me' } as never
+    for (const a of [
+      { type: 'create_page', params: { title: 'x' } },
+      { type: 'create_row', params: { databaseId: 'd', values: '{}' } },
+      { type: 'update_row', params: { rowId: 'r', property: 'p', value: 'v' } },
+      { type: 'add_card', params: { deckId: 1, front: 'a', back: 'b' } },
+    ]) {
+      const res = await exec(a as never, ctx)
+      expect(res.ok).toBe(false)
+      expect(res.error).toMatchObject({ status: 403, code: 'workspace_not_supported' })
+    }
+  })
+})

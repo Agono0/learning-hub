@@ -6,7 +6,8 @@ import { type RegisteredCommand } from './registry'
 import type { DebateTurn } from '@learning-hub/core'
 import {
   addPalaceLocus,
-  appendDialecticTurn,
+  appendDialecticTurnSafely,
+  MAX_DEBATE_TRANSCRIPT_TURNS,
   createGuild,
   createPalace,
   getForestPlots,
@@ -95,14 +96,22 @@ export function debateCommand(args: string[]): void {
       timestamp: new Date().toISOString(),
     }
 
-    const updated = appendDialecticTurn(id, turn)
-    if (!updated) {
-      console.error(`✖ Debate #${id} not found.`)
+    const result = appendDialecticTurnSafely(id, turn)
+    if (!result.ok) {
+      const reason =
+        result.reason === 'not_found'
+          ? `Debate #${id} not found.`
+          : result.reason === 'duplicate_turn_id'
+            ? `Debate #${id} already has a turn with id ${turn.id}.`
+            : result.reason === 'transcript_full'
+              ? `Debate #${id} already holds ${MAX_DEBATE_TRANSCRIPT_TURNS} turns.`
+              : 'The turn is not valid.'
+      console.error(`✖ ${reason}`)
       process.exitCode = 1
       return
     }
     console.log(
-      `✔ Appended turn by ${speakerName} to debate #${id} (total turns: ${updated.transcript.length}).`,
+      `✔ Appended turn by ${speakerName} to debate #${id} (total turns: ${result.debate.transcript.length}).`,
     )
     return
   }

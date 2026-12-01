@@ -13,6 +13,7 @@ import {
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
+import { sql } from 'drizzle-orm'
 import type {
   Scene,
   AIProvider,
@@ -37,6 +38,13 @@ import type {
 import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
 import type { RememberedColumn } from '@learning-hub/core/databases/import-mapping-memory'
 import type { CanvasDoc } from '@learning-hub/core/vault/canvas-model'
+import type {
+  ExamAnswerRecord,
+  ExamPaper,
+  ExamProfileConfig,
+  PaperScore,
+} from '@learning-hub/core/exam-profiles'
+import type { AcademicPeriodDraft } from '@learning-hub/core/exam-dates'
 
 // ─── Content ────────────────────────────────────────────────────────────────
 
@@ -504,6 +512,21 @@ export const examDates = table('exam_dates', {
   courseId: integer('course_id'),
   title: text('title').notNull(),
   date: text('date').notNull(), // ISO date
+  // spec 24/06 ARE-080: the columns below are additive; pre-24/06 rows read as
+  // an untimed, unzoned, unlinked date.
+  /** Start clock, HH:MM in `zoneId`; null for an all-day date. */
+  time: text('time'),
+  /** IANA zone the date is read in; null follows the reader's zone. */
+  zoneId: text('zone_id'),
+  /** The exam profile this date sits for (ARE-080 rule 2). */
+  profileId: integer('profile_id'),
+  /** Workspace that shared this date; members see it read-only (ARE-080 rule 3). */
+  workspaceId: text('workspace_id'),
+  notes: text('notes').notNull().default(''),
+  /** Relative weight when one plan splits capacity across exams (ARE-082 rule 3). */
+  weight: integer('weight').notNull().default(1),
+  /** Set when the date passed and the row moved to history (ARE-082 rule 4). */
+  archivedAt: text('archived_at'),
   createdAt: text('created_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
@@ -4603,6 +4626,9 @@ export const automationRules = table(
     actions: text('actions', { mode: 'json' }).$type<Record<string, unknown>[]>().notNull(),
     /** Last schedule slot handled, so an outage yields one catch-up fire (AUE-002 rule 5). */
     lastSlotAt: integer('last_slot_at'),
+    /** Which template made this rule, for explanation only (AUA-003 rule 8). Null when authored. */
+    templateId: text('template_id'),
+    templateVersion: integer('template_version'),
     /** When a person last re-armed the rule; older failed runs no longer count (AFN-002 rule 3). */
     streakResetAt: integer('streak_reset_at'),
     createdAt: integer('created_at').notNull(),
@@ -4643,6 +4669,8 @@ export const automationRuns = table(
     runKey: text('run_key').notNull(),
     sourceId: text('source_id').notNull(),
     status: text('status').notNull(),
+    /** 'live' for a triggered run, 'backfill' for a one-time history run (ARH-001 rule 3). */
+    kind: text('kind').notNull().default('live'),
     depth: integer('depth').notNull().default(0),
     attempt: integer('attempt').notNull().default(1),
     nextAttemptAt: integer('next_attempt_at'),
@@ -5302,3 +5330,311 @@ export const studyDays = table(
   (t) => [uniqueIndex('study_days_day_uq').on(t.day)],
 )
 export type StudyDayRow = typeof studyDays.$inferSelect
+
+/**
+ * Page designer layouts (migration 207, lane L11b, spec 06.01 DSG-001.4 and DSG-007). One row per saved
+ * `LayoutDoc` (a dashboard or a page layout). The document is validated by core before it is written. Syncs by
+ * `layout_id`; removal archives (sync has no tombstones). The layout a device shows is a per-device setting.
+ */
+export const designerLayouts = table(
+  'designer_layouts',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    layoutId: text('layout_id').notNull(),
+    name: text('name').notNull(),
+    surface: text('surface').$type<'dashboard' | 'page'>().notNull(),
+    doc: text('doc', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    /** Display order in the switcher. */
+    position: integer('position').notNull().default(0),
+    archivedAt: text('archived_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('designer_layouts_layout_id_uq').on(t.layoutId),
+    index('designer_layouts_surface_idx').on(t.surface, t.position),
+  ],
+)
+
+// ─── Exam system profiles (spec 24/01 ARE-001) ─────────────────────────────
+
+/**
+ * One regional exam format as data: sections, timing, mix, scoring and pass
+ * rule in `config`. `version` always matches the newest row in
+ * `exam_profile_versions`, so an attempt can point at the exact paper it was
+ * sat under. Archived, never deleted, while attempts reference it.
+ */
+export const examProfiles = table(
+  'exam_profiles',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    nameEn: text('name_en').notNull(),
+    nameAr: text('name_ar').notNull(),
+    /** Free text on purpose: a new region never needs a code change. */
+    regionTag: text('region_tag').notNull().default('any'),
+    language: text('language').$type<'en' | 'ar'>().notNull().default('ar'),
+    /** Where the numbers came from; presets say they are placeholders. */
+    sourceNote: text('source_note').notNull().default(''),
+    config: text('config', { mode: 'json' }).$type<ExamProfileConfig>().notNull(),
+    version: integer('version').notNull().default(1),
+    origin: text('origin').$type<'user' | 'preset'>().notNull().default('user'),
+    presetId: text('preset_id'),
+    archivedAt: text('archived_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('exam_profiles_archived_idx').on(t.archivedAt)],
+)
+export type ExamProfileRow = typeof examProfiles.$inferSelect
+
+/** Append-only snapshots: one row per saved version of a profile (ARE-006). */
+export const examProfileVersions = table(
+  'exam_profile_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    profileId: integer('profile_id')
+      .notNull()
+      .references(() => examProfiles.id, { onDelete: 'cascade' }),
+    version: integer('version').notNull(),
+    config: text('config', { mode: 'json' }).$type<ExamProfileConfig>().notNull(),
+    /** FNV-1a of the canonical config, to tell a re-save from a real change. */
+    hash: text('hash').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('exam_profile_versions_profile_version_uq').on(t.profileId, t.version)],
+)
+
+/**
+ * One sitting of a profile. The paper, the profile config and the section
+ * order are stored with the attempt, so a resumed run and a later review see
+ * exactly what was asked and how it was scored, whatever the profile says
+ * today.
+ */
+export const examAttempts = table(
+  'exam_attempts',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    profileId: integer('profile_id')
+      .notNull()
+      .references(() => examProfiles.id),
+    /** The profile version this sitting was assembled from. */
+    profileVersion: integer('profile_version').notNull(),
+    configSnapshot: text('config_snapshot', { mode: 'json' }).$type<ExamProfileConfig>().notNull(),
+    paper: text('paper', { mode: 'json' }).$type<ExamPaper>().notNull(),
+    answers: text('answers', { mode: 'json' }).$type<ExamAnswerRecord[]>().notNull().default([]),
+    status: text('status')
+      .$type<'running' | 'submitted' | 'expired'>()
+      .notNull()
+      .default('running'),
+    /** Server-anchored instants (ARE-003 rule 4, ARE-026). */
+    startedAt: text('started_at').notNull(),
+    endsAt: text('ends_at').notNull(),
+    submittedAt: text('submitted_at'),
+    score: text('score', { mode: 'json' }).$type<PaperScore | null>(),
+    passed: integer('passed', { mode: 'boolean' }),
+    bandNameEn: text('band_name_en'),
+    bandNameAr: text('band_name_ar'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    index('exam_attempts_profile_idx').on(t.profileId),
+    index('exam_attempts_status_idx').on(t.status),
+  ],
+)
+export type ExamAttemptRow = typeof examAttempts.$inferSelect
+
+// ─── Regional calendars and exam dates (spec 24/06 ARE-080, ARE-081) ───────
+
+/**
+ * An academic year as data: terms, breaks and exam windows, entered by the
+ * learner or shared by a workspace. The app ships no national calendar data
+ * (ARE-081 rule 2), so every row here came from a person. `version` matches
+ * the newest snapshot in `academic_calendar_versions`, so a plan anchored to
+ * a period survives an edit (ARE-081 rule 4).
+ */
+export const academicCalendars = table('academic_calendars', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  nameEn: text('name_en').notNull(),
+  nameAr: text('name_ar').notNull(),
+  /** Free text chosen by the author, never an enum (ARE-081 rule 1). */
+  regionTag: text('region_tag').notNull().default('any'),
+  sourceNote: text('source_note').notNull().default(''),
+  version: integer('version').notNull().default(1),
+  createdAt: text('created_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+  updatedAt: text('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+})
+
+/** One named period of a calendar, ordered by `position`. */
+export const academicPeriods = table(
+  'academic_periods',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    calendarId: integer('calendar_id')
+      .notNull()
+      .references(() => academicCalendars.id, { onDelete: 'cascade' }),
+    nameEn: text('name_en').notNull(),
+    nameAr: text('name_ar').notNull(),
+    /** ISO day keys, inclusive. */
+    startDate: text('start_date').notNull(),
+    endDate: text('end_date').notNull(),
+    position: integer('position').notNull().default(0),
+  },
+  (t) => [index('academic_periods_calendar_idx').on(t.calendarId)],
+)
+
+/** Append-only snapshots: one row per saved version of a calendar (ARE-081 rule 4). */
+export const academicCalendarVersions = table(
+  'academic_calendar_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    calendarId: integer('calendar_id')
+      .notNull()
+      .references(() => academicCalendars.id, { onDelete: 'cascade' }),
+    version: integer('version').notNull(),
+    periods: text('periods', { mode: 'json' }).$type<AcademicPeriodDraft[]>().notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('academic_calendar_versions_calendar_version_uq').on(t.calendarId, t.version),
+  ],
+)
+
+// ─── Capture: saved searches (L6, spec 17.22 QRY-001, migration 229) ────────
+
+/**
+ * One saved search per case-insensitive name (rule 2 caps names at 60 characters, enforced by the
+ * core rules before a row is written). A row stores the typed query string and nothing else, never
+ * results (rule 1), so deleting a row deletes no captures (rule 5). `nameKey` is the lowercased
+ * name: it backs the unique index and the sync natural key `name:<lowercase>` so the same saved
+ * search merges across devices (rule 6). `updatedAt` is the last-write-wins clock.
+ */
+export const savedSearches = table(
+  'saved_searches',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    name: text('name').notNull(),
+    /** Lowercased name: the uniqueness and sync-merge key. */
+    nameKey: text('name_key').notNull(),
+    query: text('query').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    /** Tombstone: set when the search is deleted, so sync carries the deletion across devices. */
+    deletedAt: text('deleted_at'),
+  },
+  // Partial: only live rows hold the name, so a tombstoned search's name can be saved again.
+  (t) => [
+    uniqueIndex('saved_searches_name_key_uq')
+      .on(t.nameKey)
+      .where(sql`"deleted_at" IS NULL`),
+  ],
+)
+export type SavedSearchRow = typeof savedSearches.$inferSelect
+/**
+ * Saved graph filters (spec 05.22 KNW-360 data). Scope is personal or workspace; the filter model
+ * itself lives in `@learning-hub/core/knowledge-graph/filter`. Added by lane 7, migration 193.
+ */
+export const graphFilters = table('graph_filters', {
+  id: text('id').primaryKey(),
+  ownerId: text('owner_id').notNull(),
+  name: text('name').notNull(),
+  filterJson: text('filter_json', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+  scope: text('scope').$type<'personal' | 'workspace'>().notNull().default('personal'),
+  createdAt: integer('created_at').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type GraphFilterRow = typeof graphFilters.$inferSelect
+
+/**
+ * Saved graph views (spec 05.22 KNW-363/364 data): filter, groups, depth, direction, display
+ * options and the layout seed - never node positions. One preset can be the default for the graph
+ * view and one for the local graph, per owner and workspace. Added by lane 7, migration 193.
+ */
+export const graphPresets = table(
+  'graph_presets',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => pageWorkspaces.id),
+    ownerId: text('owner_id').notNull(),
+    name: text('name').notNull(),
+    filterJson: text('filter_json', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    groupsJson: text('groups_json', { mode: 'json' }).$type<unknown[]>().notNull(),
+    depth: integer('depth').notNull().default(2),
+    direction: text('direction').$type<'in' | 'out' | 'both'>().notNull().default('both'),
+    displayJson: text('display_json', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    layoutSeed: text('layout_seed'),
+    scope: text('scope').$type<'personal' | 'workspace'>().notNull().default('personal'),
+    isDefaultGraph: integer('is_default_graph', { mode: 'boolean' }).notNull().default(false),
+    isDefaultLocal: integer('is_default_local', { mode: 'boolean' }).notNull().default(false),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    // KNW-363 rule 2: names are unique per person.
+    uniqueIndex('graph_presets_owner_name_uq').on(t.ownerId, t.name),
+    index('graph_presets_workspace_idx').on(t.workspaceId, t.ownerId),
+  ],
+)
+export type GraphPresetRow = typeof graphPresets.$inferSelect
+
+/**
+ * Canvas views (migration 195, spec 05.46 KNW-593): a saved position and
+ * zoom with a name, shared with the board (rule 5). Synced with its
+ * canvas; the natural key is (canvas_id, name), and updatedAt/deletedAt
+ * order the sync. At most 20 views per canvas, names 1-40 characters,
+ * unique per canvas (repo enforces).
+ */
+export const canvasViews = table(
+  'canvas_views',
+  {
+    id: text('id').primaryKey(),
+    canvasId: integer('canvas_id')
+      .notNull()
+      .references(() => canvases.id),
+    name: text('name').notNull(),
+    x: real('x').notNull(),
+    y: real('y').notNull(),
+    zoom: real('zoom').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    // Live rows only: a soft-deleted view never blocks reusing its name.
+    // Migration 195 drop-then-creates the same predicate on existing databases.
+    uniqueIndex('canvas_views_canvas_name_uq')
+      .on(t.canvasId, t.name)
+      .where(sql`deleted_at IS NULL`),
+  ],
+)
+export type CanvasViewRow = typeof canvasViews.$inferSelect

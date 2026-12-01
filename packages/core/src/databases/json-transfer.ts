@@ -90,7 +90,9 @@ export function exportDatabaseJson(
   const live = state.properties.filter((p) => p.deletedAt === null)
   const liveIds = new Set(live.map((p) => p.id))
   const computed = new Set(
-    live.filter((p) => p.type === 'created_time' || p.type === 'edited_time').map((p) => p.id),
+    live
+      .filter((p) => p.type === 'created_time' || p.type === 'edited_time' || p.type === 'formula')
+      .map((p) => p.id),
   )
   const doc: TransferDoc = {
     format: TRANSFER_FORMAT,

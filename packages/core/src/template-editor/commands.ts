@@ -12,6 +12,7 @@ import {
   type TemplateNode,
 } from '../template-doc/schema'
 import { validateDeclaration } from '../template-doc/allowed-properties'
+import { getWidget } from '../template-runtime/widgets/catalog'
 import { MOTION_PRESETS, clampMotionDuration } from '../template-runtime/motion'
 import { readPartInstanceProps, subtreeIds as partSubtreeIds } from '../template-doc/parts'
 import type { CommandResult } from './history'
@@ -77,7 +78,8 @@ export function addNode(
     props: input.props ?? {},
     children: [],
     styleRefs: [],
-    lock: input.lock ?? 'locked',
+    // Input widgets hold learner values, so they start as input nodes (VTB-510 rule 1).
+    lock: input.lock ?? (getWidget(input.kind)?.group === 'input' ? 'input' : 'locked'),
     hidden: {},
     ...(input.label ? { label: input.label } : {}),
   }

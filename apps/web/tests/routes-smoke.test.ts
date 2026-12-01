@@ -1291,7 +1291,26 @@ describe('max focus mode (milestone 6)', () => {
     // M18: real ECDSA P-256 SPKI public key (base64), not a pk_ placeholder.
     expect((identPostBody.identity.pubKey ?? '').length).toBeGreaterThan(60)
 
-    // 2. Study Rooms
+    // 2. Study Rooms. The route proxies the worker and never fabricates a room, so a
+    // synthetic worker answers create and info here.
+    const { setRemoteFetch } = await import('@/server/net')
+    setRemoteFetch(async (url: string | URL) => {
+      const u = String(url)
+      if (u.endsWith('/api/v1/rooms/create')) {
+        return Response.json({
+          code: 'SMOKE1',
+          room: { code: 'SMOKE1', title: 'Algorithms Sprint', participants: [] },
+        })
+      }
+      if (u.endsWith('/info')) {
+        return Response.json({
+          ok: true,
+          room: { code: 'SMOKE1', title: 'Algorithms Sprint', participants: [] },
+        })
+      }
+      return new Response('{}', { status: 404 })
+    })
+
     const roomPostRes = await M.onlineRooms.POST(
       post('/api/online/rooms', {
         title: 'Algorithms Sprint',
@@ -1310,6 +1329,23 @@ describe('max focus mode (milestone 6)', () => {
     const roomGetBody = (await roomGetRes.json()) as { ok: boolean; room: { code: string } }
     expect(roomGetBody.ok).toBe(true)
     expect(roomGetBody.room.code).toBe(roomPostBody.code)
+
+    // A code the worker has no room for is a real 404, not an empty room.
+    setRemoteFetch(async () =>
+      Response.json({ ok: false, error: 'room_not_found' }, { status: 404 }),
+    )
+    const missingGetRes = await M.onlineRooms.GET(req('GET', '/api/online/rooms?code=ZZZZZZ'))
+    expect(missingGetRes.status).toBe(404)
+    expect(await missingGetRes.json()).toEqual({ ok: false, error: 'room_not_found' })
+
+    // And a dead worker is a 502, not a fallback room.
+    setRemoteFetch(async () => {
+      throw new Error('worker unreachable')
+    })
+    const downGetRes = await M.onlineRooms.GET(req('GET', '/api/online/rooms?code=ZZZZZZ'))
+    expect(downGetRes.status).toBe(502)
+    expect(await downGetRes.json()).toEqual({ ok: false, error: 'server_unreachable' })
+    setRemoteFetch((u: string | URL, i?: RequestInit) => fetch(String(u), i))
 
     // 3. Community Library
     const libGetRes = await M.onlineLibrary.GET(req('GET', '/api/online/library'))
@@ -1709,6 +1745,7 @@ describe('max focus mode (milestone 6)', () => {
     // 3. Verified Focus Block study coin minting
     const focusRes = await M.worldVerifyFocus.POST(
       post('/api/world/verify/focus', {
+        sessionId: 'smoke-focus-session',
         plannedMinutes: 25,
         actualSeconds: 1500,
         heartbeatsCount: 20,
