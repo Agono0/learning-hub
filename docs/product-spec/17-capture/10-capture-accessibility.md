@@ -15,6 +15,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   6. Rule: the popup gets a 'Save this page to Reader' button as the first control, so the capture is reachable by Tab; it uses the same builder as the context menu.
   7. Rule: the popup says in one line how to capture from the keyboard ('Select text, press the Menu key, choose Create flashcard').
   8. Rule: after any capture the popup or the worker gives a visible result (see CAX-002), because a context menu action leaves no sign on the page.
+  9. Cross-reference: the command set for the first version is specified in 17.11 (CPA-006), which is the later entry and defers the card command; where the two disagree, 17.11 is the truth for v1.
 - **Data:** Manifest `commands` entries (proposal); no stored data.
 - **API and events:** `chrome.commands.onCommand` handler calling `buildReaderIngest` and `buildCardCreate` (exist as builders).
 - **UI:** Popup button, one hint line, two shortcuts.
