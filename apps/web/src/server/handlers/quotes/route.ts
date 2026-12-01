@@ -32,8 +32,8 @@ const createQuoteSchema = z.object({
     .transform((t) => normaliseQuoteTags(t))
     .pipe(z.array(z.string()).max(QUOTE_TAGS_MAX))
     .optional(),
-  language: z.string().trim().min(2).max(8).optional(),
-  // QTS-603: validated here so a bad value is a 400, not a column the UI cannot render.
+  // QTS-603: one language field, validated against the three accepted values, so a bad
+  // value is a 400 rather than a column the UI cannot render.
   language: z.enum(QUOTE_LANGUAGES).optional(),
   source: z
     .string()
