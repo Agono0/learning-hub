@@ -88,6 +88,41 @@ export const en: Record<string, string> = {
   'settings.sync.attachmentsOnDemand.label': 'Download attachments only when opened',
   'settings.sync.attachmentsOnDemand.description':
     'Sync notes and details first, then fetch files when you open them. Turning this off downloads every attachment from a trusted device.',
+  'settings.section.discoverySync': 'Nearby devices and local sync',
+  'settings.discoverySync.deviceNote':
+    "These are device settings. They describe this device's radio, battery and network, so they never travel to your other devices.",
+  'settings.discovery.effective.scanning': 'Scanning for nearby devices now.',
+  'settings.discovery.effective.notScanning': 'Not scanning. Nothing is looking for other devices.',
+  'settings.discovery.effective.discoverable': 'Other devices on this network can find this one.',
+  'settings.discovery.effective.hidden': 'Hidden: no other device can find this one right now.',
+  'settings.discovery.effective.stealthNote':
+    'Stealth mode is on, so advertising stays off until you turn stealth off.',
+  'settings.discovery.advertise.blockedByStealth': 'Off while stealth mode is on.',
+  'settings.discovery.backgroundScan.blockedByDiscovery': 'Only matters while scanning is on.',
+  'settings.discovery.backgroundScan.blockedByBattery':
+    'Paused while the device is saving battery.',
+  'settings.discovery.advertiseScreenOff.blockedByAdvertise':
+    'Turn on "Let other devices find this one" first.',
+  'settings.discovery.advertiseScreenOff.blockedByBattery':
+    'Paused while the device is saving battery.',
+  'settings.discovery.instanceName.placeholder': "Leave empty to use this device's own name",
+  'settings.discovery.instanceName.tooLong':
+    'Too long: {chars} of {max} characters. Shorten it and save again.',
+  'settings.discovery.instanceName.tooManyBytes':
+    'Too long: {bytes} of {max} bytes once written. Shorten it and save again.',
+  'settings.discovery.instanceName.saved': 'Saved. Other devices see this name.',
+  'settings.sync.sessionBudget.unit': 'MB per sync',
+  'settings.sync.sessionBudget.readoutGb': 'About {gb} GB',
+  'settings.sync.sessionBudget.readoutMb': 'About {mb} MB',
+  'settings.sync.sessionBudget.bad': 'Enter a whole number of MB, from {min} to {max}.',
+  'settings.sync.sessionBudget.notice.belowMinimum':
+    'The smallest budget is {min} MB. Saved as that.',
+  'settings.sync.sessionBudget.notice.aboveMaximum':
+    'The largest budget is {max} MB. Saved as that.',
+  'settings.sync.sessionBudget.notice.roundedDown':
+    'Rounded down to {value} MB, so one sync never uses more than you typed.',
+  'settings.sync.attachmentsOnDemand.note':
+    'Notes and details sync either way. The files wait until you open them.',
 }
 
 export const ar: Record<string, string> = {
@@ -171,4 +206,36 @@ export const ar: Record<string, string> = {
   'settings.sync.attachmentsOnDemand.label': 'تنزيل المرفقات عند فتحها فقط',
   'settings.sync.attachmentsOnDemand.description':
     'يزامن الملاحظات والتفاصيل أولاً ثم ينزل الملفات عند فتحها. إيقاف هذا ينزل كل المرفقات من جهاز موثوق.',
+  'settings.section.discoverySync': 'الأجهزة القريبة والمزامنة المحلية',
+  'settings.discoverySync.deviceNote':
+    'هذه إعدادات الجهاز. تصف راديو هذا الجهاز وبطاريته وشبكته، فلا تنتقل إلى أجهزتك الأخرى.',
+  'settings.discovery.effective.scanning': 'يبحث الآن عن أجهزة قريبة.',
+  'settings.discovery.effective.notScanning': 'لا يبحث الآن. لا شيء يبحث عن أجهزة أخرى.',
+  'settings.discovery.effective.discoverable':
+    'الأجهزة الأخرى على هذه الشبكة تستطيع إيجاد هذا الجهاز.',
+  'settings.discovery.effective.hidden': 'مخفي: لا يستطيع أي جهاز آخر إيجاده الآن.',
+  'settings.discovery.effective.stealthNote':
+    'وضع التخفي مفعّل، فيبقى الإعلان متوقفاً حتى توقف التخفي.',
+  'settings.discovery.advertise.blockedByStealth': 'متوقف ما دام وضع التخفي مفعّلاً.',
+  'settings.discovery.backgroundScan.blockedByDiscovery': 'يهم فقط عندما يكون البحث مفعّلاً.',
+  'settings.discovery.backgroundScan.blockedByBattery': 'متوقف مؤقتاً أثناء توفير البطارية.',
+  'settings.discovery.advertiseScreenOff.blockedByAdvertise':
+    'شغّل "السماح للأجهزة الأخرى بإيجاد هذا الجهاز" أولاً.',
+  'settings.discovery.advertiseScreenOff.blockedByBattery': 'متوقف مؤقتاً أثناء توفير البطارية.',
+  'settings.discovery.instanceName.placeholder': 'اتركه فارغاً لاستخدام اسم هذا الجهاز',
+  'settings.discovery.instanceName.tooLong':
+    'طويل جداً: {chars} من {max} حرفاً. اختصره واحفظ مرة أخرى.',
+  'settings.discovery.instanceName.tooManyBytes':
+    'طويل جداً: {bytes} من {max} بايت عند الكتابة. اختصره واحفظ مرة أخرى.',
+  'settings.discovery.instanceName.saved': 'تم الحفظ. الأجهزة الأخرى ترى هذا الاسم.',
+  'settings.sync.sessionBudget.unit': 'ميجابايت لكل مزامنة',
+  'settings.sync.sessionBudget.readoutGb': 'نحو {gb} جيجابايت',
+  'settings.sync.sessionBudget.readoutMb': 'نحو {mb} ميجابايت',
+  'settings.sync.sessionBudget.bad': 'أدخل عدداً صحيحاً من الميجابايت، من {min} إلى {max}.',
+  'settings.sync.sessionBudget.notice.belowMinimum': 'أصغر ميزانية هي {min} ميجابايت. حُفظت بهذا.',
+  'settings.sync.sessionBudget.notice.aboveMaximum': 'أكبر ميزانية هي {max} ميجابايت. حُفظت بهذا.',
+  'settings.sync.sessionBudget.notice.roundedDown':
+    'قُرّبت نزولاً إلى {value} ميجابايت، فلا تتجاوز المزامنة ما كتبته.',
+  'settings.sync.attachmentsOnDemand.note':
+    'الملاحظات والتفاصيل تُزامن في الحالتين. الملفات تنتظر حتى تفتحها.',
 }
