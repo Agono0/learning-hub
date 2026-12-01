@@ -41,10 +41,6 @@ beforeAll(async () => {
   }
 })
 
-const readJson = async (res: Response) =>
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the API returns nested tokens
-  (await res.json()) as Record<string, any>
-
 describe('listing', () => {
   it('refuses an actorId that is not the verified owner', async () => {
     const res = await H.tokens.GET(Req(url('/api/workspace/tokens?workspaceId=w1&actorId=nobody')))
