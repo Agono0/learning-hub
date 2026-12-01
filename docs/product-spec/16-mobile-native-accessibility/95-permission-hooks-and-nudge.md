@@ -38,11 +38,11 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **What it does:** When the app may ask. The code and the comments disagree about what 'later' means.
 - **Rules and edge cases:**
   1. Verified: `shouldOfferPrompt` offers only when the status is undetermined, the permission can be requested, the decision is not 'never' or 'later', and the last ask was at least 3 days ago (`PROMPT_THROTTLE_MS` = 259,200,000 ms); a bad timestamp is not treated as a block.
-  2. Verified defect by reading, not run: 'later' is treated exactly like 'never': the function returns false for both with no date check, and `withDecision` stores `lastAskedAt` only for 'ask now', so a 'later' leaves no date; the `PermissionNudge` header comment says 'later hides it for 3 days'; by the code 'later' hides it until the user resets guidance (the same as never), and nothing clears a stored 'later'.
+  2. Verified defect (before this slice): 'later' was treated exactly like 'never': `shouldOfferPrompt` returned false for both with no date check, and `withDecision` stored `lastAskedAt` only for 'ask now', so a 'later' left no date and hid the ask until the user reset guidance. Built: 'later' is dated like an ask and comes back after the same three days, and a stored 'later' with no date on it (an older build's data) counts as expired and is offered once more rather than hiding forever.
   3. Verified: `nextPermissionToAsk` takes the offerable ones and returns the lowest impact number first; with notifications granted and the rest unsupported or manual it returns null and the banner disappears.
   4. Verified: the nudge shows one ask at a time, has buttons for the request, 'later', a secondary ask-now and a dismiss with 'never'; the hook `useNextPermissionToAsk` reads prefs from state set after mount to avoid a server and browser mismatch.
   5. Verified: choosing the request records 'ask now' (the throttle date is set) before the OS prompt; if the user then denies in the OS prompt, the status becomes 'denied' and the app does not ask again; the nudge then shows nothing and the Permission Center shows grant steps.
-  6. Rule: 'later' stores its date and hides the ask for 3 days (matching the comment); after that it is offered again once, and a second 'later' becomes 'never' (proposal).
+  6. Rule (built): 'later' stores its date and hides the ask for 3 days, matching the `PermissionNudge` comment; after that it is offered again once, and a second 'later' after the wait becomes 'never' in `withDecision`. A second 'later' before the wait stays 'later' and only moves the date.
   7. Rule: 'never' stays final until the user presses reset in the Permission Center, as the file header states.
   8. Rule: a permission whose status changes to granted or denied outside the app (OS settings) clears an old 'later' for it.
   9. Rule: the ask never appears during a timed session, a focus lock or an exam (proposal, depends on those screens' state).
@@ -52,15 +52,15 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Repo placement:** packages/core/src/permissions/index.ts, apps/web/src/components/PermissionNudge.tsx (exist)
 - **Dependencies:** PMH-001, PMH-003
 - **Acceptance:**
-  - [ ] After 'later', the ask returns after 3 days and not before.
-  - [ ] After 'never', it never returns until reset.
+  - [x] After 'later', the ask returns after 3 days and not before.
+  - [x] After 'never', it never returns until reset.
   - [ ] An ask-now 2 days ago is not offered; 3 days ago is.
   - [ ] Notifications are offered before push, push before the manual ones (which are never offered).
   - [ ] A permission granted in OS settings is not asked again.
   - [ ] No ask appears in a locked focus session.
-- **Test plan:** Tests (core; existing cases cover later and never, the 3 day throttle and null results; new names): `later_hides_forever_today` (documents the defect), `later_returns_after_3_days` (fails today), `later_twice_becomes_never`, `never_survives_reload`, `ask_now_2_days_ago_not_offered`, `ask_now_exactly_3_days_offered`, `bad_timestamp_not_blocking`, `impact_order_notifications_then_push`, `manual_never_offered`, `os_change_clears_later`; web: `nudge_hidden_in_focus_lock`, `nudge_one_at_a_time`.
+- **Test plan:** Tests (built, in `packages/core/tests/permissions.test.ts`, 25 in the file): `later_comes_back_after_three_days_and_not_before`, `later_twice_becomes_never`, `later_twice_before_the_wait_stays_later`, `later_without_a_date_offered_once`, `with_decision_dates_ask_and_later`, plus the existing later/never, throttle, ordering and null cases. Still open: `os_change_clears_later`, `never_survives_reload` (storage-level), `nudge_hidden_in_focus_lock`, `nudge_one_at_a_time`.
 - **Sources:** `packages/core/src/permissions/index.ts` (lines 1 to 434), `apps/web/src/lib/use-permissions.ts` (all 114 lines), `apps/web/src/platform/permissions.ts` (greps over 302 lines), `apps/web/src/components/PermissionNudge.tsx` (header comment and greps) and test names in `packages/core/tests/permissions.test.ts`.
-- **Baseline:** `[x]` the ask logic and tests exist (verified by name; not run); the 'later' meaning, the second later rule, the OS change clear and the focus lock hide are `[ ]` or a defect.
+- **Baseline:** `[x]` the ask logic and tests exist (verified by running `packages/core/tests/permissions.test.ts`, 25 cases), and the 'later' meaning and the second-later rule are built. Still `[ ]`: clearing an old 'later' when the OS status changes to granted or denied, and hiding the nudge during a focus lock or exam.
 - **Arabic and RTL:** Banner and button texts need Arabic; the banner placement mirrors in a right to left layout.
 
 ### PMH-003 Snapshot refresh and the request flow
