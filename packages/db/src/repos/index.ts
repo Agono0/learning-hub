@@ -218,4 +218,5 @@ export * from './journal-ai-consent'
 export * as memberUsageRepo from './member-usage'
 // ==== end lane A9 / spec 15 additions ===========================================
 
+export * as analogyProgressRepo from './analogy-progress'
 export * as examPacksRepo from './exam-packs'

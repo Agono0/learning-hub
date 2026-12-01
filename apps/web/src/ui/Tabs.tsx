@@ -3,6 +3,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { cx } from './cx'
+import { useReducedMotion } from '@/lib/useReducedMotion'
+import { tabDomId, tabPanelDomId } from '@/lib/control-a11y'
 import { compositeKeyIndex, reconcileCompositeIndex } from '@/lib/composite-navigation'
 
 export interface TabItem<K extends string> {
@@ -18,6 +20,11 @@ export interface TabsProps<K extends string> {
   onChange: (key: K) => void
   /** Accessible name of the tab list. */
   label: string
+  /**
+   * When set, each tab gets an id and aria-controls pointing at the panel id from
+   * `tabPanelProps(idPrefix, key)`. Leave it unset when no panel carries those ids.
+   */
+  idPrefix?: string
 }
 
 /**
@@ -26,7 +33,8 @@ export interface TabsProps<K extends string> {
  * slides between tabs (transform only, --ease-move) instead of hard-swapping
  * backgrounds — ui-design-signature §5 signature opportunity 5.
  */
-export function Tabs<K extends string>({ items, value, onChange, label }: TabsProps<K>) {
+export function Tabs<K extends string>({ items, value, onChange, label, idPrefix }: TabsProps<K>) {
+  const reducedMotion = useReducedMotion()
   const navigation = items.map((item) => ({ id: item.key, disabled: item.disabled }))
   const activeIndex = reconcileCompositeIndex(navigation, value)
   const container = useRef<HTMLDivElement>(null)
@@ -113,7 +121,11 @@ export function Tabs<K extends string>({ items, value, onChange, label }: TabsPr
       {pill && (
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-y-1 rounded-lg bg-white shadow-sm transition-[transform,width] duration-(--duration-base) ease-(--ease-move) dark:bg-(--hub-border)"
+          className={cx(
+            'pointer-events-none absolute inset-y-1 rounded-lg bg-white shadow-sm dark:bg-(--hub-border)',
+            !reducedMotion &&
+              'transition-[transform,width] duration-(--duration-base) ease-(--ease-move)',
+          )}
           style={{
             transform: `translateX(${pill.left - 4}px)`,
             width: pill.width,
@@ -133,6 +145,8 @@ export function Tabs<K extends string>({ items, value, onChange, label }: TabsPr
             type="button"
             disabled={item.disabled}
             aria-selected={active}
+            id={idPrefix ? tabDomId(idPrefix, item.key) : undefined}
+            aria-controls={idPrefix ? tabPanelDomId(idPrefix, item.key) : undefined}
             tabIndex={i === activeIndex ? 0 : -1}
             onClick={() => onChange(item.key)}
             onKeyDown={(e) => onKey(e, i)}
