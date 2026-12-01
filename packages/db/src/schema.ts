@@ -5280,3 +5280,33 @@ export const studyDays = table(
   (t) => [uniqueIndex('study_days_day_uq').on(t.day)],
 )
 export type StudyDayRow = typeof studyDays.$inferSelect
+
+/**
+ * Canvas views (migration 195, spec 05.46 KNW-593): a saved position and
+ * zoom with a name, shared with the board (rule 5). Synced with its
+ * canvas; the natural key is (canvas_id, name), and updatedAt/deletedAt
+ * order the sync. At most 20 views per canvas, names 1-40 characters,
+ * unique per canvas (repo enforces).
+ */
+export const canvasViews = table(
+  'canvas_views',
+  {
+    id: text('id').primaryKey(),
+    canvasId: integer('canvas_id')
+      .notNull()
+      .references(() => canvases.id),
+    name: text('name').notNull(),
+    x: real('x').notNull(),
+    y: real('y').notNull(),
+    zoom: real('zoom').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [uniqueIndex('canvas_views_canvas_name_uq').on(t.canvasId, t.name)],
+)
+export type CanvasViewRow = typeof canvasViews.$inferSelect

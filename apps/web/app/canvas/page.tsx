@@ -7,7 +7,7 @@ import React from 'react'
  * an edges list, persisted as JSON via /api/canvas. Pointer-events based
  * dragging (no dependency needed).
  */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Save, Trash2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -23,7 +23,19 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { createTranslator } from '@learning-hub/core'
+import { useStoredSetting } from '@/lib/settings-store'
 import { DualCodingAnalyzer } from '@/components/DualCodingAnalyzer'
+import { Minimap } from '@/components/canvas/Minimap'
+import { cycleResult, findNodes, viewportToNode } from '@/components/canvas/find'
+import {
+  clampZoom,
+  contentBounds,
+  fitRect,
+  parseZoomPercent,
+  stepZoom,
+  zoomPercent,
+} from '@/components/canvas/viewport'
 
 interface CanvasItem {
   id: string
@@ -74,6 +86,10 @@ export default function CanvasPage() {
   // pans, buttons nudge. Item drags convert screen → board space via zoom.
   const [zoom, setZoom] = useState(1)
   const [pan, setPan] = useState({ x: 0, y: 0 })
+  const [findQuery, setFindQuery] = useState('')
+  const [findIndex, setFindIndex] = useState(-1)
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
   const panRef = useRef<{ startX: number; startY: number; panX: number; panY: number } | null>(null)
 
   const toBoardSpace = (clientX: number, clientY: number) => {
@@ -90,7 +106,7 @@ export default function CanvasPage() {
     const board = boardRef.current?.getBoundingClientRect()
     if (!board) return
     const factor = e.deltaY < 0 ? 1.1 : 1 / 1.1
-    const next = Math.min(2.5, Math.max(0.4, zoom * factor))
+    const next = clampZoom(zoom * factor)
     // Keep the point under the cursor stationary.
     const cx = e.clientX - board.left
     const cy = e.clientY - board.top
@@ -271,19 +287,52 @@ export default function CanvasPage() {
             <button
               type="button"
               className="btn-ghost border px-2 py-1"
-              onClick={() => setZoom((z) => Math.max(0.4, z / 1.2))}
+              onClick={() => setZoom((z) => stepZoom(z, -1))}
               aria-label="Zoom out"
             >
               −
             </button>
-            <span className="w-12 text-center text-tertiary">{Math.round(zoom * 100)}%</span>
+            <input
+              className="input w-16 text-center"
+              aria-label={t('canvas.zoom.percent')}
+              key={zoomPercent(zoom)}
+              defaultValue={`${zoomPercent(zoom)}%`}
+              onBlur={(e) => {
+                const next = parseZoomPercent(e.currentTarget.value)
+                if (next !== null) setZoom(next)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') e.currentTarget.blur()
+              }}
+            />
             <button
               type="button"
               className="btn-ghost border px-2 py-1"
-              onClick={() => setZoom((z) => Math.min(2.5, z * 1.2))}
+              onClick={() => setZoom((z) => stepZoom(z, 1))}
               aria-label="Zoom in"
             >
               +
+            </button>
+            <button
+              type="button"
+              className="btn-ghost border px-2 py-1"
+              onClick={() => {
+                const board = boardRef.current?.getBoundingClientRect()
+                const bounds = contentBounds(
+                  items.map((i) => ({ x: i.x, y: i.y, width: i.w, height: 96 })),
+                )
+                if (!board || !bounds) return
+                const fit = fitRect(bounds, {
+                  x: 0,
+                  y: 0,
+                  width: board.width,
+                  height: board.height,
+                })
+                setZoom(fit.zoom)
+                setPan({ x: -fit.x * fit.zoom, y: -fit.y * fit.zoom })
+              }}
+            >
+              {t('canvas.zoom.fit')}
             </button>
             <button
               type="button"
@@ -296,6 +345,41 @@ export default function CanvasPage() {
               Reset view
             </button>
             <span className="text-faint">scroll = zoom · drag empty space = pan</span>
+            <input
+              className="input w-36"
+              placeholder={t('canvas.find.placeholder')}
+              aria-label={t('canvas.find.aria')}
+              value={findQuery}
+              onChange={(e) => {
+                setFindQuery(e.target.value)
+                setFindIndex(-1)
+              }}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter') return
+                const board = boardRef.current
+                if (!board) return
+                const nodes = items.map((i) => ({
+                  id: i.id,
+                  text: i.text,
+                  x: i.x,
+                  y: i.y,
+                  width: i.w,
+                  height: 96,
+                }))
+                const results = findNodes(nodes, findQuery)
+                if (results.length === 0) return
+                const idx = cycleResult(findIndex, results.length, 1)
+                if (idx < 0) return
+                setFindIndex(idx)
+                const hit = results[idx]
+                const v = viewportToNode(hit, {
+                  width: board.clientWidth,
+                  height: board.clientHeight,
+                })
+                setZoom(v.zoom)
+                setPan({ x: -v.x * v.zoom, y: -v.y * v.zoom })
+              }}
+            />
           </div>
           <div
             ref={boardRef}
@@ -360,6 +444,19 @@ export default function CanvasPage() {
                 </div>
               ))}
             </div>
+            <Minimap
+              t={t}
+              nodes={items.map((i) => ({ id: i.id, x: i.x, y: i.y, width: i.w, height: 96 }))}
+              view={{ x: -pan.x / zoom, y: -pan.y / zoom, zoom }}
+              viewportSize={{
+                width: boardRef.current?.clientWidth ?? 0,
+                height: boardRef.current?.clientHeight ?? 0,
+              }}
+              onPan={(v) => {
+                setPan({ x: -v.x * v.zoom, y: -v.y * v.zoom })
+                setZoom(v.zoom)
+              }}
+            />
 
             <div className="panel space-y-2 text-sm">
               <div className="flex items-center justify-between">
