@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No per record prompts on reconnect.
 - **Test plan:** unit (dedupe), integration (two device fixture).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no record sync.
+- **Baseline:** `[x]` `packages/core/src/focus/history/record-merge.ts` holds the same id taken once, the same session from two devices inside a five minute window folded into one and never summed, two sessions from one device kept apart, the later correction winning a disagreement with the conflict recorded rather than a value dropped silently, a stable oldest-first order, the same answer when the same pair is merged twice, and the check that a merged list carries no duplicate session; the sync transport and the strings are not built.
 - **Arabic and RTL:** Not applicable beyond dates.
 
 ### AMB-4004 How long records are kept
