@@ -16,6 +16,13 @@ import { AnchoredInstructionStudio } from '../src/components/AnchoredInstruction
 import AnchoredInstructionPage from '../app/anchored/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/anchored/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Anchored Instruction & Situated Macrocontext Web Integration', () => {
   it('renders AnchoredInstructionHUD correctly in server context', () => {
@@ -84,7 +91,7 @@ describe('Anchored Instruction & Situated Macrocontext Web Integration', () => {
   })
 
   it('serves GET /api/anchored with all 5 canonical macrocontext cases', async () => {
-    const res = await GET(new Request('http://localhost/api/anchored'))
+    const res = await GET(Req('http://localhost/api/anchored'))
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.success).toBe(true)
@@ -118,7 +125,7 @@ describe('Anchored Instruction & Situated Macrocontext Web Integration', () => {
     }
 
     const res = await POST(
-      new Request('http://localhost/api/anchored', {
+      Req('http://localhost/api/anchored', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(payload),
@@ -138,7 +145,7 @@ describe('Anchored Instruction & Situated Macrocontext Web Integration', () => {
   it('rejects an empty evaluation and an unknown case, and marks the deck as a success', async () => {
     const post = (body: object) =>
       POST(
-        new Request('http://localhost/api/anchored', {
+        Req('http://localhost/api/anchored', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify(body),
@@ -158,7 +165,7 @@ describe('Anchored Instruction & Situated Macrocontext Web Integration', () => {
   it('serves POST /api/anchored with simulate_sensitivity and generate_deck', async () => {
     // 1. What-if sensitivity simulation
     const simRes = await POST(
-      new Request('http://localhost/api/anchored', {
+      Req('http://localhost/api/anchored', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -178,7 +185,7 @@ describe('Anchored Instruction & Situated Macrocontext Web Integration', () => {
 
     // 2. FSRS deck generation
     const deckRes = await POST(
-      new Request('http://localhost/api/anchored', {
+      Req('http://localhost/api/anchored', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({

@@ -9,7 +9,14 @@
  * Set `process.env.LEARNING_HUB_DB` to a temp file BEFORE importing handlers, as the other route
  * suites do. Never import this from application code.
  */
-import { getDb, initDb, issuePairing, redeemPairing } from '@learning-hub/db'
+import {
+  createVerifiedSession,
+  getDb,
+  getOwnerActorId,
+  initDb,
+  issuePairing,
+  redeemPairing,
+} from '@learning-hub/db'
 
 export interface TestOwner {
   actorId: string
@@ -67,11 +74,23 @@ export function ownerHeaders(origin = 'http://localhost'): Record<string, string
   const dbPath = process.env.LEARNING_HUB_DB
   if (cached && cached.dbPath === dbPath) return cached.headers
   const db = getDb()
-  const issued = issuePairing({ owner: { mode: 'fresh' }, issuedVia: 'cli' }, { db })
-  const r = redeemPairing({ secret: issued.secret, kind: 'browser', deviceLabel: 'test' }, { db })
-  if (!r.ok) throw new Error(`test owner pairing failed: ${r.refusal}`)
+  // A shared default database may already hold an owner from an earlier run: open a session for
+  // that owner directly (test code has DB access, like the CLI) instead of pairing a second one.
+  const existing = getOwnerActorId({ db })
+  let token: string
+  if (existing) {
+    token = createVerifiedSession(
+      { actorId: existing, kind: 'browser', deviceLabel: 'test' },
+      { db },
+    ).token
+  } else {
+    const issued = issuePairing({ owner: { mode: 'fresh' }, issuedVia: 'cli' }, { db })
+    const r = redeemPairing({ secret: issued.secret, kind: 'browser', deviceLabel: 'test' }, { db })
+    if (!r.ok) throw new Error(`test owner pairing failed: ${r.refusal}`)
+    token = r.token
+  }
   const headers = {
-    cookie: `lh_session=${encodeURIComponent(r.token)}`,
+    cookie: `lh_session=${encodeURIComponent(token)}`,
     host: new URL(origin).host,
     'sec-fetch-site': 'same-origin',
   }

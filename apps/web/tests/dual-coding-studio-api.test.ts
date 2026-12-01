@@ -3,13 +3,20 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-dcapi-')), 's.db')
 
 let sketches: typeof import('../src/server/handlers/dual-coding/sketches/route')
 let cardsRoute: typeof import('../src/server/handlers/dual-coding/cards/route')
 const req = (url: string, body?: unknown) =>
-  new Request(url, {
+  Req(url, {
     method: body ? 'POST' : 'GET',
     headers: { 'content-type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,

@@ -6,6 +6,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-physio-handler-')), 'physio.db')
 
@@ -18,7 +25,7 @@ beforeAll(async () => {
 
 const post = (body: unknown) =>
   H.POST(
-    new Request('http://localhost/api/physio', {
+    Req('http://localhost/api/physio', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
@@ -27,7 +34,7 @@ const post = (body: unknown) =>
 
 const del = (date?: string) =>
   H.DELETE(
-    new Request(`http://localhost/api/physio${date === undefined ? '' : `?date=${date}`}`, {
+    Req(`http://localhost/api/physio${date === undefined ? '' : `?date=${date}`}`, {
       method: 'DELETE',
     }),
   )
@@ -108,7 +115,7 @@ describe('DELETE /api/physio', () => {
 
 describe('GET /api/physio', () => {
   it('returns the caffeine cutoff hour without advice text', async () => {
-    const res = await H.GET(new Request('http://localhost/api/physio?bedtime=22'))
+    const res = await H.GET(Req('http://localhost/api/physio?bedtime=22'))
     const data = (await res.json()) as { insights: { caffeine: Record<string, unknown> } }
     expect(data.insights.caffeine).toEqual({ cutoffHour: 14 })
   })
@@ -117,7 +124,7 @@ describe('GET /api/physio', () => {
     for (let d = 10; d <= 14; d++) await post({ date: `2026-01-${d}`, sleepHours: 6 })
     const get = async (q: string) =>
       (
-        (await (await H.GET(new Request(`http://localhost/api/physio${q}`))).json()) as {
+        (await (await H.GET(Req(`http://localhost/api/physio${q}`))).json()) as {
           history: unknown[]
         }
       ).history.length

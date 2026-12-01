@@ -1,3 +1,4 @@
+import { requirePrincipal } from '@/lib/auth'
 import {
   canSkip,
   dateRange,
@@ -20,6 +21,7 @@ type Params = { params: Promise<{ id: string }> }
  * used right now. All rules come from the core habit module.
  */
 export async function GET(req: Request, { params }: Params) {
+  requirePrincipal(req)
   const habitId = Number.parseInt((await params).id, 10)
   if (!Number.isInteger(habitId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const habit = getHabit(habitId)

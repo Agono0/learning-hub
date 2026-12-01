@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { GET, POST } from '../src/server/handlers/model-inquiry/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Model-Based Inquiry & Gedankenexperiment Studio Integration', () => {
   it('GET returns all 5 canonical Gedankenexperiment scenarios or single scenario by id', async () => {
     // List all
-    const resAll = await GET(new Request('http://localhost/api/model-inquiry'))
+    const resAll = await GET(Req('http://localhost/api/model-inquiry'))
     expect(resAll.status).toBe(200)
 
     const jsonAll = await resAll.json()
@@ -13,18 +20,14 @@ describe('Model-Based Inquiry & Gedankenexperiment Studio Integration', () => {
     expect(jsonAll.scenarios[0].id).toBe('galileo_falling_bodies')
 
     // Single scenario by id
-    const resSingle = await GET(
-      new Request('http://localhost/api/model-inquiry?id=maxwells_demon_entropy'),
-    )
+    const resSingle = await GET(Req('http://localhost/api/model-inquiry?id=maxwells_demon_entropy'))
     expect(resSingle.status).toBe(200)
     const jsonSingle = await resSingle.json()
     expect(jsonSingle.ok).toBe(true)
     expect(jsonSingle.scenario.id).toBe('maxwells_demon_entropy')
 
     // 404 on not found
-    const resNotFound = await GET(
-      new Request('http://localhost/api/model-inquiry?id=non_existent_id'),
-    )
+    const resNotFound = await GET(Req('http://localhost/api/model-inquiry?id=non_existent_id'))
     expect(resNotFound.status).toBe(404)
   })
 
@@ -36,7 +39,7 @@ describe('Model-Based Inquiry & Gedankenexperiment Studio Integration', () => {
     }
 
     const res = await POST(
-      new Request('http://localhost/api/model-inquiry', {
+      Req('http://localhost/api/model-inquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -65,7 +68,7 @@ describe('Model-Based Inquiry & Gedankenexperiment Studio Integration', () => {
     }
 
     const res = await POST(
-      new Request('http://localhost/api/model-inquiry', {
+      Req('http://localhost/api/model-inquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -108,7 +111,7 @@ describe('Model-Based Inquiry & Gedankenexperiment Studio Integration', () => {
     }
 
     const res = await POST(
-      new Request('http://localhost/api/model-inquiry', {
+      Req('http://localhost/api/model-inquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -129,7 +132,7 @@ describe('Model-Based Inquiry & Gedankenexperiment Studio Integration', () => {
     }
 
     const res = await POST(
-      new Request('http://localhost/api/model-inquiry', {
+      Req('http://localhost/api/model-inquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -144,7 +147,7 @@ describe('Model-Based Inquiry & Gedankenexperiment Studio Integration', () => {
 
   it('rejects invalid action with 400 bad request', async () => {
     const res = await POST(
-      new Request('http://localhost/api/model-inquiry', {
+      Req('http://localhost/api/model-inquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'unknown_action' }),

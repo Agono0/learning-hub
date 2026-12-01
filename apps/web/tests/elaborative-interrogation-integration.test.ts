@@ -7,10 +7,17 @@ import { describe, expect, it } from 'vitest'
 import ElaborativeInterrogationPage from '../app/elaborative-interrogation/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/elaborative-interrogation/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const post = (body: unknown) =>
   POST(
-    new Request('http://localhost/api/elaborative-interrogation', {
+    Req('http://localhost/api/elaborative-interrogation', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
@@ -35,7 +42,7 @@ describe('Elaborative Interrogation web surfaces', () => {
     expect(html).toContain('Paste study text')
   })
   it('GET lists actions', async () => {
-    const res = await GET(new Request('http://localhost/api/elaborative-interrogation'))
+    const res = await GET(Req('http://localhost/api/elaborative-interrogation'))
     const data = await res.json()
     expect(data.actions).toEqual(
       expect.arrayContaining(['extract', 'grade', 'lint', 'calibration', 'export']),

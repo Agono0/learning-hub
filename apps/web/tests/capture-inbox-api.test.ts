@@ -2,6 +2,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-capture-inbox-')), 'test.db')
 let db: typeof import('@learning-hub/db')
 let list: typeof import('../src/server/handlers/capture/items/route')
@@ -26,14 +33,14 @@ const post = (
   raw?: string,
 ) =>
   h.POST(
-    new Request('http://localhost/x', {
+    Req('http://localhost/x', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: raw ?? JSON.stringify(body ?? {}),
     }),
     { params: Promise.resolve({ id: String(id) }) },
   )
-const get = (q = '') => list.GET(new Request(`http://localhost/api/capture/items${q}`))
+const get = (q = '') => list.GET(Req(`http://localhost/api/capture/items${q}`))
 
 describe('capture inbox API', () => {
   it('lists new captures and rejects a bad state with 400', async () => {

@@ -23,10 +23,12 @@ const PATHS = [
   },
 ] as const
 
-export const GET = withRoute(async () =>
-  Response.json({
-    paths: PATHS.map((p) => ({ path: p.path, allows: [...p.allows], key: p.key })),
-    redaction: CRASH_REDACTION_RULES.map((r) => ({ field: r.field, key: r.key })),
-    sample: QUARTERLY_SAMPLE,
-  }),
+export const GET = withRoute(
+  async () =>
+    Response.json({
+      paths: PATHS.map((p) => ({ path: p.path, allows: [...p.allows], key: p.key })),
+      redaction: CRASH_REDACTION_RULES.map((r) => ({ field: r.field, key: r.key })),
+      sample: QUARTERLY_SAMPLE,
+    }),
+  { access: 'public' },
 )

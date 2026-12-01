@@ -6,6 +6,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-region-api-')), 'r.db')
 
@@ -33,7 +40,7 @@ beforeAll(async () => {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the API returns nested checks
 const readJson = async (res: Response) => (await res.json()) as Record<string, any>
 const get = async (sessionId: string) =>
-  readJson(await H.region.GET(new Request(url(`/api/auth/session-region?sessionId=${sessionId}`))))
+  readJson(await H.region.GET(Req(url(`/api/auth/session-region?sessionId=${sessionId}`))))
 
 const cairo = { country: 'Egypt', city: 'Cairo', lat: 30.04, lon: 31.24 }
 const london = { country: 'United Kingdom', city: 'London', lat: 51.51, lon: -0.13 }
@@ -47,7 +54,7 @@ describe('GET', () => {
   })
 
   it('refuses a request with no session id', async () => {
-    const res = await H.region.GET(new Request(url('/api/auth/session-region?sessionId=')))
+    const res = await H.region.GET(Req(url('/api/auth/session-region?sessionId=')))
     expect(res.status).toBeGreaterThanOrEqual(400)
   })
 })
@@ -56,7 +63,7 @@ describe('POST', () => {
   it('stores the first region without a question', async () => {
     const body = await readJson(
       await H.region.POST(
-        new Request(url('/api/auth/session-region'), post({ sessionId: 'r1', ...cairo })),
+        Req(url('/api/auth/session-region'), post({ sessionId: 'r1', ...cairo })),
       ),
     )
     expect(body.verdict).toMatchObject({ challenge: false, region: 'Cairo, Egypt' })
@@ -67,7 +74,7 @@ describe('POST', () => {
   it('asks when the region changes', async () => {
     const body = await readJson(
       await H.region.POST(
-        new Request(url('/api/auth/session-region'), post({ sessionId: 'r1', ...london })),
+        Req(url('/api/auth/session-region'), post({ sessionId: 'r1', ...london })),
       ),
     )
     expect(body.verdict.challenge).toBe(true)
@@ -77,10 +84,7 @@ describe('POST', () => {
 
   it('refuses a report with no place', async () => {
     const res = await H.region.POST(
-      new Request(
-        url('/api/auth/session-region'),
-        post({ sessionId: 'r1', country: '', lat: 0, lon: 0 }),
-      ),
+      Req(url('/api/auth/session-region'), post({ sessionId: 'r1', country: '', lat: 0, lon: 0 })),
     )
     expect(res.status).toBeGreaterThanOrEqual(400)
   })
@@ -91,7 +95,7 @@ describe('the answer', () => {
     const open = (await get('r1')).open
     const body = await readJson(
       await H.confirm.POST(
-        new Request(
+        Req(
           url('/api/auth/session-region/confirm'),
           post({ challengeId: open.id, outcome: 'confirmed' }),
         ),
@@ -104,17 +108,15 @@ describe('the answer', () => {
   })
 
   it('ends the session when the answer is that it was not them', async () => {
-    await H.region.POST(
-      new Request(url('/api/auth/session-region'), post({ sessionId: 'r2', ...cairo })),
-    )
+    await H.region.POST(Req(url('/api/auth/session-region'), post({ sessionId: 'r2', ...cairo })))
     const raised = await readJson(
       await H.region.POST(
-        new Request(url('/api/auth/session-region'), post({ sessionId: 'r2', ...london })),
+        Req(url('/api/auth/session-region'), post({ sessionId: 'r2', ...london })),
       ),
     )
     const body = await readJson(
       await H.confirm.POST(
-        new Request(
+        Req(
           url('/api/auth/session-region/confirm'),
           post({ challengeId: raised.challenge.id, outcome: 'failed' }),
         ),
@@ -126,21 +128,21 @@ describe('the answer', () => {
   it('refuses a second answer', async () => {
     const raised = await readJson(
       await H.region.POST(
-        new Request(url('/api/auth/session-region'), post({ sessionId: 'r3', ...cairo })),
+        Req(url('/api/auth/session-region'), post({ sessionId: 'r3', ...cairo })),
       ),
     )
     const second = await H.region.POST(
-      new Request(url('/api/auth/session-region'), post({ sessionId: 'r3', ...london })),
+      Req(url('/api/auth/session-region'), post({ sessionId: 'r3', ...london })),
     )
     const challenge = (await readJson(second)).challenge
     await H.confirm.POST(
-      new Request(
+      Req(
         url('/api/auth/session-region/confirm'),
         post({ challengeId: challenge.id, outcome: 'confirmed' }),
       ),
     )
     const res = await H.confirm.POST(
-      new Request(
+      Req(
         url('/api/auth/session-region/confirm'),
         post({ challengeId: challenge.id, outcome: 'failed' }),
       ),

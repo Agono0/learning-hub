@@ -3,6 +3,13 @@
  * the sentence that admits what remains visible.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 type Handlers = { policy: typeof import('@/server/handlers/vault/metadata-policy/route') }
 let H: Handlers
@@ -13,7 +20,7 @@ beforeAll(async () => {
 
 describe('GET /api/vault/metadata-policy', () => {
   it('answers with both lists, the buckets and the timing', async () => {
-    const res = await H.policy.GET(new Request('http://localhost/api/vault/metadata-policy'))
+    const res = await H.policy.GET(Req('http://localhost/api/vault/metadata-policy'))
     const body = await res.json()
     expect(res.status).toBe(200)
     expect(body.learnable.map((r: { field: string }) => r.field)).toContain('syncPattern')

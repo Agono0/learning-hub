@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { POST as ingestPost } from '../src/server/handlers/ingest/multimodal/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Universal Ingest Studio Integration Suite', () => {
   it('parses markdown study notes and returns structured clozes and definitions', async () => {
@@ -14,7 +21,7 @@ A: Retrieval practice produces stronger recall than passive rereading.
 
 Synaptic Weight :: The physical strength of connection between two neurons.
 `
-    const req = new Request('http://localhost/api/ingest/multimodal', {
+    const req = Req('http://localhost/api/ingest/multimodal', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -41,7 +48,7 @@ Gradient descent iteratively adjusts parameters toward negative loss gradients.
 00:02:40.000
 Momentum prevents oscillations in narrow ravines.`
 
-    const req = new Request('http://localhost/api/ingest/multimodal', {
+    const req = Req('http://localhost/api/ingest/multimodal', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -68,7 +75,7 @@ $$Attention(Q, K, V) = softmax(\\frac{QK^T}{\\sqrt{d_k}})V$$
 
 Definition 1.1: Scaled Dot-Product Attention scales dot-products of queries and keys.
 `
-    const req = new Request('http://localhost/api/ingest/multimodal', {
+    const req = Req('http://localhost/api/ingest/multimodal', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -96,7 +103,7 @@ export interface MetricScore {
   purity: number
 }`
 
-    const req = new Request('http://localhost/api/ingest/multimodal', {
+    const req = Req('http://localhost/api/ingest/multimodal', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

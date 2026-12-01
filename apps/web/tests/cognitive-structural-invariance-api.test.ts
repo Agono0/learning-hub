@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { GET, POST } from '../src/server/handlers/cognitive/structural-invariance/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('/api/cognitive/structural-invariance endpoint', () => {
   it('GET returns the calibrated plan with interleaved vs blocked comparator metrics', async () => {
-    const req = new Request('http://localhost/api/cognitive/structural-invariance', {
+    const req = Req('http://localhost/api/cognitive/structural-invariance', {
       method: 'GET',
     })
     const res = await GET(req)
@@ -25,7 +32,7 @@ describe('/api/cognitive/structural-invariance endpoint', () => {
   })
 
   it('GET ?mode=blocked returns the blocked comparator schedule', async () => {
-    const req = new Request('http://localhost/api/cognitive/structural-invariance?mode=blocked', {
+    const req = Req('http://localhost/api/cognitive/structural-invariance?mode=blocked', {
       method: 'GET',
     })
     const res = await GET(req)
@@ -61,7 +68,7 @@ describe('/api/cognitive/structural-invariance endpoint', () => {
       ],
     }
 
-    const req = new Request('http://localhost/api/cognitive/structural-invariance', {
+    const req = Req('http://localhost/api/cognitive/structural-invariance', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -85,7 +92,7 @@ describe('/api/cognitive/structural-invariance endpoint', () => {
   })
 
   it('POST without attempts returns null telemetry', async () => {
-    const req = new Request('http://localhost/api/cognitive/structural-invariance', {
+    const req = Req('http://localhost/api/cognitive/structural-invariance', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ mode: 'blocked' }),
@@ -97,7 +104,7 @@ describe('/api/cognitive/structural-invariance endpoint', () => {
   })
 
   it('POST rejects invalid mode and malformed attempts with 400', async () => {
-    const bad = new Request('http://localhost/api/cognitive/structural-invariance', {
+    const bad = Req('http://localhost/api/cognitive/structural-invariance', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ mode: 'chaos' }),
@@ -105,7 +112,7 @@ describe('/api/cognitive/structural-invariance endpoint', () => {
     const res = await POST(bad)
     expect(res.status).toBe(400)
 
-    const badAttempts = new Request('http://localhost/api/cognitive/structural-invariance', {
+    const badAttempts = Req('http://localhost/api/cognitive/structural-invariance', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ attempts: [{ problemId: 1 }] }),

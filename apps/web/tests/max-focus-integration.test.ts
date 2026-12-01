@@ -11,6 +11,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { eq } from 'drizzle-orm'
 import { createPinVault, type PinVault } from '@learning-hub/core'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-max-focus-')), 'max-focus.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -54,7 +61,7 @@ function backdateExitRequest(minutes: number): void {
 
 describe('/api/focus/max — start & status', () => {
   it('reports an inactive lock with the M2-03 columns null before any session', async () => {
-    const res = await H.max.GET(new Request(url('/api/focus/max')))
+    const res = await H.max.GET(Req(url('/api/focus/max')))
     expect(res.status).toBe(200)
     const body = (await res.json()) as {
       ok: boolean
@@ -67,10 +74,7 @@ describe('/api/focus/max — start & status', () => {
 
   it('POST starts a locked session stamped with the 4h hard cap and the tier', async () => {
     const res = await H.max.POST(
-      new Request(
-        url('/api/focus/max'),
-        json({ minutes: 45, task: 'Thesis sprint', tier: 'owner' }),
-      ),
+      Req(url('/api/focus/max'), json({ minutes: 45, task: 'Thesis sprint', tier: 'owner' })),
     )
     expect(res.status).toBe(201)
     const body = (await res.json()) as {
@@ -93,17 +97,17 @@ describe('/api/focus/max — start & status', () => {
   })
 
   it('POST refuses a second concurrent session with 409', async () => {
-    const res = await H.max.POST(new Request(url('/api/focus/max'), json({ minutes: 20 })))
+    const res = await H.max.POST(Req(url('/api/focus/max'), json({ minutes: 20 })))
     expect(res.status).toBe(409)
   })
 
   it('zod rejects out-of-band minutes at the boundary (rule 5)', async () => {
-    const res = await H.max.POST(new Request(url('/api/focus/max'), json({ minutes: 5 })))
+    const res = await H.max.POST(Req(url('/api/focus/max'), json({ minutes: 5 })))
     expect(res.status).toBe(400)
   })
 
   it('GET status reflects the live lock with state/tier/hardCapAt', async () => {
-    const res = await H.max.GET(new Request(url('/api/focus/max')))
+    const res = await H.max.GET(Req(url('/api/focus/max')))
     const body = (await res.json()) as {
       lock: {
         active: boolean
@@ -123,11 +127,9 @@ describe('/api/focus/max — start & status', () => {
 
 describe('/api/focus/max/extend', () => {
   it('moves the planned end and keeps the hard cap fixed', async () => {
-    const before = await H.max.GET(new Request(url('/api/focus/max')))
+    const before = await H.max.GET(Req(url('/api/focus/max')))
     const beforeLock = (await before.json()) as { lock: { endsAt: string; hardCapAt: string } }
-    const res = await H.extend.POST(
-      new Request(url('/api/focus/max/extend'), json({ extraMinutes: 30 })),
-    )
+    const res = await H.extend.POST(Req(url('/api/focus/max/extend'), json({ extraMinutes: 30 })))
     expect(res.status).toBe(200)
     const body = (await res.json()) as { ok: boolean; lock: { endsAt: string; hardCapAt: string } }
     expect(body.ok).toBe(true)
@@ -138,20 +140,16 @@ describe('/api/focus/max/extend', () => {
   })
 
   it('rejects bad extend bodies at the boundary (rule 5)', async () => {
-    const zero = await H.extend.POST(
-      new Request(url('/api/focus/max/extend'), json({ extraMinutes: 0 })),
-    )
+    const zero = await H.extend.POST(Req(url('/api/focus/max/extend'), json({ extraMinutes: 0 })))
     expect(zero.status).toBe(400)
   })
 })
 
 describe('/api/focus/max/exit — PIN-gated early exit', () => {
   it('request triggers the cooldown and status shows it', async () => {
-    const res = await H.exit.POST(
-      new Request(url('/api/focus/max/exit'), json({ action: 'request' })),
-    )
+    const res = await H.exit.POST(Req(url('/api/focus/max/exit'), json({ action: 'request' })))
     expect(res.status).toBe(200)
-    const status = await H.max.GET(new Request(url('/api/focus/max')))
+    const status = await H.max.GET(Req(url('/api/focus/max')))
     const body = (await status.json()) as { lock: { state: string | null; exitState: string } }
     expect(body.lock.exitState).toBe('cooldown')
     expect(body.lock.state).toBe('cooldown')
@@ -159,7 +157,7 @@ describe('/api/focus/max/exit — PIN-gated early exit', () => {
 
   it('confirm without a PIN is a 400 boundary error', async () => {
     const res = await H.exit.POST(
-      new Request(
+      Req(
         url('/api/focus/max/exit'),
         json({ action: 'confirm', reflection: 'a reflection that is long enough here' }),
       ),
@@ -171,7 +169,7 @@ describe('/api/focus/max/exit — PIN-gated early exit', () => {
 
   it('confirm with the correct PIN mid-cooldown is a 409 reflection-gate conflict', async () => {
     const res = await H.exit.POST(
-      new Request(
+      Req(
         url('/api/focus/max/exit'),
         json({
           action: 'confirm',
@@ -189,7 +187,7 @@ describe('/api/focus/max/exit — PIN-gated early exit', () => {
     backdateExitRequest(2) // cooldown elapsed; the gate now only blocks on the PIN
     for (let i = 0; i < 5; i++) {
       const res = await H.exit.POST(
-        new Request(
+        Req(
           url('/api/focus/max/exit'),
           json({
             action: 'confirm',
@@ -203,7 +201,7 @@ describe('/api/focus/max/exit — PIN-gated early exit', () => {
       expect(((await res.json()) as { code?: string }).code).toBe('pin_incorrect')
     }
     const locked = await H.exit.POST(
-      new Request(
+      Req(
         url('/api/focus/max/exit'),
         json({
           action: 'confirm',
@@ -221,7 +219,7 @@ describe('/api/focus/max/exit — PIN-gated early exit', () => {
   })
 
   it('keeps the attempt count on the session row, so a restart cannot reset it (LOK-905)', async () => {
-    const status = await H.max.GET(new Request(url('/api/focus/max')))
+    const status = await H.max.GET(Req(url('/api/focus/max')))
     const body = (await status.json()) as { lock: { sessionId: number | null } }
     const sessionId = body.lock.sessionId!
     expect(sessionId).not.toBeNull()
@@ -250,7 +248,7 @@ describe('/api/focus/max/exit — PIN-gated early exit', () => {
     vi.resetModules()
     const restarted = await import('@/server/handlers/focus/max/exit/route')
     const after = await restarted.POST(
-      new Request(
+      Req(
         url('/api/focus/max/exit'),
         json({
           action: 'confirm',
@@ -266,7 +264,7 @@ describe('/api/focus/max/exit — PIN-gated early exit', () => {
   it('a few (not lockout-level) failures do not block the correct PIN', async () => {
     // The counter is keyed to the session row, so starting a new session is a
     // fresh window. Ending the locked-out session first frees its row.
-    const status = await H.max.GET(new Request(url('/api/focus/max')))
+    const status = await H.max.GET(Req(url('/api/focus/max')))
     const body = (await status.json()) as { lock: { sessionId: number | null } }
     const db = H.db.getDb()
     db.delete(H.db.frictionEvents).run()
@@ -275,13 +273,13 @@ describe('/api/focus/max/exit — PIN-gated early exit', () => {
     }
 
     // fresh session + fresh exit request, backdated past the cooldown
-    const start = await H.max.POST(new Request(url('/api/focus/max'), json({ minutes: 20 })))
+    const start = await H.max.POST(Req(url('/api/focus/max'), json({ minutes: 20 })))
     expect(start.status).toBe(201)
-    await H.exit.POST(new Request(url('/api/focus/max/exit'), json({ action: 'request' })))
+    await H.exit.POST(Req(url('/api/focus/max/exit'), json({ action: 'request' })))
     backdateExitRequest(2)
 
     const wrong = await H.exit.POST(
-      new Request(
+      Req(
         url('/api/focus/max/exit'),
         json({
           action: 'confirm',
@@ -294,7 +292,7 @@ describe('/api/focus/max/exit — PIN-gated early exit', () => {
     expect(wrong.status).toBe(401)
 
     const right = await H.exit.POST(
-      new Request(
+      Req(
         url('/api/focus/max/exit'),
         json({
           action: 'confirm',
@@ -326,7 +324,7 @@ describe('/api/focus/max/exit — PIN-gated early exit', () => {
 
 describe('/api/focus/max/history', () => {
   it('lists max sessions and the exit reflections (friction log)', async () => {
-    const res = await H.history.GET(new Request(url('/api/focus/max/history')))
+    const res = await H.history.GET(Req(url('/api/focus/max/history')))
     expect(res.status).toBe(200)
     const body = (await res.json()) as {
       ok: boolean
@@ -341,7 +339,7 @@ describe('/api/focus/max/history', () => {
   })
 
   it('rejects a bad limit query at the boundary (rule 5)', async () => {
-    const bad = await H.history.GET(new Request(url('/api/focus/max/history?limit=nope')))
+    const bad = await H.history.GET(Req(url('/api/focus/max/history?limit=nope')))
     expect(bad.status).toBe(400)
   })
 })

@@ -8,6 +8,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-fsrs-test-')), 'fsrs.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -27,7 +34,7 @@ beforeAll(async () => {
 
 describe('FSRS Optimizer API Handler (/api/fsrs/optimize)', () => {
   it('GET /api/fsrs/optimize returns FSRS-6 parameters and status', async () => {
-    const res = await M.optimize.GET(new Request('http://localhost/api/fsrs/optimize'))
+    const res = await M.optimize.GET(Req('http://localhost/api/fsrs/optimize'))
     expect(res.status).toBe(200)
 
     const data = (await res.json()) as {
@@ -43,12 +50,12 @@ describe('FSRS Optimizer API Handler (/api/fsrs/optimize)', () => {
   })
 
   it('rejects invalid deckId in query parameters with 400', async () => {
-    const res = await M.optimize.GET(new Request('http://localhost/api/fsrs/optimize?deckId=-5'))
+    const res = await M.optimize.GET(Req('http://localhost/api/fsrs/optimize?deckId=-5'))
     expect(res.status).toBe(400)
   })
 
   it('rejects mode="set" without weights with 400', async () => {
-    const req = new Request('http://localhost/api/fsrs/optimize', {
+    const req = Req('http://localhost/api/fsrs/optimize', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ mode: 'set' }),
@@ -59,7 +66,7 @@ describe('FSRS Optimizer API Handler (/api/fsrs/optimize)', () => {
   })
 
   it('POST /api/fsrs/optimize handles mode="reset" to restore default parameters', async () => {
-    const req = new Request('http://localhost/api/fsrs/optimize', {
+    const req = Req('http://localhost/api/fsrs/optimize', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ mode: 'reset' }),

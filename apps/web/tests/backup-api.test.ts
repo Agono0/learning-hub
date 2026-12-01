@@ -8,6 +8,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-backup-test-')), 'backup.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -44,7 +51,7 @@ beforeAll(async () => {
 
 describe('Backup API Handler (/api/backup)', () => {
   it('GET /api/backup exports a complete sanitized backup envelope', async () => {
-    const res = await M.backup.GET(new Request('http://localhost/api/backup'))
+    const res = await M.backup.GET(Req('http://localhost/api/backup'))
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toContain('application/json')
     expect(res.headers.get('content-disposition')).toContain('attachment')
@@ -70,7 +77,7 @@ describe('Backup API Handler (/api/backup)', () => {
 
   it('POST /api/backup?mode=replace restores the database envelope atomically', async () => {
     // 1. Export current backup
-    const exportRes = await M.backup.GET(new Request('http://localhost/api/backup'))
+    const exportRes = await M.backup.GET(Req('http://localhost/api/backup'))
     const backupData = await exportRes.json()
 
     // 2. Add an extra deck that should be removed by replace
@@ -84,7 +91,7 @@ describe('Backup API Handler (/api/backup)', () => {
     ).toBe(true)
 
     // 3. Restore with mode=replace
-    const req = new Request('http://localhost/api/backup?mode=replace', {
+    const req = Req('http://localhost/api/backup?mode=replace', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(backupData),
@@ -103,7 +110,7 @@ describe('Backup API Handler (/api/backup)', () => {
   })
 
   it('POST /api/backup?mode=merge refuses an edited file that still carries its checksum', async () => {
-    const exportRes = await M.backup.GET(new Request('http://localhost/api/backup'))
+    const exportRes = await M.backup.GET(Req('http://localhost/api/backup'))
     const data = (await exportRes.json()) as {
       tables: Record<string, Record<string, unknown>[]>
     }
@@ -112,7 +119,7 @@ describe('Backup API Handler (/api/backup)', () => {
       { id: 8888, name: 'Edited', description: '', delayed_feedback: 0, created_at: 'x' },
     ]
     const res = await M.backup.POST(
-      new Request('http://localhost/api/backup?mode=merge', {
+      Req('http://localhost/api/backup?mode=merge', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(data),
@@ -124,7 +131,7 @@ describe('Backup API Handler (/api/backup)', () => {
 
   it('POST /api/backup?mode=merge runs non-destructive Smart Merge', async () => {
     // 1. Export current state
-    const exportRes = await M.backup.GET(new Request('http://localhost/api/backup'))
+    const exportRes = await M.backup.GET(Req('http://localhost/api/backup'))
     const backupData = (await exportRes.json()) as {
       version: number
       createdAt: string
@@ -153,7 +160,7 @@ describe('Backup API Handler (/api/backup)', () => {
       },
     }
 
-    const req = new Request('http://localhost/api/backup?mode=merge', {
+    const req = Req('http://localhost/api/backup?mode=merge', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(mergedBackup),
@@ -172,7 +179,7 @@ describe('Backup API Handler (/api/backup)', () => {
   })
 
   it('rejects corrupt or non-object payloads with an error', async () => {
-    const req = new Request('http://localhost/api/backup', {
+    const req = Req('http://localhost/api/backup', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify('not-a-valid-backup-envelope'),

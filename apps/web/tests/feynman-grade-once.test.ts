@@ -2,6 +2,13 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-feynman-grade-')), 'f.db')
 
@@ -31,7 +38,7 @@ let sessionId: number
 
 const post = (body: unknown) =>
   grade.POST(
-    new Request('http://localhost/api/ai/feynman/grade', {
+    Req('http://localhost/api/ai/feynman/grade', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),

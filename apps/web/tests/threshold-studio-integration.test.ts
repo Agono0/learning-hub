@@ -3,10 +3,17 @@ import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { GET, POST } from '../src/server/handlers/threshold/route'
 import { ThresholdLiminalHUD } from '../src/ui/ThresholdLiminalHUD'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Threshold Concepts & Liminal Space Navigation Integration', () => {
   it('GET /api/threshold returns benchmark concepts and boundary probes', async () => {
-    const req = new Request('http://localhost/api/threshold', { method: 'GET' })
+    const req = Req('http://localhost/api/threshold', { method: 'GET' })
     const res = await GET(req)
     expect(res.status).toBe(200)
 
@@ -18,7 +25,7 @@ describe('Threshold Concepts & Liminal Space Navigation Integration', () => {
   })
 
   it('POST /api/threshold evaluates liminal trajectory and bridges to curriculum', async () => {
-    const req = new Request('http://localhost/api/threshold', {
+    const req = Req('http://localhost/api/threshold', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -44,7 +51,7 @@ describe('Threshold Concepts & Liminal Space Navigation Integration', () => {
 
   it('POST /api/threshold computes oscillation index and TSI', async () => {
     // Oscillation computation
-    const oscReq = new Request('http://localhost/api/threshold', {
+    const oscReq = Req('http://localhost/api/threshold', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -75,7 +82,7 @@ describe('Threshold Concepts & Liminal Space Navigation Integration', () => {
     expect(oscData.oscillationIndex).toBeLessThan(0.3)
 
     // TSI computation
-    const tsiReq = new Request('http://localhost/api/threshold', {
+    const tsiReq = Req('http://localhost/api/threshold', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

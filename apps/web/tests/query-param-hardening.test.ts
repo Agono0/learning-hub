@@ -6,6 +6,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-qp-')), 'q.db')
 
@@ -51,7 +58,7 @@ beforeAll(async () => {
 })
 
 async function reviewCount(qs: string): Promise<number> {
-  const res = await review(new Request(u(`/api/review${qs}`)))
+  const res = await review(Req(u(`/api/review${qs}`)))
   expect(res.status).toBe(200)
   return ((await res.json()) as { cards: unknown[] }).cards.length
 }
@@ -67,7 +74,7 @@ describe('GET /api/review limit', () => {
 
 describe('GET /api/audio/digest', () => {
   it.each(['-1', 'abc', 'Infinity'])('limit=%s does not 500', async (v) => {
-    const res = await digest(new Request(u(`/api/audio/digest?limit=${v}&minutes=${v}`)))
+    const res = await digest(Req(u(`/api/audio/digest?limit=${v}&minutes=${v}`)))
     expect(res.status).toBe(200)
   })
 })
@@ -75,35 +82,35 @@ describe('GET /api/audio/digest', () => {
 describe('id params must be positive integers', () => {
   const bad = ['0', '-1', '1.5', 'abc', 'Infinity', '']
   it.each(bad)('DELETE dependencies id=%j -> 400', async (v) => {
-    const res = await dependenciesDel(new Request(u(`/api/x?id=${v}`), { method: 'DELETE' }))
+    const res = await dependenciesDel(Req(u(`/api/x?id=${v}`), { method: 'DELETE' }))
     expect(res.status).toBe(400)
   })
   it.each(bad)('DELETE reading id=%j -> 400', async (v) => {
-    const res = await readingDel(new Request(u(`/api/x?id=${v}`), { method: 'DELETE' }))
+    const res = await readingDel(Req(u(`/api/x?id=${v}`), { method: 'DELETE' }))
     expect(res.status).toBe(400)
   })
   it.each(bad)('DELETE hud capture id=%j -> 400', async (v) => {
-    const res = await captureDel(new Request(u(`/api/x?id=${v}`), { method: 'DELETE' }))
+    const res = await captureDel(Req(u(`/api/x?id=${v}`), { method: 'DELETE' }))
     expect(res.status).toBe(400)
   })
   it.each(bad)('DELETE friend id=%j -> 400', async (v) => {
-    const res = await friendDel(new Request(u(`/api/x?id=${v}`), { method: 'DELETE' }))
+    const res = await friendDel(Req(u(`/api/x?id=${v}`), { method: 'DELETE' }))
     expect(res.status).toBe(400)
   })
   it.each(bad)('GET attempt-image cardId=%j -> 400', async (v) => {
-    const res = await attemptImage(new Request(u(`/api/x?cardId=${v}`)))
+    const res = await attemptImage(Req(u(`/api/x?cardId=${v}`)))
     expect(res.status).toBe(400)
   })
   it.each(bad)('GET glossary courseId=%j -> 400', async (v) => {
-    const res = await glossary(new Request(u(`/api/x?courseId=${v}`)))
+    const res = await glossary(Req(u(`/api/x?courseId=${v}`)))
     expect(res.status).toBe(400)
   })
   it.each(bad)('GET sq3r sourceId=%j -> 400', async (v) => {
-    const res = await sq3r(new Request(u(`/api/x?sourceId=${v}`)))
+    const res = await sq3r(Req(u(`/api/x?sourceId=${v}`)))
     expect(res.status).toBe(400)
   })
   it.each(bad)('GET games deckId=%j -> 400', async (v) => {
-    const res = await games(new Request(u(`/api/x?deckId=${v}`)))
+    const res = await games(Req(u(`/api/x?deckId=${v}`)))
     expect(res.status).toBe(400)
   })
 })

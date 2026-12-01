@@ -12,6 +12,13 @@ import { DynamicAssessmentStudio } from '../src/components/DynamicAssessmentStud
 import DynamicAssessmentPage from '../app/zpd/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/zpd/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Dynamic Assessment & ZPD Studio Web Integration', () => {
   it('renders DynamicAssessmentHUD correctly in server context', () => {
@@ -73,7 +80,7 @@ describe('Dynamic Assessment & ZPD Studio Web Integration', () => {
   })
 
   it('verifies GET /api/zpd endpoint returns canonical scenarios', async () => {
-    const res = await GET(new Request('http://localhost/api/zpd'))
+    const res = await GET(Req('http://localhost/api/zpd'))
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.success).toBe(true)
@@ -82,7 +89,7 @@ describe('Dynamic Assessment & ZPD Studio Web Integration', () => {
 
   it('verifies POST /api/zpd endpoint computes metrics and generates decks', async () => {
     // 1. Calculate metrics
-    const metricsReq = new Request('http://localhost/api/zpd', {
+    const metricsReq = Req('http://localhost/api/zpd', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -102,7 +109,7 @@ describe('Dynamic Assessment & ZPD Studio Web Integration', () => {
     expect(metricsData.metrics.zpdBandwidth).toBe(50)
 
     // 2. Request prompt
-    const promptReq = new Request('http://localhost/api/zpd', {
+    const promptReq = Req('http://localhost/api/zpd', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -119,7 +126,7 @@ describe('Dynamic Assessment & ZPD Studio Web Integration', () => {
     expect(promptData.prompt.title).toContain('Strategic')
 
     // 3. Generate FSRS deck
-    const deckReq = new Request('http://localhost/api/zpd', {
+    const deckReq = Req('http://localhost/api/zpd', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

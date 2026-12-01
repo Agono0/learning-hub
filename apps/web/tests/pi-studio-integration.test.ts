@@ -15,6 +15,13 @@ import { PeerInstructionStudio } from '../src/components/PeerInstructionStudio'
 import PeerInstructionPage from '../app/peer-instruction/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/peer-instruction/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Peer Instruction Studio Web Integration', () => {
   it('renders PeerInstructionHUD correctly in server context', () => {
@@ -81,7 +88,7 @@ describe('Peer Instruction Studio Web Integration', () => {
   })
 
   it('verifies GET /api/peer-instruction endpoint returns canonical suites', async () => {
-    const res = await GET(new Request('http://localhost/api/peer-instruction'))
+    const res = await GET(Req('http://localhost/api/peer-instruction'))
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.success).toBe(true)
@@ -90,7 +97,7 @@ describe('Peer Instruction Studio Web Integration', () => {
 
   it('verifies POST /api/peer-instruction endpoint evaluates trajectories, dialogue, and decks', async () => {
     // 1. Get dialogue
-    const dialogueReq = new Request('http://localhost/api/peer-instruction', {
+    const dialogueReq = Req('http://localhost/api/peer-instruction', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -105,7 +112,7 @@ describe('Peer Instruction Studio Web Integration', () => {
     expect(dialogueData.simulatedPeers.length).toBeGreaterThanOrEqual(2)
 
     // 2. Calculate metrics
-    const metricsReq = new Request('http://localhost/api/peer-instruction', {
+    const metricsReq = Req('http://localhost/api/peer-instruction', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -124,7 +131,7 @@ describe('Peer Instruction Studio Web Integration', () => {
     expect(metricsData.metrics.smithLearningVerification).toBe(true)
 
     // 3. Generate deck
-    const deckReq = new Request('http://localhost/api/peer-instruction', {
+    const deckReq = Req('http://localhost/api/peer-instruction', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

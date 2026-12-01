@@ -8,6 +8,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-rif-web-')), 'r.db')
 
@@ -20,10 +27,10 @@ let rif: typeof import('../../cli/src/commands/retrieval-forgetting').retrievalF
 const day = 86_400_000
 const ago = (d: number) => new Date(Date.now() - d * day).toISOString()
 
-const req = (qs = '') => new Request(`http://localhost/api/retrieval-forgetting${qs}`)
+const req = (qs = '') => Req(`http://localhost/api/retrieval-forgetting${qs}`)
 const post = (body: unknown) =>
   route.POST(
-    new Request('http://localhost/api/retrieval-forgetting', {
+    Req('http://localhost/api/retrieval-forgetting', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),

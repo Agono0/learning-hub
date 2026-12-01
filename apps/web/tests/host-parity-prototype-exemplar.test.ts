@@ -29,6 +29,13 @@ import {
   evaluateCategorizationSession,
   type CategorizationSubmission,
 } from '@learning-hub/core'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 interface McpResultEnvelope {
   content: Array<{ type: string; text: string }>
@@ -79,7 +86,7 @@ const CANONICAL_HISTORY = [
 ]
 
 const post = (body: unknown): Request =>
-  new Request('http://localhost/api/prototype-exemplar', {
+  Req('http://localhost/api/prototype-exemplar', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -159,7 +166,7 @@ describe('Host Parity Suite — Prototype & Exemplar Categorization', () => {
     })
 
     it('every host registers the same scenario catalog', async () => {
-      const webRes = await GET(new Request('http://localhost/api/prototype-exemplar'))
+      const webRes = await GET(Req('http://localhost/api/prototype-exemplar'))
       const webData = (await webRes.json()) as { ok: boolean; scenarios: unknown }
       expect(webData.ok).toBe(true)
 

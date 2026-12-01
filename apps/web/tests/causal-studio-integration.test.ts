@@ -3,10 +3,17 @@ import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { GET, POST } from '../src/server/handlers/causal/route'
 import { CounterfactualHUD } from '../src/ui/CounterfactualHUD'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Structural Causal & Counterfactual Studio Integration', () => {
   it('GET /api/causal returns initialized SCM, diagnostics, and default baseline', async () => {
-    const req = new Request('http://localhost/api/causal', { method: 'GET' })
+    const req = Req('http://localhost/api/causal', { method: 'GET' })
     const res = await GET(req)
     expect(res.status).toBe(200)
 
@@ -20,7 +27,7 @@ describe('Structural Causal & Counterfactual Studio Integration', () => {
   })
 
   it('POST /api/causal simulates Level 2 intervention under graph surgery', async () => {
-    const req = new Request('http://localhost/api/causal', {
+    const req = Req('http://localhost/api/causal', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -43,7 +50,7 @@ describe('Structural Causal & Counterfactual Studio Integration', () => {
   })
 
   it('POST /api/causal evaluates Level 3 counterfactual Abduction-Action-Prediction', async () => {
-    const req = new Request('http://localhost/api/causal', {
+    const req = Req('http://localhost/api/causal', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -75,7 +82,7 @@ describe('Structural Causal & Counterfactual Studio Integration', () => {
   })
 
   it('POST /api/causal checks d-separation and backdoor criterion admissibility', async () => {
-    const req = new Request('http://localhost/api/causal', {
+    const req = Req('http://localhost/api/causal', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

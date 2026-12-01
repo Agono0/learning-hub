@@ -5,6 +5,13 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parseUpdatePointer } from '@learning-hub/core/update'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const POINTER = {
   channel: 'nightly',
@@ -26,7 +33,7 @@ function jsonRes(body: unknown, status = 200): Response {
 }
 
 function makeRequest(query = 'channel=nightly'): Request {
-  return new Request(`http://localhost/api/update/notes?${query}`)
+  return Req(`http://localhost/api/update/notes?${query}`)
 }
 
 describe('GET /api/update/notes (O1-26)', () => {

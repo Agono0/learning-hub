@@ -15,6 +15,13 @@ import { ReciprocalTeachingStudio } from '../src/components/ReciprocalTeachingSt
 import ReciprocalTeachingPage from '../app/reciprocal-teaching/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/reciprocal-teaching/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Reciprocal Teaching & Dialogic Questioning Web Integration', () => {
   it('renders ReciprocalTeachingHUD correctly in server context', () => {
@@ -88,7 +95,7 @@ describe('Reciprocal Teaching & Dialogic Questioning Web Integration', () => {
   })
 
   it('serves GET /api/reciprocal-teaching with all 5 canonical text passages', async () => {
-    const res = await GET(new Request('http://localhost/api/reciprocal-teaching'))
+    const res = await GET(Req('http://localhost/api/reciprocal-teaching'))
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.success).toBe(true)
@@ -115,7 +122,7 @@ describe('Reciprocal Teaching & Dialogic Questioning Web Integration', () => {
     }
 
     const res = await POST(
-      new Request('http://localhost/api/reciprocal-teaching', {
+      Req('http://localhost/api/reciprocal-teaching', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(payload),
@@ -133,7 +140,7 @@ describe('Reciprocal Teaching & Dialogic Questioning Web Integration', () => {
   it('serves POST /api/reciprocal-teaching with generate_peer_turn and generate_deck', async () => {
     // 1. Peer turn
     const peerRes = await POST(
-      new Request('http://localhost/api/reciprocal-teaching', {
+      Req('http://localhost/api/reciprocal-teaching', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -151,7 +158,7 @@ describe('Reciprocal Teaching & Dialogic Questioning Web Integration', () => {
 
     // 2. FSRS deck
     const deckRes = await POST(
-      new Request('http://localhost/api/reciprocal-teaching', {
+      Req('http://localhost/api/reciprocal-teaching', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({

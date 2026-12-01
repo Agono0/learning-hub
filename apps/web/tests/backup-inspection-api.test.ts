@@ -2,17 +2,26 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-inspect-')), 'test.db')
 let route: typeof import('../src/server/handlers/backup/route')
 let db: typeof import('@learning-hub/db')
 let crypto: typeof import('@learning-hub/core')
 beforeAll(async () => {
   db = await import('@learning-hub/db')
+  // Pair the owner first so the "no writes" snapshots below do not count its session rows.
+  ownerHeaders()
   route = await import('../src/server/handlers/backup/route')
   crypto = await import('@learning-hub/core')
 })
 const request = (body: unknown, query = 'action=inspect') =>
-  new Request(`http://localhost/api/backup?${query}`, {
+  Req(`http://localhost/api/backup?${query}`, {
     method: 'POST',
     body: JSON.stringify(body),
   })
@@ -21,11 +30,20 @@ const payload = {
   exportedAt: '2026-11-29',
   tables: { decks: [{ id: 1, name: 'private incoming content' }] },
 }
+// The caller's own session bookkeeping (last-seen stamp) is not backup data, so it is left out;
+// every other table must stay byte-identical.
+const SESSION_TABLES = new Set([
+  'user_sessions',
+  'owner_identity',
+  'owner_pairings',
+  'owner_pairing_failures',
+])
 const snapshot = () =>
-  JSON.stringify({
-    tables: db.backupAll().tables,
-    changes: db.getRawDb().prepare('SELECT total_changes() AS n').get(),
-  })
+  JSON.stringify(
+    Object.fromEntries(
+      Object.entries(db.backupAll().tables).filter(([name]) => !SESSION_TABLES.has(name)),
+    ),
+  )
 describe('backup inspection endpoint', () => {
   it('inspects without either restore mode and returns count-only no-store metadata', async () => {
     const before = snapshot()

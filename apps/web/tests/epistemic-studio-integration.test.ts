@@ -3,10 +3,17 @@ import { describe, expect, it } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import { GET, POST } from '../src/server/handlers/epistemic/route'
 import { EpistemicNetworkHUD } from '../src/ui/EpistemicNetworkHUD'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Epistemic Network Analysis (ENA) Studio Integration', () => {
   it('GET /api/epistemic returns initialized model and standard codes', async () => {
-    const res = await GET(new Request('http://localhost/api/epistemic'))
+    const res = await GET(Req('http://localhost/api/epistemic'))
     expect(res.status).toBe(200)
 
     const data = await res.json()
@@ -41,7 +48,7 @@ describe('Epistemic Network Analysis (ENA) Studio Integration', () => {
       },
     ]
 
-    const req = new Request('http://localhost:3000/api/epistemic', {
+    const req = Req('http://localhost:3000/api/epistemic', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -63,7 +70,7 @@ describe('Epistemic Network Analysis (ENA) Studio Integration', () => {
   })
 
   it('POST /api/epistemic bridges epistemic density to curriculum transfer', async () => {
-    const req = new Request('http://localhost:3000/api/epistemic', {
+    const req = Req('http://localhost:3000/api/epistemic', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

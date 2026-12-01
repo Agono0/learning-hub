@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { GET, POST } from '../src/server/handlers/complex-problem-solving/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Complex Problem Solving (CPS) & Micro-World Studio Integration', () => {
   it('GET returns all 5 canonical Micro-World scenarios or single scenario by id', async () => {
     // List all
-    const resAll = await GET(new Request('http://localhost/api/complex-problem-solving'))
+    const resAll = await GET(Req('http://localhost/api/complex-problem-solving'))
     expect(resAll.status).toBe(200)
 
     const jsonAll = await resAll.json()
@@ -15,7 +22,7 @@ describe('Complex Problem Solving (CPS) & Micro-World Studio Integration', () =>
 
     // Single scenario by id
     const resSingle = await GET(
-      new Request('http://localhost/api/complex-problem-solving?id=smart_grid_energy_transition'),
+      Req('http://localhost/api/complex-problem-solving?id=smart_grid_energy_transition'),
     )
     expect(resSingle.status).toBe(200)
     const jsonSingle = await resSingle.json()
@@ -25,7 +32,7 @@ describe('Complex Problem Solving (CPS) & Micro-World Studio Integration', () =>
 
     // 404 on not found
     const resNotFound = await GET(
-      new Request('http://localhost/api/complex-problem-solving?id=non_existent_id'),
+      Req('http://localhost/api/complex-problem-solving?id=non_existent_id'),
     )
     expect(resNotFound.status).toBe(404)
   })
@@ -53,7 +60,7 @@ describe('Complex Problem Solving (CPS) & Micro-World Studio Integration', () =>
     }
 
     const res = await POST(
-      new Request('http://localhost/api/complex-problem-solving', {
+      Req('http://localhost/api/complex-problem-solving', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -98,7 +105,7 @@ describe('Complex Problem Solving (CPS) & Micro-World Studio Integration', () =>
     }
 
     const res = await POST(
-      new Request('http://localhost/api/complex-problem-solving', {
+      Req('http://localhost/api/complex-problem-solving', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -125,7 +132,7 @@ describe('Complex Problem Solving (CPS) & Micro-World Studio Integration', () =>
     }
 
     const res = await POST(
-      new Request('http://localhost/api/complex-problem-solving', {
+      Req('http://localhost/api/complex-problem-solving', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

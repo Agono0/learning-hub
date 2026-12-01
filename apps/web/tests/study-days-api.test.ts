@@ -7,6 +7,13 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-study-days-')), 'api.db')
 
@@ -37,7 +44,7 @@ beforeAll(async () => {
 })
 
 const url = '/api/study-days?zone=UTC&dayStartHour=0'
-const get = () => H.get(new Request(`http://localhost${url}`))
+const get = () => H.get(Req(`http://localhost${url}`))
 const todayOf = (j: { today: string }) => j.today
 
 describe('/api/study-days', () => {
@@ -65,7 +72,7 @@ describe('/api/study-days', () => {
 
     // Persist today's numbers (the stored row now holds 3).
     const saved = await H.post(
-      new Request('http://localhost/api/study-days', {
+      Req('http://localhost/api/study-days', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ zone: 'UTC', dayStartHour: 0, day: today }),
@@ -86,7 +93,7 @@ describe('/api/study-days', () => {
     const j = await (await get()).json()
     const send = (body: unknown) =>
       H.post(
-        new Request('http://localhost/api/study-days', {
+        Req('http://localhost/api/study-days', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
@@ -100,7 +107,7 @@ describe('/api/study-days', () => {
       promptId: 'a',
     })
     expect(open.status).toBe(400)
-    const badZone = await H.get(new Request('http://localhost/api/study-days?zone=Mars/Base'))
+    const badZone = await H.get(Req('http://localhost/api/study-days?zone=Mars/Base'))
     expect(badZone.status).toBe(400)
   })
 })

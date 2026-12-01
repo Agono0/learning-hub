@@ -12,6 +12,13 @@ import { ProductiveFailureStudio } from '../src/components/ProductiveFailureStud
 import ProductiveFailurePage from '../app/productive-failure/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/productive-failure/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Productive Failure Studio Web Integration', () => {
   it('renders ProductiveFailureHUD correctly in server context', () => {
@@ -91,7 +98,7 @@ describe('Productive Failure Studio Web Integration', () => {
   })
 
   it('verifies GET /api/productive-failure endpoint returns canonical scenarios', async () => {
-    const res = await GET(new Request('http://localhost/api/productive-failure'))
+    const res = await GET(Req('http://localhost/api/productive-failure'))
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.success).toBe(true)
@@ -100,7 +107,7 @@ describe('Productive Failure Studio Web Integration', () => {
 
   it('verifies POST /api/productive-failure endpoint evaluates representations and metrics', async () => {
     // 1. Evaluate representation
-    const evalReq = new Request('http://localhost/api/productive-failure', {
+    const evalReq = Req('http://localhost/api/productive-failure', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -121,7 +128,7 @@ describe('Productive Failure Studio Web Integration', () => {
     expect(evalData.representation.title).toBe('Outlier Squared Distance')
 
     // 2. Calculate metrics
-    const metricsReq = new Request('http://localhost/api/productive-failure', {
+    const metricsReq = Req('http://localhost/api/productive-failure', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -141,7 +148,7 @@ describe('Productive Failure Studio Web Integration', () => {
     expect(metricsData.metrics.productiveFailureIndex).toBeGreaterThan(0)
 
     // 3. Generate deck
-    const deckReq = new Request('http://localhost/api/productive-failure', {
+    const deckReq = Req('http://localhost/api/productive-failure', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

@@ -9,6 +9,13 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-rp-settings-')), 'rp.db')
 
@@ -17,7 +24,7 @@ let plannerRoute: typeof import('@/server/handlers/retention-planner/route')
 let dbm: typeof import('@learning-hub/db')
 
 const req = (method: string, body?: unknown) =>
-  new Request('http://x/api', {
+  Req('http://x/api', {
     method,
     headers: { 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),

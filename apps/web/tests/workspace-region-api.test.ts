@@ -7,6 +7,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-region-api-')), 't.db')
 
@@ -22,7 +29,7 @@ describe('GET /api/workspace/region', () => {
     const db = await import('@learning-hub/db')
     const ws = db.createPageWorkspace('Residency')
     const res = await H.region.GET(
-      new Request(`http://localhost/api/workspace/region?workspaceId=${ws.id}`),
+      Req(`http://localhost/api/workspace/region?workspaceId=${ws.id}`),
     )
     const body = await res.json()
     expect(res.status).toBe(200)
@@ -33,7 +40,7 @@ describe('GET /api/workspace/region', () => {
   })
 
   it('refuses a request with no workspace', async () => {
-    const res = await H.region.GET(new Request('http://localhost/api/workspace/region'))
+    const res = await H.region.GET(Req('http://localhost/api/workspace/region'))
     expect(res.status).toBeGreaterThanOrEqual(400)
   })
 })

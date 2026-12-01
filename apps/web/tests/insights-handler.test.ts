@@ -8,6 +8,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-insights-test-')), 'insights.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -26,7 +33,7 @@ type Report = {
 }
 
 async function get(query = ''): Promise<{ status: number; body: Report }> {
-  const res = await M.insights.GET(new Request(`http://localhost/api/insights${query}`))
+  const res = await M.insights.GET(Req(`http://localhost/api/insights${query}`))
   return { status: res.status, body: (await res.json()) as Report }
 }
 

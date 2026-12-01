@@ -14,7 +14,10 @@ const bodySchema = z.object({
   acceptedBy: z.string().trim().min(1).max(320),
 })
 
-export const POST = withRoute(async (req: Request) => {
-  const body = await readJson(req, bodySchema)
-  return Response.json(acceptInvite(body), { status: 201 })
-})
+export const POST = withRoute(
+  async (req: Request) => {
+    const body = await readJson(req, bodySchema)
+    return Response.json(acceptInvite(body), { status: 201 })
+  },
+  { access: 'public' },
+)

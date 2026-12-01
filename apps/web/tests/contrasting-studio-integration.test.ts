@@ -16,6 +16,13 @@ import { ContrastingCasesStudio } from '../src/components/ContrastingCasesStudio
 import ContrastingCasesPage from '../app/contrasting/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/contrasting/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Contrasting Cases & Inventing with Examples Web Integration', () => {
   it('renders ContrastingCasesHUD correctly in server context', () => {
@@ -79,7 +86,7 @@ describe('Contrasting Cases & Inventing with Examples Web Integration', () => {
   })
 
   it('serves GET /api/contrasting with all 5 canonical contrasting sets', async () => {
-    const res = await GET(new Request('http://localhost/api/contrasting'))
+    const res = await GET(Req('http://localhost/api/contrasting'))
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.success).toBe(true)
@@ -109,7 +116,7 @@ describe('Contrasting Cases & Inventing with Examples Web Integration', () => {
     }
 
     const res = await POST(
-      new Request('http://localhost/api/contrasting', {
+      Req('http://localhost/api/contrasting', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(payload),
@@ -142,7 +149,7 @@ describe('Contrasting Cases & Inventing with Examples Web Integration', () => {
     }
 
     const res = await POST(
-      new Request('http://localhost/api/contrasting', {
+      Req('http://localhost/api/contrasting', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(payload),

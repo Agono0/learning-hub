@@ -3,6 +3,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-sedit-')), 's.db')
 
@@ -16,7 +23,7 @@ const patch = (
   b: unknown,
 ) =>
   h.PATCH(
-    new Request('http://localhost/x', {
+    Req('http://localhost/x', {
       method: 'PATCH',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(b),
@@ -63,7 +70,7 @@ describe('POST /api/session-notes', () => {
     const route = await import('../src/server/handlers/session-notes/route')
     const post = (text: string) =>
       route.POST(
-        new Request('http://localhost/api/session-notes', {
+        Req('http://localhost/api/session-notes', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ text, offsetSeconds: 0 }),

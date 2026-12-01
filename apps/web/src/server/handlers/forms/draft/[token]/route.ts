@@ -6,8 +6,15 @@ import { getFormDraft } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 import { notFound, tokenParam } from '../../guard'
 
-export const GET = withRoute(async (req: Request) => {
-  const draft = getFormDraft(tokenParam(req), new Date().toISOString())
-  if (!draft) return notFound()
-  return Response.json({ formId: draft.formId, answers: draft.answers, expiresAt: draft.expiresAt })
-})
+export const GET = withRoute(
+  async (req: Request) => {
+    const draft = getFormDraft(tokenParam(req), new Date().toISOString())
+    if (!draft) return notFound()
+    return Response.json({
+      formId: draft.formId,
+      answers: draft.answers,
+      expiresAt: draft.expiresAt,
+    })
+  },
+  { access: 'public' },
+)

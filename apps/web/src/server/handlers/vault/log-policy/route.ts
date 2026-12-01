@@ -9,4 +9,4 @@
 import { logPolicy } from '@learning-hub/core/vault/logs'
 import { withRoute } from '@/lib/api'
 
-export const GET = withRoute(async () => Response.json(logPolicy()))
+export const GET = withRoute(async () => Response.json(logPolicy()), { access: 'public' })

@@ -2,6 +2,13 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-quotes-handler-')), 'q.db')
 
@@ -14,7 +21,7 @@ let core: typeof import('@learning-hub/core')
 let quoteId: number
 
 const json = (method: string, body: unknown) =>
-  new Request('http://localhost/api/quotes', {
+  Req('http://localhost/api/quotes', {
     method,
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
@@ -65,9 +72,9 @@ describe('PATCH /api/quotes', () => {
 
 describe('GET /api/quotes?mode=daily', () => {
   it('reports filtered true for a matching tag and false for a missing one', async () => {
-    const hit = await quotes.GET(new Request('http://localhost/api/quotes?mode=daily&tag=focus'))
+    const hit = await quotes.GET(Req('http://localhost/api/quotes?mode=daily&tag=focus'))
     expect(((await hit.json()) as { filtered: boolean }).filtered).toBe(true)
-    const miss = await quotes.GET(new Request('http://localhost/api/quotes?mode=daily&tag=zzz'))
+    const miss = await quotes.GET(Req('http://localhost/api/quotes?mode=daily&tag=zzz'))
     const body = (await miss.json()) as { filtered: boolean; quote: unknown }
     expect(body.filtered).toBe(false)
     expect(body.quote).not.toBeNull()
@@ -79,7 +86,7 @@ describe('dashboard quote', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-11-15T12:00:00Z'))
     try {
-      const res = await dashboard.GET(new Request('http://localhost/api/dashboard'))
+      const res = await dashboard.GET(Req('http://localhost/api/dashboard'))
       const body = (await res.json()) as { quote: { id: number } | null }
       const expected = db.getDailyQuote({ date: core.dayKey(new Date()) }).quote
       expect(body.quote?.id).toBe(expected?.id)

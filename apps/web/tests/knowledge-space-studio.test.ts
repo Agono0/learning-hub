@@ -10,9 +10,16 @@
 
 import { describe, expect, it } from 'vitest'
 import { GET, POST } from '../src/server/handlers/knowledge-space/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 function createJsonRequest(body: unknown, method: string = 'POST'): Request {
-  return new Request('http://localhost/api/knowledge-space', {
+  return Req('http://localhost/api/knowledge-space', {
     method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -21,7 +28,7 @@ function createJsonRequest(body: unknown, method: string = 'POST'): Request {
 
 describe('KST Studio Route Handler Integration Tests (/api/knowledge-space)', () => {
   it('GET /api/knowledge-space returns canonical benchmark spaces', async () => {
-    const res = await GET(new Request('http://localhost/api/knowledge-space', { method: 'GET' }))
+    const res = await GET(Req('http://localhost/api/knowledge-space', { method: 'GET' }))
     expect(res.status).toBe(200)
 
     const data = await res.json()

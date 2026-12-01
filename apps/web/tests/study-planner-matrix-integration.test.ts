@@ -4,11 +4,18 @@ import {
   POST as studyPlanPost,
   DELETE as studyPlanDelete,
 } from '../src/server/handlers/study-plan/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Study Planner Matrix Integration Suite', () => {
   it('builds, saves, retrieves, and exports weekly study plan with ICS format', async () => {
     // 1. Build & save study plan
-    const buildReq = new Request('http://localhost/api/study-plan', {
+    const buildReq = Req('http://localhost/api/study-plan', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -26,7 +33,7 @@ describe('Study Planner Matrix Integration Suite', () => {
     expect(buildData.plan.restDay).toBe(0)
 
     // 2. GET /api/study-plan returns saved plan and course metadata
-    const getReq = new Request('http://localhost/api/study-plan', { method: 'GET' })
+    const getReq = Req('http://localhost/api/study-plan', { method: 'GET' })
     const getRes = await studyPlanGet(getReq)
     expect(getRes.status).toBe(200)
     const getData = await getRes.json()
@@ -35,7 +42,7 @@ describe('Study Planner Matrix Integration Suite', () => {
     expect(Array.isArray(getData.courses)).toBe(true)
 
     // 3. GET /api/study-plan?format=ics returns valid iCalendar file
-    const icsReq = new Request('http://localhost/api/study-plan?format=ics', { method: 'GET' })
+    const icsReq = Req('http://localhost/api/study-plan?format=ics', { method: 'GET' })
     const icsRes = await studyPlanGet(icsReq)
     expect(icsRes.status).toBe(200)
     expect(icsRes.headers.get('Content-Type')).toContain('text/calendar')
@@ -44,14 +51,14 @@ describe('Study Planner Matrix Integration Suite', () => {
     expect(icsText).toContain('END:VCALENDAR')
 
     // 4. DELETE /api/study-plan removes the plan
-    const deleteReq = new Request('http://localhost/api/study-plan', { method: 'DELETE' })
+    const deleteReq = Req('http://localhost/api/study-plan', { method: 'DELETE' })
     const deleteRes = await studyPlanDelete(deleteReq)
     expect(deleteRes.status).toBe(200)
     const deleteData = await deleteRes.json()
     expect(deleteData.ok).toBe(true)
 
     // Verify removed
-    const verifyReq = new Request('http://localhost/api/study-plan', { method: 'GET' })
+    const verifyReq = Req('http://localhost/api/study-plan', { method: 'GET' })
     const verifyRes = await studyPlanGet(verifyReq)
     const verifyData = await verifyRes.json()
     expect(verifyData.savedPlan).toBeNull()

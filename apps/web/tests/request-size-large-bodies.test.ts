@@ -9,6 +9,13 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DEFAULT_JSON_BODY_BYTES } from '@/lib/api'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-large-body-')), 'a.db')
 
@@ -37,7 +44,7 @@ beforeAll(async () => {
 
 async function status(h: Handler, raw: string): Promise<number> {
   const res = await h.POST(
-    new Request('http://localhost/api/x', {
+    Req('http://localhost/api/x', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: raw,

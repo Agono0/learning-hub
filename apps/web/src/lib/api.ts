@@ -14,6 +14,7 @@
 import { z } from 'zod'
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
 import { CardNotFoundError, ValidationError } from '@learning-hub/db'
+import { requirePrincipal } from '@/lib/auth'
 
 /**
  * Timezone offset in `Date#getTimezoneOffset()` semantics — the client sends
@@ -239,11 +240,24 @@ export type WrappedRoute<C> = unknown extends C
   ? (req: Request, context?: unknown) => Promise<Response>
   : (req: Request, context: C) => Promise<Response>
 
+/**
+ * Who may call a route. The default is a verified owner session, key or in-process call
+ * (`requirePrincipal`), checked BEFORE the handler runs, so a new route is closed until someone
+ * writes `access: 'public'` here. Public routes are listed in tests/auth-public-routes.test.ts;
+ * that test fails when one is added without being listed with its reason.
+ */
+export interface RouteOptions {
+  access?: 'principal' | 'public'
+}
+
 export function withRoute<C = unknown>(
   handler: (req: Request, context: C) => Promise<Response>,
+  options: RouteOptions = {},
 ): WrappedRoute<C> {
+  const guarded = options.access !== 'public'
   const wrapped = async (req: Request, context: C): Promise<Response> => {
     try {
+      if (guarded) requirePrincipal(req)
       return await handler(req, await normalizeRouteContext(context))
     } catch (err) {
       if (err instanceof ApiError) return jsonError(err.status, err.message, err.detail, err.code)

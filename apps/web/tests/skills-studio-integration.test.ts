@@ -9,6 +9,13 @@ import { describe, expect, it } from 'vitest'
 import { CANONICAL_SKILLS, executeSkillSimulation } from '@learning-hub/core/skills'
 import { GET, POST } from '../src/server/handlers/skills/route'
 import { SkillsHUD } from '../src/ui/SkillsHUD'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Agent Skills & Autonomous Engineering Suite', () => {
   it('GET /api/skills returns the complete canonical skills catalog', async () => {
@@ -23,7 +30,7 @@ describe('Agent Skills & Autonomous Engineering Suite', () => {
 
   it('POST /api/skills with action="execute" runs Socratic grill-me and to-tickets', async () => {
     // 1. Grill-Me
-    const grillReq = new Request('http://localhost/api/skills', {
+    const grillReq = Req('http://localhost/api/skills', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -43,7 +50,7 @@ describe('Agent Skills & Autonomous Engineering Suite', () => {
     expect(grillData.result.suggestedNextSkill).toBe('to-spec')
 
     // 2. To-Tickets
-    const ticketsReq = new Request('http://localhost/api/skills', {
+    const ticketsReq = Req('http://localhost/api/skills', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -69,7 +76,7 @@ describe('Agent Skills & Autonomous Engineering Suite', () => {
         return <div dangerouslySetInnerHTML={{ __html: 'test' }} />
       }
     `
-    const auditReq = new Request('http://localhost/api/skills', {
+    const auditReq = Req('http://localhost/api/skills', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -88,7 +95,7 @@ describe('Agent Skills & Autonomous Engineering Suite', () => {
   })
 
   it('POST /api/skills with action="render" exports standard SKILL.md format', async () => {
-    const renderReq = new Request('http://localhost/api/skills', {
+    const renderReq = Req('http://localhost/api/skills', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

@@ -3,10 +3,17 @@ import { CANONICAL_CONTRASTING_SETS } from '@learning-hub/core/contrasting'
 import { POST as contrasting } from '../src/server/handlers/contrasting/route'
 import { POST as inquiry } from '../src/server/handlers/inquiry/route'
 import { POST as epistemic } from '../src/server/handlers/epistemic/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const post = (handler: (r: Request) => Promise<Response>, body: unknown) =>
   handler(
-    new Request('http://localhost/api/x', {
+    Req('http://localhost/api/x', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),

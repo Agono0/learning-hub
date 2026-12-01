@@ -3,6 +3,13 @@
  * and the quarterly sample.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 type Handlers = { policy: typeof import('@/server/handlers/telemetry/policy/route') }
 let H: Handlers
@@ -13,7 +20,7 @@ beforeAll(async () => {
 
 describe('GET /api/telemetry/policy', () => {
   it('names the four paths and their allowed fields', async () => {
-    const res = await H.policy.GET(new Request('http://localhost/api/telemetry/policy'))
+    const res = await H.policy.GET(Req('http://localhost/api/telemetry/policy'))
     const body = await res.json()
     expect(res.status).toBe(200)
     expect(body.paths.map((p: { path: string }) => p.path)).toEqual([

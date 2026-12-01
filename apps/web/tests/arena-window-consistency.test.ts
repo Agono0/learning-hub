@@ -11,6 +11,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-arena-window-test-')), 'arena.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -53,7 +60,7 @@ beforeAll(async () => {
 
 describe('Arena insight routes share one grade-log window (ARN-302)', () => {
   it('the card route sees the target card in the oldest 50 of 150 settled runs', async () => {
-    const res = await M.cardRoute.GET(new Request(`http://localhost/api/arena/card/${TARGET}`))
+    const res = await M.cardRoute.GET(Req(`http://localhost/api/arena/card/${TARGET}`))
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.attempts).toHaveLength(50)
@@ -61,7 +68,7 @@ describe('Arena insight routes share one grade-log window (ARN-302)', () => {
   })
 
   it('the nemesis route reads the same window, not a shorter one', async () => {
-    const res = await M.nemesis.GET(new Request('http://localhost/api/arena/nemesis'))
+    const res = await M.nemesis.GET(Req('http://localhost/api/arena/nemesis'))
     expect(res.status).toBe(200)
     const body = await res.json()
     // 150 sessions seeded; a legacy 100-run window would report 100.

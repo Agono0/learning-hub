@@ -8,6 +8,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-inf-web-')), 'i.db')
 
@@ -17,10 +24,10 @@ let Page: typeof import('../app/interference/page').default
 let tools: typeof import('../../mcp/src/tools/interference').interferenceTools
 let interf: typeof import('../../cli/src/commands/interference').interferenceCommand
 
-const req = (qs = '') => new Request(`http://localhost/api/interference${qs}`)
+const req = (qs = '') => Req(`http://localhost/api/interference${qs}`)
 const post = (body: unknown) =>
   route.POST(
-    new Request('http://localhost/api/interference', {
+    Req('http://localhost/api/interference', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),

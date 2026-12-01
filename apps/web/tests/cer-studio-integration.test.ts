@@ -16,6 +16,13 @@ import { ArgumentationStudio } from '../src/components/ArgumentationStudio'
 import ArgumentationPage from '../app/argumentation/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/argumentation/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Epistemic Argumentation & CER Web Integration', () => {
   it('renders ArgumentationHUD correctly in server context', () => {
@@ -78,7 +85,7 @@ describe('Epistemic Argumentation & CER Web Integration', () => {
   })
 
   it('serves GET /api/argumentation with all 5 canonical scientific debate cases', async () => {
-    const res = await GET(new Request('http://localhost/api/argumentation'))
+    const res = await GET(Req('http://localhost/api/argumentation'))
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.success).toBe(true)
@@ -105,7 +112,7 @@ describe('Epistemic Argumentation & CER Web Integration', () => {
     }
 
     const res = await POST(
-      new Request('http://localhost/api/argumentation', {
+      Req('http://localhost/api/argumentation', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(payload),
@@ -124,7 +131,7 @@ describe('Epistemic Argumentation & CER Web Integration', () => {
   it('serves POST /api/argumentation with counter_argue and generate_deck', async () => {
     // 1. Counter argue
     const counterRes = await POST(
-      new Request('http://localhost/api/argumentation', {
+      Req('http://localhost/api/argumentation', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -142,7 +149,7 @@ describe('Epistemic Argumentation & CER Web Integration', () => {
 
     // 2. FSRS deck
     const deckRes = await POST(
-      new Request('http://localhost/api/argumentation', {
+      Req('http://localhost/api/argumentation', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({

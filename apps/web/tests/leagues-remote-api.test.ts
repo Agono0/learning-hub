@@ -8,6 +8,13 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-leagues-remote-')), 'api.db')
 
@@ -41,7 +48,7 @@ afterEach(() => {
 })
 
 const post = (body: unknown) =>
-  new Request('http://x/api/leagues/remote', { method: 'POST', body: JSON.stringify(body) })
+  Req('http://x/api/leagues/remote', { method: 'POST', body: JSON.stringify(body) })
 
 async function enableWithDeviceKey() {
   process.env.LH_REMOTE_LEAGUES = '1'
@@ -97,7 +104,7 @@ describe('gate', () => {
   })
 
   it('GET reports disabled with no links by default', async () => {
-    const res = await H.GET(new Request('http://x/api/leagues/remote'))
+    const res = await H.GET(Req('http://x/api/leagues/remote'))
     expect(await res.json()).toMatchObject({ ok: true, enabled: false, links: [] })
   })
 })
@@ -273,7 +280,7 @@ describe('mutate', () => {
     )
     const text = await res.text()
     expect(text).not.toContain(pair.privateKey)
-    const list = await (await H.GET(new Request('http://x/api/leagues/remote'))).text()
+    const list = await (await H.GET(Req('http://x/api/leagues/remote'))).text()
     expect(list).not.toContain(pair.privateKey)
   })
 })
@@ -407,7 +414,7 @@ describe('membership mutations through the route', () => {
     expect(await enq.text()).not.toContain(CODE)
     const q = await H.POST(post({ action: 'queue', ...T }))
     expect(await q.text()).not.toContain(CODE)
-    const get = await H.GET(new Request('http://x/api/leagues/remote'))
+    const get = await H.GET(Req('http://x/api/leagues/remote'))
     expect(await get.text()).not.toContain(CODE)
   })
 

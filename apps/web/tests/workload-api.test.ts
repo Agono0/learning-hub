@@ -9,6 +9,13 @@ import { eq } from 'drizzle-orm'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-workload-test-')), 'workload.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -51,7 +58,7 @@ beforeAll(async () => {
 
 describe('Workload Balancer API Handler (/api/workload)', () => {
   it('GET /api/workload returns review load forecast and overdue count', async () => {
-    const req = new Request(`http://localhost/api/workload?deckId=${testDeckId}&days=30`)
+    const req = Req(`http://localhost/api/workload?deckId=${testDeckId}&days=30`)
     const res = await M.workload.GET(req)
     expect(res.status).toBe(200)
 
@@ -68,7 +75,7 @@ describe('Workload Balancer API Handler (/api/workload)', () => {
   })
 
   it('POST /api/workload action="forecast" returns forecast object', async () => {
-    const req = new Request('http://localhost/api/workload', {
+    const req = Req('http://localhost/api/workload', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -92,7 +99,7 @@ describe('Workload Balancer API Handler (/api/workload)', () => {
     const initialStability = beforeCard.stability
     const initialDifficulty = beforeCard.difficulty
 
-    const req = new Request('http://localhost/api/workload', {
+    const req = Req('http://localhost/api/workload', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({

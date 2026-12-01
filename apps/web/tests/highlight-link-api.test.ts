@@ -2,9 +2,16 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'hlinkapi-')), 'db.sqlite')
 const call = (method: string, body: unknown) =>
-  new Request('http://localhost/api/reading/highlights', {
+  Req('http://localhost/api/reading/highlights', {
     method,
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),

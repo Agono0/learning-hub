@@ -9,6 +9,13 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { exportDeckToJSON } from '@learning-hub/core'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-import-export-')), 'impexp.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -56,7 +63,7 @@ describe('Import & Export API Handlers (/api/import, /api/export)', () => {
       }),
     )
 
-    const req = new Request('http://localhost/api/import', {
+    const req = Req('http://localhost/api/import', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -82,7 +89,7 @@ describe('Import & Export API Handlers (/api/import, /api/export)', () => {
 
   it('POST /api/import parses Anki plain-text TSV format', async () => {
     const tsvText = `#separator:tab\n#html:true\nFront question\tBack answer\ttag1 tag2`
-    const req = new Request('http://localhost/api/import', {
+    const req = Req('http://localhost/api/import', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -100,7 +107,7 @@ describe('Import & Export API Handlers (/api/import, /api/export)', () => {
   })
 
   it('GET /api/export downloads deck in JSON format with attachment header', async () => {
-    const req = new Request(`http://localhost/api/export?deckId=${createdDeckId}&format=json`)
+    const req = Req(`http://localhost/api/export?deckId=${createdDeckId}&format=json`)
     const res = await M.exportHandler.GET(req)
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toContain('application/json')
@@ -112,7 +119,7 @@ describe('Import & Export API Handlers (/api/import, /api/export)', () => {
   })
 
   it('GET /api/export downloads deck in Anki txt format', async () => {
-    const req = new Request(`http://localhost/api/export?deckId=${createdDeckId}&format=txt`)
+    const req = Req(`http://localhost/api/export?deckId=${createdDeckId}&format=txt`)
     const res = await M.exportHandler.GET(req)
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toContain('text/plain')
@@ -124,7 +131,7 @@ describe('Import & Export API Handlers (/api/import, /api/export)', () => {
   })
 
   it('rejects export for non-existent deck with 404', async () => {
-    const req = new Request('http://localhost/api/export?deckId=999999&format=json')
+    const req = Req('http://localhost/api/export?deckId=999999&format=json')
     const res = await M.exportHandler.GET(req)
     expect(res.status).toBe(404)
   })

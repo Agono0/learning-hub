@@ -3,9 +3,16 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'l7-msg-')), 'db.sqlite')
 const req = (path: string, method = 'GET', body?: unknown) =>
-  new Request(`http://localhost/api/${path}`, {
+  Req(`http://localhost/api/${path}`, {
     method,
     headers: body === undefined ? {} : { 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),

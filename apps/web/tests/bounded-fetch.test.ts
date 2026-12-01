@@ -13,6 +13,13 @@ import {
 import * as importRoute from '../src/server/handlers/calendar/import/route'
 import * as ingestRoute from '../src/server/handlers/reading/ingest/route'
 import * as readingRoute from '../src/server/handlers/reading/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 // Handler-level tests stub the global fetch; route it through the pinned-fetch slot, which is
 // the only transport allowed on a Node runtime.
@@ -163,7 +170,7 @@ describe('boundedFetchText', () => {
 
 function postJson(route: { POST: (r: Request, c: never) => Promise<Response> }, body: unknown) {
   return route.POST(
-    new Request('http://localhost/api/x', {
+    Req('http://localhost/api/x', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
@@ -267,7 +274,7 @@ describe('handlers use the bound', () => {
 
   it('reading upload refuses a declared oversized multipart body (413)', async () => {
     const res = await readingRoute.POST(
-      new Request('http://localhost/api/reading', {
+      Req('http://localhost/api/reading', {
         method: 'POST',
         headers: {
           'content-type': 'multipart/form-data; boundary=x',

@@ -16,6 +16,13 @@ import { InquiryStudio } from '../src/components/InquiryStudio'
 import InquiryPage from '../app/inquiry/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/inquiry/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Scientific Inquiry Studio Web Integration', () => {
   it('renders InquiryHUD correctly in server context', () => {
@@ -92,7 +99,7 @@ describe('Scientific Inquiry Studio Web Integration', () => {
   })
 
   it('verifies GET /api/inquiry endpoint returns canonical inquiry labs', async () => {
-    const res = await GET(new Request('http://localhost/api/inquiry'))
+    const res = await GET(Req('http://localhost/api/inquiry'))
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.success).toBe(true)
@@ -101,7 +108,7 @@ describe('Scientific Inquiry Studio Web Integration', () => {
 
   it('verifies POST /api/inquiry endpoint executes trials, metrics, and decks', async () => {
     // 1. Run simulation trial
-    const trialReq = new Request('http://localhost/api/inquiry', {
+    const trialReq = Req('http://localhost/api/inquiry', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -117,7 +124,7 @@ describe('Scientific Inquiry Studio Web Integration', () => {
     expect(trialData.trial.observedOutputs.period).toBeGreaterThan(0)
 
     // 2. Calculate metrics
-    const metricsReq = new Request('http://localhost/api/inquiry', {
+    const metricsReq = Req('http://localhost/api/inquiry', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -137,7 +144,7 @@ describe('Scientific Inquiry Studio Web Integration', () => {
     expect(metricsData.metrics.votatRigorIndex).toBe(1.0)
 
     // 3. Generate deck
-    const deckReq = new Request('http://localhost/api/inquiry', {
+    const deckReq = Req('http://localhost/api/inquiry', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

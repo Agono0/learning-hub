@@ -8,6 +8,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-sync-test-')), 'sync.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -27,7 +34,7 @@ beforeAll(async () => {
 
 describe('Sync API Handler (/api/sync)', () => {
   it('GET /api/sync returns masked credentials and device roster', async () => {
-    const req = new Request('http://localhost/api/sync?deviceId=client_device_1')
+    const req = Req('http://localhost/api/sync?deviceId=client_device_1')
     const res = await M.sync.GET(req)
     expect(res.status).toBe(200)
 
@@ -42,7 +49,7 @@ describe('Sync API Handler (/api/sync)', () => {
   })
 
   it('PUT /api/sync saves provider config and masks secrets in response', async () => {
-    const req = new Request('http://localhost/api/sync', {
+    const req = Req('http://localhost/api/sync', {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -72,7 +79,7 @@ describe('Sync API Handler (/api/sync)', () => {
   })
 
   it('POST /api/sync rejects invalid action with validation error', async () => {
-    const badReq = new Request('http://localhost/api/sync', {
+    const badReq = Req('http://localhost/api/sync', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ action: 'invalid_action' }),
@@ -83,7 +90,7 @@ describe('Sync API Handler (/api/sync)', () => {
   })
 
   it('POST /api/sync rejects sync when provider is none', async () => {
-    const req = new Request('http://localhost/api/sync', {
+    const req = Req('http://localhost/api/sync', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -115,9 +122,7 @@ describe('Sync API Handler (/api/sync)', () => {
   it('GET /api/sync?view=merge-reports lists merge outcomes newest first, counts only', async () => {
     M.db.recordMergeReport({ source: 'restore-merge', error: 'first failure', at: 10 })
     M.db.recordMergeReport({ source: 'cloud-pull', error: 'second failure', at: 20 })
-    const res = await M.sync.GET(
-      new Request('http://localhost/api/sync?view=merge-reports&limit=1'),
-    )
+    const res = await M.sync.GET(Req('http://localhost/api/sync?view=merge-reports&limit=1'))
     expect(res.status).toBe(200)
     expect(res.headers.get('cache-control')).toBe('no-store')
     const data = (await res.json()) as { ok: boolean; reports: { at: number; ok: boolean }[] }
@@ -130,7 +135,7 @@ describe('Sync API Handler (/api/sync)', () => {
       [{ table: 'quotes', winner: 'local', columns: ['text'], incomingAt: '1', localAt: '2' }],
       null,
     )
-    const res = await M.sync.GET(new Request('http://localhost/api/sync?view=merge-conflicts'))
+    const res = await M.sync.GET(Req('http://localhost/api/sync?view=merge-conflicts'))
     expect(res.status).toBe(200)
     const data = (await res.json()) as { conflicts: { table: string; columns: string[] }[] }
     expect(data.conflicts[0]).toMatchObject({ table: 'quotes', columns: ['text'] })

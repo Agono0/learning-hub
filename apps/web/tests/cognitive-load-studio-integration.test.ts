@@ -12,6 +12,13 @@ import { CognitiveLoadStudio } from '../src/components/CognitiveLoadStudio'
 import CognitiveLoadPage from '../app/cognitive-load/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/cognitive-load/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Cognitive Load Theory & Flow State Balancer Studio Web Integration', () => {
   it('renders CognitiveLoadFlowHUD correctly in server context', () => {
@@ -91,7 +98,7 @@ describe('Cognitive Load Theory & Flow State Balancer Studio Web Integration', (
   })
 
   it('verifies GET /api/cognitive-load endpoint returns benchmarks and baseline profiles', async () => {
-    const res = await GET(new Request('http://localhost/api/cognitive-load'))
+    const res = await GET(Req('http://localhost/api/cognitive-load'))
     expect(res.status).toBe(200)
     const data = await res.json()
 
@@ -105,7 +112,7 @@ describe('Cognitive Load Theory & Flow State Balancer Studio Web Integration', (
   })
 
   it('verifies POST /api/cognitive-load endpoint processes telemetry into comprehensive evaluation', async () => {
-    const req = new Request('http://localhost/api/cognitive-load', {
+    const req = Req('http://localhost/api/cognitive-load', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -139,7 +146,7 @@ describe('Cognitive Load Theory & Flow State Balancer Studio Web Integration', (
   })
 
   it('verifies POST /api/cognitive-load detects overload and steps down to Phase 1 scaffold', async () => {
-    const req = new Request('http://localhost/api/cognitive-load', {
+    const req = Req('http://localhost/api/cognitive-load', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

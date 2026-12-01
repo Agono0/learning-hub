@@ -14,6 +14,13 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-mastery-golden-')), 'golden.db')
 
@@ -97,7 +104,7 @@ beforeAll(async () => {
 describe('GOLDEN: exam submit mastery/elo (pre-refactor behavior)', () => {
   it('records the exact mastery + elo_events produced by submit', async () => {
     const res = await H.exam.POST(
-      new Request(
+      Req(
         url('/api/curriculum/exam'),
         json({
           action: 'submit',

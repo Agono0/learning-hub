@@ -9,6 +9,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-search-test-')), 'search.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -55,7 +62,7 @@ beforeAll(async () => {
 
 describe('Search & NL Search Handlers (/api/search, /api/search/nl)', () => {
   it('GET /api/search returns hits across notes and cards', async () => {
-    const req = new Request('http://localhost/api/search?q=plasticity')
+    const req = Req('http://localhost/api/search?q=plasticity')
     const res = await M.search.GET(req)
     expect(res.status).toBe(200)
 
@@ -70,7 +77,7 @@ describe('Search & NL Search Handlers (/api/search, /api/search/nl)', () => {
   })
 
   it('GET /api/search handles empty query gracefully', async () => {
-    const req = new Request('http://localhost/api/search?q=')
+    const req = Req('http://localhost/api/search?q=')
     const res = await M.search.GET(req)
     expect(res.status).toBe(200)
     const data = (await res.json()) as { ok: boolean; hits: unknown[] }
@@ -79,7 +86,7 @@ describe('Search & NL Search Handlers (/api/search, /api/search/nl)', () => {
   })
 
   it('POST /api/search/nl in mode="manual" executes deterministic keyword search plan', async () => {
-    const req = new Request('http://localhost/api/search/nl', {
+    const req = Req('http://localhost/api/search/nl', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -106,7 +113,7 @@ describe('Search & NL Search Handlers (/api/search, /api/search/nl)', () => {
   })
 
   it('POST /api/search/nl in mode="ai" falls back to manual plan when AI provider is not configured (Rule 9)', async () => {
-    const req = new Request('http://localhost/api/search/nl', {
+    const req = Req('http://localhost/api/search/nl', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({

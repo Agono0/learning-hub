@@ -9,6 +9,13 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-orphan-wiring-')), 'api.db')
 
@@ -47,7 +54,7 @@ const post = (body: unknown) => ({
 describe('flow-state wiring (FlowStatePanel on /focus)', () => {
   it('GET returns the ultradian phase readout the panel renders', async () => {
     const res = await H.flowGet(
-      new Request('http://localhost/api/cognitive/flow-state?elapsedMinutes=20&accuracy=0.85'),
+      Req('http://localhost/api/cognitive/flow-state?elapsedMinutes=20&accuracy=0.85'),
     )
     expect(res.status).toBe(200)
     const data = await res.json()
@@ -62,7 +69,7 @@ describe('flow-state wiring (FlowStatePanel on /focus)', () => {
 
   it('POST grades session telemetry with subjective strain', async () => {
     const res = await H.flowPost(
-      new Request('http://localhost/api/cognitive/flow-state', {
+      Req('http://localhost/api/cognitive/flow-state', {
         ...post({
           accuracy: 0.9,
           averageLatencyMs: 2100,
@@ -83,7 +90,7 @@ describe('flow-state wiring (FlowStatePanel on /focus)', () => {
 describe('dual-coding wiring (DualCodingAnalyzer on /canvas)', () => {
   it('GET analyzes pasted text for viability', async () => {
     const res = await H.dualGet(
-      new Request(
+      Req(
         'http://localhost/api/cognitive/dual-coding?text=The%20hippocampus%20consolidates%20memory%20during%20sleep',
       ),
     )
@@ -98,7 +105,7 @@ describe('dual-coding wiring (DualCodingAnalyzer on /canvas)', () => {
 
   it('POST evaluates composite retention with image/diagram flags', async () => {
     const res = await H.dualPost(
-      new Request('http://localhost/api/cognitive/dual-coding', {
+      Req('http://localhost/api/cognitive/dual-coding', {
         ...post({
           text: 'Raft leader election proceeds in terms of randomized timeouts',
           hasImage: true,
@@ -114,7 +121,7 @@ describe('dual-coding wiring (DualCodingAnalyzer on /canvas)', () => {
 
 describe('quick-review wiring (QuickReviewWidget on the dashboard)', () => {
   it('GET returns top due cards for the micro-review loop', async () => {
-    const res = await H.quickGet(new Request('http://localhost/api/hud/quick-review?limit=3'))
+    const res = await H.quickGet(Req('http://localhost/api/hud/quick-review?limit=3'))
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.ok).toBe(true)
@@ -135,7 +142,7 @@ describe('detox wizard wiring (DetoxWizard on /settings)', () => {
 
   it('POST toggles one step and merges into persisted state', async () => {
     const mark = await H.detoxPost(
-      new Request('http://localhost/api/onboarding/detox', { ...post({ step: 'why' }) }),
+      Req('http://localhost/api/onboarding/detox', { ...post({ step: 'why' }) }),
     )
     expect(mark.status).toBe(200)
     const marked = await mark.json()
@@ -143,7 +150,7 @@ describe('detox wizard wiring (DetoxWizard on /settings)', () => {
     expect(marked.state.why).toBe(true)
 
     const unmark = await H.detoxPost(
-      new Request('http://localhost/api/onboarding/detox', {
+      Req('http://localhost/api/onboarding/detox', {
         ...post({ step: 'why', done: false }),
       }),
     )
@@ -151,7 +158,7 @@ describe('detox wizard wiring (DetoxWizard on /settings)', () => {
     expect(unmarked.state.why).toBe(false)
 
     const bad = await H.detoxPost(
-      new Request('http://localhost/api/onboarding/detox', { ...post({ step: 'made_up' }) }),
+      Req('http://localhost/api/onboarding/detox', { ...post({ step: 'made_up' }) }),
     )
     expect(bad.status).toBe(400)
   })
@@ -159,9 +166,7 @@ describe('detox wizard wiring (DetoxWizard on /settings)', () => {
 
 describe('audio digest wiring (AudioDigestCard on /audio-commute)', () => {
   it('GET generates a narration script from due cards', async () => {
-    const res = await H.digestGet(
-      new Request('http://localhost/api/audio/digest?limit=10&minutes=8'),
-    )
+    const res = await H.digestGet(Req('http://localhost/api/audio/digest?limit=10&minutes=8'))
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.ok).toBe(true)
@@ -175,7 +180,7 @@ describe('audio digest wiring (AudioDigestCard on /audio-commute)', () => {
 describe('remedial wiring (RemedialPanel on /curriculum)', () => {
   it('POST evaluates remedial blocks from caller-supplied nodes', async () => {
     const res = await H.remedialPost(
-      new Request('http://localhost/api/curriculum/graph/remedial', {
+      Req('http://localhost/api/curriculum/graph/remedial', {
         ...post({
           conceptId: 'raft_consensus',
           nodes: [

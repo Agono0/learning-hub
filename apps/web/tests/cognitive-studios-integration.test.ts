@@ -10,11 +10,18 @@ import {
   POST as metacognitionPost,
 } from '../src/server/handlers/cognitive/metacognition/route'
 import { POST as dualCodingPost } from '../src/server/handlers/cognitive/dual-coding/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Cognitive Science Interactive Studios API Suite', () => {
   describe('Generation Effect Studio Integration', () => {
     it('generates 4-tier ladder for a given concept', async () => {
-      const req = new Request('http://localhost/api/cognitive/generation', {
+      const req = Req('http://localhost/api/cognitive/generation', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -34,7 +41,7 @@ describe('Cognitive Science Interactive Studios API Suite', () => {
     })
 
     it('evaluates learner trial with empirical potentiation multiplier', async () => {
-      const req = new Request('http://localhost/api/cognitive/generation', {
+      const req = Req('http://localhost/api/cognitive/generation', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -57,7 +64,7 @@ describe('Cognitive Science Interactive Studios API Suite', () => {
 
   describe('Feynman Teach-Back Studio Integration', () => {
     it('returns default diagnostic evaluation on GET', async () => {
-      const req = new Request('http://localhost/api/cognitive/feynman-eval', { method: 'GET' })
+      const req = Req('http://localhost/api/cognitive/feynman-eval', { method: 'GET' })
       const res = await feynmanGet(req)
       expect(res.status).toBe(200)
       const data = await res.json()
@@ -67,7 +74,7 @@ describe('Cognitive Science Interactive Studios API Suite', () => {
     })
 
     it('evaluates explanation and generates gap cards and socratic probes', async () => {
-      const req = new Request('http://localhost/api/cognitive/feynman-eval', {
+      const req = Req('http://localhost/api/cognitive/feynman-eval', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -90,7 +97,7 @@ describe('Cognitive Science Interactive Studios API Suite', () => {
 
   describe('Metacognitive Calibration Studio Integration', () => {
     it('returns current calibration status and guidance on GET', async () => {
-      const req = new Request('http://localhost/api/cognitive/metacognition', { method: 'GET' })
+      const req = Req('http://localhost/api/cognitive/metacognition', { method: 'GET' })
       const res = await metacognitionGet(req)
       expect(res.status).toBe(200)
       const data = await res.json()
@@ -105,7 +112,7 @@ describe('Cognitive Science Interactive Studios API Suite', () => {
     })
 
     it('processes batch judgments and computes updated Brier score', async () => {
-      const req = new Request('http://localhost/api/cognitive/metacognition', {
+      const req = Req('http://localhost/api/cognitive/metacognition', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -128,7 +135,7 @@ describe('Cognitive Science Interactive Studios API Suite', () => {
 
   describe('Interleaving Practice Studio Integration', () => {
     it('schedules an interleaved session across multiple categories', async () => {
-      const req = new Request('http://localhost/api/cognitive/interleaving', {
+      const req = Req('http://localhost/api/cognitive/interleaving', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -188,7 +195,7 @@ describe('Cognitive Science Interactive Studios API Suite', () => {
 
   describe('Paivio Dual-Coding Studio Integration', () => {
     it('analyzes text proposition and provides dual-coding recommendations', async () => {
-      const req = new Request('http://localhost/api/cognitive/dual-coding', {
+      const req = Req('http://localhost/api/cognitive/dual-coding', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

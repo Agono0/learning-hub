@@ -8,6 +8,13 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { verifyLockProof } from '@learning-hub/core/focus-lock'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-focus-proof-')), 'p.db')
 
@@ -16,10 +23,10 @@ type Db = typeof import('@learning-hub/db')
 let max: Max
 let db: Db
 const NONCE = 'AAAAAAAAAAAAAAAAAAAAAA'
-const get = (qs = '') => max.GET(new Request(`http://localhost/api/focus/max${qs}`))
+const get = (qs = '') => max.GET(Req(`http://localhost/api/focus/max${qs}`))
 const post = (body: unknown) =>
   max.POST(
-    new Request('http://localhost/api/focus/max', {
+    Req('http://localhost/api/focus/max', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),

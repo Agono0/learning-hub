@@ -8,8 +8,11 @@ import { requestDeletion } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 import { notFound, segmentAfter } from '../../../guard'
 
-export const POST = withRoute(async (req: Request) => {
-  const request = requestDeletion(segmentAfter(req, 'submission'))
-  if (!request) return notFound()
-  return Response.json({ requestId: request.id, status: request.status }, { status: 202 })
-})
+export const POST = withRoute(
+  async (req: Request) => {
+    const request = requestDeletion(segmentAfter(req, 'submission'))
+    if (!request) return notFound()
+    return Response.json({ requestId: request.id, status: request.status }, { status: 202 })
+  },
+  { access: 'public' },
+)

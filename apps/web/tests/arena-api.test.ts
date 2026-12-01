@@ -20,6 +20,13 @@ import { eq } from 'drizzle-orm'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-arena-test-')), 'arena.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -80,9 +87,7 @@ function seedDeckWithCards(n: number): { deckId: number; cardIds: number[] } {
 
 /** Issue a real run through GET and return its id + dealt queue. */
 async function startRun(deckId: number, limit = 10): Promise<{ runId: string; queue: number[] }> {
-  const res = await M.arena.GET(
-    new Request(`http://localhost/api/arena?deckIds=${deckId}&limit=${limit}`),
-  )
+  const res = await M.arena.GET(Req(`http://localhost/api/arena?deckIds=${deckId}&limit=${limit}`))
   expect(res.status).toBe(200)
   const body = await res.json()
   expect(body.ok).toBe(true)
@@ -103,7 +108,7 @@ function gradeLog(queue: number[], slice: [number, number], base = 2500): Exchan
 
 function postSettlement(payload: Record<string, unknown>): Promise<Response> {
   return M.arena.POST(
-    new Request('http://localhost/api/arena', {
+    Req('http://localhost/api/arena', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(payload),
@@ -145,9 +150,7 @@ beforeAll(async () => {
 describe('Arena API — GET /api/arena', () => {
   it('builds a session from real due cards and issues a server-owned run', async () => {
     const { deckId } = seedDeckWithCards(6)
-    const res = await M.arena.GET(
-      new Request(`http://localhost/api/arena?deckIds=${deckId}&limit=5`),
-    )
+    const res = await M.arena.GET(Req(`http://localhost/api/arena?deckIds=${deckId}&limit=5`))
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.ok).toBe(true)
@@ -178,7 +181,7 @@ describe('Arena API — GET /api/arena', () => {
 
   it('defaults to a 10-card run when no limit is given (NaN regression)', async () => {
     const { deckId } = seedDeckWithCards(4)
-    const res = await M.arena.GET(new Request(`http://localhost/api/arena?deckIds=${deckId}`))
+    const res = await M.arena.GET(Req(`http://localhost/api/arena?deckIds=${deckId}`))
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.limit).toBe(10)
@@ -187,9 +190,7 @@ describe('Arena API — GET /api/arena', () => {
 
   it('clamps the limit into the arena band (5..20)', async () => {
     const { deckId } = seedDeckWithCards(2)
-    const res = await M.arena.GET(
-      new Request(`http://localhost/api/arena?deckIds=${deckId}&limit=500`),
-    )
+    const res = await M.arena.GET(Req(`http://localhost/api/arena?deckIds=${deckId}&limit=500`))
     const body = await res.json()
     expect(body.limit).toBeLessThanOrEqual(20)
   })
@@ -465,7 +466,7 @@ describe('Arena API — weak-card drill (rematch)', () => {
     const settle = await postSettlement(settlePayload(runId, exchanges))
     expect(settle.status).toBe(200)
 
-    const res = await M.arena.GET(new Request(`http://localhost/api/arena?rematch=${runId}`))
+    const res = await M.arena.GET(Req(`http://localhost/api/arena?rematch=${runId}`))
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.drill).toBe(true)
@@ -492,7 +493,7 @@ describe('Arena API — weak-card drill (rematch)', () => {
     const settle = await postSettlement(settlePayload(runId, exchanges))
     expect(settle.status).toBe(200)
 
-    const res = await M.arena.GET(new Request(`http://localhost/api/arena?rematch=${runId}`))
+    const res = await M.arena.GET(Req(`http://localhost/api/arena?rematch=${runId}`))
     const body = await res.json()
     expect(body.drillEmpty).toBe(true)
     expect(body.cards).toEqual([])
@@ -500,15 +501,13 @@ describe('Arena API — weak-card drill (rematch)', () => {
   })
 
   it('unknown or unsettled rematch runs are 404', async () => {
-    const res = await M.arena.GET(
-      new Request(`http://localhost/api/arena?rematch=${crypto.randomUUID()}`),
-    )
+    const res = await M.arena.GET(Req(`http://localhost/api/arena?rematch=${crypto.randomUUID()}`))
     expect(res.status).toBe(404)
 
     // An open (never settled) run has no accepted grade log to drill from.
     const { deckId } = seedDeckWithCards(5)
     const { runId } = await startRun(deckId, 5)
-    const res2 = await M.arena.GET(new Request(`http://localhost/api/arena?rematch=${runId}`))
+    const res2 = await M.arena.GET(Req(`http://localhost/api/arena?rematch=${runId}`))
     expect(res2.status).toBe(404)
   })
 })
@@ -527,13 +526,11 @@ describe('Arena API — run detail (/api/arena/history/[id])', () => {
     expect(settle.status).toBe(200)
 
     // Find the run row id via the record book.
-    const hist = await (
-      await M.history.GET(new Request('http://localhost/api/arena/history'))
-    ).json()
+    const hist = await (await M.history.GET(Req('http://localhost/api/arena/history'))).json()
     const row = hist.runs.find((r: { referenceId: string }) => r.referenceId === `arena:${runId}`)
     expect(row).toBeDefined()
 
-    const res = await M.historyId.GET(new Request(`http://localhost/api/arena/history/${row.id}`))
+    const res = await M.historyId.GET(Req(`http://localhost/api/arena/history/${row.id}`))
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.ok).toBe(true)
@@ -569,9 +566,7 @@ describe('Arena API — run detail (/api/arena/history/[id])', () => {
     const settle = await postSettlement(settlePayload(runId, exchanges))
     expect(settle.status).toBe(200)
 
-    const hist = await (
-      await M.history.GET(new Request('http://localhost/api/arena/history'))
-    ).json()
+    const hist = await (await M.history.GET(Req('http://localhost/api/arena/history'))).json()
     const row = hist.runs.find((r: { referenceId: string }) => r.referenceId === `arena:${runId}`)
 
     // Delete one graded card (and its dependents) — history must survive.
@@ -580,7 +575,7 @@ describe('Arena API — run detail (/api/arena/history/[id])', () => {
     M.db.db.delete(M.db.revlog).where(eq(M.db.revlog.cardId, victim)).run()
     M.db.db.delete(M.db.cards).where(eq(M.db.cards.id, victim)).run()
 
-    const res = await M.historyId.GET(new Request(`http://localhost/api/arena/history/${row.id}`))
+    const res = await M.historyId.GET(Req(`http://localhost/api/arena/history/${row.id}`))
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.rounds.length).toBe(2)
@@ -591,9 +586,9 @@ describe('Arena API — run detail (/api/arena/history/[id])', () => {
   })
 
   it('400 on a non-numeric id, 404 on an unknown run', async () => {
-    const bad = await M.historyId.GET(new Request('http://localhost/api/arena/history/abc'))
+    const bad = await M.historyId.GET(Req('http://localhost/api/arena/history/abc'))
     expect(bad.status).toBe(400)
-    const missing = await M.historyId.GET(new Request('http://localhost/api/arena/history/999999'))
+    const missing = await M.historyId.GET(Req('http://localhost/api/arena/history/999999'))
     expect(missing.status).toBe(404)
   })
 })
@@ -601,7 +596,7 @@ describe('Arena API — run detail (/api/arena/history/[id])', () => {
 describe('Arena API — achievements', () => {
   it('arena_first unlocked exactly once across all settlements above', async () => {
     const achievementsRes = await import('../src/server/handlers/achievements/route').then((m) =>
-      m.GET(new Request('http://localhost/api/achievements')),
+      m.GET(Req('http://localhost/api/achievements')),
     )
     const catalog = await achievementsRes.json()
     const badge = catalog.catalog.find((a: { key: string }) => a.key === 'arena_first')
@@ -612,7 +607,7 @@ describe('Arena API — achievements', () => {
 
 describe('Arena API — run history (/api/arena/history)', () => {
   it('records one history row per settled run, never two on replay', async () => {
-    const res = await M.history.GET(new Request('http://localhost/api/arena/history'))
+    const res = await M.history.GET(Req('http://localhost/api/arena/history'))
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.ok).toBe(true)
@@ -624,7 +619,7 @@ describe('Arena API — run history (/api/arena/history)', () => {
   })
 
   it('lists runs newest-first keyed by the server-issued run id', async () => {
-    const res = await M.history.GET(new Request('http://localhost/api/arena/history?limit=2'))
+    const res = await M.history.GET(Req('http://localhost/api/arena/history?limit=2'))
     const body = await res.json()
     expect(body.runs.length).toBe(2)
     expect(body.runs[0].id).toBeGreaterThan(body.runs[1].id)
@@ -637,9 +632,7 @@ describe('Arena API — run history (/api/arena/history)', () => {
 describe('Arena API — daily modifier', () => {
   it('GET surfaces the daily modifier and issues a config tuned by it', async () => {
     const { deckId } = seedDeckWithCards(6)
-    const res = await M.arena.GET(
-      new Request(`http://localhost/api/arena?deckIds=${deckId}&limit=5`),
-    )
+    const res = await M.arena.GET(Req(`http://localhost/api/arena?deckIds=${deckId}&limit=5`))
     expect(res.status).toBe(200)
     const body = await res.json()
     const expected = M.core.arenaModifierForDate(new Date().toISOString().slice(0, 10))
@@ -657,9 +650,7 @@ describe('Arena API — daily modifier', () => {
 
   it('settles under the modifier stored at issuance, never the day of settlement', async () => {
     const { deckId } = seedDeckWithCards(6)
-    const res = await M.arena.GET(
-      new Request(`http://localhost/api/arena?deckIds=${deckId}&limit=5`),
-    )
+    const res = await M.arena.GET(Req(`http://localhost/api/arena?deckIds=${deckId}&limit=5`))
     const body = await res.json()
     const runId: string = body.runId
     const today = M.core.arenaModifierForDate(new Date().toISOString().slice(0, 10))
@@ -698,7 +689,7 @@ describe('Arena API — per-deck record', () => {
     const post = await postSettlement(settlePayload(runId, gradeLog(queue, [0, queue.length])))
     expect(post.status).toBe(200)
 
-    const res = await M.history.GET(new Request('http://localhost/api/arena/history?limit=5'))
+    const res = await M.history.GET(Req('http://localhost/api/arena/history?limit=5'))
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(Array.isArray(body.perDeck)).toBe(true)
@@ -751,7 +742,7 @@ describe('Arena API — expanded achievements', () => {
 
 describe('Arena API — accuracy trend and insight', () => {
   it('history returns an oldest-to-newest trend and a structured insight', async () => {
-    const res = await M.history.GET(new Request('http://localhost/api/arena/history?limit=5'))
+    const res = await M.history.GET(Req('http://localhost/api/arena/history?limit=5'))
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(Array.isArray(body.trend)).toBe(true)
@@ -802,9 +793,7 @@ describe('Arena API — card-format flavor at settlement', () => {
       cardIds.push(card!.id)
     }
 
-    const res = await M.arena.GET(
-      new Request(`http://localhost/api/arena?deckIds=${deck!.id}&limit=5`),
-    )
+    const res = await M.arena.GET(Req(`http://localhost/api/arena?deckIds=${deck!.id}&limit=5`))
     expect(res.status).toBe(200)
     const body = await res.json()
     const queue: number[] = body.cards.map((c: { id: number }) => c.id)
@@ -843,7 +832,7 @@ describe('Arena API — card-format flavor at settlement', () => {
 
 describe('Arena API — rival ghost (best-run pace)', () => {
   it('history names the highest-scoring run as the rival ghost', async () => {
-    const res = await M.history.GET(new Request('http://localhost/api/arena/history?limit=5'))
+    const res = await M.history.GET(Req('http://localhost/api/arena/history?limit=5'))
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(typeof body.bestRunId === 'number' || body.bestRunId === null).toBe(true)
@@ -851,7 +840,7 @@ describe('Arena API — rival ghost (best-run pace)', () => {
       const best = body.runs.find((r: { id: number }) => r.id === body.bestRunId)
       // The ghost may fall outside the ?limit=5 page; verify via detail.
       const detail = await M.historyId.GET(
-        new Request(`http://localhost/api/arena/history/${body.bestRunId}`),
+        Req(`http://localhost/api/arena/history/${body.bestRunId}`),
       )
       expect(detail.status).toBe(200)
       const detailBody = await detail.json()
@@ -868,16 +857,14 @@ describe('Arena API — rival ghost (best-run pace)', () => {
     expect(post.status).toBe(200)
     const settled = await post.json()
 
-    const hist = await M.history.GET(new Request('http://localhost/api/arena/history?limit=50'))
+    const hist = await M.history.GET(Req('http://localhost/api/arena/history?limit=50'))
     const histBody = await hist.json()
     const row = histBody.runs.find(
       (r: { referenceId: string }) => r.referenceId === `arena:${runId}`,
     )
     expect(row).toBeTruthy()
 
-    const detail = await M.historyId.GET(
-      new Request(`http://localhost/api/arena/history/${row.id}`),
-    )
+    const detail = await M.historyId.GET(Req(`http://localhost/api/arena/history/${row.id}`))
     expect(detail.status).toBe(200)
     const body = await detail.json()
     expect(Array.isArray(body.scoreSeries)).toBe(true)
@@ -907,7 +894,7 @@ describe('Arena API — drill improvement tracking', () => {
     expect(settled.drill ?? null).toBeNull() // not itself a drill
 
     // Drill the weak cards and do better on two of them.
-    const drillRes = await M.arena.GET(new Request(`http://localhost/api/arena?rematch=${runId}`))
+    const drillRes = await M.arena.GET(Req(`http://localhost/api/arena?rematch=${runId}`))
     expect(drillRes.status).toBe(200)
     const drillBody = await drillRes.json()
     expect(drillBody.drill).toBe(true)
@@ -942,7 +929,7 @@ describe('Arena API — drill improvement tracking', () => {
 
 describe('Arena API — guardian bestiary', () => {
   it('history returns per-guardian records consistent with the run rows', async () => {
-    const res = await M.history.GET(new Request('http://localhost/api/arena/history?limit=5'))
+    const res = await M.history.GET(Req('http://localhost/api/arena/history?limit=5'))
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(Array.isArray(body.perGuardian)).toBe(true)
@@ -963,7 +950,7 @@ describe('Arena API — guardian bestiary', () => {
 
 describe('Arena API — weekly trial', () => {
   it('history returns this week’s trial with bounded progress', async () => {
-    const res = await M.history.GET(new Request('http://localhost/api/arena/history?limit=5'))
+    const res = await M.history.GET(Req('http://localhost/api/arena/history?limit=5'))
     expect(res.status).toBe(200)
     const body = await res.json()
     const t = body.trial
@@ -997,7 +984,7 @@ describe('Arena API — nemesis cards', () => {
         })
         .run()
     }
-    const res = await M.nemesis.GET(new Request('http://localhost/api/arena/nemesis?limit=3'))
+    const res = await M.nemesis.GET(Req('http://localhost/api/arena/nemesis?limit=3'))
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.sampledRuns).toBeGreaterThan(0)
@@ -1019,7 +1006,7 @@ describe('Arena API — nemesis cards', () => {
   })
 
   it('clamps the limit parameter', async () => {
-    const res = await M.nemesis.GET(new Request('http://localhost/api/arena/nemesis?limit=9999'))
+    const res = await M.nemesis.GET(Req('http://localhost/api/arena/nemesis?limit=9999'))
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.nemeses.length).toBeLessThanOrEqual(20)
@@ -1028,7 +1015,7 @@ describe('Arena API — nemesis cards', () => {
 
 describe('Arena API — record-book export', () => {
   it('serves CSV by default with an attachment header and one row per run', async () => {
-    const res = await M.exportRoute.GET(new Request('http://localhost/api/arena/export'))
+    const res = await M.exportRoute.GET(Req('http://localhost/api/arena/export'))
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toContain('text/csv')
     expect(res.headers.get('content-disposition')).toMatch(
@@ -1040,15 +1027,13 @@ describe('Arena API — record-book export', () => {
       'run_id,played_at,result,guardian,boss,rounds,correct,accuracy_pct,best_combo,crits,score,coins,xp,duration_s,deck_ids',
     )
     const hist = await (
-      await M.history.GET(new Request('http://localhost/api/arena/history?limit=5'))
+      await M.history.GET(Req('http://localhost/api/arena/history?limit=5'))
     ).json()
     expect(lines.length - 1).toBe(hist.stats.runs)
   })
 
   it('serves versioned JSON flagged self-reported, totals matching the rows', async () => {
-    const res = await M.exportRoute.GET(
-      new Request('http://localhost/api/arena/export?format=json'),
-    )
+    const res = await M.exportRoute.GET(Req('http://localhost/api/arena/export?format=json'))
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toContain('application/json')
     const doc = await res.json()
@@ -1061,7 +1046,7 @@ describe('Arena API — record-book export', () => {
   })
 
   it('rejects an unknown format', async () => {
-    const res = await M.exportRoute.GET(new Request('http://localhost/api/arena/export?format=xml'))
+    const res = await M.exportRoute.GET(Req('http://localhost/api/arena/export?format=xml'))
     expect(res.status).toBe(400)
   })
 })
@@ -1084,7 +1069,7 @@ describe('Arena API — nemesis drill', () => {
         })
         .run()
     }
-    const res = await M.arena.GET(new Request('http://localhost/api/arena?nemesis=1'))
+    const res = await M.arena.GET(Req('http://localhost/api/arena?nemesis=1'))
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.ok).toBe(true)
@@ -1098,7 +1083,7 @@ describe('Arena API — nemesis drill', () => {
   })
 
   it('a nemesis drill settles like any run and reports no drill comparison', async () => {
-    const res = await M.arena.GET(new Request('http://localhost/api/arena?nemesis=1'))
+    const res = await M.arena.GET(Req('http://localhost/api/arena?nemesis=1'))
     const body = await res.json()
     const log = body.cards.slice(0, 2).map((c: { id: number }) => ({
       cardId: c.id,
@@ -1115,7 +1100,7 @@ describe('Arena API — nemesis drill', () => {
 
 describe('Arena API — practice progression', () => {
   it('returns a rank and a heatmap consistent with the run rows', async () => {
-    const res = await M.progress.GET(new Request('http://localhost/api/arena/progress'))
+    const res = await M.progress.GET(Req('http://localhost/api/arena/progress'))
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.scope).toBe('local-practice')
@@ -1128,7 +1113,7 @@ describe('Arena API — practice progression', () => {
     if (body.bests.bestScore) expect(body.bests.bestScore.value).toBeGreaterThanOrEqual(0)
     if (body.pace.medianMsPerCard !== null) expect(body.pace.medianMsPerCard).toBeGreaterThan(0)
     const hist = await (
-      await M.history.GET(new Request('http://localhost/api/arena/history?limit=5'))
+      await M.history.GET(Req('http://localhost/api/arena/history?limit=5'))
     ).json()
     // Every run in the suite happened today, so the window holds all of them.
     expect(body.heatmap.totalRuns).toBe(hist.stats.runs)
@@ -1136,11 +1121,11 @@ describe('Arena API — practice progression', () => {
   })
 
   it('honors the days parameter and rejects out-of-range values', async () => {
-    const ok = await M.progress.GET(new Request('http://localhost/api/arena/progress?days=30'))
+    const ok = await M.progress.GET(Req('http://localhost/api/arena/progress?days=30'))
     expect((await ok.json()).heatmap.days).toHaveLength(30)
-    const bad = await M.progress.GET(new Request('http://localhost/api/arena/progress?days=3'))
+    const bad = await M.progress.GET(Req('http://localhost/api/arena/progress?days=3'))
     expect(bad.status).toBe(400)
-    const worse = await M.progress.GET(new Request('http://localhost/api/arena/progress?days=999'))
+    const worse = await M.progress.GET(Req('http://localhost/api/arena/progress?days=999'))
     expect(worse.status).toBe(400)
   })
 })
@@ -1164,7 +1149,7 @@ describe('Arena API — card timeline', () => {
         })
         .run()
     })
-    const res = await M.cardRoute.GET(new Request(`http://localhost/api/arena/card/${cardId}`))
+    const res = await M.cardRoute.GET(Req(`http://localhost/api/arena/card/${cardId}`))
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.cardId).toBe(cardId)
@@ -1179,9 +1164,9 @@ describe('Arena API — card timeline', () => {
   })
 
   it('404s for a card with no arena history and 400s for a bad id', async () => {
-    const missing = await M.cardRoute.GET(new Request('http://localhost/api/arena/card/99999999'))
+    const missing = await M.cardRoute.GET(Req('http://localhost/api/arena/card/99999999'))
     expect(missing.status).toBe(404)
-    const bad = await M.cardRoute.GET(new Request('http://localhost/api/arena/card/abc'))
+    const bad = await M.cardRoute.GET(Req('http://localhost/api/arena/card/abc'))
     expect(bad.status).toBe(400)
   })
 })

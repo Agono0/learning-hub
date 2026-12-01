@@ -1,3 +1,4 @@
+import { requirePrincipal } from '@/lib/auth'
 import { dayKey, planDueReminders, type NotificationPermission } from '@learning-hub/core'
 import {
   getHabitPlan,
@@ -26,6 +27,7 @@ function minutesOf(hhmm: string): number {
  * the practice profile settings.
  */
 export async function GET(req: Request) {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const nowMs = Date.now()

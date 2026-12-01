@@ -18,41 +18,48 @@ const bodySchema = z.object({
   deviceLabel: z.string().trim().max(120).default(''),
 })
 
-export const GET = withRoute(async () => {
-  return Response.json({ ownerInitialized: getOwnerActorId() !== null })
-})
+export const GET = withRoute(
+  async () => {
+    return Response.json({ ownerInitialized: getOwnerActorId() !== null })
+  },
+  { access: 'public' },
+)
 
-export const POST = withRoute(async (req: Request) => {
-  if (
-    !isSameOriginWrite({
-      method: 'POST',
-      host: req.headers.get('host'),
-      origin: req.headers.get('origin'),
-      secFetchSite: req.headers.get('sec-fetch-site'),
+export const POST = withRoute(
+  async (req: Request) => {
+    if (
+      !isSameOriginWrite({
+        method: 'POST',
+        host: req.headers.get('host'),
+        origin: req.headers.get('origin'),
+        secFetchSite: req.headers.get('sec-fetch-site'),
+      })
+    ) {
+      throw new ApiError(403, 'Cross-site request refused', undefined, 'cross_site_write')
+    }
+    const body = await readJson(req, bodySchema)
+    const result = redeemPairing({
+      secret: body.secret,
+      kind: 'browser',
+      deviceLabel: body.deviceLabel || 'Browser',
     })
-  ) {
-    throw new ApiError(403, 'Cross-site request refused', undefined, 'cross_site_write')
-  }
-  const body = await readJson(req, bodySchema)
-  const result = redeemPairing({
-    secret: body.secret,
-    kind: 'browser',
-    deviceLabel: body.deviceLabel || 'Browser',
-  })
-  if (!result.ok) {
-    const status = result.refusal === 'locked' ? 429 : result.refusal === 'owner_exists' ? 409 : 400
-    // One message for every wrong-secret case: the reason would help a guesser.
-    const message =
-      result.refusal === 'locked'
-        ? 'Too many attempts. Try again later.'
-        : result.refusal === 'owner_exists'
-          ? 'This install already has an owner.'
-          : 'That pairing code did not work.'
-    const res = Response.json({ error: message, code: `pair_${result.refusal}` }, { status })
-    if (result.retryAfterSeconds) res.headers.set('retry-after', String(result.retryAfterSeconds))
+    if (!result.ok) {
+      const status =
+        result.refusal === 'locked' ? 429 : result.refusal === 'owner_exists' ? 409 : 400
+      // One message for every wrong-secret case: the reason would help a guesser.
+      const message =
+        result.refusal === 'locked'
+          ? 'Too many attempts. Try again later.'
+          : result.refusal === 'owner_exists'
+            ? 'This install already has an owner.'
+            : 'That pairing code did not work.'
+      const res = Response.json({ error: message, code: `pair_${result.refusal}` }, { status })
+      if (result.retryAfterSeconds) res.headers.set('retry-after', String(result.retryAfterSeconds))
+      return res
+    }
+    const res = Response.json({ ok: true, actorId: result.actorId }, { status: 201 })
+    res.headers.append('set-cookie', sessionCookie(req, result.token, result.expiresAt))
     return res
-  }
-  const res = Response.json({ ok: true, actorId: result.actorId }, { status: 201 })
-  res.headers.append('set-cookie', sessionCookie(req, result.token, result.expiresAt))
-  return res
-})
+  },
+  { access: 'public' },
+)

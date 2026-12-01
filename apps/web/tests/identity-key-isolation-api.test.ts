@@ -6,6 +6,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-idkey-test-')), 'id.db')
 
@@ -31,7 +38,7 @@ beforeAll(async () => {
 
 describe('identity key isolation (API)', () => {
   it('GET /api/backup carries no private key and exports online_identity empty', async () => {
-    const res = await M.backup.GET(new Request('http://localhost/api/backup'))
+    const res = await M.backup.GET(Req('http://localhost/api/backup'))
     const text = await res.text()
     expect(text).not.toContain(MARKER)
     const data = JSON.parse(text) as { tables: Record<string, unknown[]> }
@@ -39,7 +46,7 @@ describe('identity key isolation (API)', () => {
   })
 
   it('GET /api/online/identity returns the public key but never the private key', async () => {
-    const res = await M.identity.GET(new Request('http://localhost/api/online/identity'))
+    const res = await M.identity.GET(Req('http://localhost/api/online/identity'))
     const text = await res.text()
     expect(text).not.toContain(MARKER)
     expect(text).not.toContain('privKey')
@@ -48,7 +55,7 @@ describe('identity key isolation (API)', () => {
   })
 
   it('a legacy replace-restore does not overwrite the local key', async () => {
-    const res = await M.backup.GET(new Request('http://localhost/api/backup'))
+    const res = await M.backup.GET(Req('http://localhost/api/backup'))
     const env = (await res.json()) as { tables: Record<string, unknown[]> }
     env.tables.online_identity = [
       {
@@ -62,7 +69,7 @@ describe('identity key isolation (API)', () => {
       },
     ]
     const post = await M.backup.POST(
-      new Request('http://localhost/api/backup?mode=replace', {
+      Req('http://localhost/api/backup?mode=replace', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(env),

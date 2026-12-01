@@ -6,6 +6,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-page-api-')), 'contract.db')
 
@@ -31,11 +38,11 @@ beforeAll(async () => {
 })
 
 const get = (qs: string): Promise<Response> =>
-  Promise.resolve(M.transport.GET(new Request(`http://localhost/api/ai/transport${qs}`)))
+  Promise.resolve(M.transport.GET(Req(`http://localhost/api/ai/transport${qs}`)))
 const post = (body: unknown): Promise<Response> =>
   Promise.resolve(
     M.transport.POST(
-      new Request('http://localhost/api/ai/transport', {
+      Req('http://localhost/api/ai/transport', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),

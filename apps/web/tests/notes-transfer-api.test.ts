@@ -12,6 +12,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { unzipSync, strFromU8 } from 'fflate'
 import { readNotesArchive } from '@learning-hub/core/export'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-notes-transfer-')), 'transfer.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -47,15 +54,13 @@ beforeAll(async () => {
 })
 
 async function createNote(title: string, content = '', fields?: Record<string, string>) {
-  const res = await H.notes.POST(
-    new Request(url('/api/notes'), json('POST', { title, content, fields })),
-  )
+  const res = await H.notes.POST(Req(url('/api/notes'), json('POST', { title, content, fields })))
   const body = (await res.json()) as { note: { id: number } }
   return body.note.id
 }
 
 async function noteTitles(): Promise<string[]> {
-  const res = await H.notes.GET(new Request(url('/api/notes')))
+  const res = await H.notes.GET(Req(url('/api/notes')))
   const body = (await res.json()) as { notes: { title: string }[] }
   return body.notes.map((note) => note.title)
 }
@@ -67,7 +72,7 @@ describe('GET /api/notes/export', () => {
     await createNote('ملخص المحاضرة', 'أول سطر', { course: 'فيزياء' })
     await createNote('Second note', 'links to [[ملخص المحاضرة]]')
 
-    const res = await H.exportRoute.GET(new Request(url('/api/notes/export?format=csv')))
+    const res = await H.exportRoute.GET(Req(url('/api/notes/export?format=csv')))
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toContain('text/csv')
     expect(res.headers.get('content-disposition')).toContain("filename*=UTF-8''")
@@ -80,7 +85,7 @@ describe('GET /api/notes/export', () => {
   })
 
   it('exports a readable markdown bundle (one .md per note)', async () => {
-    const res = await H.exportRoute.GET(new Request(url('/api/notes/export?format=markdown')))
+    const res = await H.exportRoute.GET(Req(url('/api/notes/export?format=markdown')))
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toBe('application/zip')
     const zip = unzipSync(new Uint8Array(await res.arrayBuffer()))
@@ -94,7 +99,7 @@ describe('GET /api/notes/export', () => {
   })
 
   it('exports a restorable archive the reader verifies', async () => {
-    const res = await H.exportRoute.GET(new Request(url('/api/notes/export?format=archive')))
+    const res = await H.exportRoute.GET(Req(url('/api/notes/export?format=archive')))
     expect(res.status).toBe(200)
     const read = readNotesArchive(new Uint8Array(await res.arrayBuffer()))
     expect(read.ok).toBe(true)
@@ -106,23 +111,23 @@ describe('GET /api/notes/export', () => {
   })
 
   it('exports one note by id and 404s for a missing one', async () => {
-    const list = await H.notes.GET(new Request(url('/api/notes')))
+    const list = await H.notes.GET(Req(url('/api/notes')))
     const first = ((await list.json()) as { notes: { id: number }[] }).notes[0]!
     const res = await H.exportRoute.GET(
-      new Request(url(`/api/notes/export?format=archive&noteId=${first.id}`)),
+      Req(url(`/api/notes/export?format=archive&noteId=${first.id}`)),
     )
     expect(res.status).toBe(200)
     const read = readNotesArchive(new Uint8Array(await res.arrayBuffer()))
     expect(read.ok && read.archive.notes).toHaveLength(1)
 
     const missing = await H.exportRoute.GET(
-      new Request(url('/api/notes/export?format=archive&noteId=999999')),
+      Req(url('/api/notes/export?format=archive&noteId=999999')),
     )
     expect(missing.status).toBe(404)
   })
 
   it('refuses a format it does not serve (PDF is a later slice)', async () => {
-    const res = await H.exportRoute.GET(new Request(url('/api/notes/export?format=pdf')))
+    const res = await H.exportRoute.GET(Req(url('/api/notes/export?format=pdf')))
     expect(res.status).toBe(400)
   })
 })
@@ -136,7 +141,7 @@ describe('POST /api/notes/import (dry run) and confirm', () => {
   it('runs a markdown dry run without writing a single note', async () => {
     const before = await noteTitles()
     const res = await H.importRoute.POST(
-      new Request(url('/api/notes/import'), json('POST', { source: 'markdown', files })),
+      Req(url('/api/notes/import'), json('POST', { source: 'markdown', files })),
     )
     expect(res.status).toBe(200)
     const body = (await res.json()) as {
@@ -155,14 +160,11 @@ describe('POST /api/notes/import (dry run) and confirm', () => {
 
   it('refuses to confirm with the wrong fingerprint (IPT-001 rule 6)', async () => {
     const dryRun = await H.importRoute.POST(
-      new Request(url('/api/notes/import'), json('POST', { source: 'markdown', files })),
+      Req(url('/api/notes/import'), json('POST', { source: 'markdown', files })),
     )
     const { job } = (await dryRun.json()) as { job: { id: number } }
     const res = await H.confirm.POST(
-      new Request(
-        url(`/api/notes/import/${job.id}/confirm`),
-        json('POST', { fingerprint: 'wrong' }),
-      ),
+      Req(url(`/api/notes/import/${job.id}/confirm`), json('POST', { fingerprint: 'wrong' })),
       params(job.id),
     )
     expect(res.status).toBe(400)
@@ -170,12 +172,12 @@ describe('POST /api/notes/import (dry run) and confirm', () => {
 
   it('confirms with the stored fingerprint, then skips a repeat import', async () => {
     const dryRun = await H.importRoute.POST(
-      new Request(url('/api/notes/import'), json('POST', { source: 'markdown', files })),
+      Req(url('/api/notes/import'), json('POST', { source: 'markdown', files })),
     )
     const { job } = (await dryRun.json()) as { job: { id: number; fingerprint: string } }
 
     const confirm = await H.confirm.POST(
-      new Request(
+      Req(
         url(`/api/notes/import/${job.id}/confirm`),
         json('POST', { fingerprint: job.fingerprint }),
       ),
@@ -191,11 +193,11 @@ describe('POST /api/notes/import (dry run) and confirm', () => {
 
     // The same files again: the default choice is skip, so nothing duplicates.
     const again = await H.importRoute.POST(
-      new Request(url('/api/notes/import'), json('POST', { source: 'markdown', files })),
+      Req(url('/api/notes/import'), json('POST', { source: 'markdown', files })),
     )
     const againJob = (await again.json()) as { job: { id: number; fingerprint: string } }
     const repeat = await H.confirm.POST(
-      new Request(
+      Req(
         url(`/api/notes/import/${againJob.job.id}/confirm`),
         json('POST', { fingerprint: againJob.job.fingerprint }),
       ),
@@ -207,7 +209,7 @@ describe('POST /api/notes/import (dry run) and confirm', () => {
 
     // Roll the second job back: it created nothing, so nothing is removed.
     const rolledBack = await H.rollback.POST(
-      new Request(url(`/api/notes/import/${againJob.job.id}/rollback`), { method: 'POST' }),
+      Req(url(`/api/notes/import/${againJob.job.id}/rollback`), { method: 'POST' }),
       params(againJob.job.id),
     )
     expect(rolledBack.status).toBe(200)
@@ -215,14 +217,14 @@ describe('POST /api/notes/import (dry run) and confirm', () => {
 
   it('rolls back a confirmed import, removing only what it created', async () => {
     const dryRun = await H.importRoute.POST(
-      new Request(
+      Req(
         url('/api/notes/import'),
         json('POST', { source: 'markdown', files: [{ path: 'Gamma.md', bytesBase64: b64('g') }] }),
       ),
     )
     const { job } = (await dryRun.json()) as { job: { id: number; fingerprint: string } }
     await H.confirm.POST(
-      new Request(
+      Req(
         url(`/api/notes/import/${job.id}/confirm`),
         json('POST', { fingerprint: job.fingerprint }),
       ),
@@ -231,7 +233,7 @@ describe('POST /api/notes/import (dry run) and confirm', () => {
     expect(await noteTitles()).toContain('Gamma')
 
     const res = await H.rollback.POST(
-      new Request(url(`/api/notes/import/${job.id}/rollback`), { method: 'POST' }),
+      Req(url(`/api/notes/import/${job.id}/rollback`), { method: 'POST' }),
       params(job.id),
     )
     expect(res.status).toBe(200)
@@ -247,7 +249,7 @@ describe('POST /api/notes/import (dry run) and confirm', () => {
     expect(jobs.length).toBeGreaterThan(0)
 
     const one = await H.importId.GET(
-      new Request(url(`/api/notes/import/${jobs[0]!.id}`)),
+      Req(url(`/api/notes/import/${jobs[0]!.id}`)),
       params(jobs[0]!.id),
     )
     expect(one.status).toBe(200)
@@ -261,7 +263,7 @@ describe('POST /api/notes/import (dry run) and confirm', () => {
     // row disagrees with it and is skipped with a named location.
     const csv = 'title,count\nOne,1\nTwo,three\n'
     const res = await H.importRoute.POST(
-      new Request(
+      Req(
         url('/api/notes/import'),
         json('POST', {
           source: 'csv',
@@ -291,13 +293,13 @@ describe('POST /api/notes/import (dry run) and confirm', () => {
 
   it('rejects a source with missing bytes and a non-UTF-8 CSV', async () => {
     const missing = await H.importRoute.POST(
-      new Request(url('/api/notes/import'), json('POST', { source: 'csv', fileName: 'x.csv' })),
+      Req(url('/api/notes/import'), json('POST', { source: 'csv', fileName: 'x.csv' })),
     )
     expect(missing.status).toBe(400)
 
     const bad = Buffer.from([0xff, 0xfe, 0x61]).toString('base64')
     const notUtf8 = await H.importRoute.POST(
-      new Request(url('/api/notes/import'), json('POST', { source: 'csv', csvBase64: bad })),
+      Req(url('/api/notes/import'), json('POST', { source: 'csv', csvBase64: bad })),
     )
     expect(notUtf8.status).toBe(400)
   })

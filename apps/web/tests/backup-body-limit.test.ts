@@ -7,6 +7,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-backup-limit-')), 'backup.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -50,7 +57,7 @@ function streamOf(chunks: Uint8Array[], probe: Probe = { pulls: 0, cancelled: fa
 }
 
 function request(body: BodyInit | null, headers: Record<string, string> = {}, url = 'http://x/') {
-  return new Request(url, {
+  return Req(url, {
     method: 'POST',
     body,
     headers,
@@ -155,7 +162,7 @@ describe('POST /api/backup body limit', () => {
   const deckCount = () => M.db.db.select().from(M.db.decks).all().length
 
   async function currentBackupText(): Promise<string> {
-    return await (await M.route.GET(new Request('http://x/api/backup'))).text()
+    return await (await M.route.GET(Req('http://x/api/backup'))).text()
   }
 
   it('refuses an over-cap body in both modes before anything is restored or merged', async () => {

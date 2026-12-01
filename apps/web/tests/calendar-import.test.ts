@@ -30,10 +30,17 @@ import {
 } from '../src/lib/calendar-feeds'
 import { CalendarSubscriptions } from '../src/components/CalendarSubscriptions'
 import PlannerPage from '../app/planner/page'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 /** Invoke the handler exactly like the App Router would (async-params shape). */
 function postImport(body: unknown): Promise<Response> {
-  const req = new Request('http://localhost:3000/api/calendar/import', {
+  const req = Req('http://localhost:3000/api/calendar/import', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: typeof body === 'string' ? body : JSON.stringify(body),

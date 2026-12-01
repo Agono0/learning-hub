@@ -10,6 +10,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createChannel } from '@learning-hub/core'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-sc-guard-')), 'a.db')
 
@@ -20,7 +27,7 @@ let calls: string[] = []
 
 async function post(body: unknown): Promise<{ status: number; json: any }> {
   const res = await route.POST(
-    new Request('http://localhost/api/share-channels', {
+    Req('http://localhost/api/share-channels', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),

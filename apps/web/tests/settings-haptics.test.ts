@@ -7,6 +7,13 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(
   mkdtempSync(join(tmpdir(), 'lh-settings-haptics-')),
@@ -37,9 +44,7 @@ describe('settings: haptics opt-out (F-06)', () => {
   })
 
   it('PUT persists hapticsEnabled: false; GET round-trips it', async () => {
-    const put = await H.settings.PUT(
-      new Request(url('/api/settings'), json({ hapticsEnabled: false })),
-    )
+    const put = await H.settings.PUT(Req(url('/api/settings'), json({ hapticsEnabled: false })))
     expect(put.status).toBe(200)
     const putBody = (await put.json()) as { settings: { hapticsEnabled?: boolean } }
     expect(putBody.settings.hapticsEnabled).toBe(false)
@@ -50,17 +55,13 @@ describe('settings: haptics opt-out (F-06)', () => {
   })
 
   it('PUT persists hapticsEnabled: true again (the toggle round-trips both ways)', async () => {
-    const put = await H.settings.PUT(
-      new Request(url('/api/settings'), json({ hapticsEnabled: true })),
-    )
+    const put = await H.settings.PUT(Req(url('/api/settings'), json({ hapticsEnabled: true })))
     const putBody = (await put.json()) as { settings: { hapticsEnabled?: boolean } }
     expect(putBody.settings.hapticsEnabled).toBe(true)
   })
 
   it('zod rejects non-boolean values at the boundary (rule 5)', async () => {
-    const res = await H.settings.PUT(
-      new Request(url('/api/settings'), json({ hapticsEnabled: 'yes' })),
-    )
+    const res = await H.settings.PUT(Req(url('/api/settings'), json({ hapticsEnabled: 'yes' })))
     expect(res.status).toBe(400)
   })
 })

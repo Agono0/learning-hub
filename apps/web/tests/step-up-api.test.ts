@@ -6,6 +6,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-step-up-api-')), 'q.db')
 
@@ -29,9 +36,7 @@ const readJson = async (res: Response) => (await res.json()) as Record<string, a
 const check = async (sessionId: string, action: string) =>
   readJson(
     await H.GET(
-      new Request(
-        url(`/api/auth/step-up?sessionId=${sessionId}&action=${encodeURIComponent(action)}`),
-      ),
+      Req(url(`/api/auth/step-up?sessionId=${sessionId}&action=${encodeURIComponent(action)}`)),
     ),
   )
 
@@ -49,7 +54,7 @@ describe('GET', () => {
   })
 
   it('refuses an empty session id', async () => {
-    const res = await H.GET(new Request(url('/api/auth/step-up?sessionId=&action=data.export')))
+    const res = await H.GET(Req(url('/api/auth/step-up?sessionId=&action=data.export')))
     expect(res.status).toBeGreaterThanOrEqual(400)
   })
 })
@@ -58,7 +63,7 @@ describe('POST', () => {
   it('stores a success and allows the action with the minutes left', async () => {
     const body = await readJson(
       await H.POST(
-        new Request(
+        Req(
           url('/api/auth/step-up'),
           post({
             sessionId: 's-post',
@@ -85,7 +90,7 @@ describe('POST', () => {
   it('counts a failure and reports the attempts left', async () => {
     const first = await readJson(
       await H.POST(
-        new Request(
+        Req(
           url('/api/auth/step-up'),
           post({
             sessionId: 's-fail',
@@ -103,7 +108,7 @@ describe('POST', () => {
   it('locks the action on the third failure', async () => {
     const send = () =>
       H.POST(
-        new Request(
+        Req(
           url('/api/auth/step-up'),
           post({
             sessionId: 's-fail',
@@ -122,7 +127,7 @@ describe('POST', () => {
 
   it('refuses an action that is not on the list', async () => {
     const res = await H.POST(
-      new Request(
+      Req(
         url('/api/auth/step-up'),
         post({
           sessionId: 's-post',
@@ -138,7 +143,7 @@ describe('POST', () => {
   it('clears the failures after a success', async () => {
     await readJson(
       await H.POST(
-        new Request(
+        Req(
           url('/api/auth/step-up'),
           post({
             sessionId: 's-fail',

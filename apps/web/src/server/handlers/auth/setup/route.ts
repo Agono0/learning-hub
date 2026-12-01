@@ -16,24 +16,32 @@ const bodySchema = z.object({
   adoptActorId: z.string().trim().min(1).max(200).nullable().optional(),
 })
 
-export const GET = withRoute(async (req: Request) => {
-  if (!isInProcess(req)) throw new ApiError(403, 'Not available here', undefined, 'in_process_only')
-  return Response.json({ ownerInitialized: getOwnerActorId() !== null })
-})
+export const GET = withRoute(
+  async (req: Request) => {
+    if (!isInProcess(req))
+      throw new ApiError(403, 'Not available here', undefined, 'in_process_only')
+    return Response.json({ ownerInitialized: getOwnerActorId() !== null })
+  },
+  { access: 'public' },
+)
 
-export const POST = withRoute(async (req: Request) => {
-  if (!isInProcess(req)) throw new ApiError(403, 'Not available here', undefined, 'in_process_only')
-  if (getOwnerActorId() !== null) throw new ApiError(409, 'This device already has an owner')
-  const body = await readJson(req, bodySchema)
-  const issued = issuePairing({
-    owner: body.adoptActorId ? { mode: 'adopt', actorId: body.adoptActorId } : { mode: 'fresh' },
-    issuedVia: 'native_setup',
-  })
-  const result = redeemPairing({
-    secret: issued.secret,
-    kind: 'mobile',
-    deviceLabel: 'This device',
-  })
-  if (!result.ok) throw new ApiError(500, 'Setup failed')
-  return Response.json({ ok: true, actorId: result.actorId }, { status: 201 })
-})
+export const POST = withRoute(
+  async (req: Request) => {
+    if (!isInProcess(req))
+      throw new ApiError(403, 'Not available here', undefined, 'in_process_only')
+    if (getOwnerActorId() !== null) throw new ApiError(409, 'This device already has an owner')
+    const body = await readJson(req, bodySchema)
+    const issued = issuePairing({
+      owner: body.adoptActorId ? { mode: 'adopt', actorId: body.adoptActorId } : { mode: 'fresh' },
+      issuedVia: 'native_setup',
+    })
+    const result = redeemPairing({
+      secret: issued.secret,
+      kind: 'mobile',
+      deviceLabel: 'This device',
+    })
+    if (!result.ok) throw new ApiError(500, 'Setup failed')
+    return Response.json({ ok: true, actorId: result.actorId }, { status: 201 })
+  },
+  { access: 'public' },
+)

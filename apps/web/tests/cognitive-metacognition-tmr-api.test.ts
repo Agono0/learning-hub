@@ -11,6 +11,13 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-metacognition-tmr-')), 'api.db')
 
@@ -84,9 +91,7 @@ async function seedCard(id: number) {
 
 describe('/api/cognitive/metacognition', () => {
   it('GET returns an honest empty report before any reviews exist', async () => {
-    const res = await H.metacognitionGet(
-      new Request('http://localhost/api/cognitive/metacognition'),
-    )
+    const res = await H.metacognitionGet(Req('http://localhost/api/cognitive/metacognition'))
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.ok).toBe(true)
@@ -98,7 +103,7 @@ describe('/api/cognitive/metacognition', () => {
 
   it('POST evaluates learner judgment trials and detects fluency illusion', async () => {
     const res = await H.metacognitionPost(
-      new Request('http://localhost/api/cognitive/metacognition', {
+      Req('http://localhost/api/cognitive/metacognition', {
         ...post({
           trials: [
             { confidence: 0.95, outcome: 0.0, latencyMs: 1200 },
@@ -131,9 +136,7 @@ describe('/api/cognitive/metacognition', () => {
     rows.push(revlogRow({ cardId: 7, rating: 1, confidence: 0, timeMs: 4000 }))
     db.insert(revlog).values(rows).run()
 
-    const res = await H.metacognitionGet(
-      new Request('http://localhost/api/cognitive/metacognition'),
-    )
+    const res = await H.metacognitionGet(Req('http://localhost/api/cognitive/metacognition'))
     expect(res.status).toBe(200)
     const data = await res.json()
 
@@ -158,7 +161,7 @@ describe('/api/cognitive/hypercorrection', () => {
     // No retest has happened yet → corrections 0 (crucible dormant), but both
     // misses sit armed in the relearning queue.
     const dormant = await H.hypercorrectionGet(
-      new Request('http://localhost/api/cognitive/hypercorrection'),
+      Req('http://localhost/api/cognitive/hypercorrection'),
     )
     expect(dormant.status).toBe(200)
     const dormantData = await dormant.json()
@@ -179,9 +182,7 @@ describe('/api/cognitive/hypercorrection', () => {
       ])
       .run()
 
-    const res = await H.hypercorrectionGet(
-      new Request('http://localhost/api/cognitive/hypercorrection'),
-    )
+    const res = await H.hypercorrectionGet(Req('http://localhost/api/cognitive/hypercorrection'))
     expect(res.status).toBe(200)
     const data = await res.json()
 
@@ -203,7 +204,7 @@ describe('/api/cognitive/hypercorrection', () => {
 
   it('POST evaluates explicit correction trials with shocks and forecasts', async () => {
     const res = await H.hypercorrectionPost(
-      new Request('http://localhost/api/cognitive/hypercorrection', {
+      Req('http://localhost/api/cognitive/hypercorrection', {
         ...post({
           corrections: [
             { cardId: 1, initialConfidence: 0.95, wasCorrected: true },
@@ -235,7 +236,7 @@ describe('/api/cognitive/hypercorrection', () => {
 
 describe('/api/cognitive/tmr', () => {
   it('GET returns an honest empty plan before any cards exist', async () => {
-    const res = await H.tmrGet(new Request('http://localhost/api/cognitive/tmr'))
+    const res = await H.tmrGet(Req('http://localhost/api/cognitive/tmr'))
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.ok).toBe(true)
@@ -271,7 +272,7 @@ describe('/api/cognitive/tmr', () => {
         .run()
     }
 
-    const res = await H.tmrGet(new Request('http://localhost/api/cognitive/tmr'))
+    const res = await H.tmrGet(Req('http://localhost/api/cognitive/tmr'))
     expect(res.status).toBe(200)
     const data = await res.json()
 
@@ -296,7 +297,7 @@ describe('/api/cognitive/tmr', () => {
 
   it('POST builds a personalized plan from an explicit sleep profile', async () => {
     const res = await H.tmrPost(
-      new Request('http://localhost/api/cognitive/tmr', {
+      Req('http://localhost/api/cognitive/tmr', {
         ...post({
           bedtime: '23:30',
           wakeTime: '06:30',
@@ -324,7 +325,7 @@ describe('/api/cognitive/tmr', () => {
 
   it('POST still supports the legacy duration-only plan shape', async () => {
     const res = await H.tmrPost(
-      new Request('http://localhost/api/cognitive/tmr', {
+      Req('http://localhost/api/cognitive/tmr', {
         ...post({
           cards: [
             { cardId: 501, stability: 0.5, difficulty: 8 },
@@ -341,7 +342,7 @@ describe('/api/cognitive/tmr', () => {
 
   it('POST prioritizes the most vulnerable explicit card in the deepest SWS block', async () => {
     const res = await H.tmrPost(
-      new Request('http://localhost/api/cognitive/tmr', {
+      Req('http://localhost/api/cognitive/tmr', {
         ...post({
           bedtime: '23:00',
           wakeTime: '07:00',

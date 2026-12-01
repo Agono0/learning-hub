@@ -7,6 +7,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-tasks-metrics-test-')), 'metrics.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -26,7 +33,7 @@ type Day = {
 
 async function post(body: unknown): Promise<{ status: number; json: Record<string, unknown> }> {
   const res = await H.POST(
-    new Request('http://localhost/api/tasks-metrics', {
+    Req('http://localhost/api/tasks-metrics', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
@@ -36,7 +43,7 @@ async function post(body: unknown): Promise<{ status: number; json: Record<strin
 }
 
 async function get(query = ''): Promise<{ status: number; days: Day[] }> {
-  const res = await H.GET(new Request(`http://localhost/api/tasks-metrics${query}`))
+  const res = await H.GET(Req(`http://localhost/api/tasks-metrics${query}`))
   return { status: res.status, days: ((await res.json()) as { days: Day[] }).days }
 }
 

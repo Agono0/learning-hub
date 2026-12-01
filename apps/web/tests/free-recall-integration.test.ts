@@ -4,12 +4,19 @@ import { describe, expect, it } from 'vitest'
 import FreeRecallPage from '../app/free-recall/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/free-recall/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const TEXT =
   'Photosynthesis converts sunlight into chemical energy inside chloroplasts. The light reactions split water and release oxygen as a byproduct. The Calvin cycle fixes carbon dioxide into glucose using ATP.'
 const post = (body: unknown) =>
   POST(
-    new Request('http://localhost/api/free-recall', {
+    Req('http://localhost/api/free-recall', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
@@ -24,9 +31,10 @@ describe('Free Recall web surfaces', () => {
     expect(html).toContain('Passage to learn')
   })
   it('GET lists actions', async () => {
-    expect(
-      (await (await GET(new Request('http://localhost/api/free-recall'))).json()).actions,
-    ).toEqual(['units', 'score'])
+    expect((await (await GET(Req('http://localhost/api/free-recall'))).json()).actions).toEqual([
+      'units',
+      'score',
+    ])
   })
   it('units splits the passage', async () => {
     const res = await post({ action: 'units', passage: { text: TEXT } })

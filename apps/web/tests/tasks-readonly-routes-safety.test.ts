@@ -8,6 +8,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-tasks-ro-')), 't.db')
 
@@ -47,7 +54,7 @@ describe('tasks read routes answer bad input with a JSON 400, never a throw', ()
     ['time day=2026-02-31', () => timeList, '/api/tasks-time?day=2026-02-31'],
   ]
   it.each(cases)('%s', async (_n, h, url) => {
-    const res = await h()(new Request(u(url)))
+    const res = await h()(Req(u(url)))
     expect(res.status).toBe(400)
     const body = (await res.json()) as { error: string }
     expect(body.error).toBe('Invalid query parameters')
@@ -61,13 +68,13 @@ describe('tasks read routes answer bad input with a JSON 400, never a throw', ()
       [worklogExport, '/api/tasks-worklog/export'],
       [timeList, '/api/tasks-time?day=2026-02-28'],
     ] as [Handler, string][]) {
-      const res = await h(new Request(u(url)))
+      const res = await h(Req(u(url)))
       expect(res.status).toBe(200)
     }
   })
 
   it('planner crosses a leap day correctly', async () => {
-    const res = await planner(new Request(u('/api/tasks-planner?days=3&from=2028-02-28')))
+    const res = await planner(Req(u('/api/tasks-planner?days=3&from=2028-02-28')))
     const body = (await res.json()) as { days: { day: string }[] }
     expect(body.days.map((d) => d.day)).toEqual(['2028-02-28', '2028-02-29', '2028-03-01'])
   })
@@ -75,19 +82,19 @@ describe('tasks read routes answer bad input with a JSON 400, never a throw', ()
 
 describe('id routes', () => {
   it.each(['0', '-1', 'abc', '1.5'])('DELETE tasks-time/%s -> 400', async (id) => {
-    const res = await timeDel(new Request(u('/x'), { method: 'DELETE' }), {
+    const res = await timeDel(Req(u('/x'), { method: 'DELETE' }), {
       params: Promise.resolve({ id }),
     })
     expect(res.status).toBe(400)
   })
   it('DELETE missing attachment -> 404', async () => {
-    const res = await attDel(new Request(u('/x'), { method: 'DELETE' }), {
+    const res = await attDel(Req(u('/x'), { method: 'DELETE' }), {
       params: Promise.resolve({ id: '99999' }),
     })
     expect(res.status).toBe(404)
   })
   it('DELETE missing time log -> 404', async () => {
-    const res = await timeDel(new Request(u('/x'), { method: 'DELETE' }), {
+    const res = await timeDel(Req(u('/x'), { method: 'DELETE' }), {
       params: Promise.resolve({ id: '99999' }),
     })
     expect(res.status).toBe(404)
@@ -103,7 +110,7 @@ describe('GET /api/tasks-time totals follow the same filter as the rows', () => 
     D.insertTimeLog({ taskId: task.id, day: '2031-03-02', sessionMs: 300_000 })
 
     const get = async (qs: string) =>
-      (await (await timeList(new Request(u(`/api/tasks-time?taskId=${task.id}${qs}`)))).json()) as {
+      (await (await timeList(Req(u(`/api/tasks-time?taskId=${task.id}${qs}`)))).json()) as {
         logs: unknown[]
         totalMs: number
       }

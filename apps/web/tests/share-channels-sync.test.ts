@@ -8,6 +8,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { createChannel, publishUpdate, type ChannelManifest } from '@learning-hub/core'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-sc-sync-')), 'a.db')
 
@@ -17,7 +24,7 @@ let setPinnedFetch: typeof import('@/server/bounded-fetch').setPinnedFetch
 
 async function post(body: unknown): Promise<{ status: number; json: any }> {
   const res = await route.POST(
-    new Request('http://localhost/api/share-channels', {
+    Req('http://localhost/api/share-channels', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),

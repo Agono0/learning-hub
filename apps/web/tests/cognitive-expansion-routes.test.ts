@@ -10,6 +10,13 @@ import { eq } from 'drizzle-orm'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 // single test file → single module registry; the db module reads this at import time
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-cog-routes-')), 'cog.db')
@@ -36,9 +43,9 @@ type Modules = {
 let M: Modules
 
 const BASE = 'http://localhost'
-const get = (path: string) => new Request(`${BASE}${path}`)
+const get = (path: string) => Req(`${BASE}${path}`)
 const post = (path: string, body: unknown) =>
-  new Request(`${BASE}${path}`, {
+  Req(`${BASE}${path}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),

@@ -1,3 +1,4 @@
+import { requirePrincipal } from '@/lib/auth'
 import { dayKey, habitTimeCsv, habitTimeTotals } from '@learning-hub/core'
 import { listHabits, listSessionRecords } from '@learning-hub/db'
 import { tzOffsetFromQuery } from '@/lib/api'
@@ -12,6 +13,7 @@ import { tzOffsetFromQuery } from '@/lib/api'
  * a habit's schedule or completion. `format=csv` returns the plain table.
  */
 export async function GET(req: Request) {
+  requirePrincipal(req)
   const tz = tzOffsetFromQuery(req)
   const today = dayKey(new Date(), tz)
   const habits = listHabits({ includeArchived: false, tzOffset: tz }).habits

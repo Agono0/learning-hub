@@ -2,6 +2,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-reading-library-')), 'test.db')
 let db: typeof import('@learning-hub/db')
 let route: typeof import('../src/server/handlers/reading/route')
@@ -23,7 +30,7 @@ beforeAll(async () => {
     priority: 1,
   })
 })
-const request = (query = '') => new Request(`http://localhost/api/reading${query}`)
+const request = (query = '') => Req(`http://localhost/api/reading${query}`)
 describe('Reading library GET compatibility and scope', () => {
   it('keeps queryless clients compatible', async () => {
     const response = await route.GET(request())

@@ -7,12 +7,19 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
 import { singleKeyAllowed } from '@learning-hub/core/pages/shortcut-a11y'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'shortcut-setting-')), 'db.sqlite')
 
 let settings: typeof import('@/server/handlers/settings/route')
 const req = (method = 'GET', body?: unknown) =>
-  new Request('http://localhost/api/settings', {
+  Req('http://localhost/api/settings', {
     method,
     headers: body === undefined ? {} : { 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),

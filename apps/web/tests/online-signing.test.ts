@@ -6,6 +6,13 @@ import {
   requestSigningPayload,
   verifyIdentityPayload,
 } from '@learning-hub/core/identity-crypto'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 // Synthetic key pair only. No real identity or key store is read.
 let identity: { mode: string; pubKey?: string; privKey?: string; alias: string; userId: string }
@@ -112,7 +119,7 @@ describe('library publish handler (no silent downgrade)', () => {
   async function publish() {
     const { POST } = await import('../src/server/handlers/online/library/route')
     return POST(
-      new Request('http://localhost/api/online/library', {
+      Req('http://localhost/api/online/library', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ type: 'deck', title: 'T', shareString: 'LH1:x', tags: [] }),

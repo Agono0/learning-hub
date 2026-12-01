@@ -7,6 +7,13 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-notification-center-')), 'api.db')
 
@@ -31,7 +38,7 @@ const post = (body: unknown) => ({
 
 describe('GET /api/notifications/prefs', () => {
   it('returns defaults derived from the catalog + the decision-reason map', async () => {
-    const res = await prefsH.GET(new Request('http://localhost/api/notifications/prefs'))
+    const res = await prefsH.GET(Req('http://localhost/api/notifications/prefs'))
     expect(res.status).toBe(200)
     const data = (await res.json()) as {
       ok: boolean
@@ -58,7 +65,7 @@ describe('GET /api/notifications/prefs', () => {
     const outside = new Date(new Date(bounds.dayStartIso).getTime() - 3.6e6).toISOString()
 
     await logH.POST(
-      new Request(
+      Req(
         'http://localhost/api/notifications/log',
         post({
           channel: 'review_due',
@@ -71,7 +78,7 @@ describe('GET /api/notifications/prefs', () => {
       ),
     )
     await logH.POST(
-      new Request(
+      Req(
         'http://localhost/api/notifications/log',
         post({
           channel: 'break_reminder',
@@ -84,7 +91,7 @@ describe('GET /api/notifications/prefs', () => {
       ),
     )
     await logH.POST(
-      new Request(
+      Req(
         'http://localhost/api/notifications/log',
         post({
           channel: 'streak_saver',
@@ -97,9 +104,7 @@ describe('GET /api/notifications/prefs', () => {
       ),
     )
 
-    const res = await prefsH.GET(
-      new Request('http://localhost/api/notifications/prefs?tzOffset=-120'),
-    )
+    const res = await prefsH.GET(Req('http://localhost/api/notifications/prefs?tzOffset=-120'))
     const data = (await res.json()) as { deliveredToday: number }
     expect(data.deliveredToday).toBe(1)
   })
@@ -108,7 +113,7 @@ describe('GET /api/notifications/prefs', () => {
 describe('PUT /api/notifications/prefs', () => {
   it('round-trips a full policy and re-derives on next GET', async () => {
     const current = (await (
-      await prefsH.GET(new Request('http://localhost/api/notifications/prefs'))
+      await prefsH.GET(Req('http://localhost/api/notifications/prefs'))
     ).json()) as { prefs: Record<string, unknown> }
     const next = {
       ...current.prefs,
@@ -122,7 +127,7 @@ describe('PUT /api/notifications/prefs', () => {
         achievement: { enabled: true, viaOs: true },
       },
     }
-    const res = await prefsH.PUT(new Request('http://localhost/api/notifications/prefs', put(next)))
+    const res = await prefsH.PUT(Req('http://localhost/api/notifications/prefs', put(next)))
     expect(res.status).toBe(200)
     const saved = (await res.json()) as {
       prefs: {
@@ -137,14 +142,14 @@ describe('PUT /api/notifications/prefs', () => {
     expect(saved.prefs.channels.achievement).toEqual({ enabled: true, viaOs: true })
 
     const refetched = (await (
-      await prefsH.GET(new Request('http://localhost/api/notifications/prefs'))
+      await prefsH.GET(Req('http://localhost/api/notifications/prefs'))
     ).json()) as { prefs: typeof saved.prefs }
     expect(refetched.prefs).toEqual(saved.prefs)
   })
 
   it('rejects malformed policies with 400 and a stable envelope', async () => {
     const res = await prefsH.PUT(
-      new Request('http://localhost/api/notifications/prefs', put({ dailyCap: 999 })),
+      Req('http://localhost/api/notifications/prefs', put({ dailyCap: 999 })),
     )
     expect(res.status).toBe(400)
     const data = (await res.json()) as { error: string; detail: unknown }
@@ -155,7 +160,7 @@ describe('PUT /api/notifications/prefs', () => {
 
 describe('/api/notifications/log', () => {
   it('returns newest-first history including suppressed decisions', async () => {
-    const res = await logH.GET(new Request('http://localhost/api/notifications/log?limit=10'))
+    const res = await logH.GET(Req('http://localhost/api/notifications/log?limit=10'))
     expect(res.status).toBe(200)
     const data = (await res.json()) as {
       ok: boolean
@@ -170,7 +175,7 @@ describe('/api/notifications/log', () => {
 
   it('validates the ledger entry (400 on unknown channel / bad decision)', async () => {
     const bad = await logH.POST(
-      new Request(
+      Req(
         'http://localhost/api/notifications/log',
         post({
           channel: 'not_a_channel',
@@ -185,7 +190,7 @@ describe('/api/notifications/log', () => {
     expect(bad.status).toBe(400)
 
     const badDecision = await logH.POST(
-      new Request(
+      Req(
         'http://localhost/api/notifications/log',
         post({
           channel: 'review_due',

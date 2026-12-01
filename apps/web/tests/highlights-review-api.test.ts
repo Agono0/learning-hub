@@ -2,10 +2,17 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'hlreview-')), 'db.sqlite')
-const get = (path: string) => new Request(`http://localhost/api/${path}`)
+const get = (path: string) => Req(`http://localhost/api/${path}`)
 const post = (path: string, body: unknown) =>
-  new Request(`http://localhost/api/${path}`, {
+  Req(`http://localhost/api/${path}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),

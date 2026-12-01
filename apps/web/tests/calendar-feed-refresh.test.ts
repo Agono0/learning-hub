@@ -6,6 +6,13 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { MAX_FEED_BYTES } from '@learning-hub/core'
 import { fetchFeedText } from '@/server/feed-fetch'
 import { setPinnedFetch } from '@/server/bounded-fetch'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-feed-')), 'api.db')
 
@@ -69,7 +76,7 @@ describe('refresh handler', () => {
     refresh = await import('@/server/handlers/calendar-feeds/refresh/route')
   })
   const post = (url: string, body: unknown) =>
-    new Request(url, {
+    Req(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -100,7 +107,7 @@ describe('refresh handler', () => {
     ).toBe(404)
   })
   it('records success, reports counts and unsupported features', async () => {
-    const list = (await (await feeds.GET(new Request('http://l/api/calendar-feeds'))).json()) as {
+    const list = (await (await feeds.GET(Req('http://l/api/calendar-feeds'))).json()) as {
       feeds: Array<{ id: string }>
     }
     setPinnedFetch(async () => ok(ICS))

@@ -8,6 +8,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-ctxv-web-')), 'c.db')
 
@@ -17,10 +24,10 @@ let Page: typeof import('../app/context-variability/page').default
 let tools: typeof import('../../mcp/src/tools/context-variability').contextVariabilityTools
 let ctxv: typeof import('../../cli/src/commands/context-variability').contextVariabilityCommand
 
-const req = (qs = '') => new Request(`http://localhost/api/context-variability${qs}`)
+const req = (qs = '') => Req(`http://localhost/api/context-variability${qs}`)
 const post = (body: unknown) =>
   route.POST(
-    new Request('http://localhost/api/context-variability', {
+    Req('http://localhost/api/context-variability', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),

@@ -3,10 +3,17 @@ import {
   GET as feynmanEvalGet,
   POST as feynmanEvalPost,
 } from '../src/server/handlers/cognitive/feynman-eval/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Cognitive Feynman Teach-Back & Socratic API Endpoint', () => {
   it('GET returns sample diagnostic evaluation report', async () => {
-    const req = new Request('http://localhost/api/cognitive/feynman-eval', { method: 'GET' })
+    const req = Req('http://localhost/api/cognitive/feynman-eval', { method: 'GET' })
     const res = await feynmanEvalGet(req)
     expect(res.status).toBe(200)
 
@@ -26,7 +33,7 @@ describe('Cognitive Feynman Teach-Back & Socratic API Endpoint', () => {
       initialConfidence: 5,
     }
 
-    const req = new Request('http://localhost/api/cognitive/feynman-eval', {
+    const req = Req('http://localhost/api/cognitive/feynman-eval', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),

@@ -4,11 +4,18 @@
 import { describe, expect, it } from 'vitest'
 import * as dualCodingHandler from '../src/server/handlers/cognitive/dual-coding/route'
 import * as flowStateHandler from '../src/server/handlers/cognitive/flow-state/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const BASE = 'http://localhost'
-const get = (path: string) => new Request(`${BASE}${path}`)
+const get = (path: string) => Req(`${BASE}${path}`)
 const post = (path: string, body: unknown) =>
-  new Request(`${BASE}${path}`, {
+  Req(`${BASE}${path}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),

@@ -14,6 +14,13 @@ import {
   joinAssertionPayload,
   verifyIdentityPayload,
 } from '@learning-hub/core/identity-crypto'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 type Identity = {
   mode: string
@@ -67,7 +74,7 @@ async function withKey(): Promise<string> {
 
 async function getRoom(code = 'abc123'): Promise<RoomReply> {
   const { GET } = await import('../src/server/handlers/online/rooms/route')
-  const res = await GET(new Request(`http://localhost/api/online/rooms?code=${code}`))
+  const res = await GET(Req(`http://localhost/api/online/rooms?code=${code}`))
   expect(res.status).toBe(200)
   return (await res.json()) as RoomReply
 }
@@ -75,7 +82,7 @@ async function getRoom(code = 'abc123'): Promise<RoomReply> {
 async function createRoom(): Promise<RoomReply> {
   const { POST } = await import('../src/server/handlers/online/rooms/route')
   const res = await POST(
-    new Request('http://localhost/api/online/rooms', {
+    Req('http://localhost/api/online/rooms', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ title: 'Synthetic room' }),

@@ -8,6 +8,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-push-test-')), 'push.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -35,7 +42,7 @@ describe('Push API Handler (/api/push)', () => {
   }
 
   it('GET /api/push returns VAPID configuration status', async () => {
-    const res = await M.push.GET(new Request('http://localhost/api/push'))
+    const res = await M.push.GET(Req('http://localhost/api/push'))
     expect(res.status).toBe(200)
 
     const data = (await res.json()) as { ok: boolean; vapidPublicKey: string | null }
@@ -44,7 +51,7 @@ describe('Push API Handler (/api/push)', () => {
   })
 
   it('POST /api/push saves a browser push subscription', async () => {
-    const req = new Request('http://localhost/api/push', {
+    const req = Req('http://localhost/api/push', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(sampleSubscription),
@@ -57,7 +64,7 @@ describe('Push API Handler (/api/push)', () => {
   })
 
   it('rejects POST with invalid endpoint URL', async () => {
-    const req = new Request('http://localhost/api/push', {
+    const req = Req('http://localhost/api/push', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -71,7 +78,7 @@ describe('Push API Handler (/api/push)', () => {
   })
 
   it('DELETE /api/push deletes a subscription by endpoint', async () => {
-    const req = new Request(
+    const req = Req(
       `http://localhost/api/push?endpoint=${encodeURIComponent(sampleSubscription.endpoint)}`,
       {
         method: 'DELETE',
@@ -86,7 +93,7 @@ describe('Push API Handler (/api/push)', () => {
   })
 
   it('DELETE /api/push returns 400 when endpoint query is missing', async () => {
-    const req = new Request('http://localhost/api/push', { method: 'DELETE' })
+    const req = Req('http://localhost/api/push', { method: 'DELETE' })
     const res = await M.push.DELETE(req)
     expect(res.status).toBe(400)
   })

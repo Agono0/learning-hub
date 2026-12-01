@@ -8,6 +8,13 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-difficulty-audit-')), 'api.db')
 
@@ -78,7 +85,7 @@ function seedReviews() {
 
 describe('/api/cognitive/difficulty-audit', () => {
   it('GET reports an honest no-data state before any reviews exist', async () => {
-    const res = await H.get(new Request('http://localhost/api/cognitive/difficulty-audit'))
+    const res = await H.get(Req('http://localhost/api/cognitive/difficulty-audit'))
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.ok).toBe(true)
@@ -93,7 +100,7 @@ describe('/api/cognitive/difficulty-audit', () => {
 
   it('GET derives spacing and interleaving audits from real revlog rows', async () => {
     seedReviews()
-    const res = await H.get(new Request('http://localhost/api/cognitive/difficulty-audit'))
+    const res = await H.get(Req('http://localhost/api/cognitive/difficulty-audit'))
     expect(res.status).toBe(200)
     const data = await res.json()
 
@@ -111,7 +118,7 @@ describe('/api/cognitive/difficulty-audit', () => {
 
   it('POST scores a fluency-trap mix and emits the substitution plan', async () => {
     const res = await H.post(
-      new Request('http://localhost/api/cognitive/difficulty-audit', {
+      Req('http://localhost/api/cognitive/difficulty-audit', {
         ...post({
           windowDays: 7,
           minutesByTechnique: { rereading: 180, highlighting: 90, practice_testing: 30 },
@@ -133,7 +140,7 @@ describe('/api/cognitive/difficulty-audit', () => {
 
   it('POST rejects invalid technique ids and negative minutes via zod', async () => {
     const res = await H.post(
-      new Request('http://localhost/api/cognitive/difficulty-audit', {
+      Req('http://localhost/api/cognitive/difficulty-audit', {
         ...post({
           windowDays: 7,
           minutesByTechnique: { not_a_technique: 50, rereading: -5 },
@@ -145,7 +152,7 @@ describe('/api/cognitive/difficulty-audit', () => {
 
   it('POST accepts an empty self-report and still audits telemetry honestly', async () => {
     const res = await H.post(
-      new Request('http://localhost/api/cognitive/difficulty-audit', {
+      Req('http://localhost/api/cognitive/difficulty-audit', {
         ...post({ windowDays: 7, minutesByTechnique: {} }),
       }),
     )

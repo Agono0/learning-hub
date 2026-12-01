@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { GET, POST } from '../src/server/handlers/cognitive/interleaving/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('/api/cognitive/interleaving endpoint', () => {
   it('GET returns sample interleaving optimization schedule', async () => {
-    const req = new Request('http://localhost/api/cognitive/interleaving', { method: 'GET' })
+    const req = Req('http://localhost/api/cognitive/interleaving', { method: 'GET' })
     const res = await GET(req)
     expect(res.status).toBe(200)
 
@@ -27,7 +34,7 @@ describe('/api/cognitive/interleaving endpoint', () => {
       },
     }
 
-    const req = new Request('http://localhost/api/cognitive/interleaving', {
+    const req = Req('http://localhost/api/cognitive/interleaving', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -51,7 +58,7 @@ describe('/api/cognitive/interleaving endpoint', () => {
       ],
     }
 
-    const req = new Request('http://localhost/api/cognitive/interleaving', {
+    const req = Req('http://localhost/api/cognitive/interleaving', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),

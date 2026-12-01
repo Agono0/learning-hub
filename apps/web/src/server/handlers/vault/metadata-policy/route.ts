@@ -17,17 +17,19 @@ import {
 } from '@learning-hub/core/vault/sync'
 import { withRoute } from '@/lib/api'
 
-export const GET = withRoute(async () =>
-  Response.json({
-    ...metadataPolicy(),
-    buckets: bucketSizes(),
-    maxItemBytes: MAX_ITEM_BYTES,
-    timing: {
-      batchIntervalMs: BATCH_INTERVAL_MS,
-      idleFlushMs: IDLE_FLUSH_MS,
-      maxJitterMs: MAX_JITTER_MS,
-      remainingKey: REMAINING_INFERENCE_KEY,
-      noCoverKey: NO_COVER_TRAFFIC_KEY,
-    },
-  }),
+export const GET = withRoute(
+  async () =>
+    Response.json({
+      ...metadataPolicy(),
+      buckets: bucketSizes(),
+      maxItemBytes: MAX_ITEM_BYTES,
+      timing: {
+        batchIntervalMs: BATCH_INTERVAL_MS,
+        idleFlushMs: IDLE_FLUSH_MS,
+        maxJitterMs: MAX_JITTER_MS,
+        remainingKey: REMAINING_INFERENCE_KEY,
+        noCoverKey: NO_COVER_TRAFFIC_KEY,
+      },
+    }),
+  { access: 'public' },
 )

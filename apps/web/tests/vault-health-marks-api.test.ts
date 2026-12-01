@@ -5,6 +5,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-health-api-')), 'h.db')
 
@@ -29,32 +36,28 @@ const readJson = async (res: Response) =>
 
 describe('marks', () => {
   it('starts empty', async () => {
-    const body = await readJson(
-      await H.GET(new Request(url('/api/vault/health/marks?workspaceId=w1'))),
-    )
+    const body = await readJson(await H.GET(Req(url('/api/vault/health/marks?workspaceId=w1'))))
     expect(body.marks).toEqual([])
   })
 
   it('accepts a group', async () => {
     const body = await readJson(
       await H.POST(
-        new Request(
+        Req(
           url('/api/vault/health/marks'),
           post({ workspaceId: 'w1', groupKey: 'a|b', itemIds: ['a', 'b'] }),
         ),
       ),
     )
     expect(body).toMatchObject({ workspaceId: 'w1', groupKey: 'a|b', itemIds: ['a', 'b'] })
-    const after = await readJson(
-      await H.GET(new Request(url('/api/vault/health/marks?workspaceId=w1'))),
-    )
+    const after = await readJson(await H.GET(Req(url('/api/vault/health/marks?workspaceId=w1'))))
     expect(after.marks).toHaveLength(1)
   })
 
   it('takes the acceptance back', async () => {
     const body = await readJson(
       await H.POST(
-        new Request(
+        Req(
           url('/api/vault/health/marks'),
           post({ workspaceId: 'w1', groupKey: 'a|b', itemIds: [], forget: true }),
         ),
@@ -64,16 +67,13 @@ describe('marks', () => {
   })
 
   it('refuses a request with no workspace', async () => {
-    const res = await H.GET(new Request(url('/api/vault/health/marks?workspaceId=')))
+    const res = await H.GET(Req(url('/api/vault/health/marks?workspaceId=')))
     expect(res.status).toBeGreaterThanOrEqual(400)
   })
 
   it('refuses an accept with no group key', async () => {
     const res = await H.POST(
-      new Request(
-        url('/api/vault/health/marks'),
-        post({ workspaceId: 'w1', groupKey: '', itemIds: [] }),
-      ),
+      Req(url('/api/vault/health/marks'), post({ workspaceId: 'w1', groupKey: '', itemIds: [] })),
     )
     expect(res.status).toBeGreaterThanOrEqual(400)
   })

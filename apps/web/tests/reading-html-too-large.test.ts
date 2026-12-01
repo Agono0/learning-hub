@@ -13,6 +13,13 @@ vi.mock('@learning-hub/db', async (orig) => ({
 import { setPinnedFetch } from '../src/server/bounded-fetch'
 import { POST as ingestPost } from '../src/server/handlers/reading/ingest/route'
 import { POST as readingPost } from '../src/server/handlers/reading/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 /** A real EPUB whose single chapter is `chapter`. */
 function epubWithChapter(chapter: string): Uint8Array {
@@ -31,7 +38,7 @@ const chapterOf = (chars: number) =>
   `<html><body><p>${'a'.repeat(chars - 30)}</p></body></html>`.padEnd(chars, ' ')
 
 function json(body: unknown) {
-  return new Request('http://localhost/api/reading/ingest', {
+  return Req('http://localhost/api/reading/ingest', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
@@ -83,7 +90,7 @@ describe('oversized HTML maps to 422, not 400 or 500', () => {
     const form = new FormData()
     form.set('file', new File([new Uint8Array(big)], 'book.epub', { type: 'application/epub+zip' }))
     const res = await readingPost(
-      new Request('http://localhost/api/reading', { method: 'POST', body: form }),
+      Req('http://localhost/api/reading', { method: 'POST', body: form }),
     )
     expect(res.status).toBe(422)
     expect(createSource).not.toHaveBeenCalled()

@@ -3,6 +3,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-repr-')), 's.db')
 
@@ -10,7 +17,7 @@ type Route = typeof import('../src/server/handlers/representations/translation-d
 let route: Route
 const post = (body: unknown) =>
   route.POST(
-    new Request('http://localhost/api/representations/translation-deck', {
+    Req('http://localhost/api/representations/translation-deck', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),

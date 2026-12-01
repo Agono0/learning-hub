@@ -6,6 +6,13 @@ import {
   type Chronotype,
 } from '@learning-hub/core'
 import { GET as physioGet, POST as physioPost } from '../src/server/handlers/physio/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Circadian Alertness Studio Integration Suite', () => {
   it('simulates 24h cognitive peak windows across all chronotypes', () => {
@@ -49,7 +56,7 @@ describe('Circadian Alertness Studio Integration Suite', () => {
 
   it('integrates with GET and POST /api/physio handler', async () => {
     // 1. GET /api/physio
-    const getReq = new Request('http://localhost/api/physio?bedtime=22', { method: 'GET' })
+    const getReq = Req('http://localhost/api/physio?bedtime=22', { method: 'GET' })
     const getRes = await physioGet(getReq)
     expect(getRes.status).toBe(200)
     const getData = await getRes.json()
@@ -57,7 +64,7 @@ describe('Circadian Alertness Studio Integration Suite', () => {
     expect(getData.insights.caffeine.cutoffHour).toBe(14) // 22 - 8 = 14
 
     // 2. POST /api/physio
-    const postReq = new Request('http://localhost/api/physio', {
+    const postReq = Req('http://localhost/api/physio', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

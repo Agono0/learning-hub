@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { CALIBRATED_APPRENTICESHIP_SUITES } from '@learning-hub/core/apprenticeship/cognitive-apprenticeship-engine'
 import { POST } from '../src/server/handlers/apprenticeship/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const suite = Object.values(CALIBRATED_APPRENTICESHIP_SUITES)[0]!
 const metrics = (extra: Record<string, unknown>) =>
   POST(
-    new Request('http://localhost/api/apprenticeship', {
+    Req('http://localhost/api/apprenticeship', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ action: 'metrics', suiteId: suite.id, stage: 'modeling', ...extra }),

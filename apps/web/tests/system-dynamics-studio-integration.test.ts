@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { GET, POST } from '../src/server/handlers/system-dynamics/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('System Dynamics Studio Integration', () => {
   it('GET returns all 5 canonical multidisciplinary scenarios', async () => {
-    const res = await GET(new Request('http://localhost/api/system-dynamics'))
+    const res = await GET(Req('http://localhost/api/system-dynamics'))
     expect(res.status).toBe(200)
 
     const json = await res.json()
@@ -24,7 +31,7 @@ describe('System Dynamics Studio Integration', () => {
     }
 
     const res = await POST(
-      new Request('http://localhost/api/system-dynamics', {
+      Req('http://localhost/api/system-dynamics', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -86,7 +93,7 @@ describe('System Dynamics Studio Integration', () => {
     }
 
     const res = await POST(
-      new Request('http://localhost/api/system-dynamics', {
+      Req('http://localhost/api/system-dynamics', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -109,7 +116,7 @@ describe('System Dynamics Studio Integration', () => {
     }
 
     const res = await POST(
-      new Request('http://localhost/api/system-dynamics', {
+      Req('http://localhost/api/system-dynamics', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -124,7 +131,7 @@ describe('System Dynamics Studio Integration', () => {
 
   it('rejects invalid action or schema mismatch with 400 bad request', async () => {
     const res = await POST(
-      new Request('http://localhost/api/system-dynamics', {
+      Req('http://localhost/api/system-dynamics', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'invalid_action' }),

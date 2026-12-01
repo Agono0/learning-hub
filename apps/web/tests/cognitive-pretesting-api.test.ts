@@ -8,6 +8,13 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-pretesting-')), 'api.db')
 
@@ -54,7 +61,7 @@ function seedCard(id: number, stability: number, difficulty: number, front: stri
 
 describe('/api/cognitive/pretesting', () => {
   it('GET returns an honest empty candidate list before any cards exist', async () => {
-    const res = await H.get(new Request('http://localhost/api/cognitive/pretesting'))
+    const res = await H.get(Req('http://localhost/api/cognitive/pretesting'))
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.ok).toBe(true)
@@ -67,7 +74,7 @@ describe('/api/cognitive/pretesting', () => {
     seedCard(21, 0.5, 8, 'What is a quorum?', 'A majority quorum of replicated nodes')
     seedCard(22, 25, 3, 'Consolidated old card', 'Old answer')
 
-    const res = await H.get(new Request('http://localhost/api/cognitive/pretesting'))
+    const res = await H.get(Req('http://localhost/api/cognitive/pretesting'))
     expect(res.status).toBe(200)
     const data = await res.json()
 
@@ -82,7 +89,7 @@ describe('/api/cognitive/pretesting', () => {
 
   it('POST evaluates a compliant failed-pretest protocol at the capped multiplier', async () => {
     const res = await H.post(
-      new Request('http://localhost/api/cognitive/pretesting', {
+      Req('http://localhost/api/cognitive/pretesting', {
         ...post({
           cards: [
             {
@@ -120,7 +127,7 @@ describe('/api/cognitive/pretesting', () => {
 
   it('POST surfaces confident wrong guesses as hypercorrection targets', async () => {
     const res = await H.post(
-      new Request('http://localhost/api/cognitive/pretesting', {
+      Req('http://localhost/api/cognitive/pretesting', {
         ...post({
           cards: [
             {
@@ -157,7 +164,7 @@ describe('/api/cognitive/pretesting', () => {
 
   it('POST rejects malformed attempts via zod', async () => {
     const res = await H.post(
-      new Request('http://localhost/api/cognitive/pretesting', {
+      Req('http://localhost/api/cognitive/pretesting', {
         ...post({
           cards: [
             {

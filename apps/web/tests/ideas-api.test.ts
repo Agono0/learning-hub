@@ -8,6 +8,13 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { eq } from 'drizzle-orm'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-ideas-api-')), 'a.db')
 
@@ -28,7 +35,7 @@ beforeAll(async () => {
 
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 const del = (id: string) =>
-  handler.DELETE(new Request(`http://localhost/api/ideas/${id}`, { method: 'DELETE' }), ctx(id))
+  handler.DELETE(Req(`http://localhost/api/ideas/${id}`, { method: 'DELETE' }), ctx(id))
 
 describe('ideas/[id] DELETE', () => {
   it('returns 404 for a missing idea', async () => {
@@ -55,7 +62,7 @@ describe('ideas list pagination (IDE-114 rule 1)', () => {
   it('pages with limit and offset and reports the full total', async () => {
     for (const title of ['page one', 'page two', 'page three']) db.createIdea({ title })
 
-    const first = await listHandler.GET(new Request('http://localhost/api/ideas?limit=2'))
+    const first = await listHandler.GET(Req('http://localhost/api/ideas?limit=2'))
     expect(first.status).toBe(200)
     const firstBody = (await first.json()) as {
       ideas: { id: number }[]
@@ -68,7 +75,7 @@ describe('ideas list pagination (IDE-114 rule 1)', () => {
     expect(firstBody.hasMore).toBe(true)
     expect(firstBody.offset).toBe(0)
 
-    const second = await listHandler.GET(new Request('http://localhost/api/ideas?limit=2&offset=2'))
+    const second = await listHandler.GET(Req('http://localhost/api/ideas?limit=2&offset=2'))
     const secondBody = (await second.json()) as {
       ideas: { id: number }[]
       total: number
@@ -80,9 +87,9 @@ describe('ideas list pagination (IDE-114 rule 1)', () => {
   })
 
   it('rejects an out-of-range limit and a negative offset', async () => {
-    const tooBig = await listHandler.GET(new Request('http://localhost/api/ideas?limit=500'))
+    const tooBig = await listHandler.GET(Req('http://localhost/api/ideas?limit=500'))
     expect(tooBig.status).toBe(400)
-    const negative = await listHandler.GET(new Request('http://localhost/api/ideas?offset=-1'))
+    const negative = await listHandler.GET(Req('http://localhost/api/ideas?offset=-1'))
     expect(negative.status).toBe(400)
   })
 })
@@ -90,7 +97,7 @@ describe('ideas list pagination (IDE-114 rule 1)', () => {
 describe('ideas create limits match the headless server (IDE-114 rule 3)', () => {
   const post = (body: unknown) =>
     listHandler.POST(
-      new Request('http://localhost/api/ideas', {
+      Req('http://localhost/api/ideas', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(body),
@@ -129,7 +136,7 @@ describe('ideas resurface route (IDE-110)', () => {
       .run()
     dbc.update(db.ideas).set({ stage: 'project' }).where(eq(db.ideas.id, promoted.id)).run()
 
-    const res = await resurfaceHandler.GET(new Request('http://localhost/api/ideas/resurface'))
+    const res = await resurfaceHandler.GET(Req('http://localhost/api/ideas/resurface'))
     expect(res.status).toBe(200)
     const body = (await res.json()) as {
       threshold: number
@@ -148,9 +155,7 @@ describe('ideas resurface route (IDE-110)', () => {
   })
 
   it('rejects a limit outside 1-20', async () => {
-    const res = await resurfaceHandler.GET(
-      new Request('http://localhost/api/ideas/resurface?limit=50'),
-    )
+    const res = await resurfaceHandler.GET(Req('http://localhost/api/ideas/resurface?limit=50'))
     expect(res.status).toBe(400)
   })
 })

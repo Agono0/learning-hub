@@ -3,10 +3,17 @@ import {
   GET as generationGet,
   POST as generationPost,
 } from '../src/server/handlers/cognitive/generation/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Cognitive Generation Effect API Endpoint', () => {
   it('GET returns sample generation ladder with masked stems', async () => {
-    const req = new Request('http://localhost/api/cognitive/generation', { method: 'GET' })
+    const req = Req('http://localhost/api/cognitive/generation', { method: 'GET' })
     const res = await generationGet(req)
     expect(res.status).toBe(200)
 
@@ -24,7 +31,7 @@ describe('Cognitive Generation Effect API Endpoint', () => {
       tier: 'semantic_anagram',
     }
 
-    const req = new Request('http://localhost/api/cognitive/generation', {
+    const req = Req('http://localhost/api/cognitive/generation', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -50,7 +57,7 @@ describe('Cognitive Generation Effect API Endpoint', () => {
       latencyMs: 3800,
     }
 
-    const req = new Request('http://localhost/api/cognitive/generation', {
+    const req = Req('http://localhost/api/cognitive/generation', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),

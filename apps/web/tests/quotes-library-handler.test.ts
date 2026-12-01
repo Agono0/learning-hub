@@ -2,6 +2,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-quotes-library-')), 'q.db')
 
@@ -14,7 +21,7 @@ let pins: Pins
 let db: typeof import('@learning-hub/db')
 
 const req = (method: string, body?: unknown, url = 'http://localhost/api/quotes') =>
-  new Request(url, {
+  Req(url, {
     method,
     headers: { 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -59,14 +66,10 @@ describe('POST /api/quotes', () => {
 
 describe('GET /api/quotes daily', () => {
   it('uses the date the browser sends and rejects a malformed one', async () => {
-    const ok = await quotes.GET(
-      new Request('http://localhost/api/quotes?mode=daily&date=2026-03-05'),
-    )
+    const ok = await quotes.GET(Req('http://localhost/api/quotes?mode=daily&date=2026-03-05'))
     const body = (await ok.json()) as { date: string }
     expect(body.date).toBe('2026-03-05')
-    const bad = await quotes.GET(
-      new Request('http://localhost/api/quotes?mode=daily&date=tomorrow'),
-    )
+    const bad = await quotes.GET(Req('http://localhost/api/quotes?mode=daily&date=tomorrow'))
     expect(bad.status).toBe(400)
   })
 
@@ -77,13 +80,11 @@ describe('GET /api/quotes daily', () => {
     expect(hide.status).toBe(200)
     for (let d = 1; d <= 28; d++) {
       const day = `2026-02-${String(d).padStart(2, '0')}`
-      const res = await quotes.GET(
-        new Request(`http://localhost/api/quotes?mode=daily&date=${day}`),
-      )
+      const res = await quotes.GET(Req(`http://localhost/api/quotes?mode=daily&date=${day}`))
       const body = (await res.json()) as { quote: { id: number } | null }
       expect(body.quote?.id).not.toBe(quote.id)
     }
-    const all = await quotes.GET(new Request('http://localhost/api/quotes?mode=all'))
+    const all = await quotes.GET(Req('http://localhost/api/quotes?mode=all'))
     const list = (await all.json()) as { quotes: Array<{ id: number }> }
     expect(list.quotes.some((q) => q.id === quote.id)).toBe(true)
   })

@@ -3,6 +3,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-spatial-')), 's.db')
 
@@ -10,13 +17,13 @@ type Route = typeof import('../src/server/handlers/spatial/attempts/route')
 let route: Route
 const post = (body: unknown) =>
   route.POST(
-    new Request('http://localhost/api/spatial/attempts', {
+    Req('http://localhost/api/spatial/attempts', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
     }),
   )
-const get = (qs = '') => route.GET(new Request(`http://localhost/api/spatial/attempts${qs}`))
+const get = (qs = '') => route.GET(Req(`http://localhost/api/spatial/attempts${qs}`))
 const attempt = (n: number) => ({
   trialId: `t${n}`,
   userResponseCongruent: n % 2 === 0,

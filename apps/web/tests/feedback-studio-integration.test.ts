@@ -18,6 +18,13 @@ import { FeedbackStudio } from '../src/components/FeedbackStudio'
 import FeedbackStudioPage from '../app/feedback-studio/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/feedback-studio/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const sampleStatements = [
   FeedbackStatementSchema.parse({
@@ -77,7 +84,7 @@ describe('Feedback Studio Web Integration', () => {
   })
 
   it('GET returns scenarios, guidelines, and reference constants', async () => {
-    const res = await GET(new Request('http://localhost/api/feedback-studio'))
+    const res = await GET(Req('http://localhost/api/feedback-studio'))
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(Array.isArray(data.scenarios)).toBe(true)
@@ -89,7 +96,7 @@ describe('Feedback Studio Web Integration', () => {
 
   it('POST classify returns classifications and composite metrics', async () => {
     const res = await POST(
-      new Request('http://localhost/api/feedback-studio', {
+      Req('http://localhost/api/feedback-studio', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -114,7 +121,7 @@ describe('Feedback Studio Web Integration', () => {
     const scenario = getCanonicalFeedbackScenarios()[0]
     const wrong = scenario.options.find((o) => !o.isCorrect)!
     const res = await POST(
-      new Request('http://localhost/api/feedback-studio', {
+      Req('http://localhost/api/feedback-studio', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -136,7 +143,7 @@ describe('Feedback Studio Web Integration', () => {
   it('POST grade_response maps an unknown scenario to 404 and a bad option to 400', async () => {
     const post = (response: object) =>
       POST(
-        new Request('http://localhost/api/feedback-studio', {
+        Req('http://localhost/api/feedback-studio', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ action: 'grade_response', response }),
@@ -152,7 +159,7 @@ describe('Feedback Studio Web Integration', () => {
 
   it('POST grade_response rejects a missing response', async () => {
     const res = await POST(
-      new Request('http://localhost/api/feedback-studio', {
+      Req('http://localhost/api/feedback-studio', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ action: 'grade_response' }),
@@ -163,7 +170,7 @@ describe('Feedback Studio Web Integration', () => {
 
   it('POST generate_deck emits cards for the full bank and for subsets', async () => {
     const res = await POST(
-      new Request('http://localhost/api/feedback-studio', {
+      Req('http://localhost/api/feedback-studio', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ action: 'generate_deck' }),
@@ -174,7 +181,7 @@ describe('Feedback Studio Web Integration', () => {
     expect(data.count).toBeGreaterThan(getCanonicalFeedbackScenarios().length)
     const scenario = getCanonicalFeedbackScenarios()[0]
     const res2 = await POST(
-      new Request('http://localhost/api/feedback-studio', {
+      Req('http://localhost/api/feedback-studio', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ action: 'generate_deck', scenarioIds: [scenario.id] }),
@@ -190,7 +197,7 @@ describe('Feedback Studio Web Integration', () => {
 
   it('POST audit reports one row per Shute guideline', async () => {
     const res = await POST(
-      new Request('http://localhost/api/feedback-studio', {
+      Req('http://localhost/api/feedback-studio', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -207,7 +214,7 @@ describe('Feedback Studio Web Integration', () => {
 
   it('POST rejects invalid bodies with a 400', async () => {
     const res = await POST(
-      new Request('http://localhost/api/feedback-studio', {
+      Req('http://localhost/api/feedback-studio', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ action: 'not-a-real-action' }),

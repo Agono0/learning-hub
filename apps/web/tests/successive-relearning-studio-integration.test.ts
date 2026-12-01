@@ -8,10 +8,17 @@ import {
 } from '@learning-hub/core/successive-relearning'
 import { SuccessiveRelearningHUD } from '../src/ui/SuccessiveRelearningHUD'
 import { GET, POST } from '../src/server/handlers/practice/successive-relearning/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Successive Relearning Studio & API Integration', () => {
   it('GET /api/practice/successive-relearning initializes and returns calibrated suite plan', async () => {
-    const req = new Request(
+    const req = Req(
       'http://localhost/api/practice/successive-relearning?suiteId=distributed_systems',
     )
     const res = await GET(req)
@@ -52,7 +59,7 @@ describe('Successive Relearning Studio & API Integration', () => {
     const targetItemId = plan.items[0]!.id
 
     // First trial: correct
-    const postReq1 = new Request('http://localhost/api/practice/successive-relearning', {
+    const postReq1 = Req('http://localhost/api/practice/successive-relearning', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -70,7 +77,7 @@ describe('Successive Relearning Studio & API Integration', () => {
     expect(data1.queue.completedItemIds.length).toBe(0)
 
     // Second trial: correct (criterion 2 met -> drops out)
-    const postReq2 = new Request('http://localhost/api/practice/successive-relearning', {
+    const postReq2 = Req('http://localhost/api/practice/successive-relearning', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -117,7 +124,7 @@ describe('Successive Relearning Studio & API Integration', () => {
     })
 
     // Advance wave
-    const advanceReq = new Request('http://localhost/api/practice/successive-relearning', {
+    const advanceReq = Req('http://localhost/api/practice/successive-relearning', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -134,7 +141,7 @@ describe('Successive Relearning Studio & API Integration', () => {
     expect(advanceData.queue.activeQueueItemIds.length).toBe(4)
 
     // Synthesize deck cards
-    const deckReq = new Request('http://localhost/api/practice/successive-relearning', {
+    const deckReq = Req('http://localhost/api/practice/successive-relearning', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

@@ -2,6 +2,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-scoped-api-')), 'db.sqlite')
 let GET: typeof import('../src/server/handlers/search/route').GET
 beforeAll(async () => {
@@ -20,7 +27,7 @@ beforeAll(async () => {
   for (let i = 0; i < 12; i++) db.createTaskItem({ title: `apiscopetoken task ${i}` })
 })
 async function get(query: string) {
-  const res = await GET(new Request(`http://localhost/api/search?${query}`))
+  const res = await GET(Req(`http://localhost/api/search?${query}`))
   return { status: res.status, body: await res.json() }
 }
 describe('scoped search handler', () => {

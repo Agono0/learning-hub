@@ -12,6 +12,13 @@ vi.mock('@learning-hub/db', async (orig) => ({
 }))
 
 import { POST } from '../src/server/handlers/reading/ingest/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const VIDEO = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
 const watchPage = (baseUrl: string) =>
@@ -27,7 +34,7 @@ function install(routes: (url: string) => Response) {
 }
 const post = () =>
   POST(
-    new Request('http://localhost/api/reading/ingest', {
+    Req('http://localhost/api/reading/ingest', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ mode: 'youtube', url: VIDEO }),

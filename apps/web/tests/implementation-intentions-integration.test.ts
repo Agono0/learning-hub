@@ -17,6 +17,13 @@ import { ImplementationIntentionsStudio } from '../src/components/Implementation
 import ImplementationIntentionsPage from '../app/implementation-intentions/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/implementation-intentions/route'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 const validPlan = {
   id: 'p1',
@@ -52,7 +59,7 @@ describe('Implementation Intentions Studio Web Integration', () => {
   })
 
   it('GET returns templates, obstacles and Lally reference constants', async () => {
-    const res = await GET(new Request('http://localhost/api/implementation-intentions'))
+    const res = await GET(Req('http://localhost/api/implementation-intentions'))
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.templates.length).toBe(getCanonicalPlanTemplates().length)
@@ -62,7 +69,7 @@ describe('Implementation Intentions Studio Web Integration', () => {
 
   it('POST evaluate_plan scores a complete MCII plan highly', async () => {
     const res = await POST(
-      new Request('http://localhost/api/implementation-intentions', {
+      Req('http://localhost/api/implementation-intentions', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ action: 'evaluate_plan', plan: validPlan }),
@@ -76,7 +83,7 @@ describe('Implementation Intentions Studio Web Integration', () => {
 
   it('POST evaluate_plan rejects a missing plan', async () => {
     const res = await POST(
-      new Request('http://localhost/api/implementation-intentions', {
+      Req('http://localhost/api/implementation-intentions', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ action: 'evaluate_plan' }),
@@ -87,7 +94,7 @@ describe('Implementation Intentions Studio Web Integration', () => {
 
   it('POST project returns a bounded Lally-curve projection', async () => {
     const res = await POST(
-      new Request('http://localhost/api/implementation-intentions', {
+      Req('http://localhost/api/implementation-intentions', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -110,7 +117,7 @@ describe('Implementation Intentions Studio Web Integration', () => {
 
   it('POST instantiate returns 404 for an unknown template id', async () => {
     const res = await POST(
-      new Request('http://localhost/api/implementation-intentions', {
+      Req('http://localhost/api/implementation-intentions', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ action: 'instantiate', templateId: 'no-such-template', goal: 'x' }),
@@ -122,7 +129,7 @@ describe('Implementation Intentions Studio Web Integration', () => {
 
   it('POST instantiate drafts a schema-valid plan from a template', async () => {
     const res = await POST(
-      new Request('http://localhost/api/implementation-intentions', {
+      Req('http://localhost/api/implementation-intentions', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -140,7 +147,7 @@ describe('Implementation Intentions Studio Web Integration', () => {
 
   it('POST instantiate rejects missing templateId or goal', async () => {
     const res = await POST(
-      new Request('http://localhost/api/implementation-intentions', {
+      Req('http://localhost/api/implementation-intentions', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ action: 'instantiate', templateId: 'ii-study-spaced-review' }),
@@ -151,7 +158,7 @@ describe('Implementation Intentions Studio Web Integration', () => {
 
   it('POST generate_deck emits template + obstacle cards', async () => {
     const res = await POST(
-      new Request('http://localhost/api/implementation-intentions', {
+      Req('http://localhost/api/implementation-intentions', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ action: 'generate_deck' }),
@@ -164,7 +171,7 @@ describe('Implementation Intentions Studio Web Integration', () => {
 
   it('POST rejects invalid bodies with a 400', async () => {
     const res = await POST(
-      new Request('http://localhost/api/implementation-intentions', {
+      Req('http://localhost/api/implementation-intentions', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ action: 'nope' }),

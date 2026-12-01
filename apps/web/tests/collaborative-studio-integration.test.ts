@@ -12,10 +12,17 @@
 import { describe, expect, it } from 'vitest'
 import { GET, POST } from '../src/server/handlers/collaborative/route'
 import { CANONICAL_COLLABORATIVE_SCENARIOS, type DiscourseSubmission } from '@learning-hub/core'
+import { ownerHeaders } from './helpers/principal'
+
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 
 describe('Collaborative Scripts Studio Integration API', () => {
   it('GET /api/collaborative returns all canonical scenarios', async () => {
-    const res = await GET(new Request('http://localhost/api/collaborative'))
+    const res = await GET(Req('http://localhost/api/collaborative'))
     expect(res.status).toBe(200)
 
     const data = (await res.json()) as { ok: boolean; scenarios: unknown[] }
@@ -54,7 +61,7 @@ describe('Collaborative Scripts Studio Integration API', () => {
     }
 
     const res = await POST(
-      new Request('http://localhost/api/collaborative', {
+      Req('http://localhost/api/collaborative', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -90,7 +97,7 @@ describe('Collaborative Scripts Studio Integration API', () => {
   it('POST /api/collaborative partner generates automated Socratic peer response', async () => {
     const scenario = CANONICAL_COLLABORATIVE_SCENARIOS[1]!
     const res = await POST(
-      new Request('http://localhost/api/collaborative', {
+      Req('http://localhost/api/collaborative', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -120,7 +127,7 @@ describe('Collaborative Scripts Studio Integration API', () => {
   it('POST /api/collaborative deck generates calibrated FSRS-6 spaced repetition cards', async () => {
     const scenario = CANONICAL_COLLABORATIVE_SCENARIOS[2]!
     const res = await POST(
-      new Request('http://localhost/api/collaborative', {
+      Req('http://localhost/api/collaborative', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -151,7 +158,7 @@ describe('Collaborative Scripts Studio Integration API', () => {
 
   it('rejects malformed requests with 400 Bad Request', async () => {
     const res = await POST(
-      new Request('http://localhost/api/collaborative', {
+      Req('http://localhost/api/collaborative', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
