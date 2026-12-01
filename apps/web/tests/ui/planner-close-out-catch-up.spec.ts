@@ -20,28 +20,28 @@ async function seed(page: Page, posts: Record<string, unknown>[] = []) {
   })
   // The fresh test database has no saved plan: patch the live response with a 6 day weekly template.
   await page.route('**/api/study-plan**', async (route) => {
-    let res
+    // A refetch can still be in flight when a test ends (screenshot specs finish right after the card shows);
+    // route.fetch then throws "Test ended" inside this handler and fails an otherwise passing test.
     try {
-      res = await route.fetch()
+      const res = await route.fetch()
+      const body = await res.json()
+      const blocks = [1, 2, 3, 4, 5, 6].map((d) => ({
+        day: d,
+        minutes: 30,
+        courseId: null,
+        label: 'Study',
+      }))
+      await route.fulfill({
+        json: {
+          ...body,
+          savedPlan: { weeks: 4, weeklyMinutes: 180, restDay: 0, blocks },
+          savedWeeklyMinutes: 180,
+          savedRestDay: 0,
+        },
+      })
     } catch {
-      // A late refetch can still be running when the test finishes; there is no page left to serve.
-      return
+      // The page or the test is already closed: nothing left to answer.
     }
-    const body = await res.json()
-    const blocks = [1, 2, 3, 4, 5, 6].map((d) => ({
-      day: d,
-      minutes: 30,
-      courseId: null,
-      label: 'Study',
-    }))
-    await route.fulfill({
-      json: {
-        ...body,
-        savedPlan: { weeks: 4, weeklyMinutes: 180, restDay: 0, blocks },
-        savedWeeklyMinutes: 180,
-        savedRestDay: 0,
-      },
-    })
   })
   // Server ledger: four finished days planned 60 with nothing done, no close-out yet. POSTs are recorded.
   const closedDays: string[] = []

@@ -14,8 +14,9 @@ import {
   setLearnerHidden,
   withdrawAccommodation,
 } from '@learning-hub/db'
-import { readJson, withRoute } from '@/lib/api'
-import { bindCourseActor } from '@/server/curriculum-identity'
+import { withRoute } from '@/lib/api'
+import { authorityRefusal } from '@/server/authority'
+import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = {
@@ -69,6 +70,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  const actor = await courseActor(req)
   const params = new URL(req.url).searchParams
   const courseId = Number(params.get('courseId'))
   if (!Number.isInteger(courseId) || courseId <= 0) {
@@ -76,22 +78,24 @@ export const GET = withRoute(async (req: Request) => {
   }
   const learnerId = params.get('learnerId')
   const role = params.get('role') ?? 'learner'
+  const staff = actor.role === 'publisher'
   if (role === 'learner') {
-    if (learnerId === null) {
-      return Response.json({ ok: false, error: 'pass learnerId' }, { status: 400 })
-    }
+    // A learner's own line is keyed on the verified account. Only course staff may name another
+    // learner here; for everyone else the query string is ignored, never trusted.
+    const target = staff && learnerId !== null ? learnerId : actor.actorId
     const own = accommodationsOf(courseId).find(
-      (row) => row.userId === learnerId && row.withdrawnAt === null,
+      (row) => row.userId === target && row.withdrawnAt === null,
     )
     return Response.json({
       ok: true,
-      line: learnerLineFor(courseId, learnerId, { locale: params.get('locale') ?? 'en' }),
+      line: learnerLineFor(courseId, target, { locale: params.get('locale') ?? 'en' }),
       accommodationId: own ? Number(own.id) : null,
     })
   }
   if (role !== 'owner' && role !== 'teacher') {
     return Response.json({ ok: false, error: 'bad_role' }, { status: 400 })
   }
+  if (!staff) return authorityRefusal('The staff view of accommodations')
   const rows = accommodationsOf(courseId)
   const termStart = Number(params.get('termStart') ?? Date.now())
   const termEnd = Number(params.get('termEnd') ?? termStart + 90 * 24 * 60 * 60 * 1000)
@@ -104,8 +108,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readJson(req, bodySchema)
-  await bindCourseActor(req, body)
+  const body = await readCourseJson(req, bodySchema)
   const fail = (error: { code: string; detail?: string }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },

@@ -8,11 +8,13 @@ import { z } from 'zod'
 import { buildFeedImportReport, parseCalendarFeed } from '@learning-hub/core'
 import { getFeedSecretUrl, listFeeds, recordFeedAttempt } from '@learning-hub/db'
 import { jsonError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { fetchFeedText } from '@/server/feed-fetch'
 
 const schema = z.object({ id: z.string().min(1).max(64) })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'calendar.feeds' })
   const { id } = await readJson(req, schema)
   const url = getFeedSecretUrl(id)
   if (!url) return jsonError(404, 'not-found')

@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { unzipSync, strFromU8 } from 'fflate'
 import { readNotesArchive } from '@learning-hub/core/export'
+import { OwnerRequest as Request } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-notes-transfer-')), 'transfer.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -242,7 +243,7 @@ describe('POST /api/notes/import (dry run) and confirm', () => {
   })
 
   it('reads back a job with its report (GET /api/notes/import and /:id)', async () => {
-    const list = await H.importRoute.GET()
+    const list = await H.importRoute.GET(new Request('http://localhost/api/notes/import'))
     const { jobs } = (await list.json()) as { jobs: { id: number; status: string }[] }
     expect(jobs.length).toBeGreaterThan(0)
 

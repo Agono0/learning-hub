@@ -2,10 +2,11 @@
  * Saved page templates (spec 04 PGS-006, PGS-123). The rules live in
  * `core/templates/variables.ts`; this stores and reads the record.
  */
-import { and, desc, eq } from 'drizzle-orm'
+import { and, desc, eq, lt } from 'drizzle-orm'
 import type { TemplateVariable } from '@learning-hub/core/templates/variables'
 import { getDb, type LearningHubDB } from '../index'
-import { pageTemplates } from '../schema'
+import { pageTemplates, pageTemplateVersions } from '../schema'
+import { withTransaction } from '../transaction'
 
 export interface PageTemplate {
   id: string
@@ -57,6 +58,78 @@ const toTemplate = (row: typeof pageTemplates.$inferSelect): PageTemplate => ({
   createdAt: row.createdAt,
   updatedAt: row.updatedAt,
 })
+
+/** Earlier bodies stay restorable for 30 days (PGS-264 rule 1). */
+export const TEMPLATE_VERSION_RETENTION_MS = 30 * 24 * 60 * 60 * 1000
+
+export interface PageTemplateVersion {
+  templateId: string
+  version: number
+  title: string
+  body: string
+  variables: TemplateVariable[]
+  createdAt: number
+}
+
+/** Earlier versions of a template, newest first. The live row is the current version and is not listed. */
+export function listPageTemplateVersions(
+  templateId: string,
+  workspaceId: string,
+  opts: { db?: LearningHubDB; now?: number } = {},
+): PageTemplateVersion[] {
+  const db = opts.db ?? getDb()
+  const cutoff = (opts.now ?? Date.now()) - TEMPLATE_VERSION_RETENTION_MS
+  return db
+    .select()
+    .from(pageTemplateVersions)
+    .where(
+      and(
+        eq(pageTemplateVersions.templateId, templateId),
+        eq(pageTemplateVersions.workspaceId, workspaceId),
+      ),
+    )
+    .orderBy(desc(pageTemplateVersions.version))
+    .all()
+    .filter((row) => row.createdAt >= cutoff)
+    .map((row) => ({
+      templateId: row.templateId,
+      version: row.version,
+      title: row.title,
+      body: row.body,
+      variables: toVariables(row.variables),
+      createdAt: row.createdAt,
+    }))
+}
+
+/**
+ * Restore an earlier version as a NEW version whose body equals the old one (PGS-264 rule 5). The
+ * current body is kept as a version row by the save, so a restore can itself be undone. Null when the
+ * template or the version is gone (pruned or never existed).
+ */
+export function restorePageTemplateVersion(
+  templateId: string,
+  workspaceId: string,
+  version: number,
+  opts: { db?: LearningHubDB; now?: number } = {},
+): PageTemplate | null {
+  const db = opts.db ?? getDb()
+  const old = listPageTemplateVersions(templateId, workspaceId, opts).find(
+    (v) => v.version === version,
+  )
+  const current = getPageTemplate(templateId, workspaceId, { db })
+  if (!old || !current || current.builtIn) return null
+  return savePageTemplate(
+    {
+      id: templateId,
+      workspaceId,
+      title: old.title,
+      category: current.category,
+      body: old.body,
+      variables: old.variables,
+    },
+    opts,
+  )
+}
 
 export function listPageTemplates(
   workspaceId: string,
@@ -112,20 +185,46 @@ export function savePageTemplate(
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
   }
-  db.insert(pageTemplates)
-    .values(record)
-    .onConflictDoUpdate({
-      target: pageTemplates.id,
-      set: {
-        title: record.title,
-        category: record.category,
-        body: record.body,
-        variables: record.variables,
-        version: record.version,
-        updatedAt: record.updatedAt,
-      },
-    })
-    .run()
+  withTransaction((tx) => {
+    // The body this edit replaces becomes a version row, keyed by the version it had (PGS-264 rule 1).
+    if (existing) {
+      tx.insert(pageTemplateVersions)
+        .values({
+          templateId: existing.id,
+          workspaceId: existing.workspaceId,
+          version: existing.version,
+          title: existing.title,
+          body: existing.body,
+          variables: existing.variables,
+          // Stamped when it was replaced, so the 30 days run from the edit, not from the old save.
+          createdAt: now,
+        })
+        .onConflictDoNothing()
+        .run()
+      tx.delete(pageTemplateVersions)
+        .where(
+          and(
+            eq(pageTemplateVersions.templateId, existing.id),
+            lt(pageTemplateVersions.createdAt, now - TEMPLATE_VERSION_RETENTION_MS),
+          ),
+        )
+        .run()
+    }
+    tx.insert(pageTemplates)
+      .values(record)
+      .onConflictDoUpdate({
+        target: pageTemplates.id,
+        set: {
+          title: record.title,
+          category: record.category,
+          body: record.body,
+          variables: record.variables,
+          version: record.version,
+          updatedAt: record.updatedAt,
+        },
+      })
+      .run()
+  }, db)
   return record
 }
 
@@ -157,6 +256,14 @@ export function deletePageTemplate(
   const db = opts.db ?? getDb()
   const existing = getPageTemplate(id, workspaceId, { db })
   if (!existing) return false
+  db.delete(pageTemplateVersions)
+    .where(
+      and(
+        eq(pageTemplateVersions.templateId, id),
+        eq(pageTemplateVersions.workspaceId, workspaceId),
+      ),
+    )
+    .run()
   db.delete(pageTemplates)
     .where(and(eq(pageTemplates.id, id), eq(pageTemplates.workspaceId, workspaceId)))
     .run()
