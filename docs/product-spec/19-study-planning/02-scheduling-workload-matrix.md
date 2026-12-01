@@ -45,12 +45,12 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sou
 - **Repo placement:** `packages/core/src/planner/overcommit.ts` (`new`).
 - **Dependencies:** PLN-110.
 - **Acceptance:**
-  - [ ] With no gap today, the dialog appears with four actions.
-  - [ ] Next-day search stops at the 31 day limit and says so.
-  - [ ] Cancel leaves the task unchanged.
+  - [x] With no gap today, the dialog appears with four actions.
+  - [x] Next-day search stops at the 31 day limit and says so.
+  - [x] Cancel leaves the task unchanged.
 - **Test plan:** Unit and e2e tests.
 - **Sources:** Overcommitted path in `../research/sunsama-inventory-01-planning.md` (official help only, license not inferred, terms https://www.sunsama.com/terms limited-use and IP only).
-- **Baseline:** [ ] Not present.
+- **Baseline:** [~] Landed: the pure rules in `packages/core/src/planner/overcommit.ts`, the dialog and its view model in `apps/web/src/lib/overcommit-view.ts` and `apps/web/src/components/planner/OvercommitDialog.tsx`, wired to the task planner board's drop path (a drop the day cannot hold opens the dialog; Schedule anyway keeps the day, Move to the next day and Defer reschedule the task, Cancel and dismissing change nothing). Unit tests cover the three acceptance items in `apps/web/tests/planner-overcommit-dialog.test.ts`. Not done: an e2e run of the dialog, and persisting the outside-hours mark on a block, which needs storage.
 - **Arabic and RTL:** Dialog text and plural day counts follow I18N-005.
 
 ### PLN-112 Auto-rescheduling of own study blocks, with undo
