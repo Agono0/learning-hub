@@ -112,3 +112,14 @@ export class OwnerRequest extends Request {
 export function ownerInit(init: RequestInit = {}): RequestInit {
   return { ...init, headers: { ...ownerHeaders(), ...(init.headers as Record<string, string>) } }
 }
+
+/**
+ * The actor id of the owner behind `ownerHeaders()`. Routes bind the acting identity to the
+ * session, so a route test names this actor instead of an invented one.
+ */
+export function ownerActorId(): string {
+  ownerHeaders()
+  const id = getOwnerActorId({ db: getDb() })
+  if (!id) throw new Error('no owner paired')
+  return id
+}

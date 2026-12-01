@@ -10,7 +10,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { ownerHeaders } from './helpers/principal'
+import { ownerHeaders, ownerActorId } from './helpers/principal'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -87,7 +87,7 @@ async function makePublishedForm() {
       post({
         databaseId: 'db-api',
         workspaceId: 'ws-api',
-        ownerId: 'u-api',
+        ownerId: ownerActorId(),
         title: 'Signup',
         properties,
       }),
@@ -112,7 +112,7 @@ async function makePublishedForm() {
     rules: { min: 1, max: 120 },
   })
   const published = await H.publish.POST(
-    Req(url(`/api/forms/${form.id}/publish`), post({ actorId: 'u-api' })),
+    Req(url(`/api/forms/${form.id}/publish`), post({ actorId: ownerActorId() })),
   )
   expect(published.status).toBe(200)
   const { publicId } = await readJson(published)
@@ -131,7 +131,7 @@ describe('the builder routes (FFM-001/002/009)', () => {
         post({
           databaseId: 'db-api',
           workspaceId: 'ws-api',
-          ownerId: 'u-api',
+          ownerId: ownerActorId(),
           title: 'T',
           properties,
         }),
