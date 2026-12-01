@@ -1,0 +1,233 @@
+/**
+ * A paper built from a profile, and its grading (spec 24/02 ARE-010 to ARE-012,
+ * 24/03 ARE-024 to ARE-026, 24/04 ARE-040 to ARE-043). Pure: the seed, the
+ * clock instants and the deck policy are all injected.
+ *
+ * `buildPaper` turns a profile plus a card pool into the sections and questions
+ * one sitting shows, and returns the assembly report so a short pool is
+ * reported rather than hidden. `gradePaper` scores the answers against the same
+ * paper with the profile's rule, keeps answers saved after the end instant out
+ * of the score, and returns the per-question lines the review screen needs.
+ *
+ * The paper is stored with the attempt, so a resumed sitting and a later review
+ * both see exactly the questions that were asked.
+ */
+import { applyExpiryCutoff } from '../exam-sim/timing'
+import type { AssemblyReport } from '../exam-sim/plan'
+import type { PoolCard } from '../exam-sim/assemble'
+import { assemblePaper } from '../exam-sim/plan'
+import { gradeTypedAnswer, type DiacriticsPolicy, type ExamTask } from '../exam-sim/answer-policy'
+import { examSeededRandom } from '../exam-sim/assemble'
+import { scorePaper, type PaperScore } from './scoring'
+import { sectionSpecs, sectionOrder } from './sections'
+import type { ExamProfileConfig, ExamQuestionOutcome } from './types'
+
+/** A card the paper can draw on, with the fields the exam screen and grading need. */
+export interface ExamPoolCard extends PoolCard {
+  prompt: string
+  /** Choice questions: the options in order. */
+  options?: readonly string[]
+  /** Choice questions: index of the correct option. */
+  answerIndex?: number
+  /** Typed questions: every answer the grader accepts. */
+  accepted?: readonly string[]
+}
+
+/** One question as it was asked in a sitting. */
+export interface ExamPaperQuestion {
+  cardId: number
+  sectionId: string
+  type: string
+  prompt: string
+  options?: string[]
+  /** Kept server-side for grading and stripped from the sitting response. */
+  answerIndex?: number
+  accepted?: string[]
+}
+
+export interface ExamPaperSection {
+  id: string
+  questions: ExamPaperQuestion[]
+}
+
+export interface ExamPaper {
+  seed: number
+  /** Section ids in the order they are presented (ARE-002 rule 1). */
+  order: string[]
+  sections: ExamPaperSection[]
+  report: AssemblyReport
+}
+
+export interface BuildPaperOptions {
+  seed: number
+  /** `scale` shrinks a section to the cards that exist; `refuse` fails. */
+  smallPool?: 'scale' | 'refuse'
+  /** Deck or topic count, for the assembly precondition check. */
+  sourceCount: number
+}
+
+/** Build the paper for one sitting. Sections never share a card. */
+export function buildPaper(
+  config: ExamProfileConfig,
+  pool: readonly ExamPoolCard[],
+  opts: BuildPaperOptions,
+): ExamPaper {
+  const rand = examSeededRandom(opts.seed)
+  const specs = sectionSpecs(config, rand)
+  const { check, results, report } = assemblePaper(pool, specs, opts.seed, {
+    sourceCount: opts.sourceCount,
+    smallPool: opts.smallPool ?? 'refuse',
+  })
+  if (!check.ok) {
+    const first = check.failures[0]
+    throw new Error(`Assembly failed: ${first.code}${first.sectionId ? ` (${first.sectionId})` : ''}`)
+  }
+  const byId = new Map(pool.map((c) => [c.id, c]))
+  const sections: ExamPaperSection[] = specs.map((spec) => {
+    const ids = results[spec.id]?.cardIds ?? []
+    return {
+      id: spec.id,
+      questions: ids.map((cardId) => {
+        const card = byId.get(cardId)
+        return {
+          cardId,
+          sectionId: spec.id,
+          type: card?.type ?? 'basic',
+          prompt: card?.prompt ?? '',
+          options: card?.options ? [...card.options] : undefined,
+          answerIndex: card?.answerIndex,
+          accepted: card?.accepted ? [...card.accepted] : undefined,
+        }
+      }),
+    }
+  })
+  return { seed: opts.seed, order: sectionOrder(config, rand), sections, report }
+}
+
+/** The question the sitting shows: no answer key. */
+export type ExamPublicQuestion = Omit<ExamPaperQuestion, 'answerIndex' | 'accepted'>
+
+/** One answer the learner saved. `value` is the option index for choices, text otherwise. */
+export interface ExamAnswerRecord {
+  cardId: number
+  value: string | number | null
+  /** When the server stored the answer, epoch ms. */
+  savedAtMs: number
+}
+
+export interface GradedQuestion {
+  cardId: number
+  sectionId: string
+  answered: boolean
+  correct: boolean
+  /** Policy that decided a typed answer, for the one-line note on review. */
+  policyApplied?: DiacriticsPolicy
+}
+
+export interface GradedPaper {
+  score: PaperScore
+  lines: GradedQuestion[]
+  /** Questions whose answer arrived after the end instant: kept, never graded. */
+  excludedCardIds: number[]
+}
+
+export interface GradePaperOptions {
+  /** Server end instant, epoch ms (ARE-026). */
+  endsAtMs: number
+  /** Deck policy for typed answers (ARE-041). */
+  deckPolicy: DiacriticsPolicy
+  /** Task used for typed answers; mark tasks force the strict policy. */
+  task?: ExamTask
+}
+
+/** Public view of a paper: everything the exam screen needs, nothing it must not see. */
+export function publicPaper(paper: ExamPaper): {
+  seed: number
+  order: string[]
+  sections: Array<{ id: string; questions: ExamPublicQuestion[] }>
+  report: AssemblyReport
+} {
+  return {
+    seed: paper.seed,
+    order: paper.order,
+    sections: paper.sections.map((s) => ({
+      id: s.id,
+      questions: s.questions.map((q) => ({
+        cardId: q.cardId,
+        sectionId: q.sectionId,
+        type: q.type,
+        prompt: q.prompt,
+        options: q.options,
+      })),
+    })),
+    report: paper.report,
+  }
+}
+
+function isCorrect(
+  question: ExamPaperQuestion,
+  value: string | number | null,
+  deckPolicy: DiacriticsPolicy,
+  task: ExamTask,
+): { correct: boolean; policyApplied?: DiacriticsPolicy } {
+  if (value === null) return { correct: false }
+  if (question.options && typeof question.answerIndex === 'number') {
+    const picked = typeof value === 'number' ? value : Number.parseInt(value, 10)
+    return { correct: Number.isInteger(picked) && picked === question.answerIndex }
+  }
+  const accepted = question.accepted ?? []
+  if (accepted.length === 0) return { correct: false }
+  const graded = gradeTypedAnswer(String(value), accepted, deckPolicy, task)
+  return { correct: graded.correct, policyApplied: graded.policyApplied }
+}
+
+/** Grade every answer against the paper with the profile's rule. */
+export function gradePaper(
+  config: ExamProfileConfig,
+  paper: ExamPaper,
+  answers: readonly ExamAnswerRecord[],
+  opts: GradePaperOptions,
+): GradedPaper {
+  // The card id is the question id in a sitting, so the expiry cutoff (ARE-026) applies unchanged.
+  const cutoff = applyExpiryCutoff(
+    answers.map((a) => ({ questionId: a.cardId, savedAtMs: a.savedAtMs })),
+    opts.endsAtMs,
+  )
+  const kept = new Set(cutoff.graded.map((a) => a.questionId))
+  const graded = answers.filter((a) => kept.has(a.cardId))
+  const excluded = cutoff.excluded
+  const byCard = new Map(graded.map((a) => [a.cardId, a]))
+  const task = opts.task ?? 'meaning'
+  const lines: GradedQuestion[] = []
+  const outcomes: Array<{ id: string; outcomes: ExamQuestionOutcome[] }> = []
+
+  for (const section of paper.sections) {
+    const sectionOutcomes: ExamQuestionOutcome[] = []
+    for (const question of section.questions) {
+      const answer = byCard.get(question.cardId)
+      const answered = answer !== undefined && answer.value !== null && answer.value !== ''
+      const { correct, policyApplied } = answered
+        ? isCorrect(question, answer.value, opts.deckPolicy, task)
+        : { correct: false, policyApplied: undefined }
+      lines.push({
+        cardId: question.cardId,
+        sectionId: question.sectionId,
+        answered,
+        correct,
+        policyApplied,
+      })
+      sectionOutcomes.push({
+        answered,
+        correctParts: correct ? 1 : 0,
+        totalParts: 1,
+      })
+    }
+    outcomes.push({ id: section.id, outcomes: sectionOutcomes })
+  }
+
+  return {
+    score: scorePaper(config, outcomes),
+    lines,
+    excludedCardIds: excluded.map((a) => a.questionId),
+  }
+}
