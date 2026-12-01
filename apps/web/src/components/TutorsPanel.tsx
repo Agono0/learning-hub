@@ -59,6 +59,29 @@ export function clockMinutes(value: string): number {
   return hh * 60 + mm
 }
 
+/** Weekday name for a window, in the reader's language. Sunday is 0, like the stored weekday. */
+export function weekdayName(weekday: number, locale: string): string {
+  try {
+    const sunday = Date.UTC(2026, 10, 1)
+    return new Intl.DateTimeFormat(locale === 'ar' ? 'ar' : 'en', {
+      weekday: 'long',
+      timeZone: 'UTC',
+    }).format(new Date(sunday + weekday * 86_400_000))
+  } catch {
+    return String(weekday)
+  }
+}
+
+/** The overlap refusal names the window it clashes with, not just that one exists (SOC-1101 rule 3). */
+export function overlapLine(overlap: TutorWindowView, locale: string): string {
+  const translator = createTranslator(locale)
+  return translator.t('l9.tutor.err.overlapNamed', {
+    day: weekdayName(overlap.weekday, locale),
+    from: clockLabel(overlap.startMin),
+    to: clockLabel(overlap.endMin),
+  })
+}
+
 function localZone(): string {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
@@ -187,8 +210,14 @@ export function TutorsPanel({ alias, locale = 'en' }: { alias: string; locale?: 
     [courses],
   )
 
-  const fail = (e: unknown) =>
-    setNote(t.t(tutorErrorKey((e as { detail?: { code?: string } })?.detail?.code)))
+  const fail = (e: unknown) => {
+    const detail = (e as { detail?: { code?: string; withId?: string } })?.detail
+    const clash =
+      detail?.code === 'overlap' && detail.withId
+        ? profile?.windows.find((w) => w.id === detail.withId)
+        : undefined
+    setNote(clash ? overlapLine(clash, locale) : t.t(tutorErrorKey(detail?.code)))
+  }
 
   const saveProfile = async (paused: boolean) => {
     setBusy(true)

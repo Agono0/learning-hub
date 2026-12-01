@@ -9,12 +9,40 @@ import {
   TutorsPanel,
   clockLabel,
   clockMinutes,
+  overlapLine,
   tutorErrorKey,
+  weekdayName,
 } from '../src/components/TutorsPanel'
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 const t = createTranslator('en')
 const noop = () => {}
+
+describe('overlapLine', () => {
+  const clash = { id: 'tw_1', weekday: 1, startMin: 18 * 60, endMin: 19 * 60 }
+
+  it('names the window it clashes with, in English', () => {
+    const line = overlapLine(clash, 'en')
+    expect(line.toLowerCase()).toContain('monday')
+    expect(line).toContain('18:00')
+    expect(line).toContain('19:00')
+    expect(line).not.toContain('{')
+  })
+
+  it('names it in Arabic too, without leaving a placeholder', () => {
+    const line = overlapLine(clash, 'ar')
+    expect(line).toContain('18:00')
+    expect(line).not.toContain('{')
+    expect(line).not.toBe('l9.tutor.err.overlapNamed')
+  })
+
+  it('keeps a weekday name for every day of the week', () => {
+    const names = [0, 1, 2, 3, 4, 5, 6].map((d) => weekdayName(d, 'en'))
+    expect(new Set(names).size).toBe(7)
+    expect(names[0]).toBe('Sunday')
+    expect(names[6]).toBe('Saturday')
+  })
+})
 
 describe('tutoring helpers', () => {
   it('reads a clock both ways', () => {
