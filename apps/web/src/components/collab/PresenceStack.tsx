@@ -45,7 +45,7 @@ export function PresenceStack({
             data-state={p.state}
             title={`${name}, ${t(`collab.presence.state.${p.state}`)}`}
             style={{ backgroundColor: p.color }}
-            className={`relative flex h-8 w-8 items-center justify-center rounded-full border-2 border-white text-xs font-semibold text-white dark:border-neutral-900 ${p.state === 'offline' || p.state === 'away' ? 'opacity-60' : ''}`}
+            className={`relative flex h-8 w-8 items-center justify-center rounded-full border-2 border-white text-xs font-semibold text-white dark:border-neutral-900 ${p.state === 'offline' || p.state === 'away' ? 'border-dashed' : ''}`}
           >
             <span dir="auto">{initialsOf(name)}</span>
             {p.deviceCount > 1 ? (
@@ -62,6 +62,7 @@ export function PresenceStack({
       {overflow > 0 ? (
         <li
           data-testid="presence-overflow"
+          dir="ltr"
           className="flex h-8 min-w-8 items-center justify-center rounded-full border-2 border-white bg-neutral-200 px-1 text-xs font-medium text-neutral-800 dark:border-neutral-900 dark:bg-neutral-700 dark:text-neutral-100"
         >
           {t('collab.presence.more', { count: overflow })}
