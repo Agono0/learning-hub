@@ -116,7 +116,7 @@ async function attempt(
  * on this event, so the caller can send the owner one notice each (WHK-004 rule 9).
  */
 export async function publishEvent(
-  event: { workspaceId: string; type: string; data: unknown },
+  event: { workspaceId: string; type: string; data: unknown; id?: string },
   o: { send: Sender; now?: number; random?: () => number; ownHosts?: string[] },
   db: LearningHubDB = getDb(),
 ): Promise<{ eventId: string; delivered: number; failed: number; disabled: string[] }> {

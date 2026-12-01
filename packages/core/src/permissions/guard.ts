@@ -49,6 +49,7 @@ export function resolveWorkspace(
 /** Routes that answer without a principal, each with the reason it is public. */
 export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/f/[publicId]': 'a published form, opened by whoever holds the link',
+  'api/hooks/[pathToken]': 'an inbound webhook call, verified by its path token or signature',
   'api/f/[publicId]/submit': 'a public form submission',
   'api/f/[publicId]/upload': 'a public form upload',
   'api/auth/pair': 'redeems a one-time pairing secret; there is no session yet',

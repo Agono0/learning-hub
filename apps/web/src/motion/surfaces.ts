@@ -108,6 +108,11 @@ export const MOTION_SURFACES = {
     note: 'Hero storytelling: scroll-scrubbed, GPU-only, off under reduced motion and below the high tier.',
     tier: 'high-only',
   },
+  'webhooks.inbound-list': {
+    archetype: 'list-stagger',
+    purpose: 'explain hierarchy',
+    note: 'The inbound endpoint rows land in sequence once, so the failing one at the top is read first.',
+  },
 } as const satisfies Record<string, MotionSurfaceSpec>
 
 /** Every registered surface id. Using an unregistered id is a type error. */

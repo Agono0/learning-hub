@@ -7,7 +7,8 @@
     "api/auth/pair",
     "api/auth/setup",
     "api/s/[publicId]",
-    "api/s/[publicId]/sitemap.xml"
+    "api/s/[publicId]/sitemap.xml",
+    "api/hooks/[pathToken]"
   ],
   "undeclared": [
     "api/academic-calendars",
@@ -654,7 +655,11 @@
     "api/sites/[id]/pages/[pageId]/verify",
     "api/sites/[id]/publish",
     "api/sites/[id]/rotate",
-    "api/sites/[id]/unpublish"
+    "api/sites/[id]/unpublish",
+    "api/webhooks/inbound",
+    "api/webhooks/inbound/[id]",
+    "api/webhooks/inbound/[id]/rotate",
+    "api/webhooks/inbound/[id]/test"
   ],
   "pending": []
 }

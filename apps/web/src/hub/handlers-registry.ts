@@ -580,6 +580,11 @@ import * as l7WebhooksId from '../server/handlers/webhooks/[id]/route'
 import * as l7WebhooksIdRotate from '../server/handlers/webhooks/[id]/rotate/route'
 import * as l7WebhooksIdDeliveries from '../server/handlers/webhooks/[id]/deliveries/route'
 import * as l7WebhooksCatalog from '../server/handlers/webhooks/catalog/route'
+import * as l7WebhooksInbound from '../server/handlers/webhooks/inbound/route'
+import * as l7WebhooksInboundId from '../server/handlers/webhooks/inbound/[id]/route'
+import * as l7WebhooksInboundRotate from '../server/handlers/webhooks/inbound/[id]/rotate/route'
+import * as l7WebhooksInboundTest from '../server/handlers/webhooks/inbound/[id]/test/route'
+import * as l7HooksPublic from '../server/handlers/hooks/[pathToken]/route'
 import * as l7WebhooksEvents from '../server/handlers/webhooks/events/route'
 import * as l7ApiKeys from '../server/handlers/api-keys/route'
 import * as l7ApiKeysId from '../server/handlers/api-keys/[id]/route'
@@ -869,6 +874,11 @@ add('webhooks/[id]', l7WebhooksId)
 add('webhooks/[id]/rotate', l7WebhooksIdRotate)
 add('webhooks/[id]/deliveries', l7WebhooksIdDeliveries)
 add('webhooks/catalog', l7WebhooksCatalog)
+add('webhooks/inbound', l7WebhooksInbound)
+add('webhooks/inbound/[id]', l7WebhooksInboundId)
+add('webhooks/inbound/[id]/rotate', l7WebhooksInboundRotate)
+add('webhooks/inbound/[id]/test', l7WebhooksInboundTest)
+add('hooks/[pathToken]', l7HooksPublic)
 add('webhooks/events', l7WebhooksEvents)
 add('api-keys', l7ApiKeys)
 add('api-keys/[id]', l7ApiKeysId)

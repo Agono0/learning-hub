@@ -42,6 +42,8 @@ export type HubEventMap = {
   'habit.checked': { habitId: number }
   /** An achievement badge was unlocked (its unique `key`). */
   'achievement.unlocked': { achievementId: string }
+  /** An inbound webhook call was verified and accepted (WHK-007 rule 4). */
+  'webhook.received': { endpointId: string; receivedAt: number; payload: unknown }
 }
 
 /** Constraint for an event map: string event names → payload objects. */
