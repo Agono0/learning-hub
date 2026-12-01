@@ -24,6 +24,7 @@ import {
   templateFormVariables,
   templateReady,
 } from '@learning-hub/core/templates/variables'
+import { dedupeTemplateName } from '@learning-hub/core/pages/template-apply'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { pageScope } from '../pages/_collab'
 
@@ -122,7 +123,11 @@ export const POST = withRoute(async (req: Request) => {
     const template = savePageTemplate({
       id: `tpl-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
       workspaceId,
-      title: input.title,
+      // A name that is already taken gets a numeric suffix and never overwrites (PGS-261 rule 4).
+      title: dedupeTemplateName(
+        input.title,
+        listPageTemplates(workspaceId).map((t) => t.title),
+      ),
       category: input.category,
       body: stored.markdown ?? '',
       variables: templateFormVariables(stored.markdown ?? ''),
