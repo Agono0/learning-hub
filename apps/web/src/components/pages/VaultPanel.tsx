@@ -139,6 +139,8 @@ export function VaultPanel({
       await reload()
       onImported()
     })
+  // The select clips a long chosen option in the narrow column, so it is also shown as a hint.
+  const existingText = t(`vault.import.${onExisting}`)
   return (
     <details className="mt-3 min-w-0 text-sm" data-testid="vault-panel">
       <summary className="min-h-11 cursor-pointer font-semibold">{t('vault.panel.title')}</summary>
@@ -179,6 +181,8 @@ export function VaultPanel({
           />
           <SelectField
             label={t('vault.import.existing')}
+            title={existingText}
+            hint={existingText}
             value={onExisting}
             onChange={(e) => {
               setOnExisting(e.target.value as OnExisting)

@@ -28,10 +28,15 @@ export function VaultExportOptions({
   const [links, setLinks] = useState<'wikilink' | 'markdown'>('wikilink')
   const [root, setRoot] = useState('')
   const [withKids, setWithKids] = useState(true)
+  const layoutText = t(layout === 'flat' ? 'vault.export.flat' : 'vault.export.folders')
   return (
     <div className="space-y-2" data-testid="vault-export">
+      {/* A native select clips a long selected option in the narrow column, so the full choice
+          is repeated as the hint under it (and as a tooltip). */}
       <SelectField
         label={t('vault.export.layout')}
+        title={layoutText}
+        hint={layoutText}
         value={layout}
         onChange={(e) => setLayout(e.target.value === 'flat' ? 'flat' : 'folders')}
       >
