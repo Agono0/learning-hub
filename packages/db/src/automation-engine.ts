@@ -169,6 +169,43 @@ export async function dispatchEvent(
 }
 
 /**
+ * A form response was recorded (AUE-002's form trigger). Runs the workspace's enabled
+ * form-submission rules for that form, one run per rule per response under the usual
+ * idempotency key, so the live fire and a later backfill never double each other. The
+ * subject is exactly the backfill's shape - `{ payload: values, meta }` - so a condition
+ * means the same thing on both paths. A duplicate submission fires nothing: only the
+ * caller's 'created' branch reaches here.
+ */
+export async function dispatchFormSubmission(
+  input: {
+    formId: string
+    workspaceId: string
+    submission: { id: string; createdAt: string; values: Record<string, unknown> }
+  },
+  o: DispatchOptions,
+  db: LearningHubDB = getDb(),
+): Promise<DispatchSummary> {
+  const out: DispatchSummary = { ran: 0, skipped: 0, refused: 0, failed: 0 }
+  const subject: TriggerSubject = {
+    sourceId: input.submission.id,
+    objectKey: `form:${input.formId}`,
+    data: {
+      payload: input.submission.values,
+      meta: {
+        formId: input.formId,
+        responseId: input.submission.id,
+        submittedAt: input.submission.createdAt,
+      },
+    },
+  }
+  for (const row of repo.listRulesForForm(input.formId, input.workspaceId, db)) {
+    const r = await runOne(row, subject, o, db)
+    out[r] += 1
+  }
+  return out
+}
+
+/**
  * Scheduler tick. For each enabled schedule rule: if a slot fell due since the last one
  * handled, fire ONE run for the latest slot (a long outage never produces a burst,
  * AUE-002 rule 5) and remember it. A rule seen for the first time starts from `now`, so
