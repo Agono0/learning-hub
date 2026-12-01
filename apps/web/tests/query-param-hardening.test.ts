@@ -2,12 +2,14 @@
  * Route-level checks for strict query parsing: a negative / NaN / fractional `limit` must not
  * widen a page (SQLite LIMIT -1 is unlimited), and ids must be positive integers.
  */
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-qp-')), 'q.db')
+
+vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
 type Handler = (req: Request) => Promise<Response> | Response
 let review: Handler

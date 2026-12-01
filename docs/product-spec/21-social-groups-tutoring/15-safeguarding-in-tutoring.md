@@ -49,7 +49,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/tutoring/minor-matching.ts` (`new`).
 - **Dependencies:** SOC-1501, SOC-1102, SOC-505.
 - **Acceptance:**
-  - [ ] The checks are named as performed and no unperformed check is claimed.
+  - [x] The checks are named as performed and no unperformed check is claimed.
   - [ ] An incomplete check blocks a minor match and names the check.
   - [ ] An expired check stops new matches only.
   - [ ] No matching path bypasses the rule.
@@ -104,7 +104,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Dependencies:** SOC-1501, SOC-501, SOC-1505.
 - **Acceptance:**
   - [ ] Safeguarding reports use a separate queue with a stated target.
-  - [ ] A report is never assigned to a subject of the report.
+  - [x] A report is never assigned to a subject of the report.
   - [ ] The reporter gets an acknowledgement and no outcome.
   - [ ] The reported person cannot learn who reported.
 - **Test plan:** an assignment test over subject and moderator; an acknowledgement test; a visibility test on the session record.

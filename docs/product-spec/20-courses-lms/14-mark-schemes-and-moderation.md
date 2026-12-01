@@ -2,6 +2,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-001..008 and LMS-050..057. Grounded in the assessment entries in folder 20: LMS-004 (grading with rubric and marking-guide forms), LMS-005 (marking workflow and grade release), LMS-008 (gradebook categories, weights and periods) and LMS-054 (exporting grades and submissions). The repo has no gradebook table and no mark column today, so every mark model here is new and is marked as such. Nothing in this file computes a predicted grade or compares learners.
 
+**As-built boundary (this build).** Second marking, adjudication, release, corrections and holds are implemented and unit-tested in `packages/core/src/grading` and `packages/db/src/repos/moderation.ts`, but `/api/curriculum/moderation` refuses reads and writes with `403 authority_unavailable`: the view carries marks, holds and moderation records, and the app cannot verify a caller. A scheduled release is not accepted at all, because nothing runs a schedule; the only release is a person pressing release now. The boxes below are unticked for the app.
+
 ### LMS-150 A marking scale defined once per course
 
 - **Parent / sub-features:** LMS-004, area 20 assessment. Children LMS-151 (rubric and points), LMS-152 (rounding).
@@ -21,10 +23,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/scale.ts` (`new`).
 - **Dependencies:** LMS-004, LMS-008, LMS-005.
 - **Acceptance:**
-  - [ ] One scale per course and no per-assessment override.
-  - [ ] A scale change is refused once a mark is released.
+  - [x] One scale per course and no per-assessment override.
+  - [x] A scale change is refused once a mark is released.
   - [ ] The learner sees the scale before submitting.
-  - [ ] No ranking language appears in the scale.
+  - [x] No ranking language appears in the scale.
 - **Test plan:** a change-refusal test with one released mark; a no-scale release test; a copy test over banned ranking phrases.
 - **Sources:** our design; the rubric and marking-guide forms are LMS-004 and the release workflow is LMS-005.
 - **Baseline:** `[ ]` no scale model in the repo.
@@ -49,10 +51,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/rubric.ts` (`new`).
 - **Dependencies:** LMS-150, LMS-004.
 - **Acceptance:**
-  - [ ] Criterion values come from the rubric, not from conversion time.
-  - [ ] An unmarked criterion blocks release.
-  - [ ] An over-total rubric is refused at authoring.
-  - [ ] A fixture total matches the sum of its criteria.
+  - [x] Criterion values come from the rubric, not from conversion time.
+  - [x] An unmarked criterion blocks release.
+  - [x] An over-total rubric is refused at authoring.
+  - [x] A fixture total matches the sum of its criteria.
 - **Test plan:** a sum test over three fixtures; an unmarked-criterion release test; an over-total authoring test.
 - **Sources:** our design; the rubric form is LMS-004 and the bands are LMS-150.
 - **Baseline:** `[ ]` no rubric store.
@@ -77,10 +79,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/rounding.ts` (`new`).
 - **Dependencies:** LMS-150, LMS-151.
 - **Acceptance:**
-  - [ ] Half marks are refused on the server when the course disallows them.
-  - [ ] Rounding happens once at release.
-  - [ ] Band boundaries are covered by tests.
-  - [ ] The raw mark is visible when it differs.
+  - [x] Half marks are refused on the server when the course disallows them.
+  - [x] Rounding happens once at release.
+  - [x] Band boundaries are covered by tests.
+  - [x] The raw mark is visible when it differs.
 - **Test plan:** boundary tests at each band edge for both rounding rules; a half-mark refusal test; a rule-change refusal test.
 - **Sources:** our design; the band table is LMS-150 and the release workflow is LMS-005.
 - **Baseline:** `[ ]` no mark storage and no rounding rule.
@@ -161,10 +163,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/result.ts` (`new`).
 - **Dependencies:** LMS-154, LMS-053.
 - **Acceptance:**
-  - [ ] The page shows the mark, band, criteria and release date.
-  - [ ] No average, distribution or rank appears.
-  - [ ] A held mark reveals no value.
-  - [ ] Another learner's mark returns not-found.
+  - [x] The page shows the mark, band, criteria and release date.
+  - [x] No average, distribution or rank appears.
+  - [x] A held mark reveals no value.
+  - [x] Another learner's mark returns not-found.
 - **Test plan:** a payload test asserting no aggregate fields; an access test across accounts; a held-mark test.
 - **Sources:** our design; what a teacher may see is LMS-053 and the export precedent is LMS-054.
 - **Baseline:** `[ ]` no result page.
@@ -189,10 +191,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/completion.ts` (`new`).
 - **Dependencies:** LMS-155, LMS-041, LMS-130.
 - **Acceptance:**
-  - [ ] The threshold is a band boundary and is stated before submission.
+  - [x] The threshold is a band boundary and is stated before submission.
   - [ ] A passed mark does not issue a certificate directly.
   - [ ] A correction below the threshold routes to the audit.
-  - [ ] No threshold means no mark-based completion.
+  - [x] No threshold means no mark-based completion.
 - **Test plan:** a threshold-boundary test; a test that no certificate row is written by a mark; a correction routing test.
 - **Sources:** the certificate snapshot column is read from `packages/db/src/schema.ts` line 569; the audit is LMS-130 and the completion rules are LMS-007 and LMS-041.
 - **Baseline:** `[ ]` no threshold and no mark-based completion.
@@ -217,10 +219,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/corrections.ts` (`new`).
 - **Dependencies:** LMS-155, LMS-156, LMS-132.
 - **Acceptance:**
-  - [ ] A correction requires a reason from the list.
-  - [ ] The earlier value and release time stay in history.
-  - [ ] A threshold crossing triggers the audit in the same action.
-  - [ ] A certificate is never revoked by a correction alone.
+  - [x] A correction requires a reason from the list.
+  - [x] The earlier value and release time stay in history.
+  - [x] A threshold crossing triggers the audit in the same action.
+  - [x] A certificate is never revoked by a correction alone.
 - **Test plan:** a history test after two corrections; a threshold-crossing audit test; a certificate-untouched test.
 - **Sources:** our design; revocation is LMS-132 and the audit log is LMS-136.
 - **Baseline:** `[ ]` no correction path for marks.

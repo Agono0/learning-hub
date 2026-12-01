@@ -1,5 +1,9 @@
 'use client'
 
+import { useStoredSetting } from '@/lib/settings-store'
+import { CourseLanguageFilter } from '@/components/CourseLanguageFilter'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { filterByLanguage, trackLanguageState } from '@learning-hub/core/courses'
 import React from 'react'
 
 /**
@@ -244,6 +248,9 @@ function CatalogSkeleton() {
 }
 
 export default function CoursesPage() {
+  const locale = useStoredSetting<string>('language.locale')
+  const t = createTranslator(locale)
+  const [languageFilter, setLanguageFilter] = useState('all')
   const qc = useQueryClient()
   const [starterOpen, setStarterOpen] = useState(false)
 
@@ -275,8 +282,9 @@ export default function CoursesPage() {
       .sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''))[0] ??
     (courses ?? []).find((c) => c.nextLesson)
 
+  const filtered = filterByLanguage(courses ?? [], languageFilter === 'all' ? null : languageFilter)
   const byTrack = new Map<string, CatalogCourse[]>()
-  for (const c of courses ?? []) {
+  for (const c of filtered.shown) {
     const key = `${c.track.emoji ?? ''} ${c.track.title}`.trim()
     byTrack.set(key, [...(byTrack.get(key) ?? []), c])
   }
@@ -393,9 +401,19 @@ export default function CoursesPage() {
           cards (40ms steps, capped by the foundation). StaggerItem renders as a
           grid so the panel Link inside still stretches to fill its cell — same
           layout as when the Link was the direct grid child. */}
+      <CourseLanguageFilter
+        value={languageFilter}
+        onChange={setLanguageFilter}
+        excluded={filtered.excluded}
+        locale={locale}
+      />
+
       {[...byTrack.entries()].map(([track, list], i) => (
         <ClayIn key={track} as="section" className="space-y-2" delayS={staggerDelay(i)}>
           <SectionHeader title={track} count={list.length} />
+          {trackLanguageState(list.map((c) => c.language)) === 'mixed' ? (
+            <p className="text-xs text-tertiary">{t.t('l9.lang.trackMixed')}</p>
+          ) : null}
           <Stagger className="grid gap-2 md:grid-cols-2">
             {list.map((c, ci) => (
               <StaggerItem key={c.id} index={ci} className="grid">

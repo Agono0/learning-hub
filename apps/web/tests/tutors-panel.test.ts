@@ -1,0 +1,86 @@
+/** Server render and helpers for the tutoring panel. */
+import React from 'react'
+import { renderToString } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import {
+  TutorCandidateRow,
+  TutorWindowRow,
+  TutorsPanel,
+  clockLabel,
+  clockMinutes,
+  tutorErrorKey,
+} from '../src/components/TutorsPanel'
+
+const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
+const t = createTranslator('en')
+const noop = () => {}
+
+describe('tutoring helpers', () => {
+  it('reads a clock both ways', () => {
+    expect(clockLabel(0)).toBe('00:00')
+    expect(clockLabel(18 * 60 + 30)).toBe('18:30')
+    expect(clockLabel(23 * 60 + 59)).toBe('23:59')
+    expect(clockMinutes('09:05')).toBe(545)
+    expect(clockMinutes('18:30')).toBe(1110)
+    expect(Number.isNaN(clockMinutes(''))).toBe(true)
+  })
+
+  it('maps each window rule to its own line and falls back plainly', () => {
+    expect(tutorErrorKey('bad_time')).toBe('l9.tutor.err.bad_time')
+    expect(tutorErrorKey('too_short')).toBe('l9.tutor.err.too_short')
+    expect(tutorErrorKey('overlap')).toBe('l9.tutor.err.overlap')
+    expect(tutorErrorKey('too_many')).toBe('l9.tutor.err.too_many')
+    expect(tutorErrorKey('no_profile')).toBe('l9.tutor.err.no_profile')
+    expect(tutorErrorKey(undefined)).toBe('l9.tutor.err.generic')
+  })
+})
+
+describe('tutor rows', () => {
+  it('shows a window as a day and two plain times', () => {
+    const out = html(
+      React.createElement(TutorWindowRow, {
+        window: { id: 'w', weekday: 1, startMin: 1080, endMin: 1140 },
+        t,
+        onRemove: noop,
+      }),
+    )
+    expect(out).toContain('Monday')
+    expect(out).toContain('18:00')
+    expect(out).toContain('19:00')
+    expect(out).toContain('Remove')
+  })
+
+  it('shows a candidate as a name and the earliest time, and no figure beside it', () => {
+    const out = html(
+      React.createElement(TutorCandidateRow, {
+        candidate: {
+          tutorId: 'ann',
+          earliestStart: Date.UTC(2026, 11, 1, 16, 0),
+          taughtBefore: true,
+        },
+        locale: 'en',
+        t,
+      }),
+    )
+    expect(out).toContain('ann')
+    expect(out).toContain('Earliest')
+    expect(out).toContain('Has taught this course before')
+    expect(out).not.toMatch(/rating|price|\$/)
+  })
+})
+
+describe('TutorsPanel', () => {
+  it('opens with its intro and a real loading state', () => {
+    const out = html(React.createElement(TutorsPanel, { alias: 'ann' }))
+    expect(out).toContain('Say when you can help')
+    expect(out).toContain('Loading your availability')
+  })
+
+  it('mirrors in Arabic', () => {
+    const out = renderToString(React.createElement(TutorsPanel, { alias: 'ann', locale: 'ar' }))
+    expect(out).toContain('dir="rtl"')
+    expect(out).toContain('الدعم الدراسي')
+    expect(out).toContain('جارٍ تحميل أوقاتك')
+  })
+})
