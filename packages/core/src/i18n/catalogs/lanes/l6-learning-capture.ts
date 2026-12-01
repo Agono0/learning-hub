@@ -172,6 +172,28 @@ export const en: Record<string, string> = {
   'l6.idle.summary': 'Counted {counted} min, removed {removed} min',
   'l6.idle.summaryNoRemoved': 'Counted {counted} min',
   'l6.idle.autoEnded': 'This session ended itself after 30 minutes without an answer.',
+  // Import undo (spec 17.70 IRS-002)
+  'l6.importUndo.last': 'Last import: {name}, {n, plural, one {# card} other {# cards}}.',
+  'l6.importUndo.button': 'Undo import',
+  'l6.importUndo.confirmTitle': 'Undo this import?',
+  'l6.importUndo.confirm': 'Delete deck {name} and its {n, plural, one {# card} other {# cards}}?',
+  'l6.importUndo.reviewed':
+    '{r, plural, one {# of these cards has} other {# of these cards have}} review history.',
+  'l6.importUndo.keep': 'Keep reviewed cards',
+  'l6.importUndo.keepHint': 'Reviewed cards move to a deck named “Kept from import”.',
+  'l6.importUndo.deleteAll': 'Delete everything',
+  'l6.importUndo.delete': 'Delete deck',
+  'l6.importUndo.cancel': 'Cancel',
+  'l6.importUndo.working': 'Undoing…',
+  'l6.importUndo.done': 'Import undone. {n, plural, one {# card} other {# cards}} removed.',
+  'l6.importUndo.doneKept':
+    'Import undone. {n, plural, one {# card} other {# cards}} removed, {k} kept in “Kept from import”.',
+  'l6.importUndo.errClosed': 'The 7-day undo window for this import has closed.',
+  'l6.importUndo.errEdited': 'This deck was changed after the import, so it cannot be undone here.',
+  'l6.importUndo.errGone': 'This deck no longer exists.',
+  'l6.importUndo.errGeneric': 'Could not undo the import. Try again in a moment.',
+  'l6.importUndo.loadError': 'Could not check this import. Try again in a moment.',
+  'l6.importUndo.retry': 'Try again',
 }
 
 export const ar: Record<string, string> = {
@@ -338,4 +360,25 @@ export const ar: Record<string, string> = {
   'l6.idle.summary': 'احتُسب {counted} دقيقة، وأُزيل {removed} دقيقة',
   'l6.idle.summaryNoRemoved': 'احتُسب {counted} دقيقة',
   'l6.idle.autoEnded': 'انتهت هذه الجلسة تلقائيًا بعد 30 دقيقة دون إجابة.',
+  // التراجع عن الاستيراد (المواصفة 17.70 IRS-002)
+  'l6.importUndo.last': 'آخر استيراد: {name}، {n} بطاقة.',
+  'l6.importUndo.button': 'تراجع عن الاستيراد',
+  'l6.importUndo.confirmTitle': 'التراجع عن هذا الاستيراد؟',
+  'l6.importUndo.confirm': 'هل تحذف المجموعة {name} وبطاقاتها وعددها {n}؟',
+  'l6.importUndo.reviewed': '{r} من هذه البطاقات لها سجل مراجعة.',
+  'l6.importUndo.keep': 'احتفظ بالبطاقات التي روجعت',
+  'l6.importUndo.keepHint': 'تنتقل البطاقات التي روجعت إلى مجموعة اسمها “Kept from import”.',
+  'l6.importUndo.deleteAll': 'احذف كل شيء',
+  'l6.importUndo.delete': 'احذف المجموعة',
+  'l6.importUndo.cancel': 'إلغاء',
+  'l6.importUndo.working': 'جارٍ التراجع…',
+  'l6.importUndo.done': 'تم التراجع عن الاستيراد. حُذفت {n} بطاقة.',
+  'l6.importUndo.doneKept':
+    'تم التراجع عن الاستيراد. حُذفت {n} بطاقة وبقيت {k} في “Kept from import”.',
+  'l6.importUndo.errClosed': 'انتهت مهلة التراجع عن هذا الاستيراد (7 أيام).',
+  'l6.importUndo.errEdited': 'تغيّرت هذه المجموعة بعد الاستيراد، لذا لا يمكن التراجع عنه من هنا.',
+  'l6.importUndo.errGone': 'هذه المجموعة لم تعد موجودة.',
+  'l6.importUndo.errGeneric': 'تعذّر التراجع عن الاستيراد. حاول مرة أخرى بعد قليل.',
+  'l6.importUndo.loadError': 'تعذّر فحص هذا الاستيراد. حاول مرة أخرى بعد قليل.',
+  'l6.importUndo.retry': 'حاول مجددًا',
 }
