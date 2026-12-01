@@ -91,6 +91,8 @@ export const en: Record<string, string> = {
   'database.workspace.unique': 'Unique',
   'database.views.feedEmpty': 'Nothing here yet.',
   'database.views.galleryEmpty': 'No cards yet.',
+  'database.workspace.searchChip': 'Search',
+  'database.workspace.clearSearch': 'Clear search',
 }
 export const ar: Record<string, string> = {
   ...Object.fromEntries(
@@ -124,4 +126,6 @@ export const ar: Record<string, string> = {
   'database.workspace.unique': 'قيمة فريدة',
   'database.views.feedEmpty': 'لا يوجد شيء بعد.',
   'database.views.galleryEmpty': 'لا توجد بطاقات بعد.',
+  'database.workspace.searchChip': 'بحث',
+  'database.workspace.clearSearch': 'مسح البحث',
 }
