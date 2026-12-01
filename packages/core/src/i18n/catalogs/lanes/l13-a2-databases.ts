@@ -85,6 +85,7 @@ export const en: Record<string, string> = {
   'database.views.formThankYou': 'Thanks, your row was added.',
   'database.views.incomplete': 'Missing a required value',
   'database.views.missingRequiredPreset': 'Show rows missing required values',
+  'database.workspace.required': 'Required',
   'database.views.feedEmpty': 'Nothing here yet.',
   'database.views.galleryEmpty': 'No cards yet.',
 }
@@ -114,6 +115,7 @@ export const ar: Record<string, string> = {
   'database.views.formThankYou': 'شكرًا، تمت إضافة الصف.',
   'database.views.incomplete': 'قيمة مطلوبة ناقصة',
   'database.views.missingRequiredPreset': 'إظهار الصفوف التي تنقصها قيم مطلوبة',
+  'database.workspace.required': 'مطلوب',
   'database.views.feedEmpty': 'لا يوجد شيء بعد.',
   'database.views.galleryEmpty': 'لا توجد بطاقات بعد.',
 }

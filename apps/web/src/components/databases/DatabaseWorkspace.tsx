@@ -960,7 +960,26 @@ export function DatabaseWorkspace() {
                     {t('database.workspace.editFormula')}
                   </button>
                 )}
-                {['select', 'multi_select', 'number'].includes(p.type) && (
+                {p.type !== 'title' &&
+                  !['formula', 'rollup', 'created_time', 'edited_time'].includes(p.type) && (
+                    <button
+                      className={control}
+                      disabled={busy || p.deletedAt !== null}
+                      aria-pressed={p.config.required === true}
+                      onClick={() =>
+                        void action(async () => {
+                          await databaseRequest(`databases/${id}/properties`, scope, 'POST', {
+                            action: 'configure',
+                            id: p.id,
+                            config: { ...p.config, required: p.config.required !== true },
+                          })
+                        })
+                      }
+                    >
+                      {t('database.workspace.required')}
+                    </button>
+                  )}
+                {['select', 'multi_select', 'number', 'text'].includes(p.type) && (
                   <button
                     className={control}
                     disabled={busy || p.deletedAt !== null}
