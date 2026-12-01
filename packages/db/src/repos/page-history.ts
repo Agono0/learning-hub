@@ -614,8 +614,73 @@ export function unpinStoredPageVersion(
       .set({ pinned: 0, name: null })
       .where(eq(pageSnapshots.id, row.id))
       .run()
-    return { version, pinned: false, name: null }
+    // Rule 6: unpinning returns the version to the normal retention rules, and the caller says
+    // when it will be purged. `eligibleNow` runs the real plan as if a sweep ran this moment;
+    // `purgeAt` is the age limit applied to this version, null when the workspace keeps forever.
+    const now = Date.now()
+    const policy = getHistoryPolicy(handle, workspaceId)
+    const rows = rowsOf(handle, pageId).map((r) => ({
+      version: r.version,
+      createdAt: r.createdAt,
+      pinned: r.pinned === 1,
+      reason: r.reason,
+    }))
+    const eligibleNow = planRetention(rows, now, policy).includes(version)
+    const purgeAt =
+      policy.maxAgeDays === null ? null : row.createdAt + policy.maxAgeDays * 86_400_000
+    return { version, pinned: false, name: null, purge: { eligibleNow, at: purgeAt } }
   }, db)
+}
+
+/** Export one version as JSON (full fidelity) or Markdown, without restoring it (HIS-027 rule 5). */
+export function exportStoredPageVersion(
+  pageId: string,
+  workspaceId: string,
+  version: number,
+  format: 'json' | 'markdown',
+  db: LearningHubDB = getDb(),
+): {
+  version: number
+  requested: number
+  format: 'json' | 'markdown'
+  content: string
+  notice?: string
+} {
+  assertHistoryPage(db, pageId, workspaceId)
+  const read = readHistoryVersion(db, pageId, version)
+  if (format === 'json')
+    return {
+      version: read.version,
+      requested: read.requested,
+      format,
+      content: JSON.stringify(
+        {
+          pageId,
+          version: read.version,
+          requested: read.requested,
+          reason: read.reason,
+          createdAt: read.createdAt,
+          pinned: read.pinned,
+          name: read.name,
+          props: read.props,
+          blocks: read.blocks,
+        },
+        null,
+        2,
+      ),
+      notice: read.notice,
+    }
+  let content = ''
+  let notice = read.notice
+  try {
+    content = exportMarkdown(
+      defaultRegistry,
+      toBlockMap(read.blocks.map((b) => parseBlock(defaultRegistry, b, pageId))),
+    )
+  } catch {
+    notice = notice ?? 'This version could not be rendered as text.'
+  }
+  return { version: read.version, requested: read.requested, format, content, notice }
 }
 
 /** Write the `restore` version and its log row. Used by restoreStoredPageVersion in repos/pages.ts. */

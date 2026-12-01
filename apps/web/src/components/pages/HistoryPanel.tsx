@@ -19,6 +19,14 @@ const FALLBACK: Record<string, string> = {
   'history.name-save': 'Save name',
   'history.name-cancel': 'Cancel',
   'history.unpin': 'Unpin',
+  'history.export': 'Export',
+  'history.export-json': 'JSON',
+  'history.export-md': 'Markdown',
+  'history.unpinned-purge-now':
+    'Unpinned. This version is already outside the retention rules and goes on the next cleanup.',
+  'history.unpinned-purge-at':
+    'Unpinned. Under the retention rules this version stays until {date}.',
+  'history.unpinned-kept': 'Unpinned. This workspace keeps history forever, so nothing purges it.',
   'history.restore': 'Restore this version',
   'history.restore-confirm': 'Restore version {version}? The page now is saved first.',
   'history.restore-yes': 'Yes, restore',
@@ -128,6 +136,8 @@ export function HistoryPanelView({
   repairNeeded = false,
   repairResult = null,
   onRepair,
+  unpinNotice = null,
+  exportHref = null,
   t = t0,
 }: {
   versions: readonly HistoryRow[]
@@ -157,6 +167,10 @@ export function HistoryPanelView({
   repairNeeded?: boolean
   repairResult?: number | null
   onRepair?: () => void
+  /** Shown after an unpin: when the version will be purged under the retention rules. */
+  unpinNotice?: string | null
+  /** Builds the download URL for one version, when the export route is available. */
+  exportHref?: ((version: number, format: 'json' | 'markdown') => string) | null
   t?: Translate
 }) {
   // Grouped by the viewer's local day, newest first, with the count in each header (PGS-330 rule 2).
@@ -259,6 +273,25 @@ export function HistoryPanelView({
                   >
                     {t('history.restore')}
                   </button>
+                  {exportHref === null ? null : (
+                    <span className="flex items-center gap-1 text-xs text-neutral-500 dark:text-neutral-400">
+                      {t('history.export')}:
+                      <a
+                        className="min-h-9 rounded-lg px-1 text-xs text-neutral-700 underline dark:text-neutral-200"
+                        href={exportHref(item.row.version, 'json')}
+                        download
+                      >
+                        {t('history.export-json')}
+                      </a>
+                      <a
+                        className="min-h-9 rounded-lg px-1 text-xs text-neutral-700 underline dark:text-neutral-200"
+                        href={exportHref(item.row.version, 'markdown')}
+                        download
+                      >
+                        {t('history.export-md')}
+                      </a>
+                    </span>
+                  )}
                 </div>
                 {namingVersion === item.row.version ? (
                   <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -345,6 +378,11 @@ export function HistoryPanelView({
           {t('history.restored', { version: restoredVersion })}
         </p>
       )}
+      {unpinNotice === null ? null : (
+        <p role="status" className="mt-3 text-xs text-neutral-600 dark:text-neutral-300">
+          {unpinNotice}
+        </p>
+      )}
       <div className="mt-4 border-t border-neutral-300/60 pt-3 dark:border-neutral-600/60">
         <button type="button" className="min-h-9 text-xs underline" onClick={onPlanCleanup}>
           {t('history.cleanup')}
@@ -406,6 +444,7 @@ export function HistoryPanel({
   const [namingVersion, setNamingVersion] = useState<number | null>(null)
   const [nameDraft, setNameDraft] = useState('')
   const [restoredVersion, setRestoredVersion] = useState<number | null>(null)
+  const [unpinNotice, setUnpinNotice] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
   const [repairNeeded, setRepairNeeded] = useState(false)
   const [repairResult, setRepairResult] = useState<number | null>(null)
@@ -454,14 +493,27 @@ export function HistoryPanel({
       const base = `/api/pages/${encodeURIComponent(pageId)}/history/${version}`
       try {
         if (action === 'pin') await apiSend(`${base}/pin`, 'POST', { name })
-        else if (action === 'unpin') await apiSend(`${base}/pin`, 'DELETE')
-        else {
+        else if (action === 'unpin') {
+          const body = await apiSend<{ purge?: { eligibleNow: boolean; at: number | null } }>(
+            `${base}/pin`,
+            'DELETE',
+          )
+          // Rule 6: after an unpin the panel says when the version will be purged.
+          setUnpinNotice(
+            body.purge?.eligibleNow
+              ? translate('history.unpinned-purge-now')
+              : body.purge?.at
+                ? translate('history.unpinned-purge-at', { date: versionDate(body.purge.at) })
+                : translate('history.unpinned-kept'),
+          )
+        } else {
           const body = await apiSend<{ version?: number }>(`${base}/restore`, 'POST')
           setRestoredVersion(body.version ?? null)
         }
         setConfirmVersion(null)
         setNamingVersion(null)
         setNameDraft('')
+        if (action !== 'unpin') setUnpinNotice(null)
         await load()
       } catch {
         setFailed(true)
@@ -561,6 +613,10 @@ export function HistoryPanel({
         onAskRestore={setConfirmVersion}
         onRestore={(version) => act(version, 'restore')}
         onCancelRestore={() => setConfirmVersion(null)}
+        unpinNotice={unpinNotice}
+        exportHref={(version, format) =>
+          `/api/pages/${encodeURIComponent(pageId)}/history/${version}/export?workspaceId=${encodeURIComponent(workspaceId)}&format=${format}`
+        }
         cleanup={cleanup}
         cleanupConfirm={cleanupConfirm}
         hasMore={hasMore}

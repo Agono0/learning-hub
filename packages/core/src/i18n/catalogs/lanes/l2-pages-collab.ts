@@ -217,6 +217,14 @@ export const en: Record<string, string> = {
   'history.compare': 'Compare with now',
   'history.pin': 'Pin',
   'history.unpin': 'Unpin',
+  'history.export': 'Export',
+  'history.export-json': 'JSON',
+  'history.export-md': 'Markdown',
+  'history.unpinned-purge-now':
+    'Unpinned. This version is already outside the retention rules and goes on the next cleanup.',
+  'history.unpinned-purge-at':
+    'Unpinned. Under the retention rules this version stays until {date}.',
+  'history.unpinned-kept': 'Unpinned. This workspace keeps history forever, so nothing purges it.',
   'history.restore': 'Restore this version',
   'history.restore-confirm': 'Restore version {version}? The page now is saved first.',
   'history.restore-yes': 'Yes, restore',
@@ -763,6 +771,13 @@ export const ar: Record<string, string> = {
   'history.compare': 'قارن بالحالي',
   'history.pin': 'ثبت',
   'history.unpin': 'ألغ التثبيت',
+  'history.export': 'صدّر',
+  'history.export-json': 'JSON',
+  'history.export-md': 'Markdown',
+  'history.unpinned-purge-now':
+    'أُلغي التثبيت. هذا الإصدار خارج قواعد الاحتفاظ وسيُحذف في التنظيف القادم.',
+  'history.unpinned-purge-at': 'أُلغي التثبيت. وفق قواعد الاحتفاظ يبقى هذا الإصدار حتى {date}.',
+  'history.unpinned-kept': 'أُلغي التثبيت. هذه المساحة تحتفظ بالسجل دائمًا، فلن يُحذف.',
   'history.restore': 'استعد هذا الإصدار',
   'history.restore-confirm': 'أتستعيد الإصدار {version}؟ ستُحفظ الصفحة الحالية أولًا.',
   'history.restore-yes': 'نعم، استعد',

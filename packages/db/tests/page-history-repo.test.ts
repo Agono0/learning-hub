@@ -22,6 +22,7 @@ import {
 import { createPageWorkspace } from '../src/repos/workspaces'
 import {
   diffStoredPageVersions,
+  exportStoredPageVersion,
   getStoredPageVersion,
   listStoredPageHistory,
   pinStoredPageVersion,
@@ -279,6 +280,48 @@ it('caps pins at 20, limits names to 60 characters and lets an unpinned version 
     name: 'Named',
   })
   expect(() => pinStoredPageVersion(id, ws, 999, null, db)).toThrow('does not exist')
+})
+
+it('exports a pinned version as JSON or Markdown without restoring it (HIS-027 rule 5)', () => {
+  at(T0)
+  const { ws, id } = fixture('Export', 'One')
+  at(T0 + 10 * MIN)
+  updateStoredPage(id, ws, { markdown: 'Two' }, db)
+  pinStoredPageVersion(id, ws, 1, 'Start', db)
+  const asJson = exportStoredPageVersion(id, ws, 1, 'json', db)
+  expect(asJson.format).toBe('json')
+  const parsed = JSON.parse(asJson.content)
+  expect(parsed.version).toBe(1)
+  expect(parsed.pinned).toBe(true)
+  expect(parsed.name).toBe('Start')
+  expect(Array.isArray(parsed.blocks)).toBe(true)
+  const asMd = exportStoredPageVersion(id, ws, 1, 'markdown', db)
+  expect(asMd.format).toBe('markdown')
+  expect(asMd.content).toContain('One')
+  expect(asMd.content).not.toContain('Two')
+  // No restore happened: the list is unchanged and the page body is still the latest save.
+  expect(versions(id, ws).map((v) => v.version)).toEqual([2, 1])
+  expect(text(id, ws, 2)).toContain('Two')
+})
+
+it('says when an unpinned version will be purged (HIS-027 rule 6)', () => {
+  at(T0)
+  const { ws, id } = fixture('Purge timing', 'One')
+  for (let k = 1; k <= 3; k++) {
+    at(T0 + k * 2 * MIN)
+    updateStoredPage(id, ws, { markdown: `v${k}` }, db)
+  }
+  pinStoredPageVersion(id, ws, 2, null, db)
+  // Inside the age window: purged when the version crosses the workspace's age limit.
+  const kept = unpinStoredPageVersion(id, ws, 2, db)
+  expect(kept.pinned).toBe(false)
+  expect(kept.purge.eligibleNow).toBe(false)
+  expect(kept.purge.at).toBe(T0 + 2 * MIN + 90 * 86_400_000)
+  // Already outside the age window: the next sweep takes it.
+  at(T0 + 200 * 86_400_000)
+  pinStoredPageVersion(id, ws, 2, null, db)
+  const old = unpinStoredPageVersion(id, ws, 2, db)
+  expect(old.purge.eligibleNow).toBe(true)
 })
 
 it('keeps at most 200 versions, keeps version 1 and pins, and every kept version still rebuilds', () => {
