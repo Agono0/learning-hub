@@ -123,6 +123,12 @@ import * as dashboard from '../server/handlers/dashboard/route'
 import * as dashboardAgendaSkip from '../server/handlers/dashboard/agenda-skip/route'
 import * as decksId from '../server/handlers/decks/[id]/route'
 import * as decksIdPause from '../server/handlers/decks/[id]/pause/route'
+import * as decksIdDailyGoal from '../server/handlers/decks/[id]/daily-goal/route'
+import * as cardsIdVersions from '../server/handlers/cards/[id]/versions/route'
+import * as selections from '../server/handlers/selections/route'
+import * as selectionsId from '../server/handlers/selections/[id]/route'
+import * as selectionsIdRun from '../server/handlers/selections/[id]/run/route'
+import * as cardsIdRestoreVersion from '../server/handlers/cards/[id]/restore-version/route'
 import * as decksDoctor from '../server/handlers/decks/doctor/route'
 import * as decks from '../server/handlers/decks/route'
 import * as distractions from '../server/handlers/distractions/route'
@@ -702,6 +708,12 @@ add('dashboard/agenda-skip', dashboardAgendaSkip)
 add('decks', decks)
 add('decks/[id]', decksId)
 add('decks/[id]/pause', decksIdPause)
+add('decks/[id]/daily-goal', decksIdDailyGoal)
+add('cards/[id]/versions', cardsIdVersions)
+add('selections', selections)
+add('selections/[id]', selectionsId)
+add('selections/[id]/run', selectionsIdRun)
+add('cards/[id]/restore-version', cardsIdRestoreVersion)
 add('decks/doctor', decksDoctor)
 add('distractions', distractions)
 add('embeddings/search', embeddingsSearch)
@@ -1461,3 +1473,8 @@ import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+// Lane 11b: find and replace across cards (spec 10.99 FNR-001).
+import * as l11bBulkReplace from '../server/handlers/cards/bulk-replace/route'
+import * as l11bBulkReplaceUndo from '../server/handlers/cards/bulk-replace/undo/route'
+add('cards/bulk-replace', l11bBulkReplace)
+add('cards/bulk-replace/undo', l11bBulkReplaceUndo)
