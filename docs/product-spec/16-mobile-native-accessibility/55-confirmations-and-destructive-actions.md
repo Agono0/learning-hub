@@ -65,7 +65,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Undo present.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the safety checks are now owned by `packages/core/src/destructive/bulk.ts` (verified by running, 6 cases in `packages/core/tests/bulk.test.ts`): `bulkSummary` shows the count and the first `BULK_SAMPLE_SIZE` (5) names with how many are unnamed, `bulkAllowed` refuses an empty selection and anything past `BULK_LIMIT` (500) with a line that says how to do it in groups, `canUndo` keeps undo for `BULK_UNDO_MS` (30 s), and `bulkProgress` is a count. Still open: no bulk action on a screen uses it, so nothing yet shows the count or offers the undo.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CNF-004 Account and data deletion
