@@ -4736,6 +4736,43 @@ export const pageReviews = table(
 
 export type PageReviewRow = typeof pageReviews.$inferSelect
 
+/** A turn in of a shared page (spec 09 COL-1080 to COL-1085): the frozen copy plus its history. */
+export const pageTurnIns = table('page_turn_ins', {
+  id: text('id').primaryKey(),
+  assignmentId: text('assignment_id').notNull(),
+  pageId: text('page_id').notNull(),
+  workspaceId: text('workspace_id').notNull(),
+  submittedBy: text('submitted_by').notNull(),
+  /** The members the turn in counts for: everyone on the page at that moment. */
+  memberIds: text('member_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  /** The class's teachers, who read the frozen copy and may split the credit. */
+  teacherIds: text('teacher_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  /** The page as it read at turn in; the teacher reads this, never the live page. */
+  frozen: text('frozen', { mode: 'json' })
+    .$type<{
+      pageId: string
+      versionId: string
+      title: string
+      markdown: string
+      frozenAtMs: number
+    }>()
+    .notNull(),
+  versionId: text('version_id').notNull(),
+  state: text('state').$type<'turned_in' | 'withdrawn'>().notNull().default('turned_in'),
+  attemptNo: integer('attempt_no').notNull().default(1),
+  dueAt: integer('due_at'),
+  closesAt: integer('closes_at'),
+  zone: text('zone'),
+  late: integer('late', { mode: 'boolean' }).notNull().default(false),
+  /** A teacher's hand split of the credit, when they made one. */
+  credit: text('credit', { mode: 'json' }).$type<{ memberId: string; share: number }[] | null>(),
+  submittedAt: integer('submitted_at').notNull(),
+  openedAt: integer('opened_at'),
+  withdrawnAt: integer('withdrawn_at'),
+  reopenedAt: integer('reopened_at'),
+})
+export type PageTurnInRow = typeof pageTurnIns.$inferSelect
+
 export const pageShareGrants = table(
   'page_share_grants',
   {

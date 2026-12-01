@@ -243,6 +243,7 @@ import { deckDailyGoalMigration } from './451-deck-daily-goal'
 import { cardContentVersionsMigration } from './452-card-content-versions'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { peerReviewsMigration } from './480-peer-reviews'
+import { pageTurnInsMigration } from './481-page-turn-ins'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -477,6 +478,7 @@ export const MIGRATIONS: readonly Migration[] = [
   cardContentVersionsMigration,
   savedSelectionsMigration,
   peerReviewsMigration,
+  pageTurnInsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
