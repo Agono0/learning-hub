@@ -7,6 +7,7 @@ import { initDb, type LearningHubDB } from '../src/index'
 import { createPageWorkspace } from '../src/repos/workspaces'
 import { createStoredDatabase, getStoredDatabase } from '../src/repos/databases'
 import { createStoredDatabaseRow } from '../src/repos/database-rows'
+import { addFormField, createForm, mirrorSubmissionToDatabase } from '../src/repos/forms'
 let db: LearningHubDB
 beforeAll(async () => {
   db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'via-form-')), 'db.sqlite') })
@@ -27,4 +28,37 @@ it('leaves a row created in the grid unmarked', () => {
   const row = createStoredDatabaseRow(d, w, { title: 'Typed here' }, db)
   const state = getStoredDatabase(d, w, db)
   expect(state.rows.find((r) => r.id === row.id)?.viaForm).toBeUndefined()
+})
+it('marks the row a form submission mirrors into the database', () => {
+  const { w, d } = fixture()
+  const form = createForm(
+    {
+      databaseId: d,
+      workspaceId: w,
+      ownerId: 'u1',
+      title: 'Signup',
+      settings: { language: 'en', allowAnonymous: true },
+    } as never,
+    db,
+  )
+  const field = addFormField(
+    form.id,
+    {
+      propertyId: 'p-title',
+      propertyType: 'title',
+      label: 'Name',
+      help: '',
+      required: true,
+      readOnly: false,
+      position: 0,
+      sectionId: null,
+      defaultValue: null,
+      rules: {},
+    } as never,
+    db,
+  )
+  const mirrored = mirrorSubmissionToDatabase(form.id, d, { [field.id]: 'Hello' }, db)
+  expect(mirrored).not.toBeNull()
+  const state = getStoredDatabase(d, w, db)
+  expect(state.rows.find((r) => r.id === mirrored!.rowId)?.viaForm).toBe(form.id)
 })
