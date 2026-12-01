@@ -223,6 +223,7 @@ export * as vaultKeysRepo from './vault-keys'
 
 export * as analogyProgressRepo from './analogy-progress'
 export * as examPacksRepo from './exam-packs'
+export * from './certificate-lifecycle'
 export * from './completion-audits'
 export * as platformIntakeRepo from './platform-intake'
 export * from './link-analytics'

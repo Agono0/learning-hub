@@ -161,6 +161,7 @@ import { pageDesignerLayoutMigration } from './207-page-designer-layout'
 import { courseAnnouncementsMigration } from './211-course-announcements'
 import { completionAuditsMigration } from './212-completion-audits'
 import { learnerRecordNoticesMigration } from './213-learner-record-notices'
+import { certificateLifecycleMigration } from './215-certificate-lifecycle'
 import { syncStatusMigration } from './217-sync-status'
 import { deletionLogMigration } from './218-deletion-log'
 import { automationRuleTemplateMigration } from './223-automation-rule-template'
@@ -389,6 +390,7 @@ export const MIGRATIONS: readonly Migration[] = [
   courseAnnouncementsMigration,
   completionAuditsMigration,
   learnerRecordNoticesMigration,
+  certificateLifecycleMigration,
   syncStatusMigration,
   deletionLogMigration,
   trustedPeersMigration,

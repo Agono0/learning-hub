@@ -652,10 +652,53 @@ export const certificates = table(
     issuedAt: text('issued_at').notNull(),
     /** What was achieved at issue time (title, hours, exam score…). */
     snapshot: text('snapshot', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    /** 'issued' or 'revoked'. Expiry is read from `expiresAt`, never stored as a state. */
+    state: text('state').$type<'issued' | 'revoked'>().notNull().default('issued'),
+    revokedAt: text('revoked_at'),
+    /** Internal only: never part of what a code check returns (LMS-132 rule 3). */
+    revokeReason: text('revoke_reason'),
+    revokeNote: text('revoke_note'),
+    revokedBy: text('revoked_by'),
+    reissuedAt: text('reissued_at'),
+    /** Fixed at issue from the course's validity period; null means it does not expire. */
+    expiresAt: text('expires_at'),
+    /** A name the holder chose to show; null means the check hides it. */
+    holderName: text('holder_name'),
   },
   (t) => [
     uniqueIndex('certificates_course_idx').on(t.courseId),
     uniqueIndex('certificates_code_idx').on(t.code),
+  ],
+)
+
+/** The optional validity period a course states for its certificate, in months (LMS-134). */
+export const courseCertificateValidity = table('course_certificate_validity', {
+  courseId: integer('course_id')
+    .primaryKey()
+    .references(() => courses.id, { onDelete: 'cascade' }),
+  months: integer('months').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+  updatedBy: text('updated_by').notNull(),
+})
+
+/** Earlier issues of a certificate: a re-issue keeps the code, a re-certification retires it. */
+export const certificateHistory = table(
+  'certificate_history',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    certificateId: integer('certificate_id')
+      .notNull()
+      .references(() => certificates.id, { onDelete: 'cascade' }),
+    code: text('code').notNull(),
+    issuedAt: text('issued_at').notNull(),
+    expiresAt: text('expires_at'),
+    snapshotJson: text('snapshot_json').notNull(),
+    reason: text('reason').$type<'reissued' | 'recertified'>().notNull(),
+    recordedAt: integer('recorded_at').notNull(),
+  },
+  (t) => [
+    index('certificate_history_cert_idx').on(t.certificateId, t.recordedAt),
+    index('certificate_history_code_idx').on(t.code),
   ],
 )
 
