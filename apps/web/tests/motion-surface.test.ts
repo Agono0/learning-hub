@@ -9,13 +9,13 @@ import { renderToString } from 'react-dom/server'
 import React from 'react'
 import { MotionItem, MotionSurface } from '../src/motion/MotionSurface'
 
+// `children` goes in the props object, not as a rest argument: `MotionSurfaceProps` declares it
+// required, and the two-argument `createElement` overload is the one that type-checks it.
+const child = React.createElement(MotionItem, { index: 1, children: 'Child' })
+
 const html = (id: Parameters<typeof MotionSurface>[0]['id']) =>
   renderToString(
-    React.createElement(
-      MotionSurface,
-      { id, as: 'section', className: 'grid' },
-      React.createElement(MotionItem, { index: 1 }, 'Child'),
-    ),
+    React.createElement(MotionSurface, { id, as: 'section', className: 'grid', children: child }),
   )
 
 describe('MotionSurface', () => {
