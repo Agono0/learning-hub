@@ -13,9 +13,9 @@ import {
   siteNavigation,
   siteSlug,
   siteTree,
-  SiteError,
   type SitePageLike,
 } from '../src/sites/model'
+import { SiteError } from '../src/sites/errors'
 import { filterUrl, switchingToViewWarns, visitorMay } from '../src/sites/modes'
 import {
   canUnpublish,

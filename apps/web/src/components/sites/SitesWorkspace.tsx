@@ -83,12 +83,16 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
         }
       >
         <div className="space-y-3">
-          <TextField label={t('l7.sites.title.label')} value={title} onChange={setTitle} />
+          <TextField
+            label={t('l7.sites.title.label')}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
           <TextField
             label={t('l7.sites.root.label')}
             description={t('l7.sites.root.hint')}
             value={rootPageId}
-            onChange={setRootPageId}
+            onChange={(e) => setRootPageId(e.target.value)}
           />
         </div>
       </Sheet>
@@ -127,17 +131,16 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
             <SelectField
               label={t('l7.sites.mode.label')}
               value={open.mode}
-              onChange={(mode) =>
+              onChange={(e) =>
                 sitesApi
-                  .update(open.id, { mode: mode as SiteView['mode'] })
+                  .update(open.id, { mode: e.target.value as SiteView['mode'] })
                   .then(refresh, () => setError(true))
               }
-              options={[
-                { value: 'view', label: t('l7.sites.mode.view') },
-                { value: 'play', label: t('l7.sites.mode.play') },
-                { value: 'edit', label: t('l7.sites.mode.edit') },
-              ]}
-            />
+            >
+              <option value="view">{t('l7.sites.mode.view')}</option>
+              <option value="play">{t('l7.sites.mode.play')}</option>
+              <option value="edit">{t('l7.sites.mode.edit')}</option>
+            </SelectField>
             <Toggle
               label={t('l7.sites.index.label')}
               description={t(open.indexable ? 'l7.sites.index.on.warn' : 'l7.sites.index.off.note')}
