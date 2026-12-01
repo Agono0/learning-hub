@@ -80,7 +80,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A page never renders blank under pressure.
 - **Test plan:** unit on the reduction table, manual test under sustained load, visual check of the simplified render.
 - **Sources:** `research/android-platform-07.md` (verified, provisional), `research/gap7-platform-accessibility-performance.md` (verified).
-- **Baseline:** `[ ]` no thermal handling exists.
+- **Baseline:** `[~]` the rule is now owned by `packages/core/src/device/thermal.ts` (verified by running, 5 cases in `packages/core/tests/thermal-rule.test.ts`): `thermalRule` draws the full path for `unknown` and `nominal`, starts the simplified path at `fair`, pauses `PAUSED_UNDER_PRESSURE` and says so at `serious`, and does not get worse at `critical`; `needsSimplifiedRender` is the one question a drawing surface asks. Still open: `apps/web/src/ui/InkPad.tsx` does not use the simplified path yet, and nothing reads a thermal state.
 - **Arabic and RTL:** the reduction line follows interface language; rendering simplification is direction neutral.
 
 ### BTH-004 Background execution and the honest pause
