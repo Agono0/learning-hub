@@ -380,6 +380,18 @@ export const en: Record<string, string> = {
   'l7.forms.welcome.save': 'Save the welcome screen',
   'l7.forms.welcome.saved': 'Welcome screen saved.',
   'l7.forms.welcome.failed': 'The welcome screen could not be saved',
+  'l7.forms.estimate.label': 'How long it takes',
+  'l7.forms.estimate.hint':
+    'A stated phrase, never a guess from the question count. It shows on the welcome screen only.',
+  'l7.forms.estimate.none': 'Do not state a time',
+  'l7.forms.estimate.couple.en': 'About a couple of minutes',
+  'l7.forms.estimate.five.en': 'About 5 minutes',
+  'l7.forms.estimate.ten.en': 'About 10 minutes',
+  'l7.forms.estimate.over15.en': 'More than 15 minutes',
+  'l7.forms.estimate.couple.ar': 'حوالي دقيقتين',
+  'l7.forms.estimate.five.ar': 'حوالي ٥ دقائق',
+  'l7.forms.estimate.ten.ar': 'حوالي ١٠ دقائق',
+  'l7.forms.estimate.over15.ar': 'أكثر من ١٥ دقيقة',
 }
 
 export const ar: Record<string, string> = {
@@ -751,4 +763,15 @@ export const ar: Record<string, string> = {
   'l7.forms.welcome.save': 'حفظ شاشة الترحيب',
   'l7.forms.welcome.saved': 'تم حفظ شاشة الترحيب.',
   'l7.forms.welcome.failed': 'تعذّر حفظ شاشة الترحيب',
+  'l7.forms.estimate.label': 'كم يستغرق',
+  'l7.forms.estimate.hint': 'عبارة معلنة، وليست تخمينًا من عدد الأسئلة. تظهر في شاشة الترحيب فقط.',
+  'l7.forms.estimate.none': 'لا تذكر مدة',
+  'l7.forms.estimate.couple.en': 'About a couple of minutes',
+  'l7.forms.estimate.five.en': 'About 5 minutes',
+  'l7.forms.estimate.ten.en': 'About 10 minutes',
+  'l7.forms.estimate.over15.en': 'More than 15 minutes',
+  'l7.forms.estimate.couple.ar': 'حوالي دقيقتين',
+  'l7.forms.estimate.five.ar': 'حوالي ٥ دقائق',
+  'l7.forms.estimate.ten.ar': 'حوالي ١٠ دقائق',
+  'l7.forms.estimate.over15.ar': 'أكثر من ١٥ دقيقة',
 }

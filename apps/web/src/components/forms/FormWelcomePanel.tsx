@@ -12,10 +12,16 @@
  * something the save would refuse.
  */
 import React, { useState } from 'react'
-import { WELCOME_LIMITS, readWelcomeScreen } from '@learning-hub/core/forms'
+import {
+  TIME_ESTIMATE_BUCKETS,
+  WELCOME_LIMITS,
+  readTimeEstimate,
+  readWelcomeScreen,
+  type TimeEstimateBucket,
+} from '@learning-hub/core/forms'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { apiSend } from '@/lib/transport'
-import { Button, Callout, TextArea, TextField, Toggle } from '@/ui'
+import { Button, Callout, SelectField, TextArea, TextField, Toggle } from '@/ui'
 
 export function FormWelcomePanel({
   formId,
@@ -35,6 +41,10 @@ export function FormWelcomePanel({
   const [title, setTitle] = useState(screen.title)
   const [body, setBody] = useState(screen.body)
   const [buttonLabel, setButtonLabel] = useState(screen.buttonLabel)
+  const estimate = readTimeEstimate(settings)
+  // '' means the owner states no estimate (FTE-001 rule 7: removing it removes
+  // it everywhere, because the page reads only this setting).
+  const [estimateBucket, setEstimateBucket] = useState<string>(estimate?.bucket ?? '')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
@@ -56,6 +66,19 @@ export function FormWelcomePanel({
             imageId: screen.imageId,
             buttonLabel: buttonLabel.trim(),
           },
+          // FTE-001 rules 1 and 5: a stated bucket, with the phrase written for
+          // each language the form can be read in. No computed number, and a
+          // language with no phrase shows nothing rather than guessing.
+          timeEstimate:
+            estimateBucket === ''
+              ? null
+              : {
+                  bucket: estimateBucket,
+                  labels: {
+                    en: tr.t(`l7.forms.estimate.${estimateBucket}.en`),
+                    ar: tr.t(`l7.forms.estimate.${estimateBucket}.ar`),
+                  },
+                },
         },
       })
       setNotice(tr.t('l7.forms.welcome.saved'))
@@ -97,6 +120,19 @@ export function FormWelcomePanel({
             onChange={(e) => setBody(e.target.value)}
             hint={tr.t('l7.forms.welcome.body.hint')}
           />
+          <SelectField
+            label={tr.t('l7.forms.estimate.label')}
+            value={estimateBucket}
+            onChange={(e) => setEstimateBucket(e.target.value)}
+            hint={tr.t('l7.forms.estimate.hint')}
+          >
+            <option value="">{tr.t('l7.forms.estimate.none')}</option>
+            {TIME_ESTIMATE_BUCKETS.map((bucket: TimeEstimateBucket) => (
+              <option key={bucket} value={bucket}>
+                {tr.t(`l7.forms.estimate.${bucket}.en`)}
+              </option>
+            ))}
+          </SelectField>
           <TextField
             label={tr.t('l7.forms.welcome.button.label')}
             maxLength={WELCOME_LIMITS.buttonChars}

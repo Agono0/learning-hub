@@ -9,6 +9,8 @@
 import { getFormByPublicId, listFormFields } from '@learning-hub/db'
 import {
   UPLOAD_DEFAULTS,
+  estimateForWelcome,
+  readTimeEstimate,
   readWelcomeScreen,
   welcomeForPage,
   type UploadRules,
@@ -72,6 +74,13 @@ export const GET = withRoute(async (req: Request) => {
       welcome: welcomeForPage(readWelcomeScreen(settings as Record<string, unknown>), {
         questionCount: fields.length,
         resumed: false,
+      }),
+      // FTE-001 rule 3: the estimate is shown where a respondent decides
+      // whether to start, in their own language, and never computed here.
+      timeEstimate: estimateForWelcome(readTimeEstimate(settings as Record<string, unknown>), {
+        language: settings.language ?? 'en',
+        closesAt: form.closesAt,
+        roomForBoth: true,
       }),
       // FFM-006 rule 1: the per-file and per-submission limits and the
       // accepted types are shown before upload. The daily storage cap is

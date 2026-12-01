@@ -52,6 +52,8 @@ interface PublicForm {
     imageId: string | null
     buttonLabel: string
   } | null
+  /** FTE-001: the owner's own words for how long the form takes. */
+  timeEstimate?: string | null
 }
 
 type Phase = 'loading' | 'missing' | 'ready' | 'sent'
@@ -222,6 +224,13 @@ export function PublishedForm({ linkId }: { linkId: string }) {
         <h1 className="text-xl font-semibold" dir="auto">
           {form.welcome.title || form.title}
         </h1>
+        {/* FTE-001 rule 3: the estimate sits where the decision to start is
+            made, and nowhere else on the page. */}
+        {form.timeEstimate ? (
+          <p dir="auto" className="text-sm text-tertiary">
+            {form.timeEstimate}
+          </p>
+        ) : null}
         {form.welcome.body ? (
           <p dir="auto" className="whitespace-pre-line text-start">
             {form.welcome.body}

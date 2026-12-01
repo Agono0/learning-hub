@@ -161,3 +161,37 @@ describe('the welcome screen (WSC-001)', () => {
     expect((after.rows as unknown[]).length).toBe(1)
   })
 })
+
+describe('the estimate (FTE-001)', () => {
+  it('travels with the definition in the reader language, and clears when removed', async () => {
+    const { formId, publicId } = await makeForm(2, {
+      enabled: true,
+      title: 'Before you start',
+      body: '',
+      imageId: null,
+      buttonLabel: '',
+    })
+    const saved = await H.formId.PATCH(
+      Req(
+        url(`/api/forms/${formId}`),
+        patch({
+          settings: {
+            timeEstimate: {
+              bucket: 'five',
+              labels: { en: 'About 5 minutes', ar: 'حوالي ٥ دقائق' },
+            },
+          },
+        }),
+      ),
+    )
+    expect(saved.status).toBe(200)
+    const withEstimate = await readJson(await H.publicForm.GET(Req(url(`/api/f/${publicId}`))))
+    expect(withEstimate.timeEstimate).toBe('About 5 minutes')
+
+    await H.formId.PATCH(
+      Req(url(`/api/forms/${formId}`), patch({ settings: { timeEstimate: null } })),
+    )
+    const after = await readJson(await H.publicForm.GET(Req(url(`/api/f/${publicId}`))))
+    expect(after.timeEstimate).toBeNull()
+  })
+})
