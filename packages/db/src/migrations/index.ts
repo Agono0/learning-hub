@@ -236,6 +236,7 @@ import { examProfileVersionCorpusMigration } from './368-exam-profile-version-co
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
+import { siteLanguagesMigration } from './467-site-languages'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -463,6 +464,7 @@ export const MIGRATIONS: readonly Migration[] = [
   deckPauseMigration,
   vacationMigration,
   sitePageLanguagesMigration,
+  siteLanguagesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

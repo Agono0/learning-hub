@@ -653,6 +653,7 @@
     "api/sites/[id]",
     "api/sites/[id]/pages",
     "api/sites/[id]/pages/[pageId]/verify",
+    "api/sites/[id]/languages",
     "api/sites/[id]/publish",
     "api/sites/[id]/rotate",
     "api/sites/[id]/unpublish"

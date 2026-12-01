@@ -11,6 +11,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { Badge, Button, Callout, EmptyState, SelectField, Sheet, TextField, Toggle } from '@/ui'
 import { sitesApi, type SiteSummaryView, type SiteView } from '@/lib/sites-api'
+import { SiteLanguagesPanel } from './SiteLanguagesPanel'
 
 export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspaceId: string }) {
   const [list, setList] = useState<SiteSummaryView[] | null>(null)
@@ -228,6 +229,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                 })}
               </ul>
             </section>
+            <SiteLanguagesPanel t={t} siteId={open.id} />
             <section className="space-y-2">
               <h3 className="text-sm font-medium">{t('l7.sites.editors.label')}</h3>
               <p className="text-xs text-tertiary">{t('l7.sites.editors.hint')}</p>

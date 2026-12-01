@@ -104,6 +104,51 @@ export function PublicSitePage() {
           </a>
         ))}
       </nav>
+      {/* The switcher offers only what this page really has (spec 14.121): a
+          language with a counterpart leads to it, and one without is shown as
+          not available instead of sending the visitor somewhere else. */}
+      {site.languages.length > 1 && (
+        <div
+          aria-label={t('l7.sites.lang.switcher')}
+          className="site-langs flex flex-wrap items-center gap-2 text-sm"
+        >
+          {site.languages.map((option) =>
+            option.state === 'current' ? (
+              <span
+                key={option.language}
+                aria-current="true"
+                className="rounded border border-subtle px-2 py-1 font-medium"
+              >
+                {option.name}
+              </span>
+            ) : option.state === 'available' && option.slug ? (
+              <a
+                key={option.language}
+                className="rounded px-2 py-1 text-secondary hover:underline"
+                href={`/s/${site.publicId}/${option.slug}`}
+                lang={option.language}
+              >
+                {option.name}
+              </a>
+            ) : (
+              <span
+                key={option.language}
+                className="rounded px-2 py-1 text-tertiary"
+                lang={option.language}
+              >
+                {option.name} ({t('l7.sites.lang.unavailable')})
+              </span>
+            ),
+          )}
+        </div>
+      )}
+      {site.languageFallback && (
+        <Callout tone="warning">
+          {t('l7.sites.lang.fallback', {
+            language: site.languages.find((option) => option.state === 'current')?.name ?? '',
+          })}
+        </Callout>
+      )}
       <div className="site-actions flex flex-wrap gap-2">
         <Button variant="ghost" onClick={() => window.print()}>
           {t('l7.sites.print')}

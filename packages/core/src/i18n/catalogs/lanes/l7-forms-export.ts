@@ -364,6 +364,31 @@ export const en: Record<string, string> = {
   'l7.rules.action.front': 'Card front',
   'l7.rules.action.back': 'Card back',
   'l7.run.step.skipped': 'not run',
+  'l7.sites.lang.title': 'Languages',
+  'l7.sites.lang.hint':
+    'A page belongs to one language. To offer a page in another language, publish it as a second page and link the two as counterparts.',
+  'l7.sites.lang.add': 'Add a language',
+  'l7.sites.lang.add.hint': 'A short code, such as fr, tr or pt-BR.',
+  'l7.sites.lang.primary': 'Primary language',
+  'l7.sites.lang.primary.hint':
+    'The language a visitor gets when a page exists in no other one. It is never a redirect: the page is served as it is and says which language it is in.',
+  'l7.sites.lang.remove': 'Remove',
+  'l7.sites.lang.single':
+    'This site publishes in one language, so there is nothing to translate and no switcher to show.',
+  'l7.sites.lang.page.language': 'Language of this page',
+  'l7.sites.lang.page.none': 'Not set',
+  'l7.sites.lang.page.counterpart': 'The same page in another language',
+  'l7.sites.lang.page.counterpart.none': 'No counterpart',
+  'l7.sites.lang.page.noTranslation': 'This page needs no translation',
+  'l7.sites.lang.page.noTranslation.hint':
+    'A photo page or a map reads the same in every language, so it leaves the list below.',
+  'l7.sites.lang.gaps.title': 'Pages still missing',
+  'l7.sites.lang.gaps.clear': 'Every page has a counterpart in every language you publish in.',
+  'l7.sites.lang.gaps.count': '{count} pages',
+  'l7.sites.lang.switcher': 'Language',
+  'l7.sites.lang.unavailable': 'not available yet',
+  'l7.sites.lang.fallback':
+    'This page is not available in that language yet, so you are reading it in {language}.',
   'l7.run.step.open': 'Open',
 }
 
@@ -721,5 +746,28 @@ export const ar: Record<string, string> = {
   'l7.rules.action.front': 'وجه البطاقة',
   'l7.rules.action.back': 'ظهر البطاقة',
   'l7.run.step.skipped': 'لم يُنفَّذ',
+  'l7.sites.lang.title': 'اللغات',
+  'l7.sites.lang.hint':
+    'كل صفحة تنتمي إلى لغة واحدة. لعرض صفحة بلغة أخرى، انشرها صفحة ثانية واربط الصفحتين كنسختين متقابلتين.',
+  'l7.sites.lang.add': 'أضف لغة',
+  'l7.sites.lang.add.hint': 'رمز قصير، مثل fr أو tr أو pt-BR.',
+  'l7.sites.lang.primary': 'اللغة الأساسية',
+  'l7.sites.lang.primary.hint':
+    'اللغة التي يحصل عليها الزائر عندما لا توجد الصفحة بلغة أخرى. ليست تحويلًا: تُعرض الصفحة كما هي وتقول بأي لغة هي.',
+  'l7.sites.lang.remove': 'إزالة',
+  'l7.sites.lang.single': 'هذا الموقع يُنشر بلغة واحدة، فلا شيء لترجمته ولا مبدّل لغات لعرضه.',
+  'l7.sites.lang.page.language': 'لغة هذه الصفحة',
+  'l7.sites.lang.page.none': 'غير محددة',
+  'l7.sites.lang.page.counterpart': 'الصفحة نفسها بلغة أخرى',
+  'l7.sites.lang.page.counterpart.none': 'لا توجد نسخة مقابلة',
+  'l7.sites.lang.page.noTranslation': 'هذه الصفحة لا تحتاج ترجمة',
+  'l7.sites.lang.page.noTranslation.hint':
+    'صفحة صور أو خريطة تُقرأ بالطريقة نفسها في كل لغة، فتُستبعد من القائمة أدناه.',
+  'l7.sites.lang.gaps.title': 'صفحات ما زالت ناقصة',
+  'l7.sites.lang.gaps.clear': 'كل صفحة لها نسخة مقابلة في كل لغة تنشر بها.',
+  'l7.sites.lang.gaps.count': '{count} صفحات',
+  'l7.sites.lang.switcher': 'اللغة',
+  'l7.sites.lang.unavailable': 'غير متوفرة بعد',
+  'l7.sites.lang.fallback': 'هذه الصفحة غير متوفرة بهذه اللغة بعد، لذلك تقرأها بـ{language}.',
   'l7.run.step.open': 'فتح',
 }
