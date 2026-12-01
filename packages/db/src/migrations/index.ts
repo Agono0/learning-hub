@@ -107,6 +107,7 @@ import { synthesisDismissalsMigration } from './162-synthesis-dismissals'
 import { indexVersionMigration } from './163-index-version'
 import { indexQuarantineMigration } from './164-index-quarantine'
 import { studyDaysMigration } from './186-study-days'
+import { ownerAuthMigration } from './187-owner-auth'
 import { graphPresetsMigration } from './193-graph-presets'
 import { canvasViewsMigration } from './195-canvas-views'
 import { tagsRegistryMigration } from './196-tags-registry'
@@ -252,6 +253,7 @@ export const MIGRATIONS: readonly Migration[] = [
   indexVersionMigration,
   indexQuarantineMigration,
   studyDaysMigration,
+  ownerAuthMigration,
   graphPresetsMigration,
   canvasViewsMigration,
   tagsRegistryMigration,
