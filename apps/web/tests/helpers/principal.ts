@@ -25,13 +25,21 @@ export async function makeTestOwner(
   opts: { adoptActorId?: string; origin?: string } = {},
 ): Promise<TestOwner> {
   const db = await initDb({ path: process.env.LEARNING_HUB_DB })
-  const issued = issuePairing(
-    {
-      owner: opts.adoptActorId ? { mode: 'adopt', actorId: opts.adoptActorId } : { mode: 'fresh' },
-      issuedVia: 'cli',
-    },
-    { db },
-  )
+  // When the suite (or an earlier helper) already paired an owner on this install, join as a
+  // device session for that owner instead of failing the fresh pairing.
+  const existing = getOwnerActorId({ db })
+  const issued =
+    existing && !opts.adoptActorId
+      ? issueDevicePairing({ issuedVia: 'cli' }, { db })
+      : issuePairing(
+          {
+            owner: opts.adoptActorId
+              ? { mode: 'adopt', actorId: opts.adoptActorId }
+              : { mode: 'fresh' },
+            issuedVia: 'cli',
+          },
+          { db },
+        )
   const r = redeemPairing({ secret: issued.secret, kind: 'browser', deviceLabel: 'test' }, { db })
   if (!r.ok) throw new Error(`test owner pairing failed: ${r.refusal}`)
   const origin = opts.origin ?? 'http://localhost:3000'
