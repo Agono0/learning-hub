@@ -504,29 +504,29 @@ export default function DecksPage() {
               }`}
             >
               <button
-                className="inline-flex items-center text-left focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none rounded [@media(pointer:coarse)]:min-h-11"
+                className="inline-flex items-center text-start focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none rounded [@media(pointer:coarse)]:min-h-11"
                 onClick={() => {
                   setActiveDeck(d.id)
                   setDeckFsrsNote(null)
                 }}
               >
                 {d.emoji} {d.name}
-                <span className="ml-2 text-xs text-tertiary">
+                <span className="ms-2 text-xs text-tertiary">
                   {d.due}/{d.total} due
                 </span>
                 {d.desiredRetention !== null && (
-                  <span className="ml-1.5 rounded bg-indigo-500/15 px-1.5 py-0.5 text-xs text-ac-text dark:text-indigo-400">
+                  <span className="ms-1.5 rounded bg-indigo-500/15 px-1.5 py-0.5 text-xs text-ac-text dark:text-indigo-400">
                     {Math.round(d.desiredRetention * 100)}%
                   </span>
                 )}
                 {d.hasCustomWeights && (
-                  <span className="ml-1 rounded bg-emerald-500/15 px-1.5 py-0.5 text-xs text-status-success-text">
+                  <span className="ms-1 rounded bg-emerald-500/15 px-1.5 py-0.5 text-xs text-status-success-text">
                     21w
                   </span>
                 )}
                 {d.delayedFeedback && (
                   <span
-                    className="ml-1 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-status-warning-text"
+                    className="ms-1 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-status-warning-text"
                     title="Delayed feedback (Butler & Roediger 2008): grades are committed blind; corrections restudied next session"
                   >
                     <Hourglass className="h-3.5 w-3.5" aria-hidden /> blind
@@ -534,7 +534,7 @@ export default function DecksPage() {
                 )}
                 {d.pausedUntil && (
                   <span
-                    className="ml-1 rounded bg-sky-500/15 px-1.5 py-0.5 text-xs text-status-info-text"
+                    className="ms-1 rounded bg-sky-500/15 px-1.5 py-0.5 text-xs text-status-info-text"
                     title={t.t('l11b.pause.body')}
                   >
                     <Pause className="h-3.5 w-3.5" aria-hidden />{' '}
@@ -674,7 +674,7 @@ export default function DecksPage() {
             <option value="2">review</option>
             <option value="3">relearning</option>
           </SelectField>
-          <span className="ml-auto text-xs text-tertiary">
+          <span className="ms-auto text-xs text-tertiary">
             {selectedBox
               ? `${displayedCards.length} of ${cards.data?.cards.length ?? 0} cards (Box ${selectedBox})`
               : `${cards.data?.cards.length ?? 0} cards`}
