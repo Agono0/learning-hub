@@ -7,6 +7,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { diffCourseItems, FINAL_EXAM_ID } from '../src/authoring/item-diff'
+import { itemsSinceLastPublish, type AuthoringLogRow } from '../src/authoring/log'
 import { lhcfCourseSchema, type LhcfCourse } from '../src/curriculum/lhcf/schema'
 
 const lesson = (slug: string, title = slug) => ({ slug, title, objective: `Explain ${slug}` })
@@ -98,5 +99,38 @@ describe('diffCourseItems', () => {
       modules: [{ slug: 'm1', title: 'One', lessons: [lesson('l2'), lesson('l1')] }],
     })
     expect(diffCourseItems(two, swapped)).toEqual([])
+  })
+})
+
+describe('itemsSinceLastPublish', () => {
+  const row = (over: Partial<AuthoringLogRow>): AuthoringLogRow => ({
+    id: 1,
+    courseId: 1,
+    version: null,
+    actorId: 'ann',
+    action: 'updated',
+    targetKind: 'lesson',
+    targetId: 'm1/l1',
+    at: '2026-01-01T00:00:00.000Z',
+    ...over,
+  })
+
+  it('names nothing when the log is empty', () => {
+    expect(itemsSinceLastPublish([])).toEqual([])
+  })
+
+  it('names the items logged since the last publish, each once', () => {
+    const rows = [
+      row({ id: 1, action: 'created', targetKind: 'course', targetId: '1' }),
+      row({ id: 2, action: 'updated', targetKind: 'lesson', targetId: 'm1/l1' }),
+      row({ id: 3, action: 'published', targetKind: 'course', targetId: '1' }),
+      row({ id: 4, action: 'updated', targetKind: 'lesson', targetId: 'm1/l1' }),
+      row({ id: 5, action: 'deleted', targetKind: 'lesson', targetId: 'm1/l2' }),
+      row({ id: 6, action: 'published_item', targetKind: 'lesson', targetId: 'm1/l9' }),
+    ]
+    expect(itemsSinceLastPublish(rows)).toEqual([
+      { kind: 'lesson', id: 'm1/l1' },
+      { kind: 'lesson', id: 'm1/l2' },
+    ])
   })
 })

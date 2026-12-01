@@ -136,4 +136,38 @@ describe('what writes a log row', () => {
     const last = L.listAuthoringLog(first.courseId)
     expect(last.filter((r) => r.targetKind !== 'course')).toHaveLength(1)
   })
+
+  it('names the items a publish put live, once each, and none when nothing changed', () => {
+    const doc = (title: string) =>
+      lhcfCourseSchema.parse({
+        lhcf: 1,
+        slug: 'published-items',
+        title: 'Published',
+        language: 'en',
+        modules: [{ slug: 'm1', title: 'One', lessons: [{ slug: 'l1', title, objective: 'E' }] }],
+      })
+    const first = cur.importCurriculum(doc('One'), undefined, 'kim')
+    cur.importCurriculum(doc('One'), undefined, 'kim')
+    cur.importCurriculum(doc('One, revised'), undefined, 'kim')
+    const day = Date.parse('2027-01-01T00:00:00.000Z')
+    expect(R.publishCourse(first.courseId, day, undefined, 'ann').ok).toBe(true)
+
+    const rows = L.listAuthoringLog(first.courseId)
+    const publish = rows.findIndex((r) => r.action === 'published')
+    expect(publish).toBeGreaterThan(-1)
+    const named = rows.slice(publish + 1)
+    expect(named).toHaveLength(1)
+    expect(named[0]).toMatchObject({
+      action: 'published_item',
+      targetKind: 'lesson',
+      targetId: 'm1/l1',
+      actorId: 'ann',
+    })
+
+    // Nothing logged since that publish: the next one writes its own row and no item rows.
+    R.publishCourse(first.courseId, day + 86_400_000, undefined, 'ann')
+    const after = L.listAuthoringLog(first.courseId)
+    expect(after.filter((r) => r.action === 'published_item')).toHaveLength(1)
+    expect(after.filter((r) => r.action === 'published')).toHaveLength(2)
+  })
 })

@@ -22,8 +22,9 @@ import {
   type LessonAccess,
 } from '@learning-hub/core/courses'
 import { publishLanguageProblem } from '@learning-hub/core/courses'
+import { itemsSinceLastPublish } from '@learning-hub/core/authoring/log'
 import { getDb, type LearningHubDB } from '../index'
-import { appendAuthoringLog } from './authoring-log'
+import { appendAuthoringLog, listAuthoringLog } from './authoring-log'
 import { courses, enrollments } from '../schema'
 
 export type EnrolmentFailure = EnrolmentErrorCode | 'unknown_course'
@@ -352,18 +353,39 @@ export function publishCourse(
   // LMS-167 rule 8: a successful publish writes exactly one row, and a refused publish writes
   // none, because this runs after the update and after every refusal above.
   if (actorId) {
+    const version = existing.spec?.version ?? null
+    const at = new Date(now).toISOString()
+    // Read before the publish row is written: after it, "since the last publish" would be empty.
+    const items = itemsSinceLastPublish(listAuthoringLog(courseId, db))
     appendAuthoringLog(
       {
         courseId,
-        version: existing.spec?.version ?? null,
+        version,
         actorId,
         action: 'published',
         targetKind: 'course',
         targetId: String(courseId),
-        at: new Date(now).toISOString(),
+        at,
       },
       db,
     )
+    // Rule 8: the publish names the items it put live. They are the ones the log recorded since
+    // the previous publish, each named once, so the publish row and the item rows under it read as
+    // one event. A publish with nothing logged since the last one writes only its own row.
+    for (const item of items) {
+      appendAuthoringLog(
+        {
+          courseId,
+          version,
+          actorId,
+          action: 'published_item',
+          targetKind: item.kind,
+          targetId: item.id,
+          at,
+        },
+        db,
+      )
+    }
   }
   return { ok: true, publishedAt: now }
 }

@@ -12,6 +12,8 @@ export const AUTHORING_ACTIONS = [
   'updated',
   'deleted',
   'published',
+  /** One item inside the version a publish put live (rule 8). */
+  'published_item',
   'retired',
   'unretired',
   'prerequisite_linked',
@@ -111,3 +113,28 @@ export const AUTHORING_LOG_IS_APPEND_ONLY = {
   deletable: false,
   correction: 'new_row',
 } as const
+
+/**
+ * Rule 8: a publish names the items it put live, so a reader sees what the version contained and
+ * not only that the course went live. The items are the ones the log recorded since the previous
+ * publish, in the order they were recorded and each named once: an item edited twice between two
+ * publishes is one line in the publish, not two.
+ */
+export function itemsSinceLastPublish(
+  rows: AuthoringLogRow[],
+): { kind: AuthoringTargetKind; id: string }[] {
+  let lastPublish = -1
+  for (let i = 0; i < rows.length; i++) if (rows[i]!.action === 'published') lastPublish = i
+  const items: { kind: AuthoringTargetKind; id: string }[] = []
+  const seen = new Set<string>()
+  for (const row of rows.slice(lastPublish + 1)) {
+    if (row.targetKind === null || row.targetKind === 'course') continue
+    if (row.targetId === null) continue
+    if (row.action !== 'created' && row.action !== 'updated' && row.action !== 'deleted') continue
+    const key = `${row.targetKind}:${row.targetId}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    items.push({ kind: row.targetKind, id: row.targetId })
+  }
+  return items
+}
