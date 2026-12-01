@@ -59,6 +59,18 @@ describe('a failed load is not an empty page', () => {
     expect(page.indexOf('items.isError')).toBeLessThan(page.indexOf('Nothing here'))
   })
 
+  it('finish-day does not say the day is still open when the tasks never loaded', () => {
+    const page = read('../app/tasks/finish-day/page.tsx')
+    expect(page).toContain('what="today\'s tasks"')
+    expect(page.indexOf('tasksQ.isError')).toBeLessThan(page.indexOf('The day is still open'))
+  })
+
+  it('the physiology log does not read as nothing-logged when the load failed', () => {
+    const page = read('../app/physiology/page.tsx')
+    expect(page).toContain('what="your physiology log"')
+    expect(page.indexOf('data.isError')).toBeLessThan(page.indexOf('no exercise logged yet'))
+  })
+
   it('the workload studio does not tell someone to import cards when the forecast failed', () => {
     const studio = read('../src/components/WorkloadStudio.tsx')
     expect(studio).toContain('what="your workload forecast"')
