@@ -236,6 +236,7 @@ export * as analogyProgressRepo from './analogy-progress'
 export * as examPacksRepo from './exam-packs'
 export * from './exam-attempts'
 export * from './certificate-lifecycle'
+export * from './my-certificates'
 
 // ==== lane 11b / spec 10.35: pausing a deck until a date (append-only region) ====================
 export * from './deck-pause'
