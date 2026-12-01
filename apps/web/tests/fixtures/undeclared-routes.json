@@ -402,6 +402,7 @@
     "api/plans/trial",
     "api/plugins/contributions",
     "api/practice/successive-relearning",
+    "api/practice-studio/sessions",
     "api/productive-failure",
     "api/prototype-exemplar",
     "api/push",
