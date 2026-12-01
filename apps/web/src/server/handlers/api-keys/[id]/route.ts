@@ -6,7 +6,7 @@
 import { z } from 'zod'
 import { apiKeysRepo } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { assertClaim, requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
 
 type Ctx = { params: Promise<{ id: string }> }
@@ -33,9 +33,10 @@ export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
 
 /** Rotation: one action that makes the replacement and revokes the old key (rule 9). */
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { id } = await ctx.params
   const b = await readJson(req, rotateSchema)
+  assertClaim(principal, b.actorId)
   const out = l7Guard(() => apiKeysRepo.rotateApiKey(id, b.workspaceId, b.actorId))
   if (!out) throw new ApiError(404, 'Key not found')
   return Response.json(out, { status: 201 })

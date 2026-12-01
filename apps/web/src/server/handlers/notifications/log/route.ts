@@ -10,8 +10,10 @@ import { queryLimit } from '@/lib/query-params'
 import { notificationLogEntrySchema } from '@learning-hub/core/notification-center'
 import { listNotificationLog, logNotification } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const limit = queryLimit(url.searchParams, 50, 200)
   const entries = listNotificationLog(limit)
@@ -19,6 +21,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, notificationLogEntrySchema)
   logNotification(body)
   return Response.json({ ok: true })

@@ -14,7 +14,7 @@ import { z } from 'zod'
 import { listSessions } from '@learning-hub/core/auth/index'
 import { listUserSessions, startSession } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { assertClaim, requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   actorId: z.string().trim().min(1).max(200),
@@ -30,15 +30,17 @@ const bodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { actorId, currentSessionId } = readQuery(req, querySchema)
+  assertClaim(principal, actorId)
   const rows = listUserSessions(actorId)
   const list = listSessions(rows, currentSessionId ?? null, Date.now())
   return Response.json(list)
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
+  assertClaim(principal, body.actorId)
   return Response.json(startSession(body), { status: 201 })
 })
