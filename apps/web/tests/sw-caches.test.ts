@@ -89,7 +89,7 @@ describe('service worker caching (SWK-001)', () => {
 
   it('serves a cached API GET offline and 503 JSON when nothing is cached', async () => {
     let up = true
-    const h = harness(async (r) => (up ? ok() : offline()))
+    const h = harness(async () => (up ? ok() : offline()))
     await h.fire('https://app.test/api/decks')
     up = false
     expect((await h.fire('https://app.test/api/decks'))?.status).toBe(200)
