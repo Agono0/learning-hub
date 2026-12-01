@@ -206,6 +206,14 @@ export const en: Record<string, string> = {
   'l6.reader.autoScroll.running': 'Scrolling',
   'l6.reader.autoScroll.paused': 'Paused',
   'l6.reader.layout.preview': 'The quick brown fox jumps over the lazy dog.',
+  'l6.reader.marker.resume': 'You stopped here',
+  'l6.reader.fullscreen.exit': 'Leave full screen',
+  'l6.reader.keepAwake.off': 'Off',
+  'l6.reader.keepAwake.held': 'Screen stays on while you read',
+  'l6.reader.keepAwake.released-low-power': 'Paused by low power mode',
+  'l6.reader.keepAwake.released-idle': 'Paused after 30 idle minutes',
+  'l6.reader.keepAwake.released-away': 'Paused while you are elsewhere',
+  'l6.reader.keepAwake.battery': 'Keeping the screen on uses more battery.',
 }
 
 export const ar: Record<string, string> = {
@@ -405,4 +413,12 @@ export const ar: Record<string, string> = {
   'l6.reader.autoScroll.running': 'جارٍ التمرير',
   'l6.reader.autoScroll.paused': 'متوقف مؤقتًا',
   'l6.reader.layout.preview': 'نصٌّ تجريبي لمعاينة التنسيق والهوامش.',
+  'l6.reader.marker.resume': 'توقفت هنا',
+  'l6.reader.fullscreen.exit': 'اخرج من ملء الشاشة',
+  'l6.reader.keepAwake.off': 'متوقف',
+  'l6.reader.keepAwake.held': 'تبقى الشاشة مضيئة أثناء القراءة',
+  'l6.reader.keepAwake.released-low-power': 'أُوقف بسبب وضع الطاقة المنخفضة',
+  'l6.reader.keepAwake.released-idle': 'أُوقف بعد 30 دقيقة دون لمس',
+  'l6.reader.keepAwake.released-away': 'أُوقف لأنك لست في القارئ',
+  'l6.reader.keepAwake.battery': 'إبقاء الشاشة مضيئة يستهلك بطارية أكثر.',
 }
