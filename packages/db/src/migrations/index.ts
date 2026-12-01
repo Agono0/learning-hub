@@ -170,6 +170,7 @@ import { savedSearchesMigration } from './229-saved-searches'
 import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
 import { pageTemplateVersionsMigration } from './283-page-template-versions'
+import { pageTemplateApplicationsMigration } from './285-page-template-applications'
 import { historyRetentionMigration } from './307-history-retention'
 import { vaultKeyRecordsMigration } from './313-vault-key-records'
 import { vaultSecuritySettingsMigration } from './314-vault-security-settings'
@@ -410,6 +411,7 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteSourceRotationMigration,
   analogyApprenticeshipProgressMigration,
   pageTemplateVersionsMigration,
+  pageTemplateApplicationsMigration,
   mentionIgnoresMigration,
   linkStatsCacheMigration,
   focusBlocklistMigration,
