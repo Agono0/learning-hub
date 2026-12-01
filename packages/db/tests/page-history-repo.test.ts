@@ -1,3 +1,4 @@
+import { eventBus } from '@learning-hub/core/events'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -345,6 +346,32 @@ it('keeps at most 200 versions, keeps version 1 and pins, and every kept version
     expect(md.match(/Line \d+/g)).toEqual([v === 1 ? 'Line 0' : `Line ${v - 1}`])
     if (v > 1) expect(md.match(/Keeper \d/g)).toEqual([`Keeper ${(v - 1) % 3}`])
     expect(getStoredPageVersion(id, ws, v, db).notice).toBeUndefined()
+  }
+})
+
+it('emits history.purged with the count and bytes when the per-save sweep purges (HIS-022)', () => {
+  const events: { workspaceId: string; pageId: string; removedCount: number; cause: string }[] = []
+  const off = eventBus.on('history.purged', (p) => events.push({ ...p }))
+  try {
+    at(T0)
+    const { ws, id } = fixture('Purge event', 'Line 0')
+    for (let k = 1; k <= 4; k++) {
+      at(T0 + k * 2 * MIN)
+      updateStoredPage(id, ws, { markdown: `Line ${k}` }, db)
+    }
+    // A healthy save inside the window purges nothing and emits nothing.
+    expect(events).toEqual([])
+    at(T0 + 100 * 86_400_000)
+    updateStoredPage(id, ws, { markdown: 'Line late' }, db)
+    expect(events).toHaveLength(1)
+    expect(events[0]).toMatchObject({
+      workspaceId: ws,
+      pageId: id,
+      removedCount: 4,
+      cause: 'sweep',
+    })
+  } finally {
+    off()
   }
 })
 

@@ -40,6 +40,7 @@ import {
   type StoredBlock,
   type VersionDiff,
 } from '@learning-hub/core/history/index'
+import { eventBus } from '@learning-hub/core/events'
 import { getDb, type LearningHubDB } from '../index'
 import {
   historyPurges,
@@ -226,7 +227,7 @@ function applyRetention(
       .delete(pageSnapshots)
       .where(and(eq(pageSnapshots.pageId, pageId), eq(pageSnapshots.version, version)))
       .run()
-  if (workspaceId)
+  if (workspaceId) {
     handle
       .insert(historyPurges)
       .values({
@@ -239,6 +240,18 @@ function applyRetention(
         createdAt: now,
       })
       .run()
+    // HIS-022 rule 4: a purge reports the count and bytes it freed. This is the single funnel
+    // every sweep goes through (the per-save sweep and the settings sweep), so one emit covers
+    // both with the right cause. It fires inside the caller's transaction: the purge rows above
+    // are the last writes of that transaction, and a listener exception never reaches the bus.
+    eventBus.emit('history.purged', {
+      workspaceId,
+      pageId,
+      removedCount: doomed.size,
+      bytesFreed,
+      cause,
+    })
+  }
   return { removed: doomed.size, bytesFreed }
 }
 
