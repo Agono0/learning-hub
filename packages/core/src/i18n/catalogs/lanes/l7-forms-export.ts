@@ -416,6 +416,10 @@ export const en: Record<string, string> = {
   'l7.noscript.site.search.results': 'Results for {query}',
   'l7.noscript.site.search.none': 'Nothing matched. The pages are listed below.',
   'l7.noscript.site.search.short': 'Type at least {min} letters to search.',
+  'l7.embed.unavailable': 'This form cannot be embedded here.',
+  'l7.embed.unavailable.file': 'This form collects file uploads, so embedding is off.',
+  'l7.embed.unavailable.list': 'The owner has not allowed any site to embed this form yet.',
+  'l7.embed.open': 'Open the form',
   'l7.run.step.open': 'Open',
 }
 
@@ -821,5 +825,9 @@ export const ar: Record<string, string> = {
   'l7.noscript.site.search.results': 'نتائج {query}',
   'l7.noscript.site.search.none': 'لا نتائج مطابقة. الصفحات مدرجة أدناه.',
   'l7.noscript.site.search.short': 'اكتب {min} أحرف على الأقل للبحث.',
+  'l7.embed.unavailable': 'لا يمكن تضمين هذا النموذج هنا.',
+  'l7.embed.unavailable.file': 'هذا النموذج يجمع ملفات مرفوعة، لذلك التضمين متوقف.',
+  'l7.embed.unavailable.list': 'لم يسمح المالك لأي موقع بتضمين هذا النموذج بعد.',
+  'l7.embed.open': 'افتح النموذج',
   'l7.run.step.open': 'فتح',
 }

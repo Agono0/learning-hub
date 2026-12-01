@@ -4268,6 +4268,23 @@ export const formAuditLog = table(
 export type FormAuditLogRow = typeof formAuditLog.$inferSelect
 
 /**
+ * Embed settings (EMB-001): one row per form that may be framed. `mode` is
+ * 'restricted' (only these origins) or 'anyone' (every HTTPS origin); an empty
+ * `allowedOrigins` in restricted mode means nobody may embed. Stored per form
+ * and audited, because it decides who can show someone else's form (rule 10).
+ */
+export const formEmbeds = table('form_embeds', {
+  formId: text('form_id')
+    .primaryKey()
+    .references(() => forms.id),
+  mode: text('mode').$type<'restricted' | 'anyone'>().notNull().default('restricted'),
+  allowedOrigins: text('allowed_origins', { mode: 'json' }).$type<string[]>().notNull(),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+})
+export type FormEmbedRow = typeof formEmbeds.$inferSelect
+
+/**
  * Upload bytes by content hash (FFM-006 rule 4): the same file uploaded twice
  * is stored once and every `form_uploads` row references it. Bytes are kept
  * as base64 text because the schema has no blob column type anywhere yet;

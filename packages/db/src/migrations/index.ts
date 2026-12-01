@@ -237,6 +237,7 @@ import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
 import { siteLanguagesMigration } from './467-site-languages'
+import { formEmbedsMigration } from './468-form-embeds'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -465,6 +466,7 @@ export const MIGRATIONS: readonly Migration[] = [
   vacationMigration,
   sitePageLanguagesMigration,
   siteLanguagesMigration,
+  formEmbedsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

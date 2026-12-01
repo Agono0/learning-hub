@@ -17,6 +17,7 @@ import {
   databases,
   formAbuseEvents,
   formAuditLog,
+  formEmbeds,
   formUploadBlobs,
   formUploads,
   formDeletionRequests,
@@ -28,13 +29,49 @@ import {
   formVersions,
   forms,
   type FormDeletionRequestRow,
+  type FormEmbedRow,
   type FormFieldRow,
   type FormRow,
   type FormSubmissionRow,
   type FormVersionRow,
 } from '../schema'
 
-export type { FormFieldRow, FormRow, FormSubmissionRow, FormVersionRow }
+export type { FormEmbedRow, FormFieldRow, FormRow, FormSubmissionRow, FormVersionRow }
+
+/**
+ * The form's embed settings (EMB-001), or null when the owner never touched
+ * them — which means the default: restricted, nobody may frame the form.
+ */
+export function readFormEmbed(formId: string, db: LearningHubDB = getDb()): FormEmbedRow | null {
+  return db.select().from(formEmbeds).where(eq(formEmbeds.formId, formId)).get() ?? null
+}
+
+/**
+ * Store the form's embed settings (EMB-001 rule 10). The audit row is written
+ * by the caller through `logFormAction` with `embed.settings.changed`, because
+ * the actor is the route's business, not the repo's.
+ */
+export function upsertFormEmbed(
+  formId: string,
+  input: { mode: 'restricted' | 'anyone'; allowedOrigins: string[] },
+  db: LearningHubDB = getDb(),
+): FormEmbedRow {
+  const now = nowIso()
+  db.insert(formEmbeds)
+    .values({
+      formId,
+      mode: input.mode,
+      allowedOrigins: input.allowedOrigins,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: formEmbeds.formId,
+      set: { mode: input.mode, allowedOrigins: input.allowedOrigins, updatedAt: now },
+    })
+    .run()
+  return readFormEmbed(formId, db)!
+}
 
 const newId = (prefix: string) => `${prefix}_${randomBytes(12).toString('hex')}`
 const nowIso = () => new Date().toISOString()

@@ -13,11 +13,12 @@
  * page carries the form's own language and direction, so an Arabic form reads
  * right to left with no script involved.
  */
-import { getFormByPublicId, listFormFields } from '@learning-hub/db'
+import { getFormByPublicId } from '@learning-hub/db'
 import { createTranslator } from '@learning-hub/core/i18n/index'
-import { plainFormHtml, type PlainQuestion } from '@learning-hub/core/forms'
+import { plainFormHtml } from '@learning-hub/core/forms'
 import { withRoute } from '@/lib/api'
 import { publicIdParam } from '../../../forms/guard'
+import { plainQuestionsOf } from './questions'
 
 /** The plain pages are documents, not data, and they are never cached. */
 const pageHeaders = {
@@ -62,38 +63,7 @@ export const GET = withRoute(async (req: Request) => {
       { status: 410, headers: pageHeaders },
     )
 
-  const settings = form.settings as {
-    properties?: { id: string; config?: { options?: { id: string; label: string }[] } }[]
-  }
-  // Choice fields need their options on the page. Only id and label leave the
-  // server, exactly as the scripted page does (FRS-001 rule 8).
-  const optionsOf = (propertyId: string) =>
-    (settings.properties?.find((p) => p.id === propertyId)?.config?.options ?? []).map((o) => ({
-      id: o.id,
-      label: o.label,
-    }))
-  const questions: PlainQuestion[] = listFormFields(form.id).map((field) => {
-    const rules = (field.rules ?? {}) as {
-      maxChars?: number
-      min?: number
-      max?: number
-      visibleWhen?: unknown
-    }
-    const type = String(field.propertyType)
-    return {
-      id: field.id,
-      label: field.label,
-      help: field.help,
-      required: field.required,
-      readOnly: field.readOnly,
-      propertyType: type,
-      options: type === 'select' || type === 'multi_select' ? optionsOf(field.propertyId) : [],
-      maxChars: rules.maxChars,
-      min: rules.min,
-      max: rules.max,
-      conditional: rules.visibleWhen !== undefined,
-    }
-  })
+  const questions = plainQuestionsOf(form)
 
   const html = plainFormHtml({
     title: form.title,
