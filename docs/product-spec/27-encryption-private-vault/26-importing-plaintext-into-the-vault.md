@@ -27,7 +27,7 @@ Import is the one moment plaintext exists on the device in a file the app did no
   - [ ] The refused-format test exists.
 - **Test plan:** unit tests per input kind, a handler audit that no route accepts a file, manual script with a Markdown folder.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no import exists.
+- **Baseline:** `[~]` an import planner exists (`packages/core/src/vault/import.ts:204` `planVaultImport`) with archive limits (`:55`) and a per-page character cap (`:62`); what it accepts is a vault export, not arbitrary plaintext.
 - **Arabic and RTL:** File names and front matter stay as written; the interface labels are Arabic and right-aligned.
 
 ### ENC-251 The staging copy and when it is destroyed
@@ -55,7 +55,7 @@ Import is the one moment plaintext exists on the device in a file the app did no
   - [ ] The crash test exists.
 - **Test plan:** unit tests for each destruction path, manual script killing the app mid import.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the archive is opened bounded in memory (`vault/import.ts:214` `openBoundedZip`) and there is no staging copy on disk to destroy.
 - **Arabic and RTL:** The staging notice is one Arabic sentence naming the run, not a technical description.
 
 ### ENC-252 Mapping a record into the vault shape
@@ -83,7 +83,7 @@ Import is the one moment plaintext exists on the device in a file the app did no
   - [ ] The time fallback test exists.
 - **Test plan:** unit tests per rule, manual script importing a mixed folder.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the mapping exists as a plan (`vault/import.ts:84,104,113,119` the planned page, file, canvas and plan) and no vault record is written from it.
 - **Arabic and RTL:** Arabic file names and Arabic front matter values are kept as written, and the preview column order is mirrored.
 
 ### ENC-253 Finding duplicates without a server
@@ -111,7 +111,7 @@ Import is the one moment plaintext exists on the device in a file the app did no
   - [ ] The id-preserving test exists.
 - **Test plan:** unit tests for the hash and the three choices, manual script importing the same folder twice.
 - **Sources:** our design; `packages/core/src/crypto-sync.ts` provides sha256 (verified).
-- **Baseline:** `[~]` sha256 exists in `packages/core/src/crypto-sync.ts`; no import comparison exists (verified).
+- **Baseline:** `[~]` the plan resolves an existing item by policy (`vault/import.ts:64,68`) and nothing compares content: `sha256Hex` (`crypto-sync.ts:167`) is available and unused here.
 - **Arabic and RTL:** Normalized comparison folds the Arabic variants from ENC-241, so a body typed with a different alef still matches.
 
 ### ENC-254 An import that is interrupted
@@ -139,7 +139,7 @@ Import is the one moment plaintext exists on the device in a file the app did no
   - [ ] The 1,000 record test exists.
 - **Test plan:** unit test with a simulated crash between batches, manual script killing the app.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a malformed archive raises a typed error (`vault/import.ts:134` `VaultReadError`) and there is no partial or resumable state.
 - **Arabic and RTL:** The three numbers appear in one Arabic sentence with Western digits.
 
 ### ENC-255 Attachments inside an import
@@ -167,7 +167,7 @@ Import is the one moment plaintext exists on the device in a file the app did no
   - [ ] The outside-path test exists.
 - **Test plan:** unit tests for link resolution, manual script importing a folder with images.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` files are planned with their type and size cap (`vault/import.ts:104,232`; `vault/mime.ts:65`) and nothing seals one.
 - **Arabic and RTL:** Arabic file names resolve by their bytes, and the marker text is Arabic.
 
 ### ENC-256 Keys for imported records
@@ -195,7 +195,7 @@ Import is the one moment plaintext exists on the device in a file the app did no
   - [ ] The rotation test exists.
 - **Test plan:** unit test with a rotation injected between batches, a manual script rotating keys during an import.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a record is sealed with the vault's own key (`private-vault/vault-key.ts:201,210`) and an imported record has no key of its own.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ENC-257 What the import report says, and what it never says
@@ -223,7 +223,7 @@ Import is the one moment plaintext exists on the device in a file the app did no
   - [ ] The no-distinctive-words test exists.
 - **Test plan:** unit test over a fixture with marker words, manual read of a generated report.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a plan summary exists (`vault/import.ts:730` `summarizePlan`, `:750` `unresolvedLinks`) and it reports no secret value.
 - **Arabic and RTL:** The report is a fixed English set of labels with numbers, because it is a support artifact; the screen around it is Arabic.
 
 ### ENC-258 Import on a shared device
@@ -251,7 +251,7 @@ Import is the one moment plaintext exists on the device in a file the app did no
   - [ ] The report deletion test exists.
 - **Test plan:** unit test for the kiosk refusal, manual script on a shared machine.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; the planner takes no shared-device input (`vault/import.ts:66`).
 - **Arabic and RTL:** The warning is two Arabic sentences, the second naming the path as written.
 
 ### ENC-259 Import refusals and the honest limits
@@ -279,5 +279,5 @@ Import is the one moment plaintext exists on the device in a file the app did no
   - [ ] The refusal code test exists.
 - **Test plan:** unit tests per code, manual read of the limits section with a reviewer.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` no refusal copy for an import.
 - **Arabic and RTL:** Each refusal maps to one Arabic sentence, and the limits section uses Arabic headings with Latin format names.
