@@ -5998,7 +5998,10 @@ export const tutorBlocks = table(
     learner: text('learner').notNull(),
     createdAt: integer('created_at').notNull(),
   },
-  (t) => [primaryKey({ columns: [t.tutor, t.learner] }), index('tutor_blocks_learner_idx').on(t.learner)],
+  (t) => [
+    primaryKey({ columns: [t.tutor, t.learner] }),
+    index('tutor_blocks_learner_idx').on(t.learner),
+  ],
 )
 export type TutorBlockRow = typeof tutorBlocks.$inferSelect
 

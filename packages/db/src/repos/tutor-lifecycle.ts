@@ -141,7 +141,11 @@ export function unblockLearner(
   return { ok: true, removed: true }
 }
 
-export function isBlockedByTutor(tutor: string, learner: string, database?: LearningHubDB): boolean {
+export function isBlockedByTutor(
+  tutor: string,
+  learner: string,
+  database?: LearningHubDB,
+): boolean {
   const db = database ?? getDb()
   return Boolean(
     db
