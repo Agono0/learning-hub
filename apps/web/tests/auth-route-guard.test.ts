@@ -21,6 +21,8 @@ const FAMILIES = [
   'journal',
   'graph',
   'canvas',
+  'pages/[id]/related',
+  'pages/[id]/relations',
   'commitments',
   'saved-searches',
   'tags',

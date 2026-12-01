@@ -16,6 +16,7 @@ import { TemplatePicker } from './TemplatePicker'
 import { commandBus } from '@/lib/command-bus'
 import { acknowledgeEdit, queueEdit, saveFailed } from '@/lib/sync-state'
 import { LinksPanel } from './LinksPanel'
+import { RelatedPanel } from './RelatedPanel'
 import { DiscussionFooter } from './DiscussionFooter'
 import { ShareDialog } from './ShareDialog'
 import { SuggestionPanel } from './SuggestionPanel'
@@ -1231,6 +1232,16 @@ export function PageWorkspace() {
                     pageId={detail.page.id}
                     onOpen={async (id) => {
                       if (await mayLeave()) void openPage(id)
+                    }}
+                  />
+                  <RelatedPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                    onOpen={(id) => {
+                      void (async () => {
+                        if (await mayLeave()) void openPage(id)
+                      })()
                     }}
                   />
                 </>

@@ -108,6 +108,12 @@ export const MOTION_SURFACES = {
     note: 'Hero storytelling: scroll-scrubbed, GPU-only, off under reduced motion and below the high tier.',
     tier: 'high-only',
   },
+  'related.panel': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The related panel settles in once after the page body, so it never competes with the text being read.',
+    reduced: 'fade',
+  },
 } as const satisfies Record<string, MotionSurfaceSpec>
 
 /** Every registered surface id. Using an unregistered id is a type error. */
