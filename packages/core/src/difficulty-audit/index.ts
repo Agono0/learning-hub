@@ -385,7 +385,7 @@ export function fluencyIllusionRisk(
 export interface SpacingAudit {
   /** Total retrieval minutes over the window */
   totalMinutes: number
-  /** Active days (days with any retrieval) / window length (0–1) */
+  /** Active days (days with any retrieval) / days the series covers (0–1) */
   activeDayRatio: number
   /** Largest same-topic gap normalised to the window (0–1); 0 = all massed */
   spacingSpread: number
@@ -423,7 +423,11 @@ export function auditSpacing(behavior: MeasuredBehavior, windowDays = 7): Spacin
 
   const activeFlags = series.map((m) => m > 0)
   const activeDays = activeFlags.filter(Boolean).length
-  const activeDayRatio = Number((activeDays / windowDays).toFixed(3))
+  // Measured over the days the series actually covers. A series shorter than
+  // the window is a learner who has logged only part of it, and dividing by
+  // the full window made every short series look under-spaced.
+  const spanDays = Math.max(1, series.length)
+  const activeDayRatio = Number((activeDays / spanDays).toFixed(3))
 
   // Gaps between consecutive active days (in days).
   const gaps: number[] = []
@@ -441,7 +445,7 @@ export function auditSpacing(behavior: MeasuredBehavior, windowDays = 7): Spacin
   const dayWeights = series.map((m) => m / totalMinutes)
   const centroid = dayWeights.reduce((a, w, i) => a + w * i, 0)
   const variance = dayWeights.reduce((a, w, i) => a + w * (i - centroid) ** 2, 0)
-  const spacingSpread = Number(Math.min(1, Math.sqrt(variance) / (windowDays / 3)).toFixed(3))
+  const spacingSpread = Number(Math.min(1, Math.sqrt(variance) / (spanDays / 3)).toFixed(3))
 
   let verdict: SpacingAudit['verdict'] = 'spaced'
   let guidance =

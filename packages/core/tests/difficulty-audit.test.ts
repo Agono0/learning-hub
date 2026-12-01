@@ -218,6 +218,29 @@ describe('spacing audit (Cepeda et al. 2006)', () => {
     expect(audit.activeDayRatio).toBe(1)
   })
 
+  it('measures the ratio over the days a short series covers', () => {
+    // Three logged days, two of them active: two thirds of what was logged,
+    // not two sevenths of a week the learner never reported.
+    const audit = auditSpacing({ ...MEASURED_HEALTHY, retrievalMinutesByDay: [30, 0, 30] })
+    expect(audit.activeDayRatio).toBeCloseTo(0.667, 3)
+    expect(audit.totalMinutes).toBe(60)
+    expect(audit.verdict).not.toBe('massed')
+  })
+
+  it('treats a fully active short series as daily rather than unspaced', () => {
+    const audit = auditSpacing({ ...MEASURED_HEALTHY, retrievalMinutesByDay: [20, 20, 20] })
+    expect(audit.activeDayRatio).toBe(1)
+    expect(audit.verdict).toBe('daily_grind')
+  })
+
+  it('normalises the spread against the covered span, not the window', () => {
+    // Two sessions a day apart inside a three-day series is a spread of 1 on
+    // its own span. Against a seven-day window the same sessions scored 0.43,
+    // diluted by four days the learner never reported.
+    const short = auditSpacing({ ...MEASURED_HEALTHY, retrievalMinutesByDay: [30, 0, 30] })
+    expect(short.spacingSpread).toBe(1)
+  })
+
   it('is honest with no telemetry', () => {
     const audit = auditSpacing({
       ...MEASURED_HEALTHY,
