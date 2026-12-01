@@ -15,12 +15,19 @@
  */
 import { desc, eq, sql } from 'drizzle-orm'
 import { parseBlockEntry, type BlockEntry } from '@learning-hub/core/focus-lock'
-import { focusBlocklist, focusBlocklistHits, focusNavigationDecisions } from '../schema'
+import {
+  focusBlocklist,
+  focusBlocklistHits,
+  focusNavigationDecisions,
+  type FocusBlocklistHitRow,
+  type FocusBlocklistRow,
+  type FocusNavigationDecisionRow,
+} from '../schema'
 import { getDb, withTransaction, type LearningHubDB } from '../index'
 
-export type FocusBlocklistRow = typeof focusBlocklist.$inferSelect
-export type FocusBlocklistHitRow = typeof focusBlocklistHits.$inferSelect
-export type FocusNavigationDecisionRow = typeof focusNavigationDecisions.$inferSelect
+// The row types live in schema.ts; re-exporting them here made `export * from
+// './repos'` and `export * from './schema'` ambiguous (TS2308), so they are
+// imported and re-used rather than redeclared.
 
 export interface BlockEntryInput {
   pattern: string
