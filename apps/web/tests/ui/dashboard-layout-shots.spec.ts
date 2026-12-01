@@ -224,7 +224,7 @@ for (const look of LOOKS) {
     await expect(dialog).toHaveAttribute('dir', look.rtl ? 'rtl' : 'ltr')
     // The panel must be opaque AND on top: page content bleeding through a menu is unreadable, and a
     // portal-less panel is painted under the widget cards even when its own background is solid.
-    const look = await dialog.evaluate((el) => {
+    const panelStyles = await dialog.evaluate((el) => {
       const styles = getComputedStyle(el)
       const alphaOf = (color: string) => {
         const parts = color.match(/[\d.]+/g) ?? []
@@ -252,10 +252,10 @@ for (const look of LOOKS) {
       hit.inBody,
       'the switcher panel must be portaled out of the header stacking context',
     ).toBe(true)
-    expect(look.alpha, 'switcher panel background must be opaque').toBe(1)
-    expect(look.opacity).toBe(1)
-    expect(look.blend).toBe('normal')
-    expect(look.backdrop).toBe('none')
+    expect(panelStyles.alpha, 'switcher panel background must be opaque').toBe(1)
+    expect(panelStyles.opacity).toBe(1)
+    expect(panelStyles.blend).toBe('normal')
+    expect(panelStyles.backdrop).toBe('none')
     await shot(page, `dashboard-layout-switcher-${suffix}`)
   })
 }
