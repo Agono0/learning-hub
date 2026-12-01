@@ -9,7 +9,7 @@
  * adoption only happens when the issuer named the id.
  */
 import { randomUUID } from 'node:crypto'
-import { and, eq, gt, isNull } from 'drizzle-orm'
+import { and, eq, gt, isNull, or } from 'drizzle-orm'
 import {
   SESSION_ABSOLUTE_DAYS,
   decidePairing,
@@ -327,10 +327,17 @@ function principalActive(
     const page = db.select().from(pageWorkspaces).where(eq(pageWorkspaces.id, workspaceId)).get()
     return page !== undefined && page.deletedAt === null
   }
+  // A member row is assumed by its `actorId` (migration 431); the row id still counts for the
+  // callers that hold the member id, such as a key pinned to a member.
   const m = db
     .select()
     .from(workspaceMembers)
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.id, principalId)))
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        or(eq(workspaceMembers.actorId, principalId), eq(workspaceMembers.id, principalId)),
+      ),
+    )
     .get()
   return m !== undefined && m.state === 'active' && m.removedAt === null
 }
