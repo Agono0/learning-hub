@@ -116,14 +116,17 @@ export function audioCommand(args: string[]): void {
       return
     }
 
-    // commute audio review
-    const cards = getDueCardsForAudio(limit)
+    // commute audio review; `--deck` narrows the queue to one deck (MTC-703)
+    const deckId = optNumFlag(parseFlag(args, '--deck'), '--deck', { int: true, min: 1 })
+    const cards = getDueCardsForAudio(limit, deckId)
     if (cards.length === 0) {
       console.log('No due cards ready for audio review. You are caught up!')
       return
     }
 
-    console.log(`Audio Hands-Free Commute Queue (${cards.length} cards):`)
+    console.log(
+      `Audio Hands-Free Commute Queue (${cards.length} cards${deckId ? ` in deck #${deckId}` : ''}):`,
+    )
     for (const card of cards.slice(0, 15)) {
       const deck = card.deckName ? `[${card.deckName}] ` : ''
       console.log(`  #${card.id} ${deck}${card.spokenFront.slice(0, 50)}...`)
