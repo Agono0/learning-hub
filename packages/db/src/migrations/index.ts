@@ -184,6 +184,9 @@ import { streakPausesMigration } from './080-streak-pauses'
 import { calendarFeedsMigration } from './081-calendar-feeds'
 import { notificationSnoozesMigration } from './079-notification-snoozes'
 
+import { courseImportsMigration } from './349-course-imports'
+import { plannedBlocksMigration } from './350-planned-blocks'
+
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
   curriculumV2,
@@ -356,6 +359,8 @@ export const MIGRATIONS: readonly Migration[] = [
   savedSearchesMigration,
   captureRulesMigration,
   pairedDevicesMigration,
+  courseImportsMigration,
+  plannedBlocksMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

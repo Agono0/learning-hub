@@ -207,3 +207,6 @@ export * from './link-events'
 
 export * as trustedPeersRepo from './trusted-peers'
 export * as captureRulesRepo from './capture-rules'
+
+export * from './course-imports'
+export * from './planned-blocks'
