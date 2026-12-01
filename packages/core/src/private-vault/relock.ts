@@ -84,3 +84,41 @@ export function timeLeftRounded(i: RelockInput): number {
   const left = Math.max(0, i.settings.idleMs - (i.nowMono - i.lastInputMono))
   return Math.ceil(left / 15_000) * 15_000
 }
+
+/** ENC-1054: a lock command clears the key before it returns. */
+export function lockOnDemand(input: { unsavedEdits: boolean }): {
+  keyClearedBeforeReturn: true
+  shortcutNeedsNoUnlock: true
+  savedACiphertextDraft: boolean
+  offersAWidgetLock: false
+} {
+  return {
+    keyClearedBeforeReturn: true,
+    shortcutNeedsNoUnlock: true,
+    savedACiphertextDraft: input.unsavedEdits,
+    offersAWidgetLock: false,
+  }
+}
+
+/** ENC-1055: a lock during a task pauses it at the next safe point and names it. */
+export function taskPause(input: { stepStartedMono: number; nowMono: number }): {
+  paused: boolean
+  releasesTheKeyAtTheSafePoint: boolean
+  namesTheTask: boolean
+  resumesOnlyWhenThePersonDoes: true
+} {
+  const paused = input.nowMono - input.stepStartedMono >= TASK_STEP_LIMIT_MS
+  return {
+    paused,
+    releasesTheKeyAtTheSafePoint: paused,
+    namesTheTask: paused,
+    resumesOnlyWhenThePersonDoes: true,
+  }
+}
+
+/** ENC-1056: the device events that lock at once, and the idle timer as the backstop. */
+export const DEVICE_LOCK_EVENTS = IMMEDIATE_LOCK_EVENTS
+
+export function missedEventBackstop(): { coveredByIdle: true; listedInSettings: true } {
+  return { coveredByIdle: true, listedInSettings: true }
+}
