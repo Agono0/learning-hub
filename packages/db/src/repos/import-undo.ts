@@ -5,10 +5,13 @@
  * `capture/import-undo` decide whether it is allowed (the deck still carries the importer's
  * description and the 7-day window is open), this repo counts and removes the rows.
  *
- * Nothing here relies on cascades. The cards of the deck and their review log rows are listed and
- * deleted explicitly, in one transaction, so an undo is all or nothing. Reviewed cards (a card
- * with `reps > 0` or any `revlog` row) are never deleted unless the person chose "delete
- * everything": with `keep-reviewed` they move into the deck named {@link KEPT_DECK_NAME} first.
+ * Nothing here relies on cascades. The cards of the deck are listed and deleted explicitly, in
+ * one transaction, so an undo is all or nothing. `revlog` is append-only (Hard Rule 8), so no undo
+ * ever deletes a review log row: "delete everything" removes the cards and leaves their log rows
+ * in place, the same as an ordinary card or deck delete (`revlog.card_id` has no foreign key, so
+ * the leftover rows break nothing). Reviewed cards (a card with `reps > 0` or any `revlog` row) are
+ * never deleted unless the person chose "delete everything": with `keep-reviewed` they move into
+ * the deck named {@link KEPT_DECK_NAME} first.
  * The deck delete writes the same sync tombstone as the ordinary deck delete, so other devices
  * drop the deck too.
  */
@@ -120,8 +123,8 @@ export function undoImport(
           .run()
       }
     }
-    // What is left in the deck is deleted with its review log rows (only ever present in
-    // delete-all, since keep-reviewed moved every card that had history).
+    // What is left in the deck is deleted. Review log rows are never touched (append-only), so in
+    // delete-all the history of the deleted cards stays in `revlog`.
     const rest = tx
       .select({ id: cards.id })
       .from(cards)
@@ -130,7 +133,6 @@ export function undoImport(
       .map((r) => r.id)
     for (let i = 0; i < rest.length; i += CHUNK) {
       const ids = rest.slice(i, i + CHUNK)
-      tx.delete(revlog).where(inArray(revlog.cardId, ids)).run()
       tx.delete(cards).where(inArray(cards.id, ids)).run()
     }
     removed = rest.length

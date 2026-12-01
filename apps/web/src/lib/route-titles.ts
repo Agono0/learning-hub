@@ -103,6 +103,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/notifications': 'shell.nav.notifications',
   '/online': 'shell.nav.online',
   '/pair': 'route.title.pair',
+  '/practice-studio': 'route.title.practice-studio',
   '/palace': 'shell.nav.palace',
   '/palace-3d': 'shell.nav.palace-3d',
   '/peer-instruction': 'shell.nav.peer-instruction',
