@@ -16,6 +16,7 @@ import { Button, Callout, Markdown, Skeleton, TextField } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { sitesApi, type PublicSiteTable, type PublicSiteView } from '@/lib/sites-api'
 import { readSnapshot, saveSnapshot, type SiteSnapshot } from '@/lib/site-snapshots'
+import { MotionSurface } from '@/motion'
 import '../../../app/s/[publicId]/print.css'
 
 export function PublicSitePage() {
@@ -183,7 +184,7 @@ function PublicDatabaseTable({
     )
   }
   return (
-    <section className="space-y-2">
+    <MotionSurface id="sites.public-table" as="section" className="space-y-2">
       {mode !== 'view' && (
         <form
           className="flex items-end gap-2"
@@ -242,6 +243,6 @@ function PublicDatabaseTable({
           {t('l7.sites.table.more')}
         </Button>
       )}
-    </section>
+    </MotionSurface>
   )
 }

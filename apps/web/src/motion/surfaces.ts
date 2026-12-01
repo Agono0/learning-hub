@@ -108,6 +108,16 @@ export const MOTION_SURFACES = {
     note: 'Hero storytelling: scroll-scrubbed, GPU-only, off under reduced motion and below the high tier.',
     tier: 'high-only',
   },
+  'sites.publish-sheet': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The publish sheet settles once with its sections (pages, databases, embeds, assets) so the owner reads the order.',
+  },
+  'sites.public-table': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A public database table is dense data for a reader; it stays still like every table surface.',
+  },
 } as const satisfies Record<string, MotionSurfaceSpec>
 
 /** Every registered surface id. Using an unregistered id is a type error. */

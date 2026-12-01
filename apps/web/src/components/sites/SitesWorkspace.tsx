@@ -16,6 +16,7 @@ import {
   type SiteSummaryView,
   type SiteView,
 } from '@/lib/sites-api'
+import { MotionSurface } from '@/motion'
 
 export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspaceId: string }) {
   const [list, setList] = useState<SiteSummaryView[] | null>(null)
@@ -131,7 +132,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
         }
       >
         {open && (
-          <div className="space-y-4">
+          <MotionSurface id="sites.publish-sheet" className="space-y-4">
             {open.publicId && <p className="text-xs text-tertiary">/s/{open.publicId}</p>}
             <SelectField
               label={t('l7.sites.mode.label')}
@@ -252,7 +253,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
             >
               {t('l7.common.delete')}
             </Button>
-          </div>
+          </MotionSurface>
         )}
       </Sheet>
     </div>
