@@ -10,12 +10,14 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { eq } from 'drizzle-orm'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { initDb, type LearningHubDB } from '../src/index'
 import { createPageWorkspace } from '../src/repos/workspaces'
 import { createStoredPage } from '../src/repos/pages'
 import { deletePageBlock, insertPageBlock } from '../src/repos/blocks'
 import { rebuildWorkspacePageLinks } from '../src/repos/page-links'
+import { workspacePageLinks } from '../src/schema'
 import { listLinkEvents } from '../src/repos/link-events'
 
 let db: LearningHubDB
@@ -48,21 +50,18 @@ function workspaceWithLink(title: string) {
 }
 
 describe('rebuildWorkspacePageLinks writes the event log', () => {
+  // Writing a block already rebuilds the link index, so the body edit itself logs the event.
   it('appends one add event when a page gains a link, with ids only', () => {
     const { workspace, target, source } = workspaceWithLink('Wire add')
-    rebuildWorkspacePageLinks(db, workspace.id, { now: 1_000 })
     const events = listLinkEvents(workspace.id, db)
     expect(
-      events.map(({ sourceId, targetId, kind, actorId, createdAt }) => ({
+      events.map(({ sourceId, targetId, kind, actorId }) => ({
         sourceId,
         targetId,
         kind,
         actorId,
-        createdAt,
       })),
-    ).toEqual([
-      { sourceId: source.id, targetId: target.id, kind: 'add', actorId: 'local', createdAt: 1_000 },
-    ])
+    ).toEqual([{ sourceId: source.id, targetId: target.id, kind: 'add', actorId: 'local' }])
     // Rule 6: the event carries ids only, never the link text or the block context.
     expect(JSON.stringify(events)).not.toContain('Target')
   })
@@ -76,21 +75,22 @@ describe('rebuildWorkspacePageLinks writes the event log', () => {
 
   it('appends a remove event when the link leaves the body', () => {
     const { workspace, target, source, blockId } = workspaceWithLink('Wire remove')
-    rebuildWorkspacePageLinks(db, workspace.id, { now: 4_000 })
     deletePageBlock(source.id, blockId, { db })
-    rebuildWorkspacePageLinks(db, workspace.id, { now: 5_000 })
     const events = listLinkEvents(workspace.id, db)
-    expect(events.map(({ targetId, kind, createdAt }) => ({ targetId, kind, createdAt }))).toEqual([
-      { targetId: target.id, kind: 'add', createdAt: 4_000 },
-      { targetId: target.id, kind: 'remove', createdAt: 5_000 },
+    expect(events.map(({ targetId, kind }) => ({ targetId, kind }))).toEqual([
+      { targetId: target.id, kind: 'add' },
+      { targetId: target.id, kind: 'remove' },
     ])
   })
 
   it('honours the injected actor and clock', () => {
-    const { workspace } = workspaceWithLink('Wire actor')
+    const { workspace, source } = workspaceWithLink('Wire actor')
+    // Drop the stored link row so the next rebuild sees the link as new.
+    db.delete(workspacePageLinks).where(eq(workspacePageLinks.sourcePageId, source.id)).run()
     rebuildWorkspacePageLinks(db, workspace.id, { now: 6_000, actorId: 'someone' })
-    expect(
-      listLinkEvents(workspace.id, db).map(({ actorId, createdAt }) => ({ actorId, createdAt })),
-    ).toEqual([{ actorId: 'someone', createdAt: 6_000 }])
+    const injected = listLinkEvents(workspace.id, db).filter((e) => e.actorId === 'someone')
+    expect(injected.map(({ kind, createdAt }) => ({ kind, createdAt }))).toEqual([
+      { kind: 'add', createdAt: 6_000 },
+    ])
   })
 })
