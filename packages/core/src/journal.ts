@@ -226,4 +226,59 @@ export function validateJournalEntry(entry: JournalEntryInput): JournalValidatio
   return { ok: errors.length === 0, errors }
 }
 
+// ─── Weekly reflection answers (JRA-602) ────────────────────────────────────
+
+/** Longest accepted answer to one weekly reflection prompt. Proposal, not a measured value. */
+export const REFLECTION_ANSWER_MAX = 2000
+
+/** Most prompts one week shows, so a stored prompt index is always in 0..2. */
+export const REFLECTION_PROMPTS_PER_WEEK = 3
+
+/** What the weekly reflection route accepts for one answer. */
+export interface ReflectionAnswerInput {
+  promptIndex: number
+  promptText?: string | null
+  answer?: string | null
+}
+
+/**
+ * Validate one weekly reflection answer. A blank answer is valid: it means the prompt was
+ * skipped or its answer cleared, and the row is removed instead of stored blank.
+ */
+export function validateReflectionAnswer(input: ReflectionAnswerInput): JournalValidation {
+  const errors: string[] = []
+  if (
+    !Number.isInteger(input.promptIndex) ||
+    input.promptIndex < 0 ||
+    input.promptIndex >= REFLECTION_PROMPTS_PER_WEEK
+  ) {
+    errors.push(`Prompt must be one of the ${REFLECTION_PROMPTS_PER_WEEK} prompts of the week.`)
+  }
+  if ((input.answer ?? '').trim().length > REFLECTION_ANSWER_MAX) {
+    errors.push(`An answer must be at most ${REFLECTION_ANSWER_MAX} characters.`)
+  }
+  return { ok: errors.length === 0, errors }
+}
+
+// ─── Day rollover on the journal page (JRA-801) ────────────────────────────
+
+export type JournalRollover = 'same' | 'reload' | 'ask'
+
+/**
+ * What the daily journal view should do when the local day has moved on.
+ *
+ * `same` — the form still belongs to today, nothing happens.
+ * `reload` — the day changed while the form held nothing: drop it and load the new day.
+ * `ask` — the day changed while the form holds unsaved text: the text belongs to the earlier
+ * day, so the page must ask where to save it rather than silently writing it to the new date.
+ */
+export function journalRollover(input: {
+  formDate: string
+  today: string
+  dirty: boolean
+}): JournalRollover {
+  if (input.formDate === input.today) return 'same'
+  return input.dirty ? 'ask' : 'reload'
+}
+
 export * from './journal/metacognition'
