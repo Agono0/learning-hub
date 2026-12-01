@@ -156,10 +156,7 @@ describe('choosing which layer receives an edit (VTB-241 rule 1)', () => {
   const fontSize = STYLE_FIELDS.find((f) => f.property === 'font-size')!
   const docWithTokenAndLocal = () =>
     docWith(
-      [
-        tokenLayer('tok-1', 'Body', [decl('font-size', px(16))]),
-        localLayer([decl('gap', px(4))]),
-      ],
+      [tokenLayer('tok-1', 'Body', [decl('font-size', px(16))]), localLayer([decl('gap', px(4))])],
       ['tok-1', 'local-b'],
     )
 
