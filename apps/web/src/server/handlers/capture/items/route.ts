@@ -8,6 +8,7 @@
 import { z } from 'zod'
 import { listInbox } from '@learning-hub/db'
 import { ApiError, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const query = z.object({
   state: z.enum(['new', 'accepted', 'deferred', 'discarded']).optional(),
@@ -18,6 +19,7 @@ const query = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const params = new URL(req.url).searchParams
   const parsed = query.safeParse({
     state: params.get('state') ?? undefined,

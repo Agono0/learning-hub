@@ -23,6 +23,9 @@ const LOAD: Record<string, () => Promise<Record<string, unknown>>> = {
   'audio/tmr/cues/route': () => import('../src/server/handlers/audio/tmr/cues/route'),
   'highlights/route': () => import('../src/server/handlers/highlights/route'),
   'highlights/search/route': () => import('../src/server/handlers/highlights/search/route'),
+  'ideas/resurface/route': () => import('../src/server/handlers/ideas/resurface/route'),
+  'ideas/route': () => import('../src/server/handlers/ideas/route'),
+  'reading/route': () => import('../src/server/handlers/reading/route'),
   'tasks/route': () => import('../src/server/handlers/tasks/route'),
 }
 
@@ -39,6 +42,12 @@ const CASES: [string, string, string, unknown][] = [
   ['tasks/route', 'POST', '/api/tasks', {}],
   ['highlights/route', 'GET', '/api/highlights', undefined],
   ['highlights/search/route', 'GET', '/api/highlights/search?q=x', undefined],
+  ['ideas/route', 'GET', '/api/ideas', undefined],
+  ['ideas/route', 'POST', '/api/ideas', {}],
+  ['ideas/resurface/route', 'GET', '/api/ideas/resurface', undefined],
+  ['reading/route', 'GET', '/api/reading', undefined],
+  ['reading/route', 'POST', '/api/reading', {}],
+  ['reading/route', 'DELETE', '/api/reading', undefined],
 ]
 
 async function call(
