@@ -103,9 +103,26 @@ function fullText(block: StoredBlock): string {
   return Array.isArray(block.text) ? toPlainText(block.text as never) : ''
 }
 
+/**
+ * Cut a preview at a grapheme boundary. `slice` would split a letter with combining marks or a
+ * family emoji in half, and a broken cluster renders as a replacement character in the panel.
+ */
+export function truncateAtGrapheme(text: string, limit: number): string {
+  if (text.length <= limit) return text
+  const Seg = (Intl as { Segmenter?: typeof Intl.Segmenter }).Segmenter
+  if (!Seg) return `${Array.from(text).slice(0, limit).join('')}...`
+  const segmenter = new Seg(undefined, { granularity: 'grapheme' })
+  let out = ''
+  for (const { segment } of segmenter.segment(text)) {
+    if (out.length + segment.length > limit) break
+    out += segment
+  }
+  return `${out}...`
+}
+
 function preview(block: StoredBlock): string {
   const text = Array.isArray(block.text) ? toPlainText(block.text as never) : ''
-  return text.length > PREVIEW_CHARS ? `${text.slice(0, PREVIEW_CHARS)}...` : text
+  return truncateAtGrapheme(text, PREVIEW_CHARS)
 }
 
 function live(blocks: readonly StoredBlock[]): StoredBlock[] {

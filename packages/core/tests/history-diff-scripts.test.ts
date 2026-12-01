@@ -3,7 +3,7 @@
  * spaces, and grapheme by grapheme in one that does not. Neither may split a grapheme cluster.
  */
 import { describe, expect, it } from 'vitest'
-import { isSpaceDelimited, wordDiff } from '../src/history/index'
+import { isSpaceDelimited, truncateAtGrapheme, wordDiff } from '../src/history/index'
 
 /** What a reader sees change: the spans that are not `same`, joined. */
 const changed = (spans: ReturnType<typeof wordDiff>) =>
@@ -55,5 +55,23 @@ describe('wordDiff scripts (HIS-025 rule 3)', () => {
       if (span.op === 'remove' || span.op === 'same') expect(before).toContain(span.text)
       if (span.op === 'add') expect(after).toContain(span.text)
     }
+  })
+})
+
+describe('diff preview truncation (HIS-025 rule 3)', () => {
+  it('cuts on a grapheme boundary, never inside a cluster', () => {
+    const arabic = 'مَرْحَبًا'.repeat(60)
+    const cut = truncateAtGrapheme(arabic, 200)
+    expect(cut.endsWith('...')).toBe(true)
+    expect(cut.length).toBeLessThanOrEqual(203)
+    // The kept part is itself a whole number of clusters: re-segmenting it changes nothing.
+    const clusters = [
+      ...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(cut.slice(0, -3)),
+    ]
+    expect(clusters.map((c) => c.segment).join('')).toBe(cut.slice(0, -3))
+  })
+
+  it('leaves a short preview alone', () => {
+    expect(truncateAtGrapheme('short text', 200)).toBe('short text')
   })
 })
