@@ -19,7 +19,7 @@
  * the database and the same code serves the web server, the headless server and the hub worker.
  */
 import { constantTimeEqual, sha256Hex, toBase64Url } from '../crypto-sync'
-import { requestDecision, sessionState, type AuthSession } from './session'
+import { requestDecision, type AuthSession } from './session'
 
 /** The one capability that stands for everything the owner may do. */
 export const CAP_ALL = '*'
@@ -163,14 +163,16 @@ export function resolvePrincipal(
     // The hash is compared again in constant time so a lookup that matched on a prefix or a
     // collation quirk cannot authenticate.
     if (!row) return { ok: false, refusal: 'session_unknown' }
-    const state = sessionState(row, nowMs)
-    if (state === 'revoked') return { ok: false, refusal: 'session_revoked' }
-    if (state === 'expired') return { ok: false, refusal: 'session_expired' }
+    // One decision drives both refusals: an ended session is refused on the very next request.
+    const decision = requestDecision(row, nowMs)
+    if (!decision.allow) {
+      return {
+        ok: false,
+        refusal: decision.reason === 'revoked' ? 'session_revoked' : 'session_expired',
+      }
+    }
     if (owner === null || !constantTimeEqual(row.actorId, owner)) {
       return { ok: false, refusal: 'actor_not_owner' }
-    }
-    if (!requestDecision(row, nowMs).allow) {
-      return { ok: false, refusal: 'session_expired' }
     }
     lookup.touchSession(row.id, new Date(nowMs).toISOString())
     return {
