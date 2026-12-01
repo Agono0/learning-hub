@@ -408,6 +408,12 @@ export const MIGRATIONS: readonly Migration[] = [
   pageTemplateVersionsMigration,
   mentionIgnoresMigration,
   linkStatsCacheMigration,
+  focusBlocklistMigration,
+  focusBlocklistHitsMigration,
+  sceneOrderMigration,
+  sceneSlotsMigration,
+  mixerPresetsMigration,
+  focusNavigationDecisionsMigration,
   historyRetentionMigration,
   vaultKeyRecordsMigration,
   vaultSecuritySettingsMigration,
@@ -423,20 +429,14 @@ export const MIGRATIONS: readonly Migration[] = [
   plannedBlocksMigration,
   examPlanAcceptsMigration,
   savedExamPlansMigration,
+  // Lane A6 (spec 08 ambient focus, spec 37 site blocking). Numeric
+  // order; the block is 301-306 and nothing registers above 372.
   quoteOfDayMigration,
   examCorpusMigration,
   examProfileVersionCorpusMigration,
   sitesMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
-  // Lane A6 (spec 08 ambient focus, spec 37 site blocking). Numeric
-  // order; the block is 301-306 and nothing registers above 372.
-  focusBlocklistMigration,
-  focusBlocklistHitsMigration,
-  sceneOrderMigration,
-  sceneSlotsMigration,
-  mixerPresetsMigration,
-  focusNavigationDecisionsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
