@@ -11,6 +11,7 @@ import { nextRunDay, validateDestinationPath, validateKeep } from '@learning-hub
 import { getBackupSchedule, setBackupSchedule } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 const body = z
   .object({
@@ -23,12 +24,16 @@ const body = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
   const workspaceId = pageScope(req)
+  requireWorkspaceMember(principal, workspaceId)
   return Response.json({ schedule: getBackupSchedule(workspaceId) })
 })
 
 export const PUT = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
   const workspaceId = pageScope(req)
+  requireWorkspaceMember(principal, workspaceId)
   const input = await readJson(req, body)
   if (input.keep !== undefined) {
     const keep = validateKeep(input.keep)

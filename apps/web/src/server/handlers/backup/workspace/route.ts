@@ -24,6 +24,7 @@ import {
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 /** The schema number a backup records: bump when a restore would need a migration. */
 export const BACKUP_SCHEMA_VERSION = 1
@@ -38,7 +39,9 @@ const body = z.discriminatedUnion('action', [
 ])
 
 export const GET = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
   const workspaceId = pageScope(req)
+  requireWorkspaceMember(principal, workspaceId)
   const pages = listStoredPages(workspaceId)
   const taken = new Set<string>()
   const documents = pages.map((page) => {
@@ -75,7 +78,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
   const workspaceId = pageScope(req)
+  requireWorkspaceMember(principal, workspaceId)
   const input = await readJson(req, body)
   const bytes = Uint8Array.from(Buffer.from(input.archive, 'base64'))
   if (input.action === 'restore') {

@@ -26,6 +26,7 @@ import {
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 /**
  * The local user owns this workspace: the app is local-first and single user, so the admin check
@@ -90,14 +91,18 @@ function facts(schedule: BackupSchedule, pages: number, now: number) {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
   const workspaceId = pageScope(req)
+  requireWorkspaceMember(principal, workspaceId)
   const schedule = getBackupSchedule(workspaceId)
   const pages = listStoredPages(workspaceId).length
   return Response.json(facts(schedule, pages, Date.now()))
 })
 
 export const POST = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
   const workspaceId = pageScope(req)
+  requireWorkspaceMember(principal, workspaceId)
   await readJson(req, body)
   const now = Date.now()
   const schedule = snoozeBackupBanner(workspaceId, snoozeUntil(now), { now })

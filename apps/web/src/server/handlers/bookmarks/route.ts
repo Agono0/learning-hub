@@ -19,6 +19,7 @@ import { z } from 'zod'
 import { bookmarksRepo } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../pages/route'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 const LOCAL_ACTOR_ID = 'local'
 
@@ -30,12 +31,16 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
   const workspaceId = pageScope(req)
+  requireWorkspaceMember(principal, workspaceId)
   return Response.json(bookmarksRepo.listBookmarks({ workspaceId, userId: LOCAL_ACTOR_ID }))
 })
 
 export const POST = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
   const workspaceId = pageScope(req)
+  requireWorkspaceMember(principal, workspaceId)
   const body = await readJson(req, postSchema)
   const result = bookmarksRepo.addBookmark({ workspaceId, userId: LOCAL_ACTOR_ID }, body)
   if (!result.ok) {

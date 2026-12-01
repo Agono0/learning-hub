@@ -10,9 +10,12 @@ import { localDateKey } from '@learning-hub/core/pages/daily'
 import { buildHome } from '@learning-hub/core/pages/home'
 import { withRoute } from '@/lib/api'
 import { pageScope } from '../pages/route'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
   const workspaceId = pageScope(req)
+  requireWorkspaceMember(principal, workspaceId)
   const now = Date.now()
   const pages = listStoredPages(workspaceId).filter((p) => p.deletedAt === null)
   const todayKey = localDateKey(new Date(now))
