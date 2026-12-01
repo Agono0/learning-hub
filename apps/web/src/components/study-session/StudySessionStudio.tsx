@@ -197,7 +197,9 @@ export function StudySessionStudio() {
                   <span className="relative inline-flex shrink-0 items-center">
                     <input
                       type="checkbox"
-                      className="peer h-4 w-4 cursor-pointer appearance-none rounded-[4px] border-2 border-current/60 transition-colors checked:border-white checked:bg-white"
+                      className={`h-4 w-4 cursor-pointer appearance-none rounded-[4px] border-2 transition-colors ${
+                        isOn(i) ? 'border-white bg-white' : 'border-current/60'
+                      }`}
                       checked={isOn(i)}
                       onChange={(e) =>
                         set(
@@ -212,7 +214,9 @@ export function StudySessionStudio() {
                     <Check
                       aria-hidden
                       strokeWidth={3}
-                      className="pointer-events-none absolute start-0 top-0 h-4 w-4 text-(--ac-strong) opacity-0 peer-checked:opacity-100"
+                      className={`pointer-events-none absolute start-0 top-0 h-4 w-4 text-(--ac-strong) ${
+                        isOn(i) ? 'opacity-100' : 'opacity-0'
+                      }`}
                     />
                   </span>
                   {t(STATE_KEY[i] ?? '') || name}
