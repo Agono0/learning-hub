@@ -11,6 +11,8 @@ import React from 'react'
  * CLIENT component — core imports via SUBPATHS only (never the barrel: it
  * drags ai.ts/better-sqlite3 into the client bundle).
  */
+import { DeckColorPicker } from '@/components/decks/DeckColorPicker'
+import { deckColorChip } from '@learning-hub/core/decks/color'
 import { useMemo, useRef, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import type { DeckOptions } from '@learning-hub/core/deck-options/index'
@@ -537,6 +539,12 @@ export default function DecksPage() {
                   setDeckFsrsNote(null)
                 }}
               >
+                {d.color ? (
+                  <span
+                    aria-hidden
+                    className={`me-1.5 inline-block h-2.5 w-2.5 rounded-full ${deckColorChip(d.color)}`}
+                  />
+                ) : null}
                 {d.emoji} {d.name}
                 <span className="ms-2 text-xs text-tertiary">
                   {d.due}/{d.total} due
@@ -608,6 +616,11 @@ export default function DecksPage() {
 
         {selectedDeckObj && (
           <div className="flex flex-wrap items-center gap-3 rounded-lg border border-neutral-200 p-2.5 text-xs dark:border-(--hub-border)">
+            <DeckColorPicker
+              deckId={selectedDeckObj.id}
+              color={(selectedDeckObj as { color?: string | null }).color ?? null}
+              onChanged={() => void decks.refetch()}
+            />
             <span className="font-medium text-secondary">{t('l7.decks.fsrsPreset')}</span>
             <SelectField
               label={t('l7.decks.retention')}

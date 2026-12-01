@@ -116,6 +116,8 @@ export const decks = table(
     name: text('name').notNull(),
     description: text('description'),
     emoji: text('emoji').default('📚'),
+    /** Palette id for the deck's colour mark (spec 10.100 DCL-001); null means none. */
+    color: text('color'),
     /** Optional per-deck retention override in [0.5, 0.97]; null inherits global setting. */
     desiredRetention: real('desired_retention'),
     /**
