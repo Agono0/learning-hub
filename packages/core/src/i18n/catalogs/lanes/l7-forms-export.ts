@@ -45,6 +45,15 @@ export const en: Record<string, string> = {
   'l7.sites.delete.body': 'The address stops working and the page tree stays in the workspace.',
   'l7.sites.public.title': 'Published page',
   'l7.sites.not.found': 'This page is not available.',
+  'l7.sites.print': 'Print',
+  'l7.sites.save': 'Save for offline reading',
+  'l7.sites.saved': 'Saved a copy on this device',
+  'l7.sites.save.failed': 'This browser refused the copy. Nothing was saved.',
+  'l7.sites.snapshot.badge': 'Saved copy',
+  'l7.sites.snapshot.note':
+    'A saved copy is a snapshot from the day it was taken: the live page can change, and this copy keeps opening after the site is unpublished.',
+  'l7.sites.print.note':
+    'Printing leaves out the navigation, the banner and the controls, and prints interactive blocks as plain text.',
   'l7.page.title': 'Automations and API',
   'l7.page.subtitle':
     'Rules that react to events, webhooks that tell other tools, and keys for scripts.',
@@ -390,6 +399,15 @@ export const ar: Record<string, string> = {
   'l7.sites.delete.body': 'العنوان يتوقف عن العمل وشجرة الصفحات تبقى في مساحة العمل.',
   'l7.sites.public.title': 'صفحة منشورة',
   'l7.sites.not.found': 'هذه الصفحة غير متاحة.',
+  'l7.sites.print': 'طباعة',
+  'l7.sites.save': 'حفظ للقراءة دون اتصال',
+  'l7.sites.saved': 'حُفظت نسخة على هذا الجهاز',
+  'l7.sites.save.failed': 'رفض هذا المتصفح الحفظ. لم تُحفظ أي نسخة.',
+  'l7.sites.snapshot.badge': 'نسخة محفوظة',
+  'l7.sites.snapshot.note':
+    'النسخة المحفوظة لقطة من يوم أخذها: قد تتغير الصفحة الحية، وتبقى هذه النسخة تُفتح بعد إلغاء نشر الموقع.',
+  'l7.sites.print.note':
+    'تُسقط الطباعة شريط التنقل والشريط السفلي وعناصر التحكم، وتطبع الكتل التفاعلية نصًا عاديًا.',
   'l7.page.title': 'الأتمتة وواجهة البرمجة',
   'l7.page.subtitle':
     'قواعد تتفاعل مع الأحداث، وخطافات ويب تُعلِم الأدوات الأخرى، ومفاتيح للنصوص البرمجية.',
