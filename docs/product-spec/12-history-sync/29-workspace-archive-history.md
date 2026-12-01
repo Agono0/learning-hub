@@ -15,7 +15,7 @@ Archiving a workspace is a pause, not a delete. Today it is a state with no reco
   4. A second archive of an already archived workspace writes nothing.
   5. The record is written in the same transaction as the state change.
   6. A test asserts the counts are stored and a second archive writes nothing.
-- **Data:** `workspace_archive_events` (id, workspace_id, actor, at, member_count, page_count, storage_bytes); migration: new migration, number assigned at implementation.
+- **Data:** `workspace_archive_events` (id, workspace_id, actor, at, member_count, page_count, storage_bytes); migration: created at merge; number assigned then as main max+1, with file name and id renumbered together; no number is stated here.
 - **API and events:** archive path; event `workspace.archived`.
 - **UI:** an archive row in the workspace activity log with the counts.
 - **Repo placement:** `packages/core/src/archive/index.ts` (new); `packages/db/src/schema.ts`.

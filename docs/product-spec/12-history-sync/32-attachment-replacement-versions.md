@@ -15,7 +15,7 @@ Replacing a file today overwrites the pointer. The earlier file is gone with no 
   4. A replacement with identical bytes writes no version and says the file is unchanged.
   5. A replacement keeps the attachment id, so links and references keep working.
   6. A test asserts one version row per real change and none for identical bytes.
-- **Data:** `attachment_versions` (id, attachment_id, sha256, byte_size, name, actor, at); migration: new migration, number assigned at implementation.
+- **Data:** `attachment_versions` (id, attachment_id, sha256, byte_size, name, actor, at); migration: created at merge; number assigned then as main max+1, with file name and id renumbered together; no number is stated here.
 - **API and events:** `POST /api/attachments/:id/versions`; event `attachment.replaced`.
 - **UI:** a replace action and a version count on the attachment chip.
 - **Repo placement:** `packages/core/src/attachments/versions.ts` (new); `packages/db/src/schema.ts`.

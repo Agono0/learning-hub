@@ -15,7 +15,7 @@ A member reads a thread on a phone and expects the laptop to show it as read. Re
   4. New entries after that position mark the item unread again.
   5. Marking unread by hand sets the position to just before the newest entry.
   6. A test asserts the position rule and the unread-again rule.
-- **Data:** read marker rows; new migration, number assigned at implementation.
+- **Data:** read marker rows; migration: created at merge; number assigned then as main max+1, with file name and id renumbered together; no number is stated here.
 - **API and events:** `PUT /api/read-state`; no new event.
 - **UI:** unread dots and a mark-unread action.
 - **Repo placement:** `packages/core/src/read-state/model.ts` (new).

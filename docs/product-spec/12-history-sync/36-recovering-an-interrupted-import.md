@@ -15,7 +15,7 @@ An import runs for minutes and can be interrupted by a closed tab, a lost connec
   4. A resumed import keeps the same import id, so the record reads as one import.
   5. A resume after 7 days starts a new import and states that the earlier one is closed (proposal).
   6. A test asserts no duplicate writes on resume and the same import id.
-- **Data:** `import_items` (import_id, source_id, state, error_code); migration: new migration, number assigned at implementation.
+- **Data:** `import_items` (import_id, source_id, state, error_code); migration: created at merge; number assigned then as main max+1, with file name and id renumbered together; no number is stated here.
 - **API and events:** `POST /api/imports/:id/resume`; event `import.resumed`.
 - **UI:** an import row showing progress as written of total.
 - **Repo placement:** `packages/core/src/imports/resume.ts` (new); `packages/db/src/schema.ts`.

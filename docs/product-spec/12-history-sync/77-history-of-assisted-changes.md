@@ -13,7 +13,7 @@ Repo facts checked at commit 37105ab against HIS-017 and COL-107. Marks: `[x]` e
   4. A member can hide the flag in their own view.
   5. The flag stays after merge with other edits.
   6. A test asserts that no prompt text is stored.
-- **Data:** assisted flag and type on history entries; new migration, number assigned at implementation.
+- **Data:** assisted flag and type on history entries; migration: created at merge; number assigned then as main max+1, with file name and id renumbered together; no number is stated here.
 - **API and events:** none.
 - **UI:** a small mark on the row.
 - **Repo placement:** `packages/core/src/history/assisted.ts` (new)

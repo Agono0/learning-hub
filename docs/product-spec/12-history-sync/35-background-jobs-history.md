@@ -15,7 +15,7 @@ Jobs run on their own: retention, cleanup, samples, expiry. Each logs to a conso
   4. A failed run records the error code and no message text from user content.
   5. A row is written even when the job changes nothing, so a quiet job is visible as running.
   6. A test asserts one row per run and the four outcomes.
-- **Data:** `job_runs` (id, job, started_at, ended_at, outcome, changed, reason, error_code); migration: new migration, number assigned at implementation.
+- **Data:** `job_runs` (id, job, started_at, ended_at, outcome, changed, reason, error_code); migration: created at merge; number assigned then as main max+1, with file name and id renumbered together; no number is stated here.
 - **API and events:** written by a shared job wrapper; event `job.failed` only on failure.
 - **UI:** none of its own; feeds HIS-411.
 - **Repo placement:** `packages/core/src/jobs/record.ts` (new); `apps/worker/src/`.

@@ -15,7 +15,7 @@ When a page becomes readable by more people, nobody can say afterwards who could
   4. An entry is written once per change, not once per affected member.
   5. A change that leaves the count the same writes nothing, even when the people differ.
   6. A test asserts one entry per change and none for an equal count.
-- **Data:** `page_audience_changes` (id, page_id, kind, members_before, members_after, actor, at); migration: new migration, number assigned at implementation.
+- **Data:** `page_audience_changes` (id, page_id, kind, members_before, members_after, actor, at); migration: created at merge; number assigned then as main max+1, with file name and id renumbered together; no number is stated here.
 - **API and events:** written by role, membership and move paths; event `page.audience_changed`.
 - **UI:** an audience section in the page's history panel.
 - **Repo placement:** `packages/core/src/audience/history.ts` (new); `packages/db/src/schema.ts`.

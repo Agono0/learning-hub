@@ -15,7 +15,7 @@ A member can pause sync for one object when it keeps conflicting. Nothing states
   4. A pause writes one history entry with the actor and time.
   5. A pause on an object that does not exist on the server yet is allowed and covers the first upload.
   6. A test asserts one object pauses and everything else keeps syncing.
-- **Data:** `sync_pauses` (object_kind, object_id, device_id, reason, actor, at); migration: new migration, number assigned at implementation.
+- **Data:** `sync_pauses` (object_kind, object_id, device_id, reason, actor, at); migration: created at merge; number assigned then as main max+1, with file name and id renumbered together; no number is stated here.
 - **API and events:** `POST /api/sync/pauses`; event `sync.paused`.
 - **UI:** a paused row on the sync surface with its reason and time.
 - **Repo placement:** `packages/core/src/sync/pause.ts` (new); `packages/db/src/sync.ts`.

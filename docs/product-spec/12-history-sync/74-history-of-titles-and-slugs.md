@@ -13,7 +13,7 @@ Repo facts checked at commit 37105ab against packages/db/src/sync.ts. Marks: `[x
   4. An empty title is stored as Untitled with a flag.
   5. History shows the last 100 renames, then a count.
   6. A test asserts that typing groups into one entry.
-- **Data:** title history rows; new migration, number assigned at implementation.
+- **Data:** title history rows; migration: created at merge; number assigned then as main max+1, with file name and id renumbered together; no number is stated here.
 - **API and events:** none.
 - **UI:** a rename list.
 - **Repo placement:** `packages/core/src/history/titles.ts` (new)
@@ -61,7 +61,7 @@ Repo facts checked at commit 37105ab against packages/db/src/sync.ts. Marks: `[x
   4. After that the old slug is freed and the entry says so.
   5. A freed slug can be taken by any page.
   6. A test asserts that freed slugs can be taken.
-- **Data:** slug history rows; new migration, number assigned at implementation.
+- **Data:** slug history rows; migration: created at merge; number assigned then as main max+1, with file name and id renumbered together; no number is stated here.
 - **API and events:** none.
 - **UI:** an owners list.
 - **Repo placement:** `packages/core/src/history/slugs.ts` (new)

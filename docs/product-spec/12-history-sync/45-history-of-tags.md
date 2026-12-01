@@ -15,7 +15,7 @@ Tags are shared vocabulary, and a merge or delete changes many items at once. Th
   4. A rename that only changes case is not recorded.
   5. Attaching or removing a tag on one item is not in this record; it is in the item's history (HIS-460 pattern).
   6. A test asserts the merge row content and the case-only rule.
-- **Data:** tag change rows; new migration, number assigned at implementation.
+- **Data:** tag change rows; migration: created at merge; number assigned then as main max+1, with file name and id renumbered together; no number is stated here.
 - **API and events:** tag manager paths; events from COL-551.
 - **UI:** a change list in the tag manager.
 - **Repo placement:** `packages/core/src/history/tags.ts` (new).

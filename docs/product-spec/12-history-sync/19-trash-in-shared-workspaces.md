@@ -17,7 +17,7 @@ Trash was written for one person's notes. In a shared workspace the same action 
   6. A member without the delete permission never produces a trash entry, because the action is refused before it runs (COL-031).
   7. An item deleted by an owner who is later removed stays in the workspace trash and is restorable by the remaining owners (COL-214).
   8. A test asserts a workspace delete never writes to a personal trash and the reverse.
-- **Data:** trash rows carry `workspace_id` or null; `deletedAt` extended to notes, decks, attachments and channels; migration: new migration, number assigned at implementation.
+- **Data:** trash rows carry `workspace_id` or null; `deletedAt` extended to notes, decks, attachments and channels; migration: created at merge; number assigned then as main max+1, with file name and id renumbered together; no number is stated here.
 - **API and events:** delete routes take the scope from the object, not from the caller; event `trash.item_added` with scope.
 - **UI:** trash screen shows the workspace name in its header; a personal trash never lists workspace items.
 - **Repo placement:** `packages/core/src/trash/index.ts` (new), `packages/db/src/schema.ts`, `packages/db/src/migrations/` (new), trash page `apps/web/app/trash/page.tsx`.
