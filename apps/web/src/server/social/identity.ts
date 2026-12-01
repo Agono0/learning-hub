@@ -10,8 +10,9 @@
  * session or token. Nothing here stands in for it.
  */
 import { getOnlineIdentity, getOwnerActorId } from '@learning-hub/db'
+import type { Principal } from '@learning-hub/core/auth/index'
 import { ApiError } from '@/lib/api'
-import { requirePrincipal, type Principal } from '@/lib/auth'
+import { requirePrincipal } from '@/lib/auth'
 
 export interface Caller {
   principal: Principal

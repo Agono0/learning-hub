@@ -25,7 +25,7 @@ describe('ContentText', () => {
   })
 
   it('uses logical alignment so the block mirrors with the interface', () => {
-    const out = html(React.createElement(ContentBlock, { text: arabic }, 'child'))
+    const out = html(React.createElement(ContentBlock, { text: arabic, children: 'child' }))
     expect(out).toContain('text-start')
     expect(out).not.toContain('text-left')
     expect(out).toContain('dir="rtl"')

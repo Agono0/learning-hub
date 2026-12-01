@@ -169,9 +169,8 @@ export function resolvePrincipal(
     if (owner === null || !constantTimeEqual(row.actorId, owner)) {
       return { ok: false, refusal: 'actor_not_owner' }
     }
-    if (requestDecision(row, nowMs).kind === 'expired') {
-      return { ok: false, refusal: 'session_expired' }
-    }
+    const decision = requestDecision(row, nowMs)
+    if (!decision.allow) return { ok: false, refusal: 'session_expired' }
     lookup.touchSession(row.id, new Date(nowMs).toISOString())
     return {
       ok: true,

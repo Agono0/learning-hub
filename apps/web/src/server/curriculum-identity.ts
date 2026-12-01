@@ -10,8 +10,9 @@
  * lane needs from it (confirmed by that lane). A full-access owner holds it through the wildcard.
  */
 import { hasCapability } from '@learning-hub/core/auth/index'
+import type { Principal } from '@learning-hub/core/auth/index'
 import { ApiError } from '@/lib/api'
-import { requirePrincipal, type Principal } from '@/lib/auth'
+import { requirePrincipal } from '@/lib/auth'
 
 export const COURSE_STAFF_CAPABILITY = 'courses.staff'
 

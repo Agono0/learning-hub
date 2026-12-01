@@ -71,7 +71,8 @@ describe('a draft course', () => {
     expect(body.error).toBe('language_required')
     expect(body.detail.field).toBe('language')
     expect(
-      ((await view(id)).view as { availability: { reason: string } }).availability.reason,
+      ((await view(id)).view as unknown as { availability: { reason: string } }).availability
+        .reason,
     ).toBe('not_published')
   })
 
