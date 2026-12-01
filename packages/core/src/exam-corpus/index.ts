@@ -44,6 +44,23 @@ export type {
 } from './audit'
 export { auditExamCorpus, passesExamCorpusHealthCheck } from './audit'
 export {
+  addChoiceOption,
+  addFootnote,
+  addMediaRef,
+  blankChoiceOption,
+  blankPassageDraft,
+  blankQuestionDraft,
+  passageStats,
+  removeChoiceOption,
+  removeFootnote,
+  removeMediaRef,
+  setOptionCorrect,
+  setOptionFeedback,
+  setOptionText,
+  updateFootnote,
+  updateMediaRef,
+} from './editor'
+export {
   fnv1a,
   isKeyChange,
   questionKeyHash,
