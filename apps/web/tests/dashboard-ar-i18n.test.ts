@@ -168,7 +168,13 @@ describe('Today hero under ar', () => {
     const a = nextAction(
       fixture({
         openLoops: [
-          { kind: 'lesson', title: 'Intro to SQL', context: 'Databases 101', href: '/x' },
+          {
+            kind: 'lesson',
+            title: 'Intro to SQL',
+            context: 'Databases 101',
+            href: '/x',
+            at: '2026-12-01T08:00:00Z',
+          },
         ],
       }),
       ar,
