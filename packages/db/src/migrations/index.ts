@@ -151,6 +151,7 @@ import { graphPresetsMigration } from './193-graph-presets'
 import { linkEventsMigration } from './194-link-events'
 import { canvasViewsMigration } from './195-canvas-views'
 import { tagsRegistryMigration } from './196-tags-registry'
+import { bookmarksMigration } from './197-bookmarks'
 import { examProfilesMigration } from './199-exam-profiles'
 import { examDatesMigration } from './200-exam-dates'
 import { academicCalendarsMigration } from './201-academic-calendars'
@@ -158,6 +159,7 @@ import { examPacksMigration } from './202-exam-packs'
 import { designMarketplaceMigration } from './205-design-marketplace'
 import { pageDesignerLayoutMigration } from './207-page-designer-layout'
 import { courseAnnouncementsMigration } from './211-course-announcements'
+import { learnerRecordNoticesMigration } from './213-learner-record-notices'
 import { syncStatusMigration } from './217-sync-status'
 import { deletionLogMigration } from './218-deletion-log'
 import { automationRuleTemplateMigration } from './223-automation-rule-template'
@@ -165,6 +167,7 @@ import { automationRunKindMigration } from './224-automation-run-kind'
 import { savedSearchesMigration } from './229-saved-searches'
 import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
+import { pageTemplateVersionsMigration } from './283-page-template-versions'
 import { focusBlocklistMigration } from './301-focus-blocklist'
 import { focusBlocklistHitsMigration } from './302-focus-blocklist-hits'
 import { sceneOrderMigration } from './303-scene-order'
@@ -355,6 +358,7 @@ export const MIGRATIONS: readonly Migration[] = [
   linkEventsMigration,
   canvasViewsMigration,
   tagsRegistryMigration,
+  bookmarksMigration,
   examProfilesMigration,
   examDatesMigration,
   academicCalendarsMigration,
@@ -362,6 +366,7 @@ export const MIGRATIONS: readonly Migration[] = [
   designMarketplaceMigration,
   pageDesignerLayoutMigration,
   courseAnnouncementsMigration,
+  learnerRecordNoticesMigration,
   syncStatusMigration,
   deletionLogMigration,
   trustedPeersMigration,
@@ -374,6 +379,7 @@ export const MIGRATIONS: readonly Migration[] = [
   journalAiConsentMigration,
   quoteSourceRotationMigration,
   analogyApprenticeshipProgressMigration,
+  pageTemplateVersionsMigration,
   // Lane A6 (spec 08 ambient focus, spec 37 site blocking). Numeric
   // order; the block is 301-306 and nothing registers above 372.
   focusBlocklistMigration,

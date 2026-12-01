@@ -160,6 +160,7 @@ export * as studyDaysRepo from './study-days'
 
 export * as tagsRepo from './tags'
 export * from './link-events'
+export * as bookmarksRepo from './bookmarks'
 export * from './canvas-views'
 export * from './graph-presets'
 export * from './graph-facts'
@@ -222,3 +223,4 @@ export * from './mixer-presets'
 
 export * as analogyProgressRepo from './analogy-progress'
 export * as examPacksRepo from './exam-packs'
+export * from './learner-record'
