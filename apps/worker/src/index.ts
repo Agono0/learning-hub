@@ -9,6 +9,8 @@ import { isOwnBossKey } from './raid-validation'
 import { createLeague } from '@learning-hub/core/leagues'
 import { BossRaid } from './boss-raid'
 import { LeagueRoom } from './league-room'
+import { PairingRoom } from './pairing-room'
+import { generatePairingCode, pairingLookupKey } from '@learning-hub/core/device-discovery'
 import { StudyRoom } from './study-room'
 import { readBytesCapped, readJsonCapped } from './body'
 import { clientKey, rateLimited } from './rate-limit'
@@ -16,7 +18,7 @@ import { authenticateRequest } from './signed-request'
 import { handleCrashTelemetry } from './telemetry'
 import { parseStatsSync } from './validation'
 
-export { StudyRoom, BossRaid, LeagueRoom }
+export { StudyRoom, BossRaid, LeagueRoom, PairingRoom }
 
 /** Largest accepted publish body (a share string plus metadata). Assumed limit. */
 const PUBLISH_MAX_BYTES = 512 * 1024
@@ -35,6 +37,9 @@ export interface Env {
   STUDY_ROOM?: DurableObjectNamespace
   BOSS_RAID?: DurableObjectNamespace
   LEAGUE_ROOM?: DurableObjectNamespace
+  PAIRING_ROOM?: DurableObjectNamespace
+  /** Device pairing routes only when this is exactly "true" and PAIRING_ROOM is bound. Ships unset. */
+  PAIRING_ENABLED?: string
   /** Authenticated leagues route only when this is exactly "true". Ships unset. */
   LEAGUES_ENABLED?: string
   GITHUB_ISSUE_TOKEN?: string
@@ -273,6 +278,65 @@ export default {
           headers: { 'Content-Type': 'application/json' },
           body: await request.text(),
         })
+      }
+
+      // ── Device pairing (inactive groundwork: PAIRING_ENABLED + PAIRING_ROOM binding) ──
+      if (path.startsWith('/api/v1/pairing/')) {
+        if (env.PAIRING_ENABLED !== 'true' || !env.PAIRING_ROOM) {
+          return jsonResponse({ error: 'Device pairing is not enabled on this worker' }, 503)
+        }
+        const limited = tooMany(request, 'pairing')
+        if (limited) return limited
+        if (request.method !== 'POST') return jsonResponse({ error: 'Method not allowed' }, 405)
+        const parsedBody = await jsonBody(request)
+        if (parsedBody instanceof Response) return parsedBody
+        const forward = async (key: string, action: string, body: unknown): Promise<Response> => {
+          const res = await env
+            .PAIRING_ROOM!.get(env.PAIRING_ROOM!.idFromName(key))
+            .fetch(`http://do/${action}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(body),
+            })
+          return jsonResponse(await res.json(), res.status)
+        }
+        const action = path.slice('/api/v1/pairing/'.length)
+        if (action === 'create') {
+          // The worker makes the code, so the caller never picks a guessable one.
+          for (let attempt = 0; attempt < 3; attempt++) {
+            const code = generatePairingCode()
+            const key = await pairingLookupKey(code)
+            if (key === null) continue
+            const sessionId = crypto.randomUUID().replace(/-/g, '')
+            const res = await env.PAIRING_ROOM.get(env.PAIRING_ROOM.idFromName(key)).fetch(
+              'http://do/create',
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ...parsedBody, sessionId, code }),
+              },
+            )
+            const data = (await res.json()) as Record<string, unknown>
+            if (res.status === 409) continue
+            return jsonResponse(res.ok ? { ...data, code, key } : data, res.status)
+          }
+          return jsonResponse({ error: 'Could not allocate a code, try again' }, 503)
+        }
+        if (action === 'claim') {
+          const code = typeof parsedBody.code === 'string' ? parsedBody.code : ''
+          const key = await pairingLookupKey(code)
+          if (key === null)
+            return jsonResponse({ ok: false, error: 'Code not found or expired' }, 404)
+          return forward(key, 'claim', parsedBody)
+        }
+        if (action === 'status' || action === 'confirm' || action === 'cancel') {
+          const key = parsedBody.key
+          if (typeof key !== 'string' || !/^[0-9a-f]{64}$/.test(key)) {
+            return jsonResponse({ ok: false, error: 'No such pairing' }, 404)
+          }
+          return forward(key, action, parsedBody)
+        }
+        return jsonResponse({ error: 'Not found' }, 404)
       }
 
       // ── Live Study Rooms ─────────────────────────────────────────────────

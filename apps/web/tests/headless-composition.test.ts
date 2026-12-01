@@ -32,6 +32,7 @@ import { systemRoutes } from '../../../apps/server/src/routes/system'
 import { tasksRoutes } from '../../../apps/server/src/routes/tasks'
 import { planningRoutes } from '../../../apps/server/src/routes/planning'
 import { goalsRoutes } from '../../../apps/server/src/routes/goals'
+import { pairingRoutes } from '../../../apps/server/src/routes/pairing'
 
 const AREA_TABLES = [
   ['system', systemRoutes],
@@ -53,6 +54,7 @@ const AREA_TABLES = [
   ['tasks', tasksRoutes],
   ['planning', planningRoutes],
   ['goals', goalsRoutes],
+  ['pairing', pairingRoutes],
 ] as const
 
 describe('headless server route composition (TD-11 guard)', () => {
