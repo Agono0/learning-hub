@@ -213,6 +213,10 @@ export const en: Record<string, string> = {
   'l6.arabicFonts.preview': 'القراءة تجعل الفكر حيًّا، والصفحة الهادئة تجعل القراءة ممكنة.',
   'l6.arabicFonts.downloadTooBig': 'This font is larger than the download limit.',
   'l6.arabicFonts.cacheFull': 'There is no room for another font. Remove one you do not use.',
+  'l6.footnotes.empty': 'Note {label} has no text.',
+  'l6.footnotes.missing': '{count} notes have no marker in the text.',
+  'l6.footnotes.brokenLink': 'This reference points at {href}, which is not in this document.',
+  'l6.footnotes.hit': 'Footnote {number}',
 }
 export const ar: Record<string, string> = {
   'l6.closeOut.once': 'عند إغلاق اليوم أو تخطيه يبقى كذلك على كل أجهزتك.',
@@ -418,4 +422,8 @@ export const ar: Record<string, string> = {
   'l6.arabicFonts.preview': 'القراءة تجعل الفكر حيًّا، والصفحة الهادئة تجعل القراءة ممكنة.',
   'l6.arabicFonts.downloadTooBig': 'حجم هذا الخط يتجاوز حد التنزيل.',
   'l6.arabicFonts.cacheFull': 'لا توجد مساحة لخط آخر. أزل خطًا لا تستخدمه.',
+  'l6.footnotes.empty': 'الحاشية {label} بلا نص.',
+  'l6.footnotes.missing': '{count} حواشٍ بلا علامة في النص.',
+  'l6.footnotes.brokenLink': 'هذا المرجع يشير إلى {href}، وهو غير موجود في هذا المستند.',
+  'l6.footnotes.hit': 'حاشية {number}',
 }
