@@ -127,25 +127,25 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Baseline:** [x] `apps/web/src/server/handlers/cognitive/metacognition/route.ts`.
 - **Arabic and RTL:** The route speaks JSON only; the statuses and recommendations in the report are English strings.
 
-### MTC-206 AS-BUILT: the studio uses fixed problems and never calls the review log route
+### MTC-206 The page shows the learner's own profile beside the demo studio
 
 - **Parent / sub-features:** gap for 46.02.
 - **What it does:** AS-BUILT: diverges from the route it should present. `/metacognition` renders `MetacognitionStudio`, a client-only session over `EPISTEMIC_CRUCIBLE_PROBLEMS` with two sliders (prospective judgment of learning default 0.7, retrospective confidence default 0.8), tabs, haptics and sound. It makes no fetch, so the learner's real calibration profile and confident-miss drill list (MTC-205) are never shown.
 - **Rules and edge cases:**
-  - 1. The sliders are not tied to the learner's own cards; the problems are fixed content.
+  - 1. The studio's sliders are still not tied to the learner's own cards; the problems remain fixed demo content.
   - 2. No result of the studio session is saved.
   - 3. `MetacognitionRadar` (164 lines) draws a radar from in-memory values only.
-  - 4. The route supplies `crucibleDrillIds`, which would let the studio drill the learner's own confident errors.
-  - 5. Until a UI uses the route, a learner can only see calibration through the fixed demo problems.
+  - 4. Closed: `/metacognition` now mounts `MetacognitionProfilePanel` above the studio, which reads `GET /api/cognitive/metacognition` and shows the profile and the confident-miss drill list.
+  - 5. The panel shows no score below four trials: it says how many trials are recorded and how many more are needed, so a short history is never presented as a calibrated one. The threshold is a local constant in the panel's view module, because the engine's constant lives on an unmerged branch and this page must build on `main`.
 - **Data:** none today; the studio holds in-memory state.
 - **API and events:** proposal: the studio calls `GET /api/cognitive/metacognition` and shows `profile` plus the drill list.
 - **UI:** add a real-data tab; keep the demo session as a tutorial.
-- **Repo placement:** `apps/web/src/components/MetacognitionStudio.tsx`, `apps/web/app/metacognition/page.tsx`, `apps/web/src/ui/MetacognitionRadar.tsx`.
+- **Repo placement:** `apps/web/src/components/MetacognitionProfilePanel.tsx` (new), `apps/web/src/lib/metacognition-profile-view.ts` (view mapping and drill cap), `apps/web/app/metacognition/page.tsx` (mounts the panel), `apps/web/src/components/MetacognitionStudio.tsx`, `apps/web/src/ui/MetacognitionRadar.tsx`.
 - **Dependencies:** MTC-203 first, so an empty profile is not shown as perfect.
 - **Acceptance:**
-  - [ ] The page shows the learner's MCI and status from the route.
-  - [ ] With no history the page shows a no-data state, not a perfect score.
-  - [ ] Drill cards come from `crucibleDrillIds`.
+  - [x] The page shows the learner's MCI and status from the route.
+  - [x] With no history the page shows a no-data state, not a perfect score.
+  - [x] Drill cards come from `crucibleDrillIds`, deduped and capped at ten.
 - **Test plan:** component test with a mocked route response; empty-state test.
 - **Sources:** `apps/web/src/components/MetacognitionStudio.tsx`, `apps/web/app/metacognition/page.tsx`; read.
 - **Baseline:** [~] `MetacognitionCalibrationPanel` on `/metacognition` reads the route (profile HUD, not-enough-data state below 5 rated reviews, drill cards from `crucibleDrillIds`, EN and AR). The studio's fixed-problem session still saves nothing and the radar still draws in-memory values.
