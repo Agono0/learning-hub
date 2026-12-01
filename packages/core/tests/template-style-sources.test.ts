@@ -15,8 +15,10 @@ import {
   explainNodeStyle,
   readStyleField,
   setStyleField,
+  setStyleFieldValue,
   styleSources,
   tokenizeLocalLayer,
+  tokensForField,
 } from '../src/template-editor'
 
 const N1 = 'a'.repeat(21)
@@ -200,5 +202,79 @@ describe('choosing which layer receives an edit (VTB-241 rule 1)', () => {
     const after = applyPatch(doc, cmd.patch).doc
     expect(after.styleLayers['tok-1'].declarations).toEqual([])
     expect(readStyleField(after, N2, 'font-size', 390, 'base', 'tok-1').source).toBe('none')
+  })
+})
+
+describe('units and token references in a value input (VTB-241 rule 4)', () => {
+  const fontSize = STYLE_FIELDS.find((f) => f.property === 'font-size')!
+  const color = STYLE_FIELDS.find((f) => f.property === 'color')!
+
+  it('writes a length in another unit', () => {
+    const doc = docWith([localLayer([])], ['local-b'])
+    const cmd = setStyleFieldValue(
+      doc,
+      N2,
+      fontSize,
+      { type: 'length', unit: 'rem', number: 1.5 },
+      'base',
+      'local-b',
+    )
+    const after = applyPatch(doc, cmd.patch).doc
+    expect(after.styleLayers['local-b'].declarations[0].value).toEqual({
+      type: 'length',
+      unit: 'rem',
+      number: 1.5,
+    })
+  })
+
+  it('writes a token reference and reports it as the effective value', () => {
+    const doc = docWith(
+      [tokenLayer('tok-1', 'Body', [decl('font-size', px(16))]), localLayer([])],
+      ['tok-1', 'local-b'],
+    )
+    const cmd = setStyleFieldValue(
+      doc,
+      N2,
+      fontSize,
+      { type: 'token', ref: 'Body' },
+      'base',
+      'local-b',
+    )
+    const after = applyPatch(doc, cmd.patch).doc
+    const state = readStyleField(after, N2, 'font-size', 390, 'base', 'local-b')
+    expect(state.effective).toEqual({ type: 'token', ref: 'Body' })
+    expect(state.source).toBe('local')
+  })
+
+  it('refuses a value the property does not accept', () => {
+    const doc = docWith([localLayer([])], ['local-b'])
+    expect(() =>
+      setStyleFieldValue(
+        doc,
+        N2,
+        fontSize,
+        { type: 'color', space: 'srgb', channels: [0, 0, 0], alpha: 1 },
+        'base',
+        'local-b',
+      ),
+    ).toThrow(/font-size/)
+  })
+
+  it('offers only the tokens that declare the field property, sorted by name', () => {
+    const doc = docWith(
+      [
+        tokenLayer('tok-a', 'Zeta', [decl('font-size', px(16))]),
+        tokenLayer('tok-b', 'Alpha', [decl('font-size', px(20))]),
+        tokenLayer('tok-c', 'Ink', [decl('color', { type: 'keyword', name: 'red' })]),
+      ],
+      ['tok-a', 'local-b'],
+    )
+    expect(tokensForField(doc, 'font-size')).toEqual([
+      { name: 'Alpha', layerId: 'tok-b' },
+      { name: 'Zeta', layerId: 'tok-a' },
+    ])
+    expect(tokensForField(doc, 'color')).toEqual([{ name: 'Ink', layerId: 'tok-c' }])
+    expect(tokensForField(doc, 'gap')).toEqual([])
+    expect(color.property).toBe('color')
   })
 })

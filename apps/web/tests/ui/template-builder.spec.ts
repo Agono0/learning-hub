@@ -159,6 +159,11 @@ for (const look of LOOKS) {
     await expect(page.getByTestId('style-source').first()).toHaveAttribute('aria-pressed', 'true')
     await expect(canvas(page)).toContainText(/Ten calm minutes|عشر دقائق/i)
 
+    // Length fields take a unit, and a field can point at a token instead of a value.
+    await expect(page.getByTestId('style-unit').first()).toBeVisible()
+    await page.getByTestId('style-token').first().selectOption('Body')
+    await expect(page.getByTestId('style-section')).toContainText(/Token: Body|الرمز: Body/i)
+
     // The effective style names the layer that won each property.
     await page.getByRole('button', { name: /Show effective style|إظهار التنسيق الفعلي/i }).click()
     await expect(page.getByTestId('effective-row').first()).toBeVisible()

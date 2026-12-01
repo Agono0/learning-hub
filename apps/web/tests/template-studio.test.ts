@@ -230,6 +230,57 @@ describe('StyleSection sources and effective style (VTB-241)', () => {
     expect(html).toContain('Set here')
     expect(html).toContain('data-testid="style-source"')
   })
+  it('offers a unit select on length fields and a token picker once a token exists', async () => {
+    const { StyleSection } = await import('../src/components/template-studio/StyleSection')
+    const { applyPatch, setStyleField, tokenizeLocalLayer, STYLE_FIELDS } =
+      await import('@learning-hub/core/template-editor')
+    const base = createStarter('review-dashboard', 'S')
+    const id = Object.values(base.nodes).find((n) => n.kind === 'text')!.id
+    const field = STYLE_FIELDS.find((f) => f.property === 'font-size')!
+    const withLocal = applyPatch(base, setStyleField(base, id, field, 22, 'base').patch).doc
+    const doc = applyPatch(withLocal, tokenizeLocalLayer(withLocal, id, 'Body').patch).doc
+    const html = renderToString(
+      React.createElement(StyleSection, {
+        doc,
+        nodeId: id,
+        width: 390,
+        breakpointId: 'base',
+        sizeLabel: 'Phone',
+        run: () => false,
+        t: en,
+      }),
+    )
+    expect(html).toContain('data-testid="style-unit"')
+    expect(html).toContain('data-testid="style-token"')
+    expect(html).toContain('Use token')
+    expect(html).toContain('>Body<')
+  })
+  it('shows the token a field points at instead of a number', async () => {
+    const { StyleSection } = await import('../src/components/template-studio/StyleSection')
+    const { applyPatch, setStyleFieldValue, tokenizeLocalLayer, setStyleField, STYLE_FIELDS } =
+      await import('@learning-hub/core/template-editor')
+    const base = createStarter('review-dashboard', 'S')
+    const id = Object.values(base.nodes).find((n) => n.kind === 'text')!.id
+    const field = STYLE_FIELDS.find((f) => f.property === 'font-size')!
+    const withLocal = applyPatch(base, setStyleField(base, id, field, 22, 'base').patch).doc
+    const withToken = applyPatch(withLocal, tokenizeLocalLayer(withLocal, id, 'Body').patch).doc
+    const doc = applyPatch(
+      withToken,
+      setStyleFieldValue(withToken, id, field, { type: 'token', ref: 'Body' }, 'base').patch,
+    ).doc
+    const html = renderToString(
+      React.createElement(StyleSection, {
+        doc,
+        nodeId: id,
+        width: 390,
+        breakpointId: 'base',
+        sizeLabel: 'Phone',
+        run: () => false,
+        t: en,
+      }),
+    )
+    expect(html).toContain('Token: Body')
+  })
   it('speaks Arabic in the source bar', async () => {
     const { StyleSection } = await import('../src/components/template-studio/StyleSection')
     const base = createStarter('blank', 'S')

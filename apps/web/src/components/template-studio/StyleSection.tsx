@@ -10,9 +10,11 @@ import {
   getStyleField,
   readStyleField,
   setStyleField,
+  setStyleFieldValue,
   styleSources,
   styleValueFromInput,
   tokenizeLocalLayer,
+  tokensForField,
   type StyleField,
 } from '@learning-hub/core/template-editor'
 import type { CommandResult } from '@learning-hub/core/template-editor'
@@ -217,8 +219,39 @@ function FieldRow({
     } else setClamped(null)
     run((d) => setStyleField(d, nodeId, field, raw, breakpointId, layerId))
   }
+  // A field that points at a token shows the token and offers to go back to a value.
+  const tokenRef = eff && eff.type === 'token' ? eff.ref : null
+  const tokens = tokensForField(doc, field.property)
+  const pickToken = (ref: string) => {
+    setClamped(null)
+    run((d) => setStyleFieldValue(d, nodeId, field, { type: 'token', ref }, breakpointId, layerId))
+  }
+  const unit = eff && eff.type === 'length' ? eff.unit : 'px'
+  const changeUnit = (next: string) => {
+    if (!eff || eff.type !== 'length') return
+    const n = Math.min(field.max ?? eff.number, Math.max(field.min ?? eff.number, eff.number))
+    run((d) =>
+      setStyleFieldValue(
+        d,
+        nodeId,
+        field,
+        { type: 'length', unit: next as 'px' | 'rem' | 'em' | 'percent', number: n },
+        breakpointId,
+        layerId,
+      ),
+    )
+  }
   let control: React.ReactNode
-  if (field.kind === 'keyword')
+  if (tokenRef)
+    control = (
+      <div className="space-y-1">
+        <span className="label block">{label}</span>
+        <p className="text-sm text-strong" dir="auto">
+          {t('template.style.tokenValue', { name: tokenRef })}
+        </p>
+      </div>
+    )
+  else if (field.kind === 'keyword')
     control = (
       <SelectField
         label={label}
@@ -264,6 +297,39 @@ function FieldRow({
   return (
     <div className="space-y-1">
       {control}
+      <div className="flex flex-wrap items-center gap-1">
+        {field.kind === 'length' && !tokenRef && (
+          <select
+            aria-label={t('template.style.unit')}
+            value={unit}
+            onChange={(e) => changeUnit(e.target.value)}
+            className="rounded-lg border border-(--hub-border) bg-transparent px-1 py-0.5 text-xs"
+            data-testid="style-unit"
+          >
+            {['px', 'rem', 'em', 'percent'].map((u) => (
+              <option key={u} value={u}>
+                {u === 'percent' ? '%' : u}
+              </option>
+            ))}
+          </select>
+        )}
+        {tokens.length > 0 && (
+          <select
+            aria-label={t('template.style.useToken')}
+            value={tokenRef ?? ''}
+            onChange={(e) => e.target.value && pickToken(e.target.value)}
+            className="rounded-lg border border-(--hub-border) bg-transparent px-1 py-0.5 text-xs"
+            data-testid="style-token"
+          >
+            <option value="">{t('template.style.tokenNone')}</option>
+            {tokens.map((tk) => (
+              <option key={tk.layerId} value={tk.name}>
+                {tk.name}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
       {clamped && (
         <p className="text-xs text-amber-700 dark:text-amber-400" role="status">
           {t('template.style.clamped', { value: clamped })}

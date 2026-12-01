@@ -5,6 +5,7 @@
  */
 import {
   resolveNodeStyle,
+  validateDeclaration,
   type Declaration,
   type StyleLayer,
   type StyleValue,
@@ -270,6 +271,41 @@ export function setStyleField(
       ? { breakpoint: declarationBreakpoint(doc, breakpointId) }
       : {}),
   }
+  return writeDeclaration(doc, id, decl, layerId)
+}
+
+/**
+ * Set one field from an already typed value, so a control can write a unit or a
+ * token reference the number inputs cannot express (VTB-241 rule 4). The value
+ * is checked against the closed property table before anything is written.
+ */
+export function setStyleFieldValue(
+  doc: TemplateDocument,
+  id: string,
+  field: StyleField,
+  value: StyleValue,
+  breakpointId?: string,
+  layerId?: string,
+): CommandResult {
+  const bp = declarationBreakpoint(doc, breakpointId)
+  const decl: Declaration = {
+    property: field.property,
+    value,
+    state: 'default',
+    ...(bp ? { breakpoint: bp } : {}),
+  }
+  const problem = validateDeclaration(decl)
+  if (problem) throw new CommandError(`${field.property}: ${problem}`)
+  return writeDeclaration(doc, id, decl, layerId)
+}
+
+/** Write a declaration to the layer an edit goes to, or to the named one. */
+function writeDeclaration(
+  doc: TemplateDocument,
+  id: string,
+  decl: Declaration,
+  layerId?: string,
+): CommandResult {
   const { layer, named } = layerToEdit(doc, id, layerId)
   // No named layer and nothing to write to yet: fall back to the node's own layer.
   if (!named && (!layer || layer.type === 'kindDefault')) return setDeclaration(doc, id, decl)

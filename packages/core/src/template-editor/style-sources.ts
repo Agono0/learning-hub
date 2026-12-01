@@ -130,6 +130,28 @@ export function tokenizeLocalLayer(
   }
 }
 
+/** A token a field can point at instead of a literal value. */
+export interface StyleToken {
+  name: string
+  layerId: string
+}
+
+/**
+ * Tokens that declare this property, so a field only offers tokens that can
+ * stand in for it (VTB-241 rule 4). Sorted by name for a stable list.
+ */
+export function tokensForField(doc: TemplateDocument, property: string): StyleToken[] {
+  return Object.values(doc.styleLayers)
+    .filter(
+      (l): l is StyleLayer & { name: string } =>
+        l.type === 'token' &&
+        typeof l.name === 'string' &&
+        l.declarations.some((d) => d.property === property),
+    )
+    .map((l) => ({ name: l.name, layerId: l.id }))
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+}
+
 /** Values a token layer holds, so the style tab can show what a token stands for. */
 export function tokenDeclarations(doc: TemplateDocument, layerId: string): StyleValue[] {
   const layer = doc.styleLayers[layerId]
