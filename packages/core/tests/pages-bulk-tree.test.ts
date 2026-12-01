@@ -50,7 +50,9 @@ describe('tree selection (PGS-420, 425)', () => {
   })
   it('ranges over visible rows from the anchor, either direction', () => {
     const vis = ['a', 'b', 'c', 'd']
-    const s = (toggleRow(EMPTY_SELECTION, 'b') as { selection: never }).selection
+    const first = toggleRow(EMPTY_SELECTION, 'b')
+    if (!first.ok) throw new Error('limit')
+    const s = first.selection
     const r = selectRange(s, vis, 'd')
     expect(r.ok && [...r.selection.selected].sort()).toEqual(['b', 'c', 'd'])
     const back = selectRange(s, vis, 'a')
