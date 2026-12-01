@@ -129,7 +129,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] List stated.
 - **Test plan:** manual.
 - **Sources:** e-ink behavior unverified.
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the profile is now owned by `packages/core/src/display/refresh.ts` (verified by running, 4 cases in `packages/core/tests/refresh.test.ts`): `displayProfile` draws at the display's own rate, assumes `DEFAULT_FPS` (60) when the platform will not say, and gives an e-ink panel `EINK_FPS` (1) with no animation, higher contrast and instant page turns; `forcesMode` says when the reader chose the mode rather than it being derived. Still open: no screen draws through the profile, and the support list for e-ink devices is stated in the spec as unverified.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DSP-006 Screen reader focus on custom canvases
