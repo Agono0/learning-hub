@@ -20,6 +20,7 @@ const AR = {
   blocks: 'كتل الصفحة',
   start: 'ابدأ الكتابة. اضغط Enter لتصبح أول كتلة.',
   loading: 'جارٍ تحميل الكتل…',
+  newPage: 'صفحة جديدة',
 }
 
 async function paint(page: Page, theme: 'light' | 'dark', rtl = false) {
@@ -168,7 +169,8 @@ test('block editor in Arabic RTL', async ({ page }) => {
     await shot(page, `l1-block-editor-filled-${theme}-rtl`)
   }
 
-  await page.getByRole('button', { name: 'New page', exact: true }).click()
+  // The locale is Arabic now, so the button answers to its Arabic name.
+  await page.getByRole('button', { name: AR.newPage, exact: true }).click()
   await expect(page.getByPlaceholder(AR.start, { exact: true })).toBeVisible({ timeout: 25000 })
   for (const theme of ['light', 'dark'] as const) {
     await paint(page, theme, true)

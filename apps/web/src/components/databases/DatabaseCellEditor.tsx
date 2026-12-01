@@ -60,7 +60,7 @@ export function DatabaseCellEditor({
       setBusy(false)
     }
   }
-  // Formula cells are computed on read; the table renders them, other surfaces show nothing.
+  // Formula cells are computed on read; the table and list render them, other surfaces show nothing.
   if (property.type === 'formula') return null
   if (['created_time', 'edited_time'].includes(property.type))
     return <span>{cellText(row, property)}</span>
@@ -192,7 +192,11 @@ export function DatabaseCellEditor({
         }}
         onKeyDown={(e) => {
           if (e.key === 'Escape') {
+            // DBS-325 rule 3: Escape cancels the open editor, and only with no editor open does it
+            // clear the selection. The key stops here so cancelling an edit cannot also drop the
+            // rows the user picked.
             e.preventDefault()
+            e.stopPropagation()
             onDone?.()
           }
         }}
