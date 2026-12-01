@@ -22,9 +22,16 @@ import {
   type CategorizationSubmission,
   type StudyPlanSession,
 } from '@learning-hub/core'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'pe-studio-')), 'db.sqlite')
+const authed = (url: string, init?: RequestInit) =>
+  new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init?.headers ?? {}) } })
 
 const post = (body: unknown): Request =>
-  new Request('http://localhost/api/prototype-exemplar', {
+  authed('http://localhost/api/prototype-exemplar', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -32,7 +39,7 @@ const post = (body: unknown): Request =>
 
 describe('Prototype & Exemplar Studio Integration API', () => {
   it('GET /api/prototype-exemplar returns all canonical category sets', async () => {
-    const res = await GET(new Request('http://localhost/api/prototype-exemplar'))
+    const res = await GET(authed('http://localhost/api/prototype-exemplar'))
     expect(res.status).toBe(200)
 
     const data = (await res.json()) as { ok: boolean; scenarios: Array<{ id: string }> }

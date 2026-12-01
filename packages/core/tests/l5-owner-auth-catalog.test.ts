@@ -9,7 +9,11 @@ describe('L5 owner-auth catalog', () => {
       expect(v.length).toBeGreaterThan(0)
   })
   it('does not reuse a key from a registered lane', () => {
-    const used = new Set(Object.values(LANE_FILES).flatMap((l) => Object.keys(l.en)))
+    const used = new Set(
+      Object.entries(LANE_FILES)
+        .filter(([name]) => name !== 'l5-owner-auth')
+        .flatMap(([, l]) => Object.keys(l.en)),
+    )
     for (const k of Object.keys(en)) expect(used.has(k)).toBe(false)
   })
 })

@@ -12,9 +12,13 @@ import { networkFetch } from '@learning-hub/ai-adapters'
 import {
   executeCloudSync,
   getSyncConfig,
+  getSyncDiagnostics,
   listMergeConflicts,
   listMergeReports,
   listSyncDevices,
+  recordSyncAttempt,
+  recordSyncFailure,
+  recordSyncSuccess,
   saveSyncConfig,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
@@ -59,6 +63,14 @@ export const GET = withRoute(async (req: Request) => {
       { headers: { 'cache-control': 'no-store' } },
     )
   }
+  // ?view=diagnostics: the sync health report (HIS-049). Counts, timings, error codes and
+  // revisions only; available offline from device-local tables.
+  if (params.get('view') === 'diagnostics') {
+    return Response.json(
+      { ok: true, diagnostics: getSyncDiagnostics() },
+      { headers: { 'cache-control': 'no-store' } },
+    )
+  }
   const thisDeviceId = params.get('deviceId')
   return Response.json({
     ok: true,
@@ -78,6 +90,13 @@ export const PUT = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, syncActionSchema)
+  // Device-local status record (HIS-033): every attempt leaves a trace, and a failed status
+  // write never fails or hides the sync itself.
+  try {
+    recordSyncAttempt(body.action)
+  } catch {
+    // best-effort
+  }
   try {
     const result = await executeCloudSync({
       action: body.action,
@@ -85,12 +104,28 @@ export const POST = withRoute(async (req: Request) => {
       device: body.device,
       fetchFn: networkFetch,
     })
+    try {
+      recordSyncSuccess({
+        action: body.action,
+        provider: result.provider,
+        encryptionEnabled: result.encrypted,
+        keyVersion: result.encrypted ? 1 : null,
+        pushStats: result.pushStats,
+      })
+    } catch {
+      // best-effort
+    }
     return Response.json({
       ...result,
       sync: getSyncConfig({ maskSecrets: true }),
       devices: listSyncDevices(body.device?.deviceId),
     })
   } catch (err) {
+    try {
+      recordSyncFailure({ action: body.action, error: err })
+    } catch {
+      // best-effort
+    }
     const message = err instanceof Error ? err.message : 'Cloud sync failed'
     const isClientOrConfigError =
       /requires|passphrase|Select a Cloud Sync|format|URL must|Decryption|not valid JSON|No cloud sync/i.test(

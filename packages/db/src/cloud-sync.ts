@@ -51,6 +51,13 @@ export interface CloudSyncExecutionResult {
   mergeResult: MergeResult | null
   revision: string | null
   syncedAt: string | null
+  /** Wall-clock duration of the whole action. */
+  durationMs: number
+  /**
+   * Present on a push: the outbound payload size and rows sent per table (HIS-049).
+   * Counts only, never row content. Null on pull-only and test actions.
+   */
+  pushStats: { payloadBytes: number; tables: Record<string, number> } | null
 }
 
 function utf8ToBase64(str: string): string {
@@ -603,6 +610,7 @@ export async function executeCloudSync(opts: {
   database?: RawSqliteHandle
   pbkdf2Iterations?: number
 }): Promise<CloudSyncExecutionResult> {
+  const startedAt = Date.now()
   const database = opts.database ?? getRawDb()
   const fetchFn = opts.fetchFn ?? globalThis.fetch
   const stored = getSyncConfig({ maskSecrets: false, database })
@@ -642,6 +650,8 @@ export async function executeCloudSync(opts: {
       mergeResult: null,
       revision: pullRes.revision,
       syncedAt: stored.lastSyncedAt,
+      durationMs: Date.now() - startedAt,
+      pushStats: null,
     }
   }
 
@@ -651,6 +661,7 @@ export async function executeCloudSync(opts: {
   let pulled = false
   let pushed = false
   let mergeResult: MergeResult | null = null
+  let pushStats: { payloadBytes: number; tables: Record<string, number> } | null = null
   let latestRevision = stored.lastSyncRevision
   const configPatches: Record<string, string> = {}
 
@@ -722,6 +733,12 @@ export async function executeCloudSync(opts: {
           }),
         )
       : plainJson
+    pushStats = {
+      payloadBytes: new TextEncoder().encode(wirePayload).length,
+      tables: Object.fromEntries(
+        Object.entries(snapshot.tables).map(([table, rows]) => [table, rows.length]),
+      ),
+    }
 
     const pushRes = await pushToProvider(provider, effectiveConfig, wirePayload, fetchFn)
     if (pushRes.configPatch) {
@@ -752,5 +769,7 @@ export async function executeCloudSync(opts: {
     mergeResult,
     revision: latestRevision,
     syncedAt,
+    durationMs: Date.now() - startedAt,
+    pushStats,
   }
 }

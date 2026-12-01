@@ -15,6 +15,7 @@ import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { pageScope } from '../../_collab'
 import { linkTypeMap, typeOfStep } from '../../_link-types'
 import { cachedGraphCompute } from '../_compute'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z
   .object({
@@ -26,6 +27,7 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const workspaceId = pageScope(req)
   const query = readQuery(req, querySchema)
   const graph = storedLinkGraph(workspaceId)

@@ -7,6 +7,7 @@ import {
   unlinkGoalQuote,
 } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -28,6 +29,7 @@ export const GET = withRoute(async (_req: Request, { params }: Params) => {
 
 /** POST /api/goals/[id]/quotes { quoteId } pins a quote; pinning twice is a safe no-op. */
 export const POST = withRoute(async (req: Request, { params }: Params) => {
+  requirePrincipal(req)
   const id = await goalId(params)
   const body = await readJson(req, pinSchema)
   if (!getQuote(body.quoteId)) throw new ApiError(404, 'Quote not found')
@@ -37,6 +39,7 @@ export const POST = withRoute(async (req: Request, { params }: Params) => {
 
 /** DELETE /api/goals/[id]/quotes { quoteId } removes one pin. */
 export const DELETE = withRoute(async (req: Request, { params }: Params) => {
+  requirePrincipal(req)
   const id = await goalId(params)
   const body = await readJson(req, pinSchema)
   unlinkGoalQuote(id, body.quoteId)
