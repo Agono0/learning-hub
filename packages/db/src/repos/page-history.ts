@@ -9,7 +9,7 @@
  * repos/page-note-bridge.ts and the block operations in repos/blocks.ts. A change that exposes block
  * operations to a caller, or edits one of those writers, must hook versioning in the same change.
  */
-import { and, asc, desc, eq, lt } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, lt } from 'drizzle-orm'
 import {
   defaultRegistry,
   exportMarkdown,
@@ -363,6 +363,12 @@ export interface HistoryVersion {
   title: string
   bytes: number
   authorId: string
+  /**
+   * Whether the stored data can rebuild this version right now: its own checksum and every
+   * delta base back to a full snapshot are readable (HIS-021 rule 9). A damaged chain leaves the
+   * version listed but not restorable, so the panel can say so before the click.
+   */
+  restorable: boolean
 }
 
 export interface ReadVersion {
@@ -505,6 +511,45 @@ export function listStoredPageHistory(
     .all()
   // One extra row tells the list whether a Load more action is worth showing.
   const page = limit > 0 ? rows.slice(0, limit) : rows
+  // Restorability walks the whole page in version order: a delta can only rebuild when its own
+  // checksum and its predecessor's state are intact, so one ascending pass answers every row.
+  const ascending = [...rows].reverse()
+  // A paged window can start on a delta, so the chain from its nearest earlier full snapshot is
+  // loaded too; otherwise the window's first delta would look unreadable.
+  let context: typeof rows = []
+  const first = ascending[0]
+  if (first && first.kind === 'delta') {
+    const full = db
+      .select()
+      .from(pageSnapshots)
+      .where(
+        and(
+          eq(pageSnapshots.pageId, pageId),
+          eq(pageSnapshots.kind, 'full'),
+          lt(pageSnapshots.version, first.version),
+        ),
+      )
+      .orderBy(desc(pageSnapshots.version))
+      .limit(1)
+      .all()[0]
+    if (full)
+      context = db
+        .select()
+        .from(pageSnapshots)
+        .where(
+          and(
+            eq(pageSnapshots.pageId, pageId),
+            gte(pageSnapshots.version, full.version),
+            lt(pageSnapshots.version, first.version),
+          ),
+        )
+        .orderBy(asc(pageSnapshots.version))
+        .all()
+  }
+  const states = loadStates([...context, ...ascending])
+  const restorable = new Map(
+    ascending.map((r, i) => [r.version, states[context.length + i] !== null]),
+  )
   return {
     hasMore: limit > 0 ? rows.length > limit : false,
     versions: page.map((r) => {
@@ -524,6 +569,7 @@ export function listStoredPageHistory(
         title,
         bytes: r.bytes,
         authorId: r.authorId,
+        restorable: restorable.get(r.version) ?? false,
       }
     }),
   }

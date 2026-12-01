@@ -3,12 +3,13 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import {
   initDb,
   workspacePageAliases,
   workspacePageBodies,
   workspacePages,
+  pageWorkspaces,
   pageSnapshots,
   historyRestores,
   type LearningHubDB,
@@ -347,6 +348,39 @@ it('keeps at most 200 versions, keeps version 1 and pins, and every kept version
     if (v > 1) expect(md.match(/Keeper \d/g)).toEqual([`Keeper ${(v - 1) % 3}`])
     expect(getStoredPageVersion(id, ws, v, db).notice).toBeUndefined()
   }
+})
+
+it('marks versions restorable only while their chain reads back (HIS-021 rule 9)', () => {
+  at(T0)
+  // A second page in an existing workspace: the local workspace cap is 20 and this file's other
+  // fixtures already reach it.
+  const ws = db.select().from(pageWorkspaces).all()[0]!.id
+  const page = createStoredPage({ workspaceId: ws, title: 'Restorable', markdown: 'Line 0' }, db)
+  const id = page.id
+  for (let k = 1; k <= 3; k++) {
+    at(T0 + k * 2 * MIN)
+    updateStoredPage(id, ws, { markdown: `Line ${k}` }, db)
+  }
+  const flags = () =>
+    listStoredPageHistory(id, ws, db).versions.map((v) => [v.version, v.restorable])
+  expect(flags()).toEqual([
+    [4, true],
+    [3, true],
+    [2, true],
+    [1, true],
+  ])
+  // Damage version 2's payload so its checksum stops matching: it and every delta after it can no
+  // longer rebuild, while the full snapshot before it still can.
+  db.update(pageSnapshots)
+    .set({ blocksJson: '[]' })
+    .where(and(eq(pageSnapshots.pageId, id), eq(pageSnapshots.version, 2)))
+    .run()
+  expect(flags()).toEqual([
+    [4, false],
+    [3, false],
+    [2, false],
+    [1, true],
+  ])
 })
 
 it('emits history.purged with the count and bytes when the per-save sweep purges (HIS-022)', () => {
