@@ -1303,3 +1303,6 @@ import * as nearbyPairingRoute from '../server/handlers/nearby/pairing/route'
 import * as nearbyPeersRoute from '../server/handlers/nearby/peers/route'
 add('nearby/pairing', nearbyPairingRoute)
 add('nearby/peers', nearbyPeersRoute)
+import * as platformIntakeRoute from '../server/handlers/platform/intake/route'
+// L8d: platform intake log and import manifests (spec 25 PLAT-538..553).
+add('platform/intake', platformIntakeRoute)

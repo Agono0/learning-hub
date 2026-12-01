@@ -7354,3 +7354,35 @@ export const linkEvents = table(
   ],
 )
 export type LinkEventRow = typeof linkEvents.$inferSelect
+
+/**
+ * Platform intake diagnostics log (migration 409, spec 25). One row per link, share or import event set
+ * aside. Reason codes and counts only, never content. Device-local: on the sync skip list.
+ */
+export const platformIntakeLog = table(
+  'platform_intake_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    at: text('at').notNull(),
+    kind: text('kind').notNull(),
+    outcome: text('outcome').notNull(),
+    reason: text('reason').notNull(),
+    platform: text('platform').notNull().default('web'),
+    count: integer('count').notNull().default(1),
+  },
+  (t) => [index('platform_intake_log_at_idx').on(t.at)],
+)
+export type PlatformIntakeLogRow = typeof platformIntakeLog.$inferSelect
+
+/**
+ * Import batch manifests (migration 410, spec 25). The manifest JSON is owned by
+ * `@learning-hub/core/platform-intake`. Device-local: on the sync skip list.
+ */
+export const importManifests = table('import_manifests', {
+  batchId: text('batch_id').primaryKey(),
+  manifest: text('manifest').notNull(),
+  startedAt: text('started_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+  finishedAt: text('finished_at'),
+})
+export type ImportManifestRow = typeof importManifests.$inferSelect

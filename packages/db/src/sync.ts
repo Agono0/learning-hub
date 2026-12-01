@@ -139,6 +139,9 @@ export const SKIP_TABLES = new Set([
   'sync_configs',
   // Paired devices (migration 241): a trust decision about one peer made on THIS device. Never merged in.
   'paired_devices',
+  // Platform intake (migrations 409, 410): what this device set aside and its half-done imports. Never merged in.
+  'platform_intake_log',
+  'import_manifests',
   'focus_bridge',
   // Device-local key pair: never merged in from another device's snapshot.
   'online_identity',
