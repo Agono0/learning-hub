@@ -9,18 +9,14 @@ import { z } from 'zod'
 import {
   BlockLimitError,
   appendChecklistPageItem,
-  convertPageBlock,
+  applyPageBlockOps,
   copyStoredPageBlock,
-  deletePageBlock,
   deletePageBlocks,
   enterChecklistPageItem,
   getPageTree,
   getStoredPage,
-  insertPageBlock,
   moveChecklistPageItem,
-  movePageBlock,
   readPageBlocks,
-  restorePageBlock,
   restorePageBlocks,
   setChecklistPageItemChecked,
   toggleChecklistPageItem,
@@ -33,7 +29,6 @@ import {
   newBlockId,
   toBlockMap,
   textToRuns,
-  type Runs,
 } from '@learning-hub/core/blocks/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../route'
@@ -307,35 +302,6 @@ const opsBody = z.object({ ops: z.array(blockOpSchema).min(1).max(200) }).strict
 
 type BlockOpInput = z.infer<typeof blockOpSchema>
 
-/** Apply one operation to the page and return the resulting tree. */
-function applyBlockOp(pageId: string, op: BlockOpInput) {
-  switch (op.kind) {
-    case 'insert':
-      return insertPageBlock({
-        id: op.id ?? newBlockId(),
-        pageId,
-        type: op.type,
-        parentId: op.parentId ?? null,
-        index: op.index,
-        text: op.text as unknown as Runs | undefined,
-        props: op.props,
-      })
-    case 'update':
-      return updatePageBlock(pageId, op.id, {
-        text: op.text as unknown as Runs | undefined,
-        props: op.props,
-      })
-    case 'move':
-      return movePageBlock(pageId, op.id, op.parentId, op.index)
-    case 'convert':
-      return convertPageBlock(pageId, op.id, op.type, op.props)
-    case 'delete':
-      return deletePageBlock(pageId, op.id)
-    case 'restore':
-      return restorePageBlock(pageId, op.id)
-  }
-}
-
 /** PATCH: `{ ops: [...] }` applied in order, answering with the resulting tree. */
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
   const { id } = await ctx.params
@@ -346,7 +312,9 @@ export const PATCH = withRoute(async (req: Request, ctx: Context) => {
     assertPageWritable(detail)
     const pageId = detail.page.id
     try {
-      for (const op of input.ops) applyBlockOp(pageId, op)
+      // One call, one transaction: every op sees the tree the previous one left, and a refusal
+      // anywhere leaves the page exactly as it was.
+      applyPageBlockOps(pageId, input.ops)
       return Response.json({ blocks: readPageBlocks(pageId) })
     } catch (error) {
       blockError(error)

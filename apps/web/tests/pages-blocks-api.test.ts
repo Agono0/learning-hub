@@ -243,3 +243,20 @@ it('takes no identity from the body and refuses a body that carries one', async 
   const plain = await H.blocks.PATCH(req(`pages/${id}/blocks?${scope}`, 'PATCH', { ops }), ctx(id))
   expect(plain.status).toBe(200)
 })
+
+it('leaves the tree untouched when one op in a batch is refused', async () => {
+  const { scope, id } = await setup('Blocks atomic batch')
+  const before = await tree(id, scope)
+  const refused = await H.blocks.PATCH(
+    req(`pages/${id}/blocks?${scope}`, 'PATCH', {
+      ops: [
+        { kind: 'insert', type: 'paragraph', text: [{ t: 'ghost' }] },
+        { kind: 'convert', id: '01JABCDEFGHJKMNPQRSTVWXYZ0', type: 'heading' },
+      ],
+    }),
+    ctx(id),
+  )
+  expect(refused.status).toBe(404)
+  // The insert that came first must not survive a refused op later in the same batch.
+  expect(await tree(id, scope)).toEqual(before)
+})

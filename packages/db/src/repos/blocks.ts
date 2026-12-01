@@ -22,6 +22,7 @@ import {
   insertBlock,
   moveBlock,
   moveChecklistItem,
+  newBlockId,
   parseBlock,
   restoreBlock,
   serializeBlock,
@@ -256,6 +257,87 @@ function applyOp(
 }
 
 /** Insert a block. Refused with `page-full` once the page holds MAX_PAGE_BLOCKS rows (deleted rows count). */
+/** One ordered op, the same vocabulary the blocks PATCH body speaks. */
+export type PageBlockOp =
+  | {
+      kind: 'insert'
+      id?: string
+      parentId?: string | null
+      index?: number
+      type: string
+      text?: Runs
+      props?: unknown
+    }
+  | { kind: 'update'; id: string; text?: Runs; props?: unknown }
+  | { kind: 'move'; id: string; parentId: string | null; index: number }
+  | { kind: 'convert'; id: string; type: string; props?: unknown }
+  | { kind: 'delete'; id: string }
+  | { kind: 'restore'; id: string }
+
+/** One op against the working map, through the same calls the single-op entry points make. */
+function applyOneBlockOp(
+  blocks: BlockMap,
+  op: PageBlockOp,
+  pageId: string,
+  opts: { maxDepth?: number; now?: number },
+): OpResult {
+  switch (op.kind) {
+    case 'insert':
+      return insertBlock(
+        defaultRegistry,
+        blocks,
+        {
+          id: op.id ?? newBlockId(),
+          pageId,
+          type: op.type,
+          parentId: op.parentId ?? null,
+          index: op.index,
+          text: op.text,
+          props: op.props,
+        },
+        opts.maxDepth,
+      )
+    case 'update':
+      return updateBlock(
+        defaultRegistry,
+        blocks,
+        op.id,
+        { text: op.text, props: op.props },
+        opts.now,
+      )
+    case 'move':
+      return moveBlock(defaultRegistry, blocks, op.id, op.parentId, op.index, opts.maxDepth)
+    case 'convert':
+      return convertBlock(defaultRegistry, blocks, op.id, op.type, op.props, opts.now)
+    case 'delete':
+      return deleteBlock(blocks, op.id, opts.now)
+    case 'restore':
+      return restoreBlock(blocks, op.id, opts.now)
+  }
+}
+
+/**
+ * Apply an ordered op list to one page in ONE transaction: every op sees the tree the previous one
+ * left, and a refusal anywhere throws out of the transaction, so the page keeps exactly the tree it
+ * had before the request. The answer is the blocks the batch changed.
+ */
+export function applyPageBlockOps(
+  pageId: string,
+  ops: readonly PageBlockOp[],
+  opts: { maxDepth?: number; now?: number; db?: LearningHubDB } = {},
+): Block[] {
+  return applyOp(pageId, opts.db, (blocks) => {
+    let current: BlockMap = blocks
+    const changed = new Map<string, Block>()
+    for (const op of ops) {
+      const result = applyOneBlockOp(current, op, pageId, opts)
+      current = result.blocks
+      for (const block of result.changed) changed.set(block.id, block)
+    }
+    return { blocks: current, changed: [...changed.values()] }
+  })
+}
+
 export function insertPageBlock(
   input: InsertInput,
   opts: { maxDepth?: number; db?: LearningHubDB } = {},
