@@ -31,6 +31,7 @@ import {
 import { ClayIn, Stagger, StaggerItem, staggerDelay } from '@/lib/motion'
 import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
+import { JournalSearchNotice } from '@/components/JournalSearchNotice'
 
 interface SearchHit {
   kind: string
@@ -188,6 +189,8 @@ function SearchPageInner() {
           subtitle="Full-text search across all 17 knowledge surfaces plus your tasks — notes, cards, lessons, journal, quotes, reading, mind maps, canvases, palaces, goals, habits, captures and tutor chats."
         />
       </ClayIn>
+
+      <JournalSearchNotice locale={locale} />
 
       <ClayIn delayS={staggerDelay(1)}>
         <Panel>
