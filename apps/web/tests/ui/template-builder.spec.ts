@@ -209,6 +209,34 @@ for (const look of LOOKS) {
     await page.screenshot({ path: shotPath('template-editor', 'search', look), fullPage: true })
   })
 
+  test(`template editor: rename a row from the keyboard (${name})`, async ({ page }) => {
+    await prepare(page, look)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await openEditor(page)
+    await applyLook(page, look)
+
+    await page
+      .getByRole('treeitem', { name: /Text|نص/i })
+      .first()
+      .click()
+    // Enter opens the row's own input; the new name lands when Enter closes it.
+    await page.keyboard.press('Enter')
+    const input = page.getByLabel(/Rename this row|إعادة تسمية هذا الصف/i)
+    await expect(input).toBeVisible()
+    await input.fill('Notes')
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('treeitem', { name: 'Notes' })).toBeVisible()
+
+    // Escape leaves the old name alone.
+    await page.keyboard.press('Enter')
+    await page.getByLabel(/Rename this row|إعادة تسمية هذا الصف/i).fill('Discarded')
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('treeitem', { name: 'Notes' })).toBeVisible()
+    await expect(page.getByRole('treeitem', { name: 'Discarded' })).toHaveCount(0)
+
+    await page.screenshot({ path: shotPath('template-editor', 'rename', look), fullPage: true })
+  })
+
   test(`template editor: copy and paste a node (${name})`, async ({ page }) => {
     await prepare(page, look)
     await page.setViewportSize({ width: 1440, height: 900 })

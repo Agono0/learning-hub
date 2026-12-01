@@ -329,6 +329,9 @@ export function TemplateEditor({
   const [dragId, setDragId] = useState<string | null>(null)
   const [dropHint, setDropHint] = useState<{ id: string; position: DropPosition } | null>(null)
   const [dropRefusal, setDropRefusal] = useState<string | null>(null)
+  /** Inline rename in the navigator: the row being renamed and the draft label (VTB-230 rule 3). */
+  const [renaming, setRenaming] = useState<string | null>(null)
+  const [renameDraft, setRenameDraft] = useState('')
   const [notice, setNotice] = useState<string | null>(null)
   const [labelDraft, setLabelDraft] = useState('')
   const stateRef = useRef(state)
@@ -529,7 +532,19 @@ export function TemplateEditor({
     } else if ((e.key === 'Delete' || e.key === 'Backspace') && selected !== rootId) {
       e.preventDefault()
       remove(selected)
+    } else if (e.key === 'Enter') {
+      e.preventDefault()
+      setRenameDraft(state.doc.nodes[selected]?.label ?? '')
+      setRenaming(selected)
     }
+  }
+  const commitRename = () => {
+    const id = renaming
+    setRenaming(null)
+    if (!id) return
+    const next = renameDraft.trim()
+    if (next === (state.doc.nodes[id]?.label ?? '')) return
+    run((d) => setLabel(d, id, next))
   }
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -689,9 +704,33 @@ export function TemplateEditor({
                     : ''
                 } ${dragId === r.id ? 'opacity-60' : ''}`}
               >
-                <span dir="auto" className="min-w-0 flex-1 truncate">
-                  {n?.label || (w ? t(w.labelKey) : r.kind)}
-                </span>
+                {renaming === r.id ? (
+                  <input
+                    className="input min-w-0 flex-1 !py-0.5 !text-sm"
+                    dir="auto"
+                    aria-label={t('template.nav.rename')}
+                    autoFocus
+                    maxLength={80}
+                    value={renameDraft}
+                    onClick={(e) => e.stopPropagation()}
+                    onChange={(e) => setRenameDraft(e.target.value)}
+                    onBlur={commitRename}
+                    onKeyDown={(e) => {
+                      e.stopPropagation()
+                      if (e.key === 'Enter') {
+                        e.preventDefault()
+                        commitRename()
+                      } else if (e.key === 'Escape') {
+                        e.preventDefault()
+                        setRenaming(null)
+                      }
+                    }}
+                  />
+                ) : (
+                  <span dir="auto" className="min-w-0 flex-1 truncate">
+                    {n?.label || (w ? t(w.labelKey) : r.kind)}
+                  </span>
+                )}
                 {n?.lock === 'locked' && (
                   <span className="text-xs text-tertiary">{t('template.nav.locked')}</span>
                 )}
