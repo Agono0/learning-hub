@@ -182,6 +182,7 @@ import { linkStatsCacheMigration } from './290-link-stats-cache'
 import { presenceSessionsMigration } from './391-presence-sessions'
 import { collabOpsMigration } from './392-collab-ops'
 import { collabSeedsMigration } from './393-collab-seeds'
+import { collabFlagsMigration } from './394-collab-flags'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
@@ -426,6 +427,7 @@ export const MIGRATIONS: readonly Migration[] = [
   presenceSessionsMigration,
   collabOpsMigration,
   collabSeedsMigration,
+  collabFlagsMigration,
   sitesMigration,
   platformIntakeLogMigration,
   importManifestsMigration,

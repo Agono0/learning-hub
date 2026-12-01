@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { PageDoc, type Op } from '@learning-hub/core/collab-merge'
 import { MIGRATIONS, assertMigrationOrder } from '../src/migrations'
 import {
+  collabFlagRepo,
   collabOpsRepo,
   collabSeedRepo as repo,
   initDb,
@@ -67,5 +68,21 @@ describe('393 collab seed', () => {
       ),
     ).toThrow('boom')
     expect(repo.isSeeded('p3', { db })).toBe(false)
+  })
+})
+
+describe('394 collab flags', () => {
+  it('is registered once and in order', () => {
+    expect(() => assertMigrationOrder(MIGRATIONS)).not.toThrow()
+    expect(MIGRATIONS.filter((m) => m.id === 394)).toHaveLength(1)
+  })
+
+  it('is off without a row, and switches on and off per workspace', () => {
+    expect(collabFlagRepo.isLive('w1', { db })).toBe(false)
+    collabFlagRepo.setLive('w1', true, { db })
+    expect(collabFlagRepo.isLive('w1', { db })).toBe(true)
+    expect(collabFlagRepo.isLive('w2', { db })).toBe(false)
+    collabFlagRepo.setLive('w1', false, { db })
+    expect(collabFlagRepo.isLive('w1', { db })).toBe(false)
   })
 })

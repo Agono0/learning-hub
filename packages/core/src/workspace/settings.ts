@@ -93,14 +93,6 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
       'Days an export archive is kept before it is deleted (RET-004); shortening deletes at the next run.',
     minPlan: 'pro',
   },
-  {
-    key: 'collabLive',
-    type: 'boolean',
-    default: false,
-    effect:
-      'Turns on live co-editing of text blocks for this workspace (spec 09 COL-001). Off keeps every edit on the saved-page path; turning it off again stops live sync and loses nothing.',
-    minPlan: null,
-  },
 ] as const
 
 const REGISTRY: ReadonlyMap<string, WorkspaceSettingDef> = new Map(

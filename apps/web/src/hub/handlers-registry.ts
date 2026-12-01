@@ -1405,3 +1405,7 @@ import * as collabPresenceRoute from '../server/handlers/collab/presence/route'
 add('collab/presence', collabPresenceRoute)
 import * as collabOpsRoute from '../server/handlers/collab/ops/route'
 add('collab/ops', collabOpsRoute)
+import * as collabSeedRoute from '../server/handlers/collab/seed/route'
+add('collab/seed', collabSeedRoute)
+import * as collabLiveRoute from '../server/handlers/collab/live/route'
+add('collab/live', collabLiveRoute)

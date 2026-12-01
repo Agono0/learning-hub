@@ -4,6 +4,7 @@ import {
   SEED_REPLICA,
   isCollabTextBlock,
   opStorageKey,
+  seedBlocksFromTree,
   seedOps,
 } from '../src/collab-merge'
 
@@ -54,5 +55,43 @@ describe('seedOps', () => {
   it('knows which block types carry text', () => {
     expect(isCollabTextBlock('paragraph')).toBe(true)
     expect(isCollabTextBlock('image')).toBe(false)
+  })
+})
+
+describe('seedBlocksFromTree', () => {
+  const mk = (
+    id: string,
+    parentId: string | null,
+    position: string,
+    type: string,
+    text: string,
+    deletedAt: number | null = null,
+  ) =>
+    ({
+      id,
+      pageId: 'p',
+      parentId,
+      type,
+      props: {},
+      text: [{ t: text }],
+      position,
+      createdAt: 0,
+      updatedAt: 0,
+      deletedAt,
+    }) as never
+
+  it('walks depth first, skips deleted and non-text blocks', () => {
+    const out = seedBlocksFromTree([
+      mk('b2', null, 'b', 'heading', 'Two'),
+      mk('b1', null, 'a', 'paragraph', 'One'),
+      mk('c1', 'b1', 'a', 'to_do', 'Child'),
+      mk('img', null, 'c', 'image', 'x'),
+      mk('gone', null, 'd', 'paragraph', 'Gone', 5),
+    ])
+    expect(out).toEqual([
+      { id: 'b1', text: 'One' },
+      { id: 'c1', text: 'Child' },
+      { id: 'b2', text: 'Two' },
+    ])
   })
 })

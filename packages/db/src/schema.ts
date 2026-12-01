@@ -8260,3 +8260,11 @@ export const collabSeeds = table('collab_seeds', {
   opCount: integer('op_count').notNull(),
 })
 export type CollabSeedRow = typeof collabSeeds.$inferSelect
+
+/** Live editing switch per page workspace (migration 394). No row means off. On the sync skip list. */
+export const collabFlags = table('collab_flags', {
+  workspaceId: text('workspace_id').primaryKey(),
+  live: integer('live', { mode: 'boolean' }).notNull().default(false),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type CollabFlagRow = typeof collabFlags.$inferSelect
