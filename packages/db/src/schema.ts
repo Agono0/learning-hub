@@ -1774,8 +1774,13 @@ export const quickCaptures = table(
     pinned: integer('pinned', { mode: 'boolean' }).default(false),
     /** Inbox rules (migration 230): set by a `file-to-course` action. */
     course: text('course'),
+    /** Offline capture outbox (migration 379): the idempotency key a client sends so a retry stores the capture once. Null for captures made without one. */
+    clientId: text('client_id'),
   },
-  (t) => [index('quick_captures_processed_idx').on(t.processed)],
+  (t) => [
+    index('quick_captures_processed_idx').on(t.processed),
+    index('quick_captures_client_idx').on(t.clientId),
+  ],
 )
 
 export const cardEmbeddings = table(
