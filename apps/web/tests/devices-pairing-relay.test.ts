@@ -18,6 +18,17 @@ beforeAll(async () => {
   net.setRemoteFetch(async (url, init) => {
     calls.push({ url, body: JSON.parse(String(init?.body)) })
     if (url.endsWith('/claim')) return Response.json({ error: 'nope' }, { status: 404 })
+    if (url.includes('redirect.test'))
+      return new Response(null, { status: 302, headers: { location: 'http://169.254.169.254/' } })
+    if (url.includes('huge.test'))
+      return new Response('{"state":"' + 'x'.repeat(40_000) + '"}', {
+        headers: { 'content-type': 'application/json' },
+      })
+    if (url.includes('extra.test'))
+      return Response.json(
+        { state: 'open', secret: 'leak', peer: null },
+        { headers: { 'set-cookie': 'a=b' } },
+      )
     return Response.json({ sessionId: 's'.repeat(22), code: 'ABCD2345', expiresAtMs: 1 })
   })
 })
@@ -64,5 +75,51 @@ describe('pairing relay', () => {
       deviceId: device.deviceId,
     })
     expect(bad.status).toBe(400)
+  })
+
+  const status = {
+    action: 'status',
+    sessionId: 's'.repeat(22),
+    deviceId: device.deviceId,
+  }
+
+  it('refuses blocked, credentialed and non-http mediator addresses without calling out', async () => {
+    const before = calls.length
+    for (const mediatorUrl of [
+      'http://169.254.169.254/pairing',
+      'http://[fd00:ec2::254]/pairing',
+      'http://metadata.google.internal/pairing',
+      'http://u:p@med.test/pairing',
+      'http://med.test/pairing?x=1',
+      'file:///etc/passwd',
+    ]) {
+      const res = await post({ ...status, mediatorUrl })
+      expect(res.status, mediatorUrl).toBe(400)
+    }
+    expect(calls.length).toBe(before)
+  })
+
+  it('does not follow redirects', async () => {
+    const res = await post({ ...status, mediatorUrl: 'http://redirect.test/pairing' })
+    expect(res.status).toBe(502)
+    expect(calls.filter((c) => c.url.includes('169.254'))).toHaveLength(0)
+  })
+
+  it('refuses an oversized reply', async () => {
+    const res = await post({ ...status, mediatorUrl: 'http://huge.test/pairing' })
+    expect(res.status).toBe(502)
+  })
+
+  it('returns only documented fields and no upstream headers', async () => {
+    const res = await post({ ...status, mediatorUrl: 'http://extra.test/pairing' })
+    const json = (await res.json()) as Record<string, unknown>
+    expect(json.state).toBe('open')
+    expect(json.secret).toBeUndefined()
+    expect(res.headers.get('set-cookie')).toBeNull()
+  })
+
+  it('only appends the documented actions', async () => {
+    const res = await post({ ...status, action: 'admin', mediatorUrl: 'http://med.test/pairing' })
+    expect(res.status).toBe(400)
   })
 })
