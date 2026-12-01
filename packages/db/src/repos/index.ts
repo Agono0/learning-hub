@@ -4,6 +4,9 @@
  * as a second caller needs it.
  */
 export * from './arena'
+export * from './widget-presets'
+export * from './marketplace-trust'
+export * from './template-packs'
 export * from './curriculum'
 export * from './cognitive-trials'
 export * from './cards'
@@ -220,6 +223,14 @@ export * from './insights'
 export * from './journal-ai-consent'
 // ==== end lane B3 / spec 33 additions ==========================================
 export * as vaultKeysRepo from './vault-keys'
+// ==== lane A9 / spec 15 additions ================================================
+export * as memberUsageRepo from './member-usage'
+// ==== end lane A9 / spec 15 additions ===========================================
+
+// ==== lane A6 / specs 08 and 37 additions (append-only region) ==================
+export * from './focus-blocklist'
+export * from './mixer-presets'
+// ==== end lane A6 / specs 08 and 37 additions ==================================
 
 export * as analogyProgressRepo from './analogy-progress'
 export * as examPacksRepo from './exam-packs'
@@ -241,5 +252,6 @@ export * from './exam-corpus'
 export * as sitesRepo from './sites'
 export * as pagePresenceRepo from './page-presence'
 export * as collabOpsRepo from './collab-ops'
+export * from './page-template-applications'
 export * as collabSeedRepo from './collab-seed'
 export * as collabFlagRepo from './collab-flag'

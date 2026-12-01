@@ -216,7 +216,12 @@ import * as captureItemRestore from '../server/handlers/capture/items/[id]/resto
 import * as captureRulesRoute from '../server/handlers/capture/rules/route'
 import * as captureRulesPreviewRoute from '../server/handlers/capture/rules/preview/route'
 import * as captureRulesUndoRoute from '../server/handlers/capture/rules/undo/route'
+import * as applyTemplateRoute from '../server/handlers/pages/[id]/apply-template/route'
 import * as savedSearchesRoute from '../server/handlers/saved-searches/route'
+import * as widgetPresetsRoute from '../server/handlers/widget-presets/route'
+import * as marketplaceReportsRoute from '../server/handlers/marketplace/reports/route'
+import * as marketplaceModerateRoute from '../server/handlers/marketplace/moderate/route'
+import * as widgetPresetsArchiveRoute from '../server/handlers/widget-presets/archive/route'
 import * as savedSearchesNameRoute from '../server/handlers/saved-searches/[name]/route'
 import * as hudQuickReview from '../server/handlers/hud/quick-review/route'
 import * as ideasBrainwrite from '../server/handlers/ideas/brainwrite/route'
@@ -410,6 +415,13 @@ import * as worldAvatar from '../server/handlers/world/avatar/route'
 import * as worldPlots from '../server/handlers/world/plots/route'
 import * as worldVerifyReview from '../server/handlers/world/verify/review/route'
 import * as worldVerifyFocus from '../server/handlers/world/verify/focus/route'
+import * as focusBlocklist from '../server/handlers/focus/blocklist/route'
+import * as focusBlocklistId from '../server/handlers/focus/blocklist/[id]/route'
+import * as focusBlocklistCheck from '../server/handlers/focus/blocklist/check/route'
+import * as scenesOrder from '../server/handlers/scenes/order/route'
+import * as scenesSlots from '../server/handlers/scenes/slots/route'
+import * as ambientPresets from '../server/handlers/ambient/presets/route'
+import * as ambientPresetsId from '../server/handlers/ambient/presets/[id]/route'
 import * as worldSettings from '../server/handlers/world/settings/route'
 import * as worldLedger from '../server/handlers/world/ledger/route'
 import * as worldMarketRefund from '../server/handlers/world/market/refund/route'
@@ -764,7 +776,12 @@ add('capture/rules', captureRulesRoute)
 add('capture/rules/preview', captureRulesPreviewRoute)
 add('capture/rules/undo', captureRulesUndoRoute)
 // L6: saved searches, sync-backed (spec 17.22, QRY-001; migration 229).
+add('pages/[id]/apply-template', applyTemplateRoute)
 add('saved-searches', savedSearchesRoute)
+add('widget-presets', widgetPresetsRoute)
+add('marketplace/reports', marketplaceReportsRoute)
+add('marketplace/moderate', marketplaceModerateRoute)
+add('widget-presets/archive', widgetPresetsArchiveRoute)
 add('saved-searches/[name]', savedSearchesNameRoute)
 add('hud/quick-review', hudQuickReview)
 add('ideas', ideas)
@@ -1065,6 +1082,9 @@ add('share-channels', shareChannels)
 add('update/notes', updateNotes)
 add('workspaces/[id]', workspacesIdRoute)
 add('workspaces/slug-available', workspacesSlugAvailableRoute)
+// A9: per-member usage view (spec 15.38).
+import * as workspacesUsageMembersRoute from '../server/handlers/workspaces/usage-members/route'
+add('workspaces/usage-members', workspacesUsageMembersRoute)
 add('workspaces/slug', workspacesSlugRoute)
 add('workspaces/delete-empty', workspacesDeleteEmptyRoute)
 // A9: plan-change requests (spec 15.36).
@@ -1409,6 +1429,15 @@ import * as collabPresenceRoute from '../server/handlers/collab/presence/route'
 add('collab/presence', collabPresenceRoute)
 import * as collabOpsRoute from '../server/handlers/collab/ops/route'
 add('collab/ops', collabOpsRoute)
+// Lane A6 (spec 08 ambient focus, spec 37 site blocking): block list, scene
+// order and slots, saved mixer presets.
+add('focus/blocklist', focusBlocklist)
+add('focus/blocklist/[id]', focusBlocklistId)
+add('focus/blocklist/check', focusBlocklistCheck)
+add('scenes/order', scenesOrder)
+add('scenes/slots', scenesSlots)
+add('ambient/presets', ambientPresets)
+add('ambient/presets/[id]', ambientPresetsId)
 import * as collabSeedRoute from '../server/handlers/collab/seed/route'
 add('collab/seed', collabSeedRoute)
 import * as collabLiveRoute from '../server/handlers/collab/live/route'
