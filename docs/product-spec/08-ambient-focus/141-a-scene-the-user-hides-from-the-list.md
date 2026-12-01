@@ -27,7 +27,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Scenes come
   - [ ] No line shown.
 - **Test plan:** unit (hidden flag round trip), UI (scene list), manual script (hide a scene, look at the list).
 - **Sources:** our design.
-- **Baseline:** `[ ]` partly built 2026-12-01. The hidden flag is stored (migration 355 creates `scene_prefs`, one row per scene, `hidden` plus `updated_at`, declared on `packages/db/src/schema.ts`), written by `setSceneHidden` and read by `listHiddenSceneIds` in `packages/db/src/repos/scenes.ts`, and set through `PATCH /api/scenes/:id` (`apps/web/src/server/handlers/scenes/[id]/route.ts`, `requirePrincipal` first, 404 for a missing scene). What is still open: the list does not read the flag yet, so a hidden scene is not yet left out on screen.
+- **Baseline:** [x] built 2026-12-01. The flag is stored (migration 355 creates `scene_prefs` on `packages/db/src/schema.ts`, one row per scene with `hidden` and `updated_at`), written by `setSceneHidden` and read by `listHiddenSceneIds` in `packages/db/src/repos/scenes.ts`, set through `PATCH /api/scenes/:id` (`requirePrincipal` first, 404 for a missing scene), and the list leaves the scene out through `visibleScenes` in `apps/web/src/components/ambient/SceneSwitcher.tsx`. Built as `/api/scenes/:id`, not the `/api/focus/scenes/:id` this file proposed, to sit with the scenes routes that already exist.
 - **Arabic and RTL:** Scene names follow the page's direction and a Latin scene name keeps its own direction inside an Arabic list.
 
 ### AMB-14101 A session that uses a hidden scene
@@ -83,7 +83,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Scenes come
   - [ ] No line shown.
 - **Test plan:** unit (hidden scenes returned), UI (the control), manual script (hide two scenes, show one).
 - **Sources:** our design.
-- **Baseline:** `[ ]` still open 2026-12-01. No control exists: `GET /api/scenes` does not return a hidden count and the scene list shows nothing. The count it needs is `hiddenSceneCount` in `packages/core/src/ambient/scene-hidden.ts`, which does not count a hidden id whose scene is gone.
+- **Baseline:** [x] built 2026-12-01. `GET /api/scenes` returns the hidden ids (`apps/web/src/server/handlers/scenes/route.ts`), and the scene list shows one control with the count from `hiddenScenesInOrder` / `hiddenSceneCount` in `packages/core/src/ambient/scene-hidden.ts`, opens the hidden names in the list's own order, brings one back with a PATCH into its own place, and shows no control when nothing is hidden (`apps/web/src/components/ambient/SceneSwitcher.tsx`). Keys are in the A6 lane file in both locales. Tests: `packages/core/tests/ambient-scene-hidden.test.ts`.
 - **Arabic and RTL:** The count uses Arabic numerals under the numbers research file.
 
 ### AMB-14103 A scene hidden on one device
