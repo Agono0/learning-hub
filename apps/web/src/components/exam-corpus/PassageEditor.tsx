@@ -11,7 +11,7 @@
  *
  * Bilingual and RTL-safe, like the question editor beside it.
  */
-import { useMemo } from 'react'
+import React, { useMemo } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import {
   addFootnote,

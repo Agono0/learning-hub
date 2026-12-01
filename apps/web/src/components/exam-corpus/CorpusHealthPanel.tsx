@@ -9,7 +9,7 @@
  * only: the split comes from `auditExamCorpus`, the same function the server
  * runs.
  */
-import { useMemo } from 'react'
+import React, { useMemo } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import { auditExamCorpus, type ExamCorpusIssue } from '@learning-hub/core/exam-corpus'
 import { Callout, Panel } from '@/ui'

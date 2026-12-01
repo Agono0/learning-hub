@@ -13,7 +13,7 @@
  * spacing uses logical properties, so the same component reads correctly in
  * Arabic and in English.
  */
-import { useMemo } from 'react'
+import React, { useMemo } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import {
   addChoiceOption,

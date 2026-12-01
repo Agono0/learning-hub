@@ -9,7 +9,7 @@
  * manually built exam runs (rule 4), so the author sees one rule set whichever
  * way the paper was built.
  */
-import { useMemo } from 'react'
+import React, { useMemo } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import { blueprintCanPublish, type ExamBlueprintIssue } from '@learning-hub/core/exam-blueprints'
 import { Callout, Panel } from '@/ui'
