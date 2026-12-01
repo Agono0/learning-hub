@@ -49,9 +49,10 @@ env:
   # bundled CPU runtime, so skip it everywhere we npm ci.
   ONNXRUNTIME_NODE_INSTALL: skip
   NEXT_TELEMETRY_DISABLED: '1'
-  # Base of the diff every job compares against: the PR base, or the commit
+  # On a title edit (action `edited`) the base is the checked-out commit itself, so the planner sees an empty
+  # diff and every path-gated job skips; only the title check runs. Otherwise: the PR base, or the commit
   # before the push. Empty on manual runs (they run everything).
-  CI_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
+  CI_BASE: ${{ github.event_name == 'pull_request' && github.event.action == 'edited' && github.sha || github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
 
 jobs:
   # Job map:
@@ -187,7 +188,7 @@ jobs:
   # in `gate`'s needs, because squash merging drops these headers before main.
   commitlint-range:
     name: Commit headers in range (advisory)
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.action != 'edited'
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 10
