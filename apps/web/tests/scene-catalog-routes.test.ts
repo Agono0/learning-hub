@@ -31,10 +31,7 @@ beforeAll(async () => {
   dbm.saveScene(createDefaultScene('scene-2', 'Reading'))
 })
 
-function req(
-  path: string,
-  init: { method?: string; body?: unknown; auth?: boolean } = {},
-): Request {
+function req(path = '/', init: { method?: string; body?: unknown; auth?: boolean } = {}): Request {
   const h: Record<string, string> = init.auth === false ? {} : { ...headers }
   if (init.body !== undefined) h['content-type'] = 'application/json'
   return new Request(`http://localhost${path}`, {

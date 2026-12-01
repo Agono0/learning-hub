@@ -31,10 +31,7 @@ beforeAll(async () => {
 
 const BASE = 'http://localhost/api/focus/blocklist'
 
-function req(
-  path: string,
-  init: { method?: string; body?: unknown; auth?: boolean } = {},
-): Request {
+function req(path = '/', init: { method?: string; body?: unknown; auth?: boolean } = {}): Request {
   const h: Record<string, string> = init.auth === false ? {} : { ...headers }
   if (init.body !== undefined) h['content-type'] = 'application/json'
   return new Request(`${BASE}${path}`, {
