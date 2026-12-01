@@ -29,7 +29,7 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] The person in the loop limit is stated.
 - **Test plan:** an action scan test, a note test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` a secret store model exists (`packages/core/src/platform-security/secrets.ts:10` keychain, keystore, credential-store, memory-only; `:12` `secretStoreFor`), and a vault item is a sealed text body (`vault-key.ts:252`), not a machine-readable secret.
+- **Baseline:** `[~]` a secret store model exists (`packages/core/src/platform-security/secrets.ts:10` keychain, keystore, credential-store, memory-only; `:12` `secretStoreFor`), and a vault item is a sealed text body (`vault-key.ts:201,210`), not a machine-readable secret.
 - **Arabic and RTL:** The note is Arabic.
 
 ### ENC-991 A script secret that several jobs share

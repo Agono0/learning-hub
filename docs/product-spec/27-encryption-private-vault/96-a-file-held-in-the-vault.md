@@ -29,7 +29,7 @@ A vault holds a document, not only text. These entries say how a file is protect
   - [ ] The size visibility limit is stated.
 - **Test plan:** a storage scan test, a chunk test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` a mime and embed model exists (`packages/core/src/vault/mime.ts:42,47,52`) and the import path bounds a zip (`vault/import.ts:26,55`), but no file is sealed as a vault item: `private-vault/vault-key.ts:252` seals a text body.
+- **Baseline:** `[~]` a mime and embed model exists (`packages/core/src/vault/mime.ts:42,47,52`) and the import path bounds a zip (`vault/import.ts:26,55`), but no file is sealed as a vault item: `private-vault/vault-key.ts:201,210` seals a text body.
 - **Arabic and RTL:** The file list is Arabic.
 
 ### ENC-951 A file that is too large
