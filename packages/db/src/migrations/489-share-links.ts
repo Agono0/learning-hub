@@ -1,5 +1,5 @@
 /**
- * 456, share links (lane 11, spec 11 PRM-010/PRM-100).
+ * 489, share links (lane 11, spec 11 PRM-010/PRM-100).
  *
  * A link carries its own credential: 32 random bytes, stored only as a sha256, so a
  * database read cannot reconstruct a working address. `last_used_at` is sampled (the
@@ -9,7 +9,7 @@
 import type { Migration } from './runner'
 
 export const shareLinksMigration: Migration = {
-  id: 456,
+  id: 489,
   name: 'share-links',
   up(ctx) {
     ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "share_links" (
