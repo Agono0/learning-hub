@@ -62,6 +62,14 @@ export interface RuleTemplateView {
   placeholders: TemplatePlaceholderView[]
   sample: Record<string, unknown>
 }
+/** One action's line in a run log: what ran, how it ended, and what it made. */
+export interface RunStepView {
+  index: number
+  type: string
+  outcome: 'ok' | 'failed' | 'not-run'
+  message?: string
+  output?: Record<string, unknown>
+}
 export interface RunView {
   id: string
   status: string
@@ -69,6 +77,7 @@ export interface RunView {
   kind: string
   startedAt: number
   error: string | null
+  steps?: RunStepView[]
 }
 export interface BackfillPreviewView {
   eligible: boolean
