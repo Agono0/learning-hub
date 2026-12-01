@@ -6,13 +6,18 @@
 import { z } from 'zod'
 import { addFeed, listFeeds, removeFeed, setFeedEnabled } from '@learning-hub/db'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const addSchema = z.object({ name: z.string().max(80), url: z.string().max(2000) })
 const patchSchema = z.object({ id: z.string().min(1).max(64), enabled: z.boolean() })
 
-export const GET = withRoute(async () => Response.json({ ok: true, feeds: listFeeds() }))
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'calendar.feeds' })
+  return Response.json({ ok: true, feeds: listFeeds() })
+})
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'calendar.feeds' })
   const body = await readJson(req, addSchema)
   const res = addFeed({ id: crypto.randomUUID(), ...body })
   if (!res.ok) return jsonError(422, res.problem)
@@ -20,11 +25,13 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'calendar.feeds' })
   const body = await readJson(req, patchSchema)
   return Response.json({ ok: setFeedEnabled(body.id, body.enabled), feeds: listFeeds() })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'calendar.feeds' })
   const id = new URL(req.url).searchParams.get('id')
   if (!id) throw new ApiError(400, 'id is required')
   return Response.json({ ok: removeFeed(id), feeds: listFeeds() })
