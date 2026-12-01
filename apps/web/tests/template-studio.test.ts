@@ -136,6 +136,18 @@ describe('TemplateEditor', () => {
     expect(wide.effective).not.toEqual(phone.effective)
     expect(wide.source).toBe('local')
   })
+  it('puts a search box over the navigator and names the empty result', async () => {
+    const doc = createStarter('review-dashboard', 'Search')
+    const html = renderToString(
+      React.createElement(TemplateEditor, { doc, t: en, onChange: () => {}, onBack: () => {} }),
+    )
+    expect(html).toContain('data-testid="nav-search"')
+    expect(html).toContain('Search the page')
+    // The tree still lists every row while the box is empty.
+    expect(html).toContain('role="tree"')
+    expect(html).toContain('Ten calm minutes')
+    expect(html).not.toContain('Nothing on this page matches.')
+  })
   it('renders in Arabic with the translated chrome', () => {
     const doc = createStarter('blank', 'اختبار')
     const html = renderToString(

@@ -107,11 +107,12 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Acceptance:**
   - [ ] Every mouse action has a keyboard path.
   - [x] Windowed tree keeps selection visible. (`apps/web/tests/template-nav-window.test.ts` proves a tree over 300 rows renders a slice instead of every row; an effect scrolls the selected row into the window. The scroll-into-view itself has no DOM test yet.)
+  - [x] Search filters rows by label, kind or text content. (`searchTree` in `template-editor/tree.ts` matches a row's label, its kind name and its own text props, and returns the matches plus the ancestors that keep them reachable; `packages/core/tests/template-nav-search.test.ts` covers label, kind and text matches, the ancestor rows, an empty query and a query with no match. The navigator puts a search box over the tree and says when nothing matches.)
   - [x] Delete lists broken bindings. (`bindingsBrokenByDelete` in `template-doc/bindings.ts`; the editor asks first with `template.nav.deleteBreaks` and only deletes on confirm. `packages/core/tests/template-bind-commands.test.ts`.)
 - **Test plan:** UI (keyboard-only reorder), unit (drop validity).
 - **Sources:** our design. Webstudio's builder has a navigator panel on the left and its layout is summarized in the DeepWiki page above (third-party).
-- **As built:** tree rows show label, kind name, locked and hidden markers and the part badge; arrows move selection, Alt plus arrows reorder, Delete removes; a page over 300 rows windows through `use-windowed-list`. Deleting a node that bindings depend on asks first and lists each binding.
-- **Baseline:** `[~]` tree, windowing and the delete check shipped; drag reorder, search and the rename key are still open.
+- **As built:** tree rows show label, kind name, locked and hidden markers and the part badge; arrows move selection, Alt plus arrows reorder, Delete removes; a page over 300 rows windows through `use-windowed-list`. Deleting a node that bindings depend on asks first and lists each binding. A search box above the tree filters rows by label, kind or text content and keeps the ancestors of each match, so a match deep in the page still shows inside its tree; Escape clears it and a query with no match says so rather than showing an empty panel. Windowing counts the filtered rows, not the whole page.
+- **Baseline:** `[~]` tree, windowing, search and the delete check shipped; drag reorder and the rename key are still open.
 - **Arabic and RTL:** Tree indentation uses inline-start. Arrow keys for expand and collapse swap in RTL.
 
 ### VTB-240 Inspector

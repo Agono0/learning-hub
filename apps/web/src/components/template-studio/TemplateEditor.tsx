@@ -28,6 +28,7 @@ import {
   redo,
   removeNode,
   removeProp,
+  searchTree,
   setHidden,
   setActions,
   setLabel,
@@ -319,6 +320,8 @@ export function TemplateEditor({
   /** The creator can override the template's direction in the preview (VTB-220 rule 5). */
   const [previewDir, setPreviewDir] = useState<'auto' | 'ltr' | 'rtl'>('auto')
   const [pane, setPane] = useState<Pane>('preview')
+  /** Navigator search text; empty means the whole tree shows (VTB-230 rule 4). */
+  const [navQuery, setNavQuery] = useState('')
   const [notice, setNotice] = useState<string | null>(null)
   const [labelDraft, setLabelDraft] = useState('')
   const stateRef = useRef(state)
@@ -336,20 +339,27 @@ export function TemplateEditor({
   const width = DEVICE_PREVIEW_WIDTHS[size]
   const bpId = activeBreakpointId(state.doc, width)
   const rows = useMemo(() => flattenPage(state.doc), [state.doc])
+  // A search narrows the tree to its matches and the ancestors that reach them.
+  const navRows = useMemo(() => {
+    const found = searchTree(state.doc, rows, navQuery)
+    if (found.visible.length === 0) return navQuery.trim() === '' ? rows : []
+    const keep = new Set(found.visible)
+    return rows.filter((r) => keep.has(r.id))
+  }, [state.doc, rows, navQuery])
   // A big page renders only the visible slice of the tree (VTB-230 rule 5).
   const ROW_H = 44
-  const windowed = rows.length > 300
-  const wind = useWindowedList({ itemCount: rows.length, rowHeight: ROW_H, height: 480 })
+  const windowed = navRows.length > 300
+  const wind = useWindowedList({ itemCount: navRows.length, rowHeight: ROW_H, height: 480 })
   useEffect(() => {
     if (!windowed || !selected) return
-    const index = rows.findIndex((r) => r.id === selected)
+    const index = navRows.findIndex((r) => r.id === selected)
     if (index < 0) return
     const el = wind.viewportRef.current
     if (!el) return
     if (index < wind.startIndex || index >= wind.endIndex) {
       el.scrollTop = Math.max(0, index * ROW_H - ROW_H * 3)
     }
-  }, [windowed, selected, rows, wind.viewportRef, wind.startIndex, wind.endIndex])
+  }, [windowed, selected, navRows, wind.viewportRef, wind.startIndex, wind.endIndex])
   const issues = useMemo(
     () => validateTemplateDocument(state.doc, { kinds: widgetKinds, mode: 'publish' }),
     [state.doc],
@@ -542,6 +552,30 @@ export function TemplateEditor({
 
   const structure = (
     <Panel title={t('template.nav.title')} className="min-w-0">
+      <label className="block">
+        <span className="sr-only">{t('template.nav.search')}</span>
+        <input
+          className="input"
+          dir="auto"
+          type="search"
+          value={navQuery}
+          placeholder={t('template.nav.search')}
+          aria-label={t('template.nav.search')}
+          data-testid="nav-search"
+          onChange={(e) => setNavQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.stopPropagation()
+              setNavQuery('')
+            }
+          }}
+        />
+      </label>
+      {navQuery.trim() !== '' && navRows.length === 0 && (
+        <p className="text-xs text-tertiary" role="status">
+          {t('template.nav.searchNone')}
+        </p>
+      )}
       <div
         role="tree"
         aria-label={t('template.nav.title')}
@@ -549,7 +583,7 @@ export function TemplateEditor({
         onKeyDown={onTreeKey}
       >
         {(() => {
-          const shown = windowed ? rows.slice(wind.startIndex, wind.endIndex) : rows
+          const shown = windowed ? navRows.slice(wind.startIndex, wind.endIndex) : navRows
           const list = shown.map((r) => {
             const n = state.doc.nodes[r.id]
             const w = getWidget(r.kind)

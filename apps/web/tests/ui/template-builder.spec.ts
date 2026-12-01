@@ -179,6 +179,36 @@ for (const look of LOOKS) {
     })
   })
 
+  test(`template editor: navigator search (${name})`, async ({ page }) => {
+    await prepare(page, look)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await openEditor(page)
+    await applyLook(page, look)
+
+    const rows = page.getByRole('treeitem')
+    const all = await rows.count()
+    // A kind name narrows the tree and keeps the match visible.
+    await page.getByTestId('nav-search').fill('callout')
+    await expect(rows.filter({ hasText: /Callout|تنبيه/i }).first()).toBeVisible()
+    expect(await rows.count()).toBeLessThan(all)
+
+    // A text match comes back with its ancestors, so it is still inside its tree.
+    await page.getByTestId('nav-search').fill('calm minutes')
+    await expect(rows).toHaveCount(2)
+
+    // No match says so instead of showing an empty tree.
+    await page.getByTestId('nav-search').fill('zzzz')
+    await expect(
+      page.getByText(/Nothing on this page matches|لا يوجد في هذه الصفحة/i),
+    ).toBeVisible()
+
+    // Escape clears the search and the whole tree returns.
+    await page.getByTestId('nav-search').press('Escape')
+    await expect(rows).toHaveCount(all)
+
+    await page.screenshot({ path: shotPath('template-editor', 'search', look), fullPage: true })
+  })
+
   test(`template editor: copy and paste a node (${name})`, async ({ page }) => {
     await prepare(page, look)
     await page.setViewportSize({ width: 1440, height: 900 })

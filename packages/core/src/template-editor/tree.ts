@@ -30,6 +30,57 @@ export function flattenPage(doc: TemplateDocument, pageId?: string): TreeRow[] {
   return rows
 }
 
+/** How a node's own text reads, for the navigator search (VTB-230 rule 4). */
+function nodeText(node: unknown): string {
+  const props = (node as { props?: Record<string, unknown> }).props
+  if (!props) return ''
+  const parts: string[] = []
+  for (const [key, value] of Object.entries(props))
+    if (typeof value === 'string' && (key === 'text' || key === 'label' || key === 'title'))
+      parts.push(value)
+  return parts.join(' ')
+}
+
+export interface TreeSearch {
+  /** Rows whose label, kind or text content match the query, in document order. */
+  matches: string[]
+  /** The rows to show: the matches and the ancestors that keep them reachable. */
+  visible: string[]
+}
+
+/**
+ * Search the navigator (VTB-230 rule 4). A row matches on its label, its kind name
+ * or its own text content. The result keeps every ancestor of a match, so a deep
+ * match is still shown inside its tree. An empty query matches nothing and hides
+ * nothing, which the caller reads as "no search running".
+ */
+export function searchTree(
+  doc: TemplateDocument,
+  rows: readonly TreeRow[],
+  query: string,
+): TreeSearch {
+  const q = query.normalize('NFC').trim().toLowerCase()
+  if (!q) return { matches: [], visible: [] }
+  const byId = new Map(rows.map((r) => [r.id, r]))
+  const matches: string[] = []
+  for (const row of rows) {
+    const node = doc.nodes[row.id]
+    const label = typeof node?.label === 'string' ? node.label : ''
+    const haystack = `${label} ${row.kind} ${nodeText(node)}`.normalize('NFC').toLowerCase()
+    if (haystack.includes(q)) matches.push(row.id)
+  }
+  const visible = new Set<string>()
+  for (const id of matches) {
+    let cursor: string | null = id
+    while (cursor) {
+      if (visible.has(cursor)) break
+      visible.add(cursor)
+      cursor = byId.get(cursor)?.parentId ?? null
+    }
+  }
+  return { matches, visible: rows.filter((r) => visible.has(r.id)).map((r) => r.id) }
+}
+
 export function parentIdOf(doc: TemplateDocument, id: string): string | null {
   for (const n of Object.values(doc.nodes)) if (n.children.includes(id)) return n.id
   return null
