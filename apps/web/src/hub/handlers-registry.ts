@@ -488,6 +488,7 @@ import * as usageRoute from '../server/handlers/usage/route'
 import * as calendarImport from '../server/handlers/calendar/import/route'
 import * as embodiedLearningRoute from '../server/handlers/embodied-learning/route'
 import * as designsRoute from '../server/handlers/designs/route'
+import * as layoutsRoute from '../server/handlers/layouts/route'
 import * as implementationIntentionsRoute from '../server/handlers/implementation-intentions/route'
 import * as feedbackStudioRoute from '../server/handlers/feedback-studio/route'
 import * as elaborativeInterrogationRoute from '../server/handlers/elaborative-interrogation/route'
@@ -503,6 +504,9 @@ import * as l7AutomationsIdRuns from '../server/handlers/automations/[id]/runs/r
 import * as l7AutomationsDateSources from '../server/handlers/automations/date-sources/route'
 import * as l7AutomationsIdUpcoming from '../server/handlers/automations/[id]/upcoming/route'
 import * as l7AutomationsDryRun from '../server/handlers/automations/dry-run/route'
+import * as l7AutomationsTemplates from '../server/handlers/automations/templates/route'
+import * as l7AutomationsFromTemplate from '../server/handlers/automations/from-template/route'
+import * as l7AutomationsIdBackfill from '../server/handlers/automations/[id]/backfill/route'
 import * as l7Webhooks from '../server/handlers/webhooks/route'
 import * as l7WebhooksId from '../server/handlers/webhooks/[id]/route'
 import * as l7WebhooksIdRotate from '../server/handlers/webhooks/[id]/rotate/route'
@@ -775,6 +779,9 @@ add('automations/[id]/runs', l7AutomationsIdRuns)
 add('automations/dry-run', l7AutomationsDryRun)
 add('automations/date-sources', l7AutomationsDateSources)
 add('automations/[id]/upcoming', l7AutomationsIdUpcoming)
+add('automations/templates', l7AutomationsTemplates)
+add('automations/from-template', l7AutomationsFromTemplate)
+add('automations/[id]/backfill', l7AutomationsIdBackfill)
 add('webhooks', l7Webhooks)
 add('webhooks/[id]', l7WebhooksId)
 add('webhooks/[id]/rotate', l7WebhooksIdRotate)
@@ -982,6 +989,7 @@ add('usage/warnings/dismiss', usageWarningsDismissRoute)
 add('calendar/import', calendarImport)
 add('embodied-learning', embodiedLearningRoute)
 add('designs', designsRoute)
+add('layouts', layoutsRoute)
 add('implementation-intentions', implementationIntentionsRoute)
 add('feedback-studio', feedbackStudioRoute)
 add('elaborative-interrogation', elaborativeInterrogationRoute)
@@ -1145,6 +1153,26 @@ add('curriculum/pace', curriculumPace)
 // L6: per study day focus and review totals in the learner zone (spec 19.4).
 import * as studyDays from '../server/handlers/study-days/route'
 add('study-days', studyDays)
+
+// L2: local graph, saved filters and presets (spec 05.22 KNW-360, migration 193).
+import * as graphFiltersRoute from '../server/handlers/graph/filters/route'
+import * as graphFiltersIdRoute from '../server/handlers/graph/filters/[id]/route'
+add('graph/filters', graphFiltersRoute)
+add('graph/filters/[id]', graphFiltersIdRoute)
+import * as graphLocalRoute from '../server/handlers/graph/local/route'
+import * as graphPresetsRoute from '../server/handlers/graph/presets/route'
+import * as graphPresetsIdRoute from '../server/handlers/graph/presets/[id]/route'
+import * as graphPresetsIdCopyRoute from '../server/handlers/graph/presets/[id]/copy/route'
+import * as graphPresetsIdDefaultRoute from '../server/handlers/graph/presets/[id]/default/route'
+import * as graphPresetsIdScopeRoute from '../server/handlers/graph/presets/[id]/scope/route'
+import * as graphQueryRoute from '../server/handlers/graph/query/route'
+add('graph/local', graphLocalRoute)
+add('graph/presets', graphPresetsRoute)
+add('graph/presets/[id]', graphPresetsIdRoute)
+add('graph/presets/[id]/copy', graphPresetsIdCopyRoute)
+add('graph/presets/[id]/default', graphPresetsIdDefaultRoute)
+add('graph/presets/[id]/scope', graphPresetsIdScopeRoute)
+add('graph/query', graphQueryRoute)
 
 // L8: exam system profiles and their sittings (spec 24/01, 24/03).
 import * as examProfiles from '../server/handlers/exam-profiles/route'

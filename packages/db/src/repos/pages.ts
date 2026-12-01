@@ -10,6 +10,7 @@ import {
 } from '@learning-hub/core/blocks/index'
 import {
   createPage,
+  linkMentionInRuns,
   PageError,
   pageAnchors,
   movePage,
@@ -160,6 +161,107 @@ export function createStoredPage(
     rebuildWorkspacePageLinks(handle, input.workspaceId)
     reindexPageTags(handle, input.workspaceId, page.id)
     return page
+  }, db)
+}
+
+/**
+ * "Create page" on an unresolved link: the link text becomes a new page and the mention in the
+ * source block becomes a link to it, in one transaction. A locked source page, an imported
+ * snapshot, a title a live page already uses, or a block whose text moved since the link was drawn
+ * all change nothing, so a refusal never leaves a half-created page behind.
+ */
+export function createStoredPageFromLink(
+  workspaceId: string,
+  input: {
+    title: string
+    blockId: string
+    index: number
+    match: string
+    parentId?: string | null
+  },
+  db: LearningHubDB = getDb(),
+): { page: Page; sourcePageId: string } {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    const title = input.title.trim()
+    if (!title) throw new PageError('invalid_title', 'A page title is required')
+    const pages = pageMap(handle, workspaceId)
+    const live = [...pages.values()].filter((p) => p.deletedAt === null)
+    const key = (value: string) => value.trim().normalize('NFC').toLocaleLowerCase()
+    if (live.some((p) => key(p.title) === key(title)))
+      throw new PageError('already_exists', 'A page with that title already exists')
+    const source = live
+      .map((page) => ({
+        page,
+        block: readPageBlocks(page.id, handle).find(
+          (b) => b.id === input.blockId && b.deletedAt === null,
+        ),
+      }))
+      .find((x) => x.block !== undefined)
+    if (!source?.block)
+      throw new PageError('stale_mention', 'That text has changed; reload the links')
+    if (source.page.locked)
+      throw new PageError('locked', 'Page or an ancestor is locked or unavailable')
+    const imported = handle
+      .select()
+      .from(workspacePageAliases)
+      .where(
+        and(
+          eq(workspacePageAliases.workspaceId, workspaceId),
+          eq(workspacePageAliases.pageId, source.page.id),
+        ),
+      )
+      .all()
+      .some((a) => a.legacyNoteId !== null)
+    if (imported) throw new PageError('read_only_snapshot', 'Imported note snapshots are read-only')
+    const text = linkMentionInRuns(source.block.text, input.index, input.match, {
+      pageId: 'pending',
+      title,
+    })
+    if (!text) throw new PageError('stale_mention', 'That text has changed; reload the links')
+    const change = createPage(pages, {
+      workspaceId,
+      title,
+      parentId: input.parentId ?? null,
+    })
+    save(handle, change)
+    const page = change.changed[0]
+    handle
+      .insert(workspacePageBodies)
+      .values({ pageId: page.id, blocks: [], updatedAt: page.updatedAt })
+      .run()
+    invalidatePageBlocks(handle, page.id)
+    const linked = linkMentionInRuns(source.block.text, input.index, input.match, {
+      pageId: page.id,
+      title: page.title,
+    })
+    if (!linked) throw new PageError('stale_mention', 'That text has changed; reload the links')
+    const now = Date.now()
+    const previous = readPageBlocks(source.page.id, handle)
+    const blocks = previous
+      .map((b) => (b.id === source.block!.id ? { ...b, text: linked, updatedAt: now } : b))
+      .map(serializeBlock)
+    handle
+      .insert(workspacePageBodies)
+      .values({ pageId: source.page.id, blocks, updatedAt: now })
+      .onConflictDoUpdate({
+        target: workspacePageBodies.pageId,
+        set: { blocks, updatedAt: now },
+      })
+      .run()
+    invalidatePageBlocks(handle, source.page.id)
+    recordPageBodySnapshot(handle, {
+      pageId: source.page.id,
+      previous: previous.map(serializeBlock) as StoredBlock[],
+      previousProps: snapshotProps(source.page),
+      blocks: blocks as StoredBlock[],
+      props: snapshotProps(source.page),
+      now,
+    })
+    rebuildWorkspacePageLinks(handle, workspaceId)
+    reindexPageTags(handle, workspaceId, source.page.id)
+    reindexPageTags(handle, workspaceId, page.id)
+    return { page, sourcePageId: source.page.id }
   }, db)
 }
 export function updateStoredPage(

@@ -7,39 +7,61 @@ import {
   type DatabaseProperty,
   type DatabaseRow,
 } from '@learning-hub/core/databases/index'
+import type { Translator } from '@learning-hub/core/i18n/index'
 const control =
   'min-h-11 w-full min-w-28 rounded border border-neutral-300 bg-transparent px-2 py-2 text-sm dark:border-neutral-600'
 export function DatabaseCellEditor({
   row,
   property,
   commit,
+  t,
+  active = false,
+  autoFocus = true,
+  onDone,
 }: {
   row: DatabaseRow
   property: DatabaseProperty
   commit: (value: CellValue) => Promise<void>
+  t: Translator['t']
+  /** Text, number and date cells edit only while the cell is active; other controls stay inline. */
+  active?: boolean
+  /** Focus the editor when it opens. Off for the form surfaces that show many editors at once. */
+  autoFocus?: boolean
+  onDone?: () => void
 }) {
   const value = cellValue(row, property)
   const [draft, setDraft] = useState(
-    typeof value === 'object' && value !== null
-      ? JSON.stringify(value)
-      : value === null
-        ? ''
-        : String(value),
+    property.type === 'date'
+      ? typeof value === 'object' &&
+        value !== null &&
+        typeof (value as { start?: unknown }).start === 'string'
+        ? (value as { start: string }).start.slice(0, 10)
+        : ''
+      : typeof value === 'object' && value !== null
+        ? JSON.stringify(value)
+        : value === null
+          ? ''
+          : String(value),
   )
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('')
-  const label = `${property.name} for ${row.title || 'Untitled'}`
+  const label = t('database.cell.label', {
+    name: property.name,
+    row: row.title || t('database.presentation.untitled'),
+  })
   async function save(next: CellValue) {
     setError('')
     setBusy(true)
     try {
       await commit(next)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Cell could not be saved')
+      setError(e instanceof Error ? e.message : t('database.cell.saveFailed'))
     } finally {
       setBusy(false)
     }
   }
+  // Formula cells are computed on read; the table and list render them, other surfaces show nothing.
+  if (property.type === 'formula') return null
   if (['created_time', 'edited_time'].includes(property.type))
     return <span>{cellText(row, property)}</span>
   if (property.type === 'checkbox')
@@ -85,7 +107,9 @@ export function DatabaseCellEditor({
             )
           }
         >
-          {property.type === 'select' && <option value="">No value</option>}
+          {property.type === 'select' && (
+            <option value="">{t('database.presentation.noValue')}</option>
+          )}
           {property.config.options?.map((o) => (
             <option key={o.id} value={o.id}>
               {o.label}
@@ -95,6 +119,7 @@ export function DatabaseCellEditor({
         {error && <p role="alert">{error}</p>}
       </div>
     )
+  if (!active) return null
   return (
     <form
       onSubmit={(e) => {
@@ -108,16 +133,17 @@ export function DatabaseCellEditor({
               : property.type === 'date'
                 ? draft.trim() === ''
                   ? null
-                  : JSON.parse(draft)
+                  : { start: draft.trim(), hasTime: false }
                 : draft
           if (property.type === 'number' && parsed !== null && !Number.isFinite(parsed))
-            throw new Error('Enter a finite number')
+            throw new Error(t('database.cell.numberInvalid'))
           void save(parsed)
+          onDone?.()
         } catch {
           setError(
             property.type === 'date'
-              ? 'Use a date object with start, hasTime and optional end/tz'
-              : 'Enter a valid value',
+              ? t('database.cell.dateInvalid')
+              : t('database.cell.valueInvalid'),
           )
         }
       }}
@@ -126,26 +152,55 @@ export function DatabaseCellEditor({
       <input
         className={control}
         aria-label={label}
+        type={property.type === 'date' ? 'date' : 'text'}
         dir="auto"
         value={draft}
         disabled={busy}
+        autoFocus={autoFocus}
         onChange={(e) => setDraft(e.target.value)}
-        placeholder={property.type === 'date' ? '{"start":"2026-01-01","hasTime":false}' : ''}
-      />
-      <button
-        className="min-h-11 px-2 text-xs underline disabled:opacity-50"
-        disabled={
-          busy ||
-          draft ===
+        onBlur={() => {
+          // Leaving the cell keeps what was typed; Enter is not the only way out.
+          const unchanged =
+            draft ===
             (typeof value === 'object' && value !== null
               ? JSON.stringify(value)
               : value === null
                 ? ''
                 : String(value))
-        }
-      >
-        Save cell
-      </button>
+          if (!unchanged && !busy) {
+            try {
+              const parsed: CellValue =
+                property.type === 'number'
+                  ? draft.trim() === ''
+                    ? null
+                    : Number(draft)
+                  : property.type === 'date'
+                    ? draft.trim() === ''
+                      ? null
+                      : { start: draft.trim(), hasTime: false }
+                    : draft
+              void save(parsed)
+            } catch {
+              setError(
+                property.type === 'date'
+                  ? t('database.cell.dateInvalid')
+                  : t('database.cell.valueInvalid'),
+              )
+            }
+          }
+          onDone?.()
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            // DBS-325 rule 3: Escape cancels the open editor, and only with no editor open does it
+            // clear the selection. The key stops here so cancelling an edit cannot also drop the
+            // rows the user picked.
+            e.preventDefault()
+            e.stopPropagation()
+            onDone?.()
+          }
+        }}
+      />
       {error && (
         <p role="alert" className="text-xs text-rose-700 dark:text-rose-300">
           {error}
