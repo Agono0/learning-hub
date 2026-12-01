@@ -91,7 +91,7 @@ outperforms purely concrete or purely abstract teaching.
 "If situation X arises, then I will do Y" moves goal-directed behavior under situational control; habits then grow automatic along an asymptotic curve.
 
 - **Evidence:** Gollwitzer & Sheeran's (2006) meta-analysis reports d ≈ 0.65 for goal attainment; Lally et al. (2009) found a median of 66 days to 95% automaticity (range 18-254), with single missed opportunities not disrupting formation; MCII outperforms either technique alone.
-- **In Learning HUB:** the Implementation Intentions Studio — if-then plan builder with a transparent quality rubric, Lally-curve automaticity projection, MCII obstacle library, and an FSRS-6 bridge deck. Core `packages/core/src/implementation-intentions/`, page `apps/web/app/implementation-intentions/`, API `apps/web/app/api/implementation-intentions/`, MCP `ii_*` tools, CLI `ii-*` commands, server `/discipline/ii/*`; docs [implementation-intentions.md](implementation-intentions.md).
+- **In Learning HUB:** the Implementation Intentions Studio — if-then plan builder with a transparent quality rubric, Lally-curve automaticity projection, MCII obstacle library, and an FSRS-6 bridge deck. Core `packages/core/src/implementation-intentions/`, page `apps/web/app/implementation-intentions/` (computed in the browser from core), MCP `ii_*` tools, CLI `ii-*` commands, server `/discipline/ii/*`; docs [implementation-intentions.md](implementation-intentions.md).
 - **Status:** ✅
 
 ## 2. Early modern (1600 – 1900)

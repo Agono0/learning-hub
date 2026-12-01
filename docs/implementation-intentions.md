@@ -1,6 +1,6 @@
 # Implementation Intentions Studio — If-Then Planning & Habit Formation
 
-Route: `/implementation-intentions` · API: `/api/implementation-intentions` · Core: `@learning-hub/core/implementation-intentions`
+Route: `/implementation-intentions` · Core: `@learning-hub/core/implementation-intentions` (computed in the browser; no API route)
 
 ## What it is
 
@@ -31,13 +31,13 @@ A studio for converting goals into plans that execute themselves, built on:
 
 ## Multi-host parity
 
-| Host   | Surface                                                                                                                              |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Web    | `/implementation-intentions`; `GET/POST /api/implementation-intentions` (`evaluate_plan`, `project`, `instantiate`, `generate_deck`) |
-| Native | same handlers via the hub registry                                                                                                   |
-| MCP    | `ii_list_templates`, `ii_evaluate_plan`, `ii_project`, `ii_instantiate`, `ii_generate_deck`                                          |
-| CLI    | `ii-templates`, `ii-evaluate`, `ii-project`, `ii-instantiate`, `ii-deck`                                                             |
-| Server | `GET /discipline/ii/templates`, `POST /discipline/ii/{evaluate,project,instantiate,deck}`                                            |
+| Host   | Surface                                                                                                                                                                                                                                  |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web    | `/implementation-intentions`; the component runs `evaluate_plan`, `project`, `instantiate` and `generate_deck` from `@learning-hub/core/implementation-intentions` in the browser, so there is no `/api/implementation-intentions` route |
+| Native | same handlers via the hub registry                                                                                                                                                                                                       |
+| MCP    | `ii_list_templates`, `ii_evaluate_plan`, `ii_project`, `ii_instantiate`, `ii_generate_deck`                                                                                                                                              |
+| CLI    | `ii-templates`, `ii-evaluate`, `ii-project`, `ii-instantiate`, `ii-deck`                                                                                                                                                                 |
+| Server | `GET /discipline/ii/templates`, `POST /discipline/ii/{evaluate,project,instantiate,deck}`                                                                                                                                                |
 
 ## Honest limits
 

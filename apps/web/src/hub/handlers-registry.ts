@@ -568,7 +568,6 @@ import * as embodiedLearningRoute from '../server/handlers/embodied-learning/rou
 import * as designsRoute from '../server/handlers/designs/route'
 import * as marketplaceRoute from '../server/handlers/marketplace/route'
 import * as layoutsRoute from '../server/handlers/layouts/route'
-import * as implementationIntentionsRoute from '../server/handlers/implementation-intentions/route'
 import * as feedbackStudioRoute from '../server/handlers/feedback-studio/route'
 import * as elaborativeInterrogationRoute from '../server/handlers/elaborative-interrogation/route'
 import * as elaborativeInterrogationBankRoute from '../server/handlers/elaborative-interrogation/bank/route'
@@ -1154,7 +1153,6 @@ add('embodied-learning', embodiedLearningRoute)
 add('designs', designsRoute)
 add('marketplace', marketplaceRoute)
 add('layouts', layoutsRoute)
-add('implementation-intentions', implementationIntentionsRoute)
 add('feedback-studio', feedbackStudioRoute)
 add('elaborative-interrogation', elaborativeInterrogationRoute)
 add('elaborative-interrogation/bank', elaborativeInterrogationBankRoute)
