@@ -672,7 +672,17 @@ export const en: Record<string, string> = {
   'rooms.refused.serverSetup': 'The online server is not set up for verified joins yet.',
   'rooms.refused.alreadyJoined': 'You are already in this room on another connection.',
   'rooms.refused.full': 'This room is full.',
+  'rooms.refused.notFound': 'That room has closed. Ask your study buddy for the current code.',
+  'rooms.refused.serverUnreachable':
+    'The study room server is unreachable right now. Try again in a moment.',
   'rooms.refused.generic': 'The server could not verify this join. Try again.',
+  'rooms.error.notFound':
+    'That room has closed or the code is wrong. Check the code and try again.',
+  'rooms.error.serverUnreachable':
+    'The study room server is unreachable right now. Check your connection and try again.',
+  'rooms.error.generic': 'The room could not be opened. Try again.',
+  'rooms.join.checking': 'Checking the room...',
+  'rooms.create.creating': 'Creating the room...',
   'settings.section.studyDefaults': 'Study defaults',
   'settings.study.newCards.label': 'New cards per day',
   'settings.study.newCards.description':
@@ -1714,7 +1724,14 @@ export const ar: Record<string, string> = {
   'rooms.refused.serverSetup': 'خادم الإنترنت غير مهيّأ للانضمام الموثّق بعد.',
   'rooms.refused.alreadyJoined': 'أنت بالفعل في هذه الغرفة من اتصال آخر.',
   'rooms.refused.full': 'هذه الغرفة ممتلئة.',
+  'rooms.refused.notFound': 'هذه الغرفة أُغلقت. اطلب من رفيق دراستك الرمز الحالي.',
+  'rooms.refused.serverUnreachable': 'خادم غرف الدراسة غير متاح الآن. حاول مرة أخرى بعد قليل.',
   'rooms.refused.generic': 'تعذّر على الخادم التحقق من هذا الانضمام. حاول مرة أخرى.',
+  'rooms.error.notFound': 'هذه الغرفة أُغلقت أو الرمز غير صحيح. تحقق من الرمز وحاول مرة أخرى.',
+  'rooms.error.serverUnreachable': 'خادم غرف الدراسة غير متاح الآن. تحقق من اتصالك وحاول مرة أخرى.',
+  'rooms.error.generic': 'تعذّر فتح الغرفة. حاول مرة أخرى.',
+  'rooms.join.checking': 'جارٍ التحقق من الغرفة...',
+  'rooms.create.creating': 'جارٍ إنشاء الغرفة...',
   'settings.section.studyDefaults': 'الإعدادات الافتراضية للدراسة',
   'settings.study.newCards.label': 'البطاقات الجديدة يوميًا',
   'settings.study.newCards.description':
