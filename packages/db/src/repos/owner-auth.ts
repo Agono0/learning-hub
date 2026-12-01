@@ -30,6 +30,7 @@ import {
   ownerIdentity,
   ownerPairingFailures,
   ownerPairings,
+  pageWorkspaces,
   userSessions,
   workspaceMembers,
   workspaces,
@@ -319,7 +320,12 @@ function principalActive(
 ): boolean {
   if (workspaceId === null) return owner !== null && principalId === owner
   if (owner !== null && principalId === owner) {
-    return db.select().from(workspaces).where(eq(workspaces.id, workspaceId)).get() !== undefined
+    if (db.select().from(workspaces).where(eq(workspaces.id, workspaceId)).get() !== undefined)
+      return true
+    // A page workspace is created by the install owner alone and has no member table of its own,
+    // so the owner's seat in a live one is the install owner itself.
+    const page = db.select().from(pageWorkspaces).where(eq(pageWorkspaces.id, workspaceId)).get()
+    return page !== undefined && page.deletedAt === null
   }
   const m = db
     .select()
