@@ -59,6 +59,37 @@ import {
 } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
+import { GuildInvitesPanel } from '@/components/GuildInvitesPanel'
+import { StudyBuddiesPanel } from '@/components/StudyBuddiesPanel'
+import { GuildRolesPanel } from '@/components/GuildRolesPanel'
+import { SharedDecksPanel } from '@/components/SharedDecksPanel'
+import { TutorsPanel } from '@/components/TutorsPanel'
+import { GuildWaitlistPanel } from '@/components/GuildWaitlistPanel'
+import { GuildJoinRequestsPanel } from '@/components/GuildJoinRequestsPanel'
+import { SafeguardingPanel } from '@/components/SafeguardingPanel'
+import { TutorSessionsPanel } from '@/components/TutorSessionsPanel'
+import { GuildReportsPanel } from '@/components/GuildReportsPanel'
+import { TutorRequestsPanel } from '@/components/TutorRequestsPanel'
+import { ModerationLogPanel } from '@/components/ModerationLogPanel'
+import { EnforcementPanel } from '@/components/EnforcementPanel'
+import { SocialLimitsPanel } from '@/components/SocialLimitsPanel'
+import { CommunityItemsPanel } from '@/components/CommunityItemsPanel'
+import { GroupMessagesPanel } from '@/components/GroupMessagesPanel'
+import { PresencePanel } from '@/components/PresencePanel'
+import { CourseAssignmentPanel } from '@/components/CourseAssignmentPanel'
+import { CourseGradingPanel } from '@/components/CourseGradingPanel'
+import { CourseMarkScalePanel } from '@/components/CourseMarkScalePanel'
+import { CourseModerationPanel } from '@/components/CourseModerationPanel'
+import { CourseResultPanel } from '@/components/CourseResultPanel'
+import { CourseGradebookPanel } from '@/components/CourseGradebookPanel'
+import { CourseAccommodationsPanel } from '@/components/CourseAccommodationsPanel'
+import { CourseLifecyclePanel } from '@/components/CourseLifecyclePanel'
+import { CourseSubmissionPanel } from '@/components/CourseSubmissionPanel'
+import { CourseTeacherSubmissionsPanel } from '@/components/CourseTeacherSubmissionsPanel'
+import { CourseEnrolmentPanel } from '@/components/CourseEnrolmentPanel'
+import { GuildLeavePanel } from '@/components/GuildLeavePanel'
+import { SubjectReportPanel } from '@/components/SubjectReportPanel'
+import { CopyrightPanel } from '@/components/CopyrightPanel'
 import { queryKeys } from '@/lib/query-keys'
 
 type OnlineTab = 'rooms' | 'raids' | 'guilds' | 'library' | 'buddies'
@@ -1237,6 +1268,149 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
           </div>
         )}
       </Panel>
+
+      <GuildInvitesPanel
+        guildId={selectedGuildId}
+        alias={identity?.alias || 'Learner'}
+        canManage={(guildDetailQuery.data?.members ?? []).some(
+          (m) =>
+            m.alias === (identity?.alias || 'Learner') &&
+            (m.role === 'leader' || m.role === 'officer'),
+        )}
+      />
+
+      <StudyBuddiesPanel alias={identity?.alias || 'Learner'} />
+
+      <GuildRolesPanel guildId={selectedGuildId} alias={identity?.alias || 'Learner'} />
+
+      <SharedDecksPanel
+        guildId={selectedGuildId}
+        alias={identity?.alias || 'Learner'}
+        canModerate={(guildDetailQuery.data?.members ?? []).some(
+          (m) =>
+            m.alias === (identity?.alias || 'Learner') &&
+            (m.role === 'leader' || m.role === 'officer'),
+        )}
+      />
+
+      <GuildWaitlistPanel
+        guildId={selectedGuildId}
+        alias={identity?.alias || 'Learner'}
+        canManage={(guildDetailQuery.data?.members ?? []).some(
+          (m) =>
+            m.alias === (identity?.alias || 'Learner') &&
+            (m.role === 'leader' || m.role === 'officer'),
+        )}
+      />
+
+      <GuildJoinRequestsPanel
+        guildId={selectedGuildId}
+        alias={identity?.alias || 'Learner'}
+        canManage={(guildDetailQuery.data?.members ?? []).some(
+          (m) =>
+            m.alias === (identity?.alias || 'Learner') &&
+            (m.role === 'leader' || m.role === 'officer'),
+        )}
+      />
+
+      <TutorsPanel alias={identity?.alias || 'Learner'} />
+
+      <TutorSessionsPanel alias={identity?.alias || 'Learner'} />
+
+      <SafeguardingPanel alias={identity?.alias || 'Learner'} />
+
+      <TutorRequestsPanel alias={identity?.alias || 'Learner'} />
+
+      <ModerationLogPanel guildId={selectedGuildId} alias={identity?.alias || 'Learner'} />
+
+      <EnforcementPanel
+        guildId={selectedGuildId}
+        alias={identity?.alias || 'Learner'}
+        canModerate={(guildDetailQuery.data?.members ?? []).some(
+          (m) =>
+            m.alias === (identity?.alias || 'Learner') &&
+            (m.role === 'leader' || m.role === 'officer'),
+        )}
+      />
+
+      <SocialLimitsPanel
+        guildId={selectedGuildId}
+        alias={identity?.alias || 'Learner'}
+        canModerate={(guildDetailQuery.data?.members ?? []).some(
+          (m) =>
+            m.alias === (identity?.alias || 'Learner') &&
+            (m.role === 'leader' || m.role === 'officer'),
+        )}
+      />
+
+      <CourseEnrolmentPanel courseId={null} />
+      <CourseAssignmentPanel courseId={null} />
+      <CourseSubmissionPanel assignmentId={null} />
+      <CourseTeacherSubmissionsPanel assignmentId={null} courseId={null} />
+      <CourseGradingPanel submissionId={null} courseId={null} />
+      <CourseMarkScalePanel courseId={null} />
+      <CourseModerationPanel submissionId={null} assignmentId={null} />
+      <CourseResultPanel submissionId={null} />
+      <CourseGradebookPanel courseId={null} />
+      <CourseAccommodationsPanel courseId={null} />
+      <CourseLifecyclePanel courseId={null} />
+      <GuildLeavePanel
+        guildId={selectedGuildId}
+        alias={identity?.alias || 'Learner'}
+        canModerate={(guildDetailQuery.data?.members ?? []).some(
+          (m) =>
+            m.alias === (identity?.alias || 'Learner') &&
+            (m.role === 'leader' || m.role === 'officer'),
+        )}
+      />
+
+      <SubjectReportPanel guildId={selectedGuildId} alias={identity?.alias || 'Learner'} />
+
+      <PresencePanel
+        guildId={selectedGuildId}
+        alias={identity?.alias || 'Learner'}
+        canModerate={(guildDetailQuery.data?.members ?? []).some(
+          (m) =>
+            m.alias === (identity?.alias || 'Learner') &&
+            (m.role === 'leader' || m.role === 'officer'),
+        )}
+      />
+
+      <GroupMessagesPanel
+        guildId={selectedGuildId}
+        alias={identity?.alias || 'Learner'}
+        members={(guildDetailQuery.data?.members ?? []).map((m) => m.alias)}
+      />
+
+      <CommunityItemsPanel
+        guildId={selectedGuildId}
+        alias={identity?.alias || 'Learner'}
+        canModerate={(guildDetailQuery.data?.members ?? []).some(
+          (m) =>
+            m.alias === (identity?.alias || 'Learner') &&
+            (m.role === 'leader' || m.role === 'officer'),
+        )}
+      />
+
+      <CopyrightPanel
+        guildId={selectedGuildId}
+        alias={identity?.alias || 'Learner'}
+        canModerate={(guildDetailQuery.data?.members ?? []).some(
+          (m) =>
+            m.alias === (identity?.alias || 'Learner') &&
+            (m.role === 'leader' || m.role === 'officer'),
+        )}
+      />
+
+      <GuildReportsPanel
+        guildId={selectedGuildId}
+        alias={identity?.alias || 'Learner'}
+        canModerate={(guildDetailQuery.data?.members ?? []).some(
+          (m) =>
+            m.alias === (identity?.alias || 'Learner') &&
+            (m.role === 'leader' || m.role === 'officer'),
+        )}
+      />
 
       {/* Selected Guild Detail Modal / Banner */}
       {selectedGuildId && guildDetailQuery.data?.guild && (
