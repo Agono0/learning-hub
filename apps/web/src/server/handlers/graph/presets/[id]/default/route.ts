@@ -11,9 +11,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { routeId, type IdContext } from '../../../../pages/_collab'
 import { GRAPH_ACTOR_ID, mapProblem, pageScope } from '../../../_shared'
 
-const bodySchema = z
-  .object({ kind: z.enum(['graph', 'local']), on: z.boolean() })
-  .strict()
+const bodySchema = z.object({ kind: z.enum(['graph', 'local']), on: z.boolean() }).strict()
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const workspaceId = pageScope(req)

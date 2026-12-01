@@ -57,8 +57,14 @@ async function setup(name: string) {
   const b = await make('Beta', 'middle')
   const c = await make('Gamma', 'end')
   // a -> b -> c chain through stored links.
-  await H.detail.PATCH(req(`pages/${a.id}?${scope}`, 'PATCH', { markdown: `Link to [[${b.id}]]` }), ctx(a.id))
-  await H.detail.PATCH(req(`pages/${b.id}?${scope}`, 'PATCH', { markdown: `Link to [[${c.id}]]` }), ctx(b.id))
+  await H.detail.PATCH(
+    req(`pages/${a.id}?${scope}`, 'PATCH', { markdown: `Link to [[${b.id}]]` }),
+    ctx(a.id),
+  )
+  await H.detail.PATCH(
+    req(`pages/${b.id}?${scope}`, 'PATCH', { markdown: `Link to [[${c.id}]]` }),
+    ctx(b.id),
+  )
   return { scope, a, b, c }
 }
 
@@ -72,7 +78,9 @@ it('GET /api/graph/local returns the depth-limited neighbourhood with the focus 
   expect(body.nodes.find((n: { id: string }) => n.id === b.id).isFocus).toBe(true)
   expect(body.capped).toBe(false)
   // Direction incoming: only a links to b.
-  const back = await (await H.local.GET(req(`graph/local?${scope}&noteId=${b.id}&depth=1&dir=incoming`))).json()
+  const back = await (
+    await H.local.GET(req(`graph/local?${scope}&noteId=${b.id}&depth=1&dir=incoming`))
+  ).json()
   expect(back.nodes.map((n: { id: string }) => n.id).sort()).toEqual([a.id, b.id].sort())
 })
 
@@ -89,7 +97,10 @@ it('POST /api/graph/query filters nodes and keeps only both-ends edges', async (
   const { scope, a, b, c } = await setup('Query')
   const res = await H.query.POST(
     req(`graph/query?${scope}`, 'POST', {
-      filter: { combine: 'all', conditions: [{ field: 'title', operator: 'contains', value: 'alph' }] },
+      filter: {
+        combine: 'all',
+        conditions: [{ field: 'title', operator: 'contains', value: 'alph' }],
+      },
     }),
   )
   expect(res.status).toBe(200)
@@ -112,8 +123,18 @@ it('POST /api/graph/query applies group rules with first-match-wins legend count
     req(`graph/query?${scope}`, 'POST', {
       filter: { combine: 'all', conditions: [] },
       groups: [
-        { name: 'Linked', color: 'blue', combine: 'all', conditions: [{ field: 'linkCount', operator: 'atLeast', value: '1' }] },
-        { name: 'Quiet', color: 'gray', combine: 'all', conditions: [{ field: 'linkCount', operator: 'atMost', value: '0' }] },
+        {
+          name: 'Linked',
+          color: 'blue',
+          combine: 'all',
+          conditions: [{ field: 'linkCount', operator: 'atLeast', value: '1' }],
+        },
+        {
+          name: 'Quiet',
+          color: 'gray',
+          combine: 'all',
+          conditions: [{ field: 'linkCount', operator: 'atMost', value: '0' }],
+        },
       ],
     }),
   )
@@ -128,8 +149,13 @@ it('POST /api/graph/query applies group rules with first-match-wins legend count
 
 it('presets: create, list, default, scope, copy and delete with owner rules', async () => {
   const { scope } = await setup('Presets')
-  const filter = { combine: 'all', conditions: [{ field: 'tag', operator: 'contains', value: 'math' }] }
-  const created = await H.presets.POST(req(`graph/presets?${scope}`, 'POST', { name: 'Math view', filter, depth: 2 }))
+  const filter = {
+    combine: 'all',
+    conditions: [{ field: 'tag', operator: 'contains', value: 'math' }],
+  }
+  const created = await H.presets.POST(
+    req(`graph/presets?${scope}`, 'POST', { name: 'Math view', filter, depth: 2 }),
+  )
   expect(created.status).toBe(201)
   const preset = (await created.json()).preset
   expect(preset.ownerId).toBe('local')
@@ -138,15 +164,23 @@ it('presets: create, list, default, scope, copy and delete with owner rules', as
   expect(list.presets.map((p: { name: string }) => p.name)).toEqual(['Math view'])
 
   // Duplicate name is a 409.
-  const dup = await H.presets.POST(req(`graph/presets?${scope}`, 'POST', { name: 'Math view', filter }))
+  const dup = await H.presets.POST(
+    req(`graph/presets?${scope}`, 'POST', { name: 'Math view', filter }),
+  )
   expect(dup.status).toBe(409)
 
   // Default for the graph view.
-  const d = await H.def.POST(req(`graph/presets/${preset.id}/default?${scope}`, 'POST', { kind: 'graph', on: true }), ctx(preset.id))
+  const d = await H.def.POST(
+    req(`graph/presets/${preset.id}/default?${scope}`, 'POST', { kind: 'graph', on: true }),
+    ctx(preset.id),
+  )
   expect((await d.json()).preset.isDefaultGraph).toBe(true)
 
   // Share to the workspace; the change is audit-logged.
-  const shared = await H.scope.PATCH(req(`graph/presets/${preset.id}/scope?${scope}`, 'PATCH', { scope: 'workspace' }), ctx(preset.id))
+  const shared = await H.scope.PATCH(
+    req(`graph/presets/${preset.id}/scope?${scope}`, 'PATCH', { scope: 'workspace' }),
+    ctx(preset.id),
+  )
   expect((await shared.json()).preset.scope).toBe('workspace')
 
   // Copy to own presets (same actor here, so the name must change to avoid the duplicate).
@@ -154,10 +188,16 @@ it('presets: create, list, default, scope, copy and delete with owner rules', as
   expect(cp.status).toBe(409) // same owner, same name -> name-taken, proving the copy path runs
 
   // Update then delete.
-  const up = await H.preset.PATCH(req(`graph/presets/${preset.id}?${scope}`, 'PATCH', { name: 'Math view 2' }), ctx(preset.id))
+  const up = await H.preset.PATCH(
+    req(`graph/presets/${preset.id}?${scope}`, 'PATCH', { name: 'Math view 2' }),
+    ctx(preset.id),
+  )
   expect((await up.json()).preset.name).toBe('Math view 2')
   const del = await H.preset.DELETE(req(`graph/presets/${preset.id}?${scope}`), ctx(preset.id))
   expect(del.status).toBe(204)
-  const gone = await H.preset.PATCH(req(`graph/presets/${preset.id}?${scope}`, 'PATCH', { name: 'x' }), ctx(preset.id))
+  const gone = await H.preset.PATCH(
+    req(`graph/presets/${preset.id}?${scope}`, 'PATCH', { name: 'x' }),
+    ctx(preset.id),
+  )
   expect(gone.status).toBe(404)
 })

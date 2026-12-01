@@ -62,7 +62,8 @@ export function Presets(props: PresetsProps) {
     }
   }
 
-  const isDefault = (p: PresetSummary) => (props.target === 'graph' ? p.isDefaultGraph : p.isDefaultLocal)
+  const isDefault = (p: PresetSummary) =>
+    props.target === 'graph' ? p.isDefaultGraph : p.isDefaultLocal
 
   return (
     <section aria-label={t('graph.presets.title')} className="text-sm" data-testid="graph-presets">
@@ -85,7 +86,9 @@ export function Presets(props: PresetsProps) {
           {t('graph.presets.save')}
         </button>
         {props.presets.length >= PRESET_CAP && (
-          <span className="text-xs text-gray-500">{t('graph.presets.cap', { cap: PRESET_CAP })}</span>
+          <span className="text-xs text-gray-500">
+            {t('graph.presets.cap', { cap: PRESET_CAP })}
+          </span>
         )}
       </div>
       {props.error && (
@@ -101,17 +104,25 @@ export function Presets(props: PresetsProps) {
               {p.name}
             </button>
             {p.scope === 'workspace' && (
-              <span className="rounded bg-gray-100 px-1 text-xs dark:bg-gray-800">{t('graph.presets.shared')}</span>
+              <span className="rounded bg-gray-100 px-1 text-xs dark:bg-gray-800">
+                {t('graph.presets.shared')}
+              </span>
             )}
             {isDefault(p) && (
-              <span className="rounded bg-blue-100 px-1 text-xs dark:bg-blue-900">{t('graph.presets.default')}</span>
+              <span className="rounded bg-blue-100 px-1 text-xs dark:bg-blue-900">
+                {t('graph.presets.default')}
+              </span>
             )}
             {props.appliedId === p.id && props.modified && (
               <>
                 <span className="text-xs text-amber-600" role="status">
                   {t('graph.presets.modified')}
                 </span>
-                <button type="button" onClick={() => props.onUpdate(p.id)} className="text-xs underline">
+                <button
+                  type="button"
+                  onClick={() => props.onUpdate(p.id)}
+                  className="text-xs underline"
+                >
                   {t('graph.presets.update')}
                 </button>
               </>

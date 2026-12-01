@@ -36,9 +36,30 @@ function facts(partial: Partial<GraphNodeFacts> & { id: string }): GraphNodeFact
 }
 
 const NODES: GraphNodeFacts[] = [
-  facts({ id: 'a', title: 'Alpha notes', degree: 5, tags: ['math', 'review'], createdAt: '2026-11-30T10:00:00Z', updatedAt: '2026-12-01T11:00:00Z' }),
-  facts({ id: 'b', title: 'Beta التعليم', degree: 1, tags: ['Science'], createdAt: '2026-10-01T10:00:00Z', updatedAt: '2026-11-20T10:00:00Z' }),
-  facts({ id: 'c', title: 'Gamma', degree: 0, tags: [], createdAt: '2025-01-01T00:00:00Z', updatedAt: '2025-01-02T00:00:00Z' }),
+  facts({
+    id: 'a',
+    title: 'Alpha notes',
+    degree: 5,
+    tags: ['math', 'review'],
+    createdAt: '2026-11-30T10:00:00Z',
+    updatedAt: '2026-12-01T11:00:00Z',
+  }),
+  facts({
+    id: 'b',
+    title: 'Beta التعليم',
+    degree: 1,
+    tags: ['Science'],
+    createdAt: '2026-10-01T10:00:00Z',
+    updatedAt: '2026-11-20T10:00:00Z',
+  }),
+  facts({
+    id: 'c',
+    title: 'Gamma',
+    degree: 0,
+    tags: [],
+    createdAt: '2025-01-01T00:00:00Z',
+    updatedAt: '2025-01-02T00:00:00Z',
+  }),
 ]
 
 describe('validateFilter (KNW-360)', () => {
@@ -60,12 +81,26 @@ describe('validateFilter (KNW-360)', () => {
 
   it('rejects a bad combine, unknown field, wrong operator and empty value', () => {
     expect(validateFilter({ combine: 'xor', conditions: [] }).ok).toBe(false)
-    expect(validateFilter({ conditions: [{ field: 'owner', operator: 'contains', value: 'x' }] }).ok).toBe(false)
-    expect(validateFilter({ conditions: [{ field: 'title', operator: 'atLeast', value: 'x' }] }).ok).toBe(false)
-    expect(validateFilter({ conditions: [{ field: 'title', operator: 'contains', value: ' ' }] }).ok).toBe(false)
-    expect(validateFilter({ conditions: [{ field: 'created', operator: 'withinLast', value: 'soon' }] }).ok).toBe(false)
-    expect(validateFilter({ conditions: [{ field: 'linkCount', operator: 'atLeast', value: 'many' }] }).ok).toBe(false)
-    expect(validateFilter({ conditions: [{ field: 'property', operator: 'equals', value: 'x' }] }).ok).toBe(false)
+    expect(
+      validateFilter({ conditions: [{ field: 'owner', operator: 'contains', value: 'x' }] }).ok,
+    ).toBe(false)
+    expect(
+      validateFilter({ conditions: [{ field: 'title', operator: 'atLeast', value: 'x' }] }).ok,
+    ).toBe(false)
+    expect(
+      validateFilter({ conditions: [{ field: 'title', operator: 'contains', value: ' ' }] }).ok,
+    ).toBe(false)
+    expect(
+      validateFilter({ conditions: [{ field: 'created', operator: 'withinLast', value: 'soon' }] })
+        .ok,
+    ).toBe(false)
+    expect(
+      validateFilter({ conditions: [{ field: 'linkCount', operator: 'atLeast', value: 'many' }] })
+        .ok,
+    ).toBe(false)
+    expect(
+      validateFilter({ conditions: [{ field: 'property', operator: 'equals', value: 'x' }] }).ok,
+    ).toBe(false)
   })
 
   it('parses durations', () => {
@@ -88,35 +123,77 @@ describe('matchCondition / applyFilter (KNW-360)', () => {
   })
 
   it('matches link count bounds', () => {
-    expect(matchCondition(NODES[0], { field: 'linkCount', operator: 'atLeast', value: '3' }, NOW)).toBe(true)
-    expect(matchCondition(NODES[0], { field: 'linkCount', operator: 'atMost', value: '3' }, NOW)).toBe(false)
+    expect(
+      matchCondition(NODES[0], { field: 'linkCount', operator: 'atLeast', value: '3' }, NOW),
+    ).toBe(true)
+    expect(
+      matchCondition(NODES[0], { field: 'linkCount', operator: 'atMost', value: '3' }, NOW),
+    ).toBe(false)
   })
 
   it('matches dates before, after and within last', () => {
-    expect(matchCondition(NODES[2], { field: 'created', operator: 'before', value: '2026-01-01' }, NOW)).toBe(true)
-    expect(matchCondition(NODES[0], { field: 'updated', operator: 'after', value: '2026-11-30' }, NOW)).toBe(true)
-    expect(matchCondition(NODES[0], { field: 'updated', operator: 'withinLast', value: '24h' }, NOW)).toBe(true)
-    expect(matchCondition(NODES[1], { field: 'updated', operator: 'withinLast', value: '24h' }, NOW)).toBe(false)
+    expect(
+      matchCondition(NODES[2], { field: 'created', operator: 'before', value: '2026-01-01' }, NOW),
+    ).toBe(true)
+    expect(
+      matchCondition(NODES[0], { field: 'updated', operator: 'after', value: '2026-11-30' }, NOW),
+    ).toBe(true)
+    expect(
+      matchCondition(NODES[0], { field: 'updated', operator: 'withinLast', value: '24h' }, NOW),
+    ).toBe(true)
+    expect(
+      matchCondition(NODES[1], { field: 'updated', operator: 'withinLast', value: '24h' }, NOW),
+    ).toBe(false)
   })
 
   it('matches properties by stored type', () => {
     const n = facts({ id: 'p', properties: { priority: 3, status: 'reading', due: '2026-12-05' } })
-    expect(matchCondition(n, { field: 'property', propertyKey: 'priority', operator: 'atLeast', value: '2' }, NOW)).toBe(true)
-    expect(matchCondition(n, { field: 'property', propertyKey: 'status', operator: 'equals', value: 'Reading' }, NOW)).toBe(true)
-    expect(matchCondition(n, { field: 'property', propertyKey: 'due', operator: 'after', value: '2026-12-01' }, NOW)).toBe(true)
-    expect(matchCondition(n, { field: 'property', propertyKey: 'missing', operator: 'equals', value: 'x' }, NOW)).toBe(false)
+    expect(
+      matchCondition(
+        n,
+        { field: 'property', propertyKey: 'priority', operator: 'atLeast', value: '2' },
+        NOW,
+      ),
+    ).toBe(true)
+    expect(
+      matchCondition(
+        n,
+        { field: 'property', propertyKey: 'status', operator: 'equals', value: 'Reading' },
+        NOW,
+      ),
+    ).toBe(true)
+    expect(
+      matchCondition(
+        n,
+        { field: 'property', propertyKey: 'due', operator: 'after', value: '2026-12-01' },
+        NOW,
+      ),
+    ).toBe(true)
+    expect(
+      matchCondition(
+        n,
+        { field: 'property', propertyKey: 'missing', operator: 'equals', value: 'x' },
+        NOW,
+      ),
+    ).toBe(false)
   })
 
   it('combines with all and with any; empty filter passes everything', () => {
-    const all = { combine: 'all' as const, conditions: [
-      { field: 'tag' as const, operator: 'contains' as const, value: 'math' },
-      { field: 'linkCount' as const, operator: 'atLeast' as const, value: '3' },
-    ] }
+    const all = {
+      combine: 'all' as const,
+      conditions: [
+        { field: 'tag' as const, operator: 'contains' as const, value: 'math' },
+        { field: 'linkCount' as const, operator: 'atLeast' as const, value: '3' },
+      ],
+    }
     expect([...applyFilter(NODES, all, NOW)]).toEqual(['a'])
-    const any = { combine: 'any' as const, conditions: [
-      { field: 'tag' as const, operator: 'contains' as const, value: 'math' },
-      { field: 'title' as const, operator: 'contains' as const, value: 'gamma' },
-    ] }
+    const any = {
+      combine: 'any' as const,
+      conditions: [
+        { field: 'tag' as const, operator: 'contains' as const, value: 'math' },
+        { field: 'title' as const, operator: 'contains' as const, value: 'gamma' },
+      ],
+    }
     expect([...applyFilter(NODES, any, NOW)].sort()).toEqual(['a', 'c'])
     expect(applyFilter(NODES, { combine: 'all', conditions: [] }, NOW).size).toBe(3)
   })
@@ -136,8 +213,18 @@ describe('matchCondition / applyFilter (KNW-360)', () => {
 
 describe('groups (KNW-361)', () => {
   const groups = [
-    { name: 'Hot', color: 'red' as const, combine: 'all' as const, conditions: [{ field: 'linkCount' as const, operator: 'atLeast' as const, value: '3' }] },
-    { name: 'Science', color: 'blue' as const, combine: 'all' as const, conditions: [{ field: 'tag' as const, operator: 'contains' as const, value: 'science' }] },
+    {
+      name: 'Hot',
+      color: 'red' as const,
+      combine: 'all' as const,
+      conditions: [{ field: 'linkCount' as const, operator: 'atLeast' as const, value: '3' }],
+    },
+    {
+      name: 'Science',
+      color: 'blue' as const,
+      combine: 'all' as const,
+      conditions: [{ field: 'tag' as const, operator: 'contains' as const, value: 'science' }],
+    },
   ]
 
   it('first matching group wins and the legend counts nodes', () => {
@@ -154,7 +241,11 @@ describe('groups (KNW-361)', () => {
   it('caps at ten groups and rejects unknown colors', () => {
     expect(GRAPH_GROUP_CAP).toBe(10)
     expect(GRAPH_GROUP_COLORS).toHaveLength(10)
-    const tooMany = Array.from({ length: 11 }, (_, i) => ({ name: `g${i}`, color: 'red', conditions: [] }))
+    const tooMany = Array.from({ length: 11 }, (_, i) => ({
+      name: `g${i}`,
+      color: 'red',
+      conditions: [],
+    }))
     expect(validateGroups(tooMany).ok).toBe(false)
     expect(validateGroups([{ name: 'x', color: 'neon', conditions: [] }]).ok).toBe(false)
   })

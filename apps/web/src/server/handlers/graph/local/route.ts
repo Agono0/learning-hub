@@ -11,10 +11,7 @@
  * 404 rather than a leak that the page exists elsewhere.
  */
 import { getStoredPage, storedLinkGraph } from '@learning-hub/db'
-import {
-  buildLocalGraphView,
-  parseLocalGraphQuery,
-} from '@learning-hub/core/knowledge-graph/index'
+import { buildLocalGraphView, parseLocalGraphQuery } from '@learning-hub/core/knowledge-graph/index'
 import { withRoute } from '@/lib/api'
 import { pageAction } from '../../pages/_collab'
 import { mapProblem, pageScope } from '../_shared'

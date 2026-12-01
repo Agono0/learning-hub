@@ -42,7 +42,9 @@ export function nodeSizePx(degree: number, maxDegree: number, opts: DisplayOptio
 /** Reduced motion readers start frozen and without layout animation (rule 7). */
 export function displayForReducedMotion(base: DisplayOptions): DisplayOptions {
   if (typeof window === 'undefined') return base
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? { ...base, frozen: true } : base
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? { ...base, frozen: true }
+    : base
 }
 
 const FORCE_KEYS = ['center', 'repel', 'link', 'distance'] as const
@@ -85,7 +87,11 @@ export function Display({ t, options, onChange, listView, onToggleListView }: Di
           </select>
         </label>
         <label className="inline-flex items-center gap-1">
-          <input type="checkbox" checked={options.arrows} onChange={(e) => set({ arrows: e.target.checked })} />
+          <input
+            type="checkbox"
+            checked={options.arrows}
+            onChange={(e) => set({ arrows: e.target.checked })}
+          />
           {t('graph.display.arrows')}
         </label>
         <label className="inline-flex items-center gap-1">

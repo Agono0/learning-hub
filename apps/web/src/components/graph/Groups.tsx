@@ -69,7 +69,9 @@ export function Groups({ t, groups, onChange, legend = [] }: GroupsProps) {
           {t('graph.groups.add')}
         </button>
         {groups.length >= GRAPH_GROUP_CAP && (
-          <span className="text-xs text-gray-500">{t('graph.groups.cap', { cap: GRAPH_GROUP_CAP })}</span>
+          <span className="text-xs text-gray-500">
+            {t('graph.groups.cap', { cap: GRAPH_GROUP_CAP })}
+          </span>
         )}
       </div>
 
@@ -107,10 +109,22 @@ export function Groups({ t, groups, onChange, legend = [] }: GroupsProps) {
                   </option>
                 ))}
               </select>
-              <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={t('graph.groups.up')} className="px-1 disabled:opacity-30">
+              <button
+                type="button"
+                onClick={() => move(i, -1)}
+                disabled={i === 0}
+                aria-label={t('graph.groups.up')}
+                className="px-1 disabled:opacity-30"
+              >
                 ↑
               </button>
-              <button type="button" onClick={() => move(i, 1)} disabled={i === groups.length - 1} aria-label={t('graph.groups.down')} className="px-1 disabled:opacity-30">
+              <button
+                type="button"
+                onClick={() => move(i, 1)}
+                disabled={i === groups.length - 1}
+                aria-label={t('graph.groups.down')}
+                className="px-1 disabled:opacity-30"
+              >
                 ↓
               </button>
               <button
@@ -145,7 +159,11 @@ export function Groups({ t, groups, onChange, legend = [] }: GroupsProps) {
         <ul className="mt-2" aria-label={t('graph.groups.legend')} data-testid="group-legend">
           {legend.map((l) => (
             <li key={l.name} className="inline-flex items-center gap-1 pe-3 text-xs">
-              <span aria-hidden className="inline-block h-2 w-2 rounded-full" style={{ background: l.color }} />
+              <span
+                aria-hidden
+                className="inline-block h-2 w-2 rounded-full"
+                style={{ background: l.color }}
+              />
               <span>
                 {l.name} ({l.code}) · {t('graph.groups.legend-count', { count: l.count })}
               </span>

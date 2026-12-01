@@ -25,14 +25,7 @@ export const FILTER_CONDITION_CAP = 12
 export const GRAPH_GROUP_CAP = 10
 
 export type FilterField =
-  | 'title'
-  | 'tag'
-  | 'space'
-  | 'kind'
-  | 'created'
-  | 'updated'
-  | 'linkCount'
-  | 'property'
+  'title' | 'tag' | 'space' | 'kind' | 'created' | 'updated' | 'linkCount' | 'property'
 
 export type TextOperator = 'contains' | 'equals'
 export type DateOperator = 'before' | 'after' | 'withinLast'
@@ -87,12 +80,18 @@ export interface FilterError {
     | 'missing-property-key'
 }
 
-export type FilterValidation = { ok: true; filter: GraphFilter } | { ok: false; errors: FilterError[] }
+export type FilterValidation =
+  { ok: true; filter: GraphFilter } | { ok: false; errors: FilterError[] }
 
 const TEXT_FIELDS: readonly FilterField[] = ['title', 'tag', 'space', 'kind']
 const DATE_FIELDS: readonly FilterField[] = ['created', 'updated']
 const NUMBER_FIELDS: readonly FilterField[] = ['linkCount']
-const ALL_FIELDS: readonly FilterField[] = [...TEXT_FIELDS, ...DATE_FIELDS, ...NUMBER_FIELDS, 'property']
+const ALL_FIELDS: readonly FilterField[] = [
+  ...TEXT_FIELDS,
+  ...DATE_FIELDS,
+  ...NUMBER_FIELDS,
+  'property',
+]
 
 const DURATION_RE = /^(\d+)([hd])$/
 
@@ -105,14 +104,25 @@ export function parseDurationMs(value: string): number | null {
   return m[2] === 'h' ? n * 3_600_000 : n * 86_400_000
 }
 
-function operatorValid(field: FilterField, operator: FilterOperator, propertyValue?: unknown): boolean {
+function operatorValid(
+  field: FilterField,
+  operator: FilterOperator,
+  propertyValue?: unknown,
+): boolean {
   if (TEXT_FIELDS.includes(field)) return operator === 'contains' || operator === 'equals'
-  if (DATE_FIELDS.includes(field)) return operator === 'before' || operator === 'after' || operator === 'withinLast'
+  if (DATE_FIELDS.includes(field))
+    return operator === 'before' || operator === 'after' || operator === 'withinLast'
   if (NUMBER_FIELDS.includes(field)) return operator === 'atLeast' || operator === 'atMost'
   // property: operator follows the stored value's type.
   if (typeof propertyValue === 'number') return operator === 'atLeast' || operator === 'atMost'
   if (typeof propertyValue === 'string' && !Number.isNaN(Date.parse(propertyValue))) {
-    return operator === 'before' || operator === 'after' || operator === 'withinLast' || operator === 'contains' || operator === 'equals'
+    return (
+      operator === 'before' ||
+      operator === 'after' ||
+      operator === 'withinLast' ||
+      operator === 'contains' ||
+      operator === 'equals'
+    )
   }
   return operator === 'contains' || operator === 'equals'
 }
@@ -140,7 +150,10 @@ export function validateFilter(raw: unknown): FilterValidation {
       errors.push({ condition: index, reason: 'bad-field' })
       return
     }
-    if (field === 'property' && (typeof c?.propertyKey !== 'string' || c.propertyKey.trim() === '')) {
+    if (
+      field === 'property' &&
+      (typeof c?.propertyKey !== 'string' || c.propertyKey.trim() === '')
+    ) {
       errors.push({ condition: index, reason: 'missing-property-key' })
       return
     }
@@ -152,7 +165,11 @@ export function validateFilter(raw: unknown): FilterValidation {
       errors.push({ condition: index, reason: 'bad-operator' })
       return
     }
-    if ((field === 'created' || field === 'updated') && operator !== 'withinLast' && Number.isNaN(Date.parse(value))) {
+    if (
+      (field === 'created' || field === 'updated') &&
+      operator !== 'withinLast' &&
+      Number.isNaN(Date.parse(value))
+    ) {
       errors.push({ condition: index, reason: 'bad-date' })
       return
     }
@@ -160,11 +177,20 @@ export function validateFilter(raw: unknown): FilterValidation {
       errors.push({ condition: index, reason: 'bad-duration' })
       return
     }
-    if ((operator === 'atLeast' || operator === 'atMost') && field !== 'property' && !Number.isFinite(Number(value))) {
+    if (
+      (operator === 'atLeast' || operator === 'atMost') &&
+      field !== 'property' &&
+      !Number.isFinite(Number(value))
+    ) {
       errors.push({ condition: index, reason: 'bad-number' })
       return
     }
-    conditions.push({ field, operator, value: value.trim(), propertyKey: c?.propertyKey as string | undefined })
+    conditions.push({
+      field,
+      operator,
+      value: value.trim(),
+      propertyKey: c?.propertyKey as string | undefined,
+    })
   })
   if (errors.length > 0) return { ok: false, errors }
   return { ok: true, filter: { combine: combine as 'all' | 'any', conditions } }
@@ -222,7 +248,12 @@ export function matchCondition(facts: GraphNodeFacts, cond: FilterCondition, now
       if (typeof v === 'number') return matchNumber(v, cond)
       if (Array.isArray(v)) return v.some((item) => matchText(String(item), cond))
       const s = String(v)
-      if ((cond.operator === 'before' || cond.operator === 'after' || cond.operator === 'withinLast') && !Number.isNaN(Date.parse(s))) {
+      if (
+        (cond.operator === 'before' ||
+          cond.operator === 'after' ||
+          cond.operator === 'withinLast') &&
+        !Number.isNaN(Date.parse(s))
+      ) {
         return matchDate(s, cond, now)
       }
       return matchText(s, cond)
@@ -309,7 +340,8 @@ export interface GroupAssignment {
   unmatched: number
 }
 
-export type GroupValidation = { ok: true; groups: GraphGroup[] } | { ok: false; errors: FilterError[] }
+export type GroupValidation =
+  { ok: true; groups: GraphGroup[] } | { ok: false; errors: FilterError[] }
 
 /** Validates the group list: at most ten groups, known colors, valid conditions. */
 export function validateGroups(raw: unknown): GroupValidation {
@@ -331,7 +363,8 @@ export function validateGroups(raw: unknown): GroupValidation {
       return
     }
     groups.push({
-      name: typeof g?.name === 'string' && g.name.trim() !== '' ? g.name.trim() : `Group ${index + 1}`,
+      name:
+        typeof g?.name === 'string' && g.name.trim() !== '' ? g.name.trim() : `Group ${index + 1}`,
       color,
       combine: v.filter.combine,
       conditions: v.filter.conditions,

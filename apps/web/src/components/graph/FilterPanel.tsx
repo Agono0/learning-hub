@@ -103,7 +103,9 @@ export function ConditionRows({ t, conditions, onChange }: ConditionRowsProps) {
             value={c.value}
             onChange={(e) => update(i, { value: e.target.value })}
             placeholder={
-              c.operator === 'withinLast' ? t('graph.filter.value-duration') : t('graph.filter.value')
+              c.operator === 'withinLast'
+                ? t('graph.filter.value-duration')
+                : t('graph.filter.value')
             }
             className="w-32 rounded border border-gray-300 px-1 py-0.5 text-sm dark:border-gray-700"
           />
@@ -143,15 +145,27 @@ export interface FilterPanelProps {
   matchedNothing?: boolean
 }
 
-export function FilterPanel({ t, filter, showEdgesToHidden, onChange, matchedNothing }: FilterPanelProps) {
+export function FilterPanel({
+  t,
+  filter,
+  showEdgesToHidden,
+  onChange,
+  matchedNothing,
+}: FilterPanelProps) {
   return (
-    <section aria-label={t('graph.filter.title')} className="text-sm" data-testid="graph-filter-panel">
+    <section
+      aria-label={t('graph.filter.title')}
+      className="text-sm"
+      data-testid="graph-filter-panel"
+    >
       <div className="flex items-center gap-2">
         <span className="font-medium">{t('graph.filter.title')}</span>
         <select
           aria-label={t('graph.filter.combine')}
           value={filter.combine}
-          onChange={(e) => onChange({ ...filter, combine: e.target.value as 'all' | 'any' }, showEdgesToHidden)}
+          onChange={(e) =>
+            onChange({ ...filter, combine: e.target.value as 'all' | 'any' }, showEdgesToHidden)
+          }
           className="rounded border border-gray-300 px-1 py-0.5 dark:border-gray-700"
         >
           <option value="all">{t('graph.filter.combine.all')}</option>

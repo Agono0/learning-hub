@@ -52,7 +52,11 @@ export function SharePreset(props: SharePresetProps) {
   }
 
   return (
-    <section aria-label={t('graph.share.title')} className="text-sm" data-testid="graph-share-preset">
+    <section
+      aria-label={t('graph.share.title')}
+      className="text-sm"
+      data-testid="graph-share-preset"
+    >
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">{t('graph.share.title')}</span>
         {props.isOwner && (
@@ -67,7 +71,11 @@ export function SharePreset(props: SharePresetProps) {
           </button>
         )}
         {shared && (
-          <button type="button" onClick={copyLink} className="rounded border border-gray-300 px-2 py-0.5 dark:border-gray-700">
+          <button
+            type="button"
+            onClick={copyLink}
+            className="rounded border border-gray-300 px-2 py-0.5 dark:border-gray-700"
+          >
             {copied ? t('graph.share.link-copied') : t('graph.share.copy-link')}
           </button>
         )}

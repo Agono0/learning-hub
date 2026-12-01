@@ -37,7 +37,11 @@ export function graphFingerprint(workspaceId: string): number {
     h = Math.imul(h, 0x01000193)
   }
   const pages = db
-    .select({ id: workspacePages.id, updatedAt: workspacePages.updatedAt, deletedAt: workspacePages.deletedAt })
+    .select({
+      id: workspacePages.id,
+      updatedAt: workspacePages.updatedAt,
+      deletedAt: workspacePages.deletedAt,
+    })
     .from(workspacePages)
     .where(eq(workspacePages.workspaceId, workspaceId))
     .all()
@@ -81,6 +85,14 @@ export function cachedGraphCompute<T>(
   const started = Date.now()
   const payload = compute()
   const tookMs = Date.now() - started
-  cache = putEntry(cache, { workspaceId, kind, scope, payload, graphVersion, computedAt: started, tookMs })
+  cache = putEntry(cache, {
+    workspaceId,
+    kind,
+    scope,
+    payload,
+    graphVersion,
+    computedAt: started,
+    tookMs,
+  })
   return { payload, cached: false, tookMs, graphVersion }
 }

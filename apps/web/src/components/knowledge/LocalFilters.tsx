@@ -92,15 +92,15 @@ export function LocalFilters(props: LocalFilterRowProps) {
               className="inline-flex items-center gap-1 rounded-full border border-gray-300 px-2 py-0.5 text-xs dark:border-gray-700"
               title={t('graph.local.group-count', { name: g.name, count: g.count })}
             >
-              <span aria-hidden className="inline-block h-2 w-2 rounded-full" style={{ background: g.color }} />
+              <span
+                aria-hidden
+                className="inline-block h-2 w-2 rounded-full"
+                style={{ background: g.color }}
+              />
               {g.name} · {g.count}
             </span>
           ))}
-          <button
-            type="button"
-            onClick={props.onEditGroups}
-            className="text-xs underline"
-          >
+          <button type="button" onClick={props.onEditGroups} className="text-xs underline">
             {t('graph.local.edit-groups')}
           </button>
         </>

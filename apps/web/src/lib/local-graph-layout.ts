@@ -201,7 +201,8 @@ export async function requestLayout(input: LayoutRequest): Promise<Record<string
   inFlight?.abort()
   const controller = new AbortController()
   inFlight = controller
-  const steps = input.nodes.length > LOCAL_LAYOUT_SIMPLE_NODES ? LOCAL_LAYOUT_SIMPLE_STEPS : LOCAL_LAYOUT_STEPS
+  const steps =
+    input.nodes.length > LOCAL_LAYOUT_SIMPLE_NODES ? LOCAL_LAYOUT_SIMPLE_STEPS : LOCAL_LAYOUT_STEPS
   const payload = { nodes: input.nodes, edges: input.edges, steps }
   let points: Map<string, LayoutPoint>
   if (workerFailed || typeof Worker === 'undefined') {

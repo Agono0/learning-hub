@@ -73,7 +73,10 @@ export function parseLocalGraphQuery(query: LocalGraphQuery): {
   }
   const direction = (query.direction ?? 'all') as LocalGraphDirection
   if (direction !== 'all' && direction !== 'outgoing' && direction !== 'incoming') {
-    throw new NeighborhoodError('invalid-direction', `Unknown local graph direction: ${String(query.direction)}`)
+    throw new NeighborhoodError(
+      'invalid-direction',
+      `Unknown local graph direction: ${String(query.direction)}`,
+    )
   }
   return { depth, direction }
 }
