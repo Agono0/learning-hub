@@ -8,11 +8,11 @@
  * hidden, so the absence is explained.
  */
 
-export type DestinationKind = 'inbox' | 'deck' | 'course'
+export type ShareDestinationKind = 'inbox' | 'deck' | 'course'
 
 export interface DestinationChip {
   id: string
-  kind: DestinationKind
+  kind: ShareDestinationKind
   name: string
   writable: boolean
   /** Why the chip is disabled, in a message key, or null when it can be used. */
@@ -27,7 +27,7 @@ export function destinationChips(
   courses: { id: string; name: string; writable: boolean }[],
 ): DestinationChip[] {
   const chip =
-    (kind: DestinationKind) =>
+    (kind: ShareDestinationKind) =>
     (entry: { id: string; name: string; writable: boolean }): DestinationChip => ({
       id: entry.id,
       kind,
@@ -43,7 +43,7 @@ export function destinationChips(
 
 /** What a destination creates. A deck gets a note unless a card was asked for; a course gets a resource. */
 export function destinationEffect(
-  kind: DestinationKind,
+  kind: ShareDestinationKind,
   makeCard: boolean,
 ): { creates: 'note' | 'card' | 'resource' | 'inbox-item'; attached: boolean } {
   if (kind === 'deck')

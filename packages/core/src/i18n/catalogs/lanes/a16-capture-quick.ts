@@ -2,8 +2,8 @@
  * Message keys owned by lane A16: quick capture (spec 17.02, QCP-001..012). Both locales live here
  * and nowhere else; keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
+// capture.detect.fileTooLarge is owned by a16-capture-clipper; not redefined here.
 export const en: Record<string, string> = {
-  'capture.detect.fileTooLarge': 'That file is too large to capture. Try a smaller one.',
   'capture.digest.sentence':
     '{total} items waiting in your inbox, the oldest {oldestDays} days old.',
   'capture.draft.restored': 'Your unsent draft is back.',
@@ -20,7 +20,6 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
-  'capture.detect.fileTooLarge': 'هذا الملف أكبر من أن يُلتقط. جرّب ملفًا أصغر.',
   'capture.digest.sentence': '{total} عنصرًا في صندوقك، أقدمها عمره {oldestDays} يومًا.',
   'capture.draft.restored': 'عادت مسودتك غير المرسلة.',
   'capture.enrich.pending': 'جارٍ إحضار تفاصيل {rawValue}.',
