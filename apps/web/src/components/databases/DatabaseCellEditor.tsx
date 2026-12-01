@@ -60,6 +60,8 @@ export function DatabaseCellEditor({
       setBusy(false)
     }
   }
+  // Formula cells are computed on read; the table renders them, other surfaces show nothing.
+  if (property.type === 'formula') return null
   if (['created_time', 'edited_time'].includes(property.type))
     return <span>{cellText(row, property)}</span>
   if (property.type === 'checkbox')

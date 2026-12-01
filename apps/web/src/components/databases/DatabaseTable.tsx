@@ -1,11 +1,13 @@
 'use client'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   type CellValue,
   defaultTablePresentation,
   presentationWindow,
   presentationColumns,
   cellText,
+  computeFormulaTable,
+  formulaCellText,
   gridCopyTsv,
   groupedGridRows,
   groupId,
@@ -16,6 +18,7 @@ import {
   type DatabaseState,
   type QueryResult,
 } from '@learning-hub/core/databases/index'
+import type { FormulaCell } from '@learning-hub/core/databases/formula/index'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -25,6 +28,10 @@ import { DatabaseCellEditor } from './DatabaseCellEditor'
 import { useGridEdit } from './useGridEdit'
 import { nextGridCell, tabGridCell } from './grid-navigation'
 import type { GridAnchor } from '@/lib/database-grid-ui'
+
+function formulaTitle(cell: FormulaCell | undefined): string | undefined {
+  return cell && !cell.ok ? cell.error.message : undefined
+}
 
 /** A checkbox or a select is its own control; text, number and date cells open an editor on use. */
 function inlineControl(property: DatabaseProperty): boolean {
@@ -74,6 +81,11 @@ export function DatabaseTable({
     if (viewport.current) viewport.current.scrollTop = 0
   }, [viewId, result])
   const view = database.views.find((v) => v.id === viewId)!
+  // Formula values are computed on read from the visible rows (DBS-060, DBS-064).
+  const formulaTable = useMemo(
+    () => computeFormulaTable(database, result.rows, { locale: 'en' }),
+    [database, result.rows],
+  )
   // DBS-228: the focused cell is where a range paste starts and a fill copies from.
   const [anchor, setAnchor] = useState<GridAnchor | null>(null)
   // The cell whose editor is open; every other text cell shows its value as text.
@@ -309,7 +321,25 @@ export function DatabaseTable({
                   </a>
                 </div>
               )}
+              {p.type === 'formula' && (
+                <span
+                  data-formula-cell={`${row.id}:${p.id}`}
+                  data-formula-error={
+                    formulaTable.get(row.id)?.[p.id]?.ok === false ? '' : undefined
+                  }
+                  title={formulaTitle(formulaTable.get(row.id)?.[p.id])}
+                  dir="auto"
+                  className={`block min-h-6 w-full break-words py-1 ${
+                    formulaTable.get(row.id)?.[p.id]?.ok === false
+                      ? 'font-mono text-rose-700 dark:text-rose-300'
+                      : ''
+                  }`}
+                >
+                  {formulaCellText(formulaTable.get(row.id)?.[p.id])}
+                </span>
+              )}
               {p.type !== 'title' &&
+                p.type !== 'formula' &&
                 (inlineControl(p) ? (
                   <DatabaseCellEditor
                     key={`${row.updatedAt}:${p.id}`}
