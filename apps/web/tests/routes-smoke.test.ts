@@ -9,6 +9,7 @@
  * the curriculum/course + ai/generate cloze transaction sweeps, and tzOffset
  * day bucketing. Run from apps/web: `npx vitest run`.
  */
+import { updateOnlineIdentity } from '@learning-hub/db'
 import { ownerHeaders } from './helpers/principal'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import Database from 'better-sqlite3'
@@ -1581,6 +1582,8 @@ describe('max focus mode (milestone 6)', () => {
   })
 
   it('multiplayer guilds, 1v1 duels & seasonal study pass routes', async () => {
+    // The person at this install plays as Marie; a body naming another handle is refused (403).
+    updateOnlineIdentity({ alias: 'Marie' })
     // 1. Guilds: create clan, list clans, contribute pooled XP
     const createGuildRes = await M.socialGuilds.POST(
       post('/api/social/guilds', {
@@ -1628,12 +1631,12 @@ describe('max focus mode (milestone 6)', () => {
         action: 'create',
         name: 'Curie Laboratory',
         tag: 'DUP',
-        leaderAlias: 'X',
+        leaderAlias: 'Marie',
       }),
     )
     expect(dup.status).toBe(409)
     const missingJoin = await M.socialGuilds.POST(
-      post('/api/social/guilds', { action: 'join', guildId: 999_999, alias: 'Pierre' }),
+      post('/api/social/guilds', { action: 'join', guildId: 999_999, alias: 'Marie' }),
     )
     expect(missingJoin.status).toBe(404)
     const outsider = await M.socialGuilds.POST(
