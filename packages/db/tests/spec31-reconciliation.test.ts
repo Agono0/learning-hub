@@ -12,7 +12,11 @@ import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { initDb, setDb, type LearningHubDB } from '../src/index'
 import { commitments, forestPlots, ifthenPlans } from '../src/schema'
-import { adjudicateCommitments, createCommitment } from '../src/repos/commitments'
+import {
+  adjudicateCommitments,
+  createCommitment,
+  previewCommitmentAdjudications,
+} from '../src/repos/commitments'
 import { createGoal, getGoal, listGoalQuotes, reconcileGoal } from '../src/repos/goals'
 import { FOREST_WITHER_IDLE_DAYS, forestStageFor, sweepForestPlotStages } from '../src/repos/world'
 
@@ -61,6 +65,31 @@ describe('commitment adjudication (ECO-1006)', () => {
         .all()
         .find((c) => c.id === row.id)!.status,
     ).toBe('kept')
+  })
+
+  it('previews the same decision without writing a single row', () => {
+    const row = createCommitment({
+      title: 'Preview only',
+      metric: 'lessons',
+      threshold: 10,
+      endsAt: '2026-04-01',
+    })
+    const statusOf = () =>
+      activeDb
+        .select()
+        .from(commitments)
+        .all()
+        .find((c) => c.id === row.id)!.status
+
+    const preview = previewCommitmentAdjudications({ now: new Date('2026-05-06T10:00:00Z') })
+    const mine = preview.find((c) => c.id === row.id)!
+    expect(mine.status).toBe('broken')
+    expect(mine.changed).toBe(true)
+    // The decision is displayed, not persisted: the read left the row alone.
+    expect(statusOf()).toBe('active')
+
+    adjudicateCommitments({ now: new Date('2026-05-06T10:00:00Z') })
+    expect(statusOf()).toBe('broken')
   })
 
   it('breaks a commitment whose end date passed without reaching the threshold', () => {

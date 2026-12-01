@@ -161,7 +161,7 @@ export interface CommitmentAdjudication {
  * without reaching it. Cancelled rows are left alone. Idempotent: running it
  * twice changes nothing the second time.
  */
-export function adjudicateCommitments(
+function commitmentAdjudications(
   opts: { tzOffset?: number; now?: Date; db?: LearningHubDB } = {},
 ): CommitmentAdjudication[] {
   const db = opts.db ?? getDb()
@@ -182,9 +182,6 @@ export function adjudicateCommitments(
     const met = isKnownMetric && value >= row.threshold
     const ended = row.endsAt ? Date.parse(row.endsAt) <= nowDate.getTime() : false
     const status: CommitmentStatus = met ? 'kept' : ended ? 'broken' : 'active'
-    if (status !== previousStatus) {
-      db.update(commitments).set({ status }).where(eq(commitments.id, row.id)).run()
-    }
     out.push({
       id: row.id,
       title: row.title,
@@ -198,6 +195,37 @@ export function adjudicateCommitments(
   }
 
   return out
+}
+
+/**
+ * What the adjudication would decide, without writing anything (spec
+ * 31/ECO-1006). A read never mints state: GET /api/commitments shows this, and
+ * only the explicit POST persists it.
+ */
+export function previewCommitmentAdjudications(
+  opts: { tzOffset?: number; now?: Date; db?: LearningHubDB } = {},
+): CommitmentAdjudication[] {
+  return commitmentAdjudications(opts)
+}
+
+/**
+ * Persist the adjudication (spec 31/ECO-1006), called from
+ * POST /api/commitments/adjudicate, never from a GET. Idempotent: a second run
+ * finds nothing to change.
+ */
+export function adjudicateCommitments(
+  opts: { tzOffset?: number; now?: Date; db?: LearningHubDB } = {},
+): CommitmentAdjudication[] {
+  const db = opts.db ?? getDb()
+  const decisions = commitmentAdjudications(opts)
+  for (const decision of decisions) {
+    if (!decision.changed) continue
+    db.update(commitments)
+      .set({ status: decision.status })
+      .where(eq(commitments.id, decision.id))
+      .run()
+  }
+  return decisions
 }
 
 /**

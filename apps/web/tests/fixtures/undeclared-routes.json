@@ -103,6 +103,7 @@
     "api/cognitive/tmr",
     "api/collaborative",
     "api/commitments",
+    "api/commitments/adjudicate",
     "api/complex-problem-solving",
     "api/conceptual-change",
     "api/context-variability",
