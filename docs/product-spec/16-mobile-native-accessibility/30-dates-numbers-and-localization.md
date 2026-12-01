@@ -129,7 +129,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Digit set respected.
 - **Test plan:** unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the number owner already existed: `formatNumber` in `packages/core/src/i18n/index.ts` formats with `Intl.NumberFormat` in the locale and takes the numeral preference, which is rule 1 and rule 4. This branch adds the two derived formats to that same module rather than to a second one, because rule 6 asks for one owner: `formatPercent` rounds to a whole number by default and takes digits when a caller asks, and `formatFileSize` is megabytes with one decimal and no unit switching, so two files in one list stay comparable (verified by running, 5 cases in `packages/core/tests/i18n-percent-size.test.ts`). Still open: no screen formats a percentage or a size through them yet, and rule 5 (mixed text keeps numbers as typed) has no code path to test.
 - **Arabic and RTL:** Arabic Indic digits as an option; separators checked.
 
 ### TZN-006 Pluralization and messages
