@@ -1,9 +1,11 @@
 'use client'
-import React from 'react'
+import React, { useMemo } from 'react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   defaultListPresentation,
   cellText,
+  computeFormulaTable,
+  formulaCellText,
   type DatabaseState,
   type DatabaseView,
   type QueryResult,
@@ -39,6 +41,10 @@ export function DatabaseList({
       fmt.date(date, { calendar: 'gregory', ...options }),
     { t } = createTranslator(locale),
     settings = view.config.list ?? defaultListPresentation(database),
+    formulaTable = useMemo(
+      () => computeFormulaTable(database, result.rows, { locale: 'en' }),
+      [database, result.rows],
+    ),
     title = database.properties.find((p) => p.type === 'title' && p.deletedAt === null)!,
     properties = settings.showPropertyIds
       .map((id) => database.properties.find((p) => p.id === id && p.deletedAt === null))
@@ -103,8 +109,15 @@ export function DatabaseList({
                           {p.name}
                         </dt>
                         <dd className="break-words text-sm" dir="auto">
-                          {cellText(row, p, locale, fmt.numerals, cellDate) ||
-                            t('database.presentation.noValue')}
+                          {p.type === 'formula' ? (
+                            <span data-formula-cell={`${row.id}:${p.id}`}>
+                              {formulaCellText(formulaTable.get(row.id)?.[p.id]) ||
+                                t('database.presentation.noValue')}
+                            </span>
+                          ) : (
+                            cellText(row, p, locale, fmt.numerals, cellDate) ||
+                            t('database.presentation.noValue')
+                          )}
                         </dd>
                       </div>
                     ))}

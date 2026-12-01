@@ -189,6 +189,17 @@ export const en: Record<string, string> = {
   'search.help.syntax':
     'Quote a value with "double quotes". OR separates alternatives; - in front of a word excludes it; tag: matches the tag and its children, plain #bio does not.',
   'search.help.not-applied': 'Recognized and reported, not applied yet: {list}',
+  'canvas.minimap.show': 'Show minimap',
+  'canvas.minimap.hide': 'Hide minimap',
+  'canvas.minimap.summary': '{count} items at {zoom}%',
+  'canvas.zoom.percent': 'Zoom percent',
+  'canvas.zoom.fit': 'Fit to content',
+  'canvas.find.placeholder': 'Find item…',
+  'canvas.find.aria': 'Find item',
+  'canvas.views.save': 'Save view',
+  'canvas.views.name-taken': 'A view with this name already exists.',
+  'canvas.views.cap': 'You can save up to {cap} views per canvas.',
+  'canvas.views.bad-name': 'Enter a view name (1-40 characters).',
   'graph.history.title': 'Graph history',
   'graph.history.slider': 'Graph date',
   'graph.history.date-label': 'Graph on',
@@ -400,6 +411,24 @@ export const ar: Record<string, string> = {
   'search.help.syntax':
     'ضع القيمة بين علامتي تنصيص لتبقى كما هي. OR تفصل بين بدائل؛ و - قبل الكلمة تستبعدها؛ و tag: تطابق الوسم وأبناءه، والنص العادي #bio لا يفعل.',
   'search.help.not-applied': 'معروفة ويُبلّغ عنها، ولم تُطبّق بعد: {list}',
+  'canvas.minimap.show':
+    '\u0625\u0638\u0647\u0627\u0631 \u0627\u0644\u062e\u0631\u064a\u0637\u0629 \u0627\u0644\u0645\u0635\u063a\u0631\u0629',
+  'canvas.minimap.hide':
+    '\u0625\u062e\u0641\u0627\u0621 \u0627\u0644\u062e\u0631\u064a\u0637\u0629 \u0627\u0644\u0645\u0635\u063a\u0631\u0629',
+  'canvas.minimap.summary':
+    '{count} \u0639\u0646\u0627\u0635\u0631 \u0639\u0646\u062f {zoom}\u066a',
+  'canvas.zoom.percent': '\u0646\u0633\u0628\u0629 \u0627\u0644\u062a\u0643\u0628\u064a\u0631',
+  'canvas.zoom.fit':
+    '\u0645\u0644\u0627\u0621\u0645\u0629 \u0627\u0644\u0645\u062d\u062a\u0648\u0649',
+  'canvas.find.placeholder': '\u0627\u0628\u062d\u062b \u0639\u0646 \u0639\u0646\u0635\u0631\u2026',
+  'canvas.find.aria': '\u0627\u0628\u062d\u062b \u0639\u0646 \u0639\u0646\u0635\u0631',
+  'canvas.views.save': '\u062d\u0641\u0638 \u0627\u0644\u0639\u0631\u0636',
+  'canvas.views.name-taken':
+    '\u064a\u0648\u062c\u062f \u0639\u0631\u0636 \u0628\u0647\u0630\u0627 \u0627\u0644\u0627\u0633\u0645 \u0628\u0627\u0644\u0641\u0639\u0644.',
+  'canvas.views.cap':
+    '\u064a\u0645\u0643\u0646\u0643 \u062d\u0641\u0638 \u0645\u0627 \u064a\u0635\u0644 \u0625\u0644\u0649 {cap} \u0639\u0631\u0648\u0636 \u0644\u0643\u0644 \u0644\u0648\u062d\u0629.',
+  'canvas.views.bad-name':
+    '\u0623\u062f\u062e\u0644 \u0627\u0633\u0645\u0627 \u0644\u0644\u0639\u0631\u0636 (\u0645\u0646 1 \u0625\u0644\u0649 40 \u062d\u0631\u0641\u0627).',
   'graph.history.title': 'تاريخ الرسم',
   'graph.history.slider': 'تاريخ الرسم',
   'graph.history.date-label': 'الرسم في',

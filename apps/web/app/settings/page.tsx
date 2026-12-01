@@ -47,6 +47,7 @@ import {
   Vibrate,
   Wand2,
 } from 'lucide-react'
+import { createTranslator } from '@learning-hub/core'
 import type { AIProvider } from '@learning-hub/core/types'
 import { FSRS6_DEFAULT_WEIGHTS } from '@learning-hub/core/fsrs-optimizer'
 import {
@@ -79,6 +80,7 @@ import { SemanticIndexPanel } from '@/components/SemanticIndexPanel'
 import { PushSettingsPanel } from '@/components/PushSettingsPanel'
 import { UpdatesSettingsSection } from '@/components/UpdatesSettingsSection'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
 import {
   Badge,
   Button,
@@ -143,109 +145,112 @@ function PermissionSummaryLine() {
 
 const PROVIDERS: {
   key: AIProvider
-  label: string
+  labelKey: string
   needsKey: boolean
   needsBaseUrl: boolean
   needsHeaders: boolean
   modelPlaceholder: string
-  hint: string
+  /** Set when the placeholder is prose, not a model id. */
+  placeholderKey?: string
+  hintKey: string
 }[] = [
   {
     key: 'none',
-    label: 'None (manual mode)',
+    labelKey: 'settings.ai.provider.none',
     needsKey: false,
     needsBaseUrl: false,
     needsHeaders: false,
     modelPlaceholder: '',
-    hint: 'AI features are off. Everything still works — generation features show manual alternatives (or the copy-envelope / paste-result transport) instead.',
+    hintKey: 'settings.ai.hint.none',
   },
   {
     key: 'google',
-    label: 'Google Gemini',
+    labelKey: 'settings.ai.provider.google',
     needsKey: true,
     needsBaseUrl: false,
     needsHeaders: false,
     modelPlaceholder: 'gemini-2.5-flash',
-    hint: 'Generous free tier available via Google AI Studio (aistudio.google.com/apikey).',
+    hintKey: 'settings.ai.hint.google',
   },
   {
     key: 'anthropic',
-    label: 'Anthropic',
+    labelKey: 'settings.ai.provider.anthropic',
     needsKey: true,
     needsBaseUrl: false,
     needsHeaders: false,
     modelPlaceholder: 'claude-sonnet-4-5',
-    hint: '',
+    hintKey: '',
   },
   {
     key: 'openai',
-    label: 'OpenAI',
+    labelKey: 'settings.ai.provider.openai',
     needsKey: true,
     needsBaseUrl: false,
     needsHeaders: false,
     modelPlaceholder: 'gpt-4o-mini',
-    hint: '',
+    hintKey: '',
   },
   {
     key: 'openai-compatible',
-    label: 'OpenAI-compatible endpoint',
+    labelKey: 'settings.ai.provider.openaiCompatible',
     needsKey: true,
     needsBaseUrl: true,
     needsHeaders: false,
-    modelPlaceholder: 'the model id YOUR endpoint serves',
-    hint: '',
+    modelPlaceholder: '',
+    placeholderKey: 'settings.ai.modelPlaceholder.openaiCompatible',
+    hintKey: '',
   },
   {
     key: 'ollama',
-    label: 'Ollama (local)',
+    labelKey: 'settings.ai.provider.ollama',
     needsKey: false,
     needsBaseUrl: true,
     needsHeaders: false,
     modelPlaceholder: 'llama3.1',
-    hint: '',
+    hintKey: '',
   },
   {
     key: 'custom-endpoint',
-    label: 'Custom endpoint (any HTTP service)',
+    labelKey: 'settings.ai.provider.customEndpoint',
     needsKey: false,
     needsBaseUrl: true,
     needsHeaders: true,
-    modelPlaceholder: 'not sent to the endpoint — any label for your notes',
-    hint: 'POSTs the AI envelope JSON ({v, feature, system, prompt, schema}) to your URL; expects {"result": string | object} back. See docs/ai-providers.md.',
+    modelPlaceholder: '',
+    placeholderKey: 'settings.ai.modelPlaceholder.customEndpoint',
+    hintKey: 'settings.ai.hint.customEndpoint',
   },
 ]
 
 /** ChipPicker items for the provider grid (audit C6 — was a hand-rolled card grid). */
-const PROVIDER_ITEMS = PROVIDERS.map((p) => ({ value: p.key, label: p.label }))
 
 /** One-click provider presets (audit M3 — coarse-pointer 44px tap guard added). */
-const AI_PRESETS: { label: string; provider: AIProvider; model: string; baseUrl: string }[] = [
+const AI_PRESETS: { labelKey: string; provider: AIProvider; model: string; baseUrl: string }[] = [
   {
-    label: 'Gemini 2.5 Flash (Free Tier)',
+    labelKey: 'settings.ai.preset.geminiFlash',
     provider: 'google',
     model: 'gemini-2.5-flash',
     baseUrl: '',
   },
   {
-    label: 'Groq Llama 3.3 (Free Tier)',
+    labelKey: 'settings.ai.preset.groq',
     provider: 'openai-compatible',
     model: 'llama-3.3-70b-versatile',
     baseUrl: 'https://api.groq.com/openai/v1',
   },
   {
-    label: 'OpenRouter (Free Models)',
+    labelKey: 'settings.ai.preset.openrouter',
     provider: 'openai-compatible',
     model: 'meta-llama/llama-3.3-70b-instruct:free',
     baseUrl: 'https://openrouter.ai/api/v1',
   },
   {
-    label: 'DeepSeek Chat',
+    labelKey: 'settings.ai.preset.deepseek',
     provider: 'openai-compatible',
     model: 'deepseek-chat',
     baseUrl: 'https://api.deepseek.com/v1',
   },
   {
-    label: 'Ollama Local (Offline)',
+    labelKey: 'settings.ai.preset.ollama',
     provider: 'ollama',
     model: 'llama3.1',
     baseUrl: 'http://localhost:11434/v1',
@@ -260,21 +265,21 @@ const AI_PRESETS: { label: string; provider: AIProvider; model: string; baseUrl:
  * so jumping to them also expands them.
  */
 const SECTION_ANCHORS = [
-  { id: 'settings-ai', label: 'AI' },
-  { id: 'settings-profile', label: 'Profile' },
-  { id: 'settings-scheduler', label: 'Scheduler' },
-  { id: 'settings-appearance', label: 'Appearance' },
-  { id: 'settings-language', label: 'Language' },
-  { id: 'settings-ambient', label: 'Ambient' },
-  { id: 'settings-audio', label: 'Audio' },
-  { id: 'settings-fsrs', label: 'FSRS' },
-  { id: 'settings-reminders', label: 'Reminders' },
-  { id: 'settings-permissions', label: 'Permissions' },
-  { id: 'settings-updates', label: 'Updates' },
-  { id: 'settings-online', label: 'Online' },
-  { id: 'settings-power-tools', label: 'Power tools' },
-  { id: 'settings-anki', label: 'Anki' },
-  { id: 'settings-world', label: '3D World' },
+  { id: 'settings-ai', labelKey: 'settings.pageSection.ai' },
+  { id: 'settings-profile', labelKey: 'settings.section.profile' },
+  { id: 'settings-scheduler', labelKey: 'settings.section.scheduler' },
+  { id: 'settings-appearance', labelKey: 'settings.pageSection.appearance' },
+  { id: 'settings-language', labelKey: 'settings.pageSection.language' },
+  { id: 'settings-ambient', labelKey: 'settings.pageSection.ambient' },
+  { id: 'settings-audio', labelKey: 'settings.pageSection.audio' },
+  { id: 'settings-fsrs', labelKey: 'settings.section.fsrs' },
+  { id: 'settings-reminders', labelKey: 'settings.section.reminders' },
+  { id: 'settings-permissions', labelKey: 'settings.section.permissions' },
+  { id: 'settings-updates', labelKey: 'settings.section.updates' },
+  { id: 'settings-online', labelKey: 'settings.section.online' },
+  { id: 'settings-power-tools', labelKey: 'settings.section.powerTools' },
+  { id: 'settings-anki', labelKey: 'settings.section.anki' },
+  { id: 'settings-world', labelKey: 'settings.section.world' },
 ] as const
 
 /** Accordion item values for the low-frequency sections (collapsed by default). */
@@ -293,12 +298,13 @@ const ADVANCED_SECTION_IDS = [
  * page's one primary action (Save).
  */
 function SectionJumpNav({ onJump }: { onJump: (id: string) => void }) {
+  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
   // GSAP reveal on the chip row (mandate: GSAP owns inner grids the framer
   // pass does not cover; the chips are plain buttons, no framer conflict).
   const chipsRef = useGsapReveal<HTMLDivElement>({ y: 8, stagger: 0.03 })
   return (
     <nav
-      aria-label="Jump to a settings section"
+      aria-label={t('settings.jump.aria')}
       className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 bg-neutral-50 dark:bg-(--hub-bg) pb-1.5 pt-1 md:top-3"
     >
       <div
@@ -318,7 +324,7 @@ function SectionJumpNav({ onJump }: { onJump: (id: string) => void }) {
               'focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)',
             ].join(' ')}
           >
-            {anchor.label}
+            {t(anchor.labelKey)}
           </button>
         ))}
       </div>
@@ -377,6 +383,7 @@ interface FsrsStatusResponse {
 }
 
 export default function SettingsPage() {
+  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
   const qc = useQueryClient()
   const { toast } = useToast()
   const { data } = useQuery<{ settings: SettingsRow }>({
@@ -481,34 +488,49 @@ export default function SettingsPage() {
       if (res.mode === 'reset') {
         setFsrsMessage({
           ok: true,
-          text: `Reset to FSRS-6 defaults${res.rescheduledCards ? ` (${res.rescheduledCards} cards rescheduled)` : ''}.`,
+          text: t('settings.fsrs.msg.reset', {
+            suffix: res.rescheduledCards
+              ? t('settings.fsrs.msg.rescheduled', { count: res.rescheduledCards })
+              : '',
+          }),
         })
       } else if (res.mode === 'set') {
         setFsrsMessage({
           ok: true,
-          text: `Saved 21 custom weights${res.rescheduledCards ? ` (${res.rescheduledCards} cards rescheduled)` : ''}.`,
+          text: t('settings.fsrs.msg.saved', {
+            suffix: res.rescheduledCards
+              ? t('settings.fsrs.msg.rescheduled', { count: res.rescheduledCards })
+              : '',
+          }),
         })
       } else if (res.optimization?.status === 'insufficient_data') {
         setFsrsMessage({
           ok: false,
-          text: `Need at least ${res.optimization.minRequired} spaced transitions to personalize weights (currently ${res.optimization.sampleCount}).`,
+          text: t('settings.fsrs.msg.need', {
+            min: res.optimization.minRequired,
+            current: res.optimization.sampleCount,
+          }),
         })
       } else if (res.optimization?.status === 'already_optimal') {
         setFsrsMessage({
           ok: true,
-          text: 'Default FSRS-6 weights already match or beat personalized fit on your current history.',
+          text: t('settings.fsrs.msg.alreadyOptimal'),
         })
       } else {
         setFsrsMessage({
           ok: true,
-          text: `Personalized 21 FSRS-6 weights${res.rescheduledCards ? ` and rescheduled ${res.rescheduledCards} cards` : ''}.`,
+          text: t('settings.fsrs.msg.personalized', {
+            suffix: res.rescheduledCards
+              ? t('settings.fsrs.msg.personalizedRescheduled', { count: res.rescheduledCards })
+              : '',
+          }),
         })
       }
     },
     onError: (err) => {
       setFsrsMessage({
         ok: false,
-        text: err instanceof Error ? err.message : 'FSRS parameter update failed',
+        text: err instanceof Error ? err.message : t('settings.fsrs.msg.failed'),
       })
     },
   })
@@ -536,8 +558,8 @@ export default function SettingsPage() {
       setApiKey('')
       setHeaders('')
       toast({
-        title: 'Settings saved',
-        description: 'Provider, scheduler and reminder preferences updated.',
+        title: t('settings.save.success.title'),
+        description: t('settings.save.success.body'),
         tone: 'success',
       })
       void qc.invalidateQueries({ queryKey: queryKeys.settings })
@@ -545,11 +567,8 @@ export default function SettingsPage() {
     },
     onError: (err) => {
       toast({
-        title: 'Save failed',
-        description:
-          err instanceof Error
-            ? err.message
-            : 'Check the headers JSON (must be an object of strings).',
+        title: t('settings.save.fail.title'),
+        description: err instanceof Error ? err.message : t('settings.save.fail.body'),
         tone: 'danger',
       })
     },
@@ -605,47 +624,45 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <ClayIn>
-        <PageHeader
-          title="Settings"
-          subtitle="AI provider, scheduler retention, session length, theme."
-        />
+        <PageHeader title={t('settings.page.title')} subtitle={t('settings.page.subtitle')} />
       </ClayIn>
 
       <SectionJumpNav onJump={jumpToSection} />
 
       <Reveal>
         <section id="settings-ai" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
-          <SectionHeader title="AI provider" />
+          <SectionHeader title={t('settings.ai.heading')} />
 
           {/* Choose-one via ChipPicker (audit C6): active = accent tint + ring. */}
           <ChipPicker<AIProvider>
-            label="AI provider"
+            label={t('settings.ai.heading')}
             value={provider}
             onChange={setProvider}
-            items={PROVIDER_ITEMS}
+            items={PROVIDERS.map((p) => ({ value: p.key, label: t(p.labelKey) }))}
           />
-          {meta.hint && <p className="text-xs text-status-warning-text">{meta.hint}</p>}
+          {meta.hintKey && <p className="text-xs text-status-warning-text">{t(meta.hintKey)}</p>}
           {provider === 'custom-endpoint' && (
             <p className="mt-1 text-xs text-tertiary">
-              The endpoint receives <code>{'{ v, feature, system, prompt, schema }'}</code> and must
-              reply <code>{'{ "result": string | object }'}</code> —{' '}
+              {t('settings.ai.endpoint.receives')}{' '}
+              <code>{'{ v, feature, system, prompt, schema }'}</code>{' '}
+              {t('settings.ai.endpoint.mustReply')} <code>{'{ "result": string | object }'}</code> —{' '}
               <a
                 href="https://github.com/Agono0/learning-hub/blob/main/docs/ai-providers.md"
                 target="_blank"
                 className="underline"
               >
-                the HTTP contract
+                {t('settings.ai.endpoint.contract')}
               </a>
               .
             </p>
           )}
 
           <div className="panel-inset p-3">
-            <div className="label mb-1.5">1-Click Free &amp; Local Presets</div>
+            <div className="label mb-1.5">{t('settings.ai.presets.heading')}</div>
             <div ref={presetsRef} className="flex flex-wrap gap-1.5">
               {AI_PRESETS.map((preset) => (
                 <button
-                  key={preset.label}
+                  key={preset.labelKey}
                   type="button"
                   onClick={() => {
                     setProvider(preset.provider)
@@ -654,7 +671,7 @@ export default function SettingsPage() {
                   }}
                   className="rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 transition-colors hover:border-indigo-500 hover:text-ac-text [@media(pointer:coarse)]:min-h-11 dark:border-(--hub-border) dark:bg-(--hub-panel-2) dark:text-secondary dark:hover:border-indigo-500 dark:hover:text-indigo-300"
                 >
-                  {preset.label}
+                  {t(preset.labelKey)}
                 </button>
               ))}
             </div>
@@ -662,14 +679,14 @@ export default function SettingsPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <TextField
-              label="Model"
+              label={t('settings.ai.model.label')}
               value={model}
               onChange={(e) => setModel(e.target.value)}
-              placeholder={meta.modelPlaceholder}
+              placeholder={meta.placeholderKey ? t(meta.placeholderKey) : meta.modelPlaceholder}
             />
             {meta.needsBaseUrl && (
               <TextField
-                label="Base URL"
+                label={t('settings.ai.baseUrl.label')}
                 value={baseUrl}
                 onChange={(e) => setBaseUrl(e.target.value)}
                 placeholder={
@@ -683,7 +700,9 @@ export default function SettingsPage() {
             )}
             {meta.needsKey && (
               <TextField
-                label={s?.hasApiKey ? 'API key (saved — type to replace)' : 'API key'}
+                label={
+                  s?.hasApiKey ? t('settings.ai.apiKey.savedLabel') : t('settings.ai.apiKey.label')
+                }
                 type="password"
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
@@ -695,8 +714,8 @@ export default function SettingsPage() {
                 className="sm:col-span-2 [&_textarea]:min-h-16 [&_textarea]:font-mono [&_textarea]:text-xs"
                 label={
                   s?.hasHeaders
-                    ? 'Extra HTTP headers (saved — type to replace)'
-                    : 'Extra HTTP headers'
+                    ? t('settings.ai.headers.savedLabel')
+                    : t('settings.ai.headers.label')
                 }
                 value={headers}
                 onChange={(e) => setHeaders(e.target.value)}
@@ -711,7 +730,8 @@ export default function SettingsPage() {
               onClick={() => test.mutate()}
               disabled={test.isPending}
             >
-              <Wand2 className="h-4 w-4" /> {test.isPending ? 'Testing…' : 'Test connection'}
+              <Wand2 className="h-4 w-4" />{' '}
+              {test.isPending ? t('settings.ai.test.pending') : t('settings.ai.test.idle')}
             </button>
             {testResult && (
               <span
@@ -743,9 +763,9 @@ export default function SettingsPage() {
 
       <Reveal>
         <section id="settings-scheduler" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
-          <SectionHeader title="Scheduler & sessions" />
+          <SectionHeader title={t('settings.scheduler.heading')} />
           <Slider
-            label="Desired retention"
+            label={t('settings.scheduler.retention')}
             min={50}
             max={97}
             value={Math.round(retention * 100)}
@@ -754,31 +774,28 @@ export default function SettingsPage() {
           />
           {retention > 0.95 && (
             <p className="text-xs text-status-warning-text">
-              Above 95% the scheduler schedules many more reviews for tiny gains — 90% is the sweet
-              spot.
+              {t('settings.scheduler.retentionWarning')}
             </p>
           )}
           <Slider
-            label="Focus session length"
+            label={t('settings.scheduler.sessionLength')}
             min={5}
             max={90}
             step={5}
             value={sessionMinutes}
             onChange={setSessionMinutes}
-            format={(v) => `${v} min`}
+            format={(v) => t('settings.scheduler.format.min', { count: v })}
           />
           <Slider
-            label="Daily review target"
+            label={t('settings.scheduler.reviewTarget')}
             min={5}
             max={100}
             step={5}
             value={reviewTarget}
             onChange={setReviewTarget}
-            format={(v) => `${v} reviews`}
+            format={(v) => t('settings.scheduler.format.reviews', { count: v })}
           />
-          <p className="mt-1 text-xs text-tertiary">
-            The Today review ring fills to this many reviews. Default 20.
-          </p>
+          <p className="mt-1 text-xs text-tertiary">{t('settings.scheduler.reviewTargetHint')}</p>
         </section>
       </Reveal>
 
@@ -795,26 +812,24 @@ export default function SettingsPage() {
 
       <Reveal>
         <section id="settings-appearance" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
-          <SectionHeader title="Appearance" />
+          <SectionHeader title={t('settings.appearance.heading')} />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="label">Theme</div>
-              <div className="text-sm text-tertiary">
-                Dark, Light, or follow your OS color scheme automatically.
-              </div>
+              <div className="label">{t('settings.appearance.theme')}</div>
+              <div className="text-sm text-tertiary">{t('settings.appearance.themeHint')}</div>
             </div>
             <div
               role="group"
-              aria-label="Theme preference"
+              aria-label={t('settings.appearance.themeAria')}
               className="inline-flex rounded-xl border border-neutral-200 bg-neutral-100/70 p-1 dark:border-(--hub-border) dark:bg-(--hub-sunken)"
             >
               {(
                 [
-                  { key: 'dark', label: 'Dark', icon: Moon },
-                  { key: 'light', label: 'Light', icon: Sun },
-                  { key: 'system', label: 'System', icon: Monitor },
-                  { key: 'e-ink', label: 'E-Ink Zen', icon: BookOpen },
+                  { key: 'dark', label: t('settings.theme.dark'), icon: Moon },
+                  { key: 'light', label: t('settings.theme.light'), icon: Sun },
+                  { key: 'system', label: t('settings.theme.system'), icon: Monitor },
+                  { key: 'e-ink', label: t('settings.theme.eink'), icon: BookOpen },
                 ] as const
               ).map((opt) => {
                 const Icon = opt.icon
@@ -843,18 +858,20 @@ export default function SettingsPage() {
               ChipPicker carries the palette preview swatches in its icon slot
               (audit C6); selection state stays the ThemeSync store. */}
           <div>
-            <div className="label mb-1">Color palette</div>
+            <div className="label mb-1">{t('settings.appearance.palette')}</div>
             <div className="mb-2.5 text-sm text-tertiary">
-              Tints the entire interface — and the 3D forest's sky and light. Calm is the default.
+              {t('settings.appearance.paletteHint')}
             </div>
             <ChipPicker<PaletteId>
-              label="Color palette"
+              label={t('settings.appearance.palette')}
               value={palette}
               onChange={setPalette}
               items={PALETTES.map((p) => ({
                 value: p.id,
                 label: p.label,
-                ...(p.id === DEFAULT_PALETTE ? { hint: 'Default' } : {}),
+                ...(p.id === DEFAULT_PALETTE
+                  ? { hint: t('settings.appearance.paletteDefault') }
+                  : {}),
                 icon: (
                   <span
                     aria-hidden="true"
@@ -900,10 +917,10 @@ export default function SettingsPage() {
             label={
               <span className="flex items-center gap-2">
                 <Vibrate className="h-4 w-4 text-indigo-400" aria-hidden="true" />
-                Haptics
+                {t('settings.haptics.label')}
               </span>
             }
-            description="Vibration feedback on grading and session boundaries. Off = completely silent."
+            description={t('settings.haptics.description')}
           />
         </section>
       </Reveal>
@@ -911,39 +928,41 @@ export default function SettingsPage() {
       <Reveal>
         <section id="settings-fsrs" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
           <SectionHeader
-            title="FSRS-6 Weight Optimizer & Calibration"
+            title={t('settings.fsrs.heading')}
             action={
               <Badge tone={s?.hasCustomWeights ? 'success' : 'neutral'}>
-                {s?.hasCustomWeights ? 'Personalized (21w)' : 'Default FSRS-6'}
+                {s?.hasCustomWeights
+                  ? t('settings.fsrs.badge.personalized')
+                  : t('settings.fsrs.badge.default')}
               </Badge>
             }
           />
-          <p className="text-xs text-tertiary">
-            Trains personalized 21-parameter FSRS-6 weights directly on your local review log (MAP
-            regularization toward population defaults; requires ≥50 spaced reviews).
-          </p>
+          <p className="text-xs text-tertiary">{t('settings.fsrs.intro')}</p>
 
           {fsrsQuery.data && (
             <KeyMetricRow
               columns={4}
               metrics={[
-                { label: 'Spaced transitions', value: String(fsrsQuery.data.active.sampleCount) },
                 {
-                  label: 'Default Log-Loss',
+                  label: t('settings.fsrs.metric.spacedTransitions'),
+                  value: String(fsrsQuery.data.active.sampleCount),
+                },
+                {
+                  label: t('settings.fsrs.metric.defaultLogLoss'),
                   value:
                     fsrsQuery.data.baseline.logLoss !== null
                       ? fsrsQuery.data.baseline.logLoss.toFixed(4)
                       : '—',
                 },
                 {
-                  label: 'Active Log-Loss',
+                  label: t('settings.fsrs.metric.activeLogLoss'),
                   value:
                     fsrsQuery.data.active.logLoss !== null
                       ? fsrsQuery.data.active.logLoss.toFixed(4)
                       : '—',
                 },
                 {
-                  label: 'Calibration RMSE',
+                  label: t('settings.fsrs.metric.calibrationRmse'),
                   value:
                     fsrsQuery.data.active.rmse !== null
                       ? `${(fsrsQuery.data.active.rmse * 100).toFixed(2)}%`
@@ -955,7 +974,7 @@ export default function SettingsPage() {
 
           <TextArea
             className="[&_textarea]:min-h-16 [&_textarea]:font-mono [&_textarea]:text-xs"
-            label="21 FSRS-6 weights (comma-separated, Anki compatible)"
+            label={t('settings.fsrs.weights.label')}
             value={weightsDraft}
             onChange={(e) => setWeightsDraft(e.target.value)}
             placeholder={FSRS6_DEFAULT_WEIGHTS.join(', ')}
@@ -964,7 +983,7 @@ export default function SettingsPage() {
           <Toggle
             checked={rescheduleOnSave}
             onChange={setRescheduleOnSave}
-            label="Reschedule existing reviewed cards by replaying active revlog history"
+            label={t('settings.fsrs.reschedule')}
           />
 
           <div className="flex flex-wrap items-center gap-2">
@@ -974,7 +993,9 @@ export default function SettingsPage() {
               onClick={() => fsrsAction.mutate({ mode: 'optimize', reschedule: rescheduleOnSave })}
             >
               <Sparkles className="h-4 w-4" />{' '}
-              {fsrsAction.isPending ? 'Optimizing…' : 'Optimize weights'}
+              {fsrsAction.isPending
+                ? t('settings.fsrs.optimize.pending')
+                : t('settings.fsrs.optimize.idle')}
             </button>
             <button
               className="btn-ghost [@media(pointer:coarse)]:min-h-11"
@@ -987,14 +1008,14 @@ export default function SettingsPage() {
                 })
               }
             >
-              Apply custom weights
+              {t('settings.fsrs.apply')}
             </button>
             <button
               className="btn-ghost [@media(pointer:coarse)]:min-h-11"
               disabled={fsrsAction.isPending}
               onClick={() => setResetDialogOpen(true)}
             >
-              <RotateCcw className="h-4 w-4" /> Reset defaults
+              <RotateCcw className="h-4 w-4" /> {t('settings.fsrs.reset')}
             </button>
           </div>
 
@@ -1004,21 +1025,18 @@ export default function SettingsPage() {
           <AlertDialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Reset to FSRS-6 defaults?</AlertDialogTitle>
+                <AlertDialogTitle>{t('settings.fsrs.resetDialog.title')}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Discards your personalized 21 weights and reverts scheduling to the population
-                  defaults.
-                  {rescheduleOnSave
-                    ? ' Existing reviewed cards will be rescheduled from the revlog history.'
-                    : ''}
+                  {t('settings.fsrs.resetDialog.body')}
+                  {rescheduleOnSave ? t('settings.fsrs.resetDialog.rescheduleNote') : ''}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Keep my weights</AlertDialogCancel>
+                <AlertDialogCancel>{t('settings.fsrs.resetDialog.cancel')}</AlertDialogCancel>
                 <AlertDialogAction
                   onClick={() => fsrsAction.mutate({ mode: 'reset', reschedule: rescheduleOnSave })}
                 >
-                  Reset defaults
+                  {t('settings.fsrs.reset')}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -1042,42 +1060,39 @@ export default function SettingsPage() {
               title/aria; flex-wrap lets the action drop to its own row. */}
           <SectionHeader
             icon={Bell}
-            title="Reminders & Push Notifications"
+            title={t('settings.reminders.heading')}
             className="flex-wrap"
             action={
               <Link
                 href="/notifications"
-                aria-label="Open Notification Center for per-channel control"
-                title="Open Notification Center for per-channel control"
+                aria-label={t('settings.reminders.openCenter')}
+                title={t('settings.reminders.openCenter')}
                 className="normal-case text-xs underline underline-offset-2 text-secondary"
               >
-                Per-channel control
+                {t('settings.reminders.perChannel')}
               </Link>
             }
           />
-          <p className="text-xs text-tertiary">
-            Calm, respectful desktop &amp; push reminders (Tauri &amp; Web Notifications). Strict
-            quiet hours, daily cap, and anti-nag spacing.
-          </p>
+          <p className="text-xs text-tertiary">{t('settings.reminders.intro')}</p>
           <PermissionGate permission="notifications" reason="delivery of every reminder below" />
 
           <Toggle
             checked={remindersEnabled}
             onChange={setRemindersEnabled}
-            label="Reminders enabled"
+            label={t('settings.reminders.enabled')}
           />
 
           {remindersEnabled && (
             <div className="space-y-4 pt-2">
               <div ref={quietHoursRef} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <TextField
-                  label="Quiet hours start (do not disturb)"
+                  label={t('settings.reminders.quietStart')}
                   type="time"
                   value={remindersQuietStart}
                   onChange={(e) => setRemindersQuietStart(e.target.value)}
                 />
                 <TextField
-                  label="Quiet hours end"
+                  label={t('settings.reminders.quietEnd')}
                   type="time"
                   value={remindersQuietEnd}
                   onChange={(e) => setRemindersQuietEnd(e.target.value)}
@@ -1086,26 +1101,27 @@ export default function SettingsPage() {
 
               <div>
                 <Slider
-                  label="Daily reminder limit"
+                  label={t('settings.reminders.dailyCap')}
                   min={1}
                   max={10}
                   value={remindersDailyCap}
                   onChange={setRemindersDailyCap}
-                  format={(v) => `${v} / day`}
+                  format={(v) => t('settings.reminders.format.perDay', { count: v })}
                 />
-                <p className="mt-1 text-xs text-tertiary">
-                  Maximum notifications dispatched in a single calendar day across all triggers.
-                </p>
+                <p className="mt-1 text-xs text-tertiary">{t('settings.reminders.dailyCapHint')}</p>
               </div>
 
               <div>
-                <div className="label mb-2 block">Active reminder triggers</div>
+                <div className="label mb-2 block">{t('settings.reminders.triggers')}</div>
                 <div ref={triggersRef} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {[
-                    { id: 'daily_review', label: 'Spaced repetition reviews due' },
-                    { id: 'streak_saver', label: 'Streak saver (evening warning)' },
-                    { id: 'break_reminder', label: 'Focus break (after 50m work)' },
-                    { id: 'curriculum_nudge', label: 'Curriculum nudge (2+ days dormant)' },
+                    { id: 'daily_review', label: t('settings.reminders.kind.daily_review') },
+                    { id: 'streak_saver', label: t('settings.reminders.kind.streak_saver') },
+                    { id: 'break_reminder', label: t('settings.reminders.kind.break_reminder') },
+                    {
+                      id: 'curriculum_nudge',
+                      label: t('settings.reminders.kind.curriculum_nudge'),
+                    },
                   ].map((kind) => (
                     <Toggle
                       key={kind.id}
@@ -1128,24 +1144,22 @@ export default function SettingsPage() {
                   type="button"
                   className="btn-ghost text-xs [@media(pointer:coarse)]:min-h-11"
                   onClick={async () => {
-                    setTestNotifMsg('Sending test notification…')
+                    setTestNotifMsg(t('settings.reminders.test.sending'))
                     const ok = await deliverNotification({
                       kind: 'daily_review',
-                      title: 'Learning HUB Reminder',
-                      body: 'Test notification delivered successfully. Spaced repetition protects your memory curve.',
+                      title: t('settings.reminders.test.title'),
+                      body: t('settings.reminders.test.body'),
                       actionUrl: '/settings',
                       priority: 1,
                     })
                     if (ok) {
-                      setTestNotifMsg('Test notification dispatched!')
+                      setTestNotifMsg(t('settings.reminders.test.dispatched'))
                     } else {
-                      setTestNotifMsg(
-                        'Notification blocked or not supported. Check system permissions.',
-                      )
+                      setTestNotifMsg(t('settings.reminders.test.blocked'))
                     }
                   }}
                 >
-                  Send test notification
+                  {t('settings.reminders.test.send')}
                 </button>
                 {testNotifMsg && <span className="text-xs text-faint">{testNotifMsg}</span>}
               </div>
@@ -1159,20 +1173,17 @@ export default function SettingsPage() {
         <section id="settings-permissions" className="panel scroll-mt-32 space-y-3 md:scroll-mt-24">
           <SectionHeader
             icon={LockKeyhole}
-            title="Device Permissions"
+            title={t('settings.permissions.heading')}
             action={
               <Link
                 href="/permissions"
                 className="btn-secondary inline-flex min-h-[44px] items-center px-3 text-sm"
               >
-                Open Permission Center
+                {t('settings.permissions.openCenter')}
               </Link>
             }
           />
-          <p className="text-xs text-tertiary">
-            What this device allows Learning HUB to do — live status, one calm place to grant or
-            review.
-          </p>
+          <p className="text-xs text-tertiary">{t('settings.permissions.intro')}</p>
           <PermissionSummaryLine />
         </section>
       </Reveal>
@@ -1200,9 +1211,8 @@ export default function SettingsPage() {
 
       <Reveal>
         {settingsLocked && (
-          <Callout tone="warning" title="Settings are locked during Max Focus">
-            A Max Focus session is running — this device's settings are frozen until it ends. Exit
-            the session from Focus Studio to make changes.
+          <Callout tone="warning" title={t('settings.lock.title')}>
+            {t('settings.lock.body')}
           </Callout>
         )}
         <div className="flex flex-wrap items-center gap-3">
@@ -1211,11 +1221,9 @@ export default function SettingsPage() {
             loading={save.isPending}
             disabled={settingsLocked}
           >
-            Save settings
+            {t('settings.save.button')}
           </Button>
-          <p className="text-xs text-tertiary">
-            Quick-HUD style, Anki sync mode and update settings are stored on this device only.
-          </p>
+          <p className="text-xs text-tertiary">{t('settings.save.deviceNote')}</p>
         </div>
       </Reveal>
     </div>
@@ -1241,25 +1249,25 @@ const PROFILE_APPLIED_KEY = 'lh-profile-applied'
 
 /** Human words for the profile enums (display only — the engine owns the values). */
 const CHRONO_WORDS: Record<ProfileChronotype, string> = {
-  lark: 'Mornings',
-  intermediate: 'No strong peak',
-  owl: 'Evenings',
+  lark: 'settings.profile.chrono.lark',
+  intermediate: 'settings.profile.chrono.intermediate',
+  owl: 'settings.profile.chrono.owl',
 }
 const ATTENTION_WORDS: Record<AttentionStyle, string> = {
-  sustained: 'Long deep dives',
-  sprints: 'Short sprints',
-  variable: 'Depends on the day',
+  sustained: 'settings.profile.attention.sustained',
+  sprints: 'settings.profile.attention.sprints',
+  variable: 'settings.profile.attention.variable',
 }
 const GOAL_WORDS: Record<GoalHorizon, string> = {
-  exam: 'A dated exam',
-  skill: 'A specific skill',
-  lifelong: 'Lifelong learning',
+  exam: 'settings.profile.goalType.exam',
+  skill: 'settings.profile.goalType.skill',
+  lifelong: 'settings.profile.goalType.lifelong',
 }
 
 const TRAIT_BARS = [
-  { key: 'challengeAppetite', label: 'Challenge appetite' },
-  { key: 'structureNeed', label: 'Structure need' },
-  { key: 'noveltySeeking', label: 'Novelty seeking' },
+  { key: 'challengeAppetite', labelKey: 'settings.profile.trait.challengeAppetite' },
+  { key: 'structureNeed', labelKey: 'settings.profile.trait.structureNeed' },
+  { key: 'noveltySeeking', labelKey: 'settings.profile.trait.noveltySeeking' },
 ] as const
 
 /**
@@ -1270,6 +1278,7 @@ const TRAIT_BARS = [
  * desiredRetention) and refreshes the dashboard undo record.
  */
 function LearnerProfileSection() {
+  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
   const qc = useQueryClient()
   const { toast } = useToast()
   const { data } = useQuery<{ settings: SettingsRow }>({
@@ -1283,9 +1292,9 @@ function LearnerProfileSection() {
 
   const applyPreset = useMutation({
     mutationFn: async (presetId: string) => {
-      if (!s) throw new Error('Settings not loaded yet — try again in a moment.')
+      if (!s) throw new Error(t('settings.profile.error.notLoaded'))
       const next = profileFromPreset(presetId)
-      if (!next) throw new Error('Unknown preset.')
+      if (!next) throw new Error(t('settings.profile.error.unknownPreset'))
       const changes = applyProfile(next, {
         sessionMinutes: s.sessionMinutes,
         desiredRetention: s.desiredRetention,
@@ -1320,8 +1329,8 @@ function LearnerProfileSection() {
       setPresetOpen(false)
       setMessage(null)
       toast({
-        title: 'Learner profile applied',
-        description: 'Scheduler knobs updated.',
+        title: t('settings.profile.toast.applied.title'),
+        description: t('settings.profile.toast.applied.body'),
         tone: 'success',
       })
       void qc.invalidateQueries({ queryKey: queryKeys.settings })
@@ -1333,7 +1342,7 @@ function LearnerProfileSection() {
     mutationFn: () => apiSend('/api/settings', 'PUT', { learnerProfile: null }),
     onSuccess: () => {
       setMessage(null)
-      toast({ title: 'Learner profile removed', tone: 'neutral' })
+      toast({ title: t('settings.profile.toast.removed'), tone: 'neutral' })
       void qc.invalidateQueries({ queryKey: queryKeys.settings })
     },
     onError: (e: Error) => setMessage(e.message),
@@ -1343,14 +1352,14 @@ function LearnerProfileSection() {
     <Sheet
       open={presetOpen}
       onClose={() => setPresetOpen(false)}
-      title="Pick a learner preset"
+      title={t('settings.profile.presetSheet.title')}
       footer={
         <Button
           variant="ghost"
           onClick={() => setPresetOpen(false)}
           disabled={applyPreset.isPending}
         >
-          Cancel
+          {t('settings.profile.cancel')}
         </Button>
       }
     >
@@ -1383,79 +1392,78 @@ function LearnerProfileSection() {
     <section id="settings-profile" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
       <SectionHeader
         icon={User}
-        title="Learner profile"
+        title={t('settings.profile.heading')}
         action={profile ? <Badge tone="accent">{profile.archetypeLabel}</Badge> : undefined}
       />
-      <p className="text-xs text-tertiary">
-        Tunes session length, retention and daily doses around how you learn. The knobs it changed
-        stay editable below — the profile recommends, you decide.
-      </p>
+      <p className="text-xs text-tertiary">{t('settings.profile.intro')}</p>
 
       {profile ? (
         <div className="space-y-4">
           {profile.presetId && (
             <p className="text-xs text-tertiary">
-              From preset:{' '}
-              {LEARNER_PRESETS.find((p) => p.id === profile.presetId)?.label ?? profile.presetId}
+              {t('settings.profile.fromPreset', {
+                preset:
+                  LEARNER_PRESETS.find((p) => p.id === profile.presetId)?.label ?? profile.presetId,
+              })}
             </p>
           )}
           <div className="grid gap-2 sm:grid-cols-3">
             <div className="rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border)">
-              <div className="text-xs text-tertiary">Focus window</div>
+              <div className="text-xs text-tertiary">{t('settings.profile.focusWindow')}</div>
               <div className="mt-0.5 text-sm font-medium">
-                {CHRONO_WORDS[profile.traits.chronotype]}
+                {t(CHRONO_WORDS[profile.traits.chronotype])}
               </div>
             </div>
             <div className="rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border)">
-              <div className="text-xs text-tertiary">Attention style</div>
+              <div className="text-xs text-tertiary">{t('settings.profile.attentionStyle')}</div>
               <div className="mt-0.5 text-sm font-medium">
-                {ATTENTION_WORDS[profile.traits.attentionStyle]}
+                {t(ATTENTION_WORDS[profile.traits.attentionStyle])}
               </div>
             </div>
             <div className="rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border)">
-              <div className="text-xs text-tertiary">Goal</div>
+              <div className="text-xs text-tertiary">{t('settings.profile.goal')}</div>
               <div className="mt-0.5 text-sm font-medium">
-                {GOAL_WORDS[profile.traits.goalHorizon]}
+                {t(GOAL_WORDS[profile.traits.goalHorizon])}
               </div>
             </div>
           </div>
           <div className="space-y-3">
-            {TRAIT_BARS.map((t) => (
-              <div key={t.key}>
+            {TRAIT_BARS.map((bar) => (
+              <div key={bar.key}>
                 <div className="mb-1 flex items-center justify-between text-xs">
-                  <span className="text-secondary">{t.label}</span>
+                  <span className="text-secondary">{t(bar.labelKey)}</span>
                   <span className="tabular-nums text-tertiary">
-                    {Math.round(profile.traits[t.key] * 100)}%
+                    {Math.round(profile.traits[bar.key] * 100)}%
                   </span>
                 </div>
-                <ProgressBar value={profile.traits[t.key]} label={t.label} />
+                <ProgressBar value={profile.traits[bar.key]} label={t(bar.labelKey)} />
               </div>
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="secondary" onClick={() => setPresetOpen(true)}>
-              Switch preset
+              {t('settings.profile.switchPreset')}
             </Button>
             <Button
               variant="ghost"
               loading={removeProfile.isPending}
               onClick={() => removeProfile.mutate()}
             >
-              Remove profile
+              {t('settings.profile.remove')}
             </Button>
           </div>
         </div>
       ) : (
         <EmptyState
           icon={<User className="h-6 w-6" />}
-          title="No learner profile yet"
+          title={t('settings.profile.empty.title')}
           action={
             <Button variant="secondary" onClick={() => setPresetOpen(true)}>
-              Pick a preset
+              {t('settings.profile.empty.action')}
             </Button>
           }
         >
-          Set up in onboarding or pick a preset — the scheduler tunes itself around how you learn.
+          {t('settings.profile.empty.body')}
         </EmptyState>
       )}
 
@@ -1465,21 +1473,21 @@ function LearnerProfileSection() {
   )
 }
 
-const IDENTITY_MODES: ReadonlyArray<{ id: IdentityMode; title: string; desc: string }> = [
+const IDENTITY_MODES: ReadonlyArray<{ id: IdentityMode; titleKey: string; descKey: string }> = [
   {
     id: 'offline',
-    title: 'Offline Mode',
-    desc: 'Zero network traffic. All features run strictly local on your device.',
+    titleKey: 'settings.online.mode.offline.title',
+    descKey: 'settings.online.mode.offline.desc',
   },
   {
     id: 'device_key',
-    title: 'Device Key (Recommended)',
-    desc: 'Anonymous cryptographic keypair generated locally. Zero emails or passwords.',
+    titleKey: 'settings.online.mode.deviceKey.title',
+    descKey: 'settings.online.mode.deviceKey.desc',
   },
   {
     id: 'magic_link',
-    title: 'Magic Link',
-    desc: 'Optional email-based sync for multi-device learners.',
+    titleKey: 'settings.online.mode.magicLink.title',
+    descKey: 'settings.online.mode.magicLink.desc',
   },
 ]
 
@@ -1544,6 +1552,7 @@ const ANKI_MODES = ['live_loopback', 'apkg_export', 'mirror_readonly'] as const
 type AnkiSyncMode = (typeof ANKI_MODES)[number]
 
 function OnlineIdentitySection() {
+  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
   const qc = useQueryClient()
   const { toast } = useToast()
   const identityQuery = useQuery({
@@ -1587,21 +1596,21 @@ function OnlineIdentitySection() {
     mutationFn: () =>
       apiSend('/api/online/identity', 'POST', {
         mode,
-        alias: alias.trim() || 'Learner',
+        alias: alias.trim() || t('settings.online.defaultAlias'),
         serverUrl: serverUrl.trim() || undefined,
         showOnLeaderboard: showLeaderboard,
         allowBuddyRequests: allowBuddies,
       }),
     onSuccess: () => {
       toast({
-        title: 'Identity updated',
-        description: 'Online preferences saved.',
+        title: t('settings.online.toast.updated.title'),
+        description: t('settings.online.toast.updated.body'),
         tone: 'success',
       })
       void qc.invalidateQueries({ queryKey: ['online-identity'] })
     },
     onError: () => {
-      toast({ title: 'Could not update identity', tone: 'danger' })
+      toast({ title: t('settings.online.toast.failed'), tone: 'danger' })
     },
   })
 
@@ -1618,49 +1627,46 @@ function OnlineIdentitySection() {
       <AccordionTrigger>
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1.5">
           <IconTile icon={Globe} size="sm" />
-          <span className="min-w-0 grow break-words">Online Engagement &amp; Identity</span>
+          <span className="min-w-0 grow break-words">{t('settings.online.heading')}</span>
           <Badge
             tone={mode === 'device_key' ? 'success' : mode === 'offline' ? 'neutral' : 'accent'}
           >
             {mode === 'device_key'
-              ? 'Anonymous Device Key'
+              ? t('settings.online.badge.deviceKey')
               : mode === 'offline'
-                ? 'Offline First'
-                : 'Magic Link'}
+                ? t('settings.online.badge.offline')
+                : t('settings.online.badge.magicLink')}
           </Badge>
         </span>
       </AccordionTrigger>
       <AccordionContent>
         <div className="space-y-4 pt-3">
-          <p className="text-xs text-faint">
-            Learning HUB is 100% offline-first. Connect opt-in to participate in live study rooms,
-            community deck/course sharing, and cooperative boss raids.
-          </p>
+          <p className="text-xs text-faint">{t('settings.online.intro')}</p>
 
           <div className="space-y-3 pt-2">
             {/* Choose-one via ChipPicker (audit C6) — hints carry the mode copy. */}
             <ChipPicker<IdentityMode>
-              label="Identity Mode"
+              label={t('settings.online.mode.label')}
               value={mode}
               onChange={setMode}
               items={IDENTITY_MODES.map((opt) => ({
                 value: opt.id,
-                label: opt.title,
-                hint: opt.desc,
+                label: t(opt.titleKey),
+                hint: t(opt.descKey),
               }))}
             />
 
             <div className="grid gap-3 sm:grid-cols-2">
               <TextField
-                label="Display Alias"
+                label={t('settings.online.alias.label')}
                 type="text"
                 value={alias}
                 onChange={(e) => setAlias(e.target.value)}
-                placeholder="e.g. Marie Curie"
+                placeholder={t('settings.online.alias.placeholder')}
                 maxLength={40}
               />
               <TextField
-                label="Engagement Worker Server"
+                label={t('settings.online.server.label')}
                 type="url"
                 className="[&_input]:font-mono [&_input]:text-xs"
                 value={serverUrl}
@@ -1673,12 +1679,12 @@ function OnlineIdentitySection() {
               <Toggle
                 checked={showLeaderboard}
                 onChange={setShowLeaderboard}
-                label="Show study progress on global opt-in weekly leaderboard"
+                label={t('settings.online.leaderboard')}
               />
               <Toggle
                 checked={allowBuddies}
                 onChange={setAllowBuddies}
-                label="Allow accountability buddies to send study nudges & room invitations"
+                label={t('settings.online.buddies')}
               />
             </div>
 
@@ -1688,7 +1694,7 @@ function OnlineIdentitySection() {
                 loading={saveMutation.isPending}
                 onClick={() => saveMutation.mutate()}
               >
-                Update Online Identity
+                {t('settings.online.update')}
               </Button>
             </div>
           </div>
@@ -1699,6 +1705,7 @@ function OnlineIdentitySection() {
 }
 
 function PowerToolsSection() {
+  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
   // Audit L7a: the Quick-HUD style used to live only in component state and
   // was lost on reload. It now hydrates from localStorage after mount and
   // writes through on change. Device-local scope (see QUICKHUD_STYLE_KEY).
@@ -1722,30 +1729,41 @@ function PowerToolsSection() {
       <AccordionTrigger>
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1.5">
           <IconTile icon={Command} size="sm" />
-          <span className="min-w-0 grow break-words">Desktop &amp; Mobile Power Tools</span>
-          <Badge tone="accent">HUD &amp; Embeddings Ready</Badge>
+          <span className="min-w-0 grow break-words">{t('settings.powerTools.heading')}</span>
+          <Badge tone="accent">{t('settings.powerTools.badge')}</Badge>
         </span>
       </AccordionTrigger>
       <AccordionContent>
         <div className="space-y-4 pt-3">
           <p className="text-xs text-faint">
-            Global hotkey{' '}
+            {t('settings.powerTools.introBefore')}{' '}
             <kbd className="rounded bg-neutral-800 px-1.5 py-0.5 font-mono text-xs text-neutral-200 dark:bg-(--hub-panel-2)">
               Ctrl+Shift+Space
             </kbd>{' '}
-            opens the Quick-HUD from anywhere on desktop for instant micro-reviews and quick inbox
-            capture.
+            {t('settings.powerTools.introAfter')}
           </p>
 
           <div className="grid gap-3 pt-2 sm:grid-cols-2">
             <ChipPicker<QuickHudStyle>
-              label="Quick-HUD Presentation Style"
+              label={t('settings.powerTools.style.label')}
               value={hudStyle}
               onChange={changeHudStyle}
               items={[
-                { value: 'spotlight', label: 'Spotlight', hint: 'Centered modal' },
-                { value: 'tray', label: 'Tray Widget', hint: 'Bottom corner' },
-                { value: 'palette', label: 'Palette', hint: 'Top command bar' },
+                {
+                  value: 'spotlight',
+                  label: t('settings.powerTools.style.spotlight'),
+                  hint: t('settings.powerTools.style.spotlight.hint'),
+                },
+                {
+                  value: 'tray',
+                  label: t('settings.powerTools.style.tray'),
+                  hint: t('settings.powerTools.style.tray.hint'),
+                },
+                {
+                  value: 'palette',
+                  label: t('settings.powerTools.style.palette'),
+                  hint: t('settings.powerTools.style.palette.hint'),
+                },
               ]}
             />
 
@@ -1755,11 +1773,11 @@ function PowerToolsSection() {
                 onClick={() => window.dispatchEvent(new CustomEvent('toggle-quick-hud'))}
                 className="btn-ghost flex items-center justify-center gap-2 border border-indigo-500/30 px-4 py-2 text-xs text-indigo-300 [@media(pointer:coarse)]:min-h-11 dark:text-indigo-300"
               >
-                <Layout className="h-3.5 w-3.5" /> Test Open Quick-HUD
+                <Layout className="h-3.5 w-3.5" /> {t('settings.powerTools.testOpen')}
               </button>
               <div className="flex items-center gap-2 text-xs text-tertiary">
                 <Smartphone className="h-3.5 w-3.5" />
-                <span>Android Home-Screen review glance widget receiver configured.</span>
+                <span>{t('settings.powerTools.androidNote')}</span>
               </div>
             </div>
           </div>
@@ -1770,6 +1788,7 @@ function PowerToolsSection() {
 }
 
 function AnkiConnectSection() {
+  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
   // Audit L7a: sync mode persisted device-locally (see ANKI_MODE_KEY) instead
   // of evaporating with component state; still feeds the test POST below.
   const [syncMode, setSyncMode] = useState<AnkiSyncMode>('live_loopback')
@@ -1792,7 +1811,7 @@ function AnkiConnectSection() {
 
   const testConnection = async () => {
     setIsTesting(true)
-    setTestStatus('Checking localhost:8765 loopback…')
+    setTestStatus(t('settings.anki.test.checking'))
     try {
       const res = await apiSend<{ ok: boolean; loopbackUrl: string; status: string }>(
         '/api/anki/connect',
@@ -1800,14 +1819,12 @@ function AnkiConnectSection() {
         { action: 'test_connection', syncMode },
       )
       if (res.ok) {
-        setTestStatus(`AnkiConnect ready on ${res.loopbackUrl} (v6 API configured).`)
+        setTestStatus(t('settings.anki.test.ready', { url: res.loopbackUrl }))
       } else {
-        setTestStatus('Could not reach AnkiConnect on 127.0.0.1:8765.')
+        setTestStatus(t('settings.anki.test.unreachable'))
       }
     } catch {
-      setTestStatus(
-        'AnkiConnect loopback unreachable. Ensure Anki is running with AnkiConnect add-on (2055492159).',
-      )
+      setTestStatus(t('settings.anki.test.loopbackUnreachable'))
     } finally {
       setIsTesting(false)
     }
@@ -1822,37 +1839,34 @@ function AnkiConnectSection() {
       <AccordionTrigger>
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1.5">
           <IconTile icon={RefreshCw} size="sm" />
-          <span className="min-w-0 grow break-words">Live Anki Sync &amp; AnkiConnect</span>
-          <Badge tone="accent">AnkiConnect v6</Badge>
+          <span className="min-w-0 grow break-words">{t('settings.anki.heading')}</span>
+          <Badge tone="accent">{t('settings.anki.badge')}</Badge>
         </span>
       </AccordionTrigger>
       <AccordionContent>
         <div className="space-y-4 pt-3">
-          <p className="text-xs text-faint">
-            Seamlessly synchronize cards and review intervals with Anki desktop via localhost:8765
-            loopback, or export portable .apkg decks.
-          </p>
+          <p className="text-xs text-faint">{t('settings.anki.intro')}</p>
 
           <div className="space-y-3 pt-2">
             <ChipPicker<AnkiSyncMode>
-              label="Sync Mode"
+              label={t('settings.anki.mode.label')}
               value={syncMode}
               onChange={changeSyncMode}
               items={[
                 {
                   value: 'live_loopback',
-                  label: 'Live Loopback (Recommended)',
-                  hint: 'Continuous real-time sync with running Anki via localhost:8765.',
+                  label: t('settings.anki.mode.live.label'),
+                  hint: t('settings.anki.mode.live.hint'),
                 },
                 {
                   value: 'apkg_export',
-                  label: '.apkg Packages',
-                  hint: 'Manual package export/import for airgapped or mobile transfers.',
+                  label: t('settings.anki.mode.apkg.label'),
+                  hint: t('settings.anki.mode.apkg.hint'),
                 },
                 {
                   value: 'mirror_readonly',
-                  label: 'Read-Only Mirror',
-                  hint: 'Imports decks and card schedules without modifying your Anki library.',
+                  label: t('settings.anki.mode.mirror.label'),
+                  hint: t('settings.anki.mode.mirror.hint'),
                 },
               ]}
             />
@@ -1865,10 +1879,10 @@ function AnkiConnectSection() {
                 className="btn px-3 py-2 text-xs [@media(pointer:coarse)]:min-h-11"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${isTesting ? 'animate-spin' : ''}`} />
-                {isTesting ? 'Testing…' : 'Test AnkiConnect Link'}
+                {isTesting ? t('settings.anki.test.pending') : t('settings.anki.test.idle')}
               </button>
               <span className="text-xs text-faint">
-                {ankiQuery.data?.count ?? 0} mapped cards synchronized
+                {t('settings.anki.mapped', { count: ankiQuery.data?.count ?? 0 })}
               </span>
               {testStatus && <span className="text-xs text-secondary">{testStatus}</span>}
             </div>
@@ -1893,6 +1907,7 @@ type WorldSoundscape = 'birds' | 'rain' | 'fire' | 'wind' | 'none'
  * toast (the old 2-second "saved" span was easy to miss below the fold).
  */
 function WorldSettingsSection() {
+  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
   const { toast } = useToast()
   const [viewMode, setViewMode] = useState<WorldViewMode>('hybrid')
   const [timerTheme, setTimerTheme] = useState<WorldTimerTheme>('tree')
@@ -1931,11 +1946,11 @@ function WorldSettingsSection() {
   const saveSettings = async (patch: Record<string, string | boolean>) => {
     try {
       await apiSend('/api/world/settings', 'POST', patch)
-      toast({ title: '3D world preference saved', tone: 'success' })
+      toast({ title: t('settings.world.toast.saved'), tone: 'success' })
     } catch {
       toast({
-        title: 'Could not save 3D world settings',
-        description: 'Check your connection and try again.',
+        title: t('settings.world.toast.failed.title'),
+        description: t('settings.world.toast.failed.body'),
         tone: 'danger',
       })
     }
@@ -1950,22 +1965,19 @@ function WorldSettingsSection() {
       <AccordionTrigger>
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1.5">
           <IconTile icon={TreePine} size="sm" tone="success" />
-          <span className="min-w-0 grow break-words">3D Forest of Focus &amp; Timers</span>
-          <Badge tone="success">Three.js Low-Poly</Badge>
+          <span className="min-w-0 grow break-words">{t('settings.world.heading')}</span>
+          <Badge tone="success">{t('settings.world.badge')}</Badge>
         </span>
       </AccordionTrigger>
       <AccordionContent>
         <div className="space-y-4 pt-3">
-          <p className="text-xs text-faint">
-            Configure camera presentation, default 3D visual timer themes, and ambient soundscapes.
-            Changes save immediately.
-          </p>
+          <p className="text-xs text-faint">{t('settings.world.intro')}</p>
 
           <div className="space-y-4 pt-2">
             <div>
-              <div className="label mb-1.5 block">Camera &amp; Control Mode</div>
+              <div className="label mb-1.5 block">{t('settings.world.camera')}</div>
               <ChipPicker<WorldViewMode>
-                label="Camera & Control Mode"
+                label={t('settings.world.camera')}
                 value={viewMode}
                 onChange={(next) => {
                   setViewMode(next)
@@ -1974,46 +1986,46 @@ function WorldSettingsSection() {
                 items={[
                   {
                     value: 'hybrid',
-                    label: 'Auto-Switch (Hybrid)',
-                    hint: 'Isometric Diorama during focus, Third-Person when exploring.',
+                    label: t('settings.world.camera.hybrid.label'),
+                    hint: t('settings.world.camera.hybrid.hint'),
                   },
                   {
                     value: 'diorama',
-                    label: 'Isometric Diorama',
-                    hint: 'Calm fixed-angle orbit view with smooth zoom and zero distraction.',
+                    label: t('settings.world.camera.diorama.label'),
+                    hint: t('settings.world.camera.diorama.hint'),
                   },
                   {
                     value: 'third_person',
-                    label: 'Third-Person Explorer',
-                    hint: 'Follow camera with WASD / touch character traversal across the island.',
+                    label: t('settings.world.camera.thirdPerson.label'),
+                    hint: t('settings.world.camera.thirdPerson.hint'),
                   },
                 ]}
               />
             </div>
 
             <div>
-              <div className="label mb-1.5 block">Default 3D Timer Theme</div>
+              <div className="label mb-1.5 block">{t('settings.world.timerTheme')}</div>
               <ChipPicker<WorldTimerTheme>
-                label="Default 3D Timer Theme"
+                label={t('settings.world.timerTheme')}
                 value={timerTheme}
                 onChange={(next) => {
                   setTimerTheme(next)
                   void saveSettings({ timerTheme: next })
                 }}
                 items={[
-                  { value: 'tree', label: 'Growing Tree' },
-                  { value: 'hourglass', label: 'Hourglass' },
-                  { value: 'campfire', label: 'Campfire' },
-                  { value: 'clockwork', label: 'Clockwork' },
-                  { value: 'crystal', label: 'Mystic Crystal' },
+                  { value: 'tree', label: t('settings.world.theme.tree') },
+                  { value: 'hourglass', label: t('settings.world.theme.hourglass') },
+                  { value: 'campfire', label: t('settings.world.theme.campfire') },
+                  { value: 'clockwork', label: t('settings.world.theme.clockwork') },
+                  { value: 'crystal', label: t('settings.world.theme.crystal') },
                 ]}
               />
             </div>
 
             <div>
-              <div className="label mb-1.5 block">Integration Surface</div>
+              <div className="label mb-1.5 block">{t('settings.world.integration')}</div>
               <ChipPicker<WorldIntegrationMode>
-                label="Integration Surface"
+                label={t('settings.world.integration')}
                 value={effectiveIntegrationMode(integrationMode)}
                 onChange={(next) => {
                   setIntegrationMode(next)
@@ -2022,19 +2034,19 @@ function WorldSettingsSection() {
                 items={[
                   {
                     value: 'dedicated',
-                    label: 'Dedicated Page (/world)',
-                    hint: 'Full-screen 3D world with interactive marketplace.',
+                    label: t('settings.world.integration.dedicated.label'),
+                    hint: t('settings.world.integration.dedicated.hint'),
                   },
                   {
                     value: 'focus_embedded',
-                    label: 'Embedded in /focus',
-                    hint: 'Coming soon. Embeds the 3D timer inside the focus timer page.',
+                    label: t('settings.world.integration.focusEmbedded.label'),
+                    hint: t('settings.world.integration.focusEmbedded.hint'),
                     disabled: true,
                   },
                   {
                     value: 'hud_modal',
-                    label: 'Global HUD Launcher',
-                    hint: 'Coming soon. A floating popup launcher on every screen.',
+                    label: t('settings.world.integration.hudModal.label'),
+                    hint: t('settings.world.integration.hudModal.hint'),
                     disabled: true,
                   },
                 ]}
@@ -2042,52 +2054,72 @@ function WorldSettingsSection() {
             </div>
 
             <div>
-              <div className="label mb-1.5 block">3D Quality</div>
+              <div className="label mb-1.5 block">{t('settings.world.quality')}</div>
               <ChipPicker<'high' | 'medium' | 'low'>
-                label="3D Quality"
+                label={t('settings.world.quality')}
                 value={quality}
                 onChange={(next) => {
                   setQuality(next)
                   void saveSettings({ lowPolyQuality: next })
                 }}
                 items={[
-                  { value: 'high', label: 'High', hint: 'Full detail.' },
-                  { value: 'medium', label: 'Medium', hint: 'Fewer effects.' },
-                  { value: 'low', label: 'Low', hint: 'Helps older machines.' },
+                  {
+                    value: 'high',
+                    label: t('settings.world.quality.high'),
+                    hint: t('settings.world.quality.high.hint'),
+                  },
+                  {
+                    value: 'medium',
+                    label: t('settings.world.quality.medium'),
+                    hint: t('settings.world.quality.medium.hint'),
+                  },
+                  {
+                    value: 'low',
+                    label: t('settings.world.quality.low'),
+                    hint: t('settings.world.quality.low.hint'),
+                  },
                 ]}
               />
             </div>
 
             <div>
-              <div className="label mb-1.5 block">Sky</div>
+              <div className="label mb-1.5 block">{t('settings.world.sky')}</div>
               <ChipPicker<'lively' | 'calm'>
-                label="Sky"
+                label={t('settings.world.sky')}
                 value={calmSky ? 'calm' : 'lively'}
                 onChange={(next) => {
                   setCalmSky(next === 'calm')
                   void saveSettings({ calmSky: next === 'calm' })
                 }}
                 items={[
-                  { value: 'lively', label: 'Lively', hint: 'Clouds drift, fireflies glow.' },
-                  { value: 'calm', label: 'Calm', hint: 'No clouds or fireflies moving.' },
+                  {
+                    value: 'lively',
+                    label: t('settings.world.sky.lively'),
+                    hint: t('settings.world.sky.lively.hint'),
+                  },
+                  {
+                    value: 'calm',
+                    label: t('settings.world.sky.calm'),
+                    hint: t('settings.world.sky.calm.hint'),
+                  },
                 ]}
               />
             </div>
 
             <div>
-              <div className="label mb-1.5 block">Ambient Nature Soundscape</div>
+              <div className="label mb-1.5 block">{t('settings.world.soundscape')}</div>
               <ChipPicker<WorldSoundscape>
-                label="Ambient Nature Soundscape"
+                label={t('settings.world.soundscape')}
                 value={soundscape}
                 onChange={(next) => {
                   setSoundscape(next)
                   void saveSettings({ soundscape: next })
                 }}
                 items={[
-                  { value: 'birds', label: 'Forest Birds' },
-                  { value: 'rain', label: 'Gentle Rain' },
-                  { value: 'fire', label: 'Campfire Embers' },
-                  { value: 'none', label: 'Muted (Off)' },
+                  { value: 'birds', label: t('settings.world.sound.birds') },
+                  { value: 'rain', label: t('settings.world.sound.rain') },
+                  { value: 'fire', label: t('settings.world.sound.fire') },
+                  { value: 'none', label: t('settings.world.sound.none') },
                 ]}
               />
             </div>
