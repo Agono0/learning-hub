@@ -894,14 +894,14 @@ export function TemplateEditor({
       }
       className="min-w-0"
     >
-      <div className="overflow-x-auto rounded-2xl bg-(--hub-sunken) p-3 sm:p-5">
+      <div className="overflow-x-auto rounded-2xl bg-neutral-50 p-3 sm:p-5 dark:bg-(--hub-sunken)">
         <div
           data-testid="template-canvas"
           data-preview={previewMode ? 'on' : 'off'}
           dir={previewDir === 'auto' ? undefined : previewDir}
           onClick={() => setSelected(null)}
           style={{ width, maxWidth: '100%', zoom: `${zoom}%` }}
-          className="mx-auto min-h-48 rounded-2xl border border-(--hub-border) bg-(--hub-panel) p-4 transition-[width] duration-300 motion-reduce:transition-none"
+          className="panel-solid mx-auto min-h-48 rounded-2xl border border-neutral-200 p-4 transition-[width] duration-300 motion-reduce:transition-none dark:border-(--hub-border)"
         >
           {rows.length <= 1 ? (
             <p className="py-10 text-center text-sm text-tertiary">{t('template.canvas.empty')}</p>
