@@ -9,6 +9,7 @@ import { CSV_BOM, responsesToCsv } from '../src/forms/export'
 import {
   FORM_LIMITS,
   FormError,
+  NON_WRITABLE_PROPERTY_TYPES,
   assertFormTransition,
   assertSafeRedirectUrl,
   assertValidCondition,
@@ -64,6 +65,12 @@ describe('writable types (FFM-001 rule 6, FRM-001)', () => {
     expect(() => assertValidField(field({ propertyType: 'created_time' as never }))).toThrow(
       FormError,
     )
+  })
+
+  it('refuses the server-assigned id types (DBS-191)', () => {
+    expect(NON_WRITABLE_PROPERTY_TYPES).toContain('unique_id')
+    expect(NON_WRITABLE_PROPERTY_TYPES).toContain('auto_number')
+    for (const t of ['unique_id', 'auto_number']) expect(isWritablePropertyType(t)).toBe(false)
   })
 })
 
