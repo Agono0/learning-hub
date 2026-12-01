@@ -28,6 +28,8 @@ const FALLBACK: Record<string, string> = {
   'sync.rejected-item': '{page}: {reason}',
   'sync.dismiss': 'Dismiss',
   'sync.clear-warning': 'Clearing site data now loses {count} unsent changes.',
+  'sync.unreadable':
+    'Your queued changes could not be read. They are kept aside, not discarded, and nothing has been sent.',
 }
 
 const t0: Translate = (key, params) => {
@@ -101,6 +103,15 @@ export function SyncStatusView({
           {snapshot.warning !== 'none' && (
             <p className="mt-2 text-amber-700 dark:text-amber-400">
               {t(snapshot.warning === 'over-limit' ? 'sync.warning-over' : 'sync.warning-near')}
+            </p>
+          )}
+          {snapshot.unreadable !== null && (
+            <p
+              role="alert"
+              className="mt-2 text-rose-700 dark:text-rose-400"
+              data-testid="sync-unreadable"
+            >
+              {t('sync.unreadable')}
             </p>
           )}
           {snapshot.unsent !== null && (
