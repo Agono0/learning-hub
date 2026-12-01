@@ -1,0 +1,38 @@
+import { z } from 'zod'
+import { mergeStoredRows, undoStoredMerge } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../route'
+const schema = z.union([
+  z
+    .object({
+      survivorId: entityId,
+      absorbedIds: z.array(entityId).min(1).max(100),
+      picks: z.record(entityId, entityId).optional(),
+      fingerprint: z
+        .string()
+        .regex(/^[a-f0-9]{64}$/)
+        .optional(),
+    })
+    .strict(),
+  z.object({ undoToken: entityId }).strict(),
+])
+export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
+  const { id } = await ctx.params,
+    input = await readJson(req, schema)
+  return databaseAction(() =>
+    Response.json(
+      'undoToken' in input
+        ? undoStoredMerge(id, databaseScope(req), input.undoToken)
+        : mergeStoredRows(
+            id,
+            databaseScope(req),
+            {
+              survivorId: input.survivorId,
+              absorbedIds: input.absorbedIds,
+              picks: input.picks,
+            },
+            input.fingerprint,
+          ),
+    ),
+  )
+})
