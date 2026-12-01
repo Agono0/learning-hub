@@ -17,8 +17,8 @@ import {
   releaseView,
   secondMarkerView,
 } from '@learning-hub/db'
-import { readJson, withRoute } from '@/lib/api'
-import { bindCourseActor } from '@/server/curriculum-identity'
+import { withRoute } from '@/lib/api'
+import { readCourseJson } from '@/server/curriculum-identity'
 import { callerRefusal } from '@/server/authority'
 
 const id = z.number().int().positive()
@@ -101,8 +101,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readJson(req, bodySchema)
-  await bindCourseActor(req, body)
+  const body = await readCourseJson(req, bodySchema)
   const moderationRefusal = callerRefusal(req, 'Moderation')
   if (moderationRefusal) return moderationRefusal
   const fail = (error: { code: string; detail?: string; blockers?: string[] }) =>

@@ -34,6 +34,7 @@ import { getPageTree, invalidatePageBlocks, readPageBlocks, reuseBlockIds } from
 import {
   readHistoryVersion,
   recordPageBodySnapshot,
+  pinRestoredVersionIfOld,
   recordPageRestore,
   snapshotProps,
 } from './page-history'
@@ -385,6 +386,8 @@ export function restoreStoredPageVersion(
     })
     save(handle, change)
     const now = Date.now()
+    // A version outside the age window is pinned first, so no sweep below can delete it.
+    const pinned = pinRestoredVersionIfOld(handle, id, target.version, now)
     // Keep what is being replaced, even when the latest version was written a moment ago.
     recordPageBodySnapshot(handle, {
       pageId: id,
@@ -415,6 +418,7 @@ export function restoreStoredPageVersion(
     })
     const diff = diffVersions(previous, restored)
     return {
+      pinnedRestoredVersion: pinned,
       version: newVersion,
       restoredVersion: target.version,
       notice: target.notice ?? null,
