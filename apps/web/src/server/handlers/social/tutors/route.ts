@@ -184,5 +184,23 @@ export const POST = withRoute(async (req: Request) => {
     },
     now,
   )
-  return Response.json({ ok: true, shown: match.shown, others: match.others })
+  // A learner reads each candidate's next times in their own zone, with the tutor's zone named
+  // (SOC-1101 rule 2). The instants travel; the panel words and localises them.
+  const shown = match.shown.map((c) => {
+    const profile = getTutorProfile(c.tutorId)
+    if (!profile) return c
+    const next = occurrences(
+      profile.windows,
+      profile.zone,
+      now,
+      now + 7 * 86_400_000,
+      profile.paused,
+    )
+    return {
+      ...c,
+      tutorZone: profile.zone,
+      windows: next.slice(0, 3).map((o) => ({ startsAt: o.startsAt, endsAt: o.endsAt })),
+    }
+  })
+  return Response.json({ ok: true, shown, others: match.others })
 })

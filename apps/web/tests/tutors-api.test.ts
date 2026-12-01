@@ -195,10 +195,22 @@ describe('finding a tutor', () => {
 
     const res = (await (
       await R.POST(learner.post({ action: 'find', alias: 'bob', courseId: 'Math' }))
-    ).json()) as { shown: { tutorId: string; taughtBefore: boolean }[]; others: number }
+    ).json()) as {
+      shown: {
+        tutorId: string
+        taughtBefore: boolean
+        tutorZone?: string
+        windows?: { startsAt: number; endsAt: number }[]
+      }[]
+      others: number
+    }
     expect(res.shown.map((c) => c.tutorId)).toEqual(['ann'])
     expect(res.shown[0]!.taughtBefore).toBe(true)
     expect(res.others).toBe(0)
+    // The learner gets instants plus the tutor's zone, so the panel can name it (SOC-1101 rule 2).
+    expect(res.shown[0]!.tutorZone).toBe('Africa/Cairo')
+    expect(res.shown[0]!.windows!.length).toBeGreaterThan(0)
+    expect(res.shown[0]!.windows![0]!.endsAt).toBeGreaterThan(res.shown[0]!.windows![0]!.startsAt)
 
     // The tutor looking for a tutor of their own course is not offered to themselves.
     const self = (await (

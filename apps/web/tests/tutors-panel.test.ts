@@ -119,6 +119,43 @@ describe('tutor rows', () => {
     expect(out).toContain('Has taught this course before')
     expect(out).not.toMatch(/rating|price|\$/)
   })
+
+  it('reads a candidate window in the learner zone and names the tutor zone', () => {
+    const out = html(
+      React.createElement(TutorCandidateRow, {
+        candidate: {
+          tutorId: 'ann',
+          earliestStart: Date.UTC(2026, 11, 1, 16, 0),
+          taughtBefore: false,
+          tutorZone: 'Africa/Cairo',
+          windows: [
+            { startsAt: Date.UTC(2026, 11, 1, 16, 0), endsAt: Date.UTC(2026, 11, 1, 17, 0) },
+          ],
+        },
+        locale: 'en',
+        t,
+      }),
+    )
+    expect(out).toContain('tutor time')
+    expect(out).toContain('Africa/Cairo')
+    // The learner's clock and the tutor's clock differ, so both labels are on the line.
+    expect(out).toContain('your time')
+  })
+
+  it('leaves the window lines out when the API sends no zone', () => {
+    const out = html(
+      React.createElement(TutorCandidateRow, {
+        candidate: {
+          tutorId: 'ann',
+          earliestStart: Date.UTC(2026, 11, 1, 16, 0),
+          taughtBefore: false,
+        },
+        locale: 'en',
+        t,
+      }),
+    )
+    expect(out).not.toContain('tutor time')
+  })
 })
 
 describe('TutorsPanel', () => {
