@@ -81,7 +81,7 @@ describe('usage and review', () => {
   })
 
   it('the review list holds unfiled captures oldest first', async () => {
-    const body = await (await review.GET()).json()
+    const body = await (await review.GET(new Request('http://localhost/api/capture/review'))).json()
     expect(body.prompt.items.length).toBeGreaterThanOrEqual(1)
     expect(body.listMax).toBe(20)
   })

@@ -148,13 +148,15 @@ export function removeTagFromCapture(captureId: number, tag: string, opts: Opts 
   const capture = db.select().from(quickCaptures).where(eq(quickCaptures.id, captureId)).get()
   if (!capture) return false
   const fold = (t: string) => t.toLocaleLowerCase()
-  const wasAuto = (capture.autoTags ?? []).some((t) => fold(t) === fold(tag))
+  // Use the stored spelling of the auto tag, so the removal matches what a pattern would add.
+  const stored = (capture.autoTags ?? []).find((t) => fold(t) === fold(tag))
+  const wasAuto = stored !== undefined
   db.update(quickCaptures)
     .set({
       tags: (capture.tags ?? []).filter((t) => fold(t) !== fold(tag)),
       autoTags: (capture.autoTags ?? []).filter((t) => fold(t) !== fold(tag)),
       removedTags: wasAuto
-        ? withRemovedTag(capture.removedTags ?? [], tag)
+        ? withRemovedTag(capture.removedTags ?? [], stored ?? tag)
         : (capture.removedTags ?? null),
     })
     .where(eq(quickCaptures.id, captureId))
