@@ -155,6 +155,10 @@ import * as socialFriendsSync from '../server/handlers/social/leaderboard/sync/r
 import * as pluginContributions from '../server/handlers/plugins/contributions/route'
 import * as calendar from '../server/handlers/calendar/route'
 import * as vacationRoute from '../server/handlers/vacation/route'
+import * as calendarFeedTokensRoute from '../server/handlers/calendar-feed-tokens/route'
+import * as calendarFeedTokensIdRoute from '../server/handlers/calendar-feed-tokens/[id]/route'
+import * as calendarFeedTokensRotateRoute from '../server/handlers/calendar-feed-tokens/[id]/rotate/route'
+import * as calendarIcsTokenRoute from '../server/handlers/calendar.ics/[token]/route'
 import * as push from '../server/handlers/push/route'
 import * as goalsId from '../server/handlers/goals/[id]/route'
 import * as goalsIdQuotes from '../server/handlers/goals/[id]/quotes/route'
@@ -952,6 +956,10 @@ add('social/leaderboard/sync', socialFriendsSync)
 add('plugins/contributions', pluginContributions)
 add('calendar.ics', calendar)
 add('vacation', vacationRoute)
+add('calendar.ics/[token]', calendarIcsTokenRoute)
+add('calendar-feed-tokens', calendarFeedTokensRoute)
+add('calendar-feed-tokens/[id]', calendarFeedTokensIdRoute)
+add('calendar-feed-tokens/[id]/rotate', calendarFeedTokensRotateRoute)
 add('push', push)
 add('settings', settings)
 add('share/export', shareExport)
