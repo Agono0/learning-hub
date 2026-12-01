@@ -41,6 +41,9 @@ export interface FormStrings {
   sendFailed: string
   checkAnswers: string
   uploadFailedNetwork: string
+  /** RSF-001: the rating row. One point, announced as "4 of 5". */
+  ratingPoint: (point: number, scale: number) => string
+  ratingScale: (scale: number) => string
   limits: (maxFiles: number, maxBytes: number, types: string[]) => string
   bytes: (n: number) => string
   refusal: {
@@ -115,6 +118,8 @@ const en: FormStrings = {
   sendFailed: 'The form could not be sent. Your answers are still here, try again.',
   checkAnswers: 'The form could not be sent. Check your answers.',
   uploadFailedNetwork: 'The file could not be uploaded. Check your connection and retry.',
+  ratingPoint: (p, scale) => `${enNum(p)} of ${enNum(scale)}`,
+  ratingScale: (scale) => `Out of ${enNum(scale)}`,
   bytes: (n) => sizeText(n, enNum, ['MB', 'KB', 'B']),
   limits: (f, b, types) =>
     `Up to ${f} ${f === 1 ? 'file' : 'files'}, ${sizeText(b, enNum, ['MB', 'KB', 'B'])} each. Accepted: ${typeList(types, ', ')}.`,
@@ -169,6 +174,8 @@ const ar: FormStrings = {
   sendFailed: 'تعذّر إرسال النموذج. إجاباتك ما زالت هنا، حاول مرة أخرى.',
   checkAnswers: 'تعذّر إرسال النموذج. راجع إجاباتك.',
   uploadFailedNetwork: 'تعذّر رفع الملف. تحقق من الاتصال وأعد المحاولة.',
+  ratingPoint: (p, scale) => `${arNum(p)} من ${arNum(scale)}`,
+  ratingScale: (scale) => `من أصل ${arNum(scale)}`,
   bytes: (n) => sizeText(n, arNum, arUnits),
   limits: (f, b, types) =>
     `حتى ${arNum(f)} ${f === 1 ? 'ملف' : 'ملفات'}، ${sizeText(b, arNum, arUnits)} لكل ملف. المقبول: ${typeList(types, '، ')}.`,

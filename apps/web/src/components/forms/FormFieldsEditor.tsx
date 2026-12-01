@@ -276,6 +276,48 @@ export function FormFieldsEditor({
                         value={inputs.max}
                         onChange={(e) => setInputs({ ...inputs, max: e.target.value })}
                       />
+                      {/* RSF-001: a number field with a scale is a rating. */}
+                      <TextField
+                        label="Show as a rating scale (leave empty for a plain number)"
+                        type="number"
+                        inputMode="numeric"
+                        min={3}
+                        max={10}
+                        value={inputs.scale}
+                        onChange={(e) => setInputs({ ...inputs, scale: e.target.value })}
+                        hint="Three to ten whole points. One answer is one point: no zero, no halves."
+                      />
+                      {inputs.scale.trim() !== '' ? (
+                        <>
+                          <SelectField
+                            label="How the points look"
+                            value={inputs.shape || 'stars'}
+                            onChange={(e) => setInputs({ ...inputs, shape: e.target.value })}
+                          >
+                            <option value="stars">Stars</option>
+                            <option value="numbers">Numbers</option>
+                            <option value="bar">A bar with labeled ends</option>
+                          </SelectField>
+                          <TextField
+                            label="Low end label (optional)"
+                            maxLength={40}
+                            value={inputs.lowLabel}
+                            onChange={(e) => setInputs({ ...inputs, lowLabel: e.target.value })}
+                          />
+                          <TextField
+                            label="High end label (optional)"
+                            maxLength={40}
+                            value={inputs.highLabel}
+                            onChange={(e) => setInputs({ ...inputs, highLabel: e.target.value })}
+                          />
+                          {/* RSF-002 rule 1: what this field is not. */}
+                          <p className="text-xs text-tertiary">
+                            This is a rating, not a recommend score. For a 0-to-10 recommend
+                            question use a number field with limits, because that score is a
+                            method with its own arithmetic, not a scale.
+                          </p>
+                        </>
+                      ) : null}
                     </>
                   ) : null}
                   {f.propertyType === 'multi_select' ? (
