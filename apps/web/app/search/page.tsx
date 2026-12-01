@@ -52,6 +52,8 @@ interface SearchResponse {
   filters?: { key: string; value: string }[]
   /** Filters the index could not answer; the page says so rather than hiding them. */
   unsupported?: string[]
+  /** What the executor really filters, so the help sheet cannot drift from it. */
+  operatorSupport?: { supported: string[]; recognized: string[] }
 }
 
 interface NlSearchResponse extends SearchResponse {
@@ -252,7 +254,20 @@ function SearchPageInner() {
           ) : null}
           <details className="mt-2 text-xs text-faint">
             <summary className="cursor-pointer">{t('search.help.title')}</summary>
-            <p className="mt-1 leading-relaxed">{t('search.help.body')}</p>
+            <p className="mt-1 leading-relaxed">
+              {t('search.help.supported', {
+                list: (data?.operatorSupport?.supported ?? []).map((k) => `${k}:`).join(' '),
+              })}
+            </p>
+            <p className="mt-1 leading-relaxed">{t('search.help.syntax')}</p>
+            <p className="mt-1 leading-relaxed">
+              {t('search.help.not-applied', {
+                list: (data?.operatorSupport?.recognized ?? [])
+                  .filter((k) => !(data?.operatorSupport?.supported ?? []).includes(k))
+                  .map((k) => `${k}:`)
+                  .join(' '),
+              })}
+            </p>
           </details>
 
           <SavedSearchesPanel

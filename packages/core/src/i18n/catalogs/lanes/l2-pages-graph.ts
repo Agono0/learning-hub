@@ -60,8 +60,10 @@ export const en: Record<string, string> = {
   'search.filters.applied': 'Filters',
   'search.filters.unsupported': 'Not applied by this index yet: {list}.',
   'search.help.title': 'Search operators',
-  'search.help.body':
-    'tag: kind: source: before: after: has: path: title: in: is: due: created:. Quote a value with "double quotes". OR separates alternatives, and - in front of a word excludes it. tag: matches the tag and its children; plain text #bio does not.',
+  'search.help.supported': 'Filters that work today: {list}',
+  'search.help.syntax':
+    'Quote a value with "double quotes". OR separates alternatives; - in front of a word excludes it; tag: matches the tag and its children, plain #bio does not.',
+  'search.help.not-applied': 'Recognized and reported, not applied yet: {list}',
 }
 
 export const ar: Record<string, string> = {
@@ -120,6 +122,8 @@ export const ar: Record<string, string> = {
   'search.filters.applied': 'المرشحات',
   'search.filters.unsupported': 'لم يطبقها هذا الفهرس بعد: {list}.',
   'search.help.title': 'معاملات البحث',
-  'search.help.body':
-    'tag: kind: source: before: after: has: path: title: in: is: due: created:. ضع القيمة بين علامتي تنصيص لتبقى كما هي. OR تفصل بين بدائل، و - قبل الكلمة تستبعدها. tag: تطابق الوسم وأبناءه؛ النص العادي #bio لا يفعل ذلك.',
+  'search.help.supported': 'المرشحات العاملة الآن: {list}',
+  'search.help.syntax':
+    'ضع القيمة بين علامتي تنصيص لتبقى كما هي. OR تفصل بين بدائل؛ و - قبل الكلمة تستبعدها؛ و tag: تطابق الوسم وأبناءه، والنص العادي #bio لا يفعل.',
+  'search.help.not-applied': 'معروفة ويُبلّغ عنها، ولم تُطبّق بعد: {list}',
 }

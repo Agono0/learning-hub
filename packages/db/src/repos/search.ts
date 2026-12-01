@@ -379,8 +379,12 @@ export function ftsExpressionFor(parsed: {
   return `(${positive}) NOT (${negative})`
 }
 
-/** Filters the FTS index answers; everything else comes back in `unsupported`. */
-const APPLIED_FILTERS: readonly string[] = ['kind']
+/**
+ * Filters the FTS index actually answers. Everything else comes back in
+ * `unsupported`, and the UI reads this list so its help sheet cannot teach
+ * syntax the executor ignores.
+ */
+export const SUPPORTED_SEARCH_FILTERS: readonly string[] = ['kind']
 
 export function searchAllParsed(
   db: LearningHubDB,
@@ -395,7 +399,7 @@ export function searchAllParsed(
 ): ParsedSearchResult {
   const unsupported = parsed.filters
     .map((f) => `${f.key}:${f.value}`)
-    .filter((f) => !APPLIED_FILTERS.includes(f.split(':')[0]))
+    .filter((f) => !SUPPORTED_SEARCH_FILTERS.includes(f.split(':')[0]))
   for (const extra of options?.extraUnsupported ?? []) unsupported.push(extra)
 
   const text = [...parsed.phrases.map((p) => `"${p}"`), ...parsed.terms].join(' ')
