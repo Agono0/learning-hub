@@ -485,6 +485,7 @@ import * as usageRoute from '../server/handlers/usage/route'
 import * as calendarImport from '../server/handlers/calendar/import/route'
 import * as embodiedLearningRoute from '../server/handlers/embodied-learning/route'
 import * as designsRoute from '../server/handlers/designs/route'
+import * as layoutsRoute from '../server/handlers/layouts/route'
 import * as implementationIntentionsRoute from '../server/handlers/implementation-intentions/route'
 import * as feedbackStudioRoute from '../server/handlers/feedback-studio/route'
 import * as elaborativeInterrogationRoute from '../server/handlers/elaborative-interrogation/route'
@@ -500,6 +501,9 @@ import * as l7AutomationsIdRuns from '../server/handlers/automations/[id]/runs/r
 import * as l7AutomationsDateSources from '../server/handlers/automations/date-sources/route'
 import * as l7AutomationsIdUpcoming from '../server/handlers/automations/[id]/upcoming/route'
 import * as l7AutomationsDryRun from '../server/handlers/automations/dry-run/route'
+import * as l7AutomationsTemplates from '../server/handlers/automations/templates/route'
+import * as l7AutomationsFromTemplate from '../server/handlers/automations/from-template/route'
+import * as l7AutomationsIdBackfill from '../server/handlers/automations/[id]/backfill/route'
 import * as l7Webhooks from '../server/handlers/webhooks/route'
 import * as l7WebhooksId from '../server/handlers/webhooks/[id]/route'
 import * as l7WebhooksIdRotate from '../server/handlers/webhooks/[id]/rotate/route'
@@ -768,6 +772,9 @@ add('automations/[id]/runs', l7AutomationsIdRuns)
 add('automations/dry-run', l7AutomationsDryRun)
 add('automations/date-sources', l7AutomationsDateSources)
 add('automations/[id]/upcoming', l7AutomationsIdUpcoming)
+add('automations/templates', l7AutomationsTemplates)
+add('automations/from-template', l7AutomationsFromTemplate)
+add('automations/[id]/backfill', l7AutomationsIdBackfill)
 add('webhooks', l7Webhooks)
 add('webhooks/[id]', l7WebhooksId)
 add('webhooks/[id]/rotate', l7WebhooksIdRotate)
@@ -975,6 +982,7 @@ add('usage/warnings/dismiss', usageWarningsDismissRoute)
 add('calendar/import', calendarImport)
 add('embodied-learning', embodiedLearningRoute)
 add('designs', designsRoute)
+add('layouts', layoutsRoute)
 add('implementation-intentions', implementationIntentionsRoute)
 add('feedback-studio', feedbackStudioRoute)
 add('elaborative-interrogation', elaborativeInterrogationRoute)

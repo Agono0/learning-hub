@@ -139,7 +139,7 @@ describe('service worker + mocked chrome', () => {
         active: true,
         endsAt: iso(NOW + 3_600_000),
         domains: ['a.example'],
-        source: 'loopback',
+        source: 'fallback-verified',
       },
     }
     await load((u) => {
@@ -160,7 +160,7 @@ describe('service worker + mocked chrome', () => {
         active: true,
         endsAt: iso(NOW + 3_600_000),
         domains: [],
-        source: 'loopback',
+        source: 'fallback-verified',
       },
     }
     await load(() => new Response('{}'))
@@ -188,7 +188,7 @@ describe('service worker + mocked chrome', () => {
         active: true,
         endsAt: iso(NOW - 1_000),
         domains: [],
-        source: 'loopback',
+        source: 'fallback-verified',
       },
     }
     await tabUpdatedListener(7, { url: 'chrome://settings' }, {})

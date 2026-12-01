@@ -41,6 +41,27 @@ describe('extension stored state', () => {
     expect(parseStoredState({ lastKnownLock: { active: 'true' } }).lastKnownLock).toBeNull()
   })
 
+  it('keeps verified provenance and reads pre-proof `loopback` entries as legacy', () => {
+    for (const source of ['loopback-verified', 'fallback-verified']) {
+      expect(
+        parseStoredState({
+          lastKnownLock: { active: true, endsAt: '2030-01-01T00:00:00Z', domains: [], source },
+        }).lastKnownLock?.source,
+      ).toBe(source)
+    }
+    // Written by a version before reply signing: never relabeled as verified.
+    expect(
+      parseStoredState({
+        lastKnownLock: {
+          active: true,
+          endsAt: '2030-01-01T00:00:00Z',
+          domains: [],
+          source: 'loopback',
+        },
+      }).lastKnownLock?.source,
+    ).toBe('legacy')
+  })
+
   it('treats a lock as active only until it ends', () => {
     const now = Date.parse('2026-01-01T12:00:00Z')
     const lock = { active: true, endsAt: '2026-01-01T13:00:00Z', domains: [] }
