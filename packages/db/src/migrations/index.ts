@@ -232,6 +232,8 @@ import { examPlanAcceptsMigration } from './351-exam-plan-accepts'
 import { savedExamPlansMigration } from './352-saved-exam-plans'
 import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
+import { deckPauseMigration } from './429-deck-pause'
+import { vacationMigration } from './430-vacation-mode'
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -456,6 +458,8 @@ export const MIGRATIONS: readonly Migration[] = [
   sitesMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
+  deckPauseMigration,
+  vacationMigration,
   calendarFeedTokensMigration,
 ]
 
