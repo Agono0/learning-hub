@@ -16,6 +16,9 @@ import { MIGRATIONS, runMigrations } from '../src/migrations'
 import { setDb, type RawSqliteHandle, type LearningHubDB } from '../src/index'
 import { createQuote, updateQuote } from '../src/repos/quotes'
 import { createHabit, updateHabit } from '../src/repos/habits'
+import { createNote, updateNote } from '../src/repos/notes'
+import { createRoutine, updateRoutine } from '../src/repos/focus-extras'
+import { createCanvas, updateCanvas } from '../src/repos/canvas'
 import { computeRecordNaturalKey } from '../src/sync'
 
 function freshDb(): LearningHubDB {
@@ -54,6 +57,33 @@ const EDITABLE_KEY_TABLES: {
       const row = createQuote({ text: 'Original wording', author: 'Editor' }, { db })
       const oldKey = storedKey(db, 'quotes', row.id)
       updateQuote(row.id, { text: 'Edited wording' }, { db })
+      return { oldKey }
+    },
+  },
+  {
+    table: 'notes',
+    edit: (db) => {
+      const row = createNote({ title: 'Original note', content: 'Body' } as never, { db })
+      const oldKey = storedKey(db, 'notes', row.note.id)
+      updateNote(row.note.id, { title: 'Renamed note' }, { db })
+      return { oldKey }
+    },
+  },
+  {
+    table: 'routines',
+    edit: (db) => {
+      const row = createRoutine({ name: 'Original routine' } as never, { db })
+      const oldKey = storedKey(db, 'routines', row.id)
+      updateRoutine(row.id, { name: 'Renamed routine' }, { db })
+      return { oldKey }
+    },
+  },
+  {
+    table: 'canvases',
+    edit: (db) => {
+      const row = createCanvas({ title: 'Original board' } as never, { db })
+      const oldKey = storedKey(db, 'canvases', row.id)
+      updateCanvas(row.id, { title: 'Renamed board' }, { db })
       return { oldKey }
     },
   },
