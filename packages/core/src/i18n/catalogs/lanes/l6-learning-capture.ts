@@ -194,6 +194,15 @@ export const en: Record<string, string> = {
   'l6.importUndo.errGeneric': 'Could not undo the import. Try again in a moment.',
   'l6.importUndo.loadError': 'Could not check this import. Try again in a moment.',
   'l6.importUndo.retry': 'Try again',
+  // 18.22 annotation review filters (ARV-002).
+  'l6.annotations.state.new': 'New',
+  'l6.annotations.state.kept': 'Kept',
+  'l6.annotations.state.discarded': 'Discarded',
+  'l6.annotations.hasCard.yes': 'Has a card',
+  'l6.annotations.hasCard.no': 'No card',
+  'l6.annotations.hasNote.yes': 'Has a note',
+  'l6.annotations.hasNote.no': 'No note',
+  'l6.annotations.filter.clear': 'Clear filters',
 }
 
 export const ar: Record<string, string> = {
@@ -381,4 +390,12 @@ export const ar: Record<string, string> = {
   'l6.importUndo.errGeneric': 'تعذّر التراجع عن الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.loadError': 'تعذّر فحص هذا الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.retry': 'حاول مجددًا',
+  'l6.annotations.state.new': 'جديد',
+  'l6.annotations.state.kept': 'محتفظ به',
+  'l6.annotations.state.discarded': 'مُستبعد',
+  'l6.annotations.hasCard.yes': 'له بطاقة',
+  'l6.annotations.hasCard.no': 'بلا بطاقة',
+  'l6.annotations.hasNote.yes': 'له ملاحظة',
+  'l6.annotations.hasNote.no': 'بلا ملاحظة',
+  'l6.annotations.filter.clear': 'امسح عوامل التصفية',
 }
