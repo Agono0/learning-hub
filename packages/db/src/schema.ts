@@ -8248,3 +8248,15 @@ export const collabOps = table(
   ],
 )
 export type CollabOpRow = typeof collabOps.$inferSelect
+
+/**
+ * Collab seed marker (migration 393, spec 09 COL-001). One row per page whose blocks were turned into
+ * the first ops of its log. On the sync skip list.
+ */
+export const collabSeeds = table('collab_seeds', {
+  pageId: text('page_id').primaryKey(),
+  seededAt: integer('seeded_at').notNull(),
+  blockCount: integer('block_count').notNull(),
+  opCount: integer('op_count').notNull(),
+})
+export type CollabSeedRow = typeof collabSeeds.$inferSelect

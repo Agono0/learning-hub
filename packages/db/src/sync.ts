@@ -164,6 +164,8 @@ export const SKIP_TABLES = new Set([
   'presence_sessions',
   // Collab op log (migration 392): ops travel through the collab transport; a snapshot merge would duplicate them.
   'collab_ops',
+  // Collab seed marker (migration 393): whether a page's blocks were already turned into ops on this device.
+  'collab_seeds',
   'focus_bridge',
   // Device-local key pair: never merged in from another device's snapshot.
   'online_identity',
