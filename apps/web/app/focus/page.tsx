@@ -71,6 +71,7 @@ import { MaxFocusExitGate } from '@/components/MaxFocusExitGate'
 import { FocusModePicker } from '@/components/tasks/FocusModePicker'
 import { MaxFocusPrecheck } from '@/components/MaxFocusPrecheck'
 import { MaxFocusAllowlistEditor } from '@/components/MaxFocusAllowlistEditor'
+import { SiteBlockList } from '@/components/focus/SiteBlockList'
 import { copyToClipboard } from '@/lib/share-links'
 import { MaxFocusSessionHistory } from '@/components/MaxFocusSessionHistory'
 import { MaxFocusReportCard } from '@/components/MaxFocusReportCard'
@@ -1300,6 +1301,9 @@ export default function FocusPage() {
                 {/* Allowlist editor (M2-22): presets CRUD — a preset chosen
                     at start is frozen into the lock snapshot. */}
                 <MaxFocusAllowlistEditor />
+
+                {/* Site block list (spec 37): what blocks outside a session. */}
+                <SiteBlockList />
 
                 {/* Companion Chrome Extension Bridge Card */}
                 <div className="panel space-y-3 text-xs">
