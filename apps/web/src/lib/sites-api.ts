@@ -68,6 +68,9 @@ export interface PublicSiteView {
     wiki: boolean
     indexable: boolean
     nav: { pageId: string; title: string; slug: string; children: unknown[] }[]
+    embedDomains: string[]
+    blockedEmbeds: string[]
+    database: { databaseId: string; table: PublicSiteTable } | null
     page: {
       slug: string
       title: string
@@ -95,6 +98,7 @@ export const sitesApi = {
       indexable: boolean
       wiki: boolean
       editors: string[]
+      embedDomains: string[] | null
     }>,
   ) => apiSend<{ site: SiteView }>(`/api/sites/${id}`, 'PATCH', patch).then((r) => r.site),
   setPages: (id: string, pages: { pageId: string; includeChildren: boolean }[]) =>
@@ -113,4 +117,34 @@ export const sitesApi = {
     ).then((r) => r.page),
   publicPage: (publicId: string, path?: string) =>
     apiGet<PublicSiteView>(`/api/s/${publicId}`, path ? { path } : {}),
+  setDatabase: (id: string, databaseId: string, config: { viewId: string; columns: string[] }) =>
+    apiSend<{ site: SiteView }>(`/api/sites/${id}/databases/${databaseId}`, 'PATCH', config).then(
+      (r) => r.site,
+    ),
+  removeDatabase: (id: string, databaseId: string) =>
+    apiSend<{ site: SiteView }>(`/api/sites/${id}/databases/${databaseId}`, 'DELETE').then(
+      (r) => r.site,
+    ),
+  uploadAsset: (id: string, file: File, licence?: string) => {
+    const form = new FormData()
+    form.set('file', file)
+    if (licence) form.set('licence', licence)
+    return apiUpload<{ asset: SiteAssetView }>(`/api/sites/${id}/assets`, form).then((r) => r.asset)
+  },
+  removeAsset: (id: string, assetId: string) =>
+    apiSend<{ assets: SiteAssetView[] }>(`/api/sites/${id}/assets/${assetId}`, 'DELETE'),
+  publicDatabase: (
+    publicId: string,
+    databaseId: string,
+    opts: { offset?: number; search?: string } = {},
+  ) =>
+    apiGet<{ table: PublicSiteTable }>(
+      `/api/s/${publicId}/databases/${databaseId}`,
+      Object.fromEntries(
+        Object.entries({
+          ...(opts.offset !== undefined ? { offset: String(opts.offset) } : {}),
+          ...(opts.search !== undefined && opts.search !== '' ? { search: opts.search } : {}),
+        }),
+      ),
+    ).then((r) => r.table),
 }

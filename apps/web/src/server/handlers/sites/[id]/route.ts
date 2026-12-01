@@ -18,6 +18,8 @@ const patchSchema = z.object({
   wiki: z.boolean().optional(),
   theme: z.record(z.string(), z.unknown()).nullable().optional(),
   editors: z.array(z.string().trim().min(1).max(200)).max(100).optional(),
+  // SIT-004 rule 5: bare hostnames of the embeds the owner allows; anything else stays blocked.
+  embedDomains: z.array(z.string().trim().min(1).max(200)).max(100).nullable().optional(),
 })
 
 export const GET = withRoute(async (req: Request) => {
