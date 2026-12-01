@@ -80,7 +80,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Nothing fails with a generic error offline.
 - **Test plan:** manual airplane mode run through all six features, check of each disabled action.
 - **Sources:** our design.
-- **Baseline:** `[~]` the offline page exists; per feature behaviour is undefined.
+- **Baseline:** `[~]` per feature behaviour is now stated once, in `packages/core/src/offline/capabilities.ts` with `packages/core/tests/offline-capabilities.test.ts` (11 cases, verified by running): nine features, each marked as working, queueing, read-only or blocked, with a catalog key for the line a blocked or read-only one shows and whether the action returns on reconnect. A feature nobody listed is blocked with its own reason rather than assumed to work. Still open: no screen reads the table yet, so the six features are not verified with the network off, and the disabled states with their reason line are unbuilt.
 - **Arabic and RTL:** reason lines follow interface language.
 
 ### ODN-004 The write queue and its visible state
