@@ -16,6 +16,7 @@ import { TemplatePicker } from './TemplatePicker'
 import { commandBus } from '@/lib/command-bus'
 import { acknowledgeEdit, queueEdit, saveFailed } from '@/lib/sync-state'
 import { LinksPanel } from './LinksPanel'
+import { PageWorkflow } from './PageWorkflow'
 import { DiscussionFooter } from './DiscussionFooter'
 import { ShareDialog } from './ShareDialog'
 import { SuggestionPanel } from './SuggestionPanel'
@@ -856,6 +857,13 @@ export function PageWorkspace() {
                       setTitle(e.target.value)
                       setDirty(true)
                     }}
+                  />
+                  <PageWorkflow
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    readOnly={readOnly}
+                    locale={uiLocale ?? 'en'}
+                    t={(key, params) => translator.t(key, params)}
                   />
                   <PageOutline
                     className="mt-5 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700"

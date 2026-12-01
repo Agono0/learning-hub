@@ -58,7 +58,9 @@ export function validateStatusList(values: readonly StatusValue[]): StatusProble
     if (seen.has(v.key)) return 'duplicate-key'
     seen.add(v.key)
     const label = v.label.trim()
-    if (label.length === 0) return 'empty-label'
+    // A default value with no label keeps the catalog's own word; a custom value needs one.
+    if (label.length === 0 && !(DEFAULT_STATUS_KEYS as readonly string[]).includes(v.key))
+      return 'empty-label'
     if (label.length > MAX_STATUS_LABEL) return 'label-too-long'
     if (!(STATUS_COLORS as readonly string[]).includes(v.color)) return 'bad-color'
   }
