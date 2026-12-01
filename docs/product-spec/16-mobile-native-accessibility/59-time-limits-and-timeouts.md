@@ -43,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Draft kept on expiry.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the decisions are now owned by `packages/core/src/time/session.ts` (verified by running, 10 cases in `packages/core/tests/session.test.ts`): `warningAtMs` puts the warning two minutes before the end, half way through a session shorter than four minutes, and at the start of one shorter than `MIN_WARNING_MS` (20 s); `sessionWarning` says whether it shows and how long is left; `continueSession` moves the end out by the session's own length; `isContinueKey` accepts Enter and Space; `expiryPlan` keeps a non-empty draft and remembers the page; `restoreAfterSignIn` only returns a path that is local; and `sessionWarningMessage`/`sessionExpiredMessage` are announced assertively, with the wording in `packages/core/src/i18n/catalogs/lanes/a16-time-limits.ts` in English and Arabic. Still open: nothing calls it, so no session warns, nothing continues by key and no draft is restored on a real expiry.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMP-003 Toast and banner timing
