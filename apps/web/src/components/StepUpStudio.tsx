@@ -273,7 +273,7 @@ export function StepUpStudio() {
                       />
                     </label>
                     {formError ? (
-                      <p className="text-xs text-red-600 dark:text-red-400">{t(formError)}</p>
+                      <p className="text-xs text-danger-text">{t(formError)}</p>
                     ) : null}
                     <div className="flex items-center gap-2">
                       <Button type="submit" disabled={busy}>
@@ -290,7 +290,7 @@ export function StepUpStudio() {
                 ) : null}
 
                 {open && tone === 'locked' ? (
-                  <div className="mt-3 flex items-start gap-2 rounded-2xl bg-red-500/10 p-3 text-xs text-red-800 dark:text-red-300">
+                  <div className="mt-3 flex items-start gap-2 rounded-2xl bg-rose-600/10 p-3 text-xs text-danger-text">
                     <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
                     <div>
                       <p className="font-medium">{t('stepup.locked.title')}</p>

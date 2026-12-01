@@ -26,6 +26,16 @@ import { Callout, EmptyState, PageHeader, Skeleton, useToast } from '@/ui'
 import { ClayIn } from '@/lib/motion'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 
 interface Idea {
@@ -122,6 +132,7 @@ export default function IdeasPage() {
 
   // Delete lives on the card now; the API was the only way to remove an idea
   // (IDE-119). The row is gone for good once the confirm passes.
+  const [pendingDelete, setPendingDelete] = useState<{ id: number; title: string } | null>(null)
   const deleteIdea = useMutation({
     mutationFn: (id: number) => apiSend(`/api/ideas/${id}`, 'DELETE'),
     onSuccess: () => {
@@ -395,12 +406,8 @@ export default function IdeasPage() {
                         <Rocket className="h-3 w-3" /> Project
                       </button>
                       <button
-                        className="btn-ghost text-xs text-red-400"
-                        onClick={() => {
-                          if (confirm(`Delete "${idea.title}"? This cannot be undone.`)) {
-                            deleteIdea.mutate(idea.id)
-                          }
-                        }}
+                        className="btn-ghost text-xs text-danger-text"
+                        onClick={() => setPendingDelete({ id: idea.id, title: idea.title })}
                       >
                         <Trash2 className="h-3 w-3" /> Delete
                       </button>
@@ -639,6 +646,28 @@ export default function IdeasPage() {
           </button>
         </div>
       )}
+      <AlertDialog open={pendingDelete !== null} onOpenChange={(open) => !open && setPendingDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this idea?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {pendingDelete ? `"${pendingDelete.title}" will be removed. This cannot be undone.` : ''}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() => {
+                if (pendingDelete) deleteIdea.mutate(pendingDelete.id)
+                setPendingDelete(null)
+              }}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </ClayIn>
   )
 }
