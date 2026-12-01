@@ -31,7 +31,7 @@ Retention windows are stated in several entries, which is right for each surface
   - [ ] A changed window without a table change fails the test.
 - **Test plan:** the consistency test over the constants and the table; a settings read test.
 - **Sources:** none external.
-- **Baseline:** [ ] No retention constants module exists and no window is enforced.
+- **Baseline:** [x] Built for the areas listed here that have rules. `packages/core/src/retention/schedule.ts` holds `RETENTION_SCHEDULE`, `retentionCutoffMs`, `planRetention` and `scheduledTables`; page history enforces its own window through `getHistoryPolicy`, `planStoredPageRetention` and `applyStoredPageRetention` in `packages/db/src/repos/page-history.ts`, with the settings row in `packages/db/src/repos/history-retention.ts`. What is not there is a per-area rule set for the areas this entry names beyond page history.
 - **Arabic and RTL:** Windows are shown as localized phrases such as "30 days", with locale digits and the locale's plural form.
 
 ### HIS-201 What expiry means per surface
@@ -61,7 +61,7 @@ Retention windows are stated in several entries, which is right for each surface
   - [ ] Expiry runs on open, not on a timer.
 - **Test plan:** per-surface expiry tests with fixture data and row counts.
 - **Sources:** none external.
-- **Baseline:** [ ] No expiry runs anywhere.
+- **Baseline:** [~] Some expiry runs, nothing schedules it across areas. `sweepPageHistory` and `applyStoredPageRetention` (`packages/db/src/repos/page-history.ts`) delete page versions on demand, and several repos carry their own purge helpers (`packages/db/src/repos/blocks.ts`, `capture-inbox.ts`, `forms.ts`, `sites.ts`). There is no single scheduler on main that calls them in one sweep, so expiry happens when a route asks for it.
 - **Arabic and RTL:** Expiry statements are single localized sentences; folded counts use locale digits.
 
 ### HIS-202 Storage pressure and retention
@@ -91,7 +91,7 @@ Retention windows are stated in several entries, which is right for each surface
   - [ ] The breakdown names each category with a size.
 - **Test plan:** fake full-device tests; a breakdown rendering test.
 - **Sources:** none external. The 200 MB threshold is a proposal.
-- **Baseline:** [ ] No storage accounting exists.
+- **Baseline:** [~] Per-row bytes only. `page_snapshots.bytes` (`packages/db/src/schema.ts`) records the size of each stored version, and the retention plan can report what it would free, but no module totals storage per page or per workspace for the history panel or the settings row.
 - **Arabic and RTL:** Sizes use locale digits with localized units; the breakdown is label and value rows, not a chart.
 
 ### HIS-203 Retention and export
