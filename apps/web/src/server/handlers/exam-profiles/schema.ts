@@ -48,6 +48,7 @@ const configSchema = z.object({
     bands: z.array(bandSchema).max(12),
   }),
   sections: z.array(sectionSchema).max(20),
+  offlineAllowed: z.boolean().optional(),
 })
 
 /** A profile as the editor submits it. */

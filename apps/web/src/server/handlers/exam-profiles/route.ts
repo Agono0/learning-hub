@@ -18,16 +18,18 @@ import {
   type ExamProfileDraft,
 } from '@learning-hub/core/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { createExamProfileSchema } from './schema'
 
 /** GET /api/exam-profiles. */
-export async function GET() {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({
     profiles: examProfilesRepo.listExamProfiles(),
     presets: EXAM_PROFILE_PRESETS,
     disclaimerKey: PRESET_DISCLAIMER_KEY,
   })
-}
+})
 
 /** The draft a preset copy starts from; the copy stays editable. */
 function draftFromPreset(presetId: string): ExamProfileDraft {
@@ -45,6 +47,7 @@ function draftFromPreset(presetId: string): ExamProfileDraft {
 
 /** POST /api/exam-profiles { presetId } | { draft }. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, createExamProfileSchema)
   const fromPreset = 'presetId' in body
   const draft = fromPreset ? draftFromPreset(body.presetId) : body.draft
