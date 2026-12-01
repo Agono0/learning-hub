@@ -48,7 +48,7 @@ describe('tutor attendance API', () => {
     expect(res.status).toBe(200)
     expect(await json(res)).toMatchObject({ ok: true, late: false })
     const view = await json(await Att.GET(as('ann').get('sessionId=sa1')))
-    expect(view.attendance).toMatchObject({ role: 'learner', mine: 'pending' })
+    expect(view.attendance).toMatchObject({ role: 'learner', mine: 'joined', theirs: 'pending' })
     expect(JSON.stringify(view)).not.toMatch(/price|fee|refund|rating/)
   })
 
