@@ -161,9 +161,7 @@ export function TutorsPanel({ alias, locale = 'en' }: { alias: string; locale?: 
 
   const load = useCallback(async () => {
     try {
-      const res = await apiGet<{ profile: TutorProfileView | null }>(
-        `/api/social/tutors?alias=${encodeURIComponent(alias)}`,
-      )
+      const res = await apiGet<{ profile: TutorProfileView | null }>(`/api/social/tutors`)
       apply(res.profile)
       setState('ok')
     } catch {
@@ -198,7 +196,6 @@ export function TutorsPanel({ alias, locale = 'en' }: { alias: string; locale?: 
     try {
       const res = await apiSend<{ profile: TutorProfileView }>('/api/social/tutors', 'POST', {
         action: 'profile',
-        alias,
         zone: zone.trim(),
         paused,
         courses: courseList,
@@ -225,7 +222,6 @@ export function TutorsPanel({ alias, locale = 'en' }: { alias: string; locale?: 
     try {
       const res = await apiSend<{ profile: TutorProfileView }>('/api/social/tutors', 'POST', {
         action: 'window-add',
-        alias,
         weekday: Number(day),
         startMin,
         endMin,
@@ -244,7 +240,6 @@ export function TutorsPanel({ alias, locale = 'en' }: { alias: string; locale?: 
     try {
       const res = await apiSend<{ profile: TutorProfileView }>('/api/social/tutors', 'POST', {
         action: 'window-remove',
-        alias,
         windowId: id,
       })
       apply(res.profile)
@@ -268,7 +263,6 @@ export function TutorsPanel({ alias, locale = 'en' }: { alias: string; locale?: 
         'POST',
         {
           action: 'find',
-          alias,
           courseId: course,
           ...(findTopic.trim() ? { topic: findTopic.trim() } : {}),
         },
