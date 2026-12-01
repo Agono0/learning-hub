@@ -21,8 +21,10 @@
  *   unconfirmed write.
  */
 
+import { isNamedZone } from './timezone'
+
 export type WorkspaceSettingType =
-  'string' | 'locale' | 'weekday' | 'timezone' | 'boolean' | 'retention-days'
+  'string' | 'locale' | 'weekday' | 'timezone' | 'iana-timezone' | 'boolean' | 'retention-days'
 
 export interface WorkspaceSettingDef {
   key: string
@@ -67,6 +69,14 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
     default: 'UTC',
     effect:
       'The timezone future usage windows are counted in; past usage is never moved (USE-002 rule 5).',
+    minPlan: null,
+  },
+  {
+    key: 'defaultTimezone',
+    type: 'iana-timezone',
+    default: 'UTC',
+    effect:
+      "The one clock workspace schedules fall back to when they carry no zone of their own; it never overrides a person's own zone and never touches the billing timezone (WTZ-001).",
     minPlan: null,
   },
   {
@@ -142,6 +152,10 @@ export function validateSettingValue(key: string, value: unknown): string | null
       } catch {
         return `"${key}" needs an IANA timezone name`
       }
+    case 'iana-timezone':
+      return isNamedZone(value)
+        ? null
+        : `"${key}" needs a named IANA timezone like "Africa/Cairo", not an offset`
     case 'boolean':
       return typeof value === 'boolean' ? null : `"${key}" needs true or false`
     case 'retention-days':

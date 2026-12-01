@@ -14,7 +14,6 @@ import {
   initDb,
   listTombstones,
   revlog,
-  revlogUndos,
   setDb,
   type LearningHubDB,
 } from '../src/index'
@@ -120,15 +119,14 @@ describe('undoImport', () => {
     expect(db.select().from(revlog).all()).toHaveLength(2)
   })
 
-  it('delete-all removes reviewed cards and tombstones their review log rows (rule 8: revlog is never deleted)', () => {
+  it('delete-all removes reviewed cards but never deletes a review log row (append-only)', () => {
     const { deckId } = seedImport(3, 3)
+    const before = db.select().from(revlog).all()
+    expect(before.length).toBeGreaterThan(0)
     const r = importUndoRepo.undoImport(deckId, 'delete-all', { db, now })
     expect(r).toMatchObject({ ok: true, removed: 3, kept: 0 })
     expect(cardCount()).toBe(0)
-    const log = db.select().from(revlog).all()
-    const tombs = db.select().from(revlogUndos).all()
-    expect(tombs.map((t) => t.revlogId).sort()).toEqual(log.map((l) => l.id).sort())
-    expect(tombs.length).toBeGreaterThan(0)
+    expect(db.select().from(revlog).all()).toEqual(before)
   })
 
   it('reuses an existing "Kept from import" deck on a second undo', () => {

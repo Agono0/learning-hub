@@ -6500,6 +6500,16 @@ export const submissionReopens = table(
 )
 export type SubmissionReopenRow = typeof submissionReopens.$inferSelect
 
+/** Retake rules of a course's final exam (214, LMS-224): null means no gap and no limit. */
+export const courseExamSettings = table('course_exam_settings', {
+  courseId: integer('course_id')
+    .primaryKey()
+    .references(() => courses.id, { onDelete: 'cascade' }),
+  cooldownMinutes: integer('cooldown_minutes'),
+  maxAttempts: integer('max_attempts'),
+  updatedAt: integer('updated_at').notNull(),
+  updatedBy: text('updated_by').notNull(),
+})
 /** The one warning before a learner's record window ends, kept once it has been read (213, LMS-200). */
 export const learnerRecordNotices = table(
   'learner_record_notices',
