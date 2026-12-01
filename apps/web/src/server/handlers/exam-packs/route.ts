@@ -15,6 +15,7 @@ import { examPacksRepo, examProfilesRepo } from '@learning-hub/db'
 import { buildPaper } from '@learning-hub/core/exam-profiles'
 import { offlineRefusalReason, packExpiresAtMs } from '@learning-hub/core/exam-packs'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const downloadPackSchema = z.object({
   profileId: z.number().int().positive(),
@@ -26,7 +27,8 @@ const downloadPackSchema = z.object({
 })
 
 /** GET /api/exam-packs. */
-export async function GET() {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const swept = examPacksRepo.sweepExpiredExamPacks()
   if (swept.length > 0) {
     // A log line, not a prompt (ARE-088 rule 2).
@@ -39,10 +41,11 @@ export async function GET() {
     packs,
     totalBytes: packs.reduce((acc, p) => acc + p.sizeBytes, 0),
   })
-}
+})
 
 /** POST /api/exam-packs { profileId, deckIds, seed?, smallPool?, deviceNowMs? }. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, downloadPackSchema)
   const profile = examProfilesRepo.getExamProfile(body.profileId)
   if (!profile) return Response.json({ error: 'Exam profile not found' }, { status: 404 })
