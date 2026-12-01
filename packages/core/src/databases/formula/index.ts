@@ -13,6 +13,8 @@ export { parseFormula, inferType, referencesOf } from './parser'
 export * from './functions'
 export { evaluateFormula, findProperty } from './evaluate'
 export { detectCycles, formulaTextOf, resolveReference, rewritePropertyReference } from './deps'
+export { computeRowFormulas, formulaOrder } from './recompute'
+export type { FormulaCell, ParseCache } from './recompute'
 export type { CycleReport, FormulaPropertyLike, RewriteResult } from './deps'
 
 import { parseFormula } from './parser'
