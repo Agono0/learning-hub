@@ -210,6 +210,8 @@ import { courseImportsMigration } from './349-course-imports'
 import { plannedBlocksMigration } from './350-planned-blocks'
 import { examPlanAcceptsMigration } from './351-exam-plan-accepts'
 import { savedExamPlansMigration } from './352-saved-exam-plans'
+import { examCorpusMigration } from './367-exam-corpus'
+import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -409,6 +411,8 @@ export const MIGRATIONS: readonly Migration[] = [
   examPlanAcceptsMigration,
   savedExamPlansMigration,
   quoteOfDayMigration,
+  examCorpusMigration,
+  examProfileVersionCorpusMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -37,6 +37,13 @@ import type {
 } from '@learning-hub/core'
 import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
 import type { RememberedColumn } from '@learning-hub/core/databases/import-mapping-memory'
+import type {
+  ExamQuestionAtVersion,
+  ExamQuestionLevel,
+  ExamQuestionPayload,
+  ExamQuestionType,
+  ExamTextDirection,
+} from '@learning-hub/core/exam-corpus'
 import type { CanvasDoc } from '@learning-hub/core/vault/canvas-model'
 import type {
   ExamAnswerRecord,
@@ -7114,6 +7121,13 @@ export const examProfileVersions = table(
     config: text('config', { mode: 'json' }).$type<ExamProfileConfig>().notNull(),
     /** FNV-1a of the canonical config, to tell a re-save from a real change. */
     hash: text('hash').notNull(),
+    /** The question revisions this version was published with (ARE-210, migration 368). */
+    questions: text('questions', { mode: 'json' })
+      .$type<readonly ExamQuestionAtVersion[]>()
+      .notNull()
+      .default([]),
+    /** The author's line for this publish; empty is allowed (ARE-210 rule 2). */
+    changelog: text('changelog').notNull().default(''),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -7967,3 +7981,80 @@ export const tutorPracticeSessions = table(
 )
 
 export type TutorPracticeSessionRow = typeof tutorPracticeSessions.$inferSelect
+
+// ==== lane A17 / spec 24 corpus additions (append-only region) ==================
+// Kept at the tail on purpose: additive only, so a forward merge of main never
+// conflicts with another lane's schema work.
+/**
+ * An authored exam question (spec 24/09 ARE-128, 24/20 ARE-211). It belongs to
+ * one profile and lives independently of any card deck, so an exam can be sat
+ * without cards behind it. `stableId` is the question's identity for its whole
+ * life, which is what statistics aggregate over; `revision` is the newest row
+ * in `exam_question_revisions`, so a past attempt can always read the wording
+ * and the key it was actually sat under.
+ */
+export const examQuestions = table(
+  'exam_questions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    profileId: integer('profile_id')
+      .notNull()
+      .references(() => examProfiles.id, { onDelete: 'cascade' }),
+    /** Stable across every revision and never reused (ARE-211 rule 4). */
+    stableId: text('stable_id').notNull(),
+    type: text('type').$type<ExamQuestionType>().notNull(),
+    level: text('level').$type<ExamQuestionLevel>().notNull(),
+    prompt: text('prompt').notNull(),
+    promptDirection: text('prompt_direction').$type<ExamTextDirection>().notNull().default('auto'),
+    payload: text('payload', { mode: 'json' }).$type<ExamQuestionPayload>().notNull(),
+    /** Shown only after grading (ARE-128 rule 1). */
+    explanation: text('explanation').notNull().default(''),
+    /** Newest revision; matches the last row written for this question. */
+    revision: integer('revision').notNull().default(1),
+    /** Retired questions keep their history and are left out of new versions. */
+    retiredAt: text('retired_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('exam_questions_profile_stable_uq').on(t.profileId, t.stableId),
+    index('exam_questions_profile_idx').on(t.profileId),
+  ],
+)
+export type ExamQuestionRow = typeof examQuestions.$inferSelect
+
+/**
+ * Append-only revision history of one authored question (ARE-211). Editing
+ * writes the next revision and never rewrites an older one, and `keyChange`
+ * marks the revisions that changed the answer key rather than the wording, so
+ * statistics never silently mix two different questions.
+ */
+export const examQuestionRevisions = table(
+  'exam_question_revisions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    questionId: integer('question_id')
+      .notNull()
+      .references(() => examQuestions.id, { onDelete: 'cascade' }),
+    revision: integer('revision').notNull(),
+    prompt: text('prompt').notNull(),
+    promptDirection: text('prompt_direction').$type<ExamTextDirection>().notNull().default('auto'),
+    payload: text('payload', { mode: 'json' }).$type<ExamQuestionPayload>().notNull(),
+    explanation: text('explanation').notNull().default(''),
+    /** FNV-1a of the canonical answer key, so a key change is detectable. */
+    keyHash: text('key_hash').notNull(),
+    keyChange: integer('key_change', { mode: 'boolean' }).notNull().default(false),
+    /** One line from the author; empty is allowed (ARE-210 rule 2). */
+    changelog: text('changelog').notNull().default(''),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('exam_question_revisions_q_rev_uq').on(t.questionId, t.revision)],
+)
+export type ExamQuestionRevisionRow = typeof examQuestionRevisions.$inferSelect
+// ==== end lane A17 / spec 24 corpus additions ==================================

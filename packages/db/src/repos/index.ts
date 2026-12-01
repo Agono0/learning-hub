@@ -231,3 +231,7 @@ export * from './planned-blocks'
 export * from './exam-plan-accepts'
 export * from './saved-exam-plans'
 export * as tutorPracticeSessionsRepo from './tutor-practice-sessions'
+
+// ==== lane A17 / spec 24 corpus additions (append-only region) ==================
+export * from './exam-corpus'
+// ==== end lane A17 / spec 24 corpus additions ==================================
