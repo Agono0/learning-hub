@@ -155,6 +155,7 @@ export * as automationMessagesRepo from './automation-messages'
 export * from './template-builder'
 
 export * as studyDaysRepo from './study-days'
+export * from './canvas-views'
 export * from './graph-presets'
 export * from './graph-facts'
 

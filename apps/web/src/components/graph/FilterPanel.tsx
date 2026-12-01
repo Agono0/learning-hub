@@ -128,7 +128,7 @@ export function ConditionRows({ t, conditions, onChange }: ConditionRowsProps) {
         {t('graph.filter.add-condition')}
       </button>
       {conditions.length >= FILTER_CONDITION_CAP && (
-        <span className="ml-2 text-xs text-gray-500">
+        <span className="ms-2 text-xs text-gray-500">
           {t('graph.filter.cap', { cap: FILTER_CONDITION_CAP })}
         </span>
       )}
