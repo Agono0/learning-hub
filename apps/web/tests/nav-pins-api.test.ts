@@ -1,4 +1,4 @@
-import { ownerHeaders } from './helpers/principal'
+import { ownerHeaders, seatOwnerIn } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -25,6 +25,7 @@ it('pins, orders and unpins for the verified owner, and refuses anonymous caller
   const w = await (
     await workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Pins' }))
   ).json()
+  await seatOwnerIn(w.workspace.id)
   const scope = `nav/pins?workspaceId=${w.workspace.id}`
   const mk = async (title: string) =>
     (await (await pages.POST(req(`pages?workspaceId=${w.workspace.id}`, 'POST', { title }))).json())
