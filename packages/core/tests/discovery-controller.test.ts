@@ -67,6 +67,15 @@ const peerAnswer = (port = 41_238): DnsResourceRecord[] => [
 ]
 
 describe('discovery controller', () => {
+  it('keeps a peer that answered until its PTR goes away', () => {
+    const { controller, events } = makeController()
+    controller.start('continuous')
+    controller.handleMessage(buildResponse({ answers: peerAnswer() }))
+    // A second packet with nothing in it runs the sweep again; the peer must survive it.
+    controller.handleMessage(buildResponse({ answers: [] }))
+    expect(events.filter((event) => event.type === 'lost')).toHaveLength(0)
+  })
+
   it('starts with advertising off and browsing on demand', () => {
     const { controller } = makeController()
     expect(controller.isAdvertising).toBe(false)

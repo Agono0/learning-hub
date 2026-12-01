@@ -307,12 +307,20 @@ export class DiscoveryController {
 
   private sweep(nowMs: number): void {
     this.cache.sweep(nowMs)
+    // A peer is live while the service's PTR still points at it. The PTR is named after the
+    // service type, never after the instance, so looking up the instance's own name found nothing
+    // and every peer was declared lost on the very packet that found it (DISC-004 rule 3).
+    const pointedAt = new Set<string>()
+    for (const entry of this.cache.list()) {
+      const record = entry.record
+      if (record.name.toLowerCase() !== SERVICE_TYPE) continue
+      if (record.data.type !== 'PTR') continue
+      pointedAt.add(record.data.target.toLowerCase())
+    }
     for (const peer of this.registry.list()) {
-      const key = `${instanceFqdn(peer.instanceName).toLowerCase()}|12|1`
-      if (!this.cache.get(key)) {
-        this.registry.lost(peer.fqdn)
-        this.emit({ type: 'lost', instanceName: peer.instanceName })
-      }
+      if (pointedAt.has(peer.fqdn)) continue
+      this.registry.lost(peer.fqdn)
+      this.emit({ type: 'lost', instanceName: peer.instanceName })
     }
     if (this.registry.endScanIfDue(nowMs)) {
       this.setState('empty')
