@@ -805,7 +805,7 @@ describe('google provider & ai/rubric (milestone 5)', () => {
       }),
     )
     expect(putRes.status).toBe(200)
-    const getRes = await M.settings.GET()
+    const getRes = await M.settings.GET(req('GET', '/api/settings'))
     const body = (await getRes.json()) as {
       settings: { aiProvider: string; aiModel: string }
     }

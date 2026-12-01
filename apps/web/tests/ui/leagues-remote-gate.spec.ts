@@ -20,7 +20,10 @@ test.describe('remote leagues gate', () => {
     expect(await res.json()).toEqual({ ok: true, enabled: false, links: [] })
   })
 
-  test('every write action is refused with 503 while disabled', async ({ request }) => {
+  test('every write action is refused with 503 while disabled', async ({ request, baseURL }) => {
+    // A cookie write must name its own origin (the browser does this for a page; the API client
+    // does not).
+    const origin = new URL(baseURL ?? 'http://localhost:3100').origin
     const target = { serverUrl: 'https://league.example', remoteLeagueId: 'gate-check' }
     for (const body of [
       { action: 'link', ...target },
@@ -29,7 +32,7 @@ test.describe('remote leagues gate', () => {
       { action: 'enqueue', ...target, mutation: { type: 'leave' } },
       { action: 'enqueue', ...target, mutation: { type: 'remove-member', target: 'usr_x' } },
     ]) {
-      const res = await request.post('/api/leagues/remote', { data: body })
+      const res = await request.post('/api/leagues/remote', { data: body, headers: { origin } })
       expect(res.status(), JSON.stringify(body)).toBe(503)
       expect(await res.json()).toMatchObject({ ok: false, enabled: false })
     }
