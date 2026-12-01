@@ -108,6 +108,17 @@ describe('removeSavedSearch', () => {
     expect(savedSearchesRepo.listSavedSearches({ db })).toEqual([])
   })
 
+  it('the live name-key index is partial (a full index would block tombstoned names)', () => {
+    // ensureSchema regenerates index DDL from the drizzle schema and drops WHERE clauses, so this
+    // guards the one property the tombstone design depends on: the index must ignore dead rows.
+    const row = getRawDb()
+      .prepare(
+        "SELECT sql FROM sqlite_master WHERE type = 'index' AND name = 'saved_searches_name_key_uq'",
+      )
+      .get() as { sql: string } | undefined
+    expect(row?.sql).toMatch(/WHERE\s+"?deleted_at"?\s+IS\s+NULL/i)
+  })
+
   it('deletes as a tombstone the sync engine can carry, and the name can be saved again', () => {
     // The merge ruling for this table: synced with updated_at + deleted_at, never SKIP-listed, so
     // a delete must leave a row behind for the sync engine to propagate.
