@@ -32,8 +32,11 @@ import {
   calculateSRLMaturityIndex,
   evaluateSRLMaturityTier,
 } from '@learning-hub/core/srl'
+import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Badge, Button, Panel, SelfRegulatedLearningHUD } from '@/ui'
 import { getSharedAudioContext } from '@/lib/audio-graph'
+import { apiSend } from '@/lib/transport'
+import { buildSrlSessionInput, isSrlSessionSavable } from '@/lib/srl-session-input'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
   ArrowRight,
@@ -44,6 +47,7 @@ import {
   Flame,
   Layers,
   RotateCcw,
+  Save,
   Shield,
   Sparkles,
   Target,
@@ -51,7 +55,8 @@ import {
 
 type StudioTab = 'forethought' | 'performance' | 'reflection' | 'deck'
 
-export function SelfRegulatedLearningStudio() {
+export function SelfRegulatedLearningStudio({ locale = 'en' }: { locale?: string }) {
+  const { t, dir } = createTranslator(locale)
   const [selectedChallengeId, setSelectedChallengeId] = useState<string>(
     'distributed_systems_consensus',
   )
@@ -73,6 +78,8 @@ export function SelfRegulatedLearningStudio() {
     'In the next cycle, construct adversarial partition scenarios before running model checks.',
   )
   const [toastMessage, setToastMessage] = useState<string | null>(null)
+  // Saving the finished cycle to the owner's history (spec 46.01 MTC-107).
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
 
   const challenge: SRLChallengeScenario =
     CALIBRATED_SRL_CHALLENGES[selectedChallengeId] ??
@@ -180,6 +187,7 @@ export function SelfRegulatedLearningStudio() {
   const handleToggleCheckpoint = (checkpointId: string) => {
     hapticMedium()
     playAudioChime('checkpoint')
+    setSaveState('idle')
     setCompletedCheckpointIds((prev) => {
       const next = new Set(prev)
       if (next.has(checkpointId)) {
@@ -198,6 +206,8 @@ export function SelfRegulatedLearningStudio() {
     if (!attr) return
 
     setSelectedAttributionId(attrId)
+    // A new cause changes the scores, so a saved cycle is no longer the one on screen.
+    setSaveState('idle')
     if (attr.controllability === 'controllable') {
       hapticHeavy()
       playAudioChime('attribution')
@@ -214,6 +224,7 @@ export function SelfRegulatedLearningStudio() {
     setCompletedCheckpointIds(new Set())
     setSelectedAttributionId(null)
     setSelfEvalScore(0.85)
+    setSaveState('idle')
     triggerToast('Self-regulated learning session reset.')
   }
 
@@ -248,6 +259,31 @@ export function SelfRegulatedLearningStudio() {
     ]
   }, [challenge, goalStatement, metrics.cyclicalMaturityIndex])
 
+  const handleSaveSession = async () => {
+    if (saveState === 'saving') return
+    hapticMedium()
+    setSaveState('saving')
+    try {
+      await apiSend(
+        '/api/srl/sessions',
+        'POST',
+        buildSrlSessionInput({
+          metrics,
+          selfEvaluationScore: selfEvalScore,
+          attributionControllability: selectedAttributionId
+            ? (CANONICAL_CAUSAL_ATTRIBUTIONS[selectedAttributionId]?.controllability ?? null)
+            : null,
+          challengeId: challenge.id,
+        }),
+      )
+      setSaveState('saved')
+      triggerToast(t('srlStudio.save.success'))
+    } catch {
+      setSaveState('error')
+      triggerToast(t('srlStudio.save.error'))
+    }
+  }
+
   const handleCopyDeck = () => {
     hapticLight()
     navigator.clipboard.writeText(JSON.stringify(exportedCards, null, 2))
@@ -262,11 +298,13 @@ export function SelfRegulatedLearningStudio() {
         ? 'performance_control'
         : 'self_reflection'
 
+  const savable = isSrlSessionSavable(metrics)
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" dir={dir}>
       {/* Toast Alert */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 px-4 py-2.5 text-xs shadow-lg transition-all animate-fade-in">
+        <div className="fixed bottom-5 end-5 z-50 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 px-4 py-2.5 text-xs shadow-lg transition-all animate-fade-in">
           {toastMessage}
         </div>
       )}
@@ -303,6 +341,23 @@ export function SelfRegulatedLearningStudio() {
               </option>
             ))}
           </select>
+
+          <Button
+            variant="primary"
+            onClick={handleSaveSession}
+            loading={saveState === 'saving'}
+            disabled={!savable || saveState === 'saved'}
+            title={savable ? t('srlStudio.save.hint') : t('srlStudio.save.locked')}
+            data-testid="srl-save-session"
+            className="px-2.5 py-1 text-xs"
+          >
+            {saveState !== 'saving' && <Save className="me-1.5 h-3.5 w-3.5" />}
+            {saveState === 'saving'
+              ? t('srlStudio.save.saving')
+              : saveState === 'saved'
+                ? t('srlStudio.save.saved')
+                : t('srlStudio.save.label')}
+          </Button>
 
           <Button variant="ghost" onClick={handleReset} title="Reset session">
             <RotateCcw className="h-4 w-4" />

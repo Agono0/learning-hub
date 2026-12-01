@@ -98,4 +98,22 @@ describe('Self-Regulated Learning & Metacognitive Matrix Studio Web Integration'
     expect(CANONICAL_CAUSAL_ATTRIBUTIONS.inherent_genius.adaptiveScore).toBeLessThan(0.3)
     expect(CANONICAL_CAUSAL_ATTRIBUTIONS.arbitrary_luck.adaptiveScore).toBe(0.1)
   })
+
+  it('offers a save action for the cycle, disabled until a cause is picked', () => {
+    const html = renderToString(React.createElement(SelfRegulatedLearningStudio))
+    const tag = html.match(/<button[^>]*data-testid="srl-save-session"[^>]*>/)?.[0] ?? ''
+
+    expect(tag).not.toBe('')
+    expect(tag).toContain('disabled')
+    expect(tag).toContain('Pick a cause in the self-reflection phase')
+    expect(html).toContain('Save cycle')
+  })
+
+  it('renders the save action in Arabic inside a right-to-left container', () => {
+    const html = renderToString(React.createElement(SelfRegulatedLearningStudio, { locale: 'ar' }))
+
+    expect(html).toContain('dir="rtl"')
+    expect(html).toContain('احفظ الدورة')
+    expect(html).not.toContain('Save cycle')
+  })
 })
