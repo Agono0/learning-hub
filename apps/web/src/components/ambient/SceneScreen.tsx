@@ -23,6 +23,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
 import { createTranslator, formatNumber, type Scene } from '@learning-hub/core'
 import { contentName } from '@learning-hub/core/ambient/content-names'
+import { APP_TAB_TITLE, sessionTitle } from '@learning-hub/core/ambient/session-title'
 import { ambientEngine } from '@/lib/ambient-engine'
 import { SceneAudioControl } from '@/components/ambient/SceneAudioControl'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -148,6 +149,15 @@ export function SceneScreen({
   const totalSeconds = focusMinutes !== undefined ? focusMinutes * 60 : undefined
   const remaining = totalSeconds !== undefined ? Math.max(0, totalSeconds - elapsed) : elapsed
   const done = totalSeconds !== undefined && remaining === 0
+
+  // The tab carries the session's time so it reads from another tab; at zero or
+  // with no session the app's own name stands alone (AMB-12200).
+  useEffect(() => {
+    document.title = sessionTitle(running ? remaining : null)
+    return () => {
+      document.title = APP_TAB_TITLE
+    }
+  }, [running, remaining])
 
   useEffect(() => {
     if (done) announce(t('ambient.screen.complete'))
