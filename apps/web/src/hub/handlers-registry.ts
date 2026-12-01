@@ -496,6 +496,7 @@ import * as conceptualChange from '../server/handlers/conceptual-change/route'
 import * as deliberate from '../server/handlers/deliberate/route'
 import * as scaffolding from '../server/handlers/scaffolding/route'
 import * as updateNotes from '../server/handlers/update/notes/route'
+import * as workspacesIdRoute from '../server/handlers/workspaces/[id]/route'
 import * as workspacesSlugAvailableRoute from '../server/handlers/workspaces/slug-available/route'
 import * as workspacesSlugRoute from '../server/handlers/workspaces/slug/route'
 import * as workspacesDeleteEmptyRoute from '../server/handlers/workspaces/delete-empty/route'
@@ -1042,6 +1043,7 @@ add('deliberate', deliberate)
 add('scaffolding', scaffolding)
 add('share-channels', shareChannels)
 add('update/notes', updateNotes)
+add('workspaces/[id]', workspacesIdRoute)
 add('workspaces/slug-available', workspacesSlugAvailableRoute)
 add('workspaces/slug', workspacesSlugRoute)
 add('workspaces/delete-empty', workspacesDeleteEmptyRoute)
