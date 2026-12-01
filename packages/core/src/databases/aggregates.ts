@@ -202,13 +202,21 @@ export function aggregationsFor(type: DatabaseProperty['type'] | undefined): Rol
       return ['count_all', 'count_values', 'percent_checked']
     case 'select':
     case 'multi_select':
-      return ['count_all', 'count_values', 'count_unique', 'count_empty', 'percent_not_empty']
+      return [
+        'count_all',
+        'count_values',
+        'count_unique',
+        'count_empty',
+        'percent_empty',
+        'percent_not_empty',
+      ]
     default:
       return [
         'count_all',
         'count_values',
         'count_unique',
         'count_empty',
+        'percent_empty',
         'percent_not_empty',
         'show_values',
       ]
