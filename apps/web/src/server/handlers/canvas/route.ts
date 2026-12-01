@@ -4,6 +4,7 @@
 import { z } from 'zod'
 import { createCanvas, listCanvases } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const createCanvasSchema = z.object({
   title: z.string().optional(),
@@ -17,6 +18,7 @@ export async function GET() {
 }
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, createCanvasSchema)
   const canvas = createCanvas({
     title: body.title,

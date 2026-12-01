@@ -27,6 +27,9 @@ import {
   saveRecentSearches,
 } from '@/lib/recent-searches'
 import { SEARCH_KIND_LABELS } from '@/lib/search-kinds'
+import { ownerHeaders } from './helpers/principal'
+const authed = (url: string, init?: RequestInit) =>
+  new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init?.headers ?? {}) } })
 
 // Isolated temp DB — must be set before any @learning-hub/db / '@/lib/db' import resolves.
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-search-palette-')), 'api.db')
@@ -137,9 +140,7 @@ describe('search kinds & labels', () => {
 describe('/api/search — card titles mirror the FTS corpus (DB-backed, CI)', () => {
   it('surfaces a typein-only card by its question, not the fallback title', async () => {
     const res = await getSearch(
-      new Request(
-        `http://localhost/api/search?q=${encodeURIComponent('What does FSRS stand for?')}`,
-      ),
+      authed(`http://localhost/api/search?q=${encodeURIComponent('What does FSRS stand for?')}`),
     )
     expect(res.status).toBe(200)
     const data = (await res.json()) as ApiSearchResponse

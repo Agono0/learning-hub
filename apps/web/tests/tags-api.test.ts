@@ -8,6 +8,9 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+const authed = (url: string, init?: RequestInit) =>
+  new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init?.headers ?? {}) } })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-tags-api-')), 'tags.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -44,10 +47,10 @@ beforeAll(async () => {
 })
 
 const post = (body: unknown) =>
-  M.tags.POST(new Request('http://local/api/tags', { method: 'POST', body: JSON.stringify(body) }))
+  M.tags.POST(authed('http://local/api/tags', { method: 'POST', body: JSON.stringify(body) }))
 const patch = (id: string, body: unknown) =>
   M.tagId.PATCH(
-    new Request(`http://local/api/tags/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+    authed(`http://local/api/tags/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
     ctx(id),
   )
 
@@ -80,11 +83,11 @@ describe('tags API', () => {
     expect(missingParent.status).toBe(400)
     expect((await missingParent.json()).error.code).toBe('parent_missing')
 
-    const tree = await (await M.tags.GET(new Request('http://local/api/tags?tree=1'))).json()
+    const tree = await (await M.tags.GET(authed('http://local/api/tags?tree=1'))).json()
     const science = tree.tree.find((node: { name: string }) => node.name === 'science')
     expect(science.children.map((c: { name: string }) => c.name)).toEqual(['cells'])
 
-    const list = await (await M.tags.GET(new Request('http://local/api/tags?counts=1'))).json()
+    const list = await (await M.tags.GET(authed('http://local/api/tags?counts=1'))).json()
     expect(list.tags.find((t: { name: string }) => t.name === 'science').count).toBe(0)
   })
 
@@ -101,7 +104,7 @@ describe('tags API', () => {
     expect(merged).toMatchObject({ ok: true })
     expect(merged.tag.name).toBe('api-merge-b')
 
-    const gone = await M.tagId.GET(new Request('http://local/api/tags/x'), ctx(a.tag.id))
+    const gone = await M.tagId.GET(authed('http://local/api/tags/x'), ctx(a.tag.id))
     expect(gone.status).toBe(404)
 
     const events = M.db.db
@@ -118,7 +121,7 @@ describe('tags API', () => {
     const child = await (await post({ name: 'api-child', parentId: parent.tag.id })).json()
 
     const refused = await M.tagId.DELETE(
-      new Request(`http://local/api/tags/${parent.tag.id}`, { method: 'DELETE' }),
+      authed(`http://local/api/tags/${parent.tag.id}`, { method: 'DELETE' }),
       ctx(parent.tag.id),
     )
     expect(refused.status).toBe(409)
@@ -128,13 +131,13 @@ describe('tags API', () => {
 
     const deleted = await (
       await M.tagId.DELETE(
-        new Request(`http://local/api/tags/${parent.tag.id}?force=1`, { method: 'DELETE' }),
+        authed(`http://local/api/tags/${parent.tag.id}?force=1`, { method: 'DELETE' }),
         ctx(parent.tag.id),
       )
     ).json()
     expect(deleted.ok).toBe(true)
     const after = await (
-      await M.tagId.GET(new Request('http://local/api/tags/x'), ctx(child.tag.id))
+      await M.tagId.GET(authed('http://local/api/tags/x'), ctx(child.tag.id))
     ).json()
     expect(after.tag.parentId).toBeNull()
   })
@@ -150,7 +153,7 @@ describe('tags API', () => {
 
     const page = await (
       await M.tagId.GET(
-        new Request(`http://local/api/tags/${created.tag.id}?limit=50&offset=50`),
+        authed(`http://local/api/tags/${created.tag.id}?limit=50&offset=50`),
         ctx(created.tag.id),
       )
     ).json()

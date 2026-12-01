@@ -10,6 +10,9 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
+const authed = (url: string, init?: RequestInit) =>
+  new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init?.headers ?? {}) } })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-saved-searches-')), 'api.db')
 
@@ -24,7 +27,7 @@ let Item: {
 
 const ctx = (name: string) => ({ params: Promise.resolve({ name: encodeURIComponent(name) }) })
 const req = (url: string, method: string, body?: unknown) =>
-  new Request(`http://localhost${url}`, {
+  authed(`http://localhost${url}`, {
     method,
     headers: { 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),

@@ -21,6 +21,7 @@ import {
   generateCERFSRSDeck,
 } from '@learning-hub/core/argumentation'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const ArgumentationActionSchema = z.object({
   action: z
@@ -73,7 +74,8 @@ function submissionFor(
   return parsed.data
 }
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({
     success: true,
     debates: CANONICAL_SCIENTIFIC_DEBATES,

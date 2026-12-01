@@ -23,9 +23,11 @@ import {
 } from '@learning-hub/core/search/query-parser'
 import { db } from '@/lib/db'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/search?q=… — top hits across every knowledge surface + tasks. */
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const q = (url.searchParams.get('q') ?? '').slice(0, 200)
   const kind = url.searchParams.get('kind') ?? 'all'

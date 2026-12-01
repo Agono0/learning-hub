@@ -17,6 +17,7 @@
 import { z } from 'zod'
 import { tagsRepo } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 type IdContext = { params: Promise<{ id: string }> }
 
@@ -30,6 +31,7 @@ const patchSchema = z
   })
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = (await ctx.params).id
   const tag = tagsRepo.getTag(id)
   if (!tag) return Response.json({ ok: false, error: { code: 'not_found' } }, { status: 404 })
@@ -41,6 +43,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = (await ctx.params).id
   const body = await readJson(req, patchSchema)
   const result = body.rename_to
@@ -54,6 +57,7 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = (await ctx.params).id
   const force = new URL(req.url).searchParams.get('force') === '1'
   const result = tagsRepo.deleteTag(id, { force })
