@@ -62,13 +62,15 @@ export function ResultCard({ result }: { result: LearnerResult }) {
   )
 }
 
+/**
+ * A learner's own result. Who the learner is comes from the session on the server, never from a
+ * client-supplied id, so the panel sends only the submission it is showing.
+ */
 export function CourseResultPanel({
   submissionId,
-  learnerId = 'default',
   locale = 'en',
 }: {
   submissionId: number | null
-  learnerId?: string
   locale?: string
 }) {
   const t = createTranslator(locale)
@@ -89,7 +91,7 @@ export function CourseResultPanel({
       setNote(t.t(resultErrorKey((err as { detail?: { code?: string } })?.detail?.code)))
       setLoad('error')
     }
-  }, [submissionId, learnerId, locale, t])
+  }, [submissionId, locale, t])
 
   useEffect(() => {
     setLoad('loading')
