@@ -83,6 +83,7 @@ export const en: Record<string, string> = {
   'database.views.formSubmit': 'Add row',
   'database.views.formRequired': 'Required',
   'database.views.formThankYou': 'Thanks, your row was added.',
+  'database.views.incomplete': 'Missing a required value',
   'database.views.feedEmpty': 'Nothing here yet.',
   'database.views.galleryEmpty': 'No cards yet.',
 }
@@ -110,6 +111,7 @@ export const ar: Record<string, string> = {
   'database.views.formSubmit': 'إضافة صف',
   'database.views.formRequired': 'مطلوب',
   'database.views.formThankYou': 'شكرًا، تمت إضافة الصف.',
+  'database.views.incomplete': 'قيمة مطلوبة ناقصة',
   'database.views.feedEmpty': 'لا يوجد شيء بعد.',
   'database.views.galleryEmpty': 'لا توجد بطاقات بعد.',
 }

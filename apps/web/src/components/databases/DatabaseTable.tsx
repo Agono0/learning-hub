@@ -16,6 +16,7 @@ import {
   groupCellValue,
   localLookup,
   isBoardDropTarget,
+  missingRequired,
   relationLabels,
   type DatabaseProperty,
   type DatabaseRow,
@@ -323,7 +324,7 @@ export function DatabaseTable({
           >
             <div style={{ height: rowHeight - 1 }} className="overflow-auto p-2">
               {p.type === 'title' && (
-                <div className="mb-1 flex min-w-0 gap-2">
+                <div className="mb-1 flex min-w-0 items-start gap-2">
                   {toggleSelection && (
                     <DatabaseCheckbox
                       className="mt-2"
@@ -340,6 +341,15 @@ export function DatabaseTable({
                   >
                     {row.title || t('database.presentation.untitled')}
                   </a>
+                  {missingRequired(database.properties, row).length > 0 && (
+                    <span
+                      data-incomplete-row={row.id}
+                      role="img"
+                      aria-label={t('database.views.incomplete')}
+                      title={t('database.views.incomplete')}
+                      className="mt-3 inline-block h-2 w-2 shrink-0 rounded-full bg-amber-500"
+                    />
+                  )}
                 </div>
               )}
               {p.type === 'formula' && (
