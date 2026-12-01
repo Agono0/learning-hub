@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Everything works offline.
 - **Test plan:** unit (priority resolver), UI (toggle all sources off), manual script (open the screen offline).
 - **Sources:** our design.
-- **Baseline:** `[~]` `apps/web/app/focus/page.tsx` renders a focus view; a source model is not confirmed.
+- **Baseline:** `[x]` `packages/core/src/ambient/sources.ts` holds the eight sources, the four source cap, the priority order and the rule that skips empty and day-old sources; the screen's source picker is not built.
 - **Arabic and RTL:** Note text keeps its own direction; clock and timer use locale digits; the layout mirrors.
 
 ### AMB-1101 Motion limits on the ambient screen
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Frame rate target met on the reference device.
 - **Test plan:** visual (pulse and drift), performance (frame timing with the screen open for 10 minutes), a11y (reduced motion on).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no motion policy for the ambient screen.
+- **Baseline:** `[x]` `packages/core/src/ambient/motion.ts` allows the three motions at their floors, refuses the forbidden ones by name, shortens fades under reduced motion and stops on a hidden window, low battery or a second moving element; the CSS and the motion toggle are not built.
 - **Arabic and RTL:** Motion is direction neutral; the drift direction follows the start edge.
 
 ### AMB-1102 Clock and date on the ambient screen
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Calendar choice wins over locale default.
 - **Test plan:** unit (formatter across locales and calendars), visual (12 and 24 hour, Arabic digits), manual script (change the system clock).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no ambient clock.
+- **Baseline:** `[x]` `packages/core/src/ambient/clock.ts` formats the clock and date with the user's numerals and calendar, keeps seconds off by default, scales between 40 px and 240 px and flags a clock jump; the clock component is not built.
 - **Arabic and RTL:** This is the main RTL surface: the date string direction, the day period placement and the digits all follow the locale, and the clock never mixes an Arabic period with Latin digits.
 
 ### AMB-1103 Note and quote cards
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Private notes hidden in shared space mode.
 - **Test plan:** unit (truncation, seeded shuffle), UI (rotation over a day simulated), manual script (mark a note private).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no note or quote surface.
+- **Baseline:** `[x]` `packages/core/src/ambient/note-cards.ts` cuts a note at 240 characters on a word boundary, hides private notes in a shared space, rotates on a per-day seeded order and floors the size at 16 px; the note editor and the bundled quote list are not built.
 - **Arabic and RTL:** Arabic notes are measured by rendered width, not character count, so the three line limit holds; mixed direction notes get an explicit direction marker.
 
 ### AMB-1104 Local image and gradient backgrounds
@@ -161,7 +161,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No conflict with keep awake.
 - **Test plan:** unit (dim curve, contrast floor), visual (maximum dim), manual script (schedule crossing at 22:00).
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/circadian` has dimming helpers; ambient screen dimming is not wired.
+- **Baseline:** `[x]` `packages/core/src/ambient/dimming.ts` dims along perceptual lightness to a 3:1 contrast floor, follows the night window and the idle step, and stands down for keep-awake; it never touches the device brightness. `packages/core/src/circadian` holds no dimming helpers, so nothing was reused from it.
 - **Arabic and RTL:** Dimming is neutral; the schedule label uses locale digits and the time format from AMB-1102.
 
 ### AMB-1106 Empty ambient screen
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Session end returns to the default scene.
 - **Test plan:** UI (first use, offline, broken theme), manual script (end a session on the ambient screen).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no defined default ambient scene.
+- **Baseline:** `[x]` `packages/core/src/ambient/empty-screen.ts` returns the default scene, the offline line, neutral tokens on a theme failure and the one-time hint, and never a call to action; the screen component is not built.
 - **Arabic and RTL:** The hint and offline note are translated and mirror; the clock keeps locale formats.
