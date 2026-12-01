@@ -147,3 +147,33 @@ export function onBiometricSetChanged(state: AttemptState): AttemptState {
 export function refuseRemoteUnlock(): { ok: false; error: 'unlock_not_remote' } {
   return { ok: false, error: 'unlock_not_remote' }
 }
+
+/** ENC-1046: the wipe is offered at 10 to 14 wrong tries, before it can happen. */
+export const WIPE_NOTICE_FROM = 10
+
+export function wipeNotice(input: { wrongCount: number; wipeEnabled: boolean }): {
+  shown: boolean
+  remaining: number
+} {
+  const shown = input.wipeEnabled && input.wrongCount >= WIPE_NOTICE_FROM
+  return { shown, remaining: Math.max(0, WIPE_THRESHOLD - input.wrongCount) }
+}
+
+/** ENC-1046: what a wipe removes and what it leaves alone. */
+export function wipeResult(): {
+  removesLocalKeys: true
+  removesLocalCiphertext: true
+  keepsTheServerCopy: true
+  restoreNeedsThePassphrase: true
+  logLineHoldsTheTimeOnly: true
+  logFields: readonly string[]
+} {
+  return {
+    removesLocalKeys: true,
+    removesLocalCiphertext: true,
+    keepsTheServerCopy: true,
+    restoreNeedsThePassphrase: true,
+    logLineHoldsTheTimeOnly: true,
+    logFields: ['at', 'action'],
+  }
+}
