@@ -86,6 +86,7 @@ jobs:
 
       - name: Planner unit test
         run: node --test scripts/ci-changes.test.mjs
+      - run: node --test scripts/commitlint-config.test.mjs
 
       - name: Plan
         id: plan

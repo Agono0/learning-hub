@@ -6,9 +6,11 @@
 import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-curriculum-api-')), 'api.db')
+
+vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
 const example = (f: string) =>
   readFileSync(resolve(__dirname, '../../../curricula/examples', f), 'utf8')
@@ -296,16 +298,27 @@ describe('curriculum API', () => {
     expect(missing).toMatchObject({ ok: true, cards: [], course: null })
   })
 
-  it('builds an improve-prompt from the exported course, then deletes the course', async () => {
+  it('builds an improve-prompt from the exported course, then refuses to delete it', async () => {
     const { prompt } = await (
       await H.prompt.POST(
         new Request(url('/x'), json({ courseId, request: 'Add a module on indexes' })),
       )
     ).json()
     expect(prompt).toMatch(/KEEP every existing "slug"[\s\S]*"slug": "sql-essentials"/)
-    expect(
-      (await H.course.DELETE(new Request(url('/x'), { method: 'DELETE' }), ctx(courseId))).status,
-    ).toBe(200)
-    expect((await H.course.GET(new Request(url('/x')), ctx(courseId))).status).toBe(404)
+    // The course has a certificate and exam attempts by now, so the guarded delete refuses
+    // and names the reasons (LMS-183).
+    const { testOwner } = await import('./helpers/owner-auth')
+    const refused = await H.course.DELETE(
+      (await testOwner()).request('/x', { method: 'DELETE' }),
+      ctx(courseId),
+    )
+    expect(refused.status).toBe(409)
+    const refusal = (await refused.json()) as {
+      error: string
+      detail: { reasons: string[] }
+    }
+    expect(refusal.error).toBe('course_has_records')
+    expect(refusal.detail.reasons.length).toBeGreaterThan(0)
+    expect((await H.course.GET(new Request(url('/x')), ctx(courseId))).status).toBe(200)
   })
 })

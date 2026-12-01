@@ -4,12 +4,14 @@
  * must fail validation (400 "Invalid request body" naming the field); the in-bound cases must
  * pass validation (they may still fail later because no AI provider is configured in the test).
  */
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-ai-bounds-')), 'a.db')
+
+vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
 type Handler = { POST: (req: Request) => Promise<Response> }
 let brainwrite: Handler
