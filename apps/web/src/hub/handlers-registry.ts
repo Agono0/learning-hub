@@ -1,4 +1,5 @@
 import * as devicesPairing from '../server/handlers/devices/pairing/route'
+import * as devicesPairingRelay from '../server/handlers/devices/pairing/relay/route'
 import * as databaseChartRoute from '../server/handlers/databases/[id]/chart/route'
 import * as l5WorkspaceTokensRoute from '../server/handlers/workspace/tokens/route'
 import * as l5WorkspaceRegionRoute from '../server/handlers/workspace/region/route'
@@ -1130,3 +1131,4 @@ import * as studyDays from '../server/handlers/study-days/route'
 add('study-days', studyDays)
 
 add('devices/pairing', devicesPairing)
+add('devices/pairing/relay', devicesPairingRelay)

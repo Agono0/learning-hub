@@ -10,6 +10,7 @@ import { createTranslator } from '@learning-hub/core'
 import { MonitorSmartphone, ShieldCheck } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { PairingFlow } from '@/components/PairingFlow'
 
 interface PairedDevice {
   deviceId: string
@@ -68,6 +69,7 @@ export function PairedDevicesPanel({ locale = 'en' }: { locale?: string }) {
           {t('devices.trust.note')}
         </span>
       </Callout>
+      <PairingFlow locale={locale} onPaired={load} />
       {revokeError ? <Callout tone="danger">{t('devices.revoke.failed')}</Callout> : null}
 
       {failed ? (

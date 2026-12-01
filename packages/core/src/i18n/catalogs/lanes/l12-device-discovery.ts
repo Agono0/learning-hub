@@ -29,6 +29,35 @@ export const en: Record<string, string> = {
   'devices.platform.ios': 'iOS',
   'devices.trust.note':
     'Pairing trusts a device for sync only. It never signs anyone in or grants admin rights.',
+  'devices.pair.title': 'Pair another device',
+  'devices.pair.mediator': 'Pairing server address',
+  'devices.pair.mediator.hint':
+    'A server both devices can reach. It only passes the short code and the key fingerprints.',
+  'devices.pair.start': 'Show a code',
+  'devices.pair.enter.label': 'Code from the other device',
+  'devices.pair.enter': 'Pair with code',
+  'devices.pair.waiting': 'Enter this code on the other device. It expires in a few minutes.',
+  'devices.pair.cancel': 'Cancel',
+  'devices.pair.compare.intro': 'Check the key fingerprint with',
+  'devices.pair.compare.theirs': 'Fingerprint of the other device',
+  'devices.pair.compare.yours': 'Fingerprint of this device',
+  'devices.pair.compare.instruction':
+    'The other device must show this device fingerprint as its own, and the reverse. Confirm only if both match.',
+  'devices.pair.match': 'They match',
+  'devices.pair.nomatch': 'They do not match',
+  'devices.pair.confirmed': 'Confirmed here. Waiting for the other device to confirm.',
+  'devices.pair.done': 'Paired with',
+  'devices.pair.again': 'Pair another device',
+  'devices.pair.error.noKey':
+    'This device has no device key yet. Turn on the device key in your online identity settings, then try again.',
+  'devices.pair.error.unreachable':
+    'Could not reach the pairing server. Check the address and your connection.',
+  'devices.pair.error.code': 'That code was not found or has expired.',
+  'devices.pair.error.limited': 'Too many attempts. Wait a few minutes and try again.',
+  'devices.pair.error.expired': 'This pairing expired or was cancelled. Start again.',
+  'devices.pair.error.mismatch':
+    'The fingerprint did not match what the other device announced. Nothing was paired.',
+  'devices.pair.error.generic': 'Pairing failed. Nothing was paired.',
 }
 
 export const ar: Record<string, string> = {
@@ -58,4 +87,30 @@ export const ar: Record<string, string> = {
   'devices.platform.ios': 'iOS',
   'devices.trust.note':
     'الاقتران يوثق الجهاز للمزامنة فقط. لا يسجل دخول أحد ولا يمنح صلاحيات الإدارة.',
+  'devices.pair.title': 'اقتران جهاز آخر',
+  'devices.pair.mediator': 'عنوان خادم الاقتران',
+  'devices.pair.mediator.hint': 'خادم يصل إليه الجهازان. يمرر الرمز القصير وبصمات المفاتيح فقط.',
+  'devices.pair.start': 'إظهار رمز',
+  'devices.pair.enter.label': 'الرمز من الجهاز الآخر',
+  'devices.pair.enter': 'اقتران بالرمز',
+  'devices.pair.waiting': 'أدخل هذا الرمز على الجهاز الآخر. تنتهي صلاحيته خلال دقائق.',
+  'devices.pair.cancel': 'إلغاء',
+  'devices.pair.compare.intro': 'تحقق من بصمة المفتاح مع',
+  'devices.pair.compare.theirs': 'بصمة الجهاز الآخر',
+  'devices.pair.compare.yours': 'بصمة هذا الجهاز',
+  'devices.pair.compare.instruction':
+    'يجب أن يعرض الجهاز الآخر بصمة هذا الجهاز كبصمته، والعكس. أكد فقط إذا تطابقت البصمتان.',
+  'devices.pair.match': 'متطابقتان',
+  'devices.pair.nomatch': 'غير متطابقتين',
+  'devices.pair.confirmed': 'تم التأكيد هنا. بانتظار تأكيد الجهاز الآخر.',
+  'devices.pair.done': 'تم الاقتران مع',
+  'devices.pair.again': 'اقتران جهاز آخر',
+  'devices.pair.error.noKey':
+    'ليس لهذا الجهاز مفتاح جهاز بعد. فعّل مفتاح الجهاز في إعدادات الهوية على الإنترنت ثم حاول مرة أخرى.',
+  'devices.pair.error.unreachable': 'تعذر الوصول إلى خادم الاقتران. تحقق من العنوان ومن اتصالك.',
+  'devices.pair.error.code': 'الرمز غير موجود أو انتهت صلاحيته.',
+  'devices.pair.error.limited': 'محاولات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.',
+  'devices.pair.error.expired': 'انتهى هذا الاقتران أو أُلغي. ابدأ من جديد.',
+  'devices.pair.error.mismatch': 'لم تطابق البصمة ما أعلنه الجهاز الآخر. لم يتم أي اقتران.',
+  'devices.pair.error.generic': 'فشل الاقتران. لم يتم أي اقتران.',
 }
