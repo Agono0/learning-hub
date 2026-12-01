@@ -29,7 +29,7 @@ A person deletes a secret and expects it gone. These entries say what the produc
   - [ ] The taken copy limit is stated.
 - **Test plan:** a delete test, a payload test, a resurrection test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has no tombstone model.
+- **Baseline:** `[~]` a vault-level shred exists (`shred.ts:59` `runShred`, scopes at `:13`) and there is no per-item delete or tombstone in `packages/core/src/vault` or `packages/core/src/private-vault`.
 - **Arabic and RTL:** The confirmation is Arabic.
 
 ### ENC-921 A delete that a person confirms by typing
@@ -59,7 +59,7 @@ A person deletes a secret and expects it gone. These entries say what the produc
   - [ ] The mistake limit is stated.
 - **Test plan:** a confirmation test, a count test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a typed confirmation word exists (`shred.ts:49` `SHRED_CONFIRM_WORD`) for a shred, not for an item delete.
 - **Arabic and RTL:** The confirmation is Arabic.
 
 ### ENC-922 An undo window for a delete
@@ -89,7 +89,7 @@ A person deletes a secret and expects it gone. These entries say what the produc
   - [ ] The window limit is stated.
 - **Test plan:** a trash test, a restore test, an encryption scan test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; no tombstone or grace period exists in either folder.
 - **Arabic and RTL:** The trash view is Arabic.
 
 ### ENC-923 A delete of a single field
@@ -119,7 +119,7 @@ A person deletes a secret and expects it gone. These entries say what the produc
   - [ ] The no undo limit is stated.
 - **Test plan:** a field delete test, a stale write test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; a field is not a unit of deletion anywhere.
 - **Arabic and RTL:** The action is Arabic.
 
 ### ENC-924 A delete that another device undoes by writing
@@ -149,7 +149,7 @@ A person deletes a secret and expects it gone. These entries say what the produc
   - [ ] The long offline limit is stated.
 - **Test plan:** a refusal test, a copy path test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; `vault/sync.ts` has no conflict handling, so this case has no code to undo it.
 - **Arabic and RTL:** The view is Arabic.
 
 ### ENC-925 The copies a delete cannot reach
@@ -179,7 +179,7 @@ A person deletes a secret and expects it gone. These entries say what the produc
   - [ ] The world limit is stated.
 - **Test plan:** a list test, a copy review, a render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the shred notice names what a scope covers (`shred.ts:94` `shredNotice`) and no copy names the copies outside reach.
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-926 A delete of a whole vault
@@ -209,7 +209,7 @@ A person deletes a secret and expects it gone. These entries say what the produc
   - [ ] The kept key limit is stated.
 - **Test plan:** a vault delete test, a key record test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` built (`shred.ts:13` `vault_reset`, ordering asserted by `:51` `assertKeysFirst`).
 - **Arabic and RTL:** The confirmation is Arabic.
 
 ### ENC-927 A delete that a person asks for by support
@@ -239,7 +239,7 @@ A person deletes a secret and expects it gone. These entries say what the produc
   - [ ] The support limit is stated.
 - **Test plan:** a role test, an action scan test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; the access log records actions (`access-log.ts:11`) and no support-initiated path exists.
 - **Arabic and RTL:** The help is Arabic.
 
 ### ENC-928 A delete in an archived workspace
@@ -269,7 +269,7 @@ A person deletes a secret and expects it gone. These entries say what the produc
   - [ ] The ownership limit is stated.
 - **Test plan:** an archive test, a bulk test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; no archived-workspace state reaches a delete.
 - **Arabic and RTL:** The state is Arabic.
 
 ### ENC-929 What a delete cannot promise
@@ -299,5 +299,5 @@ A person deletes a secret and expects it gone. These entries say what the produc
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` no limits copy for a delete.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

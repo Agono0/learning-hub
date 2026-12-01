@@ -29,7 +29,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The clipboard reader limit is stated.
 - **Test plan:** a payload test, a clear test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/vault/` has no clipboard module; `packages/core/src/sync-crypto.ts` holds the only crypto path.
+- **Baseline:** `[~]` the copy side is built (`packages/core/src/private-vault/clipboard.ts:17` `CLIPBOARD_CLEAR_MS` thirty seconds, `:21` `ClearOutcome`), and the vault folder does have a clipboard module, contrary to what this line said before; the paste side is not observed at all.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-891 A copy that the platform will not let the product clear
@@ -59,7 +59,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The refusal limit is stated.
 - **Test plan:** a failure test, a setting test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a changed or unreadable clipboard is already a reported outcome (`clipboard.ts:21` `'changed'`, `'unreadable'`, `'failed'`), which is this entry's case; there is no stated line for it.
 - **Arabic and RTL:** The report is Arabic.
 
 ### ENC-892 A paste into a chat app
@@ -89,7 +89,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The chat limit is stated.
 - **Test plan:** a help test, a copy review, a render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing observes a paste; `sanitizePlainPaste` (`packages/core/src/platform-input/clipboard.ts:39`) cleans markup on the way in and says nothing about where the text went.
 - **Arabic and RTL:** The paragraph is Arabic.
 
 ### ENC-893 A paste into a terminal
@@ -119,7 +119,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The history limit is stated.
 - **Test plan:** a help test, an action scan test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; the clear timer (`clipboard.ts:17`) is the only control and it cannot see a destination.
 - **Arabic and RTL:** The help section is Arabic.
 
 ### ENC-894 A paste that the product can see
@@ -149,7 +149,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The inside only limit is stated.
 - **Test plan:** an edit test, an event test, a rules test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the platform input layer can read the clipboard and names a fallback (`platform-input/clipboard.ts:31` `deniedClipboardFallback`), but no path inspects a paste of a vault item.
 - **Arabic and RTL:** The editor is Arabic.
 
 ### ENC-895 What a paste leaves in the browser
@@ -179,7 +179,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The platform history limit is stated.
 - **Test plan:** a storage scan test, a help test, a clear test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; `truncateClipboardPayload` (`:57`) bounds a payload size and records nothing about what the browser keeps.
 - **Arabic and RTL:** The help section is Arabic.
 
 ### ENC-896 A copy on a shared device
@@ -209,7 +209,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The risk limit is stated.
 - **Test plan:** a refusal test, a reveal test, a setting test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing reads a shared flag on the copy path: `SecretClipboard` (`clipboard.ts:37`) takes no setting.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-897 A copy of a whole item
@@ -239,7 +239,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The full disclosure limit is stated.
 - **Test plan:** a copy test, a hidden field test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the access log is the only record of a copy (`clipboard.ts:19` `ACCESS_LOG_KEY`, `access-log.ts:11`) and nothing distinguishes a field copy from a whole item.
 - **Arabic and RTL:** The action and the line are Arabic.
 
 ### ENC-898 A copy that fails
@@ -269,7 +269,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The platform failure limit is stated.
 - **Test plan:** a failure test, a record test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` `'failed'` is already an outcome (`clipboard.ts:21`) and the manual path is named (`platform-input/clipboard.ts:31`), but there is no stated refusal line for a secret.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-899 What a copy cannot promise
@@ -299,5 +299,5 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` no limits copy exists for copying.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

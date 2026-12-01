@@ -29,7 +29,7 @@ A person names someone who may need access if they cannot act. These entries say
   - [ ] The verification limit is stated.
 - **Test plan:** a request test, a cancel test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has no emergency path.
+- **Baseline:** `[ ]` nothing: there is no emergency, inheritance or legacy-contact module in `packages/core/src`. The nearest secret is the person's own recovery key (`recovery-key.ts:12-14`) and key ring (`key-ring.ts:301`), which is exactly what an emergency contact does not have.
 - **Arabic and RTL:** The form and the page are Arabic.
 
 ### ENC-931 What the contact can reach at the end
@@ -59,7 +59,7 @@ A person names someone who may need access if they cannot act. These entries say
   - [ ] The access limit is stated.
 - **Test plan:** a release test, a timing test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing defines what a contact could reach; `packages/core/src/access/effective-role.ts` resolves workspace roles and holds no emergency grant.
 - **Arabic and RTL:** The page is Arabic.
 
 ### ENC-932 A request that the person cancels
@@ -89,7 +89,7 @@ A person names someone who may need access if they cannot act. These entries say
   - [ ] The reveals activity limit is stated.
 - **Test plan:** a cancel test, a repeat test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; there is no request object to cancel.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-933 A contact who is also a member
@@ -119,7 +119,7 @@ A person names someone who may need access if they cannot act. These entries say
   - [ ] The outside audience limit is stated.
 - **Test plan:** a refusal test, an allowed test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; a workspace role (`access/effective-role.ts`) is not an emergency grant and the two are not linked.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-934 A person who names no contact
@@ -149,7 +149,7 @@ A person names someone who may need access if they cannot act. These entries say
   - [ ] The loss limit is stated.
 - **Test plan:** an empty state test, a copy review, a setup test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; there is no setting that names a contact, so the no-contact case has no field.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-935 The waiting period
@@ -179,7 +179,7 @@ A person names someone who may need access if they cannot act. These entries say
   - [ ] The fixed guess limit is stated.
 - **Test plan:** a period test, a lengthen test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; no request exists and so no waiting period.
 - **Arabic and RTL:** The date uses Arabic digits.
 
 ### ENC-936 A contact whose request is refused by a custodian
@@ -209,7 +209,7 @@ A person names someone who may need access if they cannot act. These entries say
   - [ ] The custodian choice limit is stated.
 - **Test plan:** a share test, a refusal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; `packages/core/src/access/` has no custodian role.
 - **Arabic and RTL:** The notice is Arabic.
 
 ### ENC-937 A contact who has no account
@@ -239,7 +239,7 @@ A person names someone who may need access if they cannot act. These entries say
   - [ ] The interception limit is stated.
 - **Test plan:** a token test, a page test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; a recovery key needs no account (`recovery-key.ts:68` `normalizeRecoveryInput`) but it is the person's own secret, not a contact's.
 - **Arabic and RTL:** The page is Arabic.
 
 ### ENC-938 A person who changes their emergency contact
@@ -269,7 +269,7 @@ A person names someone who may need access if they cannot act. These entries say
   - [ ] The disclosure limit is stated.
 - **Test plan:** a change test, a link test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; there is no contact field to change.
 - **Arabic and RTL:** The action is Arabic.
 
 ### ENC-939 What an emergency contact cannot promise
@@ -299,5 +299,5 @@ A person names someone who may need access if they cannot act. These entries say
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` no limits copy for an emergency contact.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
