@@ -31,3 +31,4 @@ export * from './import-notion'
 
 export * from './chart'
 export * from './presentation'
+export * from './formula-bridge'
