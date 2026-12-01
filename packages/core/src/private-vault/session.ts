@@ -8,9 +8,9 @@
  * when it is dropped and what the person sees afterwards; the timers, the storage and the screens are
  * the caller's job, so the behaviour can be tested in node.
  *
- * The idle numbers in `relock.ts` are a separate, narrower native range (30 seconds to 30 minutes).
- * The choices here are the spec's per device choices and include 60 minutes, so a caller must not pass
- * the 60 minute choice through `normalizeRelock`, which would clamp it to 30.
+ * The choices here are the spec's per device choices and stop at 15 minutes, inside the 30 minute range
+ * that `relock.ts` clamps the idle period to, so a choice taken here can be passed to the native policy
+ * without being silently shortened.
  */
 
 export class SessionError extends Error {
@@ -95,10 +95,14 @@ export function reloadState(attempt = 0): SessionSnapshot {
 // The auto lock (ENC-041)
 // ---------------------------------------------------------------------------------------------
 
-/** The five spec choices, plus the web client's shorter 2 minute option (ENC-395 rule 5). */
-export type AutoLockChoice = 1 | 2 | 5 | 15 | 60 | 'immediately'
+/**
+ * The four spec choices, plus the web client's shorter 2 minute option (ENC-395 rule 5). There is no 60
+ * minute choice: the shipped native policy clamps the idle period to 30 minutes, so a longer choice
+ * would be silently shortened.
+ */
+export type AutoLockChoice = 1 | 2 | 5 | 15 | 'immediately'
 
-export const AUTO_LOCK_CHOICES: readonly AutoLockChoice[] = [1, 5, 15, 60, 'immediately']
+export const AUTO_LOCK_CHOICES: readonly AutoLockChoice[] = [1, 5, 15, 'immediately']
 export const AUTO_LOCK_DEFAULT: AutoLockChoice = 5
 
 /** A background period shorter than this does not lock, so copying a value costs no re-unlock (ENC-041 rule 2). */
@@ -491,7 +495,7 @@ export const VAULT_CACHE_HEADERS = { 'Cache-Control': 'no-store' } as const
 export const WEB_HIDDEN_LOCK_MS = 15 * 60_000
 
 /** The web client offers a shorter 2 minute timeout as well (ENC-395 rule 5). */
-export const WEB_LOCK_CHOICES: readonly AutoLockChoice[] = [2, 5, 15, 60, 'immediately']
+export const WEB_LOCK_CHOICES: readonly AutoLockChoice[] = [2, 5, 15, 'immediately']
 
 /** Closing the tab ends the session and the keys go with the page (ENC-395 rule 4). */
 export function webTabCloseEndsSession(): true {

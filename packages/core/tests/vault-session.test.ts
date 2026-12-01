@@ -123,11 +123,13 @@ describe('unlock states (ENC-031)', () => {
 })
 
 describe('the auto lock (ENC-041)', () => {
-  it('offers the five choices with a default of five minutes', () => {
-    expect([...AUTO_LOCK_CHOICES]).toEqual([1, 5, 15, 60, 'immediately'])
+  it('offers the four choices with a default of five minutes', () => {
+    expect([...AUTO_LOCK_CHOICES]).toEqual([1, 5, 15, 'immediately'])
     expect(AUTO_LOCK_DEFAULT).toBe(5)
     expect(normalizeAutoLock('15')).toBe(5)
     expect(normalizeAutoLock(15)).toBe(15)
+    // There is no 60 minute choice: the native policy clamps the idle period to 30 minutes.
+    expect(normalizeAutoLock(60)).toBe(5)
     expect(autoLockMs(5)).toBe(5 * 60_000)
     expect(autoLockMs('immediately')).toBe(0)
   })
