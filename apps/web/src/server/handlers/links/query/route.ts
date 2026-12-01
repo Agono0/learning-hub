@@ -1,0 +1,32 @@
+/**
+ * GET /api/links/query?workspaceId=&pageId=&direction=in|out|both&depth=1..5&types=link,embed&limit=
+ * Graph query from one page (spec 05 KNW-080, KNW-362): the pages within depth links, nearest first,
+ * with how many shortest paths reach each. 400 for a bad depth or direction, 404 for an unknown page.
+ */
+import { z } from 'zod'
+import { storedLinkQuery } from '@learning-hub/db'
+import { ApiError, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import { guard, pageIdParam, pageScope } from '../_shared'
+
+const types = z.array(z.enum(['link', 'embed', 'mention']))
+
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const workspaceId = pageScope(req)
+  const from = pageIdParam(req)
+  const params = new URL(req.url).searchParams
+  const depth = Number(params.get('depth') ?? '1')
+  const direction = (params.get('direction') ?? 'both') as 'in' | 'out' | 'both'
+  const parsedTypes = types.safeParse((params.get('types') ?? '').split(',').filter(Boolean))
+  if (!parsedTypes.success) throw new ApiError(400, 'types must be link, embed or mention')
+  const rawLimit = params.get('limit')
+  const limit = rawLimit === null ? undefined : Number(rawLimit)
+  if (limit !== undefined && (!Number.isInteger(limit) || limit < 1 || limit > 5000)) {
+    throw new ApiError(400, 'limit must be a whole number from 1 to 5000')
+  }
+  const result = guard(() =>
+    storedLinkQuery(workspaceId, { from, direction, depth, types: parsedTypes.data, limit }),
+  )
+  return Response.json(result)
+})
