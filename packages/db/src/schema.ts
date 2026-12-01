@@ -7307,6 +7307,44 @@ export const pairedDevices = table(
 export type PairedDeviceRow = typeof pairedDevices.$inferSelect
 
 /**
+ * Mention ignores (migration 289, spec 05 KNW-311): an unlinked mention the person chose to hide,
+ * by one text (`match`) or for every match of the target on the page (`target`).
+ */
+export const mentionIgnores = table(
+  'mention_ignores',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    sourcePageId: text('source_page_id').notNull(),
+    targetPageId: text('target_page_id').notNull(),
+    scope: text('scope').$type<'match' | 'target'>().notNull(),
+    matchText: text('match_text').notNull().default(''),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('mention_ignores_uq').on(
+      t.workspaceId,
+      t.sourcePageId,
+      t.targetPageId,
+      t.scope,
+      t.matchText,
+    ),
+    index('mention_ignores_source_idx').on(t.workspaceId, t.sourcePageId),
+  ],
+)
+export type MentionIgnoreRow = typeof mentionIgnores.$inferSelect
+
+/** The last vault link report of a workspace (migration 290, spec 05 KNW-160 rule 5). A cache. */
+export const linkStatsCache = table('link_stats_cache', {
+  workspaceId: text('workspace_id').primaryKey(),
+  payload: text('payload').notNull(),
+  indexBuiltAt: integer('index_built_at'),
+  computedAt: integer('computed_at').notNull(),
+})
+export type LinkStatsCacheRow = typeof linkStatsCache.$inferSelect
+
+/**
  * Link events (migration 194, spec 05.23 KNW-370): one row per link add
  * or remove in a workspace, written in the same transaction as the link
  * write (rule 5). Ids only, never link text (rule 6). Local-only: the
