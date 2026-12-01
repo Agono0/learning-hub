@@ -34,6 +34,7 @@ import {
 } from '@learning-hub/core/srl'
 import { Badge, Button, Panel, SelfRegulatedLearningHUD } from '@/ui'
 import { getSharedAudioContext } from '@/lib/audio-graph'
+import { buildSrlRegulatoryCards } from '@/lib/srl-regulatory-cards'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
   ArrowRight,
@@ -217,36 +218,11 @@ export function SelfRegulatedLearningStudio() {
     triggerToast('Self-regulated learning session reset.')
   }
 
-  // FSRS Flashcard export
-  const exportedCards: readonly FSRSRegulatoryCard[] = useMemo(() => {
-    const mult = 1.0 + metrics.cyclicalMaturityIndex * 0.75
-    return [
-      {
-        id: `fsrs_srl_${challenge.id}_forethought`,
-        challengeId: challenge.id,
-        challengeTitle: challenge.title,
-        forethoughtPrompt: `[Zimmerman Forethought: ${challenge.title}]\nStrategic Heuristic: ${challenge.expertForethoughtHeuristic}\nTarget Goal: ${goalStatement}`,
-        volitionalTacticRule:
-          'Before executing complex proofs or code, specify COPES conditions, operations, and objective standards.',
-        attributionCalibrationInsight:
-          'Mastery approach goal orientations buffer against premature cognitive defeat.',
-        zimmermanCyclePhase: 'forethought',
-        recommendedStabilityMultiplier: mult,
-      },
-      {
-        id: `fsrs_srl_${challenge.id}_reflection`,
-        challengeId: challenge.id,
-        challengeTitle: challenge.title,
-        forethoughtPrompt: `[Zimmerman Self-Reflection: ${challenge.title}]\nReflection Prompt: ${challenge.expertSelfReflectionPrompt}`,
-        volitionalTacticRule:
-          'Weiner (1986): Always attribute impasses to internal, controllable factors (strategy adaptation, specific tactical effort).',
-        attributionCalibrationInsight:
-          'Externalizing failure as bad luck or innate lack of genius destroys self-regulatory agency.',
-        zimmermanCyclePhase: 'self_reflection',
-        recommendedStabilityMultiplier: mult,
-      },
-    ]
-  }, [challenge, goalStatement, metrics.cyclicalMaturityIndex])
+  // FSRS Flashcard export — built by the tested helper, not inline (MTC-106).
+  const exportedCards: readonly FSRSRegulatoryCard[] = useMemo(
+    () => buildSrlRegulatoryCards(challenge, goalStatement, metrics.cyclicalMaturityIndex),
+    [challenge, goalStatement, metrics.cyclicalMaturityIndex],
+  )
 
   const handleCopyDeck = () => {
     hapticLight()
