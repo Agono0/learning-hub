@@ -39,35 +39,35 @@ export const GET = withRoute(async (req: Request) => {
     const bridges = bridgePages(graph)
     const facts = graphFacts(workspaceId)
     return {
-    metrics: graphMetrics(graph),
-    densityText:
-      graphMetrics(graph).density === null
-        ? null
-        : toTwoDecimals(graphMetrics(graph).density as number),
-    clusters: {
-      topics: clusters
-        .filter((c) => c.kind === 'topic')
-        .map((c) => ({ id: c.id, name: c.name, pages: c.pages.length }))
-        .slice(0, REPORT_ROW_CAP),
-      pairs: clusters.filter((c) => c.kind === 'pair').length,
-      singletons: clusters.filter((c) => c.kind === 'singleton').length,
-    },
-    bridges: bridges,
-    minPagesForBridges: MIN_PAGES_FOR_BRIDGES,
-    bottlenecks: bottleneckShares(graph)
-      .filter((b) => b.share > 0)
-      .slice(0, 10)
-      .map((b) => ({ ...b, title: title.get(b.id) ?? '' })),
-    orphans: orphanPages(graph).map((n) => ({ id: n.id, title: n.title })),
-    brokenLinks: [...facts.broken.entries()]
-      .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
-      .slice(0, REPORT_ROW_CAP)
-      .map(([id, count]) => ({ id, title: title.get(id) ?? '', count })),
-    crossPairs: crossClusterPairs(graph, labels, 10).map((p) => ({
-      a: title.get(p.a) ?? p.a,
-      b: title.get(p.b) ?? p.b,
-      shared: p.shared,
-    })),
+      metrics: graphMetrics(graph),
+      densityText:
+        graphMetrics(graph).density === null
+          ? null
+          : toTwoDecimals(graphMetrics(graph).density as number),
+      clusters: {
+        topics: clusters
+          .filter((c) => c.kind === 'topic')
+          .map((c) => ({ id: c.id, name: c.name, pages: c.pages.length }))
+          .slice(0, REPORT_ROW_CAP),
+        pairs: clusters.filter((c) => c.kind === 'pair').length,
+        singletons: clusters.filter((c) => c.kind === 'singleton').length,
+      },
+      bridges: bridges,
+      minPagesForBridges: MIN_PAGES_FOR_BRIDGES,
+      bottlenecks: bottleneckShares(graph)
+        .filter((b) => b.share > 0)
+        .slice(0, 10)
+        .map((b) => ({ ...b, title: title.get(b.id) ?? '' })),
+      orphans: orphanPages(graph).map((n) => ({ id: n.id, title: n.title })),
+      brokenLinks: [...facts.broken.entries()]
+        .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+        .slice(0, REPORT_ROW_CAP)
+        .map(([id, count]) => ({ id, title: title.get(id) ?? '', count })),
+      crossPairs: crossClusterPairs(graph, labels, 10).map((p) => ({
+        a: title.get(p.a) ?? p.a,
+        b: title.get(p.b) ?? p.b,
+        shared: p.shared,
+      })),
     }
   })
   return Response.json({ ...payload, cached })

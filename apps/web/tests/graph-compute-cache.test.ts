@@ -38,8 +38,16 @@ it('serves a repeat metrics request from the cache and misses after a link write
     await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Cache' }))
   ).json()
   const scope = `workspaceId=${workspace.id}`
-  const a = (await (await H.pages.POST(req(`pages?${scope}`, 'POST', { title: 'One', markdown: 'x' }))).json()).page
-  const b = (await (await H.pages.POST(req(`pages?${scope}`, 'POST', { title: 'Two', markdown: 'y' }))).json()).page
+  const a = (
+    await (
+      await H.pages.POST(req(`pages?${scope}`, 'POST', { title: 'One', markdown: 'x' }))
+    ).json()
+  ).page
+  const b = (
+    await (
+      await H.pages.POST(req(`pages?${scope}`, 'POST', { title: 'Two', markdown: 'y' }))
+    ).json()
+  ).page
 
   const first = await (await H.metrics.GET(req(`pages/graph/metrics?${scope}`))).json()
   expect(first.cached).toBe(false)
@@ -47,7 +55,10 @@ it('serves a repeat metrics request from the cache and misses after a link write
   expect(second.cached).toBe(true)
   expect(second.metrics).toEqual(first.metrics)
 
-  await H.detail.PATCH(req(`pages/${a.id}?${scope}`, 'PATCH', { markdown: `Link to [[${b.id}]]` }), ctx(a.id))
+  await H.detail.PATCH(
+    req(`pages/${a.id}?${scope}`, 'PATCH', { markdown: `Link to [[${b.id}]]` }),
+    ctx(a.id),
+  )
   const third = await (await H.metrics.GET(req(`pages/graph/metrics?${scope}`))).json()
   expect(third.cached).toBe(false)
   expect(third.metrics.links).toBeGreaterThan(first.metrics.links as number)

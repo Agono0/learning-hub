@@ -40,7 +40,9 @@ export const graphPresetsMigration: Migration = {
         updated_at INTEGER NOT NULL
       );
     `)
-    ctx.createIndex('graph_presets_owner_name_uq', 'graph_presets', ['owner_id', 'name'], { unique: true })
+    ctx.createIndex('graph_presets_owner_name_uq', 'graph_presets', ['owner_id', 'name'], {
+      unique: true,
+    })
     ctx.createIndex('graph_presets_workspace_idx', 'graph_presets', ['workspace_id', 'owner_id'])
   },
 }

@@ -20,7 +20,10 @@ async function setupWorkspace(db: unknown) {
   return createPageWorkspace('Graph presets test', db as never)
 }
 
-const FILTER = { combine: 'all', conditions: [{ field: 'tag', operator: 'contains', value: 'math' }] }
+const FILTER = {
+  combine: 'all',
+  conditions: [{ field: 'tag', operator: 'contains', value: 'math' }],
+}
 
 describe('migration 193', () => {
   it('creates both tables idempotently', async () => {
@@ -69,7 +72,10 @@ describe('graph presets repo (KNW-363)', () => {
       /depth/,
     )
     expect(() =>
-      createGraphPreset({ ...base, name: 'f', filter: { combine: 'xor', conditions: [] } }, db as never),
+      createGraphPreset(
+        { ...base, name: 'f', filter: { combine: 'xor', conditions: [] } },
+        db as never,
+      ),
     ).toThrowError(/filter/)
   })
 
@@ -78,18 +84,30 @@ describe('graph presets repo (KNW-363)', () => {
     const ws = await setupWorkspace(db)
     const { createGraphPreset } = await import('../src/repos/graph-presets')
     for (let i = 0; i < 30; i++) {
-      createGraphPreset({ workspaceId: ws.id, ownerId: 'local', name: `p${i}`, filter: FILTER }, db as never)
+      createGraphPreset(
+        { workspaceId: ws.id, ownerId: 'local', name: `p${i}`, filter: FILTER },
+        db as never,
+      )
     }
     expect(() =>
-      createGraphPreset({ workspaceId: ws.id, ownerId: 'local', name: 'one more', filter: FILTER }, db as never),
+      createGraphPreset(
+        { workspaceId: ws.id, ownerId: 'local', name: 'one more', filter: FILTER },
+        db as never,
+      ),
     ).toThrowError(/30 presets/)
   })
 
   it('only the owner edits, shares or deletes; copies survive unsharing (KNW-364)', async () => {
     const db = await setup()
     const ws = await setupWorkspace(db)
-    const { createGraphPreset, copyGraphPreset, deleteGraphPreset, listGraphPresets, setGraphPresetScope, updateGraphPreset } =
-      await import('../src/repos/graph-presets')
+    const {
+      createGraphPreset,
+      copyGraphPreset,
+      deleteGraphPreset,
+      listGraphPresets,
+      setGraphPresetScope,
+      updateGraphPreset,
+    } = await import('../src/repos/graph-presets')
     const p = createGraphPreset(
       { workspaceId: ws.id, ownerId: 'owner', name: 'Shared view', filter: FILTER },
       db as never,
@@ -103,7 +121,9 @@ describe('graph presets repo (KNW-363)', () => {
     expect(listGraphPresets(ws.id, 'other', db as never)).toHaveLength(0)
     // Share to the workspace: visible read-only; copy to own presets.
     setGraphPresetScope(p.id, 'owner', 'workspace', db as never)
-    expect(listGraphPresets(ws.id, 'other', db as never).map((x) => x.name)).toEqual(['Shared view'])
+    expect(listGraphPresets(ws.id, 'other', db as never).map((x) => x.name)).toEqual([
+      'Shared view',
+    ])
     const copy = copyGraphPreset(p.id, 'other', ws.id, db as never)
     expect(copy.ownerId).toBe('other')
     expect(copy.scope).toBe('personal')
@@ -114,24 +134,38 @@ describe('graph presets repo (KNW-363)', () => {
     // Owner edits publish on save (rule 1).
     updateGraphPreset(p.id, 'owner', { name: 'Shared view v2' }, db as never)
     setGraphPresetScope(p.id, 'owner', 'workspace', db as never)
-    expect(listGraphPresets(ws.id, 'other', db as never).map((x) => x.name).sort()).toEqual([
-      'Shared view',
-      'Shared view v2',
-    ])
+    expect(
+      listGraphPresets(ws.id, 'other', db as never)
+        .map((x) => x.name)
+        .sort(),
+    ).toEqual(['Shared view', 'Shared view v2'])
   })
 
   it('one default per kind and owner; setting one clears the others (rule 5)', async () => {
     const db = await setup()
     const ws = await setupWorkspace(db)
-    const { createGraphPreset, setGraphPresetDefault, listGraphPresets } = await import('../src/repos/graph-presets')
-    const a = createGraphPreset({ workspaceId: ws.id, ownerId: 'local', name: 'A', filter: FILTER }, db as never)
-    const b = createGraphPreset({ workspaceId: ws.id, ownerId: 'local', name: 'B', filter: FILTER }, db as never)
+    const { createGraphPreset, setGraphPresetDefault, listGraphPresets } =
+      await import('../src/repos/graph-presets')
+    const a = createGraphPreset(
+      { workspaceId: ws.id, ownerId: 'local', name: 'A', filter: FILTER },
+      db as never,
+    )
+    const b = createGraphPreset(
+      { workspaceId: ws.id, ownerId: 'local', name: 'B', filter: FILTER },
+      db as never,
+    )
     setGraphPresetDefault(a.id, 'local', ws.id, 'graph', true, db as never)
     setGraphPresetDefault(b.id, 'local', ws.id, 'graph', true, db as never)
     setGraphPresetDefault(a.id, 'local', ws.id, 'local', true, db as never)
     const list = listGraphPresets(ws.id, 'local', db as never)
-    expect(list.find((x) => x.id === a.id)).toMatchObject({ isDefaultGraph: false, isDefaultLocal: true })
-    expect(list.find((x) => x.id === b.id)).toMatchObject({ isDefaultGraph: true, isDefaultLocal: false })
+    expect(list.find((x) => x.id === a.id)).toMatchObject({
+      isDefaultGraph: false,
+      isDefaultLocal: true,
+    })
+    expect(list.find((x) => x.id === b.id)).toMatchObject({
+      isDefaultGraph: true,
+      isDefaultLocal: false,
+    })
     setGraphPresetDefault(b.id, 'local', ws.id, 'graph', false, db as never)
     expect(listGraphPresets(ws.id, 'local', db as never).every((x) => !x.isDefaultGraph)).toBe(true)
   })
@@ -140,7 +174,8 @@ describe('graph presets repo (KNW-363)', () => {
 describe('graph filters repo (KNW-360 data)', () => {
   it('saves, lists and deletes filters with owner checks', async () => {
     const db = await setup()
-    const { saveGraphFilter, listGraphFilters, deleteGraphFilter } = await import('../src/repos/graph-presets')
+    const { saveGraphFilter, listGraphFilters, deleteGraphFilter } =
+      await import('../src/repos/graph-presets')
     const f = saveGraphFilter({ ownerId: 'local', name: 'math only', filter: FILTER }, db as never)
     expect(listGraphFilters('local', db as never).map((x) => x.name)).toEqual(['math only'])
     expect(() => deleteGraphFilter(f.id, 'other', db as never)).toThrowError(/owner/)

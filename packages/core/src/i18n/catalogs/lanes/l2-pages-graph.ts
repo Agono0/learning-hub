@@ -62,7 +62,8 @@ export const en: Record<string, string> = {
   'graph.local.refresh': 'Refresh',
   'graph.local.counts': '{nodes} notes · {edges} links',
   'graph.local.hidden-neighbors': '{count} more neighbours hidden at this depth',
-  'graph.local.too-large': 'This neighbourhood is large. Filters stay on so the graph stays readable.',
+  'graph.local.too-large':
+    'This neighbourhood is large. Filters stay on so the graph stays readable.',
   'graph.local.loading': 'Building the neighbourhood…',
   'graph.local.empty': 'This note has no links yet.',
   'graph.local.empty-hint': 'Link it from another note and the graph grows from here.',

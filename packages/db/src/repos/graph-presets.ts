@@ -98,15 +98,23 @@ function checkName(name: string): string {
   return trimmed
 }
 
-function checkContent(filter: unknown, groups: unknown): { filter: GraphFilter; groups: GraphGroup[] } {
+function checkContent(
+  filter: unknown,
+  groups: unknown,
+): { filter: GraphFilter; groups: GraphGroup[] } {
   const f = validateFilter(filter)
-  if (!f.ok) throw new PresetError('bad-filter', 'The preset filter is invalid.', JSON.stringify(f.errors))
+  if (!f.ok)
+    throw new PresetError('bad-filter', 'The preset filter is invalid.', JSON.stringify(f.errors))
   const g = validateGroups(groups ?? [])
-  if (!g.ok) throw new PresetError('bad-groups', 'The preset groups are invalid.', JSON.stringify(g.errors))
+  if (!g.ok)
+    throw new PresetError('bad-groups', 'The preset groups are invalid.', JSON.stringify(g.errors))
   return { filter: f.filter, groups: g.groups }
 }
 
-function checkDepthDirection(depth: unknown, direction: unknown): { depth: number; direction: PresetDirection } {
+function checkDepthDirection(
+  depth: unknown,
+  direction: unknown,
+): { depth: number; direction: PresetDirection } {
   const d = typeof depth === 'number' && Number.isInteger(depth) ? depth : 2
   if (d < 1 || d > 5) throw new PresetError('bad-depth', 'Preset depth is 1 to 5.')
   const dir = (direction ?? 'both') as PresetDirection
@@ -159,7 +167,10 @@ export interface CreatePresetInput {
   scope?: PresetScope
 }
 
-export function createGraphPreset(input: CreatePresetInput, db: LearningHubDB = getDb()): GraphPresetView {
+export function createGraphPreset(
+  input: CreatePresetInput,
+  db: LearningHubDB = getDb(),
+): GraphPresetView {
   const name = checkName(input.name)
   const { filter, groups } = checkContent(input.filter, input.groups)
   const { depth, direction } = checkDepthDirection(input.depth, input.direction)
@@ -210,7 +221,8 @@ export function updateGraphPreset(
   db: LearningHubDB = getDb(),
 ): GraphPresetView {
   const current = getGraphPreset(id, db)
-  if (current.ownerId !== ownerId) throw new PresetError('forbidden', 'Only the owner can edit a preset.')
+  if (current.ownerId !== ownerId)
+    throw new PresetError('forbidden', 'Only the owner can edit a preset.')
   const name = patch.name !== undefined ? checkName(patch.name) : current.name
   if (name !== current.name) {
     const clash = db
@@ -218,7 +230,8 @@ export function updateGraphPreset(
       .from(graphPresets)
       .where(and(eq(graphPresets.ownerId, ownerId), eq(graphPresets.name, name)))
       .all()
-    if (clash.some((p) => p.id !== id)) throw new PresetError('name-taken', 'You already have a preset with that name.')
+    if (clash.some((p) => p.id !== id))
+      throw new PresetError('name-taken', 'You already have a preset with that name.')
   }
   const content =
     patch.filter !== undefined || patch.groups !== undefined
@@ -277,7 +290,8 @@ export function setGraphPresetScope(
   db: LearningHubDB = getDb(),
 ): GraphPresetView {
   const current = getGraphPreset(id, db)
-  if (current.ownerId !== ownerId) throw new PresetError('forbidden', 'Only the owner can share a preset.')
+  if (current.ownerId !== ownerId)
+    throw new PresetError('forbidden', 'Only the owner can share a preset.')
   if (scope !== 'personal' && scope !== 'workspace') {
     throw new PresetError('bad-filter', 'Scope is personal or workspace.')
   }
@@ -299,7 +313,8 @@ export function setGraphPresetDefault(
   db: LearningHubDB = getDb(),
 ): GraphPresetView | null {
   const current = getGraphPreset(id, db)
-  if (current.ownerId !== ownerId) throw new PresetError('forbidden', 'Only the owner sets a default.')
+  if (current.ownerId !== ownerId)
+    throw new PresetError('forbidden', 'Only the owner sets a default.')
   if (current.workspaceId !== workspaceId) throw new PresetError('not-found', 'Preset not found')
   db.update(graphPresets)
     .set(kind === 'graph' ? { isDefaultGraph: false } : { isDefaultLocal: false })
@@ -315,7 +330,8 @@ export function setGraphPresetDefault(
 
 export function deleteGraphPreset(id: string, ownerId: string, db: LearningHubDB = getDb()): void {
   const current = getGraphPreset(id, db)
-  if (current.ownerId !== ownerId) throw new PresetError('forbidden', 'Only the owner can delete a preset.')
+  if (current.ownerId !== ownerId)
+    throw new PresetError('forbidden', 'Only the owner can delete a preset.')
   db.delete(graphPresets).where(eq(graphPresets.id, id)).run()
 }
 
@@ -368,12 +384,21 @@ export function saveGraphFilter(
     updatedAt: now,
   }
   db.insert(graphFilters).values(row).run()
-  return { id: row.id, ownerId: row.ownerId, name, filter, scope: row.scope, createdAt: now, updatedAt: now }
+  return {
+    id: row.id,
+    ownerId: row.ownerId,
+    name,
+    filter,
+    scope: row.scope,
+    createdAt: now,
+    updatedAt: now,
+  }
 }
 
 export function deleteGraphFilter(id: string, ownerId: string, db: LearningHubDB = getDb()): void {
   const row = db.select().from(graphFilters).where(eq(graphFilters.id, id)).get()
   if (!row) throw new PresetError('not-found', 'Filter not found')
-  if (row.ownerId !== ownerId) throw new PresetError('forbidden', 'Only the owner can delete a filter.')
+  if (row.ownerId !== ownerId)
+    throw new PresetError('forbidden', 'Only the owner can delete a filter.')
   db.delete(graphFilters).where(eq(graphFilters.id, id)).run()
 }

@@ -26,9 +26,12 @@ export const POST = withRoute(async (req: Request) => {
   pageScope(req)
   const body = await readJson(req, bodySchema)
   try {
-    const filter = saveGraphFilter(
-      { ownerId: GRAPH_ACTOR_ID, name: body.name, filter: body.filter, scope: body.scope },
-    )
+    const filter = saveGraphFilter({
+      ownerId: GRAPH_ACTOR_ID,
+      name: body.name,
+      filter: body.filter,
+      scope: body.scope,
+    })
     return Response.json({ filter }, { status: 201 })
   } catch (err) {
     mapProblem(err)

@@ -43,7 +43,8 @@ const FALLBACK: Record<string, string> = {
   'graph.local.refresh': 'Refresh',
   'graph.local.counts': '{nodes} notes · {edges} links',
   'graph.local.hidden-neighbors': '{count} more neighbours hidden at this depth',
-  'graph.local.too-large': 'This neighbourhood is large. Filters stay on so the graph stays readable.',
+  'graph.local.too-large':
+    'This neighbourhood is large. Filters stay on so the graph stays readable.',
   'graph.local.loading': 'Building the neighbourhood…',
   'graph.local.empty': 'This note has no links yet.',
   'graph.local.empty-hint': 'Link it from another note and the graph grows from here.',
@@ -93,12 +94,20 @@ export interface LocalGraphProps {
   onFocusPage?: (pageId: string) => void
 }
 
-export function LocalGraph({ t: tProp, workspaceId, pageId, savedFilters = [], onFocusPage }: LocalGraphProps) {
-  const t = tProp ?? ((key: string, vars?: Record<string, string | number>) => {
-    let s = FALLBACK[key] ?? key
-    for (const [k, v] of Object.entries(vars ?? {})) s = s.replaceAll(`{${k}}`, String(v))
-    return s
-  })
+export function LocalGraph({
+  t: tProp,
+  workspaceId,
+  pageId,
+  savedFilters = [],
+  onFocusPage,
+}: LocalGraphProps) {
+  const t =
+    tProp ??
+    ((key: string, vars?: Record<string, string | number>) => {
+      let s = FALLBACK[key] ?? key
+      for (const [k, v] of Object.entries(vars ?? {})) s = s.replaceAll(`{${k}}`, String(v))
+      return s
+    })
   const router = useRouter()
   const [depth, setDepth] = useState(1)
   const [direction, setDirection] = useState<LocalGraphDirection>('both')
@@ -148,7 +157,10 @@ export function LocalGraph({ t: tProp, workspaceId, pageId, savedFilters = [], o
 
   // KNW-603 rule 14: reduced motion readers get the final layout at once.
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
       setLayoutHalted(false)
     }
   }, [])
@@ -161,11 +173,19 @@ export function LocalGraph({ t: tProp, workspaceId, pageId, savedFilters = [], o
     for (const n of nodes) {
       const g = (n as { group?: string | null; groupColor?: string | null }).group
       if (!g) continue
-      const cur = counts.get(g) ?? { color: (n as { groupColor?: string | null }).groupColor ?? '#888', count: 0 }
+      const cur = counts.get(g) ?? {
+        color: (n as { groupColor?: string | null }).groupColor ?? '#888',
+        count: 0,
+      }
       cur.count += 1
       counts.set(g, cur)
     }
-    return [...counts.entries()].map(([name, v], i) => ({ name, color: v.color, code: name[0] ?? String(i), count: v.count }))
+    return [...counts.entries()].map(([name, v], i) => ({
+      name,
+      color: v.color,
+      code: name[0] ?? String(i),
+      count: v.count,
+    }))
   }, [nodes, groupsOn])
 
   const neighborIds = useMemo(() => {
@@ -181,7 +201,8 @@ export function LocalGraph({ t: tProp, workspaceId, pageId, savedFilters = [], o
   const dimmed = useCallback(
     (id: string) => {
       if (highlightId) return !neighborIds.has(id)
-      if (search.trim()) return !titleMatchesSearch(nodes.find((n) => n.id === id)?.title ?? '', search)
+      if (search.trim())
+        return !titleMatchesSearch(nodes.find((n) => n.id === id)?.title ?? '', search)
       return false
     },
     [highlightId, neighborIds, search, nodes],
@@ -228,7 +249,8 @@ export function LocalGraph({ t: tProp, workspaceId, pageId, savedFilters = [], o
       .filter((ed) => ed.from === id || ed.to === id)
       .map((ed) => (ed.from === id ? ed.to : ed.from))
     if (neighbours.length === 0) return
-    const cur = highlightId && neighbours.includes(highlightId) ? neighbours.indexOf(highlightId) : -1
+    const cur =
+      highlightId && neighbours.includes(highlightId) ? neighbours.indexOf(highlightId) : -1
     const next = neighbours[(cur + 1 + neighbours.length) % neighbours.length]
     setHighlightId(next)
     svgRef.current?.querySelector<SVGGElement>(`[data-node-id="${CSS.escape(next)}"]`)?.focus()
@@ -244,7 +266,10 @@ export function LocalGraph({ t: tProp, workspaceId, pageId, savedFilters = [], o
     const rect = svgRef.current.getBoundingClientRect()
     const x = (e.clientX - rect.left - PAD) / (SIZE - 2 * PAD)
     const y = (e.clientY - rect.top - PAD) / (SIZE - 2 * PAD)
-    setPins((prev) => ({ ...prev, [drag.id]: { x: Math.min(1, Math.max(0, x)), y: Math.min(1, Math.max(0, y)) } }))
+    setPins((prev) => ({
+      ...prev,
+      [drag.id]: { x: Math.min(1, Math.max(0, x)), y: Math.min(1, Math.max(0, y)) },
+    }))
   }
   const onPointerUp = () => {
     dragRef.current = null
@@ -258,7 +283,11 @@ export function LocalGraph({ t: tProp, workspaceId, pageId, savedFilters = [], o
 
   if (failed) {
     return (
-      <section aria-label={t('graph.local.title')} className="p-4 text-sm text-red-600" data-testid="local-graph">
+      <section
+        aria-label={t('graph.local.title')}
+        className="p-4 text-sm text-red-600"
+        data-testid="local-graph"
+      >
         {t('graph.local.load-failed')}
       </section>
     )
@@ -302,10 +331,18 @@ export function LocalGraph({ t: tProp, workspaceId, pageId, savedFilters = [], o
             {t(`graph.local.direction.${dir}`)}
           </button>
         ))}
-        <button type="button" onClick={() => load()} className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-700">
+        <button
+          type="button"
+          onClick={() => load()}
+          className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-700"
+        >
           {t('graph.local.refresh')}
         </button>
-        <button type="button" onClick={reset} className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-700">
+        <button
+          type="button"
+          onClick={reset}
+          className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-700"
+        >
           {t('graph.local.reset')}
         </button>
         <button
@@ -345,9 +382,13 @@ export function LocalGraph({ t: tProp, workspaceId, pageId, savedFilters = [], o
         </p>
       )}
       {data.hiddenNeighbors > 0 && (
-        <p className="mt-1 text-xs text-gray-500">{t('graph.local.hidden-neighbors', { count: data.hiddenNeighbors })}</p>
+        <p className="mt-1 text-xs text-gray-500">
+          {t('graph.local.hidden-neighbors', { count: data.hiddenNeighbors })}
+        </p>
       )}
-      {layoutHalted && <p className="mt-1 text-xs text-gray-500">{t('graph.local.layout-halted')}</p>}
+      {layoutHalted && (
+        <p className="mt-1 text-xs text-gray-500">{t('graph.local.layout-halted')}</p>
+      )}
 
       {empty ? (
         <div className="mt-4 rounded border border-dashed border-gray-300 p-6 text-center text-sm dark:border-gray-700">
@@ -357,7 +398,12 @@ export function LocalGraph({ t: tProp, workspaceId, pageId, savedFilters = [], o
       ) : showList ? (
         <LocalList
           t={t}
-          nodes={nodes.map((n) => ({ id: n.id, title: n.title, degree: n.degree, pinned: Boolean(pins[n.id]) }))}
+          nodes={nodes.map((n) => ({
+            id: n.id,
+            title: n.title,
+            degree: n.degree,
+            pinned: Boolean(pins[n.id]),
+          }))}
           focusId={highlightId}
           dimmed={dimmed}
           onOpen={open}
@@ -376,7 +422,10 @@ export function LocalGraph({ t: tProp, workspaceId, pageId, savedFilters = [], o
             const a = at(e.from)
             const b = at(e.to)
             if (!a || !b) return null
-            const dim = (highlightId && !(neighborIds.has(e.from) && neighborIds.has(e.to))) || dimmed(e.from) || dimmed(e.to)
+            const dim =
+              (highlightId && !(neighborIds.has(e.from) && neighborIds.has(e.to))) ||
+              dimmed(e.from) ||
+              dimmed(e.to)
             return (
               <line
                 key={i}
@@ -407,7 +456,10 @@ export function LocalGraph({ t: tProp, workspaceId, pageId, savedFilters = [], o
                 data-node-id={n.id}
                 tabIndex={0}
                 role="button"
-                aria-label={t('graph.local.depth-label', { title: n.title, depth: isFocus ? 0 : depth })}
+                aria-label={t('graph.local.depth-label', {
+                  title: n.title,
+                  depth: isFocus ? 0 : depth,
+                })}
                 opacity={dimmed(n.id) ? DIMMED_OPACITY : 1}
                 onKeyDown={(e) => onKeyDown(e, n.id)}
                 onClick={() => open(n.id)}
@@ -416,7 +468,13 @@ export function LocalGraph({ t: tProp, workspaceId, pageId, savedFilters = [], o
                 onFocus={() => setHighlightId(n.id)}
                 style={{ cursor: 'pointer' }}
               >
-                <circle cx={p.x} cy={p.y} r={isFocus ? 9 : 6} fill={color} stroke={pins[n.id] ? '#111827' : 'none'} />
+                <circle
+                  cx={p.x}
+                  cy={p.y}
+                  r={isFocus ? 9 : 6}
+                  fill={color}
+                  stroke={pins[n.id] ? '#111827' : 'none'}
+                />
                 <text x={p.x + 10} y={p.y + 4} fontSize={11} fill="currentColor">
                   {n.title}
                 </text>
