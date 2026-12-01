@@ -9,6 +9,7 @@
   "app/courses/new/page.tsx": 2,
   "app/curriculum/page.tsx": 4,
   "app/debate/page.tsx": 2,
+  "app/decks/page.tsx": 1,
   "app/elaborative-interrogation/page.tsx": 2,
   "app/exam-sim/page.tsx": 4,
   "app/feynman/page.tsx": 4,
