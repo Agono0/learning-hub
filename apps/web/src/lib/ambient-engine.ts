@@ -28,7 +28,7 @@ import {
   volumeToGain,
   type MixerState,
 } from '@learning-hub/core'
-import { getSharedAudioContext, getMasterGain } from './audio-graph'
+import { getSharedAudioContext, getMasterGain, installAudioRecoveryListeners } from './audio-graph'
 
 /**
  * Loop length in seconds for rendered textures. Long enough that noise and
@@ -92,6 +92,8 @@ export class AmbientEngine {
   private channels = new Map<string, LiveChannel>()
   /** Last applied mixer state, kept for headroom recomputation. */
   private state: MixerState | null = null
+  /** Device-change listener cleanup, installed with the graph (AMB-2001). */
+  private recoveryCleanup: (() => void) | null = null
 
   /**
    * Builds the static part of the graph (bus, duck, limiter) on first use.
@@ -118,6 +120,10 @@ export class AmbientEngine {
 
     this.busGain = ctx.createGain()
     this.busGain.connect(this.duckGain)
+
+    // Recovery listeners are installed with the graph: a device change pauses
+    // rather than letting the soundscape jump to a speaker (AMB-2001).
+    this.recoveryCleanup ??= installAudioRecoveryListeners()
 
     this.ctx = ctx
     return ctx
