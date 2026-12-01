@@ -32,9 +32,7 @@ interface CardRow {
 function Face({ face }: { face: PrintCard['front'] }) {
   return (
     <div className="min-w-0 break-words" dir="auto">
-      {face.image ? (
-        <img src={face.image} alt="" className="max-h-40 max-w-full" />
-      ) : null}
+      {face.image ? <img src={face.image} alt="" className="max-h-40 max-w-full" /> : null}
       {face.text ? <span className="whitespace-pre-wrap">{face.text}</span> : null}
       {face.audio ? (
         <span className="ms-1 text-xs text-neutral-500">♪ {face.audio.split('/').pop()}</span>

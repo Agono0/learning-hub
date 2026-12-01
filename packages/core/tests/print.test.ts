@@ -4,7 +4,13 @@
  * stack keeps the same order so a cut stack matches.
  */
 import { describe, expect, it } from 'vitest'
-import { duplexStacks, isPrintLayout, printCard, printHeader, type PrintCard } from '../src/cards/print'
+import {
+  duplexStacks,
+  isPrintLayout,
+  printCard,
+  printHeader,
+  type PrintCard,
+} from '../src/cards/print'
 
 describe('printCard', () => {
   it('reads front and back out of a basic card', () => {
