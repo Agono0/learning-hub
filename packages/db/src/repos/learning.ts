@@ -18,7 +18,7 @@ import {
   type LessonStatus,
   type LhcfCourse,
 } from '@learning-hub/core/curriculum'
-import { expiryFrom } from '@learning-hub/core/courses'
+import { expiryFrom, teachingLine, type TeachingLine } from '@learning-hub/core/courses'
 import type { Exercise } from '@learning-hub/core/practice'
 import { getDb, type LearningHubDB } from '../index'
 import {
@@ -36,6 +36,7 @@ import {
   units,
 } from '../schema'
 import { withTransaction } from '../transaction'
+import { listTeachingRoster, unstaffedCourseIds } from './course-teachers'
 
 const now = () => new Date().toISOString()
 
@@ -165,6 +166,8 @@ export interface CatalogCourse {
   /** Imported from LHCF (has theory, exercises, export). */
   lhcf: boolean
   updatedAt: string | null
+  /** No teacher is left (LMS-205): listed, readable, closed to new enrolments. */
+  unstaffed: boolean
 }
 
 /** Every course with progress — the catalog / "continue learning" rail. */
@@ -178,6 +181,7 @@ export function listCourses(database?: LearningHubDB): CatalogCourse[] {
       .all()
       .map((c) => c.courseId),
   )
+  const unstaffed = unstaffedCourseIds(db)
   const rows = db
     .select({ course: courses, track: tracks })
     .from(courses)
@@ -202,6 +206,7 @@ export function listCourses(database?: LearningHubDB): CatalogCourse[] {
       certified: certified.has(course.id),
       lhcf: course.spec !== null,
       updatedAt: course.updatedAt ?? course.createdAt,
+      unstaffed: unstaffed.has(course.id),
     }
   })
 }
@@ -250,6 +255,8 @@ export interface CourseOverview {
     missing: string[]
     issued: typeof certificates.$inferSelect | null
   }
+  /** Who teaches it now, who left, and whether anybody is left (LMS-205). */
+  teaching: TeachingLine
 }
 
 /** Everything the course page shows. Null when the course does not exist. */
@@ -340,6 +347,7 @@ export function getCourseOverview(
         }
       : null,
     certificate: { ...eligibility, issued },
+    teaching: teachingLine(listTeachingRoster(courseId, db)),
   }
 }
 

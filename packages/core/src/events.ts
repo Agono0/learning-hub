@@ -42,6 +42,10 @@ export type HubEventMap = {
   'habit.checked': { habitId: number }
   /** An achievement badge was unlocked (its unique `key`). */
   'achievement.unlocked': { achievementId: string }
+  /** The last teacher left a course: it stays listed and readable, new enrolments pause (LMS-205). */
+  'course.unstaffed': { courseId: number }
+  /** A teacher was added back to a course that had none, through the ordinary co-teacher path. */
+  'course.staffed': { courseId: number }
 }
 
 /** Constraint for an event map: string event names → payload objects. */

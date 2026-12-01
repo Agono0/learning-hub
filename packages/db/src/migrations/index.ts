@@ -234,6 +234,7 @@ import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
+import { courseTeachersMigration } from './442-course-teachers'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -459,6 +460,9 @@ export const MIGRATIONS: readonly Migration[] = [
   importManifestsMigration,
   deckPauseMigration,
   vacationMigration,
+  // Lane L12 (spec 20 courses, LMS-205). Reserved block 441-448; 441 is the pass mark and
+  // 442 the teaching roster.
+  courseTeachersMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

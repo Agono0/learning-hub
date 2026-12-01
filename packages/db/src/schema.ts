@@ -6440,6 +6440,61 @@ export const courseAnnouncements = table(
 )
 export type CourseAnnouncementRow = typeof courseAnnouncements.$inferSelect
 
+/**
+ * Who teaches a course (LMS-056 roles, LMS-205 a record that survives the teacher leaving). A row is
+ * added when a teacher joins and stays when they leave: `removed_at` records the leaving and deletes
+ * nothing, so a mark given in that time still names its author. A course with rows but no current one
+ * is unstaffed: it stays listed, its learners keep their records, and new enrolments pause. A course
+ * with no rows at all predates the roster and is not called unstaffed.
+ */
+export const courseTeachers = table(
+  'course_teachers',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    /** The account that teaches it. */
+    teacherId: text('teacher_id').notNull(),
+    /** The name kept on the row, so a departed teacher still has a name on every mark they gave. */
+    teacherName: text('teacher_name').notNull(),
+    role: text('role')
+      .$type<'owner' | 'co_teacher' | 'assistant'>()
+      .notNull()
+      .default('co_teacher'),
+    addedAt: integer('added_at').notNull(),
+    addedBy: text('added_by').notNull(),
+    /** Leaving deletes nothing: the row keeps who left, when, and why. */
+    removedAt: integer('removed_at'),
+    removedBy: text('removed_by'),
+    removedReason: text('removed_reason'),
+  },
+  (t) => [
+    index('course_teachers_course_idx').on(t.courseId, t.removedAt),
+    index('course_teachers_teacher_idx').on(t.teacherId),
+  ],
+)
+export type CourseTeacherRow = typeof courseTeachers.$inferSelect
+
+/** Every add and removal with its actor, so a returning teacher's path is on the record (LMS-205). */
+export const courseTeacherAudit = table(
+  'course_teacher_audit',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    teacherId: text('teacher_id').notNull(),
+    action: text('action').$type<'added' | 'removed'>().notNull(),
+    role: text('role').$type<'owner' | 'co_teacher' | 'assistant'>().notNull(),
+    at: integer('at').notNull(),
+    actorId: text('actor_id').notNull(),
+    reason: text('reason'),
+  },
+  (t) => [index('course_teacher_audit_course_idx').on(t.courseId, t.at)],
+)
+export type CourseTeacherAuditRow = typeof courseTeacherAudit.$inferSelect
+
 /** What "complete" means for a course, versioned so an older audit can be marked out of date (212). */
 export const courseCompletionRules = table('course_completion_rules', {
   courseId: integer('course_id')

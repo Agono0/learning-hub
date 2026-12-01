@@ -1,6 +1,7 @@
 export * from './dependencies'
 export * from './enrollment'
 export * from './learner-record'
+export * from './teaching-roster'
 export * from './exam-attempts'
 export * from './announcements'
 export * from './assignments'
