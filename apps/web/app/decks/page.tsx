@@ -387,6 +387,9 @@ export default function DecksPage() {
     )
   }
 
+  /** A filtered, empty card list is a different screen from a deck with nothing in it yet. */
+  const hasCardFilters = filterTags.trim() !== '' || filterState !== '' || selectedBox !== undefined
+
   return (
     // Entrance choreography: header (beat 0), deck rail (beat 1) and card
     // browser (beat 2) rise + fade in on the clay spring (`staggerDelay`,
@@ -741,8 +744,20 @@ export default function DecksPage() {
             </div>
           ))}
           {cards.data && cards.data.cards.length === 0 && (
-            <EmptyState title="No cards here" icon={<Layers className="h-8 w-8" />}>
-              No cards match — create one or loosen the filters.
+            <EmptyState
+              title={hasCardFilters ? 'No cards match' : 'This deck has no cards yet'}
+              icon={<Layers className="h-8 w-8" />}
+              action={
+                hasCardFilters ? undefined : (
+                  <Button variant="primary" onClick={() => setEditing('new')}>
+                    <Plus className="h-4 w-4" /> Add the first card
+                  </Button>
+                )
+              }
+            >
+              {hasCardFilters
+                ? 'Nothing in this deck matches those filters. Loosen them to see the rest.'
+                : 'Add a card here, or import one from Anki or a CSV file.'}
             </EmptyState>
           )}
         </div>
