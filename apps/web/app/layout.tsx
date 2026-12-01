@@ -5,6 +5,7 @@ import { Providers } from '@/components/Providers'
 import { AppShell } from '@/components/AppShell'
 import { GlobalErrorBoundary } from '@/components/GlobalErrorBoundary'
 import { LocaleBootstrap } from '@/components/LocaleBootstrap'
+import { RouteTitle } from '@/components/RouteTitle'
 import { FirstRunGate } from '@/components/FirstRunGate'
 import { LOCALE_INIT_SCRIPT } from '@/lib/locale-init'
 import { AmbientAura } from '@/components/ui/card-aura'
@@ -73,6 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {/* Applies stored interface language/direction to <html> after mount (I18N-002). */}
         <LocaleBootstrap />
+        <RouteTitle />
         {/* Decorative palette wash the glass cards sample (globals.css .ambient-aura). */}
         <AmbientAura />
         <GlobalErrorBoundary>

@@ -161,6 +161,7 @@ import { pageDesignerLayoutMigration } from './207-page-designer-layout'
 import { courseAnnouncementsMigration } from './211-course-announcements'
 import { completionAuditsMigration } from './212-completion-audits'
 import { learnerRecordNoticesMigration } from './213-learner-record-notices'
+import { certificateLifecycleMigration } from './215-certificate-lifecycle'
 import { syncStatusMigration } from './217-sync-status'
 import { deletionLogMigration } from './218-deletion-log'
 import { automationRuleTemplateMigration } from './223-automation-rule-template'
@@ -176,6 +177,17 @@ import { vaultShredLogMigration } from './315-vault-shred-log'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
 import { practiceStudioSessionsMigration } from './337-practice-studio-sessions'
 import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
+import { sitesMigration } from './397-sites'
+import { mentionIgnoresMigration } from './289-mention-ignores'
+import { linkStatsCacheMigration } from './290-link-stats-cache'
+import { presenceSessionsMigration } from './391-presence-sessions'
+import { collabOpsMigration } from './392-collab-ops'
+import { focusBlocklistMigration } from './301-focus-blocklist'
+import { focusBlocklistHitsMigration } from './302-focus-blocklist-hits'
+import { sceneOrderMigration } from './303-scene-order'
+import { sceneSlotsMigration } from './304-scene-slots'
+import { mixerPresetsMigration } from './305-mixer-presets'
+import { focusNavigationDecisionsMigration } from './306-focus-navigation-decisions'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
@@ -384,6 +396,7 @@ export const MIGRATIONS: readonly Migration[] = [
   courseAnnouncementsMigration,
   completionAuditsMigration,
   learnerRecordNoticesMigration,
+  certificateLifecycleMigration,
   syncStatusMigration,
   deletionLogMigration,
   trustedPeersMigration,
@@ -397,6 +410,14 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteSourceRotationMigration,
   analogyApprenticeshipProgressMigration,
   pageTemplateVersionsMigration,
+  mentionIgnoresMigration,
+  linkStatsCacheMigration,
+  focusBlocklistMigration,
+  focusBlocklistHitsMigration,
+  sceneOrderMigration,
+  sceneSlotsMigration,
+  mixerPresetsMigration,
+  focusNavigationDecisionsMigration,
   historyRetentionMigration,
   vaultKeyRecordsMigration,
   vaultSecuritySettingsMigration,
@@ -412,9 +433,14 @@ export const MIGRATIONS: readonly Migration[] = [
   plannedBlocksMigration,
   examPlanAcceptsMigration,
   savedExamPlansMigration,
+  // Lane A6 (spec 08 ambient focus, spec 37 site blocking). Numeric
+  // order; the block is 301-306 and nothing registers above 372.
   quoteOfDayMigration,
   examCorpusMigration,
   examProfileVersionCorpusMigration,
+  presenceSessionsMigration,
+  collabOpsMigration,
+  sitesMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
 ]

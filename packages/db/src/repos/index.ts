@@ -220,11 +220,21 @@ export * from './insights'
 export * from './journal-ai-consent'
 // ==== end lane B3 / spec 33 additions ==========================================
 export * as vaultKeysRepo from './vault-keys'
+// ==== lane A9 / spec 15 additions ================================================
+export * as memberUsageRepo from './member-usage'
+// ==== end lane A9 / spec 15 additions ===========================================
+
+// ==== lane A6 / specs 08 and 37 additions (append-only region) ==================
+export * from './focus-blocklist'
+export * from './mixer-presets'
+// ==== end lane A6 / specs 08 and 37 additions ==================================
 
 export * as analogyProgressRepo from './analogy-progress'
 export * as examPacksRepo from './exam-packs'
+export * from './certificate-lifecycle'
 export * from './completion-audits'
 export * as platformIntakeRepo from './platform-intake'
+export * from './link-analytics'
 export * from './learner-record'
 export * as importUndoRepo from './import-undo'
 export * from './course-imports'
@@ -236,3 +246,6 @@ export * as tutorPracticeSessionsRepo from './tutor-practice-sessions'
 // ==== lane A17 / spec 24 corpus additions (append-only region) ==================
 export * from './exam-corpus'
 // ==== end lane A17 / spec 24 corpus additions ==================================
+export * as sitesRepo from './sites'
+export * as pagePresenceRepo from './page-presence'
+export * as collabOpsRepo from './collab-ops'
