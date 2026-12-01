@@ -17,48 +17,57 @@ function formatBytes(n: number): string {
   return n < 1024 ? `${n} B` : `${(n / 1024).toFixed(1)} KB`
 }
 
-/** The preview applies the design's tokens as custom properties on one wrapper, so nothing leaks to the app. */
+/**
+ * The preview applies the design's tokens as custom properties on one wrapper, so nothing leaks to the app.
+ * Surfaces are mode-aware: the `--hub-*` tokens are the dark surfaces (they keep their dark values in the
+ * light token map too, mirroring globals.css), so light mode reads the neutral ramp and a white card, and
+ * dark mode reads the `--hub-*` surfaces. Text is always the mode's `--text-*` ramp, and the primary chip is
+ * white on `--ac-strong`, the pair the contrast gate checks (`white-on-ac-strong`).
+ */
 function PreviewRoot({
   tokens,
+  mode,
   dir,
   digits,
   t,
 }: {
   tokens: Record<string, string>
+  mode: 'light' | 'dark'
   dir: 'ltr' | 'rtl'
   digits: 'latn' | 'arab'
   t: T
 }) {
   const style = tokens as React.CSSProperties
+  const page = mode === 'light' ? 'var(--n-50)' : 'var(--hub-bg)'
+  const card = mode === 'light' ? '#ffffff' : 'var(--hub-panel)'
   const num = (n: number) =>
     new Intl.NumberFormat(digits === 'arab' ? 'ar-EG-u-nu-arab' : 'en-US-u-nu-latn').format(n)
   return (
     <div
       dir={dir}
       lang={dir === 'rtl' ? 'ar' : 'en'}
-      style={{ ...style, background: 'var(--hub-bg)', color: 'var(--hub-text, inherit)' }}
+      style={{ ...style, background: page, color: 'var(--text-strong)' }}
       className="space-y-3 rounded-[20px] border border-black/5 p-4 dark:border-white/10"
       data-testid="marketplace-preview"
     >
       <div
-        style={{ background: 'var(--hub-panel)', color: 'var(--text-primary, inherit)' }}
+        style={{ background: card, color: 'var(--text-body)' }}
         className="space-y-1 rounded-2xl p-3"
       >
-        <p className="text-sm font-semibold">{t('marketplace.preview.card')}</p>
+        <p className="text-sm font-semibold" style={{ color: 'var(--text-strong)' }}>
+          {t('marketplace.preview.card')}
+        </p>
         <p className="text-xs opacity-80">{t('marketplace.preview.body', { n: num(12) })}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <span
-          style={{
-            background: 'var(--hub-accent, #4f46e5)',
-            color: 'var(--hub-accent-contrast, #fff)',
-          }}
+          style={{ background: 'var(--ac-strong)', color: '#fff' }}
           className="rounded-full px-3 py-1 text-xs font-semibold"
         >
           {t('marketplace.preview.primary')}
         </span>
         <span
-          style={{ background: 'var(--hub-panel)', color: 'var(--text-primary, inherit)' }}
+          style={{ background: card, color: 'var(--text-body)' }}
           className="rounded-full px-3 py-1 text-xs"
         >
           {t('marketplace.preview.secondary')} · {num(2026)}
@@ -74,7 +83,12 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [dialog, setDialog] = useState<null | 'install' | 'update' | 'remove' | 'unpublish'>(null)
-  const [mode, setMode] = useState<'light' | 'dark'>('light')
+  // Default the preview to the app's current theme (lh-theme, see ThemeSync); the selector overrides it.
+  const [mode, setMode] = useState<'light' | 'dark'>(() =>
+    typeof window !== 'undefined' && window.localStorage.getItem('lh-theme') === 'dark'
+      ? 'dark'
+      : 'light',
+  )
   const [dir, setDir] = useState<'ltr' | 'rtl'>('ltr')
   const [digits, setDigits] = useState<'latn' | 'arab'>('latn')
   const [rollback, setRollback] = useState('')
@@ -186,7 +200,7 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
             </div>
           }
         >
-          <PreviewRoot tokens={data.preview[mode]} dir={dir} digits={digits} t={t} />
+          <PreviewRoot tokens={data.preview[mode]} mode={mode} dir={dir} digits={digits} t={t} />
         </Panel>
 
         <Panel title={listing.name}>

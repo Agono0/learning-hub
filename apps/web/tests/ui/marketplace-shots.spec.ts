@@ -24,7 +24,10 @@ async function openPage(page: Page, look: (typeof LOOKS)[number], url: string) {
     return route.fulfill({ json: {} })
   })
   await prepare(page, look)
-  await page.addInitScript(() => window.localStorage.setItem('lh-onboarding-dismissed', '1'))
+  await page.addInitScript((theme) => {
+    window.localStorage.setItem('lh-onboarding-dismissed', '1')
+    window.localStorage.setItem('lh-theme', theme)
+  }, look.theme)
   await page.goto(url)
   await applyLook(page, look)
 }
@@ -44,7 +47,18 @@ for (const look of LOOKS) {
 
   test(`marketplace listing detail: ${suffix}`, async ({ page }) => {
     await openPage(page, look, '/marketplace?id=builtin-calm')
-    await expect(page.getByTestId('marketplace-preview')).toBeVisible({ timeout: 45000 })
+    const preview = page.getByTestId('marketplace-preview')
+    await expect(preview).toBeVisible({ timeout: 45000 })
+    // The preview must render the selected mode's surfaces: `--hub-*` tokens stay dark in the light
+    // token map (they mirror globals.css), so a preview that reads them in light mode paints a dark
+    // page with dark text. Pin the computed page background to the look.
+    const lum = await preview.evaluate((el) => {
+      const parts = getComputedStyle(el)
+        .backgroundColor.match(/[\d.]+/g)!
+        .map(Number)
+      return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+    })
+    expect(lum > 127).toBe(look.theme === 'light')
     await shot(page, `marketplace-detail-${suffix}`)
   })
 
