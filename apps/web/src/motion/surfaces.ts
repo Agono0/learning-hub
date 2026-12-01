@@ -77,6 +77,11 @@ export const MOTION_SURFACES = {
     purpose: 'reward',
     note: 'The one celebration: composed once, 1.5s ceiling, never replayed on re-render.',
   },
+  'decks.dailyGoal': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A number the learner sets and reads back; nothing here should move or reward.',
+  },
   'cards.replace': {
     archetype: 'static',
     purpose: 'static',

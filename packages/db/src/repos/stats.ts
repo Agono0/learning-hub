@@ -213,6 +213,7 @@ export function getDeckSummaries(options: StatsQueryOptions = {}): DeckSummary[]
       siblingHoldDays: decks.siblingHoldDays,
       easyWeekdays: decks.easyWeekdays,
       pausedUntil: decks.pausedUntil,
+      dailyGoal: decks.dailyGoal,
       createdAt: decks.createdAt,
       total: sql<number>`count(${cards.id})`,
       due: sql<number>`sum(CASE WHEN ${cards.due} <= ${now} AND ${cards.suspended} = 0 THEN 1 ELSE 0 END)`,

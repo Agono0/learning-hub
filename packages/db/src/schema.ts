@@ -142,6 +142,11 @@ export const decks = table(
      * calendar, or null when the deck is not paused. A pause is a filter: no card row changes.
      */
     pausedUntil: text('paused_until'),
+    /**
+     * The learner's own daily review target for this deck (spec 10.110 DGT-001), or null when the
+     * deck has none. Aspirational: it never raises the day's work and missing it changes nothing.
+     */
+    dailyGoal: integer('daily_goal'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),

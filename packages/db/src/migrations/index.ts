@@ -235,6 +235,7 @@ import { examProfileVersionCorpusMigration } from './368-exam-profile-version-co
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { cardReplaceUndoMigration } from './450-card-replace-undo'
+import { deckDailyGoalMigration } from './451-deck-daily-goal'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -461,6 +462,7 @@ export const MIGRATIONS: readonly Migration[] = [
   deckPauseMigration,
   vacationMigration,
   cardReplaceUndoMigration,
+  deckDailyGoalMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
