@@ -170,6 +170,7 @@ import { automationRunKindMigration } from './224-automation-run-kind'
 import { savedSearchesMigration } from './229-saved-searches'
 import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
+import { formOpeningScheduleMigration } from './431-form-opening-schedule'
 import { pageTemplateVersionsMigration } from './283-page-template-versions'
 import { pageTemplateApplicationsMigration } from './285-page-template-applications'
 import { historyRetentionMigration } from './307-history-retention'
@@ -459,6 +460,7 @@ export const MIGRATIONS: readonly Migration[] = [
   importManifestsMigration,
   deckPauseMigration,
   vacationMigration,
+  formOpeningScheduleMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

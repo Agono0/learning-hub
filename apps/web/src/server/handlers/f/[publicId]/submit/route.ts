@@ -27,7 +27,7 @@ import {
 } from '@learning-hub/db'
 import {
   bodyKey,
-  closureStatus,
+  formPhase,
   issueChallenge,
   validateSubmission,
   verifyChallenge,
@@ -80,14 +80,22 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({ error: 'The submission could not be accepted' }, { status: 400 })
   }
 
-  // FRS-008: a closed form accepts nothing (rule 4); a count close races
-  // are settled by the accepted count at write time (rule 6).
-  const closure = closureStatus(form as never, countSubmissions(form.id), new Date().toISOString())
-  if (!closure.open) {
-    if (form.state !== 'closed' && closure.reason)
-      updateForm(form.id, { state: 'closed', closedReason: closure.reason })
+  // SOP-001 rule 2 and FRS-008, decided in one place and shared with the
+  // public read: a scheduled form refuses before its moment and never becomes
+  // closed, because it opens by itself when the moment arrives. A closed form
+  // accepts nothing (rule 4); count-close races are settled by the accepted
+  // count at write time (rule 6).
+  const phase = formPhase(form as never, countSubmissions(form.id), new Date().toISOString())
+  if (phase.phase === 'scheduled')
     return Response.json(
-      { error: 'This form is closed', reason: closure.reason ?? 'switch' },
+      { error: 'This form has not opened yet', code: 'not_open', opensAt: form.opensAt },
+      { status: 409 },
+    )
+  if (phase.phase === 'closed') {
+    if (form.state !== 'closed' && phase.reason)
+      updateForm(form.id, { state: 'closed', closedReason: phase.reason })
+    return Response.json(
+      { error: 'This form is closed', reason: phase.reason ?? 'switch' },
       { status: 410 },
     )
   }

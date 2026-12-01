@@ -117,6 +117,8 @@ export function updateForm(
       | 'state'
       | 'publicId'
       | 'publicIdRotatedAt'
+      | 'opensAt'
+      | 'opensAtTz'
       | 'closesAt'
       | 'maxResponses'
       | 'closedReason'
