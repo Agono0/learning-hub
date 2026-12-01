@@ -48,7 +48,8 @@
     "ci:changes:test": "node --test scripts/ci-changes.test.mjs",
     "check:wiring": "node scripts/check-wiring.mjs",
     "check:unused": "knip --production",
-    "check:deps": "depcruise apps packages --config .dependency-cruiser.cjs"
+    "check:deps": "depcruise apps packages --config .dependency-cruiser.cjs",
+    "check:spec-map": "node scripts/spec-map.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [

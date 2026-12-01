@@ -1,0 +1,9 @@
+vault-padding-guard	DORMANT
+focus-soundscape	DORMANT
+link-index-panel	BUILT_NOT_WIRED
+feedback-studio	WIRED
+admin-member-remove	UNREACHABLE_BY_DESIGN
+admin-workspace-delete	UNREACHABLE_BY_DESIGN
+exam-profile-health	DORMANT
+exam-sim-question-grading	DORMANT
+dangling-relations-badge	BUILT_NOT_WIRED
