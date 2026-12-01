@@ -34,6 +34,9 @@ const FALLBACK: Record<string, string> = {
     'Delete {count} old versions? Pinned versions and the newest one stay.',
   'history.cleanup-yes': 'Yes, delete them',
   'history.cleanup-done': '{count} old versions deleted.',
+  'history.repair-needed': 'Some older versions are damaged and can no longer be read.',
+  'history.repair': 'Repair history',
+  'history.repair-done': 'History repaired: {count} damaged versions removed.',
 }
 
 const t0: Translate = (key, params) => {
@@ -122,6 +125,9 @@ export function HistoryPanelView({
   onPlanCleanup,
   onApplyCleanup,
   onCancelCleanup,
+  repairNeeded = false,
+  repairResult = null,
+  onRepair,
   t = t0,
 }: {
   versions: readonly HistoryRow[]
@@ -148,6 +154,9 @@ export function HistoryPanelView({
   onPlanCleanup?: () => void
   onApplyCleanup?: () => void
   onCancelCleanup?: () => void
+  repairNeeded?: boolean
+  repairResult?: number | null
+  onRepair?: () => void
   t?: Translate
 }) {
   // Grouped by the viewer's local day, newest first, with the count in each header (PGS-330 rule 2).
@@ -171,6 +180,26 @@ export function HistoryPanelView({
       <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
         {t('history.title')}
       </h2>
+      {repairNeeded ? (
+        <p
+          role="alert"
+          className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-amber-400/60 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-300"
+        >
+          {t('history.repair-needed')}
+          <button
+            type="button"
+            className="min-h-11 rounded-lg border border-amber-500/60 px-3 py-2 text-xs focus-visible:outline-2 focus-visible:outline-offset-2"
+            onClick={onRepair}
+          >
+            {t('history.repair')}
+          </button>
+        </p>
+      ) : null}
+      {repairResult !== null ? (
+        <p role="status" className="mt-3 text-xs text-emerald-700 dark:text-emerald-400">
+          {t('history.repair-done', { count: repairResult })}
+        </p>
+      ) : null}
       {versions.length === 0 ? (
         <p className="mt-3 text-xs text-neutral-500 dark:text-neutral-400">{t('history.empty')}</p>
       ) : (
@@ -378,6 +407,8 @@ export function HistoryPanel({
   const [nameDraft, setNameDraft] = useState('')
   const [restoredVersion, setRestoredVersion] = useState<number | null>(null)
   const [failed, setFailed] = useState(false)
+  const [repairNeeded, setRepairNeeded] = useState(false)
+  const [repairResult, setRepairResult] = useState<number | null>(null)
   const [cleanup, setCleanup] = useState<HistoryCleanupPlan | null>(null)
   const [cleanupConfirm, setCleanupConfirm] = useState(false)
   const [cleanupResult, setCleanupResult] = useState<number | null>(null)
@@ -470,13 +501,32 @@ export function HistoryPanel({
     }
   }, [load, pageId, workspaceId])
 
+  const repair = useCallback(async () => {
+    if (!workspaceId || !pageId) return
+    try {
+      const body = await apiSend<{ repaired: boolean; removedVersions: number[] }>(
+        `/api/pages/${encodeURIComponent(pageId)}/history/repair?workspaceId=${encodeURIComponent(workspaceId)}`,
+        'POST',
+      )
+      setRepairNeeded(false)
+      setRepairResult(body.removedVersions.length)
+      await load()
+    } catch {
+      setFailed(true)
+    }
+  }, [load, pageId, workspaceId])
+
   const compareVersion = useCallback(
     async (version: number) => {
       if (!workspaceId || !pageId) return
       try {
         const body = await apiGet<{
           diff: { added: unknown[]; removed: unknown[]; changed: unknown[]; moved: unknown[] }
+          notice?: string
         }>(`/api/pages/${encodeURIComponent(pageId)}/history/diff`, { workspaceId, from: version })
+        // A fallback notice means a read failed: offer the repair pass (HIS-024).
+        setRepairNeeded(Boolean(body.notice))
+        setRepairResult(null)
         setCompare({
           version,
           counts: {
@@ -528,6 +578,9 @@ export function HistoryPanel({
           setNameDraft('')
         }}
         cleanupResult={cleanupResult}
+        repairNeeded={repairNeeded}
+        repairResult={repairResult}
+        onRepair={() => void repair()}
         onPlanCleanup={() => void planCleanup()}
         onApplyCleanup={() => void applyCleanup()}
         onCancelCleanup={() => setCleanupConfirm(false)}

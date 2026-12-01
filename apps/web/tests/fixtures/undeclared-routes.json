@@ -371,6 +371,7 @@
     "api/pages/[id]/history/[version]/pin",
     "api/pages/[id]/history/[version]/restore",
     "api/pages/[id]/history/diff",
+    "api/pages/[id]/history/repair",
     "api/pages/[id]/history/retention",
     "api/pages/[id]/link-access",
     "api/pages/[id]/link-access/revoke",

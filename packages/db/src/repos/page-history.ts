@@ -412,6 +412,66 @@ export function readHistoryVersion(
   )
 }
 
+/**
+ * Repair a broken chain (HIS-024 rule 5): rewrite the nearest earlier readable version as a fresh
+ * full snapshot, then delete the unreadable rows. Readable versions are never touched, and a
+ * later full snapshot makes its descendants readable again, so only the damaged span is lost. A
+ * chain damaged from its first version has nothing to rebuild from and is refused.
+ */
+export function repairStoredPageHistory(
+  pageId: string,
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+): { repaired: boolean; baseVersion: number | null; removedVersions: number[] } {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    assertHistoryPage(handle, pageId, workspaceId)
+    const rows = rowsOf(handle, pageId)
+    const states = loadStates(rows)
+    const removedVersions: number[] = []
+    let baseVersion: number | null = null
+    let i = 0
+    while (i < rows.length) {
+      if (states[i]) {
+        i++
+        continue
+      }
+      let end = i
+      while (end < rows.length && !states[end]) end++
+      const good = i - 1
+      const base = states[good]
+      if (good < 0 || !base)
+        throw new HistoryError(
+          'unrepairable',
+          'The chain is damaged from its first version and cannot be repaired',
+        )
+      const row = rows[good]
+      if (row.kind !== 'full') {
+        const blocksJson = JSON.stringify(documentOrder(base.values()))
+        const removedIdsJson = '[]'
+        handle
+          .update(pageSnapshots)
+          .set({
+            kind: 'full',
+            blocksJson,
+            removedIdsJson,
+            checksum: payloadChecksum(blocksJson, removedIdsJson, row.propsJson),
+            bytes: blocksJson.length + removedIdsJson.length + row.propsJson.length,
+          })
+          .where(eq(pageSnapshots.id, row.id))
+          .run()
+      }
+      if (baseVersion === null) baseVersion = row.version
+      for (const broken of rows.slice(i, end)) {
+        handle.delete(pageSnapshots).where(eq(pageSnapshots.id, broken.id)).run()
+        removedVersions.push(broken.version)
+      }
+      i = end
+    }
+    return { repaired: removedVersions.length > 0, baseVersion, removedVersions }
+  }, db)
+}
+
 export function listStoredPageHistory(
   pageId: string,
   workspaceId: string,
