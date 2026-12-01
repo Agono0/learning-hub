@@ -11,12 +11,14 @@
  * once, in sequence (Entrance → ClayIn; transform/opacity only, stagger capped
  * <300ms — the loading skeletons and error callout stay instant).
  */
-import React, { useRef } from 'react'
+import React, { useMemo, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, RotateCcw, Sparkles, Sprout } from 'lucide-react'
 import { levelFromXp } from '@learning-hub/core/xp'
 import { nextFreshStart, streakBrokeWithinDays } from '@learning-hub/core/freshStart'
 import { apiGet } from '@/lib/transport'
+import { createTranslator } from '@learning-hub/core'
+import { useStoredSetting } from '@/lib/settings-store'
 import { BentoGrid, Button, Callout, IconButton, PageHeader, Skeleton } from '@/ui'
 import { TodayHeroTile, TodayStatTiles } from '@/components/dashboard/TodayHero'
 import { DEFAULT_ORDER, useDashboardWidgets } from '@/components/dashboard/widgets'
@@ -104,6 +106,8 @@ export default function DashboardPage() {
   })
 
   const { widgets, order, setOrder } = useDashboardWidgets()
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
 
   function move(id: string, dir: -1 | 1) {
     const idx = order.indexOf(id)
@@ -200,8 +204,12 @@ export default function DashboardPage() {
           primary action, then the quick-review strip. */}
       <Entrance step={ENTRANCE_SLOT.header}>
         <PageHeader
-          title="Today"
-          subtitle={`${d.dateKey} · Level ${level} · ${d.xpToday} XP earned today`}
+          title={t('dashboard.header.title')}
+          subtitle={t('dashboard.header.subtitle', {
+            date: d.dateKey,
+            level,
+            xp: d.xpToday,
+          })}
           actions={
             <div className="flex items-center gap-2">
               <button

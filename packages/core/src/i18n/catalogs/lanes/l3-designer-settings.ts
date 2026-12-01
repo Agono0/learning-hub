@@ -4,6 +4,8 @@
  * catalog. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  'dashboard.header.title': 'Today',
+  'dashboard.header.subtitle': '{date} · Level {level} · {xp} XP earned today',
   'settings.calendar.weekStart.label': 'Week starts on',
   'settings.calendar.weekStart.description':
     'Used by the weekly report, planner, date pickers and streak weeks. Auto follows your language.',
@@ -593,6 +595,8 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
+  'dashboard.header.title': 'اليوم',
+  'dashboard.header.subtitle': '{date} · المستوى {level} · {xp} نقطة خبرة اليوم',
   'settings.calendar.weekStart.label': 'يبدأ الأسبوع يوم',
   'settings.calendar.weekStart.description':
     'يستخدمه التقرير الأسبوعي والمخطط ومنتقيات التاريخ وأسابيع السلسلة. الوضع التلقائي يتبع لغتك.',
