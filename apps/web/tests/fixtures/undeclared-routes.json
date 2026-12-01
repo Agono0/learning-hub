@@ -33,6 +33,7 @@
     "api/ai/generate",
     "api/ai/rubric",
     "api/ai/transport",
+    "api/analogy-progress",
     "api/analytics",
     "api/anchored",
     "api/anki/connect",
