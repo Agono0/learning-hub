@@ -16,7 +16,7 @@ import type { Migration } from './runner'
  * Also adds `audit_saved_filters` (PRM-045 rule 5). Additive and idempotent. Device-local like the log.
  */
 export const auditChainMigration: Migration = {
-  id: 454,
+  id: 491,
   name: 'audit-chain',
   up(ctx) {
     ctx.addColumn('workspace_audit_log', 'actor_type', "TEXT NOT NULL DEFAULT 'principal'")

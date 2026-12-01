@@ -10,7 +10,7 @@ import type { Migration } from './runner'
  * idempotent. Device-local, like the audit log.
  */
 export const accessGrantsMigration: Migration = {
-  id: 455,
+  id: 492,
   name: 'access-grants',
   up(ctx) {
     ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "access_grants" (
