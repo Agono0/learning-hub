@@ -22,6 +22,7 @@ import { CATALOG_EVENTS, type ActionExecutor } from '@learning-hub/core/automati
 import {
   createStoredExecutor,
   dispatchEvent,
+  exportBundlesRepo,
   publishEvent,
   retryDeliveries,
   retryDueRuns,
@@ -103,6 +104,12 @@ export function setupAutomations(
     void tickDateWatchers({ executor }).catch((e) =>
       console.error('[automations] date watcher tick failed:', e),
     )
+    // Scheduled owner exports (SCX-003): due slots build a bundle, failures pause the schedule.
+    try {
+      exportBundlesRepo.tickExportSchedules()
+    } catch (e) {
+      console.error('[automations] export schedule tick failed:', e)
+    }
     void retryDueRuns({ executor }).catch((e) =>
       console.error('[automations] run retry failed:', e),
     )
