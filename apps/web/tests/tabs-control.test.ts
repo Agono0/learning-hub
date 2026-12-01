@@ -61,15 +61,30 @@ describe('tabs', () => {
     expect(render()).not.toContain('aria-controls')
   })
 
-  it('keeps a disabled tab out of the tab order and unselected', () => {
+  it('keeps a disabled tab with no reason natively disabled', () => {
     const html = render({
       items: [...items.slice(0, 2), { key: 'done', label: 'Done', disabled: true }],
     })
-    // Pinned as it behaves today: a native disabled button, so Tab and the arrow handler skip it.
-    // The ARIA practices recommend aria-disabled on a tab that stays focusable, so this is a
-    // deviation to decide on, not something to change inside a test.
-    expect(tabs(html)[2]).toContain('disabled=""')
-    expect(tabs(html)[2]).toContain('tabindex="-1"')
-    expect(tabs(html)[2]).toContain('aria-selected="false"')
+    const done = tabs(html)[2]!
+    expect(done).toContain('disabled=""')
+    expect(done).not.toContain('aria-disabled')
+    expect(done).toContain('tabindex="-1"')
+    expect(done).toContain('aria-selected="false"')
+  })
+
+  it('keeps a disabled tab with a reason focusable and says why', () => {
+    const html = render({
+      items: [
+        ...items.slice(0, 2),
+        { key: 'done', label: 'Done', disabled: true, disabledReason: 'No cards are done yet.' },
+      ],
+    })
+    const done = tabs(html)[2]!
+    // Adopted from a spec proposal: focusable with aria-disabled, and the reason is the description.
+    expect(done).not.toContain('disabled=""')
+    expect(done).toContain('aria-disabled="true"')
+    expect(done).toContain('aria-describedby=')
+    expect(done).toContain('No cards are done yet.')
+    expect(done).toContain('aria-selected="false"')
   })
 })
