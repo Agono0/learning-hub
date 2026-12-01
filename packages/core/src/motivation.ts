@@ -138,6 +138,14 @@ export interface Achievement {
   key: string
   title: string
   description: string
+  /**
+   * The counter this badge measures and the value that unlocks it. `check` is
+   * the same rule in predicate form; `achievementProgress` reads these two so a
+   * locked badge can show how far along the learner is, which an opaque
+   * predicate cannot (ECO-809).
+   */
+  metric: keyof AchievementStats
+  target: number
   check: (stats: AchievementStats) => boolean
 }
 
@@ -147,60 +155,80 @@ export const ACHIEVEMENTS: Achievement[] = [
     key: 'arena_first',
     title: 'First Blood',
     description: 'Finish your first Review Arena run.',
+    metric: 'arenaRuns',
+    target: 1,
     check: (s) => s.arenaRuns >= 1,
   },
   {
     key: 'arena_10_wins',
     title: 'Arena Regular',
     description: 'Win 10 Review Arena runs. Retrieval under pressure, repeated.',
+    metric: 'arenaVictories',
+    target: 10,
     check: (s) => s.arenaVictories >= 10,
   },
   {
     key: 'arena_combo_10',
     title: 'Untouchable',
     description: 'Land a 10-combo in the arena — ten confident strikes in a row.',
+    metric: 'arenaBestCombo',
+    target: 10,
     check: (s) => s.arenaBestCombo >= 10,
   },
   {
     key: 'arena_boss_slayer',
     title: 'Boss Slayer',
     description: 'Win a boss run (15+ challenges). Long queues, held nerve.',
+    metric: 'arenaBossWins',
+    target: 1,
     check: (s) => s.arenaBossWins >= 1,
   },
   {
     key: 'arena_veteran',
     title: 'Arena Veteran',
     description: 'Finish 25 Review Arena runs. Showing up is the whole game.',
+    metric: 'arenaRuns',
+    target: 25,
     check: (s) => s.arenaRuns >= 25,
   },
   {
     key: 'arena_champion',
     title: 'Arena Champion',
     description: 'Win 25 Review Arena runs. A quarter-century of cleared queues.',
+    metric: 'arenaVictories',
+    target: 25,
     check: (s) => s.arenaVictories >= 25,
   },
   {
     key: 'arena_combo_20',
     title: 'Perfect Flow',
     description: 'Land a 20-combo in the arena — twenty confident strikes without a stumble.',
+    metric: 'arenaBestCombo',
+    target: 20,
     check: (s) => s.arenaBestCombo >= 20,
   },
   {
     key: 'arena_boss_veteran',
     title: 'Boss Veteran',
     description: 'Win 10 boss runs. Every phase, every enrage, survived.',
+    metric: 'arenaBossWins',
+    target: 10,
     check: (s) => s.arenaBossWins >= 10,
   },
   {
     key: 'arena_flawless',
     title: 'Flawless Victory',
     description: 'Win a 10+ round arena run at 100% accuracy. Not one card missed.',
+    metric: 'arenaFlawlessWins',
+    target: 1,
     check: (s) => s.arenaFlawlessWins >= 1,
   },
   {
     key: 'arena_crit_50',
     title: 'Critical Faculty',
     description: 'Land 50 critical strikes in the arena — fast, confident, correct, fifty times.',
+    metric: 'arenaTotalCrits',
+    target: 50,
     check: (s) => s.arenaTotalCrits >= 50,
   },
 
@@ -208,108 +236,144 @@ export const ACHIEVEMENTS: Achievement[] = [
     key: 'first_review',
     title: 'First Step',
     description: 'Complete your first review card.',
+    metric: 'totalReviews',
+    target: 1,
     check: (s) => s.totalReviews >= 1,
   },
   {
     key: 'reviews_100',
     title: 'Century',
     description: 'Complete 100 reviews. Effortful retrieval compounds.',
+    metric: 'totalReviews',
+    target: 100,
     check: (s) => s.totalReviews >= 100,
   },
   {
     key: 'reviews_1000',
     title: 'Thousand-Armed',
     description: 'Complete 1,000 reviews. That is real memory work.',
+    metric: 'totalReviews',
+    target: 1000,
     check: (s) => s.totalReviews >= 1000,
   },
   {
     key: 'streak_7',
     title: 'Week Unbroken',
     description: 'Hold a 7-day streak (freezes and amulets count — kindness helps).',
+    metric: 'streakBest',
+    target: 7,
     check: (s) => s.streakBest >= 7,
   },
   {
     key: 'streak_30',
     title: 'Month of Showing Up',
     description: 'Hold a 30-day streak.',
+    metric: 'streakBest',
+    target: 30,
     check: (s) => s.streakBest >= 30,
   },
   {
     key: 'first_teachback',
     title: 'The Feynman Door',
     description: 'Teach a concept back — teaching is the deepest test of knowing.',
+    metric: 'teachbackCount',
+    target: 1,
     check: (s) => s.teachbackCount >= 1,
   },
   {
     key: 'first_focus',
     title: 'Single-Tasker',
     description: 'Finish one protected focus session.',
+    metric: 'focusSessions',
+    target: 1,
     check: (s) => s.focusSessions >= 1,
   },
   {
     key: 'focus_600_minutes',
     title: 'Ten Hours Deep',
     description: 'Accumulate 600 focused minutes. Depth over time-on-app.',
+    metric: 'focusMinutes',
+    target: 600,
     check: (s) => s.focusMinutes >= 600,
   },
   {
     key: 'first_course',
     title: 'Course Complete',
     description: 'Finish your first course.',
+    metric: 'coursesCompleted',
+    target: 1,
     check: (s) => s.coursesCompleted >= 1,
   },
   {
     key: 'courses_3',
     title: 'Scholar',
     description: 'Finish three courses. Compounding, curriculum by curriculum.',
+    metric: 'coursesCompleted',
+    target: 3,
     check: (s) => s.coursesCompleted >= 3,
   },
   {
     key: 'first_certificate',
     title: 'Earned Proof',
     description: 'Pass a course final and claim your first certificate.',
+    metric: 'certificates',
+    target: 1,
     check: (s) => s.certificates >= 1,
   },
   {
     key: 'exam_aced',
     title: 'Sharpshooter',
     description: 'Score 80%+ on a course exam.',
+    metric: 'examsAced',
+    target: 1,
     check: (s) => s.examsAced >= 1,
   },
   {
     key: 'skill_mastered',
     title: 'Mastery Gate',
     description: 'Bring one skill past the mastery threshold.',
+    metric: 'masteredSkills',
+    target: 1,
     check: (s) => s.masteredSkills >= 1,
   },
   {
     key: 'first_idea',
     title: 'Seed Captured',
     description: 'Capture your first idea before it evaporates.',
+    metric: 'ideasCaptured',
+    target: 1,
     check: (s) => s.ideasCaptured >= 1,
   },
   {
     key: 'idea_evolved',
     title: 'Gardener',
     description: 'Grow one idea past the seed stage.',
+    metric: 'ideasEvolved',
+    target: 1,
     check: (s) => s.ideasEvolved >= 1,
   },
   {
     key: 'journal_7',
     title: 'One Honest Week',
     description: 'Write 7 journal entries. Reflection consolidates more than memory.',
+    metric: 'journalEntries',
+    target: 7,
     check: (s) => s.journalEntries >= 7,
   },
   {
     key: 'exam_prepped',
     title: 'Exam Ready',
     description: 'Set and prepare for an exam date.',
+    metric: 'examsPrepped',
+    target: 1,
     check: (s) => s.examsPrepped >= 1,
   },
   {
     key: 'palace_built',
     title: 'Memory Architect',
     description: 'Build your first memory palace.',
+    metric: 'palacesBuilt',
+    target: 1,
     check: (s) => s.palacesBuilt >= 1,
   },
 ]
@@ -317,6 +381,51 @@ export const ACHIEVEMENTS: Achievement[] = [
 /** Catalog keys whose predicate is satisfied by the given stats. */
 export function unlockedAchievementKeys(stats: AchievementStats): string[] {
   return ACHIEVEMENTS.filter((a) => a.check(stats)).map((a) => a.key)
+}
+
+/** How far one badge is from unlocking, computed from `metric` and `target`. */
+export interface AchievementProgress {
+  key: string
+  metric: keyof AchievementStats
+  /** the counter's value right now, never negative */
+  current: number
+  target: number
+  /** current / target, clamped to 0..1 and rounded to two decimals */
+  ratio: number
+  unlocked: boolean
+}
+
+function progressOf(a: Achievement, stats: AchievementStats): AchievementProgress {
+  const raw = stats[a.metric]
+  const current = Number.isFinite(raw) ? Math.max(0, raw) : 0
+  const target = a.target > 0 ? a.target : 1
+  return {
+    key: a.key,
+    metric: a.metric,
+    current,
+    target: a.target,
+    ratio: Math.min(1, Math.round((current / target) * 100) / 100),
+    unlocked: current >= a.target,
+  }
+}
+
+/**
+ * Every badge with its distance from unlocking (ECO-809). A locked badge shows
+ * `current` of `target` instead of a bare lock, and an unlocked one reads 1.
+ */
+export function achievementProgress(stats: AchievementStats): AchievementProgress[] {
+  return ACHIEVEMENTS.map((a) => progressOf(a, stats))
+}
+
+/**
+ * The locked badges closest to unlocking, best first, so a panel can name the
+ * next milestone instead of listing every locked row equally.
+ */
+export function nextAchievements(stats: AchievementStats, limit = 3): AchievementProgress[] {
+  return achievementProgress(stats)
+    .filter((p) => !p.unlocked)
+    .sort((a, b) => b.ratio - a.ratio || a.target - b.target || a.key.localeCompare(b.key))
+    .slice(0, Math.max(0, limit))
 }
 
 // ─── Level helpers ──────────────────────────────────────────────────────────
