@@ -33,6 +33,9 @@ export interface ScopedSearchResponse {
   errors?: ScopedSearchError[]
   filters?: ScopedSearchAppliedFilter[]
   unsupported?: string[]
+  // Additive operator metadata: which filter keys the index applies and which it
+  // parses but ignores, so help text can never advertise a filter that does nothing.
+  operatorSupport?: { supported: string[]; recognized: string[] }
 }
 export interface SearchPageState {
   key: string
