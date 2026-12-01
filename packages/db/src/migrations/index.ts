@@ -422,11 +422,11 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteOfDayMigration,
   examCorpusMigration,
   examProfileVersionCorpusMigration,
+  presenceSessionsMigration,
+  collabOpsMigration,
   sitesMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
-  presenceSessionsMigration,
-  collabOpsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
