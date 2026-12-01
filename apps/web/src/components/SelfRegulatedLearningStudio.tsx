@@ -34,7 +34,7 @@ import {
 } from '@learning-hub/core/srl'
 import { Badge, Button, Panel, SelfRegulatedLearningHUD } from '@/ui'
 import { getSharedAudioContext } from '@/lib/audio-graph'
-import { buildSrlRegulatoryCards } from '@/lib/srl-regulatory-cards'
+import { buildSrlRegulatoryCards, copySrlDeck } from '@/lib/srl-regulatory-cards'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
   ArrowRight,
@@ -226,13 +226,13 @@ export function SelfRegulatedLearningStudio() {
 
   const handleCopyDeck = async () => {
     hapticLight()
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(exportedCards, null, 2))
-      triggerToast('Copied FSRS Regulatory Flashcards to clipboard!')
-    } catch {
-      // A denied clipboard used to report success anyway (MTC-106 rule 2).
-      triggerToast('Could not copy to the clipboard. Select the JSON and copy it by hand.')
-    }
+    // copySrlDeck reports the clipboard outcome, so a refusal cannot claim success.
+    const { ok } = await copySrlDeck((text) => navigator.clipboard.writeText(text), exportedCards)
+    triggerToast(
+      ok
+        ? 'Copied FSRS Regulatory Flashcards to clipboard!'
+        : 'Could not copy to the clipboard. Select the JSON and copy it by hand.',
+    )
   }
 
   // Active phase mapping for HUD

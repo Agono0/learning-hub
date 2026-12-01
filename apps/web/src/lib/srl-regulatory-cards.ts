@@ -68,3 +68,27 @@ export function buildSrlRegulatoryCards(
     },
   ]
 }
+
+/** The JSON the Copy deck button writes (MTC-106). */
+export function srlDeckJson(cards: readonly FSRSRegulatoryCard[]): string {
+  return JSON.stringify(cards, null, 2)
+}
+
+/**
+ * Writes the deck JSON through the caller's clipboard writer and reports whether it
+ * landed, so the studio can tell the learner the truth instead of always saying copied.
+ * The writer is passed in because `navigator.clipboard` does not exist in the test
+ * environment and a denied permission must be an ordinary `false`, not a crash.
+ */
+export async function copySrlDeck(
+  writeText: (text: string) => Promise<void>,
+  cards: readonly FSRSRegulatoryCard[],
+): Promise<{ ok: boolean; text: string }> {
+  const text = srlDeckJson(cards)
+  try {
+    await writeText(text)
+    return { ok: true, text }
+  } catch {
+    return { ok: false, text }
+  }
+}
