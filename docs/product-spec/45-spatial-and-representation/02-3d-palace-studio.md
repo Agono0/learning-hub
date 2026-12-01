@@ -106,7 +106,7 @@ Repo read on branch `docs/product-spec-1`, code read at `main` 3f6964447995e8a7b
   - [ ] Rating the current locus advances the session; rating another does not.
   - [ ] Accuracy after ratings 4, 2 is 50.
   - [ ] A rating with a card attached calls `onRecordReview` only when the prop is given.
-  - [ ] The strength panel changes when the real spacing changes (fails today, AS-BUILT).
+  - [x] The strength panel changes when the real spacing changes; `MemoryPalace3DStudio` measures the loci on screen and passes `averageInterLocusDistance` and `distinctivenessScore` into `evaluateMnemonicStrength` (`apps/web/src/components/MemoryPalace3DStudio.tsx:126`), with `packages/core/tests/palace-measured-strength.test.ts:27` pinning crowded against spread loci.
 - **Test plan:** unit tests on `PalaceReviewSession` and tour sampling; a component test that mounts the studio without `onRecordReview` and asserts no network call.
 - **Sources:** `packages/core/src/spatial/palace-engine.ts`, `apps/web/src/components/MemoryPalace3DStudio.tsx`, `apps/web/app/palace-3d/page.tsx` (read, verified).
 - **Baseline:** [~] engine complete, wiring to saved data and reviews is missing.

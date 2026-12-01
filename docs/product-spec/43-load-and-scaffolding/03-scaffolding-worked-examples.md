@@ -46,7 +46,7 @@ Existing coverage: DISC-747 (engine tests), PLAT-1498 (route contract), PLAT-123
 - **Dependencies:** CLO-105.
 - **Acceptance:**
   - [ ] A free-text answer of 5 characters fails and one of 6 matching characters passes.
-  - [ ] A third hint returns without error and `hintsRemaining` is never negative in any response (new, fails today in the correct branch).
+  - [x] A third hint returns without error and `hintsRemaining` is never negative in any response; both branches clamp with `Math.max(0, 2 - hintsUsed)` (`packages/core/src/scaffolding/worked-example-engine.ts:665` and `:675`).
   - [ ] Finishing the last step in Stage 4 raises expertise by 0.3 or documents why not.
 - **Test plan:** Unit tests on `WorkedExampleSession`; the second check needs the clamp added first.
 - **Sources:** `packages/core/src/scaffolding/worked-example-engine.ts` (read, lines 340 to 700), `apps/web/src/server/handlers/scaffolding/route.ts` (read).
