@@ -47,8 +47,15 @@ Acceptance:
 - Manual session edits are logged with before and after values and are excluded from league points.
   Sub-features:
 - [ ] STS-003.1 Rest day tokens.
-- [ ] STS-003.2 Timezone-aware day boundaries.
-- [ ] STS-003.3 Audit log for manual edits.
+- [~] STS-003.2 Timezone-aware day boundaries. Core rules are built in
+  `packages/core/src/focus/session-integrity.ts`: `recordedDayKeys` reads each session's day in
+  the zone it was recorded in and leaves out a record whose zone cannot be known, so a move
+  between zones cannot break a streak by itself, and `streakLength` counts the run back from a
+  given day. Open: the timezone-change prompt and the streak card that reads it.
+- [~] STS-003.3 Audit log for manual edits. `manualEditAudit` builds the audit row with the
+  before and after values and marks the session `excludedFromLeague`, and `leagueSeconds` leaves
+  those sessions out of league points. Open: the stored audit table and the edit screen that
+  writes it.
 
 ### STS-004 [ ] Study journal
 
