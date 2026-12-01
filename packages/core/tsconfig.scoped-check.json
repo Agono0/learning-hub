@@ -1,4 +1,0 @@
-{
-  "extends": "./tsconfig.json",
-  "include": ["src/i18n/catalogs/lanes/l3-designer-settings.ts"]
-}
