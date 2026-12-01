@@ -75,10 +75,16 @@ describe('Metacognitive Reflection & Calibration Suite', () => {
 })
 
 describe('MTC-203 evidence threshold', () => {
+  // The full trial shape the engine requires: vitest does not typecheck, a scoped tsc does.
   const trial = (confidence: number, isCorrect: boolean) => ({
-    cardId: 1,
-    retrospectiveConfidence: confidence,
+    itemId: 'card-1',
+    selectedOptionId: 'a',
     isCorrect,
+    prospectiveJOL: confidence,
+    retrospectiveConfidence: confidence,
+    responseLatencyMs: 1200,
+    epistemicSurpriseScore: 0,
+    cardId: 1,
     isHypercorrectionCandidate: false,
   })
 
