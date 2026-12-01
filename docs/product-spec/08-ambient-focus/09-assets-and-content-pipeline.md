@@ -188,5 +188,8 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Ids are stable across renames.
 - **Test plan:** build report check, visual (Arabic picker), manual script (rename and confirm scenes still load).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no Arabic names for ambient content.
+- **Baseline:** `[x]` `packages/core/src/ambient/content-names.ts`: `contentName` returns the
+  locale's name with a `translated` flag and falls back to English, `contentNameReport` counts what
+  is missing, ids stay the key across renames, and `CONTENT_NAME_MAX` holds the 90 character picker
+  limit. Pinned by `packages/core/tests/ambient-content-names.test.ts`.
 - **Arabic and RTL:** This entry defines Arabic naming; the picker mirrors and names render right to left.
