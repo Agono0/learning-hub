@@ -217,4 +217,5 @@ export * from './journal-ai-consent'
 
 export * as analogyProgressRepo from './analogy-progress'
 export * as examPacksRepo from './exam-packs'
+export * from './learner-record'
 export * as tutorPracticeSessionsRepo from './tutor-practice-sessions'
