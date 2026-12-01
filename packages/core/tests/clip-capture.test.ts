@@ -66,7 +66,7 @@ import {
   previewOf,
   publicPageNote,
   readerIngestFor,
-  refusalMessage,
+  draftRefusalMessage,
   removalNotice,
   requestIsClean,
   resolveAnchor,
@@ -724,7 +724,7 @@ describe('card and cloze drafts', () => {
   it('refuses an empty back rather than saving a broken card', () => {
     const result = cardDraft({ selection: 'term', sentence: '   ', sourceUrl: 'https://x.test' })
     expect(result).toEqual({ ok: false, refusal: 'empty-back' })
-    expect(refusalMessage('empty-back').template).toBe('capture.draft.emptyBack')
+    expect(draftRefusalMessage('empty-back').template).toBe('capture.draft.emptyBack')
     expect(cardDraft({ selection: ' ', sentence: 'x', sourceUrl: 'u' })).toEqual({
       ok: false,
       refusal: 'empty-front',

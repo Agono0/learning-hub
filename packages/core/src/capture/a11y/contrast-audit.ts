@@ -57,7 +57,7 @@ export function contrastBetween(fg: string, bg: string): number {
   return (light + 0.05) / (dark + 0.05)
 }
 
-export interface AuditRow {
+export interface ContrastAuditRow {
   name: string
   ratio: number
   kind: PairKind
@@ -66,7 +66,7 @@ export interface AuditRow {
 
 /** Rules 1 to 3: every pair checked against its own threshold, boundaries at three. */
 export function audit(pairs: readonly ContrastPair[] = POPUP_PAIRS): {
-  rows: AuditRow[]
+  rows: ContrastAuditRow[]
   failures: string[]
 } {
   const rows = pairs.map((pair) => {
