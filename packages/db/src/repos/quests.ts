@@ -328,9 +328,19 @@ export function getAchievementStats(
     .where(sql`${ideas.stage} != 'seed'`)
     .all()
 
+  // JRA-104 / JRA-204: a row that exists only because an AI insight was stored
+  // against its day is not a day of writing. Count the days the learner wrote in:
+  // any of the three text fields with content, or a recorded mood (the same rule as
+  // `journalDayIsWritten` in core).
   const [journalCount] = db
     .select({ n: sql<number>`count(*)` })
     .from(journalEntries)
+    .where(
+      sql`(trim(coalesce(${journalEntries.smallWins}, '')) <> ''
+        or trim(coalesce(${journalEntries.gratitude}, '')) <> ''
+        or trim(coalesce(${journalEntries.worryDump}, '')) <> ''
+        or ${journalEntries.mood} is not null)`,
+    )
     .all()
   const [examCount] = db
     .select({ n: sql<number>`count(*)` })

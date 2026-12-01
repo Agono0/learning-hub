@@ -230,6 +230,7 @@ import * as images from '../server/handlers/images/route'
 import * as importRoute from '../server/handlers/import/route'
 import * as journalAi from '../server/handlers/journal/ai/route'
 import * as journalWeekly from '../server/handlers/journal/weekly/route'
+import * as journalReflections from '../server/handlers/journal/reflections/route'
 import * as scenes from '../server/handlers/scenes/route'
 import * as sessionNotesId from '../server/handlers/session-notes/[id]/route'
 import * as sessionNotes from '../server/handlers/session-notes/route'
@@ -775,6 +776,7 @@ add('metrics/streak', metricsStreak)
 add('journal', journal)
 add('journal/ai', journalAi)
 add('journal/weekly', journalWeekly)
+add('journal/reflections', journalReflections)
 add('mindmaps', mindmaps)
 add('mindmaps/[id]', mindmapsId)
 add('mindmaps/[id]/cards', mindmapsIdCards)
