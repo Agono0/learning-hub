@@ -159,6 +159,9 @@
         color: var(--ok);
         display: none;
       }
+      .msg.warn {
+        color: #fbbf24;
+      }
     </style>
   </head>
   <body>
@@ -181,9 +184,17 @@
       <input type="text" id="pairing-token" placeholder="Paste token here…" autocomplete="off" />
       <label for="loopback-port">Loopback Port:</label>
       <input type="number" id="loopback-port" value="47615" />
+      <label for="app-origin">App address (web fallback):</label>
+      <input
+        type="text"
+        id="app-origin"
+        placeholder="http://localhost:3000"
+        autocomplete="off"
+        spellcheck="false"
+      />
       <button type="submit">Save Pairing</button>
     </form>
-    <div id="saved-msg" class="msg">Saved & connected!</div>
+    <div id="saved-msg" class="msg" role="status" aria-live="polite"></div>
 
     <script src="popup.js"></script>
   </body>
