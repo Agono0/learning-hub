@@ -7,7 +7,7 @@ set -u
 attempts=3
 delay=${CI_RETRY_DELAY:-10}
 for i in $(seq 1 "$attempts"); do
-  if "$@"; then exit 0; fi
+  "$@" && exit 0
   status=$?
   if [ "$i" -eq "$attempts" ]; then
     echo "ci-retry: '$*' failed after $attempts attempts (exit $status)" >&2
