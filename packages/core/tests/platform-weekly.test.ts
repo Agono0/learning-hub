@@ -28,6 +28,24 @@ describe('weekly review window (PLAT-975)', () => {
     expect(windowSpansDays(window)).toBe(7)
   })
 
+  it('pins what a DST week does: one offset means one hour of drift at an edge (rule 2)', () => {
+    // A week that straddles a transition (clocks going back an hour inside the window). The
+    // module takes a single offset, so it cannot model the transition itself: the window is
+    // always seven 24-hour days from the offset it was given. Pinned here so the limitation is
+    // visible rather than discovered later as a missing review.
+    const beforeTransition = weekWindow(-180, new Date('2026-10-31T12:00:00.000Z'))
+    const afterTransition = weekWindow(-120, new Date('2026-10-31T12:00:00.000Z'))
+    expect(windowSpansDays(beforeTransition)).toBe(7)
+    expect(windowSpansDays(afterTransition)).toBe(7)
+    // The same local week, one hour apart in UTC: the caller's offset decides which hour.
+    expect(Date.parse(afterTransition.fetchFrom) - Date.parse(beforeTransition.fetchFrom)).toBe(
+      3_600_000,
+    )
+    expect(Date.parse(afterTransition.fetchUntil) - Date.parse(beforeTransition.fetchUntil)).toBe(
+      3_600_000,
+    )
+  })
+
   it('names the raw sources the layer gathers and leaves metrics to core (rules 2-3)', () => {
     expect(WEEKLY_RAW_SOURCES).toEqual([
       'revlog',
