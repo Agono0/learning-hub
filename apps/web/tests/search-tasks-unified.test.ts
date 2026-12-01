@@ -13,6 +13,9 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
+const authed = (url: string, init?: RequestInit) =>
+  new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init?.headers ?? {}) } })
 
 // Isolated temp DB — must be set before any @learning-hub/db import resolves.
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-search-unified-')), 'api.db')
@@ -35,9 +38,7 @@ beforeAll(async () => {
 
 /** Invoke GET /api/search?q=… against the temp DB. */
 async function search(q: string): Promise<{ ok: boolean; hits: ApiHit[]; mode: string }> {
-  const res = await searchGet(
-    new Request(`http://localhost:3000/api/search?q=${encodeURIComponent(q)}`),
-  )
+  const res = await searchGet(authed(`http://localhost:3000/api/search?q=${encodeURIComponent(q)}`))
   return (await res.json()) as { ok: boolean; hits: ApiHit[]; mode: string }
 }
 

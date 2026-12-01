@@ -1172,6 +1172,13 @@ import * as tagsRoute from '../server/handlers/tags/route'
 import * as tagsIdRoute from '../server/handlers/tags/[id]/route'
 add('tags', tagsRoute)
 add('tags/[id]', tagsIdRoute)
+// L2: graph history (spec 05).
+import * as graphHistoryAt from '../server/handlers/graph/history/at/route'
+import * as graphHistoryClusters from '../server/handlers/graph/history/clusters/route'
+import * as graphHistoryStats from '../server/handlers/graph/history/stats/route'
+add('graph/history/at', graphHistoryAt)
+add('graph/history/clusters', graphHistoryClusters)
+add('graph/history/stats', graphHistoryStats)
 // L2: bookmarks and bookmark groups (spec 04.02 PGS-051).
 import * as bookmarksRoute from '../server/handlers/bookmarks/route'
 import * as bookmarksIdRoute from '../server/handlers/bookmarks/[id]/route'
@@ -1225,3 +1232,8 @@ add('academic-calendars', academicCalendars)
 add('academic-calendars/[id]', academicCalendar)
 add('devices/pairing', devicesPairing)
 add('devices/pairing/relay', devicesPairingRelay)
+// L4: nearby pairing and trusted devices (spec 26-local-sync DISC-031..035).
+import * as nearbyPairingRoute from '../server/handlers/nearby/pairing/route'
+import * as nearbyPeersRoute from '../server/handlers/nearby/peers/route'
+add('nearby/pairing', nearbyPairingRoute)
+add('nearby/peers', nearbyPeersRoute)

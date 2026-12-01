@@ -13,7 +13,9 @@ export default {
     // Merge bookkeeping written with a hand-typed "merge:" or "merge(" subject.
     // Squashed PRs never carry it to main, so it stays out of type-enum.
     // The default ignores ("Merge branch ...", etc.) still apply.
-    (commit) => /^merge[:(]/i.test(commit.header ?? ''),
+    // The callback receives the raw commit message STRING, not a parsed object.
+    // Covered by scripts/commitlint-config.test.mjs — do not change without it.
+    (commit) => /^merge[:(]/i.test(String(commit).split('\n')[0]),
   ],
   rules: {
     'header-max-length': [2, 'always', 100],

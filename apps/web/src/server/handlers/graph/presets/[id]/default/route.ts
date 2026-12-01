@@ -10,10 +10,12 @@ import { setGraphPresetDefault } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { routeId, type IdContext } from '../../../../pages/_collab'
 import { GRAPH_ACTOR_ID, mapProblem, pageScope } from '../../../_shared'
+import { requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.object({ kind: z.enum(['graph', 'local']), on: z.boolean() }).strict()
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const workspaceId = pageScope(req)
   const id = await routeId(ctx)
   const body = await readJson(req, bodySchema)

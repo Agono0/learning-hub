@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { listGraphFilters, saveGraphFilter } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { GRAPH_ACTOR_ID, mapProblem, pageScope } from '../_shared'
+import { requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z
   .object({
@@ -18,11 +19,13 @@ const bodySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   pageScope(req)
   return Response.json({ filters: listGraphFilters(GRAPH_ACTOR_ID) })
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   pageScope(req)
   const body = await readJson(req, bodySchema)
   try {

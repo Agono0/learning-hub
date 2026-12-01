@@ -9,6 +9,9 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
+const authed = (url: string, init?: RequestInit) =>
+  new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init?.headers ?? {}) } })
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-debate-append-test-')), 'debates.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -64,7 +67,7 @@ beforeAll(async () => {
 
 async function post(body: unknown): Promise<Response> {
   return M.route.POST(
-    new Request('http://localhost/api/dialectic/arena', {
+    authed('http://localhost/api/dialectic/arena', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
@@ -84,9 +87,7 @@ describe('POST /api/dialectic/arena append_turn', () => {
   })
 
   it('keeps the stored ruling and score across the append', async () => {
-    const detail = await M.route.GET(
-      new Request(`http://localhost/api/dialectic/arena?id=${debateId}`),
-    )
+    const detail = await M.route.GET(authed(`http://localhost/api/dialectic/arena?id=${debateId}`))
     const data = await detail.json()
     expect(data.debate.learnerVerdict).toBe(
       'Practice design carries the effect; coaching is its delivery.',
