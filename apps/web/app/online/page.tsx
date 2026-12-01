@@ -79,6 +79,7 @@ import { SafeguardingPanel } from '@/components/SafeguardingPanel'
 import { TutorSessionsPanel } from '@/components/TutorSessionsPanel'
 import { TutorAttendancePanel } from '@/components/TutorAttendancePanel'
 import { TutorCounterPanel } from '@/components/TutorCounterPanel'
+import { TutorStatementsNote } from '@/components/TutorStatementsNote'
 import { GuildReportsPanel } from '@/components/GuildReportsPanel'
 import { TutorRequestsPanel } from '@/components/TutorRequestsPanel'
 import { ModerationLogPanel } from '@/components/ModerationLogPanel'
@@ -1415,6 +1416,8 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
             (m.role === 'leader' || m.role === 'officer'),
         )}
       />
+
+      <TutorStatementsNote />
 
       <TutorsPanel alias={identity?.alias || 'Learner'} />
 

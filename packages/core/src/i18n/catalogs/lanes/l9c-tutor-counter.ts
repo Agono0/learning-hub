@@ -27,6 +27,14 @@ export const en: Record<string, string> = {
   'l9.counter.err.noOpenCounter': 'There is no suggestion to accept.',
   'l9.counter.err.ownCounter': 'You cannot accept your own suggestion.',
   'l9.counter.err.generic': 'That did not work. Nothing was changed.',
+  'l9.statement.title': 'Before you ask a tutor',
+  'l9.statement.selfDeclared':
+    'What a tutor lists about themselves is self-declared. The app does not check it.',
+  'l9.statement.noVerification':
+    'The app does not verify qualifications or identity, and it shows no quality badge, rating or ranking.',
+  'l9.statement.noPayment': 'No payment is taken here. Sessions have no price in the app.',
+  'l9.statement.safeguarding':
+    'The app cannot make a session safe. Use the report button in a session if something is wrong.',
 }
 
 export const ar: Record<string, string> = {
@@ -54,4 +62,11 @@ export const ar: Record<string, string> = {
   'l9.counter.err.noOpenCounter': 'لا يوجد اقتراح لقبوله.',
   'l9.counter.err.ownCounter': 'لا يمكنك قبول اقتراحك أنت.',
   'l9.counter.err.generic': 'لم ينجح ذلك. لم يتغير شيء.',
+  'l9.statement.title': 'قبل أن تطلب معلّماً',
+  'l9.statement.selfDeclared': 'ما يذكره المعلّم عن نفسه هو إفادة ذاتية. لا يتحقق التطبيق منه.',
+  'l9.statement.noVerification':
+    'لا يتحقق التطبيق من المؤهلات أو الهوية، ولا يعرض شارة جودة أو تقييماً أو ترتيباً.',
+  'l9.statement.noPayment': 'لا يُؤخذ أي دفع هنا. ليس للجلسات سعر في التطبيق.',
+  'l9.statement.safeguarding':
+    'لا يستطيع التطبيق جعل الجلسة آمنة. استخدم زر الإبلاغ داخل الجلسة إذا حدث ما يقلق.',
 }
