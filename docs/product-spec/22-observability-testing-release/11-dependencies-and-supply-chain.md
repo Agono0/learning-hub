@@ -27,7 +27,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A lockfile change over 50 packages is flagged.
 - **Test plan:** fixture manifests and lockfiles for each case; a workflow text scan for the frozen flag; a test for the wide change flag.
 - **Sources:** our design; the workflow jobs and timeouts are read from `.github/workflows/ci.yml`.
-- **Baseline:** `[ ]` no lockfile policy exists.
+- **Baseline:** `[x]` `scripts/check-supply-chain.mjs` gates unfrozen installs and manifest/lockfile drift, and reports duplicate majors and `lockChangeWidth`; it runs in the static job. `[ ]` the 50 package change flag is not wired to a pull request description.
 - **Arabic and RTL:** No user surface.
 
 ### REL-1302 A dependency audit that fails on a known bad version
@@ -55,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The accepted list is capped and dated.
 - **Test plan:** fixture lockfiles with a known bad version and with none; a test for the not run state; a test that the accepted list is capped.
 - **Sources:** our design; the nightly cron is read from `.github/workflows/nightly.yml`.
-- **Baseline:** `[ ]` no audit exists.
+- **Baseline:** `[x]` `evaluateAudit` in `packages/core/src/deps`: one threshold constant, capped dated acceptances, an unreachable source recorded as not run. `[ ]` no nightly audit job reads the lockfile yet.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-1303 Licence check and what it refuses
@@ -83,7 +83,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] An exception needs a written reason and a review date.
 - **Test plan:** fixture metadata for each case; a test that a transitive package is included; a test that an exception without a reason fails review.
 - **Sources:** our design; no licence check exists in the repo.
-- **Baseline:** `[ ]` no licence check exists.
+- **Baseline:** `[x]` `supply-chain/licences.json` (licences, not packages, dated exceptions) and `licenceFindings` in `scripts/check-supply-chain.mjs`; a missing licence fails. `[ ]` the result is not stored per run, and the allow list is unreviewed against any legal requirement.
 - **Arabic and RTL:** No user surface.
 
 ### REL-1304 Updating a dependency on purpose
@@ -111,7 +111,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A failing update is reverted, not worked around.
 - **Test plan:** a test that the report reads the lockfile; a test that a major update is flagged for the full gate; a review checklist test.
 - **Sources:** our design; the gate job is read from `.github/workflows/ci.yml`.
-- **Baseline:** `[ ]` no update process exists.
+- **Baseline:** `[x]` `staleDependencies`, `reviewUpdate`, `mayMerge` in `packages/core/src/deps`. `[ ]` no monthly report job exists.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-1305 Pinning what the build downloads
@@ -139,7 +139,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] An unpinned reference fails with the file and line.
 - **Test plan:** fixture workflows with a tag and a SHA; a checksum mismatch test; a test that the toolchain version appears once.
 - **Sources:** the pinning state of `native.yml` and `ci.yml` was read in the repo; the gap is the one REL-402 records.
-- **Baseline:** `[~]` native workflows pin SHAs; `ci.yml` uses tags; the check is `[ ]`.
+- **Baseline:** `[~]` native workflows pin SHAs; `ci.yml` uses tags. `[x]` `unpinnedActions` reports every unpinned reference with file and line, as a report and not a gate yet. `[ ]` no checksum, toolchain or digest check.
 - **Arabic and RTL:** No user surface.
 
 ### REL-1306 Reproducible builds, proven not claimed
@@ -167,7 +167,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Uncompared artefacts are listed as not compared.
 - **Test plan:** a fixture comparison with a matched and a mismatched artefact; a test that the exclusion list is capped; a test that the report states what was not compared.
 - **Sources:** our design; the nightly cron is read from `.github/workflows/nightly.yml`.
-- **Baseline:** `[ ]` no reproducibility check exists.
+- **Baseline:** `[x]` `compareBuilds` in `packages/core/src/deps`: names differing artefacts, capped exclusions, states what was not compared. `[ ]` no nightly double build exists.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-1307 What a dependency may never do at runtime
@@ -195,7 +195,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] An unscanned package is listed as unscanned.
 - **Test plan:** fixture packages per rule; a test that the install time list is populated; a test that the output carries the not complete statement.
 - **Sources:** our design; the third party rule restates REL-504 and REL-901.
-- **Baseline:** `[ ]` no runtime rules exist.
+- **Baseline:** `[x]` `evaluateScans` and `newInstallScripts` in `packages/core/src/deps`. `[ ]` no lockfile scan feeds it, and the scan is not claimed to be complete.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-1308 When the registry is unavailable
@@ -223,5 +223,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A cache served build is marked as such.
 - **Test plan:** a job test with a failing fetch; a test that the deploy job has no install step; a test that the cache key is the lockfile hash.
 - **Sources:** our design; the deploy path is read from `.github/workflows/promote.yml` and the gate in `ci.yml`.
-- **Baseline:** `[ ]` no registry policy exists.
+- **Baseline:** `[x]` `mayRetryFetch`, `cacheKeyFor`, `describeInstall` in `packages/core/src/deps`. `[ ]` the workflows do not use them; `ci.yml` caches by its own key.
 - **Arabic and RTL:** Internal only, English.

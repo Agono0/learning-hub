@@ -175,7 +175,10 @@ jobs:
       - name: Test hygiene (quarantine has an owner and a deadline, no real addresses)
         run: npm run check:tests
 
-      - name: Script unit tests (spec honesty, test hygiene, perf budgets)
+      - name: Supply chain (frozen installs, lockfile in sync, licences)
+        run: npm run check:deps
+
+      - name: Script unit tests (spec honesty, test hygiene, perf budgets, supply chain)
         run: npm run check:tooling
 
       - name: API flow connectivity (every UI /api call has a route)
