@@ -3,6 +3,7 @@
  * this file runs the one transaction and keeps the journal that makes it one reversible step.
  */
 import { eq, sql } from 'drizzle-orm'
+import type { CardFormat } from '@learning-hub/core/types'
 import { getDb, withTransaction, type LearningHubDB } from '../index'
 import { cardReplaceUndos, cards } from '../schema'
 
@@ -32,7 +33,7 @@ interface PayloadEntry {
 export function cardsForReplace(
   where: { deckId?: number | null; limit?: number } = {},
   db: LearningHubDB = getDb(),
-): { id: number; content: unknown; type: string }[] {
+): { id: number; content: unknown; type: CardFormat }[] {
   const limit = Math.min(Math.max(where.limit ?? 500, 1), 2000)
   const rows = where.deckId
     ? db
