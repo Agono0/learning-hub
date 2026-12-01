@@ -18,6 +18,7 @@ import { MIGRATIONS } from '../src/migrations'
 import { bookmarksMigration } from '../src/migrations/197-bookmarks'
 import { createMigrationContext } from '../src/migrations/runner'
 import * as bookmarksRepo from '../src/repos/bookmarks'
+import * as tagsRepo from '../src/repos/tags'
 
 const WS = 'WS0000000000000000000000000A'
 const SCOPE = { workspaceId: WS, userId: 'local' }
@@ -76,7 +77,7 @@ describe('bookmarks repository', () => {
   })
 
   it('refuses kinds it cannot verify, so nothing unverifiable is stored', () => {
-    for (const kind of ['tag', 'block', 'graph']) {
+    for (const kind of ['block', 'graph']) {
       const result = bookmarksRepo.addBookmark(SCOPE, { kind, target: 'anything' })
       expect(result.ok).toBe(false)
       if (!result.ok) expect(result.error.code).toBe('unknown_kind')
@@ -194,5 +195,53 @@ describe('bookmarks repository', () => {
     const second = bookmarksRepo.addBookmark(SCOPE, { kind: 'url', target: url })
     expect(second.ok).toBe(true)
     if (second.ok) expect(second.existing).toBeUndefined()
+  })
+})
+
+describe('tag bookmarks (PGS-050 and PGS-051)', () => {
+  const scope = { workspaceId: WS, userId: 'local' }
+
+  it('stores the registry id, follows a rename and reads broken once the tag is deleted', () => {
+    const made = tagsRepo.createTag({ name: 'Physics' })
+    expect(made.ok).toBe(true)
+    if (!made.ok) return
+    const added = bookmarksRepo.addBookmark(scope, { kind: 'tag', target: made.tag.id })
+    expect(added.ok).toBe(true)
+    let currentId = made.tag.id
+    const flat = () => {
+      const all = bookmarksRepo.listBookmarks(scope)
+      return [...all.ungrouped, ...all.groups.flatMap((g) => g.bookmarks)].find(
+        (b) => b.target === currentId,
+      )
+    }
+    expect(flat()).toMatchObject({ title: 'Physics', broken: false })
+    const renamed = tagsRepo.renameTag(currentId, 'Natural science')
+    // A rename mints a new registry id; the bookmark follows it.
+    if (renamed.ok) currentId = renamed.tag.id
+    expect(currentId).not.toBe(made.tag.id)
+    expect(flat()).toMatchObject({ title: 'Natural science', broken: false })
+    const removed = tagsRepo.deleteTag(currentId, { force: true })
+    expect(removed.ok).toBe(true)
+    expect(flat()?.broken).toBe(true)
+  })
+
+  it('refuses a tag id that is not in the registry', () => {
+    const result = bookmarksRepo.addBookmark(scope, { kind: 'tag', target: 'tag_missing' })
+    expect(result.ok).toBe(false)
+  })
+
+  it('folds into the destination bookmark when two tags merge', () => {
+    const a = tagsRepo.createTag({ name: 'Merge A' })
+    const b = tagsRepo.createTag({ name: 'Merge B' })
+    if (!a.ok || !b.ok) throw new Error('tags not created')
+    expect(bookmarksRepo.addBookmark(scope, { kind: 'tag', target: a.tag.id }).ok).toBe(true)
+    expect(bookmarksRepo.addBookmark(scope, { kind: 'tag', target: b.tag.id }).ok).toBe(true)
+    expect(tagsRepo.mergeTags(a.tag.id, b.tag.id).ok).toBe(true)
+    const all = bookmarksRepo.listBookmarks(scope)
+    const mine = [...all.ungrouped, ...all.groups.flatMap((g) => g.bookmarks)].filter(
+      (x) => x.kind === 'tag' && /^Merge/.test(x.title),
+    )
+    expect(mine).toHaveLength(1)
+    expect(mine[0]).toMatchObject({ target: b.tag.id, title: 'Merge B', broken: false })
   })
 })

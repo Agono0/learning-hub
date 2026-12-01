@@ -7,9 +7,11 @@
 import { ANNOTATION_EXPORT_TYPES, exportAnnotations, filterAnnotations } from '@learning-hub/core'
 import { listAnnotations } from '@learning-hub/db'
 import { ApiError, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { filterFromUrl } from '../query'
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const format = url.searchParams.get('format') ?? 'markdown'
   if (format !== 'markdown' && format !== 'csv' && format !== 'citations') {

@@ -41,6 +41,7 @@ import {
   summarizeQueue,
 } from '@learning-hub/core'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'
 
 export function remoteLeaguesEnabled(): boolean {
@@ -69,7 +70,8 @@ const bodySchema = z.discriminatedUnion('action', [
   target.extend({ action: z.literal('queue') }),
 ])
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'leagues.remote' })
   const enabled = remoteLeaguesEnabled()
   return Response.json({
     ok: true,
@@ -87,6 +89,7 @@ export const GET = withRoute(async () => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'leagues.remote' })
   if (!remoteLeaguesEnabled()) return disabled()
   const body = await readJson(req, bodySchema)
 
