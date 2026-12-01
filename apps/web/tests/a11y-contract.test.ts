@@ -137,7 +137,7 @@ describe('skip-to-content link (AppShell)', () => {
 
   it('exposes a skip link to #main-content as the first focusable element', () => {
     expect(shell).toContain('href="#main-content"')
-    expect(shell).toContain('Skip to content')
+    expect(shell).toContain("t('shell.skip')")
     // The link comes before any navigation chrome in the shell.
     expect(shell.indexOf('href="#main-content"')).toBeLessThan(shell.indexOf('<Sidebar'))
   })

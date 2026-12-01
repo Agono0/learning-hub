@@ -10,6 +10,7 @@ import * as hooks from '../src/repos/webhooks'
 import {
   FAILURE_PAUSE_THRESHOLD,
   dispatchEvent,
+  dispatchFormSubmission,
   retryDueRuns,
   runManually,
   tickSchedules,
@@ -285,5 +286,73 @@ describe('webhook delivery', () => {
     )
     expect(c).toMatchObject({ failed: 0, disabled: [] })
     expect(await sendTest('nope', 'w', { send: bad }, db)).toBeNull()
+  })
+})
+
+describe('form submission dispatch (AUE-002 form trigger)', () => {
+  const sub = (id: string) => ({
+    formId: 'f1',
+    workspaceId: 'w',
+    submission: { id, createdAt: '2026-01-01T00:00:00Z', values: { name: 'Ada' } },
+  })
+
+  it('fires the form rule and a catch-all rule once per new response, scoped to the form', async () => {
+    const db = await setup()
+    const own = auto.createRule(
+      {
+        workspaceId: 'w',
+        ownerId: 'u',
+        draft: draft({
+          trigger: { type: 'form_submitted', formId: 'f1' },
+          conditions: [],
+          actions: [{ type: 'send_notification', params: { title: 'Hi {{payload.name}}' } }],
+        }),
+      },
+      db,
+    )
+    const all = auto.createRule(
+      {
+        workspaceId: 'w',
+        ownerId: 'u',
+        draft: draft({
+          trigger: { type: 'form_submitted' },
+          conditions: [],
+          actions: [{ type: 'send_notification', params: { title: 'Any form' } }],
+        }),
+      },
+      db,
+    )
+    const otherForm = auto.createRule(
+      {
+        workspaceId: 'w',
+        ownerId: 'u',
+        draft: draft({ trigger: { type: 'form_submitted', formId: 'f2' }, conditions: [] }),
+      },
+      db,
+    )
+    const disabled = auto.createRule(
+      {
+        workspaceId: 'w',
+        ownerId: 'u',
+        draft: draft({ trigger: { type: 'form_submitted', formId: 'f1' }, conditions: [] }),
+      },
+      db,
+    )
+    for (const r of [own, all, otherForm]) auto.setEnabled(r.id, true, db)
+
+    const seen: PlannedAction[] = []
+    const o = {
+      executor: async (a: PlannedAction) => (seen.push(a), { ok: true }),
+      guard: new RunGuard(),
+    }
+    expect(await dispatchFormSubmission(sub('s1'), o, db)).toMatchObject({ ran: 2 })
+    // The response's answers are the payload the templates read (same shape as the backfill).
+    expect(seen[0]!.params['title']).toBe('Hi Ada')
+    // Same response again: idempotent, nothing fires twice.
+    expect(await dispatchFormSubmission(sub('s1'), o, db)).toMatchObject({ ran: 0, skipped: 2 })
+    // A new response fires again; the other form's rule and the disabled rule never ran.
+    expect(await dispatchFormSubmission(sub('s2'), o, db)).toMatchObject({ ran: 2 })
+    expect(auto.listRuns(otherForm.id, 10, db)).toHaveLength(0)
+    expect(auto.listRuns(disabled.id, 10, db)).toHaveLength(0)
   })
 })

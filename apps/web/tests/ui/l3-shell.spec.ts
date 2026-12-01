@@ -1,0 +1,58 @@
+/**
+ * The app shell chrome (sidebar, phone header, tab bar, "More" sheet) in English and Arabic at
+ * desktop and phone width (spec 13). The Arabic pass asserts the document flipped to RTL and that
+ * the nav carries catalog labels, not the English defaults from nav.ts.
+ *
+ * Screenshots go to ui-screenshots/l3-shell/, which CI uploads as an artifact.
+ */
+import { test, expect } from '@playwright/test'
+
+const OUT = 'ui-screenshots/l3-shell'
+
+async function seed(page: import('@playwright/test').Page, locale: 'en' | 'ar') {
+  await page.addInitScript((l) => {
+    window.localStorage.setItem('lh-onboarding-dismissed', '1')
+    window.localStorage.setItem('lh-theme', 'light')
+    window.localStorage.setItem('language.locale', JSON.stringify(l))
+  }, locale)
+}
+
+for (const locale of ['en', 'ar'] as const) {
+  test(`desktop sidebar (${locale})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await seed(page, locale)
+    await page.goto('/review')
+    await page.waitForLoadState('networkidle')
+    await expect(page.locator('html')).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr')
+    const nav = page.getByRole('navigation', { name: locale === 'ar' ? 'الرئيسية' : 'Main' })
+    await expect(nav.first()).toBeVisible()
+    await expect(
+      nav
+        .first()
+        .getByText(locale === 'ar' ? 'المراجعة' : 'Review')
+        .first(),
+    ).toBeVisible()
+    if (locale === 'ar') {
+      await expect(nav.first().getByText('Dashboard')).toHaveCount(0)
+    }
+    await page.screenshot({ path: `${OUT}/sidebar-${locale}-1280.png` })
+  })
+
+  test(`phone tab bar and more sheet (${locale})`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await seed(page, locale)
+    await page.goto('/review')
+    await page.waitForLoadState('networkidle')
+    const tabs = page.getByRole('navigation', { name: locale === 'ar' ? 'الأساسية' : 'Primary' })
+    await expect(tabs).toBeVisible()
+    await expect(tabs.getByText(locale === 'ar' ? 'المزيد' : 'More')).toBeVisible()
+    await page.screenshot({ path: `${OUT}/tabbar-${locale}-390.png` })
+    await tabs.getByText(locale === 'ar' ? 'المزيد' : 'More').click()
+    const sheet = page.getByRole('dialog', {
+      name: locale === 'ar' ? 'كل الأقسام' : 'All sections',
+    })
+    await expect(sheet).toBeVisible()
+    await page.waitForTimeout(300)
+    await page.screenshot({ path: `${OUT}/more-sheet-${locale}-390.png` })
+  })
+}
