@@ -199,6 +199,112 @@ export function listGoalQuotes(goalId: number, opts: { db?: LearningHubDB } = {}
   return rows.map((r) => r.quoteId)
 }
 
+export interface GoalReconciliation {
+  goalId: number
+  plans: number
+  createdPlans: number
+  planText: string | null
+  progressPct: number
+  status: string
+  linkedQuote: boolean
+  changed: boolean
+}
+
+/**
+ * Reconcile a goal's three if-then stores and its derived fields in one place
+ * (spec 31/ECO-1002, ECO-1003). The free-text `ifThenPlan`, the structured
+ * `ifCondition`/`thenAction` pair and the `ifthen_plans` rows could disagree
+ * because nothing wrote all three; the stored `progressPct` and the free-text
+ * `status` could drift from the rows they describe. Here the rows are the source
+ * of truth: a missing row is created from the structured pair, the free text is
+ * rebuilt from the rows, progress is derived from the plan set, status is derived
+ * from progress and the due date, and a goal's `quoteId` is pinned into
+ * `goals_quotes` so the two ways of naming a quote agree.
+ */
+export function reconcileGoal(
+  goalId: number,
+  opts: { now?: Date; db?: LearningHubDB } = {},
+): GoalReconciliation | null {
+  const db = opts.db ?? getDb()
+  const goal = getGoal(goalId, { db })
+  if (!goal) return null
+  const nowDate = opts.now ?? new Date()
+
+  const plansFor = () =>
+    db
+      .select()
+      .from(ifthenPlans)
+      .where(and(eq(ifthenPlans.context, 'goal'), eq(ifthenPlans.linkedId, goalId)))
+      .orderBy(desc(ifthenPlans.createdAt))
+      .all()
+
+  let createdPlans = 0
+  const condition = goal.ifCondition?.trim()
+  const action = goal.thenAction?.trim()
+  if (condition && action) {
+    const existing = plansFor()
+    if (!existing.some((p) => p.condition.trim() === condition && p.action.trim() === action)) {
+      db.insert(ifthenPlans)
+        .values({ condition, action, context: 'goal', linkedId: goalId, active: true })
+        .run()
+      createdPlans += 1
+    }
+  }
+
+  const plans = plansFor()
+  const planText = plans.length
+    ? plans.map((p) => `If ${p.condition.trim()}, then ${p.action.trim()}`).join('\n')
+    : goal.ifThenPlan
+
+  // A plan that is no longer active is the only completion signal the schema
+  // carries, so it is what progress is derived from. With no plans the stored
+  // number stands.
+  const progressPct = plans.length
+    ? Math.round((plans.filter((p) => !p.active).length / plans.length) * 100)
+    : goal.progressPct
+
+  const duePast = goal.dueDate ? Date.parse(goal.dueDate) <= nowDate.getTime() : false
+  const status = progressPct >= 100 ? 'completed' : duePast ? 'missed' : 'active'
+
+  let linkedQuote = false
+  if (goal.quoteId != null) {
+    const pinned = db
+      .select({ quoteId: goalsQuotes.quoteId })
+      .from(goalsQuotes)
+      .where(and(eq(goalsQuotes.goalId, goalId), eq(goalsQuotes.quoteId, goal.quoteId)))
+      .all()
+    if (!pinned.length) {
+      db.insert(goalsQuotes).values({ goalId, quoteId: goal.quoteId }).onConflictDoNothing().run()
+      linkedQuote = true
+    }
+  }
+
+  const changed =
+    createdPlans > 0 ||
+    linkedQuote ||
+    planText !== goal.ifThenPlan ||
+    progressPct !== goal.progressPct ||
+    status !== goal.status
+
+  if (changed) {
+    db.update(goals)
+      .set({ ifThenPlan: planText, progressPct, status })
+      .where(eq(goals.id, goalId))
+      .run()
+  }
+
+  return {
+    goalId,
+    plans: plans.length,
+    createdPlans,
+    planText,
+    progressPct,
+    status,
+    linkedQuote,
+    changed,
+  }
+}
+
 /**
  * List if-then implementation intention plans.
  */
