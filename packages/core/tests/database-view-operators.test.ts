@@ -13,6 +13,7 @@ import {
   normalizeAr,
   operatorsFor,
   queryDatabase,
+  relationLabels,
   setCell,
   sortRows,
   validateFilter,
@@ -246,6 +247,16 @@ describe('aggregations and rollups', () => {
     expect(table.values.get(`${id(22)}:${id(12)}`)).toBe(17)
     // Three references, one of them dangling: count_all counts references (DBS-150 rule 1).
     expect(table.values.get(`${id(22)}:${id(13)}`)).toBe(3)
+  })
+})
+
+describe('relation display', () => {
+  it('labels relation cells and marks a dangling reference', () => {
+    const titles = new Map([[id(20), 'Write the spec']])
+    expect(relationLabels([id(20), id(99)], titles)).toEqual([
+      { id: id(20), label: 'Write the spec', missing: false },
+      { id: id(99), label: '', missing: true },
+    ])
   })
 })
 
