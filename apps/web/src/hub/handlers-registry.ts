@@ -1449,3 +1449,8 @@ import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+// Lane 11b: find and replace across cards (spec 10.99 FNR-001).
+import * as l11bBulkReplace from '../server/handlers/cards/bulk-replace/route'
+import * as l11bBulkReplaceUndo from '../server/handlers/cards/bulk-replace/undo/route'
+add('cards/bulk-replace', l11bBulkReplace)
+add('cards/bulk-replace/undo', l11bBulkReplaceUndo)

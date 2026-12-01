@@ -112,6 +112,8 @@
     "api/capture/rules/undo",
     "api/cards",
     "api/cards/[id]",
+    "api/cards/bulk-replace",
+    "api/cards/bulk-replace/undo",
     "api/cards/bullet",
     "api/cards/from-text",
     "api/cards/occlusion",
