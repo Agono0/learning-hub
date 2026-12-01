@@ -50,5 +50,5 @@ The Today agenda lists what the learner can do next. The notification list names
   - [ ] With three in-progress lessons in the database, exactly two lesson rows appear in each feed.
 - **Test plan:** Unit with a shared fixture. Handler test with three seeded `lessonProgress` rows with status in_progress.
 - **Sources:** `apps/web/src/server/handlers/dashboard/route.ts` (read, `OpenLoop` and both builder calls), `packages/core/src/notifications.ts` (read), `packages/core/tests/agenda.test.ts` (read, lesson cap test).
-- **Baseline:** [~] links agree today by coincidence in `agenda.ts` and `notifications.ts`; no test pins them and `openLoops` differs for exams.
+- **Baseline:** [x] `AGENDA_HREFS` and `lessonHref` in `packages/core/src/agenda.ts` are shared by `notifications.ts`; `agenda.test.ts` ("sends the same fact to the same place from both lists") pins them. Exam notifications add the course and exam id (NTI-124) by design.
 - **Arabic and RTL:** No direction-specific behavior. Links carry no locale prefix in the current code.
