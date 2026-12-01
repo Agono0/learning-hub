@@ -39,7 +39,7 @@ const doc = (id = 'morning', over: Record<string, unknown> = {}) => ({
 })
 
 beforeAll(async () => {
-  db = await initDb(join(mkdtempSync(join(tmpdir(), 'lh-layout-')), 'test.db'))
+  db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'lh-layout-')), 'test.db') })
 })
 beforeEach(() => {
   db.delete(designerLayouts).run()
