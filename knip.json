@@ -1,0 +1,35 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignore": ["**/*.d.mts"],
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/*.{mjs,ts}!"],
+      "project": ["scripts/**!"]
+    },
+    "apps/web": {
+      "entry": [
+        "app/**/{page,layout,route,error,global-error,loading,not-found,template,default}.{ts,tsx}!",
+        "src/hub/worker.ts!",
+        "src/instrumentation.ts!",
+        "proxy.ts!",
+        "next.config.ts!"
+      ],
+      "project": ["src/**!", "app/**!", "proxy.ts!"]
+    },
+    "apps/server": { "entry": ["src/index.ts!", "src/digest.ts!"], "project": ["src/**!"] },
+    "apps/mcp": { "entry": ["src/index.ts!"], "project": ["src/**!"] },
+    "apps/cli": { "entry": ["src/index.ts!"], "project": ["src/**!"] },
+    "apps/worker": { "entry": ["src/index.ts!"], "project": ["src/**!"] },
+    "apps/extension": {
+      "entry": ["build.mjs!", "src/service-worker.ts!", "src/popup.ts!", "src/blocked.ts!"],
+      "project": ["src/**!", "build.mjs!"]
+    },
+    "packages/core": {
+      "entry": ["src/index.ts!"],
+      "project": ["src/**!"],
+      "includeEntryExports": true
+    },
+    "packages/db": { "entry": ["src/push.ts!", "src/seed.ts!"], "project": ["src/**!"] },
+    "packages/ai-adapters": { "entry": [], "project": ["src/**!"] }
+  }
+}

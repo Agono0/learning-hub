@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "The research-backed self-learning system: FSRS spaced repetition, curriculum, motivation, addiction defense, ideas \u2014 all AI-agent accessible via MCP",
+  "description": "The research-backed self-learning system: FSRS spaced repetition, curriculum, motivation, addiction defense, ideas — all AI-agent accessible via MCP",
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -45,7 +45,10 @@
     "check:direction": "node scripts/check-logical-direction.mjs",
     "check:motion": "node scripts/check-motion-adoption.mjs",
     "ci:changes": "node scripts/ci-changes.mjs",
-    "ci:changes:test": "node --test scripts/ci-changes.test.mjs"
+    "ci:changes:test": "node --test scripts/ci-changes.test.mjs",
+    "check:wiring": "node scripts/check-wiring.mjs",
+    "check:unused": "knip --production",
+    "check:deps": "depcruise apps packages --config .dependency-cruiser.cjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [
@@ -57,8 +60,10 @@
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
     "@tauri-apps/cli": "^2.12.4",
+    "dependency-cruiser": "^18.9.0",
     "eslint": "^10.15.0",
     "husky": "^9.1.7",
+    "knip": "^6.50.0",
     "lint-staged": "^17.6.0",
     "prettier": "^3.10.1",
     "tsx": "^4.23.15",

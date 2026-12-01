@@ -1,0 +1,5 @@
+{
+  "includeEntryExports": false,
+  "entry": ["src/main.ts!"],
+  "project": ["src/**!"]
+}
