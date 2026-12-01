@@ -15,9 +15,11 @@ test.beforeEach(async ({ context }) => {
 
 test('the view toggle labels the destination mode both ways', async ({ page }) => {
   await page.goto('/debate')
-  await expect(page.getByRole('heading', { name: 'Debate Arena & Protégé', level: 1 })).toBeVisible({
-    timeout: 60_000,
-  })
+  await expect(page.getByRole('heading', { name: 'Debate Arena & Protégé', level: 1 })).toBeVisible(
+    {
+      timeout: 60_000,
+    },
+  )
 
   const toClassic = page.getByRole('button', { name: 'Classic Courtroom' })
   await expect(toClassic).toBeVisible()

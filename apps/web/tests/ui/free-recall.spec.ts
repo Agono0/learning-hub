@@ -35,7 +35,8 @@ test('the empty state shows before a passage is pasted', async ({ page }) => {
 
 test('the passage is hidden and the recall box is blank in the recall phase', async ({ page }) => {
   await page.goto('/free-recall')
-  const passageText = 'Spaced retrieval beats rereading because each successful recall reconsolidates.'
+  const passageText =
+    'Spaced retrieval beats rereading because each successful recall reconsolidates.'
   await page.getByLabel('Passage to learn (at least 40 characters)').fill(passageText)
   await page.getByRole('button', { name: 'Start studying' }).click()
 

@@ -42,7 +42,9 @@ type Evaluation = {
 
 describe('POST /api/contrasting', () => {
   it('returns 404 for an unknown set', async () => {
-    const res = await POST(post({ setId: 'set-nope', submission: submission({ setId: 'set-nope' }) }))
+    const res = await POST(
+      post({ setId: 'set-nope', submission: submission({ setId: 'set-nope' }) }),
+    )
     expect(res.status).toBe(404)
   })
 
