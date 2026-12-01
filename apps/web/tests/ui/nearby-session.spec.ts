@@ -78,7 +78,9 @@ for (const locale of ['en', 'ar'] as const) {
     await page.reload()
 
     await expect(page.locator('h1')).toHaveText(s.title)
-    await expect(page.locator('main')).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr')
+    // The app shell renders its own <main>; the panel's is the one holding this page's h1.
+    const panel = page.locator('main', { has: page.locator('h1') })
+    await expect(panel).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr')
     await expect(page.getByText(peerName)).toBeVisible()
     await page.screenshot({ path: `${OUT}/devices-${locale}.png`, fullPage: true })
 
