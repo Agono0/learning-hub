@@ -1339,6 +1339,10 @@ import * as examPacks from '../server/handlers/exam-packs/route'
 import * as examPack from '../server/handlers/exam-packs/[id]/route'
 add('exam-packs', examPacks)
 add('exam-packs/[id]', examPack)
+
+// Lane B4: analogy and apprenticeship progress (spec 39 file 08, APT-801).
+import * as analogyProgress from '../server/handlers/analogy-progress/route'
+add('analogy-progress', analogyProgress)
 add('practice-studio/sessions', practiceStudioSessions)
 
 // A14: course bundle import, dated plan blocks, accepting an exam plan and the saved plan
