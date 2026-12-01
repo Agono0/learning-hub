@@ -16,6 +16,23 @@ import {
 } from '@learning-hub/core/knowledge-graph/filter'
 import { ConditionRows, defaultCondition, type Translate } from './FilterPanel'
 
+/** The reason line the add button points at when the group cap is reached. */
+export const GROUPS_CAP_REASON_ID = 'graph-groups-cap'
+
+/**
+ * aria wiring for the add-group button. It is `aria-disabled` rather than a native `disabled`
+ * attribute so the cap reason stays announced; the handler keeps the click inert.
+ */
+export function addGroupControl(capReached: boolean): {
+  'aria-disabled': boolean
+  'aria-describedby': string | undefined
+} {
+  return {
+    'aria-disabled': capReached,
+    'aria-describedby': capReached ? GROUPS_CAP_REASON_ID : undefined,
+  }
+}
+
 export interface GroupLegendEntry {
   name: string
   color: string
@@ -62,14 +79,17 @@ export function Groups({ t, groups, onChange, legend = [] }: GroupsProps) {
         <span className="font-medium">{t('graph.groups.title')}</span>
         <button
           type="button"
-          disabled={groups.length >= GRAPH_GROUP_CAP}
-          onClick={() => onChange([...groups, newGroup(groups.length)])}
+          {...addGroupControl(groups.length >= GRAPH_GROUP_CAP)}
+          onClick={() => {
+            if (groups.length >= GRAPH_GROUP_CAP) return
+            onChange([...groups, newGroup(groups.length)])
+          }}
           className="rounded border border-gray-300 px-2 py-0.5 disabled:opacity-50 dark:border-gray-700"
         >
           {t('graph.groups.add')}
         </button>
         {groups.length >= GRAPH_GROUP_CAP && (
-          <span className="text-xs text-gray-500">
+          <span id={GROUPS_CAP_REASON_ID} className="text-xs text-gray-500">
             {t('graph.groups.cap', { cap: GRAPH_GROUP_CAP })}
           </span>
         )}
