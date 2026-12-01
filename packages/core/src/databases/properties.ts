@@ -1,6 +1,12 @@
 import { formatDate, formatTime } from '../i18n/index'
 import { withNumberingSystem, type NumeralPreference } from '../i18n/format-options'
 import { operatorsFor } from './operators'
+import {
+  formatAutoNumber,
+  isIdProperty,
+  validateAutoNumberConfig,
+  validateAutoNumberValue,
+} from './autonumber'
 import { validateRelationConfig, validateRelationValue } from './relation'
 import { ROLLUP_AGGREGATIONS } from './types'
 import {
@@ -18,6 +24,8 @@ import {
 export interface PropertySpec {
   type: PropertyType
   computed: boolean
+  /** Stored, but assigned by the server rather than typed into a cell (DBS-191). */
+  readOnly?: boolean
   operators: readonly FilterOperator[]
   validate(value: unknown, config: PropertyConfig): void
 }
@@ -161,6 +169,17 @@ const specs: PropertySpec[] = [
       invalid('A rollup is computed and cannot be written as a cell')
     },
   },
+  ...(['unique_id', 'auto_number'] as const).map((type) => ({
+    type,
+    // The value is stored per row and assigned by the server, so it is not computed on read.
+    computed: false,
+    readOnly: true,
+    operators: operatorsFor(type),
+    validate(value: unknown, config: PropertyConfig) {
+      validateAutoNumberValue(value)
+      validateAutoNumberConfig(config)
+    },
+  })),
   ...(['created_time', 'edited_time'] as const).map((type) => ({
     type,
     computed: true,
@@ -343,6 +362,8 @@ export function cellText(
     const ids = Array.isArray(value) ? value : []
     return ids.join(', ')
   }
+  if (isIdProperty(p.type))
+    return typeof value === 'number' ? formatAutoNumber(value, p.config) : ''
   if (p.type === 'select' || p.type === 'multi_select')
     return (Array.isArray(value) ? value : [value])
       .map((id) => p.config.options?.find((o) => o.id === id)?.label ?? '')

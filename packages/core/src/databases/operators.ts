@@ -68,8 +68,8 @@ export interface FilterOperatorSpec {
   ): boolean
 }
 
-const TEXT_TYPES = ['title', 'text'] as const
-const NUMBER_TYPES = ['number', 'rollup'] as const
+const TEXT_TYPES = ['title', 'text', 'unique_id'] as const
+const NUMBER_TYPES = ['number', 'rollup', 'auto_number'] as const
 const DATE_TYPES = ['date', 'created_time', 'edited_time'] as const
 
 /** Arabic letters that differ only by hamza or by a final form fold to one letter (DBS-125 rule 2). */

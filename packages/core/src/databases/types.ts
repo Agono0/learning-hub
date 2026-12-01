@@ -38,6 +38,8 @@ export const PROPERTY_TYPES = [
   'formula',
   'relation',
   'rollup',
+  'unique_id',
+  'auto_number',
 ] as const
 export type PropertyType = (typeof PROPERTY_TYPES)[number]
 export interface SelectOption {
@@ -104,6 +106,10 @@ export interface PropertyConfig {
   required?: boolean
   /** Per-property validation rules (DBS-466). */
   rules?: ValidationRule[]
+  /** Display prefix for an id property, up to ten characters (DBS-191 rule 1). */
+  prefix?: string
+  /** Zero-padding width of an id property, 3 to 8 (DBS-191 rule 1). */
+  digits?: number
 }
 export interface DatabaseProperty {
   id: string
