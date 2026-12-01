@@ -17,7 +17,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { pagesRequest } from '@/lib/pages-api'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
-import { MotionWrap } from './MotionWrap'
+import { MotionSurface } from '@/motion'
 
 interface CollectionRow {
   id: string
@@ -175,7 +175,7 @@ export function CollectionsIndex() {
               </EmptyState>
             </div>
           ) : (
-            <MotionWrap id="collections.index" as="ul" className="mt-4 space-y-2">
+            <MotionSurface id="collections.index" as="ul" className="mt-4 space-y-2">
               {rows.map((row) => (
                 <li
                   key={row.id}
@@ -301,7 +301,7 @@ export function CollectionsIndex() {
                   </div>
                 </li>
               ))}
-            </MotionWrap>
+            </MotionSurface>
           )}
         </>
       )}

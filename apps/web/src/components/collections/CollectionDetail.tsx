@@ -21,7 +21,7 @@ import { pagesRequest } from '@/lib/pages-api'
 import { pageLink } from '@/lib/page-navigation'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
-import { MotionWrap } from './MotionWrap'
+import { MotionSurface } from '@/motion'
 
 interface ItemRow {
   id: string
@@ -261,7 +261,7 @@ export function CollectionDetail({ id }: { id: string }) {
           </EmptyState>
         </div>
       ) : (
-        <MotionWrap id="collections.detail" as="ul" className="mt-4 space-y-2">
+        <MotionSurface id="collections.detail" as="ul" className="mt-4 space-y-2">
           {data.items.map((item, index) => (
             <li
               key={item.id}
@@ -310,7 +310,7 @@ export function CollectionDetail({ id }: { id: string }) {
               </IconButton>
             </li>
           ))}
-        </MotionWrap>
+        </MotionSurface>
       )}
 
       {data.hiddenCount > 0 ? (
