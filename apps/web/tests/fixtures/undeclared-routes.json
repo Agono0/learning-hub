@@ -153,6 +153,8 @@
     "api/decks/doctor",
     "api/deliberate",
     "api/designs",
+    "api/devices/pairing",
+    "api/devices/pairing/relay",
     "api/dialectic/arena",
     "api/dialectic/arena/export",
     "api/distractions",
