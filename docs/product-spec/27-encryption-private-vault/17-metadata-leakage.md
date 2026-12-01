@@ -176,9 +176,9 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
 - **Parent / sub-features:** children ENC-166.1 (order), ENC-166.2 (ratio), ENC-166.3 (small items)
 - **What it does:** Compression happens before encryption, and the app does not compress small items where the ratio would leak structure.
 - **Rules and edge cases:**
-  - 1. Order is compress then encrypt, since compressing ciphertext achieves nothing.
+  - 1. Order is compress, then pad, then encrypt. Compressing ciphertext achieves nothing, and compressing after padding achieves nothing either, because the padding filler is random (rule 3).
   - 2. Items below 512 bytes are not compressed, because a compression ratio on a tiny payload is a stronger hint than the size saving is worth.
-  - 3. Compression is applied to the padded plaintext, and padding is applied before compression so the bucket still governs the final size.
+  - 3. Compression is applied to the plaintext, before padding. Padding follows compression and still governs the final stored size. The reason is written down because an earlier draft of this entry had it the other way: the filler is random, so compressing after padding compresses noise and cannot shrink a single byte, which made the whole entry a no-op.
   - 4. A compressed payload that is larger than the input is stored uncompressed, and a flag inside the payload says which was used.
   - 5. The flag is inside the ciphertext, so the server cannot tell compressed from uncompressed.
   - 6. A test asserts the stored size falls inside the bucket for both paths.
@@ -188,15 +188,15 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
 - **Repo placement:** `packages/core/src/vault/padding.ts`.
 - **Dependencies:** ENC-161, ENC-032.
 - **Acceptance:**
-  - [ ] Compress then encrypt.
-  - [ ] No compression below 512 bytes.
-  - [ ] Padding precedes compression.
-  - [ ] Larger-than-input results are stored raw.
-  - [ ] The flag is inside the ciphertext.
-  - [ ] The size test exists.
+  - [x] Compress, then pad, then encrypt.
+  - [x] No compression below 512 bytes.
+  - [x] Compression precedes padding, and a compressible body is measurably smaller after the path.
+  - [x] Larger-than-input results are stored raw.
+  - [x] The flag is inside the ciphertext.
+  - [x] The size test exists.
 - **Test plan:** the size test in CI, manual script (encrypt a repetitive and a random payload).
 - **Sources:** our design.
-- **Baseline:** `[x]` as rules in `packages/core/src/vault/padding.ts`: `payloadOrder` (pad, compress, encrypt), `compressDecision` (no compression below 512 bytes, and a payload that grew is stored raw), `payloadFlag` (the flag is inside the payload, invisible to the server) and `storedSizeInBucket`; five tests in `tests/vault-padding-compression.test.ts`, one per rule. `[~]` rule 3 is recorded but not wired: no compressor is called on a padded body yet, and random filler does not compress, so the order as written makes compression a near no-op. Whether compression should run before padding is a product decision and is left open in the module comment.
+- **Baseline:** `[x]` in `packages/core/src/vault/padding.ts`: `payloadOrder` (compress, pad, encrypt), `compressDecision` (no compression below 512 bytes, and a payload that grew is stored raw), `compressThenPad` (compress the plaintext, write the flag as the first byte of the body, then pad), `readPayload` (the flag, then the payload it describes), `payloadFlag` and `storedSizeInBucket`; six tests in `tests/vault-padding-compression.test.ts`. The behavioural test compresses a body over 4 KiB with a real deflate, asserts the stored bucket is smaller than the uncompressed bucket, and inflates the result back to the original bytes. `[~]` nothing calls `compressThenPad` on the write path yet: the vault writer still pads and encrypts, so the order is policy until it is wired.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-167 Presence is not derived from vault activity
