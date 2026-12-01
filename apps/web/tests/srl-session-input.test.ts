@@ -18,7 +18,7 @@ function metrics(overrides: Partial<SRLSessionMetrics> = {}): SRLSessionMetrics 
     isForethoughtComplete: true,
     isPerformanceComplete: true,
     isReflectionComplete: true,
-    currentMaturityTier: 'regulating',
+    currentMaturityTier: 'strategic_regulator',
     ...overrides,
   }
 }
@@ -47,7 +47,7 @@ describe('buildSrlSessionInput', () => {
       metrics: metrics(),
       selfEvaluationScore: 0.5,
       attributionControllability: 'controllable',
-    }) as Record<string, unknown>
+    }) as unknown as Record<string, unknown>
 
     expect(body.maturityIndex).toBeUndefined()
     expect(body.tier).toBeUndefined()
