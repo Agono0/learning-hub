@@ -18,6 +18,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Award, CheckCircle2, Gavel, Scale, Sparkles, User, XCircle } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { verdictBody } from '@/lib/debate-verdict'
 import { SocraticDialecticStudio } from '@/components/SocraticDialecticStudio'
 import {
   Button,
@@ -157,12 +158,8 @@ export default function DebateArenaPage() {
   })
 
   const submitVerdict = useMutation({
-    mutationFn: () =>
-      apiSend<VerdictResponse>('/api/dialectic/arena', 'POST', {
-        action: 'submit_verdict',
-        id: debateId,
-        verdict: verdict.trim(),
-      }),
+    mutationFn: (text: string) =>
+      apiSend<VerdictResponse>('/api/dialectic/arena', 'POST', verdictBody(debateId, text)),
     onSuccess: (res) => {
       queryClient.setQueryData<DetailResponse>(['dialectic-debate', debateId], (old) =>
         old ? { ...old, debate: res.debate } : old,
@@ -271,7 +268,7 @@ export default function DebateArenaPage() {
           onSaveVerdict={(_slug, verdictText) => {
             setVerdict(verdictText)
             if (debateId) {
-              submitVerdict.mutate()
+              submitVerdict.mutate(verdictText)
             }
           }}
         />
@@ -457,7 +454,7 @@ export default function DebateArenaPage() {
                       icon={<Award className="h-4 w-4" />}
                       loading={submitVerdict.isPending}
                       disabled={verdict.trim().length < 15}
-                      onClick={() => submitVerdict.mutate()}
+                      onClick={() => submitVerdict.mutate(verdict)}
                     >
                       {debate.learnerVerdict ? 'Revise ruling' : 'Submit ruling'}
                     </Button>
