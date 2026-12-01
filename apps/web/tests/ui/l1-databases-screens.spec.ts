@@ -184,8 +184,12 @@ async function groupByDone(page: Page) {
  */
 async function showTimelineList(page: Page, text: typeof EN | typeof AR = EN) {
   const toggle = page.getByRole('button', { name: text.showTimelineList, exact: true })
+  const list = page.getByLabel(text.timelineList, { exact: true })
+  // isVisible() does not wait, and the timeline mounts after its rows load, so wait for either
+  // the toggle or the list before deciding whether to click.
+  await expect(toggle.or(list)).toBeVisible()
   if (await toggle.isVisible()) await toggle.click()
-  await expect(page.getByLabel(text.timelineList, { exact: true })).toBeVisible()
+  await expect(list).toBeVisible()
 }
 
 async function openView(page: Page, name: string) {

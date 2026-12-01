@@ -100,6 +100,8 @@ export const en: Record<string, string> = {
   'updates.status.unavailable': 'The channel pointer is unreachable right now.',
   'updates.status.idle':
     'Automatic checks also run on app start, honoring the interval and Wi-Fi policy above.',
+  'dashboard.header.title': 'Today',
+  'dashboard.header.subtitle': '{date} · Level {level} · {xp} XP earned today',
   'maxfocus.history.title': 'Max Focus history',
   'maxfocus.history.loadError': "Couldn't load Max Focus history",
   'maxfocus.history.retry': 'Please try again in a moment.',
@@ -863,6 +865,8 @@ export const ar: Record<string, string> = {
   'updates.status.unavailable': 'تعذّر الوصول إلى مؤشر القناة الآن.',
   'updates.status.idle':
     'تعمل الفحوصات التلقائية أيضًا عند بدء التطبيق وفق الفترة وسياسة الواي فاي أعلاه.',
+  'dashboard.header.title': 'اليوم',
+  'dashboard.header.subtitle': '{date} · المستوى {level} · {xp} نقطة خبرة اليوم',
   'maxfocus.history.title': 'سجل التركيز الأقصى',
   'maxfocus.history.loadError': 'تعذّر تحميل سجل التركيز الأقصى',
   'maxfocus.history.retry': 'حاول مرة أخرى بعد قليل.',
