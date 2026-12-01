@@ -8,6 +8,30 @@
 /** Native app loopback bridge default port. */
 export const DEFAULT_PORT = 47615
 
+/** Where the web app is assumed to run until the user sets an address in the popup. */
+export const DEFAULT_APP_ORIGIN = 'http://localhost:3000'
+
+/**
+ * A web app origin from user/storage input, or null. https is accepted for any host; plain http
+ * only for this machine (localhost, 127.0.0.1, [::1]), since the lock proof and pairing traffic
+ * must not cross a network in clear text. Paths, queries and credentials are dropped.
+ */
+export function normalizeAppOrigin(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const raw = value.trim()
+  if (!raw) return null
+  let url: URL
+  try {
+    url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`)
+  } catch {
+    return null
+  }
+  if (url.username || url.password) return null
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
+  if (url.protocol === 'https:' || (url.protocol === 'http:' && local)) return url.origin
+  return null
+}
+
 /**
  * Where a cached lock came from. Descriptive, not a security assurance for loopback: the
  * `loopback` bridge response is unauthenticated (the token goes to whichever process owns the
@@ -30,11 +54,13 @@ export interface StoredLock {
 export interface ExtensionState {
   pairingToken?: string
   loopbackPort: number
+  /** Web app origin for the fallback and capture; absent means {@link DEFAULT_APP_ORIGIN}. */
+  appOrigin?: string
   lastKnownLock: StoredLock | null
 }
 
 /** Storage keys this extension owns. */
-export const STATE_KEYS = ['pairingToken', 'loopbackPort', 'lastKnownLock'] as const
+export const STATE_KEYS = ['pairingToken', 'loopbackPort', 'appOrigin', 'lastKnownLock'] as const
 
 /** A valid TCP port (1-65535) from user/storage input, else the default. */
 export function normalizePort(value: unknown): number {
@@ -66,9 +92,11 @@ function parseLock(value: unknown): StoredLock | null {
 /** Validates raw `chrome.storage.local.get(STATE_KEYS)` output. */
 export function parseStoredState(raw: Record<string, unknown>): ExtensionState {
   const token = typeof raw.pairingToken === 'string' ? raw.pairingToken.trim() : ''
+  const appOrigin = normalizeAppOrigin(raw.appOrigin)
   return {
     ...(token ? { pairingToken: token } : {}),
     loopbackPort: normalizePort(raw.loopbackPort),
+    ...(appOrigin ? { appOrigin } : {}),
     lastKnownLock: parseLock(raw.lastKnownLock),
   }
 }
@@ -76,4 +104,9 @@ export function parseStoredState(raw: Record<string, unknown>): ExtensionState {
 /** True while a stored lock is active and has not yet ended at `now`. */
 export function isLockActive(lock: StoredLock | null, now: number): boolean {
   return Boolean(lock?.active && lock.endsAt && new Date(lock.endsAt).getTime() > now)
+}
+
+/** The web app origin to talk to: the saved one, else the default. */
+export function appOriginOf(state: Pick<ExtensionState, 'appOrigin'>): string {
+  return state.appOrigin ?? DEFAULT_APP_ORIGIN
 }

@@ -1,7 +1,10 @@
 'use client'
 
 import { SharedTimerChip } from '@/components/ambient/SharedTimerChip'
-import { timerFromRoom } from '@/lib/shared-timer-view'
+import { timerFromRoom, timerRefusalKey } from '@/lib/shared-timer-view'
+import { canControlTimer } from '@learning-hub/core/ambient/shared-timer'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import React from 'react'
 
 /**
@@ -40,7 +43,7 @@ import {
   type StudyRoomState,
 } from '@learning-hub/core/online'
 import { apiGet, apiSend } from '@/lib/transport'
-import { OnlineSocket, joinRefusalMessage, type ConnectionStatus } from '@/lib/online-socket'
+import { OnlineSocket, joinRefusalKey, type ConnectionStatus } from '@/lib/online-socket'
 import { ConnectionChip } from '@/components/online/ConnectionChip'
 import { createOpenJoiner } from '@/lib/room-join'
 import { OnlineIdentityLabel } from '@/components/OnlineIdentityLabel'
@@ -157,6 +160,13 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
   const socketRef = useRef<OnlineSocket<StudyRoomState, RoomMessage> | null>(null)
   const [connStatus, setConnStatus] = useState<ConnectionStatus>('connecting')
   const [connAttempt, setConnAttempt] = useState<{ n: number; max: number } | null>(null)
+  // The server names this socket's participant (anonymous joins included) and the room host.
+  const [ownId, setOwnId] = useState<string | null>(null)
+  // Server clock minus this device's clock, measured on every join.
+  const [serverOffsetMs, setServerOffsetMs] = useState(0)
+  const [timerNotice, setTimerNotice] = useState<string | null>(null)
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
 
   const createRoomMutation = useMutation({
     mutationFn: (data: { title: string; pomodoroWorkMinutes: number }) =>
@@ -213,8 +223,14 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
       },
       onReconnecting: (n, max) => setConnAttempt({ n, max }),
       onChat: (msg) => setChatMessages((prev) => [...prev.slice(-40), msg]),
+      onWelcome: (welcome) => {
+        setOwnId(welcome.participantId)
+        setServerOffsetMs(welcome.serverNowMs - Date.now())
+      },
+      onTimerRefused: (code) => setTimerNotice(t(timerRefusalKey(code))),
       onRefused: (code) => {
-        setJoinRefused(joinRefusalMessage(code))
+        setJoinRefused(t(joinRefusalKey(code)))
+        setOwnId(null)
         setActiveRoom(null)
       },
       onOpen: (sock) => void joinOnOpen((frame) => sock.send(frame)),
@@ -237,6 +253,8 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
     socketRef.current = null
     setActiveRoom(null)
     setChatMessages([])
+    setOwnId(null)
+    setTimerNotice(null)
   }
 
   const handleSendChat = (e: React.FormEvent) => {
@@ -256,9 +274,23 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
     setTimeout(() => setCopied(false), 2000)
   }
 
-  const handleToggleTimer = () => {
-    socketRef.current?.send({ type: 'timer_toggle' })
+  /**
+   * Timer frames the room object enforces. Nothing is applied locally: the server decides and
+   * broadcasts the new block, so a refused frame leaves the room exactly as it was.
+   */
+  const sendTimerFrame = (
+    type: 'timer_start' | 'timer_pause' | 'timer_resume',
+    isBreak?: boolean,
+  ) => {
+    setTimerNotice(null)
+    socketRef.current?.send(isBreak === undefined ? { type } : { type, isBreak })
   }
+
+  const roomTimer = activeRoom ? timerFromRoom(activeRoom) : null
+  const canControl =
+    roomTimer !== null &&
+    ownId !== null &&
+    canControlTimer(roomTimer.permission, ownId, activeRoom?.hostId ?? null)
 
   return (
     <div className="space-y-6">
@@ -267,28 +299,25 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
           {/* Create Room */}
           <Panel className="space-y-4">
             <h3 className="font-bold flex items-center gap-2">
-              <Plus className="h-4 w-4" /> Create Study Room
+              <Plus className="h-4 w-4" /> {t('rooms.create.title')}
             </h3>
-            <p className="text-xs text-tertiary">
-              Host a synchronized pomodoro room with real-time participant presence and focused room
-              chat.
-            </p>
+            <p className="text-xs text-tertiary">{t('rooms.create.description')}</p>
             <div className="space-y-3">
               <TextField
-                label="Room Title"
+                label={t('rooms.field.title')}
                 value={roomTitle}
                 onChange={(e) => setRoomTitle(e.target.value)}
-                placeholder="e.g. Focus Sprint"
+                placeholder={t('rooms.field.titlePlaceholder')}
               />
               <SelectField
-                label="Work Interval"
+                label={t('rooms.field.workInterval')}
                 value={String(workMinutes)}
                 onChange={(e) => setWorkMinutes(Number(e.target.value))}
               >
-                <option value="15">15 Minutes</option>
-                <option value="25">25 Minutes (Standard Pomodoro)</option>
-                <option value="45">45 Minutes (Deep Work)</option>
-                <option value="60">60 Minutes (Intensive)</option>
+                <option value="15">{t('rooms.option.minutes', { count: 15 })}</option>
+                <option value="25">{t('rooms.option.minutesStandard', { count: 25 })}</option>
+                <option value="45">{t('rooms.option.minutesDeep', { count: 45 })}</option>
+                <option value="60">{t('rooms.option.minutesIntensive', { count: 60 })}</option>
               </SelectField>
               <Button
                 variant="primary"
@@ -301,7 +330,7 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
                   })
                 }
               >
-                <Radio className="h-4 w-4" /> Create Room
+                <Radio className="h-4 w-4" /> {t('rooms.create.action')}
               </Button>
             </div>
           </Panel>
@@ -309,17 +338,15 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
           {/* Join Room */}
           <Panel className="space-y-4">
             <h3 className="font-bold flex items-center gap-2">
-              <Key className="h-4 w-4" /> Join Existing Room
+              <Key className="h-4 w-4" /> {t('rooms.join.title')}
             </h3>
-            <p className="text-xs text-tertiary">
-              Enter a 6-character room code from your study buddy or group.
-            </p>
+            <p className="text-xs text-tertiary">{t('rooms.join.description')}</p>
             <div className="space-y-3">
               <TextField
-                label="Room Code"
+                label={t('rooms.field.code')}
                 value={joinCode}
                 onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                placeholder="e.g. 7K4W9M"
+                placeholder={t('rooms.field.codePlaceholder')}
                 maxLength={6}
               />
               <Button
@@ -328,7 +355,7 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
                 disabled={joinCode.trim().length !== 6 || joinRoomMutation.isPending}
                 onClick={() => joinRoomMutation.mutate(joinCode.trim())}
               >
-                <Users className="h-4 w-4" /> Join Room
+                <Users className="h-4 w-4" /> {t('rooms.join.action')}
               </Button>
               {joinRefused && (
                 <p role="alert" className="text-xs text-danger-text">
@@ -352,21 +379,33 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
                     onRetry={() => socketRef.current?.retry()}
                   />
                   <Badge tone={activeRoom.isBreak ? 'accent' : 'success'}>
-                    {activeRoom.isBreak ? 'BREAK TIME' : 'FOCUS SPRINT'}
+                    {activeRoom.isBreak
+                      ? t('rooms.timer.phase.break')
+                      : t('rooms.timer.phase.focus')}
                   </Badge>
                 </div>
                 <div className="mt-2">
                   <SharedTimerChip
                     roomName={activeRoom.title}
                     timer={timerFromRoom(activeRoom)}
+                    offsetMs={serverOffsetMs}
                     following={followingRoomTimer}
                     onFollowingChange={setFollowingRoomTimer}
                   />
                 </div>
+                {!canControl ? (
+                  <p className="mt-1 text-xs text-tertiary">{t('rooms.timer.hostOnly')}</p>
+                ) : null}
+                {timerNotice ? (
+                  <p role="status" className="mt-1 text-xs text-danger-text">
+                    {timerNotice}
+                  </p>
+                ) : null}
                 <div className="flex items-center gap-2 text-xs text-faint mt-1">
-                  <span>Room Code:</span>
+                  <span>{t('rooms.code.label')}</span>
                   <button
                     onClick={handleCopyCode}
+                    aria-label={t('rooms.code.copy')}
                     className="flex items-center gap-1 font-mono font-bold text-indigo-400 hover:underline"
                   >
                     {activeRoom.code}
@@ -379,12 +418,43 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <Button variant="ghost" onClick={handleToggleTimer}>
-                  <Timer className="h-4 w-4" /> Toggle Break / Work
-                </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                {roomTimer?.status === 'running' ? (
+                  <Button
+                    variant="ghost"
+                    disabled={!canControl}
+                    onClick={() => sendTimerFrame('timer_pause')}
+                  >
+                    <Timer className="h-4 w-4" /> {t('rooms.timer.action.pause')}
+                  </Button>
+                ) : roomTimer?.status === 'paused' ? (
+                  <Button
+                    variant="ghost"
+                    disabled={!canControl}
+                    onClick={() => sendTimerFrame('timer_resume')}
+                  >
+                    <Timer className="h-4 w-4" /> {t('rooms.timer.action.resume')}
+                  </Button>
+                ) : (
+                  <>
+                    <Button
+                      variant="ghost"
+                      disabled={!canControl}
+                      onClick={() => sendTimerFrame('timer_start', false)}
+                    >
+                      <Timer className="h-4 w-4" /> {t('rooms.timer.action.start')}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      disabled={!canControl}
+                      onClick={() => sendTimerFrame('timer_start', true)}
+                    >
+                      {t('rooms.timer.action.startBreak')}
+                    </Button>
+                  </>
+                )}
                 <Button variant="danger" onClick={handleLeave}>
-                  Leave Room
+                  {t('rooms.leave')}
                 </Button>
               </div>
             </div>
@@ -392,7 +462,7 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
             {/* Participants Bar */}
             <div className="border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
               <div className="label mb-2">
-                Active Participants ({activeRoom.participants?.length || 1})
+                {t('rooms.participants', { count: activeRoom.participants?.length || 1 })}
               </div>
               <div className="flex flex-wrap gap-2">
                 {(activeRoom.participants || []).map((p) => (
@@ -402,7 +472,9 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
                   >
                     <span className="h-2 w-2 rounded-full bg-emerald-400" />
                     <OnlineIdentityLabel alias={p.alias} verified={p.verified} />
-                    <span className="text-tertiary">({p.cardsReviewed} cards)</span>
+                    <span className="text-tertiary">
+                      {t('rooms.participants.cards', { count: p.cardsReviewed })}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -412,14 +484,12 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
           {/* Room Chat & Activity */}
           <Panel className="space-y-4">
             <h3 className="font-bold text-sm flex items-center gap-2">
-              <MessageSquare className="h-4 w-4" /> Room Chat & Motivations
+              <MessageSquare className="h-4 w-4" /> {t('rooms.chat.title')}
             </h3>
 
             <div className="h-48 overflow-y-auto space-y-2 rounded-lg bg-neutral-100 p-3 text-xs dark:bg-(--hub-sunken)">
               {chatMessages.length === 0 ? (
-                <div className="text-tertiary text-center py-12">
-                  No messages yet. Say hello or share what you are studying!
-                </div>
+                <div className="text-tertiary text-center py-12">{t('rooms.chat.empty')}</div>
               ) : (
                 chatMessages.map((msg) => (
                   <div key={msg.id} className="flex flex-col">
@@ -444,11 +514,15 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
                   label=""
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
-                  placeholder="Send a supportive message or check-in..."
+                  placeholder={t('rooms.chat.placeholder')}
                   maxLength={500}
                 />
               </div>
-              <Button variant="primary" disabled={!chatInput.trim()} aria-label="Send message">
+              <Button
+                variant="primary"
+                disabled={!chatInput.trim()}
+                aria-label={t('rooms.chat.send')}
+              >
                 <Send className="h-4 w-4" aria-hidden />
               </Button>
             </form>
