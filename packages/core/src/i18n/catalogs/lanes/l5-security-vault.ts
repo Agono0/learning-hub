@@ -230,7 +230,7 @@ export const en: Record<string, string> = {
   'sessions.nav': 'Sessions',
   'quarantine.title': 'Held files',
   'quarantine.subtitle':
-    'Uploads are stored but not served until a scan says they are clean. This is what is being held, and what never reported.',
+    'Uploads are stored but not served until a scan says they are clean. An encrypted item cannot be scanned by the store, so no scan clears it and it stays held as could not be scanned.',
   'quarantine.pick.workspace': 'Workspace',
   'quarantine.summary':
     '{pending} waiting, {clean} clean, {blocked} blocked, {unscannable} could not be scanned.',
@@ -855,7 +855,7 @@ export const ar: Record<string, string> = {
   'sessions.nav': 'الجلسات',
   'quarantine.title': 'الملفات المحتجزة',
   'quarantine.subtitle':
-    'تُحفظ الملفات المرفوعة ولا تُقدَّم حتى يقول الفحص إنها سليمة. هذه قائمة ما هو محتجز، وما لم يُبلَّغ عنه.',
+    'تُحفظ الملفات المرفوعة ولا تُقدَّم حتى يقول الفحص إنها سليمة. والعنصر المشفَّر لا يستطيع المخزن فحصه، فلا فحص يرفع عنه الحجز، ويبقى محتجزًا بوصفه «تعذّر فحصه».',
   'quarantine.pick.workspace': 'مساحة العمل',
   'quarantine.summary':
     '{pending} في الانتظار، {clean} سليمة، {blocked} محجوبة، {unscannable} تعذّر فحصها.',
