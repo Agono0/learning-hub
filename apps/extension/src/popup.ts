@@ -6,6 +6,7 @@ import {
   parseStoredState,
 } from './state'
 import { checkConnection } from './sync'
+import { formatLockEnd } from './lock-time'
 
 document.addEventListener('DOMContentLoaded', async () => {
   const tokenInput = document.getElementById('pairing-token') as HTMLInputElement
@@ -32,7 +33,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       frictionBadge.style.color = '#34d399'
     }
     activeInfo.style.display = 'block'
-    endsAtSpan.textContent = new Date(lock.endsAt!).toLocaleTimeString()
+    endsAtSpan.textContent = formatLockEnd(lock.endsAt!, Date.now(), navigator.language)
   } else {
     statusBadge.textContent = 'Idle'
     statusBadge.className = 'status-badge status-idle'
