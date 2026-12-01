@@ -6,6 +6,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { HelpCircle, Mic, MicOff, RefreshCw, Send, Volume2, VolumeX } from 'lucide-react'
+import { countSocraticAttempts } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { hapticLight, hapticWarning } from '@/platform/haptics'
 import { listenForSpeech, playChime, speakText, stopSpeaking } from '@/lib/audio-engine'
@@ -140,7 +141,9 @@ function VoiceTutorContent() {
         cardId: selectedCardId ?? undefined,
         userTranscript: userText.trim(),
         currentRung,
-        attemptCount: updatedTurns.filter((t) => t.role === 'user').length,
+        // A help request is not an attempt: the ladder's generation guard must not be
+        // satisfied by asking for hints (spec 46.05 MTC-504).
+        attemptCount: countSocraticAttempts(updatedTurns),
         history: updatedTurns.map((t) => ({ role: t.role, text: t.text })),
       })
 
