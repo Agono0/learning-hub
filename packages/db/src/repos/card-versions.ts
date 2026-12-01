@@ -7,6 +7,7 @@
  * survive any wording change.
  */
 import { desc, eq } from 'drizzle-orm'
+import { isCardFormat } from '@learning-hub/core/cards'
 import { VERSION_CAP, trimVersions, type VersionSource } from '@learning-hub/core/cards/versions'
 import { getDb, withTransaction, type LearningHubDB } from '../index'
 import { cardContentVersions, cards } from '../schema'
@@ -78,6 +79,10 @@ export function restoreCardVersion(
       .where(eq(cardContentVersions.id, versionId))
       .all()
     if (!version || version.cardId !== cardId) return { ok: false }
+    // `format` is a plain text column, so a stored value is a string until it is
+    // narrowed. An unrecognised format is refused rather than written onto the
+    // card, whose type column only accepts the formats this build can render.
+    if (!isCardFormat(version.format)) return { ok: false }
     const [card] = tx.select().from(cards).where(eq(cards.id, cardId)).all()
     if (!card) return { ok: false }
     tx.insert(cardContentVersions)
