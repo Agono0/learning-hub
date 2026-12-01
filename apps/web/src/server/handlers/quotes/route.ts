@@ -1,5 +1,12 @@
 import { z } from 'zod'
-import { QUOTE_CONTEXT_MAX, QUOTE_TAGS_MAX, normaliseQuoteTags } from '@learning-hub/core'
+import {
+  QUOTE_CONTEXT_MAX,
+  QUOTE_LANGUAGES,
+  QUOTE_ROTATIONS,
+  QUOTE_SOURCE_MAX,
+  QUOTE_TAGS_MAX,
+  normaliseQuoteTags,
+} from '@learning-hub/core'
 import {
   createQuote,
   findDuplicateQuote,
@@ -25,7 +32,15 @@ const createQuoteSchema = z.object({
     .transform((t) => normaliseQuoteTags(t))
     .pipe(z.array(z.string()).max(QUOTE_TAGS_MAX))
     .optional(),
-  language: z.string().trim().min(2).max(8).optional(),
+  // QTS-603: one language field, validated against the three accepted values, so a bad
+  // value is a 400 rather than a column the UI cannot render.
+  language: z.enum(QUOTE_LANGUAGES).optional(),
+  source: z
+    .string()
+    .max(QUOTE_SOURCE_MAX, `Source is at most ${QUOTE_SOURCE_MAX} characters.`)
+    .nullable()
+    .optional(),
+  rotation: z.enum(QUOTE_ROTATIONS).optional(),
 })
 
 const favoriteQuoteSchema = z.object({
@@ -75,6 +90,8 @@ export const POST = withRoute(async (req: Request) => {
     context: body.context,
     tags: body.tags,
     language: body.language,
+    source: body.source,
+    rotation: body.rotation,
   })
   return Response.json({ quote: row }, { status: 201 })
 })
