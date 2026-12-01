@@ -40,6 +40,13 @@ describe('parseOperatorQuery AST', () => {
     expect(groups('arabic verbs OR deck')).toEqual([['arabic', 'verbs'], ['deck']])
   })
 
+  it('treats only the exact uppercase OR between groups as an operator', () => {
+    expect(groups('arabic or deck')).toEqual([['arabic', 'or', 'deck']])
+    expect(groups('"OR" deck')).toEqual([['"OR"', 'deck']])
+    expect(groups('OR deck')).toEqual([['OR', 'deck']])
+    expect(groups('arabic OR')).toEqual([['arabic', 'OR']])
+  })
+
   it('parses every operator name', () => {
     const sample: Record<string, string> = {
       tag: 'bio',
@@ -187,17 +194,20 @@ try {
 }
 
 describe('differential: QRY-002 parity', () => {
-  it.skipIf(qry002 === null)('emits the same ParsedQuery for the whole corpus', () => {
+  it('emits the same ParsedQuery for the whole corpus', (ctx) => {
+    if (qry002 === null) {
+      // The only legitimate skip: the QRY-002 module itself is not in the tree.
+      // It arrives with PR #424; until then this line is the CI log's proof that
+      // parity is not being checked, never a quiet pass.
+      ctx.skip(
+        'SKIPPED: packages/core/src/capture/filter-syntax.ts is absent (arrives with PR #424), so QRY-002 parity is not verified in this run',
+      )
+    }
     for (const query of CORPUS) {
       const mine = toParsedQuery(parseOperatorQuery(query))
-      const theirs = qry002!.parseSearchQuery(query)
+      const theirs = qry002.parseSearchQuery(query)
       expect(mine, `query: ${JSON.stringify(query)}`).toEqual(theirs)
     }
-  })
-
-  it('records whether the QRY-002 parser was present', () => {
-    // Visible in the CI log: the parity check runs once #424 is on main.
-    expect(typeof (qry002 === null)).toBe('boolean')
   })
 })
 
