@@ -448,6 +448,9 @@ export function computeRecordNaturalKey(
     // A saved page designer layout is identified by its document slug (migration 207).
     case 'designer_layouts':
       return `layout:${str(row['layout_id'])}`
+    // A saved widget preset is identified by its slug (migration 295).
+    case 'widget_presets':
+      return `preset:${str(row['preset_id'])}`
 
     // Keys use only fields that never change after creation (created_at, parent ids): a key that
     // included a title, text or name broke on rename (the renamed row stopped matching its twin

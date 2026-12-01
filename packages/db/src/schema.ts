@@ -6850,6 +6850,36 @@ export const designerLayouts = table(
   ],
 )
 
+/**
+ * Saved widget presets (spec 06.06 DSG-506, migration 295). Synced by `preset_id`: a preset is the
+ * learner's own saved configuration, so it should follow them between devices. Archived rows stay so
+ * a multi-device merge cannot resurrect a preset that was removed on purpose.
+ */
+export const widgetPresets = table(
+  'widget_presets',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    presetId: text('preset_id').notNull(),
+    name: text('name').notNull(),
+    widget: text('widget').notNull(),
+    config: text('config', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    /** Display order in the catalog's preset list. */
+    position: integer('position').notNull().default(0),
+    archivedAt: text('archived_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('widget_presets_preset_id_uq').on(t.presetId),
+    index('widget_presets_widget_idx').on(t.widget, t.position),
+  ],
+)
+export type WidgetPresetRow = typeof widgetPresets.$inferSelect
+
 // ─── Owner identity and pairing (migration 187, lane L5) ─────────────────────
 
 /**

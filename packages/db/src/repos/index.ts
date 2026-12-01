@@ -4,6 +4,7 @@
  * as a second caller needs it.
  */
 export * from './arena'
+export * from './widget-presets'
 export * from './curriculum'
 export * from './cognitive-trials'
 export * from './cards'
