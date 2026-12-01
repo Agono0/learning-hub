@@ -47,12 +47,12 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
 - **Repo placement:** `packages/core/src/pretesting/index.ts`:`:105` to `:182`
 - **Dependencies:** PLN-502
 - **Acceptance:**
-  - [ ] The rule is exact.
-  - [ ] The edge cases are tested.
+  - [x] The rule is exact.
+  - [x] The edge cases are tested.
 - **Test plan:** a unit test per rule; an edge test; a code check against the lines.
 - **Sources:** `packages/core/src/pretesting/index.ts`:`:105` to `:182`
-- **Baseline:** `[x]` exists, Arabic `[ ]`.
-- **Arabic and RTL:** The keyword code reads only a to z and 0 to 9, so Arabic text has no keywords; an Arabic path is a proposal and the layout mirrors for RTL.
+- **Baseline:** `[x]` exists, Arabic `[x]`: a shared Arabic word scores above zero and an unrelated one scores zero.
+- **Arabic and RTL:** Keywords come from the Latin words plus `arabicContentWords`, so an Arabic prompt and target share words; the picker reads Arabic why and definition prompts.
 
 ### PLN-565 Pretest kind picker
 
@@ -73,12 +73,12 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
 - **Repo placement:** `packages/core/src/pretesting/index.ts`:`:186` to `:214`
 - **Dependencies:** PLN-502
 - **Acceptance:**
-  - [ ] The rule is exact.
-  - [ ] The edge cases are tested.
+  - [x] The rule is exact.
+  - [x] The edge cases are tested.
 - **Test plan:** a unit test per rule; an edge test; a code check against the lines.
 - **Sources:** `packages/core/src/pretesting/index.ts`:`:186` to `:214`
-- **Baseline:** `[x]` exists, Arabic `[ ]`.
-- **Arabic and RTL:** The keyword code reads only a to z and 0 to 9, so Arabic text has no keywords; an Arabic path is a proposal and the layout mirrors for RTL.
+- **Baseline:** `[x]` exists, Arabic `[x]`: an Arabic why prompt picks the why question and an Arabic definition prompt picks direct retrieval.
+- **Arabic and RTL:** Keywords come from the Latin words plus `arabicContentWords`, so an Arabic prompt and target share words; the picker reads Arabic why and definition prompts.
 
 ### PLN-566 Pretest question builder
 
@@ -99,11 +99,11 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
 - **Repo placement:** `packages/core/src/pretesting/index.ts`:`:216` to `:252`
 - **Dependencies:** PLN-502
 - **Acceptance:**
-  - [ ] The rule is exact.
-  - [ ] The edge cases are tested.
+  - [x] The rule is exact.
+  - [x] The edge cases are tested.
 - **Test plan:** a unit test per rule; an edge test; a code check against the lines.
 - **Sources:** `packages/core/src/pretesting/index.ts`:`:216` to `:252`
-- **Baseline:** `[x]` exists, leaks `[ ]`.
+- **Baseline:** `[x]` exists, leaks `[x]`: a scramble never returns its own word, and a word with no distinct letters gets no scramble.
 - **Arabic and RTL:** The keyword code reads only a to z and 0 to 9, so Arabic text has no keywords; an Arabic path is a proposal and the layout mirrors for RTL.
 
 ### PLN-567 Guess grading
@@ -125,9 +125,9 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
 - **Repo placement:** `packages/core/src/pretesting/index.ts`:`:254` to `:282`
 - **Dependencies:** PLN-502
 - **Acceptance:**
-  - [ ] The rule is exact.
-  - [ ] The edge cases are tested.
+  - [x] The rule is exact.
+  - [x] The edge cases are tested.
 - **Test plan:** a unit test per rule; an edge test; a code check against the lines.
 - **Sources:** `packages/core/src/pretesting/index.ts`:`:254` to `:282`
-- **Baseline:** `[x]` exists, floor `[ ]`.
+- **Baseline:** `[x]` exists, floor `[x]`: substring credit needs four characters and half the target, so one letter no longer grades as correct.
 - **Arabic and RTL:** The keyword code reads only a to z and 0 to 9, so Arabic text has no keywords; an Arabic path is a proposal and the layout mirrors for RTL.
