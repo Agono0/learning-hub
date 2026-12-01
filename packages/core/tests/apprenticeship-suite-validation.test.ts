@@ -4,10 +4,8 @@ import {
   CALIBRATED_ANALOGICAL_SUITES,
   type AnalogicalTransferSuite,
 } from '../src/analogy/structure-mapping-engine'
-import {
-  CALIBRATED_APPRENTICESHIP_SUITES,
-  type CognitiveApprenticeshipSuite,
-} from '../src/apprenticeship/content'
+import { CALIBRATED_APPRENTICESHIP_SUITES } from '../src/apprenticeship/content'
+import type { CognitiveApprenticeshipSuite } from '../src/apprenticeship/cognitive-apprenticeship-engine'
 import {
   validateAnalogySuite,
   validateApprenticeshipSuite,
