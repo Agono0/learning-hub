@@ -1,7 +1,7 @@
 import type { Migration } from './runner'
 
 /**
- * 325, where each part of the day starts (lane A6, spec 08 AMB-1203 rule 1).
+ * 326, where each part of the day starts (lane A6, spec 08 AMB-1203 rule 1).
  *
  * The four slots shipped with fixed hours in core; this is the column that lets
  * the user move them. Minutes from local midnight, NOT NULL with the spec's
@@ -11,7 +11,7 @@ import type { Migration } from './runner'
  * unaffected, and a second run finds the column present and changes nothing.
  */
 export const sceneSlotBoundariesMigration: Migration = {
-  id: 325,
+  id: 326,
   name: 'scene-slot-boundaries',
   up(ctx) {
     if (!ctx.hasTable('scene_slots')) return
