@@ -241,19 +241,27 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
 
     // "Children publish too" gives every descendant its own address, so a link between published
     // pages resolves and the reader can show the branch. Turning it off takes those rows down.
-    let publishedChildren = 0
+    const publishedChildren: { pageId: string; title: string; address: string }[] = []
     if (record.includeChildren) {
       const live = new Set(listLivePublishedPages(workspaceId, now).map((row) => row.pageId))
+      const titles = new Map(pages.map((p) => [p.id, p.title]))
       for (const childId of descendantsOf(workspaceId, pageId)) {
         if (live.has(childId)) continue
-        savePublishedPage({
+        const childRecord: PublishedPageRecord = {
           ...record,
           pageId: childId,
           parentPublication: pageId,
           publishedAt: now,
           updatedAt: now,
-        })
-        publishedChildren += 1
+        }
+        savePublishedPage(childRecord)
+        // The address is only ever known here, so it is handed back with the response.
+        if (childRecord.token)
+          publishedChildren.push({
+            pageId: childId,
+            title: titles.get(childId) ?? '',
+            address: publishAddress(childRecord.token),
+          })
       }
     } else {
       revokePublishedDescendants({

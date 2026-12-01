@@ -330,7 +330,8 @@ export interface PublicTokenInput {
   /** Every live page of the workspace, by id, with its publish row's settings. */
   published: readonly {
     pageId: string
-    token: string
+    /** The address, known only in the moment it is created; a stored row has only its hash. */
+    token: string | null
     includeChildren: boolean
     parentPublication: string | null
   }[]
@@ -348,7 +349,10 @@ export function resolvePublicTokens(input: PublicTokenInput): Map<string, string
     string,
     { token: string; includeChildren: boolean; parentPublication: string | null }
   >()
-  for (const row of input.published) own.set(row.pageId, row)
+  // A row read back from storage has no address, so it cannot be linked to. Only a row created in
+  // this request carries one, and that is the row whose address the publisher was just shown.
+  for (const row of input.published)
+    if (row.token) own.set(row.pageId, { ...row, token: row.token })
   const children = new Map<string | null, string[]>()
   for (const page of input.pages) {
     const list = children.get(page.parentId) ?? []
