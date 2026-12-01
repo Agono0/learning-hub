@@ -47,6 +47,19 @@ describe('slider', () => {
     expect(render()).toContain('aria-valuetext="25"')
   })
 
+  it('offers a number field that holds the same value when asked', () => {
+    const html = render({ allowTyping: true, numberLabel: 'Focus length, minutes' })
+    expect(html).toContain('type="number"')
+    expect(html).toContain('aria-label="Focus length, minutes"')
+    expect(html).toContain('value="25"')
+    expect(html).toContain('min="5"')
+    expect(html).toContain('max="60"')
+  })
+
+  it('shows no number field by default', () => {
+    expect(render()).not.toContain('type="number"')
+  })
+
   it('disables the input when disabled', () => {
     expect(render({ disabled: true })).toContain('disabled=""')
   })
