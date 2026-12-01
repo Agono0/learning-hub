@@ -1,5 +1,5 @@
 /**
- * 454, the published-site search index and the site's own not-found text (spec 14.11 NAV-002,
+ * 459, the published-site search index and the site's own not-found text (spec 14.11 NAV-002,
  * NAV-004).
  *
  * The index is rebuilt at publish from published pages only, so an unpublished page leaves the
@@ -10,7 +10,7 @@
 import type { Migration } from './runner'
 
 export const siteSearchNotFoundMigration: Migration = {
-  id: 454,
+  id: 459,
   name: 'site-search-not-found',
   up(ctx) {
     ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "site_search_docs" (
