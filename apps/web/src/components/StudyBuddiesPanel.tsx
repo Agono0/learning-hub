@@ -173,7 +173,7 @@ function PairingDetail({
 
   const load = useCallback(async () => {
     const res = await apiGet<{ share: ShareView; checks: BuddyCheckView[] }>(
-      `/api/social/buddies?alias=${encodeURIComponent(alias)}&pairingId=${pairing.id}`,
+      `/api/social/buddies?pairingId=${pairing.id}`,
     )
     setShare(res.share)
     setChecks(res.checks)
@@ -187,7 +187,6 @@ function PairingDetail({
     setShare(next)
     await apiSend('/api/social/buddies', 'POST', {
       action: 'share',
-      alias,
       pairingId: pairing.id,
       ...next,
     })
@@ -199,7 +198,6 @@ function PairingDetail({
     try {
       await apiSend('/api/social/buddies', 'POST', {
         action: 'check',
-        alias,
         pairingId: pairing.id,
         text,
       })
@@ -214,7 +212,6 @@ function PairingDetail({
   const reply = async (checkId: string, verdict: string, comment: string) => {
     await apiSend('/api/social/buddies', 'POST', {
       action: 'reply',
-      alias,
       checkId,
       verdict,
       comment,
@@ -260,9 +257,7 @@ export function StudyBuddiesPanel({ alias, locale = 'en' }: { alias: string; loc
 
   const load = useCallback(async () => {
     try {
-      const res = await apiGet<{ pairings: BuddyPairingView[] }>(
-        `/api/social/buddies?alias=${encodeURIComponent(alias)}`,
-      )
+      const res = await apiGet<{ pairings: BuddyPairingView[] }>(`/api/social/buddies`)
       setRows(res.pairings)
       setError(false)
     } catch {
@@ -280,7 +275,6 @@ export function StudyBuddiesPanel({ alias, locale = 'en' }: { alias: string; loc
     try {
       await apiSend('/api/social/buddies', 'POST', {
         action: 'invite',
-        alias,
         buddy: buddy.trim(),
         courseId: course.trim(),
       })
@@ -293,7 +287,7 @@ export function StudyBuddiesPanel({ alias, locale = 'en' }: { alias: string; loc
   }
 
   const act = async (action: 'accept' | 'end', pairingId: string) => {
-    await apiSend('/api/social/buddies', 'POST', { action, alias, pairingId })
+    await apiSend('/api/social/buddies', 'POST', { action, pairingId })
     if (action === 'end') setNote(t.t('l9.buddies.ended'))
     await load()
   }
