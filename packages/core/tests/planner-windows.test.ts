@@ -133,10 +133,12 @@ describe('planWindowDay (AMB-506 rules 3, 4 and 7)', () => {
 
   it('defers non exam work past the split and never deletes it', () => {
     const plan = planWindowDay(
-      [item('exam', 300, { exam: true }), item('other1', 60), item('other2', 60)],
+      [item('exam', 300, { exam: true }), item('other1', 120), item('other2', 120)],
       600,
       0.3,
     )
+    // Thirty percent of 600 is 180 non exam minutes: the first 120 fits, the second does not.
+    expect(nonExamCapacity(600, 0.3)).toBe(180)
     expect(plan.scheduled.map((i) => i.id)).toEqual(['exam', 'other1'])
     expect(plan.deferred.map((i) => i.id)).toEqual(['other2'])
     expect(plan.scheduled.length + plan.deferred.length).toBe(3)
