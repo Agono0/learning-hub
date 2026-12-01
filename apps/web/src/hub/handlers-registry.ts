@@ -228,6 +228,7 @@ import * as ideas from '../server/handlers/ideas/route'
 import * as imagesId from '../server/handlers/images/[id]/route'
 import * as images from '../server/handlers/images/route'
 import * as importRoute from '../server/handlers/import/route'
+import * as importUndoRoute from '../server/handlers/import/undo/route'
 import * as journalAi from '../server/handlers/journal/ai/route'
 import * as journalWeekly from '../server/handlers/journal/weekly/route'
 import * as journalReflections from '../server/handlers/journal/reflections/route'
@@ -769,6 +770,8 @@ add('ideas/resurface', ideasResurface)
 add('images', images)
 add('images/[id]', imagesId)
 add('import', importRoute)
+// L6: undo of a deck import (spec 17.70 IRS-002), preview and run.
+add('import/undo', importUndoRoute)
 add('scenes', scenes)
 add('session-notes', sessionNotes)
 add('session-notes/[id]', sessionNotesId)
