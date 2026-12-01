@@ -207,6 +207,8 @@ import * as captureItemAccept from '../server/handlers/capture/items/[id]/accept
 import * as captureItemDefer from '../server/handlers/capture/items/[id]/defer/route'
 import * as captureItemDiscard from '../server/handlers/capture/items/[id]/discard/route'
 import * as captureItemRestore from '../server/handlers/capture/items/[id]/restore/route'
+import * as savedSearchesRoute from '../server/handlers/saved-searches/route'
+import * as savedSearchesNameRoute from '../server/handlers/saved-searches/[name]/route'
 import * as hudQuickReview from '../server/handlers/hud/quick-review/route'
 import * as ideasBrainwrite from '../server/handlers/ideas/brainwrite/route'
 import * as ideasCouncil from '../server/handlers/ideas/council/route'
@@ -690,6 +692,9 @@ add('capture/items/[id]/accept', captureItemAccept)
 add('capture/items/[id]/defer', captureItemDefer)
 add('capture/items/[id]/discard', captureItemDiscard)
 add('capture/items/[id]/restore', captureItemRestore)
+// L6: saved searches, sync-backed (spec 17.22, QRY-001; migration 229).
+add('saved-searches', savedSearchesRoute)
+add('saved-searches/[name]', savedSearchesNameRoute)
 add('hud/quick-review', hudQuickReview)
 add('ideas', ideas)
 add('ideas/[id]', ideasId)

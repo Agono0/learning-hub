@@ -123,7 +123,6 @@ export function toAsciiDigits(s: string): string {
 
 /** Replace control characters with spaces, the same cleaning `searchAll` applies before FTS. */
 function stripControls(input: string): string {
-  // eslint-disable-next-line no-control-regex
   return input.replace(/[\x00-\x1F\x7F]/g, ' ')
 }
 
