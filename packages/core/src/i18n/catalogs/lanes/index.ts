@@ -37,10 +37,13 @@ import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
 import * as l11br from './l11b-card-replace'
 import * as a16captureclipper from './a16-capture-clipper'
+import * as a16captureocr from './a16-capture-ocr'
 import * as a16capturequick from './a16-capture-quick'
+import * as a16capturereliabili from './a16-capture-reliability'
+import * as a16capturerouting from './a16-capture-routing'
+import * as a16capturesettings from './a16-capture-settings'
 import * as a16captureshare from './a16-capture-share'
 import * as a16capturetemplates from './a16-capture-templates'
-import * as a16cs from './a16-capture-settings'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -76,10 +79,13 @@ export const LANE_FILES = {
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
   'a16-capture-clipper': a16captureclipper,
+  'a16-capture-ocr': a16captureocr,
   'a16-capture-quick': a16capturequick,
+  'a16-capture-reliability': a16capturereliabili,
+  'a16-capture-routing': a16capturerouting,
+  'a16-capture-settings': a16capturesettings,
   'a16-capture-share': a16captureshare,
   'a16-capture-templates': a16capturetemplates,
-  'a16-capture-settings': a16cs,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
