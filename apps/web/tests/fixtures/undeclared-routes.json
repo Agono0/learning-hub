@@ -417,6 +417,7 @@
     "api/quests",
     "api/quotes",
     "api/quotes/[id]",
+    "api/quotes/milestone",
     "api/readiness",
     "api/reading",
     "api/reading/[id]",

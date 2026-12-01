@@ -4603,6 +4603,17 @@ export const agendaSkips = table(
   (t) => [primaryKey({ columns: [t.dayKey, t.kind] })],
 )
 export type AgendaSkipRow = typeof agendaSkips.$inferSelect
+/**
+ * The stored quote of the day (spec 34, QTS-505): the quote id chosen for one day key, so adding,
+ * deleting or syncing quotes mid-day cannot change the day's pick. Device-local, not synced: the
+ * id is a local row id and a sync would hand another device an id it does not have.
+ */
+export const quoteOfDay = table('quote_of_day', {
+  dayKey: text('day_key').primaryKey(),
+  quoteId: integer('quote_id').notNull(),
+  createdAt: integer('created_at').notNull(),
+})
+export type QuoteOfDayRow = typeof quoteOfDay.$inferSelect
 // ─── Courses that depend on each other (lane L9, migration 112) ──────────────
 
 /** A course requires another course, completed or passed (LMS-208). */

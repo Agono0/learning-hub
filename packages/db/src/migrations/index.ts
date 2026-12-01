@@ -196,6 +196,7 @@ import { journalReflectionsMigration } from './259-journal-reflections'
 import { journalAiConsentMigration } from './260-journal-ai-consent'
 import { quoteSourceRotationMigration } from './261-quote-source-rotation'
 import { analogyApprenticeshipProgressMigration } from './265-analogy-apprenticeship-progress'
+import { quoteOfDayMigration } from './363-quote-of-day'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -382,6 +383,7 @@ export const MIGRATIONS: readonly Migration[] = [
   planChangeRequestsMigration,
   practiceStudioSessionsMigration,
   practiceStudioAttemptsMigration,
+  quoteOfDayMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
