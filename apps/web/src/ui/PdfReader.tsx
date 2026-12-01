@@ -35,7 +35,7 @@ import {
   thumbnailRange,
   type ZoomStep,
 } from '@learning-hub/core/pdf/document'
-import { bookmarkLabel, type Bookmark as Mark } from '@learning-hub/core/pdf/outline'
+import { bookmarkLabel, sortBookmarks, type Bookmark as Mark } from '@learning-hub/core/pdf/outline'
 import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -584,25 +584,39 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
               {marks.length === 0 ? (
                 <li className="text-xs opacity-70">{t('l6.reader.noBookmarks')}</li>
               ) : (
-                marks.map((m) => (
-                  <li key={m.id} className="flex items-center gap-1 rounded border p-1">
-                    <button
-                      type="button"
-                      onClick={() => go(m.page)}
-                      className="me-auto flex items-center gap-1 text-start"
-                    >
-                      <Bookmark className="h-3 w-3" aria-hidden />
-                      {bookmarkLabel(m)}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void removeBookmark(m)}
-                      aria-label={t('l6.reader.removeBookmark')}
-                    >
-                      <Trash2 className="h-3 w-3" aria-hidden />
-                    </button>
-                  </li>
-                ))
+                sortBookmarks(marks).map((m) => {
+                  // A bookmark past the last page cannot jump; it stays visible with its reason instead
+                  // of being dropped, so a shorter file version never silently loses a mark.
+                  const broken = pageCount > 0 && m.page > pageCount
+                  return (
+                    <li key={m.id} className="flex items-center gap-1 rounded border p-1">
+                      <button
+                        type="button"
+                        onClick={() => (broken ? undefined : go(m.page))}
+                        disabled={broken}
+                        aria-disabled={broken}
+                        title={broken ? t('l6.reader.bookmarkBroken') : undefined}
+                        className="me-auto flex items-center gap-1 text-start disabled:opacity-50"
+                        data-testid="reader-bookmark-jump"
+                      >
+                        <Bookmark className="h-3 w-3" aria-hidden />
+                        {bookmarkLabel(m)}
+                        {broken ? (
+                          <span className="text-xs opacity-70">
+                            {t('l6.reader.bookmarkBroken')}
+                          </span>
+                        ) : null}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void removeBookmark(m)}
+                        aria-label={t('l6.reader.removeBookmark')}
+                      >
+                        <Trash2 className="h-3 w-3" aria-hidden />
+                      </button>
+                    </li>
+                  )
+                })
               )}
             </ul>
           </div>

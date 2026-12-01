@@ -35,6 +35,7 @@ const HIGHLIGHTS = [
 const BOOKMARKS = [
   { id: 1, page: 1, fraction: 0, label: 'Opening', createdAt: '2026-12-01T09:00:00Z' },
   { id: 2, page: 2, fraction: 0, label: null, createdAt: '2026-12-01T09:05:00Z' },
+  { id: 3, page: 9, fraction: 0, label: 'Appendix', createdAt: '2026-12-01T09:10:00Z' },
 ]
 
 async function stubReader(page: import('@playwright/test').Page, state: 'text' | 'scanned') {
@@ -79,6 +80,7 @@ for (const look of LOOKS) {
         await expect(page.getByTestId('reader-highlight-list')).toContainText('the thesis')
         await expect(page.getByTestId('reader-bookmark-list')).toContainText('Opening')
         await expect(page.getByTestId('reader-page-rail')).toContainText('2')
+        await expect(page.getByTestId('reader-bookmark-jump').last()).toBeDisabled()
         await page.getByTestId('reader-annotations-toggle').click()
         await expect(page.getByTestId('reader-annotations-hidden')).toBeVisible()
         await page.getByTestId('reader-annotations-toggle').click()
