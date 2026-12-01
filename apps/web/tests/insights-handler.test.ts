@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-insights-test-')), 'insights.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -26,7 +27,9 @@ type Report = {
 }
 
 async function get(query = ''): Promise<{ status: number; body: Report }> {
-  const res = await M.insights.GET(new Request(`http://localhost/api/insights${query}`))
+  const res = await M.insights.GET(
+    new Request(`http://localhost/api/insights${query}`, { headers: ownerHeaders() }),
+  )
   return { status: res.status, body: (await res.json()) as Report }
 }
 
@@ -110,6 +113,12 @@ beforeAll(async () => {
 })
 
 describe('GET /api/insights', () => {
+  it('refuses a caller with no session', async () => {
+    const res = await M.insights.GET(new Request('http://localhost/api/insights'))
+    expect(res.status).toBe(401)
+    expect((await res.json()).code).toBe('auth_required')
+  })
+
   it('returns six empty, unreliable insights on an empty database', async () => {
     const { status, body } = await get()
     expect(status).toBe(200)

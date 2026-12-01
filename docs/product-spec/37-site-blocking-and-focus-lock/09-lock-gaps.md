@@ -1,6 +1,8 @@
 # 37.09 Lock gaps found in the code
 
-Repo read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. Each entry is a defect or limit seen in the shipped code, written so someone can fix it and test the fix. Baseline for each is `[ ]` or `[~]` because the fix is not built. Honest limits already documented by the repo are in `docs/LIMITATIONS.md` and are not repeated.
+Repo read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. Each entry is a defect or limit seen in the shipped code, written so someone can fix it and test the fix. Honest limits already documented by the repo are in `docs/LIMITATIONS.md` and are not repeated.
+
+Audited again on 2026-12-01 against the code, not against these baselines. All five entries were stale in the fixed direction: LOK-901 to LOK-905 are built and tested, and this doc was understating what already ships. Each baseline below now names the code and the test lines that prove it. Nothing in this file is open work any more.
 
 ### LOK-901 IPv6 loopback is refused
 
@@ -24,7 +26,7 @@ Repo read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. 
   - [ ] `decideFriction` records nothing for `http://[::1]:3000/`.
 - **Test plan:** add the three cases to the core matching tests and to `apps/extension/tests/friction.test.ts`; manual: serve the app on `[::1]`.
 - **Sources:** `packages/core/src/focus-lock/index.ts`, `apps/extension/src/friction.ts` (read, verified by reading the code path; not run).
-- **Baseline:** [ ] not handled in `packages/core/src/focus-lock/index.ts`.
+- **Baseline:** [x] built. `normalizeDomain` returns `::1` for `::1`, `[::1]:3000` and `http://[::1]:3000/x`; `isDomainAllowed` is true for all three; `buildDnrRules` emits a priority-2 rule whose `urlFilter` is `[::1]`; `decideFriction` answers `loopback-page`. Tests: `packages/core/tests/focus-lock.test.ts` lines 37-50 and 100, `apps/extension/tests/friction.test.ts` line 81.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LOK-902 Two lists named SYSTEM_ALLOWED_APPS
@@ -49,7 +51,7 @@ Repo read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. 
   - [ ] No code path reads the Windows list for an Android allowlist.
 - **Test plan:** unit on both names; a lint or type check that fails on a duplicate export name.
 - **Sources:** `packages/core/src/focus-lock/index.ts`, `packages/core/src/focus-lock/emergency.ts` (read, verified; shadowing reasoned from the module rules, not run).
-- **Baseline:** [ ] duplicate names present in `packages/core/src/focus-lock/index.ts`.
+- **Baseline:** [x] built. The two lists are `WINDOWS_SYSTEM_APPS` (`packages/core/src/focus-lock/index.ts` line 22) and `ANDROID_SYSTEM_APPS` (`packages/core/src/focus-lock/emergency.ts` line 24); `SYSTEM_ALLOWED_APPS` survives only as a deprecated alias of the Windows list, and `mergeAllowlists` / `isAppAllowed` in `emergency.ts` read the Android one. Tests: `packages/core/tests/focus-lock.test.ts` lines 58 and 66.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LOK-903 Sub-frame navigations are logged as blocked attempts
@@ -74,7 +76,7 @@ Repo read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. 
   - [ ] A test names the frame case.
 - **Test plan:** wiring test with `frameId` 0 and non-zero; manual: open an allowed page that embeds an outside frame and read the log.
 - **Sources:** `apps/extension/src/service-worker.ts`, `apps/extension/src/friction.ts` (read, verified; behavior reasoned from the listener code, not run).
-- **Baseline:** [ ] not handled in `apps/extension/src/service-worker.ts`.
+- **Baseline:** [x] built. `decideFriction` takes `frameId` as its fourth argument and returns `record: false, reason: 'subframe'` for any frame other than the top one (`apps/extension/src/friction.ts` lines 52 and 59), and the service worker passes `details.frameId` (`apps/extension/src/service-worker.ts` line 182). Tests: `apps/extension/tests/friction.test.ts` line 85, `apps/extension/tests/service-worker-wiring.test.ts` lines 149-152.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LOK-904 Loopback replies are not authenticated
@@ -100,7 +102,7 @@ Repo read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. 
   - [ ] The fallback origin is configurable.
 - **Test plan:** sync tests with a forged loopback reply; manual: run a stub on the port.
 - **Sources:** `apps/extension/src/sync.ts`, `packages/core/src/focus-lock/fallback-proof.ts` (read, verified).
-- **Baseline:** [ ] not built in `apps/extension/src/sync.ts`.
+- **Baseline:** [x] built. `LockSource` is typed `loopback-verified | fallback-verified | legacy` (`apps/extension/src/state.ts` line 42); a reply that is not verified is downgraded to `legacy` on read (lines 75-78) and only verified sources are honored. Tests: `apps/extension/tests/state.test.ts` line 45, `apps/extension/tests/sync.test.ts` lines 182-189.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LOK-905 PIN attempt limiter is process-local
@@ -126,5 +128,5 @@ Repo read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. 
   - [ ] A correct PIN resets only that session's count.
 - **Test plan:** handler test that simulates a restart by clearing module state; repo test for the new columns.
 - **Sources:** `apps/web/src/server/handlers/focus/max/exit/route.ts`, `docs/LIMITATIONS.md` (read, verified).
-- **Baseline:** [~] limiter exists in `apps/web/src/server/handlers/focus/max/exit/route.ts`, memory only.
+- **Baseline:** [x] built, and the fix is the one this entry proposed. `focus_sessions` carries `exit_pin_failures` (INTEGER NOT NULL DEFAULT 0) and `exit_pin_window_start` (TEXT, nullable), added by migration 124 (`packages/db/src/migrations/124-focus-pin-attempts.ts`). `pinLockInfo` reads them per session (`apps/web/src/server/handlers/focus/max/exit/route.ts` lines 45-70), `recordMaxFocusPinFailure` bumps the count inside a transaction and inserts one `friction_events` row when the limit trips (`packages/db/src/repos/focus-lock.ts` lines 795-836), and `clearMaxFocusPinAttempts` resets only that session on a correct PIN (line 845). Because the state is a column, a restart no longer hands out fresh guesses. Test: `apps/web/tests/max-focus-integration.test.ts` line 219 asserts the `pin_rate_limited` answer.
 - **Arabic and RTL:** no direction-specific behavior.

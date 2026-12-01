@@ -120,9 +120,7 @@ export function TutorRequestsPanel({ alias, locale = 'en' }: { alias: string; lo
 
   const load = useCallback(async () => {
     try {
-      const res = await apiGet<RequestsView>(
-        `/api/social/tutor-requests?alias=${encodeURIComponent(alias)}`,
-      )
+      const res = await apiGet<RequestsView>(`/api/social/tutor-requests`)
       setView(res)
       setState('ok')
     } catch {
@@ -168,7 +166,6 @@ export function TutorRequestsPanel({ alias, locale = 'en' }: { alias: string; lo
     try {
       await apiSend('/api/social/tutor-requests', 'POST', {
         action: 'answer',
-        alias,
         requestId: id,
         answer: kind,
         reason: kind === 'decline' ? reason : null,
