@@ -3,6 +3,8 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { PageTree } from './PageTree'
+import { Breadcrumbs } from './Breadcrumbs'
+import { pageTreeActions } from './usePageTreeActions'
 import { DailyNotes } from './DailyNotes'
 import { VaultPanel } from './VaultPanel'
 import { AttachmentStrip } from './AttachmentStrip'
@@ -19,6 +21,7 @@ import { ShareDialog } from './ShareDialog'
 import { SuggestionPanel } from './SuggestionPanel'
 import { ThreadPanel } from './ThreadPanel'
 import { AccessRequestPanel } from './AccessRequestPanel'
+import { PagePresencePanel } from '../collab/PresencePanel'
 import { GuestPanel } from './GuestPanel'
 import { ShortcutHelpOverlay } from './ShortcutHelpOverlay'
 import { BackupPlanPanel } from './BackupPlanPanel'
@@ -638,6 +641,23 @@ export function PageWorkspace() {
             onOpen={async (id) => {
               if (await mayLeave()) openPage(id)
             }}
+            {...pageTreeActions({
+              pages,
+              workspaceId,
+              openId: detail?.page.id,
+              action,
+              refresh,
+              mayLeave,
+              openPage,
+              navigatePage,
+              ask,
+              closeOpenPage: () => {
+                setDetail(null)
+                setDirty(false)
+              },
+              setNotice,
+              tr,
+            })}
           />
           {recents.some((r) => pages.some((p) => p.id === r.id)) && (
             <details className="mt-4 border-t pt-3">
@@ -815,6 +835,14 @@ export function PageWorkspace() {
                       {tr('pagesWs.copyLink')}
                     </button>
                   </div>
+                  <Breadcrumbs
+                    pages={[...pages, ...trash]}
+                    pageId={detail.page.id}
+                    workspaceId={workspaceId}
+                    onOpen={async (id) => {
+                      if (await mayLeave()) openPage(id)
+                    }}
+                  />
                   <label htmlFor="page-title" className="block text-sm font-medium">
                     {tr('pagesWs.titleLabel')}
                   </label>
@@ -1174,6 +1202,12 @@ export function PageWorkspace() {
                   <GuestPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <PagePresencePanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    canEdit={!readOnly}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <AccessRequestPanel

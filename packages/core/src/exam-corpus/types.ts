@@ -159,7 +159,11 @@ export interface ExamQuestionAtVersion {
   promptDirection: ExamTextDirection
   payload: ExamQuestionPayload
   explanation: string
-  /** The passage it read from, frozen with the version (ARE-129, ARE-006). */
+  /**
+   * The passage the question read from when this version was published
+   * (ARE-129). Kept on the snapshot so a past attempt resolves the passage it
+   * actually showed, even after the question is re-pointed at another one.
+   */
   passageStableId?: string | null
   /** Its provenance as it stood at publish, so exports state it (ARE-186). */
   provenance?: ExamQuestionProvenance

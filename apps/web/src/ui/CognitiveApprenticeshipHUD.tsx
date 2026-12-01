@@ -180,7 +180,7 @@ export function CognitiveApprenticeshipHUD({
               {metrics.extractedPrincipleCount} of {metrics.totalAvailablePrinciples} Maxims
             </span>
           </div>
-          <ProgressBar value={metrics.tacitExtractionRate * 100} />
+          <ProgressBar value={metrics.tacitExtractionRate} />
         </div>
 
         <div className="space-y-1.5">
@@ -190,7 +190,7 @@ export function CognitiveApprenticeshipHUD({
               {Math.round(metrics.fadingIndex * 100)}% Autonomy
             </span>
           </div>
-          <ProgressBar value={metrics.fadingIndex * 100} />
+          <ProgressBar value={metrics.fadingIndex} />
         </div>
       </div>
     </Panel>

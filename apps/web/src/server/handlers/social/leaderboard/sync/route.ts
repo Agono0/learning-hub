@@ -6,6 +6,7 @@
 import type { FriendStats } from '@learning-hub/core/share'
 import { listFriends, updateFriendSync } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'
 
 interface GistFile {
@@ -44,7 +45,8 @@ async function fetchFriendStats(gistUrl: string): Promise<FriendStats> {
   return stats
 }
 
-export const POST = withRoute(async () => {
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'social.leaderboard' })
   const friends = listFriends()
   let synced = 0
   const failed: Array<{ alias: string; reason: string }> = []

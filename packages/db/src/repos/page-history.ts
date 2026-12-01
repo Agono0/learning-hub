@@ -28,7 +28,11 @@ import {
   documentOrder,
   encodeSnapshot,
   payloadChecksum,
+  DEFAULT_RETENTION_POLICY,
+  isOutsideWindow,
+  normalizeRetentionPolicy,
   planRetention,
+  type RetentionPolicy,
   shouldSnapshot,
   type SnapshotPageProps,
   type SnapshotPayload,
@@ -37,7 +41,13 @@ import {
   type VersionDiff,
 } from '@learning-hub/core/history/index'
 import { getDb, type LearningHubDB } from '../index'
-import { historyRestores, pageSnapshots, workspacePages } from '../schema'
+import {
+  historyPurges,
+  historyRestores,
+  noteSystemSettings,
+  pageSnapshots,
+  workspacePages,
+} from '../schema'
 import { withTransaction } from '../transaction'
 import { readPageBlocks } from './blocks'
 
@@ -127,11 +137,49 @@ function writeRow(
     .run()
 }
 
+/** The workspace's retention policy: its stored limits, or the core default. Days 0 means forever. */
+export function getHistoryPolicy(handle: LearningHubDB, workspaceId: string): RetentionPolicy {
+  const row = handle
+    .select()
+    .from(noteSystemSettings)
+    .where(eq(noteSystemSettings.workspaceId, workspaceId))
+    .get()
+  if (!row) return { ...DEFAULT_RETENTION_POLICY }
+  return normalizeRetentionPolicy({
+    maxAgeDays:
+      row.historyRetentionDays === null || row.historyRetentionDays === undefined
+        ? DEFAULT_RETENTION_POLICY.maxAgeDays
+        : row.historyRetentionDays === 0
+          ? null
+          : row.historyRetentionDays,
+    maxVersions: row.historyMaxVersions ?? DEFAULT_RETENTION_POLICY.maxVersions,
+  })
+}
+
+function pageWorkspace(handle: LearningHubDB, pageId: string): string | null {
+  return (
+    handle
+      .select({ workspaceId: workspacePages.workspaceId })
+      .from(workspacePages)
+      .where(eq(workspacePages.id, pageId))
+      .get()?.workspaceId ?? null
+  )
+}
+
 /**
  * Rewrite the rows that follow a deleted row so every remaining chain still rebuilds the same
  * content, then delete the rows the retention plan names.
  */
-function applyRetention(handle: LearningHubDB, pageId: string, now: number) {
+function applyRetention(
+  handle: LearningHubDB,
+  pageId: string,
+  now: number,
+  policy?: RetentionPolicy,
+  cause: 'sweep' | 'settings' = 'sweep',
+): { removed: number; bytesFreed: number } {
+  const workspaceId = pageWorkspace(handle, pageId)
+  const effective =
+    policy ?? (workspaceId ? getHistoryPolicy(handle, workspaceId) : DEFAULT_RETENTION_POLICY)
   const rows = rowsOf(handle, pageId)
   const doomed = new Set(
     planRetention(
@@ -142,9 +190,11 @@ function applyRetention(handle: LearningHubDB, pageId: string, now: number) {
         reason: r.reason,
       })),
       now,
+      effective,
     ),
   )
-  if (doomed.size === 0) return
+  if (doomed.size === 0) return { removed: 0, bytesFreed: 0 }
+  const bytesFreed = rows.filter((r) => doomed.has(r.version)).reduce((n, r) => n + r.bytes, 0)
   const states = loadStates(rows)
   const kept = rows
     .map((row, i) => ({ row, state: states[i] }))
@@ -176,6 +226,52 @@ function applyRetention(handle: LearningHubDB, pageId: string, now: number) {
       .delete(pageSnapshots)
       .where(and(eq(pageSnapshots.pageId, pageId), eq(pageSnapshots.version, version)))
       .run()
+  if (workspaceId)
+    handle
+      .insert(historyPurges)
+      .values({
+        id: newBlockId(),
+        workspaceId,
+        pageId,
+        removedCount: doomed.size,
+        bytesFreed,
+        cause,
+        createdAt: now,
+      })
+      .run()
+  return { removed: doomed.size, bytesFreed }
+}
+
+/** Run the retention rules on one page now, under an explicit policy. Logs the purge. */
+export function sweepPageHistory(
+  handle: LearningHubDB,
+  pageId: string,
+  now: number,
+  policy: RetentionPolicy,
+  cause: 'sweep' | 'settings' = 'settings',
+): { removed: number; bytesFreed: number } {
+  return applyRetention(handle, pageId, now, policy, cause)
+}
+
+/**
+ * Pin a version that a restore just used when it is already outside the age window, so the next
+ * sweep does not delete the version the page now matches (HIS-022 rule 6). A full pin list leaves it
+ * alone: the restore still worked and the limit is the user's.
+ */
+export function pinRestoredVersionIfOld(
+  handle: LearningHubDB,
+  pageId: string,
+  version: number,
+  now: number,
+): boolean {
+  const workspaceId = pageWorkspace(handle, pageId)
+  const policy = workspaceId ? getHistoryPolicy(handle, workspaceId) : DEFAULT_RETENTION_POLICY
+  const rows = rowsOf(handle, pageId)
+  const row = rows.find((r) => r.version === version)
+  if (!row || row.pinned === 1 || !isOutsideWindow(row.createdAt, now, policy)) return false
+  if (rows.filter((r) => r.pinned === 1).length >= MAX_PINS) return false
+  handle.update(pageSnapshots).set({ pinned: 1 }).where(eq(pageSnapshots.id, row.id)).run()
+  return true
 }
 
 /**
@@ -471,6 +567,8 @@ export function recordPageRestore(
     blocks: StoredBlock[]
     props: SnapshotPageProps
     now: number
+    /** Set for a block-scoped restore: the ids the user chose. Absent means the whole page. */
+    scope?: { blockIds: readonly string[] }
   },
 ): number {
   const rows = rowsOf(handle, input.pageId)
@@ -494,7 +592,11 @@ export function recordPageRestore(
       pageId: input.pageId,
       fromVersion: input.fromVersion,
       toVersion: version,
-      scopeJson: JSON.stringify(['body', 'title', 'icon', 'cover', 'properties']),
+      scopeJson: JSON.stringify(
+        input.scope
+          ? { blocks: input.scope.blockIds }
+          : ['body', 'title', 'icon', 'cover', 'properties'],
+      ),
       createdAt: input.now,
     })
     .run()
@@ -522,6 +624,7 @@ export function planStoredPageRetention(
       reason: r.reason,
     })),
     now,
+    getHistoryPolicy(db, workspaceId),
   )
   return { remove, kept: rows.length - remove.length, total: rows.length }
 }
