@@ -263,3 +263,6 @@ export * as pagePresenceRepo from './page-presence'
 export * as collabOpsRepo from './collab-ops'
 export * from './page-template-applications'
 export * from './link-ambiguity'
+// ==== lane L5e / spec 11 principal additions ====================================
+export * from './principals'
+// ==== end lane L5e / spec 11 principal additions ================================

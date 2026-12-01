@@ -19,3 +19,8 @@ export * from './workspace/delete'
 export * from './workspace/invite'
 export * from './workspace/accept'
 export * from './workspace/domain-join'
+// Spec 11 PRM-101 to PRM-108: the principal (identity, states, merge), the
+// seat caps and the access cache that makes a role change land in a minute.
+export * from './permissions/principals'
+export * from './permissions/limits'
+export * from './permissions/access-cache'

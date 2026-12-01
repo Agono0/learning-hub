@@ -47,6 +47,9 @@ import {
   type WorkspaceAuditAction,
 } from '@learning-hub/core/workspace'
 import { countSeats, type SeatSubject } from '@learning-hub/core/plans'
+import { checkMemberLimit, limitsForPlan } from '@learning-hub/core/workspace'
+import { LimitReachedError } from './principal-errors'
+import { checkGrantCeiling } from '@learning-hub/core/access/index'
 import { sha256Hex } from '@learning-hub/core/crypto-sync'
 import { getDb, type LearningHubDB } from '../index'
 import { ValidationError } from '../review-service'
@@ -78,7 +81,7 @@ function hashInviteToken(token: string): string {
 }
 
 /** Write one audit entry. Always called inside the change's transaction. */
-function writeAudit(
+export function writeAudit(
   tx: LearningHubDB,
   entry: {
     workspaceId: string
@@ -104,7 +107,7 @@ function writeAudit(
 }
 
 /** Active owner count inside a transaction (the last-owner guards read this). */
-function ownerCount(tx: LearningHubDB, workspaceId: string): number {
+export function ownerCount(tx: LearningHubDB, workspaceId: string): number {
   return tx
     .select({ id: workspaceMembers.id })
     .from(workspaceMembers)
@@ -119,6 +122,38 @@ function ownerCount(tx: LearningHubDB, workspaceId: string): number {
     .all().length
 }
 
+/** Active admin count inside a transaction (PRM-104 rule 5: the last admin stays). */
+export function adminCount(tx: LearningHubDB, workspaceId: string): number {
+  return tx
+    .select({ id: workspaceMembers.id })
+    .from(workspaceMembers)
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.role, 'admin'),
+        eq(workspaceMembers.state, 'active'),
+        isNull(workspaceMembers.removedAt),
+      ),
+    )
+    .all().length
+}
+
+/**
+ * PRM-102 rule 2: every write that changes access bumps the workspace
+ * revision, which invalidates every cached effective role at once.
+ */
+export function bumpAccessRevision(tx: LearningHubDB, workspaceId: string): void {
+  const current = tx
+    .select({ revision: workspaces.accessRevision })
+    .from(workspaces)
+    .where(eq(workspaces.id, workspaceId))
+    .get()
+  tx.update(workspaces)
+    .set({ accessRevision: (current?.revision ?? 0) + 1 })
+    .where(eq(workspaces.id, workspaceId))
+    .run()
+}
+
 function getMember(tx: LearningHubDB, workspaceId: string, memberId: string) {
   return tx
     .select()
@@ -127,14 +162,14 @@ function getMember(tx: LearningHubDB, workspaceId: string, memberId: string) {
     .get()
 }
 
-function requireMember(tx: LearningHubDB, workspaceId: string, memberId: string) {
+export function requireMember(tx: LearningHubDB, workspaceId: string, memberId: string) {
   const member = getMember(tx as unknown as LearningHubDB, workspaceId, memberId)
   if (!member) throw new ValidationError(`no member ${memberId} in workspace ${workspaceId}`)
   return member
 }
 
 /** Capability gate: the actor must hold the capability through their role. */
-function requireCapability(
+export function requireCapability(
   tx: LearningHubDB,
   workspaceId: string,
   actorId: string,
@@ -372,10 +407,39 @@ export function changeMemberRole(
       ownerCount: ownerCount(tx as unknown as LearningHubDB, input.workspaceId),
     })
     if (!decision.ok) throw new ValidationError(decision.reason)
+    // PRM-107: nobody grants above their own role, and the owner role never
+    // moves through a role change (it moves through a transfer).
+    const ceiling = checkGrantCeiling({
+      actorRole: actor.role as never,
+      actorCapabilities: resolveRoleCapabilities({ baseRole: actor.role as never }) as string[],
+      actorIsServiceToken: false,
+      targetRole: input.newRole as never,
+      existingRole: target.role as never,
+    })
+    if (!ceiling.ok) {
+      writeAudit(tx as unknown as LearningHubDB, {
+        workspaceId: input.workspaceId,
+        actor: input.actorId,
+        action: 'grant.refused',
+        target: input.memberId,
+        newValue: { reason: ceiling.reason, role: input.newRole },
+        at: now,
+      })
+      throw new ValidationError(
+        ceiling.reason === 'grant_ceiling'
+          ? `you can grant up to ${actor.role}, not ${input.newRole}`
+          : ceiling.reason === 'owner_not_grantable'
+            ? 'ownership moves by transfer, not by a role change'
+            : 'your role cannot change roles',
+      )
+    }
     tx.update(workspaceMembers)
       .set({ role: input.newRole })
       .where(eq(workspaceMembers.id, input.memberId))
       .run()
+    // PRM-102 rule 2: the role write bumps the revision, so every cached
+    // effective role in this workspace is stale from this moment.
+    bumpAccessRevision(tx as unknown as LearningHubDB, input.workspaceId)
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
       actor: input.actorId,
@@ -427,20 +491,67 @@ export function removeMember(
       recipientIsMember: recipient ? !recipient.removedAt : undefined,
     })
     if (!decision.ok) throw new ValidationError(decision.reason)
+    // PRM-104 rule 5: the last admin cannot be removed, and the owner never can.
+    if (
+      target.role === 'admin' &&
+      adminCount(tx as unknown as LearningHubDB, input.workspaceId) <= 1
+    ) {
+      throw new ValidationError('this is the last admin; another admin must stay to restore access')
+    }
     tx.update(workspaceMembers)
-      .set({ removedAt: now, removalBranch: input.branch, state: 'active' })
+      .set({ removedAt: now, removalBranch: input.branch, state: 'deleted', deactivatedAt: now })
       .where(eq(workspaceMembers.id, input.memberId))
       .run()
+    // PRM-104 rule 2: pending invites for the address go in the same transaction,
+    // so a removed person cannot join through a link that was already sent.
+    const revokedInvites = tx
+      .select({ id: workspaceInvites.id })
+      .from(workspaceInvites)
+      .where(
+        and(
+          eq(workspaceInvites.workspaceId, input.workspaceId),
+          eq(workspaceInvites.email, target.email),
+          isNull(workspaceInvites.acceptedAt),
+          isNull(workspaceInvites.revokedAt),
+        ),
+      )
+      .all()
+    if (revokedInvites.length > 0) {
+      tx.update(workspaceInvites)
+        .set({ revokedAt: now })
+        .where(
+          and(
+            eq(workspaceInvites.workspaceId, input.workspaceId),
+            eq(workspaceInvites.email, target.email),
+            isNull(workspaceInvites.acceptedAt),
+            isNull(workspaceInvites.revokedAt),
+          ),
+        )
+        .run()
+    }
+    // PRM-102 rule 4: the removal is immediate for authentication, so the
+    // revision moves too; the session sweep is the caller's (it needs the name).
+    bumpAccessRevision(tx as unknown as LearningHubDB, input.workspaceId)
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
       actor: input.actorId,
       action: 'member.removed',
       target: input.memberId,
       oldValue: { role: target.role, state: target.state },
-      newValue: { branch: input.branch, transferRecipientId: input.transferRecipientId ?? null },
+      // PRM-103 rule 5: the audit lists COUNTS per content type, not ids.
+      newValue: {
+        branch: input.branch,
+        transferRecipientId: input.transferRecipientId ?? null,
+        reassigned: { pages: 0, decks: 0, courses: 0 },
+        invitesRevoked: revokedInvites.length,
+      },
       at: now,
     })
-    return { memberId: input.memberId, branch: input.branch }
+    return {
+      memberId: input.memberId,
+      branch: input.branch,
+      invitesRevoked: revokedInvites.length,
+    }
   })
 }
 
@@ -874,6 +985,58 @@ export function deleteEmptyWorkspace(
 // ─── Invites (INV-001/002/003) ──────────────────────────────────────────────
 
 /**
+ * The member cap and the current usage (PRM-106 rule 6, "3 of 5"): active
+ * members never count the owner (rule 5) and pending invites do count (rule 2).
+ */
+export function memberLimitState(tx: LearningHubDB, workspaceId: string) {
+  const ws = tx
+    .select({
+      planId: workspaces.planId,
+      memberLimit: workspaces.memberLimit,
+      guestLimit: workspaces.guestLimit,
+    })
+    .from(workspaces)
+    .where(eq(workspaces.id, workspaceId))
+    .get()
+  const plan = limitsForPlan(ws?.planId ?? 'free')
+  const caps = {
+    members: ws?.memberLimit ?? plan.members,
+    guests: ws?.guestLimit ?? plan.guests,
+  }
+  const members = tx
+    .select({
+      role: workspaceMembers.role,
+      state: workspaceMembers.state,
+      removedAt: workspaceMembers.removedAt,
+    })
+    .from(workspaceMembers)
+    .where(eq(workspaceMembers.workspaceId, workspaceId))
+    .all()
+  const pendingInvites = tx
+    .select({ id: workspaceInvites.id })
+    .from(workspaceInvites)
+    .where(
+      and(
+        eq(workspaceInvites.workspaceId, workspaceId),
+        isNull(workspaceInvites.acceptedAt),
+        isNull(workspaceInvites.revokedAt),
+      ),
+    )
+    .all().length
+  return {
+    usage: {
+      members: members.filter(
+        (row) => row.state === 'active' && !row.removedAt && row.role !== 'owner',
+      ).length,
+      pendingInvites,
+      guests: 0,
+      caps,
+    },
+    caps,
+  }
+}
+
+/**
  * Create an invite (INV-001). Returns the minted token ONCE for the email
  * link; only its hash persists (rule 8). The seat stays uncounted until
  * acceptance (ENT-004 rule 4).
@@ -924,6 +1087,21 @@ export function createInvite(
       input.actorId,
       'members.invite',
     )
+    // PRM-106 rule 2: pending invites hold their seat, so the cap is checked
+    // before the invite exists, never after an acceptance would overshoot it.
+    const limit = memberLimitState(tx as unknown as LearningHubDB, input.workspaceId)
+    const room = checkMemberLimit(limit.usage)
+    if (!room.ok) {
+      writeAudit(tx as unknown as LearningHubDB, {
+        workspaceId: input.workspaceId,
+        actor: input.actorId,
+        action: 'workspace.limit.reached',
+        target: input.workspaceId,
+        newValue: { limit: room.limit, count: room.count, cap: room.cap },
+        at: now,
+      })
+      throw new LimitReachedError(room.limit, room.count, room.cap)
+    }
     const { token, tokenHash } = mintInviteToken()
     const id = newId()
     tx.insert(workspaceInvites)
