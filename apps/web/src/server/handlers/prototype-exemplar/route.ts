@@ -57,6 +57,7 @@ import {
   statsByDay,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const postPrototypeExemplarBodySchema = z.discriminatedUnion('action', [
   z.object({
@@ -100,7 +101,8 @@ const postPrototypeExemplarBodySchema = z.discriminatedUnion('action', [
   }),
 ])
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   // History is best-effort: devices without an initialized database still get
   // the full scenario catalog (the studio must never depend on persistence).
   let history: {

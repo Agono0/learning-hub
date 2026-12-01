@@ -137,7 +137,7 @@ export function UpdatesSettingsSection(): React.ReactElement {
       <p className="text-xs text-tertiary">{t('updates.intro')}</p>
 
       <div className="flex flex-wrap items-center gap-2 text-xs text-secondary">
-        <Badge tone="accent">{UPDATE_BUILD_FLAVOR}</Badge>
+        <Badge tone="accent">{t(`updates.flavor.${UPDATE_BUILD_FLAVOR}`)}</Badge>
         <span>{t('updates.version', { version: activeVersion })}</span>
         {!readOnly && settings.lastCheckedAt ? (
           <span className="text-tertiary">

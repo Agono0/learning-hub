@@ -42,6 +42,7 @@ describe('sync merge report log (migration 082)', () => {
     expect(Object.keys(row!).sort()).toEqual(
       [
         'at',
+        'details',
         'error',
         'id',
         'inserted',

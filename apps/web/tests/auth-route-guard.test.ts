@@ -19,6 +19,16 @@ const FAMILIES = [
   'workspaces',
   'workspace/tokens',
   'journal',
+  'graph',
+  'canvas',
+  'commitments',
+  'saved-searches',
+  'tags',
+  'search',
+  'goals',
+  'argumentation',
+  'dialectic',
+  'prototype-exemplar',
 ]
 
 /** Intentionally open: the caller holds a respondent token, or the body is static. */

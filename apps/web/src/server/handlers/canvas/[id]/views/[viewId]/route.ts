@@ -4,6 +4,7 @@
 import { z } from 'zod'
 import { CanvasViewError, deleteCanvasView, updateCanvasView } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 type Ctx = { params: Promise<{ id: string; viewId: string }> }
 
@@ -25,6 +26,7 @@ function mapError(err: unknown): Response {
 }
 
 export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
+  requirePrincipal(req)
   const { viewId } = await ctx.params
   const body = await readJson(req, patchSchema)
   try {

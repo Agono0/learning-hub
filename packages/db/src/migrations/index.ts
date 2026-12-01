@@ -146,6 +146,7 @@ import { synthesisDismissalsMigration } from './162-synthesis-dismissals'
 import { indexVersionMigration } from './163-index-version'
 import { indexQuarantineMigration } from './164-index-quarantine'
 import { studyDaysMigration } from './186-study-days'
+import { linkEventsMigration } from './194-link-events'
 import { canvasViewsMigration } from './195-canvas-views'
 import { designMarketplaceMigration } from './205-design-marketplace'
 import { pageDesignerLayoutMigration } from './207-page-designer-layout'
@@ -327,6 +328,7 @@ export const MIGRATIONS: readonly Migration[] = [
   trackCourseSkipsMigration,
   courseAccessNoticesMigration,
   studyDaysMigration,
+  linkEventsMigration,
   canvasViewsMigration,
   designMarketplaceMigration,
   pageDesignerLayoutMigration,

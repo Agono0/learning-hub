@@ -22,6 +22,7 @@ import {
 } from '@learning-hub/core/knowledge-graph/filter'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../_shared'
+import { requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z
   .object({
@@ -32,6 +33,7 @@ const bodySchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const workspaceId = pageScope(req)
   const body = await readJson(req, bodySchema)
   const filter = validateFilter(body.filter)
