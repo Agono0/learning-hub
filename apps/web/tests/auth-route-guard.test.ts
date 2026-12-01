@@ -90,7 +90,9 @@ describe('route guard enumeration', () => {
   })
   it.each(files.filter((f) => !(f in OPEN)))('%s requires a principal', (f) => {
     const src = readFileSync(join(ROOT, f), 'utf8')
-    expect(src).toMatch(/requirePrincipal\(/)
+    // courseActor (curriculum-identity) and callerRefusal (authority) wrap requirePrincipal
+    // with the course-staff capability check; the same gate, one import away.
+    expect(src).toMatch(/requirePrincipal\(|courseActor\(|callerRefusal\(/)
   })
   it('every open exception still exists and says why', () => {
     for (const [f, why] of Object.entries(OPEN)) {

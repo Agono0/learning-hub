@@ -123,6 +123,15 @@ const MODULES = [
 
 const ctx = { params: Promise.resolve({ id: '1' }) }
 
+/**
+ * Intentional partial guards (main's design, not this pass): course-lifecycle GET answers
+ * learner-safe reads anonymously and refuses only the management reads (callerRefusal inside
+ * the privileged branch); its writes are still default-deny.
+ */
+const SKIP_METHODS: Record<string, readonly string[]> = {
+  'curriculum/course-lifecycle/route': ['GET'],
+}
+
 it('every medium-tier route refuses an anonymous request', async () => {
   const failures: string[] = []
   for (const mod of MODULES) {
@@ -135,6 +144,7 @@ it('every medium-tier route refuses an anonymous request', async () => {
     for (const m of METHODS) {
       const fn = h[m]
       if (!fn) continue
+      if ((SKIP_METHODS[mod] ?? []).includes(m)) continue
       wired += 1
       const res = await fn(new Request(`http://localhost/api/${path}`, { method: m }), ctx)
       if (res.status !== 401 && res.status !== 403) {

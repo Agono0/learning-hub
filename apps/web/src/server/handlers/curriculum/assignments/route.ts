@@ -28,9 +28,6 @@ import {
 } from '@learning-hub/core/courses'
 import { withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
-import { readJson, withRoute } from '@/lib/api'
-import { bindCourseActor } from '@/server/curriculum-identity'
-import { requirePrincipal } from '@/lib/auth'
 
 const id = z.number().int().positive()
 const kind = z.enum(['text', 'file', 'files', 'project_stage'])
@@ -92,7 +89,6 @@ const STATUS: Record<string, number> = {
 
 export const GET = withRoute(async (req: Request) => {
   await courseActor(req)
-  requirePrincipal(req)
   const url = new URL(req.url)
   const one = url.searchParams.get('id')
   if (one !== null) {
@@ -147,9 +143,6 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readCourseJson(req, bodySchema)
-  requirePrincipal(req)
-  const body = await readJson(req, bodySchema)
-  await bindCourseActor(req, body)
   const now = Date.now()
   const fail = (error: { code: string }) =>
     Response.json(

@@ -20,7 +20,6 @@ import {
 import { withRoute } from '@/lib/api'
 import { readCourseJson } from '@/server/curriculum-identity'
 import { callerRefusal } from '@/server/authority'
-import { requirePrincipal } from '@/lib/auth'
 
 const id = z.number().int().positive()
 
@@ -77,7 +76,6 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const readRefusal = callerRefusal(req, 'Reading moderation')
   if (readRefusal) return readRefusal
   const url = new URL(req.url)
@@ -104,9 +102,6 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readCourseJson(req, bodySchema)
-  requirePrincipal(req)
-  const body = await readJson(req, bodySchema)
-  await bindCourseActor(req, body)
   const moderationRefusal = callerRefusal(req, 'Moderation')
   if (moderationRefusal) return moderationRefusal
   const fail = (error: { code: string; detail?: string; blockers?: string[] }) =>

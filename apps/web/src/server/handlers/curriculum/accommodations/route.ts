@@ -17,9 +17,6 @@ import {
 import { withRoute } from '@/lib/api'
 import { authorityRefusal } from '@/server/authority'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
-import { readJson, withRoute } from '@/lib/api'
-import { bindCourseActor } from '@/server/curriculum-identity'
-import { requirePrincipal } from '@/lib/auth'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = {
@@ -74,7 +71,6 @@ const STATUS: Record<string, number> = {
 
 export const GET = withRoute(async (req: Request) => {
   const actor = await courseActor(req)
-  requirePrincipal(req)
   const params = new URL(req.url).searchParams
   const courseId = Number(params.get('courseId'))
   if (!Number.isInteger(courseId) || courseId <= 0) {
@@ -113,9 +109,6 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readCourseJson(req, bodySchema)
-  requirePrincipal(req)
-  const body = await readJson(req, bodySchema)
-  await bindCourseActor(req, body)
   const fail = (error: { code: string; detail?: string }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },

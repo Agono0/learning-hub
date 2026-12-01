@@ -6,9 +6,6 @@ import { z } from 'zod'
 import { extensionView, grantExtensionDetailed, withdrawExtension } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
-import { readJson, withRoute } from '@/lib/api'
-import { bindCourseActor } from '@/server/curriculum-identity'
-import { requirePrincipal } from '@/lib/auth'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = {
@@ -44,7 +41,6 @@ const STATUS: Record<string, number> = {
 
 export const GET = withRoute(async (req: Request) => {
   await courseActor(req)
-  requirePrincipal(req)
   const raw = new URL(req.url).searchParams.get('assignmentId')
   const assignmentId = Number(raw)
   if (raw === null || !Number.isInteger(assignmentId) || assignmentId <= 0) {
@@ -57,9 +53,6 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readCourseJson(req, bodySchema)
-  requirePrincipal(req)
-  const body = await readJson(req, bodySchema)
-  await bindCourseActor(req, body)
   const fail = (error: { code: string; detail?: string }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },
