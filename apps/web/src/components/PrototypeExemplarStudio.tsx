@@ -163,10 +163,16 @@ export function PrototypeExemplarStudio() {
     setMap(null)
   }
 
-  const buildSubmission = (): CategorizationSubmissionInput => ({
+  // The engine takes both maps as required, so the builder fills them rather
+  // than handing every call site an optional value (TS2345 on the fallbacks).
+  type CompleteSubmission = CategorizationSubmissionInput & {
+    typicalityRatings: NonNullable<CategorizationSubmissionInput['typicalityRatings']>
+    classifications: NonNullable<CategorizationSubmissionInput['classifications']>
+  }
+  const buildSubmission = (): CompleteSubmission => ({
     setId: activeSet.id,
-    typicalityRatings,
-    classifications,
+    typicalityRatings: typicalityRatings ?? {},
+    classifications: classifications ?? {},
   })
 
   // Evaluate — API first, pure-engine fallback (works with provider `none`).
