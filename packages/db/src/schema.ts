@@ -44,6 +44,7 @@ import type {
   ExamProfileConfig,
   PaperScore,
 } from '@learning-hub/core/exam-profiles'
+import type { ExamPackState } from '@learning-hub/core/exam-packs'
 import type { AcademicPeriodDraft } from '@learning-hub/core/exam-dates'
 
 // ─── Content ────────────────────────────────────────────────────────────────
@@ -6292,6 +6293,21 @@ export const submissionReopens = table(
 )
 export type SubmissionReopenRow = typeof submissionReopens.$inferSelect
 
+/** The one warning before a learner's record window ends, kept once it has been read (213, LMS-200). */
+export const learnerRecordNotices = table(
+  'learner_record_notices',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    accessEndedAt: integer('access_ended_at').notNull(),
+    warnedAt: integer('warned_at').notNull(),
+  },
+  (t) => [uniqueIndex('learner_record_notices_course_user_idx').on(t.courseId, t.userId)],
+)
+
 /** The feedback for one submission version (LMS-095): picks, per-criterion notes, the total, release. */
 export const feedback = table(
   'feedback',
@@ -7404,3 +7420,80 @@ export const journalAiConsent = table('journal_ai_consent', {
 })
 export type JournalAiConsentRow = typeof journalAiConsent.$inferSelect
 // ==== end lane B3 / spec 33 additions ==========================================
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Lane B4 — spec 39 file 08 (APT-801): analogy and apprenticeship progress.
+// Additive block. One row per suite, device-local: the studios used to keep all
+// of this in React state, so a reload lost the trace, the answers, the unlocked
+// principles and the last scores. Migration 265 creates the same table on older
+// databases. Do not extend this block with other lanes' tables.
+// ─────────────────────────────────────────────────────────────────────────────
+export const analogyProgress = table(
+  'analogy_progress',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The suite the learner last worked on (an analogy suite or an apprenticeship path). */
+    suiteId: text('suite_id').notNull(),
+    /** Which studio wrote the row: 'analogy' or 'apprenticeship'. */
+    surface: text('surface').notNull().default('analogy'),
+    /** Renkl-Atkinson stage for the apprenticeship walkthrough, 1 to 6. */
+    stage: integer('stage').notNull().default(1),
+    /** The trace the learner was on, when the suite has traces. */
+    traceId: text('trace_id'),
+    /** Principle ids unlocked so far, in unlock order. */
+    principleIds: text('principle_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    /** Answers keyed by prompt or trace id, as the studio recorded them. */
+    answers: text('answers', { mode: 'json' })
+      .$type<Record<string, string>>()
+      .notNull()
+      .default({}),
+    /** Last analogy-suite score (0 to 100), when that studio wrote the row. */
+    analogyScore: integer('analogy_score'),
+    /** Last apprenticeship composite score (0 to 100), when that studio wrote the row. */
+    apprenticeshipScore: integer('apprenticeship_score'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('analogy_progress_suite_uq').on(t.suiteId)],
+)
+export type AnalogyProgressRow = typeof analogyProgress.$inferSelect
+// ─── Offline exam packs (spec 24/07 ARE-086 to ARE-090) ─────────────────────
+
+/**
+ * One downloaded exam pack on this device: the sealed assembly (answer key
+ * included; it is the offline grader's input), the profile config it was
+ * built under and the download-time facts integrity reporting needs. A pack
+ * runs its `profile_version` forever (ARE-090 rule 1). After a pack syncs,
+ * its `paper` is emptied: the content deletes locally, the result stays
+ * (ARE-088 rule 1).
+ */
+export const examPacks = table(
+  'exam_packs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    profileId: integer('profile_id')
+      .notNull()
+      .references(() => examProfiles.id),
+    profileVersion: integer('profile_version').notNull(),
+    seed: integer('seed').notNull(),
+    /** Null after sync: content deletes locally, the result stays (ARE-088 rule 1). */
+    paper: text('paper', { mode: 'json' }).$type<ExamPaper | null>(),
+    configSnapshot: text('config_snapshot', { mode: 'json' }).$type<ExamProfileConfig>().notNull(),
+    downloadedAt: text('downloaded_at').notNull(),
+    expiresAt: text('expires_at').notNull(),
+    state: text('state').$type<ExamPackState>().notNull().default('downloaded'),
+    sizeBytes: integer('size_bytes').notNull().default(0),
+    /** Device clock skew recorded at download, server minus device ms (ARE-089 rule 1). */
+    clockSkewMs: integer('clock_skew_ms').notNull().default(0),
+    startedAt: text('started_at'),
+    syncedAt: text('synced_at'),
+  },
+  (t) => [
+    index('exam_packs_profile_idx').on(t.profileId),
+    index('exam_packs_state_idx').on(t.state),
+  ],
+)
