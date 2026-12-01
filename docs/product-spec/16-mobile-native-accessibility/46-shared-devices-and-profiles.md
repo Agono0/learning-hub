@@ -155,7 +155,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Two profile test.
 - **Test plan:** manual.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the rules are now owned by `packages/core/src/privacy/notify-shared.ts` (verified by running, 6 cases in `packages/core/tests/notify-shared.test.ts`): `DEFAULT_NOTIFICATION_PRIVACY` shows generic text, `notificationText` shows the title only when the profile asked for it, `privacyForProfile` keeps the choice per profile and defaults one that never chose, `inQuietHours` handles a period that runs past midnight, `FOLLOWS_OS_LOCK_SCREEN` leaves the locked screen to the operating system, and `titlesRiskNote` is the sentence that explains the risk. Still open: no notification is sent through it, and the setting screen is not built.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PRO-007 Session security basics
