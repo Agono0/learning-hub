@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { examDayTimeline } from '../src/exam-prep/exam-day'
+import {
+  buildResultRecord,
+  examDayTimeline,
+  RESULT_SCORE_MAX_LENGTH,
+  validateResultRecord,
+} from '../src/exam-prep/exam-day'
 
 const base = {
   startInstant: '2026-12-05T09:00:00+02:00',
@@ -47,5 +52,76 @@ describe('the exam-day timeline (ARE-083)', () => {
   it('reports whether a plan exists for the final-day state', () => {
     expect(examDayTimeline({ ...base, hasPrepPlan: true }).planFinalDay).toBe(true)
     expect(examDayTimeline(base).planFinalDay).toBe(false)
+  })
+})
+
+describe('result recording for an external exam (ARE-084)', () => {
+  const started = '2026-12-05T09:00:00+02:00'
+
+  it('accepts a score, a pass state, or both', () => {
+    expect(
+      buildResultRecord({
+        examDateId: 'd1',
+        scoreText: '78%',
+        recordedAt: '2026-12-05T12:00:00+02:00',
+        startInstant: started,
+      }),
+    ).toMatchObject({ scoreText: '78%', passed: null })
+    expect(
+      buildResultRecord({
+        examDateId: 'd1',
+        passed: true,
+        recordedAt: '2026-12-05T12:00:00+02:00',
+        startInstant: started,
+      }),
+    ).toMatchObject({ scoreText: null, passed: true })
+  })
+
+  it('refuses an empty record, and a result recorded before the exam began', () => {
+    expect(
+      validateResultRecord({
+        examDateId: 'd1',
+        recordedAt: '2026-12-05T12:00:00+02:00',
+        startInstant: started,
+      }),
+    ).toContain('nothing_recorded')
+    expect(
+      validateResultRecord({
+        examDateId: 'd1',
+        scoreText: '78%',
+        recordedAt: '2026-12-05T08:00:00+02:00',
+        startInstant: started,
+      }),
+    ).toContain('not_started')
+  })
+
+  it('keeps the record private by default and labels it one data point', () => {
+    const record = buildResultRecord({
+      examDateId: 'd1',
+      scoreText: '78%',
+      recordedAt: '2026-12-05T12:00:00+02:00',
+      startInstant: started,
+    })
+    expect(record).toMatchObject({ shared: false, calibrationIsSinglePoint: true })
+    expect(
+      buildResultRecord({
+        examDateId: 'd1',
+        scoreText: '78%',
+        recordedAt: '2026-12-05T12:00:00+02:00',
+        startInstant: started,
+        shared: true,
+      })?.shared,
+    ).toBe(true)
+  })
+
+  it('caps a runaway score note', () => {
+    expect(
+      validateResultRecord({
+        examDateId: 'd1',
+        scoreText: 'x'.repeat(RESULT_SCORE_MAX_LENGTH + 1),
+        recordedAt: '2026-12-05T12:00:00+02:00',
+        startInstant: started,
+      }),
+    ).toContain('score_text_too_long')
   })
 })

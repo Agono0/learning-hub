@@ -69,3 +69,65 @@ export function examDayTimeline(input: ExamDayInput): ExamDayTimeline {
     planFinalDay: input.hasPrepPlan === true,
   }
 }
+
+/**
+ * Recording the outcome of a real exam (ARE-084).
+ *
+ * Manual and optional, and never scraped: the learner types what happened. The
+ * record sits beside the practice attempts for the same profile and changes
+ * none of them, and it stays private unless the learner shares it.
+ */
+
+export type ResultProblem = 'score_text_too_long' | 'nothing_recorded' | 'not_started'
+
+export interface ResultRecordInput {
+  examDateId: string
+  /** What the learner typed, e.g. "78%" or "Grade B". Free text by design. */
+  scoreText?: string | null
+  /** Optional pass state; some exams report only a band. */
+  passed?: boolean | null
+  recordedAt: string
+  /** The exam start, so a result cannot be recorded before the exam begins. */
+  startInstant: string
+  /** Whether the learner shared the record into a workspace. Default false. */
+  shared?: boolean
+}
+
+export interface ResultRecord {
+  examDateId: string
+  scoreText: string | null
+  passed: boolean | null
+  recordedAt: string
+  shared: boolean
+  /** Always true: the record is one personal data point, not a statistic. */
+  calibrationIsSinglePoint: true
+}
+
+export const RESULT_SCORE_MAX_LENGTH = 120
+
+/** Problems with a result record, or an empty list when it is valid. */
+export function validateResultRecord(input: ResultRecordInput): ResultProblem[] {
+  const problems: ResultProblem[] = []
+  const text = input.scoreText?.trim() ?? ''
+  const hasPassed = input.passed === true || input.passed === false
+  if (text.length === 0 && !hasPassed) problems.push('nothing_recorded')
+  if (text.length > RESULT_SCORE_MAX_LENGTH) problems.push('score_text_too_long')
+  const start = Date.parse(input.startInstant)
+  const at = Date.parse(input.recordedAt)
+  if (!Number.isNaN(start) && !Number.isNaN(at) && at < start) problems.push('not_started')
+  return problems
+}
+
+/** Builds the record the exam date stores, or null when it is not valid. */
+export function buildResultRecord(input: ResultRecordInput): ResultRecord | null {
+  if (validateResultRecord(input).length > 0) return null
+  const text = input.scoreText?.trim() ?? ''
+  return {
+    examDateId: input.examDateId,
+    scoreText: text.length > 0 ? (input.scoreText ?? null) : null,
+    passed: input.passed === true || input.passed === false ? input.passed : null,
+    recordedAt: input.recordedAt,
+    shared: input.shared === true,
+    calibrationIsSinglePoint: true,
+  }
+}
