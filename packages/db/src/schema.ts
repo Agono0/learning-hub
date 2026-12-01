@@ -43,6 +43,7 @@ import type {
   ExamProfileConfig,
   PaperScore,
 } from '@learning-hub/core/exam-profiles'
+import type { ExamPackState } from '@learning-hub/core/exam-packs'
 import type { AcademicPeriodDraft } from '@learning-hub/core/exam-dates'
 
 // ─── Content ────────────────────────────────────────────────────────────────

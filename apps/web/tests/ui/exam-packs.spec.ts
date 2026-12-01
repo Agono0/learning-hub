@@ -98,9 +98,9 @@ for (const look of SHOT_LOOKS) {
     await expect(studio).toContainText('Arabic reading paper')
 
     await page.screenshot({
-      path: shotPath(`exam-packs-${label}`),
+      path: shotPath('exam-packs', 'list', look),
       fullPage: true,
     })
-    expect(fitsViewport(studio)).toBe(true)
+    expect(await fitsViewport(page)).toBe(true)
   })
 }
