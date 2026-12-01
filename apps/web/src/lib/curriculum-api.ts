@@ -55,6 +55,8 @@ export interface ExamResponse {
   minutes: number | null
   bestScore: number | null
   attempts: number
+  /** Exam-date row ids tied to this course — how a `&exam=` link is checked (NTI-124). */
+  examIds?: number[]
 }
 
 export interface ExamResult {
