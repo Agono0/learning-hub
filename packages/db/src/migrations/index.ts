@@ -400,6 +400,8 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteSourceRotationMigration,
   analogyApprenticeshipProgressMigration,
   pageTemplateVersionsMigration,
+  mentionIgnoresMigration,
+  linkStatsCacheMigration,
   historyRetentionMigration,
   vaultKeyRecordsMigration,
   vaultSecuritySettingsMigration,
@@ -421,8 +423,6 @@ export const MIGRATIONS: readonly Migration[] = [
   sitesMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
-  mentionIgnoresMigration,
-  linkStatsCacheMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
