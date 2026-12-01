@@ -42,7 +42,10 @@ describe('shortcuts settings page (PLAT-049, PLAT-170)', () => {
     expect(out).toContain('الالتقاط السريع من أي مكان')
   })
 
-  it('starts with the global hotkey off', () => {
+  it('starts with the global hotkey off, in the page locale', () => {
     expect(html('en')).toContain('>Off<')
+    const ar = html('ar')
+    expect(ar).toContain('متوقف')
+    expect(ar).not.toContain('>Off<')
   })
 })

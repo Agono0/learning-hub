@@ -95,6 +95,9 @@ export function PlatformShortcutsPanel({ locale: localeProp }: { locale?: string
             }}
             label={t('platform.shortcuts.global.label')}
             description={t('platform.shortcuts.global.description')}
+            stateLabel={t(
+              enabled ? 'platform.shortcuts.state.active' : 'platform.shortcuts.state.off',
+            )}
           />
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <kbd

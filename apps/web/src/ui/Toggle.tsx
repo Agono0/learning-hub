@@ -18,6 +18,7 @@ export function Toggle({
   description,
   disabled,
   className,
+  stateLabel,
 }: {
   checked: boolean
   /** Called with the next value. */
@@ -26,6 +27,11 @@ export function Toggle({
   label: React.ReactNode
   /** Optional one-line helper text under the label. */
   description?: React.ReactNode
+  /**
+   * Overrides the On/Off text. Pass a translated value when the page knows its locale and the
+   * switch would otherwise render the default locale's word on the server.
+   */
+  stateLabel?: React.ReactNode
   disabled?: boolean
   className?: string
 }) {
@@ -44,7 +50,7 @@ export function Toggle({
         )}
       </div>
       <span aria-hidden className="shrink-0 text-xs text-tertiary">
-        {t(toggleStateKey(checked))}
+        {stateLabel ?? t(toggleStateKey(checked))}
       </span>
       <button
         id={id}
