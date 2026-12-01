@@ -11,6 +11,7 @@
  */
 import React, { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Check } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Badge, Button, Callout, Panel, SelectField, TextField } from '@/ui'
@@ -193,20 +194,27 @@ export function StudySessionStudio() {
                       : 'border-black/15 hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/5'
                   }`}
                 >
-                  <input
-                    type="checkbox"
-                    className={`h-4 w-4 shrink-0 rounded accent-(--ac-strong) ${
-                      isOn(i) ? 'accent-white' : ''
-                    }`}
-                    checked={isOn(i)}
-                    onChange={(e) =>
-                      set(
-                        'states',
-                        e.target.checked ? [...form.states, i] : form.states.filter((s) => s !== i),
-                      )
-                    }
-                    data-testid={`session-state-${i}`}
-                  />
+                  <span className="relative inline-flex shrink-0 items-center">
+                    <input
+                      type="checkbox"
+                      className="peer h-4 w-4 cursor-pointer appearance-none rounded-[4px] border-2 border-current/60 transition-colors checked:border-white checked:bg-white"
+                      checked={isOn(i)}
+                      onChange={(e) =>
+                        set(
+                          'states',
+                          e.target.checked
+                            ? [...form.states, i]
+                            : form.states.filter((s) => s !== i),
+                        )
+                      }
+                      data-testid={`session-state-${i}`}
+                    />
+                    <Check
+                      aria-hidden
+                      strokeWidth={3}
+                      className="pointer-events-none absolute start-0 top-0 h-4 w-4 text-(--ac-strong) opacity-0 peer-checked:opacity-100"
+                    />
+                  </span>
                   {t(STATE_KEY[i] ?? '') || name}
                 </label>
               ))}
