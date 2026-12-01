@@ -18,8 +18,8 @@ import { createMigrationContext } from '../src/migrations/runner'
 import * as tagsRepo from '../src/repos/tags'
 
 describe('migration 196', () => {
-  it('stays unclaimed in the registry until the integrator registers it', () => {
-    expect(MIGRATIONS.some((m) => m.id === 196)).toBe(false)
+  it('is claimed in the registry by the integrator', () => {
+    expect(MIGRATIONS.some((m) => m.id === 196)).toBe(true)
   })
 
   it('creates both tables with partial natural-key indexes, idempotently, and backfills with a collision report', () => {
