@@ -23,7 +23,7 @@ import { DatabaseBoard } from './DatabaseBoard'
 import { DatabaseList } from './DatabaseList'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
 import { useGridEdit } from './useGridEdit'
-import { nextGridCell } from './grid-navigation'
+import { nextGridCell, tabGridCell } from './grid-navigation'
 import type { GridAnchor } from '@/lib/database-grid-ui'
 
 /** A checkbox or a select is its own control; text, number and date cells open an editor on use. */
@@ -183,12 +183,35 @@ export function DatabaseTable({
     // The fill handle has its own arrow handling.
     if (target.closest('[data-testid="fill-handle"]')) return
     if (target.closest('textarea, select, input:not([type="checkbox"]):not([type="radio"])')) return
+    const cell = target.closest<HTMLElement>('[data-cell]')
+    if (!cell?.dataset.rowId || !cell.dataset.propertyId) return
+    const at = { rowId: cell.dataset.rowId, propertyId: cell.dataset.propertyId }
+    // DBS-325 rule 1: Tab and Shift+Tab cross property boundaries, so they never leave the grid.
+    if (e.key === 'Tab') {
+      const next = tabGridCell(
+        visualRowIds,
+        columns.map((c) => c.property.id),
+        at,
+        e.shiftKey,
+      )
+      if (!next) return
+      e.preventDefault()
+      focusCell(next.rowId, next.propertyId)
+      return
+    }
+    // DBS-325 rule 2: Enter opens the active cell's editor.
+    if (e.key === 'Enter' && !editing) {
+      const property = columns.find((c) => c.property.id === at.propertyId)?.property
+      if (property && !inlineControl(property) && property.type !== 'title') {
+        e.preventDefault()
+        setEditing(at)
+        return
+      }
+    }
     const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[
       e.key
     ] as [number, number] | undefined
     if (!step) return
-    const cell = target.closest<HTMLElement>('[data-cell]')
-    if (!cell) return
     e.preventDefault()
     moveCell(cell, step[0], step[1])
   }

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { nextGridCell } from '../src/components/databases/grid-navigation'
+import { nextGridCell, tabGridCell } from '../src/components/databases/grid-navigation'
 
 /**
  * Database table keyboard and screen-reader wiring.
@@ -93,4 +93,26 @@ describe('database table markup', () => {
     // Focus moves, so the browser must not also scroll the table.
     expect(table).toContain('e.preventDefault()')
   })
+})
+
+it('Tab and Shift+Tab cross property boundaries (DBS-325 rule 1)', () => {
+  const rows = ['r1', 'r2']
+  const columns = ['a', 'b', 'c']
+  expect(tabGridCell(rows, columns, { rowId: 'r1', propertyId: 'b' })).toEqual({
+    rowId: 'r1',
+    propertyId: 'c',
+  })
+  // The last column of a row continues on the first column of the next row.
+  expect(tabGridCell(rows, columns, { rowId: 'r1', propertyId: 'c' })).toEqual({
+    rowId: 'r2',
+    propertyId: 'a',
+  })
+  // Shift+Tab from the first column goes back to the last column of the row above.
+  expect(tabGridCell(rows, columns, { rowId: 'r2', propertyId: 'a' }, true)).toEqual({
+    rowId: 'r1',
+    propertyId: 'c',
+  })
+  // The grid holds at both ends rather than wrapping around.
+  expect(tabGridCell(rows, columns, { rowId: 'r2', propertyId: 'c' })).toBeNull()
+  expect(tabGridCell(rows, columns, { rowId: 'r1', propertyId: 'a' }, true)).toBeNull()
 })

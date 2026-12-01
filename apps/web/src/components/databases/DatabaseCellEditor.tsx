@@ -28,11 +28,17 @@ export function DatabaseCellEditor({
 }) {
   const value = cellValue(row, property)
   const [draft, setDraft] = useState(
-    typeof value === 'object' && value !== null
-      ? JSON.stringify(value)
-      : value === null
-        ? ''
-        : String(value),
+    property.type === 'date'
+      ? typeof value === 'object' &&
+        value !== null &&
+        typeof (value as { start?: unknown }).start === 'string'
+        ? (value as { start: string }).start.slice(0, 10)
+        : ''
+      : typeof value === 'object' && value !== null
+        ? JSON.stringify(value)
+        : value === null
+          ? ''
+          : String(value),
   )
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('')
@@ -122,7 +128,7 @@ export function DatabaseCellEditor({
               : property.type === 'date'
                 ? draft.trim() === ''
                   ? null
-                  : JSON.parse(draft)
+                  : { start: draft.trim(), hasTime: false }
                 : draft
           if (property.type === 'number' && parsed !== null && !Number.isFinite(parsed))
             throw new Error(t('database.cell.numberInvalid'))
@@ -141,6 +147,7 @@ export function DatabaseCellEditor({
       <input
         className={control}
         aria-label={label}
+        type={property.type === 'date' ? 'date' : 'text'}
         dir="auto"
         value={draft}
         disabled={busy}
@@ -165,7 +172,7 @@ export function DatabaseCellEditor({
                   : property.type === 'date'
                     ? draft.trim() === ''
                       ? null
-                      : JSON.parse(draft)
+                      : { start: draft.trim(), hasTime: false }
                     : draft
               void save(parsed)
             } catch {
