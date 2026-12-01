@@ -3133,6 +3133,9 @@ export const noteSystemSettings = table('note_system_settings', {
   defaultTemplateId: text('default_template_id'),
   autofocusTitle: integer('autofocus_title', { mode: 'boolean' }),
   autoCards: integer('auto_cards', { mode: 'boolean' }),
+  // Page history retention (spec 12 HIS-022, migration 307). Null means the core default; 0 days means forever.
+  historyRetentionDays: integer('history_retention_days'),
+  historyMaxVersions: integer('history_max_versions'),
 })
 // ─── Ambient focus (bundle 5) ───────────────────────────────────────────────
 
@@ -3512,6 +3515,16 @@ export const historyRestores = table('history_restores', {
   toVersion: integer('to_version').notNull(),
   scopeJson: text('scope_json').notNull(),
   actorId: text('actor_id').notNull().default('local'),
+  createdAt: integer('created_at').notNull(),
+})
+/** One row per history purge sweep (migration 307): what went and how many bytes it freed. */
+export const historyPurges = table('history_purges', {
+  id: text('id').primaryKey(),
+  workspaceId: text('workspace_id').notNull(),
+  pageId: text('page_id'),
+  removedCount: integer('removed_count').notNull(),
+  bytesFreed: integer('bytes_freed').notNull(),
+  cause: text('cause').$type<'sweep' | 'settings'>().notNull(),
   createdAt: integer('created_at').notNull(),
 })
 export const workspacePageAliases = table(
@@ -5373,6 +5386,32 @@ export const pageTemplates = table('page_templates', {
   updatedAt: integer('updated_at').notNull(),
 })
 export type PageTemplateRow = typeof pageTemplates.$inferSelect
+/**
+ * Previous bodies of a saved page template (spec 04 PGS-264). Saving an edit stores the body it
+ * replaced here, keyed by the version that body had, and the row is pruned after 30 days. The live
+ * template row is always the newest version, so this table only holds history.
+ */
+export const pageTemplateVersions = table(
+  'page_template_versions',
+  {
+    templateId: text('template_id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    version: integer('version').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    variables: text('variables', { mode: 'json' })
+      .$type<
+        { name: string; type: string; default?: string; prompt?: string; required?: boolean }[]
+      >()
+      .notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.templateId, t.version] }),
+    index('page_template_versions_workspace_idx').on(t.workspaceId, t.createdAt),
+  ],
+)
+export type PageTemplateVersionRow = typeof pageTemplateVersions.$inferSelect
 // ─── Personal API tokens (spec 11.10, migration 097) ────────────────────────
 
 /**
@@ -7351,6 +7390,38 @@ export const pairedDevices = table(
 export type PairedDeviceRow = typeof pairedDevices.$inferSelect
 
 /**
+ * Plan-change requests (migration 319, spec 15.36 PLC-001 to PLC-003): a member asks the owner for a bigger
+ * plan because a limit bit. One open row per member per limit (partial unique index). The decision keeps the
+ * price facts as the owner saw them. A request is a hosted workspace record, so it sits on the sync skip list.
+ */
+export const planChangeRequests = table(
+  'plan_change_requests',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    memberId: text('member_id').notNull(),
+    limitKey: text('limit_key').notNull(),
+    reason: text('reason').notNull(),
+    planTo: text('plan_to').notNull(),
+    state: text('state').$type<'open' | 'approved' | 'declined' | 'expired' | 'moot'>().notNull(),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+    expiresAt: text('expires_at').notNull(),
+    decidedBy: text('decided_by'),
+    decidedAt: text('decided_at'),
+    decisionNote: text('decision_note'),
+    decisionFacts: text('decision_facts', { mode: 'json' }).$type<unknown>(),
+  },
+  (t) => [
+    index('plan_change_requests_ws_idx').on(t.workspaceId, t.createdAt),
+    uniqueIndex('plan_change_requests_open_uq')
+      .on(t.workspaceId, t.memberId, t.limitKey)
+      .where(sql`"state" = 'open'`),
+  ],
+)
+export type PlanChangeRequestRow = typeof planChangeRequests.$inferSelect
+
+/**
  * Link events (migration 194, spec 05.23 KNW-370): one row per link add
  * or remove in a workspace, written in the same transaction as the link
  * write (rule 5). Ids only, never link text (rule 6). Local-only: the
@@ -7547,3 +7618,63 @@ export const practiceStudioAttempts = table(
   (t) => [uniqueIndex('practice_studio_attempts_session_seq_uq').on(t.sessionId, t.seq)],
 )
 export type PracticeStudioAttemptRow = typeof practiceStudioAttempts.$inferSelect
+
+/**
+ * Bookmarks (spec 04.02 PGS-051, migration 197): a bookmark stores a REF
+ * (page id or URL today; the tag kind is one line away once the tag registry
+ * lands), never a path, so a rename or move does not break it (rule 1).
+ * Groups are named per user. `sortKey` is a fractional key so a drag reorder
+ * writes one row and syncs as-is (rule 3). Both tables sync (integrator's
+ * ruling): text ids, tombstones, `updatedAt` last-write-wins, partial unique
+ * natural keys over live rows (bookmarks: workspace+user+kind+target; groups:
+ * workspace+user+name) — see the migration for the drop-then-create-partial
+ * pattern.
+ */
+export const bookmarkGroups = table(
+  'bookmark_groups',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    userId: text('user_id').notNull(),
+    name: text('name').notNull(),
+    sortKey: text('sort_key').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [uniqueIndex('bookmark_groups_natural_uq').on(t.workspaceId, t.userId, t.name)],
+)
+export type BookmarkGroupRow = typeof bookmarkGroups.$inferSelect
+
+export const bookmarks = table(
+  'bookmarks',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    userId: text('user_id').notNull(),
+    /** page | url — unknown kinds are refused at write with a 400. */
+    kind: text('kind').notNull(),
+    /** The ref: a page id or an https URL. Never a path. */
+    target: text('target').notNull(),
+    /** Display title; URL bookmarks store a snapshot (rule 4). */
+    title: text('title').notNull(),
+    groupId: text('group_id'),
+    sortKey: text('sort_key').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('bookmarks_natural_uq').on(t.workspaceId, t.userId, t.kind, t.target),
+    index('bookmarks_group_idx').on(t.groupId),
+  ],
+)
+export type BookmarkRow = typeof bookmarks.$inferSelect

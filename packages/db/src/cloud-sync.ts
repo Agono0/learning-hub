@@ -711,6 +711,8 @@ export async function executeCloudSync(opts: {
       'workspace_blocks',
       'page_snapshots',
       'history_restores',
+      'history_purges',
+      'page_template_versions',
       'note_tag_index',
       'note_property_defs',
       'note_system_settings',
