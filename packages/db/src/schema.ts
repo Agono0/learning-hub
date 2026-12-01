@@ -7441,3 +7441,24 @@ export const examPacks = table(
     index('exam_packs_state_idx').on(t.state),
   ],
 )
+
+/**
+ * Subscribable calendar feed addresses (spec 10.54, token signed). Only the address's sha256 is
+ * stored: the address is shown once when it is made, and rotating replaces it. A revoked row stays
+ * so the owner's list keeps its history. Device-local, like the other per-install settings.
+ */
+export const calendarFeedTokens = table(
+  'calendar_feed_tokens',
+  {
+    id: text('id').primaryKey(),
+    tokenHash: text('token_hash').notNull(),
+    label: text('label').notNull(),
+    /** Which parts of the calendar the address may read: exams, plan, due. */
+    scopes: text('scopes', { mode: 'json' }).$type<string[]>().notNull().default(['exams']),
+    createdAt: integer('created_at').notNull(),
+    lastUsedAt: integer('last_used_at'),
+    revokedAt: integer('revoked_at'),
+    rotatedFromHash: text('rotated_from_hash'),
+  },
+  (t) => [uniqueIndex('calendar_feed_tokens_hash_uq').on(t.tokenHash)],
+)
