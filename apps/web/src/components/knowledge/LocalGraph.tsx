@@ -285,7 +285,7 @@ export function LocalGraph({
     return (
       <section
         aria-label={t('graph.local.title')}
-        className="p-4 text-sm text-red-600"
+        className="p-4 text-sm text-rose-600"
         data-testid="local-graph"
       >
         {t('graph.local.load-failed')}
