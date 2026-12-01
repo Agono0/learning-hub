@@ -7395,3 +7395,24 @@ export const plannedBlocks = table(
   (t) => [uniqueIndex('planned_blocks_date_start_idx').on(t.date, t.startMinute)],
 )
 export type PlannedBlockRow = typeof plannedBlocks.$inferSelect
+
+/**
+ * Accepted exam plans (migration 351, spec 19.24 PLN-321): one row per exam whose review plan the
+ * learner accepted. It is what makes a second accept refusable with the first acceptance's date
+ * instead of doubling the week. The blocks themselves live in `planned_blocks` with
+ * `source = 'exam-prep'`; this row records only the decision. One row per exam (unique index).
+ */
+export const examPlanAccepts = table(
+  'exam_plan_accepts',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    examId: integer('exam_id').notNull(),
+    examTitle: text('exam_title').notNull(),
+    acceptedAt: text('accepted_at').notNull(),
+    blockCount: integer('block_count').notNull(),
+    totalMinutes: integer('total_minutes').notNull(),
+    plannedReviews: integer('planned_reviews').notNull(),
+  },
+  (t) => [uniqueIndex('exam_plan_accepts_exam_uq').on(t.examId)],
+)
+export type ExamPlanAcceptRow = typeof examPlanAccepts.$inferSelect

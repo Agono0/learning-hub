@@ -186,6 +186,7 @@ import { notificationSnoozesMigration } from './079-notification-snoozes'
 
 import { courseImportsMigration } from './349-course-imports'
 import { plannedBlocksMigration } from './350-planned-blocks'
+import { examPlanAcceptsMigration } from './351-exam-plan-accepts'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -361,6 +362,7 @@ export const MIGRATIONS: readonly Migration[] = [
   pairedDevicesMigration,
   courseImportsMigration,
   plannedBlocksMigration,
+  examPlanAcceptsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
