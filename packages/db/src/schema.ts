@@ -7497,3 +7497,63 @@ export const examPacks = table(
     index('exam_packs_state_idx').on(t.state),
   ],
 )
+
+/**
+ * Bookmarks (spec 04.02 PGS-051, migration 197): a bookmark stores a REF
+ * (page id or URL today; the tag kind is one line away once the tag registry
+ * lands), never a path, so a rename or move does not break it (rule 1).
+ * Groups are named per user. `sortKey` is a fractional key so a drag reorder
+ * writes one row and syncs as-is (rule 3). Both tables sync (integrator's
+ * ruling): text ids, tombstones, `updatedAt` last-write-wins, partial unique
+ * natural keys over live rows (bookmarks: workspace+user+kind+target; groups:
+ * workspace+user+name) — see the migration for the drop-then-create-partial
+ * pattern.
+ */
+export const bookmarkGroups = table(
+  'bookmark_groups',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    userId: text('user_id').notNull(),
+    name: text('name').notNull(),
+    sortKey: text('sort_key').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [uniqueIndex('bookmark_groups_natural_uq').on(t.workspaceId, t.userId, t.name)],
+)
+export type BookmarkGroupRow = typeof bookmarkGroups.$inferSelect
+
+export const bookmarks = table(
+  'bookmarks',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    userId: text('user_id').notNull(),
+    /** page | url — unknown kinds are refused at write with a 400. */
+    kind: text('kind').notNull(),
+    /** The ref: a page id or an https URL. Never a path. */
+    target: text('target').notNull(),
+    /** Display title; URL bookmarks store a snapshot (rule 4). */
+    title: text('title').notNull(),
+    groupId: text('group_id'),
+    sortKey: text('sort_key').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('bookmarks_natural_uq').on(t.workspaceId, t.userId, t.kind, t.target),
+    index('bookmarks_group_idx').on(t.groupId),
+  ],
+)
+export type BookmarkRow = typeof bookmarks.$inferSelect
