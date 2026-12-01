@@ -148,6 +148,10 @@ export const SKIP_TABLES = new Set([
   'practice_studio_attempts',
   // Plan-change requests (migration 319): a hosted workspace record, never merged from a device snapshot.
   'plan_change_requests',
+  // Vault key records, security settings and shred log (migrations 313-315): device-local keys and state.
+  'vault_key_records',
+  'vault_security_settings',
+  'vault_shred_log',
   'focus_bridge',
   // Device-local key pair: never merged in from another device's snapshot.
   'online_identity',
