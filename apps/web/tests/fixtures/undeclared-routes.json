@@ -128,6 +128,7 @@
     "api/capture/usage",
     "api/cards",
     "api/cards/[id]",
+    "api/cards/[id]/note",
     "api/cards/[id]/restore-version",
     "api/cards/[id]/versions",
     "api/cards/bulk-replace",

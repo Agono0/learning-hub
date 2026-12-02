@@ -60,6 +60,7 @@ import * as a16 from './a16-offline-stale'
 import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
 import * as p1dp from './p1-designer-panels'
+import * as l11bn from './l11b-card-note'
 import * as a16m from './a16-maint'
 import * as l11br from './l11b-card-replace'
 import * as l4d from './l4d-p10-collab'
@@ -122,6 +123,7 @@ export const LANE_FILES = {
   'a4-link-display': a4d,
   'a15-route-focus': a15f,
   'a6-ambient-blocklist': a6,
+  'l11b-card-note': l11bn,
   'l11b-card-replace': l11br,
   'l11b-planner-day': l11bpd,
   'l11b-card-versions': l11bv,

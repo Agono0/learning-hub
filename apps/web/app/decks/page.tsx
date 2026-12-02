@@ -16,6 +16,7 @@ import { createTranslator } from '@learning-hub/core'
 import type { DeckOptions } from '@learning-hub/core/deck-options/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { VacationSwitch } from '@/components/decks/VacationSwitch'
+import { CardNoteEditor, CardNoteMark } from '@/components/cards/CardNote'
 import { BulkReplaceDialog } from '@/components/cards/BulkReplaceDialog'
 import { CardVersions } from '@/components/cards/CardVersions'
 import { CardDraftBar } from '@/components/cards/CardDraftBar'
@@ -125,6 +126,8 @@ interface CardRow {
   type: CardFormat
   content: CardContent
   tags: string[]
+  /** The learner's private note (spec 10.47 PNT-001); the list marks cards that have one. */
+  note?: string | null
   source: string | null
   state: number
   reps: number
@@ -799,6 +802,7 @@ export default function DecksPage() {
                 <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs uppercase tracking-wide text-tertiary dark:bg-(--hub-panel-2)">
                   {card.type}
                 </span>
+                <CardNoteMark has={Boolean(card.note)} />
                 <span className="text-xs text-tertiary sm:hidden">
                   {card.suspended ? 'suspended' : `due ${card.due.slice(0, 10)}`}
                 </span>
@@ -1199,6 +1203,8 @@ function CardEditorModal({
             {t('l7.decks.incomplete', { reason: clientValidation.errors[0] })}
           </div>
         )}
+
+        {existing ? <CardNoteEditor cardId={existing.id} /> : null}
 
         {lint && <LintPanel lint={lint} />}
 
