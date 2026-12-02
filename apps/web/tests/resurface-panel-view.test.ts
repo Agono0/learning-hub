@@ -49,10 +49,12 @@ describe('ResurfaceCards', () => {
 
   it('shows the discard suggestions with their reason', () => {
     const out = html({
-      discard: [{ ...items[1]!, suggestion: 'shown 3 times without a decision' }],
+      discard: [
+        { ...items[1]!, suggestion: 'Shown 3 times without a decision. Keep it or let it go?' },
+      ],
     })
     expect(out).toContain('Letting these go would be honest')
-    expect(out).toContain('shown 3 times without a decision')
+    expect(out).toContain('Shown 3 times without a decision. Keep it or let it go?')
   })
 
   it('explains quiet hours instead of looking empty', () => {

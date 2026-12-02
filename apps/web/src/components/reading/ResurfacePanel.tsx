@@ -15,6 +15,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { apiGet, apiSend } from '@/lib/transport'
 import {
+  discardSuggestion,
   planResurfacing,
   resurfaceAgeLabel,
   type QuietWindow,
@@ -239,10 +240,12 @@ export function ResurfacePanel({ className }: { className?: string }) {
     <ResurfaceCards
       className={className}
       items={plan.show.map((row) => toItem(row as ResurfaceRow, now))}
-      discard={plan.offerDiscard.map((row) => ({
-        ...toItem(row as ResurfaceRow, now),
-        suggestion: `shown ${row.seenCount} times without a decision`,
-      }))}
+      discard={plan.offerDiscard.flatMap((row) => {
+        // The wording is the rules module's, not a second copy here: when the seen counter lands on the
+        // row, the surface already says what the module says about it.
+        const suggestion = discardSuggestion(row.seenCount ?? 0)
+        return suggestion ? [{ ...toItem(row as ResurfaceRow, now), suggestion }] : []
+      })}
       onSeen={(id) => void seen(id)}
       onDiscard={(id) => void discard(id)}
       notice={notice}
