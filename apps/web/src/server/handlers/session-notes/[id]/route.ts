@@ -16,6 +16,7 @@ import {
   setSessionNoteSubject,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const patchSchema = z.object({
   text: z.string().max(NOTE_MAX_CHARS).optional(),
@@ -33,6 +34,7 @@ const patchSchema = z.object({
 type Params = { params: Promise<{ id: string }> }
 
 export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
+  requirePrincipal(req)
   const { id } = await (ctx as Params).params
   const body = await readJson(req, patchSchema)
   try {
@@ -46,7 +48,8 @@ export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
   }
 })
 
-export const DELETE = withRoute(async (_req: Request, ctx?: unknown) => {
+export const DELETE = withRoute(async (req: Request, ctx?: unknown) => {
+  requirePrincipal(req)
   const { id } = await (ctx as Params).params
   deleteSessionNote(id)
   return new Response(null, { status: 204 })

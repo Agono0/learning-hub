@@ -54,20 +54,26 @@
  * in a layout effect), so SSR renders nothing for a closed dialog.
  *
  * Motion law: transform/opacity only, entrance on the kit clay spring
- * (`claySpring` from `@/lib/motion`), faster exit, and the JS animation is
+ * (the settle transition from `@/motion`), faster exit, and the JS animation is
  * gated by {@link motionOK} — with reduced motion or the e-ink theme the layer
  * appears and disappears instantly. `data-state` attributes from Radix are
  * preserved for styling and tests.
  */
 
-import { AnimatePresence, motion } from 'framer-motion'
+import { duration, ease, AnimatePresence, motion } from '@/motion'
+
 import { X } from 'lucide-react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import React, { type ComponentProps, type ReactNode } from 'react'
-import { claySpring, motionOK } from '@/lib/motion'
+import { motionOK } from '@/lib/motion'
 import { IconButton } from '@/ui'
 import { cn } from './lib'
 
+/** Physics contract (blueprint §3): tokens only, never ad-hoc numbers. */
+const settleEase: [number, number, number, number] = [...ease.settle]
+const enterEase: [number, number, number, number] = [...ease.enter]
+const exitEase: [number, number, number, number] = [...ease.exit]
+const settleTransition = { duration: duration.base / 1000, ease: settleEase }
 /**
  * Open-state context filled by {@link Dialog} so {@link DialogContent} can
  * drive the `AnimatePresence` lifecycle without `forceMount` on call sites.
@@ -158,7 +164,7 @@ export function DialogHeader(props: ComponentProps<'div'>) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn('flex flex-col gap-2 text-center sm:text-left', className)}
+      className={cn('flex flex-col gap-2 text-center sm:text-start', className)}
       {...rest}
     />
   )
@@ -270,10 +276,13 @@ export function DialogContent({
               animate={{ opacity: 1 }}
               exit={
                 animated
-                  ? { opacity: 0, transition: { duration: 0.15, ease: 'easeOut' } }
+                  ? {
+                      opacity: 0,
+                      transition: { duration: duration.instant / 1000, ease: exitEase },
+                    }
                   : undefined
               }
-              transition={{ duration: 0.2, ease: 'easeOut' }}
+              transition={{ duration: duration.base / 1000, ease: enterEase }}
             />
             <div className="absolute inset-0 grid place-items-center p-4 sm:p-6">
               <MotionDialogContent
@@ -287,10 +296,14 @@ export function DialogContent({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={
                   animated
-                    ? { opacity: 0, scale: 0.98, transition: { duration: 0.12, ease: 'easeOut' } }
+                    ? {
+                        opacity: 0,
+                        scale: 0.98,
+                        transition: { duration: duration.instant / 1000, ease: exitEase },
+                      }
                     : undefined
                 }
-                transition={claySpring}
+                transition={settleTransition}
               >
                 {title != null && (
                   <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>

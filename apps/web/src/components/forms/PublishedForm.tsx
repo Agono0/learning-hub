@@ -46,6 +46,15 @@ interface PublicForm {
   sensitiveDataWarning?: boolean
   fields?: PublicField[]
   uploads?: PublicUploadRules | null
+  /** WSC-001: the screen before question one, or null when it is skipped. */
+  welcome?: {
+    title: string
+    body: string
+    imageId: string | null
+    buttonLabel: string
+  } | null
+  /** FTE-001: the owner's own words for how long the form takes. */
+  timeEstimate?: string | null
 }
 
 type Phase = 'loading' | 'missing' | 'ready' | 'sent'
@@ -60,6 +69,7 @@ export function PublishedForm({ linkId }: { linkId: string }) {
   const [notice, setNotice] = useState('')
   const [reference, setReference] = useState('')
   const [honeypot, setHoneypot] = useState('')
+  const [welcomeDone, setWelcomeDone] = useState(false)
   const [uploads, dispatch] = useReducer(uploadReducer, [] as UploadItem[])
   const files = useRef(new Map<string, File>())
   const idempotencyKey = useRef(globalThis.crypto.randomUUID())
@@ -218,6 +228,30 @@ export function PublishedForm({ linkId }: { linkId: string }) {
         </p>
       </main>
     )
+  // WSC-001: one screen in front of the questions, with the start button as
+  // its only action (rule 6: the decline is closing the tab).
+  if (form.welcome && !welcomeDone)
+    return (
+      <main dir={dir} lang={t.lang} className="mx-auto max-w-xl space-y-4 p-4 text-center">
+        <h1 className="text-xl font-semibold" dir="auto">
+          {form.welcome.title || form.title}
+        </h1>
+        {/* FTE-001 rule 3: the estimate sits where the decision to start is
+            made, and nowhere else on the page. */}
+        {form.timeEstimate ? (
+          <p dir="auto" className="text-sm text-tertiary">
+            {form.timeEstimate}
+          </p>
+        ) : null}
+        {form.welcome.body ? (
+          <p dir="auto" className="whitespace-pre-line text-start">
+            {form.welcome.body}
+          </p>
+        ) : null}
+        <Button onClick={() => setWelcomeDone(true)}>{form.welcome.buttonLabel || t.start}</Button>
+      </main>
+    )
+
   if (phase === 'sent')
     return (
       <main dir={dir} lang={t.lang} className="mx-auto max-w-xl space-y-2 p-4">
