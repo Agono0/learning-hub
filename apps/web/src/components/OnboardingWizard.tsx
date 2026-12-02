@@ -420,7 +420,7 @@ export function OnboardingWizard() {
               }`}
             />
           ))}
-          <span className="ml-2 tabular-nums">Step {step}/5</span>
+          <span className="ms-2 tabular-nums">Step {step}/5</span>
         </div>
 
         {step === 1 && (
@@ -480,7 +480,7 @@ export function OnboardingWizard() {
                       key={opt.min}
                       type="button"
                       onClick={() => setSessionMinutes(opt.min)}
-                      className={`rounded-xl border p-3 text-left transition-colors [@media(pointer:coarse)]:min-h-11 ${
+                      className={`rounded-xl border p-3 text-start transition-colors [@media(pointer:coarse)]:min-h-11 ${
                         active
                           ? 'border-indigo-500 bg-indigo-600/10 text-ac-text dark:text-indigo-300'
                           : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)'
@@ -541,7 +541,7 @@ export function OnboardingWizard() {
                       type="button"
                       onClick={() => setPresetId(preset.id)}
                       aria-pressed={active}
-                      className={`min-h-[44px] rounded-xl border p-3 text-left transition-colors ${
+                      className={`min-h-[44px] rounded-xl border p-3 text-start transition-colors ${
                         active
                           ? 'border-indigo-500 bg-indigo-600/10'
                           : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)'
@@ -592,7 +592,7 @@ export function OnboardingWizard() {
                           type="button"
                           onClick={() => setAnswers((prev) => ({ ...prev, [question.id]: opt.id }))}
                           aria-pressed={active}
-                          className={`flex min-h-[44px] w-full items-center rounded-xl border p-3 text-left text-sm transition-colors ${
+                          className={`flex min-h-[44px] w-full items-center rounded-xl border p-3 text-start text-sm transition-colors ${
                             active
                               ? 'border-indigo-500 bg-indigo-600/10 text-ac-text dark:text-indigo-300'
                               : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)'
@@ -657,7 +657,7 @@ export function OnboardingWizard() {
                     key={course.slug}
                     type="button"
                     onClick={() => toggleSlug(course.slug)}
-                    className={`flex w-full items-start gap-3 rounded-xl border p-3 text-left transition-colors [@media(pointer:coarse)]:min-h-11 ${
+                    className={`flex w-full items-start gap-3 rounded-xl border p-3 text-start transition-colors [@media(pointer:coarse)]:min-h-11 ${
                       checked
                         ? 'border-indigo-500 bg-indigo-600/10'
                         : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)'

@@ -1338,7 +1338,7 @@ export const en: Record<string, string> = {
   'l9.pm.clear': 'Use the course document mark',
   'l9.pm.saved':
     'Saved. {n} of {issued} issued certificates hold a score under the new mark. None was changed.',
-  'l9.pm.err': 'That did not save. Use a percent above 0 and up to 100.',
+  'l9.pm.err': 'That did not save. Use a percent above {min} and up to {max}.',
   'l9.pm.change': '{date}: {before} to {after}. {n} certificates under the new mark.',
   'l9.sheet.label': 'Certificate of completion',
   'l9.sheet.print': 'Print or save as a file',
@@ -1366,7 +1366,7 @@ export const en: Record<string, string> = {
   'l9.sheet.allCourses': 'All courses',
   'l9.recert.title': 'Re-issue certificates in bulk',
   'l9.recert.intro':
-    'Counts first, changes nothing. A run handles up to 500 certificates at a time and can be stopped.',
+    'Counts first, changes nothing. A run handles up to {count} certificates at a time and can be stopped.',
   'l9.recert.loading': 'Counting certificates',
   'l9.recert.count.reissue': 'Would re-issue',
   'l9.recert.count.fail': 'Would fail the audit',
@@ -2953,7 +2953,7 @@ export const ar: Record<string, string> = {
   'l9.pm.clear': 'استخدم درجة وثيقة المقرر',
   'l9.pm.saved':
     'تم الحفظ. {n} من {issued} شهادات صادرة درجتها دون الحد الجديد. لم يتغير شيء منها.',
-  'l9.pm.err': 'لم يُحفظ. استخدم نسبة أكبر من 0 وحتى 100.',
+  'l9.pm.err': 'لم يُحفظ. استخدم نسبة أكبر من {min} وحتى {max}.',
   'l9.pm.change': '{date}: من {before} إلى {after}. {n} شهادات دون الحد الجديد.',
   'l9.sheet.label': 'شهادة إتمام',
   'l9.sheet.print': 'اطبع أو احفظ كملف',
@@ -2979,7 +2979,7 @@ export const ar: Record<string, string> = {
   'l9.sheet.listError': 'تعذّر تحميل شهاداتك. حاول مرة أخرى.',
   'l9.sheet.allCourses': 'كل المقررات',
   'l9.recert.title': 'إعادة إصدار الشهادات دفعة واحدة',
-  'l9.recert.intro': 'يعدّ أولًا ولا يغيّر شيئًا. تعالج كل دفعة حتى 500 شهادة ويمكن إيقاف التشغيل.',
+  'l9.recert.intro': 'يعدّ أولًا ولا يغيّر شيئًا. تعالج كل دفعة حتى {count} شهادة ويمكن إيقاف التشغيل.',
   'l9.recert.loading': 'جارٍ عدّ الشهادات',
   'l9.recert.count.reissue': 'ستُعاد إصدارها',
   'l9.recert.count.fail': 'ستفشل في التدقيق',

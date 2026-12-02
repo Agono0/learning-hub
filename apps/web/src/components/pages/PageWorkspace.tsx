@@ -142,6 +142,7 @@ export function PageWorkspace() {
   // Note system: a counter that reloads the tag pane after changes, and the query the properties
   // panel or tag pane hands to the search box.
   const [tagVersion, setTagVersion] = useState(0)
+  const [propsVersion, setPropsVersion] = useState(0)
   const favorites = usePins(workspaceId)
   const [searchSeed, setSearchSeed] = useState<{ query: string; n: number } | null>(null)
   const [templateSignal, setTemplateSignal] = useState(0)
@@ -945,6 +946,13 @@ export function PageWorkspace() {
                   {!detail.legacyNoteId && (
                     <TemplatePicker
                       workspaceId={workspaceId}
+                      pageId={detail.page.id}
+                      onRestore={(before) => {
+                        setMarkdown(before)
+                        setMarkdownTouched(true)
+                        setDirty(true)
+                      }}
+                      onPropertiesChanged={() => setPropsVersion((v) => v + 1)}
                       disabled={busy || readOnly}
                       classes={classes}
                       title={title}
@@ -963,7 +971,7 @@ export function PageWorkspace() {
                   )}
                   {!detail.legacyNoteId && (
                     <PropertiesPanel
-                      key={detail.page.id}
+                      key={`${detail.page.id}:${propsVersion}`}
                       workspaceId={workspaceId}
                       pageId={detail.page.id}
                       readOnly={readOnly}

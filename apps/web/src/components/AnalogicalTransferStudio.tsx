@@ -13,6 +13,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react'
 import { loadAnalogyProgress, saveAnalogyProgress } from '@/lib/analogy-progress-api'
+import { playStudioTone } from '@/lib/studio-tone'
 import {
   ANALOGY_PASS_SYSTEMATICITY,
   AnalogicalTransferSession,
@@ -22,7 +23,6 @@ import {
   FSRSAnalogicalCard,
 } from '@learning-hub/core/analogy/structure-mapping-engine'
 import { AnalogicalTransferHUD, Badge, Button, Markdown, Panel } from '@/ui'
-import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
   AlertTriangle,
@@ -46,24 +46,8 @@ type StudioTab =
   'isomorphic_mapping' | 'convergence_schema' | 'false_analogy_crucible' | 'fsrs_deck'
 
 function playStudioAudio(freq: number, duration = 0.15, type: OscillatorType = 'sine') {
-  void getSharedAudioContext()
-    .then((ctx) => {
-      if (!ctx) return
-      const now = ctx.currentTime
-      const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
-      osc.type = type
-      osc.frequency.setValueAtTime(freq, now)
-      gain.gain.setValueAtTime(0.08, now)
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration)
-      osc.connect(gain)
-      gain.connect(ctx.destination)
-      osc.start(now)
-      osc.stop(now + duration)
-    })
-    .catch(() => {
-      // Audio fallback
-    })
+  // Through the shared output chain, so the ceiling, the limiter and stopAllAudio apply (APT-809).
+  void playStudioTone({ frequency: freq, gain: 0.08, durationSeconds: duration, type })
 }
 
 export function AnalogicalTransferStudio({

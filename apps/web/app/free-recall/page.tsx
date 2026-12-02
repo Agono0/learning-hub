@@ -171,14 +171,14 @@ export default function FreeRecallPage() {
             {result.report.intrusions.length > 0 ? (
               <div>
                 <p className="text-sm font-medium">Check these sentences</p>
-                <ul className="list-disc pl-5 text-sm">
+                <ul className="list-disc ps-5 text-sm">
                   {result.report.intrusions.map((i) => (
                     <li key={i.text}>{i.text}</li>
                   ))}
                 </ul>
               </div>
             ) : null}
-            <ul className="list-disc pl-5 text-sm">
+            <ul className="list-disc ps-5 text-sm">
               {result.report.feedback.map((f) => (
                 <li key={f}>{f}</li>
               ))}

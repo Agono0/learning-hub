@@ -256,7 +256,7 @@ export default function DebateArenaPage() {
             variant="ghost"
             onClick={() => setViewMode((m) => (m === 'studio' ? 'classic' : 'studio'))}
           >
-            <Sparkles className="h-4 w-4 mr-1 text-indigo-400" />
+            <Sparkles className="h-4 w-4 me-1 text-indigo-400" />
             {viewMode === 'studio' ? 'Classic Courtroom' : 'Socratic Studio'}
           </Button>
         }
@@ -404,7 +404,7 @@ export default function DebateArenaPage() {
                           key={f}
                           disabled={!turnId || flag.isPending}
                           onClick={() => flag.mutate(f)}
-                          className="min-h-[44px] rounded-xl border border-neutral-200 px-3 py-2 text-left text-sm font-medium transition hover:border-indigo-500 disabled:opacity-50 dark:border-(--hub-border)"
+                          className="min-h-[44px] rounded-xl border border-neutral-200 px-3 py-2 text-start text-sm font-medium transition hover:border-indigo-500 disabled:opacity-50 dark:border-(--hub-border)"
                         >
                           {catalog?.[f]?.label ?? f}
                         </button>
