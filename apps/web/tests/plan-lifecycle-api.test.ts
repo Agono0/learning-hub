@@ -12,6 +12,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ownerInit } from './helpers/principal'
+import { OwnerRequest as Request } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-plan-lifecycle-')), 'lifecycle.db')
 process.env.LEARNING_HUB_DB = tempDbFile

@@ -27,7 +27,7 @@ Two devices and one key means two writers. These entries fix how the vault decid
   - [ ] The concurrency test exists.
 - **Test plan:** the concurrency test in CI, manual script (write from two clients).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no version column.
+- **Baseline:** `[ ]` NOT BUILT: no version counter on a vault item. `itemVersion|contentVersion|revCounter` over both trees: 9 hits, all outside the vault; the nearest is `itemVersion` in a design-system export header (`packages/core/src/design-systems/export-meta.ts:30`). Control: `version_conflict` (`packages/core/src/errors/kinds.ts:48`), the conflict kind that would carry it.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-221 Last write wins within one device
@@ -55,7 +55,7 @@ Two devices and one key means two writers. These entries fix how the vault decid
   - [ ] The counter test exists.
 - **Test plan:** the counter test in CI, manual script (go offline, edit twice, reconnect).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no queue.
+- **Baseline:** `[~]` BUILT: last write wins is never silent - `DEFAULT_ACTION.conflict = 'offer_refresh'` (`packages/core/src/errors/kinds.ts:33`) with `keptCopy` (62). NOT BUILT: a per-device write queue.
 - **Arabic and RTL:** The error line is one Arabic sentence with no code.
 
 ### ENC-222 Two devices editing one item
@@ -83,7 +83,7 @@ Two devices and one key means two writers. These entries fix how the vault decid
   - [ ] The no-loss test exists.
 - **Test plan:** the no-loss test in CI, manual script (edit on two devices offline).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no conflict handling.
+- **Baseline:** `[~]` BUILT: a merge path between devices - `packages/core/src/local-sync/merge-adapter.ts`. NOT BUILT: a conflict for one vault item.
 - **Arabic and RTL:** The three choices are three Arabic verbs and the banner is one sentence.
 
 ### ENC-223 Automatic merge is refused
@@ -111,7 +111,7 @@ Two devices and one key means two writers. These entries fix how the vault decid
   - [ ] The no-merge test exists.
 - **Test plan:** the no-merge test in CI, manual script (open a conflict on a structured item).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no conflicts exist yet.
+- **Baseline:** `[~]` BUILT: automatic merge is refused at the error layer - `version_conflict` and `edited_elsewhere` (`packages/core/src/errors/kinds.ts:48`, 49) answer `'offer_refresh'` (33). NOT BUILT: the refusal for a vault item.
 - **Arabic and RTL:** The informational field view uses Arabic field labels and keeps values as authored.
 
 ### ENC-224 Delete against edit
@@ -139,7 +139,7 @@ Two devices and one key means two writers. These entries fix how the vault decid
   - [ ] The two-order test exists.
 - **Test plan:** the two-order test in CI, manual script (delete on one device and edit on the other).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no tombstones.
+- **Baseline:** `[~]` BUILT: tombstones exist elsewhere - `TOMBSTONE_MS` and the tombstone rules (`packages/core/src/groups/invites.ts:13`, 137, 144) and `packages/core/src/workspace/delete.ts:20`. NOT BUILT: a tombstone for a deleted vault item.
 - **Arabic and RTL:** Both choices are one Arabic verb each.
 
 ### ENC-225 Clock skew between devices
@@ -167,7 +167,7 @@ Two devices and one key means two writers. These entries fix how the vault decid
   - [ ] The skew test exists.
 - **Test plan:** the skew test in CI, manual script (change a device clock and edit).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no conflict view.
+- **Baseline:** `[~]` BUILT: clock skew is noticed - `CLOCK_SKEW_NOTICE_MS` and `skewCausesSignOut(): false` (`packages/core/src/platform-auth/index.ts:86`, 88). NOT BUILT: skew between two devices editing one item.
 - **Arabic and RTL:** Times use the app's digit style and the disagreement line is one Arabic sentence.
 
 ### ENC-226 Conflict on a binary item
@@ -195,7 +195,7 @@ Two devices and one key means two writers. These entries fix how the vault decid
   - [ ] The no-render test exists.
 - **Test plan:** the no-render test in CI, manual script (conflict on an image).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no binary conflicts.
+- **Baseline:** `[ ]` NOT BUILT: no conflict path for a binary item. Nearest is the file route (`apps/web/src/server/handlers/vault/files/[id]/route.ts:56`).
 - **Arabic and RTL:** Hash prefixes are Latin in a fixed-width style.
 
 ### ENC-227 Conflicts and the recovery key
@@ -223,7 +223,7 @@ Two devices and one key means two writers. These entries fix how the vault decid
   - [ ] The single-record test exists.
 - **Test plan:** the single-record test in CI, manual script (change the recovery key on two devices).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no version on the recovery record.
+- **Baseline:** `[ ]` NOT BUILT: no version on the key record. Nearest is `checkParams` (`packages/core/src/private-vault/key-ring.ts:87`) and `rotateRecoveryKey` (324).
 - **Arabic and RTL:** The notice is one Arabic sentence.
 
 ### ENC-228 The conflict log
@@ -251,7 +251,7 @@ Two devices and one key means two writers. These entries fix how the vault decid
   - [ ] The payload test exists.
 - **Test plan:** the payload test in CI, manual script (resolve a conflict and read the log).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no log.
+- **Baseline:** `[ ]` NOT BUILT: no conflict log. Nearest is `ACCESS_LOG_ACTIONS` (`packages/core/src/private-vault/access-log.ts:11`), which records item writes and no conflict.
 - **Arabic and RTL:** The support section is Arabic with hashes in Latin.
 
 ### ENC-229 Conflict rules are tested before release
@@ -279,5 +279,5 @@ Two devices and one key means two writers. These entries fix how the vault decid
   - [ ] The list-match test exists.
 - **Test plan:** the suite in CI, manual script (add a scenario without a case and watch it fail).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no suite.
+- **Baseline:** `[~]` BUILT: conflict rules are tested at the error layer - `packages/core/tests/error-kinds.test.ts` covers `version_conflict` and "a conflict says which copy was kept" (39, 74). NOT BUILT: a suite for vault item conflicts.
 - **Arabic and RTL:** No interface text.
