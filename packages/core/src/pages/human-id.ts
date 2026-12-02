@@ -145,3 +145,18 @@ export function planFormatChange(
   )
   return { format: next, unchanged, mixed: kinds.size > 1 }
 }
+
+/**
+ * The stored id that a typed id means, so a link written in a different case or
+ * without padding still finds its page. Returns null when the workspace holds no
+ * such id: an unknown id is not guessed at.
+ */
+export function resolveHumanId(typed: string, idsInUse: Iterable<string>): string | null {
+  const parsed = parseHumanId(typed.trim())
+  if (!parsed) return null
+  const wanted = canonicalHumanId(parsed)
+  for (const id of idsInUse) {
+    if (canonicalHumanId(parseHumanId(id) ?? parsed) === wanted) return id
+  }
+  return null
+}

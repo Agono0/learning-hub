@@ -15,6 +15,7 @@ import {
   nextHumanIdValue,
   parseHumanId,
   planFormatChange,
+  resolveHumanId,
 } from '../src/pages/human-id'
 
 describe('isValidPrefix', () => {
@@ -146,5 +147,17 @@ describe('planFormatChange', () => {
     expect(formatOfId('ZK-0042')).toBe('prefix')
     expect(formatOfId('202612020207')).toBe('timestamp')
     expect(formatOfId('nope')).toBeNull()
+  })
+})
+
+describe('resolveHumanId', () => {
+  it('finds the stored id a typed id means, whatever its case or padding', () => {
+    expect(resolveHumanId('zk-42', ['ZK-0042', 'ZK-0007'])).toBe('ZK-0042')
+    expect(resolveHumanId('ZK-0042', ['ZK-0042'])).toBe('ZK-0042')
+  })
+
+  it('returns null for an id the workspace does not hold', () => {
+    expect(resolveHumanId('ZK-0999', ['ZK-0042'])).toBeNull()
+    expect(resolveHumanId('not an id', ['ZK-0042'])).toBeNull()
   })
 })
