@@ -82,7 +82,7 @@ export const ar: Record<string, string> = {
     'ينتقل الموعد من {from} إلى {to}، أي بعد {days, plural, one {يوم} two {يومين} few {# أيام} other {# يومًا}}.',
   'l6c.cs.setDue.earlier':
     'ينتقل الموعد من {from} إلى {to}، أي قبل {days, plural, one {يوم} two {يومين} few {# أيام} other {# يومًا}}.',
-  'l6c.cs.setDue.early': 'هذه البطاقة لم يحن موعدها بعد. ستظهر قبل ما خطّط له المجدول.',
+  'l6c.cs.setDue.early': 'هذه البطاقة لم يحن موعدها بعد. ستظهر قبل الموعد الذي خطّط له المجدول.',
   'l6c.cs.setDue.confirm': 'التحديد إلى {date}',
   'l6c.cs.setDue.done': 'تم تحديد الموعد إلى {date}.',
   'l6c.cs.forget.title': 'نسيان هذه البطاقة',
