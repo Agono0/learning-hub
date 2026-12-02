@@ -376,6 +376,13 @@ import * as highlightsExport from '../server/handlers/highlights/export/route'
 import * as highlightsSearch from '../server/handlers/highlights/search/route'
 import * as readingHighlights from '../server/handlers/reading/highlights/route'
 import * as readingIngest from '../server/handlers/reading/ingest/route'
+// The reader's own routes: the book payload, the saved position, the reader settings and, for a fixed-layout
+// book, one page image by its ordinal. Registered here as well as under app/api because the native targets serve
+// the same handlers through this table, and a route that only exists as a Next shim is missing there.
+import * as readingBook from '../server/handlers/reading/book/route'
+import * as readingPosition from '../server/handlers/reading/position/route'
+import * as readingPrefs from '../server/handlers/reading/prefs/route'
+import * as readingPage from '../server/handlers/reading/page/route'
 import * as readingSq3r from '../server/handlers/reading/sq3r/route'
 import * as readingId from '../server/handlers/reading/[id]/route'
 import * as reading from '../server/handlers/reading/route'
@@ -954,6 +961,10 @@ add('highlights/cards', highlightsCards)
 add('highlights/export', highlightsExport)
 add('highlights/search', highlightsSearch)
 add('reading/ingest', readingIngest)
+add('reading/[id]/book', readingBook)
+add('reading/[id]/position', readingPosition)
+add('reading/[id]/prefs', readingPrefs)
+add('reading/[id]/page/[ordinal]', readingPage)
 add('reading/sq3r', readingSq3r)
 add('reminders/click', remindersClick)
 add('reminders/log', remindersLog)
