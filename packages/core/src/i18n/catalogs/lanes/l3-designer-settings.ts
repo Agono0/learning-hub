@@ -2072,7 +2072,7 @@ export const ar: Record<string, string> = {
   'diagnostics.registry.unmeasured': 'لم يُقس السجل في هذا البناء، فلا شيء تعرضه اللوحة.',
   'diagnostics.registry.counts': '{entries} مدخلًا في {files} ملفًا · {adrs} سجل قرار',
   'diagnostics.registry.shapes': 'المداخل بحسب الشكل',
-  'diagnostics.registry.shape.template': 'قالب 00-README',
+  'diagnostics.registry.shape.template': 'قالب فهرس المواصفة',
   'diagnostics.registry.shape.bullet': 'عناوين نقاط عريضة',
   'diagnostics.registry.shape.unknown': 'لا هذا ولا ذاك',
   'diagnostics.registry.statuses': 'المربّعات',
