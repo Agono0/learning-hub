@@ -573,7 +573,7 @@ export default function DecksPage() {
                     <GoalRing
                       done={d.reviewsToday ?? 0}
                       goal={d.dailyGoal}
-                      label={t.t('l11b.goal.rowTitle')}
+                      label={t('l11b.goal.rowTitle')}
                     />
                     {d.reviewsToday ?? 0}/{d.dailyGoal}
                   </span>
