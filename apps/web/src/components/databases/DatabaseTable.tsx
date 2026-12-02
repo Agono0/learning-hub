@@ -27,6 +27,7 @@ import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseBoard } from './DatabaseBoard'
+import { RollupCell } from './RollupCell'
 import { DatabaseList } from './DatabaseList'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
 import { DatabaseCheckbox } from './DatabaseCheckbox'
@@ -39,13 +40,6 @@ function formulaTitle(cell: FormulaCell | undefined): string | undefined {
 }
 
 /** Rollup values are read-only numbers, dates or lists; nothing to edit in the cell (DBS-150). */
-function rollupText(value: CellValue | undefined): string {
-  if (value === null || value === undefined) return ''
-  if (Array.isArray(value)) return value.join(', ')
-  if (typeof value === 'object') return ''
-  return String(value)
-}
-
 /** A checkbox or a select is its own control; text, number and date cells open an editor on use. */
 function inlineControl(property: DatabaseProperty): boolean {
   return (
@@ -360,12 +354,11 @@ export function DatabaseTable({
                 </span>
               )}
               {p.type === 'rollup' && (
-                <span
-                  data-rollup-cell={`${row.id}:${p.id}`}
-                  dir="auto"
-                  className="block min-h-6 w-full break-words py-1"
-                >
-                  {rollupText(rollupTable.values.get(`${row.id}:${p.id}`))}
+                <span data-rollup-cell={`${row.id}:${p.id}`}>
+                  <RollupCell
+                    value={rollupTable.values.get(`${row.id}:${p.id}`)}
+                    partial={rollupTable.partials.get(`${row.id}:${p.id}`) === true}
+                  />
                 </span>
               )}
               {p.type !== 'title' &&

@@ -38,6 +38,12 @@ export interface QueryOptions {
   personId?: string | null
   /** Cross-database reads for relations and rollups. Defaults to this database only. */
   related?: RelatedLookup
+  /**
+   * Which rows this reader may open (PRM-036). Absent means all of them, which is the owner's read
+   * and every local-first call that has no principal. A rollup over a withheld row comes back with
+   * `partial` set and the reader's own value, never the owner's.
+   */
+  canRead?: (rowId: string) => boolean
 }
 
 /** A formula cell as a filterable and sortable value. */
@@ -63,6 +69,11 @@ export function formulaCellValue(cell: { ok: boolean; value?: unknown } | undefi
 export interface ComputedCells {
   value(rowId: string, propertyId: string): CellValue | undefined
   error(rowId: string, propertyId: string): boolean
+  /**
+   * True when a rollup cell was computed over fewer rows than the owner would see (PRM-036 rule 2).
+   * Carries no count of what was withheld.
+   */
+  partial(rowId: string, propertyId: string): boolean
   formulas: FormulaTable
 }
 
@@ -72,12 +83,18 @@ export function computeCells(
   options: QueryOptions = {},
 ): ComputedCells {
   const formulas = computeFormulaTable(state, rows, {
+    canRead: options.canRead,
     now: options.now,
     timeZone: options.timeZone,
     weekStart: options.weekStart,
     locale: options.locale,
   })
-  const rollups = computeRollupTable(state, rows, options.related ?? localLookup(state))
+  const rollups = computeRollupTable(
+    state,
+    rows,
+    options.related ?? localLookup(state),
+    options.canRead ? { canRead: options.canRead } : undefined,
+  )
   return {
     formulas,
     value(rowId, propertyId) {
@@ -85,6 +102,9 @@ export function computeCells(
       if (rollup !== undefined) return rollup
       if (rollups.errors.has(`${rowId}:${propertyId}`)) return null
       return formulaCellValue(formulas.get(rowId)?.[propertyId])
+    },
+    partial(rowId, propertyId) {
+      return rollups.partials.get(`${rowId}:${propertyId}`) === true
     },
     error(rowId, propertyId) {
       if (rollups.errors.has(`${rowId}:${propertyId}`)) return true
