@@ -167,7 +167,7 @@ export const ar: Record<string, string> = {
   'rooms.host.unlock': 'افتح الغرفة',
   'rooms.host.locked': 'مقفلة',
   'rooms.host.lockedNote':
-    'الغرفة المقفلة ترفض الانضمام الجديد. اسمح لمن ينتظر بالدخول عندما تريده هنا.',
+    'الغرفة المقفلة ترفض الانضمام الجديد. اسمح لمن ينتظر بالدخول عندما تريد إدخاله.',
   'rooms.host.roster': 'الحاضرون',
   'rooms.host.role.host': 'المضيف',
   'rooms.host.role.coHost': 'مضيف مساعد',
@@ -195,7 +195,7 @@ export const ar: Record<string, string> = {
   'rooms.queue.leave': 'اترك قائمة الانتظار',
   'rooms.queue.empty': 'لا أحد ينتظر.',
   'rooms.queue.admit': 'اسمح بالدخول',
-  'rooms.queue.refused': 'لم ينجح ذلك: هذا المقعد لم يبق لك.',
+  'rooms.queue.refused': 'تعذّر أخذ المقعد: لم يبق لك.',
   'rooms.chat.muted': 'كتمك المضيف. يمكنك قراءة الغرفة دون الكتابة فيها.',
-  'rooms.frame.failed': 'لم ينجح ذلك. حاول مرة أخرى.',
+  'rooms.frame.failed': 'تعذّر تنفيذ الطلب. حاول مرة أخرى.',
 }
