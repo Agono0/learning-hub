@@ -74,6 +74,9 @@ describe('GET /api/reading/[id]/book', () => {
     expect(body.book.directionPreference).toBe('auto')
     expect(body.position).toBeNull()
     expect(body.settings).toMatchObject({ fontId: 'noto-naskh-arabic', direction: 'auto' })
+    // A reflowed book is laid out from its text, so the reader is told so and gets no page list to draw.
+    expect(body.layout).toBe('reflow')
+    expect(body.pages).toEqual([])
   })
 
   it('refuses a source that was never imported as a book', async () => {
@@ -240,5 +243,32 @@ describe('a fixed-layout book at import', () => {
       params: Promise.resolve({ id: String(body.source.id), ordinal: '2' }),
     })
     expect(missing.status).toBe(404)
+  })
+
+  it('tells the reader it is a fixed book and lists the pages it must draw', async () => {
+    const response = await ingestRoute.POST(
+      new Request('http://localhost/api/reading/ingest', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ mode: 'epub', base64: await fixedEpubBase64(), title: 'رياضيات' }),
+      }),
+    )
+    const ingested = await response.json()
+
+    const bookResponse = await bookRoute.GET(new Request('http://localhost/api'), params(ingested.source.id))
+    expect(bookResponse.status).toBe(200)
+    const payload = await bookResponse.json()
+
+    expect(payload.layout).toBe('fixed')
+    // The page list is in reading order and carries no image bytes: the reader asks the page route for each page.
+    expect(payload.pages.map((page: { ordinal: number }) => page.ordinal)).toEqual([0, 1])
+    expect(payload.pages.map((page: { mediaType: string }) => page.mediaType)).toEqual(['image/jpeg', 'image/jpeg'])
+    expect(payload.pages.map((page: { byteLength: number }) => page.byteLength)).toEqual([2048, 2048])
+    // The href is the page image inside the archive, which is what the row was stored from; the reader addresses a
+    // page by its ordinal, so a re-import that renames files cannot break an open book.
+    expect(payload.pages[0].href).toContain('p1.jpg')
+    expect(JSON.stringify(payload.pages)).not.toContain('base64')
+    // A fixed book has no spine to reflow, so it opens with no chapters and the spread is the whole reader.
+    expect(payload.book.chapters).toEqual([])
   })
 })

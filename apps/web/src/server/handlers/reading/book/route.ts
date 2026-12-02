@@ -21,6 +21,7 @@ import {
   getReaderSettings,
   getReadingPosition,
   getSourceDetail,
+  listBookPages,
   setBookDirection,
 } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
@@ -50,6 +51,10 @@ export interface ReaderBookResponse {
     updatedAt: string
   } | null
   settings: ReturnType<typeof getReaderSettings>
+  /** `fixed` means the book is finished pages: the reader shows a spread instead of laying out text. */
+  layout: 'reflow' | 'fixed'
+  /** The page list for a fixed book, in reading order, without the image bytes; the reader asks the page route for those. */
+  pages: { ordinal: number; href: string; byteLength: number; mediaType: string; text: string | null }[]
 }
 
 export const GET = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
@@ -74,6 +79,13 @@ export const GET = withRoute(async (_req: Request, ctx: { params: Promise<{ id: 
   const preference = storedToPreference(stored.book.direction)
   const direction = resolveBookDirection(preference, detectedDirection)
   const position = getReadingPosition(sourceId)
+  const pages = listBookPages(sourceId).map((page) => ({
+    ordinal: page.ordinal,
+    href: page.href,
+    byteLength: page.byteLength,
+    mediaType: page.mediaType,
+    text: page.textLayer,
+  }))
 
   const body: ReaderBookResponse = {
     sourceId,
@@ -88,6 +100,9 @@ export const GET = withRoute(async (_req: Request, ctx: { params: Promise<{ id: 
         }
       : null,
     settings: getReaderSettings(),
+    // A book is fixed when it has pages stored for it. There is no flag to drift out of step with the rows.
+    layout: pages.length > 0 ? 'fixed' : 'reflow',
+    pages,
   }
   return Response.json(body)
 })

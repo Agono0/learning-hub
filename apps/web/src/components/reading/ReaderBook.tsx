@@ -18,7 +18,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { ArrowLeft, ArrowRight, BookOpen, List, Settings2, X } from 'lucide-react'
 import {
-  ARABIC_FONTS,
   applyType,
   createTranslator,
   pageStyle,
@@ -26,13 +25,19 @@ import {
   swipeTurn,
   turnEdge,
   turnForKey,
+  turnFrom,
   DEFAULT_READER_SETTINGS,
   type Book,
   type DirectionPreference,
+  type FixedPage,
   type ReaderSettings,
   type TurnAction,
   type TurnKey,
 } from '@learning-hub/core'
+// The font list is only reachable by subpath: the package barrel does not re-export it, and a barrel import of a name
+// that is not there fails the Next build of this page rather than falling back to anything.
+import { ARABIC_FONTS } from '@learning-hub/core/reading/arabic-fonts'
+import { FixedLayoutSpread } from '@/components/reading/FixedLayoutSpread'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, PageHeader, Sheet } from '@/ui'
 
@@ -51,9 +56,15 @@ interface ReaderBookPayload {
     updatedAt: string
   } | null
   settings: ReaderSettings
+  /** `fixed` is a book of finished pages: it is drawn as a spread, never reflowed. */
+  layout: 'reflow' | 'fixed'
+  pages: { ordinal: number; href: string; byteLength: number; mediaType: string; text: string | null }[]
 }
 
 const SIZE_STEPS = [0, 1, 2, 3, 4, 5]
+
+/** A fixed book shows two finished pages at once, so a turn is two pages, not one. */
+const PAGES_PER_SPREAD = 2
 
 /** The locale the app is rendering in, read once on the client so the reader speaks the interface's language. */
 function useTranslator() {
@@ -82,6 +93,15 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
 
   const payload = bookQuery.data
   const book = payload?.book
+
+  // A fixed book has no chapters to reflow: its unit is the page, and the page list is the whole of it.
+  const fixed = payload?.layout === 'fixed'
+  const fixedPages = useMemo<FixedPage[]>(
+    () => (payload?.pages ?? []).map((page) => ({ index: page.ordinal, href: page.href, text: page.text })),
+    [payload?.pages],
+  )
+  /** How many turns the book has: chapters in a reflowed book, pages in a fixed one. */
+  const count = fixed ? fixedPages.length : (book?.chapters.length ?? 0)
 
   // Open where the reader left off, once. A resumed book says so instead of silently jumping.
   useEffect(() => {
@@ -128,13 +148,14 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
 
   const go = useCallback(
     (action: TurnAction) => {
-      if (!book) return
-      const next = action === 'next' ? ordinal + 1 : ordinal - 1
-      if (next < 0 || next >= book.chapters.length) return
+      // A fixed book turns a spread at a time: two finished pages are what is on screen, so one turn is both of them.
+      // A reflowed book turns one chapter at a time.
+      const next = fixed ? turnFrom(count, ordinal, action, PAGES_PER_SPREAD) : action === 'next' ? ordinal + 1 : ordinal - 1
+      if (next === null || next < 0 || next >= count) return
       setOrdinal(next)
       savePosition.mutate({ ordinal: next, charOffset: 0 })
     },
-    [book, ordinal, savePosition],
+    [ordinal, count, fixed, savePosition],
   )
 
   // Keyboard: the arrow that points at the next page is the one that goes there.
@@ -177,12 +198,10 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
 
   const prevEdge = turnEdge(direction, 'prev')
   const nextEdge = turnEdge(direction, 'next')
-  const percent = book.chapters.length
-    ? Math.round(((ordinal + 1) / book.chapters.length) * 1000) / 10
-    : 0
+  const percent = count ? Math.round(((ordinal + 1) / count) * 1000) / 10 : 0
 
   const turnButton = (action: TurnAction) => {
-    const disabled = action === 'next' ? ordinal >= book.chapters.length - 1 : ordinal <= 0
+    const disabled = action === 'next' ? ordinal >= count - 1 : ordinal <= 0
     const label = action === 'next' ? t('l6.reader.next') : t('l6.reader.previous')
     const Icon = (action === 'next' ? nextEdge : prevEdge) === 'left' ? ArrowLeft : ArrowRight
     return (
@@ -207,8 +226,8 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         title={book.title}
         subtitle={
           book.author
-            ? `${book.author} · ${t('l6.reader.chapterCount', { count: book.chapters.length })}`
-            : t('l6.reader.chapterCount', { count: book.chapters.length })
+            ? `${book.author} · ${t(fixed ? 'l6.reader.pageCount' : 'l6.reader.chapterCount', { count })}`
+            : t(fixed ? 'l6.reader.pageCount' : 'l6.reader.chapterCount', { count })
         }
         actions={
           <>
@@ -229,6 +248,31 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         </p>
       )}
 
+      {fixed ? (
+        <FixedLayoutSpread
+          title={book.title}
+          pages={fixedPages}
+          index={ordinal}
+          direction={direction}
+          srcFor={(page) => `/api/reading/${sourceId}/page/${page.index}`}
+          onTurn={go}
+          pagesPerSpread={PAGES_PER_SPREAD}
+          showHeader={false}
+          labels={{
+            next: t('l6.reader.next'),
+            previous: t('l6.reader.previous'),
+            contents: t('l6.reader.contents'),
+            settings: t('l6.reader.settings'),
+            direction: direction === 'rtl' ? t('l6.reader.direction.rtl') : t('l6.reader.direction.ltr'),
+            spreadSingle: t('l6.reader.spread.single'),
+            spreadDouble: t('l6.reader.spread.double'),
+            pageFirst: t('l6.reader.page.first'),
+            pageSecond: t('l6.reader.page.second'),
+            pageAlone: t('l6.reader.page.alone'),
+            pageAlt: (number) => t('l6.reader.pageNumber', { number }),
+          }}
+        />
+      ) : (
       <div className="panel" dir={direction} data-reader-direction={direction}>
         <div className="mb-3 flex items-center justify-between gap-2 text-xs text-secondary">
           <span>
@@ -297,8 +341,30 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
           {turnButton('next')}
         </div>
       </div>
+      )}
 
       <Sheet open={tocOpen} onClose={() => setTocOpen(false)} title={t('l6.reader.contents')} dir={direction}>
+        {fixed ? (
+          <ol className="space-y-1">
+            {fixedPages.map((page) => (
+              <li key={page.index}>
+                <button
+                  type="button"
+                  className={`w-full rounded px-2 py-1.5 text-start text-sm ${
+                    page.index === ordinal ? 'bg-black/5 font-semibold dark:bg-white/10' : ''
+                  }`}
+                  onClick={() => {
+                    setOrdinal(page.index)
+                    setTocOpen(false)
+                    savePosition.mutate({ ordinal: page.index, charOffset: 0 })
+                  }}
+                >
+                  {t('l6.reader.pageNumber', { number: page.index + 1 })}
+                </button>
+              </li>
+            ))}
+          </ol>
+        ) : (
         <ol className="space-y-1">
           {book.toc.map((entry) => (
             <li key={entry.ordinal} style={{ paddingInlineStart: `${entry.depth * 12}px` }}>
@@ -318,10 +384,14 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
             </li>
           ))}
         </ol>
+        )}
       </Sheet>
 
       <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} title={t('l6.reader.settings')}>
         <div className="space-y-4 text-sm">
+          {fixed && <p className="text-xs text-secondary">{t('l6.reader.fixedNote')}</p>}
+          {!fixed && (
+          <>
           <label className="block">
             {t('l6.reader.font')}
             <select
@@ -366,6 +436,8 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
               onChange={(event) => saveSettings.mutate({ lineHeight: Number(event.target.value) })}
             />
           </label>
+          </>
+          )}
 
           <div>
             <div className="label mb-1">{t('l6.reader.direction')}</div>
