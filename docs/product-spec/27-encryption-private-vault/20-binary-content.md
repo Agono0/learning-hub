@@ -27,7 +27,7 @@ Screenshots, scans and documents are the most common vault content after passwor
   - [ ] The bucket-equality test exists.
 - **Test plan:** the bucket test in CI, manual script (add an image and a note of the same size).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no binary items.
+- **Baseline:** `[~]` BUILT: binary items are stored and served - `GET`/`POST` (`apps/web/src/server/handlers/vault/files/route.ts:22`, 33), `GET`/`DELETE`/`PATCH` (`apps/web/src/server/handlers/vault/files/[id]/route.ts:15`, 45, 56), `ImageStore`/`DbImageStore` (`apps/web/src/server/storage.ts:39`, 67), and the content type comes from the extension and never from the upload (`packages/core/src/vault/mime.ts:42`, 47). The database file is encrypted at rest by the at-rest job (`packages/core/src/private-vault/at-rest.ts:158`, 186). NOT BUILT: per-item encryption with its own key.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-191 Previews are encrypted too
@@ -55,7 +55,7 @@ Screenshots, scans and documents are the most common vault content after passwor
   - [ ] The metadata test exists.
 - **Test plan:** the metadata test in CI, manual script (lock the vault and open the list).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no thumbnails.
+- **Baseline:** `[ ]` NOT BUILT: no preview or thumbnail of a vault file. `thumbnail|thumb` over `packages/core/src/private-vault`, `packages/core/src/vault` and `apps/web/src/components/PrivateVaultStudio.tsx`: 0 hits; the 21 hits elsewhere are the marketplace cache and a recent-apps rule. Control: `thumbnailKey` (`packages/core/src/marketplace/offline.ts:60`). Nearest is `DbImageStore` (`apps/web/src/server/storage.ts:67`), which stores the image itself.
 - **Arabic and RTL:** The placeholder has no text and the item title is masked while locked.
 
 ### ENC-192 Reading text out of an image stays local
@@ -83,7 +83,7 @@ Screenshots, scans and documents are the most common vault content after passwor
   - [ ] The no-network test exists.
 - **Test plan:** the no-network test in CI, manual script (recognize a fixture image).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no recognition.
+- **Baseline:** `[ ]` NOT BUILT: nothing reads text out of an image. `\bocr\b|recognizeText|textRecognition` over `packages/core/src` and `apps/web/src`: 0 hits; the wider `ocr` matched 110 lines only because it sits inside words such as "endocrine". Control: `embedKindForName` (`packages/core/src/vault/mime.ts:47`).
 - **Arabic and RTL:** The failure line is one Arabic sentence and the toggle label is two words.
 
 ### ENC-193 Viewing a binary item
@@ -111,7 +111,7 @@ Screenshots, scans and documents are the most common vault content after passwor
   - [ ] The viewer clears on three events.
 - **Test plan:** manual script per format, integration test on the blob revocation.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no viewer.
+- **Baseline:** `[ ]` NOT BUILT: no viewer component for a vault file; no file under `apps/web/src/components` is named for a vault file or a preview. Nearest is the file route (`apps/web/src/server/handlers/vault/files/[id]/route.ts:15`).
 - **Arabic and RTL:** The warning line is Arabic and the file name is as authored.
 
 ### ENC-194 Large files in the vault
@@ -139,7 +139,7 @@ Screenshots, scans and documents are the most common vault content after passwor
   - [ ] The storage section lists the largest items.
 - **Test plan:** integration test with an interrupted upload, manual script (upload a 20 MB file).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no parts.
+- **Baseline:** `[~]` BUILT: chunk framing for transfer - `packages/core/src/local-sync/chunks.ts`, frame contract at 9-16. NOT BUILT: parts of one stored vault file.
 - **Arabic and RTL:** Progress shows two numerals with the Arabic part noun.
 
 ### ENC-195 Metadata inside the file
@@ -167,7 +167,7 @@ Screenshots, scans and documents are the most common vault content after passwor
   - [ ] The GPS test exists.
 - **Test plan:** the GPS test in CI, manual script (add a phone photo).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no stripping.
+- **Baseline:** `[ ]` NOT BUILT: nothing strips metadata from a file. `exif|stripMetadata|metadataStrip` over both trees: 0. Nearest is `mimeForName` (`packages/core/src/vault/mime.ts:42`), which reads the extension.
 - **Arabic and RTL:** The line is one Arabic sentence listing four items.
 
 ### ENC-196 Deleting a binary item and its derived data
@@ -195,7 +195,7 @@ Screenshots, scans and documents are the most common vault content after passwor
   - [ ] The no-rows test exists.
 - **Test plan:** the no-rows test in CI, manual script (delete an item with a thumbnail and parts).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no derived data to delete.
+- **Baseline:** `[~]` BUILT: deleting a stored file - `DELETE` (`apps/web/src/server/handlers/vault/files/[id]/route.ts:45`). NOT BUILT: derived data to delete, because none is made (ENC-191).
 - **Arabic and RTL:** The confirmation lists the derived data with four Arabic nouns.
 
 ### ENC-197 Sharing a binary item is not supported in release 1
@@ -223,7 +223,7 @@ Screenshots, scans and documents are the most common vault content after passwor
   - [ ] Refusals are counted.
 - **Test plan:** integration test on the refused route, manual script (open a binary item's menu).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no binary items exist yet.
+- **Baseline:** `[~]` BUILT: the share surface has no binary type - `ChannelContentTypeSchema = ['deck', 'course', 'template']` (`packages/core/src/share-channels/engine.ts:54`). NOT BUILT: a stated refusal for a binary item.
 - **Arabic and RTL:** The alternative link label is two Arabic words.
 
 ### ENC-198 Importing a file into the vault
@@ -251,7 +251,7 @@ Screenshots, scans and documents are the most common vault content after passwor
   - [ ] The rejected-file test exists.
 - **Test plan:** the rejected-file test in CI, manual script (import a file over the cap).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no file import.
+- **Baseline:** `[~]` BUILT: importing a file - `POST` (`apps/web/src/server/handlers/vault/files/route.ts:33`), with the stored content type taken from the extension (route note, line 5). NOT BUILT: import that inspects the file.
 - **Arabic and RTL:** The failure sentence names the check with one Arabic word and the cap as a numeral.
 
 ### ENC-199 A binary item's searchable text
@@ -279,5 +279,5 @@ Screenshots, scans and documents are the most common vault content after passwor
   - [ ] The pixels-only test exists.
 - **Test plan:** the pixels-only test in CI, manual script (search for a word in an image).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no binary search fields.
+- **Baseline:** `[ ]` NOT BUILT: no searchable text is kept for a vault file. `extractedText|extracted_text` over both trees: 0 for the vault; `searchText` in `packages/core/src/marketplace/catalog.ts:36` and `packages/core/src/pages/shortcut-help.ts:124` are unrelated. Nearest is the file route above.
 - **Arabic and RTL:** Snippets follow the recognized text's own direction.

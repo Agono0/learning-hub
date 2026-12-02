@@ -26,6 +26,7 @@ import {
   type SessionKind,
 } from '@learning-hub/core/auth/index'
 import { getDb, type LearningHubDB } from '../index'
+import { withTransaction } from '../transaction'
 import {
   apiKeys,
   ownerIdentity,
@@ -141,7 +142,7 @@ export function redeemPairing(
 ): RedeemResult {
   const db = opts.db ?? getDb()
   const nowMs = opts.now ?? Date.now()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const failures = t
       .select()
@@ -235,7 +236,7 @@ export function redeemPairing(
       { db: t, now: nowMs },
     )
     return { ok: true, actorId, ...session }
-  })
+  }, db)
 }
 
 /** A session the client can present: returns the token once, stores only its hash. */

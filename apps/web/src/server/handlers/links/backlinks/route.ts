@@ -8,8 +8,9 @@ import { requirePrincipal } from '@/lib/auth'
 import { guard, pageIdParam, pageScope } from '../_shared'
 
 export const GET = withRoute(async (req: Request) => {
-  // A member may read a backlink panel; the seat and the page's role decide what is in it.
-  requirePrincipal(req, { allowMember: true })
+  // A member may read a backlink panel; the seat and the page's role decide what is in it, and the
+  // reader is passed down so the store can drop pages that reader cannot open.
+  const principal = requirePrincipal(req, { allowMember: true })
   const workspaceId = pageScope(req)
   const pageId = pageIdParam(req)
   const params = new URL(req.url).searchParams
@@ -19,5 +20,13 @@ export const GET = withRoute(async (req: Request) => {
     throw new ApiError(400, 'limit must be a positive whole number')
   }
   const cursor = params.get('cursor')
-  return Response.json(guard(() => storedBacklinkPage(pageId, workspaceId, { limit, cursor })))
+  return Response.json(
+    guard(() =>
+      storedBacklinkPage(pageId, workspaceId, {
+        limit,
+        cursor,
+        readerId: principal.actorId,
+      }),
+    ),
+  )
 })
