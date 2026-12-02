@@ -1,6 +1,6 @@
 # 18.55 Ink zones and regions
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover ink regions: pages split into zones for writing, diagrams and text. Core reading is 18.4.
+Header: repo checked at commit 37105ab. Core built on `batch/core-reading-ink`: `packages/core/src/zones/` with the entries' pure functions and 23 tests. No drawing surface, no PNG export and no render test yet. Template: `../00-entry-template.md`. These entries cover ink regions: pages split into zones for writing, diagrams and text. Core reading is 18.4.
 
 ### ZNE-001 Region marking on ink pages
 
@@ -19,10 +19,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** DRW-001
 - **Acceptance:**
   - [ ] Region saved.
-- **Test plan:** Manual.
+- **Test plan:** Unit, `packages/core/tests/zones-mark.test.ts`, `describe('ZNE-008 region marking')`: a region is stored in page fractions with label and type, an empty label is `label_required`, a zero width region is `empty_region`, the two page sizes give the stated pixels and round trip within 0.001, a drag past the edge clamps x to 1 minus w, arrows move and Shift plus arrows resize by 0.01, delete then undo restores the same id and label.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` marking, clamping, moving, resizing, the keyboard steps and undo. `[ ]` the drawing surface, the handles and the focus ring are UI, and land with the ink UI head.
+- **Arabic and RTL:** labels and recognised text fold through the shared `normalizeArabic`, so an Arabic label is found without its marks; the rectangles are page fractions and are direction free.
 
 ### ZNE-002 Region types
 
@@ -41,10 +41,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** ZNE-001
 - **Acceptance:**
   - [ ] Types filter.
-- **Test plan:** Unit.
+- **Test plan:** Unit, `packages/core/tests/zones-suggest.test.ts`, `describe('ZNE-002 region types')`: filtering by type, and a type change that keeps everything else.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` the five types, filtering and type changes. `[ ]` the icon and the label in the picker are UI.
+- **Arabic and RTL:** labels and recognised text fold through the shared `normalizeArabic`, so an Arabic label is found without its marks; the rectangles are page fractions and are direction free.
 
 ### ZNE-003 Region search and jump
 
@@ -63,10 +63,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** OCR-001
 - **Acceptance:**
   - [ ] Jump works.
-- **Test plan:** Unit.
+- **Test plan:** Unit, `packages/core/tests/zones-find.test.ts`, `describe('ZNE-003 region search')`: a piece of a label finds the region with its page, an Arabic label matches without its marks, recognised text matches when the label does not, hits order by page then down then across, and the type counts are right.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` the label and text index, the Arabic fold, the order and the counts. `[ ]` the jump and the highlight in the reader are UI; the OCR text itself comes from OCR-001, which is not built here.
+- **Arabic and RTL:** labels and recognised text fold through the shared `normalizeArabic`, so an Arabic label is found without its marks; the rectangles are page fractions and are direction free.
 
 ### ZNE-004 Region export
 
@@ -85,10 +85,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** ZNE-001
 - **Acceptance:**
   - [ ] Caption present.
-- **Test plan:** Unit.
+- **Test plan:** Unit, `packages/core/tests/zones-find.test.ts`, `describe('ZNE-004 region export')`: rows come out in reading order with a caption that doubles as alt text, and the text list reads `Page 1: Note`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` the export rows, the order, the caption and alt text, and the text and JSON forms. `[ ]` cutting the PNGs per region is the renderer's job, not core's.
+- **Arabic and RTL:** labels and recognised text fold through the shared `normalizeArabic`, so an Arabic label is found without its marks; the rectangles are page fractions and are direction free.
 
 ### ZNE-005 Region links to notes
 
@@ -107,10 +107,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** STB-001
 - **Acceptance:**
   - [ ] Two way links.
-- **Test plan:** Unit.
+- **Test plan:** Unit, `packages/core/tests/zones-find.test.ts`, `describe('ZNE-005 region links to notes')`: a note links to a region and is found from it, the same note is not linked twice, and deleting a note drops it from every region.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` the link, the reverse lookup and the delete handling. `[ ]` the list view and the screen reader labels are UI.
+- **Arabic and RTL:** labels and recognised text fold through the shared `normalizeArabic`, so an Arabic label is found without its marks; the rectangles are page fractions and are direction free.
 
 ### ZNE-006 Auto region suggestions
 
@@ -129,10 +129,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** ZNE-001
 - **Acceptance:**
   - [ ] Nothing sent out.
-- **Test plan:** Unit.
+- **Test plan:** Unit, `packages/core/tests/zones-suggest.test.ts`, `describe('ZNE-006 region suggestions')`: nothing is suggested unless asked, strokes close together group and a far one separates, and an empty stroke is ignored.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` the on-device grouping, off by default, offered as suggestions only. `[ ]` accuracy is unverified against real handwriting, and accept or discard is UI.
+- **Arabic and RTL:** labels and recognised text fold through the shared `normalizeArabic`, so an Arabic label is found without its marks; the rectangles are page fractions and are direction free.
 
 ### ZNE-007 Regions on tablets and pen
 
@@ -151,10 +151,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** INK-001
 - **Acceptance:**
   - [ ] Undo works.
-- **Test plan:** Manual.
+- **Test plan:** Manual. The pen handles, snapping and palm rejection are the drawing surface's behaviour and cannot be checked in core.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[ ]` nothing exists for the pen surface; the keyboard alternative that core can carry is in ZNE-001 above.
+- **Arabic and RTL:** labels and recognised text fold through the shared `normalizeArabic`, so an Arabic label is found without its marks; the rectangles are page fractions and are direction free.
 
 ### ZNE-008 Region tests
 
@@ -182,4 +182,4 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Test plan:** Vitest `packages/core/tests/regions.test.ts`: `empty_label_rejected`, `zero_width_rejected`, `pixels_1000x1400`, `pixels_500x700`, `roundtrip_fraction_0_001`, `drag_clamps_to_edge`, `arrow_moves_0_01`, `escape_restores`, `search_diag_finds_diagram`, `export_sorted_page_y_x`, `delete_undo_same_id`.
 - **Sources:** our design
 - **Baseline:** `[ ]` region functions do not exist; the ink canvas is `apps/web/src/ui/InkPad.tsx` (read) which has no region support.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Arabic and RTL:** labels and recognised text fold through the shared `normalizeArabic`, so an Arabic label is found without its marks; the rectangles are page fractions and are direction free.
