@@ -26,6 +26,10 @@ import { MultiSelectBar } from '@/components/tasks/MultiSelectBar'
 import { TaskRow, type TaskRowTask } from '@/components/tasks/TaskRow'
 import { WindowedTaskList } from '@/components/tasks/WindowedTaskList'
 import { TaskDetail } from '@/components/tasks/TaskDetail'
+import { TrashView } from '@/components/tasks/TrashView'
+import type { TrashEntry } from '@learning-hub/core'
+import { putTrashEntry, removeTrashEntry } from '@/lib/task-trash'
+import { peekTaskUndo, popTaskUndo, pushTaskUndo, type TaskUndoEntry } from '@/lib/task-undo'
 import { taskKeyAction } from '@/lib/task-keys'
 import { loadShortcutOverrides } from '@/lib/shortcut-overrides'
 
@@ -92,6 +96,43 @@ export default function TasksPage() {
     queryFn: () => apiGet<SubtasksResponse>('/api/tasks?parentId=any&includeDone=1'),
   })
 
+  const [undoEntry, setUndoEntry] = useState<TaskUndoEntry | null>(null)
+  const [trashOpen, setTrashOpen] = useState(false)
+
+  /** Pushes a reversible op and shows it; the toast and the stack read the same entry. */
+  function remember(entry: {
+    op: Parameters<typeof pushTaskUndo>[0]['op']
+    label: string
+    trash?: TrashEntry
+  }): void {
+    const stack = pushTaskUndo(entry, new Date().toISOString())
+    setUndoEntry(stack[0] ?? null)
+  }
+
+  function titleOf(id: number): string {
+    return tasksQ.data?.tasks.find((task) => task.id === id)?.title ?? 'task'
+  }
+
+  /** Applies the top of the stack. One path: the toast calls this, and so does Ctrl+Z. */
+  async function undoLast(): Promise<void> {
+    const entry = popTaskUndo()
+    setUndoEntry(peekTaskUndo())
+    if (!entry) return
+    try {
+      if (entry.op.op === 'delete' && entry.trash) {
+        await apiSend('/api/tasks/trash/restore', 'POST', { entry: entry.trash })
+        removeTrashEntry(entry.trash.taskId)
+      } else if (entry.op.op === 'complete') {
+        await apiSend(`/api/tasks/${entry.op.taskId}/reopen`, 'POST')
+      } else if (entry.op.op === 'reopen') {
+        await apiSend(`/api/tasks/${entry.op.taskId}/complete`, 'POST')
+      }
+      invalidate()
+    } catch (e) {
+      setPageError(e instanceof Error ? e.message : 'Could not undo that')
+    }
+  }
+
   function invalidate(): void {
     void qc.invalidateQueries({ queryKey: ['tasks'] })
     void qc.invalidateQueries({ queryKey: ['tasks-sections'] })
@@ -99,9 +140,11 @@ export default function TasksPage() {
 
   const completeM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks/${id}/complete`, 'POST'),
-    onSuccess: () => {
+    onSuccess: (_res, id) => {
       invalidate()
       void qc.invalidateQueries({ queryKey: ['tasks-time'] })
+      // The same entry the toast shows is the one Ctrl+Z reads (S3-13).
+      remember({ op: { op: 'complete', taskId: id }, label: `Completed "${titleOf(id)}"` })
     },
     onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not complete the task'),
   })
@@ -114,9 +157,20 @@ export default function TasksPage() {
 
   const deleteM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks/${id}?via=task-row`, 'DELETE'),
-    onSuccess: () => {
+    onSuccess: (res, id) => {
       invalidate()
       setSelected(new Set())
+      // DELETE hands back the trash snapshot. It goes into the store the trash view reads AND into
+      // the undo entry the toast uses, so there is one copy and no second path to disagree with.
+      const trash = (res as { trash?: TrashEntry } | null)?.trash
+      if (trash) {
+        if (today !== '') putTrashEntry(trash, today)
+        remember({
+          op: { op: 'delete', taskId: id, trashRef: String(trash.taskId) },
+          label: `Deleted "${trash.title}"`,
+          trash,
+        })
+      }
     },
     onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not delete the task'),
   })
@@ -286,6 +340,9 @@ export default function TasksPage() {
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
       <div className="flex items-start justify-between gap-3">
         <PageHeader title="Tasks" subtitle="Today and Inbox — one calm list" />
+        <Button variant="ghost" onClick={() => setTrashOpen(true)} className="shrink-0">
+          Recently deleted
+        </Button>
         <Link
           href="/tasks/finish-day"
           className="btn-ghost min-h-[44px] shrink-0 px-3 leading-[44px]"
@@ -529,6 +586,30 @@ export default function TasksPage() {
           </li>
         </ul>
       </Sheet>
+
+      <Sheet open={trashOpen} onClose={() => setTrashOpen(false)} title="Recently deleted">
+        <TrashView
+          today={today === '' ? null : today}
+          onRestored={() => {
+            invalidate()
+          }}
+        />
+      </Sheet>
+
+      {undoEntry !== null ? (
+        <div
+          role="status"
+          className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-fit items-center gap-3 rounded-2xl border border-white/15 bg-neutral-900/95 px-4 py-2 text-sm text-white shadow-lg"
+        >
+          <span className="max-w-[60vw] truncate">{undoEntry.label}</span>
+          <Button variant="ghost" onClick={() => void undoLast()}>
+            Undo
+          </Button>
+          <Button variant="ghost" onClick={() => setUndoEntry(null)}>
+            Dismiss
+          </Button>
+        </div>
+      ) : null}
 
       <TaskDetail
         taskId={openTaskId ?? 0}

@@ -2002,13 +2002,82 @@ export function buildTrashEntry(
   via: TrashEntry['deletedVia'],
   database?: DbOrTx,
 ): TrashEntry | null {
-  const snap = snapshotTaskItem(id, database)
+  const conn = database ?? getDb()
+  const snap = snapshotTaskItem(id, conn)
   if (!snap) return null
+  // The rows exactly as the tables hold them. A restore from the domain snapshot has to map every
+  // field by hand and quietly loses whatever the mapping forgets; these do not.
+  const rawTask = conn.select().from(taskItems).where(eq(taskItems.id, id)).get()
+  const rawSubtasks = conn.select().from(taskItems).where(eq(taskItems.parentId, id)).all()
+  const rawAttachments = conn
+    .select()
+    .from(taskAttachments)
+    .where(eq(taskAttachments.taskId, id))
+    .all()
+  const tagIds = conn
+    .select({ tagId: taskItemTags.tagId })
+    .from(taskItemTags)
+    .where(eq(taskItemTags.itemId, id))
+    .all()
+    .map((row) => row.tagId)
   return {
     taskId: id,
     snapshot: { ...snap.task, subtasks: snap.subtasks, attachments: snap.attachments },
     title: snap.task.title,
     deletedAt: new Date().toISOString(),
     deletedVia: via,
+    raw: {
+      task: (rawTask ?? {}) as Record<string, unknown>,
+      subtasks: rawSubtasks as Record<string, unknown>[],
+      attachments: rawAttachments as Record<string, unknown>[],
+      tagIds,
+    },
   }
+}
+
+/**
+ * Puts a deleted task back from a trash entry (S3-12 restore). One transaction: the task row, its
+ * subtasks, its attachments and its tag links. Refuses when the id is taken, because restoring over
+ * a live task would replace something the person did not delete; returns false instead of throwing.
+ */
+export function restoreTrashedTask(entry: TrashEntry, database?: DbOrTx): boolean {
+  const raw = entry.raw
+  if (!raw) return false
+  return txRun((conn) => {
+    const taken = conn
+      .select({ id: taskItems.id })
+      .from(taskItems)
+      .where(eq(taskItems.id, entry.taskId))
+      .get()
+    if (taken) return false
+    conn
+      .insert(taskItems)
+      .values(raw.task as never)
+      .run()
+    for (const subtask of raw.subtasks) {
+      const subId = subtask.id
+      const clash =
+        typeof subId === 'number'
+          ? conn.select({ id: taskItems.id }).from(taskItems).where(eq(taskItems.id, subId)).get()
+          : null
+      if (clash) continue
+      conn
+        .insert(taskItems)
+        .values(subtask as never)
+        .run()
+    }
+    for (const attachment of raw.attachments)
+      conn
+        .insert(taskAttachments)
+        .values(attachment as never)
+        .run()
+    for (const tagId of raw.tagIds) {
+      conn
+        .insert(taskItemTags)
+        .values({ itemId: entry.taskId, tagId })
+        .onConflictDoNothing()
+        .run()
+    }
+    return true
+  }, database)
 }
