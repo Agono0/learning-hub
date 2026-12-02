@@ -116,13 +116,6 @@ export interface ReflectiveEquilibriumSuite {
 
 export const equilibriumSessionStateSchema = z.object({
   suiteId: z.string(),
-  activeAdjustments: z.record(
-    z.string(),
-    z.object({
-      adjustedConfidence: z.number().min(0.5).max(1),
-      revisedStatement: z.string().optional(),
-    }),
-  ),
   resolvedTriadStrategies: z.record(
     z.string(),
     z.enum(['revise_principle', 'override_judgment', 'reformulate_theory']),
@@ -132,16 +125,14 @@ export const equilibriumSessionStateSchema = z.object({
 
 export interface EquilibriumSessionState {
   readonly suiteId: string
-  readonly activeAdjustments: Record<
-    string,
-    { adjustedConfidence: number; revisedStatement?: string }
-  >
   readonly resolvedTriadStrategies: Record<string, TriadResolutionStrategy>
   readonly recordedPredictions: readonly CalibratedProbabilityPrediction[]
 }
 
 export interface ReflectiveEquilibriumEvaluation {
   readonly coherenceIndex: number // 0 to 100
+  readonly resolvedTriadCount: number
+  readonly skippedTriadIds: readonly string[]
   readonly unresolvedContradictionCount: number
   readonly brierMetrics: BrierCalibrationMetrics
   readonly compositeEpistemicScore: number // 0 to 100
@@ -265,8 +256,13 @@ export function calculateBrierCalibration(
 // ============================================================================
 
 /**
- * Evaluates the coherence of the epistemic network given active adjustments
- * and triad resolutions.
+ * Evaluates the coherence of the epistemic network from the session's triad
+ * resolutions and recorded calibration predictions.
+ *
+ * Only strategies that match one of a triad's `availableResolutions` count as
+ * resolutions. Strategies stored under ids this suite does not contain are
+ * skipped and reported in `skippedTriadIds`, so a stale or mistyped id can
+ * neither resolve a triad nor push the unresolved count negative.
  */
 export function evaluateReflectiveEquilibrium(
   suite: ReflectiveEquilibriumSuite,
@@ -279,6 +275,11 @@ export function evaluateReflectiveEquilibrium(
   // renamed suite, a hand-written payload) used to inflate the resolved count and
   // drive unresolvedContradictionCount negative, which hid a genuinely open triad
   // behind the "triads resolved" feedback branch.
+  const knownTriadIds = new Set(suite.dissonantTriads.map((triad) => triad.id))
+  const skippedTriadIds = Object.keys(sessionState.resolvedTriadStrategies).filter(
+    (triadId) => !knownTriadIds.has(triadId),
+  )
+
   let resolvedCount = 0
 
   let baseHarmony = 60
@@ -315,11 +316,13 @@ export function evaluateReflectiveEquilibrium(
     feedback = `Dissonant Triads Remaining (${unresolvedCount}): You have conflicting principles and judgments that violate established theoretical bounds. Resolve these triads by adjusting principles or qualifying judgments.`
   } else {
     feedback =
-      'Partial Coherence: Triads resolved, but confidence adjustments are needed to eliminate lingering edge friction between competing principles.'
+      'Partial Coherence: every dissonant triad is resolved, but edge friction between competing principles still holds the coherence index below the equilibrium threshold.'
   }
 
   return {
     coherenceIndex: normalizedCoherence,
+    resolvedTriadCount: resolvedCount,
+    skippedTriadIds,
     unresolvedContradictionCount: unresolvedCount,
     brierMetrics,
     compositeEpistemicScore: Math.min(100, Math.max(0, compositeScore)),
@@ -477,7 +480,6 @@ export class ReflectiveEquilibriumSession {
       CALIBRATED_EQUILIBRIUM_SUITES.distributed_consensus_wre
     this.state = {
       suiteId: this.activeSuite.id,
-      activeAdjustments: {},
       resolvedTriadStrategies: {},
       recordedPredictions: [...this.activeSuite.predictionBank],
     }
@@ -492,7 +494,6 @@ export class ReflectiveEquilibriumSession {
       this.activeSuite = CALIBRATED_EQUILIBRIUM_SUITES[suiteKey]
       this.state = {
         suiteId: this.activeSuite.id,
-        activeAdjustments: {},
         resolvedTriadStrategies: {},
         recordedPredictions: [...this.activeSuite.predictionBank],
       }
@@ -511,16 +512,6 @@ export class ReflectiveEquilibriumSession {
       resolvedTriadStrategies: {
         ...this.state.resolvedTriadStrategies,
         [triadId]: strategy,
-      },
-    }
-  }
-
-  public adjustNodeConfidence(nodeId: string, confidence: number): void {
-    this.state = {
-      ...this.state,
-      activeAdjustments: {
-        ...this.state.activeAdjustments,
-        [nodeId]: { adjustedConfidence: Math.min(1.0, Math.max(0.5, confidence)) },
       },
     }
   }
@@ -544,7 +535,6 @@ export class ReflectiveEquilibriumSession {
   public resetSession(): void {
     this.state = {
       suiteId: this.activeSuite.id,
-      activeAdjustments: {},
       resolvedTriadStrategies: {},
       recordedPredictions: [...this.activeSuite.predictionBank],
     }

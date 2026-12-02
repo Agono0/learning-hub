@@ -8,6 +8,7 @@ import {
   calculateBrierCalibration,
   calculateEpistemicGraphConnectivity,
   CALIBRATED_EQUILIBRIUM_SUITES,
+  equilibriumSessionStateSchema,
   evaluateReflectiveEquilibrium,
   ReflectiveEquilibriumSession,
 } from '../src/equilibrium/reflective-equilibrium-engine'
@@ -82,7 +83,6 @@ describe('Reflective Equilibrium & Epistemic Calibration Engine', () => {
     // Unresolved initial state
     const initialState = {
       suiteId: suite.id,
-      activeAdjustments: {},
       resolvedTriadStrategies: {},
       recordedPredictions: suite.predictionBank,
     }
@@ -94,7 +94,6 @@ describe('Reflective Equilibrium & Epistemic Calibration Engine', () => {
     // Resolved state
     const resolvedState = {
       suiteId: suite.id,
-      activeAdjustments: {},
       resolvedTriadStrategies: {
         triad_cap_serializability_dilemma: 'reformulate_theory' as const,
       },
@@ -112,7 +111,6 @@ describe('Reflective Equilibrium & Epistemic Calibration Engine', () => {
     expect(session.getSuite().id).toBe('distributed_consensus_wre')
 
     session.resolveTriad('triad_cap_serializability_dilemma', 'revise_principle')
-    session.adjustNodeConfidence('node_principle_serializability', 0.8)
 
     const evaluation = session.evaluateProgress()
     expect(evaluation.isEquilibriumAchieved).toBe(true)
@@ -157,7 +155,6 @@ describe('Reflective Equilibrium & Epistemic Calibration Engine', () => {
 
     const knownOnly = evaluateReflectiveEquilibrium(suite, {
       suiteId: suite.id,
-      activeAdjustments: {},
       resolvedTriadStrategies: {
         triad_cap_serializability_dilemma: 'reformulate_theory',
       },
@@ -165,7 +162,6 @@ describe('Reflective Equilibrium & Epistemic Calibration Engine', () => {
     })
     const withStrayId = evaluateReflectiveEquilibrium(suite, {
       suiteId: suite.id,
-      activeAdjustments: {},
       resolvedTriadStrategies: {
         triad_cap_serializability_dilemma: 'reformulate_theory',
         triad_renamed_or_never_existed: 'revise_principle',
@@ -176,6 +172,9 @@ describe('Reflective Equilibrium & Epistemic Calibration Engine', () => {
     expect(withStrayId.unresolvedContradictionCount).toBe(0)
     expect(withStrayId.coherenceIndex).toBe(knownOnly.coherenceIndex)
     expect(withStrayId.isEquilibriumAchieved).toBe(knownOnly.isEquilibriumAchieved)
+    expect(withStrayId.resolvedTriadCount).toBe(1)
+    expect(withStrayId.skippedTriadIds).toEqual(['triad_renamed_or_never_existed'])
+    expect(knownOnly.skippedTriadIds).toEqual([])
   })
 
   it('does not let an unknown triad id hide an unresolved triad', () => {
@@ -183,7 +182,6 @@ describe('Reflective Equilibrium & Epistemic Calibration Engine', () => {
 
     const strayOnly = evaluateReflectiveEquilibrium(suite, {
       suiteId: suite.id,
-      activeAdjustments: {},
       resolvedTriadStrategies: {
         triad_renamed_or_never_existed: 'revise_principle',
       },
@@ -191,6 +189,8 @@ describe('Reflective Equilibrium & Epistemic Calibration Engine', () => {
     })
 
     expect(strayOnly.unresolvedContradictionCount).toBe(1)
+    expect(strayOnly.resolvedTriadCount).toBe(0)
+    expect(strayOnly.skippedTriadIds).toEqual(['triad_renamed_or_never_existed'])
     expect(strayOnly.coherenceIndex).toBe(40)
     expect(strayOnly.isEquilibriumAchieved).toBe(false)
     expect(strayOnly.feedbackSummary).toContain('Dissonant Triads Remaining')
@@ -208,5 +208,25 @@ describe('Reflective Equilibrium & Epistemic Calibration Engine', () => {
 
     session.resolveTriad('triad_cap_serializability_dilemma', 'reformulate_theory')
     expect(session.evaluateProgress().unresolvedContradictionCount).toBe(0)
+  })
+
+  it('has no confidence-adjustment input: the session contract carries triad resolutions only', () => {
+    const parsed = equilibriumSessionStateSchema.parse({
+      suiteId: 'distributed_consensus_wre',
+      resolvedTriadStrategies: {},
+      activeAdjustments: { node_principle_serializability: { adjustedConfidence: 0.8 } },
+    })
+
+    expect(parsed).not.toHaveProperty('activeAdjustments')
+    expect(Object.keys(parsed).sort()).toEqual([
+      'recordedPredictions',
+      'resolvedTriadStrategies',
+      'suiteId',
+    ])
+    expect(typeof new ReflectiveEquilibriumSession().evaluateProgress).toBe('function')
+    expect(
+      (new ReflectiveEquilibriumSession() as unknown as Record<string, unknown>)
+        .adjustNodeConfidence,
+    ).toBeUndefined()
   })
 })
