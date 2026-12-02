@@ -37,7 +37,7 @@ import {
   type GuardianArchetype,
 } from '@learning-hub/core'
 import type { CardContent, CardFormat, Grade } from '@learning-hub/core/types'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useReducedMotion } from '@/lib/useReducedMotion'
@@ -265,6 +265,10 @@ const GRADE_TONE: Record<number, 'danger' | 'warning' | 'accent' | 'success'> = 
   4: 'success',
 }
 
+function stateLabelKey(state: number): string {
+  return state in STATE_LABEL ? STATE_LABEL[state]! : 'arena.state.review'
+}
+
 const STATE_LABEL: Record<number, string> = {
   0: 'arena.state.new',
   1: 'arena.state.learning',
@@ -273,15 +277,15 @@ const STATE_LABEL: Record<number, string> = {
 }
 
 /** Compact "in 5m / in 2d" style label for a due timestamp. */
-function dueLabel(dueIso: string, nowMs: number): string {
+function dueLabel(dueIso: string, nowMs: number, t: Translator['t']): string {
   const diffMs = Date.parse(dueIso) - nowMs
-  if (diffMs <= 0) return 'due now'
+  if (diffMs <= 0) return t('arena.due.now')
   const mins = Math.round(diffMs / 60_000)
-  if (mins < 60) return `in ${mins}m`
+  if (mins < 60) return t('arena.due.minutes', { count: mins })
   const hours = Math.round(mins / 60)
-  if (hours < 48) return `in ${hours}h`
+  if (hours < 48) return t('arena.due.hours', { count: hours })
   const days = Math.round(hours / 24)
-  return `in ${days}d`
+  return t('arena.due.days', { count: days })
 }
 
 // ─── Card text extraction (mirrors the review page's voice helpers) ─────────
@@ -1423,7 +1427,7 @@ export default function Arena3DPage() {
                               {card ? cardFront(card) : `Card ${ex.cardId}`}
                             </span>
                             <Badge tone={GRADE_TONE[ex.grade] ?? 'neutral'}>
-                              {GRADE_LABEL[ex.grade] ?? ex.grade}
+                              {ex.grade in GRADE_LABEL ? tr(GRADE_LABEL[ex.grade]!) : ex.grade}
                             </Badge>
                             {ex.crit ? (
                               <Badge tone="warning" data-testid="recap-crit">
@@ -1450,10 +1454,15 @@ export default function Arena3DPage() {
                               <span
                                 className="text-xs text-faint"
                                 data-testid="recap-schedule"
-                                title={`${STATE_LABEL[sched.state] ?? 'Review'} · rep ${sched.reps}`}
+                                title={tr('arena.recap.scheduleTitle', {
+                                  state: tr(stateLabelKey(sched.state)),
+                                  reps: sched.reps,
+                                })}
                               >
-                                → {STATE_LABEL[sched.state] ?? 'Review'}{' '}
-                                {dueLabel(sched.due, Date.now())}
+                                {tr('arena.recap.scheduleLine', {
+                                  state: tr(stateLabelKey(sched.state)),
+                                  due: dueLabel(sched.due, Date.now(), tr),
+                                })}
                               </span>
                             ) : null}
                           </li>
