@@ -250,6 +250,7 @@ import { deckDailyGoalMigration } from './451-deck-daily-goal'
 import { cardContentVersionsMigration } from './452-card-content-versions'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { deckColorMigration } from './454-deck-color'
+import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -494,6 +495,9 @@ export const MIGRATIONS: readonly Migration[] = [
   cardContentVersionsMigration,
   savedSelectionsMigration,
   deckColorMigration,
+  // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
+  // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
+  lessonProgressLearnerMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
