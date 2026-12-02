@@ -84,7 +84,7 @@ describe('required properties', () => {
     const filter = missingRequiredFilter(s.properties)!
     expect(filter.op).toBe('and')
     expect(filter.items).toHaveLength(3)
-    expect(filter.items.map((i) => i.operator)).toEqual([
+    expect(filter.items.map((i) => ('operator' in i ? i.operator : i.op))).toEqual([
       'text.is_empty',
       'text.is_empty',
       'number.is_empty',
@@ -147,7 +147,7 @@ describe('validation rules', () => {
     ])
     const link = {
       ...property(seed(), 6),
-      type: 'url' as const,
+      type: 'text' as const,
       config: { rules: [{ kind: 'domain' as const, value: 'example.com' }] },
     }
     expect(validateRules(link, 'https://docs.example.com/a')).toEqual([])
