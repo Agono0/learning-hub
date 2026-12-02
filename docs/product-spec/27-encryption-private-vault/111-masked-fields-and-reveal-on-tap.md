@@ -29,7 +29,7 @@ Some fields hold a number the screen should not show all the time. These entries
   - [ ] The at rest limit is stated.
 - **Test plan:** a length test, a snippet test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` defines `DEFAULT_PBKDF2_ITERATIONS = 210_000` (line 19) and AES-256-GCM (lines 13, 27, 40), and nothing else here exists. Reveal does have a state machine (`packages/core/src/private-vault/reveal.ts`: `canReveal` 19, `nextRevealState` 27, `revealOutcome` 39) and is a logged action (`packages/core/src/private-vault/access-log.ts:22`); `packages/core/src/vault/mask.ts` is absent and no secret field type exists.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1085 Templates that mark fields
@@ -57,7 +57,7 @@ Some fields hold a number the screen should not show all the time. These entries
   - [ ] The template limit is stated.
 - **Test plan:** a template test, a note test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no templates that mark a field secret.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1086 Reveal in front of others
@@ -85,7 +85,7 @@ Some fields hold a number the screen should not show all the time. These entries
   - [ ] The watcher limit is stated.
 - **Test plan:** a window test, a fail test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` reveal already refuses on a locked vault (`canReveal`, `packages/core/src/private-vault/reveal.ts:19`) and the web client locks on idle and on background (`apps/web/src/lib/private-vault-controller.ts:259`, `apps/web/src/components/PrivateVaultStudio.tsx:112`), so a reveal after idle happens against a locked vault. No separate five-minute reveal timer exists.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1087 Large text in a secret field
@@ -113,7 +113,7 @@ Some fields hold a number the screen should not show all the time. These entries
   - [ ] The nearby limit is stated.
 - **Test plan:** a clear test, a shared test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no large-type reveal view.
 - **Arabic and RTL:** The large view supports Arabic digits and letters.
 
 ### ENC-1088 Showing a value as a code
@@ -141,7 +141,7 @@ Some fields hold a number the screen should not show all the time. These entries
   - [ ] The copy limit is stated.
 - **Test plan:** an expiry test, a device test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no scannable code generation anywhere in the tree (a grep for qrcode and qrCode returns nothing).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1089 Masks in lists and tiles
@@ -169,7 +169,7 @@ Some fields hold a number the screen should not show all the time. These entries
   - [ ] The guess limit is stated.
 - **Test plan:** a tile test, a mode test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no masked-field rendering in a list or tile.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1090 Accessibility for masked fields
@@ -197,7 +197,7 @@ Some fields hold a number the screen should not show all the time. These entries
   - [ ] The aloud limit is stated.
 - **Test plan:** a tree test, a timer test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no screen-reader text for a masked field.
 - **Arabic and RTL:** The labels are Arabic and read in order.
 
 ### ENC-1091 What this cannot promise
