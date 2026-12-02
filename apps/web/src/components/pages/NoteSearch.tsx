@@ -1,8 +1,13 @@
 'use client'
 import React, { useEffect, useMemo, useState } from 'react'
-import type { NoteHit } from '@learning-hub/core/note-system/index'
 import { createTranslator } from '@learning-hub/core'
-import { noteSearch } from '@/lib/notes-system-api'
+import {
+  askAboutResults,
+  copyResultSnippet,
+  exportSearchResults,
+  noteSearch,
+  type NoteSearchHit,
+} from '@/lib/notes-system-api'
 import {
   addSavedSearch,
   deleteSavedSearch,
@@ -16,6 +21,10 @@ import {
 } from '@/lib/saved-searches'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useNotesText } from './useNotesText'
+import { SearchResultRow } from '@/components/search/SearchResultRow'
+import { SearchResultsToolbar } from '@/components/search/SearchResultsToolbar'
+import type { SearchExportFormat } from '@learning-hub/core/search/export'
+import { shareTarget } from '@learning-hub/core/search/share'
 
 interface Props {
   workspaceId: string
@@ -36,8 +45,12 @@ export function NoteSearch({ workspaceId, classes, seed, mayLeave, onOpenPage, o
   const locale = useStoredSetting<string>('language.locale')
   const { t: tL6 } = useMemo(() => createTranslator(locale), [locale])
   const [query, setQuery] = useState('')
-  const [hits, setHits] = useState<NoteHit[] | null>(null)
+  const [hits, setHits] = useState<NoteSearchHit[] | null>(null)
   const [truncated, setTruncated] = useState(false)
+  /** Rows the route dropped because this reader may not open them; the toolbar says so. */
+  const [leftOut, setLeftOut] = useState(0)
+  const [format, setFormat] = useState<SearchExportFormat>('markdown')
+  const [answer, setAnswer] = useState('')
   const [seen, setSeen] = useState(0)
   const [saved, setSaved] = useState<SavedSearch[]>([])
   const [saveName, setSaveName] = useState('')
@@ -81,9 +94,62 @@ export function NoteSearch({ workspaceId, classes, seed, mayLeave, onOpenPage, o
       const r = await noteSearch(workspaceId, text)
       setHits(r.hits)
       setTruncated(r.truncated)
+      setLeftOut(r.leftOutCount)
+      setAnswer('')
     } catch (e) {
       onError(e instanceof Error ? e.message : String(e))
     }
+  }
+
+  /** Export what is on screen. The rows go to the route, never the query, so the file matches. */
+  async function exportRows(next: SearchExportFormat) {
+    if (!workspaceId || !hits?.length) return
+    try {
+      const r = await exportSearchResults(workspaceId, query, next, hits)
+      if (!r.ok) {
+        onError(tL6(r.messageKey))
+        return
+      }
+      const url = URL.createObjectURL(new Blob([r.body], { type: r.mimeType }))
+      const link = document.createElement('a')
+      link.href = url
+      link.download = r.fileName
+      link.click()
+      URL.revokeObjectURL(url)
+    } catch (e) {
+      onError(e instanceof Error ? e.message : String(e))
+    }
+  }
+
+  /** Ask about what is on screen. The route drops any page this reader may not open. */
+  async function ask() {
+    if (!workspaceId || !hits?.length) return
+    try {
+      const r = await askAboutResults(workspaceId, query, hits)
+      setAnswer(r.ok ? [r.answer, r.footer].filter(Boolean).join('\n\n') : r.message)
+    } catch (e) {
+      onError(e instanceof Error ? e.message : String(e))
+    }
+  }
+
+  /** Copy through the copy route, so the attribution and the no-copy rule are the server's. */
+  async function copyRow(row: { pageId: string; title: string; snippet: string }) {
+    if (!workspaceId) return
+    try {
+      // The copy route refuses with its own message id (403 not readable or no-copy, 404 gone,
+      // 409 not current), so a refusal arrives here as a thrown error, not a false result.
+      const r = await copyResultSnippet(workspaceId, row.pageId, row.title, row.snippet)
+      await navigator.clipboard?.writeText(r.text)
+    } catch (e) {
+      onError(e instanceof Error ? e.message : String(e))
+    }
+  }
+
+  /** Share puts the page at the block on the clipboard; access is decided when it is opened. */
+  async function shareRow(row: { pageId: string; blockId: string | null; canShare: boolean }) {
+    const target = shareTarget(row)
+    if (target.hidden) return
+    await navigator.clipboard?.writeText(`${window.location.origin}${target.path}`)
   }
   // A new seed (the user picked a tag or a property elsewhere) fills the box and runs the search.
   if (seed && seed.n !== seen) {
@@ -174,19 +240,46 @@ export function NoteSearch({ workspaceId, classes, seed, mayLeave, onOpenPage, o
         )}
       </div>
       {hits && hits.length === 0 && <p className="text-sm opacity-70">{t('notes.search.none')}</p>}
-      {hits?.map((h) => (
-        <button
-          key={h.id}
-          dir="auto"
-          className="mt-1 block min-h-11 w-full text-start text-sm"
-          onClick={async () => {
-            if (await mayLeave()) onOpenPage(h.id)
+      {hits && hits.length > 0 ? (
+        <SearchResultsToolbar
+          rowCount={hits.length}
+          leftOutCount={leftOut}
+          format={format}
+          t={tL6}
+          onExport={(next) => {
+            setFormat(next)
+            void exportRows(next)
           }}
-        >
-          <span className="block font-medium underline">{h.title || h.id}</span>
-          <span className="block opacity-70">{h.snippet}</span>
-        </button>
-      ))}
+          onAsk={() => void ask()}
+        />
+      ) : null}
+      <ul className="m-0 list-none p-0">
+        {hits?.map((h) => (
+          <SearchResultRow
+            key={h.id}
+            query={query}
+            t={tL6}
+            result={{
+              pageId: h.id,
+              blockId: null,
+              title: h.title,
+              snippet: h.snippet,
+              canCopy: h.canCopy,
+              canShare: h.canShare,
+            }}
+            onOpen={async (row) => {
+              if (await mayLeave()) onOpenPage(row.pageId)
+            }}
+            onCopy={(row) => void copyRow(row)}
+            onShare={(row) => void shareRow(row)}
+          />
+        ))}
+      </ul>
+      {answer ? (
+        <p className="whitespace-pre-line text-sm" dir="auto" role="status">
+          {answer}
+        </p>
+      ) : null}
       {truncated && <p className="text-sm opacity-70">{t('notes.search.truncated')}</p>}
     </section>
   )

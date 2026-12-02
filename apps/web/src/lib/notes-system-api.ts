@@ -60,10 +60,77 @@ export const noteTags = {
     pagesRequest<{ indexed: number }>('note-tags', ws, 'POST', { action: 'rebuild' }),
 }
 
+/**
+ * A search hit as the route sends it: the note hit plus the two flags the row's buttons need.
+ * `canCopy` is the page's no-copy mark, `canShare` is the reader's share capability on the page.
+ */
+export interface NoteSearchHit extends NoteHit {
+  canCopy: boolean
+  canShare: boolean
+}
+
 export const noteSearch = (ws: string, query: string, limit = 100) =>
-  pagesRequest<{ hits: NoteHit[]; truncated: boolean }>(
+  pagesRequest<{ hits: NoteSearchHit[]; truncated: boolean; leftOutCount: number }>(
     `note-search${q({ q: query, limit: String(limit) })}`,
     ws,
+  )
+
+/** The export answer: a file in an envelope, or the reason the set could not be exported. */
+export type SearchExportReply =
+  | {
+      ok: true
+      fileName: string
+      mimeType: string
+      body: string
+      rowCount: number
+      leftOutCount: number
+    }
+  | { ok: false; reason: string; messageKey: string; rowCount?: number; cap?: number }
+
+/**
+ * Export the rows on screen. The rows are sent, not the query: an export that ran its own search
+ * could reach past what the reader saw (COL-432 rule 1).
+ */
+export const exportSearchResults = (
+  ws: string,
+  query: string,
+  format: string,
+  hits: NoteSearchHit[],
+) =>
+  pagesRequest<SearchExportReply>('search/export', ws, 'POST', {
+    workspaceId: ws,
+    query: query.trim() || 'search',
+    format,
+    rows: hits.map((h) => ({
+      title: h.title || h.id,
+      author: '',
+      date: '',
+      snippet: h.snippet,
+      // A row whose page cannot be copied is left out of the file and counted, never silently kept.
+      actionable: h.canCopy,
+    })),
+  })
+
+/** The ask answer: the answer with the pages it read, or the reason there is no answer. */
+export type AskReply =
+  | { ok: true; answer: string; footer: string; pages: { pageId: string; title: string }[] }
+  | { ok: false; refused: string; message: string }
+
+/** Ask about the rows on screen. The route decides which of those pages this reader may read. */
+export const askAboutResults = (ws: string, question: string, hits: NoteSearchHit[]) =>
+  pagesRequest<AskReply>('ai/ask', ws, 'POST', {
+    workspaceId: ws,
+    question: question.trim() || 'Summarize these results',
+    pages: hits.map((h) => ({ pageId: h.id, title: h.title || h.id })),
+  })
+
+/** Copy a snippet through the copy route, which applies the attribution and no-copy rules. */
+export const copyResultSnippet = (ws: string, pageId: string, title: string, snippet: string) =>
+  pagesRequest<{ ok: boolean; text: string; messageId?: string }>(
+    `pages/${encodeURIComponent(pageId)}/copy`,
+    ws,
+    'POST',
+    { scope: 'snippet', title, snippet },
   )
 
 export const noteProperties = {
