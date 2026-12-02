@@ -36,14 +36,18 @@ import { BranchedNav } from './nav/BranchedNav'
 import { PermissionNudge } from './PermissionNudge'
 import { TimerChip } from './TimerChip'
 import { NotificationBell } from './NotificationBell'
-import { CommandPalette, openCommandPalette } from './CommandPalette'
+import { OnDemandDialogs } from './OnDemandDialogs'
+import { openCommandPalette } from '@/lib/on-demand-dialogs'
 import { NotesCommandHost } from './notes/NotesCommandHost'
 import { QuickHudModal } from './QuickHudModal'
 import { OnboardingWizard } from './OnboardingWizard'
 import { UpdateController } from './UpdateController'
 import { apiGet, apiSend, hubStoragePersistent, onHubStoragePersistence } from '@/lib/transport'
 import { initReminderScheduler } from '@/platform/reminders'
-import { IconButton, LiveAnnouncerProvider, OfflineBanner, useToast } from '@/ui'
+import { IconButton } from '@/ui/IconButton'
+import { LiveAnnouncerProvider } from '@/ui/LiveAnnouncer'
+import { OfflineBanner } from '@/ui/OfflineBanner'
+import { useToast } from '@/ui/Toast'
 import { queryKeys } from '@/lib/query-keys'
 import { claySpring } from '@/lib/motion'
 import { AppearanceApplier } from './AppearanceApplier'
@@ -672,7 +676,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Sidebar pathname={pathname} />
         <Rail pathname={pathname} />
         <PhoneChrome pathname={pathname} />
-        <CommandPalette />
+        <OnDemandDialogs />
         <NotesCommandHost />
         <AppearanceApplier />
         <SnoozeRunner />
