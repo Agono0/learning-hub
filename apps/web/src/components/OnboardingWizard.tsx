@@ -182,7 +182,7 @@ export function OnboardingWizard() {
 
   const previewAnkiMutation = useMutation({
     mutationFn: async (file: File) => {
-      const kind = file.name.toLowerCase().endsWith('.apkg') ? 'apkg' : 'txt'
+      const kind: 'apkg' | 'txt' = file.name.toLowerCase().endsWith('.apkg') ? 'apkg' : 'txt'
       const payload = kind === 'apkg' ? await fileToBase64(file) : await file.text()
       const res = await apiSend<{
         deckName: string

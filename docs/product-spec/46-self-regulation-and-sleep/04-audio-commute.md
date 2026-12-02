@@ -143,7 +143,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
   - 1. Query: `deckId` optional, `limit` default 20 max 100, `minutes` default 10 within 1..60.
   - 2. The route returns `{ ok, script }` and writes nothing, so listening to a digest does not review any card.
   - 3. `AudioDigestCard` on the page presents the script.
-  - 4. Gap: command words such as good or show inside the learner's own spoken answer grade or reveal a card.
+  - 4. Closed: `parseSpeechCommand` in `apps/web/src/lib/speech-command.ts` reads only the leading words as whole words, so a command word inside a spoken answer no longer grades or reveals a card.
   - 5. Gap: grades are sent only at round end (MTC-404).
   - 6. Gap: recognition is en-US only.
 - **Data:** reads `cards` only.

@@ -15,6 +15,11 @@ export interface TabItem<K extends string> {
   label: ReactNode
   icon?: ReactNode
   disabled?: boolean
+  /**
+   * Why the tab is unavailable. With a reason the tab stays focusable and says why through
+   * aria-disabled plus aria-describedby; without one it stays natively disabled.
+   */
+  disabledReason?: string
 }
 
 export interface TabsProps<K extends string> {
@@ -38,7 +43,15 @@ export interface TabsProps<K extends string> {
  * signature opportunity 5. Reduced motion swaps it instantly (MotionConfig).
  */
 export function Tabs<K extends string>({ items, value, onChange, label, idPrefix }: TabsProps<K>) {
-  const navigation = items.map((item) => ({ id: item.key, disabled: item.disabled }))
+  // A tab disabled *with a reason* stays focusable so a screen reader can read why (the ARIA
+  // practices' shape for an unavailable tab); one disabled with no reason to give stays natively
+  // disabled rather than becoming a silent focusable dead end. Selection is inert either way.
+  const unavailable = (item: { disabled?: boolean; disabledReason?: string }) =>
+    Boolean(item.disabled && item.disabledReason)
+  const navigation = items.map((item) => ({
+    id: item.key,
+    disabled: Boolean(item.disabled) && !unavailable(item),
+  }))
   const activeIndex = reconcileCompositeIndex(navigation, value)
   const container = useRef<HTMLDivElement>(null)
   const refs = useRef<(HTMLButtonElement | null)[]>([])
@@ -63,7 +76,9 @@ export function Tabs<K extends string>({ items, value, onChange, label, idPrefix
     )
     if (!next.handled || next.index < 0) return
     e.preventDefault()
-    onChange(items[next.index]!.key)
+    const target = items[next.index]!
+    // Focus may land on an unavailable tab so its reason is reachable; selection never follows.
+    if (!target.disabled) onChange(target.key)
     refs.current[next.index]?.focus()
     refs.current[next.index]?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }
@@ -85,12 +100,16 @@ export function Tabs<K extends string>({ items, value, onChange, label, idPrefix
             }}
             role="tab"
             type="button"
-            disabled={item.disabled}
+            disabled={Boolean(item.disabled) && !unavailable(item)}
+            aria-disabled={unavailable(item) ? true : undefined}
+            aria-describedby={unavailable(item) ? `${listId}-${item.key}-why` : undefined}
             aria-selected={active}
             id={idPrefix ? tabDomId(idPrefix, item.key) : undefined}
             aria-controls={idPrefix ? tabPanelDomId(idPrefix, item.key) : undefined}
             tabIndex={i === activeIndex ? 0 : -1}
-            onClick={() => onChange(item.key)}
+            onClick={() => {
+              if (!item.disabled) onChange(item.key)
+            }}
             onKeyDown={(e) => onKey(e, i)}
             className={cx(
               'relative z-10 flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm transition-colors [@media(pointer:coarse)]:min-h-11',
@@ -112,6 +131,11 @@ export function Tabs<K extends string>({ items, value, onChange, label, idPrefix
               {item.icon}
               {item.label}
             </span>
+            {unavailable(item) && (
+              <span id={`${listId}-${item.key}-why`} className="sr-only">
+                {item.disabledReason}
+              </span>
+            )}
           </button>
         )
       })}

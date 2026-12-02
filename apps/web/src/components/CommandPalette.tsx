@@ -5,7 +5,8 @@
  * full-text search across all 17 knowledge surfaces (FTS5 via /api/search,
  * with an honest "no results" state and the engine mode surfaced per group).
  * Recent searches are device-local (capped at 5, clearable) — loaded only
- * after mount so SSR never reads localStorage. Mounted once in the AppShell.
+ * after mount so SSR never reads localStorage. Mounted by `OnDemandDialogs`
+ * the first time someone asks for it, never on first paint.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
@@ -42,6 +43,7 @@ import { Highlight } from './notes/Highlight'
 import { TagChip } from './TagChip'
 import type { TagChip as TagChipModel } from '@learning-hub/core/search/tag-chips'
 import { commandBus } from '@/lib/command-bus'
+import { OPEN_PALETTE_EVENT, consumePaletteRequest } from '@/lib/on-demand-dialogs'
 import { loadUsage, runCommand } from '@/lib/command-usage'
 import { buildCommandGroups, parsePaletteQuery } from '@/lib/palette-commands'
 import { useOverrides } from '@/lib/use-hotkeys'
@@ -63,18 +65,11 @@ interface SearchHit {
 
 const KIND_LABEL = SEARCH_KIND_LABELS
 
-const OPEN_PALETTE_EVENT = 'lh:open-command-palette'
-
-/** Open the global ⌘K command palette from any button (mobile/tablet/sidebar). */
-export function openCommandPalette(): void {
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent(OPEN_PALETTE_EVENT))
-  }
-}
-
 export function CommandPalette() {
   const router = useRouter()
-  const [open, setOpen] = useState(false)
+  // A request that arrived while this chunk was loading still opens the dialog (see
+  // src/lib/on-demand-dialogs.ts); the shell mounts this component on the first ⌘K or button press.
+  const [open, setOpen] = useState(() => consumePaletteRequest())
   const [query, setQuery] = useState('')
   const [debounced, setDebounced] = useState('')
   const [recents, setRecents] = useState<string[]>([])

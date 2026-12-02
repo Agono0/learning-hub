@@ -76,9 +76,7 @@ export * from './notifications'
 export * from './reminders'
 export * from './sentence-mining'
 // reading.ts and sentence-mining.ts both define splitSentences; the explicit exports settle the clash.
-// The package-level `splitSentences` stays the sentence-mining one, the reading one is exported as splitReadingSentences.
 export { splitSentences } from './sentence-mining'
-export { splitSentences as splitReadingSentences } from './reading'
 export * from './sync-crypto'
 export * from './identity-crypto'
 export * from './ingest'
@@ -88,6 +86,7 @@ export * from './ambient/content-names'
 export * from './ambient/power'
 export * from './ambient/session-title'
 export * from './ambient/scene'
+export * from './ambient/scene-tasks'
 export * from './ambient/scene-engine'
 export * from './ambient/scene-catalog'
 export * from './ambient/scene-hidden'
@@ -116,7 +115,6 @@ export * from './gkt'
 export * from './spatial'
 export * from './dialectic'
 export * from './multimodal'
-export * from './focus-soundscape'
 export * from './socratic-ladder'
 export * from './workload'
 export * from './readiness'
@@ -191,6 +189,28 @@ export * from './habits/index'
 export * from './annotations'
 export * from './practices/prayer'
 export * from './planner'
+// The planner defines names that other modules already export through this index. The explicit
+// exports below settle each clash: the existing owner keeps the package-level name (nothing imports
+// the planner's version from here), and PlanBlock is the planner's because every consumer of the
+// package-level PlanBlock uses the id/startMinute/endMinute shape. The planner's own versions stay
+// reachable as '@learning-hub/core/planner'.
+export { addDays } from './boards'
+export { formatClock } from './focus-timer'
+export { weekdayOf, type Adherence } from './habits/index'
+export { type MergeResult } from './share-channels'
+export { detectConflicts } from './tasks'
+export { type PlanBlock } from './planner'
+
+// The private-vault lane wrote its own copies of names other modules already own (its inbox and form
+// response carry the same vocabulary as the retention, league, task and knowledge-graph modules). The
+// existing owner keeps the package-level name and the vault's own versions stay reachable as
+// '@learning-hub/core/private-vault'.
+export { type MembershipChange } from './auth'
+export { type ExportPlan, planExport } from './knowledge-graph'
+export { enqueue } from './leagues'
+export { type SearchHit, restoreFromTrash } from './tasks'
+export { type RetentionPlan, planRetention } from './retention/schedule'
+export { type EnqueueResult } from './local-sync/session-queue'
 export * from './exam-sim'
 export * from './settings/appearance'
 export * from './settings/calendar-prefs'
@@ -247,6 +267,20 @@ export * as integrityDuplicates from './integrity/duplicates'
 export * as integrityRepair from './integrity/repair'
 export * as integrityBackfill from './integrity/backfill-check'
 
+// The reader surface (P4 Reading): a book's spine, its direction, page turns, bidi lines, type, settings and position.
+export * from './reading/reader-book'
+export * from './reading/reader-direction'
+export * from './reading/reader-paging'
+export * from './reading/reader-line'
+export * from './reading/reader-settings'
+export * from './reading/reader-typography'
+export * from './reading/reader-position'
 export * as observabilityEvents from './observability/events'
 export * as observabilityCounts from './observability/counts'
 export * as observabilityReasons from './observability/reasons'
+
+export * as perfBudgets from './perf/budgets'
+export * as perfRoutes from './perf/routes'
+export * as perfHeavy from './perf/heavy'
+export * as perfReport from './perf/report'
+export * as perfRecord from './perf/record'

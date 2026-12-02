@@ -16,7 +16,7 @@ import { TemplatePicker } from './TemplatePicker'
 import { Favorites } from './Favorites'
 import { usePins } from './usePins'
 import { commandBus } from '@/lib/command-bus'
-import { acknowledgeEdit, queueEdit, saveFailed } from '@/lib/sync-state'
+import { acknowledgeEdit, noteSaveFailure, queueEdit } from '@/lib/sync-state'
 import { LinksPanel } from './LinksPanel'
 import { PageWorkflow } from './PageWorkflow'
 import { PageCopyMenu } from './PageCopyMenu'
@@ -78,8 +78,22 @@ import { createTranslator } from '@learning-hub/core/i18n/index'
 import { PageLockEntry } from './designer/PageLockEntry'
 import { useStoredSetting } from '@/lib/settings-store'
 import { VersionList } from '@/components/history/VersionList'
-import { pageLink, readRecentPages, recordRecentPage, type RecentPage } from '@/lib/page-navigation'
+import {
+  pageLink,
+  readRecentPages,
+  recordRecentPage,
+  RECENT_DWELL_MS,
+  type RecentPage,
+} from '@/lib/page-navigation'
+import { RecentsList } from './RecentsList'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
+
+/**
+ * The empty backlink line (PRM-037 rule 6). It says what the reader can see, never that nothing
+ * exists: the list is already filtered by the grant check, so "none" and "none you can see" are the
+ * same set and only the second is honest about why.
+ */
+export const BACKLINK_EMPTY_KEY = 'pagesWs.noBacklinksYouCanSee'
 
 export function PageWorkspace() {
   const { ask, confirmDialog } = useConfirm()
@@ -298,6 +312,25 @@ export function PageWorkspace() {
     },
   }
   const loadedId = detail?.page.id
+  function storeRecents(next: RecentPage[]) {
+    setRecents(next)
+    localStorage.setItem(`pages-recents:${workspaceId}`, JSON.stringify(next))
+  }
+  // A page counts as opened after it has been in view for 3 seconds (spec 04 PGS-271 rule 1).
+  useEffect(() => {
+    if (!loadedId || !workspaceId) return
+    const timer = setTimeout(() => {
+      const key = `pages-recents:${workspaceId}`
+      const next = recordRecentPage(
+        readRecentPages(localStorage.getItem(key)),
+        loadedId,
+        Date.now(),
+      )
+      setRecents(next)
+      localStorage.setItem(key, JSON.stringify(next))
+    }, RECENT_DWELL_MS)
+    return () => clearTimeout(timer)
+  }, [loadedId, workspaceId])
   useEffect(() => {
     const p = pendingScroll.current
     if (!p || !loadedId || p.pageId !== loadedId) return
@@ -383,13 +416,6 @@ export function PageWorkspace() {
           setMarkdown(r.markdown)
           setParentId(r.page.parentId ?? '')
           setDirty(false)
-          const recent = recordRecentPage(
-            readRecentPages(localStorage.getItem(`pages-recents:${workspaceId}`)),
-            r.page.id,
-            Date.now(),
-          )
-          setRecents(recent)
-          localStorage.setItem(`pages-recents:${workspaceId}`, JSON.stringify(recent))
         }
       })
       .catch((e) => {
@@ -679,29 +705,16 @@ export function PageWorkspace() {
               tr,
             })}
           />
-          {recents.some((r) => pages.some((p) => p.id === r.id)) && (
-            <details className="mt-4 border-t pt-3">
-              <summary className="min-h-11 cursor-pointer py-2 text-sm">
-                {tr('pagesWs.recent')}
-              </summary>
-              {recents
-                .filter((r) => pages.some((p) => p.id === r.id))
-                .map((r) => {
-                  const p = pages.find((p) => p.id === r.id)!
-                  return (
-                    <button
-                      key={r.id}
-                      className={`${classes} mt-1 w-full truncate text-start`}
-                      onClick={async () => {
-                        if (await mayLeave()) openPage(r.id)
-                      }}
-                    >
-                      <span dir="auto">{p.title || tr('pagesWs.untitledPage')}</span>
-                    </button>
-                  )
-                })}
-            </details>
-          )}
+          <RecentsList
+            recents={recents}
+            pages={pages}
+            classes={classes}
+            tr={tr}
+            onChange={storeRecents}
+            onOpen={async (id) => {
+              if (await mayLeave()) openPage(id)
+            }}
+          />
           <details className="mt-5 border-t pt-3">
             <summary className="min-h-11 cursor-pointer py-2 text-sm">
               {tr('pagesWs.trashCount', { count: trash.length })}
@@ -998,7 +1011,7 @@ export function PageWorkspace() {
                               ...(blocksOn && !markdownTouched ? {} : { markdown }),
                             })
                           } catch (err) {
-                            saveFailed()
+                            noteSaveFailure(err)
                             throw err
                           }
                           acknowledgeEdit(seq)
@@ -1146,7 +1159,7 @@ export function PageWorkspace() {
                         ))}
                       </ul>
                     ) : (
-                      <p className="mt-2 text-sm opacity-60">{tr('pagesWs.noBacklinks')}</p>
+                      <p className="mt-2 text-sm opacity-60">{tr(BACKLINK_EMPTY_KEY)}</p>
                     )}
                   </div>
                   <div className="mt-6 flex justify-end">
