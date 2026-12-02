@@ -20,7 +20,7 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
 - **Repo placement:** `apps/web/app/free-recall/page.tsx`.
 - **Dependencies:** DISC-967 (route contract), TEC-002 (technique framing).
 - **Acceptance:**
-  - [ ] A 39-character passage cannot enter the study phase; a 40-character one can.
+  - [x] A 39-character passage cannot enter the study phase; a 40-character one can. `apps/web/tests/free-recall-passage-gate.test.ts`; behaviour in `apps/web/src/lib/free-recall-passage.ts:6` (threshold) and `apps/web/app/free-recall/page.tsx:109` (the gate)
   - [ ] Re-entering recall clears the previous recall text.
   - [ ] No network call fires before the learner submits a recall.
 - **Test plan:** manual script: paste 39 characters and confirm the gate, add one character, proceed, confirm the passage hides in the recall phase.
