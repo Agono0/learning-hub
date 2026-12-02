@@ -298,6 +298,8 @@ export * from './reading/reader-line'
 export * from './reading/reader-settings'
 export * from './reading/reader-typography'
 export * from './reading/reader-position'
+export * as collabPresence from './collab-presence'
+
 export * as observabilityEvents from './observability/events'
 export * as observabilityCounts from './observability/counts'
 export * as observabilityReasons from './observability/reasons'
