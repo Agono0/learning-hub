@@ -483,7 +483,7 @@ html.theme-e-ink .panel-solid {
     transition-timing-function: var(--ease-clay);
   }
   .btn:hover {
-    transform: translateY(-1px);
+    transform: translateY(var(--state-hover-lift));
   }
   .btn:active {
     transform: translateY(0);
@@ -502,6 +502,22 @@ html.theme-e-ink .panel-solid {
     transform: scale(0.97);
   }
 
+  /* Disabled is one rule for the family. The secondary variant had none, so a
+     disabled secondary button looked exactly like an enabled one; the other two
+     only carried the Tailwind opacity utility, which `variant="bare"` (no `.btn`
+     class) never got. */
+  .btn:disabled,
+  .btn-secondary:disabled,
+  .btn-ghost:disabled,
+  .btn[aria-disabled='true'],
+  .btn-secondary[aria-disabled='true'],
+  .btn-ghost[aria-disabled='true'] {
+    opacity: var(--state-disabled-opacity);
+    pointer-events: none;
+    transform: none;
+    box-shadow: var(--clay-shadow-sm);
+  }
+
   /* DESIGN.md §6 "secondary": subdued fill + hairline, for the 2nd..nth action. */
   .btn-secondary {
     @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-bold transition-all
@@ -515,7 +531,7 @@ html.theme-e-ink .panel-solid {
     transition-timing-function: var(--ease-clay);
   }
   .btn-secondary:hover {
-    transform: translateY(-1px);
+    transform: translateY(var(--state-hover-lift));
   }
   .btn-secondary:active {
     transform: translateY(1px) scale(0.98);
@@ -541,6 +557,20 @@ html.theme-e-ink .panel-solid {
   @apply text-xs font-medium uppercase tracking-wide text-tertiary;
 }
 
+/* Component state tokens. One place for the numbers every interactive component
+   shares, so a disabled control or a focus ring cannot be right in one family and
+   wrong in the next: the button family used to carry its own opacity, the
+   secondary variant carried none at all, and the ring was two literals. The
+   colours these multiply are already mode- and palette-aware, so these stay
+   plain numbers. */
+:root {
+  --state-disabled-opacity: 0.5;
+  --state-hover-lift: -1px;
+  --state-press-scale: 0.98;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+}
+
 /* Focus-visible standard (ui-design-signature §4): one rule for every
    interactive element. The ring color is the mode-aware accent *text* step, so
    it clears 3:1 against both the light and the dark page surface; the 2px
@@ -548,8 +578,8 @@ html.theme-e-ink .panel-solid {
    accent-filled controls. `outline` (not box-shadow) so it can't collide with
    existing ring/shadow utilities and never affects layout. */
 :where(a, button, [role='button'], input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--ac-text);
-  outline-offset: 2px;
+  outline: var(--focus-ring-width) solid var(--ac-text);
+  outline-offset: var(--focus-ring-offset);
 }
 
 /* celebration animation (tiny habits / streak milestones) */
