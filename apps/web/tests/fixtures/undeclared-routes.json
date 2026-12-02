@@ -16,7 +16,9 @@
     "api/share/[token]",
     "api/vault/log-policy",
     "api/vault/metadata-policy",
-    "api/verify/certificate"
+    "api/verify/certificate",
+    "api/s/[publicId]/robots.txt",
+    "api/s/[publicId]/search"
   ],
   "undeclared": [
     "api/academic-calendars",
@@ -211,6 +213,7 @@
     "api/curriculum/recertification",
     "api/curriculum/result",
     "api/curriculum/skills",
+    "api/curriculum/skills/weakness-history",
     "api/curriculum/skills/weakness-v2",
     "api/curriculum/stages/[id]",
     "api/curriculum/submissions",
@@ -273,6 +276,7 @@
     "api/exam-profiles/[id]",
     "api/exam-profiles/[id]/attempts",
     "api/export",
+    "api/first-run",
     "api/focus",
     "api/focus/[id]",
     "api/focus/allowlists",
@@ -360,6 +364,7 @@
     "api/insights",
     "api/insights/untested",
     "api/interference",
+    "api/invites/[token]",
     "api/invites/accept",
     "api/journal",
     "api/journal/ai",
@@ -694,6 +699,7 @@
     "api/workspaces/domains/join-switch",
     "api/workspaces/domains/verify",
     "api/workspaces/invites",
+    "api/workspaces/invites/extend",
     "api/workspaces/invites/resend",
     "api/workspaces/invites/revoke",
     "api/workspaces/plan-requests",
@@ -732,7 +738,11 @@
     "api/pages/statuses",
     "api/pages/reviews",
     "api/pages/outdated",
-    "api/pages/[id]/duplicate"
+    "api/pages/[id]/duplicate",
+    "api/sites/[id]/nav",
+    "api/sites/[id]/not-found",
+    "api/sites/[id]/redirects",
+    "api/sites/[id]/search"
   ],
   "pending": []
 }

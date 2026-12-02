@@ -68,6 +68,9 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/share/[token]':
     'a share link is its own credential; an anonymous visitor has no session to present',
   'api/s/[publicId]/sitemap.xml': 'a published site sitemap, served only when indexing is on',
+  'api/s/[publicId]/robots.txt': 'the crawling rule for a published site, read by any crawler',
+  'api/s/[publicId]/search':
+    'a published site search, typed by whoever holds the site link; the answer holds published pages only',
   'api/verify/certificate':
     'a certificate check by code, opened without an account; it returns only the title, state, dates and an opted-in name, and is rate limited',
   'api/vault/log-policy':

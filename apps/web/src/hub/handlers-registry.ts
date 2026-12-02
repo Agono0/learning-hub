@@ -536,6 +536,7 @@ import * as dialecticArena from '../server/handlers/dialectic/arena/route'
 import * as dialecticArenaExport from '../server/handlers/dialectic/arena/export/route'
 import * as ingestMultimodal from '../server/handlers/ingest/multimodal/route'
 import * as curriculumSkillsWeaknessV2 from '../server/handlers/curriculum/skills/weakness-v2/route'
+import * as curriculumSkillsWeaknessHistory from '../server/handlers/curriculum/skills/weakness-history/route'
 import * as tutorVoiceSession from '../server/handlers/tutor/voice-session/route'
 import * as curriculumExamSimulator from '../server/handlers/curriculum/exam/simulator/route'
 import * as workload from '../server/handlers/workload/route'
@@ -1139,6 +1140,7 @@ add('dialectic/arena', dialecticArena)
 add('dialectic/arena/export', dialecticArenaExport)
 add('ingest/multimodal', ingestMultimodal)
 add('curriculum/skills/weakness-v2', curriculumSkillsWeaknessV2)
+add('curriculum/skills/weakness-history', curriculumSkillsWeaknessHistory)
 add('tutor/voice-session', tutorVoiceSession)
 add('curriculum/exam/simulator', curriculumExamSimulator)
 add('workload', workload)
@@ -1506,10 +1508,22 @@ import * as sitesIdPublishRoute from '../server/handlers/sites/[id]/publish/rout
 import * as sitesIdUnpublishRoute from '../server/handlers/sites/[id]/unpublish/route'
 import * as sitesIdRotateRoute from '../server/handlers/sites/[id]/rotate/route'
 import * as sitesPageVerifyRoute from '../server/handlers/sites/[id]/pages/[pageId]/verify/route'
+import * as sitesIdNavRoute from '../server/handlers/sites/[id]/nav/route'
+import * as sitesIdSearchRoute from '../server/handlers/sites/[id]/search/route'
+import * as sitesIdRedirectsRoute from '../server/handlers/sites/[id]/redirects/route'
+import * as sitesIdNotFoundRoute from '../server/handlers/sites/[id]/not-found/route'
+import * as publicRobotsRoute from '../server/handlers/s/[publicId]/robots.txt/route'
 import * as publicSiteRoute from '../server/handlers/s/[publicId]/route'
+import * as publicSearchRoute from '../server/handlers/s/[publicId]/search/route'
 add('sites', sitesRoute)
 add('sites/[id]', sitesIdRoute)
 add('sites/[id]/pages', sitesIdPagesRoute)
+add('sites/[id]/nav', sitesIdNavRoute)
+add('sites/[id]/search', sitesIdSearchRoute)
+add('sites/[id]/redirects', sitesIdRedirectsRoute)
+add('sites/[id]/not-found', sitesIdNotFoundRoute)
+add('s/[publicId]/robots.txt', publicRobotsRoute)
+add('s/[publicId]/search', publicSearchRoute)
 add('sites/[id]/publish', sitesIdPublishRoute)
 add('sites/[id]/unpublish', sitesIdUnpublishRoute)
 add('sites/[id]/rotate', sitesIdRotateRoute)
@@ -1555,6 +1569,12 @@ import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+
+// L5d: invite expiry extension and the public invite-link state view (spec 11 PRM-021, 024).
+import * as l5dInvitesExtend from '../server/handlers/workspaces/invites/extend/route'
+import * as l5dInviteLink from '../server/handlers/invites/[token]/route'
+add('workspaces/invites/extend', l5dInvitesExtend)
+add('invites/[token]', l5dInviteLink)
 // Lane 11b: a personal note on a card (spec 10.47 PNT-001).
 import * as l11bCardNote from '../server/handlers/cards/[id]/note/route'
 add('cards/[id]/note', l11bCardNote)
@@ -1615,3 +1635,7 @@ import * as l4cAiAsk from '../server/handlers/ai/ask/route'
 add('ai/ask', l4cAiAsk)
 import * as shareTokenRoute from '../server/handlers/share/[token]/route'
 add('share/[token]', shareTokenRoute)
+
+// First-run lane: the welcome list's five counts (no spec entry id; see the PR body).
+import * as firstRunRoute from '../server/handlers/first-run/route'
+add('first-run', firstRunRoute)

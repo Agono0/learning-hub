@@ -39,6 +39,7 @@ import * as l11 from './l11-template-builder'
 import * as l12 from './l12-device-discovery'
 import * as l13 from './l13-a2-databases'
 import * as l1c from './l1c-editor-ui'
+import * as l14 from './l14-first-run'
 import * as a3 from './a3-pages-workspace'
 import * as a11 from './a11-metacognition'
 import * as l8d from './l8d-platform'
@@ -56,13 +57,17 @@ import * as l11bcd from './l11b-card-draft'
 import * as l11bdc from './l11b-deck-color'
 import * as l11brp from './l11b-card-reports'
 import * as l11bp from './l11b-deck-pause'
+import * as l5d from './l5d-invites'
 import * as a16 from './a16-offline-stale'
 import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
+import * as a11w from './a11-weakness-history'
 import * as p1dp from './p1-designer-panels'
 import * as l11bn from './l11b-card-note'
 import * as a16m from './a16-maint'
 import * as l11br from './l11b-card-replace'
+import * as l7cn from './l7c-site-nav'
+import * as l11cap from './l11c-ambient-presets'
 import * as l11sr from './l11-share-reader'
 import * as l4d from './l4d-p10-collab'
 import * as l11bpd from './l11b-planner-day'
@@ -116,6 +121,7 @@ export const LANE_FILES = {
   'l12-device-discovery': l12,
   'l13-a2-databases': l13,
   'l1c-editor-ui': l1c,
+  'l14-first-run': l14,
   'a3-pages-workspace': a3,
   'a11-metacognition': a11,
   'l8d-platform': l8d,
@@ -136,9 +142,13 @@ export const LANE_FILES = {
   'l11b-daily-goal': l11bg,
   'a11-calibration-panel': a11m,
   'l11b-deck-pause': l11bp,
+  'l5d-invites': l5d,
   'a16-offline-stale': a16,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'l7c-site-nav': l7cn,
+  'a11-weakness-history': a11w,
+  'l11c-ambient-presets': l11cap,
   'l11-share-reader': l11sr,
   'p1-designer-panels': p1dp,
   'l4d-p10-collab': l4d,

@@ -77,6 +77,20 @@ export const MOTION_SURFACES = {
     purpose: 'reward',
     note: 'The one celebration: composed once, 1.5s ceiling, never replayed on re-render.',
   },
+  'sites.publicSearch': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A visitor search box and its results. A result list that animates reads as slow.',
+  },
+  'sites.publicNotFound': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The site not-found page. It is a dead end, so nothing moves.',
+  },
+  'sites.nav': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The menu, redirect and not-found editor. Editing a list should not be animated.',
   'cards.note': {
     archetype: 'static',
     purpose: 'static',
@@ -141,6 +155,12 @@ export const MOTION_SURFACES = {
     archetype: 'static',
     purpose: 'static',
     note: 'Assessment in progress: nothing moves while the timer runs.',
+  },
+  'invite.accept': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The invite state card lands once and settles; the single primary action is the focus.',
+    reduced: 'fade',
   },
   'inbox.automation': {
     archetype: 'entrance',

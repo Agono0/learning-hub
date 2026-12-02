@@ -240,6 +240,7 @@ import { libraryReportsMigration } from './296-library-reports'
 import { libraryActionsMigration } from './297-library-actions'
 import { templatePacksMigration } from './298-template-packs'
 import { tutorPracticeSessionsMigration } from './333-tutor-practice-sessions'
+import { weaknessSnapshotsMigration } from './334-weakness-snapshots'
 import { quoteOfDayMigration } from './363-quote-of-day'
 
 import { courseImportsMigration } from './349-course-imports'
@@ -261,7 +262,10 @@ import { cardNoteMigration } from './449-card-note'
 import { cardReplaceUndoMigration } from './450-card-replace-undo'
 import { deckDailyGoalMigration } from './451-deck-daily-goal'
 import { cardContentVersionsMigration } from './452-card-content-versions'
+import { siteNavRedirectsMigration } from './519-site-nav-redirects'
+import { siteSearchNotFoundMigration } from './520-site-search-notfound'
 import { savedSelectionsMigration } from './453-saved-selections'
+import { inviteStatesAndCountersMigration } from './433-invite-states-and-counters'
 import { deckColorMigration } from './454-deck-color'
 import { annotationLogMigration } from './511-annotation-log'
 import { highlightTrashMigration } from './512-highlight-trash'
@@ -492,6 +496,7 @@ export const MIGRATIONS: readonly Migration[] = [
   sceneSlotBoundariesMigration,
   journalPrivacyMigration,
   tutorPracticeSessionsMigration,
+  weaknessSnapshotsMigration,
   practiceStudioSessionsMigration,
   practiceStudioAttemptsMigration,
   tutorAttendanceMigration,
@@ -521,6 +526,7 @@ export const MIGRATIONS: readonly Migration[] = [
   deckPauseMigration,
   vacationMigration,
   workspaceMemberActorMigration,
+  inviteStatesAndCountersMigration,
   // Lane L12 (spec 20 courses, LMS-205). Reserved block 441-448; 441 is the pass mark and
   // 442 the teaching roster.
   coursePassMarksMigration,
@@ -532,6 +538,8 @@ export const MIGRATIONS: readonly Migration[] = [
   cardReplaceUndoMigration,
   deckDailyGoalMigration,
   cardContentVersionsMigration,
+  siteNavRedirectsMigration,
+  siteSearchNotFoundMigration,
   savedSelectionsMigration,
   deckColorMigration,
   revlogZoneMigration,

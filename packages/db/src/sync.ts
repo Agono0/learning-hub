@@ -247,6 +247,7 @@ export const SKIP_TABLES = new Set([
   'workspace_members',
   'workspace_roles',
   'workspace_invites',
+  'invite_rate_counters',
   'workspace_settings',
   'workspace_domains',
   'workspace_deletions',
