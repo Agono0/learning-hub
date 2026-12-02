@@ -5,14 +5,14 @@ Someone with the workspace key loses access. These entries say when the key is r
 ### ENC-530 Leaving does not rotate anything by itself
 
 - **Parent / sub-features:** children ENC-531 (new epoch), ENC-534 (cost), ENC-539 (limits)
-- **What it does:** A departure removes the person's device key and share rows, and a rotation is a separate decision with its own reasons.
+- **What it does:** A departure must revoke the person's device key and share rows; that revocation is not built today (see the owed work line below), and a rotation is a separate decision with its own reasons.
 - **Rules and edge cases:**
-  - 1. A departure revokes the person's device keys for the workspace and removes their shares, and that is the default response.
+  - 1. A departure must revoke the person's device keys for the workspace and remove their shares, and that is the default response. This is not built: see the owed work line below.
   - 2. A rotation is triggered by one of three stated reasons: the person held the workspace key, the workspace policy requires rotation on departure, or an owner asks for it.
   - 3. The departure event records whether a rotation was triggered and which reason applied.
   - 4. A person who never held the workspace key, such as a guest with item level access, triggers no rotation and the record says so.
   - 5. A rotation triggered by policy runs without an approval; a rotation triggered by an owner request needs a second approver (ENC-513).
-  - 6. The revocation of device keys happens immediately, before any rotation, so the departed person's next request fails.
+  - 6. The revocation of device keys must happen immediately, before any rotation, so the departed person's next request fails.
   - 7. A test asserts that a departure without a reason leaves the epoch unchanged.
 - **Data:** the departure record with the rotation reason.
 - **API and events:** the departure and revocation events.
@@ -29,6 +29,7 @@ Someone with the workspace key loses access. These entries say when the key is r
   - [ ] The epoch unchanged test exists.
 - **Test plan:** a departure test per reason, a guest departure test, an ordering test.
 - **Sources:** our design.
+- **Owed work:** revocation on removal is not built and is owed as a defect, not by this head. `removeMember` (`packages/db/src/repos/workspace-admin.ts:417`) marks the member row removed and writes a `member.removed` audit row (line 456) but deletes no device key and no share rows, so removal is a label rather than a revocation and a removed person may still decrypt. The gap is access control, not rotation.
 - **Baseline:** `[ ]` no rotation logic exists, and the departure half is not built either: `packages/core/src/vault/key-rotation.ts` is absent, and `removeMember` (`packages/db/src/repos/workspace-admin.ts:417`) only sets `removedAt` and `removalBranch` on the member row and writes a `member.removed` audit row (line 456). It deletes no device key and no share row.
 - **Arabic and RTL:** The rotation line is one Arabic sentence.
 
