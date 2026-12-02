@@ -772,6 +772,12 @@ export const en: Record<string, string> = {
     'The level every theme has to meet. AAA is stricter and will mark themes that cannot reach it.',
   'settings.appearance.contrastLevel.option.aa': 'AA (standard)',
   'settings.appearance.contrastLevel.option.aaa': 'AAA (stricter)',
+  'settings.appearance.contrastMarks.summaryAll': 'Every theme meets {level}.',
+  'settings.appearance.contrastMarks.summaryShared':
+    'Every theme misses {level} on the same things: {areas}. That is a palette decision, not a theme-by-theme one.',
+  'settings.appearance.contrastMarks.summaryMixed':
+    'Some themes miss {level} on {count} checks between them. The details are below.',
+  'settings.appearance.contrastMarks.details': 'See which checks, and by how much',
   'settings.appearance.contrastMarks.heading': 'Themes at this level',
   'settings.appearance.contrastMarks.passes': 'Meets {level}',
   'settings.appearance.contrastMarks.fails': 'Fails {level}: {areas}',
@@ -2389,6 +2395,12 @@ export const ar: Record<string, string> = {
     'المستوى الذي يجب أن يبلغه كل مظهر. AAA أشد، وسيعلّم المظاهر التي لا تبلغه.',
   'settings.appearance.contrastLevel.option.aa': 'AA (قياسي)',
   'settings.appearance.contrastLevel.option.aaa': 'AAA (أشد)',
+  'settings.appearance.contrastMarks.summaryAll': 'كل المظاهر تلبي {level}.',
+  'settings.appearance.contrastMarks.summaryShared':
+    'كل المظاهر لا تلبي {level} في الأمور نفسها: {areas}. هذا قرار لوحة ألوان، لا قرار مظهر بمظهر.',
+  'settings.appearance.contrastMarks.summaryMixed':
+    'بعض المظاهر لا تلبي {level} في {count} فحصًا. التفاصيل أدناه.',
+  'settings.appearance.contrastMarks.details': 'اعرف أي الفحوص، وبأي مقدار',
   'settings.appearance.contrastMarks.heading': 'المظاهر عند هذا المستوى',
   'settings.appearance.contrastMarks.passes': 'يلبي {level}',
   'settings.appearance.contrastMarks.fails': 'لا يلبي {level}: {areas}',

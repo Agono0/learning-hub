@@ -84,27 +84,61 @@ function catalog(locale) {
   return out
 }
 
-function marks(level, t, locale) {
-  const sep = locale === 'ar' ? '، ' : ', '
+/** Every palette measured, plus the same summary rule the component uses. */
+function measured(level) {
   return ORDER.map((id) => {
     const tokens = palettes[id]
     const failing = PAIRS.map((p) => ({
       id: p.id,
+      fg: p.fg,
       r: ratio(tokens[p.fg], tokens[p.bg]),
       need: p.need[level],
     })).filter((x) => x.r < x.need)
+    return { id, failing }
+  })
+}
+
+function summary(level, t, locale) {
+  const all = measured(level)
+  const failing = all.filter((m) => m.failing.length > 0)
+  if (failing.length === 0) {
+    return { kind: 'all', line: t['settings.appearance.contrastMarks.summaryAll'].replace('{level}', level.toUpperCase()) }
+  }
+  const count = failing.reduce((n, m) => n + m.failing.length, 0)
+  const sets = failing.map((m) => m.failing.map((f) => f.id).sort().join('|'))
+  if (new Set(sets).size === 1) {
+    return {
+      kind: 'shared-pairs',
+      line: t['settings.appearance.contrastMarks.summaryShared']
+        .replace('{level}', level.toUpperCase())
+        .replace(
+          '{areas}',
+          failing[0].failing
+            .map((f) => t[`settings.appearance.contrastMarks.area.${f.id}`])
+            .join(locale === 'ar' ? '، ' : ', '),
+        ),
+    }
+  }
+  return {
+    kind: 'mixed',
+    line: t['settings.appearance.contrastMarks.summaryMixed']
+      .replace('{level}', level.toUpperCase())
+      .replace('{count}', String(count)),
+  }
+}
+
+function details(level, t, locale) {
+  const sep = locale === 'ar' ? '، ' : ', '
+  return measured(level).map(({ id, failing }) => {
     if (failing.length === 0) {
-      return `<li data-passes="true"><b>${LABEL[id]}</b> <span class="ok">${t[
-        'settings.appearance.contrastMarks.passes'
-      ].replace('{level}', level.toUpperCase())}</span></li>`
+      return `<li data-passes="true"><b>${LABEL[id]}</b> ${t['settings.appearance.contrastMarks.passes'].replace('{level}', level.toUpperCase())}</li>`
     }
     const areas = failing
       .map((f) => `${t[`settings.appearance.contrastMarks.area.${f.id}`]} (${f.r.toFixed(2)}:1)`)
       .join(sep)
-    const text = t['settings.appearance.contrastMarks.fails']
+    return `<li data-passes="false"><b>${LABEL[id]}</b> ${t['settings.appearance.contrastMarks.fails']
       .replace('{level}', level.toUpperCase())
-      .replace('{areas}', areas)
-    return `<li data-passes="false"><b>${LABEL[id]}</b> <span class="bad">${text}</span></li>`
+      .replace('{areas}', areas)}</li>`
   }).join('\n')
 }
 
@@ -114,7 +148,8 @@ function column(locale, level, dir) {
   <section class="col" lang="${locale}" dir="${dir}">
     <div class="tag">${locale} (${dir}), level ${level.toUpperCase()}</div>
     <div class="label">${t['settings.appearance.contrastMarks.heading']}</div>
-    <ul>${marks(level, t, locale)}</ul>
+    <p class="summary" data-summary="${summary(level, t, locale).kind}">${summary(level, t, locale).line}</p>
+    <details><summary>${t['settings.appearance.contrastMarks.details']}</summary><ul>${details(level, t, locale)}</ul></details>
   </section>`
 }
 
@@ -169,14 +204,13 @@ async function main() {
     const out = {}
     for (const col of document.querySelectorAll('.col')) {
       const overflows = []
-      for (const li of col.querySelectorAll('li')) {
-        if (li.scrollWidth > li.clientWidth + 1) overflows.push(li.textContent.slice(0, 40))
+      for (const el of col.querySelectorAll('.summary, li')) {
+        if (el.scrollWidth > el.clientWidth + 1) overflows.push(el.textContent.slice(0, 40))
       }
       out[col.getAttribute('lang')] = {
         direction: getComputedStyle(col).direction,
-        failing: col.querySelectorAll('li[data-passes=false]').length,
-        passing: col.querySelectorAll('li[data-passes=true]').length,
-        firstFailing: col.querySelector('li[data-passes=false]')?.textContent,
+        summaryKind: col.querySelector('[data-summary]')?.getAttribute('data-summary'),
+        summaryLine: col.querySelector('.summary')?.textContent,
         overflows,
       }
     }

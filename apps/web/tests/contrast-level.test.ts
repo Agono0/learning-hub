@@ -16,7 +16,11 @@ import {
   syncableSettingIds,
 } from '@learning-hub/core'
 import { en, ar } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
-import { areaLabel, readPaletteTokens } from '../src/components/settings/PaletteContrastMarks'
+import {
+  areaLabel,
+  readPaletteTokens,
+  summarizeMarks,
+} from '../src/components/settings/PaletteContrastMarks'
 import { PALETTE_IDS } from '../src/lib/palettes'
 
 const WEB = pathResolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -69,6 +73,39 @@ describe('the marks', () => {
     expect(PALETTE_IDS.length).toBeGreaterThanOrEqual(7)
   })
 
+  it('says one thing, not a wall: a shared token becomes one line', () => {
+    const pair = (fg: string) => ({ id: fg, fg, bg: '--hub-bg', ratio: 1.9, required: 3, passes: false })
+    const failing = (palette: string, fgs: string[]) => ({
+      palette,
+      level: 'AA' as const,
+      passes: false,
+      failing: fgs.map(pair),
+      checked: [],
+    })
+    // Every palette misses the same pairs: one cause, said once.
+    expect(
+      summarizeMarks([failing('a', ['--hub-border-strong']), failing('b', ['--hub-border-strong'])]),
+    ).toEqual({ kind: 'shared-pairs', pairs: ['--hub-border-strong'], count: 2 })
+    // Different causes: a count, not a claim about one token.
+    expect(summarizeMarks([failing('a', ['--hub-border']), failing('b', ['--ac-strong'])])).toEqual({
+      kind: 'mixed',
+      pairs: [],
+      count: 2,
+    })
+    // Nothing failing: say so, and show no disclosure at all.
+    expect(summarizeMarks([])).toEqual({ kind: 'all', pairs: [], count: 0 })
+    expect(
+      summarizeMarks([{ palette: 'a', level: 'AA', passes: true, failing: [], checked: [] }]),
+    ).toEqual({ kind: 'all', pairs: [], count: 0 })
+  })
+
+  it('keeps the full pairs behind a disclosure rather than on the surface', () => {
+    const src = web('src/components/settings/PaletteContrastMarks.tsx')
+    expect(src).toContain('<details')
+    expect(src).toContain('contrastMarks.details')
+    expect(src).toContain("summary.kind !== 'all'")
+  })
+
   it('is rendered under the palette picker, and the level row in Appearance', () => {
     expect(web('app/settings/page.tsx')).toContain('<PaletteContrastMarks />')
     expect(web('app/settings/sections/AppearanceSection.tsx')).toContain('<ContrastLevelRow />')
@@ -84,6 +121,10 @@ describe('the level rows are translated', () => {
     'settings.appearance.contrastMarks.heading',
     'settings.appearance.contrastMarks.passes',
     'settings.appearance.contrastMarks.fails',
+    'settings.appearance.contrastMarks.summaryAll',
+    'settings.appearance.contrastMarks.summaryShared',
+    'settings.appearance.contrastMarks.summaryMixed',
+    'settings.appearance.contrastMarks.details',
   ]
 
   it('has every key in English and Arabic', () => {
