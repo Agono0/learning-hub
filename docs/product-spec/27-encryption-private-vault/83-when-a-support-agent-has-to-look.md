@@ -29,7 +29,7 @@ Support sometimes needs to see what a person sees. These entries say how that ac
   - [ ] The persuasion limit is stated.
 - **Test plan:** an agreement test, a refusal test, an admin test.
 - **Sources:** our design.
-- **Baseline:** `[~]` no support agreement is modelled; the nearest pieces are the vault's own access log and the permission guard: `ACCESS_LOG_ACTIONS` (`packages/core/src/private-vault/access-log.ts:11`), `AccessAction` (25), `ACCESS_LOG_MAX_ROWS = 500` (28), `ACCESS_LOG_RETENTION_DAYS = 90` (29), and `decideAccess` (`packages/core/src/permissions/guard.ts:27`). `supportAccess|supportWindow|impersonat` appears in no file under `packages/core/src/private-vault/` or `apps/web/src/server/handlers/vault`.
+- **Baseline:** `[~]` support access is described and not built. What exists is the vault's own access log and the permission guard: the vault's own access log and the permission guard: `ACCESS_LOG_ACTIONS` (`packages/core/src/private-vault/access-log.ts:11`), `AccessAction` (25), `ACCESS_LOG_MAX_ROWS = 500` (28), `ACCESS_LOG_RETENTION_DAYS = 90` (29), and `decideAccess` (`packages/core/src/permissions/guard.ts:27`). `supportAccess|supportWindow|impersonat` returns zero files across `packages/core/src/private-vault/` and `apps/web/src/server/handlers/vault`, with `ACCESS_LOG_ACTIONS`, `decideAccess` and the retention constants above named as what exists.
 - **Arabic and RTL:** The request is Arabic.
 
 ### ENC-821 What a support agent may see
