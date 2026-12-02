@@ -25,7 +25,10 @@ export function resumePoint(
   const fromPercent = Math.min(words, Math.floor((percent / 100) * words))
   if (position.anchor && doc) {
     const found = resolveAnchor(doc, position.anchor)
-    if (found.start >= 0) {
+    // STB-002: an ambiguous anchor is never guessed. Only a single confident hit
+    // counts as found; an ambiguous or orphaned anchor falls back to the
+    // percentage, which the caller then labels estimated.
+    if (found.kind === 'found') {
       const prefix = doc.slice(0, found.start)
       const wordsBefore = prefix.trim() ? prefix.trim().split(/\s+/).length : 0
       return {
