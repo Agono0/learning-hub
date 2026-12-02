@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import {
   addProperty,
   addRow,
+  computeFormulaTable,
   computeRollupTable,
   createDatabase,
   localLookup,
@@ -74,5 +75,43 @@ describe('a rollup read by someone who cannot open one related row', () => {
     const table = computeRollupTable(s, s.rows, localLookup(s), { canRead: () => true })
     expect(table.values.get(`${id(22)}:${id(12)}`)).toBe(30)
     expect(table.partials.size).toBe(0)
+  })
+})
+
+describe('a formula that reads a hidden row', () => {
+  function withFormula(): DatabaseState {
+    let s = seed()
+    s = addProperty(s, {
+      id: id(14),
+      name: 'Reach',
+      type: 'formula',
+      config: { formula: 'prop("Depends on")' },
+    })
+    return s
+  }
+
+  it('computes normally when every row is readable', () => {
+    const s = withFormula()
+    const table = computeFormulaTable(s, s.rows, {})
+    const cell = table.get(id(22))?.[id(14)]
+    expect(cell?.ok).toBe(true)
+  })
+
+  it('is an error state, not zero, when an input row is hidden (rule 3)', () => {
+    const s = withFormula()
+    const table = computeFormulaTable(s, s.rows, { canRead: (rowId) => rowId !== id(21) })
+    const cell = table.get(id(22))?.[id(14)]
+    expect(cell?.ok).toBe(false)
+    expect(cell && !cell.ok && cell.error.label).toBe('Restricted input')
+    expect(cell && !cell.ok && cell.error.code).toBe('restricted_input')
+  })
+
+  it('leaves a formula alone when none of its references are hidden', () => {
+    const s = withFormula()
+    // A row with no relation value reads no other row, so nothing of its formula is restricted.
+    const table = computeFormulaTable(s, [s.rows.find((r) => r.id === id(20))!], {
+      canRead: (rowId) => rowId !== id(21),
+    })
+    expect(table.get(id(20))?.[id(14)]?.ok).toBe(true)
   })
 })

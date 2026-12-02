@@ -83,6 +83,7 @@ export function computeCells(
   options: QueryOptions = {},
 ): ComputedCells {
   const formulas = computeFormulaTable(state, rows, {
+    canRead: options.canRead,
     now: options.now,
     timeZone: options.timeZone,
     weekStart: options.weekStart,
