@@ -53,7 +53,8 @@ export interface ReaderBookResponse {
   settings: ReturnType<typeof getReaderSettings>
 }
 
-export const GET = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const stored = getBook(sourceId)
