@@ -2,7 +2,7 @@
  * Merge rules (spec 05.49, KNW-620 to KNW-622).
  */
 import { describe, expect, it } from 'vitest'
-import { planMergePreview, sourceHeading } from '../src/knowledge/merge'
+import { planMergePreview, rewriteLinks, sourceHeading } from '../src/knowledge/merge'
 import type { MergeNote } from '../src/knowledge/merge'
 
 const note = (over: Partial<MergeNote> = {}): MergeNote => ({
@@ -58,5 +58,44 @@ describe('planMergePreview content', () => {
     expect(out.ok && out.propertyConflicts).toEqual([
       { key: 'status', target: 'done', source: 'draft' },
     ])
+  })
+})
+
+describe('rewriteLinks', () => {
+  it('rewrites a plain link, an embed and a link with custom text', () => {
+    const out = rewriteLinks('a [[Source]] b ![[Source]] c [[Source|my words]]', {
+      from: 'Source',
+      to: 'Target',
+    })
+    expect(out.text).toBe('a [[Target]] b ![[Target]] c [[Target|my words]]')
+    expect(out.rewritten).toBe(3)
+    expect(out.aliased).toBe(0)
+  })
+
+  it('keeps a heading or block anchor so the reference still lands', () => {
+    const out = rewriteLinks('see [[Source#^blk1]] and [[Source#Part]]', {
+      from: 'Source',
+      to: 'Target',
+    })
+    expect(out.text).toBe('see [[Target#^blk1]] and [[Target#Part]]')
+    expect(out.rewritten).toBe(2)
+  })
+
+  it('leaves a link alone and asks for an alias when the workspace differs', () => {
+    const out = rewriteLinks('a [[Source]] b [[Other]]', {
+      from: 'Source',
+      to: 'Target',
+      sameWorkspace: false,
+    })
+    expect(out.text).toBe('a [[Source]] b [[Other]]')
+    expect(out.rewritten).toBe(0)
+    expect(out.aliased).toBe(1)
+    expect(out.aliasesToAdd).toEqual(['Source'])
+  })
+
+  it('matches the source title without regard to case and leaves other links be', () => {
+    const out = rewriteLinks('[[source]] [[Sourcery]]', { from: 'Source', to: 'Target' })
+    expect(out.text).toBe('[[Target]] [[Sourcery]]')
+    expect(out.rewritten).toBe(1)
   })
 })

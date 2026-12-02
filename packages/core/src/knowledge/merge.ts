@@ -66,3 +66,51 @@ export function planMergePreview(target: MergeNote, source: MergeNote): MergePre
   }
   return { ok: true, combinedText, tags, aliases, propertyConflicts }
 }
+
+const LINK_RE = /(!?)\[\[([^\]|#]+)(#[^\]|]*)?(\|[^\]]*)?\]\]/g
+
+export interface RewriteOptions {
+  /** Title of the source note whose links are rewritten. */
+  from: string
+  /** Title of the target the links now point at. */
+  to: string
+  /** False when the link crosses into another workspace (KNW-621 rule 7). */
+  sameWorkspace?: boolean
+}
+
+export interface RewriteResult {
+  text: string
+  /** Links rewritten to the target. */
+  rewritten: number
+  /** Links left alone because they cross a workspace boundary. */
+  aliased: number
+  /** Titles to add as aliases so the untouched links still resolve. */
+  aliasesToAdd: string[]
+}
+
+/**
+ * Rewrite links that point at the source so they point at the target instead
+ * (KNW-621 rule 1): an embed stays an embed, a heading or block anchor stays
+ * (rule 2), and custom link text is kept as written (rule 3). A link that crosses
+ * a workspace boundary is not rewritten; the source title becomes an alias
+ * instead, and it is counted separately (rule 7).
+ */
+export function rewriteLinks(text: string, options: RewriteOptions): RewriteResult {
+  const from = options.from.trim()
+  let rewritten = 0
+  let aliased = 0
+  LINK_RE.lastIndex = 0
+  const out = text.replace(
+    LINK_RE,
+    (whole: string, bang: string, target: string, anchor?: string, label?: string) => {
+      if (target.trim().toLowerCase() !== from.toLowerCase()) return whole
+      if (options.sameWorkspace === false) {
+        aliased++
+        return whole
+      }
+      rewritten++
+      return `${bang}[[${options.to}${anchor ?? ''}${label ?? ''}]]`
+    },
+  )
+  return { text: out, rewritten, aliased, aliasesToAdd: aliased > 0 ? [from] : [] }
+}
