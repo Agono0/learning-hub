@@ -44,6 +44,14 @@ interface PrefsPayload {
 
 interface LogPayload {
   ok: boolean
+  /** The counts the delivery promise depends on, small samples kept as numbers. */
+  counts?: {
+    delivered?: { display: string; small: boolean; asOf: string }
+    suppressed?: { display: string; small: boolean }
+    byKey?: Record<string, { display: string; small: boolean }>
+    sampleMinimum?: number
+    boundary?: string
+  }
   /** The words for each decision, in both app languages, from the one source the server reads. */
   reasons?: { en: Record<string, string>; ar: Record<string, string> }
   entries: Array<{
@@ -67,6 +75,23 @@ export function NotificationCenter() {
     copy(`notif.channel.${id}.title`, NOTIFICATION_CHANNELS[id].title)
   const channelDescription = (id: NotificationChannelId) =>
     copy(`notif.channel.${id}.description`, NOTIFICATION_CHANNELS[id].description)
+  /**
+   * How the delivery promise stands over the rows this feed just read. Below the stated sample
+   * minimum a count stays a count, so a two-row day cannot read as a fifty percent failure rate.
+   */
+  const countsLine = (() => {
+    const counts = logQ.data?.counts
+    if (!counts) return ''
+    const delivered = counts.delivered?.display
+    const suppressed = counts.suppressed?.display
+    if (!delivered || !suppressed) return ''
+    const asOf = counts.delivered?.asOf
+    const when = asOf
+      ? new Date(asOf).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      : ''
+    return `${delivered} delivered, ${suppressed} held${when ? ` as of ${when}` : ''}`
+  })()
+
   const formatDecision = (decision: string): string => {
     const fromServer = reasonWords(decision)
     if (fromServer) return fromServer
@@ -364,10 +389,13 @@ export function NotificationCenter() {
 
       {/* History */}
       <div className="panel space-y-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Timer className="h-4 w-4 text-indigo-400" aria-hidden />
           <h3 className="text-sm font-semibold">{t('notif.history.title')}</h3>
           <span className="text-xs text-tertiary">{t('notif.history.sub')}</span>
+          {countsLine && (
+            <span className="basis-full text-xs text-tertiary sm:basis-auto">{countsLine}</span>
+          )}
         </div>
         {logQ.isLoading ? (
           <div aria-hidden className="animate-pulse space-y-2">
