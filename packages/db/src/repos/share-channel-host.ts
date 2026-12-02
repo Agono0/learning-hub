@@ -181,3 +181,53 @@ export function hostedChannelClosedAt(channelId: string, db: Db = getDb()): stri
     .get()
   return row?.closedAt ?? null
 }
+
+/** Remember which library deck a hosted channel was published from. */
+export function setHostedChannelSourceDeck(
+  channelId: string,
+  deckId: number,
+  db: Db = getDb(),
+): { ok: boolean } {
+  const res = db
+    .update(shareChannelManifests)
+    .set({ sourceDeckId: deckId })
+    .where(eq(shareChannelManifests.channelId, channelId))
+    .run()
+  return { ok: res.changes > 0 }
+}
+
+/** The channels published from one deck, open or already closed. */
+export function hostedChannelsForDeck(
+  deckId: number,
+  db: Db = getDb(),
+): { channelId: string; title: string; closedAt: string | null }[] {
+  return db
+    .select()
+    .from(shareChannelManifests)
+    .where(eq(shareChannelManifests.sourceDeckId, deckId))
+    .all()
+    .map((r) => {
+      const m = parseManifest(r.manifestJson)
+      return { channelId: r.channelId, title: m.title, closedAt: r.closedAt ?? m.closedAt ?? null }
+    })
+}
+
+/**
+ * Close every channel published from a deck (spec 10.109 rule 6). Called from
+ * the deck delete path, in the same act, so a channel cannot outlive its deck
+ * as a zombie link. Already-closed channels are left with their original
+ * closedAt; the return is what was open and is now closed.
+ */
+export function closeHostedChannelsForDeck(
+  deckId: number,
+  now: string = new Date().toISOString(),
+  db: Db = getDb(),
+): { closed: string[] } {
+  const open = hostedChannelsForDeck(deckId, db).filter((c) => c.closedAt === null)
+  const closed: string[] = []
+  for (const channel of open) {
+    const res = closeHostedChannel(channel.channelId, now, db)
+    if (res.ok) closed.push(channel.channelId)
+  }
+  return { closed }
+}

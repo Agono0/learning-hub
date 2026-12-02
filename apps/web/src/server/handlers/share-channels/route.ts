@@ -25,6 +25,7 @@ import {
   setHostedChannelManifest,
   unhostChannel,
   closeHostedChannel,
+  setHostedChannelSourceDeck,
   hostedChannelAudience,
   hostedChannelAnalytics,
   subscriptionSyncStats,
@@ -627,6 +628,9 @@ export const POST = withRoute(async (req: Request) => {
       // subscribers fetch the new version from this instance.
       if (result.ok && result.manifest && getHostedChannel(body.channelId)) {
         setHostedChannelManifest(result.manifest)
+        // Remember the deck this channel follows, so deleting the deck can
+        // close its channels first (spec 10.109 rule 6).
+        if (body.deckId !== undefined) setHostedChannelSourceDeck(body.channelId, body.deckId)
       }
       return Response.json(result, { status: result.ok ? 200 : 422 })
     }

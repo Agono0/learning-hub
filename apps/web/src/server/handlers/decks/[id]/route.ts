@@ -7,10 +7,12 @@ import { fsrsWeightsSchema } from '@learning-hub/core'
 import { mergeDeckOptions, type DeckOptions } from '@learning-hub/core/deck-options/index'
 import { isDeckColor } from '@learning-hub/core/decks/color'
 import {
+  closeHostedChannelsForDeck,
   computeRecordNaturalKey,
   db,
   cards,
   decks,
+  hostedChannelsForDeck,
   logDeletion,
   recordDeletionTombstone,
   withTransaction,
@@ -45,6 +47,7 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   const body = await readJson(req, patchDeckSchema)
   const [existing] = await db.select().from(decks).where(eq(decks.id, deckId)).limit(1)
   if (!existing) return Response.json({ error: 'not found' }, { status: 404 })
+
   const desiredRetention =
     body.desiredRetention === undefined
       ? existing.desiredRetention
@@ -100,6 +103,25 @@ export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id
   const [existing] = await db.select().from(decks).where(eq(decks.id, deckId)).limit(1)
   if (!existing) return Response.json({ error: 'not found' }, { status: 404 })
 
+  // Spec 10.109 rule 6: a channel cannot outlive its deck as a zombie link.
+  // The confirm asks first (?preview=1) and is told, by count and by title,
+  // what closing this deck would close; the delete then does both in one act.
+  const sharedChannels = hostedChannelsForDeck(deckId)
+  const openChannels = sharedChannels.filter((channel) => channel.closedAt === null)
+  const preview = new URL(req.url).searchParams.get('preview') === '1'
+  if (preview) {
+    return Response.json({
+      ok: true,
+      deck: { id: existing.id, name: existing.name },
+      sharedChannels: openChannels.length,
+      channels: openChannels.map((channel) => ({
+        channelId: channel.channelId,
+        title: channel.title,
+      })),
+    })
+  }
+  const { closed } = closeHostedChannelsForDeck(deckId)
+
   const nk = computeRecordNaturalKey('decks', { name: existing.name })
   withTransaction((tx) => {
     tx.delete(cards).where(eq(cards.deckId, deckId)).run()
@@ -109,5 +131,5 @@ export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id
   // HIS-073: deck deletes are hard deletes with no trash entry, so the row is permanent.
   logDeletion({ itemType: 'deck', itemId: String(deckId), title: existing.name, permanent: true })
 
-  return Response.json({ ok: true })
+  return Response.json({ ok: true, closedChannels: closed })
 })

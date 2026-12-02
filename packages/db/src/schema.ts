@@ -2698,6 +2698,12 @@ export const shareChannelManifests = table('share_channel_manifests', {
    * manifest JSON so a listing can say "closed" without parsing every manifest.
    */
   closedAt: text('closed_at'),
+  /**
+   * The library deck this channel was published from, when it was published
+   * from one (spec 10.109 rule 6). Deleting that deck closes its channels
+   * first, so no channel outlives its deck as a zombie.
+   */
+  sourceDeckId: integer('source_deck_id'),
 })
 
 export const shareChannelSubscriptions = table('share_channel_subscriptions', {

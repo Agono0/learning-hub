@@ -248,6 +248,7 @@ import { savedSelectionsMigration } from './453-saved-selections'
 import { deckColorMigration } from './454-deck-color'
 import { channelCloseMigration } from './497-channel-close'
 import { channelAudienceMigration } from './498-channel-audience'
+import { channelSourceDeckMigration } from './499-channel-source-deck'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -487,6 +488,7 @@ export const MIGRATIONS: readonly Migration[] = [
   deckColorMigration,
   channelCloseMigration,
   channelAudienceMigration,
+  channelSourceDeckMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
