@@ -32,6 +32,7 @@ import * as l8d from './l8d-platform'
 import * as a15 from './a15-settings-a11y'
 import * as a15t from './a15-route-titles'
 import * as a6 from './a6-ambient-blocklist'
+import * as a6f from './a6f-focus-goal'
 import * as l11bg from './l11b-daily-goal'
 import * as l11bv from './l11b-card-versions'
 import * as l11bs from './l11b-saved-selections'
@@ -71,6 +72,7 @@ export const LANE_FILES = {
   'a15-settings-a11y': a15,
   'a15-route-titles': a15t,
   'a6-ambient-blocklist': a6,
+  'a6f-focus-goal': a6f,
   'l11b-card-replace': l11br,
   'l11b-card-versions': l11bv,
   'l11b-deck-color': l11bdc,
