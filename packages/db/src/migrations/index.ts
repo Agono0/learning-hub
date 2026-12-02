@@ -262,6 +262,7 @@ import { cardReplaceUndoMigration } from './450-card-replace-undo'
 import { deckDailyGoalMigration } from './451-deck-daily-goal'
 import { cardContentVersionsMigration } from './452-card-content-versions'
 import { savedSelectionsMigration } from './453-saved-selections'
+import { inviteStatesAndCountersMigration } from './433-invite-states-and-counters'
 import { deckColorMigration } from './454-deck-color'
 import { revlogZoneMigration } from './486-revlog-zone'
 import { accessRevisionMigration } from './495-access-revision'
@@ -517,6 +518,7 @@ export const MIGRATIONS: readonly Migration[] = [
   deckPauseMigration,
   vacationMigration,
   workspaceMemberActorMigration,
+  inviteStatesAndCountersMigration,
   // Lane L12 (spec 20 courses, LMS-205). Reserved block 441-448; 441 is the pass mark and
   // 442 the teaching roster.
   coursePassMarksMigration,

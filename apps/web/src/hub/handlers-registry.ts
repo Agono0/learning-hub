@@ -1555,6 +1555,12 @@ import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+
+// L5d: invite expiry extension and the public invite-link state view (spec 11 PRM-021, 024).
+import * as l5dInvitesExtend from '../server/handlers/workspaces/invites/extend/route'
+import * as l5dInviteLink from '../server/handlers/invites/[token]/route'
+add('workspaces/invites/extend', l5dInvitesExtend)
+add('invites/[token]', l5dInviteLink)
 // Lane 11b: a personal note on a card (spec 10.47 PNT-001).
 import * as l11bCardNote from '../server/handlers/cards/[id]/note/route'
 add('cards/[id]/note', l11bCardNote)

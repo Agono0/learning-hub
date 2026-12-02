@@ -39,6 +39,8 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   'role.changed',
   'invite.created',
   'invite.resent',
+  'invite.extended',
+  'denied',
   'invite.revoked',
   'invite.accepted',
   'domain.registered',
