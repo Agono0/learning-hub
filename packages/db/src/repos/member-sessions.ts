@@ -5,9 +5,12 @@
  * cannot do. Nothing issued one, which made the whole layer dormant. This file is the issuer, and it
  * answers the four questions that decide whether an issued session is safe:
  *
- *   What issues one?   `issueMemberSession`, called when a person is admitted to a workspace: the
- *                      invite acceptance path for a tenant workspace, and the membership path for a
- *                      page workspace. Never a route a member can call for themselves.
+ *   What issues one?   `issueMemberSession`, called when a person is admitted to a workspace. Today
+ *                      the one caller is invite acceptance for a tenant workspace; the page-workspace
+ *                      path has no issuer yet, deliberately: a page seat is granted by an admin, and
+ *                      issuing at grant time would hand the new member's token to the admin. It
+ *                      belongs on that person's own sign-in. Never a route a member can call for
+ *                      themselves.
  *   What is it bound to? The actor on the member row that justified it, and - on the session row -
  *                      the workspace it was issued for. The workspace binding does not by itself
  *                      limit reach: what limits reach is the seat check, which admits the session
