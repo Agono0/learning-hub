@@ -6,6 +6,7 @@ import {
   applyMentionLinkEdits,
   ignoreReason,
   ignoreRuleFor,
+  linkAllConfirmations,
   planMentionLinks,
 } from '../src/links/link-mentions'
 import type { MentionLinkRequest } from '../src/links/link-mentions'
@@ -203,5 +204,39 @@ describe('applyMentionLinkEdits', () => {
     const runs: Runs = [{ t: text }]
     const next = applyMentionLinkEdits(new Map([['b1', runs]]), [])
     expect(next.size).toBe(0)
+  })
+})
+
+describe('linkAllConfirmations', () => {
+  it('counts what would link and lists the pages that will be skipped for rights', () => {
+    const requests = [
+      { finding: finding({ sourcePageId: 'open' }), targetPageId: 'tgt' },
+      { finding: finding({ sourcePageId: 'locked', index: 0, match: 'We' }), targetPageId: 'tgt' },
+      {
+        finding: finding({
+          sourcePageId: 'open',
+          blockId: 'b2',
+          candidates: [{ pageId: 'other', title: 'Other' }],
+        }),
+        targetPageId: 'other',
+      },
+    ]
+    const blocksMap = new Map([
+      ['b1', [{ t: text }]],
+      ['b2', [{ t: text }]],
+    ])
+    const plan = planMentionLinks({
+      requests,
+      blocks: blocksMap,
+      canEdit: (pageId) => pageId !== 'locked',
+      hrefFor,
+    })
+    const byTarget = Object.fromEntries(
+      linkAllConfirmations(requests, plan).map((c) => [c.targetPageId, c]),
+    )
+    expect(byTarget.tgt.count).toBe(1)
+    expect(byTarget.tgt.pagesWithoutRights).toEqual(['locked'])
+    expect(byTarget.tgt.skippedByReason).toEqual({ 'no-rights': 1 })
+    expect(byTarget.other.count).toBe(1)
   })
 })

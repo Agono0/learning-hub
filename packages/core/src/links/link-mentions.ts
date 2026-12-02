@@ -10,6 +10,7 @@
  * A page link in block text is a run carrying `href`, so the typed text stays
  * exactly as written and becomes the alias by construction (rule 1).
  */
+import { canAddLink } from '../blocks/links'
 import { applyMark, rangeHasMark, toPlainText } from '../blocks/text'
 import type { Runs } from '../blocks/text'
 import { foldName } from './unlinked-scan'
@@ -163,6 +164,8 @@ function skipReason(
   // Rule 6: the text at the scanned offset must still be the text that was matched.
   if (toPlainText(runs).slice(from, to) !== finding.match) return 'moved'
   if (rangeHasMark(runs, from, to, 'href')) return 'already-linked'
+  // A block holds a bounded number of links (BLK-021); past that, a link would be refused anyway.
+  if (!canAddLink(runs)) return 'link-cap'
   for (const [a, b] of taken.get(finding.blockId) ?? []) {
     if (from < b && a < to) return 'overlap'
   }
@@ -196,4 +199,65 @@ export function applyMentionLinkEdits(
     out.set(blockId, next)
   }
   return out
+}
+
+/** What a link-all action asks a person to confirm, per target (rule 2). */
+export interface LinkAllConfirmation {
+  targetPageId: string
+  /** How many mentions would link right now, which is the number the dialog shows. */
+  count: number
+  /** Source pages the actor cannot edit: listed, never linked (rule 3). */
+  pagesWithoutRights: string[]
+  /** Matches left out for other reasons, counted by reason. */
+  skippedByReason: Partial<Record<LinkSkipReason, number>>
+  ignored: number
+}
+
+/**
+ * Group a plan's outcome by target for the link-all confirmation. One entry per
+ * target, busiest first, each carrying the count to show and the pages that will
+ * be skipped for want of edit rights.
+ */
+export function linkAllConfirmations(
+  requests: readonly MentionLinkRequest[],
+  plan: MentionLinkPlan,
+): LinkAllConfirmation[] {
+  const byTarget = new Map<string, LinkAllConfirmation>()
+  const targetOf = new Map<string, string>()
+  for (const request of requests) {
+    targetOf.set(`${request.finding.blockId}:${request.finding.index}`, request.targetPageId)
+    if (!byTarget.has(request.targetPageId)) {
+      byTarget.set(request.targetPageId, {
+        targetPageId: request.targetPageId,
+        count: 0,
+        pagesWithoutRights: [],
+        skippedByReason: {},
+        ignored: 0,
+      })
+    }
+  }
+  for (const edit of plan.edits) {
+    const entry = byTarget.get(targetOf.get(`${edit.blockId}:${edit.from}`) ?? '')
+    if (entry) entry.count++
+  }
+  for (const skip of plan.skipped) {
+    const target = targetOf.get(`${skip.finding.blockId}:${skip.finding.index}`)
+    const entry = target ? byTarget.get(target) : undefined
+    if (!entry) continue
+    entry.skippedByReason[skip.reason] = (entry.skippedByReason[skip.reason] ?? 0) + 1
+    if (
+      skip.reason === 'no-rights' &&
+      !entry.pagesWithoutRights.includes(skip.finding.sourcePageId)
+    ) {
+      entry.pagesWithoutRights.push(skip.finding.sourcePageId)
+    }
+  }
+  for (const ignored of plan.ignored) {
+    const target = targetOf.get(`${ignored.finding.blockId}:${ignored.finding.index}`)
+    const entry = target ? byTarget.get(target) : undefined
+    if (entry) entry.ignored++
+  }
+  return [...byTarget.values()].sort(
+    (a, b) => b.count - a.count || a.targetPageId.localeCompare(b.targetPageId),
+  )
 }
