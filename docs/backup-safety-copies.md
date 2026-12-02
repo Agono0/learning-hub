@@ -40,3 +40,7 @@ is the old behaviour.
 
 `GET /api/backup` also blanks those six tables now (`export-filter.ts`); see #1496 for why, and for
 the warning about backup files made before this change.
+
+The cloud sync push (`packages/db/src/cloud-sync.ts`) also stops uploading those six tables; details
+and the warning about syncs already performed are in #1496. A conflict in that file is expected;
+keep the six added names.
