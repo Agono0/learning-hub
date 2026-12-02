@@ -6,6 +6,7 @@
  * (rule 1); this file only understands the RFC 5545 text.
  */
 import { z } from 'zod'
+import { instantFromWall } from './time-prefs/zone'
 
 /** One all-day event. `date` is a local calendar day (YYYY-MM-DD). */
 export interface IcsEvent {
@@ -195,53 +196,30 @@ function tzidOf(params: string): string | null {
 }
 
 /**
- * Offset of `timeZone` at `instantIso`, in minutes east of UTC, or null when
- * the zone is unknown to the platform. Uses the runtime's own zone database
- * through `Intl`, so the module stays pure (no tz table of its own).
+ * The real instant of a naive local stamp (`YYYY-MM-DDTHH:mm:ss`) in `timeZone`, or null when the
+ * zone or the stamp is unknown.
+ *
+ * The solve itself lives in `time-prefs/zone.ts` (`instantFromWall`), which owns the daylight
+ * handling for the whole app; this only adapts a feed's string to it and keeps the parser total: an
+ * unknown TZID leaves the instant unstated instead of rejecting the event.
  */
-export function zoneOffsetMinutes(instantIso: string, timeZone: string): number | null {
-  const at = new Date(instantIso)
-  if (Number.isNaN(at.getTime())) return null
-  let parts: Intl.DateTimeFormatPart[]
-  try {
-    parts = new Intl.DateTimeFormat('en-US', {
-      timeZone,
-      hour12: false,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    }).formatToParts(at)
-  } catch {
-    return null // an unknown zone throws a RangeError
-  }
-  const get = (type: string): number => Number(parts.find((part) => part.type === type)?.value ?? 'NaN')
-  const hour = get('hour') % 24 // some ICU builds render midnight as 24
-  const localAsUtc = Date.UTC(get('year'), get('month') - 1, get('day'), hour, get('minute'), get('second'))
-  if (Number.isNaN(localAsUtc)) return null
-  return Math.round((localAsUtc - at.getTime()) / 60_000)
-}
-
-/**
- * Turn a naive local stamp (`YYYY-MM-DDTHH:mm:ss`) in `timeZone` into a UTC ISO
- * instant, or null when the zone or stamp is unknown. Two passes settle a
- * daylight saving edge, where the offset depends on the instant being solved.
- */
-export function localInZoneToIso(local: string, timeZone: string): string | null {
+function instantInZone(local: string, timeZone: string): string | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})$/.exec(local)
   if (!m) return null
-  const asUtc = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6]))
-  let guess = asUtc
-  for (let pass = 0; pass < 3; pass += 1) {
-    const offset = zoneOffsetMinutes(new Date(guess).toISOString(), timeZone)
-    if (offset === null) return null
-    const next = asUtc - offset * 60_000
-    if (next === guess) break
-    guess = next
+  try {
+    const at = instantFromWall(
+      timeZone,
+      Number(m[1]),
+      Number(m[2]),
+      Number(m[3]),
+      Number(m[4]),
+      Number(m[5]),
+    )
+    const seconds = Number(m[6])
+    return new Date(at.getTime() + seconds * 1000).toISOString()
+  } catch {
+    return null // an unknown zone throws a RangeError out of Intl
   }
-  return new Date(guess).toISOString()
 }
 
 /**
@@ -378,7 +356,7 @@ export function parseCalendarFeed(text: string): ParsedCalendarFeed {
               event.tzid = tzid
               // A zone the platform does not know keeps the tzid and leaves the
               // instant unstated rather than guessing an offset.
-              event.startUtc = localInZoneToIso(norm.value, tzid)
+              event.startUtc = instantInZone(norm.value, tzid)
             }
           }
           break

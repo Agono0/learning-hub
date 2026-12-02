@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { localInZoneToIso, parseCalendarFeed, zoneOffsetMinutes } from '../src/ics'
+import { parseCalendarFeed } from '../src/ics'
 import { buildFeedImportReport, describeImportReport, scanUnsupportedFeatures } from '../src/time-prefs/feeds'
 
 function feed(dtstart: string, extra = ''): string {
@@ -44,10 +44,14 @@ describe('ICL-001 zone keeping', () => {
   })
 
   it('follows the zone through a daylight saving change', () => {
-    expect(localInZoneToIso('2026-07-01T09:00:00', 'Europe/London')).toBe('2026-07-01T08:00:00.000Z')
-    expect(localInZoneToIso('2026-12-01T09:00:00', 'Europe/London')).toBe('2026-12-01T09:00:00.000Z')
-    expect(zoneOffsetMinutes('2026-07-01T08:00:00.000Z', 'Europe/London')).toBe(60)
-    expect(zoneOffsetMinutes('2026-12-01T09:00:00.000Z', 'Europe/London')).toBe(0)
+    // Same wall time, two sides of the change: the instant moves with the zone, not with a fixed
+    // offset. The solve belongs to `time-prefs/zone.ts`; the feed parser only hands it the stamp.
+    const summer = parseCalendarFeed(feed('DTSTART;TZID=Europe/London:20260701T090000')).events[0]
+    const winter = parseCalendarFeed(feed('DTSTART;TZID=Europe/London:20261201T090000')).events[0]
+    expect(summer.startUtc).toBe('2026-07-01T08:00:00.000Z')
+    expect(winter.startUtc).toBe('2026-12-01T09:00:00.000Z')
+    expect(hourIn(summer.startUtc as string, 'Europe/London')).toBe('09:00')
+    expect(hourIn(winter.startUtc as string, 'Europe/London')).toBe('09:00')
   })
 
   it('keeps an unknown zone on the event instead of guessing an offset', () => {
@@ -55,8 +59,8 @@ describe('ICL-001 zone keeping', () => {
     const event = parsed.events[0]
     expect(event.tzid).toBe('Mars/Olympus')
     expect(event.startUtc ?? null).toBeNull()
-    expect(localInZoneToIso('2026-12-01T09:00:00', 'Mars/Olympus')).toBeNull()
-    expect(zoneOffsetMinutes('2026-12-01T09:00:00.000Z', 'Mars/Olympus')).toBeNull()
+    // The parser stays total: an unknown zone costs the instant, never the event.
+    expect(parseCalendarFeed(feed('DTSTART;TZID=Mars/Olympus:20261201T090000')).events).toHaveLength(1)
   })
 
   it('leaves a floating time floating and an all-day event zoneless', () => {
