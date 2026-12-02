@@ -19,6 +19,14 @@ const FALLBACK: Record<string, string> = {
   'history.name-save': 'Save name',
   'history.name-cancel': 'Cancel',
   'history.unpin': 'Unpin',
+  'history.export': 'Export',
+  'history.export-json': 'JSON',
+  'history.export-md': 'Markdown',
+  'history.unpinned-purge-now':
+    'Unpinned. This version is already outside the retention rules and goes on the next cleanup.',
+  'history.unpinned-purge-at':
+    'Unpinned. Under the retention rules this version stays until {date}.',
+  'history.unpinned-kept': 'Unpinned. This workspace keeps history forever, so nothing purges it.',
   'history.restore': 'Restore this version',
   'history.restore-confirm': 'Restore version {version}? The page now is saved first.',
   'history.restore-yes': 'Yes, restore',
@@ -34,6 +42,9 @@ const FALLBACK: Record<string, string> = {
     'Delete {count} old versions? Pinned versions and the newest one stay.',
   'history.cleanup-yes': 'Yes, delete them',
   'history.cleanup-done': '{count} old versions deleted.',
+  'history.repair-needed': 'Some older versions are damaged and can no longer be read.',
+  'history.repair': 'Repair history',
+  'history.repair-done': 'History repaired: {count} damaged versions removed.',
 }
 
 const t0: Translate = (key, params) => {
@@ -122,6 +133,11 @@ export function HistoryPanelView({
   onPlanCleanup,
   onApplyCleanup,
   onCancelCleanup,
+  repairNeeded = false,
+  repairResult = null,
+  onRepair,
+  unpinNotice = null,
+  exportHref = null,
   t = t0,
 }: {
   versions: readonly HistoryRow[]
@@ -148,6 +164,13 @@ export function HistoryPanelView({
   onPlanCleanup?: () => void
   onApplyCleanup?: () => void
   onCancelCleanup?: () => void
+  repairNeeded?: boolean
+  repairResult?: number | null
+  onRepair?: () => void
+  /** Shown after an unpin: when the version will be purged under the retention rules. */
+  unpinNotice?: string | null
+  /** Builds the download URL for one version, when the export route is available. */
+  exportHref?: ((version: number, format: 'json' | 'markdown') => string) | null
   t?: Translate
 }) {
   // Grouped by the viewer's local day, newest first, with the count in each header (PGS-330 rule 2).
@@ -171,6 +194,26 @@ export function HistoryPanelView({
       <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
         {t('history.title')}
       </h2>
+      {repairNeeded ? (
+        <p
+          role="alert"
+          className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-amber-400/60 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-300"
+        >
+          {t('history.repair-needed')}
+          <button
+            type="button"
+            className="min-h-11 rounded-lg border border-amber-500/60 px-3 py-2 text-xs focus-visible:outline-2 focus-visible:outline-offset-2"
+            onClick={onRepair}
+          >
+            {t('history.repair')}
+          </button>
+        </p>
+      ) : null}
+      {repairResult !== null ? (
+        <p role="status" className="mt-3 text-xs text-emerald-700 dark:text-emerald-400">
+          {t('history.repair-done', { count: repairResult })}
+        </p>
+      ) : null}
       {versions.length === 0 ? (
         <p className="mt-3 text-xs text-neutral-500 dark:text-neutral-400">{t('history.empty')}</p>
       ) : (
@@ -230,6 +273,25 @@ export function HistoryPanelView({
                   >
                     {t('history.restore')}
                   </button>
+                  {exportHref === null ? null : (
+                    <span className="flex items-center gap-1 text-xs text-neutral-500 dark:text-neutral-400">
+                      {t('history.export')}:
+                      <a
+                        className="min-h-9 rounded-lg px-1 text-xs text-neutral-700 underline dark:text-neutral-200"
+                        href={exportHref(item.row.version, 'json')}
+                        download
+                      >
+                        {t('history.export-json')}
+                      </a>
+                      <a
+                        className="min-h-9 rounded-lg px-1 text-xs text-neutral-700 underline dark:text-neutral-200"
+                        href={exportHref(item.row.version, 'markdown')}
+                        download
+                      >
+                        {t('history.export-md')}
+                      </a>
+                    </span>
+                  )}
                 </div>
                 {namingVersion === item.row.version ? (
                   <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -316,6 +378,11 @@ export function HistoryPanelView({
           {t('history.restored', { version: restoredVersion })}
         </p>
       )}
+      {unpinNotice === null ? null : (
+        <p role="status" className="mt-3 text-xs text-neutral-600 dark:text-neutral-300">
+          {unpinNotice}
+        </p>
+      )}
       <div className="mt-4 border-t border-neutral-300/60 pt-3 dark:border-neutral-600/60">
         <button type="button" className="min-h-9 text-xs underline" onClick={onPlanCleanup}>
           {t('history.cleanup')}
@@ -377,7 +444,10 @@ export function HistoryPanel({
   const [namingVersion, setNamingVersion] = useState<number | null>(null)
   const [nameDraft, setNameDraft] = useState('')
   const [restoredVersion, setRestoredVersion] = useState<number | null>(null)
+  const [unpinNotice, setUnpinNotice] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
+  const [repairNeeded, setRepairNeeded] = useState(false)
+  const [repairResult, setRepairResult] = useState<number | null>(null)
   const [cleanup, setCleanup] = useState<HistoryCleanupPlan | null>(null)
   const [cleanupConfirm, setCleanupConfirm] = useState(false)
   const [cleanupResult, setCleanupResult] = useState<number | null>(null)
@@ -423,14 +493,27 @@ export function HistoryPanel({
       const base = `/api/pages/${encodeURIComponent(pageId)}/history/${version}`
       try {
         if (action === 'pin') await apiSend(`${base}/pin`, 'POST', { name })
-        else if (action === 'unpin') await apiSend(`${base}/pin`, 'DELETE')
-        else {
+        else if (action === 'unpin') {
+          const body = await apiSend<{ purge?: { eligibleNow: boolean; at: number | null } }>(
+            `${base}/pin`,
+            'DELETE',
+          )
+          // Rule 6: after an unpin the panel says when the version will be purged.
+          setUnpinNotice(
+            body.purge?.eligibleNow
+              ? translate('history.unpinned-purge-now')
+              : body.purge?.at
+                ? translate('history.unpinned-purge-at', { date: versionDate(body.purge.at) })
+                : translate('history.unpinned-kept'),
+          )
+        } else {
           const body = await apiSend<{ version?: number }>(`${base}/restore`, 'POST')
           setRestoredVersion(body.version ?? null)
         }
         setConfirmVersion(null)
         setNamingVersion(null)
         setNameDraft('')
+        if (action !== 'unpin') setUnpinNotice(null)
         await load()
       } catch {
         setFailed(true)
@@ -470,13 +553,32 @@ export function HistoryPanel({
     }
   }, [load, pageId, workspaceId])
 
+  const repair = useCallback(async () => {
+    if (!workspaceId || !pageId) return
+    try {
+      const body = await apiSend<{ repaired: boolean; removedVersions: number[] }>(
+        `/api/pages/${encodeURIComponent(pageId)}/history/repair?workspaceId=${encodeURIComponent(workspaceId)}`,
+        'POST',
+      )
+      setRepairNeeded(false)
+      setRepairResult(body.removedVersions.length)
+      await load()
+    } catch {
+      setFailed(true)
+    }
+  }, [load, pageId, workspaceId])
+
   const compareVersion = useCallback(
     async (version: number) => {
       if (!workspaceId || !pageId) return
       try {
         const body = await apiGet<{
           diff: { added: unknown[]; removed: unknown[]; changed: unknown[]; moved: unknown[] }
+          notice?: string
         }>(`/api/pages/${encodeURIComponent(pageId)}/history/diff`, { workspaceId, from: version })
+        // A fallback notice means a read failed: offer the repair pass (HIS-024).
+        setRepairNeeded(Boolean(body.notice))
+        setRepairResult(null)
         setCompare({
           version,
           counts: {
@@ -511,6 +613,10 @@ export function HistoryPanel({
         onAskRestore={setConfirmVersion}
         onRestore={(version) => act(version, 'restore')}
         onCancelRestore={() => setConfirmVersion(null)}
+        unpinNotice={unpinNotice}
+        exportHref={(version, format) =>
+          `/api/pages/${encodeURIComponent(pageId)}/history/${version}/export?workspaceId=${encodeURIComponent(workspaceId)}&format=${format}`
+        }
         cleanup={cleanup}
         cleanupConfirm={cleanupConfirm}
         hasMore={hasMore}
@@ -528,6 +634,9 @@ export function HistoryPanel({
           setNameDraft('')
         }}
         cleanupResult={cleanupResult}
+        repairNeeded={repairNeeded}
+        repairResult={repairResult}
+        onRepair={() => void repair()}
         onPlanCleanup={() => void planCleanup()}
         onApplyCleanup={() => void applyCleanup()}
         onCancelCleanup={() => setCleanupConfirm(false)}
