@@ -10,7 +10,6 @@ import { ArrowLeft, Download, History, ShieldAlert, ShieldCheck, Trash2 } from '
 import { Badge, Button, Callout, Modal, Panel, SelectField, Skeleton, useToast } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { DetailResponse } from '@/lib/marketplace-client'
-import { formatNumber } from '@learning-hub/core'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -41,10 +40,8 @@ function PreviewRoot({
   const style = tokens as React.CSSProperties
   const page = mode === 'light' ? 'var(--n-50)' : 'var(--hub-bg)'
   const card = mode === 'light' ? '#ffffff' : 'var(--hub-panel)'
-  // The preview's digit switch goes through the one formatter, so the marketplace
-  // stops carrying a second copy of the numeral rule (LAN-006, FMT-001).
   const num = (n: number) =>
-    formatNumber(n, digits === 'arab' ? 'ar-EG' : 'en-US', undefined, digits)
+    new Intl.NumberFormat(digits === 'arab' ? 'ar-EG-u-nu-arab' : 'en-US-u-nu-latn').format(n)
   return (
     <div
       dir={dir}
