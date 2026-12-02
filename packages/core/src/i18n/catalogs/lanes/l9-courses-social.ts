@@ -1356,6 +1356,21 @@ export const en: Record<string, string> = {
   'l9.outline.severity.blocking': 'Blocking',
   'l9.outline.severity.warning': 'Warning',
   'l9.outline.severity.note': 'Note',
+  'l9.outline.plan.label': 'Minutes a week',
+  'l9.outline.plan.none': 'Set the minutes you have each week to see a plan.',
+  'l9.outline.plan.summary': 'This course takes about {minutes} minutes, over {weeks} weeks.',
+  'l9.outline.plan.short': 'You are {minutes} minutes short of the time this course needs.',
+  'l9.outline.plan.week': 'Week {week} ({minutes} min): {lessons}',
+  'l9.outline.preview.label': 'Paste an edited syllabus',
+  'l9.outline.preview.hint':
+    'Paste the Markdown you exported and changed. Nothing is saved; you only see what would change.',
+  'l9.outline.preview.run': 'Preview changes',
+  'l9.outline.preview.running': 'Reading it',
+  'l9.outline.preview.error': 'Could not read that syllabus. Check it and try again.',
+  'l9.outline.preview.diff':
+    '{added} added, {removed} removed, {moved} moved, {recounted} recounted.',
+  'l9.outline.preview.same': 'Nothing would change.',
+  'l9.outline.preview.readonly': 'Preview only. Nothing has been saved.',
 }
 
 export const ar: Record<string, string> = {
@@ -2688,4 +2703,18 @@ export const ar: Record<string, string> = {
   'l9.outline.severity.blocking': 'مانع',
   'l9.outline.severity.warning': 'تنبيه',
   'l9.outline.severity.note': 'ملاحظة',
+  'l9.outline.plan.label': 'دقائق في الأسبوع',
+  'l9.outline.plan.none': 'حدّد الدقائق المتاحة أسبوعيًا لعرض الخطة.',
+  'l9.outline.plan.summary': 'يحتاج هذا المقرر نحو {minutes} دقيقة على مدى {weeks} أسابيع.',
+  'l9.outline.plan.short': 'ينقصك {minutes} دقيقة عن الوقت الذي يحتاجه المقرر.',
+  'l9.outline.plan.week': 'الأسبوع {week} ({minutes} دقيقة): {lessons}',
+  'l9.outline.preview.label': 'الصق مخططًا معدّلًا',
+  'l9.outline.preview.hint':
+    'الصق ملف Markdown الذي صدّرته وعدّلته. لا يُحفظ شيء؛ سترى ما سيتغيّر فقط.',
+  'l9.outline.preview.run': 'عرض التغييرات',
+  'l9.outline.preview.running': 'جارٍ القراءة',
+  'l9.outline.preview.error': 'تعذّرت قراءة المخطط. راجعه وحاول مرة أخرى.',
+  'l9.outline.preview.diff': '{added} مضاف، {removed} محذوف، {moved} منقول، {recounted} معدّل العدّ.',
+  'l9.outline.preview.same': 'لن يتغيّر شيء.',
+  'l9.outline.preview.readonly': 'معاينة فقط. لم يُحفظ شيء.',
 }

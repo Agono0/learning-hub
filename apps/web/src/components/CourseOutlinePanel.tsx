@@ -9,16 +9,26 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
+  allocateStudyMinutes,
   outlineToMarkdown,
   type CourseOutline,
+  type OutlineDiff,
   type OutlineFinding,
+  type ParsedOutline,
 } from '@learning-hub/core/courses'
 import { Button, Panel } from '@/ui'
-import { apiDownload, apiGet } from '@/lib/transport'
+import { apiDownload, apiGet, apiSend } from '@/lib/transport'
 
 interface OutlineResponse {
   outline: CourseOutline
   findings: OutlineFinding[]
+}
+
+interface PreviewResponse {
+  parsed: ParsedOutline
+  findings: { code: string; line: number; message: string }[]
+  diff: OutlineDiff
+  applies: false
 }
 
 export function CourseOutlinePanel({
@@ -32,6 +42,10 @@ export function CourseOutlinePanel({
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [data, setData] = useState<OutlineResponse | null>(null)
   const [copied, setCopied] = useState(false)
+  const [weeklyMinutes, setWeeklyMinutes] = useState(120)
+  const [markdown, setMarkdown] = useState('')
+  const [preview, setPreview] = useState<PreviewResponse | null>(null)
+  const [previewState, setPreviewState] = useState<'idle' | 'running' | 'error'>('idle')
 
   useEffect(() => {
     let alive = true
@@ -50,20 +64,41 @@ export function CourseOutlinePanel({
     }
   }, [courseId])
 
-  const markdown = useMemo(
+  const exported = useMemo(
     () => (data ? outlineToMarkdown(data.outline, data.findings) : ''),
     [data],
   )
 
+  const plan = useMemo(
+    () => (data ? allocateStudyMinutes(data.outline, weeklyMinutes) : null),
+    [data, weeklyMinutes],
+  )
+
   const copy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(markdown)
+      await navigator.clipboard.writeText(exported)
       setCopied(true)
       window.setTimeout(() => setCopied(false), 2000)
     } catch {
       setCopied(false)
     }
-  }, [markdown])
+  }, [exported])
+
+  const runPreview = useCallback(async () => {
+    setPreviewState('running')
+    try {
+      const res = await apiSend<PreviewResponse>(
+        `/api/curriculum/courses/${courseId}/outline/preview`,
+        'POST',
+        { markdown },
+      )
+      setPreview(res)
+      setPreviewState('idle')
+    } catch {
+      setPreview(null)
+      setPreviewState('error')
+    }
+  }, [courseId, markdown])
 
   const download = useCallback(async () => {
     await apiDownload(
@@ -160,6 +195,115 @@ export function CourseOutlinePanel({
                 ))}
               </ul>
             )}
+          </div>
+          {plan ? (
+            <div data-testid="outline-plan" className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="text-sm" htmlFor={`plan-minutes-${courseId}`}>
+                  {t.t('l9.outline.plan.label')}
+                </label>
+                <input
+                  id={`plan-minutes-${courseId}`}
+                  className="input w-24"
+                  type="number"
+                  min={0}
+                  step={15}
+                  value={weeklyMinutes}
+                  onChange={(event) => setWeeklyMinutes(Number(event.target.value) || 0)}
+                />
+              </div>
+              {plan.weeks.length === 0 ? (
+                <p className="text-sm text-tertiary">{t.t('l9.outline.plan.none')}</p>
+              ) : (
+                <>
+                  <p className="text-sm text-secondary" data-testid="outline-plan-summary">
+                    {t.t('l9.outline.plan.summary', {
+                      weeks: String(plan.weeks.length),
+                      minutes: String(plan.totalMinutes),
+                    })}
+                  </p>
+                  {plan.shortfallMinutes > 0 ? (
+                    <p className="text-sm text-warning" data-testid="outline-plan-short">
+                      {t.t('l9.outline.plan.short', { minutes: String(plan.shortfallMinutes) })}
+                    </p>
+                  ) : null}
+                  <ol className="space-y-1">
+                    {plan.weeks.map((week) => (
+                      <li key={week.week} className="text-sm text-secondary">
+                        {t.t('l9.outline.plan.week', {
+                          week: String(week.week),
+                          minutes: String(week.minutes),
+                          lessons: week.lessons.map((l) => l.lessonTitle).join(', '),
+                        })}
+                      </li>
+                    ))}
+                  </ol>
+                </>
+              )}
+            </div>
+          ) : null}
+          <div data-testid="outline-preview" className="space-y-2">
+            <label className="text-sm font-medium" htmlFor={`outline-md-${courseId}`}>
+              {t.t('l9.outline.preview.label')}
+            </label>
+            <p className="text-xs text-tertiary">{t.t('l9.outline.preview.hint')}</p>
+            <textarea
+              id={`outline-md-${courseId}`}
+              className="input min-h-32 w-full font-mono text-xs"
+              value={markdown}
+              onChange={(event) => setMarkdown(event.target.value)}
+              placeholder={exported.slice(0, 400)}
+            />
+            <Button
+              variant="ghost"
+              onClick={runPreview}
+              disabled={markdown.trim() === '' || previewState === 'running'}
+              data-testid="outline-preview-run"
+            >
+              {previewState === 'running'
+                ? t.t('l9.outline.preview.running')
+                : t.t('l9.outline.preview.run')}
+            </Button>
+            {previewState === 'error' ? (
+              <p className="text-sm text-danger">{t.t('l9.outline.preview.error')}</p>
+            ) : null}
+            {preview ? (
+              <div className="space-y-1" data-testid="outline-preview-result">
+                <p className="text-sm text-secondary">
+                  {t.t('l9.outline.preview.diff', {
+                    added: String(preview.diff.added),
+                    removed: String(preview.diff.removed),
+                    moved: String(preview.diff.moved),
+                    recounted: String(preview.diff.recounted),
+                  })}
+                </p>
+                {preview.diff.changes.length === 0 ? (
+                  <p className="text-sm text-tertiary">{t.t('l9.outline.preview.same')}</p>
+                ) : (
+                  <ul className="space-y-1">
+                    {preview.diff.changes.map((change) => (
+                      <li
+                        key={`${change.kind}-${change.module}-${change.lesson}`}
+                        className="text-sm text-secondary"
+                      >
+                        <span className="text-xs uppercase text-tertiary">{change.kind}</span>{' '}
+                        {change.lesson}: {change.detail}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {preview.findings.length > 0 ? (
+                  <ul className="space-y-1">
+                    {preview.findings.map((finding) => (
+                      <li key={`${finding.code}-${finding.line}`} className="text-sm text-warning">
+                        {finding.message}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                <p className="text-xs text-tertiary">{t.t('l9.outline.preview.readonly')}</p>
+              </div>
+            ) : null}
           </div>
         </div>
       )}
