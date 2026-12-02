@@ -46,7 +46,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** the bundle is an attachment on `support_tickets` (`new`); no new table.
 - **API and events:** `POST /api/support/diagnostics/preview`, `POST /api/support/tickets/:id/attachments`. Events: `support.diagnostics.sent` (`new`).
 - **UI:** diagnostics preview sheet with a send button.
-- **Repo placement:** `packages/core/src/support/diagnostics.ts` (`new`).
+- **Repo placement:** Real: `buildDiagnosticsBundle`, `findContentLeaks` and `parseDiagnosticsBundle` in `packages/core/src/diagnostics/bundle.ts`. Not built: consent and who may read a bundle; nothing in that file or `index.ts` mentions either.
 - **Dependencies:** REL-103, REL-1501.
 - **Acceptance:**
   - [ ] The preview shows the bundle in full before sending.

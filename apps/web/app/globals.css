@@ -649,69 +649,76 @@ html.theme-e-ink .panel-solid {
   background-color: var(--hub-panel);
 }
 
-.btn {
-  @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white
-    bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:pointer-events-none;
-  border-radius: var(--clay-radius-sm);
-  border: 1px solid color-mix(in oklab, white 22%, transparent);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
-  box-shadow: var(--clay-shadow-sm);
-  transition-property: background-color, box-shadow, transform, border-color;
-  transition-duration: var(--duration-fast);
-  transition-timing-function: var(--ease-clay);
-}
-.btn:hover {
-  transform: translateY(-1px);
-}
-.btn:active {
-  transform: translateY(0);
-  box-shadow: var(--clay-pressed);
-}
+/* The button and field family lives in the components layer, so a utility can override it.
+   Unlayered CSS beats every Tailwind utility (layered rules always lose to unlayered ones), which
+   made every variant override on a `.btn` a no-op: `variant="danger"` rendered indigo, and any
+   `rounded-*` or `text-*` passed with a button was ignored. In `components` these rules sit before
+   `utilities`, which is the order Tailwind's own layers expect. */
+@layer components {
+  .btn {
+    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white
+      bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:pointer-events-none;
+    border-radius: var(--clay-radius-sm);
+    border: 1px solid color-mix(in oklab, white 22%, transparent);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
+    box-shadow: var(--clay-shadow-sm);
+    transition-property: background-color, box-shadow, transform, border-color;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-clay);
+  }
+  .btn:hover {
+    transform: translateY(-1px);
+  }
+  .btn:active {
+    transform: translateY(0);
+    box-shadow: var(--clay-pressed);
+  }
 
-.btn-ghost {
-  @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold transition-all
-    text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-(--hub-panel-2) disabled:opacity-50;
-  border-radius: var(--clay-radius-sm);
-  transition-property: background-color, color, transform;
-  transition-duration: var(--duration-fast);
-  transition-timing-function: var(--ease-clay);
-}
-.btn-ghost:active {
-  transform: scale(0.97);
-}
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold transition-all
+      text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-(--hub-panel-2) disabled:opacity-50;
+    border-radius: var(--clay-radius-sm);
+    transition-property: background-color, color, transform;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-clay);
+  }
+  .btn-ghost:active {
+    transform: scale(0.97);
+  }
 
-/* DESIGN.md §6 "secondary": subdued fill + hairline, for the 2nd..nth action. */
-.btn-secondary {
-  @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-bold transition-all
-    border-neutral-200 bg-neutral-100 text-neutral-800 hover:bg-neutral-200
-    dark:border-(--hub-border) dark:bg-(--hub-panel-2) dark:text-neutral-200 dark:hover:bg-(--hub-border);
-  border-radius: var(--clay-radius-sm);
-  border-width: 1px;
-  box-shadow: var(--clay-shadow-sm);
-  transition-property: background-color, border-color, transform, box-shadow;
-  transition-duration: var(--duration-fast);
-  transition-timing-function: var(--ease-clay);
-}
-.btn-secondary:hover {
-  transform: translateY(-1px);
-}
-.btn-secondary:active {
-  transform: translateY(1px) scale(0.98);
-  box-shadow: var(--clay-pressed);
-}
+  /* DESIGN.md §6 "secondary": subdued fill + hairline, for the 2nd..nth action. */
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-bold transition-all
+      border-neutral-200 bg-neutral-100 text-neutral-800 hover:bg-neutral-200
+      dark:border-(--hub-border) dark:bg-(--hub-panel-2) dark:text-neutral-200 dark:hover:bg-(--hub-border);
+    border-radius: var(--clay-radius-sm);
+    border-width: 1px;
+    box-shadow: var(--clay-shadow-sm);
+    transition-property: background-color, border-color, transform, box-shadow;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-clay);
+  }
+  .btn-secondary:hover {
+    transform: translateY(-1px);
+  }
+  .btn-secondary:active {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: var(--clay-pressed);
+  }
 
-.input {
-  @apply w-full border-neutral-300/70 bg-white/70 px-3 py-2 text-sm outline-none
-    focus:ring-2 focus:ring-indigo-500/40 dark:border-(--hub-border) dark:bg-(--hub-sunken) dark:text-neutral-100;
-  border-radius: var(--clay-radius-sm);
-  border-width: 1px;
-  font-family: inherit;
-}
+  .input {
+    @apply w-full border-neutral-300/70 bg-white/70 px-3 py-2 text-sm outline-none
+      focus:ring-2 focus:ring-indigo-500/40 dark:border-(--hub-border) dark:bg-(--hub-sunken) dark:text-neutral-100;
+    border-radius: var(--clay-radius-sm);
+    border-width: 1px;
+    font-family: inherit;
+  }
 
-/* A text input with a leading icon: placed after .input so its padding wins (logical, RTL-safe). */
-.input-icon-start {
-  padding-inline-start: 2.25rem;
-  padding-inline-end: 2.25rem;
+  /* A text input with a leading icon: placed after .input so its padding wins (logical, RTL-safe). */
+  .input-icon-start {
+    padding-inline-start: 2.25rem;
+    padding-inline-end: 2.25rem;
+  }
 }
 
 .label {
@@ -1879,5 +1886,22 @@ html[data-lh-contrast='more'] :focus-visible {
   .lh-motion-slideInStart,
   .lh-motion-countUp {
     animation: none;
+  }
+}
+
+/*
+ * Settings search hit (SET-002): the row a search result lands on keeps a ring
+ * for two seconds. The fade is a transition, so reduced-motion users get the
+ * ring without the fade; the jump itself is already instant for them.
+ */
+.settings-search-hit {
+  outline: 2px solid var(--ac-strong, currentColor);
+  outline-offset: 3px;
+  transition: outline-color var(--duration-fast, 150ms) ease-out;
+  scroll-margin-block: 6rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-search-hit {
+    transition: none;
   }
 }

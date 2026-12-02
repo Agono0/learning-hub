@@ -31,9 +31,9 @@ import {
   Video,
   X,
 } from 'lucide-react'
+import { readingGlossList } from '@/lib/reading-gloss'
 import {
   createTranslator,
-  extractIncidentalGlossTokens,
   noteReaderActivity,
   readingSessionSummary,
   resolveReadingGap,
@@ -294,27 +294,14 @@ export default function ReadingPage() {
     queryFn: () => apiGet('/api/cards?limit=200'),
   })
 
-  const incidentalGloss = useMemo(() => {
-    const text = detail?.source?.content || detail?.fragment?.text || ''
-    if (!text || !vocabCards?.cards) return []
-    const map = new Map<string, { cardId: number; definition: string }>()
-    for (const c of vocabCards.cards) {
-      const front = (c.front || (c.content?.front as string) || '').trim().toLowerCase()
-      const back = (c.back || (c.content?.back as string) || '').trim()
-      if (front && back && front.length > 2) {
-        map.set(front, { cardId: c.id, definition: back })
-      }
-    }
-    const tokens = extractIncidentalGlossTokens(text, map)
-    const matched = tokens.filter((t) => !t.isKnown && t.definition)
-    const unique = new Map<string, { word: string; cardId: number; definition: string }>()
-    for (const m of matched) {
-      if (!unique.has(m.normalized)) {
-        unique.set(m.normalized, { word: m.word, cardId: m.cardId!, definition: m.definition! })
-      }
-    }
-    return Array.from(unique.values())
-  }, [detail?.source?.content, detail?.fragment?.text, vocabCards?.cards])
+  const gloss = useMemo(
+    () =>
+      readingGlossList(
+        detail?.source?.content || detail?.fragment?.text || '',
+        vocabCards?.cards ?? [],
+      ),
+    [detail?.source?.content, detail?.fragment?.text, vocabCards?.cards],
+  )
 
   const recordedFragmentRef = useRef<string>('')
   useEffect(() => {
@@ -735,7 +722,7 @@ export default function ReadingPage() {
                 )}
               </div>
               {(resurfaceData?.resurface ?? []).slice(0, 5).map((h) => (
-                <div key={h.id} className="mb-2 border-l-2 border-indigo-500/50 pl-2 text-xs">
+                <div key={h.id} className="mb-2 border-s-2 border-indigo-500/50 ps-2 text-xs">
                   <div className="line-clamp-2 text-secondary">{h.text}</div>
                   <div className="mt-0.5 text-xs text-tertiary">{h.sourceTitle}</div>
                 </div>
@@ -825,16 +812,20 @@ export default function ReadingPage() {
                         </span>
                       </div>
                     )}
-                    {incidentalGloss.length > 0 && (
+                    {gloss.items.length > 0 && (
                       <div className="mt-3 rounded-lg border border-indigo-500/30 bg-indigo-500/10 p-2.5 text-xs">
                         <div className="flex items-center justify-between font-medium text-ac-text dark:text-indigo-300">
                           <span>Incidental Vocabulary (Krashen i+1)</span>
-                          <span className="text-xs opacity-75">
-                            {incidentalGloss.length} in text
-                          </span>
+                          <span className="text-xs opacity-75">{gloss.items.length} in text</span>
                         </div>
+                        {gloss.truncated && (
+                          <p className="mt-1 text-xs text-faint">
+                            Built from the first {gloss.consideredCards} cards, so a word whose card
+                            sits beyond that cut is not listed.
+                          </p>
+                        )}
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
-                          {incidentalGloss.map((item) => (
+                          {gloss.items.map((item) => (
                             <span
                               key={item.word}
                               className="inline-flex items-center gap-1 rounded bg-indigo-500/15 px-2 py-0.5 text-xs"
@@ -1192,7 +1183,7 @@ export default function ReadingPage() {
                           )}
                           <Button
                             variant="primary"
-                            className="ml-auto"
+                            className="ms-auto"
                             disabled={
                               convertSq3rCards.isPending ||
                               questions.filter((q) => !q.cardId && q.answer.trim()).length === 0

@@ -27,7 +27,7 @@ Support helps people with encrypted data every day. These entries define what su
   - [ ] The monthly grant check exists.
 - **Test plan:** the grant check as a scheduled query, manual script (open a support session and read the console).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no support console.
+- **Baseline:** `[ ]` NOT BUILT: no support console and no support role. `GuardRole` (`packages/core/src/permissions/guard.ts:9`) is `'owner' | 'admin' | 'editor' | 'commenter' | 'viewer' | 'none'`; the nearest console is the admin handler set (`apps/web/src/server/handlers/admin/roles/route.ts`).
 - **Arabic and RTL:** The console labels are Arabic and the account facts are values, not sentences.
 
 ### ENC-141 A diagnostics bundle
@@ -55,7 +55,7 @@ Support helps people with encrypted data every day. These entries define what su
   - [ ] It carries a random id.
 - **Test plan:** unit test asserting the default bundle has no title strings, manual script (generate and read the preview).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no bundle.
+- **Baseline:** `[~]` BUILT: redacted crash reporting - `CRASH_REPORT_FIELDS` (`packages/core/src/platform-crash/index.ts:10`), `crashUploadsAutomatically` (17), `remoteCrashOptIn` (22), `CRASH_LOOP` (27), `safeModeDisables` (34), with `CRASH_REDACTION_RULES` (`packages/core/src/logging/scrub.ts:14`) and `redactCrashText` (42). NOT BUILT: a bundle a person hands to support.
 - **Arabic and RTL:** The preview is Arabic and shows the excluded list before the included list.
 
 ### ENC-142 Guided recovery when nobody can read the data
@@ -83,7 +83,7 @@ Support helps people with encrypted data every day. These entries define what su
   - [ ] The bundle is offered afterward.
 - **Test plan:** manual script with a fixture account, review of the support script copy.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no reset route.
+- **Baseline:** `[ ]` NOT BUILT: no reset route. Nearest are the admin delete flow with its own confirm and cancel (`apps/web/src/server/handlers/admin/workspace/delete/route.ts`, `apps/web/src/server/handlers/admin/workspace/delete/confirm/route.ts`, `apps/web/src/server/handlers/admin/workspace/delete/cancel/route.ts`) and `ShredScope = 'vault_reset'` (`packages/core/src/private-vault/shred.ts:13`).
 - **Arabic and RTL:** The statement sentence is Arabic and appears above the confirmation field.
 
 ### ENC-143 Support cannot impersonate
@@ -111,7 +111,7 @@ Support helps people with encrypted data every day. These entries define what su
   - [ ] Legal process is a separate role.
 - **Test plan:** the header test in CI, manual script (attempt an acting-user parameter).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no support role exists yet, so this entry sets the constraint before it is built.
+- **Baseline:** `[ ]` NOT BUILT: no support role, so nothing can impersonate and nothing records an attempt. Nearest are `GuardRole` (`packages/core/src/permissions/guard.ts:9`) and `assertCanMint` (`packages/core/src/publicapi/keys.ts:103`).
 - **Arabic and RTL:** The two console sections are headed in Arabic with a one-line explanation under each.
 
 ### ENC-144 Reading a support log without secrets
@@ -139,7 +139,7 @@ Support helps people with encrypted data every day. These entries define what su
   - [ ] A failure produces a fix and a re-sample.
 - **Test plan:** unit test on the logger type, manual script (send a payload and inspect the log line).
 - **Sources:** our design.
-- **Baseline:** `[ ]` logging is ad hoc today.
+- **Baseline:** `[~]` BUILT: `CRASH_REDACTION_RULES` (`packages/core/src/logging/scrub.ts:14`), `redactCrashText` (42), `vaultAnalyticsEvent` (34), `QUARTERLY_SAMPLE` (57). NOT BUILT: a support-facing view of them.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-145 Guiding a person to the recovery key
@@ -167,7 +167,7 @@ Support helps people with encrypted data every day. These entries define what su
   - [ ] The session records the step only.
 - **Test plan:** review of the script copy, manual script (walk the flow with a fixture).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no script exists.
+- **Baseline:** `[ ]` NOT BUILT: no script. Nearest are `decodeCrockford` and `normalizeRecoveryInput` (`packages/core/src/private-vault/recovery-key.ts:46`, 68) and the security copy lane (`packages/core/src/i18n/catalogs/lanes/l5-security-vault.ts`).
 - **Arabic and RTL:** The script is Arabic and the four places are a bulleted list of short nouns.
 
 ### ENC-146 Supporting a device that will not unlock
@@ -195,7 +195,7 @@ Support helps people with encrypted data every day. These entries define what su
   - [ ] Quota is excluded from unlock faults.
 - **Test plan:** manual script per code with fixtures, review of the script copy.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no triage.
+- **Baseline:** `[~]` BUILT: `FREE_TRIES = 3`, `FIRST_WAIT_MS`, `MAX_WAIT_MS`, `WIPE_THRESHOLD = 15`, `BIOMETRIC_MAX_TRIES`, `initialAttemptState` (`packages/core/src/private-vault/unlock-attempts.ts:15`, 16, 17, 18, 19, 34). NOT BUILT: triage.
 - **Arabic and RTL:** The code picker shows codes in Latin and the matching script in Arabic.
 
 ### ENC-147 A person's own check before contacting support
@@ -223,7 +223,7 @@ Support helps people with encrypted data every day. These entries define what su
   - [ ] The no-network test exists.
 - **Test plan:** the no-network test in CI, manual script (run the check on a healthy and a broken install).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no self-check.
+- **Baseline:** `[~]` BUILT: a self-check - `runHealthCheck` (`packages/core/src/vault/health.ts`), imported by `apps/web/src/components/VaultHealthStudio.tsx:16` and rendered by the page `apps/web/app/vault-health/page.tsx:4`. NOT BUILT: a check that names support or the recovery key.
 - **Arabic and RTL:** The three states are three fixed Arabic words and each line fits one row.
 
 ### ENC-148 Support scripts are versioned with the app
@@ -251,7 +251,7 @@ Support helps people with encrypted data every day. These entries define what su
   - [ ] Orphan scripts fail the test.
 - **Test plan:** the coverage test in CI, manual script (rename a code and watch the test fail).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no scripts in the repo.
+- **Baseline:** `[ ]` NOT BUILT: no scripts in the repo. Nearest is the copy that does ship with the app (`packages/core/src/i18n/catalogs/lanes/l5-security-vault.ts`).
 - **Arabic and RTL:** The script version is a number and a date, both direction neutral.
 
 ### ENC-149 What support may never be asked to do
@@ -279,5 +279,5 @@ Support helps people with encrypted data every day. These entries define what su
   - [ ] Repeated requests are recorded.
 - **Test plan:** review of the handbook copy, manual script (open the console footer link).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no such policy exists.
+- **Baseline:** `[ ]` NOT BUILT: no policy. Nearest is `GuardRole` (`packages/core/src/permissions/guard.ts:9`), which has no support value to grant.
 - **Arabic and RTL:** The refusal sentence is Arabic and does not vary by role.

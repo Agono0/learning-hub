@@ -237,5 +237,5 @@ These entries own the filter builder's interaction layer. Operator semantics liv
   - [ ] API enforcement test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] core enforces the clause limits in `validateFilter` (`packages/core/src/databases/filters.ts:86`), but at `DATABASE_LIMITS.filterDepth` = 8 (`packages/core/src/databases/types.ts:14`), not the 3 levels proposed here; the 100-clause count matches. The UI limit hints and the typed import/API errors are not built. Whether the depth becomes 3 is with the product owner.
 - **Arabic and RTL:** hints localize.

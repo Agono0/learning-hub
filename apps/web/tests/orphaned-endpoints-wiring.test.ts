@@ -8,7 +8,9 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerInit } from './helpers/principal'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { OwnerRequest as Request } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-orphan-wiring-')), 'api.db')
 
@@ -128,7 +130,9 @@ describe('quick-review wiring (QuickReviewWidget on the dashboard)', () => {
 
 describe('detox wizard wiring (DetoxWizard on /settings)', () => {
   it('GET returns the 10 steps with honest progress', async () => {
-    const res = (await H.detoxGet()) as unknown as Response
+    const res = (await H.detoxGet(
+      new Request('http://localhost/api/onboarding/detox', ownerInit()),
+    )) as unknown as Response
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.steps).toHaveLength(10)
