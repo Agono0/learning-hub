@@ -8,14 +8,21 @@
  * of a spread sits on (the right in a right-to-left book), and the counter's own direction, because a number pair
  * around a slash lays out backwards inside an RTL block and shows the wrong page number.
  */
-import { Fragment, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import {
+  FIT_VIEW,
   firstPageSide,
   pageCounter,
+  panBy,
+  prefetchPages,
+  swipeDirection,
+  swipeTurnsPage,
+  toggleZoom,
   spreadAt,
   turnFrom,
   type FixedPage,
   type PageSide,
+  type ZoomState,
 } from '@learning-hub/core'
 import type { BookDirection } from '@learning-hub/core'
 
@@ -47,6 +54,9 @@ export interface FixedLayoutSpreadProps {
     pageAlone: string
     /** A page image's alt text, for a page whose file carries no text of its own. */
     pageAlt: (number: number) => string
+    zoomReset: string
+    /** The zoom as a percent, read out so a zoomed page is not mistaken for a fitted one. */
+    zoomLevel: (percent: number) => string
   }
   /** The reader that embeds this spread already draws its own header; it turns this off rather than draw two. */
   showHeader?: boolean
@@ -58,6 +68,60 @@ export function FixedLayoutSpread(props: FixedLayoutSpreadProps) {
   const spread = spreadAt(pages, index, direction, per)
   const counter = pageCounter(index, pages.length)
   const firstSide = firstPageSide(direction)
+
+  // Zoom and pan are physical and never mirror; only which swipe means "next" depends on the book's direction.
+  const [zoom, setZoom] = useState<ZoomState>(FIT_VIEW)
+  const stage = useRef<HTMLDivElement | null>(null)
+  const drag = useRef<{ x: number; y: number; startX: number; moved: number } | null>(null)
+  const boxOf = () => {
+    const r = stage.current?.getBoundingClientRect()
+    const box = { width: r?.width ?? 0, height: r?.height ?? 0 }
+    return { box, rect: r }
+  }
+  // A new spread starts fitted: the zoom was for the page the reader was on.
+  useEffect(() => setZoom(FIT_VIEW), [index])
+  // Load the pages the reader is likely to turn to, so a turn shows the page instead of waiting for it.
+  useEffect(() => {
+    for (const n of prefetchPages(index, pages.length, per + 1, per)) {
+      const page = pages[n]
+      const url = page ? props.srcFor(page) : null
+      if (url) new Image().src = url
+    }
+    // srcFor is a fresh closure each render; the page list and position are what decide what to load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, pages.length, per])
+
+  const onDoubleClick = (e: React.MouseEvent) => {
+    const { box, rect } = boxOf()
+    if (!rect) return
+    const focal = { x: e.clientX - (rect.left + rect.width / 2), y: e.clientY - (rect.top + rect.height / 2) }
+    setZoom((z) => toggleZoom(z, focal, box, box))
+  }
+  const onPointerDown = (e: PointerEvent) => {
+    drag.current = { x: e.clientX, y: e.clientY, startX: e.clientX, moved: 0 }
+    ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+  }
+  const onPointerMove = (e: PointerEvent) => {
+    const d = drag.current
+    if (!d || zoom.scale <= 1) return
+    const { box } = boxOf()
+    const delta = { x: e.clientX - d.x, y: e.clientY - d.y }
+    d.x = e.clientX
+    d.y = e.clientY
+    d.moved += Math.abs(delta.x) + Math.abs(delta.y)
+    setZoom((z) => panBy(z, delta, box, box))
+  }
+  const onPointerUp = (e: PointerEvent) => {
+    const d = drag.current
+    drag.current = null
+    if (!d) return
+    const { box } = boxOf()
+    const dx = e.clientX - d.startX
+    // Only a clear horizontal flick turns the page, and only when the zoomed page is already at that edge.
+    if (Math.abs(dx) < 60 || !swipeTurnsPage(zoom, dx, box, box)) return
+    const turn = swipeDirection(direction, dx)
+    if (turn) props.onTurn?.(turn === 'next' ? 'next' : 'prev')
+  }
 
   // Render in reading order and let the container's own direction place the pages: in an RTL block the first child is
   // laid out on the right, which is exactly where the first page of the spread belongs. Computing a physical left and
@@ -82,7 +146,8 @@ export function FixedLayoutSpread(props: FixedLayoutSpreadProps) {
           <img
             src={src}
             alt={entry.page.text ?? labels.pageAlt(entry.page.index + 1)}
-            className="block w-full rounded-md shadow-sm"
+            className="block w-full select-none rounded-md shadow-sm"
+            draggable={false}
           />
         ) : (
           <div className="min-h-[40vh] rounded-md border border-black/10 p-4 text-sm">
@@ -155,11 +220,35 @@ export function FixedLayoutSpread(props: FixedLayoutSpreadProps) {
             {counter.text}
           </span>
         </div>
-        <div className="flex items-stretch justify-center gap-3">
-          {placed.map((entry) => (
-            <Fragment key={entry.page.index}>{figure(entry)}</Fragment>
-          ))}
+        <div
+          ref={stage}
+          className="touch-pan-y overflow-hidden"
+          data-zoom={zoom.scale}
+          onDoubleClick={onDoubleClick}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+        >
+          <div
+            className="flex items-stretch justify-center gap-3"
+            style={{
+              transform: `translate(${zoom.offset.x}px, ${zoom.offset.y}px) scale(${zoom.scale})`,
+              transformOrigin: 'center',
+            }}
+          >
+            {placed.map((entry) => (
+              <Fragment key={entry.page.index}>{figure(entry)}</Fragment>
+            ))}
+          </div>
         </div>
+        {zoom.scale > 1 && (
+          <div className="mt-2 flex items-center justify-between gap-2 text-xs text-secondary">
+            <span data-zoom-level>{labels.zoomLevel(Math.round(zoom.scale * 100))}</span>
+            <button type="button" className="btn-ghost px-3 py-1" onClick={() => setZoom(FIT_VIEW)}>
+              {labels.zoomReset}
+            </button>
+          </div>
+        )}
         <div className="mt-5 flex items-center justify-between border-t border-black/5 pt-3">
           {button('prev')}
           {button('next')}

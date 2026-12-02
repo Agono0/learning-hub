@@ -275,6 +275,8 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
             pageSecond: t('l6.reader.page.second'),
             pageAlone: t('l6.reader.page.alone'),
             pageAlt: (number) => t('l6.reader.pageNumber', { number }),
+            zoomReset: t('l6.reader.zoom.reset'),
+            zoomLevel: (percent) => t('l6.reader.zoom.level', { percent }),
           }}
         />
       ) : (

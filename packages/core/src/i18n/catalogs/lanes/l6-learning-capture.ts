@@ -225,6 +225,8 @@ export const en: Record<string, string> = {
   'l6.reader.page.first': 'First page of the spread',
   'l6.reader.page.second': 'Second page',
   'l6.reader.page.alone': 'Shown on its own',
+  'l6.reader.zoom.reset': 'Fit page',
+  'l6.reader.zoom.level': 'Zoom {percent}%',
   'l6.reader.fixedNote':
     'This book is made of finished pages, so the text keeps the size and spacing its publisher set. Direction and the place you left off still apply.',
   'l6.reader.contents': 'Contents',
@@ -466,6 +468,8 @@ export const ar: Record<string, string> = {
   'l6.reader.page.first': 'الصفحة الأولى من المزدوجة',
   'l6.reader.page.second': 'الصفحة الثانية',
   'l6.reader.page.alone': 'معروضة وحدها',
+  'l6.reader.zoom.reset': 'ملاءمة الصفحة',
+  'l6.reader.zoom.level': 'التكبير {percent}٪',
   'l6.reader.fixedNote':
     'هذا الكتاب صفحات جاهزة، فيبقى النص بالحجم والتباعد الذي ضبطه ناشره. الاتجاه وموضع توقفك يظلان محفوظين.',
   'l6.reader.contents': 'المحتويات',
