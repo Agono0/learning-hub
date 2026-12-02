@@ -14,6 +14,7 @@ import * as l4 from './l4-sync-collab'
 import * as l4c from './l4c-collab'
 import * as l5 from './l5-security-vault'
 import * as l5o from './l5-owner-auth'
+import * as a8 from './a8-vault-keys'
 import * as l6 from './l6-learning-capture'
 import * as l7 from './l7-forms-export'
 import * as l8 from './l8-platform-a11y'
@@ -59,6 +60,7 @@ export const LANE_FILES = {
   'l4c-collab': l4c,
   'l5-security-vault': l5,
   'l5-owner-auth': l5o,
+  'a8-vault-keys': a8,
   'l6-learning-capture': l6,
   'l7-forms-export': l7,
   'l8-platform-a11y': l8,
