@@ -14,7 +14,9 @@ export async function historyAction<T>(fn: () => T | Promise<T>): Promise<T> {
       throw new ApiError(
         error.code === 'not_found'
           ? 404
-          : error.code === 'pin_limit' || error.code === 'unreadable'
+          : error.code === 'pin_limit' ||
+              error.code === 'unreadable' ||
+              error.code === 'unrepairable'
             ? 409
             : 400,
         error.message,
