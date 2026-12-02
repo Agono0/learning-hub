@@ -1,6 +1,6 @@
 # 08.22 Ambient focus: a screen other people can see
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/focus/page.tsx`, `apps/web/app/journal/page.tsx` and the scene model in AMB-1200. Everything below is our design unless a Sources line says otherwise.
+Repo checked at commit 37105ab; the Baseline lines below were re-read at commit de1e4122. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/focus/page.tsx`, `apps/web/app/journal/page.tsx` and the scene model in AMB-1200. Everything below is our design unless a Sources line says otherwise.
 
 ### AMB-2200 Shared space mode
 
@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Recording unchanged.
 - **Test plan:** UI (toggle, check every element), manual script (exit and compare).
 - **Sources:** our design.
-- **Baseline:** `[~]` `apps/web/app/focus/page.tsx` renders session content; a shared display mode is not confirmed.
+- **Baseline:** `[~]` The rules are built in `packages/core/src/focus/shared-display.ts` (`surfaceVisibility`, `noteFieldRendered`) and tested in `packages/core/tests/shared-display.test.ts`. The focus screen reads the stored flags `focus.shared.enabled` and `focus.shared.hide-title` (`apps/web/app/focus/page.tsx`) and hides titles through them, but that screen renders no plan block, no note and no streak, so rules 1 and 2 have nothing to hide there yet, and the page has no toggle or confirmation for the mode (rule 3).
 - **Arabic and RTL:** The confirmation is translated; the reduced screen mirrors.
 
 ### AMB-2201 Hiding the task title
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Wrap up respects the setting.
 - **Test plan:** manual script (check every surface that could show the title), a11y (screen reader).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no hide title setting.
+- **Baseline:** `[~]` `titleFor` in `packages/core/src/focus/shared-display.ts` decides the title for the screen, the window title, the tray, a notification, the lock screen, a screen reader and the wrap up, with the neutral label as the catalog key `focus.shared.titleHidden`. The focus screen calls it for the screen place and passes `hiddenLabel` to `SessionHistoryRows` (`apps/web/app/focus/page.tsx`). No caller for the window title, tray, notification or screen-reader places exists in the repo yet.
 - **Arabic and RTL:** The neutral label is translated; the layout does not shift when the title is hidden.
 
 ### AMB-2202 Notes and journal on a shared screen
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Session keeps running.
 - **Test plan:** UI (quick exit, return), manual script (check the note field is absent from the DOM in shared mode).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no quick exit.
+- **Baseline:** `[~]` Quick exit is built and wired: `quickExit`, `returnFromQuickExit` and `QUICK_EXIT_SCREEN` in `packages/core/src/focus/shared-display.ts`, triggered on the focus screen by Ctrl+Shift+X with a return button (`apps/web/app/focus/page.tsx`), and `quickExitAffectsSession()` returns false. The journal is hidden in every mode by `surfaceVisibility`. Nothing measures the one-frame budget (rule 3).
 - **Arabic and RTL:** The neutral screen is text free apart from the indicator, which is translated.
 
 ### AMB-2203 Room and class display
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Room code expires.
 - **Test plan:** handler (display payload contents), UI (opt in names), manual script (join and leave).
 - **Sources:** our design.
-- **Baseline:** `[~]` `apps/worker/src/study-room.ts` has room state; a display view is not defined.
+- **Baseline:** `[~]` `apps/worker/src/study-room.ts` has room state and there is still no display view. The display model exists as a rule: `roomDisplayModel` in `packages/core/src/focus/shared-display.ts` carries the length, the count, the scene name and only opted-in names, with no ranking and nothing per person beyond a name.
 - **Arabic and RTL:** The display mirrors; names keep their own direction.
 
 ### AMB-2204 Notifications that do not leak
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Surfaces listed in settings.
 - **Test plan:** manual script (check a notification and the lock screen in each setting combination).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no notification content rules.
+- **Baseline:** `[ ]` No notification is built from these rules anywhere in the repo: `notificationBody` and the notification and lock-screen places of `titleFor` (`packages/core/src/focus/shared-display.ts`) have no caller outside their test. There is also no settings surface listing the places.
 - **Arabic and RTL:** Notification text is translated; the settings list mirrors.
 
 ### AMB-2205 Reviewing what a shared screen shows
@@ -161,5 +161,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Local only.
 - **Test plan:** UI (preview versus actual), visual (checklist states).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no preview or checklist.
+- **Baseline:** `[ ]` No preview or checklist screen. The checklist exists as a rule: `privacyChecklist` and `PREVIEW_SAMPLE` in `packages/core/src/focus/shared-display.ts` cover all seven surfaces, warn on a shown item the user marked sensitive, and need no session; nothing renders them.
 - **Arabic and RTL:** The checklist is translated; the preview mirrors.
