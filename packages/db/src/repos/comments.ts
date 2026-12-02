@@ -194,6 +194,40 @@ export function markCommentThreadOrphan(
   return result.changes > 0
 }
 
+/**
+ * Mark every thread whose anchored block the page no longer has. A restore replaces the whole body,
+ * so the block a comment was anchored to can disappear; the thread is kept and marked instead of
+ * pointing at a block id that is gone. The footer discussion (no block id), deleted threads and
+ * threads already marked are left alone. Returns the ids newly marked.
+ */
+export function orphanCommentThreadsForMissingBlocks(
+  input: { pageId: string; liveBlockIds: readonly string[] },
+  opts: { db?: LearningHubDB; now?: number } = {},
+): string[] {
+  const db = opts.db ?? getDb()
+  const live = new Set(input.liveBlockIds)
+  const stale = db
+    .select({ id: commentThreads.id, blockId: commentThreads.blockId })
+    .from(commentThreads)
+    .where(
+      and(
+        eq(commentThreads.pageId, input.pageId),
+        isNotNull(commentThreads.blockId),
+        isNull(commentThreads.orphanedAt),
+        isNull(commentThreads.deletedAt),
+      ),
+    )
+    .all()
+    .filter((row) => row.blockId !== null && !live.has(row.blockId))
+    .map((row) => row.id)
+  if (stale.length === 0) return []
+  db.update(commentThreads)
+    .set({ orphanedAt: opts.now ?? Date.now() })
+    .where(inArray(commentThreads.id, stale))
+    .run()
+  return stale
+}
+
 export function reanchorCommentThread(
   input: { id: string; blockId: string; startOffset: number; endOffset: number },
   opts: { db?: LearningHubDB } = {},
