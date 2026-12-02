@@ -15,11 +15,11 @@ import { minuteOfDay, noticeSettingsFrom, quietWindowFrom } from '@/lib/notice-p
 export function useNoticeSettings(): NoticeSettings {
   const breakReminder = useStoredSetting<boolean>('notice.break-reminder')
   const sessionEnd = useStoredSetting<boolean>('notice.session-end')
-  const syncFailure = useStoredSetting<boolean>('notice.sync-failure')
   return noticeSettingsFrom({
     breakReminder: breakReminder as boolean,
     sessionEnd: sessionEnd as boolean,
-    syncFailure: syncFailure as boolean,
+    // Sync-failure has no switch any more (it was read by nothing); the rule's
+    // default stays on, and the notice waits for the code that sends one.
   })
 }
 

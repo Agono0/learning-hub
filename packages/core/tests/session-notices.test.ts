@@ -55,9 +55,13 @@ describe('the catalogue (AMB-3201, AMB-3204)', () => {
     expect(syncFailureNoticeDue('2026-11-28', '2026-11-29')).toBe(true)
   })
   it('registers the switches with the right defaults and scopes', () => {
-    for (const id of ['notice.break-reminder', 'notice.session-end', 'notice.sync-failure']) {
+    for (const id of ['notice.break-reminder', 'notice.session-end']) {
       expect(SETTINGS_REGISTRY.get(id)!.default).toBe(true)
     }
+    // Dropped from the registry until something reads them (SET-006 follow-up):
+    // a switch nothing consults is a control that does nothing.
+    expect(SETTINGS_REGISTRY.get('notice.sync-failure')).toBeUndefined()
+    expect(SETTINGS_REGISTRY.get('focus.shared.lock-screen-title')).toBeUndefined()
     expect(SETTINGS_REGISTRY.get('notice.quiet-enabled')!.default).toBe(false)
     for (const id of ['notice.quiet-enabled', 'notice.quiet-start', 'notice.quiet-end']) {
       expect(SETTINGS_REGISTRY.get(id)!.scope).toBe('device')

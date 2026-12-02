@@ -229,16 +229,10 @@ export const SETTINGS_REGISTRY = defineRegistry([
     scope: 'account',
     apply: 'live',
   },
-  {
-    id: 'notice.sync-failure',
-    section: 'notifications',
-    labelKey: 'settings.notice.syncFailure.label',
-    descriptionKey: 'settings.notice.syncFailure.description',
-    type: 'boolean',
-    default: true,
-    scope: 'account',
-    apply: 'live',
-  },
+  // `notice.sync-failure` was declared here, rendered nowhere and read by nothing;
+  // it comes back with the code that sends a sync-failure notice. Same for
+  // `focus.shared.lock-screen-title`: the shared-display rules take a lock-screen
+  // opt-in argument and no caller ever passes this value.
   {
     id: 'notice.quiet-enabled',
     section: 'notifications',
@@ -346,16 +340,6 @@ export const SETTINGS_REGISTRY = defineRegistry([
     section: 'study',
     labelKey: 'settings.focus.shared.hideTitle.label',
     descriptionKey: 'settings.focus.shared.hideTitle.description',
-    type: 'boolean',
-    default: false,
-    scope: 'device',
-    apply: 'live',
-  },
-  {
-    id: 'focus.shared.lock-screen-title',
-    section: 'study',
-    labelKey: 'settings.focus.shared.lockScreenTitle.label',
-    descriptionKey: 'settings.focus.shared.lockScreenTitle.description',
     type: 'boolean',
     default: false,
     scope: 'device',
