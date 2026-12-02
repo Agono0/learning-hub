@@ -108,6 +108,8 @@ export const POST = withRoute(async (req: Request) => {
           pages: fixed.pages,
           pageBytes: fixed.bytes,
           direction: fixed.direction,
+          // A book of pictures with no text says so; the surface turns the key into words in the interface's language.
+          noticeKey: extracted.pages.noticeKey,
           characters: extracted.content.length,
         })
       }
@@ -117,6 +119,8 @@ export const POST = withRoute(async (req: Request) => {
         source,
         chapters: persisted.chapters,
         direction: persisted.direction,
+        // Sections dropped for being too short are counted, never silently removed.
+        skippedSections: extracted.skippedSections,
         characters: extracted.content.length,
       })
     }

@@ -43,6 +43,7 @@ import {
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, PageHeader } from '@/ui'
 import { ARABIC_FONTS } from '@learning-hub/core/reading/arabic-fonts'
+import { imageOnlyNotice } from '@learning-hub/core/reading/epub-fixed'
 import { useTranslator } from '@/lib/use-translator'
 import { FixedLayoutSpread } from '@/components/reading/FixedLayoutSpread'
 import {
@@ -239,6 +240,12 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
       {resumed && (
         <p className="text-xs text-secondary" role="note">
           {t('l6.reader.resumed')}
+        </p>
+      )}
+
+      {fixed && imageOnlyNotice(fixedPages.some((page) => Boolean(page.text))) && (
+        <p role="note" className="panel text-sm text-secondary" data-image-only-notice>
+          {t('l6.epub.noText')}
         </p>
       )}
 

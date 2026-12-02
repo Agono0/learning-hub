@@ -263,6 +263,7 @@ export const POST = withRoute(async (req: Request) => {
         pages: fixed.pages,
         pageBytes: fixed.bytes,
         direction: fixed.direction,
+        noticeKey: extracted.pages.noticeKey,
         characters: extracted.content.length,
       })
     }
@@ -272,6 +273,7 @@ export const POST = withRoute(async (req: Request) => {
       source,
       chapters: persisted.chapters,
       direction: persisted.direction,
+      skippedSections: extracted.skippedSections,
       characters: extracted.content.length,
     })
   }

@@ -272,3 +272,76 @@ describe('a fixed-layout book at import', () => {
     expect(payload.book.chapters).toEqual([])
   })
 })
+
+describe('import details a person is told about', () => {
+  const OPF = (spineAttrs: string, manifest: string, spine: string) =>
+    `<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>T</dc:title></metadata><manifest>${manifest}</manifest><spine ${spineAttrs}>${spine}</spine></package>`
+  const base64 = async (opf: string, extra: Record<string, string | Uint8Array>): Promise<string> => {
+    const { strToU8, zipSync } = await import('fflate')
+    const files: Record<string, Uint8Array> = {
+      mimetype: strToU8('application/epub+zip'),
+      'META-INF/container.xml': strToU8(
+        `<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>`,
+      ),
+      'OEBPS/content.opf': strToU8(opf),
+    }
+    for (const [path, value] of Object.entries(extra)) files[`OEBPS/${path}`] = typeof value === 'string' ? strToU8(value) : value
+    const bytes = zipSync(files)
+    let binary = ''
+    for (const byte of bytes) binary += String.fromCharCode(byte)
+    return btoa(binary)
+  }
+  const ingest = async (b64: string) =>
+    (
+      await ingestRoute.POST(
+        new Request('http://localhost/api/reading/ingest', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ mode: 'epub', base64: b64, title: 'imported' }),
+        }),
+      )
+    ).json()
+
+  it('opens a book of pictures left to right when its spine says so, and flags that it has no text', async () => {
+    const png = new Uint8Array([137, 80, 78, 71, 1, 2, 3, 4])
+    const result = await ingest(
+      await base64(
+        OPF(
+          'page-progression-direction="ltr"',
+          '<item id="a" href="a.png" media-type="image/png"/><item id="b" href="b.png" media-type="image/png"/>',
+          '<itemref idref="a"/><itemref idref="b"/>',
+        ),
+        { 'a.png': png, 'b.png': png },
+      ),
+    )
+    expect(result.layout).toBe('fixed')
+    expect(result.direction).toBe('ltr')
+    expect(result.noticeKey).toBe('l6.epub.noText')
+    const payload = await (await bookRoute.GET(new Request('http://localhost/api'), params(result.source.id))).json()
+    expect(payload.book.direction).toBe('ltr')
+  })
+
+  it('keeps a picture book with no declared order right to left, as before', async () => {
+    const png = new Uint8Array([137, 80, 78, 71, 1, 2, 3, 4])
+    const result = await ingest(
+      await base64(OPF('', '<item id="a" href="a.png" media-type="image/png"/>', '<itemref idref="a"/>'), { 'a.png': png }),
+    )
+    expect(result.direction).toBe('rtl')
+  })
+
+  it('tells a reflowable import how many short sections it dropped', async () => {
+    const chapter = (text: string) => `<html xmlns="http://www.w3.org/1999/xhtml"><body><p>${text}</p></body></html>`
+    const result = await ingest(
+      await base64(
+        OPF(
+          '',
+          '<item id="a" href="a.xhtml" media-type="application/xhtml+xml"/><item id="b" href="b.xhtml" media-type="application/xhtml+xml"/>',
+          '<itemref idref="a"/><itemref idref="b"/>',
+        ),
+        { 'a.xhtml': chapter('Dedication'), 'b.xhtml': chapter('A section with comfortably more than twenty characters.') },
+      ),
+    )
+    expect(result.skippedSections).toBe(1)
+    expect(result.chapters).toBe(1)
+  })
+})

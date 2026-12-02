@@ -70,6 +70,8 @@ export function persistImportedFixedBook(
   extracted: {
     title: string
     author: string | null
+    /** The spine's declared page order; decides the direction of a book with no text to detect it from. */
+    progression?: 'rtl' | 'ltr' | null
     pages: { ok: true; images: readonly { href: string; mediaType: string; bytes: Uint8Array; textLayer: string | null }[] }
   },
 ): { pages: number; bytes: number; direction: 'rtl' | 'ltr' } {
@@ -88,7 +90,7 @@ export function persistImportedFixedBook(
     .filter((chapter) => chapter.content.length > 0)
   const direction = layers.length
     ? detectBookDirection(buildBook({ title: source.title || extracted.title, author: extracted.author, chapters: layers }))
-    : 'rtl'
+    : (extracted.progression ?? 'rtl')
 
   storeBook({ sourceId: source.id, detectedDirection: direction, chapters: [] })
   return { pages: written.pages, bytes: written.bytes, direction }
