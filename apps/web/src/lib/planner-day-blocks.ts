@@ -6,7 +6,7 @@
  * it belongs to, so this file turns `resolveConflicts` into a lookup by block id and puts the blocks in
  * the order they happen. Both are pure so the rules can be tested without a browser.
  */
-import type { Conflict, PlanBlock } from '@learning-hub/core'
+import type { PlanBlock } from '@learning-hub/core'
 
 /** What happened to one block: it moved, or it could not be placed. Absent means it stayed put. */
 export interface BlockConflictMark {
@@ -42,19 +42,6 @@ export function conflictMarks(
     marks[id] = { blockId: id, kind: 'unresolved' }
   }
   return marks
-}
-
-/** The same marks, straight from the conflicts a day's read produced. */
-export function marksFromConflicts(conflicts: readonly Conflict[], unresolved: readonly string[]): Record<string, BlockConflictMark> {
-  return conflictMarks(
-    conflicts.map((conflict) => ({
-      id: conflict.blockId,
-      fromStartMinute: conflict.busy.startMinute,
-      toStartMinute: conflict.busy.endMinute,
-      overlapMinutes: conflict.overlapMinutes,
-    })),
-    unresolved,
-  )
 }
 
 /** Blocks in the order they happen. A block with no start time is not part of the day and is dropped. */

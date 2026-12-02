@@ -8,7 +8,6 @@ import {
   blocksInTimeOrder,
   conflictMarks,
   formatMinuteOfDay,
-  marksFromConflicts,
 } from '@/lib/planner-day-blocks'
 
 describe('conflictMarks', () => {
@@ -39,19 +38,6 @@ describe('conflictMarks', () => {
     expect(conflictMarks([], [])).toEqual({})
   })
 
-  it('reads the same answer from raw conflicts', () => {
-    const marks = marksFromConflicts(
-      [
-        {
-          blockId: 'b9',
-          busy: { calendarId: 'academic', startMinute: 540, endMinute: 600, title: null, allDay: false },
-          overlapMinutes: 45,
-        },
-      ],
-      [],
-    )
-    expect(marks.b9).toMatchObject({ kind: 'moved', overlapMinutes: 45 })
-  })
 })
 
 describe('blocksInTimeOrder', () => {
