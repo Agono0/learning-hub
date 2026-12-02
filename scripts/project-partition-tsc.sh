@@ -50,6 +50,13 @@
 # The rule that follows, and it applies to every cell here: a run killed at its peak is reported as
 # did-not-fit with that peak, never as red, because a box limit is not a code failure.
 #
+# The dotfile rule, in one line: a changed-file gate must leave out dotfiles, because the project's
+# own resolved list already does and tsc's include globs never see them. `packages/core/tests/
+# .translator-shape.ts` is on main and fails on purpose (it is the proof that two translator idioms
+# differ), so a gate that names changed files explicitly compiles it and exits 1 on the line the
+# file intends. That exit is the file's assertion, not the branch's state. Partitions here are built
+# from the resolved list, so this script cannot fail on it; only a hand-built changed-file list can.
+#
 # Coverage: files come from the project's OWN resolved list (`tsc -p tsconfig.json --showConfig`),
 # never a glob written here, and the union line reports the summed partition files against that
 # count, any file appearing in two partitions (which would inflate the union), and any project file

@@ -195,7 +195,8 @@ export const en: Record<string, string> = {
   'marketplace.takedown.privacy': 'Privacy',
   'marketplace.takedown.other': 'Other policy',
   'marketplace.queue.title': 'Review queue',
-  'marketplace.queue.intro': 'Reports waiting for a decision. {n} independent engaged reporters hide an item automatically.',
+  'marketplace.queue.intro':
+    'Reports waiting for a decision. {n} independent engaged reporters hide an item automatically.',
   'marketplace.queue.empty': 'No reports are waiting.',
   'marketplace.queue.reports': '{n} reports',
   'marketplace.queue.reportsOne': '1 report',
@@ -413,7 +414,8 @@ export const ar: Record<string, string> = {
   'marketplace.takedown.privacy': 'خصوصية',
   'marketplace.takedown.other': 'سياسة أخرى',
   'marketplace.queue.title': 'قائمة المراجعة',
-  'marketplace.queue.intro': 'إبلاغات تنتظر قرارًا. {n} مبلّغين مستقلين سبق أن تفاعلوا يخفون العنصر تلقائيًا.',
+  'marketplace.queue.intro':
+    'إبلاغات تنتظر قرارًا. {n} مبلّغين مستقلين سبق أن تفاعلوا يخفون العنصر تلقائيًا.',
   'marketplace.queue.empty': 'لا إبلاغات في الانتظار.',
   'marketplace.queue.reports': '{n} إبلاغ',
   'marketplace.queue.reportsOne': 'إبلاغ واحد',
