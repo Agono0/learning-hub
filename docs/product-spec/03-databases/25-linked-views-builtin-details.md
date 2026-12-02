@@ -151,7 +151,7 @@ These entries expand DBS-070 (linked views), DBS-090 (convert table to database)
 - **Data:** per the tasks tables (existing, verified anchor directory).
 - **API and events:** tasks service events.
 - **UI:** tasks render in any view type.
-- **Repo placement:** adapter `packages/db/src/repos/adapters/tasks.ts` (new), view migration (new), tests (new).
+- **Repo placement:** `taskViews` and `taskViewKindSchema` in `packages/db/src/repos/tasks.ts`, with `packages/db/src/repos/database-views.ts`. `packages/db/src/repos/adapters/tasks.ts` never existed.
 - **Dependencies:** DBS-095, DBS-289, DBS-340, existing tasks surface.
 - **Acceptance:**
   - [ ] Both-direction edit test.
@@ -173,7 +173,7 @@ These entries expand DBS-070 (linked views), DBS-090 (convert table to database)
 - **Data:** per the cards tables and LRN lane.
 - **API and events:** cards service events.
 - **UI:** card decks in any view type.
-- **Repo placement:** adapter `packages/db/src/repos/adapters/cards.ts` (new), tests (new).
+- **Repo placement:** the deck and card reads are in `packages/db/src/repos/cards.ts`, with `packages/db/src/repos/deck-daily-goal.ts`, `deck-pause.ts` and `card-versions.ts` alongside. No `packages/db/src/repos/adapters/cards.ts` exists.
 - **Dependencies:** DBS-095, DBS-340, LRN entries.
 - **Acceptance:**
   - [ ] Read-only scheduling fields refuse writes with the coded reason.
