@@ -239,11 +239,14 @@ export const ar: Record<string, string> = {
   'l6.inboxEmpty.filtered.clear': 'امسح عوامل التصفية',
   'l6.inboxEmpty.first.title': 'هذا هو الوارد.',
   'l6.inboxEmpty.first.body': 'تنتظر المقبوضات هنا حتى تُرتّبها. تأتي من {paths}.',
-  'l6.inboxEmpty.cleared.title': 'أُنجز {count} اليوم.',
+  'l6.inboxEmpty.cleared.title':
+    '{count, plural, zero {لم تُنجز شيئًا اليوم.} one {أنجزت واحدًا اليوم.} two {أنجزت عنصرين اليوم.} few {أنجزت # اليوم.} many {أنجزت # اليوم.} other {أنجزت # اليوم.}}',
   'l6.inboxEmpty.nothing.title': 'لا جديد في الوارد.',
   'l6.inboxEmpty.deferred.none': 'لا شيء مؤجّل.',
-  'l6.inboxEmpty.deferred.count': 'مؤجّل: {count}.',
-  'l6.inboxEmpty.deferred.waiting': 'مؤجّل في الانتظار: {count}.',
+  'l6.inboxEmpty.deferred.count':
+    '{count, plural, zero {لا شيء مؤجّل.} one {عنصر واحد مؤجّل.} two {عنصران مؤجّلان.} few {# مؤجّلة.} many {# مؤجّلة.} other {# مؤجّلة.}}',
+  'l6.inboxEmpty.deferred.waiting':
+    '{count, plural, zero {لا شيء مؤجّل في الانتظار.} one {عنصر واحد مؤجّل في الانتظار.} two {عنصران مؤجّلان في الانتظار.} few {# مؤجّلة في الانتظار.} many {# مؤجّلة في الانتظار.} other {# مؤجّلة في الانتظار.}}',
   'l6.inboxEmpty.next': 'التالي: {title} في {date}.',
   'l6.inboxEmpty.add': 'أضف واحدًا من {paths}.',
   'l6.inboxEmpty.path.hud': 'اللوحة السريعة',

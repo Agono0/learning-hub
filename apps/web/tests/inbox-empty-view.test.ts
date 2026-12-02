@@ -73,7 +73,7 @@ describe('InboxEmpty', () => {
         t: ar,
       }),
     )
-    expect(out).toContain('أُنجز 4 اليوم')
+    expect(out).toContain('أنجزت 4 اليوم')
     expect(out).toContain('\u20662026-12-05\u2069')
   })
 })
