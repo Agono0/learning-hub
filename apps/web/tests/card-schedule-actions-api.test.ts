@@ -246,6 +246,18 @@ describe('set the due date by hand', () => {
   })
 })
 
+describe('the URLs exist, not just the handlers', () => {
+  it('each app/api shim re-exports the verb its handler answers', async () => {
+    const forgetShim = await import('../app/api/cards/[id]/forget/route')
+    const setDueShim = await import('../app/api/cards/[id]/set-due/route')
+    const undoShim = await import('../app/api/cards/[id]/schedule-undo/route')
+    expect(typeof forgetShim.POST).toBe('function')
+    expect(typeof setDueShim.POST).toBe('function')
+    expect(typeof undoShim.POST).toBe('function')
+    for (const shim of [forgetShim, setDueShim, undoShim]) expect(shim.runtime).toBe('nodejs')
+  })
+})
+
 describe('access', () => {
   it('refuses a request with no session', async () => {
     const id = seedReviewCard()
