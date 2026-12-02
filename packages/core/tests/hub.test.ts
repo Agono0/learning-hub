@@ -8,6 +8,7 @@ import {
   autoSectionPages,
   canLinkHubTo,
   clearHubFlag,
+  hubCounts,
   hubsListing,
 } from '../src/pages/hub'
 import type { HubMemberPage, HubPage, HubSection } from '../src/pages/hub'
@@ -97,5 +98,20 @@ describe('autoSectionPages', () => {
     expect(
       autoSectionPages({ id: 's1', title: 'Notes', links: ['p1'] }, [page('p1', 'A', 'x')]),
     ).toEqual([])
+  })
+})
+
+describe('hubCounts', () => {
+  it('counts distinct pages across manual and automatic sections, and the sections', () => {
+    const h: HubPage = {
+      id: 'hub-1',
+      isHub: true,
+      sections: [
+        { id: 's1', title: 'Notes', links: ['p1', 'p2'] },
+        { id: 's2', title: 'Recent', links: [], automatic: { query: 'tag:x', sort: 'title' } },
+      ],
+    }
+    const counts = hubCounts(h, { s2: [page('p2', 'B', 'x'), page('p3', 'C', 'x')] })
+    expect(counts).toEqual({ pages: 3, sections: 2 })
   })
 })

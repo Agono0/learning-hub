@@ -85,3 +85,16 @@ export function autoSectionPages(section: HubSection, matches: HubMemberPage[]):
   })
   return sorted.slice(0, HUB_AUTO_MAX).map((p) => p.id)
 }
+
+/** Pages and sections a hub holds, counted the way the badge shows them (KNW-481 rule 5). */
+export function hubCounts(
+  hub: HubPage,
+  autoMatches: Record<string, HubMemberPage[]> = {},
+): { pages: number; sections: number } {
+  const pages = new Set<string>()
+  for (const section of hub.sections) {
+    for (const link of section.links) pages.add(link)
+    for (const id of autoSectionPages(section, autoMatches[section.id] ?? [])) pages.add(id)
+  }
+  return { pages: pages.size, sections: hub.sections.length }
+}
