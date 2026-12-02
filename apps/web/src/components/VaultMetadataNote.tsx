@@ -55,57 +55,57 @@ export function VaultMetadataNote({ locale = 'en' }: { locale?: string }) {
         <Skeleton className="h-40 w-full rounded-2xl" />
       ) : (
         <>
-          <p className="rounded-2xl border border-white/10 bg-white/5 p-5 text-sm leading-relaxed text-white/80 backdrop-blur">
+          <p className="rounded-2xl border border-neutral-200 bg-neutral-50/60 p-5 text-sm leading-relaxed text-secondary backdrop-blur dark:border-(--hub-border) dark:bg-(--hub-panel)/40">
             {t(body.paragraphKey)}
           </p>
 
-          <p className="text-sm leading-relaxed text-white/60">{t('metadata.local.line')}</p>
+          <p className="text-sm leading-relaxed text-tertiary">{t('metadata.local.line')}</p>
 
-          <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
-            <h2 className="flex items-center gap-2 text-sm font-medium text-white">
-              <Eye className="h-4 w-4 text-white/60" aria-hidden />
+          <section className="rounded-2xl border border-neutral-200 bg-neutral-50/60 p-5 backdrop-blur dark:border-(--hub-border) dark:bg-(--hub-panel)/40">
+            <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              <Eye className="h-4 w-4 text-tertiary" aria-hidden />
               {t('metadata.learn.title')}
             </h2>
             <ul className="mt-3 flex flex-col gap-2">
               {body.learnable.map((row) => (
                 <li
                   key={row.field}
-                  className="flex flex-col gap-1 rounded-xl border border-white/10 px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-1 rounded-xl border border-neutral-200 px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between dark:border-(--hub-border)"
                 >
-                  <span className="font-mono text-white/80">{row.field}</span>
-                  <span className="text-white/60">{t(row.key)}</span>
+                  <span className="font-mono text-xs text-faint">{row.field}</span>
+                  <span className="text-secondary">{t(row.key)}</span>
                 </li>
               ))}
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
-            <h2 className="flex items-center gap-2 text-sm font-medium text-white">
-              <EyeOff className="h-4 w-4 text-white/60" aria-hidden />
+          <section className="rounded-2xl border border-neutral-200 bg-neutral-50/60 p-5 backdrop-blur dark:border-(--hub-border) dark:bg-(--hub-panel)/40">
+            <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              <EyeOff className="h-4 w-4 text-tertiary" aria-hidden />
               {t('metadata.cannot.title')}
             </h2>
             <ul className="mt-3 flex flex-col gap-2">
               {body.notLearnable.map((row) => (
                 <li
                   key={row.field}
-                  className="flex flex-col gap-1 rounded-xl border border-white/10 px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-1 rounded-xl border border-neutral-200 px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between dark:border-(--hub-border)"
                 >
-                  <span className="font-mono text-white/80">{row.field}</span>
+                  <span className="font-mono text-xs text-faint">{row.field}</span>
                   <span className="flex items-center gap-2">
                     <Badge tone="success">{t('metadata.cannot.badge')}</Badge>
-                    <span className="text-white/60">{t(row.key)}</span>
+                    <span className="text-secondary">{t(row.key)}</span>
                   </span>
                 </li>
               ))}
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
-            <h2 className="flex items-center gap-2 text-sm font-medium text-white">
-              <Timer className="h-4 w-4 text-white/60" aria-hidden />
+          <section className="rounded-2xl border border-neutral-200 bg-neutral-50/60 p-5 backdrop-blur dark:border-(--hub-border) dark:bg-(--hub-panel)/40">
+            <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              <Timer className="h-4 w-4 text-tertiary" aria-hidden />
               {t('metadata.timing.title')}
             </h2>
-            <p className="mt-2 text-sm text-white/60">
+            <p className="mt-2 text-sm text-tertiary">
               {t('metadata.timing.line')
                 .replace('{batch}', String(body.timing.batchIntervalMs / 1000))
                 .replace('{idle}', String(body.timing.idleFlushMs / 1000))
