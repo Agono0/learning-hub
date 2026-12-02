@@ -16,7 +16,12 @@ import React from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Moon, ShieldCheck, Sparkles, Volume2 } from 'lucide-react'
-import { earconPartials, nextTmrCueDelayMs, type TmrEarcon } from '@learning-hub/core'
+import {
+  earconGainForAcousticLevel,
+  earconPartials,
+  nextTmrCueDelayMs,
+  type TmrEarcon,
+} from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { SleepConsolidationStudio } from '@/components/SleepConsolidationStudio'
@@ -48,8 +53,11 @@ interface TmrResponse {
 
 /** Played card ids are sent to the server in batches of this size (and on exit). */
 const FLUSH_EVERY = 5
-/** Peak gain of one earcon — deliberately a whisper; the device volume does the rest. */
-const EARCON_GAIN = 0.04
+
+interface TmrPlanResponse {
+  ok: boolean
+  plan: { targetAcousticDba?: number }
+}
 
 export default function SleepTmrPage() {
   // GSAP reveal ref for the tonight-queue rows (see the list below).
@@ -59,6 +67,7 @@ export default function SleepTmrPage() {
   const [currentFreq, setCurrentFreq] = useState<number | null>(null)
   const audioCtxRef = useRef<AudioContext | null>(null)
   const pendingIdsRef = useRef<number[]>([])
+  const nightStartedAtRef = useRef<number | null>(null)
 
   const { data, isLoading, isError, refetch } = useQuery<TmrResponse>({
     queryKey: ['sleep-tmr-cues'],
@@ -68,6 +77,16 @@ export default function SleepTmrPage() {
     refetchOnWindowFocus: false,
   })
   const cues = data?.cues ?? []
+
+  // The night's peak level follows the sleep profile's acoustic ceiling (spec 46.03 MTC-306). The plan
+  // route returns the level it planned with; with no plan yet, the earcon keeps its default whisper.
+  const { data: planData } = useQuery<TmrPlanResponse>({
+    queryKey: ['sleep-tmr-plan-level'],
+    queryFn: () => apiGet<TmrPlanResponse>('/api/cognitive/tmr'),
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  })
+  const earconGain = earconGainForAcousticLevel(planData?.plan?.targetAcousticDba)
 
   const mintRecent = useMutation({
     mutationFn: () =>
@@ -98,7 +117,7 @@ export default function SleepTmrPage() {
     try {
       const seconds = earcon.durationMs / 1000
       const gain = ctx.createGain()
-      gain.gain.setValueAtTime(EARCON_GAIN, ctx.currentTime)
+      gain.gain.setValueAtTime(earconGain, ctx.currentTime)
       gain.gain.exponentialRampToValueAtTime(0.0005, ctx.currentTime + seconds)
       gain.connect(ctx.destination)
       for (const freq of earconPartials(earcon)) {
@@ -174,11 +193,25 @@ export default function SleepTmrPage() {
       /* ignore */
     }
     setPlayedCount(0)
+    nightStartedAtRef.current = Date.now()
     setNightMode(true)
   }
 
   const exitNight = () => {
     setNightMode(false)
+    // One session row for the night, so it is on record even when no playback flush ran first.
+    const startedAt = nightStartedAtRef.current
+    nightStartedAtRef.current = null
+    if (playedCount > 0) {
+      const durationSeconds = startedAt
+        ? Math.max(0, Math.round((Date.now() - startedAt) / 1000))
+        : 0
+      void apiSend('/api/audio/tmr/cues', 'POST', {
+        action: 'record_sleep_session',
+        playedCount,
+        durationSeconds,
+      }).catch(() => undefined)
+    }
     void refetch()
   }
 

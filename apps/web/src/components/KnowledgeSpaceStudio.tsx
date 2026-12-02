@@ -380,8 +380,11 @@ export function KnowledgeSpaceStudio() {
                       >
                         <CheckCircle2 className="w-4 h-4" />I Solved It Correctly
                       </Button>
+                      {/* Admitting a miss is not a threat and must not look like one: this is a
+                          person telling a spaced-repetition system the truth, and the answer feeds
+                          the next interval. Red here teaches people the app is angry with them. */}
                       <Button
-                        variant="danger"
+                        variant="secondary"
                         disabled={isLoading}
                         onClick={() => handleResponseSubmit(false)}
                         className="min-h-[44px] flex-1 flex items-center justify-center gap-2"

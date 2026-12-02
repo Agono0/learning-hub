@@ -19,6 +19,7 @@ import {
 } from '@learning-hub/db'
 import { buildMockExam, examCountdownPlan, outcomeFrom, type MockCard } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const examPostSchema = z.object({
   action: z.enum(['set', 'plan', 'mock', 'submit'], {
@@ -41,11 +42,12 @@ const examPostSchema = z.object({
     .optional(),
 })
 
-export async function GET() {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const [exam] = await db.select().from(examDates).orderBy(desc(examDates.date)).limit(1)
   const plan = exam ? await buildPlan(exam) : null
   return Response.json({ exam: exam ?? null, plan })
-}
+})
 
 async function buildPlan(exam: { date: string; title: string }) {
   const rows = await db
@@ -72,6 +74,7 @@ async function buildPlan(exam: { date: string; title: string }) {
 }
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, examPostSchema)
   const action = body.action
 

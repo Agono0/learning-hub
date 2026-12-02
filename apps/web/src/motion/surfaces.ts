@@ -77,6 +77,31 @@ export const MOTION_SURFACES = {
     purpose: 'reward',
     note: 'The one celebration: composed once, 1.5s ceiling, never replayed on re-render.',
   },
+  'decks.color': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A palette row; a mark that animates draws the eye away from the deck names.',
+  },
+  'selections.saved': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A list of saved queries beside the builder; it should read as a shelf, not a feed.',
+  },
+  'cards.versions': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A record of what the card said. Reading history should not be animated.',
+  },
+  'decks.dailyGoal': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A number the learner sets and reads back; nothing here should move or reward.',
+  },
+  'cards.replace': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A destructive text operation shows a count and waits for a confirm; motion here would rush a decision that should be read.',
+  },
   'decks.list': {
     archetype: 'list-stagger',
     purpose: 'explain hierarchy',
@@ -101,6 +126,16 @@ export const MOTION_SURFACES = {
     archetype: 'static',
     purpose: 'static',
     note: 'Assessment in progress: nothing moves while the timer runs.',
+  },
+  'nav.sidebar': {
+    archetype: 'press',
+    purpose: 'confirm interaction',
+    note: 'The desktop main menu: no entrance, no height animation on expand. Its only motion is the accent reach stroke (stroke-dashoffset) and press feedback on the row.',
+  },
+  'nav.sheet': {
+    archetype: 'press',
+    purpose: 'confirm interaction',
+    note: 'The phone "All sections" sheet list: rows are already inside a drawer transition, so the list itself stays still and only confirms a tap.',
   },
   'story.hero': {
     archetype: 'scrub-story',

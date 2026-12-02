@@ -3,6 +3,7 @@ import { createStoredDatabase, listStoredDatabases } from '@learning-hub/db'
 import { DatabaseError } from '@learning-hub/core/databases/index'
 import { PageError } from '@learning-hub/core/pages/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 export const entityId = z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/)
 export const name = z.string().trim().min(1).max(4096)
 export const propertyConfig = z
@@ -26,6 +27,30 @@ export const propertyConfig = z
       .regex(/^[A-Z]{3}$/)
       .optional(),
     formula: z.string().max(100000).optional(),
+    relationId: entityId.optional(),
+    cardinality: z.enum(['one', 'many']).optional(),
+    targetPropertyId: entityId.optional(),
+    aggregation: z
+      .enum([
+        'count_all',
+        'count_values',
+        'count_unique',
+        'count_empty',
+        'count_not_empty',
+        'percent_empty',
+        'percent_not_empty',
+        'sum',
+        'mean',
+        'median',
+        'min',
+        'max',
+        'earliest',
+        'latest',
+        'range',
+        'percent_checked',
+        'show_values',
+      ])
+      .optional(),
   })
   .strict()
 export const cell = z.union([
@@ -45,8 +70,10 @@ export const cell = z.union([
 ])
 export type DatabaseContext = { params: Promise<{ id: string }> }
 export function databaseScope(req: Request): string {
+  const principal = requirePrincipal(req)
   const parsed = entityId.safeParse(new URL(req.url).searchParams.get('workspaceId'))
   if (!parsed.success) throw new ApiError(400, 'A valid workspaceId is required')
+  requireWorkspaceMember(principal, parsed.data)
   return parsed.data
 }
 export async function databaseAction<T>(fn: () => T | Promise<T>): Promise<T> {
@@ -67,16 +94,15 @@ export async function databaseAction<T>(fn: () => T | Promise<T>): Promise<T> {
     throw error
   }
 }
-export const GET = withRoute(async (req: Request) =>
-  databaseAction(() => Response.json({ databases: listStoredDatabases(databaseScope(req)) })),
-)
+export const GET = withRoute(async (req: Request) => {
+  const workspaceId = databaseScope(req)
+  return databaseAction(() => Response.json({ databases: listStoredDatabases(workspaceId) }))
+})
 export const POST = withRoute(async (req: Request) => {
+  const workspaceId = databaseScope(req)
   const input = await readJson(req, z.object({ title: name }).strict())
   return databaseAction(() =>
-    Response.json(
-      { database: createStoredDatabase({ ...input, workspaceId: databaseScope(req) }) },
-      { status: 201 },
-    ),
+    Response.json({ database: createStoredDatabase({ ...input, workspaceId }) }, { status: 201 }),
   )
 })
 
@@ -86,10 +112,19 @@ export const viewConfigInput = z
     visiblePropertyIds: z.array(entityId).max(100),
     filter: z.unknown(),
     sorts: z
-      .array(z.object({ propertyId: entityId, direction: z.enum(['asc', 'desc']) }).strict())
-      .max(100),
+      .array(
+        z
+          .object({
+            propertyId: entityId,
+            direction: z.enum(['asc', 'desc']),
+            locale: z.string().min(1).max(35).optional(),
+          })
+          .strict(),
+      )
+      .max(8),
     groupBy: entityId.nullable(),
     showNewProperties: z.boolean(),
+    emptiesFirst: z.boolean().optional(),
     table: z
       .object({
         columnWidths: z.record(entityId, z.number().int().min(60).max(600)),
@@ -126,6 +161,33 @@ export const viewConfigInput = z
       .optional(),
     calendar: z
       .object({ datePropertyId: entityId.nullable(), mode: z.enum(['month', 'agenda']) })
+      .strict()
+      .optional(),
+    gallery: z
+      .object({
+        coverPropertyId: entityId.nullable(),
+        fit: z.enum(['cover', 'contain']),
+        size: z.enum(['small', 'medium', 'large']),
+        showPropertyIds: z.array(entityId).max(4),
+      })
+      .strict()
+      .optional(),
+    feed: z
+      .object({
+        datePropertyId: entityId.nullable(),
+        showPropertyIds: z.array(entityId).max(4),
+        order: z.enum(['newest', 'oldest']),
+      })
+      .strict()
+      .optional(),
+    form: z
+      .object({
+        fieldPropertyIds: z.array(entityId).max(100),
+        requiredPropertyIds: z.array(entityId).max(100),
+        labels: z.record(entityId, z.string().max(200)),
+        thankYou: z.string().max(2000),
+        publicLink: z.boolean(),
+      })
       .strict()
       .optional(),
   })

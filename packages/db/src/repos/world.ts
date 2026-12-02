@@ -365,6 +365,48 @@ export function getMarketCatalog(): MarketItemRow[] {
 /** Categories whose purchase unlocks something; any other is refused before a charge. */
 export const PURCHASABLE_CATEGORIES = ['character', 'tree', 'accessory', 'companion', 'decor']
 
+/**
+ * The three refusals a purchase can raise before any coin moves. Typed so a
+ * route answers 404 or 409 instead of letting a bare `Error` become a 500, the
+ * way the refund path already reports `ItemNotPurchasedError` and
+ * `ItemAlreadyRefundedError`. The message text is unchanged: the CLI and MCP
+ * callers print it.
+ */
+export class MarketItemNotFoundError extends Error {
+  constructor(readonly itemId: string) {
+    super(`Market item ${itemId} not found`)
+    this.name = 'MarketItemNotFoundError'
+  }
+}
+
+/** Why an item in the catalogue cannot be bought. */
+export type NotPurchasableReason = 'timer_theme' | 'category' | 'default_or_price'
+
+export class ItemNotPurchasableError extends Error {
+  constructor(
+    readonly itemId: string,
+    readonly itemName: string,
+    readonly reason: NotPurchasableReason,
+  ) {
+    super(
+      reason === 'category'
+        ? `Item ${itemName} cannot be purchased yet`
+        : `Item ${itemName} cannot be purchased`,
+    )
+    this.name = 'ItemNotPurchasableError'
+  }
+}
+
+export class ItemAlreadyUnlockedError extends Error {
+  constructor(
+    readonly itemId: string,
+    readonly itemName: string,
+  ) {
+    super(`Item ${itemName} is already unlocked`)
+    this.name = 'ItemAlreadyUnlockedError'
+  }
+}
+
 /** A purchase the balance cannot cover. The numbers travel as data, so no screen parses the text. */
 export class InsufficientCoinsError extends Error {
   readonly shortfall: number
@@ -385,22 +427,22 @@ export function purchaseMarketItem(
   const catalog = getMarketCatalog()
   const item = catalog.find((i) => i.id === itemId)
   if (!item) {
-    throw new Error(`Market item ${itemId} not found`)
+    throw new MarketItemNotFoundError(itemId)
   }
 
   // Timer themes ship as free defaults — they are never purchased.
   if (item.category === 'timer_theme') {
-    throw new Error(`Item ${item.name} cannot be purchased`)
+    throw new ItemNotPurchasableError(item.id, item.name, 'timer_theme')
   }
 
   // Refuse before any ledger row exists (spec 07/MKT-38700, MKT-38703): a
   // category with no unlock list, a default item, or a price that is not a
   // whole number above zero (a negative price would add coins).
   if (!PURCHASABLE_CATEGORIES.includes(item.category)) {
-    throw new Error(`Item ${item.name} cannot be purchased yet`)
+    throw new ItemNotPurchasableError(item.id, item.name, 'category')
   }
   if (item.isDefault || !Number.isInteger(item.priceCoins) || item.priceCoins <= 0) {
-    throw new Error(`Item ${item.name} cannot be purchased`)
+    throw new ItemNotPurchasableError(item.id, item.name, 'default_or_price')
   }
 
   return withTransaction((db) => {
@@ -413,7 +455,7 @@ export function purchaseMarketItem(
       (['accessory', 'companion', 'decor'].includes(item.category) &&
         avatar.unlockedItems.includes(itemId))
     ) {
-      throw new Error(`Item ${item.name} is already unlocked`)
+      throw new ItemAlreadyUnlockedError(item.id, item.name)
     }
 
     // Deduct coins
