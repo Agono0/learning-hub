@@ -20,6 +20,7 @@ import { CalendarClock, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { Badge, Button, EmptyState, TextField, Toggle } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { apiSend } from '@/lib/transport'
+import { describeImportReport, type FeedImportReport } from '@learning-hub/core'
 import {
   addSubscription,
   loadFeedCache,
@@ -37,6 +38,8 @@ interface ImportResult {
   events: CalendarFeedEvent[]
   todos: CalendarFeedTodo[]
   counts: { events: number; todos: number }
+  /** ICL-001 report: what arrived, what was cancelled, what was not applied. */
+  report?: FeedImportReport
 }
 
 /** Calm dot palette per subscription (color token → bg class). */
@@ -222,6 +225,12 @@ export function CalendarSubscriptions(): React.ReactElement {
       {preview.length > 0 ? (
         <div className="space-y-1 rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border)">
           <p className="text-xs font-semibold text-secondary">Next events</p>
+          {lastResult?.report ? (
+            <p className="text-xs text-tertiary" role="status">
+              {describeImportReport(lastResult.report)}
+            </p>
+          ) : null}
+
           {preview.map((ev) => (
             <p key={ev.uid} className="flex flex-wrap items-center gap-2 text-sm text-secondary">
               <Badge tone="neutral">{ev.allDay ? ev.start : ev.start.replace('T', ' ')}</Badge>

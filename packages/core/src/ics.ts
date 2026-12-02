@@ -107,6 +107,12 @@ export const calendarFeedEventSchema = z.object({
   allDay: z.boolean(),
   /** VEVENT STATUS, lowercased (`confirmed` / `tentative` / `cancelled`). */
   status: z.string().nullable(),
+  /** `TZID` the feed named on DTSTART, kept so the zone is never silently dropped. */
+  tzid: z.string().nullable().optional(),
+  /** The UTC instant of `start` when `tzid` is set: Cairo 09:00 stays 09:00 Cairo. */
+  startUtc: z.string().nullable().optional(),
+  /** The RRULE text when the event repeats. Listed, never expanded here. */
+  rrule: z.string().nullable().optional(),
 })
 export type CalendarFeedEvent = z.infer<typeof calendarFeedEventSchema>
 
@@ -180,6 +186,64 @@ function isDateOnly(params: string): boolean {
   return /VALUE\s*=\s*DATE(?!\+|-|T)/i.test(params)
 }
 
+/** The `TZID` parameter of a DTSTART/DUE line, unquoted, or null when absent. */
+function tzidOf(params: string): string | null {
+  const m = /TZID\s*=\s*(?:"([^"]+)"|([^;:]+))/i.exec(params)
+  if (!m) return null
+  const zone = (m[1] ?? m[2] ?? '').trim()
+  return zone.length > 0 ? zone : null
+}
+
+/**
+ * Offset of `timeZone` at `instantIso`, in minutes east of UTC, or null when
+ * the zone is unknown to the platform. Uses the runtime's own zone database
+ * through `Intl`, so the module stays pure (no tz table of its own).
+ */
+export function zoneOffsetMinutes(instantIso: string, timeZone: string): number | null {
+  const at = new Date(instantIso)
+  if (Number.isNaN(at.getTime())) return null
+  let parts: Intl.DateTimeFormatPart[]
+  try {
+    parts = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hour12: false,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    }).formatToParts(at)
+  } catch {
+    return null // an unknown zone throws a RangeError
+  }
+  const get = (type: string): number => Number(parts.find((part) => part.type === type)?.value ?? 'NaN')
+  const hour = get('hour') % 24 // some ICU builds render midnight as 24
+  const localAsUtc = Date.UTC(get('year'), get('month') - 1, get('day'), hour, get('minute'), get('second'))
+  if (Number.isNaN(localAsUtc)) return null
+  return Math.round((localAsUtc - at.getTime()) / 60_000)
+}
+
+/**
+ * Turn a naive local stamp (`YYYY-MM-DDTHH:mm:ss`) in `timeZone` into a UTC ISO
+ * instant, or null when the zone or stamp is unknown. Two passes settle a
+ * daylight saving edge, where the offset depends on the instant being solved.
+ */
+export function localInZoneToIso(local: string, timeZone: string): string | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})$/.exec(local)
+  if (!m) return null
+  const asUtc = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6]))
+  let guess = asUtc
+  for (let pass = 0; pass < 3; pass += 1) {
+    const offset = zoneOffsetMinutes(new Date(guess).toISOString(), timeZone)
+    if (offset === null) return null
+    const next = asUtc - offset * 60_000
+    if (next === guess) break
+    guess = next
+  }
+  return new Date(guess).toISOString()
+}
+
 /**
  * Normalize one DTSTAMP value + params into the {@link CalendarFeedEvent}
  * timestamp convention. Unknown garbage → `null` (the property is dropped;
@@ -238,6 +302,11 @@ export function parseCalendarFeed(text: string): ParsedCalendarFeed {
         end: event.end ?? null,
         allDay: event.allDay ?? false,
         status: event.status ?? null,
+        // Only present when the feed said so: a floating time keeps the exact
+        // shape it had before zone keeping existed.
+        ...(event.tzid ? { tzid: event.tzid } : {}),
+        ...(event.startUtc ? { startUtc: event.startUtc } : {}),
+        ...(event.rrule ? { rrule: event.rrule } : {}),
       })
       if (parsed.success && parsed.data.uid !== '' && parsed.data.start !== '') {
         events.push(parsed.data)
@@ -304,9 +373,19 @@ export function parseCalendarFeed(text: string): ParsedCalendarFeed {
           if (norm) {
             event.start = norm.value
             event.allDay = norm.allDay
+            const tzid = norm.allDay ? null : tzidOf(params)
+            if (tzid) {
+              event.tzid = tzid
+              // A zone the platform does not know keeps the tzid and leaves the
+              // instant unstated rather than guessing an offset.
+              event.startUtc = localInZoneToIso(norm.value, tzid)
+            }
           }
           break
         }
+        case 'RRULE':
+          event.rrule = value.trim()
+          break
         case 'DTEND': {
           const norm = normalizeStamp(value, params)
           if (norm) event.end = norm.value
