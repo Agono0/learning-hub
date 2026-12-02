@@ -29,7 +29,7 @@ A vault can be intact and still be corrupt. These entries define the checks that
   - [ ] Failures are quarantined, not deleted.
 - **Test plan:** a corruption fixture per kind, a no decrypt assertion test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` uses AES-256-GCM with a 12 byte iv and a tag; no integrity check runs over stored records.
+- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` uses AES-256-GCM (`cipher` at `:40`, 12 byte iv, authentication tag) and no integrity check runs over stored records: `packages/core/src/vault/integrity.ts` is absent. `packages/core/src/vault/health.ts` is a secret-strength check (`HealthReason` at `:29`: reused, short, common, pattern, old), not a ciphertext check.
 - **Arabic and RTL:** The result counts use Arabic digits with the unit spelled out.
 
 ### ENC-471 When the check runs
@@ -59,7 +59,7 @@ A vault can be intact and still be corrupt. These entries define the checks that
   - [ ] The schedule is per device.
 - **Test plan:** a fake clock schedule test, a resume test, a background stop test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: nothing schedules or triggers an integrity check.
 - **Arabic and RTL:** The last check time renders in the reader's timezone with the date written out.
 
 ### ENC-472 Repairing a damaged record
@@ -89,7 +89,7 @@ A vault can be intact and still be corrupt. These entries define the checks that
   - [ ] A hold does not block repair.
 - **Test plan:** a repair fixture per outcome, a quarantine retention test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no repair path for a damaged record.
 - **Arabic and RTL:** The three offers are short Arabic phrases and the save time renders in the reader's timezone.
 
 ### ENC-473 Telling the person about damage
@@ -119,7 +119,7 @@ A vault can be intact and still be corrupt. These entries define the checks that
   - [ ] The state clears on repair and history keeps it.
 - **Test plan:** a copy review, a summary test, a state clearing test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: `apps/web/src/components/vault/damaged-item.tsx` is absent and `apps/web/src/components/vault/` is not a directory.
 - **Arabic and RTL:** Each of the three parts is a separate Arabic sentence.
 
 ### ENC-474 Damage in a shared vault
@@ -149,7 +149,7 @@ A vault can be intact and still be corrupt. These entries define the checks that
   - [ ] Label and access are unchanged.
 - **Test plan:** a two device fixture test, a service bad copy test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no shared vault exists in the tree.
+- **Baseline:** `[ ]` no shared vault exists in the tree, so damage cannot be found there.
 - **Arabic and RTL:** The marker is a short Arabic phrase and the history line names the person as stored.
 
 ### ENC-475 Damage and the version chain
@@ -179,7 +179,7 @@ A vault can be intact and still be corrupt. These entries define the checks that
   - [ ] The current version stays readable.
 - **Test plan:** a chain fixture test per case, a repeated check test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no version chain to check.
 - **Arabic and RTL:** The gap line is one Arabic sentence with the number in Arabic digits.
 
 ### ENC-476 What the check costs
@@ -209,7 +209,7 @@ A vault can be intact and still be corrupt. These entries define the checks that
   - [ ] No check under thermal throttling.
 - **Test plan:** a benchmark test on a generated store, a deferral test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no measurement of what a check would cost.
 - **Arabic and RTL:** The next check time renders in the reader's timezone.
 
 ### ENC-477 A check the person runs themselves
@@ -239,7 +239,7 @@ A vault can be intact and still be corrupt. These entries define the checks that
   - [ ] It needs an unlocked vault.
 - **Test plan:** a manual run test, a stop and resume test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: `apps/web/src/components/vault/` is not a directory and `apps/web/app/settings/` has no vault integrity page. The health check that does exist (`packages/core/src/vault/health.ts`) reports weak or reused secrets, which is a different question.
 - **Arabic and RTL:** The duration is shown in Arabic with the unit spelled out.
 
 ### ENC-478 Integrity and a device that was offline
@@ -269,7 +269,7 @@ A vault can be intact and still be corrupt. These entries define the checks that
   - [ ] The summary carries the line.
 - **Test plan:** a return fixture test, a schedule interaction test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no integrity state for a device that was offline.
 - **Arabic and RTL:** The summary line gives counts in Arabic digits with the plural form.
 
 ### ENC-479 What an integrity check cannot do
@@ -299,5 +299,5 @@ A vault can be intact and still be corrupt. These entries define the checks that
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a settings render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no check, so none is qualified.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

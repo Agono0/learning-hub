@@ -29,7 +29,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] No query strings are logged.
 - **Test plan:** a type level test, a scan test over a generated log for forbidden patterns.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault logger exists.
+- **Baseline:** `[~]` a vault log line exists: `packages/core/src/vault/logs.ts` fixes the five fields (`LOG_FIELDS` at `:16`) and `logLine` at `:53` drops anything else on the object. `packages/core/src/vault/log.ts` does not exist, and nothing writes these lines anywhere.
 - **Arabic and RTL:** Developer facing, English only, and the codes are not translated.
 
 ### ENC-461 Redaction at the edge
@@ -59,7 +59,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] The export path filters again.
 - **Test plan:** a rule test per pattern, a false positive test set, an export filter test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` redaction exists in two places and neither sits at a storage edge: `REDACTED_FIELDS` at `packages/core/src/vault/logs.ts:39` names value, fileName, note, body and message, and `packages/core/src/logging/scrub.ts` redacts crash text (`CRASH_REDACTION_RULES` at `:14`, `redactCrashText` at `:42`). No writer applies either to a vault log sink.
 - **Arabic and RTL:** Developer facing, English only.
 
 ### ENC-462 How long the log lives
@@ -89,7 +89,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] Both caps are shown.
 - **Test plan:** a rotation test with generated lines, a pruning test with a fake clock.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` one lifetime exists and it belongs to the debug line: `DEBUG_LOG_TTL_MINUTES` 60 at `packages/core/src/vault/logs.ts:36`. Nothing sets a lifetime for the log itself and nothing prunes one.
 - **Arabic and RTL:** The two caps are shown in Arabic with the numbers and units spelled out.
 
 ### ENC-463 Exporting the log for support
@@ -119,7 +119,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] The temporary file is deleted.
 - **Test plan:** an export content test, an offline test, a cleanup test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: `packages/core/src/vault/log-export.ts` is absent, so a log cannot be exported for support.
 - **Arabic and RTL:** The two lists are Arabic and the log lines stay English.
 
 ### ENC-464 Logs and the app's own crash reports
@@ -149,7 +149,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] No workspace id at all.
 - **Test plan:** a report content test, a truncation test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: `packages/core/src/vault/crash-report.ts` is absent.
 - **Arabic and RTL:** The one line is a single Arabic sentence.
 
 ### ENC-465 Logs and a support session
@@ -179,7 +179,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] No separate excerpts are stored.
 - **Test plan:** an endpoint absence test, a retention test with a fake clock.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no case attachment module exists.
+- **Baseline:** `[ ]` no case attachment module exists: `packages/core/src/support/` does not exist on main and `packages/core/src/support/case-attachments.ts` is absent.
 - **Arabic and RTL:** The case view is Arabic and the file name stays as the person named it.
 
 ### ENC-466 Logs when the vault cannot unlock
@@ -209,7 +209,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] No item counts before unlock.
 - **Test plan:** a pre unlock logging test, a locked export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no log path for a vault that cannot unlock.
 - **Arabic and RTL:** The one line is a single Arabic sentence and the export action is a short Arabic phrase.
 
 ### ENC-467 Logs and the tamper evident history
@@ -239,7 +239,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] The one line appears in both places.
 - **Test plan:** a copy review of the one line, a clear and export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: there is no tamper-evident history to log into.
 - **Arabic and RTL:** The one line is a single Arabic sentence.
 
 ### ENC-468 Logs on a shared device
@@ -269,7 +269,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] The isolation test exists.
 - **Test plan:** a two account log isolation test, a salt difference test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no shared-device log rule.
 - **Arabic and RTL:** The account name is shown as stored and the actions are short Arabic phrases.
 
 ### ENC-469 What the local log cannot do
@@ -299,5 +299,5 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a settings render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: the log is not written to storage, so none of its limits is stated.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
