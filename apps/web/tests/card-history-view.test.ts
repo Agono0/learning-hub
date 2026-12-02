@@ -11,7 +11,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { buildHistory, summarizeHistory, type ReviewEvent } from '@learning-hub/core/stats/history'
 import { createTranslator } from '@learning-hub/core/i18n/index'
-import { CardHistoryList } from '../src/components/cards/CardHistory'
+import { CardHistoryList } from '../src/components/cards/CardHistoryList'
 
 const en = createTranslator('en').t
 const ar = createTranslator('ar').t
