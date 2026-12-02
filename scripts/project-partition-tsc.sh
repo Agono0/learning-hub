@@ -11,8 +11,11 @@
 # program the config asks the compiler to read, not its size and not the box: an `extends` config
 # drags in the project graph through its base, a files-only config reads exactly what you list plus
 # their imports. So this script never emits `extends`, `include` or `baseUrl`: it writes absolute
-# `files`, absolute `paths`, `types: []` with `typeRoots` at the checkout's own @types, and
-# `skipLibCheck`, `noEmit`, `incremental: false`.
+# `files`, absolute `paths`, the project's own `types`, and `skipLibCheck`, `noEmit`,
+# `incremental: false`. It sets no `typeRoots`: with typeRoots set, every `types` entry is resolved
+# under it only, so a project that names a non-@types package (`packages/core` names
+# `vitest/globals`) failed every partition with TS2688. Without it, `types` resolves by walking up
+# from the config, which is written inside the project, exactly as the project's own run resolves it.
 #
 # It also prints `program=` next to `files=`, from --listFiles on the same run. `files` is what the
 # partition asked for; `program` is the closure the compiler actually read. A one-component run
@@ -153,7 +156,9 @@ if isinstance(base.get("types"), list) and base["types"]:
     opts["types"] = base["types"]
 else:
     opts["types"] = ["node"]
-opts["typeRoots"] = [type_roots]
+# v7.1: no typeRoots. Set, it resolved every `types` entry under @types only and made a partition
+# of any project naming a non-@types package fail with TS2688 (measured on packages/core, whose
+# list is ["vitest/globals"]). Dropping the line: same config, same closure, 0 errors.
 baseurl = base.get("baseUrl")
 paths = base.get("paths")
 if paths:
