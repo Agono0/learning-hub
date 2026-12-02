@@ -24,6 +24,7 @@ import {
   DatabaseBackup,
   Dumbbell,
   Eye,
+  Highlighter,
   Radio,
   FileDown,
   FileCheck,
@@ -130,6 +131,7 @@ export const NAV: NavGroup[] = [
         primary: true,
       },
       { href: '/reading', label: 'Reading', icon: BookOpen },
+      { href: '/reading/tools', label: 'Reader tools', icon: Highlighter },
       {
         href: '/decks',
         label: 'Decks & Cards',
