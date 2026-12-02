@@ -72,3 +72,38 @@ export function dedupeTemplateName(name: string, existing: readonly string[]): s
     if (!taken.has(candidate.toLocaleLowerCase())) return candidate
   }
 }
+
+/** A property value counts as empty when it is missing, blank text, or an empty list. */
+export function isEmptyPropertyValue(value: unknown): boolean {
+  if (value === null || value === undefined) return true
+  if (typeof value === 'string') return value.trim() === ''
+  if (Array.isArray(value)) return value.length === 0
+  return false
+}
+
+/**
+ * Merge a template's properties into a page's (spec 04 PGS-262 rule 4). An empty property takes the
+ * template value; a filled one is kept and the template value is dropped. `set` is what to write,
+ * `previous` is what each written name held before so one undo can put it back, `kept` names the
+ * filled properties whose template value was dropped.
+ */
+export function mergeTemplateProperties(
+  existing: Readonly<Record<string, unknown>>,
+  template: Readonly<Record<string, unknown>>,
+): {
+  set: Record<string, unknown>
+  previous: Record<string, unknown>
+  kept: string[]
+} {
+  const set: Record<string, unknown> = {}
+  const previous: Record<string, unknown> = {}
+  const kept: string[] = []
+  for (const [name, value] of Object.entries(template)) {
+    if (isEmptyPropertyValue(value)) continue
+    if (isEmptyPropertyValue(existing[name])) {
+      set[name] = value
+      previous[name] = existing[name] ?? null
+    } else kept.push(name)
+  }
+  return { set, previous, kept }
+}

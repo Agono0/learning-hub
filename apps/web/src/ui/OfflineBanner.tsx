@@ -9,12 +9,15 @@
  * reconnecting spinners. Reappears on repeated drops; dismissible for the
  * current session only (it's information, not a notification).
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { WifiOff, X } from 'lucide-react'
 import { useStoredSetting } from '../lib/settings-store'
+import { useAnnounce } from './LiveAnnouncer'
+import { announcementForVisibility } from './offline-banner-announce'
 import { offlineBannerTexts } from './offline-banner-strings'
 
 export function OfflineBanner() {
+  const announce = useAnnounce()
   const { title, body, dismiss, dir } = offlineBannerTexts(
     useStoredSetting<string>('language.locale'),
   )
@@ -38,6 +41,19 @@ export function OfflineBanner() {
   useEffect(() => {
     if (!offline) setDismissed(false)
   }, [offline])
+
+  // One announcement per appearance, not one per render and not one per drop while dismissed: the
+  // banner is the only thing a screen reader user gets when the connection goes away.
+  const visible = offline && !dismissed
+  const previousVisible = useRef(false)
+  useEffect(() => {
+    const message = announcementForVisibility(
+      { wasVisible: previousVisible.current, isVisible: visible },
+      `${title} ${body}`,
+    )
+    previousVisible.current = visible
+    if (message) announce(message)
+  }, [visible, announce, title, body])
 
   if (!mounted || !offline || dismissed) return null
 
