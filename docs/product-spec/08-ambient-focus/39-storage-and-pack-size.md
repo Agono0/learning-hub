@@ -9,7 +9,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 - **Rules and edge cases:**
   - 1. The pack details show the download size and the size after install, since they differ when assets are decompressed.
   - 2. The details also show the total storage the app currently uses, split into packs, records and cache.
-  - 3. A scene pack is capped at 8 MB and a sound pack at 25 MB, matching the authoring rules (AMB-3301, AMB-3302).
+  - 3. A sound pack is capped at 8 MB, the cap `PACK_MAX_BYTES` enforces on import (AMB-1904 rule 1), and a scene pack's assets at 8 MB (AMB-3302 rule 6); AMB-3301 rule 5's 25 MB sits above the import cap, so a pack between 8 and 25 MB can never install.
   - 4. Sizes are shown in megabytes with one decimal place, using the locale's digits and separator.
   - 5. A size is always the measured size of the shipped files, never a publisher's estimate.
   - 6. The details state whether a pack replaces an existing pack of the same kind or adds to storage.
@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Measured sizes only.
 - **Test plan:** unit (size sum test), UI (storage breakdown), visual check of locale formatting.
 - **Sources:** our design.
-- **Baseline:** `[~]` A marketplace listing carries `sizeBytes`, the serialized size of the document (`packages/core/src/marketplace/types.ts`, set in `listing.ts`), and the marketplace detail shows it through `formatBytes` (`apps/web/src/components/marketplace/MarketplaceDetail.tsx:218`). The 8 MB cap exists as `PACK_MAX_BYTES` (`packages/core/src/audio/packs.ts`), enforced on import in `packages/core/src/audio/pack-import.ts`. Still missing: a download-versus-installed pair, a breakdown into packs, records and cache, a 25 MB sound-pack cap, and locale digits, since `formatBytes` prints fixed KB, MB and GB with a dot.
+- **Baseline:** `[~]` A marketplace listing carries `sizeBytes`, the serialized size of the document (`packages/core/src/marketplace/types.ts`, set in `listing.ts`), and the marketplace detail shows it through `formatBytes` (`apps/web/src/components/marketplace/MarketplaceDetail.tsx:218`). The 8 MB cap exists as `PACK_MAX_BYTES` (`packages/core/src/audio/packs.ts`), enforced on import in `packages/core/src/audio/pack-import.ts`. Still missing: a download-versus-installed pair, a breakdown into packs, records and cache, and locale digits, since `formatBytes` prints fixed KB, MB and GB with a dot. The 25 MB in AMB-3301 rule 5 is not work owed here: the cap on the same kind of pack, the sound pack, is 8 MB at both points that enforce it (`packages/core/src/audio/packs.ts:133` on the manifest total, `packages/core/src/audio/pack-import.ts:242` on the archive), so a sound pack between 8 and 25 MB passes authoring review and can never install, and the number to correct is that entry's, not the code's.
 - **Arabic and RTL:** Sizes use locale digits and separators; the breakdown mirrors.
 
 ### AMB-3701 Installing when storage is low
