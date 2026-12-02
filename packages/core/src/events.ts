@@ -42,6 +42,11 @@ export type HubEventMap = {
   'habit.checked': { habitId: number }
   /** An achievement badge was unlocked (its unique `key`). */
   'achievement.unlocked': { achievementId: string }
+  /** The last teacher left a course: it stays listed and readable, new enrolments pause (LMS-205). */
+  'course.unstaffed': { courseId: number }
+  /** A teacher was added back to a course that had none, through the ordinary co-teacher path. */
+  'course.staffed': { courseId: number }
+
   /** A damaged page history chain was repaired: unreadable versions were dropped (HIS-024). */
   'history.repaired': { pageId: string; baseVersion: number | null; removedCount: number }
   /** A retention sweep purged versions of a page, with the count and bytes it freed (HIS-022). */
