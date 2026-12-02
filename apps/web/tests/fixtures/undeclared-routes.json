@@ -679,7 +679,17 @@
     "api/sites/[id]/publish",
     "api/sites/[id]/rotate",
     "api/sites/[id]/unpublish",
-    "api/curriculum/teaching"
+    "api/curriculum/teaching",
+    "api/pages/[id]/workflow",
+    "api/pages/[id]/status",
+    "api/pages/[id]/reviews",
+    "api/pages/[id]/reviews/[reviewId]",
+    "api/pages/[id]/renew",
+    "api/pages/[id]/freshness",
+    "api/pages/[id]/verify",
+    "api/pages/statuses",
+    "api/pages/reviews",
+    "api/pages/outdated"
   ],
   "pending": []
 }
