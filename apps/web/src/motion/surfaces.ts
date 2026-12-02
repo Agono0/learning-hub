@@ -142,6 +142,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'A list of refusals to read and act on. Animating it would dress up an error as a reveal.',
   },
+  'import.preview': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The import preview: a step to read before committing, so it appears with the panel and does not perform.',
+  },
   'story.hero': {
     archetype: 'scrub-story',
     purpose: 'explain hierarchy',
