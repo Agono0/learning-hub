@@ -46,6 +46,7 @@ export function CourseOutlinePanel({
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [data, setData] = useState<OutlineResponse | null>(null)
   const [copied, setCopied] = useState(false)
+  const [query, setQuery] = useState('')
   const [weeklyMinutes, setWeeklyMinutes] = useState(120)
   const [markdown, setMarkdown] = useState('')
   const [preview, setPreview] = useState<PreviewResponse | null>(null)
@@ -178,6 +179,20 @@ export function CourseOutlinePanel({
               minutes: String(data.outline.estMinutes),
             })}
           </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="text-sm" htmlFor={`outline-search-${courseId}`}>
+              {t.t('l9.outline.search.label')}
+            </label>
+            <input
+              id={`outline-search-${courseId}`}
+              className="input w-56"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t.t('l9.outline.search.placeholder')}
+              data-testid="outline-search"
+            />
+          </div>
           <div data-testid="outline-progress" className="space-y-1">
             <div className="flex items-center gap-2">
               <div
@@ -225,36 +240,7 @@ export function CourseOutlinePanel({
               })}
             </p>
           </div>
-          <ol className="space-y-4">
-            {data.outline.modules.map((module) => (
-              <li key={module.id} data-testid={`outline-module-${module.id}`}>
-                <p className="text-sm font-medium">
-                  {module.position}. {module.title}
-                </p>
-                <ol className="mt-1 space-y-1 ps-4">
-                  {module.lessons.map((lesson) => (
-                    <li
-                      key={lesson.id}
-                      className="flex items-baseline justify-between gap-3 text-sm"
-                      data-testid={`outline-lesson-${lesson.id}`}
-                    >
-                      <span className="text-secondary">
-                        {lesson.position}. {lesson.title}
-                      </span>
-                      <span className="shrink-0 text-xs text-tertiary">
-                        {lesson.locked
-                          ? t.t('l9.outline.locked')
-                          : t.t('l9.outline.lesson', {
-                              cards: String(lesson.cardCount),
-                              minutes: String(lesson.estMinutes ?? 0),
-                            })}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </li>
-            ))}
-          </ol>
+          <OutlineListView outline={data.outline} query={query} locale={locale} />
           <div data-testid="outline-checks">
             <p className="text-sm font-medium">{t.t('l9.outline.checks')}</p>
             {data.findings.length === 0 ? (
@@ -398,5 +384,87 @@ export function CourseOutlinePanel({
         </div>
       )}
     </Panel>
+  )
+}
+
+/**
+ * The syllabus list on its own, so it can be rendered and checked without a fetch: modules in order,
+ * lessons numbered across the course, and a search that keeps a module when any of its lessons match.
+ * Filtering is a view concern only; it never changes the outline or what the course contains.
+ */
+export function OutlineListView({
+  outline,
+  query = '',
+  locale = 'en',
+}: {
+  outline: CourseOutline
+  query?: string
+  locale?: string
+}) {
+  const t = createTranslator(locale)
+  const needle = query.trim().toLowerCase()
+  const modules = needle
+    ? outline.modules
+        .map((module) => ({
+          ...module,
+          lessons: module.lessons.filter(
+            (lesson) =>
+              lesson.title.toLowerCase().includes(needle) ||
+              module.title.toLowerCase().includes(needle),
+          ),
+        }))
+        .filter((module) => module.lessons.length > 0)
+    : outline.modules
+  const shown = modules.reduce((sum, module) => sum + module.lessons.length, 0)
+
+  if (needle && shown === 0) {
+    return (
+      <p className="text-sm text-tertiary" data-testid="outline-search-none">
+        {t.t('l9.outline.search.none', { query })}
+      </p>
+    )
+  }
+
+  return (
+    <div className="space-y-2">
+      {needle ? (
+        <p className="text-xs text-tertiary" data-testid="outline-search-count">
+          {t.t('l9.outline.search.matches', {
+            shown: String(shown),
+            total: String(outline.lessonCount),
+          })}
+        </p>
+      ) : null}
+      <ol className="space-y-4">
+        {modules.map((module) => (
+          <li key={module.id} data-testid={`outline-module-${module.id}`}>
+            <p className="text-sm font-medium">
+              {module.position}. {module.title}
+            </p>
+            <ol className="mt-1 space-y-1 ps-4">
+              {module.lessons.map((lesson) => (
+                <li
+                  key={lesson.id}
+                  className="flex items-baseline justify-between gap-3 text-sm"
+                  data-testid={`outline-lesson-${lesson.id}`}
+                >
+                  <span className="text-secondary">
+                    {lesson.position}. {lesson.title}
+                  </span>
+                  <span className="shrink-0 text-xs text-tertiary">
+                    {lesson.locked
+                      ? t.t('l9.outline.locked')
+                      : t.t('l9.outline.lesson', {
+                          cards: String(lesson.cardCount),
+                          minutes: String(lesson.estMinutes ?? 0),
+                        })}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </li>
+        ))}
+      </ol>
+    </div>
   )
 }
