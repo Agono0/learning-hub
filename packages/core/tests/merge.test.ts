@@ -7,6 +7,7 @@ import {
   planSourceFate,
   rewriteLinks,
   sourceHeading,
+  summarizeMerge,
 } from '../src/knowledge/merge'
 import type { MergeNote } from '../src/knowledge/merge'
 
@@ -116,6 +117,26 @@ describe('planSourceFate', () => {
       action: 'stub',
       hiddenFromSearch: true,
       stubText: 'Merged into [[Target]].\n',
+    })
+  })
+})
+
+describe('summarizeMerge', () => {
+  it('counts what moved, what clashed and what was added', () => {
+    const target = note({ tags: ['a'], aliases: ['T'] })
+    const source = note({ id: 'n-src', tags: ['a', 'b'], aliases: ['S'], properties: {} })
+    const preview = planMergePreview(target, source)
+    if (!preview.ok) throw new Error('preview refused')
+    const rewrite = rewriteLinks('[[Source]] [[Source|t]] [[Elsewhere]]', {
+      from: 'Source',
+      to: 'Target',
+    })
+    expect(summarizeMerge(preview, rewrite, target)).toEqual({
+      linksRewritten: 2,
+      linksAliased: 0,
+      propertyConflicts: 0,
+      tagsAdded: 1,
+      aliasesAdded: 1,
     })
   })
 })

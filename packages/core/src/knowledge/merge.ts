@@ -135,3 +135,35 @@ export function planSourceFate(
     stubText: `Merged into [[${target.title}]].\n`,
   }
 }
+
+export interface MergeReport {
+  /** Links that now point at the target (KNW-621 rule 8). */
+  linksRewritten: number
+  /** Links left alone because they cross a workspace boundary. */
+  linksAliased: number
+  /** Properties the person still has to choose between (KNW-620 rule 6). */
+  propertyConflicts: number
+  /** Tags the merge adds to the target. */
+  tagsAdded: number
+  /** Aliases the merge adds to the target. */
+  aliasesAdded: number
+}
+
+/**
+ * The counts a merge preview shows (KNW-620 rule 2): what moved, what clashed,
+ * and what was added. Pure arithmetic over plans the caller already has, so the
+ * preview and the write report the same numbers.
+ */
+export function summarizeMerge(
+  preview: MergePreview,
+  rewrite: RewriteResult,
+  target: MergeNote,
+): MergeReport {
+  return {
+    linksRewritten: rewrite.rewritten,
+    linksAliased: rewrite.aliased,
+    propertyConflicts: preview.propertyConflicts.length,
+    tagsAdded: preview.tags.filter((t) => !target.tags.includes(t)).length,
+    aliasesAdded: preview.aliases.filter((a) => !target.aliases.includes(a)).length,
+  }
+}
