@@ -91,3 +91,23 @@ export function deadEndExemption(page: DeadEndPageFacts): DeadEndExemption | nul
   if (page.wordCount < DEAD_END_MIN_WORDS) return 'stub'
   return null
 }
+
+/** A suggestion the link suggester (KNW-070) offers for a dead end. */
+export interface DeadEndSuggestion {
+  id: string
+  title: string
+}
+
+/**
+ * Attach up to five suggester picks to each dead end row (KNW-313 rule 5). The
+ * suggester is passed in, so this stays a pure join and the list keeps its sort.
+ */
+export function attachSuggestions<T extends DeadEndRow>(
+  rows: T[],
+  suggest: (row: DeadEndRow) => DeadEndSuggestion[],
+): (T & { suggestions: DeadEndSuggestion[] })[] {
+  return rows.map((row) => ({
+    ...row,
+    suggestions: suggest(row).slice(0, MAX_DEAD_END_SUGGESTIONS),
+  }))
+}
