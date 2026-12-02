@@ -253,6 +253,13 @@ export const POST = withRoute(async (req: Request) => {
   }> = []
 
   const missedCards: Array<{ front: string; back: string }> = []
+  /** Questions this sitting refused because the card carries no key, named. */
+  const refused: Array<{
+    cardId: number
+    type: string
+    prompt: string
+    reason: 'keyless_question'
+  }> = []
 
   for (const sub of body.submissions) {
     const card = cardMap.get(sub.cardId)
@@ -262,6 +269,21 @@ export const POST = withRoute(async (req: Request) => {
     const ans = extractAnswerDetails(card)
     const userTrim = sub.answer.trim()
     const expTrim = ans.displayAnswer.trim()
+
+    // A card with no key cannot be graded, so it is refused here and named, before
+    // any scoring: it must not count as wrong, must not enter the Bloom totals and
+    // must not become a miss the learner re-learns (ARE-056 rule 1). The paper
+    // refuses the same question at build and grade time; this mock is the third
+    // surface and had no such guard.
+    if (ans.accepted.length === 0) {
+      refused.push({
+        cardId: sub.cardId,
+        type: card.type,
+        prompt: pub.prompt,
+        reason: 'keyless_question',
+      })
+      continue
+    }
 
     let isCorrect = false
     if (userTrim && ans.accepted.length > 0) {
@@ -326,6 +348,7 @@ export const POST = withRoute(async (req: Request) => {
     bloomBreakdown,
     results,
     missedCards,
+    refused,
     feedbackSummary:
       'Delayed feedback complete (Butler & Roediger 2008). Reviewing answers after the entire test strengthens retention far more than instant answer peeking.',
   })
