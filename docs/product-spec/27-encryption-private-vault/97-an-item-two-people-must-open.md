@@ -29,7 +29,7 @@ One item is sensitive enough that one person alone should not open it. These ent
   - [ ] The lost part limit is stated.
 - **Test plan:** a split test, a one part test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has no secret sharing.
+- **Baseline:** `[ ]` nothing exists: no split item key. `shamir|thresholdShare|splitSecret|secretSharing` returns 0 files across `packages/core/src` and `apps/web/src`; the key ring wraps one key with two methods (`KeyMethod`, `packages/core/src/private-vault/key-ring.ts:19`).
 - **Arabic and RTL:** The holder list is Arabic.
 
 ### ENC-961 How the two parts meet
@@ -59,7 +59,7 @@ One item is sensitive enough that one person alone should not open it. These ent
   - [ ] The two accounts limit is stated.
 - **Test plan:** a session test, a code test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no meeting of two parts, because nothing is split.
 - **Arabic and RTL:** The session screen is Arabic.
 
 ### ENC-962 A holder who is unavailable
@@ -89,7 +89,7 @@ One item is sensitive enough that one person alone should not open it. These ent
   - [ ] The loss limit is stated.
 - **Test plan:** an absent action test, a replacement test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no holder unavailability case. The nearest piece is `leaveGroup` (`packages/core/src/groups/membership.ts:32`), which changes membership.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-963 A dual control item that a holder leaves
@@ -119,7 +119,7 @@ One item is sensitive enough that one person alone should not open it. These ent
   - [ ] The departure limit is stated.
 - **Test plan:** a removal test, a line test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no dual-control item for a holder to leave.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-964 A dual control item that is copied
@@ -149,7 +149,7 @@ One item is sensitive enough that one person alone should not open it. These ent
   - [ ] The trusted holders limit is stated.
 - **Test plan:** a refusal test, a reveal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no copy of a dual-control item.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-965 A dual control item in a folder
@@ -179,7 +179,7 @@ One item is sensitive enough that one person alone should not open it. These ent
   - [ ] The narrower limit is stated.
 - **Test plan:** a folder test, a holder test, a move test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no folder placement for a dual-control item. The nearest piece is `packages/core/src/platform-files/index.ts`, which handles files.
 - **Arabic and RTL:** The audiences are Arabic.
 
 ### ENC-966 A dual control item whose holders are both offline
@@ -209,7 +209,7 @@ One item is sensitive enough that one person alone should not open it. These ent
   - [ ] The present limit is stated.
 - **Test plan:** a creation test, a late join test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no both-holders-offline case.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-967 A dual control item that is deleted
@@ -239,7 +239,7 @@ One item is sensitive enough that one person alone should not open it. These ent
   - [ ] The two person limit is stated.
 - **Test plan:** a delete test, a refusal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no dual-control delete. The nearest piece is `runShred` (`packages/core/src/private-vault/shred.ts:59`), a whole-vault act.
 - **Arabic and RTL:** The confirmation is Arabic.
 
 ### ENC-968 A dual control item in an archived workspace
@@ -269,7 +269,7 @@ One item is sensitive enough that one person alone should not open it. These ent
   - [ ] The reading limit is stated.
 - **Test plan:** an archive test, a replacement test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no archived workspace case. The nearest piece is `planOwnerlessHold` (`packages/core/src/workspace/ownership.ts:111`), which makes a workspace read-only.
 - **Arabic and RTL:** The state is Arabic.
 
 ### ENC-969 What a two person open cannot promise
@@ -299,5 +299,5 @@ One item is sensitive enough that one person alone should not open it. These ent
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits statement for a two-person open.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
