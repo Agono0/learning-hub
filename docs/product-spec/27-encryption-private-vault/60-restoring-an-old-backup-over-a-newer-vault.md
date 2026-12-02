@@ -29,7 +29,7 @@ A person can restore a backup that is older than what is on their devices. These
   - [ ] The report is kept 30 days.
 - **Test plan:** a comparison test, a cancel test, a deleted item test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no restore comparison exists.
+- **Baseline:** `[~]` backup and restore exist at the product level, not at the vault level: `packages/db/src/repos/backup-schedule.ts` (`BackupSchedule` line 11, `getBackupSchedule` 64, `setBackupSchedule` 77, `recordBackupRun` 122, `markBackupRestored` 143), with the web side at `apps/web/src/lib/backup-inspection-state.ts:24` (`canRestoreBackup`) and `apps/web/src/components/backup/BackupInspectionPanel.tsx:20`. Page versions have their own restore: `recordPageRestore` at `packages/db/src/repos/page-history.ts:757`, called from `packages/db/src/repos/pages.ts:423`. What does not exist is a vault restore that compares a backup with service state before writing: `packages/core/src/vault/restore.ts` is absent.
 - **Arabic and RTL:** The report is Arabic with counts in Arabic digits.
 
 ### ENC-591 When the backup uses an older epoch
@@ -59,7 +59,7 @@ A person can restore a backup that is older than what is on their devices. These
   - [ ] The report is broken down by epoch.
 - **Test plan:** an epoch test, a missing key test, a partial restore test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: there is no epoch in the vault, so no backup can carry one (see file 54).
 - **Arabic and RTL:** Epoch numbers stay in Latin digits.
 
 ### ENC-592 A restore that conflicts with a pending write
@@ -89,7 +89,7 @@ A person can restore a backup that is older than what is on their devices. These
   - [ ] Deleting it follows the normal rules.
 - **Test plan:** a pending write test, a conflict copy test, a delete test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no vault restore, so no conflict between a restore and a pending write.
 - **Arabic and RTL:** The conflict label is Arabic.
 
 ### ENC-593 A restore onto a device that has never enrolled
@@ -119,7 +119,7 @@ A person can restore a backup that is older than what is on their devices. These
   - [ ] No device record is written from the backup.
 - **Test plan:** a refusal test, a ceremony ordering test, a device record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no vault restore and no enrolment gate on one.
 - **Arabic and RTL:** The one sentence is a single Arabic sentence.
 
 ### ENC-594 A restore the person should not do
@@ -149,7 +149,7 @@ A person can restore a backup that is older than what is on their devices. These
   - [ ] Only the owner can override.
 - **Test plan:** a refusal per rule test, an override test, a delegate test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no vault restore to refuse.
 - **Arabic and RTL:** The refusal is Arabic with the reason as its own sentence.
 
 ### ENC-595 A restore that runs for a long time
@@ -179,7 +179,7 @@ A person can restore a backup that is older than what is on their devices. These
   - [ ] Sync is not blocked.
 - **Test plan:** a resume test, a duplicate test, a cancel test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no resumable restore job for vault content.
 - **Arabic and RTL:** The progress line is Arabic with counts in Arabic digits.
 
 ### ENC-596 A restore of a backup from another account
@@ -209,7 +209,7 @@ A person can restore a backup that is older than what is on their devices. These
   - [ ] The limit is stated.
 - **Test plan:** a mismatch test, a transfer route test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a transfer flow exists for workspaces, not for vault content: `transferOwnership` at `packages/db/src/repos/workspace-admin.ts:471`. No vault restore exists to refuse a backup from another account.
 - **Arabic and RTL:** The refusal is one Arabic sentence.
 
 ### ENC-597 What the person is told after a restore
@@ -239,7 +239,7 @@ A person can restore a backup that is older than what is on their devices. These
   - [ ] A refusal replaces the summary.
 - **Test plan:** a summary test, an all zero test, a refusal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: `apps/web/src/components/vault/` is not a directory, so there is no restore summary.
 - **Arabic and RTL:** The four lines are Arabic with counts in Arabic digits.
 
 ### ENC-598 A restore that leaves the vault half old and half new
@@ -269,7 +269,7 @@ A person can restore a backup that is older than what is on their devices. These
   - [ ] The mark and item are one transaction.
 - **Test plan:** a mark test, a repeat restore test, a transaction test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no restore, so no half-finished state to describe.
 - **Arabic and RTL:** The mark label is a short Arabic phrase.
 
 ### ENC-599 What a restore cannot promise
