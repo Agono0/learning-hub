@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { normalizeTreeTint } from '@learning-hub/core/world'
 import { getWorldSettings, updateWorldSettings } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const settingsPatchSchema = z.object({
   viewMode: z.enum(['diorama', 'third_person', 'hybrid']).optional(),
@@ -19,7 +20,8 @@ const settingsPatchSchema = z.object({
     .optional(),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const settings = getWorldSettings('default')
   return Response.json({
     ok: true,
@@ -28,6 +30,7 @@ export const GET = withRoute(async () => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, settingsPatchSchema)
   const updated = updateWorldSettings('default', body)
 

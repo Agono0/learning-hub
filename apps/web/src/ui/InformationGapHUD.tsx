@@ -145,7 +145,7 @@ export function InformationGapHUD({
               {metrics.cluesRevealedCount} / {metrics.totalAvailableClues} Clues
             </span>
           </div>
-          <ProgressBar value={Math.round(metrics.gapSalienceIndex * 100)} />
+          <ProgressBar value={metrics.gapSalienceIndex} />
           <p className="text-[11px] text-tertiary">
             Progressive evidence focusing attention on the unknown.
           </p>
@@ -162,7 +162,7 @@ export function InformationGapHUD({
               {Math.round(metrics.priorKnowledgeLevel * 100)}%
             </span>
           </div>
-          <ProgressBar value={Math.round(metrics.priorKnowledgeLevel * 100)} />
+          <ProgressBar value={metrics.priorKnowledgeLevel} />
           <p className="text-[11px] text-tertiary">
             Curiosity is lowest when k=0% or k=100%; highest in between.
           </p>

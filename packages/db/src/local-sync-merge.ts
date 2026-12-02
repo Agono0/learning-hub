@@ -3,6 +3,8 @@
  * engine to the session merge adapter in `@learning-hub/core`.
  *
  * The adapter owns session-facing classification; this module only translates shapes:
+ * `mergeBackupLogged` runs `mergeBackup` and leaves the merge report and its conflict rows, so a
+ * session merge is recorded exactly like a cloud or file merge instead of merging silently.
  * `mergeBackup` already validates the payload before any write (schema path of the first
  * issue, unknown tables listed by name) and rolls back completely on failure, and its
  * `ValidationError` name is the contract the adapter keys on. The returned counts map
@@ -10,7 +12,8 @@
  * (LSYN-008 rule 3: replay happens after merge, outside the SQLite transaction).
  */
 import type { SessionMergeExecutor } from '@learning-hub/core'
-import { mergeBackup, type MergeConflict } from './sync'
+import type { MergeConflict } from './sync'
+import { mergeBackupLogged } from './sync-report'
 import type { RawSqliteHandle } from './index'
 
 /**
@@ -23,7 +26,12 @@ export function createMergeBackupExecutor(
 ): SessionMergeExecutor {
   return {
     async merge(changeSet: unknown) {
-      const result = await mergeBackup(changeSet, database, { onConflict: options.onConflict })
+      const result = await mergeBackupLogged(
+        changeSet,
+        'local-session',
+        database,
+        options.onConflict,
+      )
       return {
         inserted: result.inserted,
         updated: result.updated,

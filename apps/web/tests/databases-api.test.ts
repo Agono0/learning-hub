@@ -47,7 +47,7 @@ it('serves scoped collections, typed rows and independently persisted view confi
   expect((await H.root.GET(req('databases'))).status).toBe(400)
   expect(
     (await H.detail.GET(req(`databases/${d.id}?workspaceId=${'0'.repeat(26)}`), ctx(d.id))).status,
-  ).toBe(404)
+  ).toBe(403)
   const added = await H.properties.POST(
     req(`databases/${d.id}/properties?${scope}`, 'POST', {
       action: 'add',

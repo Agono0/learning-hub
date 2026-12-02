@@ -33,6 +33,7 @@ import {
   noteToMarkdown,
 } from '@learning-hub/core/export'
 import { ApiError, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** Named in every archive's manifest; bump with the release. */
 /**
@@ -56,6 +57,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const params = Object.fromEntries(new URL(req.url).searchParams)
   const parsed = querySchema.safeParse(params)
   if (!parsed.success) {
