@@ -13,7 +13,7 @@ Repo facts checked at commit 37105ab against packages/db/src/sync.ts. Marks: `[x
   4. At most 100 named versions per page (proposal).
   5. Naming works on read-only pages for owners only.
   6. A test asserts the 80 character cap.
-- **Data:** named version rows; new migration, number assigned at implementation.
+- **Data:** named version rows; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** `POST /api/pages/:id/versions`.
 - **UI:** a name field in history.
 - **Repo placement:** `packages/core/src/history/named.ts` (new)
@@ -133,7 +133,7 @@ Repo facts checked at commit 37105ab against packages/db/src/sync.ts. Marks: `[x
   4. The log is read only and kept 365 days (proposal).
   5. Young members cannot name versions.
   6. A test asserts that young members are refused.
-- **Data:** log rows; new migration, number assigned at implementation.
+- **Data:** log rows; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** error code `version_forbidden`.
 - **UI:** an error note.
 - **Repo placement:** `packages/core/src/history/named-policy.ts` (new)
