@@ -23,7 +23,7 @@ import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Activity, BarChart3 } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
-import { Badge, EmptyState, PageHeader } from '@/ui'
+import { Badge, EmptyState, LoadFailure, PageHeader } from '@/ui'
 import { EvaluationSheet } from '@/components/tasks/EvaluationSheet'
 import { ImpactStars } from '@/components/tasks/ImpactStars'
 import { ClayIn } from '@/lib/motion'
@@ -217,6 +217,19 @@ export default function MetricsPage() {
       </ClayIn>
 
       {loading ? <p className="text-sm text-tertiary">Loading your metrics…</p> : null}
+
+      {/* A failed load is not a quiet week: the empty states below would say "no tracked
+          time yet" about data we never received. */}
+      {sessions.isError || reviews.isError ? (
+        <LoadFailure
+          error={sessions.error ?? reviews.error}
+          what="your metrics"
+          onRetry={() => {
+            void sessions.refetch()
+            void reviews.refetch()
+          }}
+        />
+      ) : null}
 
       {/* Focus session metrics (AMB-902/903) */}
       <ClayIn>

@@ -13,6 +13,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { REPORT_REASON_LABEL_KEY, type ReportReason } from '@learning-hub/core/online/reports'
 import {
+  APPEAL_WINDOW_DAYS,
   NOTE_MIN_CHARS,
   TAKEDOWN_REASON_LABEL_KEY,
   type TakedownReason,
@@ -225,7 +226,9 @@ export function TakedownConfirm({
       data-testid="takedown-confirm"
     >
       <p className="text-sm font-medium">{t('marketplace.queue.takedown.confirmTitle')}</p>
-      <p className="text-xs text-secondary">{t('marketplace.queue.takedown.confirmBody')}</p>
+      <p className="text-xs text-secondary">
+        {t('marketplace.queue.takedown.confirmBody', { n: APPEAL_WINDOW_DAYS })}
+      </p>
       <SelectField
         label={t('marketplace.queue.takedown.reason')}
         value={reason}
