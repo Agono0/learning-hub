@@ -197,6 +197,123 @@ export function renameLinksInWorkspace(
  * index follows. A locked or imported page, or a block whose text moved since the mention was
  * listed, throws and changes nothing.
  */
+/** One mention to link, as the list showed it: the block, the offset and the text. */
+export interface MentionLinkItem {
+  blockId: string
+  index: number
+  match: string
+}
+
+export type MentionLinkSkip = 'stale' | 'locked' | 'read_only_snapshot'
+
+export interface MentionLinkBulkResult {
+  pageId: string
+  /** Mentions that became links just now. */
+  linked: number
+  /** Mentions left alone, with the reason, so the caller can say why (KNW-311 rule 7). */
+  skipped: { blockId: string; index: number; reason: MentionLinkSkip }[]
+  /** Source pages written, each with its own history version. */
+  sourcePages: string[]
+}
+
+/**
+ * "Link all": every listed mention of `pageId` becomes a link in one transaction, so a person
+ * confirms once and undoes once (spec 05 KNW-311 rule 2). One mention that moved or sits on a page
+ * that cannot be written is skipped and reported, never a reason to drop the rest. Each source page
+ * gets one history version, not one per mention, and the link index is rebuilt once at the end.
+ */
+export function linkStoredMentions(
+  workspaceId: string,
+  pageId: string,
+  items: readonly MentionLinkItem[],
+  db: LearningHubDB = getDb(),
+): MentionLinkBulkResult {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    const pages = livePages(handle, workspaceId)
+    const target = pages.find((p) => p.id === pageId)
+    if (!target) throw new PageError('not_found', 'Page not found')
+    const imported = new Set(
+      handle
+        .select()
+        .from(workspacePageAliases)
+        .where(eq(workspacePageAliases.workspaceId, workspaceId))
+        .all()
+        .filter((a) => a.legacyNoteId !== null)
+        .map((a) => a.pageId),
+    )
+    const bySource = new Map<string, { page: (typeof pages)[number]; blocks: Block[] }>()
+    const skipped: MentionLinkBulkResult['skipped'] = []
+    let linked = 0
+    const now = Date.now()
+    for (const item of items) {
+      const hit = pages
+        .filter((p) => p.id !== pageId)
+        .flatMap((p) => {
+          const cached = bySource.get(p.id)
+          const blocks = cached ? cached.blocks : readPageBlocks(p.id, handle)
+          if (!cached) bySource.set(p.id, { page: p, blocks })
+          return blocks
+            .filter((b) => b.id === item.blockId && b.deletedAt === null)
+            .map((b) => ({ page: p, block: b }))
+        })[0]
+      if (!hit) {
+        skipped.push({ blockId: item.blockId, index: item.index, reason: 'stale' })
+        continue
+      }
+      if (hit.page.locked) {
+        skipped.push({ blockId: item.blockId, index: item.index, reason: 'locked' })
+        continue
+      }
+      if (imported.has(hit.page.id)) {
+        skipped.push({ blockId: item.blockId, index: item.index, reason: 'read_only_snapshot' })
+        continue
+      }
+      const text = linkMentionInRuns(hit.block.text, item.index, item.match, {
+        pageId,
+        title: target.title,
+      })
+      if (!text) {
+        skipped.push({ blockId: item.blockId, index: item.index, reason: 'stale' })
+        continue
+      }
+      const entry = bySource.get(hit.page.id)
+      if (entry) {
+        entry.blocks = entry.blocks.map((b) =>
+          b.id === hit.block.id ? { ...b, text, updatedAt: now } : b,
+        )
+      }
+      linked++
+    }
+    const written: string[] = []
+    for (const [sourcePageId, entry] of bySource) {
+      if (!entry.blocks.some((b) => b.updatedAt === now)) continue
+      const previous = readPageBlocks(sourcePageId, handle)
+      const blocks = entry.blocks.map(serializeBlock)
+      handle
+        .insert(workspacePageBodies)
+        .values({ pageId: sourcePageId, blocks, updatedAt: now })
+        .onConflictDoUpdate({
+          target: workspacePageBodies.pageId,
+          set: { blocks, updatedAt: now },
+        })
+        .run()
+      invalidatePageBlocks(handle, sourcePageId)
+      recordPageBodySnapshot(handle, {
+        pageId: sourcePageId,
+        previous: previous.map(serializeBlock) as StoredBlock[],
+        previousProps: snapshotProps(entry.page),
+        blocks: blocks as StoredBlock[],
+        props: snapshotProps(entry.page),
+        now,
+      })
+      written.push(sourcePageId)
+    }
+    if (written.length) rebuildWorkspacePageLinks(handle, workspaceId)
+    return { pageId, linked, skipped, sourcePages: written }
+  }, db)
+}
+
 export function linkStoredMention(
   workspaceId: string,
   pageId: string,
