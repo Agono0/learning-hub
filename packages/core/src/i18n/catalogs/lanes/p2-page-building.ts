@@ -14,6 +14,7 @@ export const en: Record<string, string> = {
   'pagesWs.archive': 'Archive',
   'pagesWs.unarchive': 'Restore from archive',
   'pagesWs.unarchived': 'The page is back in the tree.',
+  'blocks.addBlock': 'Add a block',
 }
 
 export const ar: Record<string, string> = {
@@ -28,4 +29,5 @@ export const ar: Record<string, string> = {
   'pagesWs.archive': 'أرشفة',
   'pagesWs.unarchive': 'استعادة من الأرشيف',
   'pagesWs.unarchived': 'عادت الصفحة إلى الشجرة.',
+  'blocks.addBlock': 'أضف كتلة',
 }

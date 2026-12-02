@@ -20,6 +20,8 @@ import { fetchPageBlocks, sendBlockOps, type BlockOp } from '@/lib/blocks-api'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { blocksEditorEnabled } from './flag'
+import { addableKinds } from './addable-kinds'
+import { BlockKindPicker } from '../designer/BlockKindPicker'
 import { intentFor, liveBlocks, opsForIntent, previousSibling, siblingIndex } from './block-editing'
 
 const ROW_TEXT: Record<string, string> = {
@@ -91,6 +93,7 @@ export function BlockEditor({
    */
   const [localKeys, setLocalKeys] = useState<Record<string, string>>({})
   const [loaded, setLoaded] = useState(false)
+  const [adding, setAdding] = useState(false)
   const refs = useRef<Record<string, HTMLTextAreaElement | null>>({})
   const firstRow = useRef<HTMLTextAreaElement | null>(null)
   const rowSeq = useRef(0)
@@ -185,6 +188,30 @@ export function BlockEditor({
       }
     },
     [pageId, workspaceId],
+  )
+
+  /** Adding a kind appends one row of it, and only says so once the server answered with the tree. */
+  const addKind = useCallback(
+    async (type: string) => {
+      if (busy) throw new Error(t('blocks.saving'))
+      setBusy(true)
+      setError(null)
+      try {
+        const next = await sendBlockOps(pageId, workspaceId, [
+          { kind: 'insert', type, index: live.length, text: [] },
+        ])
+        setBlocks(next)
+        const added = liveBlocks(next)[live.length]
+        if (added) setFocusId(added.id)
+        setAdding(false)
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : t('blocks.refused'))
+        throw e
+      } finally {
+        setBusy(false)
+      }
+    },
+    [busy, live.length, pageId, workspaceId, t],
   )
 
   const onKeyDown = useCallback(
@@ -415,6 +442,21 @@ export function BlockEditor({
           )
         })}
       </ul>
+      {loaded && (
+        <div className="min-w-0 pt-1">
+          {adding ? (
+            <BlockKindPicker choices={addableKinds()} onAdd={addKind} />
+          ) : (
+            <button
+              type="button"
+              className="min-h-11 rounded-xl px-3 text-sm text-secondary"
+              onClick={() => setAdding(true)}
+            >
+              {t('blocks.addBlock')}
+            </button>
+          )}
+        </div>
+      )}
     </section>
   )
 }
