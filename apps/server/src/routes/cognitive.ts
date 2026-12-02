@@ -341,6 +341,7 @@ async function postEquilibrium(req: IncomingMessage, res: ServerResponse): Promi
             }),
           ),
         })
+        .strict()
         .optional(),
       exportCards: z.boolean().default(false),
     }),

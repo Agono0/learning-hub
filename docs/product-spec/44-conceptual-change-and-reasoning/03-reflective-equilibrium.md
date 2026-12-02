@@ -33,19 +33,20 @@ Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template
 - **What it does:** scores how fully a learner has resolved the dissonant triads of a suite and blends that with calibration.
 - **Rules and edge cases:**
   1. Coherence starts at 60. Each resolved triad adds the `resultingCoherenceGain` of the chosen strategy; each unresolved triad subtracts 20. The result is clamped to 0 to 100.
-  2. Unresolved count is triad count minus the number of keys in `resolvedTriadStrategies`. A key that matches no triad still counts as resolved, so the count can drop below the true number, and a surplus of keys makes it negative.
-  3. A chosen strategy that the triad does not offer adds nothing and is not marked unresolved.
+  2. Unresolved count is triad count minus the number of triads actually resolved. A strategy stored under an id the suite does not contain is skipped, listed in `skippedTriadIds`, and cannot resolve a triad or push the count below zero; `resolvedTriadCount` reports the real number.
+  3. A chosen strategy that the triad does not offer adds nothing and leaves that triad unresolved.
   4. Composite = round(coherence x 0.6 + Brier index x 100 x 0.4), clamped to 0 to 100.
-  5. Equilibrium is achieved only when the unresolved count is exactly 0 and coherence is 80 or more. The third feedback branch ("Partial Coherence ... confidence adjustments are needed") is reached when the count is 0 but coherence is under 80.
-  6. AS-BUILT: `activeAdjustments` is accepted by the schema and kept in session state, but `evaluateReflectiveEquilibrium` never reads it, so changing a confidence adjustment cannot move any score.
-- **Data:** `EquilibriumSessionState` (suiteId, activeAdjustments, resolvedTriadStrategies, recordedPredictions).
+  5. Equilibrium is achieved only when the unresolved count is exactly 0 and coherence is 80 or more. The third feedback branch ("Partial Coherence ...") is reached when the count is 0 but coherence is under 80; it says only that edge friction between competing principles keeps coherence below the threshold, because nothing in the session moves the score except triad resolutions and calibration.
+  6. Session state carries no confidence-adjustment input. Unknown keys are rejected rather than dropped: the shared core schema, the inline schema of `POST /cognitive/equilibrium` and the MCP tool's `sessionState` are all strict, so a payload with an undeclared key answers 400 with the key named in the detail.
+- **Data:** `EquilibriumSessionState` (suiteId, resolvedTriadStrategies, recordedPredictions).
 - **API and events:** `POST /cognitive/equilibrium` body `{ sessionState, exportCards }` in the API server; MCP tool `reflective_equilibrium` takes `suiteKey` plus `sessionState`.
 - **UI:** `ReflectiveEquilibriumStudio.tsx` merges local state and evaluates in the browser.
 - **Repo placement:** engine function `evaluateReflectiveEquilibrium`; callers listed above.
 - **Dependencies:** RSN-121.
 - **Acceptance:**
-  - [ ] Unknown triad ids in `resolvedTriadStrategies` are rejected or ignored in the count.
-  - [ ] Adjustments change the coherence score, or the field and the feedback branch are removed.
+  - [x] Unknown triad ids in `resolvedTriadStrategies` are rejected or ignored in the count.
+  - [x] Adjustments change the coherence score, or the field and the feedback branch are removed.
+  - [x] An undeclared key in a session payload answers 400 and the error names the key, on the core schema, the headless route and the MCP tool.
   - [ ] A test covers count 0 with coherence below 80.
 - **Test plan:** unit tests with an unknown triad key, an unoffered strategy and low-gain resolutions.
 - **Sources:** engine file, `reflective-equilibrium-engine.test.ts`, `apps/web/src/components/ReflectiveEquilibriumStudio.tsx` (read).
