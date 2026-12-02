@@ -2792,6 +2792,30 @@ export const shareChannelManifests = table('share_channel_manifests', {
     .$defaultFn(() => new Date().toISOString()),
 })
 
+/**
+ * Reports on a shared card (spec 10.108 RCE-001). Keyed by the upstream card's `source_key`, so a
+ * report is about the publisher's card and never about the subscriber's copy. `reporter_user_id` is
+ * kept for per-subscriber rate limiting and is hashed away in the publisher's queue.
+ */
+export const cardReports = table(
+  'card_reports',
+  {
+    id: text('id').primaryKey(),
+    channelId: text('channel_id').notNull(),
+    sourceKey: text('source_key').notNull(),
+    reporterUserId: text('reporter_user_id').notNull(),
+    kind: text('kind').notNull(),
+    note: text('note'),
+    state: text('state').notNull().default('open'),
+    createdAt: text('created_at').notNull(),
+    resolvedAt: text('resolved_at'),
+  },
+  (t) => [
+    index('card_reports_channel_state_idx').on(t.channelId, t.state),
+    index('card_reports_source_idx').on(t.channelId, t.sourceKey),
+  ],
+)
+
 export const shareChannelSubscriptions = table('share_channel_subscriptions', {
   channelId: text('channel_id').primaryKey(),
   localVersion: integer('local_version').notNull().default(0),

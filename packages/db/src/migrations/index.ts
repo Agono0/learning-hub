@@ -262,6 +262,7 @@ import { savedSelectionsMigration } from './453-saved-selections'
 import { deckColorMigration } from './454-deck-color'
 import { revlogZoneMigration } from './486-revlog-zone'
 import { accessRevisionMigration } from './495-access-revision'
+import { cardReportsMigration } from './501-card-reports'
 import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
 import { marketplaceModeratorsMigration } from './504-marketplace-moderators'
 // Renumbered 504 -> 505 -> 515: main took 504, 505 is chain B's reservation, 511-514 are #1072's.
@@ -521,6 +522,9 @@ export const MIGRATIONS: readonly Migration[] = [
   deckColorMigration,
   revlogZoneMigration,
   accessRevisionMigration,
+  // Lane 11b (spec 10.108, RCE-001/RCE-002): reports a subscriber files against a shared card.
+  // Reserved number 501 (docs/migrations/reserved.md).
+  cardReportsMigration,
   // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
   lessonProgressLearnerMigration,

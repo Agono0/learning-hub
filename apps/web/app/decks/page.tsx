@@ -11,15 +11,18 @@ import React from 'react'
  * CLIENT component — core imports via SUBPATHS only (never the barrel: it
  * drags ai.ts/better-sqlite3 into the client bundle).
  */
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import type { DeckOptions } from '@learning-hub/core/deck-options/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { VacationSwitch } from '@/components/decks/VacationSwitch'
 import { BulkReplaceDialog } from '@/components/cards/BulkReplaceDialog'
 import { CardVersions } from '@/components/cards/CardVersions'
+import { CardDraftBar } from '@/components/cards/CardDraftBar'
 import { CardHistory } from '@/components/cards/CardHistory'
 import { DeckColorPicker } from '@/components/decks/DeckColorPicker'
+import { GoalRing } from '@/components/decks/GoalRing'
+import { clearDraft, draftKey, draftOffer, saveDraft, type CardDraft } from '@/lib/card-draft'
 import { deckColorChip } from '@learning-hub/core/decks/color'
 import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -570,6 +573,11 @@ export default function DecksPage() {
                     className="ml-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-status-warning-text"
                     title={t('l11b.goal.rowTitle')}
                   >
+                    <GoalRing
+                      done={d.reviewsToday ?? 0}
+                      goal={d.dailyGoal}
+                      label={t('l11b.goal.rowTitle')}
+                    />
                     {d.reviewsToday ?? 0}/{d.dailyGoal}
                   </span>
                 ) : null}
@@ -1014,6 +1022,34 @@ function CardEditorModal({
   const [source, setSource] = useState(existing?.source ?? '')
   const [lint, setLint] = useState<LintResult[] | null>(null)
   const [errors, setErrors] = useState<string[]>([])
+  // The draft's key is per card, or per new-card session, so two open cards never share one
+  // (CEU-001.1). The saved state is remembered as a fingerprint so an edit from another device
+  // surfaces as a choice instead of a silent overwrite (CEU-001.3).
+  const storageKey = draftKey(existing ? existing.id : 'new', deckId)
+  const savedState = existing ? JSON.stringify(existing.content) : null
+  const [offer, setOffer] = useState<{
+    offer: 'none' | 'restore' | 'conflict'
+    draft: CardDraft | null
+  }>({ offer: 'none', draft: null })
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    setOffer(draftOffer(window.localStorage, storageKey, savedState))
+  }, [storageKey, savedState])
+
+  // A draft exists only once the learner has written something. Saving on mount would leave a draft
+  // behind just for opening a card, and the bar would then offer "unsaved work" that nobody wrote.
+  const initialSnapshot = useRef<string | null>(null)
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const snapshot = JSON.stringify({ type, content: draft, tags, source })
+    if (initialSnapshot.current === null) {
+      initialSnapshot.current = snapshot
+      return
+    }
+    if (snapshot === initialSnapshot.current) return
+    saveDraft(window.localStorage, storageKey, { type, content: draft, tags, source }, savedState)
+  }, [storageKey, savedState, type, draft, tags, source])
 
   const save = useMutation({
     mutationFn: async () => {
@@ -1043,6 +1079,8 @@ function CardEditorModal({
       if (data.ok) {
         setLint(data.lint ?? [])
         setErrors([])
+        if (typeof window !== 'undefined') clearDraft(window.localStorage, storageKey)
+        setOffer({ offer: 'none', draft: null })
         onSaved()
       } else {
         setErrors(data.issues ?? [data.error ?? 'save failed'])
@@ -1086,6 +1124,27 @@ function CardEditorModal({
             </button>
           ))}
         </div>
+
+        {offer.offer !== 'none' && offer.draft ? (
+          <CardDraftBar
+            takenAt={offer.draft.takenAt}
+            conflict={offer.offer === 'conflict'}
+            onRestore={() => {
+              const saved = offer.draft?.content as
+                | { type?: CardFormat; content?: CardContent; tags?: string[]; source?: string }
+                | undefined
+              if (saved?.content) setDraft(saved.content)
+              if (saved?.type) setType(saved.type)
+              if (Array.isArray(saved?.tags)) setTags(saved.tags.join(', '))
+              if (typeof saved?.source === 'string') setSource(saved.source)
+              setOffer({ offer: 'none', draft: null })
+            }}
+            onDiscard={() => {
+              if (typeof window !== 'undefined') clearDraft(window.localStorage, storageKey)
+              setOffer({ offer: 'none', draft: null })
+            }}
+          />
+        ) : null}
 
         <FormatEditor type={type} draft={draft} setDraft={setDraft} />
 
