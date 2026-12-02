@@ -9,13 +9,14 @@ import { MaxFocusNotifier } from '@/lib/use-max-focus-notifier'
 import { FormNotifier } from '@/lib/use-form-notifier'
 import { ThemeSync } from './ThemeSync'
 import { PwaRegister } from './PwaRegister'
+import { QUERY_DEFAULTS } from '@/lib/query-policy'
 
 /** Per-render instantiation (SSR-safe), per TanStack docs. */
 export function Providers({ children }: { children: React.ReactNode }) {
   const [qc] = useState(
     () =>
       new QueryClient({
-        defaultOptions: { queries: { staleTime: 5_000, refetchOnWindowFocus: false } },
+        defaultOptions: { queries: { ...QUERY_DEFAULTS } },
       }),
   )
   return (
