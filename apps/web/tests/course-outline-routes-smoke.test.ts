@@ -63,3 +63,10 @@ describe('course outline routes resolve and export their verbs', () => {
     })
   }
 })
+
+describe('pages this batch adds', () => {
+  it('the printable syllabus page module resolves and exports a page', async () => {
+    const page = await import('../app/courses/course/syllabus/page')
+    expect(typeof page.default).toBe('function')
+  })
+})

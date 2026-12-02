@@ -1386,6 +1386,18 @@ export const en: Record<string, string> = {
   'l9.outline.search.placeholder': 'Lesson or module name',
   'l9.outline.search.matches': 'Showing {shown} of {total} lessons',
   'l9.outline.search.none': 'No lesson matches "{query}".',
+  'l9.outline.module.done': '{done} of {total} done',
+  'l9.outline.lesson.completed': 'Done',
+  'l9.outline.lesson.in_progress': 'In progress',
+  'l9.outline.print.title': 'Printable syllabus',
+  'l9.outline.print.button': 'Print',
+  'l9.outline.print.back': 'Back to the course',
+  'l9.outline.print.loading': 'Loading the syllabus…',
+  'l9.outline.print.error': 'Could not load the syllabus. Try again in a moment.',
+  'l9.outline.print.missing': 'Open this page from a course to print its syllabus.',
+  'l9.outline.print.counts': '{modules} modules, {lessons} lessons, about {minutes} minutes',
+  'l9.outline.print.hint':
+    'Printing gives the syllabus alone. What you have finished is not printed.',
 }
 
 export const ar: Record<string, string> = {
@@ -2747,4 +2759,15 @@ export const ar: Record<string, string> = {
   'l9.outline.search.placeholder': 'اسم الدرس أو الوحدة',
   'l9.outline.search.matches': 'يُعرض {shown} من {total} دروس',
   'l9.outline.search.none': 'لا درس يطابق "{query}".',
+  'l9.outline.module.done': '{done} من {total} مكتمل',
+  'l9.outline.lesson.completed': 'مكتمل',
+  'l9.outline.lesson.in_progress': 'قيد التقدم',
+  'l9.outline.print.title': 'منهج للطباعة',
+  'l9.outline.print.button': 'طباعة',
+  'l9.outline.print.back': 'الرجوع إلى الدورة',
+  'l9.outline.print.loading': 'جارٍ تحميل المنهج…',
+  'l9.outline.print.error': 'تعذر تحميل المنهج. حاول بعد قليل.',
+  'l9.outline.print.missing': 'افتح هذه الصفحة من دورة لطباعة منهجها.',
+  'l9.outline.print.counts': '{modules} وحدات، {lessons} درسًا، نحو {minutes} دقيقة',
+  'l9.outline.print.hint': 'الطباعة تعطي المنهج وحده، ولا تُطبع الدروس التي أكملتها.',
 }

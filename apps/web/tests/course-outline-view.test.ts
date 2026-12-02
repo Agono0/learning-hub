@@ -2,7 +2,7 @@
 import React, { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { buildCourseOutline } from '@learning-hub/core/courses'
+import { buildCourseOutline, summariseOutlineProgress } from '@learning-hub/core/courses'
 import { OutlineListView } from '../src/components/CourseOutlinePanel'
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
@@ -62,5 +62,59 @@ describe('OutlineListView', () => {
   it('renders in Arabic from the catalog', () => {
     const out = html(createElement(OutlineListView, { outline, locale: 'ar' }))
     expect(out).toContain('غير متاح بعد')
+  })
+})
+
+describe('OutlineListView progress', () => {
+  const withStatus = () => {
+    const base = buildCourseOutline({
+      title: 'Bridge basics',
+      modules: [
+        {
+          id: 1,
+          title: 'Foundations',
+          lessons: [
+            { id: 1, title: 'Welcome', estMinutes: 5, exercises: 3, status: 'completed' },
+            {
+              id: 2,
+              title: 'Setup the table',
+              estMinutes: 10,
+              exercises: 4,
+              status: 'in_progress',
+            },
+          ],
+        },
+        {
+          id: 2,
+          title: 'Practice',
+          lessons: [{ id: 3, title: 'Opening lead', estMinutes: 7, exercises: 2 }],
+        },
+      ],
+    })
+    return { outline: base, progress: summariseOutlineProgress(base) }
+  }
+
+  it('says how much of each module is done when it is given progress', () => {
+    const { outline, progress } = withStatus()
+    const out = html(createElement(OutlineListView, { outline, progress }))
+    expect(out).toContain('1 of 2 done')
+    expect(out).toContain('0 of 1 done')
+  })
+
+  it('marks a finished lesson and one in progress, and leaves the untouched one plain', () => {
+    const { outline, progress } = withStatus()
+    const out = html(createElement(OutlineListView, { outline, progress }))
+    expect(out).toContain('Done')
+    expect(out).toContain('In progress')
+    expect(out).not.toContain('outline-module-progress-2">1 of 2')
+  })
+
+  it('shows no module tally when it was not given progress, rather than 0 of 0', () => {
+    const { outline } = withStatus()
+    const out = html(createElement(OutlineListView, { outline }))
+    expect(out).not.toContain(' of 2 done')
+    expect(out).not.toContain('outline-module-progress-1')
+    // A lesson's own status is part of the outline, so it still reads even without a progress read.
+    expect(out).toContain('Done')
   })
 })

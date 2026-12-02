@@ -241,7 +241,12 @@ export function CourseOutlinePanel({
               })}
             </p>
           </div>
-          <OutlineListView outline={data.outline} query={query} locale={locale} />
+          <OutlineListView
+            outline={data.outline}
+            query={query}
+            locale={locale}
+            progress={data.progress}
+          />
           <div data-testid="outline-checks">
             <p className="text-sm font-medium">{t.t('l9.outline.checks')}</p>
             {data.findings.length === 0 ? (
@@ -397,10 +402,13 @@ export function OutlineListView({
   outline,
   query = '',
   locale = 'en',
+  progress,
 }: {
   outline: CourseOutline
   query?: string
   locale?: string
+  /** Completion the caller already read. Omitted means "do not show progress", not "none done". */
+  progress?: OutlineProgress
 }) {
   const t = createTranslator(locale)
   // One filter, in core: the panel, the printable page and the text export all read a syllabus
@@ -409,6 +417,7 @@ export function OutlineListView({
   const modules = found.modules
   const shown = found.shown
   const needle = found.query.trim() !== ''
+  const byModule = new Map((progress?.modules ?? []).map((module) => [module.id, module]))
 
   if (needle && shown === 0) {
     return (
@@ -431,9 +440,22 @@ export function OutlineListView({
       <ol className="space-y-4">
         {modules.map((module) => (
           <li key={module.id} data-testid={`outline-module-${module.id}`}>
-            <p className="text-sm font-medium">
-              {module.position}. {module.title}
-            </p>
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="text-sm font-medium">
+                {module.position}. {module.title}
+              </p>
+              {byModule.get(module.id) ? (
+                <span
+                  className="shrink-0 text-xs text-tertiary"
+                  data-testid={`outline-module-progress-${module.id}`}
+                >
+                  {t.t('l9.outline.module.done', {
+                    done: String(byModule.get(module.id)!.completed),
+                    total: String(byModule.get(module.id)!.lessons),
+                  })}
+                </span>
+              ) : null}
+            </div>
             <ol className="mt-1 space-y-1 ps-4">
               {module.lessons.map((lesson) => (
                 <li
@@ -445,6 +467,11 @@ export function OutlineListView({
                     {lesson.position}. {lesson.title}
                   </span>
                   <span className="shrink-0 text-xs text-tertiary">
+                    {lesson.status === 'completed'
+                      ? `${t.t('l9.outline.lesson.completed')} · `
+                      : lesson.status === 'in_progress'
+                        ? `${t.t('l9.outline.lesson.in_progress')} · `
+                        : ''}
                     {lesson.locked
                       ? t.t('l9.outline.locked')
                       : t.t('l9.outline.lesson', {
