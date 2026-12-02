@@ -143,3 +143,31 @@ The single place decisions live. Both sides of the push read and append here.
 - **Why:** A lane read the preamble's claim that these blocks govern every lane and correctly refused to treat a repo file as authority. That refusal was right and it should not depend on each reader having the same instinct.
 - **Scope:** Every lane and every merger.
 - **Status:** Active.
+
+## 2026-12-02 - The i18n read-site sweep is per key, not per file
+
+- **Decision:** The read-site sweep is per key and checks every call site, not per file.
+- **Why:** A key existing in the catalog is not a key being rendered: the guard checks that keys exist while the page renders the literal key, and a per-file check misses the second call site.
+- **Scope:** Lane i18n and accessibility.
+- **Status:** Decided.
+
+## 2026-12-02 - The exam-profile source note is English-only until its follow-up
+
+- **Decision:** `source_note` is English-only; the Arabic counterpart is a separate follow-up, `exam-profile-note-arabic`, and the follow-up cites this entry.
+- **Why:** `source_note` is a stored column with no Arabic counterpart, so an Arabic value needs a column and a migration.
+- **Scope:** Exam profile.
+- **Status:** Decided.
+
+## 2026-12-02 - A stacked head must not carry its own copy of a module
+
+- **Decision:** A head that stacks on another that already adds a module must not add its own copy; a head that carries two copies of one module is broken before it reaches a merge.
+- **Why:** The peer-sync-mode stack, where the same module exists under two numbers and the two upper heads each added a byte-identical copy of it.
+- **Scope:** Migrations.
+- **Status:** Decided.
+
+## 2026-12-02 - A head inherits main's migrations; only an added file can duplicate
+
+- **Decision:** A head inherits what main has; only a file the head adds can duplicate on merge; a merge that removes a migration is a schema rollback.
+- **Why:** The earlier reading that heads carried duplicate copies of main's modules was measured against the wrong base and is retracted.
+- **Scope:** Migrations.
+- **Status:** Decided.
