@@ -11,6 +11,7 @@ import { createTranslator, NETWORK_CATEGORIES, NETWORK_INVENTORY } from '@learni
 import { Badge, Toggle } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { installNetworkGuard, parseBlocked, serializeBlocked } from '@/lib/network-policy'
+import { AudienceNote } from '@/components/settings/AudienceNote'
 
 export function PrivacyNetworkPanel({ locale = 'en' }: { locale?: string }) {
   const { t } = createTranslator(locale)
@@ -41,6 +42,9 @@ export function PrivacyNetworkPanel({ locale = 'en' }: { locale?: string }) {
           {t('privacy.network.heading')}
         </h2>
         <p className="mt-1 text-sm text-secondary">{t('privacy.network.intro')}</p>
+        {/* Blocking changes what other people and services can send, so the
+            panel says who it affects (SET-007). */}
+        <AudienceNote id="privacy.network.blocked" />
       </div>
 
       <div className="flex flex-wrap gap-4">
