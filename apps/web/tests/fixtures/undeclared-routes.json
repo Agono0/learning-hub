@@ -13,6 +13,7 @@
     "api/forms/uploads/[hash]",
     "api/s/[publicId]",
     "api/s/[publicId]/sitemap.xml",
+    "api/share/[token]",
     "api/vault/log-policy",
     "api/vault/metadata-policy",
     "api/verify/certificate"

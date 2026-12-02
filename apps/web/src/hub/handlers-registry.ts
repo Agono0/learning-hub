@@ -1619,3 +1619,5 @@ import * as l4cPageCopy from '../server/handlers/pages/[id]/copy/route'
 add('pages/[id]/copy', l4cPageCopy)
 import * as l4cAiAsk from '../server/handlers/ai/ask/route'
 add('ai/ask', l4cAiAsk)
+import * as shareTokenRoute from '../server/handlers/share/[token]/route'
+add('share/[token]', shareTokenRoute)

@@ -97,6 +97,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'A record of what the card said. Reading history should not be animated.',
   },
+  'decks.export': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A permission with consequences outside the app; it states itself plainly and does not celebrate.',
+  },
   'cards.history': {
     archetype: 'static',
     purpose: 'static',
@@ -157,6 +162,11 @@ export const MOTION_SURFACES = {
     archetype: 'press',
     purpose: 'confirm interaction',
     note: 'The phone "All sections" sheet list: rows are already inside a drawer transition, so the list itself stays still and only confirms a tap.',
+  },
+  'pages.share-reader': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A share link opens on a page of text a stranger is reading: nothing enters, moves or reorders. Only the sign-in control confirms a press.',
   },
   'import.rejections': {
     archetype: 'static',

@@ -116,6 +116,8 @@ export const decks = table(
     name: text('name').notNull(),
     description: text('description'),
     emoji: text('emoji').default('📚'),
+    /** Whether the deck may leave the app as a file (spec PRK-002); defaults to allowed. */
+    exportable: integer('exportable', { mode: 'boolean' }).notNull().default(true),
     /** Optional per-deck retention override in [0.5, 0.97]; null inherits global setting. */
     desiredRetention: real('desired_retention'),
     /**
@@ -3760,6 +3762,30 @@ export const workspacePages = table(
   },
   (t) => [index('workspace_pages_tree_idx').on(t.workspaceId, t.parentId, t.position)],
 )
+/**
+ * Share links (spec 11 PRM-010, PRM-100). The token itself is never stored: only its
+ * sha256, so the table cannot be read back into a working address. `last_used_at` is
+ * sampled by the reader route, not written on every request.
+ */
+export const shareLinks = table(
+  'share_links',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    role: text('role').$type<'viewer' | 'commenter'>().notNull(),
+    expiresAt: integer('expires_at'),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+    revokedAt: integer('revoked_at'),
+    lastUsedAt: integer('last_used_at'),
+  },
+  (t) => [
+    uniqueIndex('share_links_token_idx').on(t.tokenHash),
+    index('share_links_page_idx').on(t.pageId),
+  ],
+)
+
 export const workspacePageBodies = table('workspace_page_bodies', {
   pageId: text('page_id')
     .primaryKey()

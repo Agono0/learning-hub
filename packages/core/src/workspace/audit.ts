@@ -48,6 +48,9 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   'domain.join_enabled',
   'domain.join_disabled',
   'audit.exported',
+  // PRM-100: a share read is sampled (one row per window, never one per request), so the
+  // log can show a link was used without becoming a request log.
+  'share_link.used',
   'plan_request.created',
   'plan_request.updated',
   'plan_request.approved',
