@@ -11,6 +11,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { drillLogBody } from '@/lib/interference-drill'
 import { EmptyState, PageHeader, Panel } from '@/ui'
 import type { Drill, InfAudit, InfReport, PairReport } from '@learning-hub/core/interference'
+import { evidenceLine, PAIR_KIND_LABEL, similarityLabel } from '@/lib/interference-pair-copy'
 
 const API = '/api/interference'
 
@@ -27,18 +28,11 @@ interface Response {
   }>
 }
 
-const KIND: Record<PairReport['kind'], string> = {
-  'same-cue-different-target': 'Same question, different answers',
-  'same-target-different-cue': 'Different questions, same answer',
-  lookalike: 'Look alike on both sides',
-  'near-duplicate': 'Near duplicate',
-}
 const BAND_CLASS: Record<PairReport['band'], string> = {
   high: 'text-rose-600',
   watch: 'text-amber-600',
   low: 'text-neutral-500',
 }
-const pct = (n: number | null) => (n === null ? 'n/a' : `${Math.round(n * 100)}%`)
 
 export default function InterferencePage() {
   const [data, setData] = useState<Response | null>(null)
@@ -182,7 +176,7 @@ export default function InterferencePage() {
                 <li key={`${p.a}:${p.b}`}>
                   <Panel>
                     <p className="text-sm font-medium">
-                      Cards #{p.a} and #{p.b}: {KIND[p.kind]}{' '}
+                      Cards #{p.a} and #{p.b}: {PAIR_KIND_LABEL[p.kind]}{' '}
                       <span className={BAND_CLASS[p.band]}>
                         ({p.band}, {Math.round(p.severity * 100)}%)
                       </span>
@@ -191,13 +185,8 @@ export default function InterferencePage() {
                       ) : null}
                     </p>
                     <p className="text-xs text-neutral-500">
-                      Question similarity {pct(p.cueSimilarity)}, answer similarity{' '}
-                      {pct(p.targetSimilarity)}.
-                      {p.evidence.verdict === 'interfering'
-                        ? ` Fails ${pct(p.evidence.exposedFailRate)} right after the other card versus ${pct(p.evidence.otherFailRate)} otherwise.`
-                        : p.evidence.verdict === 'no-signal'
-                          ? ' Review history shows no extra failures after the lookalike.'
-                          : ' Not enough review history yet.'}
+                      Question similarity {similarityLabel(p.cueSimilarity)}, answer similarity{' '}
+                      {similarityLabel(p.targetSimilarity)}. {evidenceLine(p.evidence)}
                     </p>
                     <p className="mt-1 text-sm">{p.advice.headline}</p>
                     <ul className="list-disc pl-5 text-xs">
