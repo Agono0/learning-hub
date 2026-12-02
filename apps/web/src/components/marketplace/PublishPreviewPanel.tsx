@@ -33,6 +33,7 @@ export interface PublishPreviewFacts {
     bytesUsed: number
     bytesLimit: number
     publishesLeft: number
+    publishesLimit: number
   }
   refusal: { limit: string; resetAt: number } | null
   version: { created: boolean; version: number }
@@ -132,7 +133,10 @@ export function PublishPreviewPanel({
         />
         <Row
           label={t('design.preview.publishesLabel')}
-          value={t('design.preview.publishesValue', { n: facts.quota.publishesLeft })}
+          value={t('design.preview.publishesValue', {
+            used: facts.quota.publishesLeft,
+            limit: facts.quota.publishesLimit,
+          })}
         />
       </dl>
 

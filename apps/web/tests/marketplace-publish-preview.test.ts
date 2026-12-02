@@ -52,7 +52,12 @@ describe('POST /api/marketplace action=preview', () => {
     expect(facts.gate.blocked).toContain('not_confirmed')
     expect(facts.gate.blocked).toContain('no_screenshot')
     expect(facts.screenshot).toMatchObject({ width: 1200, height: 630, network: false })
-    expect(facts.quota).toMatchObject({ itemsUsed: 0, itemsLimit: 20, publishesLeft: 5 })
+    expect(facts.quota).toMatchObject({
+      itemsUsed: 0,
+      itemsLimit: 20,
+      publishesLeft: 5,
+      publishesLimit: 5,
+    })
     expect(facts.refusal).toBeNull()
     expect(facts.version).toEqual({ created: true, version: 1 })
     expect(facts.untracked).toEqual(['versions_per_day'])
@@ -95,7 +100,14 @@ const facts = (over: Partial<PublishPreviewFacts> = {}): PublishPreviewFacts => 
   },
   gate: { allowed: false, blocked: ['no_screenshot', 'not_confirmed'] },
   screenshot: { width: 1200, height: 630, network: false },
-  quota: { itemsUsed: 3, itemsLimit: 20, bytesUsed: 2048, bytesLimit: 5 * 1024 * 1024, publishesLeft: 4 },
+  quota: {
+    itemsUsed: 3,
+    itemsLimit: 20,
+    bytesUsed: 2048,
+    bytesLimit: 5 * 1024 * 1024,
+    publishesLeft: 4,
+    publishesLimit: 5,
+  },
   refusal: null,
   version: { created: true, version: 1 },
   untracked: ['versions_per_day'],
@@ -133,7 +145,7 @@ describe('the publish preview panel', () => {
     const html = render()
     expect(html).toContain('3 of 20 published')
     expect(html).toContain('2.0 KB of 5.0 MB')
-    expect(html).toContain('4 this hour')
+    expect(html).toContain('4 of 5 this hour')
     expect(html).toContain('Publishing creates version 1.')
     expect(html).toContain('Versions per day is not counted yet')
   })

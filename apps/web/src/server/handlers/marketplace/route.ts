@@ -27,7 +27,7 @@ import {
   screenshotPlan,
   type PublishDraft,
 } from '@learning-hub/core/marketplace/publish-preview'
-import { checkPublish, quotaLine } from '@learning-hub/core/online/quota'
+import { checkPublish, quotaLine, LIMITS } from '@learning-hub/core/online/quota'
 import {
   DesignConflictError,
   DesignLimitError,
@@ -259,7 +259,7 @@ export const POST = withRoute(async (request: Request) => {
           payload,
           gate: publishGate(draft, false),
           screenshot: screenshotPlan(),
-          quota: quotaLine(state, now),
+          quota: { ...quotaLine(state, now), publishesLimit: LIMITS.publishesPerHour },
           refusal: checkPublish(state, payload.totalBytes, now),
           version: publishVersionPreview(doc),
           /** Limits this preview cannot check yet, named rather than silently dropped. */
