@@ -783,10 +783,8 @@ export function PageWorkspace() {
             ))}
           </details>
           {archivedPages.length > 0 && (
-            <details className="mt-5 border-t pt-3">
-              <summary className="min-h-11 cursor-pointer py-2 text-sm">
-                {tr('pagesWs.archivedTitle')} ({archivedPages.length})
-              </summary>
+            // The list draws its own heading and help line, so it stands as the section itself.
+            <div className="mt-5 border-t pt-3">
               <ArchivedPageList
                 pages={archivedPages}
                 onOpen={async (id) => {
@@ -800,7 +798,7 @@ export function PageWorkspace() {
                   setNotice(tr('pagesWs.unarchived'))
                 }}
               />
-            </details>
+            </div>
           )}
           <button
             className={`${classes} mt-4 w-full`}
