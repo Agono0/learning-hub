@@ -40,10 +40,11 @@ concurrency:
   # never runs during the push window it exists for. Two manual runs on the same ref still
   # supersede each other, which is fine.
   group: ci-${{ github.event_name == 'workflow_dispatch' && 'manual-' || '' }}${{ github.ref }}
-  # A burst of merges cancels the runs it supersedes instead of queueing them. The trade: a
-  # main commit overtaken by a newer one never finishes its own run; the newer run covers it.
-  # Push runs keep exactly that behavior; only manual runs are immune, by the group above.
-  cancel-in-progress: true
+  # A push to main is never cancelled by a newer push. While merges stream in, cancelling meant no
+  # main run ever finished, so nothing could say whether main was green. GitHub still keeps only one
+  # run waiting behind the one that is running, so a burst collapses to the run in progress plus the
+  # newest commit, and every run that starts finishes. Manual runs keep their own group above.
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:
   # onnxruntime-node (via @huggingface/transformers) has a postinstall that
