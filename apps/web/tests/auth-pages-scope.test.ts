@@ -18,19 +18,19 @@ const WS = '01JPRB3WSK0000000000000000'
 const PG = '01JPRB3PG0000000000000000A'
 
 const LOADERS: Record<string, () => Promise<Record<string, unknown>>> = {
-  'pages/route': () => import('../src/server/handlers/pages/route.ts'),
-  'pages/[id]/route': () => import('../src/server/handlers/pages/[id]/route.ts'),
-  'pages/[id]/comments/route': () => import('../src/server/handlers/pages/[id]/comments/route.ts'),
+  'pages/route': () => import('../src/server/handlers/pages/route'),
+  'pages/[id]/route': () => import('../src/server/handlers/pages/[id]/route'),
+  'pages/[id]/comments/route': () => import('../src/server/handlers/pages/[id]/comments/route'),
   'pages/[id]/permissions/route': () =>
-    import('../src/server/handlers/pages/[id]/permissions/route.ts'),
-  'pages/[id]/audit/route': () => import('../src/server/handlers/pages/[id]/audit/route.ts'),
-  'pages/[id]/blocks/route': () => import('../src/server/handlers/pages/[id]/blocks/route.ts'),
-  'pages/[id]/links/route': () => import('../src/server/handlers/pages/[id]/links/route.ts'),
+    import('../src/server/handlers/pages/[id]/permissions/route'),
+  'pages/[id]/audit/route': () => import('../src/server/handlers/pages/[id]/audit/route'),
+  'pages/[id]/blocks/route': () => import('../src/server/handlers/pages/[id]/blocks/route'),
+  'pages/[id]/links/route': () => import('../src/server/handlers/pages/[id]/links/route'),
   'pages/[id]/access-requests/route': () =>
-    import('../src/server/handlers/pages/[id]/access-requests/route.ts'),
-  'pages/[id]/history/route': () => import('../src/server/handlers/pages/[id]/history/route.ts'),
-  'pages/[id]/guests/route': () => import('../src/server/handlers/pages/[id]/guests/route.ts'),
-  'databases/[id]/rows/route': () => import('../src/server/handlers/databases/[id]/rows/route.ts'),
+    import('../src/server/handlers/pages/[id]/access-requests/route'),
+  'pages/[id]/history/route': () => import('../src/server/handlers/pages/[id]/history/route'),
+  'pages/[id]/guests/route': () => import('../src/server/handlers/pages/[id]/guests/route'),
+  'databases/[id]/rows/route': () => import('../src/server/handlers/databases/[id]/rows/route'),
 }
 
 const CASES: { mod: string; method: string; path: string; body?: unknown }[] = [

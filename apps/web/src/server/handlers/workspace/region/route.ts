@@ -17,10 +17,12 @@ import {
   regionForRecord,
 } from '@learning-hub/core/regions/index'
 import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
   const { region, assigned } = readWorkspaceRegion(workspaceId)
   const record = regionForRecord(region)

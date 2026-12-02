@@ -10,6 +10,7 @@
 import { z } from 'zod'
 import { automationMessagesRepo } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const getSchema = z.object({ ownerId: z.string().trim().min(1).max(200) })
 const postSchema = z.object({
@@ -18,11 +19,13 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { ownerId } = readQuery(req, getSchema)
   return Response.json({ messages: automationMessagesRepo.listMessages(ownerId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { id, ownerId } = await readJson(req, postSchema)
   return Response.json({ dismissed: automationMessagesRepo.dismissMessage(id, ownerId) })
 })

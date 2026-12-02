@@ -7,9 +7,15 @@
  * because the list comes straight from the scenes table.
  */
 
-import { useQuery } from '@tanstack/react-query'
-import { createTranslator, type Scene } from '@learning-hub/core'
-import { apiGet } from '@/lib/transport'
+import { useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  createTranslator,
+  hiddenScenesInOrder,
+  visibleScenes,
+  type Scene,
+} from '@learning-hub/core'
+import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { SceneBackgroundView } from './SceneBackground'
 
@@ -33,59 +39,109 @@ export function SceneSwitcher({
   const { t } = createTranslator(locale)
   const list = useQuery({
     queryKey: ['scenes'],
-    queryFn: () => apiGet<{ scenes: SceneRow[] }>('/api/scenes'),
+    queryFn: () => apiGet<{ scenes: SceneRow[]; hidden?: string[] }>('/api/scenes'),
   })
   const scenes = list.data?.scenes ?? []
+  // A hidden scene is left out of the list and comes back in its own place
+  // (AMB-14100 rule 2, AMB-14102 rule 3). The count is the only thing that says
+  // a scene was set aside, and there is no control at all when nothing is.
+  const hiddenIds = list.data?.hidden ?? []
+  const shown = visibleScenes(scenes, hiddenIds)
+  const hidden = hiddenScenesInOrder(scenes, hiddenIds)
+  const [hiddenOpen, setHiddenOpen] = useState(false)
+  const queryClient = useQueryClient()
+  const show = useMutation({
+    mutationFn: (id: string) =>
+      apiSend<{ ok: boolean }>(`/api/scenes/${encodeURIComponent(id)}`, 'PATCH', { hidden: false }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['scenes'] }),
+  })
 
   return (
-    <div
-      className={`grid grid-cols-2 gap-2 sm:grid-cols-3 ${className}`}
-      role="listbox"
-      aria-label={t('ambient.scenes.label')}
-    >
-      {list.isLoading ? (
-        <p role="status" className="col-span-full px-1 py-2 text-xs text-tertiary">
-          {t('ambient.scenes.loading')}
-        </p>
-      ) : list.isError ? (
-        <p role="alert" className="col-span-full px-1 py-2 text-xs text-danger-text">
-          {t('ambient.scenes.error')}
-        </p>
-      ) : scenes.length === 0 ? (
-        <p className="col-span-full px-1 py-2 text-xs text-tertiary">{t('ambient.scenes.empty')}</p>
-      ) : null}
-      {scenes.map((row) => {
-        const selected = row.id === currentId
-        return (
+    <div className={className}>
+      <div
+        className="grid grid-cols-2 gap-2 sm:grid-cols-3"
+        role="listbox"
+        aria-label={t('ambient.scenes.label')}
+      >
+        {list.isLoading ? (
+          <p role="status" className="col-span-full px-1 py-2 text-xs text-tertiary">
+            {t('ambient.scenes.loading')}
+          </p>
+        ) : list.isError ? (
+          <p role="alert" className="col-span-full px-1 py-2 text-xs text-danger-text">
+            {t('ambient.scenes.error')}
+          </p>
+        ) : shown.length === 0 ? (
+          <p className="col-span-full px-1 py-2 text-xs text-tertiary">
+            {t('ambient.scenes.empty')}
+          </p>
+        ) : null}
+        {shown.map((row) => {
+          const selected = row.id === currentId
+          return (
+            <button
+              key={row.id}
+              type="button"
+              role="option"
+              aria-selected={selected}
+              onClick={() => onSelect(row.document)}
+              className={`group relative overflow-hidden rounded-xl border text-left transition-colors ${
+                selected
+                  ? 'border-emerald-500 ring-2 ring-emerald-500/40'
+                  : 'border-neutral-200 hover:border-neutral-400 dark:border-neutral-700 dark:hover:border-neutral-500'
+              }`}
+            >
+              {/* Live thumbnail: the real background renderer, scaled down. */}
+              <div className="relative h-20 w-full">
+                <SceneBackgroundView background={row.document.background} />
+              </div>
+              <div className="bg-white/85 px-2.5 py-1.5 backdrop-blur dark:bg-neutral-900/85">
+                <p className="truncate text-xs font-medium text-neutral-800 dark:text-neutral-100">
+                  {row.name}
+                </p>
+                <p className="text-[10px] text-faint">
+                  {t('ambient.scenes.sounds', {
+                    count: row.document.mixer.channels.filter((c) => c.on).length,
+                  })}
+                </p>
+              </div>
+            </button>
+          )
+        })}
+      </div>
+      {hidden.length > 0 ? (
+        <div className="mt-2">
           <button
-            key={row.id}
             type="button"
-            role="option"
-            aria-selected={selected}
-            onClick={() => onSelect(row.document)}
-            className={`group relative overflow-hidden rounded-xl border text-left transition-colors ${
-              selected
-                ? 'border-emerald-500 ring-2 ring-emerald-500/40'
-                : 'border-neutral-200 hover:border-neutral-400 dark:border-neutral-700 dark:hover:border-neutral-500'
-            }`}
+            onClick={() => setHiddenOpen((open) => !open)}
+            aria-expanded={hiddenOpen}
+            className="text-start text-xs text-tertiary underline-offset-2 hover:underline"
           >
-            {/* Live thumbnail: the real background renderer, scaled down. */}
-            <div className="relative h-20 w-full">
-              <SceneBackgroundView background={row.document.background} />
-            </div>
-            <div className="bg-white/85 px-2.5 py-1.5 backdrop-blur dark:bg-neutral-900/85">
-              <p className="truncate text-xs font-medium text-neutral-800 dark:text-neutral-100">
-                {row.name}
-              </p>
-              <p className="text-[10px] text-faint">
-                {t('ambient.scenes.sounds', {
-                  count: row.document.mixer.channels.filter((c) => c.on).length,
-                })}
-              </p>
-            </div>
+            {t('ambient.scenes.hidden.control', { count: hidden.length })}
           </button>
-        )
-      })}
+          {hiddenOpen ? (
+            <ul className="mt-1 flex flex-wrap gap-1">
+              {hidden.map((row) => (
+                <li key={row.id}>
+                  <button
+                    type="button"
+                    onClick={() => show.mutate(row.id)}
+                    aria-label={t('ambient.scenes.hidden.show', { name: row.name })}
+                    className="rounded-full border border-neutral-200 px-2 py-0.5 text-xs text-secondary hover:border-neutral-400 dark:border-neutral-700 dark:hover:border-neutral-500"
+                  >
+                    {row.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {show.isError ? (
+            <p role="alert" className="mt-1 text-xs text-danger-text">
+              {t('ambient.scenes.hidden.failed')}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   )
 }
