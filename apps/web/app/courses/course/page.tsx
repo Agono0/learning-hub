@@ -33,6 +33,7 @@ import { CourseLanguageLine } from '@/components/CourseLanguageLine'
 import { CourseTeachingLine } from '@/components/CourseTeachingLine'
 import { CourseKeepsSection } from '@/components/CourseKeepsSection'
 import { CourseAnnouncementsPanel } from '@/components/CourseAnnouncementsPanel'
+import { CourseBankPinPanel } from '@/components/CourseBankPinPanel'
 import { ExamAttemptsPanel } from '@/components/ExamAttemptsPanel'
 import { PassMarkPanel } from '@/components/PassMarkPanel'
 import { CertificatePanel } from '@/components/CertificatePanel'
@@ -541,12 +542,16 @@ function Course() {
             >
               {t.t('l9.staff.mod.title')}
             </Link>
+            <Link className="btn-ghost [@media(pointer:coarse)]:min-h-11" href="/courses/banks">
+              {t.t('l9.bank.pin.manage')}
+            </Link>
           </div>
         </Panel>
       </Reveal>
 
       <CourseAnnouncementsPanel courseId={course.id} locale={locale} />
       <ExamAttemptsPanel courseId={course.id} locale={locale} />
+      <CourseBankPinPanel courseId={course.id} locale={locale} />
       <PassMarkPanel courseId={course.id} locale={locale} />
       <CompletionAuditPanel courseId={course.id} locale={locale} />
       <CertificatePanel courseId={course.id} locale={locale} />
