@@ -11,6 +11,8 @@ import {
   decideSessionFollowup,
   followupsForLearner,
   followupsForTutor,
+  learnerRatingAggregate,
+  rateSession,
   endSession,
   createTaskItem,
   listTutorSessionNotes,
@@ -19,6 +21,7 @@ import {
   saveSessionNote,
   scheduleSession,
   sessionView,
+  tutorRatingAggregate,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
@@ -60,6 +63,13 @@ const bodySchema = z.discriminatedUnion('action', [
     dueAt: z.number().int().positive().nullish(),
     link: z.string().trim().max(500).nullish(),
   }),
+  z.object({
+    action: z.literal('rate'),
+    alias,
+    sessionId,
+    score: z.number().int().min(1).max(5),
+    comment: z.string().max(300).nullish(),
+  }),
   z.object({ action: z.literal('followup-accept'), alias, followupId: z.string().min(1).max(64) }),
   z.object({ action: z.literal('followup-decline'), alias, followupId: z.string().min(1).max(64) }),
   z.object({
@@ -81,6 +91,10 @@ const STATUS: Record<string, number> = {
   bad_title: 400,
   too_many_followups: 409,
   already_decided: 409,
+  bad_score: 400,
+  comment_too_long: 400,
+  not_after_session: 409,
+  edit_window_closed: 409,
 }
 
 function newId(): string {
@@ -92,6 +106,14 @@ function newId(): string {
 export const GET = withRoute(async (req: Request) => {
   const url = new URL(req.url)
   const who = await callerAlias(req)
+  if (url.searchParams.get('ratings')) {
+    // Only an aggregate leaves here, and only from the minimum count up (SOC-403 rule 5).
+    return Response.json({
+      ok: true,
+      tutor: tutorRatingAggregate(who),
+      learner: learnerRatingAggregate(who),
+    })
+  }
   const notesOf = url.searchParams.get('notes')
   if (notesOf) {
     const res = listTutorSessionNotes(notesOf, who)
@@ -165,6 +187,16 @@ export const POST = withRoute(async (req: Request) => {
   if (body.action === 'note') {
     const res = saveSessionNote(body.sessionId, body.alias, body.text, body.shared)
     return res.ok ? Response.json(res) : fail(res.error)
+  }
+  if (body.action === 'rate') {
+    const res = rateSession({
+      id: body.sessionId,
+      by: body.alias,
+      score: body.score,
+      comment: body.comment ?? null,
+      now,
+    })
+    return res.ok ? Response.json({ ok: true, ratedAt: res.ratedAt }) : fail(res.error)
   }
   if (body.action === 'note-add') {
     const res = addTutorSessionNote({

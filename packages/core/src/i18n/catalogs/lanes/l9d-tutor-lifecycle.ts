@@ -57,6 +57,7 @@ export const en: Record<string, string> = {
   'l9.notes.err.decided': 'This follow-up was already answered.',
   'l9.notes.err.notParty': 'Only the two people in the session can do that.',
   'l9.notes.err.generic': 'That did not work. Try again.',
+  'l9.ratings.summary': '{average} out of 5, from {count} ratings. No one rating is shown.',
   'l9.sessions.cancelledByTutor':
     'Your tutor stopped tutoring, so this session was cancelled. Nothing is held against you.',
 }
@@ -114,4 +115,5 @@ export const ar: Record<string, string> = {
   'l9.notes.err.decided': 'أُجيب على هذه المهمة من قبل.',
   'l9.notes.err.notParty': 'فقط طرفا الجلسة يستطيعان ذلك.',
   'l9.notes.err.generic': 'لم ينجح ذلك. حاول مرة أخرى.',
+  'l9.ratings.summary': '{average} من 5، من {count} تقييمًا. لا يُعرض تقييم واحد.',
 }

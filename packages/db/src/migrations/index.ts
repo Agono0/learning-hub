@@ -248,6 +248,7 @@ import { savedSelectionsMigration } from './453-saved-selections'
 import { deckColorMigration } from './454-deck-color'
 import { tutorStopNoticesMigration } from './455-tutor-stop-notices'
 import { sessionNotesFollowupsMigration } from './456-session-notes-followups'
+import { tutorSessionRatingsMigration } from './457-tutor-session-ratings'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -487,6 +488,7 @@ export const MIGRATIONS: readonly Migration[] = [
   deckColorMigration,
   tutorStopNoticesMigration,
   sessionNotesFollowupsMigration,
+  tutorSessionRatingsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

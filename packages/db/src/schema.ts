@@ -5958,6 +5958,17 @@ export const tutorSessions = table(
     /** A stop by the tutor marks the future session cancelled, with no penalty attached. */
     cancelledBy: text('cancelled_by'),
     cancelledAt: integer('cancelled_at'),
+    /**
+     * Each side rates the other 1 to 5 with an optional comment (SOC-403 rule 5). The pair of
+     * columns is read only through `aggregateRating`, and only from the minimum count up; no read
+     * hands out one side's score, its author or a count below that minimum.
+     */
+    tutorRating: integer('tutor_rating'),
+    tutorRatingComment: text('tutor_rating_comment'),
+    tutorRatedAt: integer('tutor_rated_at'),
+    learnerRating: integer('learner_rating'),
+    learnerRatingComment: text('learner_rating_comment'),
+    learnerRatedAt: integer('learner_rated_at'),
     createdAt: integer('created_at').notNull(),
   },
   (t) => [
