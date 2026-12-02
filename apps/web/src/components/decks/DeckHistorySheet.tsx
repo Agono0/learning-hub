@@ -34,11 +34,63 @@ interface HistoryPage {
   footer: string
 }
 
-export interface DeckHistorySheetProps {
-  open: boolean
-  deckId: number | null
-  deckName?: string
-  onClose: () => void
+export interface DeckHistoryListProps {
+  lines: DeckHistoryLine[]
+  /** The retention line, in the reader's words. */
+  footer: string
+  loading?: boolean
+  error?: string | null
+  /** True when older lines remain behind the cursor. */
+  hasMore?: boolean
+  onLoadMore?: () => void
+  labels: {
+    empty: string
+    loadMore: string
+    actor: (actor: string) => string
+  }
+}
+
+/**
+ * The list itself, presentational: the sheet owns fetching, this owns what a line looks like.
+ * A line is the plain sentence, then the date, then the actor where there is one to name.
+ */
+export function DeckHistoryList({
+  lines,
+  footer,
+  loading = false,
+  error = null,
+  hasMore = false,
+  onLoadMore,
+  labels,
+}: DeckHistoryListProps) {
+  return (
+    <div className="flex flex-col gap-3">
+      {error ? <Callout tone="danger">{error}</Callout> : null}
+      {!error && lines.length === 0 && !loading ? (
+        <p className="text-sm text-neutral-600 dark:text-neutral-300">{labels.empty}</p>
+      ) : null}
+      <ol className="flex flex-col gap-3">
+        {lines.map((line) => (
+          <li
+            key={line.id}
+            className="flex flex-col gap-0.5 border-b border-neutral-200 pb-3 dark:border-(--hub-border)"
+          >
+            <span className="text-sm text-neutral-900 dark:text-neutral-100">{line.summary}</span>
+            <span className="text-xs text-neutral-500 dark:text-neutral-400">
+              {line.date}
+              {line.actor ? ` · ${labels.actor(line.actor)}` : null}
+            </span>
+          </li>
+        ))}
+      </ol>
+      {footer ? <p className="text-xs text-neutral-500 dark:text-neutral-400">{footer}</p> : null}
+      {hasMore && onLoadMore ? (
+        <Button variant="ghost" onClick={onLoadMore} disabled={loading}>
+          {labels.loadMore}
+        </Button>
+      ) : null}
+    </div>
+  )
 }
 
 export function DeckHistorySheet({ open, deckId, deckName, onClose }: DeckHistorySheetProps) {
@@ -83,30 +135,20 @@ export function DeckHistorySheet({ open, deckId, deckName, onClose }: DeckHistor
       onClose={onClose}
       dir={dir}
       title={deckName ? `${t('l11b.history.title')} · ${deckName}` : t('l11b.history.title')}
-      footer={
-        cursor ? (
-          <Button variant="ghost" onClick={() => void load(cursor)} disabled={loading}>
-            {t('l11b.history.loadMore')}
-          </Button>
-        ) : null
-      }
     >
-      {error ? <Callout tone="danger">{error}</Callout> : null}
-      {!error && lines.length === 0 && !loading ? (
-        <p className="text-sm text-neutral-600">{t('l11b.history.empty')}</p>
-      ) : null}
-      <ol className="flex flex-col gap-3">
-        {lines.map((line) => (
-          <li key={line.id} className="flex flex-col gap-0.5 border-b border-neutral-200 pb-3">
-            <span className="text-sm text-neutral-900">{line.summary}</span>
-            <span className="text-xs text-neutral-500">
-              {line.date}
-              {line.actor ? ` · ${t('l11b.history.actorLabel', { actor: line.actor })}` : null}
-            </span>
-          </li>
-        ))}
-      </ol>
-      {footer ? <p className="mt-3 text-xs text-neutral-500">{footer}</p> : null}
+      <DeckHistoryList
+        lines={lines}
+        footer={footer}
+        loading={loading}
+        error={error}
+        hasMore={cursor !== null}
+        onLoadMore={() => void load(cursor)}
+        labels={{
+          empty: t('l11b.history.empty'),
+          loadMore: t('l11b.history.loadMore'),
+          actor: (actor) => t('l11b.history.actorLabel', { actor }),
+        }}
+      />
     </Sheet>
   )
 }
