@@ -95,14 +95,36 @@ export function createMigrationContext(raw: RawSqliteHandle): MigrationContext {
   }
 }
 
-/** Fail fast on a malformed registry (duplicate or unordered ids). */
+/**
+ * Fail fast on a malformed registry: unordered or duplicate ids, and two
+ * entries sharing a name.
+ *
+ * This runs on the production path (`ensureSchema` -> `runMigrations`), so a
+ * registry broken by a bad merge throws at open time instead of applying a
+ * duplicate step against a user's database.
+ *
+ * What it cannot see, and does not pretend to: the filesystem. "Every
+ * migration file is registered" and "this entry's file still exists" are
+ * properties of the tree, not of the array, so they are checked at test time in
+ * `tests/migration-registration.test.ts`. A name that matches no file at all
+ * passes here.
+ */
 export function assertMigrationOrder(migrations: readonly Migration[]): void {
-  for (let i = 1; i < migrations.length; i++) {
-    if (migrations[i]!.id <= migrations[i - 1]!.id) {
+  const firstIdByName = new Map<string, number>()
+  for (let i = 0; i < migrations.length; i++) {
+    const migration = migrations[i]!
+    if (i > 0 && migration.id <= migrations[i - 1]!.id) {
       throw new Error(
-        `migrations must have strictly increasing ids: ${migrations[i - 1]!.id} then ${migrations[i]!.id}`,
+        `migrations must have strictly increasing ids: ${migrations[i - 1]!.id} then ${migration.id}`,
       )
     }
+    const seenId = firstIdByName.get(migration.name)
+    if (seenId !== undefined) {
+      throw new Error(
+        `two migrations share the name "${migration.name}": ids ${seenId} and ${migration.id}`,
+      )
+    }
+    firstIdByName.set(migration.name, migration.id)
   }
 }
 
