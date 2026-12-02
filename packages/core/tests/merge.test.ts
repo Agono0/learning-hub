@@ -2,7 +2,7 @@
  * Merge rules (spec 05.49, KNW-620 to KNW-622).
  */
 import { describe, expect, it } from 'vitest'
-import { planMergePreview } from '../src/knowledge/merge'
+import { planMergePreview, sourceHeading } from '../src/knowledge/merge'
 import type { MergeNote } from '../src/knowledge/merge'
 
 const note = (over: Partial<MergeNote> = {}): MergeNote => ({
@@ -31,5 +31,32 @@ describe('planMergePreview refusals', () => {
       ok: false,
       code: 'locked-source',
     })
+  })
+})
+
+describe('planMergePreview content', () => {
+  it('appends the source under its own heading', () => {
+    const out = planMergePreview(note(), note({ id: 'n-src', title: 'Source', body: 'src body' }))
+    expect(out.ok && out.combinedText).toBe('target body\n\n## Source\n\nsrc body\n')
+    expect(sourceHeading(note({ title: 'Source' }))).toBe('## Source')
+  })
+
+  it('keeps both alias lists and unions the tags', () => {
+    const out = planMergePreview(
+      note({ aliases: ['T'], tags: ['a', 'b'] }),
+      note({ id: 'n-src', aliases: ['S', 'T'], tags: ['b', 'c'] }),
+    )
+    expect(out.ok && out.aliases).toEqual(['T', 'S'])
+    expect(out.ok && out.tags).toEqual(['a', 'b', 'c'])
+  })
+
+  it('lists only the properties that hold different values', () => {
+    const out = planMergePreview(
+      note({ properties: { status: 'done', owner: 'a' } }),
+      note({ id: 'n-src', properties: { status: 'draft', owner: 'a', extra: 'x' } }),
+    )
+    expect(out.ok && out.propertyConflicts).toEqual([
+      { key: 'status', target: 'done', source: 'draft' },
+    ])
   })
 })

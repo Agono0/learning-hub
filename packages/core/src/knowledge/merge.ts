@@ -20,7 +20,25 @@ export interface MergeNote {
 
 export type MergeRefusal = 'same-note' | 'locked-target' | 'locked-source'
 
-export type MergePreviewResult = { ok: true } | { ok: false; code: MergeRefusal }
+export interface PropertyConflict {
+  key: string
+  target: string
+  source: string
+}
+
+export interface MergePreview {
+  ok: true
+  /** The target body with the source appended under its title (KNW-620 rule 3). */
+  combinedText: string
+  /** Union of both tag lists, target first (rule 5). */
+  tags: string[]
+  /** Both alias lists, target first (rule 4). */
+  aliases: string[]
+  /** Properties that hold different values, for the person to choose (rule 6). */
+  propertyConflicts: PropertyConflict[]
+}
+
+export type MergePreviewResult = MergePreview | { ok: false; code: MergeRefusal }
 
 /** The heading the source's text is appended under. */
 export function sourceHeading(source: MergeNote): string {
