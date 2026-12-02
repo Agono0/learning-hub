@@ -12,6 +12,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Button, PageHeader } from '@/ui'
 import { MarketplaceBrowse } from '@/components/marketplace/MarketplaceBrowse'
 import { MarketplaceDetail } from '@/components/marketplace/MarketplaceDetail'
+import { InstallQueuePanel } from '@/components/marketplace/InstallQueuePanel'
 import { ReportQueuePanel } from '@/components/marketplace/ReportQueuePanel'
 
 export default function MarketplacePage() {
@@ -53,11 +54,11 @@ export default function MarketplacePage() {
         }
       />
       {id ? (
-        <MarketplaceDetail id={id} t={t} onBack={() => open(null)} />
+        <MarketplaceDetail id={id} t={t} pageDir={dir} onBack={() => open(null)} />
       ) : (
         <MarketplaceBrowse t={t} onOpen={open} />
       )}
-      <ReportQueuePanel t={t} />
+      <InstallQueuePanel lang={dir === 'rtl' ? 'ar' : 'en'} />
       <ReportQueuePanel t={t} />
     </div>
   )

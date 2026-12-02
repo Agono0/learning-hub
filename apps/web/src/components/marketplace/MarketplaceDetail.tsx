@@ -19,8 +19,19 @@ import {
   useToast,
 } from '@/ui'
 import { REPORT_REASONS, REPORT_REASON_LABEL_KEY } from '@learning-hub/core/online/reports'
+import { ageParts, pendingFor, queueInstall, cancelQueued } from '@learning-hub/core/marketplace'
 import { apiGet, apiSend } from '@/lib/transport'
+import { getDeviceIdentity } from '@/lib/device'
 import type { DetailResponse } from '@/lib/marketplace-client'
+import {
+  cacheDetail,
+  dropCachedDetail,
+  loadCachedDetail,
+  loadQueue,
+  saveQueue,
+} from '@/lib/marketplace-offline-store'
+import { offlineCopy, type OfflineLang } from '@/lib/marketplace-offline-copy'
+import { QUEUE_CHANGED_EVENT, QUEUE_FLUSHED_EVENT } from './InstallQueuePanel'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -88,7 +99,18 @@ function PreviewRoot({
   )
 }
 
-export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack: () => void }) {
+export function MarketplaceDetail({
+  id,
+  t,
+  onBack,
+  pageDir = 'ltr',
+}: {
+  id: string
+  t: T
+  onBack: () => void
+  pageDir?: 'ltr' | 'rtl'
+}) {
+  const copy = offlineCopy((pageDir === 'rtl' ? 'ar' : 'en') as OfflineLang)
   const { toast } = useToast()
   const [data, setData] = useState<DetailResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -108,21 +130,89 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
   const [digits, setDigits] = useState<'latn' | 'arab'>('latn')
   const [rollback, setRollback] = useState('')
   const [offline, setOffline] = useState(false)
+  /** Set when the page on screen is the saved copy (MKT-900), with the time it was fetched. */
+  const [savedAt, setSavedAt] = useState<string | null>(null)
+  const [queuedVersion, setQueuedVersion] = useState<string | null>(null)
+
+  const syncQueued = useCallback(() => {
+    const device = getDeviceIdentity().deviceId
+    setQueuedVersion(pendingFor(loadQueue(device), id)?.version ?? null)
+  }, [id])
 
   const load = useCallback(async () => {
     try {
-      setData(await apiGet<DetailResponse>(`/api/marketplace?id=${encodeURIComponent(id)}`))
+      const fresh = await apiGet<DetailResponse>(`/api/marketplace?id=${encodeURIComponent(id)}`)
+      setData(fresh)
       setError(null)
       setOffline(false)
+      setSavedAt(null)
+      // MKT-900 rule 7: a withdrawn item leaves the saved pages on this successful refresh.
+      if (fresh.withdrawn) dropCachedDetail(id)
+      else cacheDetail(id, fresh as unknown as Record<string, unknown>)
     } catch (e) {
-      setOffline(typeof navigator !== 'undefined' && !navigator.onLine)
+      const status = (e as { status?: unknown } | null)?.status
+      if (status === 404) dropCachedDetail(id)
+      // No http answer at all means the network is down, whatever navigator.onLine says.
+      const down = (typeof navigator !== 'undefined' && !navigator.onLine) || status === undefined
+      const saved = down ? loadCachedDetail(id) : null
+      if (saved) {
+        setData(saved.response as unknown as DetailResponse)
+        setSavedAt(saved.fetchedAt)
+        setError(null)
+        setOffline(true)
+        return
+      }
+      setOffline(down)
       setError(e instanceof Error ? e.message : String(e))
     }
   }, [id])
 
   useEffect(() => {
     void load()
-  }, [load])
+    syncQueued()
+  }, [load, syncQueued])
+
+  useEffect(() => {
+    const again = () => {
+      syncQueued()
+      void load()
+    }
+    window.addEventListener('online', again)
+    window.addEventListener(QUEUE_CHANGED_EVENT, syncQueued)
+    window.addEventListener(QUEUE_FLUSHED_EVENT, again)
+    return () => {
+      window.removeEventListener('online', again)
+      window.removeEventListener(QUEUE_CHANGED_EVENT, syncQueued)
+      window.removeEventListener(QUEUE_FLUSHED_EVENT, again)
+    }
+  }, [load, syncQueued])
+
+  /** MKT-901: an install asked for offline waits in the queue and runs when the connection returns. */
+  function queueOffline(version: number) {
+    const device = getDeviceIdentity().deviceId
+    const next = queueInstall(loadQueue(device), id, String(version), Date.now())
+    if (!next.ok) {
+      toast({
+        tone: 'warning',
+        title: next.code === 'limit' ? copy.text('limit') : copy.text('duplicate'),
+      })
+      return
+    }
+    if (!saveQueue(next.queue, device)) {
+      toast({ tone: 'danger', title: copy.text('noStorage') })
+      return
+    }
+    window.dispatchEvent(new Event(QUEUE_CHANGED_EVENT))
+    toast({ tone: 'success', title: copy.text('queued') })
+  }
+
+  function cancelOffline() {
+    if (!queuedVersion) return
+    const device = getDeviceIdentity().deviceId
+    saveQueue(cancelQueued(loadQueue(device), id, queuedVersion), device)
+    window.dispatchEvent(new Event(QUEUE_CHANGED_EVENT))
+    toast({ tone: 'neutral', title: copy.text('cancelled') })
+  }
 
   /** File one report for this listing (MKT-202). The server takes the reporter from the session. */
   async function report() {
@@ -201,6 +291,13 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
   return (
     <div className="space-y-4">
       {back}
+      {savedAt && (
+        <div data-testid="marketplace-saved-line">
+          <Callout tone="neutral">
+            {copy.text('offlineLine', { age: copy.age(ageParts(savedAt, Date.now())) })}
+          </Callout>
+        </div>
+      )}
       {withdrawn && <Callout tone="warning">{t('marketplace.detail.withdrawn')}</Callout>}
       {state.notRecommended && (
         <Callout tone="danger" title={t('marketplace.detail.notRecommended')}>
@@ -262,8 +359,12 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
             <dd dir="auto">{listing.author || t('marketplace.author.unknown')}</dd>
             <dt className="text-secondary">{t('marketplace.fact.source')}</dt>
             <dd>{t(`marketplace.source.${listing.source}`)}</dd>
-            <dt className="text-secondary">{t('marketplace.fact.installs')}</dt>
-            <dd>{listing.installCount}</dd>
+            {listing.installCount !== undefined && (
+              <>
+                <dt className="text-secondary">{t('marketplace.fact.installs')}</dt>
+                <dd>{listing.installCount}</dd>
+              </>
+            )}
           </dl>
           <div className="flex flex-wrap gap-1.5">
             {listing.passesAA ? (
@@ -294,14 +395,24 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
           )}
           <p className="text-sm text-secondary">{t('marketplace.detail.changes.theme')}</p>
           <div className="flex flex-wrap items-center gap-2">
-            {state.primary === 'install' && (
+            {state.primary === 'install' && !queuedVersion && (
               <Button
                 icon={<Download size={16} aria-hidden />}
-                disabled={!canAct}
-                onClick={() => setDialog('install')}
+                disabled={offline ? withdrawn : !canAct}
+                onClick={() => (offline ? queueOffline(listing.version) : setDialog('install'))}
               >
-                {t('marketplace.action.install')}
+                {offline ? copy.text('queueInstall') : t('marketplace.action.install')}
               </Button>
+            )}
+            {queuedVersion && (
+              <>
+                <Badge tone="warning" data-testid="marketplace-pending-badge">
+                  {copy.text('pending')}
+                </Badge>
+                <Button variant="ghost" onClick={cancelOffline}>
+                  {copy.text('cancel')}
+                </Button>
+              </>
             )}
             {state.primary === 'update' && (
               <Button disabled={!canAct} onClick={() => setDialog('update')}>
@@ -330,7 +441,10 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
               {t('marketplace.report.button')}
             </Button>
           </div>
-          {offline && <p className="text-xs text-secondary">{t('marketplace.stale.installOff')}</p>}
+          {queuedVersion && <p className="text-xs text-secondary">{copy.text('queuedHint')}</p>}
+          {offline && state.primary !== 'install' && (
+            <p className="text-xs text-secondary">{t('marketplace.stale.installOff')}</p>
+          )}
           {installed && history.length > 1 && (
             <div className="flex flex-wrap items-end gap-2">
               <SelectField
