@@ -43,7 +43,10 @@ export function recordMergedChangeSet(input: {
   if (!tables || typeof tables !== 'object') {
     throw new Error('event stream: change set has no tables to record')
   }
-  const events: Parameters<typeof syncEventsRepo.appendSyncEvents>[0] = []
+  // A mutable array on purpose: the repo takes a readonly list, and building one with `push`
+  // needs a type that admits it. Assigning the array to the readonly parameter is the safe
+  // direction, the reverse is what the compiler refused.
+  const events: Array<Parameters<typeof syncEventsRepo.appendSyncEvents>[0][number]> = []
   let skippedRows = 0
   for (const [table, rows] of Object.entries(tables)) {
     if (!Array.isArray(rows)) continue
