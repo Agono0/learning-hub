@@ -288,6 +288,32 @@ describe('Import & Export API Handlers (/api/import, /api/export)', () => {
     expect(res.status).toBe(400)
   })
 
+  it('POST /api/import dry run works for a plain-text export too (IRS-003)', async () => {
+    // The dry run has to hold on every path, not only the JSON one: a text export is the file a learner
+    // most often gets from Anki, and it is the one whose counts surprise people.
+    const txt = ['front one\tback one', 'front two\tback two', 'only a front'].join('\n')
+    const before = await M.db.db.select({ id: M.db.decks.id }).from(M.db.decks).all()
+    const res = await M.importHandler.POST(
+      new Request('http://localhost/api/import', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ kind: 'txt', payload: txt, dryRun: true }),
+      }),
+    )
+    expect(res.status).toBe(200)
+    const data = (await res.json()) as {
+      dryRun: boolean
+      wouldImport: number
+      wouldReject: number
+      samples: { front: string }[]
+    }
+    expect(data.dryRun).toBe(true)
+    expect(data.wouldImport).toBeGreaterThan(0)
+    expect(data.samples[0]!.front).toBe('front one')
+    const after = await M.db.db.select({ id: M.db.decks.id }).from(M.db.decks).all()
+    expect(after.length).toBe(before.length)
+  })
+
   it('GET /api/export downloads deck in JSON format with attachment header', async () => {
     const req = new Request(`http://localhost/api/export?deckId=${createdDeckId}&format=json`)
     const res = await M.exportHandler.GET(req)
