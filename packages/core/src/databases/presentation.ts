@@ -4,9 +4,18 @@ import type {
   ViewConfig,
   TablePresentation,
   ListPresentation,
+  GalleryPresentation,
+  FeedPresentation,
+  FormPresentation,
 } from './types'
 import { activeProperty, dbAssert } from './validation'
-export type { TablePresentation, ListPresentation } from './types'
+export type {
+  TablePresentation,
+  ListPresentation,
+  GalleryPresentation,
+  FeedPresentation,
+  FormPresentation,
+} from './types'
 export function defaultTablePresentation(): TablePresentation {
   return { columnWidths: {}, pinnedPropertyIds: [], rowHeight: 'default', wrapCells: false }
 }
@@ -19,6 +28,46 @@ export function defaultListPresentation(state: DatabaseState): ListPresentation 
     density: 'default',
   }
 }
+/** Gallery defaults: no cover property, medium cards, two inline properties (DBS-043). */
+export function defaultGalleryPresentation(state: DatabaseState): GalleryPresentation {
+  return {
+    coverPropertyId: null,
+    fit: 'cover',
+    size: 'medium',
+    showPropertyIds: state.properties
+      .filter((p) => p.deletedAt === null && p.type !== 'title')
+      .slice(0, 2)
+      .map((p) => p.id),
+  }
+}
+
+/** Feed defaults: the first date property, newest first (DBS-047). */
+export function defaultFeedPresentation(state: DatabaseState): FeedPresentation {
+  const date = state.properties.find((p) => p.deletedAt === null && p.type === 'date')
+  return {
+    datePropertyId: date?.id ?? null,
+    showPropertyIds: [],
+    order: 'newest',
+  }
+}
+
+/** Form defaults: every writable property, title required, nothing public (DBS-048). */
+export function defaultFormPresentation(state: DatabaseState): FormPresentation {
+  const fields = state.properties.filter(
+    (p) =>
+      p.deletedAt === null &&
+      !['formula', 'rollup', 'created_time', 'edited_time'].includes(p.type),
+  )
+  const title = fields.find((p) => p.type === 'title')
+  return {
+    fieldPropertyIds: fields.map((p) => p.id),
+    requiredPropertyIds: title ? [title.id] : [],
+    labels: {},
+    thankYou: '',
+    publicLink: false,
+  }
+}
+
 export function presentationRowHeight(settings: TablePresentation): number {
   return settings.wrapCells || settings.rowHeight === 'tall'
     ? 224
@@ -120,7 +169,82 @@ export function validatePresentation(state: DatabaseState, view: DatabaseView): 
       ),
     )
   }
-  if (view.layout === 'table' || view.layout === 'list') {
+  if (c.gallery !== undefined) {
+    const x = c.gallery
+    dbAssert(
+      x &&
+        typeof x === 'object' &&
+        Object.keys(x).every((k) =>
+          ['coverPropertyId', 'fit', 'size', 'showPropertyIds'].includes(k),
+        ) &&
+        ['cover', 'contain'].includes(x.fit) &&
+        ['small', 'medium', 'large'].includes(x.size) &&
+        Array.isArray(x.showPropertyIds) &&
+        x.showPropertyIds.length <= 4 &&
+        new Set(x.showPropertyIds).size === x.showPropertyIds.length,
+      'invalid_presentation',
+      'Invalid gallery settings',
+    )
+    if (x.coverPropertyId !== null) activeProperty(state, x.coverPropertyId)
+    x.showPropertyIds.forEach((id) =>
+      dbAssert(
+        activeProperty(state, id).type !== 'title',
+        'invalid_presentation',
+        'The gallery title is always shown',
+      ),
+    )
+  }
+  if (c.feed !== undefined) {
+    const x = c.feed
+    dbAssert(
+      x &&
+        typeof x === 'object' &&
+        Object.keys(x).every((k) => ['datePropertyId', 'showPropertyIds', 'order'].includes(k)) &&
+        ['newest', 'oldest'].includes(x.order) &&
+        Array.isArray(x.showPropertyIds) &&
+        x.showPropertyIds.length <= 4,
+      'invalid_presentation',
+      'Invalid feed settings',
+    )
+    if (x.datePropertyId !== null) activeProperty(state, x.datePropertyId)
+  }
+  if (c.form !== undefined) {
+    const x = c.form
+    dbAssert(
+      x &&
+        typeof x === 'object' &&
+        Object.keys(x).every((k) =>
+          ['fieldPropertyIds', 'requiredPropertyIds', 'labels', 'thankYou', 'publicLink'].includes(
+            k,
+          ),
+        ) &&
+        Array.isArray(x.fieldPropertyIds) &&
+        x.fieldPropertyIds.length <= 100 &&
+        new Set(x.fieldPropertyIds).size === x.fieldPropertyIds.length &&
+        Array.isArray(x.requiredPropertyIds) &&
+        typeof x.publicLink === 'boolean' &&
+        typeof x.thankYou === 'string' &&
+        x.thankYou.length <= 2000,
+      'invalid_presentation',
+      'Invalid form settings',
+    )
+    for (const id of x.fieldPropertyIds) {
+      const p = activeProperty(state, id)
+      dbAssert(
+        !['formula', 'rollup', 'created_time', 'edited_time'].includes(p.type),
+        'invalid_presentation',
+        'A form cannot ask for a computed property',
+      )
+    }
+    for (const id of x.requiredPropertyIds)
+      dbAssert(
+        x.fieldPropertyIds.includes(id),
+        'invalid_presentation',
+        'A required field must be on the form',
+      )
+    for (const key of Object.keys(x.labels)) activeProperty(state, key)
+  }
+  if (['table', 'list', 'gallery', 'feed'].includes(view.layout)) {
     const title = state.properties.find((p) => p.type === 'title' && p.deletedAt === null)!
     dbAssert(
       c.visiblePropertyIds.includes(title.id),

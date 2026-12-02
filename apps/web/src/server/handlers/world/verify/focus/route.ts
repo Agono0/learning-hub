@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { verifyFocusSessionForCoins } from '@learning-hub/core/world'
 import { getCoinBalance, recordCoinTransactionOnce } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const verifyFocusSchema = z.object({
   // The session id is the ledger reference (spec 30/ECO-407): replaying the same
@@ -17,6 +18,7 @@ const verifyFocusSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, verifyFocusSchema)
 
   const check = verifyFocusSessionForCoins({

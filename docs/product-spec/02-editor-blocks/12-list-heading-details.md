@@ -18,7 +18,7 @@ These entries deepen the text block types with per-type editing rules. Marks and
 - **Data:** heading block `{ level: 1|2|3 }` per the block registry (BLK-003).
 - **API and events:** none.
 - **UI:** per-level sizes from design tokens (verified anchor `packages/core/src/design-tokens.ts`).
-- **Repo placement:** core `packages/core/src/blocks/heading.ts` (new), tests `packages/core/tests/heading.test.ts` (new).
+- **Repo placement:** the heading kind is registered in `BUILTIN_SPECS` in `packages/core/src/blocks/specs.ts`, with the behaviour in `packages/core/src/blocks/markdown.ts`, `packages/core/src/blocks/outline.ts` and `packages/core/src/blocks/refs.ts`. `packages/core/src/blocks/heading.ts` never existed.
 - **Dependencies:** BLK-003, BLK-036, BLK-151, BLK-162, BLK-200, BLK-219.
 - **Acceptance:**
   - [ ] Enter, Backspace and split rules tested per level.
