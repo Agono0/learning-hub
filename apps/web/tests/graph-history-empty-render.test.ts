@@ -25,7 +25,21 @@ const DRAWN = {
   links: [{ sourceId: 'p1', targetId: 'p2' }],
 }
 
-const html = (locale: string, at: typeof EMPTY | typeof DRAWN) =>
+type Snapshot = {
+  date: string
+  incomplete: boolean
+  nodes: { id: string; title: string }[]
+  links: { sourceId: string; targetId: string }[]
+}
+
+const withNodes = (n: number): Snapshot => ({
+  date: '2026-01-01',
+  incomplete: false,
+  nodes: Array.from({ length: n }, (_, i) => ({ id: `p${i}`, title: `Page ${i}` })),
+  links: [],
+})
+
+const html = (locale: string, at: Snapshot) =>
   renderToStaticMarkup(
     React.createElement(GraphHistory, {
       t: createTranslator(locale).t,
@@ -81,6 +95,17 @@ describe('GraphHistory empty state', () => {
   it('localises the date on an Arabic page', () => {
     expect(html('ar', EMPTY)).toContain('يناير')
     expect(html('en', EMPTY)).toContain('Jan')
+  })
+
+  it('writes every Arabic count form, and leaves no placeholder behind', () => {
+    expect(html('ar', withNodes(1))).toContain('صفحة واحدة')
+    expect(html('ar', withNodes(2))).toContain('صفحتان')
+    expect(html('ar', withNodes(3))).toContain('3 صفحات')
+    expect(html('ar', withNodes(11))).toContain('11 صفحة')
+    for (const n of [0, 1, 2, 3, 11]) {
+      expect(html('ar', withNodes(n))).not.toMatch(/\{[a-zA-Z]/)
+      expect(html('en', withNodes(n))).not.toMatch(/\{[a-zA-Z]/)
+    }
   })
 
   it('draws the graph, and no empty state, once there are pages', () => {
