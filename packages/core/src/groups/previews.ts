@@ -13,7 +13,7 @@
  * refusal is a record rather than a silence.
  */
 import { filterContentSafety } from '../online/index'
-import { checkHostUrl, MAX_REDIRECT_HOPS } from '../share-channels/host-policy'
+import { checkHostUrl, classifyIp, MAX_REDIRECT_HOPS } from '../share-channels/host-policy'
 
 /** How long a stored preview is used before it is fetched again (spec SOC-1707 rule 7, proposal 24h). */
 export const PREVIEW_TTL_MS = 24 * 60 * 60 * 1000
@@ -22,7 +22,13 @@ export const PREVIEW_TTL_MS = 24 * 60 * 60 * 1000
 export const PREVIEW_TEXT_LIMIT = 300
 
 export type PreviewRefusalReason =
-  'host_refused' | 'not_a_link' | 'fetch_failed' | 'too_many_redirects' | 'blocked_text'
+  | 'host_refused'
+  | 'not_a_link'
+  | 'fetch_failed'
+  | 'too_many_redirects'
+  | 'blocked_text'
+  /** The host name passed the string check and then resolved to an address that is not public. */
+  | 'private_host'
 
 export interface LinkPreview {
   /** The absolute URL as the message carried it. */
@@ -53,6 +59,26 @@ export interface PreviewFetchRequest {
   headers: Record<string, string>
   redirect: 'manual'
   maxRedirectHops: number
+}
+
+/**
+ * Resolves a host name to the addresses it points at, so the check is on what the socket would connect
+ * to rather than on the string. The runtime supplies this; core stays pure and the tests supply a fake.
+ */
+export type PreviewHostResolver = (hostname: string) => Promise<string[]>
+
+/**
+ * True when any address a host resolves to is not public unicast. A single private answer refuses the
+ * host: a name that points at both a public and a private address is a name that can be made to point
+ * only at the private one a moment later.
+ */
+export function addressesRefused(addresses: string[]): string | null {
+  for (const address of addresses) {
+    const reason = classifyIp(address)
+    if (reason === 'not-an-ip') continue
+    if (reason !== null) return reason
+  }
+  return null
 }
 
 export type PreviewFetcher = (request: PreviewFetchRequest) => Promise<{
@@ -140,6 +166,7 @@ export async function linkPreview(
   rawUrl: string,
   fetchPreview: PreviewFetcher,
   now: Date = new Date(),
+  options: { resolveHost?: PreviewHostResolver } = {},
 ): Promise<LinkPreview> {
   let url: URL
   try {
@@ -154,6 +181,20 @@ export async function linkPreview(
   let current = verdict.url
   let response: Awaited<ReturnType<PreviewFetcher>> | null = null
   for (let hop = 0; hop <= MAX_REDIRECT_HOPS; hop += 1) {
+    // The string check above cannot see where a name points. This resolves the host this hop would
+    // connect to, every hop, and refuses a name that answers with any address that is not public: a
+    // loopback or private answer is the whole attack, and a name that answered publicly once can answer
+    // privately on the next hop.
+    if (options.resolveHost) {
+      let addresses: string[]
+      try {
+        addresses = await options.resolveHost(current.hostname)
+      } catch {
+        return plainLink(rawUrl, 'fetch_failed')
+      }
+      if (addresses.length === 0) return plainLink(rawUrl, 'fetch_failed')
+      if (addressesRefused(addresses) !== null) return plainLink(rawUrl, 'private_host')
+    }
     try {
       response = await fetchPreview(previewRequest(current))
     } catch {

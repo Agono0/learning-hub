@@ -18,7 +18,7 @@ import {
   unreadFor,
 } from '@learning-hub/db'
 import { firstLink, linkPreview } from '@learning-hub/core/groups'
-import { serverPreviewFetcher } from '@/server/social/link-preview'
+import { previewOptions, serverPreviewFetcher } from '@/server/social/link-preview'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 import { guardWrite, limitRefusal } from '@/server/social/write-guard'
@@ -126,7 +126,7 @@ export const POST = withRoute(async (req: Request) => {
   // client fetches the host on the sender's behalf. The text is filtered before it is stored.
   const link = firstLink(body.body)
   if (link) {
-    const preview = await linkPreview(link, serverPreviewFetcher)
+    const preview = await linkPreview(link, serverPreviewFetcher, new Date(), previewOptions)
     storePreview(res.message.id, body.guildId, preview)
   }
   return Response.json({

@@ -19,6 +19,7 @@ const PAGE = `<html><head><title>A page about fractions</title>
 const calls: string[] = []
 
 vi.mock('../src/server/social/link-preview', () => ({
+  previewOptions: { resolveHost: async () => ['93.184.216.34'] },
   serverPreviewFetcher: async (request: { url: string }) => {
     calls.push(request.url)
     return { status: 200, body: PAGE }
