@@ -23,6 +23,7 @@ import {
   useToast,
 } from '@/ui'
 import { ClayIn } from '@/lib/motion'
+import { bulkSummary } from '@learning-hub/core/capture/bulk'
 
 type State = 'new' | 'deferred' | 'accepted' | 'discarded'
 
@@ -56,11 +57,18 @@ function CaptureRow({
   decks,
   onChanged,
   onDiscarded,
+  selectable = false,
+  selected = false,
+  onToggle,
 }: {
   item: Item
   decks: DeckOption[]
   onChanged: () => void
   onDiscarded: (id: number) => void
+  /** True on the tabs where a batch makes sense: New and Deferred (ITG-006). */
+  selectable?: boolean
+  selected?: boolean
+  onToggle?: (id: number, next: boolean) => void
 }) {
   const { toast } = useToast()
   const [mode, setMode] = useState<'none' | 'card' | 'defer'>('none')
@@ -103,9 +111,20 @@ function CaptureRow({
 
   return (
     <li className="card space-y-3 p-4">
-      <p dir="auto" className="whitespace-pre-wrap break-words text-sm">
-        {item.text}
-      </p>
+      <div className="flex items-start gap-2">
+        {selectable && (
+          <input
+            type="checkbox"
+            checked={selected}
+            onChange={(e) => onToggle?.(item.id, e.target.checked)}
+            aria-label={`Select the capture: ${item.text.slice(0, 60)}`}
+            className="mt-0.5 h-4 w-4 shrink-0 rounded border-neutral-400"
+          />
+        )}
+        <p dir="auto" className="min-w-0 flex-1 whitespace-pre-wrap break-words text-sm">
+          {item.text}
+        </p>
+      </div>
       <p className="text-xs text-tertiary">
         {item.sourceTitle ?? item.sourceUrl ?? 'Quick capture'}
         {item.deferredUntil ? ` · back on ${item.deferredUntil}` : ''}
@@ -208,6 +227,9 @@ export default function InboxPage() {
   const qc = useQueryClient()
   const [tab, setTab] = useState<State>('new')
   const [undoId, setUndoId] = useState<number | null>(null)
+  /** Ids picked for a batch (ITG-006); cleared whenever the tab changes or a batch runs. */
+  const [selected, setSelected] = useState<Set<number>>(() => new Set())
+  const { toast } = useToast()
 
   const items = useQuery<{ items: Item[] }>({
     queryKey: ['capture-items', tab],
@@ -219,6 +241,30 @@ export default function InboxPage() {
     queryFn: () => apiGet<{ decks: DeckOption[] }>('/api/decks'),
   })
   const refresh = () => qc.invalidateQueries({ queryKey: ['capture-items'] })
+
+  const bulk = useMutation({
+    mutationFn: (vars: { action: 'discard' | 'defer'; date?: string }) =>
+      apiSend<{
+        action: 'discard' | 'defer'
+        applied: number[]
+        failed: { id: number; error: string }[]
+      }>('/api/capture/items/bulk', 'POST', {
+        ids: [...selected],
+        action: vars.action,
+        date: vars.date,
+        today: localDate(),
+      }),
+    onSuccess: (res) => {
+      // The count comes from what the server applied, never from what was selected.
+      toast({
+        title: bulkSummary(res.action, res.applied.length, res.failed.length),
+        tone: res.failed.length > 0 ? 'warning' : 'success',
+      })
+      setSelected(new Set())
+      refresh()
+    },
+    onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
+  })
 
   const undo = useMutation({
     mutationFn: (id: number) =>
@@ -239,7 +285,10 @@ export default function InboxPage() {
       <Tabs<State>
         label="Capture state"
         value={tab}
-        onChange={setTab}
+        onChange={(next) => {
+          setSelected(new Set())
+          setTab(next)
+        }}
         items={[
           { key: 'new', label: 'New' },
           { key: 'deferred', label: 'Deferred' },
@@ -255,6 +304,30 @@ export default function InboxPage() {
           </Button>
         </Callout>
       )}
+      {selected.size > 0 && (
+        <Callout tone="neutral">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm">{selected.size} selected</span>
+            <Button
+              variant="secondary"
+              loading={bulk.isPending}
+              onClick={() => bulk.mutate({ action: 'defer', date: localDate(1) })}
+            >
+              Defer to tomorrow
+            </Button>
+            <Button
+              variant="ghost"
+              loading={bulk.isPending}
+              onClick={() => bulk.mutate({ action: 'discard' })}
+            >
+              Discard
+            </Button>
+            <Button variant="ghost" onClick={() => setSelected(new Set())}>
+              Clear
+            </Button>
+          </div>
+        </Callout>
+      )}
       {items.isLoading ? (
         <Skeleton className="h-32" />
       ) : items.data && items.data.items.length > 0 ? (
@@ -266,6 +339,16 @@ export default function InboxPage() {
               decks={decks.data?.decks ?? []}
               onChanged={refresh}
               onDiscarded={setUndoId}
+              selectable={tab === 'new' || tab === 'deferred'}
+              selected={selected.has(item.id)}
+              onToggle={(id, next) =>
+                setSelected((prev) => {
+                  const copy = new Set(prev)
+                  if (next) copy.add(id)
+                  else copy.delete(id)
+                  return copy
+                })
+              }
             />
           ))}
         </ul>
