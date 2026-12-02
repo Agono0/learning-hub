@@ -116,6 +116,8 @@ export const decks = table(
     name: text('name').notNull(),
     description: text('description'),
     emoji: text('emoji').default('📚'),
+    /** Whether the deck may leave the app as a file (spec PRK-002); defaults to allowed. */
+    exportable: integer('exportable', { mode: 'boolean' }).notNull().default(true),
     /** Optional per-deck retention override in [0.5, 0.97]; null inherits global setting. */
     desiredRetention: real('desired_retention'),
     /**
@@ -209,6 +211,11 @@ export const cards = table(
     skillId: integer('skill_id'), // curriculum link
     /** Stable origin key, e.g. `lhcf:<course>/<lesson>/<n>` — re-imports update the card in place (keeping FSRS state). */
     sourceKey: text('source_key'),
+    /**
+     * The learner's own note on this card (spec 10.47 PNT-001), or null. A margin, not content: it
+     * never enters `content`, so no format renderer, computation or share reads it.
+     */
+    note: text('note'),
     suspended: integer('suspended', { mode: 'boolean' }).notNull().default(false),
     buryUntil: text('bury_until'), // sibling burying
     // ── FSRS-6 memory state (ts-fsrs Card serialized) ──
@@ -3755,6 +3762,30 @@ export const workspacePages = table(
   },
   (t) => [index('workspace_pages_tree_idx').on(t.workspaceId, t.parentId, t.position)],
 )
+/**
+ * Share links (spec 11 PRM-010, PRM-100). The token itself is never stored: only its
+ * sha256, so the table cannot be read back into a working address. `last_used_at` is
+ * sampled by the reader route, not written on every request.
+ */
+export const shareLinks = table(
+  'share_links',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    role: text('role').$type<'viewer' | 'commenter'>().notNull(),
+    expiresAt: integer('expires_at'),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+    revokedAt: integer('revoked_at'),
+    lastUsedAt: integer('last_used_at'),
+  },
+  (t) => [
+    uniqueIndex('share_links_token_idx').on(t.tokenHash),
+    index('share_links_page_idx').on(t.pageId),
+  ],
+)
+
 export const workspacePageBodies = table('workspace_page_bodies', {
   pageId: text('page_id')
     .primaryKey()
@@ -4032,6 +4063,17 @@ export const databaseValues = table(
   },
   (t) => [primaryKey({ columns: [t.rowId, t.propertyId] })],
 )
+/**
+ * Auto-number counters (DBS-191 rule 2): one row per database holding the last number handed out.
+ * A number is allocated inside the row-insert transaction, so a failed insert never consumes one and
+ * a deleted row keeps its number. A missing row means 0, so no backfill is needed.
+ */
+export const dbAutoCounters = table('db_auto_counters', {
+  databaseId: text('database_id')
+    .primaryKey()
+    .references(() => databases.id),
+  lastValue: integer('last_value').notNull().default(0),
+})
 export const databaseViews = table(
   'db_views',
   {
@@ -4964,10 +5006,18 @@ export const pageSearchIndex = table(
     kind: text('kind').$type<'block' | 'comment' | 'attachment'>().notNull(),
     text: text('text').notNull(),
     updatedAt: integer('updated_at').notNull(),
+    /** Whether the row is the learner's own content or shared content (COL-120). */
+    visibilityScope: text('visibility_scope')
+      .$type<'shared' | 'mine'>()
+      .notNull()
+      .default('shared'),
+    /** Set when the row is in the trash: searched only when the toggle includes it. */
+    trashed: integer('trashed', { mode: 'boolean' }).notNull().default(false),
   },
   (t) => [
     primaryKey({ columns: [t.pageId, t.blockId, t.kind] }),
     index('page_search_index_workspace_idx').on(t.workspaceId, t.pageId),
+    index('page_search_index_scope_idx').on(t.workspaceId, t.visibilityScope, t.trashed),
   ],
 )
 export type PageSearchIndexRow = typeof pageSearchIndex.$inferSelect

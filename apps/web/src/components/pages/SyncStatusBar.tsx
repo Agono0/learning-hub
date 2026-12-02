@@ -117,7 +117,7 @@ export function SyncStatusView({
               {t(snapshot.warning === 'over-limit' ? 'sync.warning-over' : 'sync.warning-near')}
             </p>
           )}
-          {snapshot.unreadable !== null && (
+          {Boolean(snapshot.unreadable) && (
             <p
               role="alert"
               className="mt-2 text-rose-700 dark:text-rose-400"

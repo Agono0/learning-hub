@@ -148,6 +148,7 @@ export const SKIP_TABLES = new Set([
   'db_rows',
   'db_values',
   'db_views',
+  'db_auto_counters',
   'schema_migrations',
   'sync_configs',
   // Paired devices (migration 241): a trust decision about one peer made on THIS device. Never merged in.

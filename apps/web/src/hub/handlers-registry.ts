@@ -125,6 +125,7 @@ import * as dashboard from '../server/handlers/dashboard/route'
 import * as dashboardAgendaSkip from '../server/handlers/dashboard/agenda-skip/route'
 import * as decksId from '../server/handlers/decks/[id]/route'
 import * as decksIdPause from '../server/handlers/decks/[id]/pause/route'
+import * as decksIdReach from '../server/handlers/decks/[id]/reach/route'
 import * as decksIdDailyGoal from '../server/handlers/decks/[id]/daily-goal/route'
 import * as cardsIdVersions from '../server/handlers/cards/[id]/versions/route'
 import * as selections from '../server/handlers/selections/route'
@@ -290,6 +291,7 @@ import * as pagesDaily from '../server/handlers/pages/daily/route'
 import * as pagesDailyTemplate from '../server/handlers/pages/daily/template/route'
 import * as noteSystemNoteTags from '../server/handlers/note-tags/route'
 import * as noteSystemNoteSearch from '../server/handlers/note-search/route'
+import * as searchShared from '../server/handlers/search/shared/route'
 import * as noteSystemNoteProperties from '../server/handlers/note-properties/route'
 import * as noteSystemNotePropertiesId from '../server/handlers/note-properties/[id]/route'
 import * as noteSystemNoteTemplates from '../server/handlers/note-templates/route'
@@ -493,6 +495,7 @@ import * as curriculumCourseIdOutlinePreview from '../server/handlers/curriculum
 import * as curriculumCourseIdOutlinePlan from '../server/handlers/curriculum/courses/[id]/outline/plan/route'
 import * as curriculumOutlinesHealth from '../server/handlers/curriculum/outlines/health/route'
 import * as curriculumCourseIdLog from '../server/handlers/curriculum/courses/[id]/log/route'
+import * as curriculumTracksIdOrder from '../server/handlers/curriculum/tracks/[id]/order/route'
 import * as curriculumCourseId from '../server/handlers/curriculum/courses/[id]/route'
 import * as curriculumCourseExport from '../server/handlers/curriculum/courses/[id]/export/route'
 import * as curriculumCourseExam from '../server/handlers/curriculum/courses/[id]/exam/route'
@@ -605,7 +608,6 @@ import * as designsRoute from '../server/handlers/designs/route'
 import * as marketplaceRoute from '../server/handlers/marketplace/route'
 import * as layoutsRoute from '../server/handlers/layouts/route'
 import * as implementationIntentionsRoute from '../server/handlers/implementation-intentions/route'
-import * as feedbackStudioRoute from '../server/handlers/feedback-studio/route'
 import * as elaborativeInterrogationRoute from '../server/handlers/elaborative-interrogation/route'
 import * as elaborativeInterrogationBankRoute from '../server/handlers/elaborative-interrogation/bank/route'
 import * as freeRecallRoute from '../server/handlers/free-recall/route'
@@ -744,6 +746,7 @@ add('dashboard/agenda-skip', dashboardAgendaSkip)
 add('decks', decks)
 add('decks/[id]', decksId)
 add('decks/[id]/pause', decksIdPause)
+add('decks/[id]/reach', decksIdReach)
 add('decks/[id]/daily-goal', decksIdDailyGoal)
 add('cards/[id]/versions', cardsIdVersions)
 add('selections', selections)
@@ -951,6 +954,7 @@ add('pages/daily', pagesDaily)
 add('pages/daily/template', pagesDailyTemplate)
 add('note-tags', noteSystemNoteTags)
 add('note-search', noteSystemNoteSearch)
+add('search/shared', searchShared)
 add('note-properties', noteSystemNoteProperties)
 add('note-properties/[id]', noteSystemNotePropertiesId)
 add('note-templates', noteSystemNoteTemplates)
@@ -1083,6 +1087,7 @@ add('curriculum/courses/[id]/outline/preview', curriculumCourseIdOutlinePreview)
 add('curriculum/courses/[id]/outline/plan', curriculumCourseIdOutlinePlan)
 add('curriculum/outlines/health', curriculumOutlinesHealth)
 add('curriculum/courses/[id]/log', curriculumCourseIdLog)
+add('curriculum/tracks/[id]/order', curriculumTracksIdOrder)
 add('curriculum/courses/[id]', curriculumCourseId)
 add('curriculum/courses/[id]/export', curriculumCourseExport)
 add('curriculum/courses/[id]/exam', curriculumCourseExam)
@@ -1220,7 +1225,6 @@ add('designs', designsRoute)
 add('marketplace', marketplaceRoute)
 add('layouts', layoutsRoute)
 add('implementation-intentions', implementationIntentionsRoute)
-add('feedback-studio', feedbackStudioRoute)
 add('elaborative-interrogation', elaborativeInterrogationRoute)
 add('elaborative-interrogation/bank', elaborativeInterrogationBankRoute)
 add('free-recall', freeRecallRoute)
@@ -1551,6 +1555,9 @@ import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+// Lane 11b: a personal note on a card (spec 10.47 PNT-001).
+import * as l11bCardNote from '../server/handlers/cards/[id]/note/route'
+add('cards/[id]/note', l11bCardNote)
 import * as commentsIdRoute from '../server/handlers/comments/[id]/route'
 add('comments/[id]', commentsIdRoute)
 import * as commentsIdHideRoute from '../server/handlers/comments/[id]/hide/route'
@@ -1594,12 +1601,6 @@ import * as l11bBulkReplace from '../server/handlers/cards/bulk-replace/route'
 import * as l11bBulkReplaceUndo from '../server/handlers/cards/bulk-replace/undo/route'
 add('cards/bulk-replace', l11bBulkReplace)
 add('cards/bulk-replace/undo', l11bBulkReplaceUndo)
-<<<<<<< HEAD
-
-// First-run lane: the welcome list's five counts (no spec entry id; see the PR body).
-import * as firstRunRoute from '../server/handlers/first-run/route'
-add('first-run', firstRunRoute)
-=======
 // Lane L4c: shared search result links (spec 09 COL-125).
 import * as l4cSearchResultLink from '../server/handlers/search/result-link/route'
 add('search/result-link', l4cSearchResultLink)
@@ -1612,4 +1613,9 @@ import * as l4cPageCopy from '../server/handlers/pages/[id]/copy/route'
 add('pages/[id]/copy', l4cPageCopy)
 import * as l4cAiAsk from '../server/handlers/ai/ask/route'
 add('ai/ask', l4cAiAsk)
->>>>>>> origin/main
+import * as shareTokenRoute from '../server/handlers/share/[token]/route'
+add('share/[token]', shareTokenRoute)
+
+// First-run lane: the welcome list's five counts (no spec entry id; see the PR body).
+import * as firstRunRoute from '../server/handlers/first-run/route'
+add('first-run', firstRunRoute)
