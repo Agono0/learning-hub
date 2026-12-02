@@ -16,9 +16,8 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { ArrowLeft, ArrowRight, BookOpen, List, Settings2, X } from 'lucide-react'
+import { BookOpen, List, Settings2, X } from 'lucide-react'
 import {
-  ARABIC_FONTS,
   applyType,
   createTranslator,
   pageStyle,
@@ -34,7 +33,9 @@ import {
   type TurnKey,
 } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Badge, Button, PageHeader, Sheet } from '@/ui'
+import { Badge, Button, PageHeader } from '@/ui'
+import { ARABIC_FONTS } from '@learning-hub/core/reading/arabic-fonts'
+import { ReaderContentsSheet, ReaderSettingsSheet, ReaderTurnControls } from '@/components/reading/ReaderChrome'
 
 interface ReaderBookPayload {
   sourceId: number
@@ -52,8 +53,6 @@ interface ReaderBookPayload {
   } | null
   settings: ReaderSettings
 }
-
-const SIZE_STEPS = [0, 1, 2, 3, 4, 5]
 
 /** The locale the app is rendering in, read once on the client so the reader speaks the interface's language. */
 function useTranslator() {
@@ -175,30 +174,9 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
     )
   }
 
-  const prevEdge = turnEdge(direction, 'prev')
-  const nextEdge = turnEdge(direction, 'next')
   const percent = book.chapters.length
     ? Math.round(((ordinal + 1) / book.chapters.length) * 1000) / 10
     : 0
-
-  const turnButton = (action: TurnAction) => {
-    const disabled = action === 'next' ? ordinal >= book.chapters.length - 1 : ordinal <= 0
-    const label = action === 'next' ? t('l6.reader.next') : t('l6.reader.previous')
-    const Icon = (action === 'next' ? nextEdge : prevEdge) === 'left' ? ArrowLeft : ArrowRight
-    return (
-      <button
-        type="button"
-        className="btn-ghost inline-flex items-center gap-1.5 px-3 py-2 text-sm disabled:opacity-40"
-        onClick={() => go(action)}
-        disabled={disabled}
-        aria-label={label}
-      >
-        {action === 'prev' ? <Icon className="h-4 w-4" /> : null}
-        <span className="hidden sm:inline">{label}</span>
-        {action === 'next' ? <Icon className="h-4 w-4" /> : null}
-      </button>
-    )
-  }
 
   return (
     <div className="space-y-4">
@@ -285,114 +263,57 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
           )}
         </article>
 
-        {/* The forward control sits on the edge the book turns toward: the left in an RTL book, the right in an LTR one.
-            The container carries the book's direction, so its first child lands on the START edge; source order is
-            previous then next, which puts the forward control at the end edge in both directions. */}
-        <div
-          className="mt-6 flex items-center justify-between border-t border-black/5 pt-3 dark:border-white/10"
-          data-prev-edge={prevEdge}
-          data-next-edge={nextEdge}
-        >
-          {turnButton('prev')}
-          {turnButton('next')}
-        </div>
+        <ReaderTurnControls
+          direction={direction}
+          canPrevious={ordinal > 0}
+          canNext={ordinal < book.chapters.length - 1}
+          labels={{ next: t('l6.reader.next'), previous: t('l6.reader.previous') }}
+          onTurn={go}
+        />
       </div>
 
-      <Sheet open={tocOpen} onClose={() => setTocOpen(false)} title={t('l6.reader.contents')} dir={direction}>
-        <ol className="space-y-1">
-          {book.toc.map((entry) => (
-            <li key={entry.ordinal} style={{ paddingInlineStart: `${entry.depth * 12}px` }}>
-              <button
-                type="button"
-                className={`w-full rounded px-2 py-1.5 text-start text-sm ${
-                  entry.ordinal === ordinal ? 'bg-black/5 font-semibold dark:bg-white/10' : ''
-                }`}
-                onClick={() => {
-                  setOrdinal(entry.ordinal)
-                  setTocOpen(false)
-                  savePosition.mutate({ ordinal: entry.ordinal, charOffset: 0 })
-                }}
-              >
-                {entry.title}
-              </button>
-            </li>
-          ))}
-        </ol>
-      </Sheet>
+      <ReaderContentsSheet
+        open={tocOpen}
+        onClose={() => setTocOpen(false)}
+        direction={direction}
+        entries={book.toc}
+        currentOrdinal={ordinal}
+        onJump={(target) => {
+          setOrdinal(target)
+          setTocOpen(false)
+          savePosition.mutate({ ordinal: target, charOffset: 0 })
+        }}
+        labels={{ title: t('l6.reader.contents') }}
+      />
 
-      <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} title={t('l6.reader.settings')}>
-        <div className="space-y-4 text-sm">
-          <label className="block">
-            {t('l6.reader.font')}
-            <select
-              className="input mt-1 w-full"
-              value={settings?.fontId ?? type.font.id}
-              onChange={(event) => saveSettings.mutate({ fontId: event.target.value })}
-            >
-              {ARABIC_FONTS.map((font) => (
-                <option key={font.id} value={font.id}>
-                  {t(font.labelKey)}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <div>
-            <div className="label mb-1">{t('l6.reader.size')}</div>
-            <div className="flex flex-wrap gap-1">
-              {SIZE_STEPS.map((step) => (
-                <button
-                  key={step}
-                  type="button"
-                  className={`btn-ghost px-3 py-1 text-sm ${settings?.sizeLevel === step ? 'font-bold underline' : ''}`}
-                  onClick={() => saveSettings.mutate({ sizeLevel: step })}
-                  aria-pressed={settings?.sizeLevel === step}
-                >
-                  {step + 1}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <label className="block">
-            {t('l6.reader.lineHeight', { value: (settings?.lineHeight ?? 1.7).toFixed(1) })}
-            <input
-              className="mt-1 w-full"
-              type="range"
-              min={1.4}
-              max={2.2}
-              step={0.1}
-              value={settings?.lineHeight ?? 1.7}
-              onChange={(event) => saveSettings.mutate({ lineHeight: Number(event.target.value) })}
-            />
-          </label>
-
-          <div>
-            <div className="label mb-1">{t('l6.reader.direction')}</div>
-            <div className="flex flex-wrap gap-1">
-              {(['auto', 'rtl', 'ltr'] as const).map((preference) => (
-                <button
-                  key={preference}
-                  type="button"
-                  className={`btn-ghost px-3 py-1 text-sm ${
-                    directionPreference === preference ? 'font-bold underline' : ''
-                  }`}
-                  aria-pressed={directionPreference === preference}
-                  onClick={() => {
-                    setDirectionPreference(preference)
-                    saveDirection.mutate(preference)
-                  }}
-                >
-                  {t(`l6.reader.directionChoice.${preference}`)}
-                </button>
-              ))}
-            </div>
-            <p className="mt-1 text-xs text-secondary">{t('l6.reader.directionNote')}</p>
-          </div>
-
-          <p className="text-xs text-secondary">{t('l6.reader.savedEverywhere')}</p>
-        </div>
-      </Sheet>
+      <ReaderSettingsSheet
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        settings={settings ?? payload.settings}
+        directionPreference={directionPreference}
+        fonts={ARABIC_FONTS.map((font) => ({ id: font.id, label: t(font.labelKey) }))}
+        onFont={(fontId) => saveSettings.mutate({ fontId })}
+        onSize={(sizeLevel) => saveSettings.mutate({ sizeLevel })}
+        onLineHeight={(lineHeight) => saveSettings.mutate({ lineHeight })}
+        onDirection={(preference) => {
+          setDirectionPreference(preference)
+          saveDirection.mutate(preference)
+        }}
+        labels={{
+          title: t('l6.reader.settings'),
+          font: t('l6.reader.font'),
+          size: t('l6.reader.size'),
+          lineHeight: (value) => t('l6.reader.lineHeight', { value }),
+          direction: t('l6.reader.direction'),
+          directionChoices: {
+            auto: t('l6.reader.directionChoice.auto'),
+            rtl: t('l6.reader.directionChoice.rtl'),
+            ltr: t('l6.reader.directionChoice.ltr'),
+          },
+          directionNote: t('l6.reader.directionNote'),
+          savedEverywhere: t('l6.reader.savedEverywhere'),
+        }}
+      />
 
       <Link className="inline-flex items-center gap-1 text-sm underline" href="/reading">
         <X className="h-3.5 w-3.5" /> {t('l6.reader.backToLibrary')}
