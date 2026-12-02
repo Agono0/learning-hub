@@ -5,3 +5,4 @@
  *                    token values (sRGB ↔ OKLab, color-mix, var() resolution)
  */
 export * from './design-tokens/index'
+export * from './design-tokens/harness'
