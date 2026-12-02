@@ -92,6 +92,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'A record of what the card said. Reading history should not be animated.',
   },
+  'cards.history': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The reviews a card has had. A record to read, and animating it would make it look live.',
+  },
   'decks.dailyGoal': {
     archetype: 'static',
     purpose: 'static',
@@ -141,6 +146,26 @@ export const MOTION_SURFACES = {
     archetype: 'press',
     purpose: 'confirm interaction',
     note: 'The phone "All sections" sheet list: rows are already inside a drawer transition, so the list itself stays still and only confirms a tap.',
+  },
+  'import.rejections': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A list of refusals to read and act on. Animating it would dress up an error as a reveal.',
+  },
+  'import.preview': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The import preview: a step to read before committing, so it appears with the panel and does not perform.',
+  },
+  'highlight.palette': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The highlight legend: a thing to read and edit in place, so it appears with the panel and does not perform.',
+  },
+  'reading.resurface': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The highlights to revisit today: a card to read and decide on, so it appears without performing.',
   },
   'story.hero': {
     archetype: 'scrub-story',
