@@ -55,15 +55,15 @@ export const en: Record<string, string> = {
   // reminder controls above them, because they are a different channel.
   'settings.inAppNotices.heading': 'While the app is open',
   'settings.inAppNotices.intro':
-    'What the app itself says while you study. These are not the reminders sent to you, and they never reach your phone.',
-  'settings.inAppNotices.quiet.label': 'Quiet hours for in-app notices',
+    'What the app says while you study. These are not the reminders sent to you, and nothing here reaches your phone.',
+  'settings.inAppNotices.quiet.label': 'Quiet hours while the app is open',
   'settings.inAppNotices.quiet.hint':
-    'Inside this window the app stays silent: no chimes and no break reminder. A note that came due is shown once when the window ends. Security notices still appear.',
+    'During these hours the app stays quiet: no chimes, no break reminder. Anything held back appears once when the hours end. Security notices still show.',
   'settings.inAppNotices.quiet.start': 'Quiet from',
   'settings.inAppNotices.quiet.end': 'Quiet until',
   'settings.inAppNotices.breakReminder.label': 'Break reminder',
   'settings.inAppNotices.breakReminder.hint':
-    'One line when a break has run its length. The break keeps going either way.',
+    'One line when a break is up. The break itself is not affected.',
 }
 
 export const ar: Record<string, string> = {
@@ -116,13 +116,13 @@ export const ar: Record<string, string> = {
   'l11b.feed.err.copy': 'تعذّر نسخ العنوان. حدّده وانسخه يدويًا.',
   'settings.inAppNotices.heading': 'أثناء فتح التطبيق',
   'settings.inAppNotices.intro':
-    'ما يقوله التطبيق نفسه أثناء المذاكرة. هذه ليست التذكيرات المرسلة إليك، ولا تصل إلى هاتفك.',
-  'settings.inAppNotices.quiet.label': 'ساعات الهدوء لإشعارات التطبيق',
+    'ما يقوله التطبيق أثناء المذاكرة. هذه ليست التذكيرات المرسلة إليك، ولا شيء هنا يصل إلى هاتفك.',
+  'settings.inAppNotices.quiet.label': 'ساعات هدوء أثناء فتح التطبيق',
   'settings.inAppNotices.quiet.hint':
-    'داخل هذه الفترة يبقى التطبيق صامتًا: لا نغمات ولا تذكير بالاستراحة. وأي تنبيه يحين موعده يُعرض مرة واحدة عند انتهاء الفترة. إشعارات الأمان تظهر دائمًا.',
+    'خلال هذه الساعات يبقى التطبيق هادئًا: لا نغمات ولا تذكير بالاستراحة. وأي شيء مؤجَّل يظهر مرة واحدة عند انتهاء الساعات. إشعارات الأمان تظهر دائمًا.',
   'settings.inAppNotices.quiet.start': 'الهدوء من',
   'settings.inAppNotices.quiet.end': 'الهدوء حتى',
   'settings.inAppNotices.breakReminder.label': 'تذكير الاستراحة',
   'settings.inAppNotices.breakReminder.hint':
-    'سطر واحد عند انتهاء مدة الاستراحة. الاستراحة نفسها تستمر في الحالتين.',
+    'سطر واحد عند انتهاء الاستراحة. والاستراحة نفسها لا تتأثر.',
 }
