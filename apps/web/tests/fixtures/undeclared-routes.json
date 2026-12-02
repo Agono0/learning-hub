@@ -506,6 +506,7 @@
     "api/scenes/slots",
     "api/search",
     "api/search/export",
+    "api/search/index",
     "api/search/nl",
     "api/search/result-link",
     "api/search/saved",
