@@ -16,9 +16,17 @@
  * says so in the server's own error envelope shape rather than showing an empty
  * table that could be mistaken for "no routes".
  */
-import Link from 'next/link'
+'use client'
+
+import { useQuery } from '@tanstack/react-query'
 import { RefreshCw, ServerCog } from 'lucide-react'
-import { loadPlatformRuntime, type ManifestEntry } from '@/server/platform-runtime'
+import { apiGet } from '@/lib/transport'
+import type {
+  FetchResult,
+  ManifestEntry,
+  ManifestResponse,
+  RuntimeResponse,
+} from '@/server/platform-runtime'
 
 function secondsToUptime(seconds: number): string {
   const days = Math.floor(seconds / 86400)
@@ -52,8 +60,33 @@ const AUTH_LABEL: Record<ManifestEntry['auth'], string> = {
   open: 'open (no token set)',
 }
 
-export async function PlatformRuntimePanel() {
-  const { base, runtime, manifest } = await loadPlatformRuntime()
+interface PlatformRuntimeEnvelope {
+  ok: boolean
+  base: string
+  runtime: FetchResult<RuntimeResponse>
+  manifest: FetchResult<ManifestResponse>
+}
+
+export function PlatformRuntimePanel() {
+  const query = useQuery({
+    queryKey: ['platform-runtime'],
+    queryFn: () => apiGet<PlatformRuntimeEnvelope>('/api/platform/runtime'),
+    staleTime: 0,
+  })
+
+  if (query.isLoading || !query.data) {
+    return (
+      <section className="space-y-4" aria-busy>
+        <h1 className="flex items-center gap-2 text-xl font-semibold">
+          <ServerCog aria-hidden className="size-5 text-tertiary" />
+          Platform runtime
+        </h1>
+        <p className="text-sm text-tertiary">Reading the headless server…</p>
+      </section>
+    )
+  }
+
+  const { base, runtime, manifest } = query.data
 
   const unreachable = runtime.kind === 'error' && manifest.kind === 'error'
   const entries = manifest.kind === 'ok' ? manifest.data.entries : []
@@ -78,13 +111,14 @@ export async function PlatformRuntimePanel() {
             nothing here is cached.
           </p>
         </div>
-        <Link
-          href="/settings/platform-runtime"
+        <button
+          type="button"
+          onClick={() => void query.refetch()}
           className="inline-flex items-center gap-2 rounded-lg border border-(--ac-soft) px-3 py-2 text-sm hover:bg-(--ac-soft)"
         >
           <RefreshCw aria-hidden className="size-4" />
           Refresh
-        </Link>
+        </button>
       </div>
 
       {unreachable ? (
