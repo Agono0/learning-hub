@@ -22,6 +22,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
  */
 const BOOT_FILES = [
   'apps/web/src/lib/locale-init.ts',
+  'apps/web/src/lib/landing-init.ts',
   'apps/web/src/components/LocaleBootstrap.tsx',
 ]
 
@@ -39,6 +40,12 @@ describe('reload flags match reality', () => {
   it('a requiresReload flag also carries the apply reload mode', () => {
     const wrong = defs.filter((d) => d.requiresReload && d.apply !== 'reload')
     expect(wrong.map((d) => `${d.id}:${d.apply}`)).toEqual([])
+  })
+
+  it('a reload setting has a reader at boot, so no flag outlives its reader', () => {
+    const reload = defs.filter((d) => d.apply === 'reload')
+    const dead = reload.filter((d) => !bootSource.includes(d.id))
+    expect(dead.map((d) => d.id)).toEqual([])
   })
 
   it('the boot code really reads the flagged settings, so the check is not vacuous', () => {

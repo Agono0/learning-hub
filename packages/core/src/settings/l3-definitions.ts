@@ -189,6 +189,7 @@ export const L3_SETTING_DEFS: readonly SettingDef[] = [
     default: 'today',
     scope: 'account',
     apply: 'reload',
+    requiresReload: true,
     keywords: { en: ['home', 'start page', 'open on'], ar: ['الصفحة الرئيسية', 'بداية'] },
   },
 ]
