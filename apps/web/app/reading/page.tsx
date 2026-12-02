@@ -735,7 +735,7 @@ export default function ReadingPage() {
                 )}
               </div>
               {(resurfaceData?.resurface ?? []).slice(0, 5).map((h) => (
-                <div key={h.id} className="mb-2 border-l-2 border-indigo-500/50 pl-2 text-xs">
+                <div key={h.id} className="mb-2 border-s-2 border-indigo-500/50 ps-2 text-xs">
                   <div className="line-clamp-2 text-secondary">{h.text}</div>
                   <div className="mt-0.5 text-xs text-tertiary">{h.sourceTitle}</div>
                 </div>
@@ -1192,7 +1192,7 @@ export default function ReadingPage() {
                           )}
                           <Button
                             variant="primary"
-                            className="ml-auto"
+                            className="ms-auto"
                             disabled={
                               convertSq3rCards.isPending ||
                               questions.filter((q) => !q.cardId && q.answer.trim()).length === 0
