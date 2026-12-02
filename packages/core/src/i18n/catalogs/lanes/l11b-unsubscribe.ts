@@ -9,7 +9,7 @@ export const en: Record<string, string> = {
   'l11b.unsub.action': 'Unsubscribe',
   'l11b.unsub.title': 'Stop following this shared deck?',
   'l11b.unsub.intro':
-    '“{deck}” has {cards, plural, =0 {no imported cards} one {# imported card} other {# imported cards}} and {reviews, plural, =0 {no reviews} one {# review} other {# reviews}} of your review history.',
+    '“{deck}” has {cards, plural, =0 {no imported cards} one {# imported card} other {# imported cards}} and {reviews, plural, =0 {no reviews} one {# review} other {# reviews}}.',
   'l11b.unsub.historyNote':
     'Your review history stays either way. It is your study record, not the publisher’s, and nothing here touches it.',
   'l11b.unsub.keep.label': 'Keep the cards as a local copy',
@@ -35,7 +35,7 @@ export const ar: Record<string, string> = {
   'l11b.unsub.action': 'إلغاء المتابعة',
   'l11b.unsub.title': 'أتوقف عن متابعة هذه المجموعة المشتركة؟',
   'l11b.unsub.intro':
-    'تحتوي «{deck}» على {cards, plural, zero {لا بطاقات مستوردة} one {بطاقة مستوردة واحدة} two {بطاقتان مستوردتان} few {# بطاقات مستوردة} many {# بطاقة مستوردة} other {# بطاقة مستوردة}} و{reviews, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}} من سجل مراجعاتك.',
+    'تحتوي «{deck}» على {cards, plural, zero {لا بطاقات مستوردة} one {بطاقة مستوردة واحدة} two {بطاقتان مستوردتان} few {# بطاقات مستوردة} many {# بطاقة مستوردة} other {# بطاقة مستوردة}} و{reviews, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}}.',
   'l11b.unsub.historyNote':
     'سجل مراجعاتك يبقى في الحالتين. إنه سجل دراستك، لا سجل الناشر، ولا شيء هنا يمسّه.',
   'l11b.unsub.keep.label': 'احتفظ بالبطاقات كنسخة محلية',

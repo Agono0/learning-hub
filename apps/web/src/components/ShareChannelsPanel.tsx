@@ -300,7 +300,7 @@ export function ShareChannelsPanel() {
                         </Button>
                         {!row.endedAt && (
                           <Button
-                            variant="ghost"
+                            variant="secondary"
                             onClick={() => void openLeave(row.channelId)}
                             title="Stop updates from this deck and choose what happens to its cards"
                           >
@@ -355,7 +355,7 @@ export function ShareChannelsPanel() {
                           >
                             {leaveConfirm.confirm.confirmLabel}
                           </Button>
-                          <Button variant="ghost" onClick={() => setLeaveConfirm(null)}>
+                          <Button variant="secondary" onClick={() => setLeaveConfirm(null)}>
                             {leaveConfirm.confirm.cancelLabel}
                           </Button>
                         </div>
