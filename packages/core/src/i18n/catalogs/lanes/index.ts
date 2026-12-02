@@ -15,6 +15,7 @@ import * as l4c from './l4c-collab'
 import * as l5 from './l5-security-vault'
 import * as l5o from './l5-owner-auth'
 import * as l6 from './l6-learning-capture'
+import * as l6z from './l6z-lookup'
 import * as l7 from './l7-forms-export'
 import * as l8 from './l8-platform-a11y'
 import * as l9 from './l9-courses-social'
@@ -54,6 +55,7 @@ export const LANE_FILES = {
   'l5-security-vault': l5,
   'l5-owner-auth': l5o,
   'l6-learning-capture': l6,
+  'l6z-lookup': l6z,
   'l7-forms-export': l7,
   'l8-platform-a11y': l8,
   'l9-courses-social': l9,
