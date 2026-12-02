@@ -106,6 +106,11 @@ export interface FetchManifestOptions {
   /** Invite token for invite-only channels. */
   inviteToken?: string
   /**
+   * This subscriber's opaque install id (spec 10.109 WDN-002). Hosts use it to
+   * count reach without learning who anyone is; it never carries a handle.
+   */
+  subscriberId?: string
+  /**
    * Checksum of the subscriber's current version. Hosts that support
    * conditional requests answer 304 when their current version still has
    * this checksum, and the transport resolves with `null`.
@@ -431,6 +436,7 @@ export class HttpChannelTransport implements ChannelTransport {
       try {
         const headers: Record<string, string> = { accept: 'application/json' }
         if (opts.inviteToken) headers['x-lh-invite-token'] = opts.inviteToken
+        if (opts.subscriberId) headers['x-lh-subscriber'] = opts.subscriberId
         if (opts.ifNoneMatch) headers['if-none-match'] = opts.ifNoneMatch
         // Fetch AND body read share one timeout so a host cannot drip bytes forever.
         const body = await this.withTimeout(async (signal) => {

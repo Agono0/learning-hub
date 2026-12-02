@@ -19,6 +19,7 @@ import {
 
 import type { FetchLike } from './cloud-sync'
 import type { DbChannelSyncStore } from './repos/share-channels'
+import { ensureSubscriberId } from './repos/share-channel-audience'
 import { markSubscriptionClosed, refreshSubscriptionManifestView } from './repos/share-channels'
 
 export type { FetchLike }
@@ -80,7 +81,13 @@ export async function syncSubscriptionOverHttp(
   })
   let manifest: ChannelManifest | null
   try {
-    manifest = await http.fetchManifest(channelId, inviteToken ? { inviteToken } : undefined)
+    // Present this copy's opaque id so the host can count reach without
+    // learning who anyone is (spec 10.109 WDN-002).
+    const subscriberId = ensureSubscriberId(channelId)
+    manifest = await http.fetchManifest(channelId, {
+      ...(inviteToken ? { inviteToken } : {}),
+      ...(subscriberId ? { subscriberId } : {}),
+    })
   } catch (err) {
     const code = err instanceof TransportError ? err.code : 'network'
     if (code === 'closed') {

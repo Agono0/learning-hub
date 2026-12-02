@@ -19,6 +19,7 @@ export function GET(req: Request, channelId: string): Response {
   const result = serveHostedChannelManifest({
     channelId,
     token: req.headers.get('x-lh-invite-token'),
+    subscriberId: req.headers.get('x-lh-subscriber'),
     ifNoneMatch: req.headers.get('if-none-match'),
   })
   return new Response(result.status === 304 ? null : result.body, {

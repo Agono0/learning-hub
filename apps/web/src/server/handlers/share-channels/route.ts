@@ -25,6 +25,7 @@ import {
   setHostedChannelManifest,
   unhostChannel,
   closeHostedChannel,
+  hostedChannelAudience,
   hostedChannelAnalytics,
   subscriptionSyncStats,
   saveCollection,
@@ -205,6 +206,7 @@ const postSchema = z.discriminatedUnion('action', [
   }),
   z.object({ action: z.literal('host-unhost'), channelId: z.string().min(1) }),
   z.object({ action: z.literal('host-close'), channelId: z.string().min(1) }),
+  z.object({ action: z.literal('host-close-preview'), channelId: z.string().min(1) }),
   z.object({
     action: z.literal('proposal-create'),
     channelId: z.string().min(1),
@@ -410,6 +412,10 @@ export const POST = withRoute(async (req: Request) => {
       )
     case 'host-unhost':
       return Response.json(unhostChannel(body.channelId))
+    case 'host-close-preview':
+      // The confirm's audience line: a live count, as a number only. The
+      // publisher never learns who is subscribed, here or at the funeral.
+      return Response.json({ ok: true, ...hostedChannelAudience(body.channelId) })
     case 'host-close': {
       // Closing is the publisher's exit (spec 10.109): the link dies, the
       // people already subscribed keep their copies, and no update flows.

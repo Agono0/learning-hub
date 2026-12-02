@@ -55,6 +55,7 @@ export function HostingPanel() {
   const [analytics, setAnalytics] = useState<AnalyticsView | null>(null)
   const [deck, setDeck] = useState<DeckOptionView | null>(null)
   const [changelog, setChangelog] = useState('')
+  const [audience, setAudience] = useState<{ subscriberCount: number; asOf: string } | null>(null)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -83,8 +84,22 @@ export function HostingPanel() {
     setAnalytics(null)
     setDeck(null)
     setChangelog('')
+    setAudience(null)
+    if (next === 'close') void loadAudience(channelId)
     if (next === 'proposals') void loadProposals(channelId)
     if (next === 'analytics') void loadAnalytics(channelId)
+  }
+
+  async function loadAudience(channelId: string) {
+    const res = await shareAction<{ ok: boolean; subscriberCount?: number; asOf?: string }>({
+      action: 'host-close-preview',
+      channelId,
+    })
+    setAudience(
+      res.ok && typeof res.subscriberCount === 'number'
+        ? { subscriberCount: res.subscriberCount, asOf: res.asOf ?? '' }
+        : null,
+    )
   }
 
   async function loadProposals(channelId: string) {
@@ -301,6 +316,12 @@ export function HostingPanel() {
 
               {openHere && mode === 'close' && (
                 <div className="space-y-2">
+                  <p className="text-sm text-secondary">
+                    {audience
+                      ? t.t('l11b.close.count', { count: audience.subscriberCount })
+                      : 'Counting who this reaches…'}{' '}
+                    <span className="text-xs text-tertiary">{t.t('l11b.close.countAsOf')}</span>
+                  </p>
                   <p className="text-sm text-secondary">{t.t('l11b.close.linkDies')}</p>
                   <p className="text-sm text-secondary">{t.t('l11b.close.copiesStay')}</p>
                   <p className="text-sm text-secondary">{t.t('l11b.close.oneWay')}</p>
