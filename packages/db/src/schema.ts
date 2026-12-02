@@ -8457,6 +8457,7 @@ export const collabOps = table(
 )
 export type CollabOpRow = typeof collabOps.$inferSelect
 /**
+
  * The course change log (spec 21 LMS-167): one append-only row per authoring change, naming the
  * course, the version it belongs to, who changed it, what they did and what it touched. A
  * correction is a new row, and the log deletes with its course.

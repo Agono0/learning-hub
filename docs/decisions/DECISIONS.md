@@ -143,3 +143,87 @@ The single place decisions live. Both sides of the push read and append here.
 - **Why:** A lane read the preamble's claim that these blocks govern every lane and correctly refused to treat a repo file as authority. That refusal was right and it should not depend on each reader having the same instinct.
 - **Scope:** Every lane and every merger.
 - **Status:** Active.
+
+## 2026-12-02 - The i18n read-site sweep is per key, not per file
+
+- **Decision:** The read-site sweep is per key and checks every call site, not per file.
+- **Why:** A key existing in the catalog is not a key being rendered: the guard checks that keys exist while the page renders the literal key, and a per-file check misses the second call site.
+- **Scope:** Lane i18n and accessibility.
+- **Status:** Decided.
+
+## 2026-12-02 - The exam-profile source note is English-only until its follow-up
+
+- **Decision:** `source_note` is English-only; the Arabic counterpart is a separate follow-up, `exam-profile-note-arabic`, and the follow-up cites this entry.
+- **Why:** `source_note` is a stored column with no Arabic counterpart, so an Arabic value needs a column and a migration.
+- **Scope:** Exam profile.
+- **Status:** Decided.
+
+## 2026-12-02 - A stacked head must not carry its own copy of a module
+
+- **Decision:** A head that stacks on another that already adds a module must not add its own copy; a head that carries two copies of one module is broken before it reaches a merge.
+- **Why:** The peer-sync-mode stack, where the same module exists under two numbers and the two upper heads each added a byte-identical copy of it.
+- **Scope:** Migrations.
+- **Status:** Decided.
+
+## 2026-12-02 - A head inherits main's migrations; only an added file can duplicate
+
+- **Decision:** A head inherits what main has; only a file the head adds can duplicate on merge; a merge that removes a migration is a schema rollback.
+- **Why:** The earlier reading that heads carried duplicate copies of main's modules was measured against the wrong base and is retracted.
+- **Scope:** Migrations.
+- **Status:** Decided.
+
+## 2026-12-02 - A renumber hides from an add/delete filter
+
+- **Decision:** A renumber hides from an add/delete filter.
+- **Why:** `git log --diff-filter=AD` with default rename detection returns nothing for a commit that renames a migration file, because git reports it as R rather than as D plus A, so a head that renumbered a module reads as neither added nor deleted. Use `--no-renames` before concluding a head neither added nor deleted a module.
+- **Scope:** Migrations measurement.
+- **Status:** Decided.
+
+## 2026-12-02 - A head never renumbers a migration
+
+- **Decision:** A head never renumbers a migration; the number is assigned at merge as main's max+1, and any renumber commit in a head's history comes out in the rebase.
+- **Why:** A rename of a file that is on main is a schema rollback that passes every gate: the file still exists, the array still has an entry, the id is still increasing.
+- **Scope:** Migrations.
+- **Status:** Decided.
+
+## 2026-12-02 - A drop check runs with rename detection off as well as on
+
+- **Decision:** A drop check runs with `--no-renames` as well as with rename detection.
+- **Why:** A rename shows as R and is invisible to `--diff-filter=D`, so the deletion check alone cannot prove nothing was moved.
+- **Scope:** Migrations measurement.
+- **Status:** Decided.
+
+## 2026-12-02 - The renumber pass was the lead's automation, not a lane defect
+
+- **Decision:** The renumber pass and the id edits were an automation pass on the lead's side, and are recorded as that side's automation rather than as a defect in this lane.
+- **Why:** Recorded so the history is accurate rather than attributing the change to the wrong side.
+- **Scope:** Migrations history.
+- **Status:** Decided.
+
+## 2026-12-02 - A symbol referenced only by tests is not wired
+
+- **Decision:** A symbol referenced only by tests is not wired, it is documented; where code with no production caller lives is decided by three cases.
+- **Why:** A test that calls a function proves it runs, not that the product uses it. The three cases: test-only code lives in `tests/contracts` and never in `src`; implementation whose consumer is a named later head may live in `src` with the module carried as owed to that head; a module that will never have a caller is dead code and is deleted. The examples: `preflightWrite`, `isStorageFullError` and `clearCatalogCache` have no caller outside their tests, `shred.ts`'s exports are referenced nowhere outside that file, and a registry entry resolved to no file at all.
+- **Scope:** Measurement, audits and module placement.
+- **Status:** Decided.
+
+## 2026-12-02 - A deletion screen states the item's size, not the space freed
+
+- **Decision:** A screen that describes a deletion states the size of the item being deleted, not the amount that will be freed.
+- **Why:** The size of the item is a verifiable fact; the amount freed is a prediction that dedupe, shared blobs and quota accounting can make wrong. Showing sizes is fine, predicting the outcome is not, and this recurs on every screen that shows what a deletion saves.
+- **Scope:** Storage and any surface describing a deletion.
+- **Status:** Decided.
+
+## 2026-12-02 - An audit's negative is only as strong as its search
+
+- **Decision:** An audit's negative is only as strong as the search behind it; search for the thing under other names, callers, mounts, constants and renders, not only the expected name.
+- **Why:** Three negatives in one audit were wrong the same way, each because the search used the expected name for a thing that exists under another. A negative that came from one name is a hypothesis, not a finding.
+- **Scope:** Audits and measurement.
+- **Status:** Decided.
+
+## 2026-12-02 - A deletion check runs head against its merge base
+
+- **Decision:** A deletion check runs the head against its merge base, never against `origin/main`.
+- **Why:** A head cut before main's latest migrations reports each of those migrations as a deletion it never made. Three instrument failures tonight shared one root cause: a comparison against the wrong reference, read as a fact.
+- **Scope:** Deletion checks and audits.
+- **Status:** Decided.

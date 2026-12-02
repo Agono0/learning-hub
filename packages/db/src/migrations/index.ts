@@ -185,10 +185,10 @@ import { vaultShredLogMigration } from './315-vault-shred-log'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
 import { studySessionsMigration } from './325-study-sessions'
 import { studySessionEditsMigration } from './326-study-session-edits'
-import { sceneSlotBoundariesMigration } from './330-scene-slot-boundaries'
-import { journalPrivacyMigration } from './332-journal-privacy'
 import { captureAutoTagPatternsMigration } from './327-capture-auto-tags'
 import { quickCapturesAutoTagsMigration } from './328-quick-captures-auto-tags'
+import { sceneSlotBoundariesMigration } from './330-scene-slot-boundaries'
+import { journalPrivacyMigration } from './332-journal-privacy'
 import { practiceStudioSessionsMigration } from './337-practice-studio-sessions'
 import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
 import { inkPagesMigration } from './385-ink-pages'
@@ -281,10 +281,17 @@ import { discoveredPeersMigration } from './421-discovered-peers'
 import { peerIdentityMigration } from './422-peer-identity'
 import { examPassagesMigration } from './369-exam-passages'
 import { examProfileVersionPassagesMigration } from './370-exam-profile-version-passages'
+import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
+import { peerSyncModeMigration } from './423-peer-sync-mode'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { workspaceMemberActorMigration } from './431-workspace-member-actor'
-import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
+import { coursePassMarksMigration } from './441-course-pass-marks'
+import { courseTeachersMigration } from './442-course-teachers'
+import { syncSessionsMigration } from './423-sync-sessions'
+import { syncEventsMigration } from './424-sync-events'
+import { syncListenerCursorsMigration } from './425-sync-listener-cursors'
+import { questionBankVersionsMigration } from './443-question-bank-versions'
 import { authoringLogMigration } from './444-authoring-log'
 import { cardReplaceUndoMigration } from './450-card-replace-undo'
 import { deckDailyGoalMigration } from './451-deck-daily-goal'
@@ -294,16 +301,14 @@ import { deckColorMigration } from './454-deck-color'
 import { auditChainMigration } from './491-audit-chain'
 import { accessGrantsMigration } from './492-access-grants'
 import { cardNoteMigration } from './449-card-note'
-import { coursePassMarksMigration } from './441-course-pass-marks'
 import { formAttemptsMigration } from './494-form-attempts'
 import { reviewRequestsMigration } from './473-review-requests'
 import { inviteStatesAndCountersMigration } from './433-invite-states-and-counters'
-import { courseTeachersMigration } from './442-course-teachers'
 import { reviewApprovalsMigration } from './474-review-approvals'
-import { digestRunsMigration } from './475-digest-runs'
-import { deckExportableMigration } from './455-deck-exportable'
 import { digestDeliveriesMigration } from './476-digest-deliveries'
+import { digestRunsMigration } from './475-digest-runs'
 import { principalStatesAndLimitsMigration } from './434-principal-states-and-limits'
+import { deckExportableMigration } from './455-deck-exportable'
 import { deckPresetsMigration } from './456-deck-presets'
 import { deckSettingsUndosMigration } from './485-deck-settings-undos'
 import { revlogZoneMigration } from './486-revlog-zone'
@@ -311,18 +316,12 @@ import { cardReportsMigration } from './487-card-reports'
 import { manifestUpdateNotesMigration } from './488-manifest-update-notes'
 import { digestSettingsMigration } from './477-digest-settings'
 import { oneResponsePerMigration } from './493-one-response-per'
-import { peerSyncModeMigration } from './490-peer-sync-mode'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
-import { syncSessionsMigration } from './423-sync-sessions'
-import { syncEventsMigration } from './424-sync-events'
-import { syncListenerCursorsMigration } from './425-sync-listener-cursors'
-import { questionBankVersionsMigration } from './443-question-bank-versions'
 import { siteLanguagesMigration } from './467-site-languages'
 import { grantExpiryMigration } from './478-grant-expiry'
 import { pageUnreadMigration } from './479-page-unread'
 import { pageOwnershipMigration } from './435-page-ownership'
 import { formEmbedsMigration } from './468-form-embeds'
-import { embedSingleQuestionMigration } from './469-embed-single-question'
 import { peerReviewsMigration } from './480-peer-reviews'
 import { pageTurnInsMigration } from './481-page-turn-ins'
 import { workspacePresenceMigration } from './482-workspace-presence'
@@ -335,11 +334,45 @@ import { siteNavRedirectsMigration } from './458-site-nav-redirects'
 import { siteSearchNotFoundMigration } from './459-site-search-notfound'
 
 export const MIGRATIONS: readonly Migration[] = [
-  // Sorted by id: assertMigrationOrder needs strictly increasing ids.
+  baseline,
+  curriculumV2,
+  ftsSearch,
+  fsrsAndUndo,
+  syncAndOnboarding,
+  sq3rReading,
+  maxFocus,
+  reminders,
+  visualLearning,
+  social,
+  online,
+  audioVoice,
+  powerTools,
+  knowledgeGraph,
+  guildsSeasons,
+  forestWorldEconomy,
+  companionDecor,
+  ftsOmni,
+  embeddingsOmni,
+  pushSubscriptions,
+  syncDevices,
+  goalIfThen,
+  deckDelayedFeedback,
+  ultimateCognitiveExpansion,
+  cognitiveUpsertKeys,
   exposureEventsMigration,
+  hapticsSetting,
+  notificationCenter,
   prototypeExemplarSessionsMigration,
   learnerProfileMigration,
+  spTasks,
+  spViews,
+  maxFocusSessions,
+  spTaskColumns,
+  taskFts,
+  arenaSessionModifier,
+  arenaSessionDrillOf,
   shareChannelInvitesMigration,
+  shareChannelSubscriptionInviteToken,
   notesImportMigration,
   designsMigration,
   plansUsageMigration,
@@ -537,6 +570,8 @@ export const MIGRATIONS: readonly Migration[] = [
   scenePrefsMigration,
   ideaLinkIntegrityMigration,
   ideasProjectIndexMigration,
+  // Lane A6 (spec 08 ambient focus, spec 37 site blocking). Numeric
+  // order; the block is 301-306 and nothing registers above 372.
   quoteOfDayMigration,
   examCorpusMigration,
   examProfileVersionCorpusMigration,
@@ -577,7 +612,10 @@ export const MIGRATIONS: readonly Migration[] = [
   principalStatesAndLimitsMigration,
   pageOwnershipMigration,
   coursePassMarksMigration,
+  // Lane L12 (spec 20 courses, LMS-205). Reserved block 441-448; 441 is the pass mark and
+  // 442 the teaching roster.
   courseTeachersMigration,
+  // Lane 12 (spec 20.21, LMS-210): question banks, their versions, and the version a course pins.
   questionBankVersionsMigration,
   authoringLogMigration,
   cardNoteMigration,
@@ -598,7 +636,6 @@ export const MIGRATIONS: readonly Migration[] = [
   sitePageLanguagesMigration,
   siteLanguagesMigration,
   formEmbedsMigration,
-  embedSingleQuestionMigration,
   reviewRequestsMigration,
   reviewApprovalsMigration,
   digestRunsMigration,

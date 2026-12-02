@@ -80,7 +80,7 @@ export const MOTION_SURFACES = {
   'decks.color': {
     archetype: 'static',
     purpose: 'static',
-    note: 'A marker the learner picks and reads back. Colour is never information, so nothing here animates.',
+    note: 'A palette row; a mark that animates draws the eye away from the deck names.',
   },
   'selections.saved': {
     archetype: 'static',
@@ -769,6 +769,11 @@ export const MOTION_SURFACES = {
     note: 'The counts panel settles in once beside the title; counts change in place with no animation.',
     reduced: 'fade',
   },
+  'decks.reset': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A destructive settings change shows the diff and waits for a confirm; motion here would rush a decision that should be read.',
+  },
   'pages.share-reader': {
     archetype: 'static',
     purpose: 'static',
@@ -793,6 +798,16 @@ export const MOTION_SURFACES = {
     archetype: 'static',
     purpose: 'static',
     note: 'A permission with consequences outside the app; it states itself plainly and does not celebrate.',
+  },
+  'practice.session': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A retrieval attempt in progress: the card must not move, and practice is deliberately not a reward surface.',
+  },
+  'search.sessionSheet': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A short sheet of study decisions (mode, size, order); motion here would rush a choice the learner should read.',
   },
 } as const satisfies Record<string, MotionSurfaceSpec>
 
