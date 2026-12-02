@@ -239,8 +239,8 @@ import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { cardReplaceUndoMigration } from './450-card-replace-undo'
 import { deckDailyGoalMigration } from './451-deck-daily-goal'
 import { cardContentVersionsMigration } from './452-card-content-versions'
-import { siteNavRedirectsMigration } from './458-site-nav-redirects'
-import { siteSearchNotFoundMigration } from './459-site-search-notfound'
+import { siteNavRedirectsMigration } from './519-site-nav-redirects'
+import { siteSearchNotFoundMigration } from './520-site-search-notfound'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,

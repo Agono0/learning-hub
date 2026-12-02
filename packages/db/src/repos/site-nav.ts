@@ -1,5 +1,5 @@
 /**
- * Site navigation, redirects, search index and not-found text (migrations 458 and 459, spec 14.11
+ * Site navigation, redirects, search index and not-found text (migrations 519 and 520, spec 14.11
  * NAV-001 to NAV-005).
  *
  * Storage only: the tree rules, the one-hop redirect rule and the search matching all live in
