@@ -199,3 +199,10 @@ The single place decisions live. Both sides of the push read and append here.
 - **Why:** Recorded so the history is accurate rather than attributing the change to the wrong side.
 - **Scope:** Migrations history.
 - **Status:** Decided.
+
+## 2026-12-02 - A symbol referenced only by tests is not wired
+
+- **Decision:** A symbol referenced only by tests is not wired, it is documented.
+- **Why:** The three negatives that survived an audit, `preflightWrite`, `isStorageFullError` and `clearCatalogCache`, have no caller outside their tests, `shred.ts`'s exports are referenced nowhere outside that file, and a registry entry resolved to no file at all. A test that calls a function proves the function runs, not that the product uses it.
+- **Scope:** Measurement and audits.
+- **Status:** Decided.
