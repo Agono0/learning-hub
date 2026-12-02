@@ -144,15 +144,20 @@ export function requiresToken(config: GuardConfig): boolean {
 /**
  * Compare a presented bearer token with the configured one.
  *
+ * The shape of the header is the middleware's: `Bearer <token>`, one space, no
+ * whitespace inside the token, and the scheme matched case-insensitively. That
+ * last part is not a nicety - the middleware's pattern is `/^bearer ([^\s]+)$/i`,
+ * so a client that sends `bearer` in lower case is served, and a port that
+ * demanded a capital B would refuse a request the server accepts.
+ *
  * Length is compared first because that cannot be avoided; the bytes are then
  * compared without an early exit, so a wrong token cannot be narrowed one
  * character at a time by timing.
  */
 export function tokenMatches(presented: string | null | undefined, expected: string): boolean {
-  const header = presented ?? ''
-  const prefix = 'Bearer '
-  if (!header.startsWith(prefix)) return false
-  const given = header.slice(prefix.length)
+  const match = /^bearer ([^\s]+)$/i.exec(presented ?? '')
+  if (!match) return false
+  const given = match[1]!
   if (given.length !== expected.length) return false
   let diff = 0
   for (let i = 0; i < expected.length; i++) diff |= given.charCodeAt(i) ^ expected.charCodeAt(i)

@@ -95,6 +95,8 @@ describe('verdict ladder order (PLAT-1773)', () => {
   })
 })
 
+const allowed = readGuardConfig({ LEARNING_HUB_ALLOWED_HOSTS: 'hub.test' })
+
 describe('origin rules (PLAT-1773)', () => {
   it('treats an absent origin as fine and a null origin as refused', () => {
     expect(checkRequest(request({ origin: null }), config)).toEqual({ ok: true })
@@ -105,14 +107,29 @@ describe('origin rules (PLAT-1773)', () => {
     })
   })
 
-  it('accepts a same-origin write, filling in the scheme default port', () => {
+  it('accepts a same-origin write and fills in the port default', () => {
     expect(checkRequest(write({ origin: 'http://127.0.0.1:3300' }), config)).toEqual({ ok: true })
-    const httpsHost = write({ host: 'hub.test:443', origin: 'https://hub.test' })
-    expect(
-      checkRequest(httpsHost, readGuardConfig({ LEARNING_HUB_ALLOWED_HOSTS: 'hub.test' })),
-    ).toEqual({
+    expect(checkRequest(write({ host: 'hub.test', origin: 'http://hub.test' }), allowed)).toEqual({
       ok: true,
     })
+  })
+
+  it('does not treat an https origin as same-origin, which is the middleware rule', () => {
+    // apps/server/src/guard.ts accepts only http: origins in sameOrigin, and only
+    // ones with no userinfo, path, query or hash. An https origin to the same name
+    // is therefore a cross-origin write unless it is allow-listed.
+    expect(
+      checkRequest(write({ host: 'hub.test:443', origin: 'https://hub.test' }), allowed),
+    ).toEqual({ ok: false, status: 403, reason: 'cross-origin-write' })
+    expect(
+      checkRequest(
+        write({ host: 'hub.test:443', origin: 'https://hub.test' }),
+        readGuardConfig({
+          LEARNING_HUB_ALLOWED_HOSTS: 'hub.test',
+          LEARNING_HUB_ALLOWED_ORIGINS: 'https://hub.test',
+        }),
+      ),
+    ).toEqual({ ok: true })
   })
 
   it('accepts the native shell origins and allow-listed origins', () => {

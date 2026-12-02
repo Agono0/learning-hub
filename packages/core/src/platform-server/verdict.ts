@@ -41,12 +41,17 @@ export function isLivenessProbe(request: Pick<GuardRequestLike, 'method' | 'url'
   return request.method === 'GET' && (request.url ?? '').split(/[?#]/)[0] === LIVENESS_PATH
 }
 
-const DEFAULT_PORTS: Record<string, string> = { 'http:': '80', 'https:': '443' }
-
 /**
- * True when an Origin names the same scheme, host and port as the request's
- * Host. A port is compared after filling in the scheme default, so
- * `https://hub.test` matches a Host of `hub.test:443`.
+ * True when an Origin names the same host and port as the request's Host.
+ *
+ * Copied from the middleware rather than reasoned about, because the two
+ * readings differ: `apps/server/src/guard.ts` accepts only `http:` origins, and
+ * only ones with no userinfo, no path, no query and no hash, then compares the
+ * host and the port with 80 as the default. An `https://hub.test` origin against
+ * a Host of `hub.test:443` is therefore NOT same-origin to the server, and a
+ * caller that needs it must allow-list the origin. This port used to accept
+ * https and to ignore a path, which made it looser than the enforcement; the
+ * differential run against the middleware is what caught it.
  */
 export function sameOrigin(origin: string, host: { hostname: string; port: string }): boolean {
   let url: URL
@@ -55,11 +60,20 @@ export function sameOrigin(origin: string, host: { hostname: string; port: strin
   } catch {
     return false
   }
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') return false
-  const originPort = url.port || DEFAULT_PORTS[url.protocol] || ''
-  const hostPort = host.port || ''
-  if (originPort !== hostPort) return false
-  return url.hostname.replace(/\.$/, '').toLowerCase() === host.hostname
+  if (
+    url.protocol !== 'http:' ||
+    url.username ||
+    url.password ||
+    url.pathname !== '/' ||
+    url.search ||
+    url.hash
+  ) {
+    return false
+  }
+  return (
+    url.hostname.replace(/\.$/, '').toLowerCase() === host.hostname &&
+    (url.port || '80') === (host.port || '80')
+  )
 }
 
 /**

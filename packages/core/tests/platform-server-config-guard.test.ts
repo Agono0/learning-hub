@@ -13,17 +13,19 @@ import {
 import {
   LIVENESS_PATH,
   NATIVE_ORIGINS,
-  checkRequest,
-  hostAllowed,
+  isHostAllowed,
   isJsonContentType,
   isLoopbackBind,
-  isLivenessProbe,
   parseHost,
   readGuardConfig,
   tokenMatches,
   type GuardConfig,
-  type GuardRequest,
-} from '../src/platform-server/guard-policy'
+} from '../src/platform-server/guard'
+import {
+  checkRequest,
+  isLivenessProbe,
+  type GuardRequestLike,
+} from '../src/platform-server/verdict'
 
 describe('server config: port', () => {
   it('defaults to 3300 when the variable is absent or empty', () => {
@@ -124,7 +126,7 @@ const baseConfig: GuardConfig = {
   extensionIds: [],
 }
 
-function request(overrides: Partial<GuardRequest> = {}): GuardRequest {
+function request(overrides: Partial<GuardRequestLike> = {}): GuardRequestLike {
   return {
     method: 'GET',
     url: '/api/state',
@@ -153,32 +155,32 @@ describe('guard: host parsing', () => {
   })
 
   it('refuses a Host longer than the ceiling', () => {
-    expect(parseHost(`${'a'.repeat(256)}`)).toBeNull()
+    expect(parseHost('a'.repeat(256))).toBeNull()
   })
 })
 
 describe('guard: which hosts are served', () => {
   it('serves loopback names', () => {
     for (const name of ['localhost', '127.0.0.1', '[::1]']) {
-      expect(hostAllowed({ hostname: name, port: '' }, baseConfig)).toBe(true)
+      expect(isHostAllowed({ hostname: name, port: '' }, baseConfig)).toBe(true)
     }
   })
 
   it('serves an IP literal, which cannot be a rebinding name', () => {
-    expect(hostAllowed({ hostname: '192.168.1.20', port: '' }, baseConfig)).toBe(true)
-    expect(hostAllowed({ hostname: '::1', port: '' }, baseConfig)).toBe(true)
-    expect(hostAllowed({ hostname: 'fe80::1', port: '' }, baseConfig)).toBe(true)
+    expect(isHostAllowed({ hostname: '192.168.1.20', port: '' }, baseConfig)).toBe(true)
+    expect(isHostAllowed({ hostname: '::1', port: '' }, baseConfig)).toBe(true)
+    expect(isHostAllowed({ hostname: 'fe80::1', port: '' }, baseConfig)).toBe(true)
   })
 
   it('refuses a hostname nobody configured', () => {
-    expect(hostAllowed({ hostname: 'attacker.example', port: '' }, baseConfig)).toBe(false)
+    expect(isHostAllowed({ hostname: 'attacker.example', port: '' }, baseConfig)).toBe(false)
   })
 
   it('serves a configured hostname, and pins the port when the entry names one', () => {
     const config = { ...baseConfig, allowedHosts: ['hub.local', 'pinned.local:3300'] }
-    expect(hostAllowed({ hostname: 'hub.local', port: '8080' }, config)).toBe(true)
-    expect(hostAllowed({ hostname: 'pinned.local', port: '3300' }, config)).toBe(true)
-    expect(hostAllowed({ hostname: 'pinned.local', port: '8080' }, config)).toBe(false)
+    expect(isHostAllowed({ hostname: 'hub.local', port: '8080' }, config)).toBe(true)
+    expect(isHostAllowed({ hostname: 'pinned.local', port: '3300' }, config)).toBe(true)
+    expect(isHostAllowed({ hostname: 'pinned.local', port: '8080' }, config)).toBe(false)
   })
 })
 
@@ -302,11 +304,7 @@ describe('guard: the decision, in the middleware order', () => {
 
   it('honours the unauthenticated opt-out on an exposed bind', () => {
     expect(
-      checkRequest(request(), {
-        ...baseConfig,
-        exposed: true,
-        allowUnauthenticated: true,
-      }),
+      checkRequest(request(), { ...baseConfig, exposed: true, allowUnauthenticated: true }),
     ).toEqual({ ok: true })
   })
 
@@ -342,15 +340,7 @@ describe('guard: the decision, in the middleware order', () => {
   it('does not apply the body rule to a safe method', () => {
     expect(
       checkRequest(
-        {
-          method: 'GET',
-          host: '127.0.0.1',
-          origin: null,
-          secFetchSite: null,
-          authorization: null,
-          hasBody: true,
-          contentType: 'text/plain',
-        },
+        request({ method: 'GET', hasBody: true, contentType: 'text/plain' }),
         baseConfig,
       ),
     ).toEqual({ ok: true })
@@ -418,14 +408,15 @@ describe('guard: the decision, in the middleware order', () => {
     ).toEqual({ ok: true })
   })
 
-  it('accepts any extension origin when no IDs are configured, and only listed IDs otherwise', () => {
-    const any = checkRequest(request({ origin: 'chrome-extension://abcdef' }), baseConfig)
-    expect(any).toEqual({ ok: true })
+  it('accepts any extension origin when no IDs are configured, and only listed IDs on a write', () => {
+    expect(checkRequest(request({ origin: 'chrome-extension://abcdef' }), baseConfig)).toEqual({
+      ok: true,
+    })
     const listed = { ...baseConfig, extensionIds: ['abcdef'] }
     expect(checkRequest(request({ origin: 'chrome-extension://abcdef' }), listed)).toEqual({
       ok: true,
     })
-    // A listed-ID check only gates the write path: an unlisted extension can still
+    // The ID check only gates the write path: an unlisted extension can still
     // read, exactly as any other unlisted cross-origin caller can, because the
     // browser withholds the response without CORS headers.
     expect(
@@ -463,10 +454,8 @@ describe('guard: the decision, in the middleware order', () => {
   })
 
   it('recognises the probe by exact method and path only', () => {
-    expect(isLivenessProbe({ method: 'GET', url: LIVENESS_PATH } as GuardRequest)).toBe(true)
-    expect(isLivenessProbe({ method: 'GET', url: `${LIVENESS_PATH}/x` } as GuardRequest)).toBe(
-      false,
-    )
-    expect(isLivenessProbe({ method: 'HEAD', url: LIVENESS_PATH } as GuardRequest)).toBe(false)
+    expect(isLivenessProbe({ method: 'GET', url: LIVENESS_PATH })).toBe(true)
+    expect(isLivenessProbe({ method: 'GET', url: `${LIVENESS_PATH}/x` })).toBe(false)
+    expect(isLivenessProbe({ method: 'HEAD', url: LIVENESS_PATH })).toBe(false)
   })
 })
