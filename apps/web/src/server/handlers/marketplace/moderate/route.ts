@@ -6,7 +6,8 @@
  *       and a note of at least twenty characters
  *
  * The reviewer is the session's actor, and every decision is recorded with it and its time, so the
- * moderation log can always answer who decided what. A retry with the same action id returns the
+ * moderation log can always answer who decided what. Only an allowlist grant may decide: before
+ * this, any signed-in person could hide or remove anything (workspace rule 11). A retry with the same action id returns the
  * row it already wrote instead of logging the decision twice.
  */
 import { z } from 'zod'
@@ -15,6 +16,7 @@ import { recordAction, ReportConflictError } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { safeMessage } from '@/server/handlers/errors'
 import { requirePrincipal } from '@/lib/auth'
+import { moderationRefusal } from '../moderator'
 
 const ACTIONS = ['hide', 'restore', 'remove', 'takedown'] as const
 
@@ -28,6 +30,8 @@ const postSchema = z.object({
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  const refusal = moderationRefusal(principal)
+  if (refusal) return refusal
   const body = await readJson(req, postSchema)
   if (body.action === 'takedown') {
     const problem = takedownProblem({

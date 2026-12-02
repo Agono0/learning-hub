@@ -1,21 +1,97 @@
-MIT License
+LEARNING HUB — PROPRIETARY AND CONFIDENTIAL. ALL RIGHTS RESERVED.
 
-Copyright (c) 2026 Learning HUB contributors
+Copyright (c) 2026 Abdelrhman Mohamed. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This repository and every file in it — source code, documentation, specifications,
+designs, text, images, audio, data and configuration (together, "the Software") —
+is proprietary and confidential. It is published to the public for viewing only.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+NO LICENCE IS GRANTED.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+No permission, licence, right or authorisation of any kind is granted to any
+person or organisation, whether expressly, by implication, by estoppel, by
+exhaustion or otherwise, to do any of the following:
+
+  - No copying. The Software may not be copied, in whole or in part, in any
+    medium, by any means, including download for any purpose other than viewing
+    it in place.
+
+  - No modification. The Software may not be modified, adapted, translated,
+    arranged, or altered in any way, and no patched, edited or altered version
+    of it may be created, kept or used.
+
+  - No redistribution. The Software may not be redistributed, published,
+    uploaded, mirrored, sublicensed, sold, rented, lent, or otherwise made
+    available to any third party, in whole or in part, in any form, whether or
+    not for payment.
+
+  - No derivative works. No derivative work, fork, port, translation, adaptation,
+    wrapper, plugin, template, course, dataset or other work based on the
+    Software may be created, distributed or used.
+
+  - No commercial use. The Software may not be used for any commercial purpose,
+    including in or as part of any product, service, SaaS, hosted application,
+    paid course, consultancy or internal business system, without a separate
+    written licence.
+
+  - No sublicensing. No right granted here, and no access to the Software, may
+    be sublicensed, assigned, transferred or shared with any other person.
+
+  - No removal of notices. No copyright notice, licence notice, attribution,
+    proprietary legend or other notice in the Software may be removed, obscured,
+    altered or hidden.
+
+  - No machine-learning use. The Software and its source may not be used, in
+    whole or in part, to train, fine-tune, distil, evaluate, benchmark or
+    otherwise develop any machine-learning or artificial-intelligence model, and
+    the source may not be bulk-extracted, scraped or assembled into a dataset for
+    any of those purposes.
+
+NO RIGHTS IN IDEAS.
+
+No right or licence is granted in the ideas, concepts, methods, algorithms,
+architectures, product designs, specifications, workflows or feature sets
+described in or implemented by the Software, and none may be inferred from
+access to it. Copyright protects the expression of an idea, not the idea itself:
+this notice does not claim exclusive rights in ideas as such, and it grants none.
+
+NO OTHER RIGHTS.
+
+No patent licence, trademark licence or other right is granted. Access to the
+Software, including reading it, cloning it, downloading it, receiving a copy of
+it, or viewing it through a hosting service, grants no rights beyond viewing it
+in place. Any permission to use the Software exists only in a separate written
+agreement signed by the copyright holder, and any such permission is limited
+strictly to its own terms.
+
+THIRD-PARTY COMPONENTS.
+
+Parts of the Software include third-party components that carry their own
+licences, listed in THIRD-PARTY-NOTICES.md. Those licences govern those
+components and are unaffected by this notice. This notice does not grant any
+right in a third-party component beyond what that component's own licence
+allows, and it does not relicense any part of one.
+
+CONTRIBUTIONS.
+
+No contribution — patch, pull request, issue text, suggestion or design — is
+accepted on any terms other than assignment of all rights in it to the copyright
+holder. Submitting a contribution is an offer on those terms, and it may not be
+used, merged or relied on on any other terms.
+
+BREACH AND TERMINATION.
+
+Any act described above as prohibited is a breach of this notice and an
+infringement of the copyright holder's rights. No permission survives a breach,
+because none was granted.
+
+NO WARRANTY. NO LIABILITY.
+
+The Software is provided for viewing only, "as is", without warranty of any kind,
+express or implied, including any warranty of merchantability, fitness for a
+particular purpose, accuracy or non-infringement. To the maximum extent permitted
+by law, the copyright holder is not liable for any claim, damage, loss or other
+liability arising from the Software or from access to it.
+
+Contact the copyright holder in writing for any permission you need. There is no
+implied permission, and silence is not permission.

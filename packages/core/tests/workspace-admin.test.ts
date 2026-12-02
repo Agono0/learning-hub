@@ -4,7 +4,9 @@
  * (spec 15.14).
  */
 import { describe, expect, it } from 'vitest'
+import { mayModerate } from '../src/online/moderation'
 import {
+  ALLOWLIST_ONLY_CAPABILITIES,
   BUILTIN_ROLES,
   BUILTIN_ROLE_CAPABILITIES,
   CAPABILITIES,
@@ -38,6 +40,7 @@ import {
   effectiveCapabilities,
   explainEffectiveCapabilities,
   inviteAcceptPreview,
+  isAllowlistOnly,
   isLatinName,
   isWorkspaceEmpty,
   maskAddress,
@@ -97,11 +100,27 @@ describe('capabilities (ADX-002)', () => {
   it('keeps every capability held by at least one role and no role empty (rule 10)', () => {
     for (const cap of CAPABILITIES) {
       const holders = BUILTIN_ROLES.filter((r) => BUILTIN_ROLE_CAPABILITIES[r].includes(cap.id))
+      // An allowlist-only capability is deliberately held by no role (rule 11); everything else
+      // must ship inside a role so no capability is dead.
+      if (isAllowlistOnly(cap.id)) {
+        expect(holders, `allowlist-only capability ${cap.id} must not sit in a role`).toEqual([])
+        continue
+      }
       expect(holders.length, `capability ${cap.id} is dead`).toBeGreaterThan(0)
     }
     for (const role of BUILTIN_ROLES) {
       expect(BUILTIN_ROLE_CAPABILITIES[role].length, `role ${role} is empty`).toBeGreaterThan(0)
     }
+  })
+
+  it('grants moderation to nobody by default, not even the owner (rule 11)', () => {
+    expect(CAPABILITIES.map((c) => c.id)).toContain('marketplace.moderate')
+    expect(isAllowlistOnly('marketplace.moderate')).toBe(true)
+    expect(roleCan({ baseRole: 'owner' }, 'marketplace.moderate')).toBe(false)
+    expect(roleCan({ baseRole: 'admin' }, 'marketplace.moderate')).toBe(false)
+    expect(mayModerate('someone', [])).toBe(false)
+    expect(mayModerate('someone', ['someone'])).toBe(true)
+    expect(mayModerate('', ['someone'])).toBe(false)
   })
 
   it('orders the ladder strictly from widest to narrowest', () => {
@@ -111,7 +130,10 @@ describe('capabilities (ADX-002)', () => {
       for (const cap of narrower)
         expect(wider.has(cap), `${ROLE_LADDER[i]} lacks ${cap}`).toBe(true)
     }
-    expect(BUILTIN_ROLE_CAPABILITIES.owner.length).toBe(CAPABILITIES.length)
+    // Owner holds everything a role can hold; the allowlist-only ones are not a role's to grant.
+    expect(BUILTIN_ROLE_CAPABILITIES.owner.length).toBe(
+      CAPABILITIES.length - ALLOWLIST_ONLY_CAPABILITIES.length,
+    )
   })
 
   it('grants only owner the danger capabilities', () => {
@@ -175,7 +197,14 @@ describe('capabilities (ADX-002)', () => {
   it('generates the screen checklist from the catalog (rule 3)', () => {
     const checklist = roleChecklist()
     const listed = checklist.flatMap((g) => g.items.map((i) => i.id))
-    expect(listed.sort()).toEqual(CAPABILITIES.map((c) => c.id).sort())
+    // Every capability a role can hold is on the screen; an allowlist-only one is not, because a
+    // checkbox that cannot be saved would be a lie (rule 11).
+    expect(listed.sort()).toEqual(
+      CAPABILITIES.filter((c) => !isAllowlistOnly(c.id))
+        .map((c) => c.id)
+        .sort(),
+    )
+    expect(listed).not.toContain('marketplace.moderate')
     for (const group of checklist)
       for (const item of group.items) expect(item.label.length).toBeGreaterThan(0)
   })
