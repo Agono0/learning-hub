@@ -173,7 +173,7 @@ export function SettingsSearchBar({
                       onClick={() => pick(match)}
                       onMouseEnter={() => setActive(i)}
                       className={[
-                        'flex w-full items-center justify-between gap-2 rounded-xl px-2 py-2 text-left text-sm',
+                        'flex w-full items-center justify-between gap-2 rounded-xl px-2 py-2 text-start text-sm',
                         i === active ? 'bg-hub-accent/10 text-ac-text' : 'text-body',
                       ].join(' ')}
                     >
