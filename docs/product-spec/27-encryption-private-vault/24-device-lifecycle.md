@@ -55,7 +55,7 @@ A device ends in one of several ways, and the vault behaves differently in each.
   - [ ] The flag test exists.
 - **Test plan:** the flag test in CI, manual script (read the security note).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no statement. Nearest is `backupFileSchema` (`packages/db/src/backup.ts:38`) with `DEVICE_LOCAL_TABLES` (89).
+- **Baseline:** `[~]` BUILT: `osBackupExcludes(kind)` (`packages/core/src/platform-storage-locations/index.ts:76`) states that user content is never excluded from an OS backup and derived data is, with `tokenStorageLocation(): 'keychain'` (87) and `writesToInstallDir(): false` (93) beside it. NOT BUILT: a statement of what an OS backup of the vault actually holds; nearest `backupFileSchema` (`packages/db/src/backup.ts:38`).
 - **Arabic and RTL:** The statement is two Arabic sentences with no jargon.
 
 ### ENC-232 Restoring a device from an operating system backup
@@ -223,7 +223,7 @@ A device ends in one of several ways, and the vault behaves differently in each.
   - [ ] The skew test exists.
 - **Test plan:** the skew test in CI, manual script (set the clock back and read an item).
 - **Sources:** our design; `SIGNED_REQUEST_WINDOW_MS` in `packages/core/src/identity-crypto.ts` is the five minute window this entry references.
-- **Baseline:** `[ ]` NOT BUILT: no clock check. Nearest is the pairing expiry comparison (`packages/core/src/device-discovery/pairing-session.ts:86`), which compares a parsed time against the device clock with no skew allowance.
+- **Baseline:** `[~]` BUILT: `CLOCK_SKEW_NOTICE_MS = 5 * 60 * 1000` and `skewCausesSignOut(): false` (`packages/core/src/platform-auth/index.ts:86`, 88). NOT BUILT: a clock check before a vault operation; nearest is the pairing expiry comparison (`packages/core/src/device-discovery/pairing-session.ts:86`), which compares a parsed time against the device clock with no skew allowance.
 - **Arabic and RTL:** The line is one Arabic sentence naming the clock and the signing effect.
 
 ### ENC-238 Deleting the account from a device
