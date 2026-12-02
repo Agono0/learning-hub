@@ -240,6 +240,8 @@ function CaptureRow({
 
 export default function InboxPage() {
   const qc = useQueryClient()
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
   const [tab, setTab] = useState<State>('new')
   const [undoId, setUndoId] = useState<number | null>(null)
   /** Ids picked for a batch (ITG-006); cleared whenever the tab changes or a batch runs. */

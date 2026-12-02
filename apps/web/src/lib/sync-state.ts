@@ -43,7 +43,7 @@ export interface SyncSnapshot {
    * A stored queue that could not be read, kept aside rather than replaced. The notice it drives
    * says the queued work could not be read, never that nothing is queued.
    */
-  unreadable: { at: number; reason: string } | null
+  unreadable?: { at: number; reason: string } | null
 }
 
 interface Store {
