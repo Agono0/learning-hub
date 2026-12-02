@@ -34,6 +34,7 @@ import * as a11 from './a11-metacognition'
 import * as l8d from './l8d-platform'
 import * as a15 from './a15-settings-a11y'
 import * as a15t from './a15-route-titles'
+import * as a4d from './a4-link-display'
 import * as a15f from './a15-route-focus'
 import * as a6 from './a6-ambient-blocklist'
 import * as l11bg from './l11b-daily-goal'
@@ -87,6 +88,7 @@ export const LANE_FILES = {
   'l8d-platform': l8d,
   'a15-settings-a11y': a15,
   'a15-route-titles': a15t,
+  'a4-link-display': a4d,
   'a15-route-focus': a15f,
   'a6-ambient-blocklist': a6,
   'l11b-card-replace': l11br,
