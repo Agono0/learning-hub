@@ -29,7 +29,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The guess limit is stated.
 - **Test plan:** an expiry test, a single use test, a wrong code test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/identity-crypto.ts` signs with ECDSA P-256 and has no pairing flow.
+- **Baseline:** `[~]` the primitives a pairing would use exist and the flow does not: `packages/core/src/identity-crypto.ts` generates P-256 key pairs and holds two 5-minute windows (`:114` `SIGNED_REQUEST_WINDOW_MS`, `:117` `JOIN_ASSERTION_MAX_TTL_MS`), and `packages/core/src/private-vault/key-ring.ts:19` has only the `'passphrase' | 'recovery'` methods. No six-digit code, no device-to-device wrap, no unlock requirement.
 - **Arabic and RTL:** The code uses Latin digits and the instructions are Arabic.
 
 ### ENC-731 What actually moves at pairing
@@ -59,7 +59,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The trust limit is stated.
 - **Test plan:** a wrap test, an empty list test, a discard test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: nothing wraps the vault key to another device. `KeyRing` at `packages/core/src/private-vault/key-ring.ts:37` has exactly two slots, passphrase and recovery, so there is no third destination to wrap to.
 - **Arabic and RTL:** The note is Arabic.
 
 ### ENC-732 Two devices that compare words
@@ -89,7 +89,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The skipped check limit is stated.
 - **Test plan:** a word derivation test, a mismatch test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no short-authentication-string derivation exists anywhere in the tree; nothing derives four words from a pairing.
 - **Arabic and RTL:** The words are Arabic words and each is shown on its own line.
 
 ### ENC-733 A pairing the person did not start
@@ -119,7 +119,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The approval limit is stated.
 - **Test plan:** a denial test, an expiry test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no pairing prompt exists, so there is no deny action and no record of one.
 - **Arabic and RTL:** The prompt is Arabic.
 
 ### ENC-734 Pairing when the old device is gone
@@ -149,7 +149,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The no copy limit is stated.
 - **Test plan:** a recovery test, a notice test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: pairing needs a flow that does not exist, and the recovery path (`packages/core/src/private-vault/recovery-key.ts`) has no screen to be the alternative.
 - **Arabic and RTL:** Both lines are Arabic.
 
 ### ENC-735 The list of paired devices
@@ -179,7 +179,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The no wipe limit is stated.
 - **Test plan:** a list test, a removal test, a stale mark test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no paired-device list exists, and `packages/db` has no device-pairing table.
 - **Arabic and RTL:** The list is Arabic and device names keep their direction.
 
 ### ENC-736 Pairing over a network someone is watching
@@ -209,7 +209,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The both screens limit is stated.
 - **Test plan:** a replace test, a connection test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no pairing transcript exists to protect, so the untrusted-network rules have nothing to apply to.
 - **Arabic and RTL:** The words are Arabic and the code uses Latin digits.
 
 ### ENC-737 Pairing a device with no keyboard
@@ -239,7 +239,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The shared screen limit is stated.
 - **Test plan:** a reversed flow test, a words test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no pairing flow, and nothing in the tree reverses the direction of a code.
 - **Arabic and RTL:** The warning is Arabic.
 
 ### ENC-738 A paired device that never syncs
@@ -269,7 +269,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The risk limit is stated.
 - **Test plan:** a pending test, a removal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no pending-device state exists, so nothing ages out after 30 days.
 - **Arabic and RTL:** The pending mark is Arabic.
 
 ### ENC-739 What pairing cannot promise
@@ -299,5 +299,5 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: the lane catalog has no limits sentence about pairing.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
