@@ -1,7 +1,8 @@
 import { pageNoCopyRepo, searchStoredNotes } from '@learning-hub/db'
 import type { NoteHit } from '@learning-hub/core/note-system/index'
 import { MAX_QUERY_LENGTH } from '@learning-hub/core/note-system/index'
-import { resolveRoleCapabilities, roleRank } from '@learning-hub/core/access'
+import { roleRank } from '@learning-hub/core/access'
+import { roleCan } from '@learning-hub/core/workspace/capabilities'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageRoleFor, pageScope } from '../pages/_collab'
@@ -43,7 +44,7 @@ export const GET = withRoute(async (req: Request) =>
       hits.push({
         ...hit,
         canCopy: !pageNoCopyRepo.isPageNoCopy(hit.id),
-        canShare: resolveRoleCapabilities({ baseRole: name }).includes('sharing.invite'),
+        canShare: roleCan({ baseRole: name }, 'sharing.invite'),
       })
     }
 
