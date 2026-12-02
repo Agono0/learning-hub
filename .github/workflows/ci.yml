@@ -29,6 +29,12 @@ on:
   # there is deliberately no pull_request trigger. Do not add one without asking.
   push:
     branches: [main]
+  # Merge queue. Built and deliberately inert: the queue is not enabled on the repo and main has
+  # no branch protection, so this trigger does not fire today. It is here so that switching the
+  # queue on is a settings change and not a code change that would block every merge the moment it
+  # is enabled. Do not enable the queue while the Playwright baseline is red - required checks
+  # would then block the whole queue, not just the red shards.
+  merge_group:
   workflow_dispatch:
 
 permissions:
