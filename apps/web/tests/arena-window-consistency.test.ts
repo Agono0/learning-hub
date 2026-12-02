@@ -8,6 +8,7 @@
  * Harness shape copied from apps/web/tests/arena-api.test.ts.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
+import { ownerHeaders, ownerInit } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -61,7 +62,9 @@ describe('Arena insight routes share one grade-log window (ARN-302)', () => {
   })
 
   it('the nemesis route reads the same window, not a shorter one', async () => {
-    const res = await M.nemesis.GET(new Request('http://localhost/api/arena/nemesis'))
+    const res = await M.nemesis.GET(
+      new Request('http://localhost/api/arena/nemesis', ownerInit({ headers: ownerHeaders() })),
+    )
     expect(res.status).toBe(200)
     const body = await res.json()
     // 150 sessions seeded; a legacy 100-run window would report 100.
