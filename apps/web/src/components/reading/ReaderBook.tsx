@@ -14,7 +14,7 @@
  * page the reader left off rather than loading everything first.
  */
 import Link from 'next/link'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { ArrowLeft, ArrowRight, BookOpen, List, Settings2, X } from 'lucide-react'
 import {
@@ -152,10 +152,10 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [direction, go, settingsOpen, tocOpen])
 
-  const onPointerDown = (event: React.PointerEvent) => {
+  const onPointerDown = (event: ReactPointerEvent) => {
     dragStart.current = event.clientX
   }
-  const onPointerUp = (event: React.PointerEvent) => {
+  const onPointerUp = (event: ReactPointerEvent) => {
     if (dragStart.current === null) return
     const dx = event.clientX - dragStart.current
     dragStart.current = null
