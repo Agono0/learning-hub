@@ -16,6 +16,8 @@ import { TemplatePicker } from './TemplatePicker'
 import { commandBus } from '@/lib/command-bus'
 import { acknowledgeEdit, queueEdit, saveFailed } from '@/lib/sync-state'
 import { LinksPanel } from './LinksPanel'
+import { PageCopyMenu } from './PageCopyMenu'
+import { PageInsightsPanel } from './PageInsightsPanel'
 import { DiscussionFooter } from './DiscussionFooter'
 import { ShareDialog } from './ShareDialog'
 import { SuggestionPanel } from './SuggestionPanel'
@@ -856,6 +858,27 @@ export function PageWorkspace() {
                       setTitle(e.target.value)
                       setDirty(true)
                     }}
+                  />
+                  <PageCopyMenu
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    title={title}
+                    kind={detail.page.kind}
+                    markdown={markdown}
+                    t={(key, params) => translator.t(key, params)}
+                    onDuplicated={(id) => {
+                      void (async () => {
+                        await refresh(workspaceId)
+                        if (await mayLeave()) void openPage(id)
+                      })()
+                    }}
+                  />
+                  <PageInsightsPanel
+                    pageId={detail.page.id}
+                    markdown={markdown}
+                    locale={uiLocale ?? 'en'}
+                    t={(key, params) => translator.t(key, params)}
+                    onJump={(from, to) => editorRef.current?.scrollToOffset(from, to)}
                   />
                   <PageOutline
                     className="mt-5 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700"

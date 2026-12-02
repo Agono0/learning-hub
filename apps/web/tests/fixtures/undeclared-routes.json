@@ -679,7 +679,8 @@
     "api/sites/[id]/publish",
     "api/sites/[id]/rotate",
     "api/sites/[id]/unpublish",
-    "api/curriculum/teaching"
+    "api/curriculum/teaching",
+    "api/pages/[id]/duplicate"
   ],
   "pending": []
 }
