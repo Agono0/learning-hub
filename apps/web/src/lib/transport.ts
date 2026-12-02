@@ -444,9 +444,13 @@ if (typeof window !== 'undefined') {
 export async function apiGet<T>(
   path: string,
   query?: Record<string, string | number | undefined>,
+  options?: RequestOptions,
 ): Promise<T> {
   const search = buildSearch(query)
   if (usesHubWorker) {
+    // The hub worker is in-process RPC with no network leg, so there is nothing to
+    // time out; the caller signal still short-circuits before the call is made.
+    if (options?.signal?.aborted) throw new DOMException('Aborted', 'AbortError')
     const { cleanPath, search: q } = splitPath(path)
     return expectJson<T>(
       await workerRequest({
@@ -457,10 +461,67 @@ export async function apiGet<T>(
       }),
     )
   }
-  return expectJson<T>(await tunnelFromFetch(await fetch(path + search)))
+  return expectJson<T>(await tunnelFromFetch(await fetchWithTimeout(path + search, {}, options)))
 }
 
 const SEND_METHODS: readonly string[] = ['POST', 'PUT', 'PATCH', 'DELETE']
+
+/**
+ * A request that never answers is a screen that never settles: the spinner spins
+ * forever and the user has no way to tell a slow server from a dead one. Every
+ * HTTP call therefore gets a deadline unless the caller sets its own.
+ */
+export const DEFAULT_REQUEST_TIMEOUT_MS = 30_000
+
+/** Per-call overrides for {@link apiGet} and {@link apiSend}. */
+export interface RequestOptions {
+  /** Cancel the request from the caller (component unmount, newer search term). */
+  signal?: AbortSignal
+  /** Deadline in milliseconds. Defaults to {@link DEFAULT_REQUEST_TIMEOUT_MS}. */
+  timeoutMs?: number
+}
+
+/** True when the error is this module's own deadline firing, not the server's answer. */
+export function isTimeoutError(err: unknown): boolean {
+  return err instanceof HubApiError && err.code === 'timeout'
+}
+
+function timeoutError(timeoutMs: number): HubApiError {
+  const err = new HubApiError(0, `Request timed out after ${Math.round(timeoutMs / 1000)}s`)
+  err.code = 'timeout'
+  return err
+}
+
+/**
+ * `fetch` with a deadline and an optional caller signal. The two are combined into
+ * one controller, so an unmount aborts the same way a deadline does; a deadline
+ * throws {@link HubApiError} with `code: 'timeout'`, a caller abort stays an
+ * AbortError so React Query can tell a cancellation from a failure.
+ */
+async function fetchWithTimeout(
+  path: string,
+  init: RequestInit,
+  options: RequestOptions = {},
+): Promise<Response> {
+  const timeoutMs = options.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS
+  const controller = new AbortController()
+  const forwardAbort = () => controller.abort(options.signal?.reason)
+  if (options.signal) {
+    if (options.signal.aborted) forwardAbort()
+    else options.signal.addEventListener('abort', forwardAbort, { once: true })
+  }
+  const timer = setTimeout(() => controller.abort(timeoutError(timeoutMs)), timeoutMs)
+  try {
+    return await fetch(path, { ...init, signal: controller.signal })
+  } catch (err) {
+    const reason = controller.signal.reason
+    if (controller.signal.aborted && reason instanceof HubApiError) throw reason
+    throw err
+  } finally {
+    clearTimeout(timer)
+    options.signal?.removeEventListener('abort', forwardAbort)
+  }
+}
 
 /**
  * POST/PUT/PATCH/DELETE with an optional JSON body. Returns the parsed JSON
@@ -470,6 +531,7 @@ export async function apiSend<T>(
   path: string,
   method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   body?: unknown,
+  options?: RequestOptions,
 ): Promise<T> {
   if (!SEND_METHODS.includes(method)) {
     throw new Error(`apiSend: unsupported method ${method} — use apiGet/apiUpload/apiStream`)
@@ -487,11 +549,15 @@ export async function apiSend<T>(
       }),
     )
   }
-  const res = await fetch(path, {
-    method,
-    headers: body === undefined ? undefined : { 'content-type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
+  const res = await fetchWithTimeout(
+    path,
+    {
+      method,
+      headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    },
+    options,
+  )
   return expectJson<T>(await tunnelFromFetch(res))
 }
 
