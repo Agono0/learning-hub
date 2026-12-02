@@ -13,14 +13,22 @@ import {
   groupByDueDay,
   groupByProject,
   groupByTag,
+  type GroupableTask as CoreGroupableTask,
   type TaskGroup,
-  type TaskItem,
+  type TaskPriority,
 } from '@learning-hub/core'
 import type { TaskViewSettings } from '@/lib/task-view-settings'
 
 export type TaskGroupKey = TaskViewSettings['groupBy']
 
-export interface GroupInputs<T extends TaskItem> {
+/**
+ * What a groupable list row carries: core's grouping minimum (id, project, tags, due) plus the
+ * priority bucket key. The tasks page hands `TaskRowTask & { parentId }`, a structural subset of
+ * the model, so the constraint is the minimum rather than `TaskItem`.
+ */
+export type GroupableTask = CoreGroupableTask & { priority: TaskPriority }
+
+export interface GroupInputs<T extends GroupableTask> {
   tasks: T[]
   groupBy: TaskGroupKey
   /** Day key (`YYYY-MM-DD`) for the due-day buckets; `''` before hydration. */
@@ -29,10 +37,10 @@ export interface GroupInputs<T extends TaskItem> {
   tagName: (tagId: number) => string
 }
 
-const PRIORITY_ORDER = ['high', 'medium', 'low', 'none'] as const
+const PRIORITY_ORDER: readonly TaskPriority[] = ['high', 'medium', 'low', 'none']
 
 /** Groups a list for display. Returns one group per key, the empty bucket last. */
-export function groupTasks<T extends TaskItem>(input: GroupInputs<T>): TaskGroup<T>[] {
+export function groupTasks<T extends GroupableTask>(input: GroupInputs<T>): TaskGroup<T>[] {
   const { tasks, groupBy, today } = input
   if (tasks.length === 0) return []
   if (groupBy === 'project') return groupByProject(tasks, input.projectName)
@@ -57,11 +65,11 @@ export function groupTasks<T extends TaskItem>(input: GroupInputs<T>): TaskGroup
 }
 
 /** The heading a group shows: its label, or the caller's word for the empty bucket. */
-export function groupHeading(group: TaskGroup, emptyLabel: string): string {
+export function groupHeading(group: Pick<TaskGroup<GroupableTask>, 'label'>, emptyLabel: string): string {
   return group.label ?? emptyLabel
 }
 
 /** Total members across groups; a task with two tags appears in two groups, so this can exceed the list. */
-export function groupedCount(groups: TaskGroup[]): number {
+export function groupedCount(groups: Array<Pick<TaskGroup<GroupableTask>, 'members'>>): number {
   return groups.reduce((sum, group) => sum + group.members.length, 0)
 }

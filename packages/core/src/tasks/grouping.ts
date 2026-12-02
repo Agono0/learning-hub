@@ -10,8 +10,15 @@
  */
 import type { TaskItem } from './shared'
 
+/**
+ * The least a task has to carry to be grouped: the bucket key (project, tags, due) and the member
+ * id. A list row is a structural subset of `TaskItem`, so grouping a row type needs no cast and no
+ * widening of the row to the full model.
+ */
+export type GroupableTask = Pick<TaskItem, 'id' | 'projectId' | 'tagIds' | 'due'>
+
 /** One named group with its members (input order preserved). */
-export interface TaskGroup<T extends TaskItem = TaskItem> {
+export interface TaskGroup<T extends GroupableTask = GroupableTask> {
   /** Group key: project id, tag id, or day key. */
   key: string
   /** Display label (null for the unassigned bucket — the UI renders it). */
@@ -19,7 +26,7 @@ export interface TaskGroup<T extends TaskItem = TaskItem> {
   members: T[]
 }
 
-function groupBy<T extends TaskItem>(
+function groupBy<T extends GroupableTask>(
   tasks: T[],
   keyOf: (task: T) => string | null,
   labelOf: (key: string) => string | null,
@@ -49,7 +56,7 @@ function groupBy<T extends TaskItem>(
  * Group by project (bucket per `projectId`; inbox/unassigned LAST with a
  * null label). `resolveProject` turns a project id into its display title.
  */
-export function groupByProject<T extends TaskItem>(
+export function groupByProject<T extends GroupableTask>(
   tasks: T[],
   resolveProject: (projectId: number) => string,
 ): TaskGroup<T>[] {
@@ -65,7 +72,7 @@ export function groupByProject<T extends TaskItem>(
  * from the untagged bucket; SP's list groups behave this way). Tagless
  * tasks land in the untagged bucket (last, null label).
  */
-export function groupByTag<T extends TaskItem>(
+export function groupByTag<T extends GroupableTask>(
   tasks: T[],
   resolveTag: (tagId: number) => string,
 ): TaskGroup<T>[] {
@@ -98,7 +105,7 @@ export function groupByTag<T extends TaskItem>(
  * then future days ascending; undated tasks go last, null label). `today`
  * is injected (`YYYY-MM-DD`).
  */
-export function groupByDueDay<T extends TaskItem>(tasks: T[], today: string): TaskGroup<T>[] {
+export function groupByDueDay<T extends GroupableTask>(tasks: T[], today: string): TaskGroup<T>[] {
   const dated = new Map<string, T[]>()
   const undated: T[] = []
   for (const task of tasks) {
@@ -125,7 +132,7 @@ export function groupByDueDay<T extends TaskItem>(tasks: T[], today: string): Ta
 }
 
 /** Date part of a due value (timed dues keep their calendar day). */
-function dueDay(task: Pick<TaskItem, 'due'>): string | null {
+function dueDay(task: Pick<GroupableTask, 'due'>): string | null {
   if (task.due === null) return null
   const m = /^(\d{4}-\d{2}-\d{2})/.exec(task.due)
   return m ? (m[1] ?? null) : null

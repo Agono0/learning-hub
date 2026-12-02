@@ -261,7 +261,7 @@ export default function TasksPage() {
   const ids = useMemo(() => tasks.map((t) => t.id), [tasks])
   const projectNames = useMemo(() => {
     const map = new Map<number, string>()
-    for (const p of projectsQ.data?.projects ?? []) map.set(p.id, p.name)
+    for (const p of projectsQ.data?.projects ?? []) map.set(p.id, p.title)
     return map
   }, [projectsQ.data])
   const groups = useMemo(
