@@ -5,9 +5,9 @@
  * supplies `fetch` and the candidate base URLs (native loopback bridge first,
  * then the local web dev server).
  */
+import { MAX_CARD_FRONT, selectionFront } from '@learning-hub/core/capture/selection'
 
-/** Max characters of a selection we turn into a card front (avoid giant cards). */
-export const MAX_CARD_FRONT = 1000
+export { MAX_CARD_FRONT }
 
 export interface CaptureRequest {
   path: string
@@ -47,8 +47,11 @@ export function buildCardCreate(
   selection: string | undefined,
   deckId: number,
   sourceUrl: string | undefined,
+  selectionHtml?: string | null,
 ): CaptureRequest | null {
-  const front = selection?.replace(/\s+/g, ' ').trim().slice(0, MAX_CARD_FRONT)
+  // A table or a code block is built from the selected HTML, so the card front keeps its lines and
+  // columns; everything else takes the collapsed, 1000-character plain-text path.
+  const { front, hasStructure } = selectionFront(selection, selectionHtml)
   if (!front) return null
   const source = sourceUrl ?? null
   return {
@@ -59,6 +62,9 @@ export function buildCardCreate(
       content: { basic: { front, back: source ? `Source: ${source}` : 'Captured from the web' } },
       tags: ['browser-captured'],
       source,
+      // TXD-002 rule 9: the capture says whether the front came from structure. The column that
+      // stores it is a later migration; the request carries it from today.
+      ...(hasStructure ? { has_structure: true } : {}),
     },
   }
 }

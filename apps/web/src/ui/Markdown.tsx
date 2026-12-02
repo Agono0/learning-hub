@@ -6,6 +6,7 @@ import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import { cx } from './cx'
+import { CodeBlock } from './CodeBlock'
 
 /**
  * Each block takes its own direction from its first strong character (`dir="auto"`), so Arabic or
@@ -25,6 +26,16 @@ const AUTO_DIR_BLOCKS = [
   'td',
   'th',
 ] as const
+
+/**
+ * GFM puts `th` cells in the header row only, so a header cell is a column header (TXD-002 rule 10:
+ * a screen reader reads the table by its row and column headers). Body cells are `td`.
+ */
+const thComponent = ({
+  node: _node,
+  ...props
+}: { node?: unknown } & React.ThHTMLAttributes<HTMLTableCellElement>) =>
+  React.createElement('th', { ...props, scope: props.scope ?? 'col', dir: props.dir ?? 'auto' })
 
 const autoDirComponents = Object.fromEntries(
   AUTO_DIR_BLOCKS.map((tag) => [
@@ -46,7 +57,7 @@ export function Markdown({ children, className }: { children: string; className?
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
         rehypePlugins={[rehypeKatex]}
-        components={autoDirComponents}
+        components={{ ...autoDirComponents, th: thComponent, pre: CodeBlock }}
       >
         {children}
       </ReactMarkdown>

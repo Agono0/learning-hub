@@ -76,3 +76,32 @@ describe('context-menu capture', () => {
     expect(await resolveDeck(fetchFn, ['a', 'b'])).toEqual({ base: 'b', deckId: 3 })
   })
 })
+
+describe('a structured selection keeps its shape (TXD-002)', () => {
+  const codeHtml = '<pre><code>def f():\n    if x:\n        return 1\n    pass</code></pre>'
+
+  it('keeps a three-line code selection as three lines in the card', () => {
+    const req = buildCardCreate('def f(): if x: return 1', 7, 'https://src.dev', codeHtml)
+    const front = (req?.body as { content: { basic: { front: string } } }).content.basic.front
+    expect(front.split('\n').filter((line) => line.trim().length > 0).length).toBeGreaterThanOrEqual(3)
+    expect(front).toContain('    if x:')
+  })
+
+  it('sends the flag that says the front came from structure', () => {
+    const structured = buildCardCreate('x', 7, 'https://src.dev', codeHtml)
+    expect(structured?.body).toMatchObject({ has_structure: true })
+    const plain = buildCardCreate('  a\n\n b  ', 7, 'https://src.dev', '<p>no structure here</p>')
+    expect(plain?.body).not.toHaveProperty('has_structure')
+    expect(plain?.body).toMatchObject({
+      content: { basic: { front: 'a b' } },
+    })
+  })
+
+  it('keeps a table as a table', () => {
+    const tableHtml =
+      '<table><thead><tr><th>Name</th><th>Age</th></tr></thead><tbody><tr><td>Ann</td><td>31</td></tr></tbody></table>'
+    const req = buildCardCreate('NameAge Ann31', 7, undefined, tableHtml)
+    const front = (req?.body as { content: { basic: { front: string } } }).content.basic.front
+    expect(front).toContain('| Ann | 31 |')
+  })
+})
