@@ -19,7 +19,6 @@ import {
   type LhcfCourse,
 } from '@learning-hub/core/curriculum'
 import { expiryFrom, teachingLine, type TeachingLine } from '@learning-hub/core/courses'
-import { expiryFrom } from '@learning-hub/core/courses'
 import { effectivePassMark } from './pass-marks'
 import type { Exercise } from '@learning-hub/core/practice'
 import { getDb, type LearningHubDB } from '../index'

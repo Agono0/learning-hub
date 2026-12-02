@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import FreeRecallPage from '../app/free-recall/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/free-recall/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 const TEXT =
   'Photosynthesis converts sunlight into chemical energy inside chloroplasts. The light reactions split water and release oxygen as a byproduct. The Calvin cycle fixes carbon dioxide into glucose using ATP.'
