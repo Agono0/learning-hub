@@ -3,6 +3,8 @@ import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { GET, POST } from '../src/server/handlers/threshold/route'
 import { ThresholdLiminalHUD } from '../src/ui/ThresholdLiminalHUD'
+import { ThresholdStudio } from '../src/components/ThresholdStudio'
+import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Threshold Concepts & Liminal Space Navigation Integration', () => {
   it('GET /api/threshold returns benchmark concepts and boundary probes', async () => {
@@ -89,6 +91,14 @@ describe('Threshold Concepts & Liminal Space Navigation Integration', () => {
     const tsiData = await tsiRes.json()
     expect(tsiData.success).toBe(true)
     expect(tsiData.tsi).toBeGreaterThan(0.8)
+  })
+
+  it('renders the oscillation index computed from the attempt history', () => {
+    const html = renderToString(React.createElement(ThresholdStudio))
+    // Seeded attempts are |80-40| and |90-85|, so the mean gap drift is (40-5)/100 = 0.35.
+    expect(html).toContain('Oscillation index')
+    expect(html).toContain('0.35')
+    expect(html).toContain('Drifting')
   })
 
   it('renders ThresholdLiminalHUD correctly via SSR without runtime error', () => {

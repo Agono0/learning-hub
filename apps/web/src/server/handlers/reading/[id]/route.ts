@@ -5,6 +5,7 @@
 import { z } from 'zod'
 import { deleteSource, getSourceDetail, updateSource } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const patchSourceSchema = z.object({
   position: z.number().min(0).max(100).optional(),
@@ -18,15 +19,17 @@ function parseId(id: string): number {
   return sourceId
 }
 
-export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const sourceId = Number(id)
   const detail = getSourceDetail(sourceId)
   if (!detail) return Response.json({ error: 'not found' }, { status: 404 })
   return Response.json(detail)
-}
+})
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const body = await readJson(req, patchSourceSchema)
@@ -36,7 +39,8 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   return Response.json({ ok: true, source: updated })
 })
 
-export const DELETE = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const sourceId = parseId(id)
   deleteSource(sourceId)

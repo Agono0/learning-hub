@@ -59,6 +59,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { CardMinerSheet } from '@/components/CardMinerSheet'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'
+import { useDashCopy, type DashCopy } from '@/lib/dashboard-copy'
 import { DailyLoopWidget } from './DailyLoopWidget'
 import { AnalyticsGlimpseWidget } from './AnalyticsGlimpseWidget'
 
@@ -142,13 +143,14 @@ function CountUpValue({ value }: { value: number }) {
 }
 
 function StatsWidget({ data: d }: WidgetProps) {
+  const { c } = useDashCopy()
   const level = levelFromXp(d.xpTotal)
   const progress = levelProgress(d.xpTotal)
   const questDone = d.quest?.completed ?? false
   return (
     <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       <StatCard
-        label="Due now"
+        label={c('dash.loop.dueNow', 'Due now')}
         value={d.dueCount}
         icon={<Repeat2 className="h-4 w-4" />}
         accent={d.dueCount > 0 ? 'indigo' : 'emerald'}
@@ -156,22 +158,28 @@ function StatsWidget({ data: d }: WidgetProps) {
         badge={
           d.dueCount > 0 ? (
             <Badge tone="accent" dot pulse>
-              Ready
+              {c('dash.stats.ready', 'Ready')}
             </Badge>
           ) : (
             <Badge tone="success" dot>
-              Clean
+              {c('dash.stats.clean', 'Clean')}
             </Badge>
           )
         }
-        hint={d.dueCount > 0 ? 'Cards scheduled for review' : 'All caught up for now'}
+        hint={
+          d.dueCount > 0
+            ? c('dash.stats.hintDue', 'Cards scheduled for review')
+            : c('dash.stats.hintClear', 'All caught up for now')
+        }
       />
       <StatCard
-        label="Streak"
+        label={c('dash.stat.streak', 'Streak')}
         value={
           <span className="flex items-baseline gap-1.5">
             {d.streak.current}
-            <span className="text-sm font-normal text-tertiary">/ {d.streak.best}d</span>
+            <span className="text-sm font-normal text-tertiary">
+              {c('dash.stats.bestOf', `/ ${d.streak.best}d`, { days: d.streak.best })}
+            </span>
           </span>
         }
         icon={<Flame className="h-4 w-4" />}
@@ -180,7 +188,7 @@ function StatsWidget({ data: d }: WidgetProps) {
         badge={
           d.streak.current > 0 ? (
             <Badge tone="warning" dot pulse>
-              Active
+              {c('dash.stats.active', 'Active')}
             </Badge>
           ) : undefined
         }
@@ -190,19 +198,23 @@ function StatsWidget({ data: d }: WidgetProps) {
              text (text-xs ⇒ 14px icons), meaning carried by the words. */
           <span className="flex flex-wrap items-center gap-1">
             <Snowflake className="h-3.5 w-3.5" aria-hidden />
-            <span>{d.streak.freezes} freezes</span>
+            <span>
+              {c('dash.stats.freezeCount', `${d.streak.freezes} freezes`, {
+                count: d.streak.freezes,
+              })}
+            </span>
             {d.streak.weekendAmulet && (
               <>
                 <span aria-hidden="true">·</span>
                 <Eye className="h-3.5 w-3.5" aria-hidden />
-                <span>amulet</span>
+                <span>{c('dash.stats.amulet', 'amulet')}</span>
               </>
             )}
           </span>
         }
       />
       <StatCard
-        label="Total XP"
+        label={c('dash.stats.totalXp', 'Total XP')}
         value={<CountUpValue value={d.xpTotal} />}
         icon={<Zap className="h-4 w-4" />}
         accent="indigo"
@@ -210,18 +222,23 @@ function StatsWidget({ data: d }: WidgetProps) {
         progress={{
           value: progress,
           max: 1,
-          label: `Level ${level} → ${level + 1}`,
+          label: c('dash.stats.levelArrow', `Level ${level} → ${level + 1}`, {
+            from: level,
+            to: level + 1,
+          }),
         }}
       />
       <StatCard
-        label="Daily quest"
+        label={c('dash.stats.dailyQuest', 'Daily quest')}
         value={
           questDone ? (
-            <span className="text-status-success-text dark:text-status-success-text">Done</span>
+            <span className="text-status-success-text dark:text-status-success-text">
+              {c('dash.stats.done', 'Done')}
+            </span>
           ) : d.quest ? (
-            'In progress'
+            c('dash.stats.inProgress', 'In progress')
           ) : (
-            'Not started'
+            c('dash.stats.notStarted', 'Not started')
           )
         }
         icon={<Timer className="h-4 w-4" />}
@@ -230,11 +247,11 @@ function StatsWidget({ data: d }: WidgetProps) {
         badge={
           questDone ? (
             <Badge tone="success" dot>
-              Done
+              {c('dash.stats.done', 'Done')}
             </Badge>
           ) : d.quest ? (
             <Badge tone="accent" dot pulse>
-              Live
+              {c('dash.stats.live', 'Live')}
             </Badge>
           ) : undefined
         }
@@ -243,7 +260,7 @@ function StatsWidget({ data: d }: WidgetProps) {
             href="/motivation"
             className="text-xs text-ac-text hover:underline dark:text-indigo-400"
           >
-            view quests →
+            {c('dash.stats.viewQuests', 'view quests →')}
           </Link>
         }
       />
@@ -252,9 +269,13 @@ function StatsWidget({ data: d }: WidgetProps) {
 }
 
 function OpenLoopsWidget({ data: d }: WidgetProps) {
+  const { c } = useDashCopy()
   return (
     <section className="panel">
-      <SectionHeader title="Pick up where you left off" count={d.openLoops.length} />
+      <SectionHeader
+        title={c('dash.openLoops.title', 'Pick up where you left off')}
+        count={d.openLoops.length}
+      />
       {/* Empty state instead of `return null` (audit S4): a vanished widget
           shifted the whole dashboard column when the last loop was finished.
           The kit EmptyState is compacted via child overrides — the kit itself
@@ -263,8 +284,14 @@ function OpenLoopsWidget({ data: d }: WidgetProps) {
           motionOK). */}
       {d.openLoops.length === 0 ? (
         <div className="mt-3 [&>div]:px-3 [&>div]:py-5">
-          <EmptyState icon={<CirclePlay className="h-6 w-6" aria-hidden />} title="Nothing open">
-            Lessons and exams you start will wait here until you finish them.
+          <EmptyState
+            icon={<CirclePlay className="h-6 w-6" aria-hidden />}
+            title={c('dash.openLoops.empty', 'Nothing open')}
+          >
+            {c(
+              'dash.openLoops.emptyHint',
+              'Lessons and exams you start will wait here until you finish them.',
+            )}
           </EmptyState>
         </div>
       ) : (
@@ -283,10 +310,15 @@ function OpenLoopsWidget({ data: d }: WidgetProps) {
                       <CalendarClock className="h-4 w-4 shrink-0 text-status-warning-text" />
                     )}
                     <span className="min-w-0 flex-1 truncate">
-                      {loop.title}
-                      <span className="text-tertiary"> · {loop.context}</span>
+                      <bdi>{loop.title}</bdi>
+                      <span className="text-tertiary">
+                        {' '}
+                        · <bdi>{loop.context}</bdi>
+                      </span>
                     </span>
-                    <span className="shrink-0 text-xs text-indigo-400">continue →</span>
+                    <span className="shrink-0 text-xs text-indigo-400">
+                      {c('dash.openLoops.continue', 'continue →')}
+                    </span>
                   </Link>
                 </StaggerItem>
               </li>
@@ -299,36 +331,49 @@ function OpenLoopsWidget({ data: d }: WidgetProps) {
 }
 
 function QuoteWidget({ data: d }: WidgetProps) {
+  const { c } = useDashCopy()
   const qc = useQueryClient()
   const { toast } = useToast()
   const seed = useMutation({
     mutationFn: () => apiSend('/api/starter', 'POST', { seedCore: true }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: queryKeys.dashboard })
-      toast({ title: 'Curated quotes & Major/PAO mnemonics loaded', tone: 'success' })
+      toast({
+        title: c('dash.quote.seeded', 'Curated quotes and memory-system mnemonics loaded'),
+        tone: 'success',
+      })
     },
     onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
   })
   return (
     <HoverLiftSection className="panel h-full">
-      <SectionHeader icon={QuoteIcon} title="Daily quote" />
+      <SectionHeader icon={QuoteIcon} title={c('dash.quote.title', 'Daily quote')} />
       {d.quote ? (
         <blockquote className="mt-3">
-          <p className="text-base italic leading-relaxed">“{d.quote.text}”</p>
+          <p className="text-base italic leading-relaxed">
+            “<bdi>{d.quote.text}</bdi>”
+          </p>
           <footer className="mt-2 text-xs text-tertiary">
-            — {d.quote.author}
-            {d.quote.context ? ` · ${d.quote.context}` : ''}
+            — <bdi>{d.quote.author}</bdi>
+            {d.quote.context ? (
+              <>
+                {' '}
+                · <bdi>{d.quote.context}</bdi>
+              </>
+            ) : null}
           </footer>
         </blockquote>
       ) : (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-tertiary">
-          <span>No quotes seeded yet on this device.</span>
+          <span>{c('dash.quote.none', 'No quotes seeded yet on this device.')}</span>
           <button
             className="btn-ghost text-xs"
             disabled={seed.isPending}
             onClick={() => seed.mutate()}
           >
-            {seed.isPending ? 'Loading…' : 'Load starter quotes & mnemonics'}
+            {seed.isPending
+              ? c('dash.quote.loading', 'Loading…')
+              : c('dash.quote.load', 'Load starter quotes & mnemonics')}
           </button>
         </div>
       )}
@@ -337,10 +382,11 @@ function QuoteWidget({ data: d }: WidgetProps) {
 }
 
 function AgendaWidget({ data: d }: WidgetProps) {
+  const { c, tUser } = useDashCopy()
   return (
     <HoverLiftSection className="panel h-full">
       <SectionHeader
-        title="Today's agenda"
+        title={c('dash.agenda.title', "Today's agenda")}
         count={d.agenda.length > 0 ? d.agenda.length : undefined}
       />
       {d.agenda.length > 0 ? (
@@ -355,8 +401,20 @@ function AgendaWidget({ data: d }: WidgetProps) {
                   >
                     <span className="text-neutral-600 dark:text-tertiary">{i + 1} ·</span>
                     <span className="min-w-0 flex-1">
-                      {item.title}
-                      {item.detail && <span className="text-tertiary"> · {item.detail}</span>}
+                      <bdi>
+                        {item.titleKey ? tUser(item.titleKey, item.titleParams) : item.title}
+                      </bdi>
+                      {(item.detailKey || item.detail) && (
+                        <span className="text-tertiary">
+                          {' '}
+                          ·{' '}
+                          <bdi>
+                            {item.detailKey
+                              ? tUser(item.detailKey, item.detailParams)
+                              : item.detail}
+                          </bdi>
+                        </span>
+                      )}
                     </span>
                   </Link>
                 </StaggerItem>
@@ -366,18 +424,18 @@ function AgendaWidget({ data: d }: WidgetProps) {
         </Stagger>
       ) : (
         <p className="mt-3 text-sm text-tertiary">
-          Everything done for today — rest consolidates it.
+          {c('dash.agenda.done', 'Everything done for today — rest consolidates it.')}
         </p>
       )}
       <div className="mt-4 flex gap-2">
         <Link href="/review" className="btn-ghost">
-          <Repeat2 className="h-4 w-4" /> Review
+          <Repeat2 className="h-4 w-4" /> {c('dash.agenda.review', 'Review')}
         </Link>
         <Link href="/focus" className="btn-ghost">
-          <Timer className="h-4 w-4" /> Focus
+          <Timer className="h-4 w-4" /> {c('dash.agenda.focus', 'Focus')}
         </Link>
         <Link href="/journal" className="btn-ghost">
-          <Sparkles className="h-4 w-4" /> Journal
+          <Sparkles className="h-4 w-4" /> {c('dash.agenda.journal', 'Journal')}
         </Link>
       </div>
     </HoverLiftSection>
@@ -417,12 +475,19 @@ const TIMELINE_FALLBACK_META = { icon: Activity as LucideIcon, className: 'text-
 const TIMELINE_COLLAPSED_ROWS = 12
 
 /** Compact relative stamp: "just now" → "5m ago" → "2h ago" → weekday ("Tue"). */
-function relativeStamp(at: string): string {
+function relativeStamp(at: string, cp: DashCopy): string {
+  const { c } = cp
   const ms = Date.now() - new Date(at).getTime()
-  if (ms < 60_000) return 'just now'
-  if (ms < 3_600_000) return `${Math.floor(ms / 60_000)}m ago`
-  if (ms < 86_400_000) return `${Math.floor(ms / 3_600_000)}h ago`
-  return new Date(at).toLocaleDateString(undefined, { weekday: 'short' })
+  if (ms < 60_000) return c('dash.time.justNow', 'just now')
+  if (ms < 3_600_000) {
+    const n = Math.floor(ms / 60_000)
+    return c('dash.time.minAgo', `${n}m ago`, { count: n })
+  }
+  if (ms < 86_400_000) {
+    const n = Math.floor(ms / 3_600_000)
+    return c('dash.time.hourAgo', `${n}h ago`, { count: n })
+  }
+  return new Date(at).toLocaleDateString(cp.locale, { weekday: 'short' })
 }
 
 /**
@@ -437,6 +502,7 @@ function relativeStamp(at: string): string {
  * 260ms inside the hook).
  */
 function TimelineRows({ entries }: { entries: TimelineEntry[] }) {
+  const cp = useDashCopy()
   const revealRef = useGsapReveal<HTMLUListElement>({ y: 12, stagger: 0.05 })
   return (
     <ul ref={revealRef} className="mt-3 space-y-1.5 text-sm">
@@ -446,9 +512,15 @@ function TimelineRows({ entries }: { entries: TimelineEntry[] }) {
         return (
           <li key={`${e.at}-${i}`} className="flex items-baseline gap-2">
             <Icon className={`h-3.5 w-3.5 shrink-0 ${meta.className}`} aria-hidden />
-            <span className="w-14 shrink-0 text-xs text-faint">{relativeStamp(e.at)}</span>
-            <span className="min-w-0 flex-1 truncate">{e.title}</span>
-            {e.detail && <span className="shrink-0 text-xs text-tertiary">{e.detail}</span>}
+            <span className="w-14 shrink-0 text-xs text-faint">{relativeStamp(e.at, cp)}</span>
+            <span className="min-w-0 flex-1 truncate">
+              <bdi>{e.title}</bdi>
+            </span>
+            {e.detail && (
+              <span className="shrink-0 text-xs text-tertiary">
+                <bdi>{e.detail}</bdi>
+              </span>
+            )}
           </li>
         )
       })}
@@ -457,6 +529,7 @@ function TimelineRows({ entries }: { entries: TimelineEntry[] }) {
 }
 
 function ActivityTimelineWidget(_props: WidgetProps) {
+  const { c } = useDashCopy()
   const [expanded, setExpanded] = React.useState(false)
   const { data, isLoading, isError, error } = useQuery<{ entries: TimelineEntry[] }>({
     queryKey: ['timeline', 7],
@@ -469,10 +542,10 @@ function ActivityTimelineWidget(_props: WidgetProps) {
     <HoverLiftSection className="panel h-full">
       <SectionHeader
         icon={Activity}
-        title="Activity"
+        title={c('dash.timeline.title', 'Activity')}
         action={
           <Link href="/analytics" className="text-xs text-indigo-400 hover:underline">
-            analytics →
+            {c('dash.timeline.analytics', 'analytics →')}
           </Link>
         }
       />
@@ -488,14 +561,20 @@ function ActivityTimelineWidget(_props: WidgetProps) {
       ) : isError ? (
         <div className="mt-3">
           <Callout tone="danger">
-            Couldn&apos;t load your activity —{' '}
-            {error instanceof Error ? error.message : 'try again'}
+            {c('dash.timeline.error', "Couldn't load your activity — {reason}", {
+              reason:
+                error instanceof Error
+                  ? error.message
+                  : c('dash.common.tryAgainLower', 'try again'),
+            })}
           </Callout>
         </div>
       ) : entries.length === 0 ? (
         <p className="mt-3 text-sm text-tertiary">
-          Nothing logged in the last 7 days — your reviews, focus sessions and planted trees will
-          appear here.
+          {c(
+            'dash.timeline.empty',
+            'Nothing logged in the last 7 days — your reviews, focus sessions and planted trees will appear here.',
+          )}
         </p>
       ) : (
         <>
@@ -506,7 +585,11 @@ function ActivityTimelineWidget(_props: WidgetProps) {
               className="btn-ghost mt-2 text-xs"
               onClick={() => setExpanded((v) => !v)}
             >
-              {expanded ? 'Show less' : `Show all ${entries.length}`}
+              {expanded
+                ? c('dash.timeline.showLess', 'Show less')
+                : c('dash.timeline.showAll', `Show all ${entries.length}`, {
+                    count: entries.length,
+                  })}
             </button>
           )}
         </>
@@ -522,15 +605,20 @@ function ActivityTimelineWidget(_props: WidgetProps) {
  * `Stagger` here; a single child rises once on scroll.
  */
 function InsightsBody({ top }: { top: { statement: string } | null }) {
+  const { c } = useDashCopy()
   const revealRef = useGsapReveal<HTMLDivElement>({ y: 12 })
   return (
     <div ref={revealRef} className="mt-3">
       {top ? (
-        <p className="text-sm leading-relaxed">{top.statement}</p>
+        <p className="text-sm leading-relaxed">
+          <bdi>{top.statement}</bdi>
+        </p>
       ) : (
         <p className="text-sm text-tertiary">
-          Keep logging sleep, exercise and mood — correlations with your retention will surface
-          here.
+          {c(
+            'dash.insights.empty',
+            'Keep logging sleep, exercise and mood — correlations with your retention will surface here.',
+          )}
         </p>
       )}
     </div>
@@ -538,6 +626,7 @@ function InsightsBody({ top }: { top: { statement: string } | null }) {
 }
 
 function InsightsWidget(_props: WidgetProps) {
+  const { c } = useDashCopy()
   const { data, isLoading, isError, error } = useQuery<{
     insights: Array<{ id: string; r: number | null; statement: string }>
   }>({
@@ -550,10 +639,10 @@ function InsightsWidget(_props: WidgetProps) {
     <HoverLiftSection className="panel h-full">
       <SectionHeader
         icon={Telescope}
-        title="What helps you"
+        title={c('dash.insights.title', 'What helps you')}
         action={
           <Link href="/analytics" className="text-xs text-indigo-400 hover:underline">
-            all insights →
+            {c('dash.insights.all', 'all insights →')}
           </Link>
         }
       />
@@ -567,8 +656,12 @@ function InsightsWidget(_props: WidgetProps) {
       ) : isError ? (
         <div className="mt-3">
           <Callout tone="danger">
-            Couldn&apos;t load your insights —{' '}
-            {error instanceof Error ? error.message : 'try again'}
+            {c('dash.insights.error', "Couldn't load your insights — {reason}", {
+              reason:
+                error instanceof Error
+                  ? error.message
+                  : c('dash.common.tryAgainLower', 'try again'),
+            })}
           </Callout>
         </div>
       ) : (
@@ -598,6 +691,7 @@ const UNTESTED_MAX_ROWS = 5
  * the material or pre-fills the card miner from its excerpt.
  */
 function UntestedMaterialWidget(_props: WidgetProps) {
+  const { c, locale } = useDashCopy()
   const [mineText, setMineText] = React.useState<string | null>(null)
   const { data, isLoading } = useQuery<{ items: UntestedItem[] }>({
     queryKey: ['insights-untested'],
@@ -609,14 +703,19 @@ function UntestedMaterialWidget(_props: WidgetProps) {
     <HoverLiftSection className="panel h-full">
       <SectionHeader
         icon={BookOpen}
-        title="Read but never tested"
+        title={c('dash.untested.title', 'Read but never tested')}
         count={items.length > 0 ? items.length : undefined}
       />
       {isLoading ? (
-        <p className="mt-3 text-sm text-tertiary">Checking what you never tested…</p>
+        <p className="mt-3 text-sm text-tertiary">
+          {c('dash.untested.loading', 'Checking what you never tested…')}
+        </p>
       ) : items.length === 0 ? (
         <p className="mt-3 text-sm text-tertiary">
-          Everything you&apos;ve read has at least one card — no fluency illusions here.
+          {c(
+            'dash.untested.empty',
+            "Everything you've read has at least one card — no fluency illusions here.",
+          )}
         </p>
       ) : (
         <>
@@ -629,27 +728,37 @@ function UntestedMaterialWidget(_props: WidgetProps) {
                   ) : (
                     <FileText className="h-4 w-4 shrink-0 text-status-warning-text" />
                   )}
-                  <span className="min-w-0 flex-1 truncate">{it.title}</span>
+                  <span className="min-w-0 flex-1 truncate">
+                    <bdi>{it.title}</bdi>
+                  </span>
                   {it.lastOpenedAt && (
                     <span className="shrink-0 text-xs text-faint">
-                      opened{' '}
-                      {new Date(it.lastOpenedAt).toLocaleDateString(undefined, {
-                        month: 'short',
-                        day: 'numeric',
-                      })}
+                      {c(
+                        'dash.untested.opened',
+                        `opened ${new Date(it.lastOpenedAt).toLocaleDateString(locale, {
+                          month: 'short',
+                          day: 'numeric',
+                        })}`,
+                        {
+                          date: new Date(it.lastOpenedAt).toLocaleDateString(locale, {
+                            month: 'short',
+                            day: 'numeric',
+                          }),
+                        },
+                      )}
                     </span>
                   )}
                 </div>
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   <Link href={it.href} className="btn-ghost text-xs">
-                    <ExternalLink className="h-3 w-3" /> Open
+                    <ExternalLink className="h-3 w-3" /> {c('dash.untested.open', 'Open')}
                   </Link>
                   <button
                     type="button"
                     className="btn-ghost text-xs"
                     onClick={() => setMineText(it.excerpt)}
                   >
-                    <Pickaxe className="h-3 w-3" /> Mine cards
+                    <Pickaxe className="h-3 w-3" /> {c('dash.untested.mine', 'Mine cards')}
                   </button>
                 </div>
               </li>
@@ -657,7 +766,11 @@ function UntestedMaterialWidget(_props: WidgetProps) {
           </ul>
           {items.length > UNTESTED_MAX_ROWS && (
             <p className="mt-2 text-xs text-tertiary">
-              and {items.length - UNTESTED_MAX_ROWS} more read-but-untested items.
+              {c(
+                'dash.untested.more',
+                `and ${items.length - UNTESTED_MAX_ROWS} more read-but-untested items.`,
+                { count: items.length - UNTESTED_MAX_ROWS },
+              )}
             </p>
           )}
         </>
@@ -719,6 +832,7 @@ function AccuracyCountUp({ value }: { value: number }) {
  * the only action offered is "Continue training" (never "resume").
  */
 function PrototypeExemplarWidget(_props: WidgetProps) {
+  const { c, locale } = useDashCopy()
   const { data, isLoading, isError, error } = useQuery<PrototypeExemplarGetResponse>({
     queryKey: ['prototype-exemplar', 'widget'],
     queryFn: () => apiGet('/api/prototype-exemplar'),
@@ -730,10 +844,10 @@ function PrototypeExemplarWidget(_props: WidgetProps) {
     <HoverLiftSection className="panel h-full">
       <SectionHeader
         icon={Shapes}
-        title="Categorization"
+        title={c('dash.cat.title', 'Categorization')}
         action={
           <Link href="/prototype-exemplar" className="text-xs text-ac-text hover:underline">
-            studio →
+            {c('dash.cat.studio', 'studio →')}
           </Link>
         }
       />
@@ -744,22 +858,31 @@ function PrototypeExemplarWidget(_props: WidgetProps) {
         </div>
       ) : isError ? (
         <Callout tone="danger">
-          Couldn&apos;t load your categorization history —{' '}
-          {error instanceof Error ? error.message : 'try again'}
+          {c('dash.cat.error', "Couldn't load your categorization history — {reason}", {
+            reason:
+              error instanceof Error ? error.message : c('dash.common.tryAgainLower', 'try again'),
+          })}
         </Callout>
       ) : last ? (
         <>
           <p className="mt-3 flex items-baseline gap-1.5">
             <AccuracyCountUp value={last.accuracy} />
-            <span className="text-sm text-tertiary">% accuracy · last session</span>
+            <span className="text-sm text-tertiary">
+              {c('dash.cat.accuracy', '% accuracy · last session')}
+            </span>
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <Badge tone="accent">CRI {last.metrics.cri}</Badge>
+            <Badge tone="accent">
+              {c('dash.cat.cri', `CRI ${last.metrics.cri}`, { value: last.metrics.cri })}
+            </Badge>
             <Badge tone="neutral">
-              {CATEGORIZATION_BAND_LABELS[last.metrics.maturityBand] ?? last.metrics.maturityBand}
+              {c(
+                `dash.cat.band.${last.metrics.maturityBand}`,
+                CATEGORIZATION_BAND_LABELS[last.metrics.maturityBand] ?? last.metrics.maturityBand,
+              )}
             </Badge>
             <span className="text-xs text-faint">
-              {new Date(last.createdAt).toLocaleDateString(undefined, {
+              {new Date(last.createdAt).toLocaleDateString(locale, {
                 month: 'short',
                 day: 'numeric',
               })}
@@ -767,19 +890,21 @@ function PrototypeExemplarWidget(_props: WidgetProps) {
           </div>
           <div className="mt-4">
             <Link href="/prototype-exemplar" className="btn-ghost text-xs">
-              Continue training →
+              {c('dash.cat.continue', 'Continue training →')}
             </Link>
           </div>
         </>
       ) : (
         <>
-          <EmptyState title="No categorization sessions yet">
-            Study exemplars, rate typicality and classify never-seen items — the engine fits both
-            formal models to your responses.
+          <EmptyState title={c('dash.cat.none', 'No categorization sessions yet')}>
+            {c(
+              'dash.cat.noneHint',
+              'Study exemplars, rate typicality and classify never-seen items — the engine fits both formal models to your responses.',
+            )}
           </EmptyState>
           <div className="mt-4">
             <Link href="/prototype-exemplar" className="btn-ghost text-xs">
-              Continue training →
+              {c('dash.cat.continue', 'Continue training →')}
             </Link>
           </div>
         </>
@@ -825,6 +950,7 @@ export const DEFAULT_ORDER = BUILT_IN_WIDGETS.map((w) => w.id)
 
 /** Generic renderer for declarative plugin widgets (text-only, zod-checked). */
 function PluginWidget({ def }: { def: PluginWidgetDef }) {
+  const { c } = useDashCopy()
   const { data } = useQuery<{ items?: Array<{ title: string; detail?: string }> }>({
     queryKey: ['plugin-widget', def.id],
     queryFn: () => apiGet(def.dataHref!),
@@ -837,13 +963,21 @@ function PluginWidget({ def }: { def: PluginWidgetDef }) {
       <ul className="mt-3 space-y-1.5 text-sm">
         {items.map((it, i) => (
           <li key={i} className="flex items-baseline gap-2">
-            <span className="min-w-0 flex-1 truncate">{it.title}</span>
-            {it.detail && <span className="shrink-0 text-xs text-tertiary">{it.detail}</span>}
+            <span className="min-w-0 flex-1 truncate">
+              <bdi>{it.title}</bdi>
+            </span>
+            {it.detail && (
+              <span className="shrink-0 text-xs text-tertiary">
+                <bdi>{it.detail}</bdi>
+              </span>
+            )}
           </li>
         ))}
       </ul>
     ) : (
-      <p className="mt-3 text-sm text-tertiary">Nothing from the plugin yet.</p>
+      <p className="mt-3 text-sm text-tertiary">
+        {c('dash.plugin.empty', 'Nothing from the plugin yet.')}
+      </p>
     )
   ) : (
     def.description && <p className="mt-3 text-sm text-tertiary">{def.description}</p>

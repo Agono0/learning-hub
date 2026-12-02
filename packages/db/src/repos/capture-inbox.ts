@@ -15,6 +15,7 @@
  * Every mutation is one transaction. A failed step leaves the capture untouched and returns the reason
  * (`{ ok: false, status, error }`) instead of throwing, so the HTTP layer only maps it.
  */
+import { clearedTodayCount } from '@learning-hub/core/capture/inbox-empty'
 import { desc, eq } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../index'
 import { cards, decks, quickCaptures } from '../schema'
@@ -129,6 +130,41 @@ export function listInbox(
     if (items.length >= limit) break
   }
   return items
+}
+
+/**
+ * ITG-007 rule 1: how much is waiting in each state, and how much was cleared today. Counts every row
+ * rather than the page the list returns, because an empty inbox's sentence has to be about the whole
+ * inbox. `today` is the caller's own date; `clearedToday` compares the date part of the ISO stamps,
+ * so a capture cleared just before midnight UTC by a reader in Cairo counts on their day only if the
+ * stamp's date matches — a one-day boundary the UI reads, not a stored fact.
+ */
+export interface InboxCounts {
+  new: number
+  accepted: number
+  deferred: number
+  discarded: number
+  clearedToday: number
+}
+
+export function inboxCounts(
+  opts: { today?: string; tz?: string; db?: LearningHubDB } = {},
+): InboxCounts {
+  const db = opts.db ?? getDb()
+  const today = opts.today ?? utcToday()
+  const tz = opts.tz ?? 'UTC'
+  const counts: InboxCounts = { new: 0, accepted: 0, deferred: 0, discarded: 0, clearedToday: 0 }
+  const cleared: string[] = []
+  for (const row of db.select().from(quickCaptures).all()) {
+    const eff = effectiveState(row, today)
+    const name = STATE_NAME[eff] ?? 'new'
+    counts[name] += 1
+    const stamp = row.acceptedAt ?? row.discardedAt
+    if (stamp) cleared.push(String(stamp))
+  }
+  // The reader's own day, not the UTC date part: 00:30 in Cairo is 22:30 UTC the day before.
+  counts.clearedToday = clearedTodayCount(cleared, today, tz)
+  return counts
 }
 
 export type AcceptInput =
