@@ -61,7 +61,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Ignore is remembered.
 - **Test plan:** link test; moved test; ignore test.
 - **Sources:** `../research/obsidian-inventory-01-links.md` (behavior only); our scan rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [~] Built on live scans and the existing tables, not on a stored findings table. Core rules in `packages/core/src/links/link-mentions.ts`; the per-mention action in `POST /api/pages/:id/mentions` with `linkStoredMention`; link all in `POST /api/pages/:id/mentions/link-all` with `linkStoredMentions`; ignores in `POST /api/mentions/ignore` with `mention_ignores`; the panel actions in `LinksPanel.tsx`. The spec's `mention_findings.state` is not built and is not needed: findings are computed from the blocks on every read, so a stored copy could drift from the text it describes.
 - **Arabic and RTL:** The alias keeps the typed Arabic form.
 
 ### KNW-312 [ ] Orphan page definition

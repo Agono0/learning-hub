@@ -1,0 +1,18 @@
+/**
+ * POST /api/capture/remove-tag { captureId, tag } (RLS-003 rule 4): remove a tag from one capture.
+ * An auto tag removed here stays removed for that capture: no pattern adds it back. A manual tag
+ * is just removed. 404 for an unknown capture.
+ */
+import { z } from 'zod'
+import { captureAutoTagsRepo } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+
+const schema = z.object({ captureId: z.number().int().positive(), tag: z.string().min(1).max(200) })
+
+export const POST = withRoute(async (req: Request) => {
+  const body = await readJson(req, schema)
+  if (!captureAutoTagsRepo.removeTagFromCapture(body.captureId, body.tag)) {
+    return Response.json({ error: 'not-found', code: 'not-found' }, { status: 404 })
+  }
+  return Response.json({ ok: true })
+})

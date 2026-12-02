@@ -17,6 +17,7 @@ import {
 } from '@learning-hub/db'
 import { STEP_UP_ACTIONS, STEP_UP_MINUTES } from '@learning-hub/core/auth/index'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const actionSchema = z.enum(STEP_UP_ACTIONS)
 
@@ -33,12 +34,14 @@ const bodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { sessionId, action } = readQuery(req, querySchema)
   const decision = checkStepUp({ sessionId, action })
   return Response.json({ ...decision, windowMinutes: STEP_UP_MINUTES, actions: STEP_UP_ACTIONS })
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   if (body.outcome === 'success') {
     const proof = recordStepUpProof(body)

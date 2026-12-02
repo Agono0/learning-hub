@@ -27,7 +27,7 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
   - [ ] The table test exists.
 - **Test plan:** unit test on the constants, a UI render check.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no client table exists.
+- **Baseline:** `[ ]` no client table exists: `packages/core/src/vault/clients.ts` is absent and the 24 modules in `packages/core/src/vault` contain nothing about clients, so no record of which clients exist or what each can do.
 - **Arabic and RTL:** The table is rendered right to left, and client names stay Latin.
 
 ### ENC-331 A client that cannot hold the key
@@ -55,7 +55,7 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
   - [ ] The bot parity test exists.
 - **Test plan:** UI tests over the public routes, a handler test for the bot case.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: `apps/web/src/app/(public)/` does not exist (the router is `apps/web/app/`, with no route group), and no page states that a client cannot hold the key.
 - **Arabic and RTL:** The line is Arabic and says the page is published.
 
 ### ENC-332 Security features are not per client
@@ -83,7 +83,7 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
   - [ ] The empty-row test exists.
 - **Test plan:** unit test over the matrix, a manual read of the rendered table.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: there are no per-client capability rules. The security constants that do exist sit inside individual vault modules (`packages/core/src/private-vault/at-rest.ts`, `packages/core/src/private-vault/clipboard.ts`) and none of them is chosen per client.
 - **Arabic and RTL:** Absence reasons are Arabic sentences in the table cells.
 
 ### ENC-333 What a degraded client must refuse
@@ -111,7 +111,7 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
   - [ ] The refusal tests exist.
 - **Test plan:** unit tests per code, UI test for the notice.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no degraded mode and no list of what it must refuse.
 - **Arabic and RTL:** Each refusal is one Arabic sentence naming the missing capability.
 
 ### ENC-334 Version skew between clients
@@ -139,7 +139,7 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
   - [ ] The refusal test exists.
 - **Test plan:** unit tests with two simulated client versions, handler test for the device list.
 - **Sources:** our design.
-- **Baseline:** `[~]` envelope versioning exists (ENC-009); no skew policy exists.
+- **Baseline:** `[~]` envelope versioning exists and there is no skew policy: `packages/core/src/sync-crypto.ts` validates one version (`v: z.literal(1)` at `:37`) and one algorithm pair (`:38`, `:40`), so an envelope from another version is rejected rather than handled, and nothing compares client versions.
 - **Arabic and RTL:** The update prompt is Arabic and names the client by its plain name.
 
 ### ENC-335 The CLI
@@ -167,7 +167,7 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
   - [ ] The override test exists.
 - **Test plan:** CLI integration tests, a filesystem check for key material.
 - **Sources:** our design.
-- **Baseline:** `[~]` the CLI app exists at `apps/cli/src/commands/`; no vault commands exist (verified).
+- **Baseline:** `[~]` the CLI exists at `apps/cli/src/commands/` (including `capture.ts` and `auth.ts`) and has no vault command: nothing under `apps/cli/src` mentions a vault.
 - **Arabic and RTL:** CLI output is English, and Arabic content prints as UTF-8 in the terminal's direction.
 
 ### ENC-336 The browser extension
@@ -195,7 +195,7 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
   - [ ] The permission test exists.
 - **Test plan:** extension integration tests, a manifest review in CI.
 - **Sources:** our design.
-- **Baseline:** `[~]` the extension app exists; no vault capture exists (verified).
+- **Baseline:** `[~]` the extension app exists at `apps/extension/` with `src` and `tests`, and nothing under `apps/extension/src` mentions a vault, so there is no capture path.
 - **Arabic and RTL:** The popup is Arabic and the capture action keeps the reading order.
 
 ### ENC-337 Minimum versions and forced updates
@@ -223,7 +223,7 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
   - [ ] The in-session test exists.
 - **Test plan:** handler tests for both paths, a manual check of the blocking screen.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: `apps/web/src/middleware.ts` does not exist. The request interceptor is `apps/web/proxy.ts` (Next 16's renamed middleware) with its logic in `apps/web/src/lib/host-guard.ts`, and it refuses a Host or Origin this server does not serve, not an old client version.
 - **Arabic and RTL:** The blocking screen is Arabic and names the minimum version as a Latin string.
 
 ### ENC-338 What a client may keep locally
@@ -251,7 +251,7 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
   - [ ] The export warning test exists.
 - **Test plan:** directory scans in integration tests, UI test for the warning.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no local state policy exists.
+- **Baseline:** `[ ]` no local state policy exists: no module in `packages/core/src/vault` decides what a client may keep. `packages/core/src/private-vault/at-rest.ts` says how items are stored, not what a client may cache.
 - **Arabic and RTL:** The warning is two Arabic sentences, the second naming the file path.
 
 ### ENC-339 What parity cannot promise
@@ -279,5 +279,5 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
   - [ ] The limits test exists.
 - **Test plan:** unit test on the constant, manual read with a reviewer.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no parity statement is shipped.
 - **Arabic and RTL:** The five limits are Arabic sentences, each naming one case.

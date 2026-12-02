@@ -128,6 +128,12 @@ export function plan(files, opts = {}) {
   const unitWorkspaces = workspaces.filter((w) => w.hasTest && active.has(w.name))
   const unitFull = unitWorkspaces.filter((w) => full || !w.vitest).map((w) => w.name)
   const unitChanged = unitWorkspaces.filter((w) => !full && w.vitest).map((w) => w.name)
+  // Every workspace that has a vitest suite, whatever changed. A push to main runs this set
+  // instead of the changed-file selection: `--changed` picks test files by import graph, so a
+  // test that scans the tree (the route baseline, the architecture guard) is never selected by
+  // the change that breaks it. #1384 added a route at 03:37 and main stayed red until a batch
+  // happened to touch apps/web.
+  const unitAll = workspaces.filter((w) => w.hasTest && w.vitest).map((w) => w.name)
 
   // e2e (vitest, API/CLI/MCP tiers).
   let e2eMode = 'none'
@@ -200,6 +206,7 @@ export function plan(files, opts = {}) {
     typecheck_e2e: String(full || e2eMode !== 'none'),
     unit_full: JSON.stringify(unitFull),
     unit_changed: JSON.stringify(unitChanged),
+    unit_all: JSON.stringify(unitAll),
     unit: String(unitFull.length + unitChanged.length > 0),
     e2e_mode: e2eMode,
     check_api: String(full || webAffected),
