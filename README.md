@@ -339,7 +339,7 @@ Elmes) whose scheduling concepts informed the review pipeline, **Tauri**, **Next
 
 ## 📄 License
 
-Copyright © 2026 Ag Lok. All rights reserved.
+Copyright © 2026 Abdelrhman Mohamed. All rights reserved.
 
 This repository is **proprietary**. No licence is granted to anyone: no copying, no
 modification, no redistribution, no derivative works, no commercial use, no
