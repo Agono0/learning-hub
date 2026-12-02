@@ -119,6 +119,7 @@
     "api/cards/[id]",
     "api/cards/[id]/restore-version",
     "api/cards/[id]/versions",
+    "api/search/shared",
     "api/selections",
     "api/selections/[id]",
     "api/selections/[id]/run",
