@@ -1,0 +1,72 @@
+/**
+ * The contributor-docs rules run over the real tree, not only over fixtures.
+ *
+ * The record it compares against is `CONTRIBUTOR_DOCS_BASELINE`. Both ratcheted counts are zero, so
+ * this fails the moment a guide teaches a command the owner rule forbids, or a top-level doc is added
+ * to `docs/` without a link from the index — the two failures this lane was opened for.
+ */
+import { readdirSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+
+import { CONTRIBUTOR_DOCS_BASELINE } from '../src/observability/contributor-docs.baseline'
+import {
+  analyseContributorDocs,
+  contributorGrowth,
+  type DocFile,
+} from '../src/observability/contributor-docs'
+
+const CORE = join(dirname(fileURLToPath(import.meta.url)), '..')
+const REPO = join(CORE, '..', '..')
+const DOCS = join(REPO, 'docs')
+
+function markdown(dir: string, base: string): DocFile[] {
+  const files: DocFile[] = []
+  const walk = (current: string): void => {
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const full = join(current, entry.name)
+      if (entry.isDirectory()) walk(full)
+      else if (entry.name.endsWith('.md')) {
+        files.push({ path: full.slice(base.length + 1), text: readFileSync(full, 'utf8') })
+      }
+    }
+  }
+  walk(dir)
+  return files
+}
+
+const analysis = (): ReturnType<typeof analyseContributorDocs> =>
+  analyseContributorDocs({
+    agents: readFileSync(join(REPO, 'AGENTS.md'), 'utf8'),
+    guides: [
+      { path: 'CONTRIBUTING.md', text: readFileSync(join(REPO, 'CONTRIBUTING.md'), 'utf8') },
+      { path: 'README.md', text: readFileSync(join(REPO, 'README.md'), 'utf8') },
+    ],
+    docs: markdown(DOCS, DOCS),
+  })
+
+describe('the contributor docs against the owner gate', () => {
+  it('reads the gate from the manual rather than from the fallback', () => {
+    expect(analysis().gate.stated).toBe(true)
+    expect(analysis().gate.allowed).toContain('npm run format:check')
+  })
+
+  it('teaches no command the rule forbids locally', () => {
+    expect(analysis().counts.forbiddenTaught).toBe(0)
+  })
+
+  it('names every command the local gate allows', () => {
+    expect(analysis().counts.allowedMissing).toBe(0)
+  })
+
+  it('reaches every top-level doc from the index', () => {
+    const measured = analysis()
+    expect(measured.counts.topLevelDocs).toBeGreaterThan(50)
+    expect(measured.counts.unreachableDocs).toBe(0)
+  })
+
+  it('does not let a ratcheted count grow past the baseline', () => {
+    expect(contributorGrowth(analysis(), CONTRIBUTOR_DOCS_BASELINE.counts)).toEqual([])
+  })
+})

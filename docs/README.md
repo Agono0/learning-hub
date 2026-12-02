@@ -36,6 +36,64 @@ Everything worth reading, in one place. Start with [`AGENTS.md`](../AGENTS.md)
 | [search.md](search.md)                     | Search: FTS5 surfaces, card corpus, LIKE fallback, ⌘K recents                  |
 | [accessibility.md](accessibility.md)       | The a11y standards: 44px law, focus ring, skip link, motion                    |
 
+## Every other doc
+
+The table below is the rest of the top-level documents in this folder, so none of them is reachable
+only by guessing a path. `packages/core/src/observability/contributor-docs.ts` fails the build if a new
+top-level doc is added without a link from this index.
+
+| Doc | What it is |
+| --- | --- |
+| [ARENA-3D.md](ARENA-3D.md) | Review Arena (3D) |
+| [IMPLEMENTATION-STATUS.md](IMPLEMENTATION-STATUS.md) | Implementation status |
+| [LEAGUES.md](LEAGUES.md) | Competitive Leagues (lh-leagues/v1) |
+| [PRODUCT-AUDIT.md](PRODUCT-AUDIT.md) | Product audit — Learning HUB (PRELIMINARY) |
+| [accessibility-controls.md](accessibility-controls.md) | Shared control accessibility, bundle 10a |
+| [accessibility-overlays.md](accessibility-overlays.md) | Shared overlay accessibility, bundle 10b |
+| [backup-inspection.md](backup-inspection.md) | Inspect a backup before restoring |
+| [ci.md](ci.md) | CI |
+| [commands-and-hotkeys.md](commands-and-hotkeys.md) | Commands, quick switcher and hotkeys |
+| [context-variability.md](context-variability.md) | Context Variability Studio |
+| [course-authoring.md](course-authoring.md) | Course authoring workbench |
+| [course-path.md](course-path.md) | Course path |
+| [databases-core.md](databases-core.md) | Database and view contracts, bundle 3a |
+| [databases-persistence.md](databases-persistence.md) | Local database persistence, bundle 3b |
+| [design-marketplace-threat-model.md](design-marketplace-threat-model.md) | Design marketplace threat model |
+| [design-systems.md](design-systems.md) | Design systems: theme data format and token registry |
+| [elaborative-interrogation.md](elaborative-interrogation.md) | Elaborative Interrogation |
+| [embodied-learning.md](embodied-learning.md) | Embodied Learning & Gesture Studio |
+| [error-handling.md](error-handling.md) | Error handling — one voice for every failure |
+| [exam-prep-guided.md](exam-prep-guided.md) | Guided exam preparation |
+| [exam-prep.md](exam-prep.md) | Exam prep |
+| [focus-timer.md](focus-timer.md) | Global focus timer — architecture |
+| [guards-not-in-the-merge-path.md](guards-not-in-the-merge-path.md) | Guards that are not in the merge path |
+| [interference.md](interference.md) | Interference & Lookalikes |
+| [journal-history.md](journal-history.md) | Read saved Journal history |
+| [known-red-baseline.md](known-red-baseline.md) | Known-red baseline |
+| [leagues-remote-threat-model.md](leagues-remote-threat-model.md) | Remote leagues: threat model |
+| [motion-blueprint.md](motion-blueprint.md) | Motion blueprint — the calm motion system |
+| [motion-summary.md](motion-summary.md) | Motion system — what shipped and how to use it |
+| [notes-unsaved-edits.md](notes-unsaved-edits.md) | Unsaved edits in Notes |
+| [notifications.md](notifications.md) | Notification Center — user-managed delivery |
+| [pages-workspace-core.md](pages-workspace-core.md) | Pages and workspace core, bundle 2a |
+| [pages-workspace-persistence.md](pages-workspace-persistence.md) | Local pages, workspace and legacy note projection, bundle 2b |
+| [permissions.md](permissions.md) | Device Permissions — architecture |
+| [readiness.md](readiness.md) | Exam readiness |
+| [reading-library.md](reading-library.md) | Find sources in the Reading library |
+| [render-verification.md](render-verification.md) | Render verification |
+| [scoped-search.md](scoped-search.md) | Scoped library search |
+| [settings-calendar-appearance.md](settings-calendar-appearance.md) | Calendar, appearance, notification gate and scene sharing (L3 B) |
+| [share-channels.md](share-channels.md) | Shared Material Channels (lh-share/v2) |
+| [study-blueprints.md](study-blueprints.md) | Study blueprints |
+| [study-session.md](study-session.md) | Study session |
+| [ui-design-signature.md](ui-design-signature.md) | Learning HUB — UI Design Signature |
+| [ui-ux-map.md](ui-ux-map.md) | UI/UX Map — Learning HUB web app |
+| [ui-ux-next-plan.md](ui-ux-next-plan.md) | UI/UX Modernization Plan — Learning HUB web |
+| [ux-audit-2026-11.md](ux-audit-2026-11.md) | UX Audit — 2026-11 (motion-pass follow-up) |
+| [ux-audit.md](ux-audit.md) | UX Audit — Learning HUB web app (2026-11-18, second pass) |
+| [web-offline-and-performance.md](web-offline-and-performance.md) | Web performance and offline behaviour |
+| [world-explorer.md](world-explorer.md) | Study landmarks on the focus island |
+
 ## Plans
 
 | Doc                                                  | What it is                                                                                                                            |

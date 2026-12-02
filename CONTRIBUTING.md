@@ -18,16 +18,20 @@ npm run db:seed    # quotes + achievements + defaults (idempotent)
 npm run dev        # http://localhost:3000
 ```
 
-Before opening a PR, run the checks (the CI runs exactly these):
+Before opening a PR, run the local gate. This is the whole of it, and it is the owner rule in
+[`AGENTS.md`](AGENTS.md) rule 17:
 
 ```bash
-npm run check              # typecheck + unit tests across all workspaces
+npm run typecheck          # TypeScript across every workspace
 npm run lint               # ESLint
-npm run test:e2e           # opaque-box E2E suite — see docs/TEST_INFRA.md
-npm run build              # production build
+npm run format:check       # Prettier, check only
 ```
 
-The E2E suite never touches your real database: each test file runs against a unique clone under `data/test-dbs/`.
+Tests and builds are not part of the local gate. `npm test`, `npm run check`, `npm run test:e2e` and
+`npm run build` run in CI only (`.github/workflows/ci.yml`), and rule 17 forbids running them on a
+contributor machine: machines vary, and CI is the arbiter. The E2E suite never touches your real
+database either way — each test file runs against a unique clone under `data/test-dbs/` (see
+[`docs/TEST_INFRA.md`](docs/TEST_INFRA.md)).
 
 ## Workspace map
 
@@ -62,7 +66,7 @@ Also: dates are ISO-8601 strings, `revlog`/`xp_events`/`friction_events`/`elo_ev
 2. Keep PRs focused; one feature or fix per PR.
 3. Add or extend tests: unit tests in `packages/core/tests` (vitest + fast-check where the logic is mathematical), E2E coverage in `tests/e2e/` for new API/CLI/MCP surfaces.
 4. Update docs when you change behavior: the README section, the relevant `docs/*.md`, and [`CHANGELOG.md`](CHANGELOG.md) under _Unreleased_.
-5. Run `npm run check && npm run lint` locally; CI (`.github/workflows/ci.yml`) runs typecheck, lint, unit tests, the E2E suite and the build on every PR — all must be green.
+5. Run the local gate — `npm run typecheck`, `npm run lint`, `npm run format:check` — before you push. CI (`.github/workflows/ci.yml`) runs typecheck, lint, unit tests, the E2E suite and the build on every PR — all must be green, and none of them is yours to run locally (rule 17).
 6. Open the PR with a short description of _what changed and why_; link the issue it closes (`Closes #123`).
 
 ## Contribution paths
