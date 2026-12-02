@@ -93,6 +93,13 @@ export function DeckHistoryList({
   )
 }
 
+export interface DeckHistorySheetProps {
+  open: boolean
+  deckId: number | null
+  deckName?: string
+  onClose: () => void
+}
+
 export function DeckHistorySheet({ open, deckId, deckName, onClose }: DeckHistorySheetProps) {
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir, locale: resolved } = useMemo(() => createTranslator(locale), [locale])
