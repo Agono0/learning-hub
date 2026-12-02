@@ -22,7 +22,6 @@ import { SuggestionPanel } from './SuggestionPanel'
 import { ThreadPanel } from './ThreadPanel'
 import { AccessRequestPanel } from './AccessRequestPanel'
 import { PagePresencePanel } from '../collab/PresencePanel'
-import { CollabReviewPanel } from '../collab/CollabReviewPanel'
 import { GuestPanel } from './GuestPanel'
 import { ShortcutHelpOverlay } from './ShortcutHelpOverlay'
 import { BackupPlanPanel } from './BackupPlanPanel'
@@ -1212,7 +1211,6 @@ export function PageWorkspace() {
                     canEdit={!readOnly}
                     t={(key, params) => translator.t(key, params)}
                   />
-                  <CollabReviewPanel t={(key, params) => translator.t(key, params)} />
                   <AccessRequestPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
