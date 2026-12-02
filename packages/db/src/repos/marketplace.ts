@@ -19,6 +19,7 @@ import {
   type Listing,
 } from '@learning-hub/core/marketplace'
 import { isBuiltinDesignId, type DesignSystem } from '@learning-hub/core/design-systems'
+import type { QuotaState } from '@learning-hub/core/online/quota'
 import { getDb, type LearningHubDB } from '../index'
 import { designVersions, marketplaceInstalls, marketplaceListings } from '../schema'
 import { withTransaction, type Transaction } from '../transaction'
@@ -418,6 +419,49 @@ export function rollbackInstall(
       .run()
     return { design: doc, record: getInstall(record.listingId, tx)! }
   })
+}
+
+/**
+ * The quota state a publish is checked against (MKT-204). The counters live here as listing rows:
+ * live items are the rows that are not withdrawn, publish times are each row's publish and update
+ * moments, and stored bytes are the documents themselves. There are no per-version rows yet, so
+ * `versionTimes` stays empty and `versions_per_day` cannot be checked until versions are stored.
+ */
+export function publishQuotaState(db: Db = getDb()): QuotaState {
+  const rows = db.select().from(marketplaceListings).all()
+  const live = rows.filter((row) => row.withdrawnAt === null)
+  const times = rows
+    .flatMap((row) => [Date.parse(row.publishedAt), Date.parse(row.updatedAt)])
+    .filter((time) => Number.isFinite(time))
+    .sort((a, b) => a - b)
+  const encoder = new TextEncoder()
+  return {
+    liveItems: live.length,
+    publishTimes: times,
+    versionTimes: [],
+    bytes: live.reduce(
+      (total, row) => total + encoder.encode(JSON.stringify(row.doc)).byteLength,
+      0,
+    ),
+    bursts: [],
+    pausedUntil: null,
+  }
+}
+
+/** What publishing this document would do to its version (MKT-024), without writing anything. */
+export function publishVersionPreview(
+  doc: unknown,
+  db: Db = getDb(),
+): { created: boolean; version: number } {
+  const design = coerceDocument(doc)
+  const existing = db
+    .select()
+    .from(marketplaceListings)
+    .where(eq(marketplaceListings.listingId, design.id))
+    .get()
+  if (!existing) return { created: true, version: 1 }
+  const changed = docFingerprint(coerceDocument(existing.doc)) !== docFingerprint(design)
+  return { created: false, version: changed ? existing.version + 1 : existing.version }
 }
 
 /** Remove the install: archives the design (sync has no tombstones) and frees the listing to install again. */
