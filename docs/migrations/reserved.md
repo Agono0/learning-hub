@@ -4,30 +4,38 @@ Read this before you choose a number. Take one above the ceiling in the table, o
 
 Read it from `origin/main` (`git show origin/main:docs/migrations/reserved.md`), not from your own branch. A branch cut before the last change to this file carries the table as it was then: one lane read "the next number is 508" from its own tree after this file on main already said 511, which is the same stale-row failure this file exists to stop, one level down.
 
-The lane that takes a number writes its row here, in the same commit that uses it. The resolution map pass still runs, but it reconciles the table against what is on disk rather than being the only writer.
+Numbers are allocated, not chosen, and the allocation and the row are one commit.
 
-The rule changed on 2026-12-02 because a single-writer rule left the table stale: it still said 511 was next while 511 through 517 were already allocated, three lanes picked a number from it, and one collision is still being untangled. A row written by the lane that owns the number costs one merge conflict at worst; a row nobody wrote costs a collision. The information being right matters more than the file being written by one hand.
+Ask the integration lead for a number and get it in writing. Then write your own row here and your migration under that number in the same commit, and nothing else in this file. Nobody picks a number themselves, and nobody writes another lane's row.
 
-| number | owner                                        | state                                                 |
-| ------ | -------------------------------------------- | ----------------------------------------------------- |
-| 495    | slice 8                                      | access-revision migration, pushed                     |
-| 496    | #697 `feat/l26-sync-settings`                | `peer-sync-mode` moved off 423                        |
-| 497    | chain B `batch/learning-hub-share-lifecycle` | `closed_at` moved off 490, pushed                     |
-| 498    | slice 5                                      | `vault_id` and `vault_name` on the erase log, pushed  |
-| 499    | chain B                                      | `source_deck_id` on `share_channel_manifests`, pushed |
-| 500    | chain B                                      | audience/reach table, renumbering off 498             |
-| 501    | lane 11                                      | `card_reports`                                        |
-| 502    | chain B                                      | `deck_change_log` for 10.52                           |
-| 503    | main (#1360)                                 | `lesson-progress-learner`, merged `4c042394c`         |
-| 504    | main                                         | `share-channel-invite-expiry`, written, patch waiting |
-| 505    | chain B                                      | `share-channel-subscription-unsubscribe`, USB-001 r4  |
-| 506    | main (#1194)                                 | COL-122 search index, merged `acf7a1fd6`              |
-| 507    | slice 4                                      | `saved-searches`, COL-125, renumbered off 504         |
-| 508    | #1378 `feat/l2-saved-search-scope`           | `pages-no-copy`, in play on a pushed head             |
-| 509    | #1387 `batch/vault-surfaces`                 | `vault-shred-log-vault`, keeps 509                    |
-| 510    | #1393 `feat/search-shared-scope` (slice 4)   | `search-index-scope`, re-cut off 509 at `a35b665b8`   |
+This replaces the single-writer rule that used to stand here ("lanes read this file and never write it"). That rule made the file correct and the process wrong: one writer for a file every lane needs becomes a queue, and a queue nobody honours at 04:00 produces exactly what it produced tonight, five numbers taken twice in one evening and two lanes reading a stale row from their own branch. Central allocation keeps the number unique without the queue, because the only thing that has to be serial is the allocation, not the row. The row is written by the lane that owns it, in the same commit as the migration, so a number cannot be claimed without a file and a file cannot land without a row.
 
-The ceiling is 520: take the next free number at or below it, and write your row in the same commit. This file no longer names a "next number", because a named next number is what three lanes took tonight while 511 to 517 were already allocated. 508 is #1378's `pages-no-copy`. 509 was taken twice in one pass, by #1387's `509-vault-shred-log-vault` and #1393's `509-search-index-scope`, before either was in this table. It is resolved: #1387 keeps 509 and #1393 renamed to `510-search-index-scope.ts` with `id: 510` at `a35b665b8`, so 510 is theirs and nothing else takes it. Rows 504, 505 and 507 are decided and owned but not yet visible on a pushed head. Rows 503 and 506 are main's own, merged as #1360 and #1194. Two lanes picked a number off this file's stale row tonight: 504 before it was allocated, and 507 by slice 4 after, which is why this table is on main rather than only on a resolution map.
+| number | owner                                         | state                                                 |
+| ------ | --------------------------------------------- | ----------------------------------------------------- |
+| 495    | slice 8                                       | access-revision migration, pushed                     |
+| 496    | #697 `feat/l26-sync-settings`                 | `peer-sync-mode` moved off 423                        |
+| 497    | chain B `batch/learning-hub-share-lifecycle`  | `closed_at` moved off 490, pushed                     |
+| 498    | slice 5                                       | `vault_id` and `vault_name` on the erase log, pushed  |
+| 499    | chain B                                       | `source_deck_id` on `share_channel_manifests`, pushed |
+| 500    | chain B                                       | audience/reach table, renumbering off 498             |
+| 501    | lane 11                                       | `card_reports`                                        |
+| 502    | chain B                                       | `deck_change_log` for 10.52                           |
+| 503    | main (#1360)                                  | `lesson-progress-learner`, merged `4c042394c`         |
+| 504    | main                                          | `share-channel-invite-expiry`, written, patch waiting |
+| 505    | chain B                                       | `share-channel-subscription-unsubscribe`, USB-001 r4  |
+| 506    | main (#1194)                                  | COL-122 search index, merged `acf7a1fd6`              |
+| 507    | slice 4                                       | `saved-searches`, COL-125, renumbered off 504         |
+| 508    | #1378 `feat/l2-saved-search-scope`            | `pages-no-copy`, in play on a pushed head             |
+| 509    | #1387 `batch/vault-surfaces`                  | `vault-shred-log-vault`, keeps 509                    |
+| 510    | #1393 `feat/search-shared-scope` (slice 4)    | `search-index-scope`, re-cut off 509 at `a35b665b8`   |
+| 511    | #1072 `feat/l6-learning-capture-12`           | `annotation-log`                                      |
+| 512    | #1072 `feat/l6-learning-capture-12`           | `highlight-trash`                                     |
+| 513    | #1072 `feat/l6-learning-capture-12`           | `highlight-shown-snooze`                              |
+| 514    | #1072 `feat/l6-learning-capture-12`           | `source-position-word`                                |
+| 515    | #1400 `batch/l5-permissions`                  | `page-grants-and-members`                             |
+| 516    | #1426 `batch/rel-diagnostics-privacy` (draft) | `planned-block-zone`                                  |
+
+517 is free and is the next number to hand out. 518 to 522 are #1438's five, claimed on its head. The ceiling on main is 506; the ceiling across every open head is 522, so anything above that is 523 and up. 508 is #1378's `pages-no-copy`. 509 was taken twice in one pass, by #1387's `509-vault-shred-log-vault` and #1393's `509-search-index-scope`, before either was in this table. It is resolved: #1387 keeps 509 and #1393 renamed to `510-search-index-scope.ts` with `id: 510` at `a35b665b8`, so 510 is theirs and nothing else takes it. Six numbers above the old ceiling were already on heads when these rows were written: 511 to 514 are one lane's four migrations on #1072, 515 is #1400, 516 is a draft. Each has a single owner and none collides with another head, so they are recorded rather than renumbered. Rows 503 and 506 are main's own, merged as #1360 and #1194. Two lanes picked a number off this file's stale row tonight: 504 before it was allocated, and 507 by slice 4 after, which is why this table is on main rather than only on a resolution map.
 
 ## 498, and why this file exists
 
