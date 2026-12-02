@@ -5,6 +5,7 @@
 import { z } from 'zod'
 import { webhooksRepo } from '@learning-hub/db'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -14,6 +15,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const q = readQuery(req, querySchema)
   const res = webhooksRepo.readEvents(q.workspaceId, {
     ...(q.cursor ? { cursor: q.cursor } : {}),

@@ -27,7 +27,7 @@ Encryption at rest says nothing about an unlocked vault. These entries set what 
   - [ ] The cache cap test exists.
 - **Test plan:** unit tests on the cache, a memory measurement on a large attachment.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no explicit memory policy exists.
+- **Baseline:** `[~]` the controller holds the unlocked key in a field and nulls it on lock (`apps/web/src/lib/private-vault-controller.ts:229,249,453`); no policy states what an unlocked vault holds.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ENC-301 The unlock window
@@ -55,7 +55,7 @@ Encryption at rest says nothing about an unlocked vault. These entries set what 
   - [ ] The order test exists.
 - **Test plan:** unit tests with a fake clock, manual script backgrounding the app.
 - **Sources:** our design; `packages/core/src/focus-lock/pin.ts` holds the PIN schema and iteration count for the lock itself (verified).
-- **Baseline:** `[~]` a lock exists in `packages/core/src/focus-lock/pin.ts`; no memory clearing policy exists (verified).
+- **Baseline:** `[~]` the unlock window is the relock setting (`relock.ts:7,10`) and nothing describes clearing memory when it ends.
 - **Arabic and RTL:** The lock reason is one Arabic phrase, not a code.
 
 ### ENC-302 Clearing memory and what it is worth
@@ -83,7 +83,7 @@ Encryption at rest says nothing about an unlocked vault. These entries set what 
   - [ ] The claim text test exists.
 - **Test plan:** unit test on the buffer, a build check for the badge.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a scrub policy exists for a lock, a free and a field blur (`packages/core/src/platform-security/secrets.ts:69,71`) and nothing in the vault calls it.
 - **Arabic and RTL:** The Arabic statement carries the same scoping, reviewed separately rather than translated word for word.
 
 ### ENC-303 Crash dumps, swap and hibernation
@@ -111,7 +111,7 @@ Encryption at rest says nothing about an unlocked vault. These entries set what 
   - [ ] The schema test exists.
 - **Test plan:** unit test on the schema, manual read of the setting text.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; a crash dump, swap or hibernation is outside the product and no copy says so.
 - **Arabic and RTL:** The three risks are three Arabic sentences, each one line.
 
 ### ENC-304 Memory in a browser tab
@@ -139,7 +139,7 @@ Encryption at rest says nothing about an unlocked vault. These entries set what 
   - [ ] The storage test exists.
 - **Test plan:** unit test scanning storage, manual script with an extension installed.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a browser tab holds the key in the controller field (`apps/web/src/lib/private-vault-controller.ts:229`) and there is no tab-level policy.
 - **Arabic and RTL:** The browser notice is Arabic and names the browser build in the first line.
 
 ### ENC-305 Memory in the native app
@@ -167,7 +167,7 @@ Encryption at rest says nothing about an unlocked vault. These entries set what 
   - [ ] The key-store test exists.
 - **Test plan:** unit test over the key store calls, a release build check.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; there is no native app path in this repository.
 - **Arabic and RTL:** The rooted warning is two Arabic sentences and keeps the action buttons in reading order.
 
 ### ENC-306 Keys and terms beside the index and the chain
@@ -195,7 +195,7 @@ Encryption at rest says nothing about an unlocked vault. These entries set what 
   - [ ] The file-content test exists.
 - **Test plan:** unit tests scanning both files, manual read of the paragraph.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` no index or chain exists (ENC-260) and no policy covers key terms beside one.
 - **Arabic and RTL:** The paragraph is Arabic and says a search reveals the query for as long as it runs.
 
 ### ENC-307 Debug builds and developer tools
@@ -223,7 +223,7 @@ Encryption at rest says nothing about an unlocked vault. These entries set what 
   - [ ] The badge test exists.
 - **Test plan:** UI test for the badge, build test for the flag.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; `debugLine` (`vault/logs.ts:64`) bounds a debug log and says nothing about a build.
 - **Arabic and RTL:** The badge text is a short Latin token, and the surrounding screen stays Arabic.
 
 ### ENC-308 Other software on the device
@@ -251,7 +251,7 @@ Encryption at rest says nothing about an unlocked vault. These entries set what 
   - [ ] The copy notice test exists.
 - **Test plan:** UI test for the copy notice, a DOM check for the attributes.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; other software on the device is outside the product and no copy says so.
 - **Arabic and RTL:** The copy notice is one Arabic sentence, and the list items are short phrases.
 
 ### ENC-309 What memory hygiene cannot guarantee
@@ -279,5 +279,5 @@ Encryption at rest says nothing about an unlocked vault. These entries set what 
   - [ ] The placement test exists.
 - **Test plan:** unit test on the constant, a UI test for its position.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` no limits copy for memory hygiene.
 - **Arabic and RTL:** The five limits are Arabic sentences, and the block sits at the top of the page in the reading direction.

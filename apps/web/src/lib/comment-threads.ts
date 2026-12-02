@@ -69,12 +69,12 @@ export function toThread(row: ThreadRow): Thread {
 }
 
 /** The rows a filter shows, decided by core. */
-export function filterRows(
-  rows: readonly ThreadRow[],
+export function filterRows<T extends ThreadRow>(
+  rows: readonly T[],
   filter: ThreadFilter,
   viewerId: string,
   mentionedThreadIds: readonly string[] = [],
-): ThreadRow[] {
+): T[] {
   const shown = new Set(
     filterThreads({
       threads: rows.map(toThread),

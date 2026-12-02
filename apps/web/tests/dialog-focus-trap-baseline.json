@@ -1,0 +1,5 @@
+[
+  "src/components/AppShell.tsx",
+  "src/components/InterleavingSchedulerModal.tsx",
+  "src/components/cards/BulkReplaceDialog.tsx"
+]
