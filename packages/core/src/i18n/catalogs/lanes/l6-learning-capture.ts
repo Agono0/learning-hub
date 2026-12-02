@@ -351,6 +351,13 @@ export const en: Record<string, string> = {
   'l6.cleanup.unanchored': 'Marks that lost their place',
   'l6.cleanup.clean': 'Nothing to clean up in this document.',
   'l6.notes.export': 'Export notes',
+  'l6.progress.finished': 'Finished',
+  'l6.progress.reading': 'Reading',
+  'l6.pace.default': 'About {minutes} min left at an average pace',
+  'l6.pace.own': 'About {minutes} min left at your pace',
+  'l6.modes.skim': 'Skim',
+  'l6.modes.study': 'Study',
+  'l6.focus.held': '{value} notifications were held while you were focused.',
 }
 export const ar: Record<string, string> = {
   'l6.inboxEmpty.filtered.title': 'لا شيء يطابق عوامل التصفية هذه.',
@@ -690,4 +697,11 @@ export const ar: Record<string, string> = {
   'l6.cleanup.unanchored': 'علامات فقدت موضعها',
   'l6.cleanup.clean': 'لا شيء لتنظيفه في هذا المستند.',
   'l6.notes.export': 'تصدير الملاحظات',
+  'l6.progress.finished': 'منتهٍ',
+  'l6.progress.reading': 'قيد القراءة',
+  'l6.pace.default': 'بقي نحو {minutes} دقيقة بمعدل متوسط',
+  'l6.pace.own': 'بقي نحو {minutes} دقيقة بمعدلك',
+  'l6.modes.skim': 'تصفّح سريع',
+  'l6.modes.study': 'دراسة',
+  'l6.focus.held': 'تم تعليق {value} إشعارًا أثناء التركيز.',
 }
