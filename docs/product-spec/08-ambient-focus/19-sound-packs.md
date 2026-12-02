@@ -1,6 +1,6 @@
 # 08.19 Ambient focus: sound packs and audio licensing
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-soundscape.ts`, `apps/web/src/lib/audio-engine.ts`, `apps/web/src/lib/audio-graph.ts` and `apps/web/src/components/focus/SoundscapeBar.tsx`. Everything below is our design unless a Sources line says otherwise. All audio described here is either generated in the app or bundled under a free licence; no paid sample library and no streaming service is assumed.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-soundscape.ts`, `apps/web/src/lib/audio-engine.ts`, `apps/web/src/lib/audio-graph.ts` and `apps/web/src/components/ambient/SceneAudioControl.tsx`. Everything below is our design unless a Sources line says otherwise. All audio described here is either generated in the app or bundled under a free licence; no paid sample library and no streaming service is assumed.
 
 ### AMB-1900 What a sound pack is
 
@@ -71,7 +71,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 - **Data:** per layer gain and mute.
 - **API and events:** none.
 - **UI:** a mixer panel with four sliders and meters.
-- **Repo placement:** `apps/web/src/components/focus/SoundscapeBar.tsx` (extended), audio graph gains.
+- **Repo placement:** `apps/web/src/components/ambient/SceneAudioControl.tsx` (extended), audio graph gains.
 - **Dependencies:** AMB-1901, AMB-1200.
 - **Acceptance:**
   - [ ] Headroom prevents clipping.
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] All muted is silence, not an error.
 - **Test plan:** audio (clipping check at full mix), UI (mixer), unit (normalisation math).
 - **Sources:** our design.
-- **Baseline:** `[~]` `SoundscapeBar.tsx` has playback controls; per layer mixing is not confirmed.
+- **Baseline:** `[x]` corrected 2026-12-02: `SoundscapeBar.tsx` does not exist in this repo and never did. Playback controls are `apps/web/src/components/ambient/SceneAudioControl.tsx` at `apps/web/src/components/ambient/SceneScreen.tsx:226`, and per layer mixing exists in `packages/core/src/audio/mixer.ts` and the four named layers of the soundscape model.
 - **Arabic and RTL:** Sliders mirror their direction while keeping the same values; meters grow from the start edge.
 
 ### AMB-1903 Chimes and one shot sounds

@@ -14,7 +14,8 @@ const base = {
   fileName: 'biology.apkg',
   deckName: 'Biology (import 2)',
   headline: 'Will import 118 cards',
-  warning: null,
+  warning: null as string | null,
+  rejections: undefined as { index: number; reason: string }[] | undefined,
   samples: [
     { type: 'basic', front: 'capital of France' },
     { type: 'occlusion', front: '' },

@@ -30,9 +30,12 @@ import {
   Markdown,
 } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { MetacognitionRealDataPanel } from './MetacognitionRealDataPanel'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticMedium, hapticLight } from '../platform/haptics'
 import {
+  Activity,
   BarChart3,
   Brain,
   CheckCircle2,
@@ -58,14 +61,18 @@ interface MetacognitionLiveResponse {
 export interface MetacognitionStudioProps {
   initialProblemBank?: typeof EPISTEMIC_CRUCIBLE_PROBLEMS
   onExportCards?: (cards: ReturnType<typeof exportHypercorrectionToFSRSCards>) => void
+  locale?: string
 }
 
-type StudioTab = 'crucible' | 'calibration_curve' | 'hypercorrection_lab' | 'fsrs_cards'
+type StudioTab =
+  'crucible' | 'calibration_curve' | 'hypercorrection_lab' | 'fsrs_cards' | 'real_data'
 
 export function MetacognitionStudio({
   initialProblemBank = EPISTEMIC_CRUCIBLE_PROBLEMS,
   onExportCards,
+  locale = 'en',
 }: MetacognitionStudioProps) {
+  const { t } = createTranslator(locale)
   const [session, setSession] = useState(() => new HypercorrectionSession(initialProblemBank))
   const [activeTab, setActiveTab] = useState<StudioTab>('crucible')
 
@@ -272,7 +279,7 @@ export function MetacognitionStudio({
           >
             <Target className="h-4 w-4" />
             <span>Epistemic Crucible</span>
-            <Badge tone="neutral" className="ml-1 px-1.5 py-0 text-[10px]">
+            <Badge tone="neutral" className="ms-1 px-1.5 py-0 text-[10px]">
               {state.currentProblemIndex + 1}/{state.problemIds.length}
             </Badge>
           </button>
@@ -302,7 +309,7 @@ export function MetacognitionStudio({
             <Flame className="h-4 w-4 text-status-warning-text" />
             <span>Hypercorrection Lab</span>
             {profile.hypercorrectionCount > 0 && (
-              <Badge tone="warning" className="ml-1 px-1.5 py-0 text-[10px]">
+              <Badge tone="warning" className="ms-1 px-1.5 py-0 text-[10px]">
                 {profile.hypercorrectionCount}
               </Badge>
             )}
@@ -320,10 +327,23 @@ export function MetacognitionStudio({
             <Layers className="h-4 w-4" />
             <span>FSRS Flashcards</span>
             {generatedCards.length > 0 && (
-              <Badge tone="neutral" className="ml-1 px-1.5 py-0 text-[10px]">
+              <Badge tone="neutral" className="ms-1 px-1.5 py-0 text-[10px]">
                 {generatedCards.length}
               </Badge>
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('real_data')}
+            className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+              activeTab === 'real_data'
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'bg-neutral-100/50 dark:bg-(--hub-panel-2)/50 text-tertiary bg-neutral-100 dark:bg-(--hub-panel-2) hover:text-strong'
+            }`}
+          >
+            <Activity className="h-4 w-4" />
+            <span>{t('mtc.realData.tab')}</span>
           </button>
         </div>
 
@@ -430,7 +450,7 @@ export function MetacognitionStudio({
                         type="button"
                         disabled={isPhaseFeedback}
                         onClick={() => handleOptionSelect(opt.id)}
-                        className={`w-full text-left rounded-lg border p-3 text-xs transition-all ${optionBorder} ${optionBg}`}
+                        className={`w-full text-start rounded-lg border p-3 text-xs transition-all ${optionBorder} ${optionBg}`}
                       >
                         <div className="flex items-start gap-2.5">
                           <div className="mt-0.5 shrink-0">
@@ -714,7 +734,7 @@ export function MetacognitionStudio({
                 <Brain className="h-4 w-4" />
                 <span>Metacognitive Recommendations:</span>
               </div>
-              <ul className="list-disc pl-4 space-y-1 text-xs text-tertiary">
+              <ul className="list-disc ps-4 space-y-1 text-xs text-tertiary">
                 {profile.recommendations.map((rec, i) => (
                   <li key={i}>{rec}</li>
                 ))}
@@ -860,6 +880,9 @@ export function MetacognitionStudio({
           </Panel>
         </div>
       )}
+
+      {/* TAB 5: THE LEARNER'S OWN CALIBRATION (MTC-206) */}
+      {activeTab === 'real_data' && <MetacognitionRealDataPanel locale={locale} />}
     </div>
   )
 }

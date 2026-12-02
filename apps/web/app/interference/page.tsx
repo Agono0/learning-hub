@@ -13,6 +13,8 @@ import { EmptyState, PageHeader, Panel } from '@/ui'
 import type { Drill, InfAudit, InfReport, PairReport } from '@learning-hub/core/interference'
 import { evidenceLine, PAIR_KIND_LABEL, similarityLabel } from '@/lib/interference-pair-copy'
 
+const pct = (n: number): string => `${Math.round(n * 100)}%`
+
 const API = '/api/interference'
 
 interface Response {
