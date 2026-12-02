@@ -61,6 +61,7 @@ import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
 import * as a16m from './a16-maint'
 import * as l11br from './l11b-card-replace'
+import * as l4d from './l4d-p10-collab'
 import * as l11bpd from './l11b-planner-day'
 import * as a4 from './a4-links-mentions'
 import * as a16captureclipper from './a16-capture-clipper'
@@ -134,6 +135,7 @@ export const LANE_FILES = {
   'a16-offline-stale': a16,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'l4d-p10-collab': l4d,
   'a4-links-mentions': a4,
   'a16-capture-clipper': a16captureclipper,
   'a16-capture-ocr': a16captureocr,
