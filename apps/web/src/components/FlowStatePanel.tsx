@@ -136,7 +136,7 @@ export function FlowStatePanel({
             <Zap className="h-3.5 w-3.5 text-status-warning-text" />
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
               <div
-                className="h-full bg-amber-400 transition-all"
+                className="h-full bg-amber-400 transition-[width]"
                 style={{ width: `${Math.round(flow.flowScore)}%` }}
               />
             </div>

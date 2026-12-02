@@ -591,7 +591,7 @@ export function ConstellationStudio({
     <div
       ref={containerRef}
       className={cx(
-        'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-all',
+        'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-[width,height,min-height,border-radius]',
         isFullscreen ? 'h-screen w-screen rounded-none' : 'min-h-[640px] w-full',
         className,
       )}

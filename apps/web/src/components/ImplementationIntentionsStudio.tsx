@@ -214,7 +214,7 @@ function BuilderPanel() {
                 </div>
                 <div className="h-1.5 rounded-full bg-neutral-200/70 dark:bg-neutral-700/50">
                   <div
-                    className="h-full rounded-full bg-indigo-500 transition-all"
+                    className="h-full rounded-full bg-indigo-500 transition-[width]"
                     style={{ width: `${value}%` }}
                   />
                 </div>

@@ -869,7 +869,7 @@ export function MemoryPalace3DStudio({
           </span>
           <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-800">
             <div
-              className="h-full bg-indigo-500 transition-all duration-300"
+              className="h-full bg-indigo-500 transition-[width] duration-300"
               style={{
                 width: `${(sessionStats.reviewed / Math.max(1, sessionStats.total)) * 100}%`,
               }}

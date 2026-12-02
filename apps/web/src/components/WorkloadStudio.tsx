@@ -358,7 +358,7 @@ export function WorkloadStudio() {
                         {/* Bar */}
                         <div
                           style={{ height: `${heightPct}%` }}
-                          className={`w-full rounded-t transition-all ${barColor} group-hover:brightness-125`}
+                          className={`w-full rounded-t transition-[height,background-color] ${barColor} group-hover:brightness-125`}
                         />
 
                         {/* Date label */}

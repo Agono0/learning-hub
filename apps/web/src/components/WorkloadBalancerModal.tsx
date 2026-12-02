@@ -157,7 +157,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
                     <div className="w-full flex items-end h-20">
                       <div
                         style={{ height: `${Math.max(heightPct, 4)}%` }}
-                        className={`w-full rounded-t transition-all ${
+                        className={`w-full rounded-t transition-[height,background-color] ${
                           isToday
                             ? 'bg-amber-400'
                             : isEasy

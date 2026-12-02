@@ -427,7 +427,7 @@ export function CircadianAlertnessStudio({
 
                       <div
                         style={{ height: `${heightPct}%` }}
-                        className={`w-full rounded-t transition-all ${barColor} ${
+                        className={`w-full rounded-t transition-[height,background-color] ${barColor} ${
                           isCurrent
                             ? 'ring-2 ring-white ring-offset-1 ring-offset-black'
                             : 'opacity-85'

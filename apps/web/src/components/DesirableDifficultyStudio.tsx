@@ -634,7 +634,7 @@ export function DesirableDifficultyStudio({
                   return (
                     <div
                       key={id}
-                      className="absolute -translate-x-1/2 translate-y-1/2 cursor-pointer transition-all duration-500 ease-out"
+                      className="absolute -translate-x-1/2 translate-y-1/2 cursor-pointer transition-[left,bottom] duration-500 ease-out"
                       style={{
                         left: `${Math.max(6, Math.min(94, decayedRS * 100))}%`,
                         bottom: `${Math.max(6, Math.min(94, mem.storageStrength))}%`,

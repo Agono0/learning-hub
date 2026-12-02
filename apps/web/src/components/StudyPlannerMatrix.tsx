@@ -401,7 +401,7 @@ export function StudyPlannerMatrix({
                 </div>
                 <div className="w-full bg-neutral-200 dark:bg-neutral-800 rounded-full h-1.5 overflow-hidden">
                   <div
-                    className="bg-indigo-600 h-1.5 rounded-full transition-all"
+                    className="bg-indigo-600 h-1.5 rounded-full transition-[width]"
                     style={{ width: `${Math.round(c.progressFraction * 100)}%` }}
                   />
                 </div>
