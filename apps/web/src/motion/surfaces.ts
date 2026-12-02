@@ -92,6 +92,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'A record of what the card said. Reading history should not be animated.',
   },
+  'cards.history': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The reviews a card has had. A record to read, and animating it would make it look live.',
+  },
   'decks.dailyGoal': {
     archetype: 'static',
     purpose: 'static',

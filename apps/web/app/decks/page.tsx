@@ -18,6 +18,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { VacationSwitch } from '@/components/decks/VacationSwitch'
 import { BulkReplaceDialog } from '@/components/cards/BulkReplaceDialog'
 import { CardVersions } from '@/components/cards/CardVersions'
+import { CardHistory } from '@/components/cards/CardHistory'
 import { DeckColorPicker } from '@/components/decks/DeckColorPicker'
 import { deckColorChip } from '@learning-hub/core/decks/color'
 import { useRouter } from 'next/navigation'
@@ -1120,6 +1121,7 @@ function CardEditorModal({
         {lint && <LintPanel lint={lint} />}
 
         {existing ? <CardVersions cardId={existing.id} onRestored={onSaved} /> : null}
+        {existing ? <CardHistory cardId={existing.id} /> : null}
 
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
