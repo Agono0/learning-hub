@@ -29,7 +29,7 @@ A calendar entry can reveal where a person is. These entries say how private ent
   - [ ] The hint limit is stated.
 - **Test plan:** an entry test, a block test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[ ]` nothing exists: no calendar module in core and no private entry. Calendar data reaches the app as already-stored events, not as something the app encrypts.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1285 Invites to a private entry
@@ -57,7 +57,7 @@ A calendar entry can reveal where a person is. These entries say how private ent
   - [ ] The copy limit is stated.
 - **Test plan:** a wrap test, a removal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no wrap for an invited person on an entry.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1286 Locations
@@ -85,7 +85,7 @@ A calendar entry can reveal where a person is. These entries say how private ent
   - [ ] The map limit is stated.
 - **Test plan:** a place test, a map test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no place handling for an entry, and no geocoding of one.
 - **Arabic and RTL:** The place field accepts Arabic text.
 
 ### ENC-1287 Reminders for private entries
@@ -113,7 +113,7 @@ A calendar entry can reveal where a person is. These entries say how private ent
   - [ ] The planned limit is stated.
 - **Test plan:** a reminder test, a lock test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` reminders exist (`packages/core/src/reminders/schedule.ts:214`, 242); the entry adds a fixed line with a time and no title.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1288 Sync of private entries
@@ -141,7 +141,7 @@ A calendar entry can reveal where a person is. These entries say how private ent
   - [ ] The frequency limit is stated.
 - **Test plan:** a sync test, a conflict test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no sync of a private entry and no busy block.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1289 A feed with private entries
@@ -169,7 +169,7 @@ A calendar entry can reveal where a person is. These entries say how private ent
   - [ ] The busy limit is stated.
 - **Test plan:** a feed test, a title test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no calendar feed.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1290 Searching entries
@@ -197,7 +197,7 @@ A calendar entry can reveal where a person is. These entries say how private ent
   - [ ] The memory limit is stated.
 - **Test plan:** a search test, a log test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no local index over entries, private or otherwise.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1291 What this cannot promise
@@ -227,5 +227,5 @@ A calendar entry can reveal where a person is. These entries say how private ent
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.
