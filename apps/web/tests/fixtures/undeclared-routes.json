@@ -350,6 +350,7 @@
     "api/invites/accept",
     "api/journal",
     "api/journal/ai",
+    "api/journal/privacy",
     "api/journal/reflections",
     "api/journal/weekly",
     "api/knowledge-space",

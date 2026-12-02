@@ -8068,6 +8068,19 @@ export const pairedDevices = table(
 export type PairedDeviceRow = typeof pairedDevices.$inferSelect
 
 /**
+ * Journal privacy (migration 332, spec 33.05 JRA-503): one row, id 1. `searchEnabled` is false until the
+ * person opts in; while false, journal text stays out of global search, embeddings and MCP search.
+ * Device-local (sync skip list).
+ */
+export const journalPrivacy = table('journal_privacy', {
+  id: integer('id').primaryKey(),
+  searchEnabled: integer('search_enabled', { mode: 'boolean' }).notNull().default(false),
+  noticeSeen: integer('notice_seen', { mode: 'boolean' }).notNull().default(false),
+  updatedAt: text('updated_at').notNull(),
+})
+export type JournalPrivacyRow = typeof journalPrivacy.$inferSelect
+
+/**
  * Plan-change requests (migration 319, spec 15.36 PLC-001 to PLC-003): a member asks the owner for a bigger
  * plan because a limit bit. One open row per member per limit (partial unique index). The decision keeps the
  * price facts as the owner saw them. A request is a hosted workspace record, so it sits on the sync skip list.
@@ -8098,7 +8111,6 @@ export const planChangeRequests = table(
   ],
 )
 export type PlanChangeRequestRow = typeof planChangeRequests.$inferSelect
-
 /**
  * Mention ignores (migration 289, spec 05 KNW-311): an unlinked mention the person chose to hide,
  * by one text (`match`) or for every match of the target on the page (`target`).

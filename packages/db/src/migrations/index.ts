@@ -180,6 +180,7 @@ import { vaultSecuritySettingsMigration } from './314-vault-security-settings'
 import { vaultShredLogMigration } from './315-vault-shred-log'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
 import { sceneSlotBoundariesMigration } from './330-scene-slot-boundaries'
+import { journalPrivacyMigration } from './332-journal-privacy'
 import { practiceStudioSessionsMigration } from './337-practice-studio-sessions'
 import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
 import { sitesMigration } from './397-sites'
@@ -464,6 +465,7 @@ export const MIGRATIONS: readonly Migration[] = [
   vaultShredLogMigration,
   planChangeRequestsMigration,
   sceneSlotBoundariesMigration,
+  journalPrivacyMigration,
   tutorPracticeSessionsMigration,
   practiceStudioSessionsMigration,
   practiceStudioAttemptsMigration,

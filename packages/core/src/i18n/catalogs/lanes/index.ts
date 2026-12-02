@@ -28,6 +28,7 @@ import * as l11 from './l11-template-builder'
 import * as l12 from './l12-device-discovery'
 import * as l13 from './l13-a2-databases'
 import * as a3 from './a3-pages-workspace'
+import * as a11 from './a11-metacognition'
 import * as l8d from './l8d-platform'
 import * as a15 from './a15-settings-a11y'
 import * as a15t from './a15-route-titles'
@@ -69,6 +70,7 @@ export const LANE_FILES = {
   'l12-device-discovery': l12,
   'l13-a2-databases': l13,
   'a3-pages-workspace': a3,
+  'a11-metacognition': a11,
   'l8d-platform': l8d,
   'a15-settings-a11y': a15,
   'a15-route-titles': a15t,
