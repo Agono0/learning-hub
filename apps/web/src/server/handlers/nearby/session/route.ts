@@ -19,7 +19,13 @@
  *                                        still on screen (idempotent on a terminal session).
  */
 import { z } from 'zod'
-import { SessionRegistry, SyncSession, peerLabel } from '@learning-hub/core'
+import {
+  PeerSessionLimiter,
+  SessionQueue,
+  SessionRegistry,
+  SyncSession,
+  peerLabel,
+} from '@learning-hub/core'
 import type {
   LocalSyncSessionEvent,
   SessionRecorder,
@@ -32,6 +38,23 @@ import { requirePrincipal } from '../access'
 
 /** One active session per peer; the core registry refuses duplicates (LSYN-002 rule 6). */
 const registry = new SessionRegistry()
+
+/**
+ * Sessions waiting for a slot (LSYN-050). The queue caps how many run at once and keeps the rest
+ * in class order, so a third device asks to sync and is told its place instead of being refused
+ * outright. A duplicate with a peer that is already running is still refused, never queued
+ * (LSYN-002 rule 6).
+ */
+const queue = new SessionQueue()
+
+/**
+ * Per-peer timing limits (LSYN-061). They bind callers that are not the person pressing sync:
+ * a manual request overrides the completion interval, an automatic one does not.
+ */
+const limiter = new PeerSessionLimiter()
+
+/** What a queued peer asked for, so its session starts with the same shape when a slot frees. */
+const pendingRequests = new Map<string, { transport: string; role: 'host' | 'guest' }>()
 
 /**
  * Sessions by id for cancel and snapshots. Terminal sessions stay for a short grace so the
@@ -65,13 +88,55 @@ const recorder: SessionRecorder = {
     if (entry.state === 'done') {
       // A finished sync updates the device list's "last synced" line immediately.
       trustedPeersRepo.markPeerSynced(entry.peerId, entry.endedAt)
+      queue.complete(entry.peerId)
+      limiter.complete(entry.peerId)
+    } else if (entry.lastError?.code === 'cancelled') {
+      // The person on this device cancelled: no cooldown, they may start again right away.
+      queue.complete(entry.peerId)
+      limiter.complete(entry.peerId)
+    } else {
+      // A failed session makes the peer sit out the cooldown (LSYN-052 rule 3, LSYN-061 rule 2).
+      queue.fail(entry.peerId, entry.endedAt)
+      limiter.fail(entry.peerId, entry.endedAt)
     }
     const presented: PresentedRecord = { ...entry, peerLabel: labelFor(entry.peerId) }
     const summary = doneSummaries.get(entry.id)
     if (summary) presented.summary = summary
     recentRecords.unshift(presented)
     if (recentRecords.length > RECENT_RECORDS_LIMIT) recentRecords.pop()
+    // A slot just freed: the next waiting peer starts without another request from its device.
+    startNextQueued(entry.endedAt)
   },
+}
+
+/** Opens a session for a peer the queue just released, or drops the entry when it cannot run. */
+function startNextQueued(now: number): void {
+  for (;;) {
+    const nextUp = queue.next(now)
+    if (!nextUp) return
+    const peer = trustedPeersRepo.getTrustedPeer(nextUp.peerId)
+    const requested = pendingRequests.get(nextUp.peerId)
+    pendingRequests.delete(nextUp.peerId)
+    if (!peer || peer.revokedAt !== null || !requested) {
+      queue.complete(nextUp.peerId)
+      continue
+    }
+    const session = new SyncSession({
+      id: crypto.randomUUID(),
+      peerId: nextUp.peerId,
+      transport: requested.transport,
+      role: requested.role,
+      recorder,
+    })
+    const started = registry.tryStart(session)
+    if (!started.ok) {
+      queue.complete(nextUp.peerId)
+      continue
+    }
+    track(session)
+    limiter.begin(nextUp.peerId)
+    return
+  }
 }
 
 function track(session: SyncSession): void {
@@ -113,6 +178,8 @@ const startSchema = z.object({
   /** Who drives this exchange; the initiating device is the host by default (LSYN-002 rule 3). */
   role: z.enum(['host', 'guest']).default('host'),
   transport: z.string().min(1).max(32).default('lan'),
+  /** The person pressing sync on this device; an automatic caller leaves this false (LSYN-061). */
+  manual: z.boolean().default(true),
 })
 
 const cancelSchema = z.object({
@@ -125,13 +192,25 @@ const bodySchema = z.discriminatedUnion('action', [startSchema, cancelSchema])
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   pruneTerminal(Date.now())
-  return Response.json({ ok: true, sessions: activeSessions(), records: recentRecords })
+  return Response.json({
+    ok: true,
+    sessions: activeSessions(),
+    records: recentRecords,
+    queue: {
+      running: queue.running(),
+      waiting: queue.waitingPeers().map((entry) => ({
+        pairId: entry.peerId,
+        position: queue.positionOf(entry.peerId),
+      })),
+    },
+  })
 })
 
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const body = await readJson(req, bodySchema)
-  pruneTerminal(Date.now())
+  const now = Date.now()
+  pruneTerminal(now)
 
   if (body.action === 'start') {
     const peer = trustedPeersRepo.getTrustedPeer(body.pairId)
@@ -144,6 +223,61 @@ export const POST = withRoute(async (req: Request) => {
         'peer_revoked',
       )
     }
+    // LSYN-061: a caller that is not the person pressing sync obeys this peer's timing limits.
+    const verdict = limiter.canStart(body.pairId, now, { manual: body.manual })
+    if (!verdict.allowed && verdict.reason !== 'session_active') {
+      return jsonError(
+        429,
+        'that device cannot start a session with this one yet',
+        { pairId: body.pairId, reason: verdict.reason, retryAfterMs: verdict.retryAfterMs },
+        verdict.reason,
+      )
+    }
+
+    // LSYN-050: take a place in the queue; the cap decides whether this one runs now.
+    const enqueued = queue.enqueue(
+      {
+        peerId: body.pairId,
+        queueClass: 'manual',
+        direction: 'outgoing',
+        requestedAt: now,
+        lastSuccessAt: peer.lastSyncAt,
+      },
+      now,
+    )
+    if (!enqueued.queued) {
+      return jsonError(
+        429,
+        'that device is cooling down after a failed sync',
+        { pairId: body.pairId, retryAfterMs: enqueued.retryAfterMs },
+        'cooldown',
+      )
+    }
+    if (enqueued.joinedRunning) {
+      // LSYN-002 rule 6: a duplicate session is refused, never queued.
+      return jsonError(
+        409,
+        'a sync session with this device is already active',
+        { pairId: body.pairId },
+        'already_active',
+      )
+    }
+
+    const nextUp = queue.next(now)
+    if (!nextUp || nextUp.peerId !== body.pairId) {
+      pendingRequests.set(body.pairId, { transport: body.transport, role: body.role })
+      return Response.json(
+        {
+          ok: true,
+          queued: true,
+          position: queue.positionOf(body.pairId) ?? enqueued.position,
+          session: null,
+        },
+        { status: 202 },
+      )
+    }
+
+    pendingRequests.delete(body.pairId)
     const session = new SyncSession({
       id: crypto.randomUUID(),
       peerId: peer.pairId,
@@ -153,7 +287,7 @@ export const POST = withRoute(async (req: Request) => {
     })
     const started = registry.tryStart(session)
     if (!started.ok) {
-      // LSYN-002 rule 6: a duplicate session is refused, never queued.
+      queue.complete(body.pairId)
       return jsonError(
         409,
         'a sync session with this device is already active',
@@ -162,7 +296,8 @@ export const POST = withRoute(async (req: Request) => {
       )
     }
     track(session)
-    return Response.json({ ok: true, session: present(session) })
+    limiter.begin(body.pairId)
+    return Response.json({ ok: true, queued: false, session: present(session) })
   }
 
   const session = sessionsById.get(body.sessionId)

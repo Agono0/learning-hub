@@ -11,7 +11,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarPlus, CalendarCheck, Copy, Check } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { PageHeader } from '@/ui'
+import { LoadFailure, PageHeader } from '@/ui'
 import { ClayIn, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import {
@@ -104,13 +104,23 @@ export default function PlannerPage() {
         .map((block) => ({
           id: String(block.id),
           startMinute: block.startMinute as number,
-          endMinute: typeof block.endMinute === 'number' ? block.endMinute : (block.startMinute as number) + block.minutes,
+          endMinute:
+            typeof block.endMinute === 'number'
+              ? block.endMinute
+              : (block.startMinute as number) + block.minutes,
         })),
     [todayBlocks],
   )
   // Busy time the app actually has: the learner's own academic calendar, read-only (AMB-505).
   const { data: busy, isError: busyFailed } = useQuery<{
-    periods: { calendarId: string; startMinute: number; endMinute: number; title: string | null; allDay: boolean; date: string }[]
+    periods: {
+      calendarId: string
+      startMinute: number
+      endMinute: number
+      title: string | null
+      allDay: boolean
+      date: string
+    }[]
   }>({
     queryKey: ['planner-busy', todayKey],
     queryFn: () =>
@@ -157,6 +167,11 @@ export default function PlannerPage() {
     () => (todayBlocks?.blocks ?? []).reduce((total, block) => total + block.minutes, 0),
     [todayBlocks],
   )
+  const { data, isError, error, refetch } = useQuery<PlannerData>({
+    queryKey: ['study-plan'],
+    queryFn: () => apiGet<PlannerData>('/api/study-plan', { tz: new Date().getTimezoneOffset() }),
+  })
+
   // The same blocks as a list a learner can read: time, what it is for, and the mark the calendar
   // put on it (AMB-505). The label is the block's own, or the course it belongs to.
   const courseTitles = useMemo(
@@ -171,17 +186,16 @@ export default function PlannerPage() {
           id: String(block.id),
           startMinute: block.startMinute as number,
           endMinute:
-            typeof block.endMinute === 'number' ? block.endMinute : (block.startMinute as number) + block.minutes,
-          label: block.label ?? (block.courseId ? (courseTitles.get(block.courseId) ?? null) : null),
+            typeof block.endMinute === 'number'
+              ? block.endMinute
+              : (block.startMinute as number) + block.minutes,
+          label:
+            block.label ?? (block.courseId ? (courseTitles.get(block.courseId) ?? null) : null),
         })),
     [todayBlocks, courseTitles],
   )
   // GSAP reveal ref for the planner matrix (see the wrapper below).
   const matrixRevealRef = useGsapReveal<HTMLDivElement>()
-  const { data } = useQuery<PlannerData>({
-    queryKey: ['study-plan'],
-    queryFn: () => apiGet<PlannerData>('/api/study-plan', { tz: new Date().getTimezoneOffset() }),
-  })
 
   // Reminder engagement (F-08④): notification clicks vs sends, trailing week.
   const engagement = useQuery<{
@@ -261,54 +275,62 @@ export default function PlannerPage() {
         </ClayIn>
       )}
 
-      <CloseOutCard />
+      {isError && (
+        <LoadFailure error={error} what="your study plan" onRetry={() => void refetch()} />
+      )}
 
-      <CatchUpCard
-        blocks={data?.savedPlan?.blocks}
-        weeklyMinutes={data?.savedWeeklyMinutes}
-        restDay={data?.savedRestDay}
-      />
+      {!isError && (
+        <>
+          <CloseOutCard />
 
-      <DailyTargetCard target={data?.todayTarget} />
+          <CatchUpCard
+            blocks={data?.savedPlan?.blocks}
+            weeklyMinutes={data?.savedWeeklyMinutes}
+            restDay={data?.savedRestDay}
+          />
 
-      <EnergyCurveCard />
+          <DailyTargetCard target={data?.todayTarget} />
 
-      <CloseDaySheet items={dayItems} />
+          <EnergyCurveCard />
 
-      <ConflictBanner
-        blocks={dayBlocks}
-        events={busyEvents}
-        visibleCalendars={busyCalendars}
-        today={todayKey}
-        calendarFailed={busyFailed}
-      />
+          <CloseDaySheet items={dayItems} />
 
-      <DayBlockList
-        blocks={dayListBlocks}
-        events={busyEvents}
-        visibleCalendars={busyCalendars}
-        today={todayKey}
-        calendarFailed={busyFailed}
-        loading={blocksLoading}
-      />
+          <ConflictBanner
+            blocks={dayBlocks}
+            events={busyEvents}
+            visibleCalendars={busyCalendars}
+            today={todayKey}
+            calendarFailed={busyFailed}
+          />
 
-      <ExamWindowBanner
-        windows={windows}
-        today={todayKey}
-        dayMinutes={plannedMinutes}
-        items={windowItemsToday}
-      />
+          <DayBlockList
+            blocks={dayListBlocks}
+            events={busyEvents}
+            visibleCalendars={busyCalendars}
+            today={todayKey}
+            calendarFailed={busyFailed}
+            loading={blocksLoading}
+          />
 
-      <ExamWindowCard
-        windows={windows}
-        onChange={setWindows}
-        paces={data?.paces ?? []}
-        today={todayKey}
-      />
+          <ExamWindowBanner
+            windows={windows}
+            today={todayKey}
+            dayMinutes={plannedMinutes}
+            items={windowItemsToday}
+          />
 
-      <NightGuardSheet today={todayKey} nowMinute={nowMinute} sessionRunning={false} />
+          <ExamWindowCard
+            windows={windows}
+            onChange={setWindows}
+            paces={data?.paces ?? []}
+            today={todayKey}
+          />
 
-      <ExamPaceLines paces={data?.paces ?? []} />
+          <NightGuardSheet today={todayKey} nowMinute={nowMinute} sessionRunning={false} />
+
+          <ExamPaceLines paces={data?.paces ?? []} />
+        </>
+      )}
 
       <ClayIn delayS={staggerDelay(3)}>
         {/* GSAP moment for this page: the planner matrix rises in with a capped
