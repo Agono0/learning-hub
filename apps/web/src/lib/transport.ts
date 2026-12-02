@@ -28,7 +28,7 @@ import type {
 } from '@/hub/protocol'
 import { serializeFormBody, serializeJsonBody, takeTransferables } from '@/hub/protocol'
 import { handleNetMessage } from './net-host'
-import { normalizePath, recordRequest } from './request-timing'
+import { recordRequest, scrubPath } from './request-timing'
 import { readThrough, type ReadResult } from './read-cache'
 
 /** True inside a Tauri webview (worker RPC); false in a plain browser (HTTP). */
@@ -577,7 +577,7 @@ async function fetchWithTimeout(
     announce(REACHABLE_EVENT)
     // Slow requests are kept; fast ones are not, so the ring stays useful rather than full.
     recordRequest({
-      path: normalizePath(path),
+      path: scrubPath(path),
       ms: Date.now() - started,
       status: res.status,
       failed: false,
@@ -586,7 +586,7 @@ async function fetchWithTimeout(
     return res
   } catch (err) {
     recordRequest({
-      path: normalizePath(path),
+      path: scrubPath(path),
       ms: Date.now() - started,
       status: 0,
       failed: true,

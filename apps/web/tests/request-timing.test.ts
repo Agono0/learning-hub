@@ -7,6 +7,7 @@ import {
   normalizePath,
   recordRequest,
   requestSamples,
+  scrubPath,
   slowRequests,
   subscribeRequestSamples,
   summarizeByPath,
@@ -101,6 +102,46 @@ describe('normalizePath', () => {
 
   it('leaves a bare path alone', () => {
     expect(normalizePath('/api/decks')).toBe('/api/decks')
+  })
+})
+
+describe('scrubPath', () => {
+  it('drops the query string, which is where filters and share tokens live', () => {
+    expect(scrubPath('/api/decks?share=shr_9f3ac1b27d4e8&limit=5')).toBe('/api/decks')
+  })
+
+  it('replaces a numeric id segment', () => {
+    expect(scrubPath('/api/decks/42/cards')).toBe('/api/decks/:id/cards')
+  })
+
+  it('replaces a uuid segment', () => {
+    expect(scrubPath('/api/palace/3f2a9c18-7b6d-4e21-9a55-0c1d2e3f4a5b/loci')).toBe(
+      '/api/palace/:id/loci',
+    )
+  })
+
+  it('replaces a long opaque token', () => {
+    expect(scrubPath('/api/share/8f3ac1b27d4e8c9a0b1')).toBe('/api/share/:id')
+  })
+
+  it('replaces a mixed token that contains a digit', () => {
+    expect(scrubPath('/api/invite/k3j9d8s7a6q5')).toBe('/api/invite/:id')
+  })
+
+  it('leaves readable route words alone', () => {
+    expect(scrubPath('/api/spatial/palace-3d')).toBe('/api/spatial/palace-3d')
+    expect(scrubPath('/settings/sections/offline-queue')).toBe('/settings/sections/offline-queue')
+  })
+
+  it('leaves the root alone', () => {
+    expect(scrubPath('/')).toBe('/')
+  })
+
+  it('never leaves a share token in a logged path', () => {
+    const logged = scrubPath('/api/decks/17?token=eyJhbGciOiJIUzI1NiJ9.abc.def')
+    expect(logged).not.toContain('eyJ')
+    expect(logged).not.toContain('token')
+    expect(logged).toBe('/api/decks/:id')
   })
 })
 

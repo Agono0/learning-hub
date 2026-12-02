@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react'
 import { SectionHeader } from '@/components/ui/section-header'
 import { clearQueue, describeAge, loadQueue, removeWrite } from '@/lib/offline-queue'
 import { flushQueuedWrites, usePendingWrites } from '@/lib/offline-writes'
+import { scrubPath } from '@/lib/request-timing'
 
 /**
  * Settings section for work that has not reached the server yet.
@@ -16,7 +17,8 @@ import { flushQueuedWrites, usePendingWrites } from '@/lib/offline-writes'
  * rather ship plain text than half a locale.
  */
 function describe(entry: { label?: string; method: string; path: string }): string {
-  const action = entry.label ?? `${entry.method} ${entry.path}`
+  // The queue needs the real path to replay it; the list does not need to show ids.
+  const action = entry.label ?? `${entry.method} ${scrubPath(entry.path)}`
   return action
 }
 

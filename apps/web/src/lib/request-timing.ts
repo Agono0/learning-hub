@@ -69,6 +69,34 @@ export function normalizePath(url: string): string {
   return query === -1 ? cut : cut.slice(0, query)
 }
 
+/**
+ * A path that is safe to keep and to show.
+ *
+ * A request log that stores the raw URL is a liability: query strings carry filters,
+ * cursors and sometimes share tokens, and path segments carry record ids. Nothing here
+ * needs the id to be useful — "GET /api/decks/:id took 4 s" is the whole answer — so the
+ * query is dropped entirely and id-shaped segments become `:id`.
+ */
+const ID_SEGMENT = new RegExp(
+  '^(?:' +
+    '\\d+' + // 42
+    '|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' + // uuid
+    '|[0-9a-f]{16,}' + // long hex
+    '|[A-Za-z0-9_-]{20,}' + // any long opaque token
+    '|(?=(?:[^0-9]*[0-9]){2})[A-Za-z0-9_-]{10,}' + // 10+ chars carrying two digits
+    ')$',
+  'i',
+)
+
+export function scrubPath(url: string): string {
+  const path = normalizePath(url)
+  if (!path) return path
+  return path
+    .split('/')
+    .map((segment) => (segment && ID_SEGMENT.test(segment) ? ':id' : segment))
+    .join('/')
+}
+
 /** Median of a list, which is a more honest "typical" than the mean when one call hangs. */
 export function median(values: number[]): number {
   if (values.length === 0) return 0
