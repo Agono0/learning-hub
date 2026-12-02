@@ -13,6 +13,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { initDb, type LearningHubDB } from '../src/index'
 import {
   archiveTaskItem,
+  completeTaskItem,
   createTaskItem,
   createTaskTag,
   listArchivedTasks,
@@ -29,7 +30,8 @@ beforeAll(async () => {
 })
 
 function archived(title: string, tier: 'young' | 'old', at: string): number {
-  const task = createTaskItem({ title, isDone: true }, db)
+  const task = createTaskItem({ title }, db)
+  completeTaskItem(task.id, db)
   setTaskItemTags(task.id, [tagId], db)
   archiveTaskItem(task.id, tier, at, db)
   return task.id
