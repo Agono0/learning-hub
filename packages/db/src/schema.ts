@@ -356,7 +356,7 @@ export const sources = table(
     content: text('content').notNull(), // extracted full text
     priority: real('priority').notNull().default(50), // SuperMemo-style 0-100
     position: integer('position').notNull().default(0), // reading position %
-    // Exact word offset the next chunk starts at (migration 463); null on older rows.
+    // Exact word offset the next chunk starts at (migration 514); null on older rows.
     positionWord: integer('position_word'),
     status: text('status').notNull().default('queued'), // queued|reading|done
     addedAt: text('added_at')
@@ -381,7 +381,7 @@ export const highlights = table(
     cardId: integer('card_id'),
     strength: real('strength').notNull().default(0.5), // Readwise-style resurfacing
     lastReviewedAt: text('last_reviewed_at'),
-    // UTC day last shown in the daily list, and the UTC day a snooze ends (migration 462).
+    // UTC day last shown in the daily list, and the UTC day a snooze ends (migration 513).
     lastShownOn: text('last_shown_on'),
     snoozedUntil: text('snoozed_until'),
     createdAt: text('created_at')
@@ -391,7 +391,7 @@ export const highlights = table(
   (t) => [index('highlights_source_idx').on(t.sourceId)],
 )
 
-/** Annotation change log, one line per highlight event (migration 460, spec 18.51 VRS-001). Device-local. */
+/** Annotation change log, one line per highlight event (migration 511, spec 18.51 VRS-001). Device-local. */
 export const annotationLog = table(
   'annotation_log',
   {
@@ -411,7 +411,7 @@ export const annotationLog = table(
 )
 export type AnnotationLogRow = typeof annotationLog.$inferSelect
 
-/** Deleted highlights kept for 30 days so they can be restored (migration 461, VRS-002). Device-local. */
+/** Deleted highlights kept for 30 days so they can be restored (migration 512, VRS-002). Device-local. */
 export const highlightTrash = table(
   'highlight_trash',
   {

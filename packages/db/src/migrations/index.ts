@@ -251,10 +251,10 @@ import { deckDailyGoalMigration } from './451-deck-daily-goal'
 import { cardContentVersionsMigration } from './452-card-content-versions'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { deckColorMigration } from './454-deck-color'
-import { annotationLogMigration } from './460-annotation-log'
-import { highlightTrashMigration } from './461-highlight-trash'
-import { highlightShownSnoozeMigration } from './462-highlight-shown-snooze'
-import { sourcePositionWordMigration } from './463-source-position-word'
+import { annotationLogMigration } from './511-annotation-log'
+import { highlightTrashMigration } from './512-highlight-trash'
+import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
+import { sourcePositionWordMigration } from './514-source-position-word'
 import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
 import { marketplaceModeratorsMigration } from './504-marketplace-moderators'
 
@@ -501,16 +501,17 @@ export const MIGRATIONS: readonly Migration[] = [
   cardContentVersionsMigration,
   savedSelectionsMigration,
   deckColorMigration,
-  annotationLogMigration,
-  highlightTrashMigration,
-  highlightShownSnoozeMigration,
-  sourcePositionWordMigration,
   // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
   lessonProgressLearnerMigration,
   marketplaceModeratorsMigration,
   // COL-122 search index. Renumbered 484 -> 506 at merge (docs/migrations/reserved.md).
   searchIndexMigration,
+  // Lane L6 (spec 18.51, 18.75). Renumbered 460-463 -> 511-514 at merge (docs/migrations/reserved.md).
+  annotationLogMigration,
+  highlightTrashMigration,
+  highlightShownSnoozeMigration,
+  sourcePositionWordMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

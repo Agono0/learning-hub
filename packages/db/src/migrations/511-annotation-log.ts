@@ -1,7 +1,7 @@
 import type { Migration } from './runner'
 
 /**
- * 460, annotation change log (spec 18.51 VRS-001, lane L6).
+ * 511, annotation change log (spec 18.51 VRS-001, lane L6).
  *
  * One line per highlight event: created, note edited, deleted, restored. A note edit keeps the
  * note text before and after (cut to 2000 characters); the other events keep only a size. Capped
@@ -10,7 +10,7 @@ import type { Migration } from './runner'
  * that opted out of notes. Additive and idempotent.
  */
 export const annotationLogMigration: Migration = {
-  id: 460,
+  id: 511,
   name: 'annotation-log',
   up(ctx) {
     ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "annotation_log" (

@@ -69,7 +69,7 @@ export interface PatchSourceInput {
   content?: string
   url?: string | null
   position?: number
-  /** Exact word offset the next chunk starts at (migration 463). */
+  /** Exact word offset the next chunk starts at (migration 514). */
   positionWord?: number | null
   priority?: number
   status?: string
