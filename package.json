@@ -48,7 +48,8 @@
     "ci:changes": "node scripts/ci-changes.mjs",
     "ci:changes:test": "node --test scripts/ci-changes.test.mjs",
     "check:numbers": "node scripts/check-number-formatting.mjs",
-    "check:arabic": "tsx scripts/check-arabic-quality.mjs"
+    "check:arabic": "tsx scripts/check-arabic-quality.mjs",
+    "test:update-manifest": "node --test scripts/update-manifest.test.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [

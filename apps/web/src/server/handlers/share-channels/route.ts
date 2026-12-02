@@ -299,6 +299,7 @@ const postSchema = z.discriminatedUnion('action', [
 
 /** POST /api/share-channels { action, ... } — run one channel engine step. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, postSchema)
   switch (body.action) {
     case 'create':

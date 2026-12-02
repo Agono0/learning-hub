@@ -25,7 +25,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { hapticHeavy, hapticLight } from '@/platform/haptics'
 import { AdaptiveExamStudio } from '@/components/AdaptiveExamStudio'
 import { Button, Callout, PageHeader, Panel, Sheet, Skeleton, useToast } from '@/ui'
-import { motion, useAnimationControls } from 'framer-motion'
+import { motion, useAnimationControls, isRtlDocument } from '@/motion'
 import { ClayIn, Stagger, StaggerItem, clayPopVariants, motionOK, staggerDelay } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { paceHint } from '@/lib/exam-pace'
@@ -553,7 +553,7 @@ export default function ExamSimulatorPage() {
                   onClick={() => setCurrentIndex(idx)}
                   onKeyDown={(e) => {
                     // Arrow keys move along the map; in Arabic (rtl) left goes forward.
-                    const rtl = document.documentElement.dir === 'rtl'
+                    const rtl = isRtlDocument()
                     const fwd = rtl ? 'ArrowLeft' : 'ArrowRight'
                     const back = rtl ? 'ArrowRight' : 'ArrowLeft'
                     const last = examData.questions.length - 1
