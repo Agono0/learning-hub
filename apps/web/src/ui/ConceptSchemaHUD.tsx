@@ -4,6 +4,7 @@ import React from 'react'
 import { AlertTriangle, Brain, CheckCircle2, GitBranch, Network, Sparkles } from 'lucide-react'
 import { type SchemaRigorMetrics, type SubsumptionRole } from '@learning-hub/core/knowledge-graph'
 import { cx } from './cx'
+import { MotionSurface } from '@/motion'
 
 export interface ConceptSchemaHUDProps {
   metrics: SchemaRigorMetrics
@@ -50,9 +51,10 @@ export function ConceptSchemaHUD({
   const highSeverityAnomalies = detectedAnomalies.filter((a) => a.severity === 'high').length
 
   return (
-    <div
+    <MotionSurface
+      id="hud.concept-schema"
       className={cx(
-        'relative flex flex-col overflow-hidden rounded-2xl border bg-slate-900/90 shadow-2xl backdrop-blur-xl transition-all',
+        'relative flex flex-col overflow-hidden rounded-2xl border bg-slate-900/90 shadow-2xl backdrop-blur-xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         isSchemaSound
           ? 'border-emerald-500/30 shadow-emerald-950/20'
           : 'border-amber-500/40 shadow-amber-950/20',
@@ -151,7 +153,7 @@ export function ConceptSchemaHUD({
           </div>
           <div className="mt-1 flex h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
             <div
-              className="bg-indigo-500 transition-all duration-300"
+              className="bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{ width: `${meaningfulLearningIndex}%` }}
             />
           </div>
@@ -193,6 +195,6 @@ export function ConceptSchemaHUD({
           </span>
         </div>
       </div>
-    </div>
+    </MotionSurface>
   )
 }

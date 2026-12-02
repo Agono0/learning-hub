@@ -218,7 +218,7 @@ export const en: Record<string, string> = {
   'marketplace.queue.takedown.send': 'Record takedown',
   'marketplace.queue.takedown.confirmTitle': 'Take this item down?',
   'marketplace.queue.takedown.confirmBody':
-    'It leaves the marketplace as soon as you record this. Your reason and note go in the log, and the author is told why and can appeal once within 30 days.',
+    'It leaves the marketplace as soon as you record this. Your reason and note go in the log, and the author is told why and can appeal once within {n} days.',
   'marketplace.queue.takedown.cancel': 'Cancel',
   'design.publishFailed': 'Could not publish',
   'design.share': 'Share string',
@@ -437,7 +437,7 @@ export const ar: Record<string, string> = {
   'marketplace.queue.takedown.send': 'سجّل الإنزال',
   'marketplace.queue.takedown.confirmTitle': 'إنزال هذا العنصر؟',
   'marketplace.queue.takedown.confirmBody':
-    'يزول العنصر من السوق بمجرد تسجيلك. يُسجَّل سببك وملاحظتك، ويُبلَّغ المؤلف بالسبب ويمكنه الاعتراض مرة واحدة خلال 30 يومًا.',
+    'يزول العنصر من السوق بمجرد تسجيلك. يُسجَّل سببك وملاحظتك، ويُبلَّغ المؤلف بالسبب ويمكنه الاعتراض مرة واحدة خلال {n} يومًا.',
   'marketplace.queue.takedown.cancel': 'إلغاء',
   'design.publishFailed': 'تعذّر النشر',
   'design.share': 'نص المشاركة',
