@@ -172,6 +172,27 @@ describe('the daily focus goal card', () => {
     expect(html).not.toContain('focusGoal.')
   })
 
+  it('picks the Arabic plural form for each count and keeps Arabic-Indic digits', () => {
+    // One, two, few, many: the four forms a remaining-minutes count can take.
+    const one = renderToday('ar', today({ remainingMinutes: 1, blocksRemaining: 1 }))
+    expect(one).toContain('تتبقى ١ دقيقة')
+    expect(one).toContain('كتلة واحدة')
+    const two = renderToday('ar', today({ remainingMinutes: 2, blocksRemaining: 2 }))
+    expect(two).toContain('تتبقى ٢ دقيقتان')
+    expect(two).toContain('كتلتان')
+    const few = renderToday('ar', today({ remainingMinutes: 5, blocksRemaining: 5 }))
+    expect(few).toContain('تتبقى ٥ دقائق')
+    expect(few).toContain('٥ كتل')
+    const many = renderToday('ar', today({ remainingMinutes: 45, blocksRemaining: 0 }))
+    expect(many).toContain('تتبقى ٤٥ دقيقة')
+    expect(many).toContain('لا توجد كتلة كاملة')
+    // No raw placeholder may survive a plural the formatter cannot count.
+    for (const html of [one, two, few, many]) {
+      expect(html).not.toContain('{minutes}')
+      expect(html).not.toContain('{blocks}')
+    }
+  })
+
   it('gives the week strip one labelled cell per day', () => {
     const html = renderWeek('en')
     expect(html.match(/<li>/g) ?? []).toHaveLength(7)
@@ -184,7 +205,7 @@ describe('the daily focus goal card', () => {
   it('labels the week in Arabic and keeps a rest day a rest day', () => {
     const html = renderWeek('ar')
     expect(html).toContain('يوم راحة')
-    expect(html).toContain('لسه جاي')
+    expect(html).toContain('قادم')
     expect(html).not.toContain('focusGoal.')
   })
 })
