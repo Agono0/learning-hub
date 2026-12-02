@@ -48,5 +48,5 @@ Header: collects what the shipped derivation does not cover, found by reading `p
   - [ ] English output is byte-identical to today.
 - **Test plan:** unit tests per locale and count; visual check in RTL.
 - **Sources:** `packages/core/src/notifications.ts` and `apps/web/src/components/NotificationBell.tsx` (read; both hold English literals).
-- **Baseline:** [ ] not built; no locale handling in either file.
+- **Baseline:** [x] built: items carry `titleKey`/`detailKey` with `titleParams`/`detailParams`, and the bell renders them through `createTranslator(locale)`.
 - **Arabic and RTL:** this entry is the Arabic and RTL work for the folder: bidi isolation, plural categories, numerals and the physical `right-0` panel anchor from NTI-101.
