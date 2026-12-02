@@ -14,6 +14,7 @@
 import { z } from 'zod'
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
 import { CardNotFoundError, ValidationError } from '@learning-hub/db'
+import { recordRouteTiming } from '@/server/route-timing'
 
 /**
  * Timezone offset in `Date#getTimezoneOffset()` semantics — the client sends
@@ -243,12 +244,26 @@ export function withRoute<C = unknown>(
   handler: (req: Request, context: C) => Promise<Response>,
 ): WrappedRoute<C> {
   const wrapped = async (req: Request, context: C): Promise<Response> => {
+    const startedAt = Date.now()
+    // Every route is timed here, once, so a slow screen can be traced to a handler
+    // without adding instrumentation to each one.
+    const finish = (response: Response): Response => {
+      recordRouteTiming({
+        path: new URL(req.url).pathname,
+        method: req.method,
+        ms: Date.now() - startedAt,
+        status: response.status,
+        at: new Date(startedAt).toISOString(),
+      })
+      return response
+    }
     try {
-      return await handler(req, await normalizeRouteContext(context))
+      return finish(await handler(req, await normalizeRouteContext(context)))
     } catch (err) {
-      if (err instanceof ApiError) return jsonError(err.status, err.message, err.detail, err.code)
-      if (err instanceof CardNotFoundError) return jsonError(404, err.message)
-      if (err instanceof ValidationError) return jsonError(400, err.message)
+      if (err instanceof ApiError)
+        return finish(jsonError(err.status, err.message, err.detail, err.code))
+      if (err instanceof CardNotFoundError) return finish(jsonError(404, err.message))
+      if (err instanceof ValidationError) return finish(jsonError(400, err.message))
       // Spec 27.101: a route failure is logged as the five fields and a result code, never as the
       // error message, because a message can echo a request body.
       console.error(
@@ -263,7 +278,7 @@ export function withRoute<C = unknown>(
           }),
         ),
       )
-      return jsonError(500, 'Internal error')
+      return finish(jsonError(500, 'Internal error'))
     }
   }
   // Both branches of WrappedRoute accept (req, context: C); TS can't narrow a
