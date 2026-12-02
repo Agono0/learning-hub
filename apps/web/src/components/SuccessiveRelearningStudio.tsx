@@ -141,8 +141,12 @@ export function SuccessiveRelearningStudio() {
           plan: nextPlan,
           trial: { itemId: currentItem.id, isCorrect },
         })
-      } catch {
-        // Safe to continue in-memory
+      } catch (err) {
+        // Continuing in memory is fine; pretending the trial was recorded is not.
+        // A reload loses it, so the user is told now rather than discovering it later.
+        showToast(
+          `This trial was not saved (${err instanceof Error ? err.message : String(err)}). It stays in this tab only.`,
+        )
       }
     },
     [currentItem, plan, showToast],
