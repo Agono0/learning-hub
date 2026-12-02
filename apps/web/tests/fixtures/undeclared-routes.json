@@ -275,6 +275,8 @@
     "api/exam-profiles",
     "api/exam-profiles/[id]",
     "api/exam-profiles/[id]/attempts",
+    "api/exam-profiles/[id]/export",
+    "api/exam-profiles/import",
     "api/export",
     "api/first-run",
     "api/focus",
