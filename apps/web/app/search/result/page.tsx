@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect, useState } from 'react'
+import React, { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -14,7 +14,16 @@ import { ResultLinkNotice, type ResultLinkOutcomeView } from '@/components/searc
  * result is gone, or say access was revoked. The server decides whether a title may be named; the
  * page only renders its answer.
  */
+/** useSearchParams needs a Suspense boundary in the static (Tauri) export and at build time. */
 export default function ResultLinkPage() {
+  return (
+    <Suspense fallback={null}>
+      <ResultLinkPageInner />
+    </Suspense>
+  )
+}
+
+function ResultLinkPageInner() {
   const params = useSearchParams()
   const router = useRouter()
   const { t } = createTranslator(useStoredSetting<string>('language.locale'))

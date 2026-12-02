@@ -283,6 +283,18 @@ export * as pagePresenceRepo from './page-presence'
 export * as collabOpsRepo from './collab-ops'
 export * from './page-template-applications'
 export * from './link-ambiguity'
+export * from './invites'
+
+// ==== lane 11b / spec 10.47: a personal note on a card (append-only region) ==================
+export * from './card-note'
+// ==== end lane 11b / spec 10.47 additions ===================================================
+export * from './comment-moderation'
+export * from './page-workflow'
+export * from './page-duplicate'
+
+// ==== lane 11b / spec 10.47: a personal note on a card (append-only region) ==================
+export * from './card-note'
+// ==== end lane 11b / spec 10.47 additions ===================================================
 export * from './comment-moderation'
 export * from './page-workflow'
 export * from './page-duplicate'
@@ -295,6 +307,7 @@ export * from './saved-selections'
 // ==== lane 11 / spec 11: workspace access revision (append-only region) ======================
 export * from './workspace-access'
 // ==== end lane 11b / spec 10.99 additions ===================================================
+export * as weaknessSnapshotsRepo from './weakness-snapshots'
 export * from './card-reports'
 export * from './search-index'
 export * as savedSearchScopeRepo from './saved-search-scope'
@@ -303,3 +316,4 @@ export * as pageNoCopyRepo from './page-no-copy'
 // ==== L6 lane / spec 10.14: a card's review history (append-only region) ====================
 export * from './card-history'
 // ==== end L6 lane / spec 10.14 additions ===================================================
+export * from './share-links'

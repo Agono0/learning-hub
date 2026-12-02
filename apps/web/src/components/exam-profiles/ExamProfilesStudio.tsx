@@ -282,6 +282,9 @@ export function ExamProfilesStudio() {
                     {t('exam.profiles.minutes', { minutes: preset.config.timing.totalMinutes })} ·{' '}
                     {t('exam.profiles.sections', { count: preset.config.sections.length })}
                   </p>
+                  <p className="mt-1 text-xs text-faint" dir="auto">
+                    {arabicUi ? preset.sourceNoteAr : preset.sourceNote}
+                  </p>
                 </div>
                 <Button
                   variant="secondary"
