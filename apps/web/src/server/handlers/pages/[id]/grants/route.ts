@@ -8,8 +8,9 @@
  *   nobody able to manage it.
  */
 import { z } from 'zod'
+import { PageGrantRefused } from '@learning-hub/core/access/inheritance'
 import { listPageGrants, removePageGrant, setPageGrant } from '@learning-hub/db'
-import { readJson, readQuery, withRoute } from '@/lib/api'
+import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import {
   conflict,
   pageAction,
@@ -39,11 +40,22 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     if (input.level !== 'full' && full.length === 1 && full[0].principalId === input.principalId) {
       refuse('share.grant.owner-required')
     }
-    const grant = setPageGrant({
-      pageId,
-      principalId: input.principalId,
-      level: input.level,
-    })
+    let grant
+    try {
+      grant = setPageGrant({ pageId, principalId: input.principalId, level: input.level })
+    } catch (error) {
+      // PRM-084: the refusal carries the code the client maps, and the parent so the dialog can
+      // point at the page the ceiling came from.
+      if (error instanceof PageGrantRefused) {
+        throw new ApiError(
+          409,
+          error.message,
+          { parentRole: error.parentRole, parentPageId: error.parentPageId },
+          error.code,
+        )
+      }
+      throw error
+    }
     return Response.json({ grant, people: listPageGrants(pageId) }, { status: 201 })
   })
 })

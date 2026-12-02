@@ -3,10 +3,12 @@
  * live in `@learning-hub/core/pages/share-inheritance` and `link-access`; this file stores them.
  */
 import { grantRoleForLevel, type GrantRole } from '@learning-hub/core/access/grant-role'
+import { decideInheritedGrant, PageGrantRefused } from '@learning-hub/core/access/inheritance'
 import { and, asc, eq } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../index'
 import { getOwnerActorId } from './owner-auth'
-import { pagePermissionSettings, pageShareGrants } from '../schema'
+import { pagePermissionSettings, pageShareGrants, workspacePages } from '../schema'
+import { inheritedRoleFor } from './page-access'
 
 export interface PagePermissionRecord {
   pageId: string
@@ -207,6 +209,35 @@ export function setPageGrant(
     effect: input.effect ?? 'allow',
     principalKind: input.principalKind ?? 'user',
     expiresAt: input.expiresAt ?? null,
+  }
+  // PRM-084: a page may narrow within what the page above gives and may not widen past it. The
+  // ceiling is what THIS principal inherits from above, so sharing a page with someone new whose
+  // parent is shared with nobody is allowed. Enforced here, at the one write, so every caller -
+  // the dialog, an access request, a future route - gets the same answer.
+  const page = db
+    .select({ workspaceId: workspacePages.workspaceId })
+    .from(workspacePages)
+    .where(eq(workspacePages.id, input.pageId))
+    .get()
+  if (page) {
+    const inherited = inheritedRoleFor(
+      {
+        pageId: input.pageId,
+        workspaceId: page.workspaceId,
+        principalId: input.principalId,
+        nowMs: now,
+      },
+      { db },
+    )
+    const decision = decideInheritedGrant({
+      inheritedRole: inherited.role,
+      inheritedDenied: inherited.denied,
+      requestedRole: row.role,
+      requestedEffect: row.effect,
+      requestedScope: row.scope,
+    })
+    if (!decision.ok)
+      throw new PageGrantRefused(decision.code, decision.parentRole, inherited.parentPageId)
   }
   db.insert(pageShareGrants)
     .values({ ...row, createdAt: now })
