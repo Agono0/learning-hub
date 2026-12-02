@@ -496,6 +496,7 @@
     "api/scenes/slots",
     "api/search",
     "api/search/nl",
+    "api/search/result-link",
     "api/security/quarantine",
     "api/security/quarantine/queue",
     "api/session-notes",
