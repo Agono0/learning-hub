@@ -29,7 +29,7 @@ A form can collect answers that the service should not read. These entries say h
   - [ ] The record has no answers or field names.
 - **Test plan:** a decrypt test, a record field check, a confirmation review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no encrypted form responses exist.
+- **Baseline:** `[ ]` no encrypted form responses exist: `packages/core/src/vault/form-response.ts` is absent, and a submission stores its answers in the clear: `formSubmissions` at `packages/db/src/schema.ts:4270` carries `values` as JSON, plus `title`, `status` and `editPrevious`. The submission record the entry asks for already exists in plaintext form.
 - **Arabic and RTL:** The confirmation is Arabic and the answers keep their own script.
 
 ### ENC-661 An anonymous responder
@@ -59,7 +59,7 @@ A form can collect answers that the service should not read. These entries say h
   - [ ] The anonymity limit is stated.
 - **Test plan:** a key lifetime test, a reference test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` anonymous submission already has machinery and no key: `formSubmissionTokens` (`packages/db/src/schema.ts:4178`) stores single-purpose hashed tokens with an `expiresAt`, and a form is reachable without an account through `getFormByPublicId` (`packages/db/src/repos/forms.ts:87`). No published form key exists.
 - **Arabic and RTL:** The reference stays in Latin characters and the surrounding text is Arabic.
 
 ### ENC-662 A response the owner cannot open
@@ -89,7 +89,7 @@ A form can collect answers that the service should not read. These entries say h
   - [ ] The public key limit is stated.
 - **Test plan:** a reason test per case, a rotation warning test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no owner-key path, so no unreadable-response state to list.
 - **Arabic and RTL:** The reason labels are short Arabic phrases.
 
 ### ENC-663 A reviewer who may read responses
@@ -119,7 +119,7 @@ A form can collect answers that the service should not read. These entries say h
   - [ ] The owner access limit is stated.
 - **Test plan:** a wrapping test, a per response test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no per-response key wrapping for a reviewer.
 - **Arabic and RTL:** The wrapping list is Arabic.
 
 ### ENC-664 Exporting encrypted responses
@@ -149,7 +149,7 @@ A form can collect answers that the service should not read. These entries say h
   - [ ] The passphrase limit is stated.
 - **Test plan:** an egress test, a manifest test, a record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a response export exists and is not encrypted: `packages/core/src/forms/export.ts` exports `responsesToCsv` (line 45). Nothing encrypts an export to a passphrase.
 - **Arabic and RTL:** The passphrase step is Arabic.
 
 ### ENC-665 A response with an attachment
@@ -179,7 +179,7 @@ A form can collect answers that the service should not read. These entries say h
   - [ ] The device scan limit is stated.
 - **Test plan:** a key test, a scan test, a deletion test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` response attachments already exist, unencrypted and content-addressed: `formUploads` (`packages/db/src/schema.ts:4240`, with `hash`, `filename`, `mime`, `bytes` and `submissionId`) and `formUploadBlobs` (4340), which keeps bytes as base64 by content hash because the schema has no blob column type.
 - **Arabic and RTL:** The scan result is one Arabic sentence.
 
 ### ENC-666 A response and the retention clock
@@ -209,7 +209,7 @@ A form can collect answers that the service should not read. These entries say h
   - [ ] The exported copy limit is stated.
 - **Test plan:** a retention test, a hold test, a removal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no retention clock for a submission and no key to delete with it. Drafts do expire: `formDrafts` (`packages/db/src/schema.ts:4199`) carries `expiresAt`, described as kept 30 days and deleted on submit.
 - **Arabic and RTL:** The setting is Arabic with the period in Arabic digits.
 
 ### ENC-667 A form whose owner leaves
@@ -239,7 +239,7 @@ A form can collect answers that the service should not read. These entries say h
   - [ ] The key death limit is stated.
 - **Test plan:** a departure test, a republish test, a count test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a submission already outlives its form by design and nothing stops a departing owner's form: `formSubmissions` (`packages/db/src/schema.ts:4270`) has no foreign key to `forms`, and the schema comment says deleting a form deletes no rows so a submission can outlive it. No departure path stops a form accepting responses.
 - **Arabic and RTL:** The closed message is Arabic.
 
 ### ENC-668 The record of an encrypted form
@@ -269,7 +269,7 @@ A form can collect answers that the service should not read. These entries say h
   - [ ] The existence limit is stated.
 - **Test plan:** a field scan test, a read report test, a retention test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no audit class exists.
+- **Baseline:** `[~]` a form audit log exists and knows nothing about encryption: `formAuditLog` (`packages/db/src/schema.ts:4320`) with `formId`, `actor`, `action`, `detail` and `createdAt`. It records form events, not key wrapping or the deletion of an encrypted response.
 - **Arabic and RTL:** The history is Arabic.
 
 ### ENC-669 What an encrypted form cannot promise
