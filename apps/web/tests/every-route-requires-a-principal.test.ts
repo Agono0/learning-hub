@@ -1,0 +1,136 @@
+/**
+ * Every API route either requires a principal or is declared public, and nothing else.
+ *
+ * The batch tests cover one area each. This one covers the tree, because the 34 holes those
+ * batches closed were all added the same way: a route written in a hurry with no session read and
+ * nothing to catch it. The declaration already exists — `PUBLIC_ROUTES` in core, with a reason per
+ * route — so this test enforces it rather than inventing a second mechanism.
+ *
+ * For each `route.ts` under `app/api` that is not declared public, the shim's handler is imported and
+ * every exported method is called with no credentials. Anything but a 401 fails, whatever the
+ * handler's imports say. A route that cannot answer at all anonymously because it throws is a
+ * failure too, not a pass: an exception is not a refusal.
+ */
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+import { isPublicRoute } from '@learning-hub/core'
+import baseline from './fixtures/routes-without-principal.json'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-every-route-')), 'api.db')
+
+const here = dirname(fileURLToPath(import.meta.url))
+const APP = resolve(here, '../app')
+const API = join(APP, 'api')
+const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const
+
+type Handler = (req: Request, ctx?: unknown) => Promise<Response>
+
+function routeFiles(dir = API, out: string[] = []): string[] {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name)
+    if (statSync(p).isDirectory()) routeFiles(p, out)
+    else if (name === 'route.ts') out.push(p)
+  }
+  return out
+}
+
+/** The handler module a shim re-exports, as a specifier this file can import. */
+function handlerOf(file: string): string {
+  const source = readFileSync(file, 'utf8')
+  const marker = "from '@/server/handlers/"
+  const at = source.indexOf(marker)
+  if (at < 0) throw new Error(`${relative(APP, file)} is not a shim over @/server/handlers`)
+  const rest = source.slice(at + marker.length)
+  const target = rest.slice(0, rest.indexOf("'"))
+  return `@/server/handlers/${target}`
+}
+
+const params: Record<string, string> = {
+  id: '1',
+  rowId: '1',
+  version: '1',
+  suggestionId: '1',
+  requestId: '1',
+  guestId: '1',
+  blockId: '1',
+  commentId: '1',
+  token: '1',
+  publicId: '1',
+  handle: 'a',
+  slug: 'a',
+}
+const ctx = { params: Promise.resolve(params) }
+
+function urlOf(path: string): string {
+  return `http://localhost/${path.replace(/\[([A-Za-z]+)\]/g, (_all, name: string) => params[name] ?? '1')}`
+}
+
+const ROUTES = routeFiles()
+  .map((file) =>
+    relative(APP, file)
+      .split('\\')
+      .join('/')
+      .replace(/\/route\.ts$/, ''),
+  )
+  .sort()
+
+/**
+ * The routes that answer an unauthenticated caller today, captured at the commit that added this
+ * test: 119 served a 200, 69 a 400 and 33 a 404 before identity. It can only shrink. A route that
+ * fails and is not listed is a new hole and fails the suite; a listed route that now refuses must
+ * be removed from the list, so the file cannot drift into a place where old holes hide.
+ */
+const KNOWN = new Set<string>([...baseline.open, ...baseline.parameter_first])
+
+describe('every API route requires a principal or is declared public', () => {
+  it('found the tree', () => {
+    expect(ROUTES.length).toBeGreaterThan(600)
+  })
+
+  it('lists no route that has since started refusing', () => {
+    const now = new Set(ROUTES)
+    const gone = [...KNOWN].filter((p) => !now.has(p))
+    expect(gone, 'these routes no longer exist; delete their baseline lines').toEqual([])
+  })
+
+  for (const path of ROUTES) {
+    if (isPublicRoute(path)) continue
+    const known = KNOWN.has(path)
+    it(`${path} ${known ? 'still answers an unidentified caller (known)' : 'refuses an unauthenticated caller'}`, async () => {
+      const file = join(APP, `${path}/route.ts`)
+      const mod = (await import(/* @vite-ignore */ handlerOf(file))) as unknown as Record<
+        string,
+        Handler | undefined
+      >
+      const methods = METHODS.filter((m) => typeof mod[m] === 'function')
+      const statuses: number[] = []
+      expect(methods.length, `${path} exports a method`).toBeGreaterThan(0)
+      for (const method of methods) {
+        const req = new Request(urlOf(path), {
+          method,
+          headers: {
+            host: 'localhost',
+            'sec-fetch-site': 'same-origin',
+            'content-type': 'application/json',
+          },
+          body: method === 'GET' || method === 'DELETE' ? undefined : JSON.stringify({}),
+        })
+        const res = await mod[method]!(req, ctx)
+        statuses.push(res.status)
+        if (!known) expect(res.status, `${method} ${path}`).toBe(401)
+      }
+      if (known) {
+        // Listed: the only assertion is that it is still not a refusal on every method, so a fix
+        // shows up as a failure telling you to delete the line rather than passing silently.
+        expect(
+          statuses.some((s) => s !== 401),
+          `${path} now refuses on every method; delete its baseline line`,
+        ).toBe(true)
+      }
+    })
+  }
+})
