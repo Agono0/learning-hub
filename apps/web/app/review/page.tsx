@@ -83,8 +83,6 @@ import {
 } from '@/ui'
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
 import { resolveReviewKey, REVIEW_KEY_ROWS } from './keymap'
-import { createTranslator } from '@learning-hub/core/i18n/index'
-import { useStoredSetting } from '@/lib/settings-store'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -432,7 +430,6 @@ function ReviewPageInner() {
   // Spec 10.93: the key reference overlay, and the per-device dismissal of the on-button hints.
   const [keyReferenceOpen, setKeyReferenceOpen] = useState(false)
   const [keyHintsDismissed, setKeyHintsDismissed] = useState(false)
-  const locale = useStoredSetting<string>('language.locale')
   const keys = useMemo(() => createTranslator(locale ?? 'en'), [locale])
   // A blocking notice means the learner cannot see the card, so no key may act on it (RVK-001.7).
   const keysBlocked = showWorkloadModal || generationModalOpen || coherenceModalOpen
@@ -947,7 +944,7 @@ function ReviewPageInner() {
         key: e.key,
         revealed,
         blind: Boolean(current.blind),
-        exerciseCard: current.type === 'exercise',
+        exerciseCard: Boolean(current.content.exercise),
         correctionsPending: Boolean(correctionsPending),
         blocked: keysBlocked,
         referenceOpen: keyReferenceOpen,
