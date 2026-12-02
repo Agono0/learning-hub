@@ -10,7 +10,8 @@ import {
   setPageArchived,
 } from '@learning-hub/core/pages/archive'
 import { availablePageActions } from '@learning-hub/core/pages/designer-menu'
-import { ArchivedPageList } from '@/components/pages/designer/ArchivedPageList'
+import { ArchivedPageList, archiveDay } from '@/components/pages/designer/ArchivedPageList'
+import { formatDay } from '@learning-hub/core/blocks/date'
 
 const render = (element: React.ReactElement) => renderToStaticMarkup(element)
 
@@ -106,6 +107,25 @@ describe('archived page list', () => {
     expect(html).toContain('Locked week')
     // Two rows, one restore: the locked page cannot be brought back.
     expect(html.match(/Restore/g) ?? []).toHaveLength(1)
+  })
+
+  it('dates a row the way the page header does, not with its own formatter', () => {
+    // One archived moment, read as a calendar day and formatted by the app's own day formatter.
+    const archivedAt = new Date(2025, 11, 2, 10, 30).getTime()
+    expect(archiveDay(archivedAt)).toBe('2025-12-02')
+    const html = render(
+      React.createElement(ArchivedPageList, {
+        pages: [archived('a', 'Week one', archivedAt)],
+        onOpen: () => undefined,
+        onRestore: async () => undefined,
+      }),
+    )
+    // The stored setting is English in this render, so the row reads the way the header would.
+    expect(html).toContain(formatDay('2025-12-02', 'en')!)
+    // The numeric form the component used to print on its own is gone.
+    expect(html).not.toContain('2025/12/02')
+    // And the same day in Arabic, through the same formatter the header uses.
+    expect(formatDay('2025-12-02', 'ar')).toBe('2 ديسمبر 2025')
   })
 
   it('says the list is empty instead of drawing nothing', () => {
