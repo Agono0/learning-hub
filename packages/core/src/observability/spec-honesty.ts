@@ -279,6 +279,24 @@ export function buildArtifact(
   }
 }
 
+/**
+ * The same growth check against the recorded counts alone, which is what the baseline file holds.
+ * Kept beside `growthSinceArtifact` so the two cannot say different things about the same comparison.
+ */
+export function growthSinceCounts(
+  analysis: SpecAnalysis,
+  counts: SpecAnalysis['counts'],
+): readonly SpecProblem[] {
+  return growthSinceArtifact(analysis, {
+    measuredAt: '',
+    commit: '',
+    counts,
+    dangling: [],
+    duplicates: [],
+    unpinned: [],
+  })
+}
+
 /** A growth check that reads a written artifact rather than a constant, so the two cannot drift. */
 export function growthSinceArtifact(
   analysis: SpecAnalysis,

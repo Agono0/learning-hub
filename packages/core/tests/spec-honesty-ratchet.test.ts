@@ -1,31 +1,33 @@
 /**
  * The spec check runs over the real tree, not only over fixtures (REL-2402 rule 6, REL-2404).
  *
- * The numbers below were measured at the commit this check was added and are a ratchet, not a
- * target: the check fails when a count grows, so a new dangling citation or a second definition of
- * an id has to be fixed or the number has to be raised on purpose, in a diff someone reads. Lowering
- * them is always allowed.
+ * The record it compares against is `SPEC_HONESTY_BASELINE`, measured at the commit it names. That is
+ * a ratchet, not a target: the check fails when a count grows, so a new dangling citation or a second
+ * definition of an id has to be fixed or the number has to be raised on purpose, in a diff someone
+ * reads. Lowering them is always allowed.
+ *
+ * The per-file lists are not checked in. With UPDATE_SPEC_HONESTY=1 this test writes the full
+ * measurement to the ignored `.spec-honesty/artifact.json`, which the panel reads when it is there;
+ * a checked-in 15k-line list would be a merge conflict on every rebase and tells a reader nothing the
+ * counts do not.
  */
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import type { SpecAnalysis } from '../src/observability/spec-honesty'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { SPEC_HONESTY_BASELINE } from '../src/observability/spec-honesty.baseline'
 import {
   analyseSpec,
   buildArtifact,
-  growthSinceArtifact,
+  growthSinceCounts,
   type SpecFile,
-  type SpecHonestyArtifact,
 } from '../src/observability/spec-honesty'
 
 const ROOT = join(process.cwd(), '../../docs/product-spec')
 
-const ARTIFACT = join(process.cwd(), 'src/observability/spec-honesty.artifact.json')
-
-/** The artifact the panel reads, rewritten with UPDATE_SPEC_HONESTY=1 and never by a normal run. */
-function readArtifact(): SpecHonestyArtifact {
-  return JSON.parse(readFileSync(ARTIFACT, 'utf8')) as SpecHonestyArtifact
-}
+/** Written with UPDATE_SPEC_HONESTY=1 and never by a normal run; ignored by git. */
+const ARTIFACT = join(process.cwd(), '.spec-honesty/artifact.json')
 
 function readTree(): readonly SpecFile[] {
   const files: SpecFile[] = []
@@ -42,33 +44,42 @@ function readTree(): readonly SpecFile[] {
   return files
 }
 
-/**
- * Measured on 2026-12-02 at 71a77d184, the head this check landed on, over docs/product-spec.
- * A higher number fails; a lower one is progress. The pin count is not a ratchet: a header pin is
- * checked by wording here, so a file whose pin is written differently counts as unpinned even when
- * its claims are current, and that number carries no integrity claim.
- */
-const RATCHET = { dangling: 1104, duplicates: 1 } as const
-
 describe('the spec tree against the honesty checks', () => {
-  it('writes the artifact the panel reads when asked, and only when asked', () => {
+  it('names the commit and the instant its baseline was measured at', () => {
+    expect(SPEC_HONESTY_BASELINE.measuredAt).toMatch(/^\d{4}-\d{2}-\d{2}T/)
+    expect(SPEC_HONESTY_BASELINE.commit.length).toBeGreaterThanOrEqual(7)
+    expect(SPEC_HONESTY_BASELINE.counts.definitions).toBeGreaterThan(1000)
+  })
+
+  it('does not let a count grow past the baseline it records', () => {
+    const analysis = analyseSpec(readTree())
+    expect(growthSinceCounts(analysis, SPEC_HONESTY_BASELINE.counts)).toEqual([])
+    expect(analysis.counts.dangling).toBeLessThanOrEqual(SPEC_HONESTY_BASELINE.counts.dangling)
+    expect(analysis.counts.duplicates).toBeLessThanOrEqual(SPEC_HONESTY_BASELINE.counts.duplicates)
+  })
+
+  it('writes the per-file lists for the panel when asked, and only when asked', () => {
     if (process.env.UPDATE_SPEC_HONESTY !== '1') {
-      expect(readArtifact().counts.definitions).toBeGreaterThan(1000)
+      // The lists are generated, not committed. If an earlier explicit run left them here, they must
+      // still agree with the baseline, so a stale file cannot contradict the counts the panel shows.
+      let raw: string | null = null
+      try {
+        raw = readFileSync(ARTIFACT, 'utf8')
+      } catch {
+        raw = null
+      }
+      if (raw !== null) {
+        const written = JSON.parse(raw) as { counts: SpecAnalysis['counts'] }
+        expect(written.counts).toEqual(SPEC_HONESTY_BASELINE.counts)
+      }
       return
     }
     const artifact = buildArtifact(readTree(), {
       measuredAt: new Date().toISOString(),
-      commit: process.env.GIT_COMMIT ?? 'unknown',
+      commit: process.env.GIT_COMMIT ?? SPEC_HONESTY_BASELINE.commit,
     })
+    mkdirSync(join(process.cwd(), '.spec-honesty'), { recursive: true })
     writeFileSync(ARTIFACT, `${JSON.stringify(artifact, null, 2)}\n`)
     expect(artifact.counts.definitions).toBeGreaterThan(1000)
-  })
-
-  it('does not let the dangling or duplicate count grow past the written artifact', () => {
-    const analysis = analyseSpec(readTree())
-    const artifact = readArtifact()
-    expect(growthSinceArtifact(analysis, artifact)).toEqual([])
-    expect(analysis.counts.dangling).toBeLessThanOrEqual(RATCHET.dangling)
-    expect(analysis.counts.duplicates).toBeLessThanOrEqual(RATCHET.duplicates)
   })
 })

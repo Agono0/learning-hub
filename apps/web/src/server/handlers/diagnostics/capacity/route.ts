@@ -6,14 +6,12 @@
  * one written measurement with the instant and the commit it came from, and says whether that
  * measurement came from the database's own statistics or from a fixture.
  */
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import type { CapacityArtifact } from '@learning-hub/core/capacity/table-sizes'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { artifactPath, readJsonArtifact } from '@/server/artifact-file'
 
-export const ARTIFACT_PATH = join(
-  process.cwd(),
+export const ARTIFACT_PATH = artifactPath(
   '..',
   '..',
   'packages',
@@ -23,12 +21,18 @@ export const ARTIFACT_PATH = join(
   'capacity.artifact.json',
 )
 
-export function readCapacityArtifact(path: string = ARTIFACT_PATH): CapacityArtifact {
-  return JSON.parse(readFileSync(path, 'utf8')) as CapacityArtifact
+export async function readCapacityArtifact(
+  path: string = ARTIFACT_PATH,
+): Promise<CapacityArtifact | null> {
+  return readJsonArtifact<CapacityArtifact>(path)
 }
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  const artifact = readCapacityArtifact()
+  const artifact = await readCapacityArtifact()
+  // A build without a measurement says so, rather than inventing an empty one that reads as calm.
+  if (!artifact) {
+    return Response.json({ ok: false, error: 'no measurement has been written' }, { status: 404 })
+  }
   return Response.json({ ok: true, ...artifact })
 })

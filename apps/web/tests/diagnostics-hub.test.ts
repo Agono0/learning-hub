@@ -13,7 +13,7 @@
  * 4. The navigation entry resolves through the catalog to a page that exists on disk.
  */
 import React from 'react'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { renderToString } from 'react-dom/server'
@@ -22,6 +22,18 @@ import { createTranslator } from '@learning-hub/core'
 import { describe, expect, it } from 'vitest'
 import DiagnosticsPage from '../app/diagnostics/page'
 import { ALL_NAV_ITEMS, navItemLabel } from '../src/components/nav'
+
+const PAGES = [
+  'diagnostics/page.tsx',
+  'diagnostics/spec-honesty/page.tsx',
+  'diagnostics/capacity/page.tsx',
+] as const
+
+/** Every `t('key')` call in a page source, in file order. */
+function pageKeys(file: string): string[] {
+  const src = readFileSync(join(APP_DIR, file), 'utf8')
+  return [...src.matchAll(/\bt\('([^']+)'/g)].map((m) => m[1]!)
+}
 
 const APP_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'app')
 const en = createTranslator('en')
@@ -91,6 +103,40 @@ describe('diagnostics entry point', () => {
         commit: 'abc1234',
       }),
     ).toContain('1 duplicate,')
+  })
+
+  it('translates every string the three pages render, in both languages', () => {
+    for (const file of PAGES) {
+      const keys = pageKeys(file)
+      expect(keys.length, `${file} renders no translated string`).toBeGreaterThan(2)
+      for (const key of keys) {
+        expect(en.has(key), `${file}: ${key} missing in English`).toBe(true)
+        expect(ar.has(key), `${file}: ${key} missing in Arabic`).toBe(true)
+        expect(ar.t(key), `${file}: ${key} is the same in both languages`).not.toBe(en.t(key))
+      }
+    }
+  })
+
+  it('leaves no English prose hardcoded in the three pages', () => {
+    // The words these screens used before the copy moved into the catalog. A page that grows one of
+    // them back is showing English under an Arabic interface, which is what this change fixed.
+    const formerLiterals = [
+      'Dangling citations',
+      'Ids defined twice',
+      'Headers without a pin',
+      'Growth flags',
+      'Limits and budgets',
+      'Storage budgets',
+      'Backlog alert',
+      'Tables measured',
+      'Not reported by statistics',
+    ]
+    for (const file of PAGES) {
+      const src = readFileSync(join(APP_DIR, file), 'utf8')
+      for (const literal of formerLiterals) {
+        expect(src.includes(literal), `${file} hardcodes "${literal}"`).toBe(false)
+      }
+    }
   })
 
   it('reaches the hub from the navigation, in the reader language, at a page that exists', () => {
