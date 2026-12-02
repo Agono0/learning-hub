@@ -29,7 +29,7 @@ A vault can hold the seed for a time based code. These entries say how the seed 
   - [ ] The one failure limit is stated.
 - **Test plan:** a vector test, a clock test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[ ]` nothing exists: no code seed and no code computation. The nearest pieces are the authenticator surface named per platform (`packages/core/src/platform-passkeys/index.ts:12`) and the Crockford base32 key format (`packages/core/src/private-vault/recovery-key.ts:12`); neither computes a code.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1221 Clock errors
@@ -57,7 +57,7 @@ A vault can hold the seed for a time based code. These entries say how the seed 
   - [ ] The wrong server limit is stated.
 - **Test plan:** an offset test, an offline test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` clock skew is recorded in one place and never used to warn: `clockSkewMs` (`packages/core/src/exam-packs/types.ts:31`, stored at `packages/db/src/schema.ts:8187`), and a test that the app never signs out on skew (`packages/core/tests/platform-auth.test.ts:68`). What the entry adds is the vault's own warning and its cause text.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1222 Adding a seed
@@ -85,7 +85,7 @@ A vault can hold the seed for a time based code. These entries say how the seed 
   - [ ] The site limit is stated.
 - **Test plan:** a scan test, a check test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no scan path and no seed entry. No scannable code library is present anywhere (a grep for qrcode and BarcodeDetector returns nothing).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1223 Backup codes beside seeds
@@ -113,7 +113,7 @@ A vault can hold the seed for a time based code. These entries say how the seed 
   - [ ] The sensitivity limit is stated.
 - **Test plan:** a list test, a count test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no backup-code list and no used marks.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1224 Sharing a code
@@ -141,7 +141,7 @@ A vault can hold the seed for a time based code. These entries say how the seed 
   - [ ] The known limit is stated.
 - **Test plan:** a reading test, an expiry test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no screen showing a code to another person.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1225 Seeds on a lost device
@@ -169,7 +169,7 @@ A vault can hold the seed for a time based code. These entries say how the seed 
   - [ ] The site limit is stated.
 - **Test plan:** a list test, a mark test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no rotation help after a lost device.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1226 Showing codes to a screen reader
@@ -197,7 +197,7 @@ A vault can hold the seed for a time based code. These entries say how the seed 
   - [ ] The heard limit is stated.
 - **Test plan:** a tree test, a refresh test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no screen-reader handling for a code.
 - **Arabic and RTL:** The digits are read in the app locale.
 
 ### ENC-1227 What this cannot promise
@@ -227,5 +227,5 @@ A vault can hold the seed for a time based code. These entries say how the seed 
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.
