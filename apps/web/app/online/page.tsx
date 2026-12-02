@@ -1476,7 +1476,11 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
         )}
       />
 
-      <SubjectReportPanel guildId={selectedGuildId} alias={identity?.alias || 'Learner'} />
+      <SubjectReportPanel
+        guildId={selectedGuildId}
+        alias={identity?.alias || 'Learner'}
+        locale={locale}
+      />
 
       <PresencePanel
         guildId={selectedGuildId}
