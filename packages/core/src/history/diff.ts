@@ -8,6 +8,8 @@ import { documentOrder, stableStringify, type StoredBlock } from './snapshots'
 export interface DiffEntry {
   id: string
   type: string
+  /** Re-identified moves only: the id the block had in the older version. */
+  reidentifiedFrom?: string
   /** Plain text of the block in the older version (absent for an added block). */
   before?: string
   /** Plain text of the block in the newer version (absent for a removed block). */
@@ -87,10 +89,13 @@ export function wordDiff(before: string, after: string): WordSpan[] {
   return out
 }
 
+/** Up to this many content-identical pairs are reported as moves (HIS-025 rule 2). */
+export const MAX_REIDENTIFIED_MOVES = 50
+
 export interface VersionDiff {
   added: DiffEntry[]
   removed: DiffEntry[]
-  /** Same id, different parent or position. */
+  /** Same id with a different parent or position, or a re-identified block of identical content. */
   moved: DiffEntry[]
   /** Same id, different type, props or text. A block can be both moved and changed. */
   changed: DiffEntry[]
@@ -171,7 +176,57 @@ export function diffVersions(
   for (const block of a)
     if (!after.has(block.id))
       diff.removed.push({ id: block.id, type: String(block.type ?? ''), before: preview(block) })
-  return diff
+  return pairReidentifiedMoves(a, b, diff)
+}
+
+/**
+ * A removed block and an added block with identical content but different ids are one move
+ * (HIS-025 rule 2). Pairing is only trustworthy at a small scale, so above
+ * {@link MAX_REIDENTIFIED_MOVES} pairs the diff reports removals and additions instead.
+ */
+function pairReidentifiedMoves(
+  older: readonly StoredBlock[],
+  newer: readonly StoredBlock[],
+  diff: VersionDiff,
+): VersionDiff {
+  if (diff.removed.length === 0 || diff.added.length === 0) return diff
+  const contentKey = (x: StoredBlock) =>
+    stableStringify({ type: x.type ?? '', props: x.props ?? {}, text: x.text ?? [] })
+  const oldById = new Map(older.map((x) => [x.id, x]))
+  const newById = new Map(newer.map((x) => [x.id, x]))
+  const removedByContent = new Map<string, DiffEntry[]>()
+  for (const entry of diff.removed) {
+    const block = oldById.get(entry.id)
+    if (!block) continue
+    const k = contentKey(block)
+    removedByContent.set(k, [...(removedByContent.get(k) ?? []), entry])
+  }
+  const pairs: { removed: DiffEntry; added: DiffEntry }[] = []
+  for (const added of diff.added) {
+    const block = newById.get(added.id)
+    if (!block) continue
+    const candidates = removedByContent.get(contentKey(block))
+    if (!candidates?.length) continue
+    pairs.push({ removed: candidates.shift()!, added })
+  }
+  if (pairs.length === 0 || pairs.length > MAX_REIDENTIFIED_MOVES) return diff
+  const goneRemoved = new Set(pairs.map((p) => p.removed.id))
+  const goneAdded = new Set(pairs.map((p) => p.added.id))
+  return {
+    ...diff,
+    removed: diff.removed.filter((e) => !goneRemoved.has(e.id)),
+    added: diff.added.filter((e) => !goneAdded.has(e.id)),
+    moved: [
+      ...diff.moved,
+      ...pairs.map(({ removed, added }) => ({
+        id: added.id,
+        type: added.type,
+        reidentifiedFrom: removed.id,
+        before: removed.before,
+        after: added.after,
+      })),
+    ],
+  }
 }
 
 /** Past this many touched blocks a diff is summarized instead of rendered (HIS-025 rule 7). */
