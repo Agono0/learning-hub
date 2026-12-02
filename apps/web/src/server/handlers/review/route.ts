@@ -49,6 +49,7 @@ import {
   planReviewCap,
 } from '@learning-hub/core/deck-options/index'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { ensureEnginesLoaded } from '@/server/engine'
 import { parseCardIds } from './card-ids'
 
@@ -87,7 +88,8 @@ function toPreviewRecord(items: { grade: Grade; label: string }[]): Record<Grade
   return out
 }
 
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const deckId = url.searchParams.get('deckId')
   const deckIdsParam = url.searchParams.get('deckIds')
@@ -383,9 +385,10 @@ export async function GET(req: Request) {
     /** Due reviews held back today by deck review caps (they stay due, nothing is rewritten). */
     cappedRemainder,
   })
-}
+})
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   ensureEnginesLoaded()
   const body = await readJson(req, reviewBodySchema)
   const payload: ReviewPayload = {
