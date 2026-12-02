@@ -73,6 +73,8 @@ describe('consistency copy — Arabic plurals', () => {
   })
 
   it('has the same keys in both locales', () => {
-    expect(Object.keys(CONSISTENCY_COPY.ar!).sort()).toEqual(Object.keys(CONSISTENCY_COPY.en!).sort())
+    expect(Object.keys(CONSISTENCY_COPY.ar!).sort()).toEqual(
+      Object.keys(CONSISTENCY_COPY.en!).sort(),
+    )
   })
 })
