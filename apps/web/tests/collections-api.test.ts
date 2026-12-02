@@ -254,17 +254,18 @@ describe('Collections API', () => {
     expect(((await after.json()) as { shares: unknown[] }).shares).toHaveLength(0)
   })
 
-  it('scopes a list to its workspace, never to a client-supplied owner (KNW-520 rule 8)', async () => {
-    // The owner is the server-resolved actor, so a request that names another
-    // workspace sees neither the list nor its items.
+  it('refuses a request that names another workspace, whatever owner it claims (KNW-520 rule 8)', async () => {
+    // The owner is the server-resolved actor and the workspace is the one the seat check allows,
+    // so a request naming another workspace is refused before it can read or write a list.
     const elsewhere = '?workspaceId=01ARZ3NDEKTSV4RRFFQ69G5FAX'
     const listed = await M.list.GET(owner.request(`/api/collections${elsewhere}`))
-    expect(((await listed.json()) as { collections: unknown[] }).collections).toHaveLength(0)
+    expect(listed.status).toBe(403)
+    expect(((await listed.json()) as { collections?: unknown[] }).collections).toBeUndefined()
     const hidden = await M.one.GET(
       owner.request(`/api/collections/${listId}${elsewhere}`),
       ctx(listId),
     )
-    expect(hidden.status).toBe(404)
+    expect(hidden.status).toBe(403)
     const refused = await M.items.POST(
       owner.request(`/api/collections/${listId}/items${elsewhere}`, {
         method: 'POST',
@@ -272,7 +273,7 @@ describe('Collections API', () => {
       }),
       ctx(listId),
     )
-    expect(refused.status).toBe(404)
+    expect(refused.status).toBe(403)
   })
 
   it('cleans up a list without touching trashed notes (KNW-521 rules 3 to 6)', async () => {
