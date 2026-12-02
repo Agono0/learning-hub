@@ -300,7 +300,9 @@ export * from './member-deactivation'
 export * as workspaceIdentityRepo from './workspace-identity'
 export * from './page-collections'
 export * from './page-relations'
+export * from './page-workflow'
 export * from './invites'
+export * from './page-duplicate'
 export * from './resurface'
 
 // ==== lane 11b / spec 10.99: find and replace across cards (append-only region) ==============
@@ -308,6 +310,9 @@ export * from './card-replace'
 export * from './deck-daily-goal'
 export * from './card-versions'
 export * from './saved-selections'
+// ==== lane 11 / spec 11: workspace access revision (append-only region) ======================
+export * from './workspace-access'
+
 // ==== end lane 11b / spec 10.99 additions ===================================================
 export * from './search-index'
 
@@ -332,22 +337,33 @@ export * from './comment-moderation'
 export * from './reviews'
 export * from './review-approvals'
 export * from './digest-runs'
+export * from './digest-runs'
 export * from './digest-deliveries'
 export * from './digest-feed'
 // ==== lane L5e / spec 11 principal additions ====================================
 export * from './principals'
 // ==== end lane L5e / spec 11 principal additions ================================
 export * from './deck-presets'
+export * from './digest-runs'
+export * from './digest-deliveries'
+export * from './digest-feed'
 export * from './digest-settings'
 export * from './digest-runner'
 export * as syncSessionsRepo from './sync-sessions'
 // ==== end lane L26 / spec 26 discovery additions ================================
 export * from './page-unread'
 export * as weaknessSnapshotsRepo from './weakness-snapshots'
+export * from './deck-presets'
 export * from './peer-reviews'
 export * from './page-turn-ins'
 export * from './workspace-presence'
 export * from './share-links'
+export * as syncSessionsRepo from './sync-sessions'
+export * as syncEventsRepo from './sync-events'
+export * as syncSessionsRepo from './sync-sessions'
+export * as syncEventsRepo from './sync-events'
+export * as syncCursorsRepo from './sync-cursors'
+export * as syncSessionsRepo from './sync-sessions'
 export * as syncEventsRepo from './sync-events'
 export * as syncCursorsRepo from './sync-cursors'
 export * as syncRetentionRepo from './sync-retention'
@@ -355,6 +371,8 @@ export * as peerHealthRepo from './peer-health'
 export * as syncConflictsRepo from './sync-conflicts'
 export * as syncHistorySearchRepo from './sync-history-search'
 // ==== end lane L26 / spec 26 discovery additions ================================
+// ==== L6 lane / spec 10.14: a card's review history (append-only region) ====================
+export * from './card-history'
+// ==== end L6 lane / spec 10.14 additions ===================================================
 export * as savedSearchScopeRepo from './saved-search-scope'
 export * as pageNoCopyRepo from './page-no-copy'
-export * from './card-reports'

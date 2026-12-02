@@ -245,6 +245,7 @@ import * as savedSearchesRoute from '../server/handlers/saved-searches/route'
 import * as widgetPresetsRoute from '../server/handlers/widget-presets/route'
 import * as marketplaceReportsRoute from '../server/handlers/marketplace/reports/route'
 import * as marketplaceModerateRoute from '../server/handlers/marketplace/moderate/route'
+import * as marketplaceModeratorsRoute from '../server/handlers/marketplace/moderators/route'
 import * as widgetPresetsArchiveRoute from '../server/handlers/widget-presets/archive/route'
 import * as savedSearchesNameRoute from '../server/handlers/saved-searches/[name]/route'
 import * as hudQuickReview from '../server/handlers/hud/quick-review/route'
@@ -870,6 +871,7 @@ add('saved-searches', savedSearchesRoute)
 add('widget-presets', widgetPresetsRoute)
 add('marketplace/reports', marketplaceReportsRoute)
 add('marketplace/moderate', marketplaceModerateRoute)
+add('marketplace/moderators', marketplaceModeratorsRoute)
 add('widget-presets/archive', widgetPresetsArchiveRoute)
 add('saved-searches/[name]', savedSearchesNameRoute)
 add('hud/quick-review', hudQuickReview)
@@ -1590,6 +1592,7 @@ import * as sitesIdSearchRoute from '../server/handlers/sites/[id]/search/route'
 import * as sitesIdRedirectsRoute from '../server/handlers/sites/[id]/redirects/route'
 import * as sitesIdNotFoundRoute from '../server/handlers/sites/[id]/not-found/route'
 import * as publicRobotsRoute from '../server/handlers/s/[publicId]/robots.txt/route'
+import * as sitesIdSearchRoute from '../server/handlers/sites/[id]/search/route'
 import * as publicSiteRoute from '../server/handlers/s/[publicId]/route'
 import * as publicSearchRoute from '../server/handlers/s/[publicId]/search/route'
 add('sites', sitesRoute)
@@ -1606,6 +1609,7 @@ add('sites/[id]/unpublish', sitesIdUnpublishRoute)
 add('sites/[id]/rotate', sitesIdRotateRoute)
 add('sites/[id]/pages/[pageId]/verify', sitesPageVerifyRoute)
 add('sites/[id]/languages', sitesIdLanguagesRoute)
+add('sites/[id]/search', sitesIdSearchRoute)
 add('s/[publicId]', publicSiteRoute)
 import * as publicSitePlainRoute from '../server/handlers/s/[publicId]/plain/route'
 add('s/[publicId]/plain', publicSitePlainRoute)
@@ -1667,8 +1671,16 @@ import * as a4ReviewsApprovals from '../server/handlers/reviews/approvals/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
 // A4: manual collections (spec 05 KNW-520, KNW-521).
+import * as a4Collections from '../server/handlers/collections/route'
+import * as a4CollectionsId from '../server/handlers/collections/[id]/route'
+import * as a4CollectionsItems from '../server/handlers/collections/[id]/items/route'
 import * as a4CollectionsOrder from '../server/handlers/collections/[id]/order/route'
+import * as a4CollectionsCleanup from '../server/handlers/collections/[id]/cleanup/route'
+add('collections', a4Collections)
+add('collections/[id]', a4CollectionsId)
+add('collections/[id]/items', a4CollectionsItems)
 add('collections/[id]/order', a4CollectionsOrder)
+add('collections/[id]/cleanup', a4CollectionsCleanup)
 
 // L2: related pages panel and pinned relations (spec 04.36 PGS-470 to PGS-475).
 import * as relatedRoute from '../server/handlers/pages/[id]/related/route'
@@ -1681,6 +1693,7 @@ add('pages/[id]/relations', relationsRoute)
 // L2: page status, review requests, freshness and verification (spec 04.35 PGS-460 to PGS-465).
 import * as wfWorkflowRoute from '../server/handlers/pages/[id]/workflow/route'
 import * as wfStatusRoute from '../server/handlers/pages/[id]/status/route'
+import * as wfReviewsRoute from '../server/handlers/pages/[id]/reviews/route'
 import * as wfReviewIdRoute from '../server/handlers/pages/[id]/reviews/[reviewId]/route'
 import * as wfRenewRoute from '../server/handlers/pages/[id]/renew/route'
 import * as wfFreshnessRoute from '../server/handlers/pages/[id]/freshness/route'
@@ -1690,6 +1703,7 @@ import * as wfMyReviewsRoute from '../server/handlers/pages/reviews/route'
 import * as wfOutdatedRoute from '../server/handlers/pages/outdated/route'
 add('pages/[id]/workflow', wfWorkflowRoute)
 add('pages/[id]/status', wfStatusRoute)
+add('pages/[id]/reviews', wfReviewsRoute)
 add('pages/[id]/reviews/[reviewId]', wfReviewIdRoute)
 add('pages/[id]/renew', wfRenewRoute)
 add('pages/[id]/freshness', wfFreshnessRoute)
@@ -1798,9 +1812,15 @@ add('reviews/[id]', reviewsIdRoute)
 add('reviews/rules', a4ReviewsRules)
 add('reviews/approvals', a4ReviewsApprovals)
 import * as a4NotificationsDigest from '../server/handlers/notifications/digest/route'
+add('links/ambiguous', a4LinksAmbiguous)
+add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
 add('notifications/digest', a4NotificationsDigest)
+import * as a4NotificationsDigest from '../server/handlers/notifications/digest/route'
 import * as a4NotificationsDigestDue from '../server/handlers/notifications/digest/due/route'
 import * as a4NotificationsDigestSettings from '../server/handlers/notifications/digest/settings/route'
+add('links/ambiguous', a4LinksAmbiguous)
+add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+add('notifications/digest', a4NotificationsDigest)
 add('notifications/digest/due', a4NotificationsDigestDue)
 add('notifications/digest/settings', a4NotificationsDigestSettings)
 import * as shareTokenRoute from '../server/handlers/share/[token]/route'

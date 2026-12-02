@@ -809,6 +809,31 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'A short sheet of study decisions (mode, size, order); motion here would rush a choice the learner should read.',
   },
+  'cards.history': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The reviews a card has had. A record to read, and animating it would make it look live.',
+  },
+  'import.rejections': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A list of refusals to read and act on. Animating it would dress up an error as a reveal.',
+  },
+  'import.preview': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The import preview: a step to read before committing, so it appears with the panel and does not perform.',
+  },
+  'highlight.palette': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The highlight legend: a thing to read and edit in place, so it appears with the panel and does not perform.',
+  },
+  'reading.resurface': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The highlights to revisit today: a card to read and decide on, so it appears without performing.',
+  },
 } as const satisfies Record<string, MotionSurfaceSpec>
 
 /** Every registered surface id. Using an unregistered id is a type error. */

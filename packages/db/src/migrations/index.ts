@@ -157,6 +157,8 @@ import { examProfilesMigration } from './199-exam-profiles'
 import { examDatesMigration } from './200-exam-dates'
 import { academicCalendarsMigration } from './201-academic-calendars'
 import { examPacksMigration } from './202-exam-packs'
+import { pageRelationsMigration } from './203-page-relations'
+import { pageWorkflowMigration } from './204-page-workflow'
 import { designMarketplaceMigration } from './205-design-marketplace'
 import { pageDesignerLayoutMigration } from './207-page-designer-layout'
 import { courseAnnouncementsMigration } from './211-course-announcements'
@@ -299,14 +301,12 @@ import { deckDailyGoalMigration } from './451-deck-daily-goal'
 import { cardContentVersionsMigration } from './452-card-content-versions'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { deckColorMigration } from './454-deck-color'
-import { cardReportsMigration } from './501-card-reports'
 import { annotationLogMigration } from './511-annotation-log'
 import { highlightTrashMigration } from './512-highlight-trash'
 import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
 import { sourcePositionWordMigration } from './514-source-position-word'
-import { pageGrantsAndMembersMigration } from './515-page-grants-and-members'
-import { accessRevisionMigration } from './495-access-revision'
 import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
+import { marketplaceModeratorsMigration } from './504-marketplace-moderators'
 import { auditChainMigration } from './491-audit-chain'
 import { accessGrantsMigration } from './492-access-grants'
 import { cardNoteMigration } from './449-card-note'
@@ -321,6 +321,7 @@ import { deckExportableMigration } from './455-deck-exportable'
 import { deckPresetsMigration } from './456-deck-presets'
 import { deckSettingsUndosMigration } from './485-deck-settings-undos'
 import { revlogZoneMigration } from './486-revlog-zone'
+import { cardReportsMigration } from './487-card-reports'
 import { manifestUpdateNotesMigration } from './488-manifest-update-notes'
 import { digestSettingsMigration } from './477-digest-settings'
 import { oneResponsePerMigration } from './493-one-response-per'
@@ -338,7 +339,9 @@ import { siteNavRedirectsMigration } from './458-site-nav-redirects'
 import { siteSearchNotFoundMigration } from './459-site-search-notfound'
 import { savedSearchScopeMigration } from './507-saved-search-scope'
 import { pagesNoCopyMigration } from './508-pages-no-copy'
-import { marketplaceModeratorsMigration } from './504-marketplace-moderators'
+import { accessRevisionMigration } from './495-access-revision'
+// Renumbered 504 -> 505 -> 515: main took 504, 505 is chain B's reservation, 511-514 are #1072's.
+import { pageGrantsAndMembersMigration } from './515-page-grants-and-members'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -505,6 +508,8 @@ export const MIGRATIONS: readonly Migration[] = [
   examDatesMigration,
   academicCalendarsMigration,
   examPacksMigration,
+  pageRelationsMigration,
+  pageWorkflowMigration,
   designMarketplaceMigration,
   pageDesignerLayoutMigration,
   courseAnnouncementsMigration,
@@ -651,6 +656,7 @@ export const MIGRATIONS: readonly Migration[] = [
   workspacePresenceMigration,
   deckSettingsUndosMigration,
   revlogZoneMigration,
+  cardReportsMigration,
   manifestUpdateNotesMigration,
   shareLinksMigration,
   auditChainMigration,
@@ -658,7 +664,6 @@ export const MIGRATIONS: readonly Migration[] = [
   oneResponsePerMigration,
   formAttemptsMigration,
   accessRevisionMigration,
-  cardReportsMigration,
   // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
   lessonProgressLearnerMigration,
@@ -668,6 +673,7 @@ export const MIGRATIONS: readonly Migration[] = [
   savedSearchScopeMigration,
   pagesNoCopyMigration,
   searchIndexScopeMigration,
+  // Lane L6 (spec 18.51, 18.75). Renumbered 460-463 -> 511-514 at merge (docs/migrations/reserved.md).
   annotationLogMigration,
   highlightTrashMigration,
   highlightShownSnoozeMigration,
