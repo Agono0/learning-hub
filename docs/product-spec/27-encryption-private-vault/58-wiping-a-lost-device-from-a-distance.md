@@ -29,7 +29,7 @@ A person can ask the product to wipe a device they no longer hold. These entries
   - [ ] The post wipe decrypt test exists.
 - **Test plan:** a wipe fixture test, an order test, a token test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no remote wipe exists.
+- **Baseline:** `[ ]` no remote wipe exists: `packages/core/src/vault/remote-wipe.ts` is absent and no code sends a wipe to another device. The nearest existing thing is a local self-wipe: `apps/web/src/lib/private-vault-controller.ts:226` erases the local copy with `storage.removeItem(VAULT_STORAGE_KEY)` after too many wrong attempts, behind the toggle at `apps/web/src/components/PrivateVaultStudio.tsx:824`.
 - **Arabic and RTL:** The confirmation is Arabic with the device name in its own script.
 
 ### ENC-571 What a wipe can reach
@@ -59,7 +59,7 @@ A person can ask the product to wipe a device they no longer hold. These entries
   - [ ] The limits repeat the four places.
 - **Test plan:** a path scope test, a copy review, a backup case test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no remote wipe, so no statement of what it reaches.
 - **Arabic and RTL:** The four lines are Arabic, one per line.
 
 ### ENC-572 A wipe for a device that never connects
@@ -89,7 +89,7 @@ A person can ask the product to wipe a device they no longer hold. These entries
   - [ ] An expired wipe is kept in the record.
 - **Test plan:** a queue expiry test, a revocation timing test, a state view test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: there is no device command queue at all (a grep for pendingCommand, deviceCommand and commandQueue returns nothing), so nothing can be left pending.
 - **Arabic and RTL:** The one sentence is a single Arabic sentence.
 
 ### ENC-573 A wipe that fails partway
@@ -119,7 +119,7 @@ A person can ask the product to wipe a device they no longer hold. These entries
   - [ ] A never succeeding wipe stays pending.
 - **Test plan:** a failure per step test, a retry bound test, a manual screen copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no wipe to retry.
 - **Arabic and RTL:** The failure notice and the manual screen are Arabic.
 
 ### ENC-574 Knowing the wipe happened
@@ -149,7 +149,7 @@ A person can ask the product to wipe a device they no longer hold. These entries
   - [ ] The limits state what a report proves.
 - **Test plan:** a signed report test, an unsigned refusal test, a state test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no signed completion message from a device.
 - **Arabic and RTL:** The state labels are short Arabic words.
 
 ### ENC-575 A wipe while the device is online
@@ -209,7 +209,7 @@ A person can ask the product to wipe a device they no longer hold. These entries
   - [ ] The departure flow states the wipe.
 - **Test plan:** an approval test, a notice test, a departure flow test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no second-approver mechanism anywhere in the tree (see file 52), so an admin wipe has no approval primitive to require.
 - **Arabic and RTL:** The notice is Arabic and the reason label is a short Arabic phrase.
 
 ### ENC-577 A wipe and the offline queue
@@ -239,7 +239,7 @@ A person can ask the product to wipe a device they no longer hold. These entries
   - [ ] The limits state the loss.
 - **Test plan:** a pending queue test, a count display test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no offline write queue exists either, so nothing can be withheld from an upload.
 - **Arabic and RTL:** The count line is Arabic with the number in Arabic digits.
 
 ### ENC-578 The record of a wipe
@@ -269,7 +269,7 @@ A person can ask the product to wipe a device they no longer hold. These entries
   - [ ] Rows are append only.
 - **Test plan:** a field scan test, a filter test, an append only test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no wipe audit class exists.
+- **Baseline:** `[ ]` no wipe audit class exists: `packages/core/src/permissions/audit-events.ts` is absent and no `AuditEvent` type exists; audit rows are literal action strings passed to `writeAudit`. A device roster does exist and could carry the record: `syncDevices` at `packages/db/src/schema.ts:2234` with `deviceId`, `name`, `platform`, `lastPushAt` (2244) and `lastRevision` (2246).
 - **Arabic and RTL:** The record labels are Arabic and times use Arabic digits.
 
 ### ENC-579 What a remote wipe cannot promise
