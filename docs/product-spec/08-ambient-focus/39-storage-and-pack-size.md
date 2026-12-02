@@ -166,5 +166,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 
 ## Owed
 
-- `preflightWrite` and `isStorageFullError` (`packages/core/src/platform-storage/quota.ts`) and `clearCatalogCache` (`apps/web/src/lib/marketplace-client.ts`) have no caller outside their tests. Per `docs/decisions/DECISIONS.md`, block "Where code with no production caller lives" (2026-12-02), a symbol referenced only by tests is not wired, it is documented; a module that will never have a caller is deleted rather than kept.
+- `preflightWrite` and `isStorageFullError` (`packages/core/src/platform-storage/quota.ts`) and `clearCatalogCache` (`apps/web/src/lib/marketplace-client.ts`) have no caller outside their tests. A symbol referenced only by its test is not wired, it is documented, and this line is that documentation.
 - An audit's negative is only as strong as its search. Three negatives in the first pass of this file were wrong the same way: they looked for the expected name (a "storage screen", an "8 MB cap", a "bundled flag") and missed the thing under another name (`StoragePressurePanel`, `PACK_MAX_BYTES`, `ListingSource` with `'builtin'`). Every negative left in this file names the file that would contradict it.
