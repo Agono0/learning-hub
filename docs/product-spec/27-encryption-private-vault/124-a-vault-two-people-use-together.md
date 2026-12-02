@@ -85,7 +85,7 @@ Two people may share one vault, such as a couple. These entries say how keys and
   - [ ] The read limit is stated.
 - **Test plan:** a rotation test, a status test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` member removal exists and touches no key: `removeMember` (`packages/db/src/repos/workspace-admin.ts:417`) with `applyMembershipChangeToSessions` in the route (`apps/web/src/server/handlers/admin/members/remove/route.ts:8`). Rotation on removal is owed work and is written nowhere.
+- **Baseline:** `[~]` member removal exists and touches no key: `removeMember` (`packages/db/src/repos/workspace-admin.ts:417`) with `applyMembershipChangeToSessions` in the route (`apps/web/src/server/handlers/admin/members/remove/route.ts:8`). Rotation on removal is owed product work on the same list as the vault epoch and the erasure dialog, and it is written nowhere in the tree.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1191 Private items inside a shared vault
