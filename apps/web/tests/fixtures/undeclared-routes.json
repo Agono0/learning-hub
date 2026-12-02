@@ -720,15 +720,6 @@
     "api/world/verify/focus",
     "api/world/verify/review",
     "api/zpd",
-    "api/sites",
-    "api/sites/[id]",
-    "api/sites/[id]/pages",
-    "api/sites/[id]/pages/[pageId]/verify",
-    "api/sites/[id]/publish",
-    "api/sites/[id]/rotate",
-    "api/sites/[id]/unpublish",
-    "api/curriculum/teaching",
-    "api/pages/[id]/mentions/link-all",
     "api/pages/[id]/workflow",
     "api/pages/[id]/status",
     "api/pages/[id]/reviews",
@@ -743,7 +734,16 @@
     "api/sites/[id]/nav",
     "api/sites/[id]/not-found",
     "api/sites/[id]/redirects",
-    "api/sites/[id]/search"
+    "api/sites/[id]/search",
+    "api/capture/items/bulk",
+    "api/curriculum/courses/[id]/outline",
+    "api/curriculum/courses/[id]/outline/plan",
+    "api/curriculum/courses/[id]/outline/preview",
+    "api/curriculum/outlines/health",
+    "api/platform/runtime",
+    "api/reading/[id]/book",
+    "api/reading/[id]/position",
+    "api/reading/prefs"
   ],
   "pending": []
 }

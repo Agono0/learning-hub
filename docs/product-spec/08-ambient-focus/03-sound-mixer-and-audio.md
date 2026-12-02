@@ -1,6 +1,6 @@
 # 08.03 Ambient focus: sound mixer and audio
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-soundscape.ts` (generated noise and tone presets), `apps/web/src/lib/audio-engine.ts`, `apps/web/src/lib/audio-graph.ts` and `apps/web/src/components/SoundscapeBar.tsx` (single selector, no mixer). Entries below are our design unless a Sources line says otherwise.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/audio/generators/` (generated noise and tone presets), `packages/core/src/audio/mixer.ts`, `apps/web/src/lib/audio-engine.ts`, `apps/web/src/lib/audio-graph.ts` and `apps/web/src/components/ambient/SceneAudioControl.tsx`. Corrected 2026-12-02: the `SoundscapeBar.tsx` this header used to name does not exist in this repo and never did. Entries below are our design unless a Sources line says otherwise.
 
 ## Channels
 
@@ -28,7 +28,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] A ninth channel asks before replacing.
 - **Test plan:** unit (gain curve and summing with an offline audio context), UI (toggles and meters), manual script (eight channels on a low power phone).
 - **Sources:** our design; existing generators in `packages/core/src/focus-soundscape.ts`.
-- **Baseline:** `[~]` one soundscape plays at a time through `apps/web/src/components/SoundscapeBar.tsx`; there is no channel model.
+- **Baseline:** `[x]` corrected 2026-12-02: `SoundscapeBar.tsx` does not exist in this repo and never did. Playback runs through `apps/web/src/components/ambient/SceneAudioControl.tsx` (mounted at `apps/web/src/components/ambient/SceneScreen.tsx:226`), and a channel model does exist in `packages/core/src/audio/mixer.ts` and the four named layers of the soundscape model.
 - **Arabic and RTL:** Channel names are translated; the slider and meter mirror, so the loud end sits on the reading side.
 
 ### AMB-101 Generator contract for synthesized sounds
@@ -172,7 +172,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Speaker use is labelled, not blocked.
 - **Test plan:** unit (cap enforcement), UI (first use disclosure), copy review for health claims.
 - **Sources:** our design; the existing safety notes on the 40 Hz, 10 Hz and 6 Hz presets.
-- **Baseline:** `[~]` the presets exist with safety notes in `focus-soundscape.ts`.
+- **Baseline:** `[x]` corrected 2026-12-02: the presets exist with safety notes in `packages/core/src/audio/generators/` and `packages/core/src/audio/safety.ts`; the module this line used to name is retired.
 - **Arabic and RTL:** The disclosure is translated with care and reviewed, and it avoids implying treatment in Arabic as well.
 
 ### AMB-106 Ducking for speech and announcements

@@ -29,3 +29,21 @@ export * from './offline'
 export * from './mobile-input'
 export * from './files'
 export * from './binary-content'
+
+// Two modules here carry the same vocabulary: the inbox and the form response were written from the
+// same spec language and each declares its own copy of these names. The barrel exposes the inbox's
+// versions, which are the older ones; the form response's stay reachable from its own subpath.
+export {
+  type RetentionPlan,
+  type ScanVerdict,
+  type SizeBand,
+  planRetention,
+  SERVER_SCAN_AVAILABLE,
+  SIZE_BANDS,
+  attachmentKeyId,
+  canDecryptAttachment,
+  deletionRecord,
+  deviceScan,
+  requestReadReport,
+} from './inbox'
+export { DAY_MS } from './script-secret'

@@ -91,6 +91,7 @@ export const MOTION_SURFACES = {
     archetype: 'static',
     purpose: 'static',
     note: 'The menu, redirect and not-found editor. Editing a list should not be animated.',
+  },
   'cards.note': {
     archetype: 'static',
     purpose: 'static',
@@ -176,6 +177,16 @@ export const MOTION_SURFACES = {
     archetype: 'press',
     purpose: 'confirm interaction',
     note: 'The phone "All sections" sheet list: rows are already inside a drawer transition, so the list itself stays still and only confirms a tap.',
+  },
+  'practice.session': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A retrieval attempt in progress: the card must not move, and practice is deliberately not a reward surface.',
+  },
+  'search.sessionSheet': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A short sheet of study decisions (mode, size, order); motion here would rush a choice the learner should read.',
   },
   'pages.share-reader': {
     archetype: 'static',
