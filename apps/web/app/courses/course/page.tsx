@@ -30,6 +30,7 @@ import {
 import { curriculumApi, curriculumKeys, type CourseOverview } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
 import { CourseLanguageLine } from '@/components/CourseLanguageLine'
+import { CourseTeachingLine } from '@/components/CourseTeachingLine'
 import { CourseKeepsSection } from '@/components/CourseKeepsSection'
 import { CourseAnnouncementsPanel } from '@/components/CourseAnnouncementsPanel'
 import { ExamAttemptsPanel } from '@/components/ExamAttemptsPanel'
@@ -283,6 +284,12 @@ function Course() {
 
       {/* Below the fold the sections reveal on scroll (once) instead of
           animating on mount — long-page choreography per the motion formula. */}
+      {/* Who teaches it now, and whether anybody is left (LMS-205). A learner reads this before the
+          syllabus; a departed teacher is never listed as current. */}
+      <Reveal>
+        <CourseTeachingLine courseId={course.id} locale={locale} />
+      </Reveal>
+
       {course.description && (
         <Reveal>
           <Panel title="About this course">

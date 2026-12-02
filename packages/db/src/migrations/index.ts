@@ -240,8 +240,10 @@ import { examProfileVersionCorpusMigration } from './368-exam-profile-version-co
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
+import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { workspaceMemberActorMigration } from './431-workspace-member-actor'
 import { coursePassMarksMigration } from './441-course-pass-marks'
+import { courseTeachersMigration } from './442-course-teachers'
 import { authoringLogMigration } from './444-authoring-log'
 import { cardReplaceUndoMigration } from './450-card-replace-undo'
 import { deckDailyGoalMigration } from './451-deck-daily-goal'
@@ -480,7 +482,10 @@ export const MIGRATIONS: readonly Migration[] = [
   deckPauseMigration,
   vacationMigration,
   workspaceMemberActorMigration,
+  // Lane L12 (spec 20 courses, LMS-205). Reserved block 441-448; 441 is the pass mark and
+  // 442 the teaching roster.
   coursePassMarksMigration,
+  courseTeachersMigration,
   authoringLogMigration,
   cardReplaceUndoMigration,
   deckDailyGoalMigration,
