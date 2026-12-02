@@ -5,13 +5,21 @@
  * tutor who comes back is listed only once they have said when they are free. No money is involved
  * and nothing here stores content.
  */
-import { and, desc, eq, isNull } from 'drizzle-orm'
-import { buildStopRecord, judgeResume } from '@learning-hub/core/tutoring'
+import { and, desc, eq, gt, isNull, lte } from 'drizzle-orm'
+import { buildStopRecord, judgeResume, sessionsToCancel } from '@learning-hub/core/tutoring'
 import { getDb, type LearningHubDB } from '../index'
-import { tutorBlocks, tutorProfiles, tutorRequests, tutorStops, tutorWindows } from '../schema'
+import {
+  tutorBlocks,
+  tutorProfiles,
+  tutorRequests,
+  tutorSessions,
+  tutorStopNotices,
+  tutorStops,
+  tutorWindows,
+} from '../schema'
 
 export type StopVerdict =
-  | { ok: true; declinedCount: number; stoppedAt: number }
+  | { ok: true; declinedCount: number; stoppedAt: number; notifiedCount: number }
   | { ok: false; error: { code: 'not_a_tutor' } }
 
 export type TutorResumeVerdict =
@@ -50,12 +58,61 @@ export function stopTutoring(
     .run()
 
   const record = buildStopRecord(input.now, open.length)
+  const stopId = `tstop_${input.tutor}_${input.now}`
   db.insert(tutorStops)
-    .values({ id: `tstop_${input.tutor}_${input.now}`, tutor: input.tutor, ...record })
+    .values({ id: stopId, tutor: input.tutor, ...record })
     .onConflictDoNothing()
     .run()
 
-  return { ok: true, declinedCount: record.declinedCount, stoppedAt: record.stoppedAt }
+  // A stop cancels the sessions that have not started inside the notice lead and tells each learner
+  // once, in the same call that sets the mark (SOC-1106 rule 2). A notice is never written twice
+  // for the same session, so a resume and a second stop cannot tell the same learner again.
+  const upcoming = db
+    .select({
+      id: tutorSessions.id,
+      learner: tutorSessions.learner,
+      startsAt: tutorSessions.startsAt,
+    })
+    .from(tutorSessions)
+    .where(
+      and(
+        eq(tutorSessions.tutor, input.tutor),
+        gt(tutorSessions.startsAt, input.now),
+        lte(tutorSessions.startsAt, input.now + 7 * 86_400_000),
+      ),
+    )
+    .all()
+  const cancelling = sessionsToCancel(upcoming, input.now)
+  for (const session of cancelling) {
+    db.update(tutorSessions)
+      .set({ cancelledBy: 'tutor', cancelledAt: input.now })
+      .where(eq(tutorSessions.id, session.id))
+      .run()
+    const told = db
+      .select({ id: tutorStopNotices.id })
+      .from(tutorStopNotices)
+      .where(eq(tutorStopNotices.sessionId, session.id))
+      .get()
+    if (!told) {
+      db.insert(tutorStopNotices)
+        .values({
+          id: `tsn_${session.id}`,
+          stopId,
+          learner: session.learner,
+          sessionId: session.id,
+          sentAt: input.now,
+        })
+        .onConflictDoNothing()
+        .run()
+    }
+  }
+
+  return {
+    ok: true,
+    declinedCount: record.declinedCount,
+    stoppedAt: record.stoppedAt,
+    notifiedCount: cancelling.length,
+  }
 }
 
 /**

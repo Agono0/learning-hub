@@ -1,3 +1,4 @@
+import { sessionsToCancel, STOP_NOTICE_LEAD_MS } from '../src/tutoring/lifecycle'
 import { describe, expect, it } from 'vitest'
 import {
   availabilityLabel,
@@ -177,5 +178,18 @@ describe('session record', () => {
       expect(/price|pay|rate|amount|cost|fee/i.test(f)).toBe(false)
     expect(sessionExpired(s(), 1000 + 365 * 86_400_000)).toBe(true)
     expect(sessionExpired(s(), 1000 + 364 * 86_400_000)).toBe(false)
+  })
+})
+
+describe('a stop picks the sessions it cancels', () => {
+  it('takes only sessions that have not started inside the lead', () => {
+    const now = Date.UTC(2026, 11, 20, 9, 0)
+    const rows = [
+      { id: 'past', startsAt: now - 60_000 },
+      { id: 'soon', startsAt: now + 2 * 86_400_000 },
+      { id: 'edge', startsAt: now + STOP_NOTICE_LEAD_MS },
+      { id: 'far', startsAt: now + STOP_NOTICE_LEAD_MS + 1 },
+    ]
+    expect(sessionsToCancel(rows, now).map((r) => r.id)).toEqual(['soon', 'edge'])
   })
 })

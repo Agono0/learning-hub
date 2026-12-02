@@ -5955,12 +5955,32 @@ export const tutorSessions = table(
     endedForSafeguarding: integer('ended_for_safeguarding', { mode: 'boolean' })
       .notNull()
       .default(false),
+    /** A stop by the tutor marks the future session cancelled, with no penalty attached. */
+    cancelledBy: text('cancelled_by'),
+    cancelledAt: integer('cancelled_at'),
     createdAt: integer('created_at').notNull(),
   },
   (t) => [
     index('tutor_sessions_tutor_idx').on(t.tutor, t.startsAt),
     index('tutor_sessions_learner_idx').on(t.learner, t.startsAt),
   ],
+)
+
+/**
+ * The record that a learner was told once that a tutor stopped (spec SOC-1106 rule 2). Narrow on
+ * purpose: the stop, the learner, the session and the time it was sent. Nothing about delivery
+ * state, because a notice is written in the same transaction that cancels the session.
+ */
+export const tutorStopNotices = table(
+  'tutor_stop_notices',
+  {
+    id: text('id').primaryKey(),
+    stopId: text('stop_id').notNull(),
+    learner: text('learner').notNull(),
+    sessionId: text('session_id').notNull(),
+    sentAt: integer('sent_at').notNull(),
+  },
+  (t) => [index('tutor_stop_notices_learner_idx').on(t.learner, t.sentAt)],
 )
 
 /** A report of group content (SOC-501). The snapshot is the item as it was at report time. */

@@ -29,6 +29,8 @@ export const en: Record<string, string> = {
   'l9.ask.err.askLimit':
     'You have used all {limit} asks for the next seven days. You can ask again after {resets}.',
   'l9.tutor.err.overlapNamed': 'That overlaps your {day} time, {from} to {to}.',
+  'l9.sessions.cancelledByTutor':
+    'Your tutor stopped tutoring, so this session was cancelled. Nothing is held against you.',
 }
 
 export const ar: Record<string, string> = {
@@ -55,4 +57,5 @@ export const ar: Record<string, string> = {
   'l9.ask.err.askLimit':
     'استخدمت كل الطلبات المتاحة لك وعددها {limit} للسبعة أيام القادمة. يمكنك الطلب مرة أخرى بعد {resets}.',
   'l9.tutor.err.overlapNamed': 'هذا يتقاطع مع وقتك يوم {day}، من {from} إلى {to}.',
+  'l9.sessions.cancelledByTutor': 'توقّف مدرّسك عن التدريس، فأُلغيت هذه الجلسة. لا شيء يُحتسب عليك.',
 }

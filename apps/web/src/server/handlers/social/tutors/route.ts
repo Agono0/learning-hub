@@ -114,6 +114,7 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({
       ok: true,
       declinedCount: res.declinedCount,
+      notifiedCount: res.notifiedCount,
       profile: getTutorProfile(body.alias),
     })
   }

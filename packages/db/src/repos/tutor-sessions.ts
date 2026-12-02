@@ -85,6 +85,8 @@ export interface SessionListItem {
   endsAt: number
   state: SessionState
   reportFiled: boolean
+  /** Set when a tutor's stop cancelled this session; the learner's line reads this, not a notice row. */
+  cancelledBy: string | null
 }
 
 /** Sessions where the person is either side, newest first. A session past retention is dropped. */
@@ -144,6 +146,7 @@ export function sessionView(
     endsAt: row.endsAt,
     state: sessionState(core, now),
     reportFiled: row.endedForSafeguarding,
+    cancelledBy: row.cancelledBy ?? null,
     notes: { mine: mineText, theirs: visible ? theirsText || null : null },
   }
 }

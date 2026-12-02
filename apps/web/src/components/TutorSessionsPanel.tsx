@@ -21,6 +21,7 @@ export interface SessionView {
   startsAt: number
   endsAt: number
   state: 'scheduled' | 'held' | 'missed'
+  cancelledBy?: string | null
   reportFiled: boolean
 }
 
@@ -94,6 +95,11 @@ export function SessionRow({
           </p>
         </div>
         <span className="text-xs text-faint">{t.t(`l9.sessions.state.${session.state}`)}</span>
+        {session.cancelledBy === 'tutor' ? (
+          <span className="text-xs text-faint" data-testid="session-cancelled-by-tutor">
+            {t.t('l9.sessions.cancelledByTutor')}
+          </span>
+        ) : null}
       </div>
       {session.reportFiled ? (
         <p className="text-xs text-faint">{t.t('l9.sessions.reportFiled')}</p>
