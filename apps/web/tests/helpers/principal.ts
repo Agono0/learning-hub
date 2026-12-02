@@ -123,3 +123,31 @@ export function ownerActorId(): string {
   if (!id) throw new Error('no owner paired')
   return id
 }
+
+/**
+ * Give the test owner a seat in a page workspace the test just created. The page routes check the
+ * seat against the auth `workspaces` table, which `POST /api/workspaces` does not fill.
+ */
+export async function seatOwnerIn(workspaceId: string): Promise<void> {
+  const { getDb, workspaces } = await import('@learning-hub/db')
+  const db = getDb()
+  const actorId = ownerActorId()
+  if (
+    db
+      .select()
+      .from(workspaces)
+      .all()
+      .some((w) => w.id === workspaceId)
+  )
+    return
+  db.insert(workspaces)
+    .values({
+      id: workspaceId,
+      name: 'test seat',
+      slug: `seat-${workspaceId.toLowerCase()}`,
+      createdBy: actorId,
+      createdWith: {},
+      createdAt: new Date().toISOString(),
+    })
+    .run()
+}

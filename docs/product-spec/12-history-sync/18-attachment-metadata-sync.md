@@ -18,7 +18,7 @@ An attachment is a row with a value and a title. Two devices that hold the same 
   7. Metadata merges by row id with the last writer winning, and a state field never moves backwards from `ready` to `pending` on a merge.
   8. A row whose parent note or task is gone is not synced; it is cleaned up locally and recorded as removed (HIS-245).
   9. A test asserts a renamed file keeps its hash and that a state never regresses on merge.
-- **Data:** `task_attachments` gains `byteSize`, `sha256`, `mimeType`, `state` (`pending`, `ready`, `missing`), `storageKey`; migration: new migration, number assigned at implementation.
+- **Data:** `task_attachments` gains `byteSize`, `sha256`, `mimeType`, `state` (`pending`, `ready`, `missing`), `storageKey`; migration: `task_attachments` created; number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** attachment create and update routes carry the new fields; events `attachment.added`, `attachment.ready`.
 - **UI:** attachment chip shows the file name and a state; no size shown for a URL.
 - **Repo placement:** `packages/db/src/schema.ts`, `packages/db/src/migrations/` (new), `packages/core/src/attachments/index.ts` (new), `apps/web/src/server/handlers/tasks-attachments/[id]/route.ts`.
@@ -46,7 +46,7 @@ An attachment is a row with a value and a title. Two devices that hold the same 
   6. A file changed on disk keeps the old row until a new upload replaces it, so history shows the earlier bytes as a version, not a loss (HIS-021).
   7. A hash is never shown to the learner; it is an internal identity.
   8. A test asserts two uploads of the same bytes produce one stored object and two rows.
-- **Data:** `attachment_objects` (sha256 primary key, byteSize, mimeType, storageKey, createdAt, refCount) plus `task_attachments.sha256`; migration: new migration, number assigned at implementation.
+- **Data:** `attachment_objects` (sha256 primary key, byteSize, mimeType, storageKey, createdAt, refCount) plus `task_attachments.sha256`; migration: `attachment_objects` created; number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** upload route returns an existing object when the hash matches; event `attachment.deduped` for the log only.
 - **UI:** none; the effect is a faster upload and a smaller quota read.
 - **Repo placement:** `packages/core/src/attachments/hash.ts` (new), `packages/db/src/repos/attachments.ts` (new), upload handler under `apps/web/src/server/handlers/`.

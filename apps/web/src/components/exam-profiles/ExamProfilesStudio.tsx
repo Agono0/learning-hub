@@ -29,6 +29,7 @@ import {
   type ExamProfileDraft,
 } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
+import { ExamRetakeField, retakeWaitMinutes, retakeWaitText } from './ExamRetakeField'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   Button,
@@ -156,8 +157,16 @@ export function ExamProfilesStudio() {
       setStarting(null)
       router.push(`/exam-sim/sitting?attempt=${res.attempt.id}`)
     },
-    onError: (err) =>
-      setStartError(err instanceof Error ? err.message : t('exam.sitting.saveFailed')),
+    onError: (err) => {
+      const wait = retakeWaitMinutes(err)
+      setStartError(
+        wait !== null
+          ? t('exam.retake.blocked', { wait: retakeWaitText(t, wait) })
+          : err instanceof Error
+            ? err.message
+            : t('exam.sitting.saveFailed'),
+      )
+    },
   })
 
   const downloadPack = useMutation({
@@ -371,6 +380,16 @@ export function ExamProfilesStudio() {
                 }
               />
             </div>
+            <ExamRetakeField
+              policy={editing.draft.config.retake}
+              t={t}
+              onChange={(retake) =>
+                setEditing({
+                  ...editing,
+                  draft: { ...editing.draft, config: { ...editing.draft.config, retake } },
+                })
+              }
+            />
             <TextField
               label={t('exam.profile.field.region')}
               hint={t('exam.profile.field.regionHint')}
