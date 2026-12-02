@@ -101,6 +101,7 @@ export function InterleavingStudio({
 
   // Deck list for persisting the FSRS deck through the canonical bulk card path.
   const [decks, setDecks] = useState<Array<{ id: number; name: string }>>([])
+  const [decksFailed, setDecksFailed] = useState(false)
   const [selectedDeckId, setSelectedDeckId] = useState<number | ''>('')
   const [isSaving, setIsSaving] = useState(false)
   const [savedCardIds, setSavedCardIds] = useState<Set<string>>(new Set())
@@ -112,7 +113,9 @@ export function InterleavingStudio({
         if (!cancelled) setDecks(data.decks ?? [])
       })
       .catch(() => {
-        // offline fallback: copy-to-clipboard export still works
+        // offline fallback: copy-to-clipboard export still works, but saving must not
+        // guess a deck id, so the save path is disabled until the list loads.
+        if (!cancelled) setDecksFailed(true)
       })
     return () => {
       cancelled = true
@@ -210,7 +213,7 @@ export function InterleavingStudio({
   /** Persists the identify-the-invariant deck through `PUT /api/cards?bulk=1`. */
   const handleSaveDeck = async () => {
     const pending = deckCards.filter((c) => !savedCardIds.has(c.id))
-    if (pending.length === 0 || isSaving) return
+    if (pending.length === 0 || isSaving || decksFailed) return
     setIsSaving(true)
     hapticLight()
 
@@ -580,6 +583,7 @@ export function InterleavingStudio({
                   icon={<Save className="h-4 w-4" />}
                   onClick={() => void handleSaveDeck()}
                   loading={isSaving}
+                  disabled={decksFailed}
                 >
                   {savedCardIds.size >= deckCards.length
                     ? 'Saved ✓'
