@@ -144,7 +144,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 - **Rules and edge cases:**
   - 1. The storage screen says the numbers cover the app's files only.
   - 2. The free space figure comes from the platform and is described as the platform's reading, not a measurement by the app.
-  - 3. No copy promises that clearing cache will free a specific amount.
+  - 3. Copy states the verifiable size of the thing being deleted - "this item is 4.2 MB" - and never a predicted outcome such as "this frees 4.2 MB", because dedupe, shared blobs and quota accounting can make the outcome wrong while the size of the item is a fact about the item.
   - 4. No copy says the app is lightweight, small or optimised.
   - 5. The help text says sizes may differ slightly from the file system's own report, in one sentence.
   - 6. Wording is checked by the prohibited terms test used for the other statements in this folder.
@@ -163,3 +163,8 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 - **Sources:** our design.
 - **Baseline:** `[~]` The panel named under AMB-3702 shows the platform's own estimate as used against quota and says "The browser does not report its storage" when it is missing; `readStorageHealth` and `assessQuota` (`apps/web/src/platform/storage-health.ts`) do the same for the platform intake panel and report `unknown` rather than a guess. It does not say the numbers cover the app's files only, and it does state a specific freed amount ("This frees {size}"), which rule 3 forbids.
 - **Arabic and RTL:** The line is translated with the same limits.
+
+## Owed
+
+- `preflightWrite` and `isStorageFullError` (`packages/core/src/platform-storage/quota.ts`) and `clearCatalogCache` (`apps/web/src/lib/marketplace-client.ts`) have no caller outside their tests. Per `docs/decisions/DECISIONS.md`, block "Where code with no production caller lives" (2026-12-02), a symbol referenced only by tests is not wired, it is documented; a module that will never have a caller is deleted rather than kept.
+- An audit's negative is only as strong as its search. Three negatives in the first pass of this file were wrong the same way: they looked for the expected name (a "storage screen", an "8 MB cap", a "bundled flag") and missed the thing under another name (`StoragePressurePanel`, `PACK_MAX_BYTES`, `ListingSource` with `'builtin'`). Every negative left in this file names the file that would contradict it.
