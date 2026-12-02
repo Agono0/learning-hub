@@ -5,7 +5,7 @@
  * guessing a zone, a week start or a date order on its own.
  *
  * Reads only what a surface consumes today: the zone, the day-start hour, the
- * date order and the week start. The resolver also handles the week start, the weekend, the hijri
+ * date order, the week start and the clock cycle. The resolver also handles the week start, the weekend, the hijri
  * variant and the clock cycle, and each is added here when a surface starts to
  * use it, so a key cannot look consumed just because the resolver was told about
  * it.
@@ -23,7 +23,8 @@ export function useCalendarPrefs(): CalendarPrefs {
   const dayStartHour = useStoredSetting<number>('calendar.day-start-hour')
   const dateFormat = useStoredSetting<string>('calendar.date-format')
   const weekStart = useStoredSetting<string>('calendar.week-start')
+  const timeFormat = useStoredSetting<string>('calendar.time-format')
   // The locale decides the default week start and weekend, so it cannot be
   // hardcoded: an Arabic reader gets Saturday, an English one Monday.
-  return resolveCalendarPrefs({ timezone, dayStartHour, dateFormat, weekStart }, locale)
+  return resolveCalendarPrefs({ timezone, dayStartHour, dateFormat, weekStart, timeFormat }, locale)
 }

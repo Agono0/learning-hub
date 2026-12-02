@@ -1,14 +1,13 @@
 {
-  "ambient.ducking": "Written by the ambient section's ducking toggle; nothing lowers background audio yet. Removed when the mixer reads the key, or the control goes.",
-  "calendar.weekend": "Written by the calendar section; nothing highlights weekend days. Removed when the grid reads it.",
-  "calendar.weekend-auto": "Written by the calendar section; no scheduler skips weekends. Removed when a scheduler reads it.",
-  "calendar.hijri": "Written by the calendar section; date rendering takes the variant from the legacy language setting. Removed when the caller of hijriVariantFromLegacy reads this key.",
-  "calendar.time-format": "Written by the calendar section; times still format with the default pattern. Removed when a formatter reads it.",
-  "practice.method": "Written by the practice section; no practice engine reads the method. Removed when one does, or the control goes.",
-  "practice.city": "Written by the practice section; prayer times are not computed from it. Removed when they are.",
-  "practice.ramadan-from": "Written by the practice section; no seasonal window uses it. Removed when one does.",
-  "practice.ramadan-to": "Written by the practice section; no seasonal window uses it. Removed when one does.",
-  "study.new-cards-per-day": "Written by the study defaults section; the queue builder uses its own cap, and the two tests that name the key test reset and search rather than the value. Removed when the queue reads it.",
-  "shortcuts.enabled": "Written by the study defaults section; the shortcut handler does not check it. Removed when the handler reads it.",
-  "sync.backup-reminder": "Written by the study defaults section; nothing schedules the reminder. Removed when something does."
+  "ambient.ducking": "The setting is the intent and the surface is missing: nothing lowers background audio yet. Stays until the mixer reads it.",
+  "calendar.weekend": "The setting is the intent and the surface is missing: no grid shades weekend days yet. Stays until a calendar renders them.",
+  "calendar.weekend-auto": "The setting is the intent and the surface is missing: no scheduler skips weekends yet. Stays until one does.",
+  "calendar.hijri": "The setting is the intent and the surface is missing: no screen renders a hijri date yet, so this stays until one does. Not a dead key to delete.",
+  "practice.method": "The setting is the intent and the surface is missing: no practice engine reads the method yet. Stays until one does.",
+  "practice.city": "The setting is the intent and the surface is missing: prayer times are not computed yet. Stays until they are.",
+  "practice.ramadan-from": "The setting is the intent and the surface is missing: no seasonal window uses it yet. Stays until one does.",
+  "practice.ramadan-to": "The setting is the intent and the surface is missing: no seasonal window uses it yet. Stays until one does.",
+  "study.new-cards-per-day": "The setting is the intent and the surface is missing: the queue builder uses its own cap instead of this value. Stays until the queue reads it.",
+  "shortcuts.enabled": "The setting is the intent and the surface is missing: nothing dispatches the shared shortcut map, so there is no handler to switch off. Individual surfaces still handle their own keys. Stays until the dispatcher exists.",
+  "sync.backup-reminder": "The setting is the intent and the surface is missing: nothing schedules the reminder yet. Stays until something does."
 }
