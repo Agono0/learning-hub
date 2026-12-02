@@ -11,7 +11,16 @@ import { describe, expect, it } from 'vitest'
  * It is self-proving: the detector is run over planted samples that must trip it, so a
  * refactor of the matcher cannot quietly turn this into a test that passes on anything.
  */
-const HEAVY = ['three', 'katex']
+const HEAVY = [
+  'three',
+  'katex',
+  // Modules that pull three.js in themselves: a route that imports one statically pays for
+  // the library even though the file it names looks small.
+  '@/ui/WorldCanvas',
+  '@/ui/ArenaCanvas',
+  '@/ui/ItemPreviewModal',
+  '@/lib/three',
+]
 
 export interface StaticImport {
   line: number
@@ -84,6 +93,18 @@ describe('the detector itself', () => {
 
   it('trips on a re-export', () => {
     expect(findStaticHeavyImports("export { Scene } from 'three'")).toHaveLength(1)
+  })
+
+  it('trips on a component that pulls three in itself', () => {
+    expect(
+      findStaticHeavyImports("import { ItemPreviewModal } from '@/ui/ItemPreviewModal'"),
+    ).toHaveLength(1)
+  })
+
+  it('trips on a three helper module', () => {
+    expect(
+      findStaticHeavyImports("import { SceneManager } from '@/lib/three/SceneManager'"),
+    ).toHaveLength(1)
   })
 
   it('stays quiet on a dynamic import', () => {
