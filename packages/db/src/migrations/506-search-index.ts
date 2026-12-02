@@ -1,12 +1,16 @@
 import type { Migration } from './runner'
 
 /**
- * The search index for shared content (spec 09 COL-122): one row per indexed block, plus the state
+ * 506, the search index for shared content (spec 09 COL-122). Written as 484 on its branch; renumbered
+ * at merge because 484 sat below the ceiling and collided with nothing but looked free. A comment
+ * anywhere that mentions 484 refers to this file.
+ *
+ * One row per indexed block, plus the state
  * row that says when the index was last written, when the content last changed, and which index
  * shape was used. Derived data, per device, never synced. Additive and idempotent.
  */
 export const searchIndexMigration: Migration = {
-  id: 484,
+  id: 506,
   name: 'search-index',
   up(ctx) {
     ctx.raw.exec(`
