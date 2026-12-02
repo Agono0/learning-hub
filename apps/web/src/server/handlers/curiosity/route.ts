@@ -41,6 +41,7 @@ import {
   type CuriosityMetrics,
 } from '@learning-hub/core'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 // -----------------------------------------------------------------------------
 // Boundary schemas (zod at every boundary)
@@ -131,7 +132,8 @@ function computeCuriosityMetrics(
  * ladders, resolver options). Static content lookup: same body on every host
  * (web shim, hub worker, headless server), no database required.
  */
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({
     ok: true,
     mysteries: Object.values(CALIBRATED_CURIOSITY_MYSTERIES),
@@ -144,7 +146,8 @@ export const GET = withRoute(async () => {
  * variant is zod-validated and every response carries `ok: true` beside the
  * computed output (never client-claimed metrics).
  */
-export const POST = withRoute(async (req) => {
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, postCuriosityBodySchema)
 
   if (body.action === 'metrics') {

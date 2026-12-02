@@ -9,6 +9,7 @@ import { extractEpubBytes } from '@learning-hub/core'
 import { createSource, deleteSource, listSourceLibrary, listSources } from '@learning-hub/db'
 import { htmlLimitError } from '@/lib/html-limit'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** Upload cap per file, matching the 50 MB apkg import contract. */
 const MAX_UPLOAD_BYTES = 50 * 1024 * 1024
@@ -29,6 +30,7 @@ const libraryQuerySchema = z.object({
   offset: z.coerce.number().int().min(0).max(100000).default(0),
 })
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const params = new URL(req.url).searchParams
   const scoped = ['q', 'kind', 'status', 'limit', 'offset'].some((key) => params.has(key))
   if (!scoped) return Response.json({ sources: listSources({ limit: 200 }) })
@@ -43,6 +45,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const contentType = req.headers.get('content-type') ?? ''
 
   if (contentType.includes('multipart/form-data')) {
@@ -129,6 +132,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const id = queryId(url.searchParams, 'id')
   if (id === null) return Response.json({ error: 'id required' }, { status: 400 })

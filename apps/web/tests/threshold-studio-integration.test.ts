@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server'
 import { GET, POST } from '../src/server/handlers/threshold/route'
 import { ThresholdLiminalHUD } from '../src/ui/ThresholdLiminalHUD'
 import { ThresholdStudio } from '../src/components/ThresholdStudio'
+import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Threshold Concepts & Liminal Space Navigation Integration', () => {
   it('GET /api/threshold returns benchmark concepts and boundary probes', async () => {

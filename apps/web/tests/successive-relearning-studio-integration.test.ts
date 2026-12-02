@@ -8,6 +8,7 @@ import {
 } from '@learning-hub/core/successive-relearning'
 import { SuccessiveRelearningHUD } from '../src/ui/SuccessiveRelearningHUD'
 import { GET, POST } from '../src/server/handlers/practice/successive-relearning/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Successive Relearning Studio & API Integration', () => {
   it('GET /api/practice/successive-relearning initializes and returns calibrated suite plan', async () => {
