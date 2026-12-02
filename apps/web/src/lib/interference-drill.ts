@@ -5,7 +5,7 @@
  */
 import type { Drill } from '@learning-hub/core/interference'
 
-export interface DrillLogBody {
+export type DrillLogBody = {
   action: 'drill-log'
   a: number
   b: number
