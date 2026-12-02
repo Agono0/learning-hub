@@ -64,7 +64,11 @@ export function ExamWindowCard({
           {windows.map((window) => (
             <li key={window.id} className="flex items-center justify-between gap-2">
               <span dir="auto">
-                {t('planner.day.windowRow', { name: window.name, from: window.from, to: window.to })}
+                {t('planner.day.windowRow', {
+                  name: window.name,
+                  from: window.from,
+                  to: window.to,
+                })}
               </span>
               <Button variant="ghost" onClick={() => onChange(dropWindow(windows, window.id))}>
                 {t('planner.day.windowRemove')}
@@ -77,9 +81,23 @@ export function ExamWindowCard({
       )}
 
       <div className="flex flex-wrap items-end gap-2">
-        <TextField label={t('planner.day.windowName')} value={name} onChange={(e) => setName(e.target.value)} />
-        <TextField label={t('planner.day.windowFrom')} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-        <TextField label={t('planner.day.windowTo')} type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        <TextField
+          label={t('planner.day.windowName')}
+          value={name}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
+        />
+        <TextField
+          label={t('planner.day.windowFrom')}
+          type="date"
+          value={from}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFrom(e.target.value)}
+        />
+        <TextField
+          label={t('planner.day.windowTo')}
+          type="date"
+          value={to}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTo(e.target.value)}
+        />
         <Button onClick={add}>{t('planner.day.windowAdd')}</Button>
       </div>
       {error ? (
@@ -98,7 +116,10 @@ export function ExamWindowCard({
                   variant="ghost"
                   onClick={() => onChange(upsertWindow(windows, windowFromPace(pace, today)))}
                 >
-                  {t('planner.day.windowFromExamRow', { name: pace.examTitle, date: pace.examDate })}
+                  {t('planner.day.windowFromExamRow', {
+                    name: pace.examTitle,
+                    date: pace.examDate,
+                  })}
                 </Button>
               </li>
             ))}

@@ -145,7 +145,9 @@ export function CloseDaySheet({ items: initial }: { items: PlanItem[] }) {
           min={0}
           max={1440}
           value={minutesLeft}
-          onChange={(event) => setMinutesLeft(event.target.value)}
+          onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
+            setMinutesLeft(event.target.value)
+          }
           className="w-28"
         />
         <Button variant="primary" onClick={replanRest} disabled={open.length === 0}>
