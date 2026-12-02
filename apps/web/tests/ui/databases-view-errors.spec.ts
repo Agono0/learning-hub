@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
 
+/** Owner-session writes must look same-origin; the API request context sends neither Origin nor Sec-Fetch-Site. */
+const SAME_ORIGIN = { Origin: `http://localhost:${process.env.UI_SMOKE_PORT ?? 3100}` }
+
 /**
  * A refused action and a failed load are different news, and a refresh that lands afterwards must
  * not wipe the first one. The calendar keeps them in separate states for exactly this reason: a
@@ -39,6 +42,7 @@ test('a held refresh cannot wipe a refused Review', async ({ page }) => {
   expect(
     (
       await page.request.post(`/api/databases/${databaseId}/rows?workspaceId=${workspaceId}`, {
+        headers: SAME_ORIGIN,
         data: {
           title: 'Week span',
           values: { [dateId]: { start: '2026-12-02', end: '2026-12-09', hasTime: false } },
