@@ -26,11 +26,11 @@ const REPO = resolve(WEB, '../..')
 const SURFACE = [
   join(WEB, 'app/settings/page.tsx'),
   ...readdirSync(join(WEB, 'app/settings/sections'))
-    .filter((f) => f.endsWith('.tsx'))
-    .map((f) => join(WEB, 'app/settings/sections', f)),
+    .filter((f: string) => f.endsWith('.tsx'))
+    .map((f: string) => join(WEB, 'app/settings/sections', f)),
   ...readdirSync(join(WEB, 'src/components/settings'))
-    .filter((f) => f.endsWith('.tsx'))
-    .map((f) => join(WEB, 'src/components/settings', f)),
+    .filter((f: string) => f.endsWith('.tsx'))
+    .map((f: string) => join(WEB, 'src/components/settings', f)),
 ]
 
 function walk(dir: string, out: string[] = []): string[] {
