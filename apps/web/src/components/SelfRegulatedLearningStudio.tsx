@@ -266,7 +266,7 @@ export function SelfRegulatedLearningStudio() {
     <div className="space-y-6">
       {/* Toast Alert */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 px-4 py-2.5 text-xs shadow-lg transition-all animate-fade-in">
+        <div className="fixed bottom-5 end-5 z-50 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 px-4 py-2.5 text-xs shadow-lg transition-all animate-fade-in">
           {toastMessage}
         </div>
       )}
@@ -437,7 +437,7 @@ export function SelfRegulatedLearningStudio() {
                     key={opt.id}
                     type="button"
                     onClick={() => setGoalOrientation(opt.id)}
-                    className={`text-left rounded-xl p-3 border transition-all ${
+                    className={`text-start rounded-xl p-3 border transition-all ${
                       goalOrientation === opt.id
                         ? 'border-indigo-500/50 bg-indigo-500/10 shadow-sm'
                         : 'border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2)'
@@ -529,7 +529,7 @@ export function SelfRegulatedLearningStudio() {
                 className="px-3.5 py-1.5 text-xs"
               >
                 Advance to Performance Phase
-                <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                <ArrowRight className="ms-1.5 h-3.5 w-3.5" />
               </Button>
             </div>
           </Panel>
@@ -645,7 +645,7 @@ export function SelfRegulatedLearningStudio() {
                 className="px-3.5 py-1.5 text-xs"
               >
                 Advance to Self-Reflection Phase
-                <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                <ArrowRight className="ms-1.5 h-3.5 w-3.5" />
               </Button>
             </div>
           </Panel>
@@ -714,7 +714,7 @@ export function SelfRegulatedLearningStudio() {
                       key={attr.id}
                       type="button"
                       onClick={() => handleSelectAttribution(attr.id)}
-                      className={`text-left rounded-xl p-4 border transition-all ${
+                      className={`text-start rounded-xl p-4 border transition-all ${
                         isSelected
                           ? isAdaptive
                             ? 'border-emerald-500/50 bg-emerald-500/10 shadow-sm'
@@ -794,7 +794,7 @@ export function SelfRegulatedLearningStudio() {
             </div>
 
             <Button variant="secondary" onClick={handleCopyDeck} className="px-2.5 py-1 text-xs">
-              <Copy className="mr-1.5 h-3.5 w-3.5" />
+              <Copy className="me-1.5 h-3.5 w-3.5" />
               Copy Deck JSON
             </Button>
           </div>

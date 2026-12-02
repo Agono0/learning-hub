@@ -21,6 +21,7 @@ import {
   runInquiryTrial,
 } from '@learning-hub/core/inquiry'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const InquiryActionSchema = z.object({
   action: z.enum(['run_trial', 'calculate_metrics', 'generate_deck']).default('calculate_metrics'),
@@ -34,7 +35,8 @@ const InquiryActionSchema = z.object({
   finalHypothesisCapturesInvariant: z.boolean().default(true),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const labs = getCanonicalInquiryLabs()
   return Response.json({
     success: true,
@@ -43,6 +45,7 @@ export const GET = withRoute(async () => {
 })
 
 export const POST = withRoute(async (req) => {
+  requirePrincipal(req)
   const body = await readJson(req, InquiryActionSchema)
   const lab = getInquiryLabById(body.labId)
   if (!lab) throw new ApiError(404, `Unknown inquiry lab: ${body.labId}`)

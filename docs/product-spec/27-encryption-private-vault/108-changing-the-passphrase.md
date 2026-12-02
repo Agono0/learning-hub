@@ -29,7 +29,7 @@ A new passphrase must re wrap the keys safely. These entries say how it is done 
   - [ ] The leak limit is stated.
 - **Test plan:** a wrap test, an interrupt test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` BUILT: `changePassphrase` (`packages/core/src/private-vault/key-ring.ts:260`), called from the controller (`apps/web/src/lib/private-vault-controller.ts:378`) and the studio (`apps/web/src/components/PrivateVaultStudio.tsx:761`); the note beside the passphrase change says one 32-byte key is rewrapped and no item is re-encrypted (`packages/core/src/private-vault/vault-key.ts:172`).
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-1061 Strength guidance
@@ -57,7 +57,7 @@ A new passphrase must re wrap the keys safely. These entries say how it is done 
   - [ ] The estimate limit is stated.
 - **Test plan:** a list test, a network test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` BUILT: `MIN_PASSPHRASE_LENGTH = 12` (`packages/core/src/private-vault/key-ring.ts:85`). NOT BUILT: guidance beyond a minimum.
 - **Arabic and RTL:** The bar text is Arabic and the input accepts Arabic letters.
 
 ### ENC-1062 Normalising what is typed
@@ -85,7 +85,7 @@ A new passphrase must re wrap the keys safely. These entries say how it is done 
   - [ ] The keyboard limit is stated.
 - **Test plan:** a form test, a version test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` BUILT: normalising typed input - `normalizeRecoveryInput` (`packages/core/src/private-vault/recovery-key.ts:68`). NOT BUILT: the same for a passphrase.
 - **Arabic and RTL:** Arabic letters with different forms normalise the same way.
 
 ### ENC-1063 Other devices after a change
@@ -113,7 +113,7 @@ A new passphrase must re wrap the keys safely. These entries say how it is done 
   - [ ] The offline limit is stated.
 - **Test plan:** a sync test, an offline test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` NOT BUILT: no fan-out to other devices after a change. Nearest are `rotateRecoveryKey` (`packages/core/src/private-vault/key-ring.ts:324`) and `packages/core/src/local-sync/`.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1064 A change after a suspected leak
@@ -141,7 +141,7 @@ A new passphrase must re wrap the keys safely. These entries say how it is done 
   - [ ] The copy limit is stated.
 - **Test plan:** a rotation test, a destroy test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` NOT BUILT: no path for a change after a suspected leak. Nearest is `rotateRecoveryKey` (`packages/core/src/private-vault/key-ring.ts:324`).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1065 Hints
@@ -169,7 +169,7 @@ A new passphrase must re wrap the keys safely. These entries say how it is done 
   - [ ] The attacker limit is stated.
 - **Test plan:** a hint test, a refusal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` NOT BUILT: no hints. `passphraseHint|hint` over `packages/core/src/private-vault`: 0.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1066 Recording that a change happened
@@ -197,7 +197,7 @@ A new passphrase must re wrap the keys safely. These entries say how it is done 
   - [ ] The after limit is stated.
 - **Test plan:** a notice test, a note test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` NOT BUILT: no access-log action for a passphrase change. `ACCESS_LOG_ACTIONS` (`packages/core/src/private-vault/access-log.ts:11`) lists unlock, unlock_failed, lock, copy, item writes, export, import, clipboard_clear and reveal, and no key action.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1067 What this cannot promise
@@ -227,5 +227,5 @@ A new passphrase must re wrap the keys safely. These entries say how it is done 
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` NOT BUILT: no statement of what a change cannot promise. Nearest is `AT_REST_LIMITS` (`packages/core/src/private-vault/at-rest.ts:198`).
 - **Arabic and RTL:** The limits text is Arabic.
