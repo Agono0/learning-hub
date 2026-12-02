@@ -51,6 +51,8 @@ export const en: Record<string, string> = {
   'l11b.feed.err.rotate': 'The address was not changed. Try again.',
   'l11b.feed.err.stop': 'That address was not stopped. Try again.',
   'l11b.feed.err.copy': 'The address could not be copied. Select it and copy it by hand.',
+  'settings.privacy.networkBlocked.audienceNote':
+    'Blocking a category stops this device talking to those services. What you would have sent them stops, and so does what they would have sent you.',
   // In-app notices (SET-006 follow-up): deliberately different words from the
   // reminder controls above them, because they are a different channel.
   'settings.inAppNotices.heading': 'While the app is open',
@@ -114,6 +116,8 @@ export const ar: Record<string, string> = {
   'l11b.feed.err.rotate': 'لم يتغيّر العنوان. حاول مرة أخرى.',
   'l11b.feed.err.stop': 'لم يتوقف العنوان. حاول مرة أخرى.',
   'l11b.feed.err.copy': 'تعذّر نسخ العنوان. حدّده وانسخه يدويًا.',
+  'settings.privacy.networkBlocked.audienceNote':
+    'حجب فئة يوقف تواصل هذا الجهاز مع تلك الخدمات. يتوقف ما كنت سترسله إليها، وكذلك ما كانت سترسله إليك.',
   'settings.inAppNotices.heading': 'أثناء فتح التطبيق',
   'settings.inAppNotices.intro':
     'ما يقوله التطبيق أثناء المذاكرة. هذه ليست التذكيرات المرسلة إليك، ولا شيء هنا يصل إلى هاتفك.',

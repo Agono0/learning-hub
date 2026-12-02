@@ -404,6 +404,9 @@ export const SETTINGS_REGISTRY = defineRegistry([
     section: 'account',
     labelKey: 'settings.privacy.networkBlocked.label',
     descriptionKey: 'settings.privacy.networkBlocked.description',
+    // Blocking a category changes what other people and services can send to
+    // this learner, so the row says who it affects (SET-007).
+    audienceNote: 'settings.privacy.networkBlocked.audienceNote',
     type: 'string',
     default: '',
     scope: 'account',
