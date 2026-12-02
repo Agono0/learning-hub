@@ -41,11 +41,13 @@ import {
 } from '@learning-hub/db'
 import { DIVISION_ORDER } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const tierEnum = z.enum(['bronze', 'silver', 'gold', 'platinum', 'diamond'])
 
 /** GET /api/leagues?view=…&slug=… — read surface for the leagues UI. */
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const view = url.searchParams.get('view') ?? 'list'
 
@@ -276,6 +278,7 @@ const postSchema = z.discriminatedUnion('action', [
 
 /** POST /api/leagues — action dispatch (create/join/points/duels/tournaments). */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, postSchema)
   try {
     switch (body.action) {

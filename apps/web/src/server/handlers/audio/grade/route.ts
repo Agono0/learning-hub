@@ -4,6 +4,7 @@
 import { z } from 'zod'
 import { evaluateSpokenAnswer } from '@learning-hub/core/audio'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const speechGradeSchema = z.object({
   spoken: z.string(),
@@ -11,6 +12,7 @@ const speechGradeSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, speechGradeSchema)
   const result = evaluateSpokenAnswer(body.spoken, body.expected)
 

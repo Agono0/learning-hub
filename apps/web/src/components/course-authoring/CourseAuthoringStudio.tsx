@@ -12,6 +12,7 @@ import {
 } from './analysis'
 import { ActionHelpers } from './helpers'
 import { DuplicateDismissals } from './DuplicateDismissals'
+import { DanglingFixes } from './DanglingFixes'
 import { EXAMPLE_COURSE } from './example-course'
 import { ExportView, DiffList, MergeView, RefactorForm, SourceBox } from './ActionPanels'
 import {
@@ -221,6 +222,12 @@ export function CourseAuthoringStudio() {
                 }
                 onRestoreAll={() => update({ dismissed: [] })}
               />
+              {course !== null && (
+                <DanglingFixes
+                  course={course}
+                  onFixed={(fixed) => update({ source: courseToText(fixed) })}
+                />
+              )}
               <FindingList findings={duplicates.others} onIgnore={ignore} />
               <ActionHelpers
                 text={course ? reviewMarkdown(course, state.ignored) : ''}
