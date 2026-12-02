@@ -303,7 +303,6 @@ describe('MTC-203 calibration sample floor', () => {
         responseLatencyMs: 1200,
         epistemicSurpriseScore: 0,
         isHypercorrectionCandidate: false,
-        detectedIllusion: null,
       },
     ])
     expect(profile.sampleSize).toBe(1)
