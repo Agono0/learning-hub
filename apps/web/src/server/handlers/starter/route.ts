@@ -5,13 +5,15 @@
 import { z } from 'zod'
 import { getStarterCatalogStatus, installStarterPack } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const installSchema = z.object({
   seedCore: z.boolean().optional().default(true),
   courseSlugs: z.array(z.string().trim().min(1).max(80)).max(20).optional(),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({
     ok: true,
     ...getStarterCatalogStatus(),
@@ -19,6 +21,7 @@ export const GET = withRoute(async () => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, installSchema)
   const result = installStarterPack({
     seedCore: body.seedCore,

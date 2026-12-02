@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { getMarketCatalog, getUserAvatar, updateUserAvatar } from '@learning-hub/db'
 import { avatarPatchError } from '@learning-hub/core/world'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const avatarUpdateSchema = z.object({
   characterId: z.string().optional(),
@@ -14,7 +15,8 @@ const avatarUpdateSchema = z.object({
   equippedSkin: z.string().optional(),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const avatar = getUserAvatar('default')
   return Response.json({
     ok: true,
@@ -23,6 +25,7 @@ export const GET = withRoute(async () => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, avatarUpdateSchema)
   const current = getUserAvatar('default')
 

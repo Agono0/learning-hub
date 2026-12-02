@@ -4,6 +4,20 @@
  * catalog. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  'l9.log.title': 'Change log',
+  'l9.log.empty': 'No changes recorded yet.',
+  'l9.log.version': 'Version {version}',
+  'l9.log.version.none': 'Outside a version',
+  'l9.log.export': 'Download as CSV',
+  'l9.log.error': 'Could not load the change log. Try again in a moment.',
+  'l9.log.action.created': '{actor} created the course.',
+  'l9.log.action.updated': '{actor} changed {target}.',
+  'l9.log.action.deleted': '{actor} deleted {target}.',
+  'l9.log.action.published': '{actor} published the course.',
+  'l9.log.action.published_item': '{actor} published {target}.',
+  'l9.log.action.retired': '{actor} retired the course.',
+  'l9.log.action.unretired': '{actor} brought the course back.',
+  'l9.log.action.prerequisite_linked': '{actor} linked the prerequisite {target}.',
   'l9.invites.title': 'Invites',
   'l9.invites.join.title': 'Join with a code',
   'l9.invites.join.label': 'Invite code',
@@ -1359,6 +1373,20 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
+  'l9.log.title': 'سجل التغييرات',
+  'l9.log.empty': 'لا توجد تغييرات مسجلة بعد.',
+  'l9.log.version': 'الإصدار {version}',
+  'l9.log.version.none': 'خارج أي إصدار',
+  'l9.log.export': 'تنزيل بصيغة CSV',
+  'l9.log.error': 'تعذر تحميل سجل التغييرات. حاول بعد قليل.',
+  'l9.log.action.created': '{actor} أنشأ الدورة.',
+  'l9.log.action.updated': '{actor} غيّر {target}.',
+  'l9.log.action.deleted': '{actor} حذف {target}.',
+  'l9.log.action.published': '{actor} نشر الدورة.',
+  'l9.log.action.published_item': '{actor} نشر {target}.',
+  'l9.log.action.retired': '{actor} أسقط الدورة.',
+  'l9.log.action.unretired': '{actor} أعاد الدورة.',
+  'l9.log.action.prerequisite_linked': '{actor} ربط المتطلب السابق {target}.',
   'l9.ann.title': 'الإعلانات',
   'l9.ann.intro': 'رسائل من المعلم إلى جميع المسجلين. للسؤال استخدم نقاش الدورة.',
   'l9.ann.empty': 'لا توجد إعلانات بعد.',
