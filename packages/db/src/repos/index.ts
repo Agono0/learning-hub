@@ -187,6 +187,7 @@ export * from './shared-decks'
 export * from './tutor-availability'
 export * from './tutor-requests'
 export * from './tutor-attendance'
+export * from './tutor-lifecycle'
 export * from './moderation-log'
 export * from './enforcement'
 export * from './social-limits'
@@ -253,6 +254,7 @@ export * from './link-analytics'
 // ==== lane 11b / spec 10.54: subscribable calendar feed addresses (append-only region) ==========
 export * from './calendar-feed-tokens'
 // ==== end lane 11b / spec 10.54 additions ======================================================
+export * from './authoring-log'
 export * from './learner-record'
 export * as importUndoRepo from './import-undo'
 export * from './course-imports'
@@ -269,3 +271,10 @@ export * as pagePresenceRepo from './page-presence'
 export * as collabOpsRepo from './collab-ops'
 export * from './page-template-applications'
 export * from './link-ambiguity'
+
+// ==== lane 11b / spec 10.99: find and replace across cards (append-only region) ==============
+export * from './card-replace'
+export * from './deck-daily-goal'
+export * from './card-versions'
+export * from './saved-selections'
+// ==== end lane 11b / spec 10.99 additions ===================================================
