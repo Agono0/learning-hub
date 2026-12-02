@@ -14,41 +14,41 @@ Scope: the dependency tree resolved by `package-lock.json` (lockfileVersion 3,
 878 package entries). Generated from that lockfile; regenerate rather than hand-edit
 when dependencies change.
 
-| Package | Version | Licence | Scope |
-| --- | --- | --- | --- |
-| `@axe-core/playwright` | 4.14.1 | MPL-2.0 | dev |
-| `@img/sharp-libvips-darwin-arm64` | 1.3.4 | LGPL-3.0-or-later | prod |
-| `@img/sharp-libvips-darwin-x64` | 1.3.4 | LGPL-3.0-or-later | prod |
-| `@img/sharp-libvips-linux-arm` | 1.3.4 | LGPL-3.0-or-later | prod |
-| `@img/sharp-libvips-linux-arm64` | 1.3.4 | LGPL-3.0-or-later | prod |
-| `@img/sharp-libvips-linux-ppc64` | 1.3.4 | LGPL-3.0-or-later | prod |
-| `@img/sharp-libvips-linux-riscv64` | 1.3.4 | LGPL-3.0-or-later | prod |
-| `@img/sharp-libvips-linux-s390x` | 1.3.4 | LGPL-3.0-or-later | prod |
-| `@img/sharp-libvips-linux-x64` | 1.3.4 | LGPL-3.0-or-later | prod |
-| `@img/sharp-libvips-linuxmusl-arm64` | 1.3.4 | LGPL-3.0-or-later | prod |
-| `@img/sharp-libvips-linuxmusl-x64` | 1.3.4 | LGPL-3.0-or-later | prod |
-| `@img/sharp-wasm32` | 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later AND MIT | prod |
-| `@img/sharp-win32-arm64` | 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later | prod |
-| `@img/sharp-win32-ia32` | 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later | prod |
-| `@img/sharp-win32-x64` | 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later | prod |
-| `argparse` | 2.0.1 | Python-2.0 | dev |
-| `axe-core` | 4.14.1 | MPL-2.0 | dev |
-| `caniuse-lite` | 1.0.30001820 | CC-BY-4.0 | prod |
-| `gsap` | 3.15.1 | Standard 'no charge' license: https://gsap.com/standard-license. | prod |
-| `json-schema` | 0.4.0 | (AFL-2.1 OR BSD-3-Clause) | prod |
-| `lightningcss` | 1.33.0 | MPL-2.0 | dev |
-| `lightningcss-android-arm64` | 1.33.0 | MPL-2.0 | dev |
-| `lightningcss-darwin-arm64` | 1.33.0 | MPL-2.0 | dev |
-| `lightningcss-darwin-x64` | 1.33.0 | MPL-2.0 | dev |
-| `lightningcss-freebsd-x64` | 1.33.0 | MPL-2.0 | dev |
-| `lightningcss-linux-arm-gnueabihf` | 1.33.0 | MPL-2.0 | dev |
-| `lightningcss-linux-arm64-gnu` | 1.33.0 | MPL-2.0 | dev |
-| `lightningcss-linux-arm64-musl` | 1.33.0 | MPL-2.0 | dev |
-| `lightningcss-linux-x64-gnu` | 1.33.0 | MPL-2.0 | dev |
-| `lightningcss-linux-x64-musl` | 1.33.0 | MPL-2.0 | dev |
-| `lightningcss-win32-arm64-msvc` | 1.33.0 | MPL-2.0 | dev |
-| `lightningcss-win32-x64-msvc` | 1.33.0 | MPL-2.0 | dev |
-| `web-push` | 4.0.0 | MPL-2.0 | prod |
+| Package                              | Version      | Licence                                                          | Scope |
+| ------------------------------------ | ------------ | ---------------------------------------------------------------- | ----- |
+| `@axe-core/playwright`               | 4.14.1       | MPL-2.0                                                          | dev   |
+| `@img/sharp-libvips-darwin-arm64`    | 1.3.4        | LGPL-3.0-or-later                                                | prod  |
+| `@img/sharp-libvips-darwin-x64`      | 1.3.4        | LGPL-3.0-or-later                                                | prod  |
+| `@img/sharp-libvips-linux-arm`       | 1.3.4        | LGPL-3.0-or-later                                                | prod  |
+| `@img/sharp-libvips-linux-arm64`     | 1.3.4        | LGPL-3.0-or-later                                                | prod  |
+| `@img/sharp-libvips-linux-ppc64`     | 1.3.4        | LGPL-3.0-or-later                                                | prod  |
+| `@img/sharp-libvips-linux-riscv64`   | 1.3.4        | LGPL-3.0-or-later                                                | prod  |
+| `@img/sharp-libvips-linux-s390x`     | 1.3.4        | LGPL-3.0-or-later                                                | prod  |
+| `@img/sharp-libvips-linux-x64`       | 1.3.4        | LGPL-3.0-or-later                                                | prod  |
+| `@img/sharp-libvips-linuxmusl-arm64` | 1.3.4        | LGPL-3.0-or-later                                                | prod  |
+| `@img/sharp-libvips-linuxmusl-x64`   | 1.3.4        | LGPL-3.0-or-later                                                | prod  |
+| `@img/sharp-wasm32`                  | 0.35.5       | Apache-2.0 AND LGPL-3.0-or-later AND MIT                         | prod  |
+| `@img/sharp-win32-arm64`             | 0.35.5       | Apache-2.0 AND LGPL-3.0-or-later                                 | prod  |
+| `@img/sharp-win32-ia32`              | 0.35.5       | Apache-2.0 AND LGPL-3.0-or-later                                 | prod  |
+| `@img/sharp-win32-x64`               | 0.35.5       | Apache-2.0 AND LGPL-3.0-or-later                                 | prod  |
+| `argparse`                           | 2.0.1        | Python-2.0                                                       | dev   |
+| `axe-core`                           | 4.14.1       | MPL-2.0                                                          | dev   |
+| `caniuse-lite`                       | 1.0.30001820 | CC-BY-4.0                                                        | prod  |
+| `gsap`                               | 3.15.1       | Standard 'no charge' license: https://gsap.com/standard-license. | prod  |
+| `json-schema`                        | 0.4.0        | (AFL-2.1 OR BSD-3-Clause)                                        | prod  |
+| `lightningcss`                       | 1.33.0       | MPL-2.0                                                          | dev   |
+| `lightningcss-android-arm64`         | 1.33.0       | MPL-2.0                                                          | dev   |
+| `lightningcss-darwin-arm64`          | 1.33.0       | MPL-2.0                                                          | dev   |
+| `lightningcss-darwin-x64`            | 1.33.0       | MPL-2.0                                                          | dev   |
+| `lightningcss-freebsd-x64`           | 1.33.0       | MPL-2.0                                                          | dev   |
+| `lightningcss-linux-arm-gnueabihf`   | 1.33.0       | MPL-2.0                                                          | dev   |
+| `lightningcss-linux-arm64-gnu`       | 1.33.0       | MPL-2.0                                                          | dev   |
+| `lightningcss-linux-arm64-musl`      | 1.33.0       | MPL-2.0                                                          | dev   |
+| `lightningcss-linux-x64-gnu`         | 1.33.0       | MPL-2.0                                                          | dev   |
+| `lightningcss-linux-x64-musl`        | 1.33.0       | MPL-2.0                                                          | dev   |
+| `lightningcss-win32-arm64-msvc`      | 1.33.0       | MPL-2.0                                                          | dev   |
+| `lightningcss-win32-x64-msvc`        | 1.33.0       | MPL-2.0                                                          | dev   |
+| `web-push`                           | 4.0.0        | MPL-2.0                                                          | prod  |
 
 ## What each of these means for us
 

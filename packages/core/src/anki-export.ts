@@ -12,7 +12,7 @@
  * Pure module (zod only) — safe for client bundles.
  */
 import { z } from 'zod'
-import { validateCardContent } from './cards'
+import { isCardFormat, validateCardContent } from './cards'
 import type { CardContent, CardFormat } from './types'
 import { exerciseToText } from './practice/to-text'
 
@@ -159,12 +159,19 @@ export function parseHubDeckJson(text: string): ParsedHubDeck {
   const cards: ParsedHubDeck['cards'] = []
   const invalidCardIndices: number[] = []
   parsed.data.cards.forEach((card, i) => {
-    const validated = validateCardContent(card.type as CardFormat, card.content)
+    // The envelope's `type` is a free string, so the union is checked here rather than cast in:
+    // an unknown format skips its card the same way a bad payload does, and a format that the
+    // schema map and the union ever disagree about still cannot reach the deck.
+    if (!isCardFormat(card.type)) {
+      invalidCardIndices.push(i + 1)
+      return
+    }
+    const validated = validateCardContent(card.type, card.content)
     if (!validated.ok) {
       invalidCardIndices.push(i + 1)
       return
     }
-    cards.push({ type: card.type as CardFormat, content: validated.data, tags: card.tags ?? [] })
+    cards.push({ type: card.type, content: validated.data, tags: card.tags ?? [] })
   })
   return { name: parsed.data.name, cards, invalidCardIndices }
 }
