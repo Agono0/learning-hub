@@ -88,7 +88,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] New pages are exempt for 24 hours.
 - **Test plan:** definition fixtures.
 - **Sources:** `../research/obsidian-inventory-01-links.md` (behavior only); our scan rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [~] Core list exists in `packages/core/src/links/orphans.ts`; the API route and the list UI are not built yet.
 - **Arabic and RTL:** Created times use the user calendar.
 
 ### KNW-313 [ ] Dead end page definition
@@ -115,7 +115,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Sort is by incoming count.
 - **Test plan:** definition fixtures; sort test.
 - **Sources:** `../research/obsidian-inventory-01-links.md` (behavior only); our scan rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [~] Core list exists in `packages/core/src/links/dead-ends.ts`; the API route, the suggester wiring and the list UI are not built yet.
 - **Arabic and RTL:** Word counting follows PGS-370 segmentation.
 
 ### KNW-314 [ ] Workspace link health panel
@@ -142,7 +142,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] No auto fix.
 - **Test plan:** snapshot test; target test.
 - **Sources:** `../research/obsidian-inventory-01-links.md` (behavior only); our scan rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [~] Counts exist in `packages/core/src/links/link-health.ts` and `packages/core/src/links/health-scan.ts`; the panel UI, weekly snapshots and stored targets are not built yet.
 - **Arabic and RTL:** The chart axes mirror in RTL and digits follow the setting.
 
 ### KNW-315 [ ] Suggested links for a page
