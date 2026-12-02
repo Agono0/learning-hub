@@ -170,7 +170,13 @@ export function listenerGapReport(opts: Opts = {}): ListenerGap[] {
     .map((row) => {
       const match = /^seq:(\d+)$/.exec(row.cursor)
       if (!match) {
-        return { listener: row.listener, cursor: row.cursor, oldestSeq, behind: false, unreadable: true }
+        return {
+          listener: row.listener,
+          cursor: row.cursor,
+          oldestSeq,
+          behind: false,
+          unreadable: true,
+        }
       }
       const seq = Number(match[1])
       return {
@@ -181,6 +187,53 @@ export function listenerGapReport(opts: Opts = {}): ListenerGap[] {
         unreadable: false,
       }
     })
+}
+
+/**
+ * How much sync history each recent day added, newest day last. A device that syncs daily and a
+ * device that has not synced in a month look identical in a single count; this is the series that
+ * shows the difference, and it is what the history section plots.
+ */
+export interface SyncActivityDay {
+  /** Local day, `YYYY-MM-DD`. */
+  day: string
+  events: number
+  sessions: number
+}
+
+function dayKey(at: number): string {
+  const date = new Date(at)
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
+}
+
+export function syncActivitySeries(
+  options: Opts & { days?: number; now?: number } = {},
+): SyncActivityDay[] {
+  const db = options.db ?? getDb()
+  const days = Math.max(1, Math.min(options.days ?? 14, 90))
+  const now = options.now ?? Date.now()
+  const since = now - days * 24 * 60 * 60 * 1000
+
+  const buckets = new Map<string, SyncActivityDay>()
+  for (let index = days - 1; index >= 0; index -= 1) {
+    const key = dayKey(now - index * 24 * 60 * 60 * 1000)
+    buckets.set(key, { day: key, events: 0, sessions: 0 })
+  }
+
+  for (const row of db.select({ at: syncEvents.at }).from(syncEvents).all()) {
+    if (row.at < since || row.at > now) continue
+    const bucket = buckets.get(dayKey(row.at))
+    if (bucket) bucket.events += 1
+  }
+  for (const row of db.select({ at: syncSessions.endedAt }).from(syncSessions).all()) {
+    if (row.at < since || row.at > now) continue
+    const bucket = buckets.get(dayKey(row.at))
+    if (bucket) bucket.sessions += 1
+  }
+
+  return [...buckets.values()]
 }
 
 export interface SyncStorageReport {

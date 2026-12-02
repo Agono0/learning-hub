@@ -211,6 +211,7 @@ export function SyncHistorySection({ t }: { t: Translate }) {
     sessions: { count: number }
   } | null>(null)
   const [gaps, setGaps] = useState<{ listener: string }[]>([])
+  const [attention, setAttention] = useState(0)
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
@@ -218,9 +219,11 @@ export function SyncHistorySection({ t }: { t: Translate }) {
       const res = await apiGet<{
         storage: { events: { count: number }; sessions: { count: number } }
         gaps?: { listener: string }[]
+        peerHealth?: { attention: string }[]
       }>('/api/nearby/history')
       setStorage(res.storage)
       setGaps(res.gaps ?? [])
+      setAttention((res.peerHealth ?? []).filter((peer) => peer.attention !== 'none').length)
     } catch {
       setStorage(null)
     }
@@ -253,6 +256,11 @@ export function SyncHistorySection({ t }: { t: Translate }) {
           sessions: String(storage.sessions.count),
         })}
       </p>
+      {attention > 0 ? (
+        <p className="text-xs text-white/60">
+          {t('nearby.historyStorage.attention', { count: String(attention) })}
+        </p>
+      ) : null}
       {gaps.length > 0 ? <Callout tone="warning">{t('nearby.historyStorage.gap')}</Callout> : null}
       <div>
         <Button variant="ghost" onClick={() => void clear()} disabled={busy}>

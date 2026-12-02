@@ -69,6 +69,7 @@ export const en: Record<string, string> = {
   'nearby.historyStorage.line': '{events} events and {sessions} sessions kept on this device',
   'nearby.historyStorage.gap':
     'A listener lost its place: the history was trimmed past its cursor.',
+  'nearby.historyStorage.attention': '{count} paired devices need attention',
   'nearby.historyStorage.clear': 'Clear sync history',
   'nearby.devices.revoke': 'Revoke',
   'nearby.devices.revoke.title': 'Revoke the pairing with {name}?',
@@ -184,6 +185,7 @@ export const ar: Record<string, string> = {
   'nearby.historyStorage.title': 'سجل المزامنة',
   'nearby.historyStorage.line': '{events} حدثًا و{sessions} جلسة محفوظة على هذا الجهاز',
   'nearby.historyStorage.gap': 'فقد أحد المستمعين موضعه: تم تقليم السجل إلى ما بعد مؤشره.',
+  'nearby.historyStorage.attention': '{count} أجهزة مقترنة تحتاج إلى انتباه',
   'nearby.historyStorage.clear': 'مسح سجل المزامنة',
   'nearby.devices.revoke': 'إلغاء الاقتران',
   'nearby.devices.revoke.title': 'إلغاء الاقتران مع {name}؟',

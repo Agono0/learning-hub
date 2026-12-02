@@ -271,4 +271,5 @@ export * as syncSessionsRepo from './sync-sessions'
 export * as syncEventsRepo from './sync-events'
 export * as syncCursorsRepo from './sync-cursors'
 export * as syncRetentionRepo from './sync-retention'
+export * as peerHealthRepo from './peer-health'
 // ==== end lane L26 / spec 26 discovery additions ================================
