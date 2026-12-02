@@ -408,6 +408,8 @@ import * as remindersPlan from '../server/handlers/reminders/plan/route'
 import * as reviewAttemptImage from '../server/handlers/review/attempt-image/route'
 import * as reviewStats from '../server/handlers/review/stats/route'
 import * as reviewUndo from '../server/handlers/review/undo/route'
+import * as reviewPractice from '../server/handlers/review/practice/route'
+import * as reviewSearchSession from '../server/handlers/review/search-session/route'
 import * as review from '../server/handlers/review/route'
 import * as settings from '../server/handlers/settings/route'
 import * as shareExport from '../server/handlers/share/export/route'
@@ -1004,6 +1006,10 @@ add('review', review)
 add('review/attempt-image', reviewAttemptImage)
 add('review/stats', reviewStats)
 add('review/undo', reviewUndo)
+// L6: practice a card with no trace (spec 10.56, PRC-001/002) and a session from a saved search
+// (spec 10.57, RQS-001/002). Neither route writes on the practice side.
+add('review/practice', reviewPractice)
+add('review/search-session', reviewSearchSession)
 add('search', search)
 add('search/index', searchIndex)
 add('search/nl', searchNl)
