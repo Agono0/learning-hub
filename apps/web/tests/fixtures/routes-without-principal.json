@@ -4,13 +4,7 @@
   "parameter_first": [
     "api/auth/session-region",
     "api/auth/session-region/confirm",
-    "api/auth/step-up",
-    "api/spatial/palace-3d",
-    "api/study-days",
-    "api/templates/releases",
-    "api/threads/[id]/reopen",
-    "api/threads/[id]/resolve",
-    "api/workspace/region"
+    "api/auth/step-up"
   ],
   "owner_scoped": {
     "api/nearby/pairing": "resolves the owner through src/server/handlers/nearby/access.ts, which answers with the local owner instead of a session principal: single-user per device (spec 26-local-sync), with the swap point for lane L8. Not public and not a hole - tests/nearby-access.test.ts asserts every nearby route calls that seam.",
