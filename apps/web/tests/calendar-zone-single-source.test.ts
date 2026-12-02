@@ -48,6 +48,15 @@ describe('calendar zone single source', () => {
     expect(offenders).toEqual([])
   })
 
+  it('does not let a surface hardcode its own week start', () => {
+    // The database calendar defaulted to Saturday for everyone, in English and
+    // Arabic alike, while the setting was unread. It takes the start from the
+    // resolver now; a hardcoded 6 in that file is the regression.
+    const grid = readFileSync(join(WEB, 'src/components/databases/DatabaseCalendar.tsx'), 'utf8')
+    expect(grid).toContain('useCalendarPrefs')
+    expect(grid).not.toContain('useState<0 | 1 | 6>(6)')
+  })
+
   it('has the resolver reading them, so the rule above is not vacuous', () => {
     const owner = readFileSync(join(WEB, OWNER), 'utf8')
     for (const key of KEYS) expect(owner).toContain(`'${key}'`)

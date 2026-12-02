@@ -1,6 +1,5 @@
 {
   "ambient.ducking": "Written by the ambient section's ducking toggle; nothing lowers background audio yet. Removed when the mixer reads the key, or the control goes.",
-  "calendar.week-start": "Written by the calendar section; the week grid still starts on Monday. Removed when the grid reads it.",
   "calendar.weekend": "Written by the calendar section; nothing highlights weekend days. Removed when the grid reads it.",
   "calendar.weekend-auto": "Written by the calendar section; no scheduler skips weekends. Removed when a scheduler reads it.",
   "calendar.hijri": "Written by the calendar section; date rendering takes the variant from the legacy language setting. Removed when the caller of hijriVariantFromLegacy reads this key.",

@@ -15,6 +15,10 @@ import {
 import { queryDatabaseCalendar } from '@/lib/databases-api'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
+
+/** Core's week-start names to the grid's day index (0 Sunday, 1 Monday, 6 Saturday). */
+const weekStartIndex = (start: string): 0 | 1 | 6 => (start === 'sat' ? 6 : start === 'sun' ? 0 : 1)
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 export function DatabaseCalendar({
@@ -44,7 +48,18 @@ export function DatabaseCalendar({
   const [focus, setFocus] = useState(() =>
     calendarToday(Intl.DateTimeFormat().resolvedOptions().timeZone, Date.now()),
   )
-  const [weekStart, setWeekStart] = useState<0 | 1 | 6>(6)
+  // The calendar's week start comes from the person's setting through the
+  // resolver, not a hardcoded Saturday. The select below still overrides it for
+  // this view; `weekStartTouched` stops the stored value from overwriting a
+  // choice the person just made.
+  const prefs = useCalendarPrefs()
+  const [weekStart, setWeekStart] = useState<0 | 1 | 6>(() => weekStartIndex(prefs.weekStart))
+  const [weekStartTouched, setWeekStartTouched] = useState(false)
+  // The stored value arrives after mount (hydration-safe reads), so the grid
+  // follows it until the person picks a different start in this view.
+  useEffect(() => {
+    if (!weekStartTouched) setWeekStart(weekStartIndex(prefs.weekStart))
+  }, [prefs.weekStart, weekStartTouched])
   const [result, setResult] = useState<CalendarResult | null>(null),
     // A refused action and a failed load are different news. A refresh that lands after Undo must
     // not wipe the message the action just put up, so they are kept apart and the alert shows both.
@@ -190,7 +205,10 @@ export function DatabaseCalendar({
                 className={control}
                 aria-label={t('database.calendar.weekStart')}
                 value={weekStart}
-                onChange={(e) => setWeekStart(Number(e.target.value) as 0 | 1 | 6)}
+                onChange={(e) => {
+                  setWeekStartTouched(true)
+                  setWeekStart(Number(e.target.value) as 0 | 1 | 6)
+                }}
               >
                 {([6, 0, 1] as const).map((n) => (
                   <option key={n} value={n}>
