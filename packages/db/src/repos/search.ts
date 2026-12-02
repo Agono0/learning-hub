@@ -60,6 +60,11 @@ export interface SearchHit {
 export interface ScopedSearchOptions {
   /** Optional: a caller may pass options for `matchExpression`/`idClause` alone, which is not a scope. */
   kind?: SearchKind
+  /**
+   * A scope's kinds (QRY-006): several kinds searched as one page of 25, with
+   * `offset` paging. Takes precedence over `kind` when both are given.
+   */
+  kinds?: readonly SearchKind[]
   offset?: number
   /**
    * Pre-built FTS5 MATCH expression (PGS-041): lets a caller that already
@@ -282,8 +287,14 @@ export function searchAll(
   options?: ScopedSearchOptions,
 ): SearchResult {
   // A caller may pass options for `matchExpression` alone, which is not a scope.
-  const scoped = options?.kind !== undefined
-  const specs = scoped ? SPECS.filter((spec) => spec.kind === options!.kind) : SPECS
+  const kindList =
+    options?.kinds && options.kinds.length > 0
+      ? options.kinds
+      : options?.kind !== undefined
+        ? [options.kind]
+        : null
+  const scoped = kindList !== null
+  const specs = scoped ? SPECS.filter((spec) => kindList!.includes(spec.kind)) : SPECS
   const boundedLimit = Number.isFinite(limit) ? Math.max(1, Math.min(100, Math.floor(limit))) : 24
   const offset =
     scoped && Number.isFinite(options!.offset)
