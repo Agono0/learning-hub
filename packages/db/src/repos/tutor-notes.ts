@@ -22,7 +22,7 @@ import { sessionFollowups, sessionNotes, tutorSessions } from '../schema'
 
 export type NoteError = { code: 'not_found' } | { code: 'not_party' } | FollowupError
 
-export interface NoteRow {
+export interface TutorSessionNoteRow {
   id: string
   author: string
   body: string
@@ -73,7 +73,7 @@ export function listTutorSessionNotes(
   sessionId: string,
   viewer: string,
   database?: LearningHubDB,
-): { ok: true; notes: NoteRow[] } | { ok: false; error: NoteError } {
+): { ok: true; notes: TutorSessionNoteRow[] } | { ok: false; error: NoteError } {
   const db = database ?? getDb()
   const session = sessionRow(sessionId, db)
   if (!session) return { ok: false, error: { code: 'not_found' } }
