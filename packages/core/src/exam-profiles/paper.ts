@@ -78,6 +78,16 @@ export function buildPaper(
   pool: readonly ExamPoolCard[],
   opts: BuildPaperOptions,
 ): ExamPaper {
+  // Partial credit is NOT IMPLEMENTED for the paper: `gradePaper` emits one part
+  // per question, so a `per_part` profile would be graded all-or-nothing with no
+  // sign that its rule was ignored. A configuration that cannot be honoured is
+  // refused here, at the one gate every paper passes through, before any assembly
+  // work runs (ARE-042 rule 3).
+  if (config.scoring.partialCredit === 'per_part') {
+    throw new Error(
+      'Assembly failed: partial_credit_not_implemented (scoring.partialCredit is per_part; the paper grades each question whole)',
+    )
+  }
   const rand = examSeededRandom(opts.seed)
   const specs = sectionSpecs(config, rand)
   const { check, results, report } = assemblePaper(pool, specs, opts.seed, {
@@ -227,6 +237,25 @@ function isCorrect(
   return { correct: graded.correct, policyApplied: graded.policyApplied }
 }
 
+/**
+ * A profile that asks for credit per part, which the paper cannot apply.
+ *
+ * `buildPaper` refuses such a profile before it becomes a paper, so this is only
+ * reachable when something builds a paper itself and hands it to `gradePaper`: a
+ * fixture, a migration, a new caller. No production path does that, so this is a
+ * programming error rather than a user-facing refusal, and it is typed and named
+ * so it cannot be mistaken for a scoring result.
+ */
+export class PartialCreditNotImplementedError extends Error {
+  readonly code = 'partial_credit_not_implemented'
+  constructor() {
+    super(
+      'partial_credit_not_implemented: scoring.partialCredit is per_part; the paper grades each question whole',
+    )
+    this.name = 'PartialCreditNotImplementedError'
+  }
+}
+
 /** Grade every answer against the paper with the profile's rule. */
 export function gradePaper(
   config: ExamProfileConfig,
@@ -234,6 +263,9 @@ export function gradePaper(
   answers: readonly ExamAnswerRecord[],
   opts: GradePaperOptions,
 ): GradedPaper {
+  // Same rule as the build guard, at the second entrance: a hand-built paper under
+  // a per-part profile would otherwise be scored all-or-nothing and report nothing.
+  if (config.scoring.partialCredit === 'per_part') throw new PartialCreditNotImplementedError()
   // The card id is the question id in a sitting, so the expiry cutoff (ARE-026) applies unchanged.
   const cutoff = applyExpiryCutoff(
     answers.map((a) => ({ questionId: a.cardId, savedAtMs: a.savedAtMs })),
