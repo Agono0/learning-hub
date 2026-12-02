@@ -28,6 +28,7 @@ import type {
 } from '@/hub/protocol'
 import { serializeFormBody, serializeJsonBody, takeTransferables } from '@/hub/protocol'
 import { handleNetMessage } from './net-host'
+import { normalizePath, recordRequest } from './request-timing'
 
 /** True inside a Tauri webview (worker RPC); false in a plain browser (HTTP). */
 export const isTauri: boolean = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
@@ -554,11 +555,27 @@ async function fetchWithTimeout(
     else options.signal.addEventListener('abort', forwardAbort, { once: true })
   }
   const timer = setTimeout(() => controller.abort(timeoutError(timeoutMs)), timeoutMs)
+  const started = Date.now()
   try {
     const res = await fetch(path, { ...init, signal: controller.signal })
     announce(REACHABLE_EVENT)
+    // Slow requests are kept; fast ones are not, so the ring stays useful rather than full.
+    recordRequest({
+      path: normalizePath(path),
+      ms: Date.now() - started,
+      status: res.status,
+      failed: false,
+      at: started,
+    })
     return res
   } catch (err) {
+    recordRequest({
+      path: normalizePath(path),
+      ms: Date.now() - started,
+      status: 0,
+      failed: true,
+      at: started,
+    })
     const reason = controller.signal.reason
     if (controller.signal.aborted && reason instanceof HubApiError) throw reason
     // A caller abort says nothing about the server; a transport-level TypeError does.
