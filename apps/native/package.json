@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Learning HUB native shell (Tauri 2): Windows + Android from the single apps/web codebase",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "tauri": "tauri",
     "dev": "tauri dev",

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Learning HUB persistence layer: better-sqlite3 + drizzle-orm schema, review service and transaction helpers",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "keywords": [
     "sqlite",
     "better-sqlite3",
