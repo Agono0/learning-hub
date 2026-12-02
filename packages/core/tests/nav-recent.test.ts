@@ -80,7 +80,7 @@ describe('pins', () => {
     expect(s.pinned[0]?.openedAt).toBe(50)
     expect(s.recent.some((r) => r.id === 'course:1')).toBe(false)
   })
-  it('unpinRecent returns the item to recent in time order', () => {
+  it('unpin returns the item to recent in time order', () => {
     const a = pinRecent(base(), 'course:1')
     if (!a.ok) throw new Error('expected ok')
     const s = unpinRecent(a.state, 'course:1')
