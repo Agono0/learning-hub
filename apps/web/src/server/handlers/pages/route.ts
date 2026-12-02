@@ -73,8 +73,22 @@ export function pageIdFromPath(pathname: string): string | null {
   const match = /^\/api\/pages\/([^/]+)(?:\/|$)/.exec(pathname)
   if (!match) return null
   const id = decodeURIComponent(match[1] ?? '')
-  return id === '' ? null : id
+  if (id === '' || PAGES_LITERAL_SEGMENTS.has(id)) return null
+  return id
 }
+
+/**
+ * The fixed routes that live under `/api/pages/` beside `[id]`. Their segment is a route name, not a
+ * page, so it must not be judged as one. Pinned against the directory by
+ * `tests/pages-literal-segments.test.ts`, so a new fixed route cannot be forgotten here.
+ */
+export const PAGES_LITERAL_SEGMENTS: ReadonlySet<string> = new Set([
+  'daily',
+  'graph',
+  'learning-path',
+  'new-settings',
+  'slugs',
+])
 
 /** Refuse a page the principal cannot open, in the shape a missing page already uses. */
 function requirePageAccess(actorId: string, workspaceId: string, pageId: string | null): void {
