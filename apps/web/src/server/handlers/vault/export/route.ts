@@ -10,8 +10,9 @@ import { contentDisposition } from '@learning-hub/core/export'
 import { ApiError, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../pages/route'
 
-export const GET = withRoute(async (req: Request) =>
-  pageAction(() => {
+export const GET = withRoute(async (req: Request) => {
+  const workspaceId = pageScope(req)
+  return pageAction(() => {
     const params = new URL(req.url).searchParams
     const layout = params.get('layout')
     if (layout !== null && layout !== 'flat' && layout !== 'folders')
@@ -25,7 +26,7 @@ export const GET = withRoute(async (req: Request) =>
     const descendants = params.get('descendants')
     if (descendants !== null && descendants !== '0' && descendants !== '1')
       throw new ApiError(400, 'descendants must be 0 or 1')
-    const out = exportStoredVault(pageScope(req), undefined, {
+    const out = exportStoredVault(workspaceId, undefined, {
       layout: layout === 'flat' ? 'flat' : 'folders',
       linkStyle: links === 'markdown' ? 'markdown' : 'wikilink',
       rootPageId,
@@ -50,5 +51,5 @@ export const GET = withRoute(async (req: Request) =>
         'x-content-type-options': 'nosniff',
       },
     })
-  }),
-)
+  })
+})

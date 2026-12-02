@@ -77,6 +77,31 @@ export const MOTION_SURFACES = {
     purpose: 'reward',
     note: 'The one celebration: composed once, 1.5s ceiling, never replayed on re-render.',
   },
+  'decks.color': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A palette row; a mark that animates draws the eye away from the deck names.',
+  },
+  'selections.saved': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A list of saved queries beside the builder; it should read as a shelf, not a feed.',
+  },
+  'cards.versions': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A record of what the card said. Reading history should not be animated.',
+  },
+  'decks.dailyGoal': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A number the learner sets and reads back; nothing here should move or reward.',
+  },
+  'cards.replace': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A destructive text operation shows a count and waits for a confirm; motion here would rush a decision that should be read.',
+  },
   'decks.list': {
     archetype: 'list-stagger',
     purpose: 'explain hierarchy',
@@ -102,11 +127,32 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'Assessment in progress: nothing moves while the timer runs.',
   },
+  'inbox.automation': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Inbox automation settles once so the three sections read top to bottom; forms stay still.',
+  },
+  'nav.sidebar': {
+    archetype: 'press',
+    purpose: 'confirm interaction',
+    note: 'The desktop main menu: no entrance, no height animation on expand. Its only motion is the accent reach stroke (stroke-dashoffset) and press feedback on the row.',
+  },
+  'nav.sheet': {
+    archetype: 'press',
+    purpose: 'confirm interaction',
+    note: 'The phone "All sections" sheet list: rows are already inside a drawer transition, so the list itself stays still and only confirms a tap.',
+  },
   'story.hero': {
     archetype: 'scrub-story',
     purpose: 'explain hierarchy',
     note: 'Hero storytelling: scroll-scrubbed, GPU-only, off under reduced motion and below the high tier.',
     tier: 'high-only',
+  },
+  'workflow.bar': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The workflow bar settles in once beside the title, so status and review state read before the body.',
+    reduced: 'fade',
   },
 
   // Kit surfaces. The kit manages its own choreography through the motion tokens (each
@@ -118,22 +164,22 @@ export const MOTION_SURFACES = {
   },
   'kit.sheet': {
     archetype: 'entrance',
-    purpose: 'continuity',
+    purpose: 'guide attention',
     note: 'Sheet.tsx: drawer slide with ease.drawer at duration.base; the CSS keyframes carry it, gated by the reduced-motion kill switch.',
   },
   'kit.modal': {
     archetype: 'entrance',
-    purpose: 'continuity',
+    purpose: 'guide attention',
     note: 'Modal.tsx: centered dialog scales 0.96 to 1 and fades; the exit is faster than the entrance.',
   },
   'kit.dialog': {
     archetype: 'entrance',
-    purpose: 'continuity',
+    purpose: 'guide attention',
     note: 'components/ui/dialog.tsx: overlay fades at duration.base / ease.enter, content scales 0.96 to 1 on the settle transition; exits run duration.instant / ease.exit.',
   },
   'kit.alert-dialog': {
     archetype: 'entrance',
-    purpose: 'continuity',
+    purpose: 'guide attention',
     note: 'components/ui/alert-dialog.tsx: same Turn as the dialog, one step more urgent; tokens only.',
   },
   'kit.popover': {

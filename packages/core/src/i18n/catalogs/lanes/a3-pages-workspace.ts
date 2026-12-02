@@ -22,6 +22,14 @@ export const en: Record<string, string> = {
   'pagesWs.tree.refuse.depth': 'Pages can nest at most 12 levels.',
   'pagesWs.tree.refuse.locked': 'The destination page is locked.',
   'pagesWs.tree.refuse.workspace': 'Pages cannot move between workspaces here.',
+  'pagesWs.fav.title': 'Favorites',
+  'pagesWs.fav.empty': 'Pin a page to keep it here.',
+  'pagesWs.fav.pin': 'Add to favorites',
+  'pagesWs.fav.unpin': 'Remove from favorites',
+  'pagesWs.fav.up': 'Move up',
+  'pagesWs.fav.down': 'Move down',
+  'pagesWs.fav.limit': 'You can pin at most 50 pages.',
+  'pagesWs.fav.invalid': 'Only pages that exist can be pinned.',
 }
 export const ar: Record<string, string> = {
   'pagesWs.crumbs.label': 'مسار الصفحة',
@@ -43,4 +51,12 @@ export const ar: Record<string, string> = {
   'pagesWs.tree.refuse.depth': 'يمكن تداخل الصفحات حتى 12 مستوى فقط.',
   'pagesWs.tree.refuse.locked': 'صفحة الوجهة مقفلة.',
   'pagesWs.tree.refuse.workspace': 'لا يمكن نقل الصفحات بين مساحات العمل هنا.',
+  'pagesWs.fav.title': 'المفضلة',
+  'pagesWs.fav.empty': 'ثبّت صفحة لتبقى هنا.',
+  'pagesWs.fav.pin': 'إضافة إلى المفضلة',
+  'pagesWs.fav.unpin': 'إزالة من المفضلة',
+  'pagesWs.fav.up': 'تحريك للأعلى',
+  'pagesWs.fav.down': 'تحريك للأسفل',
+  'pagesWs.fav.limit': 'يمكنك تثبيت 50 صفحة كحد أقصى.',
+  'pagesWs.fav.invalid': 'يمكن تثبيت الصفحات الموجودة فقط.',
 }

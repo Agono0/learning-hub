@@ -9,11 +9,13 @@
 import { and, asc, eq, isNull } from 'drizzle-orm'
 import {
   BUILTIN_SCENES,
+  SLOT_BOUNDARY_MINUTES,
   assignSortOrders,
   moveScene,
   validateScene,
   type Scene,
   type SceneSlot,
+  type SlotBoundaries,
 } from '@learning-hub/core'
 import { scenes, sceneSlots } from '../schema'
 import { getDb, withTransaction, type LearningHubDB } from '../index'
@@ -197,6 +199,46 @@ export function listSceneSlots(database?: LearningHubDB): Record<SceneSlot, stri
  * scene is not required to exist: a slot may point at a scene the user is
  * about to restore, and the resolver falls back while it does not.
  */
+/**
+ * Where each part of the day starts, in minutes from local midnight
+ * (AMB-1203 rule 1). A slot with no stored row keeps the core default, so a
+ * database written before migration 325 reads exactly as it behaved before.
+ */
+export function listSceneSlotBoundaries(database?: LearningHubDB): SlotBoundaries {
+  const conn = database ?? getDb()
+  const out: SlotBoundaries = { ...SLOT_BOUNDARY_MINUTES }
+  for (const row of conn.select().from(sceneSlots).all()) {
+    if (
+      row.slot === 'morning' ||
+      row.slot === 'day' ||
+      row.slot === 'evening' ||
+      row.slot === 'night'
+    ) {
+      if (Number.isInteger(row.startMinute)) out[row.slot] = row.startMinute
+    }
+  }
+  return out
+}
+
+/**
+ * Moves one boundary. The caller validates the whole set first
+ * (`slotBoundariesValid`), because one value is only meaningful against the
+ * other three: the day must keep running morning, day, evening, night.
+ */
+export function setSceneSlotBoundary(
+  slot: SceneSlot,
+  startMinute: number,
+  database?: LearningHubDB,
+): void {
+  const conn = database ?? getDb()
+  const nowIso = new Date().toISOString()
+  conn
+    .insert(sceneSlots)
+    .values({ slot, sceneId: null, startMinute, updatedAt: nowIso })
+    .onConflictDoUpdate({ target: sceneSlots.slot, set: { startMinute, updatedAt: nowIso } })
+    .run()
+}
+
 export function setSceneSlot(
   slot: SceneSlot,
   sceneId: string | null,
