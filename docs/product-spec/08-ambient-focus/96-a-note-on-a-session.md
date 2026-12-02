@@ -1,6 +1,6 @@
 # 08.96 Ambient focus: a note on a session
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/worker/src/study-room.ts` and `packages/core/src/habits.ts`. The record view is AMB-9100; the session itself is AMB-2000.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus/session-record.ts`, `packages/core/src/focus/session-notes.ts`, `apps/web/src/components/focus/SessionNotes.tsx` and `apps/web/src/server/handlers/session-notes/route.ts`. Corrected 2026-12-02: every baseline here denied that a note exists, and a note is built end to end; each now names what is there. The record view is AMB-9100; the session itself is AMB-2000.
 
 ### AMB-9500 Writing a note after a session
 
@@ -27,7 +27,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Cleared note removes the line.
 - **Test plan:** unit (note length, note per session), check the record view with and without a note.
 - **Sources:** our design.
-- **Baseline:** `[ ]` `apps/worker/src/study-room.ts` keeps a session's length and its scene, and holds no field for words a user wrote.
+- **Baseline:** `[~]` A session carries a note today: `noteId` on the record (`packages/core/src/focus/session-record.ts:47`), posted as a note or a reflection to `/api/session-notes` and linked back with a PATCH to `/api/sessions/{id}` (`apps/web/src/components/focus/FocusLifecycle.tsx:398-399`). The writing happens the other way round from this entry: the in-session panel posts during the session with a generated id and no session id (`FocusLifecycle.tsx:690-697`), and the end reflection posts with `sessionId: recordId` (`:846-850`). The field takes `NOTE_MAX_CHARS` 2000 (`packages/core/src/focus/session-notes.ts:14`), not two hundred, and nothing draws a note on the record view's session line.
 - **Arabic and RTL:** The field takes the direction of the text the user types.
 
 ### AMB-9501 A note that says too much
@@ -55,7 +55,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Deleted with the session.
 - **Test plan:** unit (share a page, read the shared copy), check the note's fields on delete.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no note field exists to leak.
+- **Baseline:** `[~]` Notes are stored against a session and read back only by the notes list (`apps/web/src/components/focus/SessionNotes.tsx:304`), nothing speaks them, nothing shares them, and the record's export carries none of them (`EXPORT_FIELDS`, `packages/core/src/focus/session-history.ts:125`). Rule 4 does not hold as written: the notes list has a search box that queries the API across every note (`SessionNotes.tsx:304,365-369`), so a note is found outside the record view.
 - **Arabic and RTL:** Direction independent.
 
 ### AMB-9502 A note on a session stopped early
@@ -83,7 +83,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Never filled by the app.
 - **Test plan:** unit (note on a stopped session, note on a first minute session), device check after backgrounding.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no note field and no first minute rule exist.
+- **Baseline:** `[~]` A note attaches to a session id and carries no length or completion condition (`packages/core/src/focus/session-notes.ts:25-36`), so a short session's note is kept as any other, and the in-session panel keys each note to the running session's start (`FocusLifecycle.tsx:688`). Nothing counts notes and nothing shows how many sessions carry one. `buildSessionNote` (`session-notes.ts:48`) shapes a note and has no caller outside its test, so the first-minute rule this entry describes has nothing behind it either way.
 - **Arabic and RTL:** Direction independent.
 
 ### AMB-9503 The record with a long note
@@ -111,7 +111,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Direction kept.
 - **Test plan:** visual check of a day with twenty notes on a phone, unit (cut and open).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no note field and no record view draws notes.
+- **Baseline:** `[~]` Notes are drawn in a flat list, newest first, with the searched words marked and an unattached note shown with no session link (`SessionNotes.tsx:287-289`), not under a session's line in the record: `SessionHistory.tsx` draws no note at all. The list is mounted at `FocusLifecycle.tsx:930`, so it is the second block on the focus page rather than part of the record's day. The cut-with-a-mark behaviour and the one-day-at-a-time rule have nothing behind them.
 - **Arabic and RTL:** Notes in Arabic draw right to left under their session line.
 
 ### AMB-9504 What a note does not become
@@ -139,5 +139,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Behaviour stated.
 - **Test plan:** copy review, check the export's fields and that no note search path exists.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no note field and no export exist.
+- **Baseline:** `[~]` The field exists and notes are stored, so the risk this entry guards is live rather than absent: nothing summarises or groups notes, `buildSessionNote` has no caller, and the record's `EXPORT_FIELDS` carries none of them. Rule 3 does not hold, because the notes list searches the text (`SessionNotes.tsx:304`); rule 2 holds, since nothing outside the notes API receives a note.
 - **Arabic and RTL:** The sentence is translated.
