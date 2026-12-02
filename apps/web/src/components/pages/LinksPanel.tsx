@@ -163,15 +163,20 @@ export function MentionsSection({
                 >
                   {t('links.mentions.ignore')}
                 </Button>
+                {/* The rare, wide-scope ignore: pushed to the far end and set one step down the
+                    scale, so it never reads as loud as "Link it". The small type goes on a span
+                    because `.btn-ghost` is unlayered CSS and beats a utility on the button. */}
                 <Button
                   variant="ghost"
-                  className="ms-auto text-xs text-tertiary"
+                  className="ms-auto"
                   aria-label={t('links.mentions.ignoreTitleLabel', {
                     title: m.pageTitle || 'Untitled',
                   })}
                   onClick={() => void ignore(m, 'target')}
                 >
-                  {t('links.mentions.ignoreTitle')}
+                  <span className="text-xs font-normal text-tertiary">
+                    {t('links.mentions.ignoreTitle')}
+                  </span>
                 </Button>
               </div>
             </li>

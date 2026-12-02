@@ -73,7 +73,7 @@ describe('mentions section design', () => {
     expect(html.match(/class="btn-ghost/g) ?? []).toHaveLength(6)
     // The rare, wide-scope ignore is the smallest thing in the row and sits away from the
     // two row actions, so it never outshouts "Link it".
-    expect(html.match(/ms-auto text-xs text-tertiary/g) ?? []).toHaveLength(3)
+    expect(html.match(/<span class="text-xs font-normal text-tertiary">/g) ?? []).toHaveLength(3)
   })
 
   it('offers no link all for a single mention', () => {
