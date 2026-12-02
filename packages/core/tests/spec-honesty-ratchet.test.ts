@@ -29,7 +29,12 @@ function readTree(): readonly SpecFile[] {
   return files
 }
 
-/** Measured when this check was added. A higher number fails; a lower one is progress. */
+/**
+ * Measured on 2026-12-02 at 71a77d184, the head this check landed on, over docs/product-spec.
+ * A higher number fails; a lower one is progress. The pin count is not a ratchet: a header pin is
+ * checked by wording here, so a file whose pin is written differently counts as unpinned even when
+ * its claims are current, and that number carries no integrity claim.
+ */
 const RATCHET = { dangling: 1104, duplicates: 1 } as const
 
 describe('the spec tree against the honesty checks', () => {
