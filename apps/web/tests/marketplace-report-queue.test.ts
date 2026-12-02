@@ -116,7 +116,9 @@ describe('GET /api/marketplace/reports', () => {
   })
 
   it('accepts one report per key and refuses the same key twice', async () => {
-    const first = await reports.POST(authed({ reportId: 'r-one', itemId: 'item-dup', reason: 'offensive' }))
+    const first = await reports.POST(
+      authed({ reportId: 'r-one', itemId: 'item-dup', reason: 'offensive' }),
+    )
     expect(first.status).toBe(200)
     const again = await reports.POST(
       authed({ reportId: 'r-two', itemId: 'item-dup', reason: 'offensive' }),
