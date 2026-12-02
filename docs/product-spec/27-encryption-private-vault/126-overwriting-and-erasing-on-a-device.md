@@ -29,7 +29,7 @@ Deleting a secret should leave as little behind as the platform allows. These en
   - [ ] The dialog says what is erased.
 - **Test plan:** a key test, a crash test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` key-first deletion is already built in core, under another name and in another folder: `runShred` (`packages/core/src/private-vault/shred.ts:59`) with `assertKeysFirst` (51) and `SHRED_CONFIRM_WORD` (49). The entry places the same behaviour at `packages/core/src/vault/shred.ts`, which is absent, so it is an extension of an existing module rather than a new one. No app caller and no screen: the only caller is the test (`packages/core/tests/vault-shred.test.ts:24`).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1205 Flash storage
@@ -57,7 +57,7 @@ Deleting a secret should leave as little behind as the platform allows. These en
   - [ ] The block limit is stated.
 - **Test plan:** a copy test, a status test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no copy about flash storage anywhere, so no function, caller or screen for it.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1206 Erasing a whole vault
@@ -85,7 +85,7 @@ Deleting a secret should leave as little behind as the platform allows. These en
   - [ ] The other devices limit is stated.
 - **Test plan:** an erase test, a wait test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the erase plan exists and nothing runs it from the app: scopes `vault_reset`, `device_wipe` and `account_delete` (`packages/core/src/private-vault/shred.ts:13`) with `runShred` (59); the only caller is the test (`packages/core/tests/vault-shred.test.ts:52`). No route and no dialog mounts it.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1207 Caches and indexes
@@ -113,7 +113,7 @@ Deleting a secret should leave as little behind as the platform allows. These en
   - [ ] The bug limit is stated.
 - **Test plan:** a list test, a stray test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no cache or index is cleared at lock. The lock path (`apps/web/src/lib/private-vault-controller.ts:259`) sweeps no derived store.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1208 Logs and crash dumps
@@ -141,7 +141,7 @@ Deleting a secret should leave as little behind as the platform allows. These en
   - [ ] The platform dump limit is stated.
 - **Test plan:** a log test, a dump test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` log redaction exists: `REDACTED_FIELDS` (`packages/core/src/vault/logs.ts:40`), `CRASH_REDACTION_RULES` (`packages/core/src/logging/scrub.ts:14`) and `redactCrashText` (42), exported through `packages/core/src/index.ts:201`. That covers field redaction and crash text; the entry adds the guarantee about key bytes and the proof that no path writes them.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1209 Trash for vault items
@@ -169,7 +169,7 @@ Deleting a secret should leave as little behind as the platform allows. These en
   - [ ] The period limit is stated.
 - **Test plan:** a trash test, an empty test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no vault trash and no 30-day window for one. Page trash exists for pages (`packages/db/src/repos/database-import-runs.ts:73`).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1210 Proof of erasure
@@ -197,7 +197,7 @@ Deleting a secret should leave as little behind as the platform allows. These en
   - [ ] The absence limit is stated.
 - **Test plan:** a record test, a copy test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the sentences a deletion dialog must show already exist: `shredNotice` (`packages/core/src/private-vault/shred.ts:94`) returns them per scope. What the entry adds is showing the result to the person, which needs the caller that does not exist.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1211 What this cannot promise
@@ -227,5 +227,5 @@ Deleting a secret should leave as little behind as the platform allows. These en
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.
