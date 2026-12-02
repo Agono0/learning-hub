@@ -5,6 +5,7 @@
 import { z } from 'zod'
 import { deleteIdea, getIdeaDetail, updateIdea } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const patchIdeaSchema = z.object({
   title: z.string().optional(),
@@ -15,15 +16,17 @@ const patchIdeaSchema = z.object({
   promote: z.boolean().optional(),
 })
 
-export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const ideaId = Number(id)
   const detail = getIdeaDetail(ideaId)
   if (!detail) return Response.json({ error: 'not found' }, { status: 404 })
   return Response.json(detail)
-}
+})
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const ideaId = Number(id)
   const body = await readJson(req, patchIdeaSchema)
@@ -33,7 +36,8 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   return Response.json({ ok: true, idea: result.idea, project: result.project })
 })
 
-export const DELETE = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const ideaId = Number(id)
   // Honest result: 404 when nothing was deleted (headless server parity).

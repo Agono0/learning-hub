@@ -6,7 +6,13 @@
  */
 import { LANE_EN } from './lanes'
 
-export const en: Record<string, string> = {
+/**
+ * The legacy catalog: every key written before the per-lane split. It stays a plain literal and is
+ * exported on its own, because the count test needs the legacy key set itself and not just the
+ * merged catalog. A merged catalog cannot tell you whether a lane key shadowed a legacy one: the
+ * spread hides the collision, which is exactly the defect the test exists to catch.
+ */
+export const LEGACY_EN: Record<string, string> = {
   'database.timeline.title': 'Timeline',
   'database.timeline.property': 'Timeline date property',
   'database.timeline.choose': 'Choose',
@@ -1345,6 +1351,7 @@ export const en: Record<string, string> = {
   'notes.props.chipAdd': 'Add item',
   'notes.props.chipRemove': 'Remove item',
   'notes.props.today': 'Today',
-  // Per-lane keys (catalogs/lanes): new work adds keys there, not above.
-  ...LANE_EN,
 }
+
+/** The catalog the app reads: the legacy keys, then every lane key on top. */
+export const en: Record<string, string> = { ...LEGACY_EN, ...LANE_EN }

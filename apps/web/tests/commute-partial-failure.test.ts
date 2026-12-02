@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-commute-fail-')), 'c.db')
 
@@ -53,7 +54,7 @@ describe('commute POST after a bookkeeping failure', () => {
     const res = await M.route.POST(
       new Request('http://localhost/api/audio/circadian/commute', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', ...ownerHeaders() },
         body: JSON.stringify({
           sessionMode: 'commute',
           cardsReviewed: 1,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { POST as ingestPost } from '../src/server/handlers/ingest/multimodal/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Universal Ingest Studio Integration Suite', () => {
   it('parses markdown study notes and returns structured clozes and definitions', async () => {

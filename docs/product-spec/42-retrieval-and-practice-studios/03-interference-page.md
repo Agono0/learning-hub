@@ -69,7 +69,7 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
 - **Dependencies:** RPR-110; PLAT-1486.
 - **Acceptance:**
   - [ ] The clear button appears only on pairs with a status.
-  - [ ] After a decision the page re-GETs the audit rather than patching local state.
+  - [x] After a decision the page re-GETs the audit rather than patching local state. Covered by `apps/web/tests/interference-drill-log.test.ts` (wiring check); behaviour in `apps/web/app/interference/page.tsx:90`
   - [ ] Near-duplicate pairs show no drill button.
 - **Test plan:** component test: confirm a pair and assert the POST body and the following reload; assert the near-duplicate case hides the drill button.
 - **Sources:** repo verified at 3f69644: `apps/web/app/interference/page.tsx`.
@@ -93,7 +93,7 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
 - **Dependencies:** RPR-111; drill shapes from `@learning-hub/core/interference` (DISC-662).
 - **Acceptance:**
   - [ ] The reveal gate shows the judgement buttons only after "Show answer".
-  - [ ] The final drill-log body carries the counted correct and the drill's item total.
+  - [x] The final drill-log body carries the counted correct and the drill's item total. Covered by `apps/web/tests/interference-drill-log.test.ts`; behaviour in `apps/web/src/lib/interference-drill.ts:21`
   - [ ] With no drill summaries the 30-day panel does not render.
 - **Test plan:** component test driving a two-item drill to completion: assert the drill-log body and the reload; manual: verify the summary row math.
 - **Sources:** repo verified at 3f69644: `apps/web/app/interference/page.tsx`.

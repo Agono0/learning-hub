@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { getDailyTemplate, saveDailyTemplate } from '@learning-hub/db'
 import { MAX_TEMPLATE_LENGTH, TEMPLATE_VARIABLE_NAMES } from '@learning-hub/core/pages/index'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'
 
 /**
@@ -19,6 +20,7 @@ export const GET = withRoute(async (req: Request) =>
   ),
 )
 export const PUT = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(
     req,
     z.object({ markdown: z.string().max(MAX_TEMPLATE_LENGTH) }).strict(),

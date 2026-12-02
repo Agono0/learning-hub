@@ -775,7 +775,9 @@ export function CircadianAlertnessStudio({
           {isPlayingAudio && (
             <div className="panel-inset flex items-center justify-between p-3">
               <div className="flex items-center gap-3">
-                <Button variant="danger" onClick={stopAudio}>
+                {/* Stopping the audio is a quiet control, not a destructive act: restarting the
+                    session is one click back. */}
+                <Button variant="secondary" onClick={stopAudio}>
                   <VolumeX className="h-4 w-4 mr-1.5" />
                   Stop Entrainment
                 </Button>
