@@ -68,5 +68,8 @@ export const GET = withRoute(async (req: Request) => {
     workspaceAllowsRequest: false,
   })
 
-  return Response.json({ ok: true, ...outcome })
+  // `title` stays null until an access history exists: the only state that may name one is
+  // `revoked`, and a revoked reader cannot read the page to fetch its title. It arrives with the
+  // ACL read (COL-121), not from here guessing.
+  return Response.json({ ok: true, title: null, ...outcome })
 })
