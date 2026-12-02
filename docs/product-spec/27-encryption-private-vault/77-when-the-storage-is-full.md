@@ -149,7 +149,7 @@ An encrypted write can fail because there is no room. These entries say what the
   - [ ] The keep branches limit is stated.
 - **Test plan:** a group size test, a removal test, a separation test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: a conflict occupies no space, because no vault item has a conflict branch (ENC-751). The nearest piece is `tabs-and-versions.ts` (`packages/core/src/platform-storage/tabs-and-versions.ts`), which evicts old versions of other records.
+- **Baseline:** `[ ]` nothing exists: a conflict occupies no space, because no vault item has a conflict branch (ENC-751). The nearest piece is `packages/core/src/platform-storage/tabs-and-versions.ts`, which evicts old versions of other records.
 - **Arabic and RTL:** The view is Arabic.
 
 ### ENC-765 A write that fits but leaves no room to delete
@@ -269,7 +269,7 @@ An encrypted write can fail because there is no room. These entries say what the
   - [ ] The two copies limit is stated.
 - **Test plan:** a move test, a failure test, a retry test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no vault move between stores. `tabs-and-versions.ts` (`packages/core/src/platform-storage/tabs-and-versions.ts`) evicts versions and moves nothing across stores.
+- **Baseline:** `[ ]` nothing exists: no vault move between stores. `packages/core/src/platform-storage/tabs-and-versions.ts` evicts versions and moves nothing across stores.
 - **Arabic and RTL:** The report is Arabic with Arabic digits.
 
 ### ENC-769 What a full store cannot promise
