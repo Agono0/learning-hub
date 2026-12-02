@@ -9317,6 +9317,21 @@ export const authoringLog = table(
 )
 
 /**
+ * Per-device settings the planner day surfaces keep for the owner (spec 08.05, AMB-501/504/506).
+ *
+ * Three small documents - the fitted energy curve, the night guard preferences and the exam windows -
+ * stored one row per key rather than a column each, because they are read whole, written whole, and
+ * their shape belongs to core, not to SQL. The key is validated at the route, and the value is the
+ * exact JSON the client already wrote to localStorage, so the move off the device is a read and a
+ * write in the same shape.
+ */
+export const plannerDayStore = table('planner_day_store', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+  updatedAt: text('updated_at').notNull(),
+})
+
+/**
  * Self-regulated learning sessions (migration 271, spec 46.01 MTC-107). One row per sitting of the SRL
  * studio: the forethought plan as the learner set it, then, on completion, the maturity index computed
  * from the three phase scores (0..1, the engine's own scale). `owner_id` is the verified principal's

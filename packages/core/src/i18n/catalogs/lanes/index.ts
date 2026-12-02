@@ -60,6 +60,7 @@ import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
 import * as a16m from './a16-maint'
 import * as l11br from './l11b-card-replace'
+import * as l11bpd from './l11b-planner-day'
 import * as a4 from './a4-links-mentions'
 import * as a16captureclipper from './a16-capture-clipper'
 import * as a16capturequick from './a16-capture-quick'
@@ -117,6 +118,7 @@ export const LANE_FILES = {
   'a15-route-focus': a15f,
   'a6-ambient-blocklist': a6,
   'l11b-card-replace': l11br,
+  'l11b-planner-day': l11bpd,
   'l11b-card-versions': l11bv,
   'l11b-deck-color': l11bdc,
   'l11b-print': l11bpr,
