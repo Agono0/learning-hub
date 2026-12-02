@@ -26,6 +26,8 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { BookOpen, List, Search, Settings2, X } from 'lucide-react'
 import {
   applyType,
+  locateInLines,
+  markRun,
   pageStyle,
   renderChapter,
   swipeTurn,
@@ -93,6 +95,9 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   const [resumed, setResumed] = useState(false)
   const [tocOpen, setTocOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  /** A search hit the reader was sent to: the chapter it is in, and where in that chapter's drawn text. */
+  const [searchTarget, setSearchTarget] = useState<{ ordinal: number; start: number; end: number } | null>(null)
+  const hitRef = useRef<HTMLElement | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settings, setSettings] = useState<ReaderSettings | null>(null)
   const [directionPreference, setDirectionPreference] = useState<DirectionPreference>('auto')
@@ -137,6 +142,51 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
     () => (chapter ? renderChapter(chapter.markdown, direction) : []),
     [chapter, direction],
   )
+  // Where the search hit sits among the drawn lines, so the match can be marked in the text and scrolled to.
+  const hitPlace = useMemo(
+    () =>
+      searchTarget && searchTarget.ordinal === ordinal
+        ? locateInLines(lines, searchTarget.start, searchTarget.end)
+        : null,
+    [searchTarget, ordinal, lines],
+  )
+  useEffect(() => {
+    if (hitPlace) hitRef.current?.scrollIntoView?.({ block: 'center' })
+  }, [hitPlace])
+
+  /** A line's runs as spans, with the search hit wrapped in a mark and the rest of the text untouched. */
+  const drawRuns = (line: (typeof lines)[number], index: number) => {
+    let offset = 0
+    return line.runs.map((run, runIndex) => {
+      const runStart = offset
+      offset += run.text.length
+      const pieces =
+        hitPlace && hitPlace.line === index
+          ? markRun(run.text, runStart, hitPlace.start, hitPlace.end)
+          : [{ text: run.text, marked: false }]
+      return (
+        <span key={runIndex} dir={run.dir} data-run={run.kind}>
+          {pieces.map((piece, pieceIndex) =>
+            piece.marked ? (
+              <mark
+                key={pieceIndex}
+                ref={(node) => {
+                  // The first mark of the hit is what the page scrolls to; a hit that spans runs has more than one.
+                  if (node && !hitRef.current?.isConnected) hitRef.current = node
+                }}
+                className="rounded bg-yellow-200 px-0.5 text-inherit dark:bg-yellow-700/50"
+                data-search-hit
+              >
+                {piece.text}
+              </mark>
+            ) : (
+              piece.text
+            ),
+          )}
+        </span>
+      )
+    })
+  }
 
   const savePosition = useMutation({
     mutationFn: (stop: { ordinal: number; charOffset: number }) =>
@@ -169,6 +219,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
           : ordinal - 1
       if (next === null || next < 0 || next >= count) return
       setOrdinal(next)
+      setSearchTarget(null)
       savePosition.mutate({ ordinal: next, charOffset: 0 })
     },
     [ordinal, count, fixed, savePosition],
@@ -316,21 +367,13 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
                     className="mt-6 mb-2 font-bold text-strong"
                     style={{ fontSize: '1.25em' }}
                   >
-                    {line.runs.map((run, runIndex) => (
-                      <span key={runIndex} dir={run.dir}>
-                        {run.text}
-                      </span>
-                    ))}
+                    {drawRuns(line, index)}
                   </Tag>
                 )
               }
               return (
                 <p key={index} className="my-2">
-                  {line.runs.map((run, runIndex) => (
-                    <span key={runIndex} dir={run.dir} data-run={run.kind}>
-                      {run.text}
-                    </span>
-                  ))}
+                  {drawRuns(line, index)}
                 </p>
               )
             })}
@@ -379,10 +422,12 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         direction={direction}
         sourceId={sourceId}
         fixed={fixed}
-        onJump={(target) => {
+        onJump={(target, hit) => {
           setOrdinal(target)
+          // A page image has no text to mark; only a reflowed chapter carries the hit forward.
+          setSearchTarget(!fixed && hit ? { ordinal: target, ...hit } : null)
           setSearchOpen(false)
-          savePosition.mutate({ ordinal: target, charOffset: 0 })
+          savePosition.mutate({ ordinal: target, charOffset: hit && !fixed ? hit.start : 0 })
         }}
         labels={{
           title: t('l6.reader.search.title'),

@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
+import { chapterPlainText } from '../src/reading/reader-line'
 import {
   BOOK_SEARCH_HITS_PER_UNIT,
   BOOK_SEARCH_MAX_LISTED,
   cleanBookQuery,
   findBookMatches,
+  locateInLines,
+  markRun,
   searchBook,
   type BookSearchUnit,
 } from '../src/reading/book-search'
@@ -83,5 +86,53 @@ describe('searching a book', () => {
     expect(result.groups[0]!.ordinal).toBe(0)
     const hit = result.groups[0]!.hits[0]!
     expect(hit.snippet.slice(hit.matchStart, hit.matchEnd)).toBe('الكُسُور')
+  })
+})
+
+describe('placing a hit among the drawn lines', () => {
+  const markdown = '# عنوان الفصل\n\n- أول سطر فيه المعلم\nسطر آخر فيه المعلم أيضا'
+  const lines = chapterPlainText(markdown).split('\n').map((text) => ({ text }))
+  const text = chapterPlainText(markdown)
+
+  it('searches the drawn text, so markdown syntax never shifts or appears in a hit', () => {
+    const result = searchBook([unit(0, text)], 'المعلم')
+    expect(result.total).toBe(2)
+    for (const group of result.groups) for (const hit of group.hits) expect(hit.snippet).not.toMatch(/^#|^-/)
+  })
+  it('maps every hit to its line and the offsets inside that line', () => {
+    const hits = searchBook([unit(0, text)], 'المعلم').groups[0]!.hits
+    const places = hits.map((hit) => locateInLines(lines, hit.start, hit.end)!)
+    expect(places.map((p) => p.line)).toEqual([2, 3])
+    for (const place of places) expect(lines[place.line]!.text.slice(place.start, place.end)).toBe('المعلم')
+  })
+  it('returns null for a range outside every line or spanning a break', () => {
+    expect(locateInLines(lines, 9999, 10000)).toBeNull()
+    expect(locateInLines(lines, 0, text.length)).toBeNull()
+    expect(locateInLines(lines, 3, 3)).toBeNull()
+  })
+})
+
+describe('marking a run', () => {
+  it('splits into pieces that reassemble to the run', () => {
+    const pieces = markRun('hello world', 10, 16, 21)
+    expect(pieces).toEqual([
+      { text: 'hello ', marked: false },
+      { text: 'world', marked: true },
+    ])
+    expect(pieces.map((p) => p.text).join('')).toBe('hello world')
+  })
+  it('marks only the overlap when the match spans runs', () => {
+    expect(markRun('abc', 0, 2, 9)).toEqual([
+      { text: 'ab', marked: false },
+      { text: 'c', marked: true },
+    ])
+    expect(markRun('xyz', 5, 0, 6)).toEqual([
+      { text: 'x', marked: true },
+      { text: 'yz', marked: false },
+    ])
+  })
+  it('leaves a run the match does not touch alone', () => {
+    expect(markRun('abc', 0, 5, 9)).toEqual([{ text: 'abc', marked: false }])
+    expect(markRun('abc', 10, 0, 5)).toEqual([{ text: 'abc', marked: false }])
   })
 })

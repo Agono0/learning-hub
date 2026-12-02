@@ -104,3 +104,45 @@ export function searchBook(units: readonly BookSearchUnit[], rawQuery: string): 
   }
   return result
 }
+
+/**
+ * Where a hit sits among the lines the reader draws. Search runs over the chapter's plain text, the lines joined by one
+ * newline each, so a hit's offsets count from the start of that text; the reader draws lines, so it needs the line and
+ * the offsets inside it. Null when the range does not fall inside one line (it cannot, for a query with no newline).
+ */
+export function locateInLines(
+  lines: readonly { text: string }[],
+  start: number,
+  end: number,
+): { line: number; start: number; end: number } | null {
+  let base = 0
+  for (let line = 0; line < lines.length; line += 1) {
+    const length = lines[line]!.text.length
+    if (start >= base && end <= base + length && end > start) {
+      return { line, start: start - base, end: end - base }
+    }
+    base += length + 1
+  }
+  return null
+}
+
+export interface MarkedRun {
+  text: string
+  marked: boolean
+}
+
+/**
+ * Cut a run's text so the part inside `[start, end)` (offsets in the whole line) is its own piece. The pieces
+ * reassemble into the run exactly; only the `marked` flag differs, so the renderer wraps and never edits text.
+ * `runStart` is where the run begins inside its line.
+ */
+export function markRun(text: string, runStart: number, start: number, end: number): MarkedRun[] {
+  const from = Math.max(0, start - runStart)
+  const to = Math.min(text.length, end - runStart)
+  if (to <= from) return [{ text, marked: false }]
+  const out: MarkedRun[] = []
+  if (from > 0) out.push({ text: text.slice(0, from), marked: false })
+  out.push({ text: text.slice(from, to), marked: true })
+  if (to < text.length) out.push({ text: text.slice(to), marked: false })
+  return out
+}

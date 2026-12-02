@@ -51,7 +51,8 @@ export function ReaderSearchSheet({
   direction: BookDirection
   sourceId: number
   fixed: boolean
-  onJump: (ordinal: number) => void
+  /** `hit` is where in the unit to land; absent when a whole chapter or page heading was chosen. */
+  onJump: (ordinal: number, hit?: { start: number; end: number }) => void
   labels: ReaderSearchLabels
 }) {
   const [query, setQuery] = useState('')
@@ -130,7 +131,7 @@ export function ReaderSearchSheet({
                         <button
                           type="button"
                           className="w-full rounded px-2 py-1 text-start text-sm hover:bg-black/5 dark:hover:bg-white/10"
-                          onClick={() => onJump(group.ordinal)}
+                          onClick={() => onJump(group.ordinal, { start: hit.start, end: hit.end })}
                         >
                           <span dir="auto">
                             {hit.snippet.slice(0, hit.matchStart)}

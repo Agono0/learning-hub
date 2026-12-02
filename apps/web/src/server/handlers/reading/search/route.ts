@@ -5,7 +5,7 @@
  * reflowed book is searched chapter by chapter; a fixed book page by page, over the text layer each page carried at
  * import, so a book of pure pictures answers with no hits rather than an error.
  */
-import { searchBook, cleanBookQuery, type BookSearchUnit } from '@learning-hub/core'
+import { chapterPlainText, searchBook, cleanBookQuery, type BookSearchUnit } from '@learning-hub/core'
 import { getBook, listBookPages } from '@learning-hub/db'
 import { ApiError, withRoute } from '@/lib/api'
 
@@ -26,7 +26,12 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   const fixed = pages.length > 0
   const units: BookSearchUnit[] = fixed
     ? pages.map((page) => ({ ordinal: page.ordinal, title: '', text: page.textLayer ?? '' }))
-    : stored.chapters.map((chapter) => ({ ordinal: chapter.ordinal, title: chapter.title, text: chapter.markdown }))
+    : stored.chapters.map((chapter) => ({
+        ordinal: chapter.ordinal,
+        title: chapter.title,
+        // The text the reader draws, so a hit's offsets count in what is on screen and not in the markdown behind it.
+        text: chapterPlainText(chapter.markdown),
+      }))
 
   return Response.json({ sourceId, layout: fixed ? 'fixed' : 'reflow', ...searchBook(units, query) })
 })
