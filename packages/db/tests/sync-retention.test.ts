@@ -292,3 +292,86 @@ describe('listenerGapReport', () => {
     expect(listenerGapReport({ db: local })[0]).toMatchObject({ behind: true, oldestSeq: 3 })
   })
 })
+
+describe('syncActivitySeries', () => {
+  it('buckets events and sessions by day, and says zero for a quiet day', async () => {
+    const local = await initDb({
+      path: join(mkdtempSync(join(tmpdir(), 'lh-sync-retention-activity-')), 'r.db'),
+    })
+    const { syncActivitySeries } = await import('../src/repos/sync-retention')
+    const now = NOW
+
+    appendSyncEvents(
+      [
+        {
+          id: 'today-1',
+          kind: 'remote_change',
+          subjectTable: 'n',
+          subjectId: 'a',
+          hlc: 1,
+          at: now - 1_000,
+        },
+        {
+          id: 'today-2',
+          kind: 'remote_change',
+          subjectTable: 'n',
+          subjectId: 'b',
+          hlc: 2,
+          at: now - 2_000,
+        },
+        {
+          id: 'yesterday-1',
+          kind: 'remote_change',
+          subjectTable: 'n',
+          subjectId: 'c',
+          hlc: 3,
+          at: now - DAY - 1_000,
+        },
+      ],
+      { db: local },
+    )
+    recordSyncSession(
+      {
+        id: 'session-today',
+        peerId: 'peer-a',
+        transport: 'lan',
+        role: 'host',
+        state: 'done',
+        startedAt: now - 3_000,
+        endedAt: now - 2_500,
+      },
+      { db: local },
+    )
+
+    const series = syncActivitySeries({ db: local, days: 3, now })
+    expect(series).toHaveLength(3)
+    expect(series[2]).toMatchObject({ events: 2, sessions: 1 })
+    expect(series[1]).toMatchObject({ events: 1, sessions: 0 })
+    expect(series[0]).toMatchObject({ events: 0, sessions: 0 })
+    expect(series[0].day).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+
+  it('clamps the window and ignores rows outside it', async () => {
+    const local = await initDb({
+      path: join(mkdtempSync(join(tmpdir(), 'lh-sync-retention-activity2-')), 'r.db'),
+    })
+    const { syncActivitySeries } = await import('../src/repos/sync-retention')
+    appendSyncEvents(
+      [
+        {
+          id: 'ancient',
+          kind: 'remote_change',
+          subjectTable: 'n',
+          subjectId: 'a',
+          hlc: 1,
+          at: NOW - 40 * DAY,
+        },
+      ],
+      { db: local },
+    )
+    const series = syncActivitySeries({ db: local, days: 2, now: NOW })
+    expect(series).toHaveLength(2)
+    expect(series.every((day) => day.events === 0)).toBe(true)
+    expect(syncActivitySeries({ db: local, days: 500, now: NOW }).length).toBeLessThanOrEqual(90)
+  })
+})

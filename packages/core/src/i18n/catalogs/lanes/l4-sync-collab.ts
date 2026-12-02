@@ -74,6 +74,7 @@ export const en: Record<string, string> = {
   'nearby.historyStorage.line': '{events} events and {sessions} sessions kept on this device',
   'nearby.historyStorage.gap':
     'A listener lost its place: the history was trimmed past its cursor.',
+  'nearby.historyStorage.recent': '{count} history entries added in the last 14 days',
   'nearby.preview.line': 'A sync now would offer {rows} rows across {tables} tables',
   'nearby.historyStorage.search.label': 'Search the sync history',
   'nearby.historyStorage.search.action': 'Search',
@@ -199,6 +200,7 @@ export const ar: Record<string, string> = {
   'nearby.historyStorage.title': 'سجل المزامنة',
   'nearby.historyStorage.line': '{events} حدثًا و{sessions} جلسة محفوظة على هذا الجهاز',
   'nearby.historyStorage.gap': 'فقد أحد المستمعين موضعه: تم تقليم السجل إلى ما بعد مؤشره.',
+  'nearby.historyStorage.recent': '{count} إدخالًا في السجل خلال آخر 14 يومًا',
   'nearby.preview.line': 'المزامنة الآن ستعرض {rows} صفًا في {tables} جدولًا',
   'nearby.historyStorage.search.label': 'ابحث في سجل المزامنة',
   'nearby.historyStorage.search.action': 'بحث',

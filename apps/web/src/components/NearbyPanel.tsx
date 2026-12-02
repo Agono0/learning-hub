@@ -315,6 +315,7 @@ export function SyncHistorySection({ t }: { t: Translate }) {
   const [gaps, setGaps] = useState<{ listener: string }[]>([])
   const [attention, setAttention] = useState(0)
   const [preview, setPreview] = useState<{ tables: number; rows: number } | null>(null)
+  const [recent, setRecent] = useState(0)
   const [busy, setBusy] = useState(false)
   const [query, setQuery] = useState('')
   const [found, setFound] = useState<number | null>(null)
@@ -341,10 +342,12 @@ export function SyncHistorySection({ t }: { t: Translate }) {
         storage: { events: { count: number }; sessions: { count: number } }
         gaps?: { listener: string }[]
         peerHealth?: { attention: string }[]
+        activity?: { events: number; sessions: number }[]
       }>('/api/nearby/history')
       setStorage(res.storage)
       setGaps(res.gaps ?? [])
       setAttention((res.peerHealth ?? []).filter((peer) => peer.attention !== 'none').length)
+      setRecent((res.activity ?? []).reduce((sum, day) => sum + day.events + day.sessions, 0))
     } catch {
       setStorage(null)
     }
@@ -384,6 +387,9 @@ export function SyncHistorySection({ t }: { t: Translate }) {
           events: String(storage.events.count),
           sessions: String(storage.sessions.count),
         })}
+      </p>
+      <p className="text-xs text-white/50">
+        {t('nearby.historyStorage.recent', { count: String(recent) })}
       </p>
       {preview ? (
         <p className="text-xs text-white/50">
