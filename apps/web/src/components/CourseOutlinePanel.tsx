@@ -11,6 +11,7 @@ import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   allocateStudyMinutes,
   outlineToMarkdown,
+  searchOutline,
   type CourseOutline,
   type OutlineDiff,
   type OutlineFinding,
@@ -402,20 +403,12 @@ export function OutlineListView({
   locale?: string
 }) {
   const t = createTranslator(locale)
-  const needle = query.trim().toLowerCase()
-  const modules = needle
-    ? outline.modules
-        .map((module) => ({
-          ...module,
-          lessons: module.lessons.filter(
-            (lesson) =>
-              lesson.title.toLowerCase().includes(needle) ||
-              module.title.toLowerCase().includes(needle),
-          ),
-        }))
-        .filter((module) => module.lessons.length > 0)
-    : outline.modules
-  const shown = modules.reduce((sum, module) => sum + module.lessons.length, 0)
+  // One filter, in core: the panel, the printable page and the text export all read a syllabus
+  // the same way instead of each keeping its own version of the match.
+  const found = searchOutline(outline, query)
+  const modules = found.modules
+  const shown = found.shown
+  const needle = found.query.trim() !== ''
 
   if (needle && shown === 0) {
     return (
