@@ -17,9 +17,11 @@ const url = (p: string) => `http://localhost${p}`
 const get = (p: string) => new Request(url(p), ownerInit())
 
 type H = typeof import('@/server/handlers/me/access/route')
+type RoleRoute = typeof import('@/server/handlers/admin/members/role/route')
 type Db = typeof import('@learning-hub/db')
 
 let H: H
+let Role: RoleRoute
 let db: Db
 let workspaceId: string
 let otherWorkspaceId: string
@@ -27,6 +29,7 @@ let pageId: string
 
 beforeAll(async () => {
   H = await import('@/server/handlers/me/access/route')
+  Role = await import('@/server/handlers/admin/members/role/route')
   db = await import('@learning-hub/db')
   const creatorId = ownerActorId()
   const first = db.createWorkspace({
@@ -171,5 +174,56 @@ describe('the page scope', () => {
     ).json()
     expect(second.source).toBe('cache')
     expect(second.level).toBe(first.level)
+  })
+})
+
+describe('the event an open tab re-reads on (PRM-102 rule 3)', () => {
+  it('publishes workspace.access.changed when a role write goes through the admin route', async () => {
+    const ownerMember = db.memberRowForActor(workspaceId, ownerActorId())
+    expect(ownerMember).toBeTruthy()
+    const invite = db.createInvite({
+      workspaceId,
+      actorId: ownerMember!.id,
+      email: 'event-target@example.test',
+      role: 'viewer',
+    })
+    const joined = db.acceptInvite({
+      token: invite.token,
+      signedInEmail: 'event-target@example.test',
+      acceptedBy: 'event-target@example.test',
+    })
+    const revisionBefore = db.readWorkspaceAccessRevision(workspaceId)!
+
+    const res = await Role.POST(
+      new Request(url('/api/admin/members/role'), {
+        ...ownerInit({
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+        }),
+        body: JSON.stringify({
+          workspaceId,
+          actorId: ownerMember!.id,
+          memberId: joined.memberId,
+          newRole: 'editor',
+        }),
+      }),
+    )
+    expect(res.status).toBe(200)
+
+    // The event carries no role of its own: it names the member, what happened, and the revision.
+    const event = db
+      .getDb()
+      .select()
+      .from(db.hubEvents)
+      .all()
+      .filter((row) => row.workspaceId === workspaceId && row.type === 'workspace.access.changed')
+      .at(-1)
+    expect(event).toBeTruthy()
+    expect(event!.data).toMatchObject({
+      memberId: joined.memberId,
+      role: 'editor',
+      change: 'role',
+      revision: revisionBefore + 1,
+    })
   })
 })
