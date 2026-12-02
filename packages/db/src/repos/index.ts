@@ -295,6 +295,8 @@ export * from './workspace-access'
 // ==== end lane 11b / spec 10.99 additions ===================================================
 export * from './card-reports'
 export * from './search-index'
+export * as savedSearchScopeRepo from './saved-search-scope'
+export * as pageNoCopyRepo from './page-no-copy'
 
 // ==== L6 lane / spec 10.14: a card's review history (append-only region) ====================
 export * from './card-history'
