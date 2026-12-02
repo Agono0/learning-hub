@@ -11,30 +11,29 @@ import { describe, expect, it } from 'vitest'
 import { announcementForVisibility } from '@/ui/offline-banner-announce'
 
 const MESSAGE = "You're offline. Saved data still works."
-const hidden = false
-const shown = true
+const at = (wasVisible: boolean, isVisible: boolean) => ({ wasVisible, isVisible })
 
 describe('offline banner announcement', () => {
   it('speaks when the banner appears', () => {
-    expect(announcementForVisibility(hidden, shown, MESSAGE)).toBe(MESSAGE)
+    expect(announcementForVisibility(at(false, true), MESSAGE)).toBe(MESSAGE)
   })
 
   it('stays silent while it remains on screen', () => {
-    expect(announcementForVisibility(shown, shown, MESSAGE)).toBeNull()
+    expect(announcementForVisibility(at(true, true), MESSAGE)).toBeNull()
   })
 
   it('stays silent when a banner that is not visible stays not visible', () => {
-    expect(announcementForVisibility(hidden, hidden, MESSAGE)).toBeNull()
-    expect(announcementForVisibility(shown, hidden, MESSAGE)).toBeNull()
+    expect(announcementForVisibility(at(false, false), MESSAGE)).toBeNull()
+    expect(announcementForVisibility(at(true, false), MESSAGE)).toBeNull()
   })
 
   it('speaks again after coming back online and dropping again', () => {
-    expect(announcementForVisibility(shown, hidden, MESSAGE)).toBeNull()
-    expect(announcementForVisibility(hidden, shown, MESSAGE)).toBe(MESSAGE)
+    expect(announcementForVisibility(at(true, false), MESSAGE)).toBeNull()
+    expect(announcementForVisibility(at(false, true), MESSAGE)).toBe(MESSAGE)
   })
 
   it('refuses to announce empty text', () => {
-    expect(announcementForVisibility(hidden, shown, '   ')).toBeNull()
+    expect(announcementForVisibility(at(false, true), '   ')).toBeNull()
   })
 })
 

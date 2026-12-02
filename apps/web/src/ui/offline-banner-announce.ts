@@ -8,16 +8,25 @@
  * drop as well.
  */
 /**
+ * Whether the banner was visible before this change and whether it is visible now, named for what
+ * they are.
+ *
+ * One object rather than two positional booleans: the only caller used to pass the same shape twice,
+ * with "offline" carrying "visible" and "dismissed" hardcoded false on both sides, so the dismissed
+ * branch was dead - and two booleans of the same type in a row are a swap hazard, while two named
+ * fields cannot be swapped without a type error.
+ */
+export interface BannerVisibility {
+  wasVisible: boolean
+  isVisible: boolean
+}
+
+/**
  * The message to announce for this change of visibility, or null when there is nothing to say.
  * Only the transition into a visible banner speaks; staying visible or hidden is silent.
- *
- * Two booleans rather than two objects: the only caller passed the same shape twice, with "offline"
- * carrying "visible" and "dismissed" hardcoded false on both sides, so the dismissed branch was dead
- * and two same-typed parameters could not catch a caller passing them in the wrong order.
  */
 export function announcementForVisibility(
-  wasVisible: boolean,
-  isVisible: boolean,
+  { wasVisible, isVisible }: BannerVisibility,
   message: string,
 ): string | null {
   if (wasVisible || !isVisible) return null
