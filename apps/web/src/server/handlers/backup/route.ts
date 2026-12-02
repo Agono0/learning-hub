@@ -2,7 +2,7 @@
  * /api/backup — whole-database backup, destructive restore, and non-destructive Smart Merge.
  * GET  → sanitized backupAll() envelope as a JSON download (secrets stripped).
  * POST → `?mode=merge` runs non-destructive `mergeBackup()` (unioning append-only
- *        logs + FSRS history replay); default `?mode=replace` runs `restoreKeepingSessions()`.
+ *        logs + FSRS history replay); default `?mode=replace` runs `restoreKeepingAuth()`.
  *        Accepts both plain `BackupFile` JSON and `EncryptedSyncEnvelope` (with
  *        `{ envelope, passphrase }` or stored sync passphrase).
  */
@@ -16,7 +16,7 @@ import {
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { readBoundedJson } from './bounded-json'
-import { restoreKeepingSessions } from './keep-sessions'
+import { restoreKeepingAuth } from './keep-auth'
 
 /** Restore body cap — a full backup envelope for this app stays well below this. */
 const MAX_BACKUP_BODY_BYTES = 64 * 1024 * 1024
@@ -89,7 +89,7 @@ export function createBackupPost(maxBytes: number) {
     }
 
     // Default mode='replace' preserves backwards compatibility: zod-validates & replaces inside one tx.
-    const result = restoreKeepingSessions(payload)
+    const result = restoreKeepingAuth(payload)
     return Response.json({ ok: true, mode: 'replace', ...result })
   })
   return async (req: Request, context?: unknown) => {

@@ -1,4 +1,4 @@
-# A restore must not create, revive or end sessions
+# A restore must not change who can sign in
 
 `POST /api/backup` (default Full Replace) deleted every non-device-local table and inserted the
 file's rows. `user_sessions` is device-local by design but was not on the backup list, so the file
@@ -15,3 +15,17 @@ the restore and drops any that came in. A restore never changes who is signed in
 Remaining window: between the restore commit and the re-insert, no sessions exist; a crash there
 signs the learner out. The lasting fix is `user_sessions` in `DEVICE_LOCAL_TABLES`
 (`packages/db/src/backup.ts`, changed by open #1354). Merge-mode restore is not covered here.
+
+## Same class: owner, pairings, keys, secrets
+
+`owner_identity`, `owner_pairings`, `owner_pairing_failures`, `api_keys` and `install_secrets` are in
+`sync.ts` SKIP_TABLES (device-local) but also missing from the backup list, so a Full Replace took
+them from the file: the file chose the owning actor, could carry a pairing code hash or an API key
+row, and replaced signing secrets. `keep-auth.ts` keeps this device's rows in all six tables
+(`RESTORE_KEEPS_TABLES`). Test: a file that changes the owner, plants a pairing and a key and
+overwrites a secret leaves all four tables byte-identical.
+
+Not fixed here (needs `packages/db/src/backup.ts`, open #1354): `backupAll()` also exports these
+tables, so a backup file carries session token hashes, API key hashes, pairing hashes and
+`install_secrets` values in plain JSON. Adding the six names to `DEVICE_LOCAL_TABLES` fixes export
+and restore at the source and makes `keep-auth.ts` redundant.
