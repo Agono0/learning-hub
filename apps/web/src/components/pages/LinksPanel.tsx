@@ -4,7 +4,11 @@ import { createTranslator } from '@learning-hub/core/i18n/index'
 import { pagesRequest } from '@/lib/pages-api'
 import { commandBus } from '@/lib/command-bus'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Button, Callout, Panel } from '@/ui'
+// The kit modules, not the `@/ui` barrel: the barrel re-exports every HUD, and this panel is a
+// client component that would carry all of them into the bundle.
+import { Button } from '@/ui/Button'
+import { Callout } from '@/ui/Feedback'
+import { Panel } from '@/ui/Panel'
 import { useConfirm } from '@/components/ui/use-confirm'
 
 /** Enter and Space open a graph node, as on any button (spec 70 OLG-005 baseline). */
