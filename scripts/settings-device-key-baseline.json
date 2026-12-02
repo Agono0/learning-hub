@@ -1,0 +1,17 @@
+{
+  "ambient.ducking": "Written by the ambient section's ducking toggle; nothing lowers background audio yet. Removed when the mixer reads the key, or the control goes.",
+  "calendar.week-start": "Written by the calendar section; the week grid still starts on Monday. Removed when the grid reads it.",
+  "calendar.weekend": "Written by the calendar section; nothing highlights weekend days. Removed when the grid reads it.",
+  "calendar.weekend-auto": "Written by the calendar section; no scheduler skips weekends. Removed when a scheduler reads it.",
+  "calendar.hijri": "Written by the calendar section; date rendering takes the variant from the legacy language setting. Removed when the caller of hijriVariantFromLegacy reads this key.",
+  "calendar.date-format": "Written by the calendar section; dates still format with the default pattern. Removed when a formatter reads it.",
+  "calendar.time-format": "Written by the calendar section; times still format with the default pattern. Removed when a formatter reads it.",
+  "practice.method": "Written by the practice section; no practice engine reads the method. Removed when one does, or the control goes.",
+  "practice.city": "Written by the practice section; prayer times are not computed from it. Removed when they are.",
+  "practice.ramadan-from": "Written by the practice section; no seasonal window uses it. Removed when one does.",
+  "practice.ramadan-to": "Written by the practice section; no seasonal window uses it. Removed when one does.",
+  "study.desired-retention": "Written by the study defaults section; FSRS uses the server-side desiredRetention. Removed when the client queue reads it, or the control points at the server field.",
+  "study.new-cards-per-day": "Written by the study defaults section; the queue builder uses its own cap, and the two tests that name the key test reset and search rather than the value. Removed when the queue reads it.",
+  "shortcuts.enabled": "Written by the study defaults section; the shortcut handler does not check it. Removed when the handler reads it.",
+  "sync.backup-reminder": "Written by the study defaults section; nothing schedules the reminder. Removed when something does."
+}
