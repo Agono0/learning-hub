@@ -1,6 +1,6 @@
 # 12.44 History of a deck's cards
 
-Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (decks, noteBullets with `cardId`), HIS-190 to HIS-195 (study progress history), HIS-029 (versions), HIS-473 (card source marker), COL-163 (reviewing a shared deck's content). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `cardContentVersions` (`packages/db/src/schema.ts:179`: cardId, author, content, format, source, createdAt, indexed by card and time), `recordCardVersion`, `listCardVersions` and `restoreCardVersion` (`packages/db/src/repos/card-versions.ts:25`, :55 and :69), `VERSION_CAP` and `trimVersions` (`packages/core/src/cards/versions.ts:12` and :37), `cards` (`packages/db/src/schema.ts:196`) and `revlog` (`:254`), HIS-190 to HIS-195 (study progress history), HIS-029 (versions), HIS-473 (card source marker), COL-163 (reviewing a shared deck's content). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 Study progress has a history. The cards themselves, their front, back and tags, do not. When a card changes, past ratings refer to text that no longer exists. These entries state a card edit record.
 
@@ -27,7 +27,7 @@ Study progress has a history. The cards themselves, their front, back and tags, 
   - [ ] Quick edits merge into one row.
 - **Test plan:** unit tests per rule; a merge-window test.
 - **Sources:** none external; the 5-minute window is our proposal.
-- **Baseline:** [ ] Cards hold current text with no edit history.
+- **Baseline:** [~] Cards do have an edit history: `cardContentVersions` (`packages/db/src/schema.ts:179`) stores `cardId`, `author`, `content`, `format`, `source` and `createdAt`, written by `recordCardVersion` (`packages/db/src/repos/card-versions.ts:25`), listed by `listCardVersions` (:55) and capped by `VERSION_CAP = 20` (`packages/core/src/cards/versions.ts:12`) through `trimVersions` (:37), which deletes the oldest rows on each write. What the history does not carry is a link from a rating to the text that was rated (next entry), and the `author` field is free text with no workspace scoping.
 - **Arabic and RTL:** Card text keeps its own direction in the row.
 
 ### HIS-501 A rating on text that changed
@@ -53,7 +53,7 @@ Study progress has a history. The cards themselves, their front, back and tags, 
   - [ ] Statistics separate the groups.
 - **Test plan:** unit tests per rule; a statistics test.
 - **Sources:** none external.
-- **Baseline:** [ ] Ratings do not point at card text versions.
+- **Baseline:** [ ] Ratings do not point at card text versions. `revlog` (`packages/db/src/schema.ts:254`) stores `cardId`, `rating`, the state before the review, elapsed and scheduled days, `timeMs`, `confidence`, `retrievability` and `reviewedAt`, and no version id, so a rating refers to whatever the card's text was at that moment and nothing ties the two together.
 - **Arabic and RTL:** The checkbox label is Arabic-ready.
 
 ### HIS-502 Restoring an earlier card text
@@ -79,7 +79,7 @@ Study progress has a history. The cards themselves, their front, back and tags, 
   - [ ] Deleted cards restore from trash.
 - **Test plan:** unit tests per rule; a state test.
 - **Sources:** none external.
-- **Baseline:** [ ] Card text cannot be restored.
+- **Baseline:** [~] Card text can be restored: `restoreCardVersion` (`packages/db/src/repos/card-versions.ts:69`) copies the old `content` and `format` back onto the card, and records the content it replaced as a new version with `source: 'restore'` first, inside one transaction, without reading or writing a scheduling column. What is missing is the reverse link: after a restore, a past rating still cannot say which text it was given for.
 - **Arabic and RTL:** The restore confirmation is Arabic-ready.
 
 ### HIS-503 Card edits in a shared deck
@@ -105,7 +105,7 @@ Study progress has a history. The cards themselves, their front, back and tags, 
   - [ ] Concurrent edits make two rows.
 - **Test plan:** unit tests per role; a concurrency test.
 - **Sources:** none external.
-- **Baseline:** [ ] No shared card edit record exists.
+- **Baseline:** [~] A card edit record exists and it is not scoped to a shared deck: `cardContentVersions` (`packages/db/src/schema.ts:179`) has an `author` text field filled by the caller of `recordCardVersion` (`packages/db/src/repos/card-versions.ts:25`), and no workspace or deck column, so the record cannot answer "who changed this in the shared deck" beyond whatever string the caller passed.
 - **Arabic and RTL:** Names keep their own direction.
 
 ### HIS-504 Card edits and a deck export
@@ -131,7 +131,7 @@ Study progress has a history. The cards themselves, their front, back and tags, 
   - [ ] Imports record the importer.
 - **Test plan:** unit tests per path; an import test.
 - **Sources:** none external.
-- **Baseline:** [ ] No card history exists to export.
+- **Baseline:** [ ] No card history is exported. A grep for `cardContentVersions` over `packages` and `apps` finds the schema, the repo, the migration (`packages/db/src/migrations/452-card-content-versions.ts`) and one test, and no export path (control: the same grep shape finds the repo's three functions at `packages/db/src/repos/card-versions.ts:25`, :55 and :69).
 - **Arabic and RTL:** Exported text keeps its own direction.
 
 ### HIS-505 Keeping card edit history
@@ -157,5 +157,5 @@ Study progress has a history. The cards themselves, their front, back and tags, 
   - [ ] Clears do not touch text or state.
 - **Test plan:** unit tests per rule; a retention test.
 - **Sources:** none external; the 1-year and 10-row values are our proposals.
-- **Baseline:** [ ] No retention rule exists for card edits.
+- **Baseline:** [~] A retention rule exists and it is a count, not a time: `VERSION_CAP = 20` (`packages/core/src/cards/versions.ts:12`) with `trimVersions` (:37) called on every write by `recordCardVersion` (`packages/db/src/repos/card-versions.ts:25`), which deletes the oldest versions past the cap. Nothing states a retention period, and the cap applies per card rather than per workspace or per deck.
 - **Arabic and RTL:** The explanation is Arabic-ready.
