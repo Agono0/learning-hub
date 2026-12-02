@@ -21,8 +21,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Outline appears for 3 fixtures.
 - **Test plan:** Fixture.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` `packages/core/src/outline/build.ts`: the outline comes from the PDF outline when the viewer has one, then the EPUB nav document, then the document's own headings, and an empty document gets a message instead of a blank pane. Deeper than six levels clamps at six and keeps the entry, a node with no title is dropped and counted, a page of zero or less clamps to the first page, and a document over 2000 entries is cut with the number cut. `entryAtPage` and `entryAtWord` give the section the reader is in. `[ ]` reading a real PDF's outline object and a real EPUB nav file is the viewer's work, and the pane is UI.
+- **Arabic and RTL:** no direction-specific behavior in the outline itself; the pane mirrors to the right side in a right to left document (`paneSide`), and search folds Arabic so a heading with أ is found by typing ا. The 18 message keys are in `packages/core/src/i18n/catalogs/lanes/a18-outline.ts` in both locales, and the two counting strings use all six Arabic plural categories.
 
 ### OTL-002 Contents pane behavior
 
@@ -43,8 +43,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Tree roles present.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` `packages/core/src/outline/pane.ts`: open and close, the path of ancestors to open for a jump, the visible rows, the current entry from the reading position, a remembered state that round trips and refuses a corrupt one, the tree item attributes (`role`, `aria-level`, `aria-expanded` only when there are children, `aria-selected`), and the side the pane takes in a right to left document. `[ ]` the pane component, its focus order and its scroll are UI.
+- **Arabic and RTL:** no direction-specific behavior in the outline itself; the pane mirrors to the right side in a right to left document (`paneSide`), and search folds Arabic so a heading with أ is found by typing ا. The 18 message keys are in `packages/core/src/i18n/catalogs/lanes/a18-outline.ts` in both locales, and the two counting strings use all six Arabic plural categories.
 
 ### OTL-003 Search within outline
 
@@ -65,8 +65,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Filter works.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` `packages/core/src/outline/search.ts`: filter by title with the app's Arabic folding, the match ranges mapped back onto the original title so the pane highlights the hit without searching a folded string again, the path shown with each result, the count, and an empty state for a search that matched nothing. `[ ]` the result rows and the highlight rendering are UI.
+- **Arabic and RTL:** no direction-specific behavior in the outline itself; the pane mirrors to the right side in a right to left document (`paneSide`), and search folds Arabic so a heading with أ is found by typing ا. The 18 message keys are in `packages/core/src/i18n/catalogs/lanes/a18-outline.ts` in both locales, and the two counting strings use all six Arabic plural categories.
 
 ### OTL-004 Generated outline when none exists
 
@@ -87,8 +87,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Guess marked.
 - **Test plan:** Fixture.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` `packages/core/src/outline/guess.ts`: levels from the distinct type sizes above the body size, the body size taken as the mode rather than the mean so one title cannot drag it up, every entry marked `guessed`, a rename that makes the entry the reader's, a switch to turn the guess off, and `shouldSave` false until something is renamed. `[ ]` measuring type sizes from a PDF is the extractor's work.
+- **Arabic and RTL:** no direction-specific behavior in the outline itself; the pane mirrors to the right side in a right to left document (`paneSide`), and search folds Arabic so a heading with أ is found by typing ا. The 18 message keys are in `packages/core/src/i18n/catalogs/lanes/a18-outline.ts` in both locales, and the two counting strings use all six Arabic plural categories.
 
 ### OTL-005 Outline and notes together
 
@@ -109,8 +109,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Counts match.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` `packages/core/src/outline/notes.ts`: notes counted into the section they fall in by reading order, the sections with notes filtered out of the rest, the first note as the jump target, a text form for the count, and a cap of 500 per section that reports itself as a floor. `[ ]` the badges and the jump itself are UI.
+- **Arabic and RTL:** no direction-specific behavior in the outline itself; the pane mirrors to the right side in a right to left document (`paneSide`), and search folds Arabic so a heading with أ is found by typing ا. The 18 message keys are in `packages/core/src/i18n/catalogs/lanes/a18-outline.ts` in both locales, and the two counting strings use all six Arabic plural categories.
 
 ### OTL-006 Section progress
 
@@ -131,8 +131,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Percent correct on fixture.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` `packages/core/src/outline/progress.ts`: a share of each section from the reading position and the section offsets, rounded, with a hidden option, nothing at all for ink pages (a page of handwriting has no word offsets), a position that is not a number read as the start, and a reset. `[ ]` the bar and its text are UI.
+- **Arabic and RTL:** no direction-specific behavior in the outline itself; the pane mirrors to the right side in a right to left document (`paneSide`), and search folds Arabic so a heading with أ is found by typing ا. The 18 message keys are in `packages/core/src/i18n/catalogs/lanes/a18-outline.ts` in both locales, and the two counting strings use all six Arabic plural categories.
 
 ### OTL-007 Previous and next section
 
@@ -153,8 +153,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Jump lands on heading.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` `packages/core/src/outline/jump.ts`: previous and next in reading order, the edges reported as edges rather than wrapping, and an announcement with the section title for a keyboard user. `[ ]` the keys (Alt arrows are a proposal) and the mobile buttons are UI.
+- **Arabic and RTL:** no direction-specific behavior in the outline itself; the pane mirrors to the right side in a right to left document (`paneSide`), and search folds Arabic so a heading with أ is found by typing ا. The 18 message keys are in `packages/core/src/i18n/catalogs/lanes/a18-outline.ts` in both locales, and the two counting strings use all six Arabic plural categories.
 
 ### OTL-008 Outline tests
 
@@ -175,5 +175,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] All fixtures parse.
 - **Test plan:** CI.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` the fixtures below, all in `packages/core/tests/outline.test.ts` (19 cases). A PDF outline, an EPUB nav document and a heading list each parse; a malformed outline drops one node and keeps the rest; nine nested levels clamp at six and keep all nine entries; and the navigation cases cover the current section, previous, next and both edges. `[ ]` the per entry test file names in the repo placements (`build.test.ts`, `pane.test.ts`, `search.test.ts`, `notes.test.ts`, `progress.test.ts`, `jump.test.ts`, `tests.test.ts`) collide with existing files, `notes.test.ts` among them, so every case lives in `packages/core/tests/outline.test.ts`.
+- **Arabic and RTL:** no direction-specific behavior in the outline itself; the pane mirrors to the right side in a right to left document (`paneSide`), and search folds Arabic so a heading with أ is found by typing ا. The 18 message keys are in `packages/core/src/i18n/catalogs/lanes/a18-outline.ts` in both locales, and the two counting strings use all six Arabic plural categories.
