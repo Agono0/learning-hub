@@ -75,6 +75,10 @@ export * from './weakness'
 export * from './notifications'
 export * from './reminders'
 export * from './sentence-mining'
+// reading.ts and sentence-mining.ts both define splitSentences; the explicit exports settle the clash.
+// The package-level `splitSentences` stays the sentence-mining one, the reading one is exported as splitReadingSentences.
+export { splitSentences } from './sentence-mining'
+export { splitSentences as splitReadingSentences } from './reading'
 export * from './sync-crypto'
 export * from './identity-crypto'
 export * from './ingest'

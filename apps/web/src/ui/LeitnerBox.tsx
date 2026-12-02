@@ -158,7 +158,7 @@ export function LeitnerProgression({
               type="button"
               onClick={() => onSelectBox?.(box.level)}
               className={cx(
-                'relative flex flex-col justify-between rounded-xl p-3.5 text-left border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-200 cursor-pointer',
+                'relative flex flex-col justify-between rounded-xl p-3.5 text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-200 cursor-pointer',
                 'focus:outline-none focus-visible:ring-2',
                 accent.ring,
                 isSelected

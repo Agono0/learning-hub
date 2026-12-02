@@ -320,7 +320,7 @@ export function DialogContent({
                       label="Close dialog"
                       variant="ghost"
                       size="sm"
-                      className="absolute top-4 right-4"
+                      className="absolute top-4 end-4"
                     >
                       <X className="h-4 w-4" aria-hidden />
                     </IconButton>

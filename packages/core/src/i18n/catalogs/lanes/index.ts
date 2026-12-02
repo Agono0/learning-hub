@@ -34,6 +34,7 @@ import * as a11 from './a11-metacognition'
 import * as l8d from './l8d-platform'
 import * as a15 from './a15-settings-a11y'
 import * as a15t from './a15-route-titles'
+import * as a4d from './a4-link-display'
 import * as a15f from './a15-route-focus'
 import * as a6 from './a6-ambient-blocklist'
 import * as l12ac from './l12-asset-credits'
@@ -49,7 +50,12 @@ import * as l11bp from './l11b-deck-pause'
 import * as a16 from './a16-offline-stale'
 import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
+import * as a16m from './a16-maint'
 import * as l11br from './l11b-card-replace'
+import * as a16captureclipper from './a16-capture-clipper'
+import * as a16capturequick from './a16-capture-quick'
+import * as a16captureshare from './a16-capture-share'
+import * as a16capturetemplates from './a16-capture-templates'
 import * as a14hm from './a14-hand-marks'
 import * as l11c from './l11c-template-links'
 import * as l7g from './l7g-exposure'
@@ -88,6 +94,7 @@ export const LANE_FILES = {
   'l8d-platform': l8d,
   'a15-settings-a11y': a15,
   'a15-route-titles': a15t,
+  'a4-link-display': a4d,
   'a15-route-focus': a15f,
   'a6-ambient-blocklist': a6,
   'l12-asset-credits': l12ac,
@@ -104,12 +111,17 @@ export const LANE_FILES = {
   'a16-offline-stale': a16,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'a16-capture-clipper': a16captureclipper,
+  'a16-capture-quick': a16capturequick,
+  'a16-capture-share': a16captureshare,
+  'a16-capture-templates': a16capturetemplates,
   'a14-hand-marks': a14hm,
   'l11c-template-links': l11c,
   'l7g-exposure': l7g,
   'a16-idea-inbox': a16ib,
   'l7d-resurface': l7d,
   'l7f-observed': l7f,
+  'a16-maint': a16m,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
