@@ -202,7 +202,7 @@ The single place decisions live. Both sides of the push read and append here.
 
 ## 2026-12-02 - A symbol referenced only by tests is not wired
 
-- **Decision:** A symbol referenced only by tests is not wired, it is documented.
-- **Why:** The three negatives that survived an audit, `preflightWrite`, `isStorageFullError` and `clearCatalogCache`, have no caller outside their tests, `shred.ts`'s exports are referenced nowhere outside that file, and a registry entry resolved to no file at all. A test that calls a function proves the function runs, not that the product uses it.
-- **Scope:** Measurement and audits.
+- **Decision:** A symbol referenced only by tests is not wired, it is documented; where code with no production caller lives is decided by three cases.
+- **Why:** A test that calls a function proves it runs, not that the product uses it. The three cases: test-only code lives in `tests/contracts` and never in `src`; implementation whose consumer is a named later head may live in `src` with the module carried as owed to that head; a module that will never have a caller is dead code and is deleted. The examples: `preflightWrite`, `isStorageFullError` and `clearCatalogCache` have no caller outside their tests, `shred.ts`'s exports are referenced nowhere outside that file, and a registry entry resolved to no file at all.
+- **Scope:** Measurement, audits and module placement.
 - **Status:** Decided.
