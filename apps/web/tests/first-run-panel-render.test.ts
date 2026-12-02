@@ -8,6 +8,7 @@
  * at all rather than an empty box.
  */
 import { describe, expect, it } from 'vitest'
+import { createTranslator } from '@learning-hub/core/i18n/index'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { startHerePlan } from '@learning-hub/core/first-run/start-here'
@@ -58,7 +59,24 @@ describe('StartHerePanel', () => {
     expect(render(fresh, 'ar')).toContain('لم تُنجز أي خطوة من 5')
   })
 
-  it('keeps the Arabic in MSA, the house register', () => {
+  it('writes the Arabic progress in each form, and leaves no placeholder behind', () => {
+    const one = startHerePlan({ decks: 1, cards: 0, reviews: 0, focusSessions: 0, courses: 0 })
+    const two = startHerePlan({ decks: 1, cards: 10, reviews: 0, focusSessions: 0, courses: 0 })
+    const three = startHerePlan({ decks: 1, cards: 10, reviews: 1, focusSessions: 0, courses: 0 })
+    expect(render(one, 'ar')).toContain('خطوة واحدة من 5')
+    expect(render(two, 'ar')).toContain('خطوتان من 5')
+    expect(render(three, 'ar')).toContain('3 خطوات من 5')
+    // A done step drops its body, so the many form is checked on the template itself.
+    const { t } = createTranslator('ar')
+    expect(t('firstRun.step.cards.body', { have: 11, target: 10 })).toContain('11 من 10 بطاقات')
+    expect(t('firstRun.step.cards.body', { have: 1, target: 10 })).toContain('1 من 10 بطاقات')
+    for (const plan of [one, two, three]) {
+      expect(render(plan, 'ar')).not.toMatch(/\{[a-zA-Z]/)
+      expect(render(plan, 'en')).not.toMatch(/\{[a-zA-Z]/)
+    }
+  })
+
+  it('keeps the Arabic in MSA, matching the catalog', () => {
     // The colloquial markers the Arabic sweep listed; product copy does not use them.
     const ar = render(midFlight, 'ar')
     for (const marker of ['مش', 'اللي', 'عايز', 'كده', 'خلاص', 'مفيش', 'عشان', 'كروت', 'كورس']) {
