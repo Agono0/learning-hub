@@ -37,6 +37,11 @@ export {
   MetacognitiveCalibrationHUD,
   type MetacognitiveCalibrationHUDProps,
 } from './MetacognitiveCalibrationHUD'
+export {
+  MetacognitiveCalibrationLivePanel,
+  type MetacognitiveCalibrationLivePanelProps,
+  type LiveCalibrationState,
+} from './MetacognitiveCalibrationLivePanel'
 export { CardiacCoherenceHUD, type CardiacCoherenceHUDProps } from './CardiacCoherenceHUD'
 export { SleepConsolidationHUD, type SleepConsolidationHUDProps } from './SleepConsolidationHUD'
 export { FeynmanExplanationCard, type FeynmanExplanationCardProps } from './FeynmanExplanationCard'

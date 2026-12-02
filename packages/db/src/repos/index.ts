@@ -217,6 +217,7 @@ export * from './lifecycle'
 export * as pairedDevicesRepo from './paired-devices'
 export * as journalPrivacyRepo from './journal-privacy'
 export * as practiceStudioRepo from './practice-studio'
+export * as srlSessionsRepo from './srl-sessions'
 export * as planRequestsRepo from './plan-requests'
 
 export * as trustedPeersRepo from './trusted-peers'

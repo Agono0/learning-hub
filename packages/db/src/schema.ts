@@ -9110,3 +9110,32 @@ export const authoringLog = table(
   },
   (t) => [index('authoring_log_course_idx').on(t.courseId, t.at)],
 )
+
+/**
+ * Self-regulated learning sessions (migration 271, spec 46.01 MTC-107). One row per sitting of the SRL
+ * studio: the forethought plan as the learner set it, then, on completion, the maturity index computed
+ * from the three phase scores (0..1, the engine's own scale). `owner_id` is the verified principal's
+ * actor id, set by the route and never read from a request body. Sessions are the learner's own record,
+ * so the history is `(owner_id, started_at)` and the row is never deleted by the studio.
+ */
+export const srlSessions = table(
+  'srl_sessions',
+  {
+    id: text('id').primaryKey(),
+    ownerId: text('owner_id').notNull(),
+    challengeId: text('challenge_id').notNull(),
+    goalOrientation: text('goal_orientation').notNull(),
+    goalStatement: text('goal_statement').notNull(),
+    copesJson: text('copes_json').notNull(),
+    checkpointIdsJson: text('checkpoint_ids_json').notNull(),
+    attributionId: text('attribution_id'),
+    selfEvaluation: real('self_evaluation').notNull().default(0.5),
+    adaptivePlan: text('adaptive_plan').notNull().default(''),
+    status: text('status').$type<'active' | 'completed'>().notNull().default('active'),
+    startedAt: text('started_at').notNull(),
+    completedAt: text('completed_at'),
+    metricsJson: text('metrics_json'),
+  },
+  (t) => [index('srl_sessions_owner_started_idx').on(t.ownerId, t.startedAt)],
+)
+export type SrlSessionRow = typeof srlSessions.$inferSelect

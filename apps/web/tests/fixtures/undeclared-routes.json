@@ -565,6 +565,7 @@
     "api/social/tutors",
     "api/spatial/attempts",
     "api/spatial/palace-3d",
+    "api/srl/sessions",
     "api/starter",
     "api/streak-pauses",
     "api/streaks",

@@ -1,6 +1,7 @@
 import * as devicesPairing from '../server/handlers/devices/pairing/route'
 import * as devicesPairingRelay from '../server/handlers/devices/pairing/relay/route'
 import * as practiceStudioSessions from '../server/handlers/practice-studio/sessions/route'
+import * as srlSessions from '../server/handlers/srl/sessions/route'
 import * as databaseChartRoute from '../server/handlers/databases/[id]/chart/route'
 import * as l5WorkspaceTokensRoute from '../server/handlers/workspace/tokens/route'
 import * as l5WorkspaceRegionRoute from '../server/handlers/workspace/region/route'
@@ -1455,6 +1456,7 @@ add('exam-packs/[id]', examPack)
 import * as analogyProgress from '../server/handlers/analogy-progress/route'
 add('analogy-progress', analogyProgress)
 add('practice-studio/sessions', practiceStudioSessions)
+add('srl/sessions', srlSessions)
 
 // A14: course bundle import, dated plan blocks, accepting an exam plan and the saved plan
 // (spec 20.6 LMS-070, spec 19.2 PLN-110, spec 19.24 PLN-321/PLN-325).
