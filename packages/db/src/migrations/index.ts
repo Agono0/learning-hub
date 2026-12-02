@@ -264,6 +264,7 @@ import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
 import { marketplaceModeratorsMigration } from './504-marketplace-moderators'
 // Renumbered 504 -> 505 -> 515: main took 504, 505 is chain B's reservation, 511-514 are #1072's.
 import { pageGrantsAndMembersMigration } from './515-page-grants-and-members'
+import { peerSyncModeMigration } from './490-peer-sync-mode'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -516,6 +517,7 @@ export const MIGRATIONS: readonly Migration[] = [
   cardContentVersionsMigration,
   savedSelectionsMigration,
   deckColorMigration,
+  peerSyncModeMigration,
   accessRevisionMigration,
   // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).

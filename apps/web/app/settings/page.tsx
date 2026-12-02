@@ -130,6 +130,7 @@ import { PlaybackSection } from './sections/PlaybackSection'
 import { CalendarSection } from './sections/CalendarSection'
 import { AppearanceSection } from './sections/AppearanceSection'
 import { StudyDefaultsSection } from './sections/StudyDefaultsSection'
+import { DiscoverySyncSection } from './sections/DiscoverySyncSection'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
 
@@ -276,6 +277,7 @@ const SECTION_ANCHORS = [
   { id: 'settings-ambient', labelKey: 'settings.pageSection.ambient' },
   { id: 'settings-audio', labelKey: 'settings.pageSection.audio' },
   { id: 'settings-fsrs', labelKey: 'settings.section.fsrs' },
+  { id: 'settings-discovery-sync', labelKey: 'settings.section.discoverySync' },
   { id: 'settings-reminders', labelKey: 'settings.section.reminders' },
   { id: 'settings-permissions', labelKey: 'settings.section.permissions' },
   { id: 'settings-updates', labelKey: 'settings.section.updates' },
@@ -899,6 +901,7 @@ export default function SettingsPage() {
         <CalendarSection />
         <AppearanceSection />
         <StudyDefaultsSection />
+        <DiscoverySyncSection />
       </Reveal>
 
       {/* Command hotkeys: remap, chords, conflicts, import/export (PR E). */}
