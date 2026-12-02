@@ -239,7 +239,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The correctness limit is stated.
 - **Test plan:** an age test, a review line test, a compaction test.
 - **Sources:** our design.
-- **Baseline:** `[~]` the long gap exists as a supported shape for pages: `collab-merge/session.ts` syncs when the host calls it and reads no clock (its own note at line 4), so a replica can wait indefinitely. A vault item has no branch to hold, so nothing waits on one.
+- **Baseline:** `[~]` the long gap exists as a supported shape for pages: `packages/core/src/collab-merge/session.ts` syncs when the host calls it and reads no clock (its own note at line 4), so a replica can wait indefinitely. A vault item has no branch to hold, so nothing waits on one.
 - **Arabic and RTL:** The age line uses Arabic digits.
 
 ### ENC-758 A conflict on an item with a name that changed
