@@ -15,6 +15,7 @@ import {
 } from '@learning-hub/core/pages/new-page'
 import { createTranslator } from '@learning-hub/core/i18n'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 /** Page contracts fail closed and do not reveal targets outside the requested scope. */
 export async function pageAction<T>(fn: () => T | Promise<T>): Promise<T> {
@@ -34,10 +35,20 @@ export async function pageAction<T>(fn: () => T | Promise<T>): Promise<T> {
     throw error
   }
 }
+/**
+ * The workspace a page request names, and proof the caller may have it.
+ *
+ * Every page, comment, permission, guest, history, block, link, access-request, database and
+ * backup route goes through here, so this is where the session is required: identity first
+ * (401, before the parameter is judged), then the ULID shape (400), then a real seat in that
+ * workspace (403 `wrong_workspace`). A key pinned elsewhere is refused by `requirePrincipal`.
+ */
 export function pageScope(req: Request): string {
+  const principal = requirePrincipal(req)
   const id = new URL(req.url).searchParams.get('workspaceId')
   if (!id || !/^[0-9A-HJKMNP-TV-Z]{26}$/.test(id))
     throw new ApiError(400, 'A valid workspaceId is required')
+  requireWorkspaceMember(principal, id)
   return id
 }
 const schema = z
