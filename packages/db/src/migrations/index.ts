@@ -274,6 +274,7 @@ import { siteSearchNotFoundMigration } from './520-site-search-not-found'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { inviteStatesAndCountersMigration } from './433-invite-states-and-counters'
 import { deckColorMigration } from './454-deck-color'
+
 import { annotationLogMigration } from './511-annotation-log'
 import { highlightTrashMigration } from './512-highlight-trash'
 import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
@@ -554,6 +555,7 @@ export const MIGRATIONS: readonly Migration[] = [
   cardContentVersionsMigration,
   savedSelectionsMigration,
   deckColorMigration,
+
   revlogZoneMigration,
   accessRevisionMigration,
   // Lane 11b (spec 10.108, RCE-001/RCE-002): reports a subscriber files against a shared card.
