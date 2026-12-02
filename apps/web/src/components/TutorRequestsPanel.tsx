@@ -7,7 +7,12 @@
  * properties mirror it in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import {
+  createTranslator,
+  formatDate,
+  type MessageParams,
+  type Translator,
+} from '@learning-hub/core/i18n/index'
 import { DECLINE_REASONS } from '@learning-hub/core/tutoring'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -39,7 +44,30 @@ export function askErrorKey(code: unknown): string {
   if (code === 'bad_reason') return 'l9.ask.err.badReason'
   if (code === 'declined_twice') return 'l9.ask.err.declinedTwice'
   if (code === 'bad_range') return 'l9.ask.err.badRange'
+  if (code === 'paused') return 'l9.ask.err.paused'
+  if (code === 'ask_limit') return 'l9.ask.err.askLimit'
   return 'l9.ask.err.generic'
+}
+
+/**
+ * The numbers a refusal carries, so the line names the limit and when it lifts (SOC-1107 rule 2).
+ * The date is formatted here in the reader's locale, never inside the catalog, so Arabic gets its
+ * own month names and digits without a second copy of the string.
+ */
+export function askErrorParams(detail: unknown, locale: string): MessageParams | undefined {
+  const d = detail as
+    | { code?: string; until?: number; resetsAt?: number; count?: number; limit?: number }
+    | null
+    | undefined
+  if (!d || typeof d !== 'object') return undefined
+  const when = (at: number) => formatDate(new Date(at), locale, { dateStyle: 'medium' })
+  if (d.code === 'paused' && typeof d.until === 'number') {
+    return { until: when(d.until), count: d.count ?? 0 }
+  }
+  if (d.code === 'ask_limit' && typeof d.resetsAt === 'number') {
+    return { resets: when(d.resetsAt), limit: d.limit ?? 0 }
+  }
+  return undefined
 }
 
 /** The range a learner picked, as the milliseconds the API stores. */
@@ -133,8 +161,10 @@ export function TutorRequestsPanel({ alias, locale = 'en' }: { alias: string; lo
     void load()
   }, [load])
 
-  const fail = (e: unknown) =>
-    setNote(t.t(askErrorKey((e as { detail?: { code?: string } })?.detail?.code)))
+  const fail = (e: unknown) => {
+    const detail = (e as { detail?: { code?: string } })?.detail
+    setNote(t.t(askErrorKey(detail?.code), askErrorParams(detail, t.locale)))
+  }
 
   const ask = async (e: React.FormEvent) => {
     e.preventDefault()

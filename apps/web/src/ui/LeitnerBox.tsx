@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { CheckCircle2, Layers } from 'lucide-react'
 import { Badge } from './Feedback'
 import { cx } from './cx'
+import { MotionSurface } from '@/motion'
 
 export interface LeitnerBoxData {
   /** Box level (typically 1 to 5) */
@@ -78,7 +79,7 @@ export function LeitnerProgression({
   const masteryPercentage = totalCards > 0 ? Math.round((masteredCount / totalCards) * 100) : 0
 
   return (
-    <div className={cx('panel-glass p-5 space-y-5', className)}>
+    <MotionSurface id="hud.leitner" className={cx('panel-glass p-5 space-y-5', className)}>
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
@@ -157,7 +158,7 @@ export function LeitnerProgression({
               type="button"
               onClick={() => onSelectBox?.(box.level)}
               className={cx(
-                'relative flex flex-col justify-between rounded-xl p-3.5 text-left border transition-all duration-200 cursor-pointer',
+                'relative flex flex-col justify-between rounded-xl p-3.5 text-left border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-200 cursor-pointer',
                 'focus:outline-none focus-visible:ring-2',
                 accent.ring,
                 isSelected
@@ -213,6 +214,6 @@ export function LeitnerProgression({
           )
         })}
       </div>
-    </div>
+    </MotionSurface>
   )
 }
