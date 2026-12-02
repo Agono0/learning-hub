@@ -183,7 +183,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sou
 ### LMS-008 Gradebook categories, weights and periods
 
 - **Parent / sub-features:** area 20 course.
-- **What it does:** A course gradebook groups items in categories with weights and shows a total. Grading periods can limit what counts.
+- **What it does:** A course gradebook groups items in categories with weights and shows a total. Grading periods can limit what counts. When periods are defined but no item falls in any of them, the total covers all items.
 - **Rules and edge cases:**
   1. Aggregation methods are explicit and shown to the teacher.
   2. Excluded items do not count.
