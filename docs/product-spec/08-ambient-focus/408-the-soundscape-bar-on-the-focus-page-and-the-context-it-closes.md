@@ -101,7 +101,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The bar is 
 - **Data:** a flag for the shown line (proposal).
 - **API and events:** none.
 - **UI:** the tone pills and the one time line.
-- **Repo placement:** `apps/web/src/components/SoundscapeBar.tsx`.
+- **Repo placement:** the tones are `oscL` and `oscR` in `apps/web/src/components/CircadianAlertnessStudio.tsx` (`carrierLeft` and `carrierRight` set with `setValueAtTime`; gamma 200/240, alpha 210/220, third preset `delta_2hz`), on the graph in `apps/web/src/lib/audio-graph.ts`. No `SoundscapeBar.tsx` exists anywhere, and the shipped alpha pair and third preset differ from the numbers this entry states.
 - **Dependencies:** AMB-40801.
 - **Acceptance:**
   - [ ] Tones fade in and out in 40 ms or more.
@@ -129,7 +129,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The bar is 
 - **Data:** the last preset and volume (proposal, a device setting).
 - **API and events:** none.
 - **UI:** the meter, the badge and the pills.
-- **Repo placement:** `apps/web/src/components/SoundscapeBar.tsx`.
+- **Repo placement:** `registerAudioSource` and `stopAllAudio` in `apps/web/src/lib/audio-graph.ts`, and `startSoundscape` in `apps/web/src/lib/three/SceneManager.ts`. Not built: a start queue, a saved choice and a real meter.
 - **Dependencies:** AMB-40800.
 - **Acceptance:**
   - [ ] A start waits for the previous start.
