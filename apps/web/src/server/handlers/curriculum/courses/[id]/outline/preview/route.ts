@@ -44,6 +44,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
         estMinutes: lesson.estMinutes,
         exercises: lesson.exercises,
         locked: lesson.locked,
+        status: lesson.status,
       })),
     })),
   })

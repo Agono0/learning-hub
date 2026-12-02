@@ -1374,6 +1374,13 @@ export const en: Record<string, string> = {
   'l9.outline.print': 'Printable syllabus',
   'l9.outline.plan.ics': 'Add the plan to a calendar',
   'l9.outline.plan.icsHint': 'One event per lesson, starting next week.',
+  'l9.outline.progress.summary': '{percent}% done, {done} of {total} lessons',
+  'l9.outline.progress.none': 'No lessons yet',
+  'l9.outline.progress.next': 'Next: {title} in {module}',
+  'l9.outline.progress.remaining': '{minutes} minutes left in the course',
+  'l9.outline.stats.line':
+    '{cards} cards per lesson, {perCard} minutes per card, heaviest module {heavy}, {over} lessons over {threshold} minutes',
+  'l9.outline.stats.none': 'none',
 }
 
 export const ar: Record<string, string> = {
@@ -2723,4 +2730,11 @@ export const ar: Record<string, string> = {
   'l9.outline.print': 'مخطط قابل للطباعة',
   'l9.outline.plan.ics': 'أضف الخطة إلى التقويم',
   'l9.outline.plan.icsHint': 'حدث لكل درس، يبدأ الأسبوع القادم.',
+  'l9.outline.progress.summary': '{percent}% مكتمل، {done} من {total} دروس',
+  'l9.outline.progress.none': 'لا دروس بعد',
+  'l9.outline.progress.next': 'التالي: {title} في {module}',
+  'l9.outline.progress.remaining': 'بقي {minutes} دقيقة في المقرر',
+  'l9.outline.stats.line':
+    '{cards} بطاقات لكل درس، {perCard} دقيقة لكل بطاقة، أثقل وحدة {heavy}، {over} دروس تتجاوز {threshold} دقيقة',
+  'l9.outline.stats.none': 'لا شيء',
 }

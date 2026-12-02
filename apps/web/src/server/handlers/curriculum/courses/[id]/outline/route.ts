@@ -15,6 +15,8 @@ import {
   buildCourseOutline,
   outlineToHtml,
   outlineToMarkdown,
+  summariseOutlineProgress,
+  summariseOutlineStats,
 } from '@learning-hub/core/courses'
 import { withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../_shared'
@@ -39,6 +41,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
         estMinutes: lesson.estMinutes,
         exercises: lesson.exercises,
         locked: lesson.locked,
+        status: lesson.status,
       })),
     })),
   })
@@ -61,5 +64,10 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
       },
     })
   }
-  return Response.json({ outline, findings })
+  return Response.json({
+    outline,
+    findings,
+    progress: summariseOutlineProgress(outline),
+    stats: summariseOutlineStats(outline),
+  })
 })

@@ -14,6 +14,8 @@ import {
   type CourseOutline,
   type OutlineDiff,
   type OutlineFinding,
+  type OutlineProgress,
+  type OutlineStats,
   type ParsedOutline,
 } from '@learning-hub/core/courses'
 import { Button, Panel } from '@/ui'
@@ -22,6 +24,8 @@ import { apiDownload, apiGet, apiSend } from '@/lib/transport'
 interface OutlineResponse {
   outline: CourseOutline
   findings: OutlineFinding[]
+  progress: OutlineProgress
+  stats: OutlineStats
 }
 
 interface PreviewResponse {
@@ -164,6 +168,53 @@ export function CourseOutlinePanel({
               minutes: String(data.outline.estMinutes),
             })}
           </p>
+          <div data-testid="outline-progress" className="space-y-1">
+            <div className="flex items-center gap-2">
+              <div
+                className="h-2 flex-1 overflow-hidden rounded bg-surface-sunken"
+                role="progressbar"
+                aria-valuenow={data.progress.percent ?? 0}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div
+                  className="h-full bg-accent"
+                  style={{ width: `${data.progress.percent ?? 0}%` }}
+                />
+              </div>
+              <span className="text-sm text-secondary" data-testid="outline-progress-percent">
+                {data.progress.percent === null
+                  ? t.t('l9.outline.progress.none')
+                  : t.t('l9.outline.progress.summary', {
+                      percent: String(data.progress.percent),
+                      done: String(data.progress.completed),
+                      total: String(data.progress.lessons),
+                    })}
+              </span>
+            </div>
+            {data.progress.nextLesson ? (
+              <p className="text-sm text-secondary" data-testid="outline-progress-next">
+                {t.t('l9.outline.progress.next', {
+                  title: data.progress.nextLesson.title,
+                  module: data.progress.nextLesson.moduleTitle,
+                })}
+              </p>
+            ) : null}
+            <p className="text-xs text-tertiary" data-testid="outline-progress-remaining">
+              {t.t('l9.outline.progress.remaining', {
+                minutes: String(data.progress.remainingMinutes),
+              })}
+            </p>
+            <p className="text-xs text-tertiary" data-testid="outline-stats">
+              {t.t('l9.outline.stats.line', {
+                cards: String(data.stats.cardsPerLesson ?? 0),
+                perCard: String(data.stats.minutesPerCard ?? 0),
+                heavy: data.stats.heaviestModule?.title ?? t.t('l9.outline.stats.none'),
+                over: String(data.stats.lessonsOverThreshold.count),
+                threshold: String(data.stats.lessonsOverThreshold.threshold),
+              })}
+            </p>
+          </div>
           <ol className="space-y-4">
             {data.outline.modules.map((module) => (
               <li key={module.id} data-testid={`outline-module-${module.id}`}>

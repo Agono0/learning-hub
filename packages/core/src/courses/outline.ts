@@ -14,6 +14,8 @@ export interface OutlineLessonInput {
   /** Card count for the lesson. */
   exercises?: number | null
   locked?: boolean
+  /** The learner's state, as the caller read it. This module never infers it. */
+  status?: string | null
 }
 
 export interface OutlineModuleInput {
@@ -21,6 +23,8 @@ export interface OutlineModuleInput {
   title: string
   lessons: OutlineLessonInput[]
 }
+
+export type OutlineLessonStatus = 'not_started' | 'in_progress' | 'completed'
 
 export interface OutlineLesson {
   id: number
@@ -32,6 +36,7 @@ export interface OutlineLesson {
   estMinutes: number | null
   cardCount: number
   locked: boolean
+  status: OutlineLessonStatus
 }
 
 export interface OutlineModule {
@@ -71,6 +76,11 @@ export interface OutlineFinding {
   message: string
 }
 
+/** Unknown or missing statuses read as not started; the caller's value is never widened. */
+function readStatus(value: string | null | undefined): OutlineLessonStatus {
+  return value === 'completed' || value === 'in_progress' ? value : 'not_started'
+}
+
 function positive(value: number | null | undefined): number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.round(value) : 0
 }
@@ -93,6 +103,7 @@ export function buildCourseOutline(input: {
         estMinutes: lesson.estMinutes ?? null,
         cardCount: positive(lesson.exercises),
         locked: Boolean(lesson.locked),
+        status: readStatus(lesson.status),
       }
     })
     return {

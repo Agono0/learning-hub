@@ -94,6 +94,19 @@ describe('GET course outline', () => {
     expect(res.status).toBe(404)
   })
 
+  it('reports progress and load statistics from the lesson statuses', async () => {
+    const res = await call('http://localhost/api/curriculum/courses/7/outline')
+    const body = (await res.json()) as {
+      progress: { percent: number | null; lessons: number; nextLesson: { title: string } | null }
+      stats: { cardsPerLesson: number | null; lessonsOverThreshold: { count: number } }
+    }
+    expect(body.progress.lessons).toBe(2)
+    expect(body.progress.percent).toBe(0)
+    expect(body.progress.nextLesson?.title).toBe('Welcome')
+    expect(body.stats.cardsPerLesson).toBe(1.5)
+    expect(body.stats.lessonsOverThreshold.count).toBe(0)
+  })
+
   it('serves the same outline as a Markdown download', async () => {
     const res = await call('http://localhost/api/curriculum/courses/7/outline?format=markdown')
     expect(res.status).toBe(200)
