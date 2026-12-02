@@ -58,6 +58,8 @@ export const LEGACY_ACTOR_COLUMNS: LegacyActorColumn[] = [
     column: 'updated_by',
     note: 'who set a certificate validity period',
   },
+  { table: 'course_pass_mark_audit', column: 'actor_id', note: 'who changed a course pass mark' },
+  { table: 'course_pass_marks', column: 'updated_by', note: 'who set a course pass mark' },
   {
     table: 'recertification_runs',
     column: 'started_by',
