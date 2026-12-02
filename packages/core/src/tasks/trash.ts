@@ -32,6 +32,20 @@ export const trashEntrySchema = z.object({
   deletedAt: z.string().min(1),
   /** Which surface deleted it (undo context). */
   deletedVia: z.enum(['task-row', 'bulk', 'context-menu', 'finish-day']),
+  /**
+   * The rows as the table held them, captured at deletion. A restore that rebuilds a task from the
+   * domain snapshot has to map every field by hand and silently drops whatever the mapping forgot;
+   * these rows are the exact thing that was removed, so restoring them puts back what was there.
+   * Optional because an entry written before this block existed can still be listed and purged.
+   */
+  raw: z
+    .object({
+      task: z.record(z.string(), z.unknown()),
+      subtasks: z.array(z.record(z.string(), z.unknown())),
+      attachments: z.array(z.record(z.string(), z.unknown())),
+      tagIds: z.array(z.number().int().positive()),
+    })
+    .optional(),
 })
 
 /** The parsed {@link trashEntrySchema} shape. */
