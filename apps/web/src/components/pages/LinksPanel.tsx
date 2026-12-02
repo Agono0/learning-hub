@@ -4,6 +4,7 @@ import { createTranslator } from '@learning-hub/core/i18n/index'
 import { pagesRequest } from '@/lib/pages-api'
 import { commandBus } from '@/lib/command-bus'
 import { useStoredSetting } from '@/lib/settings-store'
+import { Button, Callout, Panel } from '@/ui'
 
 /** Enter and Space open a graph node, as on any button (spec 70 OLG-005 baseline). */
 export function isGraphActivationKey(key: string): boolean {
@@ -95,74 +96,87 @@ export function MentionsSection({
   ignore,
 }: MentionsSectionProps) {
   return (
-    <section aria-labelledby="unlinked-mentions" data-testid="unlinked-mentions">
-      <div className="flex items-center justify-between">
-        <h2 id="unlinked-mentions" className="font-medium">
-          {t('links.mentions.heading')}
-        </h2>
-        {mentions.length > 1 && (
-          <button
-            className="min-h-11 rounded border px-3 text-sm"
+    <Panel
+      as="section"
+      data-testid="unlinked-mentions"
+      aria-labelledby="unlinked-mentions"
+      title={<span id="unlinked-mentions">{t('links.mentions.heading')}</span>}
+      actions={
+        mentions.length > 1 ? (
+          <Button
             aria-label={t('links.mentions.linkAllLabel', {
               count: mentions.length,
               title: pageTitleFor(mentions),
             })}
-            disabled={linkingAll}
+            loading={linkingAll}
             onClick={() => void linkAll()}
           >
             {t('links.mentions.linkAll', { count: mentions.length })}
-          </button>
-        )}
-      </div>
-      {mentionResult && (
-        <p className="mt-2 text-sm" role="status" data-testid="mentions-result">
-          {mentionResult}
-        </p>
-      )}
-      {mentions.length ? (
-        <ul className="mt-2 space-y-2 text-sm">
+          </Button>
+        ) : undefined
+      }
+    >
+      {mentionResult ? (
+        <Callout tone="success">
+          <span data-testid="mentions-result">{mentionResult}</span>
+        </Callout>
+      ) : null}
+      {mentions.length > 0 ? (
+        <ul className="space-y-2">
           {mentions.map((m) => (
-            <li key={`${m.blockId}-${m.match}`} dir="auto">
-              <button className="min-h-11 text-start underline" onClick={() => onOpen(m.pageId)}>
+            <li
+              key={`${m.blockId}-${m.match}`}
+              dir="auto"
+              className="panel-inset flex flex-col gap-2 p-3"
+            >
+              <button
+                type="button"
+                className="w-fit text-start text-sm font-semibold underline decoration-1 underline-offset-2 hover:text-hub-accent"
+                onClick={() => onOpen(m.pageId)}
+              >
                 {m.pageTitle || 'Untitled'}
               </button>
-              <p className="opacity-70">{m.snippet}</p>
-              <button
-                className="min-h-11 rounded border px-3"
-                aria-label={t('links.mentions.linkItLabel', {
-                  match: m.match,
-                  page: m.pageTitle || 'Untitled',
-                })}
-                onClick={() => void linkIt(m)}
-              >
-                {t('links.mentions.linkIt')}
-              </button>
-              <button
-                className="ms-2 min-h-11 rounded border px-3"
-                aria-label={t('links.mentions.ignoreLabel', {
-                  match: m.match,
-                  page: m.pageTitle || 'Untitled',
-                })}
-                onClick={() => void ignore(m, 'match')}
-              >
-                {t('links.mentions.ignore')}
-              </button>
-              <button
-                className="ms-2 min-h-11 rounded border px-3"
-                aria-label={t('links.mentions.ignoreTitleLabel', {
-                  title: m.pageTitle || 'Untitled',
-                })}
-                onClick={() => void ignore(m, 'target')}
-              >
-                {t('links.mentions.ignoreTitle')}
-              </button>
+              <p className="text-sm text-secondary">{m.snippet}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="secondary"
+                  aria-label={t('links.mentions.linkItLabel', {
+                    match: m.match,
+                    page: m.pageTitle || 'Untitled',
+                  })}
+                  onClick={() => void linkIt(m)}
+                >
+                  {t('links.mentions.linkIt')}
+                </Button>
+                <Button
+                  variant="ghost"
+                  aria-label={t('links.mentions.ignoreLabel', {
+                    match: m.match,
+                    page: m.pageTitle || 'Untitled',
+                  })}
+                  onClick={() => void ignore(m, 'match')}
+                >
+                  {t('links.mentions.ignore')}
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="ms-auto text-xs text-tertiary"
+                  aria-label={t('links.mentions.ignoreTitleLabel', {
+                    title: m.pageTitle || 'Untitled',
+                  })}
+                  onClick={() => void ignore(m, 'target')}
+                >
+                  {t('links.mentions.ignoreTitle')}
+                </Button>
+              </div>
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="mt-2 text-sm opacity-60">{t('links.mentions.empty')}</p>
-      )}
-    </section>
+      ) : null}
+      {!mentions.length && !mentionResult ? (
+        <p className="text-sm text-tertiary">{t('links.mentions.empty')}</p>
+      ) : null}
+    </Panel>
   )
 }
 
