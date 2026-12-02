@@ -49,6 +49,7 @@ import * as l11bp from './l11b-deck-pause'
 import * as a16 from './a16-offline-stale'
 import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
+import * as a16m from './a16-maint'
 import * as l11br from './l11b-card-replace'
 import * as a14hm from './a14-hand-marks'
 import * as l11c from './l11c-template-links'
@@ -110,6 +111,7 @@ export const LANE_FILES = {
   'a16-idea-inbox': a16ib,
   'l7d-resurface': l7d,
   'l7f-observed': l7f,
+  'a16-maint': a16m,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
