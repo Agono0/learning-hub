@@ -1,5 +1,5 @@
 /**
- * 481, the report path on a shared deck's channel (lane 11b, spec 10.108 RCE-001, RCE-002).
+ * 499, the report path on a shared deck's channel (lane 11b, spec 10.108 RCE-001, RCE-002).
  *
  * One row per report, keyed by the upstream card's `sourceKey` so a report is about the publisher's
  * card and never about the subscriber's copy. `reporter_user_id` is stored so the platform can
@@ -8,7 +8,7 @@
 import type { Migration } from './runner'
 
 export const cardReportsMigration: Migration = {
-  id: 481,
+  id: 499,
   name: 'card-reports',
   up(ctx) {
     ctx.raw.exec(`

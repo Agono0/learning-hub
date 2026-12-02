@@ -246,7 +246,7 @@ import { deckDailyGoalMigration } from './451-deck-daily-goal'
 import { cardContentVersionsMigration } from './452-card-content-versions'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { deckColorMigration } from './454-deck-color'
-import { cardReportsMigration } from './481-card-reports'
+import { cardReportsMigration } from './499-card-reports'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
