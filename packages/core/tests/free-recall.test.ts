@@ -64,6 +64,24 @@ describe('scoreRecall', () => {
     expect(gaps.every((g) => g.status !== 'recalled')).toBe(true)
     expect(gaps[0]?.unit.weight).toBeGreaterThanOrEqual(gaps[gaps.length - 1]?.unit.weight ?? 0)
   })
+  it('never reports a two-word sentence as an intrusion', () => {
+    const units = splitIdeaUnits(TEXT)
+    // Two content words is under the three-word floor the intrusion branch uses, so a stray
+    // sentence that short counts as matched rather than as an intrusion.
+    const r = scoreRecall(units, 'zebra giraffe.')
+
+    expect(r.intrusions).toEqual([])
+    expect(r.precision).toBe(100)
+  })
+
+  it('reports a three-word sentence with no overlap as an intrusion', () => {
+    const units = splitIdeaUnits(TEXT)
+    const r = scoreRecall(units, 'zebra giraffe antelope.')
+
+    expect(r.intrusions.length).toBe(1)
+    expect(r.intrusions[0]?.text).toContain('zebra')
+  })
+
   it('flags intrusions and reversed order', () => {
     const rev = [...TEXT.split('. ')].reverse().join('. ')
     const r = scoreRecall(units, `${rev}. My dog loves chasing tennis balls at the beach.`)

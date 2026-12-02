@@ -127,6 +127,34 @@ export function earconPartials(
   return ratios.map((r) => Math.round(earcon.baseFrequency * r * 100) / 100)
 }
 
+/**
+ * Peak gain of one night earcon, derived from the profile's acoustic ceiling (spec 46.03 MTC-306).
+ *
+ * The night player used to multiply every earcon by a fixed 0.04 whatever the learner's profile said,
+ * so a profile set to the quiet end of the range still played at the mid level. The mapping is linear
+ * over the profile's own band, 25 to 42 dBA, onto 0.02 to 0.08 peak gain: 0.04 sits at the midpoint,
+ * which is why an unset or missing profile keeps the level it always had. A level outside the band is
+ * clamped, not trusted, and a non-number falls back to the default.
+ */
+export const EARCON_GAIN_MIN = 0.02
+export const EARCON_GAIN_MAX = 0.08
+export const EARCON_GAIN_DEFAULT = 0.04
+export const ACOUSTIC_PROFILE_DBA_MIN = 25
+export const ACOUSTIC_PROFILE_DBA_MAX = 42
+
+export function earconGainForAcousticLevel(maxAcousticDba?: number | null): number {
+  if (typeof maxAcousticDba !== 'number' || !Number.isFinite(maxAcousticDba)) {
+    return EARCON_GAIN_DEFAULT
+  }
+  const clamped = Math.min(
+    ACOUSTIC_PROFILE_DBA_MAX,
+    Math.max(ACOUSTIC_PROFILE_DBA_MIN, maxAcousticDba),
+  )
+  const span = ACOUSTIC_PROFILE_DBA_MAX - ACOUSTIC_PROFILE_DBA_MIN
+  const t = (clamped - ACOUSTIC_PROFILE_DBA_MIN) / span
+  return Math.round((EARCON_GAIN_MIN + t * (EARCON_GAIN_MAX - EARCON_GAIN_MIN)) * 1000) / 1000
+}
+
 /** Minimum / maximum silence between sleep cues (ms) — the 20–40 s TMR protocol. */
 export const TMR_CUE_GAP_MS = { min: 20_000, max: 40_000 } as const
 

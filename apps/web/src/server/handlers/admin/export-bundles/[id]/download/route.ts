@@ -10,6 +10,7 @@ const idPart = z.string().trim().min(1).max(200)
 const querySchema = z.object({ workspaceId: idPart, actorId: idPart })
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const { workspaceId, actorId } = readQuery(req, querySchema)
   // Identity comes from the verified session, never the payload: the client-sent actorId is only a
