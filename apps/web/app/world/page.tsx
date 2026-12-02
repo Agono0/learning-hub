@@ -44,7 +44,7 @@ import type { WorldCanvasHandle } from '@/ui/WorldCanvas'
 import { WorldExplorerPanel } from '@/components/world/WorldExplorerPanel'
 import { WorldLedgerExport } from '@/components/world/WorldLedgerExport'
 import type { LandmarkId } from '@/lib/three/WorldLandmarkModel'
-import { ItemPreviewModal } from '@/ui/ItemPreviewModal'
+import dynamic from 'next/dynamic'
 import { showStillWorld, useEInk } from '@/lib/use-e-ink'
 
 // three.js is heavy — load the canvas chunk after first paint (same pattern as
@@ -55,6 +55,17 @@ const WorldCanvas = dynamic(() => import('@/ui/WorldCanvas').then((m) => m.World
     <div className="grid h-full w-full place-items-center text-sm text-faint">Loading world…</div>
   ),
 })
+
+/**
+ * The item preview is a modal, and it is the only thing on this route that needs the 3D engine for a
+ * single item: `ItemPreview` builds a three.js scene to show one tree or one companion. Imported
+ * statically it pulled three.js into the world route's first load for a dialog nobody had opened
+ * (spec 16.40, SPD-003 rule 2), so it loads on the first click that needs it and never before.
+ */
+const ItemPreviewModal = dynamic(
+  () => import('@/ui/ItemPreviewModal').then((m) => m.ItemPreviewModal),
+  { ssr: false },
+)
 
 interface WorldState {
   avatar: {
