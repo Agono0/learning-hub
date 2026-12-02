@@ -19,7 +19,7 @@ import {
   type DeviceTier,
   type GeneratedPresetId,
   type PresetParamKey,
-} from '@learning-hub/core'
+} from '@learning-hub/core/ambient/generated-presets'
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
@@ -50,7 +50,9 @@ export function BackgroundPicker({
 
   const currentBackground = scene.background
   const currentPreset =
-    currentBackground.kind === 'generated' ? currentBackground.preset : ('drifting-gradient' as GeneratedPresetId)
+    currentBackground.kind === 'generated'
+      ? currentBackground.preset
+      : ('drifting-gradient' as GeneratedPresetId)
   const currentSeed = currentBackground.kind === 'generated' ? currentBackground.seed : 1
 
   const [preset, setPreset] = useState<GeneratedPresetId>(currentPreset)
@@ -77,7 +79,10 @@ export function BackgroundPicker({
     setError(null)
     const background: SceneBackground = { kind: 'generated', preset, seed: currentSeed, params }
     try {
-      const result = await apiSend<{ scene: Scene }>('/api/scenes', 'POST', { ...scene, background })
+      const result = await apiSend<{ scene: Scene }>('/api/scenes', 'POST', {
+        ...scene,
+        background,
+      })
       onSaved(result.scene ?? { ...scene, background })
       onClose()
     } catch {
@@ -95,7 +100,9 @@ export function BackgroundPicker({
           {t('ambient.preset.close')}
         </Button>
       </div>
-      <p className="text-xs text-secondary">{t('ambient.preset.body', { fps: String(budget.fps) })}</p>
+      <p className="text-xs text-secondary">
+        {t('ambient.preset.body', { fps: String(budget.fps) })}
+      </p>
 
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {GENERATED_PRESETS.map((entry) => {
@@ -125,7 +132,9 @@ export function BackgroundPicker({
       <div className="space-y-2">
         {selected.params.map((spec) => (
           <label key={spec.key} className="block text-xs">
-            <span className="mb-1 block text-secondary">{t(`ambient.preset.param.${spec.key}`)}</span>
+            <span className="mb-1 block text-secondary">
+              {t(`ambient.preset.param.${spec.key}`)}
+            </span>
             <input
               type="range"
               min={spec.min}

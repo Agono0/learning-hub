@@ -16,7 +16,8 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createRandom, createTranslator, resolvePresetParams, type SceneBackground } from '@learning-hub/core'
+import { createRandom, createTranslator, type SceneBackground } from '@learning-hub/core'
+import { resolvePresetParams } from '@learning-hub/core/ambient/generated-presets'
 import { useEmbedAllowed } from '@/lib/embed-policy'
 import { useScenePower } from './useScenePower'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -64,7 +65,15 @@ function meshCss(background: Extract<SceneBackground, { kind: 'mesh' }>): {
 }
 
 /** Deterministic star field for the generated `star-field` preset. */
-function StarField({ seed, intensity, hueShift }: { seed: number; intensity: number; hueShift: number }) {
+function StarField({
+  seed,
+  intensity,
+  hueShift,
+}: {
+  seed: number
+  intensity: number
+  hueShift: number
+}) {
   const stars = useMemo(() => {
     const rand = createRandom(seed)
     return Array.from({ length: 120 }, () => ({
@@ -129,7 +138,13 @@ function BackgroundLayer({
       // build is clamped here rather than trusted, and the same seed draws the same frame anywhere.
       const params = resolvePresetParams(background.preset, background.params)
       if (background.preset === 'star-field') {
-        return <StarField seed={background.seed} intensity={params.intensity} hueShift={params.hueShift} />
+        return (
+          <StarField
+            seed={background.seed}
+            intensity={params.intensity}
+            hueShift={params.hueShift}
+          />
+        )
       }
       if (background.preset === 'soft-grid') {
         const hue = (200 + params.hueShift + 360) % 360
@@ -157,13 +172,21 @@ function BackgroundLayer({
         const grain = (lightness: number, dotClass: string, wrapper: string) => (
           <div
             className={`absolute inset-0 ${wrapper}`}
-            style={{ backgroundColor: `hsl(${(35 + params.hueShift + 360) % 360} 18% ${lightness}%)` }}
+            style={{
+              backgroundColor: `hsl(${(35 + params.hueShift + 360) % 360} 18% ${lightness}%)`,
+            }}
           >
             {dots.map((dot, index) => (
               <span
                 key={index}
                 className={`absolute rounded-full ${dotClass}`}
-                style={{ left: `${dot.left}%`, top: `${dot.top}%`, width: dot.size, height: dot.size, opacity: dot.opacity }}
+                style={{
+                  left: `${dot.left}%`,
+                  top: `${dot.top}%`,
+                  width: dot.size,
+                  height: dot.size,
+                  opacity: dot.opacity,
+                }}
               />
             ))}
           </div>
