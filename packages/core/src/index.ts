@@ -191,6 +191,17 @@ export * from './habits/index'
 export * from './annotations'
 export * from './practices/prayer'
 export * from './planner'
+// The planner defines names that other modules already export through this index. The explicit
+// exports below settle each clash: the existing owner keeps the package-level name (nothing imports
+// the planner's version from here), and PlanBlock is the planner's because every consumer of the
+// package-level PlanBlock uses the id/startMinute/endMinute shape. The planner's own versions stay
+// reachable as '@learning-hub/core/planner'.
+export { addDays } from './boards'
+export { formatClock } from './focus-timer'
+export { weekdayOf, type Adherence } from './habits'
+export { type MergeResult } from './share-channels'
+export { detectConflicts } from './tasks'
+export { type PlanBlock } from './planner'
 export * from './exam-sim'
 export * from './settings/appearance'
 export * from './settings/calendar-prefs'
