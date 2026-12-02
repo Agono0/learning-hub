@@ -47,10 +47,9 @@ describe('APT-602 metrics refuses ids and scores that do not belong to the suite
 describe('APT-807 deck action and the unknown-suite boundary', () => {
   const deck = (extra: Record<string, unknown>) =>
     POST(
-      new Request('http://localhost/api/apprenticeship', {
+      owner.request('/api/apprenticeship', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ action: 'deck', suiteId: suite.id, stage: 'modeling', ...extra }),
+        json: { action: 'deck', suiteId: suite.id, stage: 'modeling', ...extra },
       }),
     )
 
@@ -94,10 +93,9 @@ describe('APT-807 deck action and the unknown-suite boundary', () => {
     const unknownSuiteId = 'no_such_suite'
     const post = (action: 'metrics' | 'deck') =>
       POST(
-        new Request('http://localhost/api/apprenticeship', {
+        owner.request('/api/apprenticeship', {
           method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ action, suiteId: unknownSuiteId, stage: 'modeling' }),
+          json: { action, suiteId: unknownSuiteId, stage: 'modeling' },
         }),
       )
 
