@@ -17,10 +17,10 @@ Lanes read this file and never write it. It has one writer, the lane that keeps 
 | 503    | main (#1360)                                 | `lesson-progress-learner`, merged `4c042394c`         |
 | 504    | main                                         | `share-channel-invite-expiry`, written, patch waiting |
 | 505    | chain B                                      | `share-channel-subscription-unsubscribe`, USB-001 r4  |
-| 506    | #1194                                        | COL-122 search index, renumbering up from 484         |
+| 506    | main (#1194)                                 | COL-122 search index, merged `acf7a1fd6`              |
 | 507    | slice 4                                      | `saved-searches`, COL-125, renumbered off 504         |
 
-The next number to hand out is 508. Rows 504 to 507 are decided and owned but not yet visible on a pushed head, and #1194 still carries 484 until its renumber lands. Row 503 is main's own, merged as #1360. Two lanes picked a number off this file's stale row tonight: 504 before it was allocated, and 507 by slice 4 after, which is why this table is on main rather than only on a resolution map.
+The next number to hand out is 508. Rows 504, 505 and 507 are decided and owned but not yet visible on a pushed head. Rows 503 and 506 are main's own, merged as #1360 and #1194. Two lanes picked a number off this file's stale row tonight: 504 before it was allocated, and 507 by slice 4 after, which is why this table is on main rather than only on a resolution map.
 
 ## 498, and why this file exists
 
