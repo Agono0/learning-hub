@@ -30,7 +30,7 @@
     "mcp": "tsx apps/mcp/src/index.ts",
     "cli": "tsx apps/cli/src/index.ts",
     "serve": "tsx apps/server/src/index.ts",
-    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p tests/e2e/tsconfig.json",
+    "typecheck": "npm run typecheck --workspaces --if-present && npm run typecheck:surfaces && npm run typecheck:e2e",
     "app:dev": "npm run dev --workspace @learning-hub/native",
     "app:build": "npm run build --workspace @learning-hub/native",
     "android:dev": "node scripts/tauri-android.mjs dev",
@@ -47,6 +47,8 @@
     "check:motion": "node scripts/check-motion-adoption.mjs",
     "ci:changes": "node scripts/ci-changes.mjs",
     "ci:changes:test": "node --test scripts/ci-changes.test.mjs",
+    "typecheck:surfaces": "node --max-old-space-size=1600 ./node_modules/@typescript/old/bin/tsc -p tsconfig.typecheck.json",
+    "typecheck:e2e": "node --max-old-space-size=6144 ./node_modules/@typescript/old/bin/tsc -p tests/e2e/tsconfig.json",
     "test:update-manifest": "node --test scripts/update-manifest.test.mjs"
   },
   "lint-staged": {
