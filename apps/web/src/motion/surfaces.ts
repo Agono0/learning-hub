@@ -65,7 +65,7 @@ export const MOTION_SURFACES = {
   'review.card-reveal': {
     archetype: 'masked-reveal',
     purpose: 'guide attention',
-    note: 'The signature Turn: the answer is uncovered along one axis in 200ms.',
+    note: 'The signature Turn: the answer is uncovered along one axis at duration.base / ease.enter; instant under reduced motion.',
   },
   'review.grade-commit': {
     archetype: 'press',
@@ -91,6 +91,11 @@ export const MOTION_SURFACES = {
     archetype: 'static',
     purpose: 'static',
     note: 'A record of what the card said. Reading history should not be animated.',
+  },
+  'cards.history': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The reviews a card has had. A record to read, and animating it would make it look live.',
   },
   'decks.dailyGoal': {
     archetype: 'static',
@@ -141,6 +146,26 @@ export const MOTION_SURFACES = {
     archetype: 'press',
     purpose: 'confirm interaction',
     note: 'The phone "All sections" sheet list: rows are already inside a drawer transition, so the list itself stays still and only confirms a tap.',
+  },
+  'import.rejections': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A list of refusals to read and act on. Animating it would dress up an error as a reveal.',
+  },
+  'import.preview': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The import preview: a step to read before committing, so it appears with the panel and does not perform.',
+  },
+  'highlight.palette': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The highlight legend: a thing to read and edit in place, so it appears with the panel and does not perform.',
+  },
+  'reading.resurface': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The highlights to revisit today: a card to read and decide on, so it appears without performing.',
   },
   'story.hero': {
     archetype: 'scrub-story',
@@ -221,6 +246,172 @@ export const MOTION_SURFACES = {
     archetype: 'press',
     purpose: 'confirm interaction',
     note: 'StatCard.tsx: the value fill transitions width at duration.slow; the card itself stays still.',
+  },
+  'copy.bar': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The copy bar settles in once beside the title; the duplicate panel opens in place with no extra motion.',
+    reduced: 'fade',
+  },
+  'insights.panel': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The counts panel settles in once beside the title; counts change in place with no animation.',
+    reduced: 'fade',
+  },
+
+  // Telemetry HUDs and readout panels: dense data surfaces stay still (blueprint §6).
+  'hud.adaptive-exam': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Adaptive Exam: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.analogical-transfer': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Analogical Transfer: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.argumentation': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Argumentation: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.cardiac-coherence': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Cardiac Coherence: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.cognitive-flexibility': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Cognitive Flexibility: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.cognitive-load': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Cognitive Load: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.concept-inspector': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Concept Inspector: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.concept-schema': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Concept Schema: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.counterfactual': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Counterfactual: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.deliberate-practice': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Deliberate Practice: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.desirable-difficulty': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Desirable Difficulty: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.dual-coding': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Dual Coding: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.dual-process': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Dual Process: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.element-interactivity': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Element Interactivity: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.epistemic-network': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Epistemic Network: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.faded-scaffolding': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Faded Scaffolding: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.feedback-studio': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Feedback Studio: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.feynman-explanation': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Feynman Explanation: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.generation-matrix': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Generation Matrix: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.leitner': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Leitner: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.reflective-equilibrium': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Reflective Equilibrium: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.representational-fluency': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Representational Fluency: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.self-regulated-learning': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Self Regulated Learning: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.spatial-locus': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Spatial Locus: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.technique-audit': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Technique Audit: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.threshold-liminal': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Threshold Liminal: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.toulmin-argument': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Toulmin Argument: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+
+  // Route-level and marketplace surfaces registered during the adoption sweep.
+  'curriculum.overview': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Course overview: its ClayIn entrance choreography is hand-rolled until batch 2 replaces the call sites; the root registers as still.',
+  },
+  'exam.sim': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Exam simulator: a multi-view assessment surface; nothing moves while a timer can run. Wraps when the view roots are rebuilt in batch 3.',
+  },
+  'marketplace.card': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Listing card: the hover lift is tactile press feedback on the control itself; no entrance motion.',
   },
 } as const satisfies Record<string, MotionSurfaceSpec>
 

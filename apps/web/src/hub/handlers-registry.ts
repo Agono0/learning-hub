@@ -111,6 +111,7 @@ import * as canvas from '../server/handlers/canvas/route'
 import * as cardsBullet from '../server/handlers/cards/bullet/route'
 import * as cardsFromText from '../server/handlers/cards/from-text/route'
 import * as cardsId from '../server/handlers/cards/[id]/route'
+import * as cardsIdExplanation from '../server/handlers/cards/[id]/explanation/route'
 import * as cardsOcclusion from '../server/handlers/cards/occlusion/route'
 import * as cards from '../server/handlers/cards/route'
 import * as commitments from '../server/handlers/commitments/route'
@@ -388,6 +389,12 @@ import * as highlightsExport from '../server/handlers/highlights/export/route'
 import * as highlightsSearch from '../server/handlers/highlights/search/route'
 import * as readingHighlights from '../server/handlers/reading/highlights/route'
 import * as readingIngest from '../server/handlers/reading/ingest/route'
+// The reader's own routes: the book payload, the saved position and the reader settings. Registered here as well
+// as under app/api because the native targets serve the same handlers through this table, and a route that only
+// exists as a Next shim works on web and silently does not exist there.
+import * as readingBook from '../server/handlers/reading/book/route'
+import * as readingPosition from '../server/handlers/reading/position/route'
+import * as readingPrefs from '../server/handlers/reading/prefs/route'
 import * as readingSq3r from '../server/handlers/reading/sq3r/route'
 import * as readingId from '../server/handlers/reading/[id]/route'
 import * as reading from '../server/handlers/reading/route'
@@ -721,6 +728,7 @@ add('canvas', canvas)
 add('canvas/[id]', canvasId)
 add('cards', cards)
 add('cards/[id]', cardsId)
+add('cards/[id]/explanation', cardsIdExplanation)
 add('cards/bullet', cardsBullet)
 add('cards/from-text', cardsFromText)
 add('cards/occlusion', cardsOcclusion)
@@ -978,6 +986,9 @@ add('highlights/cards', highlightsCards)
 add('highlights/export', highlightsExport)
 add('highlights/search', highlightsSearch)
 add('reading/ingest', readingIngest)
+add('reading/[id]/book', readingBook)
+add('reading/[id]/position', readingPosition)
+add('reading/[id]/prefs', readingPrefs)
 add('reading/sq3r', readingSq3r)
 add('reminders/click', remindersClick)
 add('reminders/log', remindersLog)
@@ -1328,7 +1339,11 @@ add('pages/learning-path', pagesLearningPath)
 add('pages/learning-path/bottlenecks', pagesBottlenecks)
 // L6: pasted markdown list bulk create (spec 17.76).
 import * as tasksPaste from '../server/handlers/tasks/paste/route'
+import * as tasksTrashRestore from '../server/handlers/tasks-trash/route'
+import * as tasksArchiveBrowse from '../server/handlers/tasks-archive/route'
 add('tasks/paste', tasksPaste)
+add('tasks/trash/restore', tasksTrashRestore)
+add('tasks/archive', tasksArchiveBrowse)
 add('streak-pauses', streakPausesRoute)
 add('calendar-feeds', calendarFeedsRoute)
 add('notifications/snooze', notificationsSnoozeRoute)
@@ -1507,6 +1522,7 @@ import * as a4LinksQuery from '../server/handlers/links/query/route'
 import * as a4LinksCommon from '../server/handlers/links/common/route'
 import * as a4PagesIdMentionsScan from '../server/handlers/pages/[id]/mentions/scan/route'
 import * as a4MentionsIgnore from '../server/handlers/mentions/ignore/route'
+import * as a4MentionsLinkAll from '../server/handlers/pages/[id]/mentions/link-all/route'
 add('links/stats', a4LinksStats)
 add('links/stats/vault', a4LinksStatsVault)
 add('links/backlinks', a4LinksBacklinks)
@@ -1515,6 +1531,7 @@ add('links/query', a4LinksQuery)
 add('links/common', a4LinksCommon)
 add('pages/[id]/mentions/scan', a4PagesIdMentionsScan)
 add('mentions/ignore', a4MentionsIgnore)
+add('pages/[id]/mentions/link-all', a4MentionsLinkAll)
 // L4c: page presence and live cursors (spec 09 COL-002, COL-003).
 import * as collabPresenceRoute from '../server/handlers/collab/presence/route'
 add('collab/presence', collabPresenceRoute)
@@ -1568,8 +1585,24 @@ add('pages/[id]/verify', wfVerifyRoute)
 add('pages/statuses', wfStatusesRoute)
 add('pages/reviews', wfMyReviewsRoute)
 add('pages/outdated', wfOutdatedRoute)
+
+// L2: duplicate a page (spec 04.40 PGS-510, PGS-514).
+import * as duplicateRoute from '../server/handlers/pages/[id]/duplicate/route'
+add('pages/[id]/duplicate', duplicateRoute)
 // Lane 11b: find and replace across cards (spec 10.99 FNR-001).
 import * as l11bBulkReplace from '../server/handlers/cards/bulk-replace/route'
 import * as l11bBulkReplaceUndo from '../server/handlers/cards/bulk-replace/undo/route'
 add('cards/bulk-replace', l11bBulkReplace)
 add('cards/bulk-replace/undo', l11bBulkReplaceUndo)
+// Lane L4c: shared search result links (spec 09 COL-125).
+import * as l4cSearchResultLink from '../server/handlers/search/result-link/route'
+add('search/result-link', l4cSearchResultLink)
+// Lane L4c: saved shared searches (spec 09 COL-125).
+import * as l4cSearchSaved from '../server/handlers/search/saved/route'
+add('search/saved', l4cSearchSaved)
+import * as l4cSearchExport from '../server/handlers/search/export/route'
+add('search/export', l4cSearchExport)
+import * as l4cPageCopy from '../server/handlers/pages/[id]/copy/route'
+add('pages/[id]/copy', l4cPageCopy)
+import * as l4cAiAsk from '../server/handlers/ai/ask/route'
+add('ai/ask', l4cAiAsk)

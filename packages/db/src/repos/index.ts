@@ -46,6 +46,7 @@ export * from './journal'
 export * from './habits'
 export * from './commitments'
 export * from './reading'
+export * from './reading-book'
 export * from './annotations'
 export * from './goals'
 export * from './quests'
@@ -173,6 +174,7 @@ export * from './graph-facts'
 export * from './owner-auth'
 export * as examProfilesRepo from './exam-profiles'
 export * as examDatesRepo from './exam-dates'
+export * as plannerDayStoreRepo from './planner-day-store'
 export * as savedSearchesRepo from './saved-searches'
 export * as navPinsRepo from './nav-pins'
 export * from './course-dependencies'
@@ -283,6 +285,7 @@ export * from './page-template-applications'
 export * from './link-ambiguity'
 export * from './comment-moderation'
 export * from './page-workflow'
+export * from './page-duplicate'
 
 // ==== lane 11b / spec 10.99: find and replace across cards (append-only region) ==============
 export * from './card-replace'
@@ -292,4 +295,11 @@ export * from './saved-selections'
 // ==== lane 11 / spec 11: workspace access revision (append-only region) ======================
 export * from './workspace-access'
 // ==== end lane 11b / spec 10.99 additions ===================================================
+export * from './card-reports'
 export * from './search-index'
+export * as savedSearchScopeRepo from './saved-search-scope'
+export * as pageNoCopyRepo from './page-no-copy'
+
+// ==== L6 lane / spec 10.14: a card's review history (append-only region) ====================
+export * from './card-history'
+// ==== end L6 lane / spec 10.14 additions ===================================================

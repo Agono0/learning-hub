@@ -377,16 +377,16 @@ export default function PhysiologyPage() {
               <p className="text-sm text-tertiary">No logs yet — save today&apos;s numbers.</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-start text-xs">
                   <thead className="text-tertiary">
                     <tr>
-                      <th className="py-1 pr-3">date</th>
-                      <th className="py-1 pr-3">sleep</th>
-                      <th className="py-1 pr-3">quality</th>
-                      <th className="py-1 pr-3">exercise</th>
-                      <th className="py-1 pr-3">T+</th>
-                      <th className="py-1 pr-3">arousal</th>
-                      <th className="py-1 pr-3">notes</th>
+                      <th className="py-1 pe-3">date</th>
+                      <th className="py-1 pe-3">sleep</th>
+                      <th className="py-1 pe-3">quality</th>
+                      <th className="py-1 pe-3">exercise</th>
+                      <th className="py-1 pe-3">T+</th>
+                      <th className="py-1 pe-3">arousal</th>
+                      <th className="py-1 pe-3">notes</th>
                       <th className="py-1">
                         <span className="sr-only">actions</span>
                       </th>
@@ -398,17 +398,17 @@ export default function PhysiologyPage() {
                         key={h.id}
                         className="border-t border-neutral-200 dark:border-(--hub-border)"
                       >
-                        <td className="py-1.5 pr-3">{h.date}</td>
-                        <td className="py-1.5 pr-3">{h.sleepHours ?? '—'}</td>
-                        <td className="py-1.5 pr-3">{h.sleepQuality ?? '—'}</td>
-                        <td className="py-1.5 pr-3">{h.exerciseMinutes ?? '—'}</td>
-                        <td className="py-1.5 pr-3">
+                        <td className="py-1.5 pe-3">{h.date}</td>
+                        <td className="py-1.5 pe-3">{h.sleepHours ?? '—'}</td>
+                        <td className="py-1.5 pe-3">{h.sleepQuality ?? '—'}</td>
+                        <td className="py-1.5 pe-3">{h.exerciseMinutes ?? '—'}</td>
+                        <td className="py-1.5 pe-3">
                           {h.exerciseHoursAfterLearning != null
                             ? `+${h.exerciseHoursAfterLearning}h`
                             : '—'}
                         </td>
-                        <td className="py-1.5 pr-3">{h.arousal ?? '—'}</td>
-                        <td className="py-1.5 pr-3 max-w-40 truncate">{h.notes ?? ''}</td>
+                        <td className="py-1.5 pe-3">{h.arousal ?? '—'}</td>
+                        <td className="py-1.5 pe-3 max-w-40 truncate">{h.notes ?? ''}</td>
                         <td className="py-1.5">
                           <button
                             type="button"

@@ -457,7 +457,7 @@ export default function Palace3dPage() {
                         key={loc.id}
                         aria-pressed={selectedId === loc.id}
                         onClick={() => setSelectedId(loc.id)}
-                        className={`min-h-[44px] space-y-1 rounded-xl border p-3 text-left text-xs transition ${
+                        className={`min-h-[44px] space-y-1 rounded-xl border p-3 text-start text-xs transition ${
                           selectedId === loc.id
                             ? 'border-indigo-500 bg-indigo-600/10'
                             : 'border-neutral-200 hover:border-neutral-400 dark:border-(--hub-border)'

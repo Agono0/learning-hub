@@ -1,6 +1,6 @@
 # 19.55 Skills engine
 
-Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Grounded in `packages/core/src/skills/skills-engine.ts` (911 lines): the schemas at lines 1 to 123 and the functions at lines 500 to 911 were read; the canonical skills catalog at lines 124 to 499 was not read beyond the header comment. Tests were not run and no caller was read. Findings: the run is a canned simulation, not an analysis; scores are fixed numbers except one; an unknown skill name used to run grill-me and is now refused by name; the audit checks 4 rules but its text says all 18; the interpolator used to build a regular expression from an unescaped key and now escapes it; render and parse do not round trip. This engine reads as a developer workflow tool, so each entry says what a learner-facing use would need, and the owner should decide whether it belongs in the product.
+Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Grounded in `packages/core/src/skills/skills-engine.ts` (911 lines): the schemas at lines 1 to 123 and the functions at lines 500 to 911 were read; the canonical skills catalog at lines 124 to 499 was not read beyond the header comment. Tests were not run and no caller was read. Findings: the run is a canned simulation, not an analysis; scores are fixed numbers except one; an unknown skill name silently runs grill-me; the audit checks 4 rules but its text says all 18; the interpolator builds a regular expression from a key without escaping; render and parse do not round trip. This engine reads as a developer workflow tool, so each entry says what a learner-facing use would need, and the owner should decide whether it belongs in the product.
 
 ### PLN-510 Skill definition schema
 
@@ -164,7 +164,7 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
 - **What it does:** Template slots are filled from a variables map.
 - **Rules and edge cases:**
   - 1. A slot is two braces around a key with optional spaces.
-  - 2. Each key in the map is escaped before it is turned into a pattern, so a key with pattern characters matches itself.
+  - 2. Each key in the map is turned into a pattern without escaping, so a key with pattern characters can change the match, a finding.
   - 3. A string value is inserted as is and other values are written as indented JSON.
   - 4. A replacement text with a dollar sign pair can be read as a special pattern, a finding.
   - 5. A slot with no key in the map stays in the text.
@@ -177,11 +177,11 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
 - **Repo placement:** `packages/core/src/skills/skills-engine.ts`:`:698` to `:714`
 - **Dependencies:** PLN-502
 - **Acceptance:**
-  - [x] The rule is exact.
-  - [x] The edge cases are tested.
+  - [ ] The rule is exact.
+  - [ ] The edge cases are tested.
 - **Test plan:** a unit test per rule; an edge test; a repeat test.
 - **Sources:** `packages/core/src/skills/skills-engine.ts`:`:698` to `:714`
-- **Baseline:** `[x]` exists, escaping `[x]`: a key is escaped before it becomes a pattern, so a key with a dot or a bracket matches itself.
+- **Baseline:** `[x]` exists, escaping `[ ]` defects.
 - **Arabic and RTL:** Task titles keep their own script and direction; the layout mirrors for RTL.
 
 ### PLN-517 Skill run simulation

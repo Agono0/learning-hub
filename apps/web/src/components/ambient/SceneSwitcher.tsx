@@ -85,7 +85,7 @@ export function SceneSwitcher({
               role="option"
               aria-selected={selected}
               onClick={() => onSelect(row.document)}
-              className={`group relative overflow-hidden rounded-xl border text-left transition-colors ${
+              className={`group relative overflow-hidden rounded-xl border text-start transition-colors ${
                 selected
                   ? 'border-emerald-500 ring-2 ring-emerald-500/40'
                   : 'border-neutral-200 hover:border-neutral-400 dark:border-neutral-700 dark:hover:border-neutral-500'

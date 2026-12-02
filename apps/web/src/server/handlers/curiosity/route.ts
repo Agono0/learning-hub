@@ -8,7 +8,8 @@
  * - Daniel E. Berlyne (1960, 1966): "Conflict, Arousal, and Curiosity"
  *   (collative variables weighting the tension curve)
  * - Min Jeong Kang et al. (2009, Neuron): "The Wick in the Candle of Learning"
- *   (dopaminergic memory facilitation multiplier, capped at 1.85x)
+ *   (dopaminergic memory facilitation multiplier; the clamp is 1.85x but the
+ *   formula's real maximum is 1.75x at full tension with no clues revealed)
  *
  * Actions (zod-discriminated):
  * - `metrics`: the live Loewenstein/Kang telemetry for an in-progress session
@@ -60,6 +61,8 @@ const postCuriosityBodySchema = z.discriminatedUnion('action', [
     action: z.literal('resolve'),
     mysteryId: z.string().min(1),
     optionId: z.string().min(1),
+    /** Clues the learner already opened; unknown ids are skipped, not fatal (RSN-182). */
+    revealedClueIds: z.array(z.string()).default([]),
   }),
   z.object({
     action: z.literal('fsrsCards'),
@@ -178,6 +181,12 @@ export const POST = withRoute(async (req: Request) => {
     if (!session.getMystery().resolverOptions.some((o) => o.id === body.optionId)) {
       throw new ApiError(404, `Unknown resolver option: ${body.optionId}`)
     }
+    // Replay the clues the learner actually opened first, so the returned metrics describe their
+    // session rather than a fresh one (RSN-182). Unknown ids are skipped like the export path.
+    const knownClues = new Set(session.getMystery().clues.map((c) => c.id))
+    for (const clueId of new Set(body.revealedClueIds)) {
+      if (knownClues.has(clueId)) session.revealClue(clueId)
+    }
     const result = session.resolveMystery(body.optionId)
     return Response.json({ ok: true, result, metrics: session.getMetrics() })
   }
@@ -188,7 +197,7 @@ export const POST = withRoute(async (req: Request) => {
   findMystery(body.mysteryId)
   const session = new InformationGapSession(body.mysteryId)
   const knownClueIds = new Set(session.getMystery().clues.map((c) => c.id))
-  for (const clueId of body.revealedClueIds) {
+  for (const clueId of new Set(body.revealedClueIds)) {
     if (knownClueIds.has(clueId)) session.revealClue(clueId)
   }
   if (body.resolvedOptionId !== undefined) {

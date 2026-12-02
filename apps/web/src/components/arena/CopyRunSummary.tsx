@@ -26,7 +26,7 @@ export function CopyRunSummary({ run }: { run: ShareRunInput }): React.ReactElem
 
   return (
     <Button variant="secondary" data-testid="arena-copy-summary" onClick={() => void copy()}>
-      <Clipboard className="mr-2 h-4 w-4" aria-hidden="true" />
+      <Clipboard className="me-2 h-4 w-4" aria-hidden="true" />
       {state === 'copied' ? 'Copied' : state === 'failed' ? 'Copy failed' : 'Copy run summary'}
     </Button>
   )

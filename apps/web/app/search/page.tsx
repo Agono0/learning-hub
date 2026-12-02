@@ -414,6 +414,8 @@ function SearchPageInner() {
               {shown.map((hit, i) => (
                 <StaggerItem key={`${hit.kind}:${hit.id}`} index={i}>
                   <Link
+                    // Every result is a route: a page of results would prefetch the lot.
+                    prefetch={false}
                     href={hit.href}
                     className="panel block w-full text-left transition-colors hover:border-indigo-400/60"
                   >

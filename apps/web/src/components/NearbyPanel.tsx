@@ -256,8 +256,6 @@ export function SyncSessionCard({
   )
 }
 
-type Translate = (key: string, params?: Record<string, string | number>) => string
-
 /**
  * A pairing failure, said the way the catalogue says it (DISC-036).
  *
@@ -404,13 +402,29 @@ export function NearbyPanel({ locale }: { locale?: string }) {
       setSyncBusy(true)
       setSessionNotice(null)
       try {
-        await apiSend('/api/nearby/session', 'POST', { action: 'start', pairId: peer.pairId })
+        const res = await apiSend<{ queued?: boolean; position?: number | null }>(
+          '/api/nearby/session',
+          'POST',
+          { action: 'start', pairId: peer.pairId, manual: true },
+        )
+        if (res.queued) {
+          // A slot is busy: the server took a place in the queue and starts it when one frees.
+          setSessionNotice({
+            tone: 'cyan',
+            text: t('nearby.session.queued', { name: peer.label, n: res.position ?? 1 }),
+          })
+        }
         loadSessions()
       } catch (err) {
         if (err instanceof HubApiError && err.status === 409) {
           setSessionNotice({
             tone: 'cyan',
             text: t('nearby.session.alreadyActive', { name: peer.label }),
+          })
+        } else if (err instanceof HubApiError && err.status === 429) {
+          setSessionNotice({
+            tone: 'danger',
+            text: t('nearby.session.limited', { name: peer.label }),
           })
         } else {
           setSessionNotice({ tone: 'danger', text: t('nearby.session.startError') })

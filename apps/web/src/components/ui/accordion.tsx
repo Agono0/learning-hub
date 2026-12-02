@@ -105,7 +105,7 @@ export function AccordionTrigger({
       <AccordionPrimitive.Trigger
         className={cn(
           'group flex min-h-11 w-full flex-1 items-center justify-between gap-2 px-0 py-2',
-          'text-left text-sm font-semibold text-strong',
+          'text-start text-sm font-semibold text-strong',
           'transition-colors duration-(--duration-fast)',
           'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset',
           'focus-visible:ring-(--ac-strong) [@media(pointer:coarse)]:min-h-11',

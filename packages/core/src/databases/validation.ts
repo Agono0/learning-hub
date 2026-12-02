@@ -1,11 +1,6 @@
 import { isBlockId } from '../blocks/ids'
 import { isPosition } from '../blocks/order'
-import {
-  validateCell,
-  validatePropertyConfig,
-  propertySpec,
-  type PropertyConfigOptions,
-} from './properties'
+import { validateCell, validatePropertyConfig, propertySpec } from './properties'
 import {
   DATABASE_LIMITS,
   DatabaseError,
@@ -52,12 +47,12 @@ export function activeRow(state: DatabaseState, id: string): DatabaseRow {
   dbAssert(row, 'row_not_found', 'Row is unavailable')
   return row
 }
-export function validateProperty(p: DatabaseProperty, options: PropertyConfigOptions = {}): void {
+export function validateProperty(p: DatabaseProperty): void {
   databaseId(p.id)
   databaseName(p.name)
   dbAssert(isPosition(p.position), 'invalid_position', 'Invalid property position')
   if (p.deletedAt !== null) databaseTime(p.deletedAt)
-  validatePropertyConfig(p.type, p.config, options)
+  validatePropertyConfig(p.type, p.config)
 }
 export function validateRow(row: DatabaseRow, properties: readonly DatabaseProperty[]): void {
   databaseId(row.id)
