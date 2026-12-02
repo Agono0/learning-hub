@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-02T22:17:17.894Z",
-  "commit": "bce153de",
+  "generatedAt": "2026-12-02T22:24:33.436Z",
+  "commit": "deb5bca1",
   "pages": 180,
   "entries": [
     "apps/web/app/layout.tsx",
@@ -188,22 +188,6 @@
   ],
   "findings": [
     {
-      "pkg": "@dnd-kit/core",
-      "kind": "direct",
-      "via": [
-        "apps/web/app/games/page.tsx"
-      ],
-      "importedBy": "apps/web/app/games/page.tsx",
-      "importers": [
-        "apps/web/app/games/page.tsx"
-      ],
-      "publishedUnpackedKb": 1041,
-      "routeCount": 1,
-      "routes": [
-        "/games"
-      ]
-    },
-    {
       "pkg": "katex",
       "kind": "indirect",
       "via": [
@@ -291,8 +275,8 @@
     }
   ],
   "counts": {
-    "direct": 1,
+    "direct": 0,
     "indirect": 4,
-    "packages": 5
+    "packages": 4
   }
 }

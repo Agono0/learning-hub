@@ -1,13 +1,7 @@
 {
-  "generatedAt": "2026-12-02T22:15:32.322Z",
-  "note": "Findings accepted on the day the eager-reach check landed, each with the reason it is accepted and what would remove it. The check fails on anything that is not listed here, so this file can only shrink without a decision. Regenerate with --write-baseline after a fix, and write the reason by hand: a row that still says 'accepted on the day the check landed' is a row nobody has thought about.",
+  "generatedAt": "2026-12-02T22:24:00.000Z",
+  "note": "Findings accepted on the day the eager-reach check landed, each with the reason it is accepted and what would remove it. The check fails on anything that is not listed here, so this file can only shrink without a decision. Regenerate with --write-baseline after a fix, and write the reason by hand: a row that still says 'accepted on the day the check landed' is a row nobody has thought about. The dnd-kit row is gone: the matching board now lives in src/components/games/MatchingBoard.tsx and /games loads it through next/dynamic, so dnd-kit arrives with the board and not with the page.",
   "accepted": [
-    {
-      "pkg": "@dnd-kit/core",
-      "kind": "direct",
-      "importedBy": "apps/web/app/games/page.tsx",
-      "why": "The matching game's board is defined inside the games page itself (MatchingBoard plus Slot and Chip, ~180 lines), so there is no module to load on demand yet. Accepted until those three components move into their own file and the page loads MatchingBoard through next/dynamic, which then loads dnd-kit on the first matching game and not on /games' first paint. Named here so the debt is a task and not a surprise."
-    },
     {
       "pkg": "katex",
       "kind": "indirect",
