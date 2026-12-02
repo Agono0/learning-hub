@@ -46,7 +46,8 @@
     "check:direction": "node scripts/check-logical-direction.mjs",
     "check:motion": "node scripts/check-motion-adoption.mjs",
     "ci:changes": "node scripts/ci-changes.mjs",
-    "ci:changes:test": "node --test scripts/ci-changes.test.mjs"
+    "ci:changes:test": "node --test scripts/ci-changes.test.mjs",
+    "test:update-manifest": "node --test scripts/update-manifest.test.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [
