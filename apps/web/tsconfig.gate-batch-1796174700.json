@@ -1,0 +1,61 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "preserve",
+    "strict": true,
+    "noEmit": true,
+    "incremental": false,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "types": [],
+    "typeRoots": [
+      "/tmp/lh/apps/web/node_modules/@types",
+      "/tmp/lh/node_modules/@types"
+    ],
+    "baseUrl": "/tmp/lh/apps/web",
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@learning-hub/*": [
+        "../../packages/*/src"
+      ]
+    },
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "es2022"
+    ]
+  },
+  "files": [
+    "/tmp/lh/apps/web/app/palace-3d/page.tsx",
+    "/tmp/lh/apps/web/app/settings/page.tsx",
+    "/tmp/lh/apps/web/app/settings/sections/OfflineQueueSection.tsx",
+    "/tmp/lh/apps/web/app/settings/sections/PerformanceSection.tsx",
+    "/tmp/lh/apps/web/src/components/Providers.tsx",
+    "/tmp/lh/apps/web/src/components/ReachabilityBanner.tsx",
+    "/tmp/lh/apps/web/src/lib/offline-queue.ts",
+    "/tmp/lh/apps/web/src/lib/offline-reads.ts",
+    "/tmp/lh/apps/web/src/lib/offline-writes.ts",
+    "/tmp/lh/apps/web/src/lib/query-policy.ts",
+    "/tmp/lh/apps/web/src/lib/reachability.ts",
+    "/tmp/lh/apps/web/src/lib/read-cache.ts",
+    "/tmp/lh/apps/web/src/lib/request-timing.ts",
+    "/tmp/lh/apps/web/src/lib/three/palace-walk-scene.ts",
+    "/tmp/lh/apps/web/src/lib/transport.ts",
+    "/tmp/lh/apps/web/tests/heavy-imports.test.ts",
+    "/tmp/lh/apps/web/tests/offline-queue.test.ts",
+    "/tmp/lh/apps/web/tests/offline-reads.test.ts",
+    "/tmp/lh/apps/web/tests/query-policy.test.ts",
+    "/tmp/lh/apps/web/tests/reachability.test.ts",
+    "/tmp/lh/apps/web/tests/read-cache.test.ts",
+    "/tmp/lh/apps/web/tests/request-timing.test.ts",
+    "/tmp/lh/apps/web/tests/transport-coalescing.test.ts",
+    "/tmp/lh/apps/web/tests/transport-timeout.test.ts"
+  ]
+}
