@@ -1,0 +1,62 @@
+/**
+ * Human readable page ids (spec 05.34, KNW-480).
+ *
+ * A workspace picks one format once: a prefix of up to six letters and a number
+ * (`ZK-0042`), or a twelve digit timestamp. These are the rules for that format:
+ * what a prefix may be, how a number is written, and what a legal id looks like.
+ * Allocation and storage live with the caller.
+ */
+
+/** Longest prefix a workspace may choose (KNW-480 rule 1). */
+export const HUMAN_ID_PREFIX_MAX = 6
+
+/** Digits a prefix id is padded to, so ids sort and read evenly. */
+export const HUMAN_ID_PAD = 4
+
+/** Digits in a timestamp id. */
+export const HUMAN_ID_TIMESTAMP_DIGITS = 12
+
+/** How a workspace writes its page ids. */
+export type HumanIdFormat = { kind: 'prefix'; prefix: string } | { kind: 'timestamp' }
+
+/** True when `prefix` is 1 to 6 ASCII letters: Latin only, as the spec says. */
+export function isValidPrefix(prefix: string): boolean {
+  return /^[A-Za-z]{1,6}$/.test(prefix)
+}
+
+/**
+ * Write an id for `n` in the workspace's format. A prefix id pads to four
+ * digits and grows past that rather than truncating, so the number is never
+ * wrong. A timestamp format takes the number as the twelve digit value.
+ */
+export function formatHumanId(format: HumanIdFormat, n: number): string {
+  if (!Number.isInteger(n) || n < 0) throw new RangeError('human id number must be a whole number')
+  if (format.kind === 'timestamp') return String(n).padStart(HUMAN_ID_TIMESTAMP_DIGITS, '0')
+  if (!isValidPrefix(format.prefix)) throw new RangeError(`invalid id prefix: ${format.prefix}`)
+  return `${format.prefix.toUpperCase()}-${String(n).padStart(HUMAN_ID_PAD, '0')}`
+}
+
+export interface ParsedHumanId {
+  kind: 'prefix' | 'timestamp'
+  /** The prefix, upper cased, for a prefix id. */
+  prefix?: string
+  /** The number the id carries. */
+  value: number
+}
+
+const PREFIX_ID_RE = /^([A-Za-z]{1,6})-(\d{1,9})$/
+const TIMESTAMP_ID_RE = /^(\d{12})$/
+
+/** Read a human id back into its parts, or null when it is not one. */
+export function parseHumanId(id: string): ParsedHumanId | null {
+  const prefix = PREFIX_ID_RE.exec(id)
+  if (prefix) return { kind: 'prefix', prefix: prefix[1].toUpperCase(), value: Number(prefix[2]) }
+  const stamp = TIMESTAMP_ID_RE.exec(id)
+  if (stamp) return { kind: 'timestamp', value: Number(stamp[1]) }
+  return null
+}
+
+/** True when `id` is a well formed human id in either format. */
+export function isValidHumanId(id: string): boolean {
+  return parseHumanId(id) !== null
+}
