@@ -18,7 +18,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Types `CalendarFeedEvent`, `CalendarFeedTodo`, `ParsedCalendarFeed` (verified); proposed `tzid?: string`, `rrule?: string`, `unsupported: {name, count}[]`.
 - **API and events:** `parseCalendarFeed`, `parseCalendarResponseBody` (also extracts the VCALENDAR from a CalDAV multistatus body, handling XML escaped data), `extractVCalendarSegments`, `toICS` (exist).
 - **UI:** Import result lists 'Imported 14 events, 2 todos. Skipped 1 cancelled. Not supported: repeats (3), attendees (14).'
-- **Repo placement:** Real: `parseCalendarFeed` in `packages/core/src/ics.ts` (existing, as placed). Not built: RRULE listing (deliberately not expanded, `packages/core/src/ics.ts` line 94), the unsupported report, and zone keeping.
+- **Repo placement:** `parseCalendarFeed` in `packages/core/src/ics.ts` (existing, as placed). The unsupported-feature report already exists: `scanUnsupportedFeatures` and `buildFeedImportReport` in `packages/core/src/time-prefs/feeds.ts`, surfaced by the calendar-feeds refresh route. Not built: zone keeping (the `TZID` is read and dropped), the RRULE text on the event, and the cancelled count.
 - **Dependencies:** SPT-004, TZN-001
 - **Acceptance:**
   - [ ] A feed with TZID Africa/Cairo at 09:00 keeps 09:00 Cairo after the fix.
