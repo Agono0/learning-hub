@@ -3,7 +3,11 @@
  * conflict case and the no-ceiling case. The decision is pure, so this is the whole rule.
  */
 import { describe, expect, it } from 'vitest'
-import { decideInheritedGrant, PageGrantRefused } from '@learning-hub/core/access/inheritance'
+import {
+  decideGranterAuthority,
+  decideInheritedGrant,
+  PageGrantRefused,
+} from '@learning-hub/core/access/inheritance'
 
 const allow = (
   inheritedRole: 'viewer' | 'editor' | 'admin' | 'owner' | null,
@@ -85,5 +89,46 @@ describe('decideInheritedGrant', () => {
     expect(error.parentRole).toBe('viewer')
     expect(error.parentPageId).toBe('page-parent')
     expect(error.message).toContain('cannot give more')
+  })
+})
+
+describe('decideGranterAuthority', () => {
+  const granter = (
+    granterRole: 'viewer' | 'editor' | 'admin' | 'owner' | null,
+    requested: string,
+  ) =>
+    decideGranterAuthority({
+      granterRole,
+      requestedRole: requested as never,
+      requestedEffect: 'allow',
+    })
+
+  it('refuses anyone below admin: managing the share is an admin action', () => {
+    expect(granter('editor', 'viewer')).toEqual({
+      ok: false,
+      code: 'grant_forbidden',
+      granterRole: 'editor',
+    })
+  })
+
+  it('refuses a principal who cannot read the page at all', () => {
+    expect(granter(null, 'viewer')).toEqual({
+      ok: false,
+      code: 'grant_forbidden',
+      granterRole: null,
+    })
+  })
+
+  it('refuses an admin granting admin: nobody gives more than they hold', () => {
+    expect(granter('admin', 'owner')).toEqual({
+      ok: false,
+      code: 'grant_above_self',
+      granterRole: 'admin',
+    })
+  })
+
+  it('lets an admin grant below their own role, and the owner grant anything', () => {
+    expect(granter('admin', 'editor')).toEqual({ ok: true })
+    expect(granter('owner', 'owner')).toEqual({ ok: true })
   })
 })

@@ -50,6 +50,51 @@ export function decideInheritedGrant(input: InheritedGrantInput): InheritanceDec
   return { ok: true }
 }
 
+/**
+ * The second ceiling: you cannot grant more than you hold (PRM-002 rule 5, PRM-004). The inherited
+ * ceiling above is computed for the GRANTEE, so on its own it would let a viewer grant admin to a
+ * colleague whose inherited role is nothing. This is the check that stops that.
+ */
+export type GranterRefusal = 'grant_forbidden' | 'grant_above_self'
+
+export type GranterDecision =
+  { ok: true } | { ok: false; code: GranterRefusal; granterRole: BuiltinRole | null }
+
+export function decideGranterAuthority(input: {
+  /** The writer's own effective role on the page, or null when they cannot read it. */
+  granterRole: BuiltinRole | null
+  requestedRole: BuiltinRole
+  requestedEffect: GrantEffect
+}): GranterDecision {
+  // Managing who can open a page is an admin action; a deny is still a change to the share.
+  if (input.granterRole === null || roleRank(input.granterRole) < roleRank('admin')) {
+    return { ok: false, code: 'grant_forbidden', granterRole: input.granterRole }
+  }
+  // An owner holds everything, and an equal role is not a widening.
+  if (input.granterRole === 'owner') return { ok: true }
+  if (roleRank(input.requestedRole) > roleRank(input.granterRole)) {
+    return { ok: false, code: 'grant_above_self', granterRole: input.granterRole }
+  }
+  return { ok: true }
+}
+
+/** Thrown when the writer cannot make this grant at all. */
+export class GranterRefused extends Error {
+  readonly code: GranterRefusal
+  readonly granterRole: BuiltinRole | null
+
+  constructor(code: GranterRefusal, granterRole: BuiltinRole | null) {
+    super(
+      code === 'grant_above_self'
+        ? 'You cannot give someone more access than you have yourself'
+        : 'Only an admin of this page can change who can open it',
+    )
+    this.name = 'GranterRefused'
+    this.code = code
+    this.granterRole = granterRole
+  }
+}
+
 /** Thrown by the write path so the handler can answer with the code and the parent's role. */
 export class PageGrantRefused extends Error {
   readonly code: InheritanceRefusal

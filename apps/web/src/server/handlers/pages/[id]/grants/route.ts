@@ -8,9 +8,15 @@
  *   nobody able to manage it.
  */
 import { z } from 'zod'
-import { PageGrantRefused } from '@learning-hub/core/access/inheritance'
-import { listPageGrants, removePageGrant, setPageGrant } from '@learning-hub/db'
+import { GranterRefused, PageGrantRefused } from '@learning-hub/core/access/inheritance'
+import {
+  assertCanManageGrants,
+  listPageGrants,
+  removePageGrant,
+  setPageGrant,
+} from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import {
   conflict,
   pageAction,
@@ -40,10 +46,16 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     if (input.level !== 'full' && full.length === 1 && full[0].principalId === input.principalId) {
       refuse('share.grant.owner-required')
     }
+    // The account making the change, so the write can refuse a grant wider than the writer's own
+    // access. pageScope has already checked the seat and the page.
+    const actorId = requirePrincipal(req, { allowMember: true }).actorId
     let grant
     try {
-      grant = setPageGrant({ pageId, principalId: input.principalId, level: input.level })
+      grant = setPageGrant({ pageId, principalId: input.principalId, level: input.level, actorId })
     } catch (error) {
+      if (error instanceof GranterRefused) {
+        throw new ApiError(403, error.message, { granterRole: error.granterRole }, error.code)
+      }
       // PRM-084: the refusal carries the code the client maps, and the parent so the dialog can
       // point at the page the ceiling came from.
       if (error instanceof PageGrantRefused) {
@@ -70,6 +82,15 @@ export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   const query = readQuery(req, querySchema)
   return pageAction(() => {
     scopedPage(pageId, workspaceId)
+    const actorId = requirePrincipal(req, { allowMember: true }).actorId
+    try {
+      assertCanManageGrants({ pageId, actorId })
+    } catch (error) {
+      if (error instanceof GranterRefused) {
+        throw new ApiError(403, error.message, { granterRole: error.granterRole }, error.code)
+      }
+      throw error
+    }
     const owner = listPageGrants(pageId).find((grant) => grant.level === 'full')
     if (owner && owner.principalId === query.principalId) refuse('share.grant.owner-required')
     if (!removePageGrant({ pageId, principalId: query.principalId }))

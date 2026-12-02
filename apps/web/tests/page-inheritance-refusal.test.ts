@@ -154,3 +154,69 @@ describe('the dialog says where the ceiling came from', () => {
     expect(html).not.toContain('share-inheritance-refusal')
   })
 })
+
+describe('you cannot grant more than you hold', () => {
+  /** A workspace where a member holds `role`, with a live session for them. */
+  async function workspaceWithMember(role: 'viewer' | 'editor' | 'admin') {
+    const { workspace } = await (
+      await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Granter' }))
+    ).json()
+    const page = await (
+      await H.pages.POST(req(`pages?workspaceId=${workspace.id}`, 'POST', { title: 'Shared' }))
+    ).json()
+    const db = await import('@learning-hub/db')
+    // The workspaces route creates a PAGE workspace, so its people live in page_workspace_members.
+    const actorId = 'actor-granter'
+    db.addPageWorkspaceMember({ workspaceId: workspace.id, principalId: actorId, role })
+    const issued = db.issueMemberSession({ workspaceId: workspace.id, principalId: actorId })
+    return {
+      workspaceId: workspace.id as string,
+      pageId: page.page.id as string,
+      token: issued.token,
+    }
+  }
+
+  const asMember = (token: string) => ({ cookie: `lh_session=${encodeURIComponent(token)}` })
+
+  it('refuses a viewer granting editor, and says it is above their own access', async () => {
+    const { workspaceId, pageId, token } = await workspaceWithMember('viewer')
+    const response = await H.grants.POST(
+      new Request(`http://localhost/api/pages/${pageId}/grants?workspaceId=${workspaceId}`, {
+        method: 'POST',
+        headers: { ...ownerHeaders(), ...asMember(token), 'content-type': 'application/json' },
+        body: JSON.stringify({ principalId: 'actor-other', level: 'edit' }),
+      }),
+      ctx(pageId),
+    )
+    expect(response.status).toBe(403)
+    const body = await response.json()
+    expect(['grant_forbidden', 'grant_above_self']).toContain(body.code)
+  })
+
+  it('refuses an editor too: managing the share is an admin action', async () => {
+    const { workspaceId, pageId, token } = await workspaceWithMember('editor')
+    const response = await H.grants.POST(
+      new Request(`http://localhost/api/pages/${pageId}/grants?workspaceId=${workspaceId}`, {
+        method: 'POST',
+        headers: { ...ownerHeaders(), ...asMember(token), 'content-type': 'application/json' },
+        body: JSON.stringify({ principalId: 'actor-other', level: 'view' }),
+      }),
+      ctx(pageId),
+    )
+    expect(response.status).toBe(403)
+    expect((await response.json()).code).toBe('grant_forbidden')
+  })
+
+  it('lets an admin grant below their own role', async () => {
+    const { workspaceId, pageId, token } = await workspaceWithMember('admin')
+    const response = await H.grants.POST(
+      new Request(`http://localhost/api/pages/${pageId}/grants?workspaceId=${workspaceId}`, {
+        method: 'POST',
+        headers: { ...ownerHeaders(), ...asMember(token), 'content-type': 'application/json' },
+        body: JSON.stringify({ principalId: 'actor-other', level: 'edit' }),
+      }),
+      ctx(pageId),
+    )
+    expect(response.status).toBe(201)
+  })
+})
