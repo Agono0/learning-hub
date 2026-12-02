@@ -1439,6 +1439,15 @@ import * as nearbyPeersRoute from '../server/handlers/nearby/peers/route'
 import * as nearbySessionRoute from '../server/handlers/nearby/session/route'
 add('nearby/pairing', nearbyPairingRoute)
 add('nearby/peers', nearbyPeersRoute)
+
+// L11b: publishing a page to the web (spec 04 PGS-290..295). The public routes answer without a
+// principal, so the webview worker must serve them the same way the Next shim does.
+import * as pagesIdPublish from '../server/handlers/pages/[id]/publish/route'
+import * as publicPage from '../server/handlers/public/pages/[token]/route'
+import * as publicPageReport from '../server/handlers/public/pages/[token]/report/route'
+add('pages/[id]/publish', pagesIdPublish)
+add('public/pages/[token]', publicPage)
+add('public/pages/[token]/report', publicPageReport)
 add('nearby/session', nearbySessionRoute)
 
 // A11: journal privacy, search off by default (spec 33.05 JRA-503).

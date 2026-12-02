@@ -194,6 +194,8 @@ import { sceneOrderMigration } from './303-scene-order'
 import { sceneSlotsMigration } from './304-scene-slots'
 import { mixerPresetsMigration } from './305-mixer-presets'
 import { focusNavigationDecisionsMigration } from './306-focus-navigation-decisions'
+import { publishToWebMigration } from './427-publish-to-web'
+
 import { searchIndexMigration } from './506-search-index'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
@@ -490,6 +492,7 @@ export const MIGRATIONS: readonly Migration[] = [
   sitesMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
+  publishToWebMigration,
   calendarFeedTokensMigration,
   deckPauseMigration,
   vacationMigration,

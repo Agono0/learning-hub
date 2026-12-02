@@ -8177,6 +8177,72 @@ export const linkEvents = table(
 )
 export type LinkEventRow = typeof linkEvents.$inferSelect
 
+/**
+ * Publishing a page to the web (spec 04 PGS-290 to PGS-295). One row per page that has ever been
+ * published. A taken down row is kept with its token, so turning publish back on restores the same
+ * address and a retired address is never handed to another page. Device-local: the address belongs
+ * to this install's public surface, so the table is on the sync skip list.
+ */
+export const publishedPages = table(
+  'published_pages',
+  {
+    pageId: text('page_id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    /**
+     * sha256 of the address. The address itself is never stored: it is shown once when it is made,
+     * and an owner who loses it regenerates rather than recovering it.
+     */
+    tokenHash: text('token_hash').notNull(),
+    includeChildren: integer('include_children', { mode: 'boolean' }).notNull().default(false),
+    searchIndex: integer('search_index', { mode: 'boolean' }).notNull().default(false),
+    /** Property keys the publisher marked visible. Hidden by default (PGS-291 rule 2). */
+    visibleProperties: text('visible_properties', { mode: 'json' })
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    /** The page whose publish created this row for a child page; null when the page was published itself. */
+    parentPublication: text('parent_publication'),
+    publishedBy: text('published_by').notNull(),
+    publishedAt: integer('published_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    expiresAt: integer('expires_at'),
+    revokedAt: integer('revoked_at'),
+    revokedBy: text('revoked_by'),
+    revokedReason: text('revoked_reason'),
+    reminderSentAt: integer('reminder_sent_at'),
+  },
+  (t) => [
+    uniqueIndex('published_pages_token_hash_uq').on(t.tokenHash),
+    index('published_pages_workspace_idx').on(t.workspaceId, t.revokedAt),
+    index('published_pages_parent_idx').on(t.parentPublication),
+  ],
+)
+
+/** Addresses this install has retired, so a token can never be issued to a second page. */
+export const publishedPageTokens = table('published_page_tokens', {
+  tokenHash: text('token_hash').primaryKey(),
+  pageId: text('page_id').notNull(),
+  retiredAt: integer('retired_at').notNull(),
+})
+
+/** A visitor's report about a published page (PGS-294 rule 8). No reporter address is stored. */
+export const pageReports = table(
+  'page_reports',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    pageId: text('page_id').notNull(),
+    /** sha256 of the address the report was about; the address itself is not stored here. */
+    tokenHash: text('token_hash').notNull(),
+    reason: text('reason').notNull(),
+    detail: text('detail'),
+    reporterKey: text('reporter_key').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('page_reports_token_time_idx').on(t.tokenHash, t.createdAt),
+    index('page_reports_page_idx').on(t.pageId),
+  ],
+)
 // ==== lane B3 / spec 33 additions (append-only region) ==========================
 // Kept at the tail on purpose: additive only, no edits above this line, so a
 // forward merge of main never conflicts with other lanes' schema work.

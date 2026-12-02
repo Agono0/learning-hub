@@ -52,10 +52,28 @@ if (mode === 'dev') {
   }
   console.log(`[tauri-web] LH_SKIP_WEB_BUILD is set — using existing ${outDir}`)
 } else {
-  await run('npx', ['next', 'build'], web)
+  // Server-only routes are not part of the static export. A published page (`/p/[token]`) is a
+  // server-side viewer whose address only exists while the web server serves it: the export has no
+  // path to prerender for it, and Next refuses a dynamic route it cannot enumerate. So the export
+  // build runs without those route directories, and they come back in `finally` — a failed build
+  // never leaves the tree changed. (The web build is untouched and keeps serving them.)
+  const serverOnlyRoutes = ['app/p']
+  const { rename, writeFileSync } = await import('node:fs/promises')
+  const moved = []
+  try {
+    for (const rel of serverOnlyRoutes) {
+      const from = join(web, rel)
+      if (!existsSync(from)) continue
+      const to = join(web, `.export-skip-${rel.replace(/\//g, '-')}`)
+      await rename(from, to)
+      moved.push([from, to])
+    }
+    await run('npx', ['next', 'build'], web)
+  } finally {
+    for (const [from, to] of moved) await rename(to, from)
+  }
   const version = process.env.LH_APP_VERSION || ''
   if (version) {
-    const { writeFileSync } = await import('node:fs')
     const outDir = join(web, '.next-tauri')
     writeFileSync(
       join(outDir, 'version.json'),
