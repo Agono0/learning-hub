@@ -30,22 +30,30 @@ const CORE = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 const ROOT = join(CORE, '..', '..', 'docs/product-spec')
 
+/**
+ * The depth series the folder 24 index cites lives in the archive, outside product-spec, so the
+ * ids it defines have to be in the tree the check reads or every citation into it reads as
+ * dangling. Its paths are prefixed so the two trees cannot collide.
+ */
+const ARCHIVE = join(CORE, '..', '..', 'docs/spec/archive/24-depth-proposal')
+
 /** Written with UPDATE_SPEC_HONESTY=1 and never by a normal run; ignored by git. */
 const ARTIFACT_DIR = join(CORE, '.spec-honesty')
 const ARTIFACT = join(ARTIFACT_DIR, 'artifact.json')
 
 function readTree(): readonly SpecFile[] {
   const files: SpecFile[] = []
-  const walk = (dir: string): void => {
+  const walk = (dir: string, base: string, prefix: string): void => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const full = join(dir, entry.name)
-      if (entry.isDirectory()) walk(full)
+      if (entry.isDirectory()) walk(full, base, prefix)
       else if (entry.name.endsWith('.md')) {
-        files.push({ path: full.slice(ROOT.length + 1), text: readFileSync(full, 'utf8') })
+        files.push({ path: prefix + full.slice(base.length + 1), text: readFileSync(full, 'utf8') })
       }
     }
   }
-  walk(ROOT)
+  walk(ROOT, ROOT, '')
+  walk(ARCHIVE, ARCHIVE, 'archive/24-depth-proposal/')
   return files
 }
 
