@@ -26,6 +26,12 @@ export function detectLayout(meta: {
   return 'reflow'
 }
 
+/** `page-progression-direction` from the spine: only `rtl` and `ltr` mean anything; `default` and junk are no answer. */
+export function parseProgression(value: string | null | undefined): 'rtl' | 'ltr' | null {
+  const v = (value ?? '').trim().toLowerCase()
+  return v === 'rtl' || v === 'ltr' ? v : null
+}
+
 /** A percent that is not a valid escape is kept as written; `decodeURIComponent` throws on it. */
 export function decodeHref(href: string): string {
   try {

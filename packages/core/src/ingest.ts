@@ -24,7 +24,16 @@ import {
   replaceTags,
 } from './html-scan'
 import { ArchiveLimitError, EPUB_LIMITS, openBoundedZip } from './archive-limits'
-import { MAX_IMAGE_BYTES, MAX_PAGES, MAX_TOTAL_BYTES, detectLayout } from './reading/epub-fixed'
+import {
+  MAX_IMAGE_BYTES,
+  MAX_PAGES,
+  MAX_TOTAL_BYTES,
+  decodeHref,
+  MIN_CHAPTER_CHARS,
+  detectLayout,
+  imageOnlyNotice,
+  parseProgression,
+} from './reading/epub-fixed'
 
 export interface EpubChapter {
   id: string
@@ -60,6 +69,10 @@ export interface EpubExtractResult {
   layout: 'reflow' | 'fixed'
   /** Page images for a fixed-layout book, already checked against the bound. Empty for a reflowable one. */
   pages: EpubPages
+  /** Reflowable sections shorter than the minimum, dropped from the import. Counted so the summary can say so. */
+  skippedSections: number
+  /** The spine's `page-progression-direction`, when the book declares one. Decides the spread order of a book with no text. */
+  progression: 'rtl' | 'ltr' | null
 }
 
 const NAMED_ENTITIES: Record<string, string> = {
@@ -182,6 +195,12 @@ function opfRenditionLayout(opfXml: string): string | null {
   return value === '' ? null : value
 }
 
+/** The spine's declared page order, `rtl` or `ltr`; anything else, including `default`, is no declaration. */
+function spineProgression(opfXml: string): 'rtl' | 'ltr' | null {
+  const spine = allOpeningTags(opfXml, 'spine')[0]
+  return spine === undefined ? null : parseProgression(getAttr(spine, 'page-progression-direction'))
+}
+
 /** A page document that declares a viewport is drawn at that size, which is what makes it a page rather than prose. */
 function htmlViewport(html: string): string | null {
   for (const attrs of allOpeningTags(html, 'meta')) {
@@ -301,7 +320,7 @@ export function extractEpubBytes(
     const href = getAttr(attrs, 'href')
     const mediaType = getAttr(attrs, 'media-type') ?? ''
     if (id && href) {
-      manifest.set(id, { href: decodeURIComponent(href), mediaType })
+      manifest.set(id, { href: decodeHref(href), mediaType })
     }
   }
 
@@ -395,12 +414,14 @@ export function extractEpubBytes(
       }
       images.push({ href: imagePath, mediaType, bytes: pageBytes, byteLength: pageBytes.byteLength, alt, textLayer })
     }
-    return { ok: true, images, noticeKey: null }
+    // A book of pictures with no text anywhere says so, instead of opening as if reading would find something.
+    return { ok: true, images, noticeKey: imageOnlyNotice(images.some((image) => image.textLayer !== null)) }
   }
 
   const pages: EpubPages = layout === 'fixed' ? planPages() : { ok: true, images: [], noticeKey: null }
 
   const chapters: EpubChapter[] = []
+  let skippedSections = 0
   for (const { id, item } of layout === 'reflow' ? orderedItems : []) {
     if (!item) continue
     const resolvedPath = normalizeZipPath(opfDir, item.href)
@@ -414,7 +435,10 @@ export function extractEpubBytes(
     const bodyMatch = firstElement(rawChapter, ['body'])
     const bodyHtml = bodyMatch ? bodyMatch.inner : rawChapter
     const md = htmlFragmentToMarkdown(bodyHtml)
-    if (md.length < 20) continue
+    if (md.length < MIN_CHAPTER_CHARS) {
+      skippedSections += 1
+      continue
+    }
 
     const chHeadingMatch = /^#{1,3}\s+(.+)$/m.exec(md)
     const htmlTitleMatch = firstElement(rawChapter, ['title'])
@@ -449,6 +473,8 @@ export function extractEpubBytes(
     chapters,
     layout,
     pages,
+    skippedSections,
+    progression: spineProgression(opfXml),
   }
 }
 
