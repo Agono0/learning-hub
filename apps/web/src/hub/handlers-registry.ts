@@ -151,6 +151,7 @@ import * as games from '../server/handlers/games/route'
 import * as search from '../server/handlers/search/route'
 import * as shareChannels from '../server/handlers/share-channels/route'
 import * as searchNl from '../server/handlers/search/nl/route'
+import * as searchIndex from '../server/handlers/search/index/route'
 import * as insights from '../server/handlers/insights/route'
 import * as insightsUntested from '../server/handlers/insights/untested/route'
 import * as timeline from '../server/handlers/timeline/route'
@@ -299,6 +300,9 @@ import * as threadsIdReopen from '../server/handlers/threads/[id]/reopen/route'
 import * as pagesIdPermissions from '../server/handlers/pages/[id]/permissions/route'
 import * as pagesIdGrants from '../server/handlers/pages/[id]/grants/route'
 import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics/route'
+// L8c: diagnostics screens read a written measurement (22.10, 22.22).
+import * as diagnosticsSpecHonesty from '../server/handlers/diagnostics/spec-honesty/route'
+import * as diagnosticsCapacity from '../server/handlers/diagnostics/capacity/route'
 // L2: saved page templates (spec 04 PGS-006, PGS-123).
 import * as pagesNewSettings from '../server/handlers/pages/new-settings/route'
 import * as pagesGraphPath from '../server/handlers/pages/graph/shortest-path/route'
@@ -965,6 +969,7 @@ add('review/attempt-image', reviewAttemptImage)
 add('review/stats', reviewStats)
 add('review/undo', reviewUndo)
 add('search', search)
+add('search/index', searchIndex)
 add('search/nl', searchNl)
 add('insights', insights)
 add('insights/untested', insightsUntested)
@@ -1263,6 +1268,8 @@ add('pages/[id]/suggestions/[suggestionId]/accept', pagesIdSuggestionAccept)
 add('pages/[id]/suggestions/[suggestionId]/reject', pagesIdSuggestionReject)
 add('pages/[id]/grants', pagesIdGrants)
 add('link-index/diagnostics', linkIndexDiagnostics)
+add('diagnostics/spec-honesty', diagnosticsSpecHonesty)
+add('diagnostics/capacity', diagnosticsCapacity)
 add('pages/new-settings', pagesNewSettings)
 add('pages/graph/path', pagesGraphPath)
 add('pages/graph/common', pagesGraphCommon)

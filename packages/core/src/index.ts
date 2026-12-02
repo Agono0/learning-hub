@@ -230,3 +230,7 @@ export * as integrityCounts from './integrity/counts'
 export * as integrityDuplicates from './integrity/duplicates'
 export * as integrityRepair from './integrity/repair'
 export * as integrityBackfill from './integrity/backfill-check'
+
+export * as observabilityEvents from './observability/events'
+export * as observabilityCounts from './observability/counts'
+export * as observabilityReasons from './observability/reasons'
