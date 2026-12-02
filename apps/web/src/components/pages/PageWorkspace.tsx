@@ -31,6 +31,7 @@ import { AccessRequestPanel } from './AccessRequestPanel'
 import { PagePresencePanel } from '../collab/PresencePanel'
 import { LiveEditingSwitch } from '../collab/LiveEditingSwitch'
 import { PageCollabStatus } from '../collab/PageCollabStatus'
+import { CollabReviewPanel } from '../collab/CollabReviewPanel'
 import { GuestPanel } from './GuestPanel'
 import { ShortcutHelpOverlay } from './ShortcutHelpOverlay'
 import { BackupPlanPanel } from './BackupPlanPanel'
@@ -1329,6 +1330,7 @@ export function PageWorkspace() {
                     pageId={detail.page.id}
                     t={(key, params) => translator.t(key, params)}
                   />
+                  <CollabReviewPanel t={(key, params) => translator.t(key, params)} />
                   <AccessRequestPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}

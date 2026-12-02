@@ -13,6 +13,7 @@ import * as l3l from './l3-page-designer-layout'
 import * as l4 from './l4-sync-collab'
 import * as l4c from './l4c-collab'
 import * as l4cstatus from './l4c-collab-status'
+import * as l4ce from './l4c-collab-editing'
 import * as l4cLinks from './l4c-search-links'
 import * as l4cFind from './l4c-page-find'
 import * as l4cSaved from './l4c-saved-search'
@@ -126,6 +127,7 @@ export const LANE_FILES = {
   'l4c-search-copy': l4cCopy,
   'l4c-search-ask': l4cAsk,
   'l4c-search-results': l4cResults,
+  'l4c-collab-editing': l4ce,
   'l5-security-vault': l5,
   'l5-owner-auth': l5o,
   'l5c-permissions-audit': l5c,
