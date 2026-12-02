@@ -4032,6 +4032,17 @@ export const databaseValues = table(
   },
   (t) => [primaryKey({ columns: [t.rowId, t.propertyId] })],
 )
+/**
+ * Auto-number counters (DBS-191 rule 2): one row per database holding the last number handed out.
+ * A number is allocated inside the row-insert transaction, so a failed insert never consumes one and
+ * a deleted row keeps its number. A missing row means 0, so no backfill is needed.
+ */
+export const dbAutoCounters = table('db_auto_counters', {
+  databaseId: text('database_id')
+    .primaryKey()
+    .references(() => databases.id),
+  lastValue: integer('last_value').notNull().default(0),
+})
 export const databaseViews = table(
   'db_views',
   {

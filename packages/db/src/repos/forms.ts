@@ -650,7 +650,7 @@ export function mirrorSubmissionToDatabase(
     const row = createStoredDatabaseRow(
       databaseId,
       stored.workspaceId,
-      { title: title || 'Form response', values: cells },
+      { title: title || 'Form response', values: cells, surface: 'commit', viaForm: formId },
       db,
     )
     return { rowId: row.id }
