@@ -20,7 +20,6 @@ import {
   checkProgressAck,
   effectiveAlignment,
   mergeCourses,
-  planFromEstimates,
   progressAckState,
   slugRenameWarning,
   type BloomLevel,
@@ -28,6 +27,7 @@ import {
   type HandOverrides,
   type ProgressAck,
 } from '@learning-hub/core/curriculum/authoring'
+import { planFromEstimates } from '@learning-hub/core/planner'
 import { Badge, Button, Callout, EmptyState, SelectField, Skeleton, TextField } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { AUTHORING_STORAGE_KEY, readState } from './state'
