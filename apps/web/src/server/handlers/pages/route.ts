@@ -133,7 +133,7 @@ const schema = z
   })
   .strict()
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   return pageAction(() =>
     Response.json({
       pages: new URL(req.url).searchParams.has('q')
@@ -158,7 +158,7 @@ function inboxPageId(
  * client that forgets them cannot bypass them. The locale query picks the localized Untitled word.
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, schema)
   return pageAction(() => {
     const workspaceId = pageScope(req)
