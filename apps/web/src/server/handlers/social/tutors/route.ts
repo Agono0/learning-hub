@@ -8,9 +8,14 @@ import {
   addTutorWindow,
   findTutors,
   getTutorProfile,
+  blockLearner,
+  blockedLearners,
   recordTutorDecline,
   removeTutorWindow,
+  resumeTutoring,
   saveTutorProfile,
+  stopTutoring,
+  unblockLearner,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
@@ -42,6 +47,10 @@ const bodySchema = z.discriminatedUnion('action', [
     topic: z.string().trim().max(200).optional(),
   }),
   z.object({ action: z.literal('decline'), alias, learner: alias }),
+  z.object({ action: z.literal('stop'), alias }),
+  z.object({ action: z.literal('resume'), alias }),
+  z.object({ action: z.literal('block'), alias, learner: alias }),
+  z.object({ action: z.literal('unblock'), alias, learner: alias }),
 ])
 
 function newId(): string {
@@ -97,6 +106,33 @@ export const POST = withRoute(async (req: Request) => {
     const gone = removeTutorWindow(body.windowId, body.alias)
     if (!gone) return fail({ code: 'not_found' }, 404)
     return Response.json({ ok: true, profile: getTutorProfile(body.alias) })
+  }
+
+  if (body.action === 'stop') {
+    const res = stopTutoring({ tutor: body.alias, now })
+    if (!res.ok) return fail(res.error, 409)
+    return Response.json({
+      ok: true,
+      declinedCount: res.declinedCount,
+      profile: getTutorProfile(body.alias),
+    })
+  }
+
+  if (body.action === 'resume') {
+    const res = resumeTutoring({ tutor: body.alias, now })
+    if (!res.ok) return fail(res.error, res.error.code === 'no_windows' ? 409 : 400)
+    return Response.json({ ok: true, profile: getTutorProfile(body.alias) })
+  }
+
+  if (body.action === 'block') {
+    const res = blockLearner({ tutor: body.alias, learner: body.learner, now })
+    if (!res.ok) return fail(res.error, 400)
+    return Response.json({ ok: true, blocked: blockedLearners(body.alias) })
+  }
+
+  if (body.action === 'unblock') {
+    const res = unblockLearner({ tutor: body.alias, learner: body.learner })
+    return Response.json({ ok: true, removed: res.removed, blocked: blockedLearners(body.alias) })
   }
 
   if (body.action === 'decline') {
