@@ -29,7 +29,7 @@ Content often points at other content. These entries say how a link works when t
   - [ ] Links survive rename and move.
 - **Test plan:** a response field test, an index rebuild test, a rename test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no link handling exists.
+- **Baseline:** `[~]` link parsing exists, but a link carries a target inside the note text, not an id inside encrypted content: `packages/core/src/vault/wikilinks.ts` (`WikiLink` line 18, `splitWikiBody` 71, `findLinks` 86, `rewriteLinks` 123), with `embeds.ts`, `note-embeds.ts`, `export-links.ts` and `jsoncanvas.ts` beside it. `packages/core/src/vault/links.ts` is absent.
 - **Arabic and RTL:** A link label is Arabic when the target title is Arabic, and the id stays in Latin characters.
 
 ### ENC-601 Opening a link the reader cannot open
@@ -59,7 +59,7 @@ Content often points at other content. These entries say how a link works when t
   - [ ] It does not count as a denial.
 - **Test plan:** a not found test, a cache test, a count test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no access check on a link target, because the target is a title-shaped reference rather than an id.
 - **Arabic and RTL:** The message is one Arabic sentence.
 
 ### ENC-602 A link to an item that was deleted
@@ -89,7 +89,7 @@ Content often points at other content. These entries say how a link works when t
   - [ ] The limit is stated.
 - **Test plan:** a deleted target test, a revive test, a mark scope test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no dead-link state. The nearest thing is the page link index, which counts an unresolved link rather than showing one to a reader (`packages/core/src/knowledge-graph/link-stats.ts`, header lines 1-13).
 - **Arabic and RTL:** The unavailable label is a short Arabic phrase.
 
 ### ENC-603 A link inside a shared item
@@ -119,7 +119,7 @@ Content often points at other content. These entries say how a link works when t
   - [ ] The differing view limit is stated.
 - **Test plan:** a share test, a count test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no rule for what sharing an item does to its links' targets.
 - **Arabic and RTL:** The count line is Arabic with the number in Arabic digits.
 
 ### ENC-604 What a link reveals to the service
@@ -149,7 +149,7 @@ Content often points at other content. These entries say how a link works when t
   - [ ] The timing limit is named.
 - **Test plan:** a request field test, a prefetch absence test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: nothing states what a link reveals to the service.
 - **Arabic and RTL:** Not applicable.
 
 ### ENC-605 A link created by an import
@@ -179,7 +179,7 @@ Content often points at other content. These entries say how a link works when t
   - [ ] Three counts appear in the summary.
 - **Test plan:** a matching test, an ambiguous test, a drop test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` import exists (`packages/core/src/vault/import.ts`) and link parsing is local (`packages/core/src/vault/wikilinks.ts:86`), but nothing states that link matching happens on the device and never on the service.
 - **Arabic and RTL:** The review list is Arabic.
 
 ### ENC-606 A link that points at a version
@@ -209,7 +209,7 @@ Content often points at other content. These entries say how a link works when t
   - [ ] Access is not granted.
 - **Test plan:** a version link test, a destroyed version test, a marker test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no version-targeted link, and `packages/core/src/vault/` has no versions module.
 - **Arabic and RTL:** The marker line is one Arabic sentence.
 
 ### ENC-607 Backlinks without a service index
@@ -239,7 +239,7 @@ Content often points at other content. These entries say how a link works when t
   - [ ] The limits repeat the scope.
 - **Test plan:** a backlink test, a rebuild test, a scope line review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` backlinks exist, over the page link index rather than a vault one: `packages/core/src/knowledge-graph/link-stats.ts` computes in-degree, orphans and unresolved links from index rows the caller passes, so the same numbers come out of the API, the panel and a test (`BacklinkItem` line 290, `BacklinkPage` 299). What does not exist is a vault backlink index or a statement that it covers this device only.
 - **Arabic and RTL:** The scope line is one Arabic sentence.
 
 ### ENC-608 A link in a notification
@@ -269,7 +269,7 @@ Content often points at other content. These entries say how a link works when t
   - [ ] The timing limit is stated.
 - **Test plan:** a payload test, a lock screen copy review, a badge test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists, and the notification system today carries user text: `packages/core/src/notifications.ts` has `title` (line 15) and builds an exam notification with `title: exam.title` (line 114). A notification that carries an item id and no title does not exist.
 - **Arabic and RTL:** The generic line is one Arabic sentence.
 
 ### ENC-609 What links between encrypted items cannot promise
