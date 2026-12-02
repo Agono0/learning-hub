@@ -8660,6 +8660,98 @@ export const siteEditors = table(
 )
 export type SiteEditorRow = typeof siteEditors.$inferSelect
 /**
+ * Manual collections (spec 05.39 KNW-520/521/522, migration 198): a named,
+ * ordered, hand-picked list of notes, separate from saved queries and tags.
+ * `nameKey` is the case-folded name the uniqueness check uses, so "Reading"
+ * and "reading" are the same list (rule 1) while `name` keeps the user's
+ * characters. `position` is a fractional key, so a drag reorder writes one row
+ * and syncs as-is. Deleting a collection never touches a note (rule 6).
+ * All three tables sync: text ids, tombstones, `updatedAt` last-write-wins,
+ * partial unique natural keys over live rows — see migration 198.
+ */
+export const collections = table(
+  'collections',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    ownerId: text('owner_id').notNull(),
+    name: text('name').notNull(),
+    /** Case-folded name: the uniqueness key, never shown. */
+    nameKey: text('name_key').notNull(),
+    icon: text('icon'),
+    /** Up to 300 characters (rule 7). */
+    description: text('description'),
+    position: text('position').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [uniqueIndex('collections_natural_uq').on(t.workspaceId, t.ownerId, t.nameKey)],
+)
+export type CollectionRow = typeof collections.$inferSelect
+
+/**
+ * One note's place in one collection (migration 198). `noteId` is a page id,
+ * never a path, so a rename or move does not break the list. A note appears at
+ * most once per list (rule 5) and in as many lists as it likes (rule 4).
+ */
+export const collectionItems = table(
+  'collection_items',
+  {
+    id: text('id').primaryKey(),
+    collectionId: text('collection_id').notNull(),
+    noteId: text('note_id').notNull(),
+    position: text('position').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('collection_items_natural_uq').on(t.collectionId, t.noteId),
+    index('collection_items_note_idx').on(t.noteId),
+  ],
+)
+export type CollectionItemRow = typeof collectionItems.$inferSelect
+
+/**
+ * A role on a collection LIST (migration 198, KNW-522): `view` or `edit` the
+ * list only. Neither grants access to the notes in it (rule 1), so a viewer
+ * sees the items they can already read and a count of the rest.
+ */
+export const collectionShares = table(
+  'collection_shares',
+  {
+    id: text('id').primaryKey(),
+    collectionId: text('collection_id').notNull(),
+    /** user | link */
+    principalKind: text('principal_kind').notNull(),
+    principalId: text('principal_id').notNull(),
+    /** view | edit — a list role, never note access. */
+    role: text('role').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('collection_shares_natural_uq').on(t.collectionId, t.principalKind, t.principalId),
+    index('collection_shares_collection_idx').on(t.collectionId),
+  ],
+)
+export type CollectionShareRow = typeof collectionShares.$inferSelect
+
+/**
  * Subscribable calendar feed addresses (spec 10.54, token signed). Only the address's sha256 is
  * stored: the address is shown once when it is made, and rotating replaces it. A revoked row stays
  * so the owner's list keeps its history. Device-local, like the other per-install settings.
