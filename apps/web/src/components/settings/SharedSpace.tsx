@@ -33,10 +33,7 @@ export interface SharedSpaceViewProps {
 /** Presentational half: the copy, the notes and the switches. */
 export function SharedSpaceView({ values, t, onChange }: SharedSpaceViewProps) {
   return (
-    <div
-      id="settings-shared-space"
-      className="space-y-3 border-t border-neutral-200/70 pt-4 dark:border-(--hub-border)"
-    >
+    <div className="space-y-4">
       <SectionHeader title={t('settings.shared.heading')} />
       <p className="text-xs text-tertiary">{t('settings.shared.intro')}</p>
       {ROWS.map((id) => {

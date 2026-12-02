@@ -130,6 +130,11 @@ import { CalendarSection } from './sections/CalendarSection'
 import { AppearanceSection } from './sections/AppearanceSection'
 import { InAppNotices } from '@/components/settings/InAppNotices'
 import { StudyDefaultsSection } from './sections/StudyDefaultsSection'
+import { KeyboardSection } from './sections/KeyboardSection'
+import { BackupSection } from './sections/BackupSection'
+import { PrivacySection } from './sections/PrivacySection'
+import { SharedSpace } from '@/components/settings/SharedSpace'
+import { SoundControls } from '@/components/settings/SoundControls'
 import { SettingsSearchBar } from '@/components/settings/SettingsSearchBar'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
@@ -280,7 +285,12 @@ const SECTION_ANCHORS = [
   { id: 'settings-reminders', labelKey: 'settings.section.reminders' },
   { id: 'settings-permissions', labelKey: 'settings.section.permissions' },
   { id: 'settings-updates', labelKey: 'settings.section.updates' },
+  { id: 'settings-keyboard', labelKey: 'settings.shortcuts.heading' },
   { id: 'settings-shortcuts', labelKey: 'settings.pageSection.shortcuts' },
+  { id: 'settings-backup', labelKey: 'settings.section.backup' },
+  { id: 'settings-privacy', labelKey: 'settings.section.privacy' },
+  { id: 'settings-shared-space', labelKey: 'settings.shared.heading' },
+  { id: 'settings-sounds', labelKey: 'settings.sounds.heading' },
   { id: 'settings-online', labelKey: 'settings.section.online' },
   { id: 'settings-power-tools', labelKey: 'settings.section.powerTools' },
   { id: 'settings-anki', labelKey: 'settings.section.anki' },
@@ -662,7 +672,10 @@ export default function SettingsPage() {
       </ClayIn>
 
       <SectionJumpNav onJump={jumpToSection} />
-      <SettingsSearchBar anchorForSection={SETTINGS_ANCHOR_FOR_SECTION} onJump={prepareSearchJump} />
+      <SettingsSearchBar
+        anchorForSection={SETTINGS_ANCHOR_FOR_SECTION}
+        onJump={prepareSearchJump}
+      />
 
       <Reveal>
         <section id="settings-ai" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
@@ -933,6 +946,18 @@ export default function SettingsPage() {
         <CalendarSection />
         <AppearanceSection />
         <StudyDefaultsSection />
+        <KeyboardSection />
+        <BackupSection />
+        <PrivacySection />
+        <section
+          id="settings-shared-space"
+          className="panel scroll-mt-32 space-y-4 md:scroll-mt-24"
+        >
+          <SharedSpace />
+        </section>
+        <section id="settings-sounds" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+          <SoundControls />
+        </section>
       </Reveal>
 
       {/* Command hotkeys: remap, chords, conflicts, import/export (PR E). */}
