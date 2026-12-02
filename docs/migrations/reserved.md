@@ -6,24 +6,26 @@ Read it from `origin/main` (`git show origin/main:docs/migrations/reserved.md`),
 
 Lanes read this file and never write it. It has one writer, the lane that keeps the shared-file resolution map, and it changes in a map pass or in a fix PR. A file that fifteen branches edit at once is a conflict generator, and this one has to be right.
 
-| number | owner                                        | state                                                 |
-| ------ | -------------------------------------------- | ----------------------------------------------------- |
-| 495    | slice 8                                      | access-revision migration, pushed                     |
-| 496    | #697 `feat/l26-sync-settings`                | `peer-sync-mode` moved off 423                        |
-| 497    | chain B `batch/learning-hub-share-lifecycle` | `closed_at` moved off 490, pushed                     |
-| 498    | slice 5                                      | `vault_id` and `vault_name` on the erase log, pushed  |
-| 499    | chain B                                      | `source_deck_id` on `share_channel_manifests`, pushed |
-| 500    | chain B                                      | audience/reach table, renumbering off 498             |
-| 501    | lane 11                                      | `card_reports`                                        |
-| 502    | chain B                                      | `deck_change_log` for 10.52                           |
-| 503    | main (#1360)                                 | `lesson-progress-learner`, merged `4c042394c`         |
-| 504    | main                                         | `share-channel-invite-expiry`, written, patch waiting |
-| 505    | chain B                                      | `share-channel-subscription-unsubscribe`, USB-001 r4  |
-| 506    | main (#1194)                                 | COL-122 search index, merged `acf7a1fd6`              |
-| 507    | slice 4                                      | `saved-searches`, COL-125, renumbered off 504         |
-| 508    | #1378 `feat/l2-saved-search-scope`           | `pages-no-copy`, in play on a pushed head             |
-| 509    | #1387 `batch/vault-surfaces`                 | `vault-shred-log-vault`, keeps 509                    |
-| 510    | #1393 `feat/search-shared-scope` (slice 4)   | `search-index-scope`, re-cut off 509 at `a35b665b8`   |
+| number  | owner                                        | state                                                 |
+| ------- | -------------------------------------------- | ----------------------------------------------------- |
+| 495     | slice 8                                      | access-revision migration, pushed                     |
+| 496     | #697 `feat/l26-sync-settings`                | `peer-sync-mode` moved off 423                        |
+| 497     | chain B `batch/learning-hub-share-lifecycle` | `closed_at` moved off 490, pushed                     |
+| 498     | slice 5                                      | `vault_id` and `vault_name` on the erase log, pushed  |
+| 499     | chain B                                      | `source_deck_id` on `share_channel_manifests`, pushed |
+| 500     | chain B                                      | audience/reach table, renumbering off 498             |
+| 501     | lane 11                                      | `card_reports`                                        |
+| 502     | chain B                                      | `deck_change_log` for 10.52                           |
+| 503     | main (#1360)                                 | `lesson-progress-learner`, merged `4c042394c`         |
+| 504     | main                                         | `share-channel-invite-expiry`, written, patch waiting |
+| 505     | chain B                                      | `share-channel-subscription-unsubscribe`, USB-001 r4  |
+| 506     | main (#1194)                                 | COL-122 search index, merged `acf7a1fd6`              |
+| 507     | slice 4                                      | `saved-searches`, COL-125, renumbered off 504         |
+| 508     | #1378 `feat/l2-saved-search-scope`           | `pages-no-copy`, in play on a pushed head             |
+| 509     | #1387 `batch/vault-surfaces`                 | `vault-shred-log-vault`, keeps 509                    |
+| 510     | #1393 `feat/search-shared-scope` (slice 4)   | `search-index-scope`, re-cut off 509 at `a35b665b8`   |
+| 511-514 | #1072                                        | its allocation, taken                                 |
+| 515     | L5c permissions lane (#1400)                 | `page-grants-and-members`, PRM-004/PRM-006            |
 
 The next number to hand out is 511. 508 is #1378's `pages-no-copy`. 509 was taken twice in one pass, by #1387's `509-vault-shred-log-vault` and #1393's `509-search-index-scope`, before either was in this table. It is resolved: #1387 keeps 509 and #1393 renamed to `510-search-index-scope.ts` with `id: 510` at `a35b665b8`, so 510 is theirs and nothing else takes it. Rows 504, 505 and 507 are decided and owned but not yet visible on a pushed head. Rows 503 and 506 are main's own, merged as #1360 and #1194. Two lanes picked a number off this file's stale row tonight: 504 before it was allocated, and 507 by slice 4 after, which is why this table is on main rather than only on a resolution map.
 

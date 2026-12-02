@@ -305,6 +305,7 @@ import { annotationLogMigration } from './511-annotation-log'
 import { highlightTrashMigration } from './512-highlight-trash'
 import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
 import { sourcePositionWordMigration } from './514-source-position-word'
+import { accessRevisionMigration } from './495-access-revision'
 import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
 import { auditChainMigration } from './491-audit-chain'
 import { accessGrantsMigration } from './492-access-grants'
@@ -338,6 +339,8 @@ import { siteSearchNotFoundMigration } from './459-site-search-notfound'
 import { savedSearchScopeMigration } from './507-saved-search-scope'
 import { pagesNoCopyMigration } from './508-pages-no-copy'
 import { marketplaceModeratorsMigration } from './504-marketplace-moderators'
+// Renumbered 504 -> 505 -> 515: main took 504, 505 is chain B's reservation, 511-514 are #1072's.
+import { pageGrantsAndMembersMigration } from './515-page-grants-and-members'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -657,6 +660,7 @@ export const MIGRATIONS: readonly Migration[] = [
   accessGrantsMigration,
   oneResponsePerMigration,
   formAttemptsMigration,
+  accessRevisionMigration,
   cardReportsMigration,
   // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
@@ -671,6 +675,7 @@ export const MIGRATIONS: readonly Migration[] = [
   highlightTrashMigration,
   highlightShownSnoozeMigration,
   sourcePositionWordMigration,
+  pageGrantsAndMembersMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
