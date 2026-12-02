@@ -79,6 +79,7 @@ import {
   MetacognitiveCalibrationCard,
   PageHeader,
   SelectField,
+  LoadFailure,
   Skeleton,
 } from '@/ui'
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
@@ -1528,6 +1529,18 @@ function ReviewPageInner() {
   // last 24h come first — even when nothing else in the deck is due
   if (correctionsPending) {
     return <CorrectionsScreen corrections={corrections} onDone={() => setCorrectionsSeen(true)} />
+  }
+
+  // A session that failed to load is not an empty deck: saying "no cards due" here
+  // tells someone with hundreds of cards they are done for the day.
+  if (session.isError) {
+    return (
+      <LoadFailure
+        error={session.error}
+        what="this review session"
+        onRetry={() => void session.refetch()}
+      />
+    )
   }
 
   if (!current) {
