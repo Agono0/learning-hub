@@ -1,6 +1,6 @@
 # 12.28 A restore while edits are in flight
 
-Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBackup`), HIS-021 (view, compare and restore a version), HIS-034 (offline queue and replay), HIS-052 (restore is atomic), HIS-053 (restore preview), COL-172 (recovering an unsent edit). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `packages/db/src/repos/pages.ts` (`restoreStoredPageVersion` at :349, one `withTransaction`: it refuses an imported snapshot with `read_only_snapshot`, restores a trashed page first and reports `restoredFromTrash`, pins a target version older than the window with `pinRestoredVersionIfOld`, snapshots the body it is about to replace with `recordPageBodySnapshot(..., collapse: false)`, and supports a block-scoped restore through `restoreSelectedBlocks`), the route that serves it (`apps/web/src/server/handlers/pages/[id]/history/[version]/restore/route.ts`, with an optional `blockIds` body), the device-local queue (`packages/core/src/pages/offline-queue.ts`, stored as JSON in localStorage by `apps/web/src/lib/sync-state.ts`), and comment threads (`comment_threads` with `blockId`, `orphanedAt`, and `reanchorCommentThread` in `packages/db/src/repos/comments.ts:197`), and `packages/db/src/sync.ts` (`mergeBackup`), HIS-021 (view, compare and restore a version), HIS-034 (offline queue and replay), HIS-052 (restore is atomic), HIS-053 (restore preview), COL-172 (recovering an unsent edit). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A restore puts an older version back. If a member is typing in that page at the time, or has queued edits on a phone, the restore can silently overwrite work that was never saved. Nothing states what happens. These entries fix the order: queued work is protected, the member is told, and nothing is dropped without a record.
 
@@ -9,25 +9,27 @@ A restore puts an older version back. If a member is typing in that page at the 
 - **Parent / sub-features:** parent HIS-000 (history and sync epic), children HIS-340.1 to HIS-340.3
 - **What it does:** Detects queued or unsaved edits to the target page before a restore and refuses or defers, rather than applying over them.
 - **Rules and edge cases:**
-  1. A restore checks for queued changes to the page on the server and on the restoring member's device.
-  2. A restore on a page with queued changes from another member asks once and states how many changes are waiting and from how many devices.
-  3. Choosing to continue stores each queued change as a separate version before the restore applies, so nothing is lost.
-  4. Choosing to wait leaves the page untouched and the restore is not scheduled.
-  5. The restore and the version writes happen in one transaction (HIS-052).
-  6. A test asserts a queued change survives as a version when the restore continues.
+  1. The queue is device-local by design: it is a JSON blob in the browser's localStorage under `lh.sync.store` (`queueEdit`, `apps/web/src/lib/sync-state.ts:83`), so the server cannot inspect any device's queue and a restore cannot check for one on the server.
+  2. What a restore can check is the restoring member's own device, which reads its queue before it sends the restore. Another member's queue is visible only on that member's device, so the dialog says 'on this device' rather than showing a count that reads as every device (proposal).
+  3. The stored blob carries a format version, so a payload written by another build is refused and kept aside rather than read as an empty queue (pending: PR #1248 on `a3/spec-15-sync-quarantine`, which adds `writeStoredQueue` and `readStoredQueue` with `QUEUE_FORMAT_VERSION` in `packages/core/src/pages/offline-queue.ts`). A queue that cannot be read is not a queue that is empty, and a restore never treats it as one.
+  4. Consequence, stated: a restore that lands while another device holds a queued change does not stop that change. A queued change carries no base version (`QueuedChange`, `packages/core/src/pages/offline-queue.ts:10`, holds only seq, pageId, body and bytes) and `nextSendBatch` (`:62`) sends it as a whole-body write when the device reconnects, so it applies over the restored page. The restored content is not lost, because the restore wrote the replaced body as its own version first (HIS-345).
+  5. Choosing to continue on the restoring member's device sends its queued changes first, each stored as its own version, and then applies the restore, so nothing is lost.
+  6. Choosing to wait leaves the page untouched and the restore is not scheduled.
+  7. The restore and the version writes happen in one transaction (HIS-052).
+  8. A test asserts a queued change survives as a version when the restore continues.
 - **Data:** none beyond versions.
-- **API and events:** restore route checks the queue; event `restore.deferred` or `restore.applied`.
+- **API and events:** no server-side check is possible; the client checks its own queue before the POST (`restoreHistoryVersion`, `apps/web/src/lib/history-api.ts:88`); event `restore.deferred` or `restore.applied` (proposal).
 - **UI:** a dialog with the queued count and the two choices.
-- **Repo placement:** `packages/core/src/restore/guard.ts` (new); handler under `apps/web/src/server/handlers/pages/[id]/versions/`.
+- **Repo placement:** the device check goes around `restoreHistoryVersion` (`apps/web/src/lib/history-api.ts:88`); no server-side guard module can exist; handler at `apps/web/src/server/handlers/pages/[id]/history/[version]/restore/route.ts` (exists, and takes an optional `blockIds` body for a block-scoped restore).
 - **Dependencies:** HIS-021, HIS-034, HIS-052, COL-172.
 - **Acceptance:**
-  - [ ] A queued change is detected on both sides.
+  - [ ] The restoring member's own queued changes are counted before the restore is sent, and the dialog says the count is this device's.
   - [ ] Continuing stores each queued change as a version.
   - [ ] Waiting leaves the page untouched.
   - [ ] The restore and version writes share one transaction.
 - **Test plan:** unit tests per choice; a queued-change test; a transaction test.
 - **Sources:** none external.
-- **Baseline:** [~] Restore applies atomically through `restoreStoredPageVersion` and `recordPageRestore` (`packages/db/src/repos/page-history.ts`), and it does not look at queued changes: the queue model exists as `QueuedChange`, `enqueue` and `queueBytes` in `packages/core/src/pages/offline-queue.ts`, and no restore path reads it.
+- **Baseline:** [~] No guard exists on either side, and a server-side one cannot: `restoreStoredPageVersion` (`packages/db/src/repos/pages.ts:349`) reads no queue and runs in one transaction, `restoreHistoryVersion` (`apps/web/src/lib/history-api.ts:88`) posts the restore without looking at the device queue, and the only queue is the device-local one written by `queueEdit` (`apps/web/src/lib/sync-state.ts:83`). There is no `packages/core/src/restore/guard.ts`.
 - **Arabic and RTL:** The dialog sentence is Arabic-ready with Western digits for the counts.
 
 ### HIS-341 A member typing when a restore lands
@@ -41,7 +43,7 @@ A restore puts an older version back. If a member is typing in that page at the 
   4. The draft is never applied automatically, because the restore was deliberate.
   5. A draft left untouched for 7 days is removed and its removal is logged (proposal).
   6. A test asserts the draft exists after a restore and that it is not applied automatically.
-- **Data:** drafts table with a block reference; no new table beyond the existing drafts.
+- **Data:** drafts keyed to a block reference. There is no page-block draft store today: the drafts that exist are `form_drafts` (FFM-004, server-side answers kept 30 days) and database view drafts (`apps/web/src/lib/database-view-drafts.ts`), neither of which holds page text.
 - **API and events:** client-side handling of the remote change; no new event.
 - **UI:** one line with the two actions above the affected block.
 - **Repo placement:** `packages/core/src/restore/drafts.ts` (new); components in `apps/web/src/components/`.
@@ -79,7 +81,7 @@ A restore puts an older version back. If a member is typing in that page at the 
   - [ ] The restore appears in the timeline.
 - **Test plan:** unit tests over anchors; a membership test; a timeline test.
 - **Sources:** none external.
-- **Baseline:** [ ] Restore behaviour for comments is unstated.
+- **Baseline:** [~] A restore cannot delete a comment, and the orphan path now has both halves: threads live in `comment_threads` with their own `blockId`, `startOffset`, `endOffset` and `quote`; `orphanCommentThreadsForMissingBlocks` (`packages/db/src/repos/comments.ts`) marks every thread whose block is not in the restored body; `restoreStoredPageVersion` (`packages/db/src/repos/pages.ts:349`) calls it inside the restore transaction; and `reanchorCommentThread` (`packages/db/src/repos/comments.ts`) clears the mark. The marking half is a pending head, PR #1296 on `a7/his-342-restore-orphans-comments` at dd9277b6a, not on main yet. What is still missing is the marker in the panel: nothing reads `orphanedAt` to show the orphan line.
 - **Arabic and RTL:** The orphan marker is one Arabic-ready phrase.
 
 ### HIS-343 A restore of a page that was deleted
@@ -87,25 +89,25 @@ A restore puts an older version back. If a member is typing in that page at the 
 - **Parent / sub-features:** parent HIS-340, children HIS-343.1 to HIS-343.2
 - **What it does:** States the order between restoring a page from trash and restoring a version of it.
 - **Rules and edge cases:**
-  1. A version restore on a trashed page is refused; the page is restored from trash first (HIS-001).
-  2. Restoring from trash brings the page back at its last content, not at an older version.
-  3. A member may restore from trash and then restore a version, as two recorded actions.
+  1. A version restore on a trashed page restores the page from trash and applies the version in one transaction, and the response says so with `restoredFromTrash` (HIS-001).
+  2. A trash restore on its own brings the page back at its last content; a version restore on a trashed page brings it back at the version it applies, in the same call.
+  3. A member may also restore from trash and then restore a version, as two recorded actions.
   4. A page restored from trash keeps its version numbering (HIS-313).
   5. A trashed page's versions are kept for the trash window and dropped with the purge (HIS-245).
-  6. A test asserts the refusal and the two-step order.
+  6. A test asserts the page comes back from trash and the version is applied in one call, and that the response says so.
 - **Data:** none.
-- **API and events:** version restore route checks trash state.
-- **UI:** the version list is read-only for a trashed page, with one sentence.
-- **Repo placement:** `packages/core/src/restore/order.ts` (new).
+- **API and events:** the version restore route returns `restoredFromTrash` and `missingParentId` in its body (`apps/web/src/server/handlers/pages/[id]/history/[version]/restore/route.ts`); no new event.
+- **UI:** the restore result line names the trash restore (`apps/web/src/components/history/VersionList.tsx:136`).
+- **Repo placement:** the order lives inside `restoreStoredPageVersion` (`packages/db/src/repos/pages.ts:349`), which calls `restorePage` from `@learning-hub/core/pages` in the same transaction; no new module.
 - **Dependencies:** HIS-340, HIS-001, HIS-313, HIS-245.
 - **Acceptance:**
-  - [ ] A version restore on a trashed page is refused with the reason.
-  - [ ] Trash restore returns the last content.
-  - [ ] Version numbering continues.
+  - [x] A version restore on a trashed page restores it from trash and applies the version in one call.
+  - [x] A trash restore on its own returns the last content.
+  - [x] Version numbering continues.
   - [ ] Versions are dropped with the purge.
 - **Test plan:** unit tests over the two paths; a numbering test; a purge test.
 - **Sources:** none external.
-- **Baseline:** [ ] The order between the two restores is unstated.
+- **Baseline:** [x] The code does this and the rule now says the same thing. `restoreStoredPageVersion` (`packages/db/src/repos/pages.ts:349`) restores a trashed page through `restorePage` inside its transaction (`:376`, `restoredFromTrash = true` at `:379`), applies the version in the same call, and returns `restoredFromTrash` with `missingParentId`; the route hands that object back unchanged; the result line at `apps/web/src/components/history/VersionList.tsx:136` adds 'The page was moved out of the trash.'; and the assertion exists twice, at `packages/db/tests/page-history-repo.test.ts` and `apps/web/tests/pages-api.test.ts:183`.
 - **Arabic and RTL:** The one-sentence explanation is Arabic-ready.
 
 ### HIS-344 Restoring a version in a shared workspace
@@ -157,5 +159,5 @@ A restore puts an older version back. If a member is typing in that page at the 
   - [ ] Stored queued versions remain.
 - **Test plan:** unit tests with a fixed clock; a later-edit refusal test; a version-presence test.
 - **Sources:** none external; the 24-hour window is our proposal.
-- **Baseline:** [ ] No undo of a restore exists; the replaced content is not kept as a version.
+- **Baseline:** [~] The undo target already exists. `restoreStoredPageVersion` (`packages/db/src/repos/pages.ts:349`) snapshots the body it is about to replace before it applies the restore, with the comment that it keeps what is being replaced even when the latest version was written a moment ago, so the replaced content is a version and can be restored again by number. What is missing is the undo itself: the timeline row offers no undo action and no route performs one.
 - **Arabic and RTL:** The undo action label is Arabic-ready; dates follow the learner's calendar setting.

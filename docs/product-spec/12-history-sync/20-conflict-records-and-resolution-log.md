@@ -17,7 +17,7 @@ A conflict is shown once and then forgotten. Nothing records that it happened, w
   6. A record is written in the same transaction that writes the winning content, so no conflict can be resolved without a record.
   7. A conflict on a row the learner cannot read is recorded without content hashes, because the record must not leak content.
   8. A test asserts every resolution path writes exactly one record and that no full text is stored.
-- **Data:** `sync_conflicts` (id, object_kind, object_id, local_hash, remote_hash, fields, resolution, rule, resolver, at); migration: new migration, number assigned at implementation.
+- **Data:** `sync_conflicts` (id, object_kind, object_id, local_hash, remote_hash, fields, resolution, rule, resolver, at); migration: `sync_conflicts` created; number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** written by the merge path; event `sync.conflict_recorded`.
 - **UI:** none directly; the record feeds HIS-261 and the activity log.
 - **Repo placement:** `packages/core/src/sync/conflicts.ts` (new), `packages/db/src/sync.ts`, `packages/db/src/schema.ts`.
