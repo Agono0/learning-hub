@@ -77,7 +77,7 @@ Keys get lost, devices get replaced and defaults change. These entries say what 
   - [ ] Two failures stop the job with the page key.
 - **Test plan:** unit (resume from a stored key, failure twice), worker test (interrupt mid-job), UI (progress survives navigation), manual script (pause and resume).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: nearest is `rotateRecoveryKey` (`packages/core/src/private-vault/key-ring.ts:324`), which re-wraps the recovery path and re-encrypts no item.
+- **Baseline:** `[~]` BUILT: a resumable rewrite job - `AtRestJob` and `IDLE_JOB` (`packages/core/src/private-vault/at-rest.ts:139`, 147), `nextJobState` with start, progress, finish, fail, resume and reset (158), `effectiveMode` reporting `converting` (186). NOT BUILT: re-encryption of items under a new vault key; this job rewrites pages for the at-rest mode switch, and `rotateRecoveryKey` (`packages/core/src/private-vault/key-ring.ts:324`) re-wraps the recovery path instead.
 - **Arabic and RTL:** Progress numbers use locale digits and the `about` qualifier is a translated word placed before the time, which is the natural Arabic order.
 
 ### ENC-063 Rotation triggers
