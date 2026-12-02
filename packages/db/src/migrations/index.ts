@@ -163,6 +163,7 @@ import { completionAuditsMigration } from './212-completion-audits'
 import { learnerRecordNoticesMigration } from './213-learner-record-notices'
 import { courseExamSettingsMigration } from './214-course-exam-settings'
 import { certificateLifecycleMigration } from './215-certificate-lifecycle'
+import { recertificationRunsMigration } from './216-recertification-runs'
 import { syncStatusMigration } from './217-sync-status'
 import { deletionLogMigration } from './218-deletion-log'
 import { automationRuleTemplateMigration } from './223-automation-rule-template'
@@ -419,6 +420,7 @@ export const MIGRATIONS: readonly Migration[] = [
   learnerRecordNoticesMigration,
   courseExamSettingsMigration,
   certificateLifecycleMigration,
+  recertificationRunsMigration,
   syncStatusMigration,
   deletionLogMigration,
   trustedPeersMigration,

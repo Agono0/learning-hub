@@ -30,11 +30,14 @@ import {
 import { curriculumApi, curriculumKeys, type CourseOverview } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
 import { CourseLanguageLine } from '@/components/CourseLanguageLine'
+import { CourseKeepsSection } from '@/components/CourseKeepsSection'
 import { CourseAnnouncementsPanel } from '@/components/CourseAnnouncementsPanel'
 import { ExamAttemptsPanel } from '@/components/ExamAttemptsPanel'
 import { PassMarkPanel } from '@/components/PassMarkPanel'
 import { CertificatePanel } from '@/components/CertificatePanel'
+import { RecertificationPanel } from '@/components/RecertificationPanel'
 import { CompletionAuditPanel } from '@/components/CompletionAuditPanel'
+import { LearnerExportPanel } from '@/components/LearnerExportPanel'
 import { LearnerRecordPanel } from '@/components/LearnerRecordPanel'
 import { CourseEnrolmentPanel } from '@/components/CourseEnrolmentPanel'
 import { CourseLifecyclePanel } from '@/components/CourseLifecyclePanel'
@@ -464,6 +467,11 @@ function Course() {
         </div>
       </Reveal>
 
+      {/* What this course never keeps (LMS-206): stated on the page, in one short section. */}
+      <Reveal>
+        <CourseKeepsSection locale={locale} />
+      </Reveal>
+
       <GlossaryPanel courseId={course.id} />
 
       <CourseMindMap courseId={course.id} />
@@ -535,7 +543,9 @@ function Course() {
       <PassMarkPanel courseId={course.id} locale={locale} />
       <CompletionAuditPanel courseId={course.id} locale={locale} />
       <CertificatePanel courseId={course.id} locale={locale} />
+      <RecertificationPanel locale={locale} />
       <LearnerRecordPanel courseId={course.id} locale={locale} />
+      <LearnerExportPanel locale={locale} />
       <CourseEnrolmentPanel courseId={course.id} locale={locale} />
       <CourseLifecyclePanel courseId={course.id} locale={locale} />
       <AuthoringLogSection courseId={course.id} />
