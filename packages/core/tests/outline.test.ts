@@ -5,7 +5,6 @@ import {
   countEntries,
   currentEntryId,
   entryAtPage,
-  entryAtWord,
   expandPathTo,
   firstNoteIn,
   flattenOutline,
