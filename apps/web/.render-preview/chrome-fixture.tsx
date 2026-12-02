@@ -31,8 +31,30 @@ const { t } = createTranslator(lang)
 
 /** Two paragraphs, one of them hidden, so the bar and the row menu have something real to show. */
 const rows = [
-  { id: 'r1', pageId: 'p', parentId: null, type: 'paragraph', text: [{ t: 'Week one plan' }], props: {}, position: 'a0', createdAt: 1, updatedAt: 1, deletedAt: null },
-  { id: 'r2', pageId: 'p', parentId: null, type: 'paragraph', text: [{ t: 'A hidden note' }], props: { hidden: true }, position: 'a1', createdAt: 1, updatedAt: 1, deletedAt: null },
+  {
+    id: 'r1',
+    pageId: 'p',
+    parentId: null,
+    type: 'paragraph',
+    text: [{ t: 'Week one plan' }],
+    props: {},
+    position: 'a0',
+    createdAt: 1,
+    updatedAt: 1,
+    deletedAt: null,
+  },
+  {
+    id: 'r2',
+    pageId: 'p',
+    parentId: null,
+    type: 'paragraph',
+    text: [{ t: 'A hidden note' }],
+    props: { hidden: true },
+    position: 'a1',
+    createdAt: 1,
+    updatedAt: 1,
+    deletedAt: null,
+  },
 ] as never
 
 const archived = [
@@ -44,7 +66,13 @@ const archived = [
     title: 'Week one notes',
     icon: null,
     cover: null,
-    properties: { _designerArchive: { archived: true, archivedAt: new Date(2025, 11, 2).getTime(), position: 'm' } },
+    properties: {
+      _designerArchive: {
+        archived: true,
+        archivedAt: new Date(2025, 11, 2).getTime(),
+        position: 'm',
+      },
+    },
     position: 'm',
     locked: false,
     width: null,
@@ -61,7 +89,13 @@ const archived = [
     title: 'Reading list',
     icon: null,
     cover: null,
-    properties: { _designerArchive: { archived: true, archivedAt: new Date(2025, 11, 1).getTime(), position: 'n' } },
+    properties: {
+      _designerArchive: {
+        archived: true,
+        archivedAt: new Date(2025, 11, 1).getTime(),
+        position: 'n',
+      },
+    },
     position: 'n',
     locked: true,
     width: null,
@@ -122,7 +156,6 @@ function Fixture() {
           <div className="mt-4 space-y-1">
             <HiddenBlocksBar blocks={rows} locale={lang} onShow={() => undefined} />
             <div className="flex items-start gap-2">
-              <p className="min-w-0 flex-1 p-1 text-base">Week one plan</p>
               <BlockRowMenu
                 locale={lang}
                 canMoveUp={false}
@@ -131,6 +164,7 @@ function Fixture() {
                 onMoveUp={() => undefined}
                 onMoveDown={() => undefined}
               />
+              <p className="min-w-0 flex-1 p-1 text-base">Week one plan</p>
             </div>
           </div>
           <div className="panel mt-4 p-4 text-sm">

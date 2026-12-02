@@ -431,6 +431,29 @@ export function BlockEditor({
           }
           return (
             <li key={entry.key} className="flex min-w-0 items-start gap-2">
+              {block !== null && !locked && (
+                <BlockRowMenu
+                  locale={locale}
+                  canMoveUp={previousShown !== undefined}
+                  canMoveDown={nextShown !== undefined}
+                  onHide={() => {
+                    void save([
+                      { kind: 'update', id: block.id, props: hiddenProps(block.props, true) },
+                    ])
+                  }}
+                  onMoveUp={() => previousShown && moveTo(previousShown)}
+                  onMoveDown={() => nextShown && moveTo(nextShown)}
+                />
+              )}
+              {block !== null && locked && (
+                <span
+                  aria-hidden
+                  data-block-lock-glyph
+                  className="mt-2 select-none text-xs text-tertiary"
+                >
+                  🔒
+                </span>
+              )}
               {type === 'to_do' ? (
                 <input
                   type="checkbox"
@@ -483,29 +506,6 @@ export function BlockEditor({
                   ])
                 }}
               />
-              {block !== null && !locked && (
-                <BlockRowMenu
-                  locale={locale}
-                  canMoveUp={previousShown !== undefined}
-                  canMoveDown={nextShown !== undefined}
-                  onHide={() => {
-                    void save([
-                      { kind: 'update', id: block.id, props: hiddenProps(block.props, true) },
-                    ])
-                  }}
-                  onMoveUp={() => previousShown && moveTo(previousShown)}
-                  onMoveDown={() => nextShown && moveTo(nextShown)}
-                />
-              )}
-              {block !== null && locked && (
-                <span
-                  aria-hidden
-                  data-block-lock-glyph
-                  className="mt-2 select-none text-xs text-tertiary"
-                >
-                  🔒
-                </span>
-              )}
             </li>
           )
         })}
