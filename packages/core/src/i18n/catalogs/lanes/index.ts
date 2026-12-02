@@ -24,6 +24,7 @@ import * as l5 from './l5-security-vault'
 import * as l5o from './l5-owner-auth'
 import * as a8 from './a8-vault-keys'
 import * as l6 from './l6-learning-capture'
+import * as l6x from './l6x-excerpts'
 import * as l7 from './l7-forms-export'
 import * as l8 from './l8-platform-a11y'
 import * as l9 from './l9-courses-social'
@@ -93,6 +94,7 @@ export const LANE_FILES = {
   'l5-owner-auth': l5o,
   'a8-vault-keys': a8,
   'l6-learning-capture': l6,
+  'l6x-excerpts': l6x,
   'l7-forms-export': l7,
   'l8-platform-a11y': l8,
   'l9-courses-social': l9,
