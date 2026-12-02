@@ -481,7 +481,7 @@ function JournalPageInner() {
             <div
               className={`rounded-lg border p-3 text-sm ${aiResult.ok ? 'border-indigo-500/40 bg-indigo-500/10 text-ac-text' : 'border-amber-500/40 bg-amber-500/5 text-status-warning-text'}`}
             >
-              <Sparkles className="mr-2 inline h-4 w-4" />
+              <Sparkles className="me-2 inline h-4 w-4" />
               {aiResult.text}
             </div>
           )}

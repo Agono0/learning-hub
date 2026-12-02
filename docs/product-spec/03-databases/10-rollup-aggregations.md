@@ -115,7 +115,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Overflow error tested.
 - **Test plan:** unit fixtures; property test that sum of parts equals total.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] sum runs: `aggregate` handles it at `packages/core/src/databases/aggregates.ts:118` and rollup columns are computed by `computeRollupTable` (`packages/core/src/databases/rollup.ts:81`). The `rollup-numeric.ts` named above does not exist; the numeric aggregations live in `aggregates.ts`, a consolidation, so the absent path is a docs problem and not a set of missing files. Rule 1 is not built: config validation accepts any aggregation in `ROLLUP_AGGREGATIONS` whatever the target type (`packages/core/src/databases/properties.ts:227`) and `validateRollup` (`packages/core/src/databases/rollup.ts:50`) does not check the type, so `sum` on a text target is accepted and the cell comes out empty instead of refusing with "not summable". The per-type menu exists at `packages/core/src/databases/aggregates.ts:185` and nothing calls it. The decision is to refuse, and #1107 carries it: `aggregationsFor` is wired into the rollup write paths, so creating or re-editing into a type-inappropriate aggregation is refused while a config already stored keeps loading and computes as before. This line records the pre-fix state until #1107 lands, then loses this sentence.
 - **Arabic and RTL:** result formatting follows the target property format and numerals (LAN-006).
 
 ### DBS-155 Aggregation: average

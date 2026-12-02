@@ -29,7 +29,7 @@ Crypto changes fail quietly. These entries make a change prove itself before it 
   - [ ] The six month review is a task.
 - **Test plan:** a label test per path, a dependency addition test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no path list and no label rule exists: `docs/product-spec/27-encryption-private-vault/crypto-paths.md` is not in the tree.
+- **Baseline:** `[ ]` not built: there is no path list and no label rule. The nearest document is this folder's own `02-crypto-primitives.md`, which nothing reads at review time, and there is no `.github/workflows` directory and no `crypto-paths.md`, so a change is not classified by anything today.
 - **Arabic and RTL:** Developer facing, English only.
 
 ### ENC-481 Test vectors as the contract
@@ -59,7 +59,7 @@ Crypto changes fail quietly. These entries make a change prove itself before it 
   - [ ] Negative vectors exist.
 - **Test plan:** a vector run per platform in CI, a tampered vector test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` implements AES-256-GCM with PBKDF2 at 210,000 iterations (`DEFAULT_PBKDF2_ITERATIONS` at `:19`), and no vector files exist: there is no `packages/core/src/crypto/vectors/` directory anywhere under `packages/core`.
+- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` (181 lines) implements AES-256-GCM with PBKDF2 at 210,000 iterations (`DEFAULT_PBKDF2_ITERATIONS` at `:19`), and `packages/core/src/crypto-sync.ts` (170 lines) holds the synchronous primitives. No vector files exist: there is no `packages/core/src/crypto/` directory at all, so a change that alters an output is caught only by whatever test happens to cover it.
 - **Arabic and RTL:** Developer facing, English only.
 
 ### ENC-482 Reading data written by the previous version
@@ -89,7 +89,7 @@ Crypto changes fail quietly. These entries make a change prove itself before it 
   - [ ] The 2 MB size assertion exists.
 - **Test plan:** an open fixture test, a migration fixture test, a size test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no fixture store exists: there is no `packages/core/src/vault/testdata/previous-release/`.
+- **Baseline:** `[ ]` not built: no fixture store exists. There is no `packages/core/src/vault/testdata/` directory, so nothing keeps a payload written by the last shipped version and nothing can prove a new reader still reads it.
 - **Arabic and RTL:** Developer facing, English only.
 
 ### ENC-483 Review rules for crypto changes
@@ -119,7 +119,7 @@ Crypto changes fail quietly. These entries make a change prove itself before it 
   - [ ] The checklist result is in the change.
 - **Test plan:** a review checklist test in the change template, a reviewers list test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: `docs/product-spec/27-encryption-private-vault/crypto-review.md` is not in the tree.
+- **Baseline:** `[ ]` not built: no review rule and no `crypto-review.md`. The pull request template at `.github/pull_request_template.md` has no crypto section, so a crypto change is reviewed like any other.
 - **Arabic and RTL:** Developer facing, English only.
 
 ### ENC-484 Fuzzing the parsers
@@ -149,7 +149,7 @@ Crypto changes fail quietly. These entries make a change prove itself before it 
   - [ ] Targets run without network.
 - **Test plan:** a fuzz run in CI, a hang detection test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no fuzz targets exist: there is no `packages/core/src/crypto/fuzz/`.
+- **Baseline:** `[ ]` not built: no fuzz targets and no `packages/core/src/crypto/fuzz/`. The envelope parser (`encryptedSyncEnvelopeSchema` at `packages/core/src/sync-crypto.ts:35`) is validated by zod on every read, which is a parser but not a fuzzed one.
 - **Arabic and RTL:** Developer facing, English only.
 
 ### ENC-485 A canary vault
@@ -179,7 +179,7 @@ Crypto changes fail quietly. These entries make a change prove itself before it 
   - [ ] The three times duration rule exists.
 - **Test plan:** a canary run in CI, a predicted difference test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no canary vault.
+- **Baseline:** `[ ]` not built: no canary vault and no `packages/core/src/vault/canary/`, so no build is compared end to end against the previous one.
 - **Arabic and RTL:** Developer facing, English only.
 
 ### ENC-486 Rolling out a crypto change
@@ -209,7 +209,7 @@ Crypto changes fail quietly. These entries make a change prove itself before it 
   - [ ] The format version is in the envelope.
 - **Test plan:** a two release fixture test, a rollback read test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: `packages/core/src/vault/rollout.ts` is absent.
+- **Baseline:** `[ ]` not built: no rollout order and no `packages/core/src/vault/rollout.ts`. Nothing states which devices get a new format first or what a device that cannot read it does.
 - **Arabic and RTL:** The update prompt is one Arabic sentence with the action as a button.
 
 ### ENC-487 A crypto change that goes wrong
@@ -239,7 +239,7 @@ Crypto changes fail quietly. These entries make a change prove itself before it 
   - [ ] The checklist is in the repo.
 - **Test plan:** a checklist review, a rotation mapping test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: `docs/product-spec/27-encryption-private-vault/crypto-incident.md` is not in the tree.
+- **Baseline:** `[ ]` not built: no response plan and no `crypto-incident.md`, so a shipped change that weakens something has no stated path that works without its author.
 - **Arabic and RTL:** Each notice sentence is separate so the order survives translation.
 
 ### ENC-488 Keeping the crypto code small
@@ -269,7 +269,7 @@ Crypto changes fail quietly. These entries make a change prove itself before it 
   - [ ] No platform branching inside the module.
 - **Test plan:** a line count check, an import list check, a doc comment check.
 - **Sources:** our design.
-- **Baseline:** `[~]` the crypto surface is two small modules and no rule keeps it that way: `packages/core/src/sync-crypto.ts` (180 lines) and `packages/core/src/crypto-sync.ts` (169 lines), with no `packages/core/src/crypto/` directory and nothing enforcing a size or import limit.
+- **Baseline:** `[~]` the surface is small by accident rather than by rule: `packages/core/src/sync-crypto.ts` is 181 lines and `packages/core/src/crypto-sync.ts` is 170, and `packages/core/src/private-vault/` holds the key ring and its primitives in separate modules. No size limit and no import rule is enforced anywhere, so nothing stops the next module from importing a primitive directly.
 - **Arabic and RTL:** Developer facing, English only.
 
 ### ENC-489 What this process cannot promise
@@ -299,5 +299,5 @@ Crypto changes fail quietly. These entries make a change prove itself before it 
   - [ ] The outside review rule is stated.
 - **Test plan:** a copy review of the limits text, a process document test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no review process, so none is qualified.
+- **Baseline:** `[ ]` not built: no limits text, because there is no process to state limits for.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
