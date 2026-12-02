@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Learning HUB MCP stdio server: 14 agent-accessible tools over packages/core + packages/db",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "keywords": [
     "mcp",
     "model-context-protocol",

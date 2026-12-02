@@ -87,13 +87,14 @@ describe('learner journey', () => {
 
   it('tracks start, time, attempts and completion (XP flag only the first time)', () => {
     const id = getCourseOverview(courseId, db)!.modules[0]!.lessons[0]!.id
-    startLesson(id, 30, db)
-    startLesson(id, 15, db)
+    startLesson(id, db)
+    startLesson(id, db)
     recordLessonAttempt(id, true, db)
     recordLessonAttempt(id, false, db)
     expect(getLessonView(id, db)!.progress).toMatchObject({
       status: 'in_progress',
-      timeSpentSec: 45,
+      // No study time is recorded any more (LMS-206 rule 1): the column keeps its default.
+      timeSpentSec: 0,
       attempts: 2,
       correct: 1,
     })
