@@ -314,6 +314,7 @@ export function SyncHistorySection({ t }: { t: Translate }) {
   } | null>(null)
   const [gaps, setGaps] = useState<{ listener: string }[]>([])
   const [attention, setAttention] = useState(0)
+  const [preview, setPreview] = useState<{ tables: number; rows: number } | null>(null)
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
@@ -328,6 +329,14 @@ export function SyncHistorySection({ t }: { t: Translate }) {
       setAttention((res.peerHealth ?? []).filter((peer) => peer.attention !== 'none').length)
     } catch {
       setStorage(null)
+    }
+    try {
+      const res = await apiGet<{ local: { totals: { tables: number; rows: number } } }>(
+        '/api/nearby/preview',
+      )
+      setPreview(res.local.totals)
+    } catch {
+      setPreview(null)
     }
   }, [])
 
@@ -358,6 +367,14 @@ export function SyncHistorySection({ t }: { t: Translate }) {
           sessions: String(storage.sessions.count),
         })}
       </p>
+      {preview ? (
+        <p className="text-xs text-white/50">
+          {t('nearby.preview.line', {
+            rows: String(preview.rows),
+            tables: String(preview.tables),
+          })}
+        </p>
+      ) : null}
       {attention > 0 ? (
         <p className="text-xs text-white/60">
           {t('nearby.historyStorage.attention', { count: String(attention) })}

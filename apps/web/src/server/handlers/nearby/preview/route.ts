@@ -1,0 +1,27 @@
+/**
+ * /api/nearby/preview (spec 26 LSYN-006, LSYN-033).
+ *
+ * GET   what this device would send if a sync started now: tables and row counts. This is the
+ *       answer to "how much is waiting", which until now a person could only learn by running it.
+ * POST  { incoming } predicts one merge against the peer's change set: inserts, updates, and the
+ *       prose conflicts the merge would surface. Nothing is written and nothing is sent.
+ */
+import { previewMerge, summarizeChangeSet } from '@learning-hub/core'
+import { backupAll } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+import { z } from 'zod'
+import { requirePrincipal } from '../access'
+
+const previewSchema = z.object({ incoming: z.unknown() })
+
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  return Response.json({ ok: true, local: summarizeChangeSet(backupAll()) })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const body = await readJson(req, previewSchema)
+  const preview = previewMerge(backupAll(), body.incoming)
+  return Response.json({ ok: true, preview })
+})
