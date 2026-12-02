@@ -118,7 +118,10 @@ export function SkillsStudio() {
     mutationFn: async (cards: Array<{ front: string; back: string; tags: string[] }>) => {
       // Fetch default deck or first available deck
       const decksRes = await apiGet<{ decks: Array<{ id: number; name: string }> }>('/api/decks')
-      const targetDeckId = decksRes.decks[0]?.id ?? 1
+      const targetDeckId = decksRes.decks[0]?.id
+      if (targetDeckId === undefined) {
+        throw new Error('No deck to save into: create a deck first, then save these cards.')
+      }
 
       for (const card of cards) {
         await apiSend('/api/cards', 'POST', {
