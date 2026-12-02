@@ -2,7 +2,7 @@
  * The collaboration routes of spec 04 (PGS-310 to PGS-325) over a real database: the footer
  * discussion, inline threads, inheritance break and restore, the link row, access requests and
  * their approval, guests, and suggestion accept and reject. Each route is scoped by workspaceId,
- * so a page in another workspace answers 404 rather than leaking.
+ * so a page in another workspace answers 403 rather than leaking.
  */
 import { ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
@@ -108,7 +108,7 @@ it('runs the collaboration surface end to end', async () => {
   expect(afterThreads.threads).toHaveLength(1)
   expect(afterThreads.threads[0].comments).toHaveLength(1)
 
-  // Scoping: no workspaceId is a 400, another workspace is a 404.
+  // Scoping: no workspaceId is a 400, another workspace is a 403.
   expect((await comments.GET(req(`pages/${doc.id}/comments`), ctx(doc.id))).status).toBe(400)
   expect(
     (
@@ -117,7 +117,7 @@ it('runs the collaboration surface end to end', async () => {
         ctx(doc.id),
       )
     ).status,
-  ).toBe(404)
+  ).toBe(403)
 
   // Permissions: break once, refuse a second break, restore over direct rows needs the confirm.
   const initial = await (
