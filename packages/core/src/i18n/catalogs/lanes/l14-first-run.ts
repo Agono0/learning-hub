@@ -39,7 +39,7 @@ export const ar: Record<string, string> = {
   'firstRun.title': 'ابدأ من هنا',
   'firstRun.hint': 'خمسة أمور، بالترتيب الأكثر فائدة. تختفي هذه القائمة تلقائياً عند إتمامها.',
   'firstRun.progress':
-    '{done, plural, zero {لم تُنجز أي خطوة من {total}} one {خطوة واحدة من {total}} two {خطوتان من {total}} few {# خطوات من {total}} many {# خطوة من {total}} other {# خطوة من {total}}}',
+    '{done, plural, zero {لم تُنجز أي خطوة} one {خطوة واحدة} two {خطوتان} few {# خطوات} many {# خطوة} other {# خطوة}} من {total}',
   'firstRun.next': 'التالي',
   'firstRun.stepDone': 'تم',
   'firstRun.hide': 'إخفاء هذه القائمة',
