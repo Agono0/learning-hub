@@ -224,7 +224,7 @@ export const en: Record<string, string> = {
   'l7.decks.variants.count': '{count} alternate phrasing(s) — rotations every review',
   'l7.decks.variants.hint': 'desirable difficulty: vary how the question is asked',
   'l7.decks.field.clozeHint':
-    'Use {{c1::answer}} markers — e.g. The capital of {{c1::France}} is {{c2::Paris}}.',
+    'Use cloze markers — two braces around c1::answer — e.g. The capital of c1::France is c2::Paris.',
   'l7.decks.cloze.detected': '{count} answer(s) detected',
   'l7.decks.field.question': 'question',
   'l7.decks.field.correctAnswer': 'correct answer',
@@ -245,7 +245,7 @@ export const en: Record<string, string> = {
   'l7.decks.image.alt': 'card image',
   'l7.decks.bulk.title': 'Bulk create from pasted text',
   'l7.decks.bulk.help':
-    'One card per line. Supported: front :: back, front | back, and cloze lines with {{c1::…}} markers.',
+    'One card per line. Supported: front :: back, front | back, and cloze lines with two braces around a c1:: marker.',
   'l7.decks.bulk.detected': '{count} cards detected',
   'l7.decks.import': 'Import',
   'l7.decks.ai.title': 'Generate cloze cards',
@@ -314,7 +314,7 @@ export const ar: Record<string, string> = {
   'l7.review.setup.noDecks.title': 'مفيش مجموعات لسه',
   'l7.review.setup.noDecks.body': 'المراجعة محتاجة مجموعة فيها كارت. اعمل واحدة وارجع هنا تاني.',
   'l7.review.setup.due':
-    '{count, plural, =0 {مفيش حاجة مستحقة دلوقتي} one {كارت واحد مستحق} other {# كارت مستحق}}',
+    '{count, plural, zero {مفيش حاجة مستحقة دلوقتي} one {كارت واحد مستحق} two {كارتين مستحقين} few {# كروت مستحقة} many {# كارت مستحق} other {# كارت مستحق}}',
   'l7.review.setup.pick': 'اختار مجموعة من تحت، أو ابدأ على طول. وتقدر تقف في أي وقت.',
   'l7.review.setup.practiceAhead': 'تقدر تتمرّن قبل الميعاد برضه. اختار مجموعة من تحت.',
   'l7.review.setup.goToDecks': 'روح للمجموعات',
@@ -520,7 +520,7 @@ export const ar: Record<string, string> = {
   'l7.decks.variants.count': '{count} صياغة بديلة — بتتبدّل كل مراجعة',
   'l7.decks.variants.hint': 'صعوبة مفيدة: غيّر طريقة السؤال',
   'l7.decks.field.clozeHint':
-    'استخدم علامات {{c1::answer}} — مثال: عاصمة {{c1::فرنسا}} هي {{c2::باريس}}.',
+    'استخدم علامات cloze — قوسين حول c1::answer — مثال: عاصمة c1::فرنسا هي c2::باريس.',
   'l7.decks.cloze.detected': 'اتلقى {count} إجابة',
   'l7.decks.field.question': 'السؤال',
   'l7.decks.field.correctAnswer': 'الإجابة الصحيحة',
@@ -541,7 +541,7 @@ export const ar: Record<string, string> = {
   'l7.decks.image.alt': 'صورة الكارت',
   'l7.decks.bulk.title': 'إنشاء بالجملة من نص ملصوق',
   'l7.decks.bulk.help':
-    'كارت في كل سطر. المدعوم: front :: back، أو front | back، أو أسطر cloze بعلامات {{c1::…}}.',
+    'كارت في كل سطر. المدعوم: front :: back، أو front | back، أو أسطر cloze بقوسين حول علامة c1::.',
   'l7.decks.bulk.detected': 'اتلقى {count} كارت',
   'l7.decks.import': 'استيراد',
   'l7.decks.ai.title': 'توليد كروت cloze',
