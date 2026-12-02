@@ -8671,7 +8671,7 @@ export const collabOps = table(
 export type CollabOpRow = typeof collabOps.$inferSelect
 
 /**
- * Note resurfacing (lane A4, migration 292, spec 05.42 KNW-550 and KNW-551). One row per note shown
+ * Note resurfacing (lane A4, spec 05.42 KNW-550 and KNW-551). One row per note shown
  * on a day, with the person's one tap answer, and one row per note that carries a standing answer.
  * Device-local (sync.ts SKIP_TABLES) and private to the person: nothing here is shared.
  */
