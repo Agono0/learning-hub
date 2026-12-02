@@ -142,6 +142,22 @@ export const en: Record<string, string> = {
   'arena.achievement.flawless': 'Flawless Victory',
   'arena.achievement.crit50': 'Critical Faculty',
   'arena.achievement.generic': 'Achievement',
+  'arena.boss.fullGuard': 'Full Guard',
+  'arena.boss.fullGuardHelp': 'The boss fights by the book.',
+  'arena.boss.pressured': 'Pressured',
+  'arena.boss.pressuredHelp':
+    'Below two-thirds HP the boss tightens up: the crit window shrinks by a quarter.',
+  'arena.boss.lastStand': 'Last Stand',
+  'arena.boss.lastStandHelp':
+    'Below one-third HP the boss fights desperate: crit window halved and shields repair later.',
+  'arena.boss.floater': 'Phase {phase} — {name}!',
+  'arena.format.typein': 'Recall power',
+  'arena.format.typeinHelp': 'Typed-from-memory answers strike 1 point harder when confident.',
+  'arena.format.cloze': 'Precision',
+  'arena.format.clozeHelp': 'Cloze criticals land 2 extra damage — the gap snaps shut.',
+  'arena.format.occlusion': 'Graze',
+  'arena.format.occlusionHelp':
+    'Hard occlusion answers counter 1 point softer — you saw the shape.',
 }
 
 export const ar: Record<string, string> = {
@@ -282,4 +298,18 @@ export const ar: Record<string, string> = {
   'arena.achievement.flawless': 'انتصار بلا أخطاء',
   'arena.achievement.crit50': 'مَلَكة الحسم',
   'arena.achievement.generic': 'إنجاز',
+  'arena.boss.fullGuard': 'حرس كامل',
+  'arena.boss.fullGuardHelp': 'الخصم يقاتل وفق الكتاب.',
+  'arena.boss.pressured': 'تحت الضغط',
+  'arena.boss.pressuredHelp': 'تحت ثلثي الصحة يشتد الخصم: تضيق نافذة الضربة الحاسمة بمقدار الربع.',
+  'arena.boss.lastStand': 'الصمود الأخير',
+  'arena.boss.lastStandHelp':
+    'تحت ثلث الصحة يقاتل الخصم بيأس: نافذة الضربة الحاسمة تنصف وتتأخر إصلاحات الدروع.',
+  'arena.boss.floater': 'المرحلة {phase} — {name}!',
+  'arena.format.typein': 'قوة الاسترجاع',
+  'arena.format.typeinHelp': 'الإجابات المكتوبة من الذاكرة تضرب أقوى بنقطة عند الثقة.',
+  'arena.format.cloze': 'الدقة',
+  'arena.format.clozeHelp': 'الضربات الحاسمة في الفراغات تضيف ضررين — تنغلق الفجوة.',
+  'arena.format.occlusion': 'الاحتكاك',
+  'arena.format.occlusionHelp': 'إجابات الاحتكاك الصعبة يخفّ ردّها بنقطة — لقد رأيت الشكل.',
 }

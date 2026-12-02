@@ -504,7 +504,7 @@ export default function Arena3DPage() {
       const info = BOSS_PHASE_INFO[next.phase]
       setFloater({
         id: Date.now(),
-        text: `Phase ${next.phase} — ${info.name}!`,
+        text: tr('arena.boss.floater', { phase: next.phase, name: tr(info.nameKey) }),
         tone: 'counter',
       })
     } else if (last) {
@@ -1186,7 +1186,7 @@ export default function Arena3DPage() {
                     >
                       {tr('arena.hud.phase', {
                         phase: arena.phase,
-                        name: BOSS_PHASE_INFO[arena.phase].name,
+                        name: tr(BOSS_PHASE_INFO[arena.phase].nameKey),
                       })}
                     </Badge>
                   ) : null}
@@ -1229,11 +1229,13 @@ export default function Arena3DPage() {
               <div data-testid="arena-exchange-feedback">
                 {lastExchange.flavor ? (
                   <p className="mb-1 text-xs text-faint" data-testid="arena-flavor-note">
-                    {lastExchange.flavor === 'typein_power'
-                      ? ARENA_FORMAT_INFO.typein.description
-                      : lastExchange.flavor === 'cloze_precision'
-                        ? ARENA_FORMAT_INFO.cloze.description
-                        : ARENA_FORMAT_INFO.occlusion.description}
+                    {tr(
+                      lastExchange.flavor === 'typein_power'
+                        ? ARENA_FORMAT_INFO.typein.descriptionKey
+                        : lastExchange.flavor === 'cloze_precision'
+                          ? ARENA_FORMAT_INFO.cloze.descriptionKey
+                          : ARENA_FORMAT_INFO.occlusion.descriptionKey,
+                    )}
                   </p>
                 ) : null}
                 {lastExchange.counterTaken > 0 ? (
