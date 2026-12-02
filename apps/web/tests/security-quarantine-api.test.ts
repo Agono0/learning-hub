@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { ownerHeaders } from './helpers/principal'
+import { ownerHeaders, ownerActorId } from './helpers/principal'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -44,7 +44,7 @@ describe('queue', () => {
     const res = await H.queue.POST(
       Req(
         url('/api/security/quarantine/queue'),
-        post({ fileId: 'file-1', workspaceId: 'ws-1', actorId: 'u1' }),
+        post({ fileId: 'file-1', workspaceId: 'ws-1', actorId: ownerActorId() }),
       ),
     )
     expect(res.status).toBe(201)

@@ -77,6 +77,16 @@ export const MOTION_SURFACES = {
     purpose: 'reward',
     note: 'The one celebration: composed once, 1.5s ceiling, never replayed on re-render.',
   },
+  'decks.color': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A palette row; a mark that animates draws the eye away from the deck names.',
+  },
+  'selections.saved': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A list of saved queries beside the builder; it should read as a shelf, not a feed.',
+  },
   'cards.versions': {
     archetype: 'static',
     purpose: 'static',

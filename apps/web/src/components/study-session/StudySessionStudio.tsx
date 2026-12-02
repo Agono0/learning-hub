@@ -10,6 +10,7 @@
  * different set than the one you checked.
  */
 import React, { useState } from 'react'
+import { SavedSelections } from './SavedSelections'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
@@ -237,6 +238,8 @@ export function StudySessionStudio() {
           <p className="mt-2 text-xs opacity-70">{t('l7.study.previewHint')}</p>
         </Panel>
       </form>
+
+      <SavedSelections applied={applied} />
 
       {applied === null && (
         <div

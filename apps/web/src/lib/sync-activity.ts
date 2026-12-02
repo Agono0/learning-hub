@@ -7,7 +7,7 @@
 export interface MergeReportView {
   id: string
   at: number
-  source: 'restore-merge' | 'cloud-pull' | 'cloud-sync'
+  source: 'restore-merge' | 'cloud-pull' | 'cloud-sync' | 'local-session'
   ok: boolean
   tablesProcessed: number
   inserted: number
@@ -30,6 +30,7 @@ export interface MergeConflictView {
 
 const SOURCE_LABEL: Record<MergeReportView['source'], string> = {
   'restore-merge': 'File merge',
+  'local-session': 'Session merge',
   'cloud-pull': 'Cloud pull',
   'cloud-sync': 'Cloud sync',
 }
