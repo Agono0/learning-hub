@@ -35,7 +35,7 @@ stand-in for that exact box before judging anything about spacing.
   colour is unreadable, and the light screenshot looks perfect.
 - **Overflow at 390.** Compare `document.documentElement.scrollWidth` with `clientWidth`.
 - **A page with no container of its own.** Sibling pages narrow themselves with `mx-auto max-w-5xl
-  px-4 py-6`; a page that relies on the shell alone renders wider than the rest.
+px-4 py-6`; a page that relies on the shell alone renders wider than the rest.
 
 ## Keep harness artifacts separate from defects
 
