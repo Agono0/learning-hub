@@ -4,6 +4,7 @@ import {
   RETRY_BACKOFF_BASE_MS,
   RETRY_BACKOFF_CAP_MS,
   enqueueWrite,
+  flushOne,
   flushQueue,
   loadQueue,
   retryBackoffMs,
@@ -155,5 +156,74 @@ describe('a failed flush', () => {
     )
     expect(result.expired).toHaveLength(1)
     expect(loadQueue(storage)).toHaveLength(0)
+  })
+})
+
+describe('sending one entry on request', () => {
+  it('removes it when it goes through', async () => {
+    const storage = memoryStorage()
+    const entries = seed(2, storage)
+    const outcome = await flushOne(entries[1]!.id, async () => ({ ok: true }), storage, T0 + 10)
+    expect(outcome).toBe('sent')
+    expect(loadQueue(storage).map((e) => e.path)).toEqual([entries[0]!.path])
+  })
+
+  it('drops it when the server refuses it', async () => {
+    const storage = memoryStorage()
+    const entries = seed(1, storage)
+    const outcome = await flushOne(
+      entries[0]!.id,
+      async () => {
+        throw new HubApiError(422, 'invalid', undefined, 'invalid')
+      },
+      storage,
+      T0 + 10,
+    )
+    expect(outcome).toBe('rejected')
+    expect(loadQueue(storage)).toHaveLength(0)
+  })
+
+  it('keeps it and backs it off when the server does not answer', async () => {
+    const storage = memoryStorage()
+    const entries = seed(1, storage)
+    const outcome = await flushOne(
+      entries[0]!.id,
+      async () => {
+        throw new HubApiError(0, 'request timed out', undefined, 'timeout')
+      },
+      storage,
+      T0 + 10,
+    )
+    expect(outcome).toBe('waiting')
+    const queued = loadQueue(storage)
+    expect(queued).toHaveLength(1)
+    expect(queued[0]?.attempts).toBe(1)
+    expect(queued[0]?.nextAttemptAt).toBe(T0 + 10 + RETRY_BACKOFF_BASE_MS)
+  })
+
+  it('leaves the other entries exactly as they were', async () => {
+    const storage = memoryStorage()
+    const entries = seed(3, storage)
+    await flushOne(entries[1]!.id, async () => ({ ok: true }), storage, T0 + 10)
+    const queued = loadQueue(storage)
+    expect(queued.map((e) => e.path)).toEqual([entries[0]!.path, entries[2]!.path])
+    expect(queued.every((e) => e.attempts === 0)).toBe(true)
+  })
+
+  it('does nothing for an id that is no longer queued', async () => {
+    const storage = memoryStorage()
+    seed(1, storage)
+    let called = 0
+    const outcome = await flushOne(
+      'not-a-real-id',
+      async () => {
+        called++
+        return { ok: true }
+      },
+      storage,
+      T0 + 10,
+    )
+    expect(outcome).toBe('sent')
+    expect(called).toBe(0)
   })
 })

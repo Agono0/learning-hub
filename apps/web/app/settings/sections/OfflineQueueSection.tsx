@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react'
 import { SectionHeader } from '@/components/ui/section-header'
 import { clearQueue, describeAge, loadQueue, removeWrite } from '@/lib/offline-queue'
-import { flushQueuedWrites, usePendingWrites } from '@/lib/offline-writes'
+import { flushQueuedWrites, sendQueuedWrite, usePendingWrites } from '@/lib/offline-writes'
 import { scrubPath } from '@/lib/request-timing'
 
 /**
@@ -43,6 +43,23 @@ export function OfflineQueueSection() {
       setNote(parts.length > 0 ? parts.join(', ') : 'Nothing was waiting.')
     } catch (err) {
       setNote(`Could not send: ${err instanceof Error ? err.message : String(err)}`)
+    } finally {
+      setBusy(false)
+    }
+  }, [])
+
+  const sendOne = useCallback(async (id: string) => {
+    setBusy(true)
+    setNote(null)
+    try {
+      const outcome = await sendQueuedWrite(id)
+      setNote(
+        outcome === 'sent'
+          ? 'Sent that change.'
+          : outcome === 'rejected'
+            ? 'The server refused that change, so it was dropped.'
+            : 'Still no answer from the server. It is still waiting.',
+      )
     } finally {
       setBusy(false)
     }
@@ -97,13 +114,23 @@ export function OfflineQueueSection() {
                       : ''}
                   </span>
                 </span>
-                <button
-                  type="button"
-                  onClick={() => discardOne(entry.id)}
-                  className="shrink-0 text-xs text-danger-text underline underline-offset-2"
-                >
-                  Discard
-                </button>
+                <span className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void sendOne(entry.id)}
+                    disabled={busy}
+                    className="text-xs underline underline-offset-2"
+                  >
+                    Send now
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => discardOne(entry.id)}
+                    className="text-xs text-danger-text underline underline-offset-2"
+                  >
+                    Discard
+                  </button>
+                </span>
               </li>
             ))}
           </ul>

@@ -5,6 +5,8 @@ import { apiSend, isTimeoutError } from './transport'
 import {
   type FlushResult,
   type QueuedWrite,
+  type SingleFlushOutcome,
+  flushOne,
   announceQueueChange,
   enqueueWrite,
   flushQueue,
@@ -65,6 +67,15 @@ export async function sendOrQueue<T>(
  * rather than hold the button for the transport's full 30 seconds.
  */
 export const QUEUED_WRITE_TIMEOUT_MS = 10_000
+
+/** Sends one queued write, because the user pointed at it. */
+export async function sendQueuedWrite(id: string): Promise<SingleFlushOutcome> {
+  const outcome = await flushOne(id, (entry) =>
+    apiSend(entry.path, entry.method, entry.body, { timeoutMs: QUEUED_WRITE_TIMEOUT_MS }),
+  )
+  announceQueueChange()
+  return outcome
+}
 
 /**
  * Replays everything queued, in order, through the normal transport.

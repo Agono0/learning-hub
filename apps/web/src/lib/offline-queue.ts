@@ -206,6 +206,55 @@ export function pruneQueue(
   return kept
 }
 
+export type SingleFlushOutcome = 'sent' | 'rejected' | 'waiting'
+
+/**
+ * Sends one entry out of order, for a user who asked for exactly that one.
+ *
+ * The bulk flush never reorders, but a person pointing at a row is a different instruction:
+ * they want that change sent now. Success and a 4xx remove it; a network failure keeps it
+ * and applies the same backoff as the bulk path.
+ */
+export async function flushOne(
+  id: string,
+  send: (entry: QueuedWrite) => Promise<unknown>,
+  storage: QueueStorage | null = defaultStorage(),
+  now: number = Date.now(),
+): Promise<SingleFlushOutcome> {
+  const entries = loadQueue(storage)
+  const entry = entries.find((candidate) => candidate.id === id)
+  if (!entry) return 'sent'
+  try {
+    await send(entry)
+    saveQueue(
+      entries.filter((candidate) => candidate.id !== id),
+      storage,
+    )
+    return 'sent'
+  } catch (err) {
+    if (err instanceof HubApiError && err.status >= 400 && err.status < 500) {
+      saveQueue(
+        entries.filter((candidate) => candidate.id !== id),
+        storage,
+      )
+      return 'rejected'
+    }
+    saveQueue(
+      entries.map((candidate) =>
+        candidate.id === id
+          ? {
+              ...candidate,
+              attempts: candidate.attempts + 1,
+              nextAttemptAt: now + retryBackoffMs(candidate.attempts),
+            }
+          : candidate,
+      ),
+      storage,
+    )
+    return 'waiting'
+  }
+}
+
 export interface FlushResult {
   sent: number
   /** Still queued: the server could not be reached. */
