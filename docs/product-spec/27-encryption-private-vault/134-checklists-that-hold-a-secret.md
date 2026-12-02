@@ -29,7 +29,7 @@ A checklist such as steps with codes holds secrets in rows. These entries say ho
   - [ ] The count limit is stated.
 - **Test plan:** a row test, a flag test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` defines `DEFAULT_PBKDF2_ITERATIONS = 210_000` (line 19) and AES-256-GCM (lines 13, 27, 40), and nothing else here exists. Checklist rows exist for tasks, in the clear: `packages/core/src/tasks/subtasks.ts` (checklist progress at 58) and `packages/core/src/tasks/markdown.ts:262`, which renders tasks as a markdown checklist. That covers rows with a done state; the entry adds an encrypted field per row with its own nonce and its own mask. `packages/core/src/vault/checklists.ts` is absent.
 - **Arabic and RTL:** Rows follow text direction and the checkbox is on the start side.
 
 ### ENC-1269 Checking off
@@ -57,7 +57,7 @@ A checklist such as steps with codes holds secrets in rows. These entries say ho
   - [ ] The history limit is stated.
 - **Test plan:** a check test, a merge test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` check-off exists for tasks: `packages/core/src/tasks/subtasks.ts:58` counts done over total. The entry adds a time and a device on the check, and no trace on an uncheck.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1270 A checklist used by several people
@@ -85,7 +85,7 @@ A checklist such as steps with codes holds secrets in rows. These entries say ho
   - [ ] The owner limit is stated.
 - **Test plan:** a name test, a removal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no shared checklist and no shared vault to hold one.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1271 Templates for steps
@@ -113,7 +113,7 @@ A checklist such as steps with codes holds secrets in rows. These entries say ho
   - [ ] The purpose limit is stated.
 - **Test plan:** a template test, a use test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no checklist template, and nothing fills a secret field at use.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1272 Due dates
@@ -141,7 +141,7 @@ A checklist such as steps with codes holds secrets in rows. These entries say ho
   - [ ] The due limit is stated.
 - **Test plan:** a date test, a lock test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` due dates and reminders exist for tasks: `dueAt` (`packages/core/src/reminders/schedule.ts:214`) with the due filter at 242. The entry adds a reminder whose text is fixed and never shows a row's text.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1273 Progress counts
@@ -169,7 +169,7 @@ A checklist such as steps with codes holds secrets in rows. These entries say ho
   - [ ] The watcher limit is stated.
 - **Test plan:** a count test, a lock test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` progress counting exists for tasks: `packages/core/src/tasks/subtasks.ts:58` returns done over total and the task surface renders it. The entry adds a count computed only after unlock.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1274 Exporting a checklist
@@ -197,7 +197,7 @@ A checklist such as steps with codes holds secrets in rows. These entries say ho
   - [ ] The key limit is stated.
 - **Test plan:** an export test, a confirm test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no checklist export. Vault export exists (`packages/core/src/vault/export.ts:130`) and has no rows to leave empty.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1275 What this cannot promise
@@ -227,5 +227,5 @@ A checklist such as steps with codes holds secrets in rows. These entries say ho
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.
