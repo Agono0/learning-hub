@@ -132,6 +132,12 @@ export const SubscriptionSchema = z.object({
   localVersion: z.number().int().nonnegative(),
   subscribedAt: z.string(),
   lastSyncAt: z.string().nullable(),
+  /**
+   * Set when the learner unsubscribed (spec 10.70 USB-001 rule 4): the subscription is over, and
+   * the row keeps when it ended and what they chose for the cards rather than disappearing.
+   */
+  endedAt: z.string().nullable().optional(),
+  endOutcome: z.enum(['keep', 'remove']).nullable().optional(),
 })
 export type Subscription = z.infer<typeof SubscriptionSchema>
 

@@ -2830,6 +2830,19 @@ export const shareChannelSubscriptions = table('share_channel_subscriptions', {
    * mark, because a deck that silently stops updating reads as broken sync.
    */
   closedAt: text('closed_at'),
+  /**
+   * Set when the learner unsubscribed (spec 10.70 USB-001 rule 4). The row stays, with when it ended
+   * and what they chose for the cards, because a hard delete would make "did I ever follow that
+   * deck" unanswerable.
+   */
+  endedAt: text('ended_at'),
+  /** 'keep' (frozen local copy) or 'remove' (the imported cards were deleted, with undo). */
+  endOutcome: text('end_outcome').$type<'keep' | 'remove'>(),
+  /**
+   * JSON rows of the cards "remove" took, kept only for the undo window (30 seconds). Null once the
+   * window closes or the removal is undone; never read after that.
+   */
+  removedCards: text('removed_cards'),
 })
 
 /**

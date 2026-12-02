@@ -34,6 +34,7 @@ import * as a15t from './a15-route-titles'
 import * as a6 from './a6-ambient-blocklist'
 import * as l11bg from './l11b-daily-goal'
 import * as l11bh from './l11b-deck-history'
+import * as l11bu from './l11b-unsubscribe'
 import * as l11bv from './l11b-card-versions'
 import * as l11bs from './l11b-saved-selections'
 import * as l11bpr from './l11b-print'
@@ -81,6 +82,7 @@ export const LANE_FILES = {
   'l11b-saved-selections': l11bs,
   'l11b-daily-goal': l11bg,
   'l11b-deck-history': l11bh,
+  'l11b-unsubscribe': l11bu,
   'l11b-deck-pause': l11bp,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,

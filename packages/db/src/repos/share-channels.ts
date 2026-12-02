@@ -47,6 +47,8 @@ interface SubscriptionSqlRow {
   seen_version: number
   host_base_url: string | null
   closed_at: string | null
+  ended_at: string | null
+  end_outcome: string | null
 }
 
 interface ItemSqlRow {
@@ -93,6 +95,8 @@ function rowToSubscription(row: SubscriptionSqlRow): ChannelSubscriptionRow {
     seenVersion: row.seen_version,
     hostBaseUrl: row.host_base_url,
     closedAt: row.closed_at ?? null,
+    endedAt: row.ended_at ?? null,
+    endOutcome: (row.end_outcome as 'keep' | 'remove' | null) ?? null,
     hasPending: row.seen_version > row.local_version,
   }
 }
@@ -144,6 +148,8 @@ export class DbChannelSyncStore implements ChannelSyncStore {
       localVersion: full.localVersion,
       subscribedAt: full.subscribedAt,
       lastSyncAt: full.lastSyncAt,
+      endedAt: full.endedAt,
+      endOutcome: full.endOutcome,
     }
   }
 
@@ -156,6 +162,8 @@ export class DbChannelSyncStore implements ChannelSyncStore {
       localVersion: r.local_version,
       subscribedAt: r.subscribed_at,
       lastSyncAt: r.last_sync_at,
+      endedAt: r.ended_at ?? null,
+      endOutcome: (r.end_outcome as 'keep' | 'remove' | null) ?? null,
     }))
   }
 
@@ -163,8 +171,8 @@ export class DbChannelSyncStore implements ChannelSyncStore {
     this.database
       .prepare(
         `INSERT INTO "share_channel_subscriptions"
-           (channel_id, local_version, subscribed_at, last_sync_at)
-         VALUES (?, ?, ?, ?)
+           (channel_id, local_version, subscribed_at, last_sync_at, ended_at, end_outcome)
+         VALUES (?, ?, ?, ?, ?, ?)
          ON CONFLICT(channel_id) DO UPDATE SET
            local_version = excluded.local_version,
            last_sync_at = excluded.last_sync_at`,
@@ -174,6 +182,8 @@ export class DbChannelSyncStore implements ChannelSyncStore {
         subscription.localVersion,
         subscription.subscribedAt,
         subscription.lastSyncAt,
+        subscription.endedAt ?? null,
+        subscription.endOutcome ?? null,
       )
   }
 

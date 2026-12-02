@@ -40,7 +40,6 @@ import {
   refreshSubscriptionManifestView,
   setSubscriptionHost,
   setSubscriptionInviteToken,
-  removeChannelSubscription,
   syncSubscriptionOverHttp,
   syncAllSubscriptions,
   importChannelDeck,
@@ -52,9 +51,18 @@ import {
   listChannelInvites,
   revokeChannelInvite,
   revokeAllChannelInvites,
+  unsubscribeFacts,
+  endChannelSubscription,
+  restoreRemovedCards,
+  clearSubscriptionEnd,
 } from '@learning-hub/db'
 import type { FetchLike } from '@learning-hub/db'
 import {
+  UNSUBSCRIBE_UNDO_SECONDS,
+  endedStateLine,
+  isSubscriptionEnded,
+  undoWords,
+  unsubscribeConfirm,
   ChannelCollectionSchema,
   ProposalOperationSchema,
   applyAllPendingVersions,
@@ -239,7 +247,14 @@ const postSchema = z.discriminatedUnion('action', [
     inviteToken: z.string().min(1).optional(),
     hostBaseUrl: z.string().url().optional(),
   }),
-  z.object({ action: z.literal('unsubscribe'), channelId: z.string().min(1) }),
+  /** The two outcomes are the whole point of the confirm (USB-001 rule 1), so neither is a default. */
+  z.object({
+    action: z.literal('unsubscribe'),
+    channelId: z.string().min(1),
+    outcome: z.enum(['keep', 'remove']),
+  }),
+  z.object({ action: z.literal('unsubscribe-facts'), channelId: z.string().min(1) }),
+  z.object({ action: z.literal('unsubscribe-undo'), channelId: z.string().min(1) }),
   z.object({ action: z.literal('subscriptions') }),
   z.object({
     action: z.literal('sync'),
@@ -477,12 +492,16 @@ export const POST = withRoute(async (req: Request) => {
       }
       const store = new DbChannelSyncStore()
       const channelId = body.manifest.channelId
-      if (store.getSubscription(channelId)) {
+      const existing = store.getSubscription(channelId)
+      if (existing && !isSubscriptionEnded(existing)) {
         return Response.json(
           { ok: false, error: 'already subscribed to this channel' },
           { status: 409 },
         )
       }
+      // Following again after leaving is a fresh start (USB-003): the recorded end is cleared and the
+      // row reused. Kept cards re-link by sourceKey on the next import; removed cards come back fresh.
+      const returning = existing ? clearSubscriptionEnd(channelId) : false
       const fresh = subscribeToChannel(channelId)
       const seeded = applyAllPendingVersions([], fresh, body.manifest)
       store.saveLocalItems(channelId, seeded.items)
@@ -503,16 +522,54 @@ export const POST = withRoute(async (req: Request) => {
       if (body.inviteToken) setSubscriptionInviteToken(channelId, body.inviteToken)
       return Response.json({
         ok: true,
+        returning,
         subscription: store.getSubscription(channelId),
         itemCount: seeded.items.length,
         localVersion: seeded.result.newVersion,
       })
     }
-    case 'unsubscribe':
-      return Response.json(removeChannelSubscription(body.channelId))
+    /* Leaving a shared deck (spec 10.70). Facts first, then the act with its named outcome, then
+       the undo window. None of the three deletes the subscription row. */
+    case 'unsubscribe-facts': {
+      const facts = unsubscribeFacts(body.channelId)
+      if (!facts) {
+        return Response.json(
+          { ok: false, error: 'no local subscription for this channel' },
+          { status: 404 },
+        )
+      }
+      return Response.json({
+        ok: true,
+        facts,
+        confirm: unsubscribeConfirm(facts),
+        undoSeconds: UNSUBSCRIBE_UNDO_SECONDS,
+      })
+    }
+    case 'unsubscribe': {
+      const result = endChannelSubscription({ channelId: body.channelId, outcome: body.outcome })
+      if (!result.ok) return Response.json(result, { status: 404 })
+      return Response.json({
+        ...result,
+        stateLine: endedStateLine(result.endOutcome),
+      })
+    }
+    case 'unsubscribe-undo': {
+      const result = restoreRemovedCards(body.channelId)
+      return Response.json(
+        { ...result, line: undoWords(result.ok, UNSUBSCRIBE_UNDO_SECONDS) },
+        { status: result.ok ? 200 : 409 },
+      )
+    }
     case 'subscriptions':
       // Roster reads never carry the subscriber's invite token.
-      return Response.json({ ok: true, subscriptions: listChannelSubscriptions() })
+      return Response.json({
+        ok: true,
+        subscriptions: listChannelSubscriptions().map((row) => ({
+          ...row,
+          // Rendered here so the panel never has to own the words for a state it did not create.
+          endedLine: row.endedAt ? endedStateLine(row.endOutcome ?? null) : null,
+        })),
+      })
     case 'sync': {
       const store = new DbChannelSyncStore()
       if (!store.getSubscription(body.channelId)) {

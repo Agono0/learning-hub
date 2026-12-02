@@ -539,7 +539,11 @@ export interface SyncRecord {
   at: string
   fromVersion: number
   toVersion: number
-  outcome: 'updated' | 'already-current' | 'failed'
+  /**
+   * 'ended' is a subscription the learner unsubscribed from: nothing was fetched, and recording it
+   * as a failure would report their own decision as a broken connection.
+   */
+  outcome: 'updated' | 'already-current' | 'failed' | 'ended'
   merge?: MergeResult
   appliedVersions?: number[]
   errorCode?: TransportErrorCode
@@ -552,6 +556,8 @@ export interface SyncSummary {
   updated: number
   alreadyCurrent: number
   failed: number
+  /** Subscriptions the learner has left: skipped, never fetched (spec 10.70 USB-001 rule 3). */
+  ended: number
   records: SyncRecord[]
 }
 
@@ -705,6 +711,7 @@ export class SyncCoordinator {
       checked: records.length,
       updated: records.filter((r) => r.outcome === 'updated').length,
       alreadyCurrent: records.filter((r) => r.outcome === 'already-current').length,
+      ended: records.filter((r) => r.outcome === 'ended').length,
       failed: records.filter((r) => r.outcome === 'failed').length,
       records,
     }

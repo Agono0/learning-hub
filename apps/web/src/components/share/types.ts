@@ -45,6 +45,35 @@ export interface SubscriptionRowView {
   seenVersion: number
   hostBaseUrl: string | null
   hasPending: boolean
+  /** Set when the learner left this deck (spec 10.70): the row stays, with when and what they chose. */
+  endedAt?: string | null
+  endOutcome?: 'keep' | 'remove' | null
+  /** The ended state in the learner's words, rendered by the handler. */
+  endedLine?: string | null
+}
+
+/** What the leave confirm must state before the learner acts (USB-001 rule 1). */
+export interface LeaveConfirmView {
+  facts: {
+    channelId: string
+    deckName: string
+    cardCount: number
+    reviewCount: number
+    endedAt: string | null
+    endOutcome: 'keep' | 'remove' | null
+    undoOpen: boolean
+  }
+  confirm: {
+    title: string
+    intro: string
+    historyNote: string
+    keepLabel: string
+    keepNote: string
+    removeLabel: string
+    removeNote: string
+    confirmLabel: string
+    cancelLabel: string
+  }
 }
 
 export interface MergeResultView {

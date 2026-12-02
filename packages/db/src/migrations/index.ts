@@ -255,6 +255,7 @@ import { channelSourceDeckMigration } from './499-channel-source-deck'
 import { channelAudienceMigration } from './500-channel-audience'
 import { deckChangeLogMigration } from './502-deck-change-log'
 import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
+import { subscriptionEndMigration } from './505-subscription-end'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -506,6 +507,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
   lessonProgressLearnerMigration,
+  subscriptionEndMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
