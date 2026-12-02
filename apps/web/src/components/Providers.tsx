@@ -10,6 +10,7 @@ import { FormNotifier } from '@/lib/use-form-notifier'
 import { ThemeSync } from './ThemeSync'
 import { PwaRegister } from './PwaRegister'
 import { QUERY_DEFAULTS } from '@/lib/query-policy'
+import { ReachabilityBanner } from './ReachabilityBanner'
 
 /** Per-render instantiation (SSR-safe), per TanStack docs. */
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -31,6 +32,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <MotionConfig reducedMotion="user">
           <ToastProvider>{children}</ToastProvider>
         </MotionConfig>
+        <ReachabilityBanner />
       </GlobalTimerProvider>
     </QueryClientProvider>
   )

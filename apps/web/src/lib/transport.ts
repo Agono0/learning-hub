@@ -473,6 +473,19 @@ const SEND_METHODS: readonly string[] = ['POST', 'PUT', 'PATCH', 'DELETE']
  */
 export const DEFAULT_REQUEST_TIMEOUT_MS = 30_000
 
+/**
+ * Fired on `window` when a request got an HTTP answer of any status, and when it failed
+ * on the network leg instead (no answer at all). The reachability store listens to both:
+ * `navigator.onLine` says the device has an interface, not that the server behind it
+ * answers, so the last request is the only fact about the server we have.
+ */
+export const REACHABLE_EVENT = 'lh:network-reachable'
+export const UNREACHABLE_EVENT = 'lh:network-unreachable'
+
+function announce(name: string): void {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(name))
+}
+
 /** Per-call overrides for {@link apiGet} and {@link apiSend}. */
 export interface RequestOptions {
   /** Cancel the request from the caller (component unmount, newer search term). */
@@ -512,10 +525,14 @@ async function fetchWithTimeout(
   }
   const timer = setTimeout(() => controller.abort(timeoutError(timeoutMs)), timeoutMs)
   try {
-    return await fetch(path, { ...init, signal: controller.signal })
+    const res = await fetch(path, { ...init, signal: controller.signal })
+    announce(REACHABLE_EVENT)
+    return res
   } catch (err) {
     const reason = controller.signal.reason
     if (controller.signal.aborted && reason instanceof HubApiError) throw reason
+    // A caller abort says nothing about the server; a transport-level TypeError does.
+    if (!controller.signal.aborted) announce(UNREACHABLE_EVENT)
     throw err
   } finally {
     clearTimeout(timer)
