@@ -111,3 +111,38 @@ describe('restore safety net', () => {
     expect(readdirSync(dir()).length).toBe(n)
   })
 })
+
+describe('a Full Replace keeps this device signed in', () => {
+  const sessions = () =>
+    db.getRawDb().prepare('SELECT id, token_hash FROM user_sessions ORDER BY id').all() as { id: string; token_hash: string | null }[]
+
+  it('keeps the current session when the file carries none, and the next request still authenticates', async () => {
+    const before = sessions()
+    expect(before.length).toBeGreaterThan(0)
+    const { checksum: _c, ...rest } = db.backupAll()
+    const r = await backup.POST(post('/api/backup', { ...rest, tables: { ...rest.tables, user_sessions: [] } }))
+    expect(r.status).toBe(200)
+    expect(sessions()).toEqual(before)
+    const next = await safety.GET(get('/api/backup/safety'))
+    expect(next.status).toBe(200)
+  })
+
+  it('does not let session rows that arrive in a file authenticate here', async () => {
+    const before = sessions()
+    const { checksum: _c, ...rest } = db.backupAll()
+    const template = db.getRawDb().prepare('SELECT * FROM user_sessions LIMIT 1').get() as Record<string, unknown>
+    const foreign = { ...template, id: 'sess-from-another-install', token_hash: 'f'.repeat(64) }
+    const r = await backup.POST(post('/api/backup', { ...rest, tables: { ...rest.tables, user_sessions: [...(rest.tables.user_sessions ?? []), foreign] } }))
+    expect(r.status).toBe(200)
+    expect(sessions()).toEqual(before)
+    expect(sessions().some((s) => s.id === 'sess-from-another-install')).toBe(false)
+  })
+
+  it('undo also keeps the session', async () => {
+    const before = sessions()
+    const id = (await (await safety.GET(get('/api/backup/safety'))).json()).snapshots[0].id
+    const r = await safety.POST(post('/api/backup/safety', { id, confirm: 'UNDO' }))
+    expect(r.status).toBe(200)
+    expect(sessions()).toEqual(before)
+  })
+})

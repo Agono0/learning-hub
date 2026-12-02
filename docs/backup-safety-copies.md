@@ -23,3 +23,15 @@ copy is `backupAll()`. They stay on the device through a restore, as before.
 
 Not linked from `/backup` yet: `app/backup/page.tsx` is changed by an open PR (#1368). Rules live in
 `packages/core/src/backup-safety`.
+
+## Sessions survive a restore
+
+`user_sessions` is device-local by design, but the backup table list did not mark it, so a Full
+Replace deleted this device's session rows and inserted the file's. Restoring a file with no
+session for this device signed the learner out, and session rows (with token hashes) from another
+install would have been accepted here. `handlers/backup/keep-sessions.ts` now keeps this device's
+session rows exactly as they were and drops any that arrive in the file, for both a restore and an
+undo. `packages/db/src/backup.ts` is not changed (open #1354); the long-term fix is to add
+`user_sessions` to `DEVICE_LOCAL_TABLES` there. Between the restore commit and the session
+re-insert there is a short window with no sessions; a crash inside it signs the learner out, which
+is the old behaviour.

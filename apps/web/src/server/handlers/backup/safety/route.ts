@@ -5,10 +5,10 @@
  *   snapshotted first (reason "undo"), so an undo can itself be undone.
  * No file path is ever accepted: `id` must match the snapshot name pattern.
  */
-import { restoreAll } from '@learning-hub/db'
 import { isSnapshotId, undoConfirmed } from '@learning-hub/core/backup-safety/index'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { restoreKeepingSessions } from '../keep-sessions'
 import { SafetyRefusal, listSafety, readSafety, takeSafety } from '../safety-store'
 
 const NO_STORE = { 'cache-control': 'no-store' }
@@ -40,6 +40,6 @@ export const POST = withRoute(async (req: Request) => {
     if (err instanceof SafetyRefusal) throw new ApiError(409, err.message)
     throw err
   }
-  const result = restoreAll(envelope)
+  const result = restoreKeepingSessions(envelope)
   return Response.json({ ok: true, restoredFrom: id, safety, ...result }, { headers: NO_STORE })
 })
