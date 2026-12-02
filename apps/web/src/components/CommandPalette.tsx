@@ -50,6 +50,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
 import { clearRecentSearches, getRecentSearches, rememberSearch } from '@/lib/recent-searches'
 import { SEARCH_KIND_LABELS, type SearchHitKind } from '@/lib/search-kinds'
+import { Marked, type SearchMarkRange } from './SearchMarks'
 
 interface SearchHit {
   kind: SearchHitKind
@@ -57,6 +58,8 @@ interface SearchHit {
   title: string
   snippet: string
   href: string
+  /** QRY-005: the engine's match ranges inside `snippet`; the palette marks these, not the words. */
+  snippetRanges?: SearchMarkRange[]
 }
 
 const KIND_LABEL = SEARCH_KIND_LABELS
@@ -310,14 +313,17 @@ export function CommandPalette() {
                   value={`${KIND_LABEL[hit.kind]} ${hit.title} ${hit.snippet}`}
                   onSelect={() => {
                     setRecents(rememberSearch(debounced))
-                    go(hit.href)
+                    // The opened page answers `?q=`: it marks the words and scrolls to the first.
+                    go(`${hit.href}${hit.href.includes('?') ? '&' : '?'}q=${encodeURIComponent(debounced)}`)
                   }}
                   className="cursor-pointer rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{hit.title}</span>
                     {hit.snippet && hit.snippet !== hit.title && (
-                      <span className="block truncate text-xs text-tertiary">{hit.snippet}</span>
+                      <span className="block truncate text-xs text-tertiary">
+                        <Marked text={hit.snippet} ranges={hit.snippetRanges} />
+                      </span>
                     )}
                   </span>
                   <span className="ms-2 shrink-0 text-[10px] uppercase text-faint">

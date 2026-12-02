@@ -17,6 +17,7 @@ import { TagChip } from '@/components/TagChip'
 import { Badge, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { SEARCH_KIND_LABELS } from '@/lib/search-kinds'
+import { Marked, matchCountLabel, type SearchMarkRange } from '@/components/SearchMarks'
 import { SavedSearchesPanel } from '@/components/SavedSearchesPanel'
 import {
   beginSearch,
@@ -38,6 +39,10 @@ interface SearchHit {
   title: string
   snippet: string
   href: string
+  /** QRY-005: where the engine's matches sit inside `snippet`; the page marks these, not the words. */
+  snippetRanges?: SearchMarkRange[]
+  /** QRY-005 rule 8: how many matches the engine marked in its window. */
+  matchCount?: number
   /** Task hits only (S3-38): true when the matched task is already done. */
   done?: boolean
 }
@@ -103,28 +108,11 @@ function SearchTipsStrip() {
   )
 }
 
-/** Wraps query terms in <mark> (shape cue: bold + underline, so it never relies on hue alone). */
-function Highlight({ text, terms }: { text: string; terms: string[] }) {
-  const clean = terms
-    .map((t) => t.trim())
-    .filter((t) => t.length > 1)
-    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-  if (clean.length === 0 || !text) return <>{text}</>
-  const re = new RegExp(`(${clean.join('|')})`, 'gi')
-  const lower = new Set(clean.map((t) => t.toLowerCase().replace(/\\/g, '')))
-  return (
-    <>
-      {text.split(re).map((part, i) =>
-        lower.has(part.toLowerCase()) ? (
-          <mark key={i} className="search-mark">
-            {part}
-          </mark>
-        ) : (
-          <React.Fragment key={i}>{part}</React.Fragment>
-        ),
-      )}
-    </>
-  )
+/** The opened page answers `?q=`: it marks the words, scrolls to the first and focuses it (rule 9). */
+function resultHref(href: string, query: string): string {
+  if (!query.trim()) return href
+  const join = href.includes('?') ? '&' : '?'
+  return `${href}${join}q=${encodeURIComponent(query.trim())}`
 }
 
 function SearchPageInner() {
@@ -150,7 +138,6 @@ function SearchPageInner() {
   const search = useSearch(debounced, activeKind)
   const { data, isFetching, error: searchError } = search
 
-  const terms = useMemo(() => debounced.split(/\s+/), [debounced])
   const shown = data?.hits ?? []
   const nlRequest = useRef(0)
 
@@ -411,24 +398,31 @@ function SearchPageInner() {
               {shown.map((hit, i) => (
                 <StaggerItem key={`${hit.kind}:${hit.id}`} index={i}>
                   <Link
-                    href={hit.href}
+                    href={resultHref(hit.href, debounced)}
                     className="panel block w-full text-left transition-colors hover:border-indigo-400/60"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium text-sm">
-                        <Highlight text={hit.title || '(untitled)'} terms={terms} />
+                        {hit.title || '(untitled)'}
                         {hit.kind === 'task' && hit.done ? (
                           <Badge tone="neutral" className="ml-2 align-middle">
                             done
                           </Badge>
                         ) : null}
                       </span>
-                      <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-tertiary dark:bg-(--hub-panel-2)">
-                        {KIND_LABELS[hit.kind] ?? hit.kind}
+                      <span className="flex shrink-0 items-center gap-2">
+                        {matchCountLabel(hit.matchCount) && (
+                          <span className="text-xs text-tertiary">
+                            {matchCountLabel(hit.matchCount)}
+                          </span>
+                        )}
+                        <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-tertiary dark:bg-(--hub-panel-2)">
+                          {KIND_LABELS[hit.kind] ?? hit.kind}
+                        </span>
                       </span>
                     </div>
                     <p className="mt-1 text-sm text-tertiary leading-relaxed">
-                      <Highlight text={hit.snippet} terms={terms} />
+                      <Marked text={hit.snippet} ranges={hit.snippetRanges} />
                     </p>
                   </Link>
                 </StaggerItem>

@@ -7,6 +7,14 @@
  * without it). Read-only — the shadow tables are maintained by migrations.
  */
 import { sql } from 'drizzle-orm'
+import {
+  MARK_END,
+  MARK_START,
+  SNIPPET_TOKEN_WINDOW,
+  buildSnippet,
+  parseMarkedSnippet,
+  type SnippetRange,
+} from '@learning-hub/core/search/snippet'
 import type { LearningHubDB } from '../index'
 
 export type SearchKind =
@@ -52,7 +60,12 @@ export interface SearchHit {
   kind: SearchKind
   id: number
   title: string
+  /** Plain text: the engine's window with its markers removed (QRY-005 rule 6). */
   snippet: string
+  /** Where the engine's matches sit inside `snippet`, so a client marks without re-matching. */
+  snippetRanges: SnippetRange[]
+  /** Matches the engine marked in its window; the row says '3 matches' when this is 3. */
+  matchCount: number
   /** deep link for the palette (query params included; static-export safe) */
   href: string
 }
@@ -338,9 +351,11 @@ export function searchAll(
       )
       if (exists.length === 0) continue
       const clause = options?.idClause?.(spec, 's')
-      const rows = db.all<{ id: number; title: string; snippet: string }>(
+      // QRY-005 rule 6/7: the engine marks what it matched with private-use markers over a
+      // 24-token window; the 160-character cut happens in code, on word boundaries.
+      const rows = db.all<{ id: number; title: string; marked: string }>(
         sql`SELECT s.id AS id, s.title AS title,
-              snippet(${sql.raw(spec.fts)}, 1, '', '', '…', 12) AS snippet
+              snippet(${sql.raw(spec.fts)}, 1, ${MARK_START}, ${MARK_END}, '…', ${SNIPPET_TOKEN_WINDOW}) AS marked
             FROM ${sql.raw(spec.fts)} f
             JOIN (${spec.title}) s ON s.id = f.ref
             WHERE ${sql.raw(spec.fts)} MATCH ${match}
@@ -348,14 +363,18 @@ export function searchAll(
             ORDER BY bm25(${sql.raw(spec.fts)}) ASC, f.rowid ASC
             LIMIT ${take} OFFSET ${offset}`,
       )
-      for (const r of rows)
+      for (const r of rows) {
+        const marked = parseMarkedSnippet(r.marked ?? '')
         hits.push({
           kind: spec.kind,
           id: r.id,
           title: r.title,
-          snippet: r.snippet,
+          snippet: marked?.text ?? '',
+          snippetRanges: marked?.ranges ?? [],
+          matchCount: marked?.matchCount ?? 0,
           href: spec.href(r.id),
         })
+      }
     }
     return page(hits, 'fts5')
   }
@@ -368,14 +387,20 @@ export function searchAll(
     const rows = db.all<{ id: number; title: string }>(
       sql`SELECT * FROM (${spec.like(like)}) x ${clause ? sql`WHERE ${clause}` : sql``} ORDER BY id ASC LIMIT ${scoped ? take : boundedLimit} OFFSET ${offset}`,
     )
-    for (const r of rows)
+    for (const r of rows) {
+      // No FTS, so no engine marks: the title is the snippet and the shared builder marks the
+      // substring the LIKE found. Documented fallback, never the FTS path.
+      const built = buildSnippet({ text: r.title ?? '', query: q })
       hits.push({
         kind: spec.kind,
         id: r.id,
         title: r.title,
-        snippet: r.title,
+        snippet: r.title ?? '',
+        snippetRanges: built?.ranges ?? [],
+        matchCount: built ? built.ranges.length : 0,
         href: spec.href(r.id),
       })
+    }
   }
   return page(hits, 'like')
 }

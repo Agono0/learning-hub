@@ -127,13 +127,15 @@ export const GET = withRoute(async (req: Request) => {
         }))
       : []
 
-  // COL-123: a hit carries the ranges of the match inside its snippet, so the page can mark the
-  // match without re-finding it and without the server ever sending marked-up HTML. The snippet
-  // text is passed through untouched: the ranges index into the stored string as it is.
+  // COL-123 / QRY-005: a hit carries the ranges of the match inside its snippet, so the page marks
+  // exactly what the engine matched and never re-finds the words itself. Knowledge hits come from
+  // the FTS engine, which marked its own matches; task hits come from the core task search, which
+  // has no engine marks, so the shared builder marks the words it matched there.
   const hits = [...taskHits, ...result.hits].map((hit) => {
+    if ('snippetRanges' in hit && Array.isArray(hit.snippetRanges)) return hit
     const snippet = typeof hit.snippet === 'string' ? hit.snippet : ''
     const built = snippet ? buildSnippet({ text: snippet, query: q }) : null
-    return { ...hit, snippetRanges: built?.ranges ?? [] }
+    return { ...hit, snippetRanges: built?.ranges ?? [], matchCount: built?.ranges.length ?? 0 }
   })
   // Existing callers without scope/bounds retain their original envelope.
   const detailed = ['kind', 'limit', 'offset'].some((key) => url.searchParams.has(key))
