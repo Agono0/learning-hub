@@ -23,7 +23,7 @@ beforeAll(async () => {
       {
         pageId,
         workspaceId,
-        entries: [{ blockId: pageId, kind: 'page', text }],
+        entries: [{ blockId: pageId, kind: 'block', text }],
         nowMs: Date.now(),
       },
       db.db,
