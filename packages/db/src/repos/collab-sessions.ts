@@ -108,7 +108,10 @@ export function openSession(
 }
 
 /** The open session for a page, or null. */
-export function openSessionFor(pageId: string, opts: { db?: LearningHubDB } = {}): SessionRow | null {
+export function openSessionFor(
+  pageId: string,
+  opts: { db?: LearningHubDB } = {},
+): SessionRow | null {
   const db = opts.db ?? getDb()
   const row = db
     .select()
@@ -127,7 +130,6 @@ function presenceRows(db: LearningHubDB, pageId: string): PresenceRow[] {
     .where(eq(presenceSessions.pageId, pageId))
     .all()
     .map((row) => ({
-      sessionId: '',
       userId: row.userId,
       deviceId: row.deviceId,
       tabId: row.tabId,
@@ -178,10 +180,7 @@ export function closeSessionIfEnded(
 }
 
 /** Sessions that are open and whose page is still live, newest first. */
-export function listOpenSessions(
-  limit = 50,
-  opts: { db?: LearningHubDB } = {},
-): SessionRow[] {
+export function listOpenSessions(limit = 50, opts: { db?: LearningHubDB } = {}): SessionRow[] {
   const db = opts.db ?? getDb()
   return db
     .select()
@@ -211,9 +210,6 @@ export function bumpLastSeq(
  * passes in. Kept here so the route and the tests reach the same core rule; the storage of the events
  * themselves is `collab_ops`, which already has `listOpsSince`.
  */
-export function catchUpFrom(
-  events: readonly SessionEvent[],
-  cursor: number,
-): CatchUpResult {
+export function catchUpFrom(events: readonly SessionEvent[], cursor: number): CatchUpResult {
   return catchUp(events, cursor)
 }
