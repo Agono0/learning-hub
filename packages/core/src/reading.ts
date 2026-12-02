@@ -144,7 +144,10 @@ const DAY_DECAY = Math.LN2 / RESURFACE_HALF_LIFE_DAYS
 
 /**
  * Weight = strength × exp(-daysSinceLastReview × ln2 / 14) × triage factor.
- * Discarded highlights are excluded; kept ones get a 1.25× boost.
+ * Discarded highlights are excluded; kept ones get a 1.25× boost; a highlight
+ * that was never reviewed counts as half decayed plus a flat 0.5 with no
+ * strength threshold (HRS-002: the threshold in rule 11 is the sentence that is
+ * wrong, and the sample row for strength 0.1 is the evidence).
  * Most weighty first, `limit` (default 10) items — the daily resurface queue.
  */
 export function resurfaceHighlights(

@@ -311,6 +311,33 @@ describe('HRS-002 queue: the once a day rules and bad dates', () => {
     expect(queue[0]!.weight).toBeCloseTo(0.5, 10)
   })
 
+  it('weights_nine_row_sample', () => {
+    // Rule 2's sample, reproduced row for row. It is the evidence that settled
+    // rule 11: id 9 is never reviewed at strength 0.1 and weighs 0.550, which is
+    // only possible with the bonus applied to every never reviewed highlight.
+    // The rule 11 threshold would give 0.05 and put it last.
+    const daysAgo = (n: number): string =>
+      new Date(today.getTime() - n * 24 * 60 * 60 * 1000).toISOString()
+    const queue = resurfaceHighlights(
+      [
+        row({ id: 1, strength: 0.5, triaged: 0 }),
+        row({ id: 2, strength: 1, triaged: 1, lastReviewedAt: today.toISOString() }),
+        row({ id: 3, strength: 1, triaged: 0, lastReviewedAt: today.toISOString() }),
+        row({ id: 4, strength: 0.5, triaged: 0, lastReviewedAt: daysAgo(14) }),
+        row({ id: 5, strength: 0.5, triaged: 0, lastReviewedAt: daysAgo(28) }),
+        row({ id: 6, strength: 0.9, triaged: 0, lastReviewedAt: daysAgo(60) }),
+        row({ id: 7, strength: 0.5, triaged: 1, lastReviewedAt: daysAgo(3) }),
+        row({ id: 8, strength: 0.5, triaged: 2 }),
+        row({ id: 9, strength: 0.1, triaged: 0 }),
+      ],
+      today,
+      10,
+    )
+    expect(queue.map((h) => h.id)).toEqual([2, 3, 1, 9, 7, 4, 5, 6])
+    const weights = queue.map((h) => Number(h.weight.toFixed(3)))
+    expect(weights).toEqual([1, 1, 0.75, 0.55, 0.539, 0.25, 0.125, 0.046])
+  })
+
   it('tie_lower_id_first', () => {
     const queue = resurfaceHighlights(
       [
