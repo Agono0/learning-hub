@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -12,6 +13,12 @@ import {
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react'
 import { cx } from './cx'
 import { IconButton } from './IconButton'
+import { Button } from './Button'
+import {
+  TOAST_RESTART_MS,
+  isActionShortcut,
+  resolveToastDuration,
+} from '@learning-hub/core/confirm/a11y'
 
 export type ToastTone = 'neutral' | 'success' | 'warning' | 'danger'
 
@@ -20,11 +27,19 @@ export interface ToastInput {
   description?: string
   tone?: ToastTone
   durationMs?: number
+  /**
+   * Something to do about the message (spec 17.44 ORB-007 rule 2), such as Undo on a capture
+   * confirmation. A toast with an action lives at least ten seconds and pauses while it is hovered or
+   * focused, because a choice that disappears is not a choice.
+   */
+  action?: { label: string; onSelect: () => void }
 }
 
-interface ToastRecord extends ToastInput {
+interface ToastRecord extends Omit<ToastInput, 'durationMs'> {
   id: number
   tone: ToastTone
+  /** Resolved by `resolveToastDuration`; 0 means it never expires on its own. */
+  durationMs: number
 }
 
 interface ToastContextValue {
@@ -75,8 +90,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   // (motion law: exits collapse instead of vanishing).
   const [leaving, setLeaving] = useState<Set<number>>(() => new Set())
   const seqRef = useRef(1)
+  // One timer per toast, so hovering or focusing one can stop its clock without touching the others.
+  const timers = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map())
 
   const dismiss = useCallback((id: number) => {
+    // Dismissing by hand or by the action stops the clock too, or the toast would be removed twice.
+    const timer = timers.current.get(id)
+    if (timer) {
+      clearTimeout(timer)
+      timers.current.delete(id)
+    }
     setLeaving((prev) => {
       if (prev.has(id)) return prev
       const next = new Set(prev)
@@ -93,24 +116,64 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
+  /** Start (or restart) one toast's countdown. A toast with no duration never gets a timer. */
+  const arm = useCallback(
+    (id: number, ms: number) => {
+      const existing = timers.current.get(id)
+      if (existing) clearTimeout(existing)
+      if (ms <= 0) {
+        timers.current.delete(id)
+        return
+      }
+      timers.current.set(
+        id,
+        setTimeout(() => {
+          timers.current.delete(id)
+          dismiss(id)
+        }, ms),
+      )
+    },
+    [dismiss],
+  )
+
   const toast = useCallback(
     (input: ToastInput | string) => {
       const normalized: ToastInput = typeof input === 'string' ? { title: input } : input
       const id = seqRef.current++
+      const tone = normalized.tone ?? 'neutral'
       const record: ToastRecord = {
         id,
         title: normalized.title,
         description: normalized.description,
-        tone: normalized.tone ?? 'neutral',
-        durationMs: normalized.durationMs ?? 4200,
+        tone,
+        durationMs: resolveToastDuration({
+          durationMs: normalized.durationMs,
+          hasAction: !!normalized.action,
+          tone,
+        }),
+        ...(normalized.action ? { action: normalized.action } : {}),
       }
       setItems((prev) => [...prev.slice(-3), record])
-      if ((record.durationMs ?? 4200) > 0) {
-        setTimeout(() => dismiss(id), record.durationMs ?? 4200)
-      }
+      arm(id, record.durationMs)
     },
-    [dismiss],
+    [arm, dismiss],
   )
+
+  // Alt+Z runs the newest action a toast is offering, so a keyboard user does not have to tab through
+  // the page before the confirmation expires (ORB-007 rule 5). The listener is passive and never
+  // prevents typing, because it only claims Alt+Z with no other modifier.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!isActionShortcut(event)) return
+      const newest = [...items].reverse().find((item) => item.action)
+      if (!newest?.action) return
+      event.preventDefault()
+      newest.action.onSelect()
+      dismiss(newest.id)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [items, dismiss])
 
   const value = useMemo(() => ({ toast, dismiss }), [toast, dismiss])
 
@@ -126,12 +189,22 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={item.id}
             role={item.tone === 'danger' ? 'alert' : 'status'}
+            // A toast with an action stops its clock while the pointer or the keyboard focus is inside
+            // it, and gets a fresh four seconds when they leave (ORB-007 rule 3).
+            onMouseEnter={() => arm(item.id, 0)}
+            onMouseLeave={() => arm(item.id, TOAST_RESTART_MS)}
+            onFocus={() => arm(item.id, 0)}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                arm(item.id, TOAST_RESTART_MS)
+              }
+            }}
             className={cx(
               'pointer-events-auto flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm shadow-lg backdrop-blur',
               // enter: fade + 12px rise; exit: quick fade + slight settle
-              'animate-fade-in-up',
+              'animate-fade-in-up motion-reduce:animate-none',
               leaving.has(item.id) &&
-                'translate-y-1 scale-[0.98] opacity-0 transition-[opacity,transform] duration-(--duration-fast) ease-(--ease-exit)',
+                'translate-y-1 scale-[0.98] opacity-0 transition-[opacity,transform] duration-(--duration-fast) ease-(--ease-exit) motion-reduce:transition-none',
               TONE_STYLES[item.tone],
             )}
           >
@@ -146,6 +219,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 </div>
               )}
             </div>
+            {item.action && (
+              <Button
+                variant="ghost"
+                className="min-h-11 shrink-0 px-2 text-xs"
+                onClick={() => {
+                  item.action?.onSelect()
+                  dismiss(item.id)
+                }}
+              >
+                {item.action.label}
+              </Button>
+            )}
             <IconButton
               label="Dismiss notification"
               onClick={() => dismiss(item.id)}
