@@ -168,6 +168,7 @@ export * as studyDaysRepo from './study-days'
 export * as tagsRepo from './tags'
 export * from './link-events'
 export * as bookmarksRepo from './bookmarks'
+export * as collectionsRepo from './collections'
 export * from './canvas-views'
 export * from './graph-presets'
 export * from './graph-facts'
@@ -309,6 +310,10 @@ export * from './saved-selections'
 // ==== lane 11 / spec 11: workspace access revision (append-only region) ======================
 export * from './workspace-access'
 // ==== end lane 11b / spec 10.99 additions ===================================================
+
+export * from './one-time-secrets'
+export * from './prep-plan-versions'
+
 export * as weaknessSnapshotsRepo from './weakness-snapshots'
 export * from './card-reports'
 export * from './search-index'

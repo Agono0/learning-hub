@@ -1737,6 +1737,24 @@ export const userSettings = table('user_settings', {
   /** Optional personalized 21-parameter FSRS-6 weight vector; null uses FSRS-6 defaults. */
   fsrsWeights: text('fsrs_weights', { mode: 'json' }).$type<number[]>(),
   sessionMinutes: integer('session_minutes').notNull().default(25),
+  /**
+   * Study capacity per weekday (migration 353, PLN-126): seven entries, Sunday first, each a
+   * wall-clock `{startMinute, endMinute}` or null for a day with no capacity.
+   */
+  studyHours: text('study_hours', { mode: 'json' })
+    .$type<({ startMinute: number; endMinute: number } | null)[]>()
+    .notNull()
+    .default([
+      { startMinute: 540, endMinute: 1260 },
+      { startMinute: 540, endMinute: 1260 },
+      { startMinute: 540, endMinute: 1260 },
+      { startMinute: 540, endMinute: 1260 },
+      { startMinute: 540, endMinute: 1260 },
+      { startMinute: 540, endMinute: 1260 },
+      { startMinute: 540, endMinute: 1260 },
+    ]),
+  /** Exam-prep reviews per day: a separate budget from study hours (PLN-126 rule 3). */
+  reviewCeiling: integer('review_ceiling').notNull().default(30),
   theme: text('theme').notNull().default('dark'),
   /** Tactile feedback (grading, session boundaries). Sensory features must be opt-out — calm by default. */
   hapticsEnabled: integer('haptics_enabled', { mode: 'boolean' }).notNull().default(true),
@@ -9283,6 +9301,98 @@ export const siteEditors = table(
 export type SiteEditorRow = typeof siteEditors.$inferSelect
 
 /**
+ * Manual collections (spec 05.39 KNW-520/521/522, migration 198): a named,
+ * ordered, hand-picked list of notes, separate from saved queries and tags.
+ * `nameKey` is the case-folded name the uniqueness check uses, so "Reading"
+ * and "reading" are the same list (rule 1) while `name` keeps the user's
+ * characters. `position` is a fractional key, so a drag reorder writes one row
+ * and syncs as-is. Deleting a collection never touches a note (rule 6).
+ * All three tables sync: text ids, tombstones, `updatedAt` last-write-wins,
+ * partial unique natural keys over live rows — see migration 198.
+ */
+export const collections = table(
+  'collections',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    ownerId: text('owner_id').notNull(),
+    name: text('name').notNull(),
+    /** Case-folded name: the uniqueness key, never shown. */
+    nameKey: text('name_key').notNull(),
+    icon: text('icon'),
+    /** Up to 300 characters (rule 7). */
+    description: text('description'),
+    position: text('position').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [uniqueIndex('collections_natural_uq').on(t.workspaceId, t.ownerId, t.nameKey)],
+)
+export type CollectionRow = typeof collections.$inferSelect
+
+/**
+ * One note's place in one collection (migration 198). `noteId` is a page id,
+ * never a path, so a rename or move does not break the list. A note appears at
+ * most once per list (rule 5) and in as many lists as it likes (rule 4).
+ */
+export const collectionItems = table(
+  'collection_items',
+  {
+    id: text('id').primaryKey(),
+    collectionId: text('collection_id').notNull(),
+    noteId: text('note_id').notNull(),
+    position: text('position').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('collection_items_natural_uq').on(t.collectionId, t.noteId),
+    index('collection_items_note_idx').on(t.noteId),
+  ],
+)
+export type CollectionItemRow = typeof collectionItems.$inferSelect
+
+/**
+ * A role on a collection LIST (migration 198, KNW-522): `view` or `edit` the
+ * list only. Neither grants access to the notes in it (rule 1), so a viewer
+ * sees the items they can already read and a count of the rest.
+ */
+export const collectionShares = table(
+  'collection_shares',
+  {
+    id: text('id').primaryKey(),
+    collectionId: text('collection_id').notNull(),
+    /** user | link */
+    principalKind: text('principal_kind').notNull(),
+    principalId: text('principal_id').notNull(),
+    /** view | edit — a list role, never note access. */
+    role: text('role').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('collection_shares_natural_uq').on(t.collectionId, t.principalKind, t.principalId),
+    index('collection_shares_collection_idx').on(t.collectionId),
+  ],
+)
+export type CollectionShareRow = typeof collectionShares.$inferSelect
+
+/**
  * The owner-ordered public menu (NAV-001): per site and per language, so an Arabic menu orders
  * itself independently. An item points at a page, an external URL or a group and nothing else;
  * depth is capped at two in core, and `position` is stored rather than inferred.
@@ -9414,6 +9524,54 @@ export const collabOps = table(
   ],
 )
 export type CollabOpRow = typeof collabOps.$inferSelect
+
+/**
+ * One time secrets (migration 325, specs 27.55 and 27.99, ENC-540 to ENC-549). One row per secret:
+ * its read limit and count, its expiry, and when it was revoked, used or last read. `ciphertext` is
+ * opaque to the service because the item key lives in the link fragment, and `owner_id` is the verified
+ * principal's actor id, set by the route and never read from a request body.
+ */
+export const oneTimeSecrets = table('one_time_secrets', {
+  id: text('id').primaryKey(),
+  ownerId: text('owner_id').notNull(),
+  title: text('title'),
+  readLimit: text('read_limit').notNull(),
+  readCount: integer('read_count').notNull().default(0),
+  ciphertext: text('ciphertext').notNull(),
+  expiresAt: integer('expires_at').notNull(),
+  createdAt: integer('created_at').notNull(),
+  revokedAt: integer('revoked_at'),
+  usedAt: integer('used_at'),
+  lastReadAt: integer('last_read_at'),
+})
+
+export type OneTimeSecretRow = typeof oneTimeSecrets.$inferSelect
+
+/**
+ * Exam plan versions (migration 354, spec 19/03 PLN-125): every regenerated plan, with the inputs it
+ * was made from and the plan itself, so the previous version stays readable for comparison. The
+ * newest three are kept per exam; older ones are pruned with a note. A version whose exam row is
+ * gone is orphaned and is never offered for regeneration.
+ */
+export const prepPlanVersions = table(
+  'prep_plan_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    examId: integer('exam_id').notNull(),
+    /** When this version was computed. */
+    createdAt: text('created_at').notNull(),
+    /** What produced it: 'exam-prep' for the review planner. */
+    mode: text('mode').notNull(),
+    /** Hash of the inputs, so two regenerations from the same state are recognisable. */
+    inputsHash: text('inputs_hash').notNull(),
+    /** The inputs themselves, as JSON: seen cards, mean recall, days left, per-day limit. */
+    inputsJson: text('inputs_json').notNull(),
+    /** The plan, as JSON. */
+    planJson: text('plan_json').notNull(),
+  },
+  (t) => [index('prep_plan_versions_exam_idx').on(t.examId, t.createdAt)],
+)
+export type PrepPlanVersionRow = typeof prepPlanVersions.$inferSelect
 
 /** A workspace's page status values (spec 04.35 PGS-460, migration 204). Keys are fixed; label and color are the workspace's. */
 export const workspaceStatuses = table(

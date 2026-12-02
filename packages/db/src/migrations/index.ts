@@ -152,6 +152,7 @@ import { linkEventsMigration } from './194-link-events'
 import { canvasViewsMigration } from './195-canvas-views'
 import { tagsRegistryMigration } from './196-tags-registry'
 import { bookmarksMigration } from './197-bookmarks'
+import { collectionsMigration } from './198-collections'
 import { examProfilesMigration } from './199-exam-profiles'
 import { examDatesMigration } from './200-exam-dates'
 import { academicCalendarsMigration } from './201-academic-calendars'
@@ -180,6 +181,7 @@ import { vaultKeyRecordsMigration } from './313-vault-key-records'
 import { vaultSecuritySettingsMigration } from './314-vault-security-settings'
 import { vaultShredLogMigration } from './315-vault-shred-log'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
+import { oneTimeSecretsMigration } from './329-one-time-secrets'
 import { captureAutoTagPatternsMigration } from './327-capture-auto-tag-patterns'
 import { quickCapturesAutoTagsMigration } from './328-quick-captures-auto-tags'
 import { sceneSlotBoundariesMigration } from './330-scene-slot-boundaries'
@@ -247,6 +249,9 @@ import { courseImportsMigration } from './349-course-imports'
 import { plannedBlocksMigration } from './350-planned-blocks'
 import { examPlanAcceptsMigration } from './351-exam-plan-accepts'
 import { savedExamPlansMigration } from './352-saved-exam-plans'
+import { studyCapacityMigration } from './353-study-capacity'
+import { prepPlanVersionsMigration } from './354-prep-plan-versions'
+
 import { scenePrefsMigration } from './355-scene-prefs'
 import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
@@ -269,6 +274,7 @@ import { siteSearchNotFoundMigration } from './520-site-search-not-found'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { inviteStatesAndCountersMigration } from './433-invite-states-and-counters'
 import { deckColorMigration } from './454-deck-color'
+
 import { annotationLogMigration } from './511-annotation-log'
 import { highlightTrashMigration } from './512-highlight-trash'
 import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
@@ -446,6 +452,7 @@ export const MIGRATIONS: readonly Migration[] = [
   canvasViewsMigration,
   tagsRegistryMigration,
   bookmarksMigration,
+  collectionsMigration,
   examProfilesMigration,
   examDatesMigration,
   academicCalendarsMigration,
@@ -493,6 +500,7 @@ export const MIGRATIONS: readonly Migration[] = [
   vaultSecuritySettingsMigration,
   vaultShredLogMigration,
   planChangeRequestsMigration,
+  oneTimeSecretsMigration,
   captureAutoTagPatternsMigration,
   quickCapturesAutoTagsMigration,
   sceneSlotBoundariesMigration,
@@ -510,6 +518,9 @@ export const MIGRATIONS: readonly Migration[] = [
   plannedBlocksMigration,
   examPlanAcceptsMigration,
   savedExamPlansMigration,
+  studyCapacityMigration,
+  prepPlanVersionsMigration,
+
   scenePrefsMigration,
   ideaLinkIntegrityMigration,
   ideasProjectIndexMigration,
@@ -544,6 +555,7 @@ export const MIGRATIONS: readonly Migration[] = [
   cardContentVersionsMigration,
   savedSelectionsMigration,
   deckColorMigration,
+
   revlogZoneMigration,
   accessRevisionMigration,
   // Lane 11b (spec 10.108, RCE-001/RCE-002): reports a subscriber files against a shared card.

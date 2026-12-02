@@ -64,6 +64,8 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/forms/uploads/[hash]':
     'PUBLIC_BY_DESIGN: content-addressed by the sha256 of the bytes, served as an attachment with nosniff and the stored signed mime - knowing the hash means having the bytes',
   'api/auth/pair': 'redeems a one-time pairing secret; there is no session yet',
+  'api/one-time/[id]/open':
+    'a one time secret, opened by whoever holds the link and never linked to an account',
   'api/s/[publicId]': 'a published site page, opened by whoever holds the site link',
   'api/share/[token]':
     'a share link is its own credential; an anonymous visitor has no session to present',

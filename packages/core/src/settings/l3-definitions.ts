@@ -132,6 +132,24 @@ export const L3_SETTING_DEFS: readonly SettingDef[] = [
     keywords: { en: ['text size', 'zoom', 'bigger'], ar: ['حجم الخط', 'تكبير'] },
   },
   {
+    id: 'appearance.arabic-face',
+    section: 'appearance',
+    labelKey: 'settings.appearance.arabicFace.label',
+    descriptionKey: 'settings.appearance.arabicFace.description',
+    type: 'enum',
+    options: ['plex', 'naskh', 'system'],
+    default: 'plex',
+    // Per device on purpose: the same choice renders differently on another
+    // device, so syncing it would move a rendering decision across machines
+    // that cannot honour it (THM-004 rule 2).
+    scope: 'device',
+    apply: 'live',
+    keywords: {
+      en: ['arabic font', 'typeface', 'naskh', 'diacritics'],
+      ar: ['خط عربي', 'الخط', 'نسخ', 'التشكيل'],
+    },
+  },
+  {
     id: 'appearance.editor-width',
     section: 'appearance',
     labelKey: 'settings.appearance.editorWidth.label',
