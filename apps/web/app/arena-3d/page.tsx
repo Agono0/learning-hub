@@ -26,6 +26,7 @@ import {
   BOSS_PHASE_INFO,
   GUARDIANS,
   applyGrade,
+  arenaAchievementLabelKey,
   arenaModifierForDate,
   buildArenaSummary,
   createArenaSession,
@@ -573,9 +574,8 @@ export default function Arena3DPage() {
       // there is nothing to settle against. Do not invent a payload.
       toast({
         tone: 'danger',
-        title: 'Settlement unavailable',
-        description:
-          'This run has no server session. Start a new arena run to record your reviews.',
+        title: tr('arena.settlement.unavailable'),
+        description: tr('arena.settlement.unavailableBody'),
       })
       setSettlement(null)
       setPhase('results')
@@ -600,16 +600,20 @@ export default function Arena3DPage() {
       if (response.achievements.length > 0) {
         toast({
           tone: 'success',
-          title: `${response.achievements.length} badge${response.achievements.length > 1 ? 's' : ''} unlocked`,
+          title: tr(
+            response.achievements.length > 1
+              ? 'arena.settlement.badgesMany'
+              : 'arena.settlement.badgesOne',
+            { count: response.achievements.length },
+          ),
           description: response.achievements.join(', '),
         })
       }
     } catch {
       toast({
         tone: 'danger',
-        title: 'Settlement failed',
-        description:
-          'The settlement could not be completed. If this run was already settled, your grades are recorded; otherwise nothing was scheduled and you can retry from the arena.',
+        title: tr('arena.settlement.failed'),
+        description: tr('arena.settlement.failedBody'),
       })
       setSettlement(null)
     }
@@ -1315,12 +1319,19 @@ export default function Arena3DPage() {
                 <div className="flex flex-wrap items-center gap-3">
                   <span data-testid="arena-result-badge">
                     <Badge tone={settlement.summary.result === 'victory' ? 'success' : 'danger'}>
-                      {settlement.summary.result === 'victory' ? 'Victory' : 'Defeat'}
+                      {tr(
+                        settlement.summary.result === 'victory'
+                          ? 'arena.settlement.victory'
+                          : 'arena.settlement.defeat',
+                      )}
                     </Badge>
                   </span>
                   <h2 className="text-lg font-semibold">
-                    {settlement.summary.correct}/{settlement.summary.rounds} correct ·{' '}
-                    {Math.round(settlement.summary.accuracy * 100)}% accuracy
+                    {tr('arena.settlement.summary', {
+                      correct: settlement.summary.correct,
+                      rounds: settlement.summary.rounds,
+                      percent: Math.round(settlement.summary.accuracy * 100),
+                    })}
                   </h2>
                 </div>
                 {guardian ? (
@@ -1353,42 +1364,53 @@ export default function Arena3DPage() {
                         settlement.drill.slipped > settlement.drill.improved ? 'warning' : 'success'
                       }
                     >
-                      Drill check: {settlement.drill.improved} of {settlement.drill.compared} weak
-                      cards improved
-                      {settlement.drill.steady > 0 ? `, ${settlement.drill.steady} steady` : ''}
-                      {settlement.drill.slipped > 0
-                        ? `, ${settlement.drill.slipped} slipped — another drill may help`
-                        : ''}
-                      .
+                      {tr(
+                        settlement.drill.steady > 0 && settlement.drill.slipped > 0
+                          ? 'arena.settlement.drillWithBoth'
+                          : settlement.drill.steady > 0
+                            ? 'arena.settlement.drillWithSteady'
+                            : settlement.drill.slipped > 0
+                              ? 'arena.settlement.drillWithSlipped'
+                              : 'arena.settlement.drillBase',
+                        {
+                          improved: settlement.drill.improved,
+                          compared: settlement.drill.compared,
+                          steady: settlement.drill.steady,
+                          slipped: settlement.drill.slipped,
+                        },
+                      )}
                     </Callout>
                   </div>
                 ) : null}
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <Panel className="p-3">
-                    <p className="text-xs text-faint">Score</p>
+                    <p className="text-xs text-faint">{tr('arena.settlement.score')}</p>
                     <p className="mt-1 text-lg font-semibold" data-testid="results-score">
                       {settlement.summary.score}
                     </p>
                   </Panel>
                   <Panel className="p-3">
-                    <p className="text-xs text-faint">Best combo</p>
+                    <p className="text-xs text-faint">{tr('arena.settlement.bestCombo')}</p>
                     <p className="mt-1 text-lg font-semibold" data-testid="results-combo">
-                      ×{settlement.summary.bestCombo}
+                      {tr('arena.settlement.comboValue', { count: settlement.summary.bestCombo })}
                     </p>
                   </Panel>
                   <Panel className="p-3">
-                    <p className="text-xs text-faint">XP earned</p>
+                    <p className="text-xs text-faint">{tr('arena.settlement.xp')}</p>
                     <p className="mt-1 text-lg font-semibold" data-testid="results-xp">
-                      {settlement.reviewXp + settlement.summary.xp} XP
+                      {tr('arena.settlement.xpValue', {
+                        amount: settlement.reviewXp + settlement.summary.xp,
+                      })}
                     </p>
                   </Panel>
                   <Panel className="p-3">
-                    <p className="text-xs text-faint">Coins</p>
+                    <p className="text-xs text-faint">{tr('arena.settlement.coins')}</p>
                     <p
                       className="mt-1 flex items-center gap-1 text-lg font-semibold"
                       data-testid="results-coins"
                     >
-                      <Coins className="h-4 w-4" aria-hidden="true" />+{settlement.coinsAwarded}
+                      <Coins className="h-4 w-4" aria-hidden="true" />
+                      {tr('arena.settlement.coinsValue', { count: settlement.coinsAwarded })}
                     </p>
                   </Panel>
                 </div>
@@ -1397,10 +1419,10 @@ export default function Arena3DPage() {
                     className="flex flex-wrap items-center gap-2"
                     data-testid="results-achievements"
                   >
-                    <span className="text-xs text-faint">Unlocked:</span>
+                    <span className="text-xs text-faint">{tr('arena.settlement.unlocked')}</span>
                     {settlement.achievements.map((key) => (
                       <Badge key={key} tone="accent" data-testid={`achievement-${key}`}>
-                        {key.replace(/^arena_/, '').replaceAll('_', ' ')}
+                        {tr(arenaAchievementLabelKey(key) ?? 'arena.achievement.generic')}
                       </Badge>
                     ))}
                   </div>
@@ -1408,7 +1430,9 @@ export default function Arena3DPage() {
 
                 {arena && arena.exchanges.length > 0 ? (
                   <div>
-                    <h3 className="mb-2 text-sm font-semibold">Round by round</h3>
+                    <h3 className="mb-2 text-sm font-semibold">
+                      {tr('arena.settlement.roundByRound')}
+                    </h3>
                     <ul
                       className="flex max-h-64 flex-col gap-1.5 overflow-y-auto"
                       data-testid="results-recap"
@@ -1424,7 +1448,9 @@ export default function Arena3DPage() {
                           >
                             <span className="w-8 text-xs text-faint">#{i + 1}</span>
                             <span className="min-w-0 flex-1 truncate">
-                              {card ? cardFront(card) : `Card ${ex.cardId}`}
+                              {card
+                                ? cardFront(card)
+                                : tr('arena.settlement.cardFallback', { id: ex.cardId })}
                             </span>
                             <Badge tone={GRADE_TONE[ex.grade] ?? 'neutral'}>
                               {ex.grade in GRADE_LABEL ? tr(GRADE_LABEL[ex.grade]!) : ex.grade}
@@ -1471,8 +1497,7 @@ export default function Arena3DPage() {
                     </ul>
                     {arena.exchanges.some((e) => e.grade <= 2) ? (
                       <p className="mt-2 text-xs text-faint" data-testid="results-restudy-hint">
-                        Missed cards are already rescheduled by FSRS — the review queue will bring
-                        them back at the right time.
+                        {tr('arena.settlement.restudyHint')}
                       </p>
                     ) : null}
                   </div>
@@ -1480,22 +1505,24 @@ export default function Arena3DPage() {
 
                 {settlement.streak ? (
                   <p className="text-sm text-faint" data-testid="results-streak">
-                    Streak: {settlement.streak.current} day
-                    {settlement.streak.current === 1 ? '' : 's'}. Every card was scheduled by the
-                    same FSRS engine as the review queue.
+                    {tr(
+                      settlement.streak.current === 1
+                        ? 'arena.settlement.streakOne'
+                        : 'arena.settlement.streakMany',
+                      { days: settlement.streak.current },
+                    )}
                   </p>
                 ) : null}
               </>
             ) : (
-              <EmptyState title="Settlement did not complete">
-                The run finished locally but the grades were not recorded. Start a new run to review
-                those cards — they are still due.
+              <EmptyState title={tr('arena.settlement.emptyTitle')}>
+                {tr('arena.settlement.emptyBody')}
               </EmptyState>
             )}
             <div className="flex flex-wrap items-center gap-3">
               <Button onClick={playAgain} data-testid="arena-play-again">
                 <RotateCcw className="mr-2 h-4 w-4" aria-hidden="true" />
-                Back to the gate
+                {tr('arena.settlement.backToGate')}
               </Button>
               {settlement && settledRunId && weakCount > 0 ? (
                 <Button

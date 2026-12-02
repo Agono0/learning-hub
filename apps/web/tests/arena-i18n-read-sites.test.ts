@@ -55,4 +55,9 @@ describe('arena page label maps', () => {
     expect(source).not.toContain('in ${hours}h')
     expect(source).not.toContain('in ${days}d')
   })
+
+  it('renders achievement badges from the label map, never from a transform of the id', () => {
+    expect(source).not.toMatch(/replace\(\/\^arena_\//)
+    expect(source).toContain('arenaAchievementLabelKey(')
+  })
 })

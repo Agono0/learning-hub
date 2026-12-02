@@ -93,6 +93,55 @@ export const en: Record<string, string> = {
   'arena.due.minutes': 'in {count}m',
   'arena.due.hours': 'in {count}h',
   'arena.due.days': 'in {count}d',
+  'arena.settlement.victory': 'Victory',
+  'arena.settlement.defeat': 'Defeat',
+  'arena.settlement.summary': '{correct}/{rounds} correct · {percent}% accuracy',
+  'arena.settlement.unavailable': 'Settlement unavailable',
+  'arena.settlement.unavailableBody':
+    'This run has no server session. Start a new arena run to record your reviews.',
+  'arena.settlement.failed': 'Settlement failed',
+  'arena.settlement.failedBody':
+    'The settlement could not be completed. If this run was already settled, your grades are recorded; otherwise nothing was scheduled and you can retry from the arena.',
+  'arena.settlement.badgesOne': '{count} badge unlocked',
+  'arena.settlement.badgesMany': '{count} badges unlocked',
+  'arena.settlement.score': 'Score',
+  'arena.settlement.bestCombo': 'Best combo',
+  'arena.settlement.comboValue': '×{count}',
+  'arena.settlement.xp': 'XP earned',
+  'arena.settlement.xpValue': '{amount} XP',
+  'arena.settlement.coins': 'Coins',
+  'arena.settlement.coinsValue': '+{count}',
+  'arena.settlement.unlocked': 'Unlocked:',
+  'arena.settlement.roundByRound': 'Round by round',
+  'arena.settlement.cardFallback': 'Card {id}',
+  'arena.settlement.drillBase': 'Drill check: {improved} of {compared} weak cards improved',
+  'arena.settlement.drillWithSteady':
+    'Drill check: {improved} of {compared} weak cards improved, {steady} steady',
+  'arena.settlement.drillWithSlipped':
+    'Drill check: {improved} of {compared} weak cards improved, {slipped} slipped — another drill may help',
+  'arena.settlement.drillWithBoth':
+    'Drill check: {improved} of {compared} weak cards improved, {steady} steady, {slipped} slipped — another drill may help',
+  'arena.settlement.restudyHint':
+    'Missed cards are already rescheduled by FSRS — the review queue will bring them back at the right time.',
+  'arena.settlement.streakOne':
+    'Streak: {days} day. Every card was scheduled by the same FSRS engine as the review queue.',
+  'arena.settlement.streakMany':
+    'Streak: {days} days. Every card was scheduled by the same FSRS engine as the review queue.',
+  'arena.settlement.emptyTitle': 'Settlement did not complete',
+  'arena.settlement.emptyBody':
+    'The run finished locally but the grades were not recorded. Start a new run to review those cards — they are still due.',
+  'arena.settlement.backToGate': 'Back to the gate',
+  'arena.achievement.first': 'First Blood',
+  'arena.achievement.regular': 'Arena Regular',
+  'arena.achievement.combo10': 'Untouchable',
+  'arena.achievement.bossSlayer': 'Boss Slayer',
+  'arena.achievement.veteran': 'Arena Veteran',
+  'arena.achievement.champion': 'Arena Champion',
+  'arena.achievement.combo20': 'Perfect Flow',
+  'arena.achievement.bossVeteran': 'Boss Veteran',
+  'arena.achievement.flawless': 'Flawless Victory',
+  'arena.achievement.crit50': 'Critical Faculty',
+  'arena.achievement.generic': 'Achievement',
 }
 
 export const ar: Record<string, string> = {
@@ -184,4 +233,53 @@ export const ar: Record<string, string> = {
   'arena.due.minutes': 'خلال {count} د',
   'arena.due.hours': 'خلال {count} س',
   'arena.due.days': 'خلال {count} ي',
+  'arena.settlement.victory': 'انتصار',
+  'arena.settlement.defeat': 'هزيمة',
+  'arena.settlement.summary': '{correct}/{rounds} صحيحة · دقة {percent}%',
+  'arena.settlement.unavailable': 'التسوية غير متاحة',
+  'arena.settlement.unavailableBody':
+    'لا توجد جلسة خادم لهذه الجولة. ابدأ جولة جديدة في الساحة لتسجيل مراجعاتك.',
+  'arena.settlement.failed': 'فشلت التسوية',
+  'arena.settlement.failedBody':
+    'لم تكتمل التسوية. إن كانت هذه الجولة قد سُوّيت سابقًا فدرجاتك محفوظة، وإلا فلم تُجدول أي بطاقة ويمكنك إعادة المحاولة من الساحة.',
+  'arena.settlement.badgesOne': '{count} شارة مفتوحة',
+  'arena.settlement.badgesMany': '{count} شارات مفتوحة',
+  'arena.settlement.score': 'النقاط',
+  'arena.settlement.bestCombo': 'أفضل تتابع',
+  'arena.settlement.comboValue': '×{count}',
+  'arena.settlement.xp': 'الخبرة المكتسبة',
+  'arena.settlement.xpValue': '{amount} خبرة',
+  'arena.settlement.coins': 'العملات',
+  'arena.settlement.coinsValue': '+{count}',
+  'arena.settlement.unlocked': 'مفتوح:',
+  'arena.settlement.roundByRound': 'جولة بجولة',
+  'arena.settlement.cardFallback': 'بطاقة {id}',
+  'arena.settlement.drillBase': 'فحص التدريب: تحسّنت {improved} من {compared} بطاقة ضعيفة',
+  'arena.settlement.drillWithSteady':
+    'فحص التدريب: تحسّنت {improved} من {compared} بطاقة ضعيفة، و{steady} ثابتة',
+  'arena.settlement.drillWithSlipped':
+    'فحص التدريب: تحسّنت {improved} من {compared} بطاقة ضعيفة، و{slipped} تراجعت — قد يساعد تدريب آخر',
+  'arena.settlement.drillWithBoth':
+    'فحص التدريب: تحسّنت {improved} من {compared} بطاقة ضعيفة، و{steady} ثابتة، و{slipped} تراجعت — قد يساعد تدريب آخر',
+  'arena.settlement.restudyHint':
+    'البطاقات الفائتة أعيدت جدولتها بواسطة FSRS بالفعل — سيعيدها طابور المراجعة في وقتها المناسب.',
+  'arena.settlement.streakOne':
+    'سلسلة: {days} يوم. كل بطاقة جُدولت بالمحرك نفسه الذي يستخدمه طابور المراجعة.',
+  'arena.settlement.streakMany':
+    'سلسلة: {days} يومًا. كل بطاقة جُدولت بالمحرك نفسه الذي يستخدمه طابور المراجعة.',
+  'arena.settlement.emptyTitle': 'لم تكتمل التسوية',
+  'arena.settlement.emptyBody':
+    'انتهت الجولة محليًا لكن الدرجات لم تُسجّل. ابدأ جولة جديدة لمراجعة تلك البطاقات — ما زالت مستحقة.',
+  'arena.settlement.backToGate': 'عودة إلى البوابة',
+  'arena.achievement.first': 'الدم الأول',
+  'arena.achievement.regular': 'منتظم الحلبة',
+  'arena.achievement.combo10': 'لا يُمَس',
+  'arena.achievement.bossSlayer': 'قاتل الزعماء',
+  'arena.achievement.veteran': 'مخضرم الحلبة',
+  'arena.achievement.champion': 'بطل الحلبة',
+  'arena.achievement.combo20': 'تدفق مثالي',
+  'arena.achievement.bossVeteran': 'مخضرم الزعماء',
+  'arena.achievement.flawless': 'انتصار بلا أخطاء',
+  'arena.achievement.crit50': 'مَلَكة الحسم',
+  'arena.achievement.generic': 'إنجاز',
 }
