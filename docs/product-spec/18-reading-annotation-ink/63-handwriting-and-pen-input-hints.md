@@ -24,9 +24,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] With a mouse the line stays 4 wide.
   - [ ] Reset sets the curve to Normal.
   - [ ] The test pad is not shown on a device that never reported `pointerType` pen.
-- **Test plan:** Unit on the width function: `pressure_0_gives_0_4x`, `pressure_1_gives_1_6x`, `mouse_ignores_pressure`, `touch_ignores_pressure`, `curve_presets_ordered_light_lt_normal_lt_firm_at_pressure_0_5`. Manual on an iPad with pencil and an Android stylus.
+- **Test plan:** Unit on the width function, `packages/core/tests/penhints.test.ts`, `describe('HNG-001 pen pressure')`: `pressure_0_gives_0_4x`, `pressure_1_gives_1_6x`, `mouse_ignores_pressure`, `touch_ignores_pressure`, `curve_presets_ordered_light_lt_normal_lt_firm_at_pressure_0_5`, plus the clamp, the test pad visibility and the per device curve. The manual iPad and Android stylus pass is still owed.
 - **Sources:** our design
-- **Baseline:** `[~]` pointer input, fixed widths 2, 4 and 8, round caps and capture exist (`apps/web/src/ui/InkPad.tsx`, verified). Pressure, presets and the test pad are `[ ]`.
+- **Baseline:** `[~]` the width curve, the three presets, the per device preference and the test pad rule are built in core; pointer input, the fixed widths and the capture still live in `apps/web/src/ui/InkPad.tsx` and do not call the curve yet. The pad itself is UI.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HNG-002 Hover preview
@@ -46,9 +46,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** HNG-001
 - **Acceptance:**
   - [ ] Off works.
-- **Test plan:** Manual.
+- **Test plan:** Unit, `packages/core/tests/penhints.test.ts`, `describe('HNG-002 hover preview')`: a hovering pen previews at the tool width, no preview when it is off or for a finger, and no animation under reduced motion. The visual ring itself is UI.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[x]` the preview rule and its off switch. `[ ]` drawing the ring is UI.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HNG-003 Shape snapping
@@ -68,9 +68,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** DRW-001
 - **Acceptance:**
   - [ ] Undo works.
-- **Test plan:** Manual.
+- **Test plan:** Unit, `packages/core/tests/penhints.test.ts`, `describe('HNG-003 shape snapping')`: nothing before the hold time, a straight stroke becomes a line, a closed box becomes a rectangle and a closed round stroke becomes a circle, a scribble stays as drawn, off means nothing happens, and undo restores the drawn stroke.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[x]` the hold time, the three shapes and undo. `[ ]` applying the snapped shape to the page is UI.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HNG-004 Handwriting search
@@ -90,9 +90,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** OCR-001
 - **Acceptance:**
   - [ ] Search hits OCR text.
-- **Test plan:** Unit.
+- **Test plan:** Unit, `packages/core/tests/penhints.test.ts`, `describe('HNG-004 handwriting search')`: a note is found by its recognised text, a low confidence guess is not offered as a match, the reader's own text wins over the recognised text, and setting that text leaves the recognised text alone. Arabic matches through the shared fold. The OCR itself is OCR-001 and is not built here.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[x]` the index, the confidence floor and the manual overlay. `[ ]` the on-device OCR, and Arabic handwriting accuracy, which the entry itself calls unverified.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HNG-005 Palm rejection and tilt
