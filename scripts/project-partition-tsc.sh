@@ -37,6 +37,15 @@
 # component-sized web closure of about 2500 files does fit, at about 1600 MB. So this script is for
 # core-sized programs; for web, run the component's own closure rather than the project.
 #
+# The same holds for packages/core, measured on a 1993 MiB box with this script (no typeRoots):
+#   packages/core/src/**      1489 files  program 2561  exit 0  peak 1557 MB   fits
+#   packages/core/tests/**     887 files  killed       exit 137 peak 1839 MB   does not fit
+#   packages/core/**          2376 files  killed       exit 137 peak 1839 MB   does not fit
+# The reason is one clause: the vitest type graph joins the program, so a partition that includes
+# core's tests reads far more than the files it listed. The rule that follows, and it applies to
+# every cell here: a run killed at its peak is reported as did-not-fit with that peak, never as red,
+# because a box limit is not a code failure. Source-only core partitions are the useful unit.
+#
 # Coverage: files come from the project's OWN resolved list (`tsc -p tsconfig.json --showConfig`),
 # never a glob written here, and the union line reports the summed partition files against that
 # count, any file appearing in two partitions (which would inflate the union), and any project file
