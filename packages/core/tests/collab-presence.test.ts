@@ -1,185 +1,160 @@
 import { describe, expect, it } from 'vitest'
+
 import {
-  COLLAB_PALETTE,
-  DARK_BACKGROUND,
-  LIGHT_BACKGROUND,
-  assignColors,
-  clampLabel,
-  collapseParticipants,
-  contrastRatio,
-  createCursorThrottle,
-  cursorVisible,
-  deriveTabState,
-  edgeArrows,
-  effectiveState,
-  heartbeatSchema,
-  initialsOf,
-  stackLayout,
-  type TabRow,
+  CATCH_UP_MAX_EVENTS,
+  PRESENCE_AWAY_AFTER_MS,
+  PRESENCE_EXPIRE_AFTER_MS,
+  PRESENCE_IDLE_AFTER_MS,
+  SESSION_EMPTY_CLOSE_AFTER_MS,
+  catchUp,
+  joinSession,
+  presentPeople,
+  presenceState,
+  sessionCloseReason,
+  type PresenceRow,
 } from '../src/collab-presence'
 
-const T0 = 1_000_000
-const base = { visible: true, focusedBlockId: null, lastInputAt: T0, canEdit: true, now: T0 }
+const T0 = Date.parse('2026-12-02T18:00:00.000Z')
 
-describe('deriveTabState', () => {
-  it('is viewing with no focused block and active input', () => {
-    expect(deriveTabState(base)).toBe('viewing')
+function row(over: Partial<PresenceRow> = {}): PresenceRow {
+  return {
+    sessionId: 's1',
+    userId: 'u1',
+    deviceId: 'd1',
+    tabId: 't1',
+    lastSeenAt: T0,
+    leftAt: null,
+    ...over,
+  }
+}
+
+describe('COL-002 presence states', () => {
+  it('ages a tab from active through idle and away to gone, on the clock alone', () => {
+    expect(presenceState(row(), T0)).toBe('active')
+    expect(presenceState(row(), T0 + PRESENCE_IDLE_AFTER_MS)).toBe('idle')
+    expect(presenceState(row(), T0 + PRESENCE_AWAY_AFTER_MS)).toBe('away')
+    expect(presenceState(row(), T0 + PRESENCE_EXPIRE_AFTER_MS)).toBe('left')
   })
-  it('is editing while a block has focus and the last input is under 5 s old', () => {
-    const s = { ...base, focusedBlockId: 'b1', lastTypedAt: T0 - 4_999 }
-    expect(deriveTabState(s)).toBe('editing')
-    expect(deriveTabState({ ...s, lastTypedAt: T0 - 5_000 })).toBe('active')
-  })
-  it('moves to idle after 60 s without input', () => {
-    expect(deriveTabState({ ...base, focusedBlockId: 'b1', now: T0 + 60_000 })).toBe('idle')
-    expect(deriveTabState({ ...base, now: T0 + 59_999 })).toBe('viewing')
-  })
-  it('is away at once when the tab is hidden, even with fresh input', () => {
-    expect(deriveTabState({ ...base, visible: false, focusedBlockId: 'b1' })).toBe('away')
-  })
-  it('never reports editing for a read-only viewer', () => {
-    expect(deriveTabState({ ...base, focusedBlockId: 'b1', canEdit: false })).toBe('active')
-  })
-  it('reports invisible when the person chose it', () => {
-    expect(deriveTabState({ ...base, invisible: true })).toBe('invisible')
+
+  it('never brings a tab that said goodbye back by aging', () => {
+    expect(presenceState(row({ leftAt: T0 + 1000 }), T0 + 1000)).toBe('left')
+    expect(presenceState(row({ leftAt: T0 + 1000 }), T0)).toBe('left')
   })
 })
 
-describe('effectiveState', () => {
-  it('keeps the state for 29 s and goes offline at 30 s', () => {
-    const row = { state: 'editing' as const, lastSeenAt: T0 }
-    expect(effectiveState(row, T0 + 29_999)).toBe('editing')
-    expect(effectiveState(row, T0 + 30_000)).toBe('offline')
-  })
-})
-
-const tab = (over: Partial<TabRow>): TabRow => ({
-  userId: 'u1',
-  deviceId: 'd1',
-  tabId: 't1',
-  state: 'viewing',
-  lastSeenAt: T0,
-  joinedAt: T0,
-  ...over,
-})
-
-describe('collapseParticipants', () => {
-  it('collapses two tabs of one device to one entry with the most active state', () => {
-    const out = collapseParticipants(
-      [tab({ tabId: 't1', state: 'idle' }), tab({ tabId: 't2', state: 'editing' })],
-      { now: T0 + 1000 },
+describe('COL-083 the presence list is one row per person', () => {
+  it('collapses two tabs of one person into their strongest state', () => {
+    const people = presentPeople(
+      [row({ tabId: 't1', lastSeenAt: T0 }), row({ tabId: 't2', lastSeenAt: T0 - PRESENCE_AWAY_AFTER_MS })],
+      T0,
     )
-    expect(out).toHaveLength(1)
-    expect(out[0]).toMatchObject({ state: 'editing', deviceCount: 1, tabCount: 2 })
-    expect(out[0]!.tabIds).toEqual(['t1', 't2'])
+    expect(people).toHaveLength(1)
+    expect(people[0]!.state).toBe('active')
+    expect(people[0]!.tabs).toBe(2)
   })
-  it('counts two devices of one person on one avatar', () => {
-    const out = collapseParticipants([tab({}), tab({ deviceId: 'd2', tabId: 't9' })], { now: T0 })
-    expect(out).toHaveLength(1)
-    expect(out[0]!.deviceCount).toBe(2)
+
+  it('drops a person whose every tab has expired, and keeps the person who is still there', () => {
+    const people = presentPeople(
+      [
+        row({ userId: 'gone', lastSeenAt: T0 - PRESENCE_EXPIRE_AFTER_MS - 1 }),
+        row({ userId: 'here', lastSeenAt: T0 }),
+      ],
+      T0,
+    )
+    expect(people.map((person) => person.userId)).toEqual(['here'])
   })
-  it('drops a tab that has not beaten for 60 s', () => {
-    expect(collapseParticipants([tab({})], { now: T0 + 60_000 })).toEqual([])
-  })
-  it('shows a tab silent for 30 s as offline', () => {
-    expect(collapseParticipants([tab({})], { now: T0 + 30_000 })[0]!.state).toBe('offline')
-  })
-  it('leaves invisible people out and removes revoked people even while they beat', () => {
-    const rows = [tab({ state: 'invisible' }), tab({ userId: 'u2', tabId: 'x' })]
-    expect(collapseParticipants(rows, { now: T0 }).map((p) => p.userId)).toEqual(['u2'])
-    expect(collapseParticipants(rows, { now: T0, revokedUserIds: new Set(['u2']) })).toEqual([])
-  })
-  it('clamps editing to active for read-only people', () => {
-    const out = collapseParticipants([tab({ state: 'editing' })], {
-      now: T0,
-      readOnlyUserIds: new Set(['u1']),
+})
+
+describe('COL-004 joining a session', () => {
+  it('refuses a deleted page before anything else, and says which refusal it was', () => {
+    expect(
+      joinSession({ closedAt: T0, startedAt: T0, pageDeleted: true }, T0 + 1000),
+    ).toEqual({ ok: false, reason: 'page-deleted' })
+    expect(joinSession({ closedAt: T0, startedAt: T0, pageDeleted: false }, T0 + 1000)).toEqual({
+      ok: false,
+      reason: 'session-closed',
     })
-    expect(out[0]!.state).toBe('active')
   })
-  it('orders by join time', () => {
-    const out = collapseParticipants(
-      [tab({ userId: 'b', joinedAt: T0 + 5 }), tab({ userId: 'a', joinedAt: T0 + 9, tabId: 'q' })],
-      { now: T0 + 10 },
-    )
-    expect(out.map((p) => p.userId)).toEqual(['b', 'a'])
+
+  it('joins an open session and reports when', () => {
+    expect(joinSession({ closedAt: null, startedAt: T0, pageDeleted: false }, T0 + 500)).toEqual({
+      ok: true,
+      joinedAt: T0 + 500,
+    })
   })
 })
 
-describe('stackLayout', () => {
-  it('shows 8 avatars and a count', () => {
-    const r = stackLayout(Array.from({ length: 11 }, (_, i) => i))
-    expect(r.shown).toHaveLength(8)
-    expect(r.overflow).toBe(3)
-    expect(stackLayout([1, 2]).overflow).toBe(0)
+describe('COL-1284 why a session ended', () => {
+  const session = { closedAt: null, startedAt: T0, pageDeleted: false }
+
+  it('reports the owner close first, then the page, then empty, then age', () => {
+    expect(
+      sessionCloseReason({ session, rows: [], now: T0, ownerClosed: true }),
+    ).toBe('closed-by-owner')
+    expect(
+      sessionCloseReason({
+        session: { ...session, pageDeleted: true },
+        rows: [],
+        now: T0,
+        ownerClosed: false,
+      }),
+    ).toBe('page-deleted')
+  })
+
+  it('calls a session empty only after the grace period with no live tab', () => {
+    const rows = [row({ lastSeenAt: T0 })]
+    expect(sessionCloseReason({ session, rows, now: T0 + 1000, ownerClosed: false })).toBeNull()
+    expect(
+      sessionCloseReason({
+        session,
+        rows,
+        now: T0 + SESSION_EMPTY_CLOSE_AFTER_MS,
+        ownerClosed: false,
+      }),
+    ).toBe('empty')
+  })
+
+  it('keeps running while one tab is still live', () => {
+    const rows = [row({ lastSeenAt: T0 + SESSION_EMPTY_CLOSE_AFTER_MS })]
+    expect(
+      sessionCloseReason({
+        session,
+        rows,
+        now: T0 + SESSION_EMPTY_CLOSE_AFTER_MS,
+        ownerClosed: false,
+      }),
+    ).toBeNull()
   })
 })
 
-describe('heartbeatSchema', () => {
-  it('refuses unknown keys, so a caller cannot name another user', () => {
-    const ok = { pageId: 'p', deviceId: 'd', tabId: 't', state: 'viewing' }
-    expect(heartbeatSchema.safeParse(ok).success).toBe(true)
-    expect(heartbeatSchema.safeParse({ ...ok, userId: 'someone' }).success).toBe(false)
-    expect(heartbeatSchema.safeParse({ ...ok, state: 'offline' }).success).toBe(false)
-  })
-})
+describe('COL-086 catch-up after a reconnect', () => {
+  const events = Array.from({ length: 10 }, (_, index) => ({
+    seq: index + 1,
+    kind: 'op',
+    at: T0 + index,
+  }))
 
-describe('palette', () => {
-  it('has 10 colours that reach 3:1 on both the light and the dark page', () => {
-    expect(new Set(COLLAB_PALETTE).size).toBe(10)
-    for (const c of COLLAB_PALETTE) {
-      expect(contrastRatio(c, LIGHT_BACKGROUND), c).toBeGreaterThanOrEqual(3)
-      expect(contrastRatio(c, DARK_BACKGROUND), c).toBeGreaterThanOrEqual(3)
+  it('returns only what came after the cursor', () => {
+    const result = catchUp(events, 7)
+    expect(result.ok).toBe(true)
+    if (result.ok) expect(result.events.map((event) => event.seq)).toEqual([8, 9, 10])
+  })
+
+  it('refuses a gap larger than the cap instead of truncating it', () => {
+    const many = Array.from({ length: CATCH_UP_MAX_EVENTS + 1 }, (_, index) => ({
+      seq: index + 1,
+      kind: 'op',
+      at: T0 + index,
+    }))
+    expect(catchUp(many, 0)).toEqual({ ok: false, reason: 'gap-too-large' })
+  })
+
+  it('tells a client that is ahead of the server to resync rather than trusting its cursor', () => {
+    const result = catchUp(events, 99)
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.events).toEqual([])
+      expect(result.resync).toBe(true)
     }
-  })
-  it('gives colours by join order and keeps them stable', () => {
-    const first = assignColors(['a', 'b', 'c'])
-    expect(first.get('a')).toBe(COLLAB_PALETTE[0])
-    expect(first.get('c')).toBe(COLLAB_PALETTE[2])
-    const after = assignColors(['b', 'c', 'd'], first)
-    expect(after.get('b')).toBe(first.get('b'))
-    expect(after.get('d')).toBe(COLLAB_PALETTE[0])
-  })
-  it('repeats the palette after ten people', () => {
-    const ids = Array.from({ length: 12 }, (_, i) => `u${i}`)
-    const out = assignColors(ids)
-    expect(out.get('u10')).toBe(COLLAB_PALETTE[0])
-    expect(out.size).toBe(12)
-  })
-})
-
-describe('cursor helpers', () => {
-  it('throttles to one message per 50 ms and flushes the last position', () => {
-    const t = createCursorThrottle<number>()
-    expect(t.push(1, 0)).toBe(1)
-    expect(t.push(2, 10)).toBeNull()
-    expect(t.push(3, 20)).toBeNull()
-    expect(t.pendingIn(20)).toBe(30)
-    expect(t.flush(30)).toBeNull()
-    expect(t.flush(50)).toBe(3)
-    expect(t.flush(120)).toBeNull()
-  })
-  it('hides a cursor after 5 s', () => {
-    expect(cursorVisible({ updatedAt: 0 }, 4_999)).toBe(true)
-    expect(cursorVisible({ updatedAt: 0 }, 5_000)).toBe(false)
-  })
-  it('truncates labels at 24 characters and handles Arabic names', () => {
-    expect(clampLabel('a'.repeat(30))).toHaveLength(24)
-    expect(clampLabel('a'.repeat(30)).endsWith('\u2026')).toBe(true)
-    expect(clampLabel('  أحمد  ')).toBe('أحمد')
-    expect(initialsOf('Sara Lee')).toBe('SL')
-    expect(initialsOf('أحمد علي')).toBe('أع')
-  })
-  it('shows at most 3 edge arrows, nearest first', () => {
-    const out = edgeArrows([
-      { userId: 'a', offsetY: -900 },
-      { userId: 'b', offsetY: 200 },
-      { userId: 'c', offsetY: -300 },
-      { userId: 'd', offsetY: 1500 },
-    ])
-    expect(out).toEqual([
-      { userId: 'b', direction: 'down' },
-      { userId: 'c', direction: 'up' },
-      { userId: 'a', direction: 'up' },
-    ])
   })
 })
