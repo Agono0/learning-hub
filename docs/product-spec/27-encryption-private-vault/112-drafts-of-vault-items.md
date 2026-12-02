@@ -29,7 +29,7 @@ A draft is written before it is saved, and it can hold a secret. These entries s
   - [ ] The memory limit is stated.
 - **Test plan:** a disk test, a crash test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` defines `DEFAULT_PBKDF2_ITERATIONS = 210_000` (line 19) and AES-256-GCM (lines 13, 27, 40), and nothing else here exists. The only draft storage in the tree is for forms and it is plaintext: `formDrafts.answers` JSON at `packages/db/src/schema.ts:4199`.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1093 A draft that outlives the lock
@@ -57,7 +57,7 @@ A draft is written before it is saved, and it can hold a secret. These entries s
   - [ ] The open limit is stated.
 - **Test plan:** a lock test, a list test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no vault draft to survive a lock.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1094 Drafts on several devices
@@ -85,7 +85,7 @@ A draft is written before it is saved, and it can hold a secret. These entries s
   - [ ] The edit limit is stated.
 - **Test plan:** a wrap test, a conflict test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no draft sync.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1095 Pasting into a draft
@@ -113,7 +113,7 @@ A draft is written before it is saved, and it can hold a secret. These entries s
   - [ ] The manager limit is stated.
 - **Test plan:** a paste test, a size test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no paste handling for a secret field.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1096 Autosave and undo
@@ -141,7 +141,7 @@ A draft is written before it is saved, and it can hold a secret. These entries s
   - [ ] The limit is stated.
 - **Test plan:** an undo test, a disk test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no undo stack for vault content; nothing in `packages/core/src/vault/` or `apps/web/src/lib/private-vault-controller.ts` keeps one.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1097 Discarding a draft
@@ -169,7 +169,7 @@ A draft is written before it is saved, and it can hold a secret. These entries s
   - [ ] The trace limit is stated.
 - **Test plan:** a discard test, a threshold test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no draft to discard and no draft key.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1098 Drafts and the assistant
@@ -197,7 +197,7 @@ A draft is written before it is saved, and it can hold a secret. These entries s
   - [ ] The paste limit is stated.
 - **Test plan:** a pick test, a draft test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no assistant read path for vault content at all, so a draft is not the gap.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1099 What this cannot promise
