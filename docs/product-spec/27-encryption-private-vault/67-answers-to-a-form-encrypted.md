@@ -164,6 +164,8 @@ A form can collect answers that the service should not read. These entries say h
   - 5. The attachment's size band is in the submission record and its exact size is not.
   - 6. The attachment is deleted with the response, and the deletion removes both blobs.
   - 7. The limits say that a file from an unknown responder is scanned on a device and not in a sandbox.
+  - 8. Encrypted responses get no content-hash dedupe. Content-hash dedupe reveals that the same file appears in two submissions, which is not on the learnable list, so each attachment is encrypted with its own key material and the same bytes are stored more than once. That cost is accepted here as a decision, so anyone who wants dedupe later knows what they are trading away. Non-vault forms keep dedupe, because there the owner can already read every submission.
+  - 9. Encryption covers all four storage paths together: `form_submissions.values`, `form_drafts.answers`, the upload rows and their blob bytes, and the CSV built by `responsesToCsv`. Encrypting three of the four leaves one readable and looks done.
 - **Data:** none new.
 - **API and events:** none.
 - **UI:** The local scan result.
@@ -176,6 +178,8 @@ A form can collect answers that the service should not read. These entries say h
   - [ ] The wrong key test exists.
   - [ ] Only a size band is recorded.
   - [ ] Deletion removes both blobs.
+  - [ ] No content-hash dedupe for an encrypted response, and the cost is stated.
+  - [ ] All four storage paths are covered, not three.
   - [ ] The device scan limit is stated.
 - **Test plan:** a key test, a scan test, a deletion test.
 - **Sources:** our design.
@@ -215,7 +219,7 @@ A form can collect answers that the service should not read. These entries say h
 ### ENC-667 A form whose owner leaves
 
 - **Parent / sub-features:** parent ENC-660; children PRM-631
-- **What it does:** A departing owner's form stops accepting responses, and the responses stay unreadable until someone holds the key.
+- **What it does:** A departing owner's form stops accepting responses, and the responses become unreadable because the key goes with the owner. That is a property of the design, decided, not a gap: deleting a form makes its encrypted responses unreadable on purpose.
 - **Rules and edge cases:**
   - 1. The form closes when its owner leaves the workspace, and the link shows a closed message.
   - 2. The owner's key is destroyed with their account or their departure, and the responses become unreadable.
@@ -224,6 +228,9 @@ A form can collect answers that the service should not read. These entries say h
   - 5. A test asserts that a republished form does not make old responses readable.
   - 6. The admin sees a count of unreadable responses and a note that the key is gone.
   - 7. The limits say that a form's responses die with the owner's key unless the owner handed over the key first.
+  - 8. Deleting a form makes its encrypted responses unreadable, and the confirmation says so before the person confirms.
+- **Scope:** the form-deletion confirmation states, before the person confirms, that the responses will become unreadable. It is a sentence in the confirmation, not a dismissible warning, and it is the only obligation this property puts on the product.
+- **Status:** decided. The unreadability is intended behaviour, not an owed fix.
 - **Data:** the owner reference per form.
 - **API and events:** the closure event.
 - **UI:** The closed message and the unreadable count.
