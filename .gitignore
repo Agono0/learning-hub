@@ -123,3 +123,9 @@ shots.mjs
 
 # Generated spec-honesty measurement (per-file lists); the counts live in spec-honesty.baseline.ts.
 packages/core/.spec-honesty/
+
+# docs link ratchet artifact (written with UPDATE_DOCS_LINKS=1)
+.docs-links/
+
+# spec registry ratchet artifact (written with UPDATE_SPEC_REGISTRY=1)
+.spec-registry/
