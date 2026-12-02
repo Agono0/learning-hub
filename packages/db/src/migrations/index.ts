@@ -238,10 +238,11 @@ import { examPlanAcceptsMigration } from './351-exam-plan-accepts'
 import { savedExamPlansMigration } from './352-saved-exam-plans'
 import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
+import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { workspaceMemberActorMigration } from './431-workspace-member-actor'
-import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
+import { coursePassMarksMigration } from './441-course-pass-marks'
 import { authoringLogMigration } from './444-authoring-log'
 import { cardReplaceUndoMigration } from './450-card-replace-undo'
 import { deckDailyGoalMigration } from './451-deck-daily-goal'
@@ -481,6 +482,7 @@ export const MIGRATIONS: readonly Migration[] = [
   deckPauseMigration,
   vacationMigration,
   workspaceMemberActorMigration,
+  coursePassMarksMigration,
   authoringLogMigration,
   cardReplaceUndoMigration,
   deckDailyGoalMigration,

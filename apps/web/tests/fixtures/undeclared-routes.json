@@ -169,6 +169,8 @@
     "api/curriculum/course-lifecycle",
     "api/curriculum/learner-export",
     "api/curriculum/exam-attempts",
+    "api/curriculum/my-certificates",
+    "api/curriculum/pass-mark",
     "api/curriculum/recertification",
     "api/curriculum/learner-record",
     "api/curriculum/courses",
