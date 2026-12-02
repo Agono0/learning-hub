@@ -87,7 +87,11 @@ export function DualCodingCanvasStudio({
   const svgRef = useRef<SVGSVGElement | null>(null)
 
   // Fetch available decks
-  const { data: decksData } = useQuery<{ decks: { id: number; name: string }[] }>({
+  const {
+    data: decksData,
+    isError: decksError,
+    refetch: refetchDecks,
+  } = useQuery<{ decks: { id: number; name: string }[] }>({
     queryKey: ['decks-for-dual-coding'],
     queryFn: () => apiGet<{ decks: { id: number; name: string }[] }>('/api/decks'),
   })
@@ -842,7 +846,24 @@ export function DualCodingCanvasStudio({
       {/* Footer Actions */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-neutral-100 dark:border-neutral-800">
         <div className="flex flex-wrap items-center gap-2 max-w-full">
-          {decksData?.decks && (
+          {decksError ? (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center gap-2 text-xs text-rose-600 dark:text-rose-400"
+            >
+              <span dir="auto">
+                Could not load your decks. Saving would guess a deck, so it is disabled until the
+                list loads.
+              </span>
+              <button
+                type="button"
+                onClick={() => void refetchDecks()}
+                className="underline underline-offset-2"
+              >
+                Retry
+              </button>
+            </div>
+          ) : decksData?.decks ? (
             <select
               value={selectedDeckId}
               onChange={(e) => setSelectedDeckId(e.target.value ? Number(e.target.value) : '')}
@@ -854,7 +875,7 @@ export function DualCodingCanvasStudio({
                 </option>
               ))}
             </select>
-          )}
+          ) : null}
         </div>
 
         <div className="flex items-center gap-2">
@@ -866,7 +887,7 @@ export function DualCodingCanvasStudio({
           <button
             type="button"
             onClick={handleSaveCard}
-            disabled={isSaving || !concept.trim() || elements.length === 0}
+            disabled={isSaving || decksError || !concept.trim() || elements.length === 0}
             className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-xs flex items-center gap-1.5 transition"
           >
             <Save className="h-3.5 w-3.5" />

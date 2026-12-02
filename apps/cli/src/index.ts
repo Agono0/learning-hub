@@ -47,6 +47,7 @@ import { debateCommands, guildCommands, palaceCommands, worldCommands } from './
 import { audioCommands, gamesCommands } from './commands/telemetry-audio'
 import {
   analogyCommands,
+  apprenticeshipCommands,
   difficultyCommands,
   feynmanCommands,
   flexibilityCommands,
@@ -136,6 +137,7 @@ const builtinCommands: RegisteredCommand[] = [
   ...pretestCommands,
   ...invarianceCommands,
   ...analogyCommands,
+  ...apprenticeshipCommands,
   ...flexibilityCommands,
   ...interactivityCommands,
   ...skillsCommands,

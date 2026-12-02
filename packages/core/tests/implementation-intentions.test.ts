@@ -196,6 +196,19 @@ describe('plan templates', () => {
   it('instantiateTemplate throws on unknown ids', () => {
     expect(() => instantiateTemplate('nope', 'goal')).toThrow()
   })
+
+  it('gives two goals from one template distinct plan ids', () => {
+    const a = instantiateTemplate('ii-study-spaced-review', 'Master organic chemistry')
+    const b = instantiateTemplate('ii-study-spaced-review', 'Pass the cardiology exam')
+    expect(a.id).not.toBe(b.id)
+    expect(a.id.startsWith('plan-ii-study-spaced-review-')).toBe(true)
+  })
+
+  it('keeps the plan id stable for the same template and goal', () => {
+    const a = instantiateTemplate('ii-study-spaced-review', 'Master organic chemistry')
+    const b = instantiateTemplate('ii-study-spaced-review', 'Master organic chemistry')
+    expect(a.id).toBe(b.id)
+  })
 })
 
 describe('obstacle library', () => {
@@ -220,15 +233,28 @@ describe('generateIIFSRSCards', () => {
     expect(cards.length).toBe(CANONICAL_PLAN_TEMPLATES.length + OBSTACLE_LIBRARY.length)
   })
 
-  it('respects a template subset', () => {
+  it('respects a template subset and adds no obstacle cards unasked', () => {
     const cards = generateIIFSRSCards(['ii-study-spaced-review'])
-    expect(cards.length).toBe(1 + OBSTACLE_LIBRARY.length)
-    expect(cards.filter((c) => c.sourceRef === 'ii-template:ii-study-spaced-review').length).toBe(1)
+    expect(cards.length).toBe(1)
+    expect(cards[0]?.sourceRef).toBe('ii-template:ii-study-spaced-review')
   })
 
-  it('ignores unknown ids', () => {
-    const cards = generateIIFSRSCards(['nope'])
-    expect(cards.length).toBe(OBSTACLE_LIBRARY.length)
+  it('adds only the obstacles an obstacleIds list names', () => {
+    const first = OBSTACLE_LIBRARY[0]!
+    const cards = generateIIFSRSCards(['ii-study-spaced-review'], [first.id])
+    expect(cards.length).toBe(2)
+    expect(cards.filter((c) => c.sourceRef === `ii-obstacle:${first.id}`).length).toBe(1)
+  })
+
+  it('keeps the full obstacle library when only obstacleIds is given', () => {
+    const first = OBSTACLE_LIBRARY[0]!
+    const cards = generateIIFSRSCards(undefined, [first.id])
+    expect(cards.length).toBe(CANONICAL_PLAN_TEMPLATES.length + 1)
+  })
+
+  it('ignores unknown ids on both sides', () => {
+    expect(generateIIFSRSCards(['nope']).length).toBe(0)
+    expect(generateIIFSRSCards(['nope'], ['also-nope']).length).toBe(0)
   })
 
   it('cards carry non-empty front and back', () => {

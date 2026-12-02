@@ -29,7 +29,7 @@ A person opens the vault on a plane. These entries say what works offline and wh
   - [ ] The freshness limit is stated.
 - **Test plan:** an offline test, a wrong key test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` an offline write path exists (`packages/core/src/vault/sync.ts:34` `shouldSendBatch` with reason `'offline'`, `:50` `onReconnect`) and unlock is local (`private-vault-controller.ts:49`), but no module states an offline mode or a local copy that opens without a network.
+- **Baseline:** `[~]` a local sync stack exists: `packages/core/src/local-sync/` carries `packages/core/src/local-sync/session.ts`, `packages/core/src/local-sync/protocol.ts`, `packages/core/src/local-sync/protocol-version.ts`, `packages/core/src/local-sync/manifest-adapter.ts`, `packages/core/src/local-sync/merge-adapter.ts`, `packages/core/src/local-sync/chunks.ts`, `packages/core/src/local-sync/lan-transport.ts`, `packages/core/src/local-sync/pairing.ts`, `packages/core/src/local-sync/trust.ts` and `packages/core/src/local-sync/errors.ts`. What it does not carry is an offline unlock: nothing in it reads a vault key, and the sync key path stays in `packages/core/src/sync-crypto.ts`.
 - **Arabic and RTL:** The banner is Arabic.
 
 ### ENC-901 An offline device that never synced
@@ -59,7 +59,7 @@ A person opens the vault on a plane. These entries say what works offline and wh
   - [ ] The first use limit is stated.
 - **Test plan:** a fresh device test, a partial sync test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; there is no first-sync state anywhere in `vault/sync.ts`.
+- **Baseline:** `[ ]` nothing exists: no state for a device that never synced. The nearest piece is `packages/core/src/local-sync/session.ts` in `packages/core/src/local-sync/`, which opens a session between devices that have met.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-902 An edit made offline
@@ -89,7 +89,7 @@ A person opens the vault on a plane. These entries say what works offline and wh
   - [ ] The local marker limit is stated.
 - **Test plan:** an apply test, an encryption scan test, a conflict test.
 - **Sources:** our design.
-- **Baseline:** `[~]` writes accumulate while offline at the batch level (`vault/sync.ts:8` header, `:34`) and there is no per-item queue.
+- **Baseline:** `[ ]` nothing exists: no offline edit is recorded as such. The nearest piece is `packages/core/src/local-sync/merge-adapter.ts` in `packages/core/src/local-sync/`, which merges what two devices hold rather than what one did offline.
 - **Arabic and RTL:** The marker is Arabic.
 
 ### ENC-903 Two offline edits of one item
@@ -119,7 +119,7 @@ A person opens the vault on a plane. These entries say what works offline and wh
   - [ ] The one device limit is stated.
 - **Test plan:** an order test, a conflict test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; `vault/sync.ts` carries no conflict handling, so two offline edits of one item have no rule.
+- **Baseline:** `[ ]` nothing exists: no conflict between an offline edit and a later sync, because no vault item carries a version.
 - **Arabic and RTL:** The view is Arabic.
 
 ### ENC-904 An item created offline
@@ -149,7 +149,7 @@ A person opens the vault on a plane. These entries say what works offline and wh
   - [ ] The not durable limit is stated.
 - **Test plan:** an id test, a map test, a share test.
 - **Sources:** our design.
-- **Baseline:** `[~]` a pending batch counts new writes (`vault/sync.ts:18` `BatchState.pending`) and nothing marks an item as created offline.
+- **Baseline:** `[ ]` nothing exists: no staleness warning. The nearest piece is `packages/core/src/local-sync/protocol-version.ts` in `packages/core/src/local-sync/`, which compares protocol versions rather than data age.
 - **Arabic and RTL:** The marker is Arabic.
 
 ### ENC-905 A queue that grows while offline
@@ -179,7 +179,7 @@ A person opens the vault on a plane. These entries say what works offline and wh
   - [ ] The storage limit is stated.
 - **Test plan:** a cap test, a warning test, a discard test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `shouldSendBatch` and `IDLE_FLUSH_MS` (`vault/sync.ts:15`) bound when a batch goes, not how large the queue may grow.
+- **Baseline:** `[ ]` nothing exists: no queue of offline actions. `packages/core/src/local-sync/chunks.ts` splits transfer sizes and holds no queue of intents.
 - **Arabic and RTL:** The banner is Arabic.
 
 ### ENC-906 A sync that starts while the queue drains
@@ -209,7 +209,7 @@ A person opens the vault on a plane. These entries say what works offline and wh
   - [ ] The not atomic limit is stated.
 - **Test plan:** a drain test, a failure test, a resume test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `onReconnect` (`:50`) is the reconnect decision and there is no drain-in-progress state.
+- **Baseline:** `[ ]` nothing exists: no offline read of an item that was never downloaded. Nothing in `packages/core/src/local-sync/` stores an item.
 - **Arabic and RTL:** The progress text is Arabic.
 
 ### ENC-907 A share made offline
@@ -239,7 +239,7 @@ A person opens the vault on a plane. These entries say what works offline and wh
   - [ ] The no grant limit is stated.
 - **Test plan:** an absent action test, a refusal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; a share link is minted server side (`packages/core/src/access/share-link.ts:44` `newLinkToken`, `:75` `resolveLink`).
+- **Baseline:** `[ ]` nothing exists: no expiry on an offline session. The nearest piece is the session module above, which has no lifetime constant.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-908 An offline vault that is locked by policy
@@ -269,7 +269,7 @@ A person opens the vault on a plane. These entries say what works offline and wh
   - [ ] The rotation limit is stated.
 - **Test plan:** a lock test, a remote lock test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; relock settings are local (`relock.ts:20`) and no policy can lock an offline device.
+- **Baseline:** `[ ]` nothing exists: no device that stays offline for long enough to matter, as a modelled case.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-909 What an offline vault cannot promise
@@ -299,5 +299,5 @@ A person opens the vault on a plane. These entries say what works offline and wh
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no offline limits copy.
+- **Baseline:** `[ ]` nothing exists: no limits statement for offline use. The nearest bounds are the protocol and chunk modules in `packages/core/src/local-sync/`.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

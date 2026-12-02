@@ -29,7 +29,7 @@ A family laptop or an office machine is not the person's own. These entries say 
   - [ ] The detection limit is stated.
 - **Test plan:** a setting test, a lifetime test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` a relock setting is already local (`packages/core/src/private-vault/relock.ts:20` `DEFAULT_RELOCK`, `:26` `normalizeRelock`, idle default two minutes at `:7`) and the product models a shared device elsewhere (`packages/core/src/focus/session-notices.ts:108` `sharedDevice`, `packages/core/src/habits/scene-link.ts:123`), but no shared-device flag reaches the vault and no lifetime is five minutes.
+- **Baseline:** `[~]` relock settings exist and no shared-device setting does: `RelockSettings` (`packages/core/src/private-vault/relock.ts:14`), `DEFAULT_RELOCK` (20), `IDLE_DEFAULT_MS = 2 * 60_000` (7), `IDLE_MIN_MS` (8), `IDLE_MAX_MS` (9), `BACKGROUND_DEFAULT_MS` (10), `PICKER_HOLD_MS` (11) and `TASK_STEP_LIMIT_MS` (12). There is no shared-device flag in that type.
 - **Arabic and RTL:** The setting is Arabic.
 
 ### ENC-881 What the shared setting turns off
@@ -59,7 +59,7 @@ A family laptop or an office machine is not the person's own. These entries say 
   - [ ] The manager limit is stated.
 - **Test plan:** a copy test, a marker test, a sync test.
 - **Sources:** our design.
-- **Baseline:** `[~]` copy and reveal are both modelled (`packages/core/src/private-vault/clipboard.ts:37` `SecretClipboard`, `packages/core/src/private-vault/reveal.ts:19` `canReveal`) and neither reads a shared-device flag; the password-manager marker exists only as a classification (`packages/core/src/platform-input/clipboard.ts:24` `marksSensitive`), never on a field.
+- **Baseline:** `[ ]` nothing exists: no shared setting to turn anything off. The nearest piece is `DEFAULT_RELOCK` (`packages/core/src/private-vault/relock.ts:20`), which sets timings rather than a mode.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-882 A vault left open on a shared device
@@ -89,7 +89,7 @@ A family laptop or an office machine is not the person's own. These entries say 
   - [ ] The screen limit is stated.
 - **Test plan:** an idle test, a hidden tab test, a clear test.
 - **Sources:** our design.
-- **Baseline:** `[~]` idle and background timers exist (`relock.ts:7` two minutes idle, `:10` fifteen seconds background; `packages/core/src/platform-lock/timing.ts:62` `isIdle`), nothing ties either to a shared setting, and no test asserts a hidden tab at thirty seconds.
+- **Baseline:** `[~]` the idle relock exists: `IDLE_DEFAULT_MS` and `IDLE_MAX_MS` (`packages/core/src/private-vault/relock.ts:7`, 9) bound how long an open vault stays open. Nothing distinguishes a shared device from a private one when applying them.
 - **Arabic and RTL:** The lock screen is Arabic.
 
 ### ENC-883 A second person unlocking on the same device
@@ -119,7 +119,7 @@ A family laptop or an office machine is not the person's own. These entries say 
   - [ ] The two key limit is stated.
 - **Test plan:** a switch test, a cache test, a sign out test.
 - **Sources:** our design.
-- **Baseline:** `[~]` one vault per browser, because there is one storage key (`apps/web/src/lib/private-vault-controller.ts:49` `VAULT_STORAGE_KEY`), so a second account overwrites rather than coexists; there is no switch screen and no per-account cache.
+- **Baseline:** `[ ]` nothing exists: a second person unlocking on the same device is not a case. `MAX_FAILED_ATTEMPTS = 5` (`packages/core/src/platform-lock/attempts.ts:12`) counts failures, not people.
 - **Arabic and RTL:** The switch screen is Arabic.
 
 ### ENC-884 A shared device that is signed into a browser
@@ -149,7 +149,7 @@ A family laptop or an office machine is not the person's own. These entries say 
   - [ ] The browser history limit is stated.
 - **Test plan:** a storage scan test, a reload test, a hint test.
 - **Sources:** our design.
-- **Baseline:** `[~]` the unlocked key lives in the controller's memory while storage holds only sealed rows (`private-vault-controller.ts:49`), so a reload already asks for the key; there is no account hint and nothing names the in-memory session.
+- **Baseline:** `[ ]` nothing exists: no browser-sign-in case for a shared device. The nearest piece is `unlockInputAllowed` (`packages/core/src/platform-lock/attempts.ts:20`), which gates input after failures.
 - **Arabic and RTL:** The sign in screen is Arabic.
 
 ### ENC-885 What the vault leaves on a shared device
@@ -179,7 +179,7 @@ A family laptop or an office machine is not the person's own. These entries say 
   - [ ] The cache limit is stated.
 - **Test plan:** a clear test, a storage scan test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` the access log exists with a row cap and a retention window (`packages/core/src/private-vault/access-log.ts:28,29`) and a device wipe shred exists (`shred.ts:13` `device_wipe`), but there is no list of what stays on a device and no clear action that removes four named things.
+- **Baseline:** `[ ]` nothing exists: no statement of what the vault leaves behind on a shared device. The nearest piece is the relock settings above, which bound time rather than residue.
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-886 A shared device that is lost
@@ -209,7 +209,7 @@ A family laptop or an office machine is not the person's own. These entries say 
   - [ ] The disk limit is stated.
 - **Test plan:** a removal test, an audit test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` rotation is the remedy that exists (`packages/core/src/private-vault/key-ring.ts:270` `changePassphrase`, `:334` `rotateRecoveryKey`) and actions can be recorded (`access-log.ts:11`), but there is no device list, no last-seen time, and no refusal of a removed device's write.
+- **Baseline:** `[ ]` nothing exists: no lost-shared-device path. The nearest piece is `FALLBACK_BACKOFF_STEPS_MS` (`packages/core/src/platform-lock/attempts.ts:31`) with `fallbackBackoffMs` (37), which slow repeated fallback attempts.
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-887 A shared device used for a recovery
@@ -239,7 +239,7 @@ A family laptop or an office machine is not the person's own. These entries say 
   - [ ] The recovery risk limit is stated.
 - **Test plan:** a warning test, a default test, a storage scan test.
 - **Sources:** our design.
-- **Baseline:** `[~]` recovery runs from the person's own secret (`key-ring.ts:301` `resetPassphraseWithRecovery`, `packages/core/src/private-vault/recovery-key.ts:12-14`) with no shared-device warning and no default that turns the setting on.
+- **Baseline:** `[ ]` nothing exists: no recovery on a shared device, distinct from recovery anywhere else.
 - **Arabic and RTL:** The warning is Arabic.
 
 ### ENC-888 A shared device with a second screen
@@ -269,7 +269,7 @@ A family laptop or an office machine is not the person's own. These entries say 
   - [ ] The recorder limit is stated.
 - **Test plan:** a mask test, a setting test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` a blur is already a reveal transition (`reveal.ts:11` `'blur'`, `:27` `nextRevealState`) with its refusal key at `:47`, but nothing masks on focus loss and no web component calls `canReveal`.
+- **Baseline:** `[ ]` nothing exists: no second-screen case. `PICKER_HOLD_MS` (`packages/core/src/private-vault/relock.ts:11`) keeps a vault open during a picker and says nothing about a screen.
 - **Arabic and RTL:** The mask text is Arabic.
 
 ### ENC-889 What a shared device setting cannot promise
@@ -299,5 +299,5 @@ A family laptop or an office machine is not the person's own. These entries say 
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no shared-device help text exists in any catalog; the nearest sentences are the focus notices' shared-device rule (`session-notices.ts:113`, `:124`), which is about a session length and says nothing about a vault.
+- **Baseline:** `[ ]` nothing exists: no limits statement for a shared device. The nearest bounds are the relock timings (`packages/core/src/private-vault/relock.ts:7`-12).
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

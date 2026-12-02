@@ -1,0 +1,31 @@
+/**
+ * GET/PATCH /api/sites/:id/not-found — the text a missing path shows (spec 14.11 NAV-004).
+ *
+ * The status stays 404 whatever the text says; this route only owns the words, so an unpublished
+ * page and a forbidden one keep answering with the same body as a missing one.
+ */
+import { siteNavRepo, sitesRepo } from '@learning-hub/db'
+import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import { assertSiteWorkspace, notFound, siteIdParam } from '../../guard'
+
+export const GET = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  const id = siteIdParam(req)
+  const site = sitesRepo.getSite(id)
+  if (!site) return notFound()
+  assertSiteWorkspace(principal, site.workspaceId)
+  return Response.json({ body: siteNavRepo.readNotFoundText(id) })
+})
+
+export const PATCH = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  const id = siteIdParam(req)
+  const site = sitesRepo.getSite(id)
+  if (!site) return notFound()
+  assertSiteWorkspace(principal, site.workspaceId)
+  const body = (await req.json()) as { body?: string }
+  const text = (body.body ?? '').slice(0, 4000)
+  siteNavRepo.setNotFoundText(id, text, Date.now())
+  return Response.json({ body: text })
+})

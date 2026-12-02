@@ -29,7 +29,7 @@ A phone keyboard learns. These entries say what the vault does about a keyboard 
   - [ ] The keyboard limit is stated.
 - **Test plan:** a field settings test, a search test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` the attribute pattern exists in the app but on exercise inputs, not on a secret field (`apps/web/src/ui/exercises/inputs.tsx:168,170` `autoComplete="off"` and `spellCheck={false}`; `:588-590` `autoCorrect="off"`).
+- **Baseline:** `[~]` the input type for a secret field exists: `FieldInputType = 'digits' | 'email' | 'text' | 'password' | 'search'` and `inputTypeFor` (`packages/core/src/platform-input/ime.ts:12`, 14), with `CompositionInterruption` (36), `CompositionOutcome` (38) and `compositionOutcome` (40). The previous line said there is no mobile input module; it is `packages/core/src/platform-input/ime.ts`.
 - **Arabic and RTL:** The field label is Arabic.
 
 ### ENC-911 A keyboard that keeps a personal dictionary
@@ -59,7 +59,7 @@ A phone keyboard learns. These entries say what the vault does about a keyboard 
   - [ ] The dictionary limit is stated.
 - **Test plan:** a help test, a copy review, a render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; the product cannot reach a keyboard's dictionary and no copy says so.
+- **Baseline:** `[~]` the interruption cases are modelled: `compositionOutcome` (`packages/core/src/platform-input/ime.ts:40`) answers `'resume'`, `'lose-in-flight-only'` or `'platform-commit-or-cancel'` for a background, crash or IME switch. A personal dictionary is not among them.
 - **Arabic and RTL:** The help section is Arabic.
 
 ### ENC-912 A paste into a phone field
@@ -89,7 +89,7 @@ A phone keyboard learns. These entries say what the vault does about a keyboard 
   - [ ] The shared clipboard limit is stated.
 - **Test plan:** a paste test, a rules test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing observes a paste into a phone field.
+- **Baseline:** `[ ]` nothing exists: no paste path into a phone field beyond the clipboard module. The nearest piece is `planCopy` (`packages/core/src/platform-input/clipboard.ts:18`).
 - **Arabic and RTL:** The field is Arabic.
 
 ### ENC-913 A phone screen that is watched
@@ -119,7 +119,7 @@ A phone keyboard learns. These entries say what the vault does about a keyboard 
   - [ ] The camera limit is stated.
 - **Test plan:** a flag test, a copy review, a reveal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; the nearest is the reveal refusal (`reveal.ts:47`).
+- **Baseline:** `[ ]` nothing exists: no suggestion suppression beyond the input type. `inputTypeFor` (`packages/core/src/platform-input/ime.ts:14`) picks a field type and cannot stop a dictionary.
 - **Arabic and RTL:** The help is Arabic.
 
 ### ENC-914 A phone that suggests a secret as a saved password
@@ -149,7 +149,7 @@ A phone keyboard learns. These entries say what the vault does about a keyboard 
   - [ ] The manager capture limit is stated.
 - **Test plan:** an action scan test, a help test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` a sensitivity classification exists (`platform-input/clipboard.ts:24` `marksSensitive`) and no field sets it for a vault secret.
+- **Baseline:** `[ ]` nothing exists: no record of what a keyboard learned. The nearest piece is `keyboardMayCoverFocusedField` (`packages/core/src/platform-input/ime.ts:52`), which answers about layout and not about learning.
 - **Arabic and RTL:** The help line is Arabic.
 
 ### ENC-915 A phone keyboard with a cloud sync
@@ -179,7 +179,7 @@ A phone keyboard learns. These entries say what the vault does about a keyboard 
   - [ ] The cross device limit is stated.
 - **Test plan:** a help test, a copy review, a render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; a keyboard's cloud sync is outside the product and no copy says so.
+- **Baseline:** `[ ]` nothing exists: no case of a keyboard that keeps a personal dictionary, as a modelled case.
 - **Arabic and RTL:** The paragraph is Arabic.
 
 ### ENC-916 A phone field that a person wants to see while typing
@@ -209,7 +209,7 @@ A phone keyboard learns. These entries say what the vault does about a keyboard 
   - [ ] The stray tap limit is stated.
 - **Test plan:** a reveal test, a focus test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` reveal state models a revealed item (`reveal.ts:19` `canReveal`, `:27` `nextRevealState`) and nothing ties it to a phone field.
+- **Baseline:** `[ ]` nothing exists: no autocorrect handling for a secret field.
 - **Arabic and RTL:** The field is Arabic.
 
 ### ENC-917 A phone app that is backgrounded
@@ -239,7 +239,7 @@ A phone keyboard learns. These entries say what the vault does about a keyboard 
   - [ ] The preview limit is stated.
 - **Test plan:** a cover test, a lock test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` a background timer exists on the web path (`relock.ts:10` fifteen seconds) with no phone app lifecycle behind it.
+- **Baseline:** `[ ]` nothing exists: no second keyboard or third-party keyboard case.
 - **Arabic and RTL:** The cover text is Arabic.
 
 ### ENC-918 A phone with a small screen
@@ -269,7 +269,7 @@ A phone keyboard learns. These entries say what the vault does about a keyboard 
   - [ ] The long secret limit is stated.
 - **Test plan:** a wrap test, a copy test, a render review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; no layout rule exists for a secret on a small screen.
+- **Baseline:** `[ ]` nothing exists: no clearing of a keyboard buffer. `CLIPBOARD_CLEAR_MS` (`packages/core/src/private-vault/clipboard.ts:17`) clears the clipboard, not a keyboard.
 - **Arabic and RTL:** The field is Arabic and the secret is Latin.
 
 ### ENC-919 What a phone keyboard cannot promise
@@ -299,5 +299,5 @@ A phone keyboard learns. These entries say what the vault does about a keyboard 
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no limits copy for a phone keyboard.
+- **Baseline:** `[ ]` nothing exists: no limits statement for phone input. The nearest pieces are the input types above.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

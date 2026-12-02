@@ -29,7 +29,7 @@ A team credential is one secret several people use. These entries say how it is 
   - [ ] The copied value limit is stated.
 - **Test plan:** an open test, a removal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` a link grant exists (`packages/core/src/access/share-link.ts:13` viewer and commenter, `:27` token bytes, `:51` `hashLinkToken`) and there is no per-item key wrap: `key-ring.ts:37` wraps one data key for the person who owns the vault.
+- **Baseline:** `[~]` the member list exists and the per-item wrap does not: `Member` (`packages/core/src/groups/membership.ts:7`), `currentMembers` (16), `hasGroupAccess` (59), `GROUP_ROLES = ['leader', 'officer', 'member']` (`packages/core/src/groups/roles.ts:7`) with `can` (35). The key ring wraps one key per vault with two methods (`KeyMethod`, `packages/core/src/private-vault/key-ring.ts:19`) and nothing wraps per item.
 - **Arabic and RTL:** The member list is Arabic.
 
 ### ENC-941 Who can add a member to a group secret
@@ -59,7 +59,7 @@ A team credential is one secret several people use. These entries say how it is 
   - [ ] The real grant limit is stated.
 - **Test plan:** an add test, a wrap test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` a role is checked for a link (`share-link.ts:33` `checkLinkRole`) and nothing checks who may add a member to an item.
+- **Baseline:** `[~]` who may change the membership is decided: `can(role, action)` (`packages/core/src/groups/roles.ts:35`) over `GROUP_ACTIONS` (10), with `allowedActions` (39). Nothing ties that decision to a key.
 - **Arabic and RTL:** The action is Arabic.
 
 ### ENC-942 A member whose key changes
@@ -89,7 +89,7 @@ A team credential is one secret several people use. These entries say how it is 
   - [ ] The lockout limit is stated.
 - **Test plan:** a rewrap test, a version test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; there is no member key record to change.
+- **Baseline:** `[ ]` nothing exists: no member key changes, because no per-member wrap exists. The nearest piece is the key ring's AAD binding of the method (`packages/core/src/private-vault/key-ring.ts:80`).
 - **Arabic and RTL:** The state is Arabic.
 
 ### ENC-943 Removing a member rotates the value
@@ -119,7 +119,7 @@ A team credential is one secret several people use. These entries say how it is 
   - [ ] The copy at the service limit is stated.
 - **Test plan:** a rotation test, a stale key test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` rotation exists for the person's own key (`key-ring.ts:270`, `:334`) and nothing rotates an item's value when a member is removed.
+- **Baseline:** `[ ]` nothing exists: no rotation on removal. `leaveGroup` (`packages/core/src/groups/membership.ts:32`) changes membership and no key path follows it.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-944 A group secret that nobody rotates
@@ -149,7 +149,7 @@ A team credential is one secret several people use. These entries say how it is 
   - [ ] The useless alone limit is stated.
 - **Test plan:** a reminder test, a copy review, an open test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; no shared item carries a staleness marker.
+- **Baseline:** `[ ]` nothing exists: no group secret under a hold.
 - **Arabic and RTL:** The reminder is Arabic.
 
 ### ENC-945 A group secret with one member
@@ -179,7 +179,7 @@ A team credential is one secret several people use. These entries say how it is 
   - [ ] The extra steps limit is stated.
 - **Test plan:** an open test, a refusal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; a one-member group has no representation.
+- **Baseline:** `[ ]` nothing exists: no bound on a group secret for a large group. `MAX_ACTIVE_INVITES = 5` (`packages/core/src/groups/invites.ts:11`) bounds invites.
 - **Arabic and RTL:** The suggestion is Arabic.
 
 ### ENC-946 A group secret in a folder
@@ -209,7 +209,7 @@ A team credential is one secret several people use. These entries say how it is 
   - [ ] The narrower by design limit is stated.
 - **Test plan:** a folder test, a name test, a move test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; `packages/core/src/vault/paths.ts` holds folder paths and no grant.
+- **Baseline:** `[ ]` nothing exists: no group key to hand over.
 - **Arabic and RTL:** The audiences are Arabic.
 
 ### ENC-947 A group secret whose value a person reveals
@@ -239,7 +239,7 @@ A team credential is one secret several people use. These entries say how it is 
   - [ ] The looked not used limit is stated.
 - **Test plan:** a reveal test, a visibility test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` reveal state exists for one vault (`reveal.ts:19`) and nothing ties it to a membership.
+- **Baseline:** `[ ]` nothing exists: no case of a member with no device. The nearest piece is `canRejoinWithoutInvite` (`packages/core/src/groups/membership.ts:76`).
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-948 A group secret that a member leaves the workspace
@@ -269,7 +269,7 @@ A team credential is one secret several people use. These entries say how it is 
   - [ ] The copied value limit is stated.
 - **Test plan:** a leaver test, a rotation test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` effective-role resolution exists (`access/effective-role.ts`) and nothing revokes an item's value when a member leaves.
+- **Baseline:** `[ ]` nothing exists: no partial wrap failure to report.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-949 What a group secret cannot promise
@@ -299,5 +299,5 @@ A team credential is one secret several people use. These entries say how it is 
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no limits copy for a group secret.
+- **Baseline:** `[ ]` nothing exists: no limits statement for a group secret. The nearest bounds are the invite caps in `packages/core/src/groups/invites.ts`.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

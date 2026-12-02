@@ -11,6 +11,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import {
   createIdea,
   createIdeaLink,
+  IdeaLinkError,
   deleteIdea,
   getIdeaDetail,
   ideaSearch,
@@ -168,8 +169,14 @@ async function postIdeaUpdate(req: IncomingMessage, res: ServerResponse): Promis
 /** POST /ideas/link {fromIdeaId, toIdeaId, type?, context?} — create a directed link between two ideas. */
 async function postIdeaLink(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, createIdeaLinkSchema)
-  const link = createIdeaLink(body)
-  sendJson(res, 200, { ok: true, link })
+  try {
+    const link = createIdeaLink(body)
+    sendJson(res, 200, { ok: true, link })
+  } catch (e) {
+    // A refused link is the caller's mistake, not a server fault (IDE-106).
+    if (e instanceof IdeaLinkError) throw new ApiError(e.code === 'missing' ? 404 : 400, e.message)
+    throw e
+  }
 }
 
 /**
