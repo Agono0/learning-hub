@@ -347,8 +347,10 @@ import * as pagesHistoryDiff from '../server/handlers/pages/[id]/history/diff/ro
 import * as pagesHistoryVersion from '../server/handlers/pages/[id]/history/[version]/route'
 import * as pagesHistoryRestore from '../server/handlers/pages/[id]/history/[version]/restore/route'
 import * as pagesHistoryPin from '../server/handlers/pages/[id]/history/[version]/pin/route'
+import * as pagesHistoryExport from '../server/handlers/pages/[id]/history/[version]/export/route'
 import * as settingsHistory from '../server/handlers/settings/history/route'
 import * as pagesHistoryRetention from '../server/handlers/pages/[id]/history/retention/route'
+import * as pagesHistoryRepair from '../server/handlers/pages/[id]/history/repair/route'
 import * as pageWorkspaces from '../server/handlers/workspaces/route'
 import * as notesExport from '../server/handlers/notes/export/route'
 import * as notesImport from '../server/handlers/notes/import/route'
@@ -456,12 +458,15 @@ import * as curriculumExamAttempts from '../server/handlers/curriculum/exam-atte
 import * as curriculumCertificateCheck from '../server/handlers/curriculum/certificate-check/route'
 import * as curriculumCertificateLifecycle from '../server/handlers/curriculum/certificate-lifecycle/route'
 import * as curriculumCompletionAudits from '../server/handlers/curriculum/completion-audits/route'
+import * as curriculumLearnerExport from '../server/handlers/curriculum/learner-export/route'
+import * as verifyCertificate from '../server/handlers/verify/certificate/route'
 import * as curriculumLearnerRecord from '../server/handlers/curriculum/learner-record/route'
 import * as curriculumAccommodations from '../server/handlers/curriculum/accommodations/route'
 import * as curriculumCourseLifecycle from '../server/handlers/curriculum/course-lifecycle/route'
 import * as courseByIdRoute from '../server/handlers/courses/[id]/route'
 import * as curriculumEnrolments from '../server/handlers/curriculum/enrolments/route'
 import * as curriculumCourses from '../server/handlers/curriculum/courses/route'
+import * as curriculumCourseIdLog from '../server/handlers/curriculum/courses/[id]/log/route'
 import * as curriculumCourseId from '../server/handlers/curriculum/courses/[id]/route'
 import * as curriculumCourseExport from '../server/handlers/curriculum/courses/[id]/export/route'
 import * as curriculumCourseExam from '../server/handlers/curriculum/courses/[id]/exam/route'
@@ -862,8 +867,10 @@ add('pages/[id]/history/diff', pagesHistoryDiff)
 add('pages/[id]/history/[version]', pagesHistoryVersion)
 add('pages/[id]/history/[version]/restore', pagesHistoryRestore)
 add('pages/[id]/history/[version]/pin', pagesHistoryPin)
+add('pages/[id]/history/[version]/export', pagesHistoryExport)
 add('pages/[id]/history/retention', pagesHistoryRetention)
 add('settings/history', settingsHistory)
+add('pages/[id]/history/repair', pagesHistoryRepair)
 add('vault/export', vaultExport)
 add('vault/import', vaultImport)
 add('vault/runs', vaultRuns)
@@ -1019,11 +1026,14 @@ add('curriculum/exam-attempts', curriculumExamAttempts)
 add('curriculum/certificate-check', curriculumCertificateCheck)
 add('curriculum/certificate-lifecycle', curriculumCertificateLifecycle)
 add('curriculum/completion-audits', curriculumCompletionAudits)
+add('curriculum/learner-export', curriculumLearnerExport)
+add('verify/certificate', verifyCertificate)
 add('curriculum/learner-record', curriculumLearnerRecord)
 add('curriculum/accommodations', curriculumAccommodations)
 add('curriculum/course-lifecycle', curriculumCourseLifecycle)
 add('courses/[id]', courseByIdRoute)
 add('curriculum/courses', curriculumCourses)
+add('curriculum/courses/[id]/log', curriculumCourseIdLog)
 add('curriculum/courses/[id]', curriculumCourseId)
 add('curriculum/courses/[id]/export', curriculumCourseExport)
 add('curriculum/courses/[id]/exam', curriculumCourseExam)

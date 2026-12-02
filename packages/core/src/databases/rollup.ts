@@ -5,7 +5,7 @@
  * aggregation from ./aggregates. Values are computed on read and never stored, so a rollup can
  * never disagree with the cells it summarizes. A rollup over zero rows is empty, not zero.
  */
-import { aggregate } from './aggregates'
+import { aggregate, aggregationsFor } from './aggregates'
 import { relationTargets } from './relation'
 import {
   DatabaseError,
@@ -44,6 +44,23 @@ export function localLookup(state: DatabaseState): RelatedLookup {
     property: (databaseId, propertyId) =>
       databaseId === state.id ? properties.get(propertyId) : undefined,
   }
+}
+
+/**
+ * Refuses an aggregation the target property's type cannot compute (DBS-154 rule 1, DBS-160).
+ * Write paths call this; loading a stored database does not, so a config saved before this rule
+ * keeps loading and keeps computing as it does today instead of throwing on read.
+ */
+export function validateRollupAggregation(state: DatabaseState, property: DatabaseProperty): void {
+  const { targetPropertyId, aggregation } = property.config
+  if (!targetPropertyId || !aggregation) return
+  const target = state.properties.find((p) => p.id === targetPropertyId && p.deletedAt === null)
+  if (!target) return
+  if (!aggregationsFor(target.type).includes(aggregation))
+    throw new DatabaseError(
+      'invalid_rollup',
+      'This aggregation is not available for the target property type',
+    )
 }
 
 /** Validates a rollup config against the database that holds it (DBS-021). */

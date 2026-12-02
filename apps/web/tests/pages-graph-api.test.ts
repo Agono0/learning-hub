@@ -84,5 +84,5 @@ it('serves the link graph, local graph, outgoing links and unlinked mentions, sc
         ctx(source.id),
       )
     ).status,
-  ).toBe(404)
+  ).toBe(403)
 })

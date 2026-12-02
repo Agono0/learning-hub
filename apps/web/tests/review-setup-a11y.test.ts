@@ -12,6 +12,7 @@ const src = readFileSync(path.resolve(__dirname, '../app/review/page.tsx'), 'utf
 
 describe('review setup accessibility contract', () => {
   it('names the session size input', () => {
+    // The page renders the label through the l7 catalog, so the contract is the key, not English.
     expect(src).toContain("aria-label={t('l7.review.size.label')}")
   })
 
