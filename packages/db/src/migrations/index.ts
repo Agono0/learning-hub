@@ -300,6 +300,10 @@ import { cardContentVersionsMigration } from './452-card-content-versions'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { deckColorMigration } from './454-deck-color'
 import { cardReportsMigration } from './501-card-reports'
+import { annotationLogMigration } from './511-annotation-log'
+import { highlightTrashMigration } from './512-highlight-trash'
+import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
+import { sourcePositionWordMigration } from './514-source-position-word'
 import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
 import { auditChainMigration } from './491-audit-chain'
 import { accessGrantsMigration } from './492-access-grants'
@@ -328,10 +332,6 @@ import { peerReviewsMigration } from './480-peer-reviews'
 import { pageTurnInsMigration } from './481-page-turn-ins'
 import { workspacePresenceMigration } from './482-workspace-presence'
 import { shareLinksMigration } from './489-share-links'
-import { annotationLogMigration } from './460-annotation-log'
-import { highlightTrashMigration } from './461-highlight-trash'
-import { highlightShownSnoozeMigration } from './462-highlight-shown-snooze'
-import { sourcePositionWordMigration } from './463-source-position-word'
 import { siteNavRedirectsMigration } from './458-site-nav-redirects'
 import { siteSearchNotFoundMigration } from './459-site-search-notfound'
 import { savedSearchScopeMigration } from './507-saved-search-scope'
@@ -634,10 +634,6 @@ export const MIGRATIONS: readonly Migration[] = [
   deckPresetsMigration,
   siteNavRedirectsMigration,
   siteSearchNotFoundMigration,
-  annotationLogMigration,
-  highlightTrashMigration,
-  highlightShownSnoozeMigration,
-  sourcePositionWordMigration,
   formOpeningScheduleMigration,
   sitePageLanguagesMigration,
   siteLanguagesMigration,
@@ -669,6 +665,10 @@ export const MIGRATIONS: readonly Migration[] = [
   searchIndexMigration,
   savedSearchScopeMigration,
   pagesNoCopyMigration,
+  annotationLogMigration,
+  highlightTrashMigration,
+  highlightShownSnoozeMigration,
+  sourcePositionWordMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

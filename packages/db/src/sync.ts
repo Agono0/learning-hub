@@ -94,6 +94,9 @@ const APPEND_ONLY_TABLES = new Set([
 ])
 
 export const SKIP_TABLES = new Set([
+  // Annotation history and the highlight trash (lane L6, migrations 511 and 512): per device, and a note's old text must not travel.
+  'annotation_log',
+  'highlight_trash',
   // Design marketplace (lane L11b, migration 205): device-local catalog, install records and rollback history.
   'marketplace_listings',
   'marketplace_installs',
