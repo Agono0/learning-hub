@@ -17,8 +17,10 @@ import { apiGet, apiSend } from '@/lib/transport'
 import {
   planResurfacing,
   resurfaceAgeLabel,
+  type QuietWindow,
   type ResurfaceCandidate,
 } from '@learning-hub/core/reading/resurface-plan'
+import { extractTimeHHMM } from '@learning-hub/core/reminders'
 
 /** One row as the resurface endpoint returns it: the highlight, its weight inputs, and its source title. */
 export interface ResurfaceRow extends ResurfaceCandidate {
@@ -42,6 +44,8 @@ export interface ResurfaceCardsProps {
   onDiscard: (id: number) => void
   notice?: string | null
   error?: string | null
+  /** Set while the reader's quiet hours are on, so the card explains the silence instead of looking empty. */
+  quietUntil?: string | null
   className?: string
 }
 
@@ -53,6 +57,7 @@ export function ResurfaceCards({
   onDiscard,
   notice,
   error,
+  quietUntil,
   className,
 }: ResurfaceCardsProps) {
   return (
@@ -74,7 +79,9 @@ export function ResurfaceCards({
         {notice ? <p className="mt-2 text-xs text-tertiary">{notice}</p> : null}
         {items.length === 0 ? (
           <p className="mt-2 text-xs text-tertiary">
-            Nothing to revisit today. Highlights come back as they fade.
+            {quietUntil
+              ? `Quiet hours until ${quietUntil}. Nothing comes back before then.`
+              : 'Nothing to revisit today. Highlights come back as they fade.'}
           </p>
         ) : (
           <ul className="mt-3 space-y-3">
@@ -137,6 +144,7 @@ export function ResurfacePanel({ className }: { className?: string }) {
   const [rows, setRows] = useState<ResurfaceRow[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [quiet, setQuiet] = useState<QuietWindow | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -155,8 +163,28 @@ export function ResurfacePanel({ className }: { className?: string }) {
     void load()
   }, [load])
 
+  // Rule 5: the reader's own quiet hours, from the same prefs the notification centre edits. A failure
+  // here is silence about quiet hours, not a failed card: the card still shows.
+  useEffect(() => {
+    let alive = true
+    void (async () => {
+      try {
+        const prefs = await apiGet<{
+          quietHours?: { enabled: boolean; start: string; end: string }
+        }>('/api/notifications/prefs')
+        const q = prefs.quietHours
+        if (alive && q) setQuiet({ ...q, nowHHMM: extractTimeHHMM(new Date()) })
+      } catch {
+        if (alive) setQuiet(null)
+      }
+    })()
+    return () => {
+      alive = false
+    }
+  }, [])
+
   const now = useMemo(() => new Date(), [rows])
-  const plan = useMemo(() => planResurfacing(rows ?? [], now), [rows, now])
+  const plan = useMemo(() => planResurfacing(rows ?? [], now, { quiet }), [rows, now, quiet])
 
   const seen = useCallback(async (id: number) => {
     try {
@@ -192,6 +220,7 @@ export function ResurfacePanel({ className }: { className?: string }) {
       onDiscard={(id) => void discard(id)}
       notice={notice}
       error={error}
+      quietUntil={plan.quiet ? (quiet?.end ?? null) : null}
     />
   )
 }

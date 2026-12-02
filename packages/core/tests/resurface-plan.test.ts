@@ -65,7 +65,7 @@ describe('planResurfacing', () => {
   })
 
   it('is empty and calm when there is nothing to resurface', () => {
-    expect(planResurfacing([], today)).toEqual({ show: [], offerDiscard: [] })
+    expect(planResurfacing([], today)).toEqual({ show: [], offerDiscard: [], quiet: false })
   })
 
   it('keeps the weight order the review flow uses, so the two cannot disagree', () => {
@@ -103,5 +103,41 @@ describe('discardSuggestion', () => {
     expect(resurfaceAgeLabel('2026-12-02T08:00:00Z', today)).toBe('reviewed today')
     expect(resurfaceAgeLabel('2026-12-01T08:00:00Z', today)).toBe('reviewed yesterday')
     expect(resurfaceAgeLabel('2026-11-02T08:00:00Z', today)).toBe('reviewed 30 days ago')
+  })
+
+  it('shows nothing during quiet hours, and says so', () => {
+    const rows = [row(1, { strength: 0.9 }), row(2, { strength: 0.8 })]
+    const plan = planResurfacing(rows, today, {
+      quiet: { enabled: true, start: '22:00', end: '08:00', nowHHMM: '23:30' },
+    })
+    expect(plan.quiet).toBe(true)
+    expect(plan.show).toEqual([])
+    expect(plan.offerDiscard).toEqual([])
+  })
+
+  it('treats an overnight quiet window as crossing midnight', () => {
+    const rows = [row(1, { strength: 0.9 })]
+    const early = planResurfacing(rows, today, {
+      quiet: { enabled: true, start: '22:00', end: '08:00', nowHHMM: '06:15' },
+    })
+    const daytime = planResurfacing(rows, today, {
+      quiet: { enabled: true, start: '22:00', end: '08:00', nowHHMM: '09:00' },
+    })
+    expect(early.quiet).toBe(true)
+    expect(daytime.quiet).toBe(false)
+    expect(daytime.show).toHaveLength(1)
+  })
+
+  it('ignores quiet hours the reader turned off, and an empty window', () => {
+    const rows = [row(1, { strength: 0.9 })]
+    const off = planResurfacing(rows, today, {
+      quiet: { enabled: false, start: '22:00', end: '08:00', nowHHMM: '23:30' },
+    })
+    const empty = planResurfacing(rows, today, {
+      quiet: { enabled: true, start: '08:00', end: '08:00', nowHHMM: '08:00' },
+    })
+    expect(off.quiet).toBe(false)
+    expect(off.show).toHaveLength(1)
+    expect(empty.quiet).toBe(false)
   })
 })

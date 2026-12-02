@@ -15,6 +15,7 @@
  * `resurfaceHighlights`, so this module cannot drift from the weight the review flow uses.
  */
 import { resurfaceHighlights, type HighlightRow } from '../reading'
+import { isQuietHours } from '../reminders'
 
 /** The most highlights that resurface in one day (ANN-007 rule 4). */
 export const RESURFACE_DAILY_CAP = 5
@@ -35,11 +36,30 @@ export interface PlannedResurface {
   show: (ResurfaceCandidate & { weight: number })[]
   /** Highlights that have been seen enough times that discarding is the honest suggestion. */
   offerDiscard: (ResurfaceCandidate & { weight: number })[]
+  /** True when the reader's quiet hours are on right now, so nothing is shown at all. */
+  quiet: boolean
+}
+
+/** The reader's quiet hours, and what time it is where they are (ANN-007 rule 5). */
+export interface QuietWindow {
+  enabled: boolean
+  /** "HH:MM", the start of the window in the reader's own zone. */
+  start: string
+  /** "HH:MM", the end of the window; equal to `start` means no window at all. */
+  end: string
+  /** "HH:MM" now, in the reader's own zone. The caller owns the zone, not this module. */
+  nowHHMM: string
 }
 
 export interface ResurfaceOptions {
   cap?: number
   seenBeforeDiscard?: number
+  /**
+   * Rule 5: resurfacing respects quiet hours. The time of day is passed in as a string rather than read
+   * from `today`, because the zone that matters is the reader's and this module cannot know it — a
+   * highlight that surfaces at 3am server time is a highlight at 5am in Cairo.
+   */
+  quiet?: QuietWindow | null
 }
 
 /** Plan today's resurfacing: what to show, and what to offer for discard instead. */
@@ -50,6 +70,13 @@ export function planResurfacing(
 ): PlannedResurface {
   const cap = options.cap ?? RESURFACE_DAILY_CAP
   const seenBefore = options.seenBeforeDiscard ?? RESURFACE_SEEN_BEFORE_DISCARD
+
+  // Quiet hours come before the ranking: during them the card has nothing to say, and planning a day
+  // that will not be shown would only make the discard offers disagree with what the reader saw.
+  const quiet = options.quiet
+  if (quiet?.enabled && isQuietHours(quiet.nowHHMM, quiet.start, quiet.end)) {
+    return { show: [], offerDiscard: [], quiet: true }
+  }
 
   // Promoted highlights are removed BEFORE the cap is applied, so a card never takes a slot from a
   // highlight that still needs one.
@@ -63,7 +90,7 @@ export function planResurfacing(
     return (candidate.seenCount ?? 0) >= seenBefore
   })
 
-  return { show: ranked.slice(0, cap), offerDiscard }
+  return { show: ranked.slice(0, cap), offerDiscard, quiet: false }
 }
 
 /** How long ago a highlight was last reviewed, in words, for the line under its quote. */

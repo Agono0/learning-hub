@@ -54,4 +54,10 @@ describe('ResurfaceCards', () => {
     expect(out).toContain('Letting these go would be honest')
     expect(out).toContain('shown 3 times without a decision')
   })
+
+  it('explains quiet hours instead of looking empty', () => {
+    const out = html({ items: [], quietUntil: '08:00' })
+    expect(out).toContain('Quiet hours until 08:00')
+    expect(out).not.toContain('Nothing to revisit today')
+  })
 })
