@@ -70,3 +70,12 @@ Grounded in `scripts/{check-package-scripts.mjs,gen-curriculum-docs.ts,new-featu
 - **Dependencies:** PLAT-1259, PLAT-1221.
 - **Cross-references:** DISC-1294 is a duplicate entry for the same script (this entry is canonical, recorded in the duplicate-reconciliation pass). DISC-647 pins the test file.
 - **Notes:** A measurement script, not a shipping path: the spec records the current always-full-APK behavior.
+
+### Translation-key existence guard (`check:i18n-keys`)
+
+- **What it does:** scripts/check-i18n-keys.mjs fails when a component or handler passes a translation key that does not exist in the catalog. `check:i18n` proves en and ar agree with each other; it never asks whether a key exists at all, so a surface can render `diagnostics.avg-rows` to a person while every gate stays green.
+- **Repo placement:** `scripts/check-i18n-keys.mjs`, run via `npm run check:i18n-keys` (through tsx, because the catalog is TypeScript). Advisory by default; `--strict` exits 1 above the baseline in `scripts/i18n-keys-baseline.json`, `--write-baseline` records the current count. The number only shrinks.
+- **Rules:**
+  - The ratchet counts only a literal passed straight to a translate call, where the key a person sees is provably the key the file names. Keys held in a `*_KEY` list are reported beside it, not in it: a list may be consumed through indexed tuples that no static test can follow, and dropping real findings to gain a tidy rule is a bad trade.
+  - Keys built from a template literal cannot be checked and are counted separately. Catalog keys with no caller are out of scope.
+- **Baseline:** 17 occurrences at 4c042394, all in two files: sixteen in `apps/web/src/components/SubjectReportPanel.tsx` (the report subject, category, file and result labels) and one in `QuestionBankEditor.tsx`.

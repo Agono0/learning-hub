@@ -1,0 +1,24 @@
+{
+  "generatedAt": "2026-12-02",
+  "occurrences": 17,
+  "distinct": 17,
+  "keys": [
+    "l9.bank.edit",
+    "l9.reports.attachments",
+    "l9.reports.category",
+    "l9.reports.category.harassment",
+    "l9.reports.category.hate",
+    "l9.reports.category.impersonation",
+    "l9.reports.category.other",
+    "l9.reports.category.spam",
+    "l9.reports.category.unsafe",
+    "l9.reports.empty",
+    "l9.reports.file",
+    "l9.reports.filed",
+    "l9.reports.mine",
+    "l9.reports.subject",
+    "l9.reports.subject.group",
+    "l9.reports.subject.person",
+    "l9.reports.subject.room"
+  ]
+}
