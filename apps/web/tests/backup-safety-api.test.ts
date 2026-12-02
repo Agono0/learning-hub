@@ -230,3 +230,23 @@ describe('a restore file cannot change who owns the install or which keys and se
     expect(dump()).toBe(before)
   })
 })
+
+describe('the downloaded backup carries no credentials', () => {
+  it('blanks the six auth tables, keeps the rest, and still verifies', async () => {
+    db.getRawDb().prepare("INSERT OR REPLACE INTO install_secrets (name, value, created_at) VALUES ('export-check', 'super-secret-value', 1)").run()
+    const r = await backup.GET(new Request('http://localhost/api/backup'))
+    expect(r.status).toBe(200)
+    const text = await r.text()
+    expect(text).not.toContain('super-secret-value')
+    const file = JSON.parse(text)
+    for (const t of ['user_sessions', 'owner_identity', 'owner_pairings', 'owner_pairing_failures', 'api_keys', 'install_secrets']) {
+      expect(file.tables[t]).toEqual([])
+    }
+    expect(Object.keys(file.tables).length).toBeGreaterThan(50)
+    // The file restores cleanly (checksum restamped) and the install keeps its own auth rows.
+    const secretsBefore = JSON.stringify(db.backupAll().tables.install_secrets)
+    const ok = await backup.POST(new Request('http://localhost/api/backup', { method: 'POST', body: text }))
+    expect(ok.status).toBe(200)
+    expect(JSON.stringify(db.backupAll().tables.install_secrets)).toBe(secretsBefore)
+  })
+})

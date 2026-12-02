@@ -1,6 +1,6 @@
 /**
  * /api/backup — whole-database backup, destructive restore, and non-destructive Smart Merge.
- * GET  → sanitized backupAll() envelope as a JSON download (secrets stripped).
+ * GET  → backup envelope as a JSON download (AI keys and the auth tables are blank).
  * POST → `?mode=merge` runs non-destructive `mergeBackup()` (unioning append-only
  *        logs + FSRS history replay); default `?mode=replace` runs `restoreKeepingAuth()`.
  *        Accepts both plain `BackupFile` JSON and `EncryptedSyncEnvelope` (with
@@ -9,7 +9,6 @@
  */
 import { decryptSyncPayload, isEncryptedSyncEnvelope } from '@learning-hub/core'
 import {
-  backupAll,
   getSyncConfig,
   inspectBackup,
   mergeBackupLogged,
@@ -17,6 +16,7 @@ import {
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { readBoundedJson } from './bounded-json'
+import { exportableBackup } from './export-filter'
 import { restoreKeepingAuth } from './keep-auth'
 import { SafetyRefusal, takeSafety } from './safety-store'
 
@@ -25,7 +25,7 @@ const MAX_BACKUP_BODY_BYTES = 64 * 1024 * 1024
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'backup.read' })
-  const backup = backupAll()
+  const backup = exportableBackup()
   return new Response(JSON.stringify(backup), {
     headers: {
       'content-type': 'application/json; charset=utf-8',

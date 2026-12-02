@@ -37,3 +37,6 @@ re-insert there is a short window with no sessions; a crash inside it signs the 
 is the old behaviour.
 
 `keep-auth.ts` keeps six device-local tables (user_sessions, owner_identity, owner_pairings, owner_pairing_failures, api_keys, install_secrets); see #1496 for the full reasoning.
+
+`GET /api/backup` also blanks those six tables now (`export-filter.ts`); see #1496 for why, and for
+the warning about backup files made before this change.
