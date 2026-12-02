@@ -383,6 +383,7 @@ import * as readingBook from '../server/handlers/reading/book/route'
 import * as readingPosition from '../server/handlers/reading/position/route'
 import * as readingPrefs from '../server/handlers/reading/prefs/route'
 import * as readingPage from '../server/handlers/reading/page/route'
+import * as readingSearch from '../server/handlers/reading/search/route'
 import * as readingSq3r from '../server/handlers/reading/sq3r/route'
 import * as readingId from '../server/handlers/reading/[id]/route'
 import * as reading from '../server/handlers/reading/route'
@@ -965,6 +966,7 @@ add('reading/[id]/book', readingBook)
 add('reading/[id]/position', readingPosition)
 add('reading/[id]/prefs', readingPrefs)
 add('reading/[id]/page/[ordinal]', readingPage)
+add('reading/[id]/search', readingSearch)
 add('reading/sq3r', readingSq3r)
 add('reminders/click', remindersClick)
 add('reminders/log', remindersLog)

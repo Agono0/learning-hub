@@ -20,6 +20,7 @@ let prefsRoute: typeof import('../src/server/handlers/reading/prefs/route')
 let readingRoute: typeof import('../src/server/handlers/reading/route')
 let ingestRoute: typeof import('../src/server/handlers/reading/ingest/route')
 let pageRoute: typeof import('../src/server/handlers/reading/page/route')
+let searchRoute: typeof import('../src/server/handlers/reading/search/route')
 let bookId = 0
 
 const params = (id: number | string) => ({ params: Promise.resolve({ id: String(id) }) })
@@ -44,6 +45,7 @@ beforeAll(async () => {
   readingRoute = await import('../src/server/handlers/reading/route')
   ingestRoute = await import('../src/server/handlers/reading/ingest/route')
   pageRoute = await import('../src/server/handlers/reading/page/route')
+  searchRoute = await import('../src/server/handlers/reading/search/route')
 
   const source = db.createSource({
     kind: 'epub',
@@ -343,5 +345,60 @@ describe('import details a person is told about', () => {
     )
     expect(result.skippedSections).toBe(1)
     expect(result.chapters).toBe(1)
+  })
+})
+
+describe('GET /api/reading/[id]/search', () => {
+  const search = (id: number | string, q: string) =>
+    searchRoute.GET(new Request(`http://localhost/api/reading/${id}/search?q=${encodeURIComponent(q)}`), params(id))
+
+  it('finds a bare Arabic word in vocalized text and groups hits by chapter', async () => {
+    const source = db.createSource({ kind: 'epub', title: 'بحث', content: 'x', priority: 1 })
+    db.storeBook({
+      sourceId: source.id,
+      detectedDirection: 'rtl',
+      chapters: [
+        { id: 'c1', title: 'الأول', markdown: 'قَالَ الْمُعَلِّمُ: ابدأوا.' },
+        { id: 'c2', title: 'الثاني', markdown: 'لا شيء هنا.' },
+        { id: 'c3', title: 'الثالث', markdown: 'المعلم يشرح، والمعلم يسأل.' },
+      ],
+    })
+    const response = await search(source.id, 'المعلم')
+    expect(response.status).toBe(200)
+    const body = await response.json()
+    expect(body.layout).toBe('reflow')
+    expect(body.total).toBe(3)
+    expect(body.groups.map((g: { ordinal: number; count: number }) => [g.ordinal, g.count])).toEqual([
+      [0, 1],
+      [2, 2],
+    ])
+    const hit = body.groups[0].hits[0]
+    expect(hit.snippet.slice(hit.matchStart, hit.matchEnd)).toBe('الْمُعَلِّمُ')
+  })
+
+  it('answers a blank query with zero hits, not an error', async () => {
+    const body = await (await search(bookId, '   ')).json()
+    expect(body).toMatchObject({ total: 0, groups: [], truncated: false })
+  })
+
+  it('searches the text layers of a fixed book by page', async () => {
+    const source = db.createSource({ kind: 'epub', title: 'ثابت', content: '', priority: 1 })
+    db.storeBook({ sourceId: source.id, detectedDirection: 'rtl', chapters: [] })
+    db.storeBookPages({
+      sourceId: source.id,
+      pages: [
+        { href: 'p1.jpg', mediaType: 'image/jpeg', bytes: new Uint8Array([1]), textLayer: 'الكسور العشرية' },
+        { href: 'p2.jpg', mediaType: 'image/jpeg', bytes: new Uint8Array([2]), textLayer: null },
+      ],
+    })
+    const body = await (await search(source.id, 'الكسور')).json()
+    expect(body.layout).toBe('fixed')
+    expect(body.groups.map((g: { ordinal: number }) => g.ordinal)).toEqual([0])
+  })
+
+  it('refuses a source that is not a book and an id that is not an id', async () => {
+    const plain = db.createSource({ kind: 'paste', title: 'p', content: 'text', priority: 1 })
+    expect((await search(plain.id, 'text')).status).toBe(404)
+    expect((await search('abc', 'text')).status).toBe(400)
   })
 })
