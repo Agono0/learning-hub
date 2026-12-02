@@ -1,7 +1,9 @@
 'use client'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
+import { createTranslator } from '@learning-hub/core/i18n/index'
 import { pagesRequest } from '@/lib/pages-api'
 import { commandBus } from '@/lib/command-bus'
+import { useStoredSetting } from '@/lib/settings-store'
 
 /** Enter and Space open a graph node, as on any button (spec 70 OLG-005 baseline). */
 export function isGraphActivationKey(key: string): boolean {
@@ -60,6 +62,11 @@ export function layoutLocalGraph(graph: LocalGraph, centerId: string) {
   return out
 }
 
+/** The page title a mention names, for the confirmation text: the first one, or "these pages". */
+function pageTitleFor(mentions: readonly Mention[]): string {
+  return mentions[0]?.pageTitle || 'Untitled'
+}
+
 export function LinksPanel({
   workspaceId,
   pageId,
@@ -77,6 +84,10 @@ export function LinksPanel({
   const [outgoingHidden, setOutgoingHidden] = useState(false)
   const [reload, setReload] = useState(0)
   const [linkError, setLinkError] = useState<string | null>(null)
+  const [mentionResult, setMentionResult] = useState<string | null>(null)
+  const [linkingAll, setLinkingAll] = useState(false)
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
 
   // notes.outgoing-links.toggle folds the list; notes.graph.local scrolls to the local graph.
   useEffect(() => {
@@ -103,7 +114,59 @@ export function LinksPanel({
       })
       setReload((n) => n + 1)
     } catch {
-      setLinkError('That text could not be linked. It may have changed or the page is locked.')
+      setLinkError(t('links.mentions.failed'))
+      setReload((n) => n + 1)
+    }
+  }
+
+  // "Link all": one confirmation with the count, then one call that writes the whole list in one
+  // transaction, so the change is one undo step (KNW-311 rule 2). The answer says what happened.
+  const linkAll = async () => {
+    if (!mentions.length || linkingAll) return
+    const count = mentions.length
+    if (!window.confirm(t('links.mentions.linkAllLabel', { count, title: pageTitleFor(mentions) })))
+      return
+    setLinkError(null)
+    setMentionResult(null)
+    setLinkingAll(true)
+    try {
+      const out = await pagesRequest<{
+        linked: number
+        skipped: { reason: string }[]
+        ignored?: number
+      }>(`pages/${pageId}/mentions/link-all`, workspaceId, 'POST', {
+        items: mentions.map((m) => ({ blockId: m.blockId, index: m.index, match: m.match })),
+      })
+      setMentionResult(
+        t('links.mentions.resultWithIgnored', {
+          linked: out.linked,
+          skipped: out.skipped.length,
+          ignored: out.ignored ?? 0,
+        }),
+      )
+    } catch {
+      setLinkError(t('links.mentions.failed'))
+    } finally {
+      setLinkingAll(false)
+      setReload((n) => n + 1)
+    }
+  }
+
+  // Ignore one match, or every mention of the same title on this page. The rule is remembered by
+  // source, target and the text, so it survives a rescan (KNW-311 rules 4 and 5).
+  const ignore = async (m: Mention, scope: 'match' | 'target') => {
+    setLinkError(null)
+    setMentionResult(null)
+    try {
+      await pagesRequest('mentions/ignore', workspaceId, 'POST', {
+        sourcePageId: m.pageId,
+        targetPageId: pageId,
+        scope,
+        ...(scope === 'match' ? { matchText: m.match } : {}),
+      })
+    } catch {
+      setLinkError(t('links.mentions.failed'))
+    } finally {
       setReload((n) => n + 1)
     }
   }
@@ -211,9 +274,29 @@ export function LinksPanel({
         )}
       </section>
       <section aria-labelledby="unlinked-mentions" data-testid="unlinked-mentions">
-        <h2 id="unlinked-mentions" className="font-medium">
-          Unlinked mentions
-        </h2>
+        <div className="flex items-center justify-between">
+          <h2 id="unlinked-mentions" className="font-medium">
+            {t('links.mentions.heading')}
+          </h2>
+          {mentions.length > 1 && (
+            <button
+              className="min-h-11 rounded border px-3 text-sm"
+              aria-label={t('links.mentions.linkAllLabel', {
+                count: mentions.length,
+                title: pageTitleFor(mentions),
+              })}
+              disabled={linkingAll}
+              onClick={() => void linkAll()}
+            >
+              {t('links.mentions.linkAll', { count: mentions.length })}
+            </button>
+          )}
+        </div>
+        {mentionResult && (
+          <p className="mt-2 text-sm" role="status" data-testid="mentions-result">
+            {mentionResult}
+          </p>
+        )}
         {mentions.length ? (
           <ul className="mt-2 space-y-2 text-sm">
             {mentions.map((m) => (
@@ -224,16 +307,38 @@ export function LinksPanel({
                 <p className="opacity-70">{m.snippet}</p>
                 <button
                   className="min-h-11 rounded border px-3"
-                  aria-label={`Link "${m.match}" in ${m.pageTitle || 'Untitled'}`}
+                  aria-label={t('links.mentions.linkItLabel', {
+                    match: m.match,
+                    page: m.pageTitle || 'Untitled',
+                  })}
                   onClick={() => void linkIt(m)}
                 >
-                  Link it
+                  {t('links.mentions.linkIt')}
+                </button>
+                <button
+                  className="ms-2 min-h-11 rounded border px-3"
+                  aria-label={t('links.mentions.ignoreLabel', {
+                    match: m.match,
+                    page: m.pageTitle || 'Untitled',
+                  })}
+                  onClick={() => void ignore(m, 'match')}
+                >
+                  {t('links.mentions.ignore')}
+                </button>
+                <button
+                  className="ms-2 min-h-11 rounded border px-3"
+                  aria-label={t('links.mentions.ignoreTitleLabel', {
+                    title: m.pageTitle || 'Untitled',
+                  })}
+                  onClick={() => void ignore(m, 'target')}
+                >
+                  {t('links.mentions.ignoreTitle')}
                 </button>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-2 text-sm opacity-60">No other page names this one without linking.</p>
+          <p className="mt-2 text-sm opacity-60">{t('links.mentions.empty')}</p>
         )}
       </section>
       <section aria-labelledby="local-graph" data-testid="local-graph">
