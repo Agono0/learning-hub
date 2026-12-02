@@ -123,6 +123,12 @@ import * as dashboard from '../server/handlers/dashboard/route'
 import * as dashboardAgendaSkip from '../server/handlers/dashboard/agenda-skip/route'
 import * as decksId from '../server/handlers/decks/[id]/route'
 import * as decksIdPause from '../server/handlers/decks/[id]/pause/route'
+import * as decksIdDailyGoal from '../server/handlers/decks/[id]/daily-goal/route'
+import * as cardsIdVersions from '../server/handlers/cards/[id]/versions/route'
+import * as selections from '../server/handlers/selections/route'
+import * as selectionsId from '../server/handlers/selections/[id]/route'
+import * as selectionsIdRun from '../server/handlers/selections/[id]/run/route'
+import * as cardsIdRestoreVersion from '../server/handlers/cards/[id]/restore-version/route'
 import * as decksDoctor from '../server/handlers/decks/doctor/route'
 import * as decks from '../server/handlers/decks/route'
 import * as distractions from '../server/handlers/distractions/route'
@@ -153,6 +159,10 @@ import * as socialFriendsSync from '../server/handlers/social/leaderboard/sync/r
 import * as pluginContributions from '../server/handlers/plugins/contributions/route'
 import * as calendar from '../server/handlers/calendar/route'
 import * as vacationRoute from '../server/handlers/vacation/route'
+import * as calendarFeedTokensRoute from '../server/handlers/calendar-feed-tokens/route'
+import * as calendarFeedTokensIdRoute from '../server/handlers/calendar-feed-tokens/[id]/route'
+import * as calendarFeedTokensRotateRoute from '../server/handlers/calendar-feed-tokens/[id]/rotate/route'
+import * as calendarIcsTokenRoute from '../server/handlers/calendar.ics/[token]/route'
 import * as push from '../server/handlers/push/route'
 import * as goalsId from '../server/handlers/goals/[id]/route'
 import * as goalsIdQuotes from '../server/handlers/goals/[id]/quotes/route'
@@ -218,6 +228,7 @@ import * as captureItemRestore from '../server/handlers/capture/items/[id]/resto
 import * as captureRulesRoute from '../server/handlers/capture/rules/route'
 import * as captureRulesPreviewRoute from '../server/handlers/capture/rules/preview/route'
 import * as captureRulesUndoRoute from '../server/handlers/capture/rules/undo/route'
+import * as navPinsRoute from '../server/handlers/nav/pins/route'
 import * as applyTemplateRoute from '../server/handlers/pages/[id]/apply-template/route'
 import * as savedSearchesRoute from '../server/handlers/saved-searches/route'
 import * as widgetPresetsRoute from '../server/handlers/widget-presets/route'
@@ -335,8 +346,10 @@ import * as pagesHistoryDiff from '../server/handlers/pages/[id]/history/diff/ro
 import * as pagesHistoryVersion from '../server/handlers/pages/[id]/history/[version]/route'
 import * as pagesHistoryRestore from '../server/handlers/pages/[id]/history/[version]/restore/route'
 import * as pagesHistoryPin from '../server/handlers/pages/[id]/history/[version]/pin/route'
+import * as pagesHistoryExport from '../server/handlers/pages/[id]/history/[version]/export/route'
 import * as settingsHistory from '../server/handlers/settings/history/route'
 import * as pagesHistoryRetention from '../server/handlers/pages/[id]/history/retention/route'
+import * as pagesHistoryRepair from '../server/handlers/pages/[id]/history/repair/route'
 import * as pageWorkspaces from '../server/handlers/workspaces/route'
 import * as notesExport from '../server/handlers/notes/export/route'
 import * as notesImport from '../server/handlers/notes/import/route'
@@ -444,13 +457,16 @@ import * as curriculumExamAttempts from '../server/handlers/curriculum/exam-atte
 import * as curriculumCertificateCheck from '../server/handlers/curriculum/certificate-check/route'
 import * as curriculumCertificateLifecycle from '../server/handlers/curriculum/certificate-lifecycle/route'
 import * as curriculumCompletionAudits from '../server/handlers/curriculum/completion-audits/route'
+import * as curriculumLearnerExport from '../server/handlers/curriculum/learner-export/route'
 import * as curriculumRecertification from '../server/handlers/curriculum/recertification/route'
+import * as verifyCertificate from '../server/handlers/verify/certificate/route'
 import * as curriculumLearnerRecord from '../server/handlers/curriculum/learner-record/route'
 import * as curriculumAccommodations from '../server/handlers/curriculum/accommodations/route'
 import * as curriculumCourseLifecycle from '../server/handlers/curriculum/course-lifecycle/route'
 import * as courseByIdRoute from '../server/handlers/courses/[id]/route'
 import * as curriculumEnrolments from '../server/handlers/curriculum/enrolments/route'
 import * as curriculumCourses from '../server/handlers/curriculum/courses/route'
+import * as curriculumCourseIdLog from '../server/handlers/curriculum/courses/[id]/log/route'
 import * as curriculumCourseId from '../server/handlers/curriculum/courses/[id]/route'
 import * as curriculumCourseExport from '../server/handlers/curriculum/courses/[id]/export/route'
 import * as curriculumCourseExam from '../server/handlers/curriculum/courses/[id]/exam/route'
@@ -697,6 +713,12 @@ add('dashboard/agenda-skip', dashboardAgendaSkip)
 add('decks', decks)
 add('decks/[id]', decksId)
 add('decks/[id]/pause', decksIdPause)
+add('decks/[id]/daily-goal', decksIdDailyGoal)
+add('cards/[id]/versions', cardsIdVersions)
+add('selections', selections)
+add('selections/[id]', selectionsId)
+add('selections/[id]/run', selectionsIdRun)
+add('cards/[id]/restore-version', cardsIdRestoreVersion)
 add('decks/doctor', decksDoctor)
 add('distractions', distractions)
 add('embeddings/search', embeddingsSearch)
@@ -781,6 +803,7 @@ add('capture/rules', captureRulesRoute)
 add('capture/rules/preview', captureRulesPreviewRoute)
 add('capture/rules/undo', captureRulesUndoRoute)
 // L6: saved searches, sync-backed (spec 17.22, QRY-001; migration 229).
+add('nav/pins', navPinsRoute)
 add('pages/[id]/apply-template', applyTemplateRoute)
 add('saved-searches', savedSearchesRoute)
 add('widget-presets', widgetPresetsRoute)
@@ -843,8 +866,10 @@ add('pages/[id]/history/diff', pagesHistoryDiff)
 add('pages/[id]/history/[version]', pagesHistoryVersion)
 add('pages/[id]/history/[version]/restore', pagesHistoryRestore)
 add('pages/[id]/history/[version]/pin', pagesHistoryPin)
+add('pages/[id]/history/[version]/export', pagesHistoryExport)
 add('pages/[id]/history/retention', pagesHistoryRetention)
 add('settings/history', settingsHistory)
+add('pages/[id]/history/repair', pagesHistoryRepair)
 add('vault/export', vaultExport)
 add('vault/import', vaultImport)
 add('vault/runs', vaultRuns)
@@ -943,6 +968,10 @@ add('social/leaderboard/sync', socialFriendsSync)
 add('plugins/contributions', pluginContributions)
 add('calendar.ics', calendar)
 add('vacation', vacationRoute)
+add('calendar.ics/[token]', calendarIcsTokenRoute)
+add('calendar-feed-tokens', calendarFeedTokensRoute)
+add('calendar-feed-tokens/[id]', calendarFeedTokensIdRoute)
+add('calendar-feed-tokens/[id]/rotate', calendarFeedTokensRotateRoute)
 add('push', push)
 add('settings', settings)
 add('share/export', shareExport)
@@ -996,12 +1025,15 @@ add('curriculum/exam-attempts', curriculumExamAttempts)
 add('curriculum/certificate-check', curriculumCertificateCheck)
 add('curriculum/certificate-lifecycle', curriculumCertificateLifecycle)
 add('curriculum/completion-audits', curriculumCompletionAudits)
+add('curriculum/learner-export', curriculumLearnerExport)
 add('curriculum/recertification', curriculumRecertification)
+add('verify/certificate', verifyCertificate)
 add('curriculum/learner-record', curriculumLearnerRecord)
 add('curriculum/accommodations', curriculumAccommodations)
 add('curriculum/course-lifecycle', curriculumCourseLifecycle)
 add('courses/[id]', courseByIdRoute)
 add('curriculum/courses', curriculumCourses)
+add('curriculum/courses/[id]/log', curriculumCourseIdLog)
 add('curriculum/courses/[id]', curriculumCourseId)
 add('curriculum/courses/[id]/export', curriculumCourseExport)
 add('curriculum/courses/[id]/exam', curriculumCourseExam)
@@ -1451,3 +1483,8 @@ import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+// Lane 11b: find and replace across cards (spec 10.99 FNR-001).
+import * as l11bBulkReplace from '../server/handlers/cards/bulk-replace/route'
+import * as l11bBulkReplaceUndo from '../server/handlers/cards/bulk-replace/undo/route'
+add('cards/bulk-replace', l11bBulkReplace)
+add('cards/bulk-replace/undo', l11bBulkReplaceUndo)

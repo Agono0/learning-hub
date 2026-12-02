@@ -10,6 +10,7 @@ import { createTranslator, type Translator } from '@learning-hub/core/i18n/index
 import { MISSED_WINDOW_MS } from '@learning-hub/core/tutoring'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { StatementList } from '@/components/TutorStatementsNote'
 
 export interface SessionView {
   id: string
@@ -198,6 +199,9 @@ export function TutorSessionsPanel({ alias, locale = 'en' }: { alias: string; lo
       <div className="space-y-1">
         <h2 className="text-base font-semibold">{t.t('l9.sessions.title')}</h2>
         <p className="text-xs text-faint">{t.t('l9.sessions.intro')}</p>
+      </div>
+      <div className="space-y-1">
+        <StatementList locale={locale} />
       </div>
       <p role="status" aria-live="polite" className="min-h-5 text-sm text-faint">
         {note}

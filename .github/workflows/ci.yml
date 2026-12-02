@@ -25,14 +25,10 @@ name: CI
 # publishes anything. Release builds live in native.yml and nightly.yml and run
 # on a version tag or a manual dispatch only.
 on:
+  # Main only. Ag authorised CI on main and nothing else (WhatsApp, 2026-12-02 01:47 EET), so
+  # there is deliberately no pull_request trigger. Do not add one without asking.
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
-    # ready_for_review is not a default type: without it, marking a draft Ready
-    # would not start the run that the deferred jobs are waiting for.
-    # edited re-runs the title check after a PR title is fixed.
-    types: [opened, synchronize, reopened, ready_for_review, edited]
   workflow_dispatch:
 
 permissions:
@@ -40,9 +36,9 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # Pushes to main queue behind each other instead of cancelling: with many merges a day, a
-  # cancelling group meant no main commit ever finished a full run.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # A burst of merges cancels the runs it supersedes instead of queueing them. The trade: a
+  # main commit overtaken by a newer one never finishes its own run; the newer run covers it.
+  cancel-in-progress: true
 
 env:
   # onnxruntime-node (via @huggingface/transformers) has a postinstall that

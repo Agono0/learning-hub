@@ -30,14 +30,17 @@ import {
 import { curriculumApi, curriculumKeys, type CourseOverview } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
 import { CourseLanguageLine } from '@/components/CourseLanguageLine'
+import { CourseKeepsSection } from '@/components/CourseKeepsSection'
 import { CourseAnnouncementsPanel } from '@/components/CourseAnnouncementsPanel'
 import { ExamAttemptsPanel } from '@/components/ExamAttemptsPanel'
 import { CertificatePanel } from '@/components/CertificatePanel'
 import { RecertificationPanel } from '@/components/RecertificationPanel'
 import { CompletionAuditPanel } from '@/components/CompletionAuditPanel'
+import { LearnerExportPanel } from '@/components/LearnerExportPanel'
 import { LearnerRecordPanel } from '@/components/LearnerRecordPanel'
 import { CourseEnrolmentPanel } from '@/components/CourseEnrolmentPanel'
 import { CourseLifecyclePanel } from '@/components/CourseLifecyclePanel'
+import { AuthoringLogSection } from '@/components/AuthoringLogPanel'
 import { useStoredSetting } from '@/lib/settings-store'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { languageState } from '@learning-hub/core/courses'
@@ -236,7 +239,11 @@ function Course() {
       <ClayIn delayS={staggerDelay(1)}>
         <Panel>
           <div className="flex items-center gap-4">
-            <ProgressRing value={course.progress.fraction} size={64} />
+            <ProgressRing
+              value={course.progress.fraction}
+              size={64}
+              label={`${course.title}: ${Math.round(course.progress.fraction * 100)}% complete`}
+            />
             <div className="min-w-0 flex-1 space-y-1">
               <div className="text-sm">
                 {course.progress.completed} of {course.progress.total} lessons
@@ -459,6 +466,11 @@ function Course() {
         </div>
       </Reveal>
 
+      {/* What this course never keeps (LMS-206): stated on the page, in one short section. */}
+      <Reveal>
+        <CourseKeepsSection locale={locale} />
+      </Reveal>
+
       <GlossaryPanel courseId={course.id} />
 
       <CourseMindMap courseId={course.id} />
@@ -531,8 +543,10 @@ function Course() {
       <CertificatePanel courseId={course.id} locale={locale} />
       <RecertificationPanel locale={locale} />
       <LearnerRecordPanel courseId={course.id} locale={locale} />
+      <LearnerExportPanel locale={locale} />
       <CourseEnrolmentPanel courseId={course.id} locale={locale} />
       <CourseLifecyclePanel courseId={course.id} locale={locale} />
+      <AuthoringLogSection courseId={course.id} />
       <ImproveSheet courseId={course.id} open={improveOpen} onClose={() => setImproveOpen(false)} />
     </div>
   )
