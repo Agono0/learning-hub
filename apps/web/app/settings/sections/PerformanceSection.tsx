@@ -39,10 +39,10 @@ export function PerformanceSection() {
 
   return (
     <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-      <SectionHeader
-        title="Slow requests"
-        description="Calls that took over a second, or failed. Kept for this session only."
-      />
+      <SectionHeader title="Slow requests" />
+      <p className="mt-1 text-sm text-[var(--muted)]">
+        Calls that took over a second, or failed. Kept for this session only.
+      </p>
       {empty ? (
         <p className="mt-2 text-sm text-[var(--muted)]">
           Nothing slow recorded yet. This fills in as you use the app.
