@@ -43,3 +43,20 @@ JSON. Anyone holding one should treat it as a credential file. If a backup ever 
 (shared, emailed, synced to a drive), `install_secrets` should be rotated and API keys re-issued;
 that is for the owner to decide. Cloud sync's outbound push (`packages/db/src/cloud-sync.ts`) also
 builds on `backupAll()` and is not covered by this change.
+
+## Cloud sync push
+
+`packages/db/src/cloud-sync.ts` builds its outbound snapshot from `backupAll()` and already deletes
+the page tables from it. The same loop now deletes the six credential tables, so a push never
+uploads session token hashes, API key hashes, pairing hashes or `install_secrets` values to
+Dropbox, GitHub, Google Drive or WebDAV. Test: `packages/db/tests/cloud-sync-no-credentials.test.ts`
+(fails without the change). Pull and merge already skip these tables (`sync.ts` SKIP_TABLES).
+
+**Syncs already performed** pushed those tables to the learner's provider. With E2EE off they sit
+in plain JSON at the provider; with E2EE on they are encrypted under the sync passphrase. The file
+at the provider is overwritten by the next push, but earlier revisions (GitHub history, Drive and
+Dropbox versions) may keep them. Treat old revisions as credential files and rotate
+`install_secrets` and API keys if the provider account is not fully trusted. Owner's decision.
+
+A conflict in `cloud-sync.ts` with another PR is expected: resolve it by keeping the six added
+names in that delete list.
