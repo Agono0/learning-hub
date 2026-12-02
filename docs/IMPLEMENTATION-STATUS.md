@@ -179,3 +179,7 @@ Evidence levels, kept apart:
 ## Spec progress
 
 Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. See the 2026-11-30 snapshot above for what the counts do not measure. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.
+
+## Claims (spec 33, implementer E)
+
+- JRA-803 (33 journal, acceptance 3 only: the coach manual's "stored as the reflection" text matches where the text is stored): claimed by implementer E, branch `feat/jra-803-weekly-destination`. Items 1 and 2 of JRA-803 are already on main (`?tab=` view selection in `apps/web/app/journal/page.tsx`, agenda href `/journal?tab=daily&focus=smallWins` in `packages/core/src/agenda.ts`).
