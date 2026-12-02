@@ -2,20 +2,47 @@
 
 Read this before you choose a number. Take one above the ceiling in the table, or ask for one, rather than picking the next number that looks free. A number that looks free is usually a number another branch was already given in conversation.
 
-Lanes read this file and never write it. It has one writer, the lane that keeps the shared-file resolution map, and it changes in a map pass or in a fix PR. A file that fifteen branches edit at once is a conflict generator, and this one has to be right.
+Read it from `origin/main` (`git show origin/main:docs/migrations/reserved.md`), not from your own branch. A branch cut before the last change to this file carries the table as it was then: one lane read "the next number is 508" from its own tree after this file on main already said 511, which is the same stale-row failure this file exists to stop, one level down.
 
-| number | owner                                        | state                                                 |
-| ------ | -------------------------------------------- | ----------------------------------------------------- |
-| 495    | slice 8                                      | access-revision migration, pushed                     |
-| 496    | #697 `feat/l26-sync-settings`                | `peer-sync-mode` moved off 423                        |
-| 497    | chain B `batch/learning-hub-share-lifecycle` | `closed_at` moved off 490, pushed                     |
-| 498    | slice 5                                      | `vault_id` and `vault_name` on the erase log, pushed  |
-| 499    | chain B                                      | `source_deck_id` on `share_channel_manifests`, pushed |
-| 500    | chain B                                      | audience/reach table, renumbering off 498             |
-| 501    | lane 11                                      | `card_reports`                                        |
-| 502    | chain B                                      | `deck_change_log` for 10.52                           |
+Numbers are allocated, not chosen, and the allocation and the row are one commit.
 
-The next number to hand out is 503. Rows 500 to 502 are decided and owned but not yet visible on a pushed head.
+Ask the integration lead for a number and get it in writing. Then write your own row here and your migration under that number in the same commit, and nothing else in this file. Nobody picks a number themselves, and nobody writes another lane's row.
+
+This replaces the single-writer rule that used to stand here ("lanes read this file and never write it"). That rule made the file correct and the process wrong: one writer for a file every lane needs becomes a queue, and a queue nobody honours at 04:00 produces exactly what it produced tonight, five numbers taken twice in one evening and two lanes reading a stale row from their own branch. Central allocation keeps the number unique without the queue, because the only thing that has to be serial is the allocation, not the row. The row is written by the lane that owns it, in the same commit as the migration, so a number cannot be claimed without a file and a file cannot land without a row.
+
+| number | owner                                         | state                                                 |
+| ------ | --------------------------------------------- | ----------------------------------------------------- |
+| 495    | slice 8                                       | access-revision migration, pushed                     |
+| 496    | #697 `feat/l26-sync-settings`                 | `peer-sync-mode` moved off 423                        |
+| 497    | chain B `batch/learning-hub-share-lifecycle`  | `closed_at` moved off 490, pushed                     |
+| 498    | slice 5                                       | `vault_id` and `vault_name` on the erase log, pushed  |
+| 499    | chain B                                       | `source_deck_id` on `share_channel_manifests`, pushed |
+| 500    | chain B                                       | audience/reach table, renumbering off 498             |
+| 501    | lane 11                                       | `card_reports`                                        |
+| 502    | chain B                                       | `deck_change_log` for 10.52                           |
+| 503    | main (#1360)                                  | `lesson-progress-learner`, merged `4c042394c`         |
+| 504    | main                                          | `share-channel-invite-expiry`, written, patch waiting |
+| 505    | chain B                                       | `share-channel-subscription-unsubscribe`, USB-001 r4  |
+| 506    | main (#1194)                                  | COL-122 search index, merged `acf7a1fd6`              |
+| 507    | slice 4                                       | `saved-searches`, COL-125, renumbered off 504         |
+| 508    | #1378 `feat/l2-saved-search-scope`            | `pages-no-copy`, in play on a pushed head             |
+| 509    | #1387 `batch/vault-surfaces`                  | `vault-shred-log-vault`, keeps 509                    |
+| 510    | #1393 `feat/search-shared-scope` (slice 4)    | `search-index-scope`, re-cut off 509 at `a35b665b8`   |
+| 511    | #1072 `feat/l6-learning-capture-12`           | `annotation-log`                                      |
+| 512    | #1072 `feat/l6-learning-capture-12`           | `highlight-trash`                                     |
+| 513    | #1072 `feat/l6-learning-capture-12`           | `highlight-shown-snooze`                              |
+| 514    | #1072 `feat/l6-learning-capture-12`           | `source-position-word`                                |
+| 515    | #1400 `batch/l5-permissions`                  | `page-grants-and-members`                             |
+| 516    | #1426 `batch/rel-diagnostics-privacy` (draft) | `planned-block-zone`                                  |
+| 525    | #1465 `feat/planner-day-fit`                  | `planner-day-store`, claimed in #1456                 |
+| 517    | #1058 `feat/L5g`                              | anonymous share-link reads, allocated 03 Dec          |
+| 518    | #1238 `feat/rebuild-deck-export-policy`       | deck export permission, allocated 03 Dec              |
+| 519    | #1318 `feat/l6-learning-capture-13`           | first of four, moved off 460                          |
+| 520    | #1318 `feat/l6-learning-capture-13`           | second of four, moved off 461                         |
+| 521    | #1318 `feat/l6-learning-capture-13`           | third of four, moved off 462                          |
+| 522    | #1318 `feat/l6-learning-capture-13`           | fourth of four, moved off 463                         |
+
+517 and 518 were allocated on 03 Dec to #1058 and #1238. 519 to 522 are #1318's four, moved off the 460 to 463 it held, and 460 to 463 are retired with it. #1438 had claimed 518 to 522 on its head; those numbers are no longer its, so its five move to 523 and up and it must renumber before it merges. The ceiling on main is 506, the allocated ceiling is 522, and the next number to hand out is 523. 508 is #1378's `pages-no-copy`. 509 was taken twice in one pass, by #1387's `509-vault-shred-log-vault` and #1393's `509-search-index-scope`, before either was in this table. It is resolved: #1387 keeps 509 and #1393 renamed to `510-search-index-scope.ts` with `id: 510` at `a35b665b8`, so 510 is theirs and nothing else takes it. Six numbers above the old ceiling were already on heads when these rows were written: 511 to 514 are one lane's four migrations on #1072, 515 is #1400, 516 is a draft. Each has a single owner and none collides with another head, so they are recorded rather than renumbered. Rows 503 and 506 are main's own, merged as #1360 and #1194. Two lanes picked a number off this file's stale row tonight: 504 before it was allocated, and 507 by slice 4 after, which is why this table is on main rather than only on a resolution map.
 
 ## 498, and why this file exists
 
