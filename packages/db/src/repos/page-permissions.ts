@@ -3,10 +3,17 @@
  * live in `@learning-hub/core/pages/share-inheritance` and `link-access`; this file stores them.
  */
 import { grantRoleForLevel, type GrantRole } from '@learning-hub/core/access/grant-role'
+import {
+  decideGranterAuthority,
+  decideInheritedGrant,
+  GranterRefused,
+  PageGrantRefused,
+} from '@learning-hub/core/access/inheritance'
 import { and, asc, eq } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../index'
 import { getOwnerActorId } from './owner-auth'
-import { pagePermissionSettings, pageShareGrants } from '../schema'
+import { pagePermissionSettings, pageShareGrants, workspacePages } from '../schema'
+import { inheritedRoleFor, pageAccessFor } from './page-access'
 
 export interface PagePermissionRecord {
   pageId: string
@@ -188,6 +195,11 @@ export function setPageGrant(
     effect?: PageGrantRecord['effect']
     principalKind?: PageGrantRecord['principalKind']
     expiresAt?: number | null
+    /**
+     * The account making the change. Every route passes it; when it is present the write is also
+     * checked against what that account holds, so nobody grants more than they have.
+     */
+    actorId?: string
   },
   opts: { db?: LearningHubDB; now?: number } = {},
 ): PageGrantRecord {
@@ -208,6 +220,56 @@ export function setPageGrant(
     principalKind: input.principalKind ?? 'user',
     expiresAt: input.expiresAt ?? null,
   }
+  // PRM-084: a page may narrow within what the page above gives and may not widen past it. The
+  // ceiling is what THIS principal inherits from above, so sharing a page with someone new whose
+  // parent is shared with nobody is allowed. Enforced here, at the one write, so every caller -
+  // the dialog, an access request, a future route - gets the same answer.
+  const page = db
+    .select({ workspaceId: workspacePages.workspaceId })
+    .from(workspacePages)
+    .where(eq(workspacePages.id, input.pageId))
+    .get()
+  if (page) {
+    // The granter's own ceiling. The inherited check below is about the person being granted, so it
+    // cannot see that the writer is a viewer: without this, a viewer could grant admin to a
+    // colleague whose inherited role is nothing.
+    if (input.actorId !== undefined) {
+      const granter = pageAccessFor(
+        {
+          pageId: input.pageId,
+          workspaceId: page.workspaceId,
+          principalId: input.actorId,
+          nowMs: now,
+        },
+        { db },
+      )
+      const granterRole = typeof granter === 'string' ? null : granter.role
+      const authority = decideGranterAuthority({
+        granterRole,
+        requestedRole: row.role,
+        requestedEffect: row.effect,
+      })
+      if (!authority.ok) throw new GranterRefused(authority.code, authority.granterRole)
+    }
+    const inherited = inheritedRoleFor(
+      {
+        pageId: input.pageId,
+        workspaceId: page.workspaceId,
+        principalId: input.principalId,
+        nowMs: now,
+      },
+      { db },
+    )
+    const decision = decideInheritedGrant({
+      inheritedRole: inherited.role,
+      inheritedDenied: inherited.denied,
+      requestedRole: row.role,
+      requestedEffect: row.effect,
+      requestedScope: row.scope,
+    })
+    if (!decision.ok)
+      throw new PageGrantRefused(decision.code, decision.parentRole, inherited.parentPageId)
+  }
   db.insert(pageShareGrants)
     .values({ ...row, createdAt: now })
     .onConflictDoUpdate({
@@ -225,6 +287,38 @@ export function setPageGrant(
   const saved = getPageGrant(input, { db })
   if (!saved) throw new Error('grant upsert returned no row')
   return saved
+}
+
+/**
+ * Managing who can open a page is an admin action. Routes call this before a removal, so a viewer
+ * cannot take a share away from someone either - the same rule as granting, from the other side.
+ */
+export function assertCanManageGrants(
+  input: { pageId: string; actorId: string },
+  opts: { db?: LearningHubDB; now?: number } = {},
+): void {
+  const db = opts.db ?? getDb()
+  const page = db
+    .select({ workspaceId: workspacePages.workspaceId })
+    .from(workspacePages)
+    .where(eq(workspacePages.id, input.pageId))
+    .get()
+  if (!page) return
+  const access = pageAccessFor(
+    {
+      pageId: input.pageId,
+      workspaceId: page.workspaceId,
+      principalId: input.actorId,
+      nowMs: opts.now ?? Date.now(),
+    },
+    { db },
+  )
+  const authority = decideGranterAuthority({
+    granterRole: typeof access === 'string' ? null : access.role,
+    requestedRole: 'viewer',
+    requestedEffect: 'deny',
+  })
+  if (!authority.ok) throw new GranterRefused(authority.code, authority.granterRole)
 }
 
 export function removePageGrant(

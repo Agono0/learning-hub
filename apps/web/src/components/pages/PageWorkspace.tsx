@@ -1306,6 +1306,10 @@ export function PageWorkspace() {
                     pageId={detail.page.id}
                     open={shareOpen}
                     onClose={() => setShareOpen(false)}
+                    onOpenParent={(id) => {
+                      setShareOpen(false)
+                      void openPage(id)
+                    }}
                   />
                   <ShortcutHelpOverlay
                     open={helpOpen}

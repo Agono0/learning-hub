@@ -152,6 +152,67 @@ export function pageAccessFor(
 }
 
 /**
+ * What the pages ABOVE this one give a principal (PRM-084). This is the ceiling a grant written on
+ * this page is judged against, and it is deliberately computed from ancestors only: the page's own
+ * rows are the thing being decided, and letting them in would make every widening agree with itself.
+ *
+ * The workspace role is not part of the ceiling. A ceiling is something a parent page gave; a
+ * workspace seat is not, and treating it as one would make every grant on a top-level page look
+ * like a widening over the workspace role.
+ */
+export interface InheritedRole {
+  role: BuiltinRole | null
+  /** True when a deny row above this page names the principal. */
+  denied: boolean
+  /** The nearest page above that carries the deciding grant, for the dialog's parent link. */
+  parentPageId: string | null
+}
+
+const NOTHING_INHERITED: InheritedRole = { role: null, denied: false, parentPageId: null }
+
+export function inheritedRoleFor(
+  input: {
+    pageId: string
+    workspaceId: string
+    principalId: string
+    groupIds?: readonly string[]
+    nowMs?: number
+  },
+  opts: Opts = {},
+): InheritedRole {
+  const db = opts.db ?? getDb()
+  const ancestors = pageAncestorIds(input.pageId, input.workspaceId, { db })
+  if (ancestors.length === 0) return NOTHING_INHERITED
+  const owner = getOwnerActorId({ db })
+  const above = pageGrantsForAccess(
+    { pageId: input.pageId, workspaceId: input.workspaceId, ancestorIds: ancestors },
+    { db },
+  ).filter(
+    (grant) =>
+      grant.scope === 'tree' &&
+      ancestors.includes(grant.pageId) &&
+      // The same rule the read path applies: a deny row naming the owner never counts.
+      !(grant.effect === 'deny' && owner !== null && grant.principalId === owner),
+  )
+  if (above.length === 0) return NOTHING_INHERITED
+  const resolved = effectiveRole({
+    principalId: input.principalId,
+    groupIds: input.groupIds ?? [],
+    workspaceRole: null,
+    pageId: input.pageId,
+    ancestorIds: ancestors,
+    grants: above,
+    nowMs: input.nowMs ?? opts.now ?? Date.now(),
+  })
+  if (typeof resolved === 'string') return NOTHING_INHERITED
+  return {
+    role: resolved.role,
+    denied: resolved.denied,
+    parentPageId: above.find((grant) => grant.id === resolved.grantId)?.pageId ?? null,
+  }
+}
+
+/**
  * The page id a request names, or null when this workspace has no such page. A page alias resolves
  * to the page it points at, so an old link is judged on the page it names. This is the light lookup
  * the access check needs; `getStoredPage` also exports a body and backlinks and is the wrong shape

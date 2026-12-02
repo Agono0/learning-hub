@@ -20,6 +20,22 @@ export interface ShareState {
   people: SharePerson[]
 }
 
+/** The role a refusal names, in the dialog's own words (PRM-084 rule 2). */
+const ROLE_LABEL: Record<string, string> = {
+  owner: 'Full access',
+  admin: 'Full access',
+  editor: 'Can edit',
+  commenter: 'Can comment',
+  viewer: 'Can view',
+}
+
+/** A refusal the server sent with a code and the parent it came from (PRM-084). */
+export interface InheritanceRefusal {
+  code: 'above_parent' | 'conflicts_with_parent'
+  parentRole: string | null
+  parentPageId: string | null
+}
+
 const LEVEL_LABEL: Record<ShareLevel, string> = {
   full: 'Full access',
   edit: 'Can edit',
@@ -38,6 +54,19 @@ export function shareUrl(address: string | null): string | null {
   return address ? `https://app.learning-hub.local/s/${address}` : null
 }
 
+/** The refusal a failed grant carries, or null when the failure was something else. */
+export function inheritanceRefusalFrom(error: unknown): InheritanceRefusal | null {
+  const candidate = error as { code?: unknown; detail?: unknown } | null
+  if (!candidate || typeof candidate.code !== 'string') return null
+  if (candidate.code !== 'above_parent' && candidate.code !== 'conflicts_with_parent') return null
+  const detail = (candidate.detail ?? {}) as { parentRole?: unknown; parentPageId?: unknown }
+  return {
+    code: candidate.code,
+    parentRole: typeof detail.parentRole === 'string' ? detail.parentRole : null,
+    parentPageId: typeof detail.parentPageId === 'string' ? detail.parentPageId : null,
+  }
+}
+
 /**
  * The share dialog: who can open the page, the link row, and the inheritance line. Each change
  * reloads the saved state, so the dialog never shows a level the server refused.
@@ -47,6 +76,7 @@ export function ShareDialogView({
   state,
   loading,
   error,
+  refusal = null,
   onClose,
   onLevelChange,
   onRemove,
@@ -55,6 +85,7 @@ export function ShareDialogView({
   onRevoke,
   onBreak,
   onRestore,
+  onOpenParent,
   needsRestoreConfirm,
   busy,
 }: {
@@ -62,6 +93,9 @@ export function ShareDialogView({
   state: ShareState | null
   loading: boolean
   error: string | null
+  /** Set when the last change was refused by the page above; shown instead of the plain error. */
+  refusal?: InheritanceRefusal | null
+  onOpenParent?: (pageId: string) => void
   onClose: () => void
   onLevelChange: (person: SharePerson, level: ShareLevel) => void
   onRemove: (person: SharePerson) => void
@@ -122,7 +156,30 @@ export function ShareDialogView({
           </button>
         </div>
 
-        {error ? (
+        {refusal ? (
+          <p
+            role="alert"
+            data-testid="share-inheritance-refusal"
+            className="mt-3 text-sm text-rose-600 dark:text-rose-400"
+          >
+            {refusal.code === 'above_parent'
+              ? `A page cannot give more than the page above it gives. The page above gives ${
+                  refusal.parentRole
+                    ? (ROLE_LABEL[refusal.parentRole] ?? refusal.parentRole)
+                    : 'nothing'
+                }.`
+              : 'The page above denies this person, so this page cannot allow them.'}{' '}
+            {refusal.parentPageId && onOpenParent ? (
+              <button
+                type="button"
+                onClick={() => onOpenParent(refusal.parentPageId!)}
+                className="underline underline-offset-2"
+              >
+                Open the page above
+              </button>
+            ) : null}
+          </p>
+        ) : error ? (
           <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
             {error}
           </p>
@@ -331,11 +388,14 @@ export function ShareDialog({
   pageId: string
   open: boolean
   onClose: () => void
+  /** Opens another page, so the dialog can point at the page that set the ceiling. */
+  onOpenParent?: (pageId: string) => void
 }) {
   const [state, setState] = useState<ShareState | null>(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [refusal, setRefusal] = useState<InheritanceRefusal | null>(null)
   const [needsRestoreConfirm, setNeedsRestoreConfirm] = useState(false)
 
   const load = useCallback(async () => {
@@ -363,10 +423,18 @@ export function ShareDialog({
     async (path: string, method: 'POST' | 'PATCH' | 'DELETE', body?: unknown) => {
       setBusy(true)
       setError(null)
+      setRefusal(null)
       try {
         await pagesRequest(path, workspaceId, method, body)
         await load()
-      } catch {
+      } catch (caught) {
+        // A refusal from the page above is not a generic failure: it names the ceiling and the page
+        // it came from, so the admin can go and fix that page instead of retrying here (PRM-084).
+        const refused = inheritanceRefusalFrom(caught)
+        if (refused) {
+          setRefusal(refused)
+          return
+        }
         setError('That change did not save. Nothing was changed.')
       } finally {
         setBusy(false)
@@ -382,6 +450,8 @@ export function ShareDialog({
       loading={loading}
       busy={busy}
       error={error}
+      refusal={refusal}
+      onOpenParent={onOpenParent}
       needsRestoreConfirm={needsRestoreConfirm}
       onClose={onClose}
       onLevelChange={(person, level) =>
