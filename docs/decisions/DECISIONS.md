@@ -178,3 +178,24 @@ The single place decisions live. Both sides of the push read and append here.
 - **Why:** `git log --diff-filter=AD` with default rename detection returns nothing for a commit that renames a migration file, because git reports it as R rather than as D plus A, so a head that renumbered a module reads as neither added nor deleted. Use `--no-renames` before concluding a head neither added nor deleted a module.
 - **Scope:** Migrations measurement.
 - **Status:** Decided.
+
+## 2026-12-02 - A head never renumbers a migration
+
+- **Decision:** A head never renumbers a migration; the number is assigned at merge as main's max+1, and any renumber commit in a head's history comes out in the rebase.
+- **Why:** A rename of a file that is on main is a schema rollback that passes every gate: the file still exists, the array still has an entry, the id is still increasing.
+- **Scope:** Migrations.
+- **Status:** Decided.
+
+## 2026-12-02 - A drop check runs with rename detection off as well as on
+
+- **Decision:** A drop check runs with `--no-renames` as well as with rename detection.
+- **Why:** A rename shows as R and is invisible to `--diff-filter=D`, so the deletion check alone cannot prove nothing was moved.
+- **Scope:** Migrations measurement.
+- **Status:** Decided.
+
+## 2026-12-02 - The renumber pass was the lead's automation, not a lane defect
+
+- **Decision:** The renumber pass and the id edits were an automation pass on the lead's side, and are recorded as that side's automation rather than as a defect in this lane.
+- **Why:** Recorded so the history is accurate rather than attributing the change to the wrong side.
+- **Scope:** Migrations history.
+- **Status:** Decided.
