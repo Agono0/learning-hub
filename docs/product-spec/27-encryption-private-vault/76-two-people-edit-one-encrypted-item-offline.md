@@ -29,7 +29,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The compaction limit is stated.
 - **Test plan:** a base test, a divergence test, a chain test.
 - **Sources:** our design.
-- **Baseline:** `[~]` two conflict shapes exist and neither carries a vault item's version: `Patch` and `MergeResult` in `packages/core/src/curriculum/authoring/merge.ts` (35, 56) over lesson content, and `collab-merge` orders page operations with a Lamport clock (`packages/core/src/collab-merge/page-doc.ts:31`, 37) over an `Rga` (`packages/core/src/collab-merge/rga.ts:26`). A vault item carries none: `packages/core/src/sync-crypto.ts` stores its own KDF parameters (`iterations` 26, `salt` 28) and no version chain.
+- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` encrypts a whole payload, and its `v: 1` is the envelope format version (`EncryptedSyncEnvelope` at `:22`), not an item version. There is no version chain and no based-on field.
 - **Arabic and RTL:** The version note is Arabic.
 
 ### ENC-751 A divergent edit is not merged automatically
@@ -59,7 +59,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The quick pick limit is stated.
 - **Test plan:** a divergence test, a pick test, a branch test.
 - **Sources:** our design.
-- **Baseline:** `[~]` the rule exists for lessons: `MergeConflict` (`packages/core/src/curriculum/authoring/merge.ts:41`) with `ConflictKind = 'field' | 'add-add' | 'delete-modify' | 'move' | 'order'` (33) and an explicit `Choice = 'ours' | 'theirs'` (82), so a divergent lesson patch is not merged automatically. No equivalent exists for a vault item, so the entry's rule has nothing to enforce yet.
+- **Baseline:** `[ ]` not built: there is no conflict module: a grep of `packages/core/src/vault` and `packages/core/src/private-vault` for `conflict` returns nothing.
 - **Arabic and RTL:** The version view is Arabic and names keep their direction.
 
 ### ENC-752 A conflict on a file rather than a note
@@ -89,7 +89,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The mistake limit is stated.
 - **Test plan:** a file conflict test, a download test, a manifest test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no conflict path for a file. `ConflictKind` names `delete-modify` and `add-add` over lesson patches, and no file or blob takes part in it.
+- **Baseline:** `[ ]` not built: no file conflict state exists.
 - **Arabic and RTL:** The file view is Arabic and names keep their direction.
 
 ### ENC-753 A conflict the person never sees
@@ -119,7 +119,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The ignore limit is stated.
 - **Test plan:** a mark test, a list test, a notice test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no unseen conflict. `MergeResult` (`packages/core/src/curriculum/authoring/merge.ts:56`) returns conflicts to its caller in the same call, and nothing stores one for later, so there is no state where a conflict exists and is not shown.
+- **Baseline:** `[ ]` not built: no item list marks a conflict, because there is no conflict.
 - **Arabic and RTL:** The mark is Arabic.
 
 ### ENC-754 A conflict copy instead of a conflict
@@ -149,7 +149,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The storage limit is stated.
 - **Test plan:** a copy test, a share test, a name test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no conflict copy. No module creates a second item from a conflict; `diffPublishableItems` (`packages/core/src/share-channels/publish.ts:115`) diffs publishable content rather than copying an item.
+- **Baseline:** `[ ]` not built: no conflict copy path exists.
 - **Arabic and RTL:** The name field is Arabic and the name keeps its direction.
 
 ### ENC-755 A conflict on an item that is under a hold
@@ -179,7 +179,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The storage limit is stated.
 - **Test plan:** a hold test, a pick test, a release test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: a hold does not meet a conflict. The hold rules are outside these modules, and nothing in `packages/core/src/curriculum/authoring/merge.ts` or `packages/core/src/private-vault/` reads a hold.
+- **Baseline:** `[ ]` not built: no hold exists in these modules, so there is no interaction to rule on.
 - **Arabic and RTL:** The mark is Arabic.
 
 ### ENC-756 A conflict between a person and a bot
@@ -209,7 +209,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The workflow limit is stated.
 - **Test plan:** a bot author test, a resolve test, a refusal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no bot edits an item. `opCreatedBy` (`packages/core/src/collab-merge/op-schema.ts:53`) tells which replica created an operation, which is a replica id and not a person-versus-bot distinction.
+- **Baseline:** `[ ]` not built: no author is recorded on an edit in these modules, so a bot cannot be named as the other author.
 - **Arabic and RTL:** The bot label is Arabic and the bot name keeps its direction.
 
 ### ENC-757 A conflict after a long time offline
@@ -239,7 +239,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The correctness limit is stated.
 - **Test plan:** an age test, a review line test, a compaction test.
 - **Sources:** our design.
-- **Baseline:** `[~]` the long gap exists as a supported shape for pages: `packages/core/src/collab-merge/session.ts` syncs when the host calls it and reads no clock (its own note at line 4), so a replica can wait indefinitely. A vault item has no branch to hold, so nothing waits on one.
+- **Baseline:** `[ ]` not built: no version age exists to show.
 - **Arabic and RTL:** The age line uses Arabic digits.
 
 ### ENC-758 A conflict on an item with a name that changed
@@ -269,7 +269,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The two acts limit is stated.
 - **Test plan:** a name conflict test, a separate pick test, an export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: a name change has no conflict path. Names are used as they are to build page paths (`packages/core/src/vault/paths.ts:85`) and no module compares two names for a conflict.
+- **Baseline:** `[ ]` not built: no rename path and no separate name conflict exist.
 - **Arabic and RTL:** Names keep their direction and the lines are Arabic.
 
 ### ENC-759 What an offline conflict cannot promise
@@ -299,5 +299,5 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no limits statement for offline conflicts. The nearest bounds are `MAX_OPS_PER_REQUEST = 500` (`packages/core/src/collab-merge/op-schema.ts:36`) and the five conflict kinds, both about page and lesson operations.
+- **Baseline:** `[ ]` not built: the lane catalog has no limits sentence about an offline conflict.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

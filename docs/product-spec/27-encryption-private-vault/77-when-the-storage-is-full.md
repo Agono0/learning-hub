@@ -29,7 +29,7 @@ An encrypted write can fail because there is no room. These entries say what the
   - [ ] The store reason limit is stated.
 - **Test plan:** a refusal test, a partial write test, a state test.
 - **Sources:** our design.
-- **Baseline:** `[~]` the check exists and a vault write does not use it: `preflightWrite` (`packages/core/src/platform-storage/quota.ts:80`) with `WritePreflight` (68), `DISK_RESERVE_BYTES = 64 * 1024 * 1024` (77), `isStorageFullError` (98) and `nextWriteStep` (116). Nothing in `packages/core/src/sync-crypto.ts` calls into that module, so the entry's rule about keeping the old item is not applied to a vault item yet.
+- **Baseline:** `[~]` the failure is mapped and the write is not guarded: `encryptSyncPayload` in `packages/core/src/sync-crypto.ts` builds the whole ciphertext before returning, so nothing is written until the caller holds all of it, and a quota failure is mapped to the `storage` category at `packages/core/src/errors/index.ts:162` with the sentence at `:106`. No space check runs before the write.
 - **Arabic and RTL:** The line is Arabic and the size uses Arabic digits.
 
 ### ENC-761 How much room a write needs
@@ -59,7 +59,7 @@ An encrypted write can fail because there is no room. These entries say what the
   - [ ] The stale use limit is stated.
 - **Test plan:** a pre-check test, an overhead test, a no report test.
 - **Sources:** our design.
-- **Baseline:** `[~]` built as a pure assessment: `assessQuota` (`packages/core/src/platform-storage/quota.ts:28`) with `QuotaLevel = 'ok' | 'shed' | 'notice' | 'unknown'` (16), `QUOTA_SHED_RATIO = 0.8` (10), `QUOTA_NOTICE_RATIO = 0.95` (12) and `QUOTA_SAFETY_MARGIN = 0.9` (14). A store that reports no limit lands in `unknown`, which is the entry's third rule already expressed as a level.
+- **Baseline:** `[ ]` not built: nothing asks the store for its limit; no `storageEstimate` call exists in `packages/core/src` or `apps/web/src`.
 - **Arabic and RTL:** The size line uses Arabic digits.
 
 ### ENC-762 A full store during a chunked upload
@@ -89,7 +89,7 @@ An encrypted write can fail because there is no room. These entries say what the
   - [ ] The last chunk limit is stated.
 - **Test plan:** a mid upload failure test, a resume test, a late retry test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no chunked vault upload, so no manifest to withhold. The only upload chunker in the tree is for request bodies (`apps/web/src/server/storage.ts:48`).
+- **Baseline:** `[ ]` not built: there is no chunked upload to fail partway (see 70).
 - **Arabic and RTL:** The report is Arabic with Arabic digits.
 
 ### ENC-763 A person who frees space
@@ -119,7 +119,7 @@ An encrypted write can fail because there is no room. These entries say what the
   - [ ] The shared store limit is stated.
 - **Test plan:** a view test, a cleanup test, a names scan test.
 - **Sources:** our design.
-- **Baseline:** `[~]` the view exists: `StoragePressureView` and `StoragePressurePanel` (`apps/web/src/components/pages/StoragePressurePanel.tsx:60`, 117) read `navigator.storage.estimate()` (125) and say what clearing would free, with the strings `storage.warning`, `storage.error` and `storage.freed` (19-24).
+- **Baseline:** `[ ]` not built: no storage breakdown view exists.
 - **Arabic and RTL:** The view is Arabic with Arabic digits.
 
 ### ENC-764 A store that is full because of conflicts
@@ -149,7 +149,7 @@ An encrypted write can fail because there is no room. These entries say what the
   - [ ] The keep branches limit is stated.
 - **Test plan:** a group size test, a removal test, a separation test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: a conflict occupies no space, because no vault item has a conflict branch (ENC-751). The nearest piece is `packages/core/src/platform-storage/tabs-and-versions.ts`, which evicts old versions of other records.
+- **Baseline:** `[ ]` not built: no conflict count exists (see 76).
 - **Arabic and RTL:** The view is Arabic.
 
 ### ENC-765 A write that fits but leaves no room to delete
@@ -179,7 +179,7 @@ An encrypted write can fail because there is no room. These entries say what the
   - [ ] The tenant limit is stated.
 - **Test plan:** a reserve test, a delete test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` the reserve exists: `DISK_RESERVE_BYTES = 64 * 1024 * 1024` (`packages/core/src/platform-storage/quota.ts:77`) and `preflightWrite` (80) refuse a write that would cross it. What the entry adds is the vault-specific reserve that keeps the delete path possible.
+- **Baseline:** `[ ]` not built: no reserve rule exists, so a write that would leave no room is not refused.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-766 A full store on a device that cannot sync
@@ -209,7 +209,7 @@ An encrypted write can fail because there is no room. These entries say what the
   - [ ] The local loss limit is stated.
 - **Test plan:** a queue test, a cap test, a sync test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no waiting state on a vault item. `nextWriteStep` (`packages/core/src/platform-storage/quota.ts:116`) returns the next step for a write and knows nothing about sync.
+- **Baseline:** `[ ]` not built: no offline queue for a full store exists in these modules.
 - **Arabic and RTL:** The waiting line is Arabic.
 
 ### ENC-767 A full store and a hold
@@ -239,7 +239,7 @@ An encrypted write can fail because there is no room. These entries say what the
   - [ ] The no write limit is stated.
 - **Test plan:** a hold test, a cleanup test, a release test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: a hold does not meet a full store. The hold rules are outside these modules and `packages/core/src/platform-storage/quota.ts` reads no hold.
+- **Baseline:** `[ ]` not built: no hold exists, so a held item cannot be named as taking room.
 - **Arabic and RTL:** The view is Arabic.
 
 ### ENC-768 A full store during a vault move
@@ -269,7 +269,7 @@ An encrypted write can fail because there is no room. These entries say what the
   - [ ] The two copies limit is stated.
 - **Test plan:** a move test, a failure test, a retry test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no vault move between stores. `packages/core/src/platform-storage/tabs-and-versions.ts` evicts versions and moves nothing across stores.
+- **Baseline:** `[ ]` not built: no vault move exists (see 698), so there is no move to run out of room.
 - **Arabic and RTL:** The report is Arabic with Arabic digits.
 
 ### ENC-769 What a full store cannot promise
@@ -299,5 +299,5 @@ An encrypted write can fail because there is no room. These entries say what the
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no limits statement for a full store. The nearest bounds are `PRIVATE_QUOTA_BYTES = 200 * 1024 * 1024` (`packages/core/src/platform-storage/quota.ts:157`) and `PERSIST_AFTER_USES = 3` (135), both about the browser store.
+- **Baseline:** `[ ]` not built: the lane catalog has no limits sentence about a full store.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

@@ -44,6 +44,8 @@ export const FORM_LIMITS = {
  * Property types that can never accept anonymous user input (FFM-001 rule 6,
  * FRM-001). `formula` and `rollup` do not exist in PROPERTY_TYPES yet, but
  * the refusal list names them so a future property type cannot slip in.
+ * `unique_id` and `auto_number` (DBS-191) are assigned by the server when the
+ * row is created, so a form must never ask for them either.
  */
 export const NON_WRITABLE_PROPERTY_TYPES = [
   'formula',
@@ -51,6 +53,8 @@ export const NON_WRITABLE_PROPERTY_TYPES = [
   'created_time',
   'edited_time',
   'created_by',
+  'unique_id',
+  'auto_number',
 ] as const
 
 /** Property types the field picker offers (FFM-002): everything writable. */

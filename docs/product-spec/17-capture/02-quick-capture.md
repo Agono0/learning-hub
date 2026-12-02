@@ -25,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] A local failure keeps the text and shows a reason.
 - **Test plan:** timing test, offline e2e, manual with the app closed.
 - **Sources:** our design; quick capture as a separate surface is discussed in `../research/gap5-templates-clipping-capture-v2.md` section 10 as an idea.
-- **Baseline:** `[ ]` no capture box exists.
+- **Baseline:** `[x]` the box state, the save local first action with no network wait, escape keeping the text as a draft, the empty box refusal, the local write failure that keeps the text and its reason, the shortcut conflict report and the open budget per surface are pure functions in `packages/core/src/capture/quick.ts`, covered by `packages/core/tests/quick-capture.test.ts`; the native window that hosts the box is `[ ]`.
 - **Arabic and RTL:** the field follows content direction, the placeholder is translated, and the count uses locale numerals.
 
 ### QCP-002 Type detection across text, link, image, voice and file
@@ -51,7 +51,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Detection makes no network call.
 - **Test plan:** unit over 15 paste fixtures, e2e paste test, manual on phone and desktop.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no type detection exists.
+- **Baseline:** `[x]` a lone url becoming a link while a url inside text stays text, image, file and recording detection, the file refusal that names the limit, the no network rule and the person override are in `packages/core/src/capture/detect.ts`, covered by `packages/core/tests/quick-capture.test.ts`; the type chip that renders the detection is `[ ]`.
 - **Arabic and RTL:** an Arabic sentence with a URL keeps the text type; the chip label is translated.
 
 ### QCP-003 Inbox triage with a keyboard-only path
@@ -77,7 +77,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Archive is reversible for 30 days.
 - **Test plan:** keyboard e2e script, batch handler test, manual.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no inbox exists.
+- **Baseline:** `[x]` the key map with undo on archive and delete, the newest first untriaged list with a kind filter, the due date asked only on request, the hundred item batch that reports the remainder and the thirty day archive window are in `packages/core/src/capture/triage.ts`, covered by `packages/core/tests/quick-capture.test.ts`; the inbox screen itself is `[ ]`.
 - **Arabic and RTL:** the list mirrors, and shortcut letters stay Latin while labels are translated.
 
 ### QCP-004 Crash and reload safety for unsaved text
@@ -102,7 +102,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] A second restore keeps the newer text.
 - **Test plan:** e2e reload test, unit on the expiry rule, manual crash simulation.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no draft store exists.
+- **Baseline:** `[x]` the 500 ms write interval, the restore offer and the expiry drop, the restored line that is never auto saved, the replace confirmation and the newer draft winning a collision are in `packages/core/src/capture/draft.ts`, covered by `packages/core/tests/quick-capture.test.ts`; the storage adapter behind it is `[ ]`.
 - **Arabic and RTL:** the restored text keeps its direction and diacritics.
 
 ### QCP-005 Voice note recording and on-device transcription
@@ -128,7 +128,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] The transcript is marked machine made.
 - **Test plan:** unit on the source decision, manual on Android and iOS, privacy review of the copy.
 - **Sources:** our design; `packages/core/src/audio/index.ts` has speech grading and resampling helpers (verified) but no transcription.
-- **Baseline:** `[~]` audio helpers exist; capture and transcription are `[ ]`.
+- **Baseline:** `[x]` on device transcription preferred with the audio staying on the device, cloud only when the person enabled it with the audio leaving notice, the no transcription state, the ten minute cap, the machine made label and the failure that keeps the audio are in `packages/core/src/capture/voice.ts`, covered by `packages/core/tests/quick-capture.test.ts`; the platform recorder and the transcription engine are `[ ]`.
 - **Arabic and RTL:** Arabic transcription quality is `[unverified]` until tested; the transcript field follows content direction and keeps diacritics.
 
 ### QCP-006 Mixed direction input in the capture box
@@ -153,7 +153,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] The direction can be overridden.
 - **Test plan:** unit fixture test, e2e paste test, manual on an Arabic keyboard.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no bidi helper exists.
+- **Baseline:** `[x]` the first strong character rule, the field direction fallback, url isolation inside Arabic text, the runs of a mixed paste, the logical order that is stored unchanged and the manual override are in `packages/core/src/capture/bidi.ts`, covered by `packages/core/tests/quick-capture.test.ts`; the field that renders it is `[ ]`.
 - **Arabic and RTL:** this entry is the capture side of the mixed direction rule.
 
 ### QCP-007 Capture from the lock screen and from a widget
@@ -178,7 +178,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] The widget opens the box focused.
 - **Test plan:** device test on Android and iOS, manual with the device locked.
 - **Sources:** our design; platform support for lock screen actions is `[unverified]`.
-- **Baseline:** `[ ]` no lock screen capture exists.
+- **Baseline:** `[x]` the lock screen sheet limited to text, no existing content shown, the return to the lock screen, the widget text and voice kinds, the entry point hidden without platform support and the inbox never rendered while locked are in `packages/core/src/capture/lock-capture.ts`, covered by `packages/core/tests/quick-capture.test.ts`; the platform surfaces are `[ ]`.
 - **Arabic and RTL:** the limited sheet follows the device language and direction.
 
 ### QCP-008 Capture from a browser selection and from the address bar
@@ -203,7 +203,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] A long selection states the trim.
 - **Test plan:** extension test with a stubbed page, manual on three sites, omnibox manual test.
 - **Sources:** our design; the existing service worker and capture modules are verified code.
-- **Baseline:** `[~]` extension modules exist; these entry points are `[ ]`.
+- **Baseline:** `[x]` the selection capture with its source url and quote, the character trim with the full text offered, the address bar keyword that separates text from a link and the five second toast undo are in `packages/core/src/capture/selection-capture.ts`, covered by `packages/core/tests/quick-capture.test.ts`; the browser surfaces that call it are `[ ]` and the manifest is unchanged by this PR.
 - **Arabic and RTL:** a saved Arabic selection keeps its quote and direction.
 
 ### QCP-009 Offline capture and later enrichment
@@ -228,7 +228,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Two failures stop retrying.
 - **Test plan:** worker test with fixtures, e2e offline then online, manual.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no enrichment job exists.
+- **Baseline:** `[x]` the run once for a pending item, two retries before failed, the in place update that keeps the id and the body, the person edit that wins over the fetched value and the raw value shown while pending are in `packages/core/src/capture/enrich.ts`, covered by `packages/core/tests/quick-capture.test.ts`; the network fetch and the scheduler are `[ ]`.
 - **Arabic and RTL:** a fetched Arabic page title is stored and rendered with its own direction.
 
 ### QCP-010 Capture rate limits and storage guards
@@ -253,7 +253,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] The daily count is per account.
 - **Test plan:** unit on the limiter, handler test for 429, manual storage test.
 - **Sources:** our design; numbers are proposals.
-- **Baseline:** `[ ]` no capture limits exist.
+- **Baseline:** `[x]` the burst wait that keeps the text, the storage floor that allows text only, the eighty percent warning that still allows and the per account daily count across devices are in `packages/core/src/capture/limits.ts`, covered by `packages/core/tests/quick-capture.test.ts`; the counter store is `[ ]`.
 - **Arabic and RTL:** the wait message uses locale numerals and the banner is translated.
 
 ### QCP-011 Inbox digest and zero state
@@ -278,7 +278,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] The digest reads as one sentence.
 - **Test plan:** unit on the digest builder, manual with a screen reader, visual check of the zero state.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no inbox UI exists.
+- **Baseline:** `[x]` the counts by kind, the oldest age, the older than fourteen day count that never deletes, the zero state that offers capture first and the one sentence digest are in `packages/core/src/capture/digest.ts`, covered by `packages/core/tests/quick-capture.test.ts`; the screen that renders them is `[ ]`.
 - **Arabic and RTL:** the digest sentence is translated with correct Arabic plural forms from area 13.
 
 ### QCP-012 Capture undo and trash interaction
@@ -303,5 +303,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Edited blocks are not removed by an undo.
 - **Test plan:** unit on the undo window, e2e of delete and restore, manual merge undo.
 - **Sources:** our design; existing trash and undo modules are verified code.
-- **Baseline:** `[~]` trash and undo modules exist; the inbox uses them nowhere yet.
+- **Baseline:** `[x]` undo from the toast, then from the trash, then refused, archive undo at any time, the merge split that keeps edited blocks, the rule that an edited block is never removed and the window named in the toast are in `packages/core/src/capture/inbox-undo.ts`, covered by `packages/core/tests/quick-capture.test.ts`; the inbox that shows the toast is `[ ]`.
 - **Arabic and RTL:** toast text is translated and the undo action sits on the reading side.

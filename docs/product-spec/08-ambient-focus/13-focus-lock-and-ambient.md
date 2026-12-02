@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Refused inside rooms.
 - **Test plan:** UI (scene with and without timer), unit (daily acknowledgement), manual script (import a locked scene).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no scene driven lock.
+- **Baseline:** `[x]` `packages/core/src/focus-lock/scene-lock.ts` holds the flag in the user's own per-scene settings (so an imported scene cannot bring it on), refuses a scene with no end time and a locked start from a room, and confirms once per scene per day; the scene editor toggle and the screen wiring are not built.
 - **Arabic and RTL:** Confirmation text is translated; the duration uses locale digits.
 
 ### AMB-1302 Leaving a locked session
@@ -161,7 +161,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Copy checklist exists and is current.
 - **Test plan:** unit (stats with and without lock produce equal values), copy audit against the checklist.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no lock reporting rules.
+- **Baseline:** `[x]` `packages/core/src/focus-lock/lock-reporting.ts` stores only `focusLock` and `endedEarly`, credits time from elapsed time alone, defaults the stats filter off and ships the copy checklist (`LOCK_COPY_STRINGS` with `auditLockCopy`); the stats filter UI is not built.
 - **Arabic and RTL:** Neutral copy is translated with the same neutral tone; no idiom that implies blame.
 
 ### AMB-1306 Lock state across devices

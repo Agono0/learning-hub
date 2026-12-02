@@ -7,6 +7,7 @@
 import { z } from 'zod'
 import { deleteTaskReminderRow, updateTaskReminderRow } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, type IdContext } from '../../tasks/_shared'
 
 const patchSchema = z.object({
@@ -17,6 +18,7 @@ const patchSchema = z.object({
 
 /** PATCH /api/tasks-reminders/[id]. */
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   try {
@@ -30,10 +32,11 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 /** DELETE /api/tasks-reminders/[id]. */
-export async function DELETE(_req: Request, ctx: IdContext) {
+export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const deleted = deleteTaskReminderRow(id)
   if (!deleted) return Response.json({ error: 'Reminder not found' }, { status: 404 })
   return Response.json({ deleted: true })
-}
+})
