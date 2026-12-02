@@ -63,6 +63,18 @@ failing eight times would have looked baseline-clean.
 - `tests/ui/sync-diagnostics-panel.spec.ts:153:5 › sync diagnostics panel states › renders the empty report in English`
 - `tests/ui/sync-diagnostics-panel.spec.ts:157:5 › sync diagnostics panel states › renders the empty report in Arabic RTL`
 
+## Open defects (not baseline)
+
+An entry here is red on main and is not excused. It has an owner to find and it stays a failure.
+
+### Capacity screen: "capacity says it has no measurement instead of showing an empty one"
+
+`apps/web/tests/ui/diagnostics-shots.spec.ts:164`, Playwright shard 1/4. It has failed on every full run since #1353 added the spec and the page together (95f82fc4a); shard 1 went from 12 failed to 13 on run 46810739075. It is not one of the baseline failures and was never green.
+
+The spec stubs `/api/diagnostics/capacity` with a 404 and expects the sentence "No measurement has been written yet". The page does render that sentence on a failed query (`diagnostics.capacity.unmeasured`), so the behaviour the spec guards exists. The failure message was not recoverable from the CI annotations. Hypothesis, not verified: `Providers.tsx` builds the QueryClient with react-query's default of 3 retries, so `isError` only turns true after about 7 seconds of backoff, and the spec's `toBeVisible()` gives up after the default 5 seconds. If that is the cause, the page should stop retrying a 404 (`retry: false` on that query), not the spec lengthen its wait, and the fix must keep the honest-dash text: no fixture capacity.
+
+Left open because #1423 (`feat(diagnostics): the capacity screen shows the observability contract`) rewrites the same page, and a fix here would collide with it. Whoever resumes the diagnostics lane takes it with #1423.
+
 ## Shard results in the run that produced this baseline
 
 The per-shard counts below are the runner's own summary. The lists above are the test names the logs
