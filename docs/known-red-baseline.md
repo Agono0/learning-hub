@@ -10,10 +10,12 @@ These failures predate the 2026-12-02 merges: the only difference between main `
 main `99533427c` is `docs/decisions/DECISIONS.md`, so every spec and source file below is
 byte-identical on both trees and fails identically on the earlier one.
 
-## Unit tests (affected workspaces) - 2 failed of 5323
+## Unit tests (affected workspaces) - 0 failed
 
-- `apps/web/tests/review-setup-a11y.test.ts` > review setup accessibility contract > names the session size input
-- `apps/web/tests/review-setup-a11y.test.ts` > review setup accessibility contract > keeps exactly one primary Start session button on the setup screen
+The two `review-setup-a11y` failures that used to be here are fixed: #1350 (2e215de90) pinned the
+catalog keys the page renders, and the unit job on `4c042394c` passed with 1909 and 3685 tests and
+zero failures. They are removed rather than kept "for safety": a baseline entry that no longer fails
+is a pre-excused red waiting to absorb a real one.
 
 ## Playwright UI smoke - four clusters
 
@@ -43,10 +45,9 @@ byte-identical on both trees and fails identically on the earlier one.
 - `tests/ui/print-shots.spec.ts:52:3 › print view, both layouts (dark en)`
 - `tests/ui/print-shots.spec.ts:52:3 › print view, both layouts (light ar)`
 - `tests/ui/print-shots.spec.ts:52:3 › print view, both layouts (dark ar)`
-- `tests/ui/print-shots.spec.ts:52:3 › print view, both layouts (light en)`
-- `tests/ui/print-shots.spec.ts:52:3 › print view, both layouts (dark en)`
-- `tests/ui/print-shots.spec.ts:52:3 › print view, both layouts (light ar)`
-- `tests/ui/print-shots.spec.ts:52:3 › print view, both layouts (dark ar)`
+
+Four specs, listed once. This block used to repeat all four, so the cluster read as eight and a shard
+failing eight times would have looked baseline-clean.
 
 ### Study session and sync diagnostics (shard 4/4)
 
