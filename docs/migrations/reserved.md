@@ -14,8 +14,12 @@ Lanes read this file and never write it. It has one writer, the lane that keeps 
 | 500    | chain B                                      | audience/reach table, renumbering off 498             |
 | 501    | lane 11                                      | `card_reports`                                        |
 | 502    | chain B                                      | `deck_change_log` for 10.52                           |
+| 503    | main (#1360)                                 | `lesson-progress-learner`, merged `4c042394c`         |
+| 504    | main                                         | `share-channel-invite-expiry`, written, patch waiting |
+| 505    | chain B                                      | `share-channel-subscription-unsubscribe`, USB-001 r4  |
+| 506    | #1194                                        | COL-122 search index, renumbering up from 484         |
 
-The next number to hand out is 503. Rows 500 to 502 are decided and owned but not yet visible on a pushed head.
+The next number to hand out is 507. Rows 504 to 506 are decided and owned but not yet visible on a pushed head, and #1194 still carries 484 until its renumber lands. Row 503 is main's own, merged as #1360.
 
 ## 498, and why this file exists
 
