@@ -77,6 +77,8 @@ export function parseImportCell(
       break
     case 'select':
     case 'multi_select': {
+      if (!property.config)
+        throw new DatabaseError('property_config', 'Select property has no options configured')
       const labels = property.type === 'select' ? [raw] : raw.split('; ').filter(Boolean)
       value = labels.map((label) => {
         const matches = property.config.options?.filter((o) => o.label === label) ?? []

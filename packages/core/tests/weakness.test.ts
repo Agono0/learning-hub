@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { weaknessRadar, weaknessTrend } from '../src/weakness'
+import { LEECH_LAPSE_THRESHOLD } from '../src/doctor'
+import {
+  candidateKeys,
+  partitionDuplicateCandidates,
+  weaknessRadar,
+  weaknessTrend,
+} from '../src/weakness'
 
 describe('weaknessRadar', () => {
   it('ranks skills weakest-first and ignores unattempted ones', () => {
@@ -62,5 +68,56 @@ describe('weaknessTrend', () => {
     const t = weaknessTrend([p('2026-12-03', 4, 1), p('2026-12-02', 4, 1), p('2026-12-01', 9, 9)])
     expect(t.leechCount.direction).toBe('steady')
     expect(t.overconfidentCards.delta).toBe(0)
+  })
+})
+
+describe('one leech threshold (spec 46.06 MTC-605)', () => {
+  it('names a leech at the shared threshold, not at a second number', () => {
+    const radar = weaknessRadar({
+      skills: [{ skillId: 1, name: 'weak', pKnown: 0.2, attempts: 9 }],
+      leeches: [{ cardId: 12, lapses: LEECH_LAPSE_THRESHOLD, preview: 'Raft leader commit' }],
+      overconfidentCards: 0,
+    })
+    expect(radar.summary).toContain('Worst leech')
+    expect(radar.summary).toContain('Raft leader commit')
+  })
+
+  it('does not call a card below the threshold the worst leech', () => {
+    const radar = weaknessRadar({
+      skills: [{ skillId: 1, name: 'weak', pKnown: 0.2, attempts: 9 }],
+      leeches: [{ cardId: 12, lapses: LEECH_LAPSE_THRESHOLD - 1, preview: 'nearly' }],
+      overconfidentCards: 0,
+    })
+    expect(radar.summary).not.toContain('Worst leech')
+    expect(radar.summary).toContain('weak')
+  })
+})
+
+describe('duplicate decomposition candidates (spec 46.06 MTC-605)', () => {
+  const a = { front: 'What is a Raft term?', back: 'A logical clock', format: 'basic' as const }
+  const b = { front: 'Paxos phase 2', back: 'Accept', format: 'basic' as const }
+
+  it('keys ignore case and extra whitespace', () => {
+    expect(candidateKeys([a])).toEqual(
+      candidateKeys([{ ...a, front: '  what is a RAFT   term? ', back: 'A logical clock' }]),
+    )
+  })
+
+  it('skips a candidate the deck already holds', () => {
+    const { fresh, duplicates } = partitionDuplicateCandidates(candidateKeys([a]), [a, b])
+    expect(fresh).toEqual([b])
+    expect(duplicates).toEqual([a])
+  })
+
+  it('writes one copy when the same candidate appears twice in one request', () => {
+    const { fresh, duplicates } = partitionDuplicateCandidates([], [a, a, b])
+    expect(fresh).toEqual([a, b])
+    expect(duplicates).toEqual([a])
+  })
+
+  it('treats a cloze and a basic card with the same text as different cards', () => {
+    const cloze = { ...a, format: 'cloze' as const }
+    const { fresh } = partitionDuplicateCandidates(candidateKeys([a]), [cloze])
+    expect(fresh).toEqual([cloze])
   })
 })
