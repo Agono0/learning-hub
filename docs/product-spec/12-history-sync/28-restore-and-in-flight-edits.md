@@ -1,6 +1,6 @@
 # 12.28 A restore while edits are in flight
 
-Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBackup`), HIS-021 (view, compare and restore a version), HIS-034 (offline queue and replay), HIS-052 (restore is atomic), HIS-053 (restore preview), COL-172 (recovering an unsent edit). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 37105ab against `packages/db/src/repos/pages.ts` (`restoreStoredPageVersion` at :349, one `withTransaction`: it refuses an imported snapshot with `read_only_snapshot`, restores a trashed page first and reports `restoredFromTrash`, pins a target version older than the window with `pinRestoredVersionIfOld`, snapshots the body it is about to replace with `recordPageBodySnapshot(..., collapse: false)`, and supports a block-scoped restore through `restoreSelectedBlocks`), the route that serves it (`apps/web/src/server/handlers/pages/[id]/history/[version]/restore/route.ts`, with an optional `blockIds` body), the device-local queue (`packages/core/src/pages/offline-queue.ts`, stored as JSON in localStorage by `apps/web/src/lib/sync-state.ts`), and comment threads (`comment_threads` with `blockId`, `orphanedAt`, and `reanchorCommentThread` in `packages/db/src/repos/comments.ts:197`), and `packages/db/src/sync.ts` (`mergeBackup`), HIS-021 (view, compare and restore a version), HIS-034 (offline queue and replay), HIS-052 (restore is atomic), HIS-053 (restore preview), COL-172 (recovering an unsent edit). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A restore puts an older version back. If a member is typing in that page at the time, or has queued edits on a phone, the restore can silently overwrite work that was never saved. Nothing states what happens. These entries fix the order: queued work is protected, the member is told, and nothing is dropped without a record.
 
@@ -18,7 +18,7 @@ A restore puts an older version back. If a member is typing in that page at the 
 - **Data:** none beyond versions.
 - **API and events:** restore route checks the queue; event `restore.deferred` or `restore.applied`.
 - **UI:** a dialog with the queued count and the two choices.
-- **Repo placement:** `packages/core/src/restore/guard.ts` (new); handler under `apps/web/src/server/handlers/pages/[id]/versions/`.
+- **Repo placement:** `packages/core/src/restore/guard.ts` (new); handler at `apps/web/src/server/handlers/pages/[id]/history/[version]/restore/route.ts` (exists, and takes an optional `blockIds` body for a block-scoped restore).
 - **Dependencies:** HIS-021, HIS-034, HIS-052, COL-172.
 - **Acceptance:**
   - [ ] A queued change is detected on both sides.
@@ -27,7 +27,7 @@ A restore puts an older version back. If a member is typing in that page at the 
   - [ ] The restore and version writes share one transaction.
 - **Test plan:** unit tests per choice; a queued-change test; a transaction test.
 - **Sources:** none external.
-- **Baseline:** [~] Restore applies atomically to the page; it does not look at queued changes.
+- **Baseline:** [~] Restore applies atomically to the page and cannot see a queue: `restoreStoredPageVersion` runs in one transaction and reads no queue at all, and there is nothing server-side to read, because the only queue is the device-local one stored as JSON in localStorage by `apps/web/src/lib/sync-state.ts`. So rule 1's server-side check has no source, and another device's queue is invisible to the restoring member.
 - **Arabic and RTL:** The dialog sentence is Arabic-ready with Western digits for the counts.
 
 ### HIS-341 A member typing when a restore lands
@@ -79,7 +79,7 @@ A restore puts an older version back. If a member is typing in that page at the 
   - [ ] The restore appears in the timeline.
 - **Test plan:** unit tests over anchors; a membership test; a timeline test.
 - **Sources:** none external.
-- **Baseline:** [ ] Restore behaviour for comments is unstated.
+- **Baseline:** [~] A restore cannot delete a comment, and the orphan path already exists: threads live in `comment_threads` with their own `blockId`, `startOffset`, `endOffset` and `quote`, an edit that removes the anchored text sets `orphanedAt`, and `reanchorCommentThread` (`packages/db/src/repos/comments.ts:197`) clears it. What is missing is the restore path using it: nothing in `pages.ts` or `blocks.ts` sets `orphanedAt`, so a restore that removes a block leaves its threads pointing at a block id that is no longer there, with no marker.
 - **Arabic and RTL:** The orphan marker is one Arabic-ready phrase.
 
 ### HIS-343 A restore of a page that was deleted
@@ -105,7 +105,7 @@ A restore puts an older version back. If a member is typing in that page at the 
   - [ ] Versions are dropped with the purge.
 - **Test plan:** unit tests over the two paths; a numbering test; a purge test.
 - **Sources:** none external.
-- **Baseline:** [ ] The order between the two restores is unstated.
+- **Baseline:** [~] The order is stated in code and it is the opposite of rule 1: `restoreStoredPageVersion` does not refuse a trashed page, it restores it from trash inside the same transaction and reports `restoredFromTrash` with `missingParentId`, so one call both brings the page back and applies the version. Either the rule changes to match that, or the code gains a refusal; the baseline records the divergence rather than picking a side.
 - **Arabic and RTL:** The one-sentence explanation is Arabic-ready.
 
 ### HIS-344 Restoring a version in a shared workspace
