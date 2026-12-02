@@ -29,7 +29,7 @@ A comment on an encrypted item must be encrypted too. These entries say how comm
   - [ ] The timing limit is stated.
 - **Test plan:** a comment test, a rotation test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` comment threads already exist for pages and are stored in the clear: `packages/db/src/repos/comments.ts` (`createCommentThread` 75, `listCommentThreads` 110, `addThreadComment` 229), routed at `apps/web/src/server/handlers/pages/[id]/threads/route.ts:40` and `apps/web/src/server/handlers/pages/[id]/comments/route.ts:117`. What the entry adds is a comment under an item key.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1237 Notifications about a comment
@@ -57,7 +57,7 @@ A comment on an encrypted item must be encrypted too. These entries say how comm
   - [ ] The commented limit is stated.
 - **Test plan:** a notice test, a mute test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no comment notice with fixed text. The notice system that exists is generic (`packages/core/src/notifications.ts:114`).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1238 Mentions
@@ -85,7 +85,7 @@ A comment on an encrypted item must be encrypted too. These entries say how comm
   - [ ] The routing limit is stated.
 - **Test plan:** a mention test, a routing test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no wrapped mention.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1239 Editing and deleting a comment
@@ -113,7 +113,7 @@ A comment on an encrypted item must be encrypted too. These entries say how comm
   - [ ] The read limit is stated.
 - **Test plan:** an edit test, an expiry test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` thread resolve and orphan marking exist (`packages/db/src/repos/comments.ts:155`, 184); an author's edit with the earlier text kept encrypted does not.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1240 Reactions on comments
@@ -141,7 +141,7 @@ A comment on an encrypted item must be encrypted too. These entries say how comm
   - [ ] The activity limit is stated.
 - **Test plan:** a reaction test, a display test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no reactions on comments.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1241 Attachments in a comment
@@ -169,7 +169,7 @@ A comment on an encrypted item must be encrypted too. These entries say how comm
   - [ ] The size limit is stated.
 - **Test plan:** an attachment test, a preview test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no attachments on comments.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1242 Comments after a key rotation
@@ -197,7 +197,7 @@ A comment on an encrypted item must be encrypted too. These entries say how comm
   - [ ] The read limit is stated.
 - **Test plan:** a rotation test, a count test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no re-encryption path for any content.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1243 What this cannot promise
@@ -227,5 +227,5 @@ A comment on an encrypted item must be encrypted too. These entries say how comm
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.
