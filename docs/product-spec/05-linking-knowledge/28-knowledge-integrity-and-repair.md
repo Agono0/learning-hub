@@ -29,12 +29,12 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Repo placement:** `packages/core/src/links/integrity.ts` (new).
 - **Dependencies:** KNW-120.
 - **Acceptance:**
-  - [ ] The check is read only.
-  - [ ] Fresh edits are skipped.
-  - [ ] Parse errors are listed.
+  - [x] The check is read only.
+  - [x] Fresh edits are skipped.
+  - [x] Parse errors are listed.
 - **Test plan:** fixture with missing and stale rows.
 - **Sources:** `../research/gap2a-notion-airtable-recovery-conflict-offline.md` (behavior only); our checks.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1, 2, 3, 4, 6, 7 and 8 as pure functions in `packages/core/src/links/integrity.ts`: `checkLinkIndex` compares links parsed from page text with stored index rows, reports missing rows and stale rows, skips pages edited in the last minute, lists a page that fails to parse instead of calling its rows stale, caps each example list at fifty while keeping the counts exact, and writes nothing. `describeIntegrity` gives the one line a clean result shows. Rule 5 (on demand and weekly) and the `integrity_runs` table are not built.
 - **Arabic and RTL:** Counts use the digit setting.
 
 ### KNW-421 [ ] Rebuild the link index
@@ -58,10 +58,10 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Acceptance:**
   - [ ] Swap is one transaction.
   - [ ] Failure keeps the old index.
-  - [ ] Builds resume.
+  - [x] Builds resume.
 - **Test plan:** swap test; resume test.
 - **Sources:** `../research/gap2a-notion-airtable-recovery-conflict-offline.md` (behavior only); our checks.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 3, 5 and 6 in `packages/core/src/links/integrity.ts`: `planRebuild` allows a page or space rebuild for an editor and a workspace rebuild for an admin only, batches a run over 10000 pages into 500 page batches that resume from a cursor, and estimates the time from the remaining page count. Rules 1, 2, 4, 7 and 8 (the swap, reads on the old index, failure handling, never touching text, the log) are the write.
 - **Arabic and RTL:** Dialog is translated.
 
 ### KNW-422 [ ] Repair findings
@@ -83,12 +83,12 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Repo placement:** `packages/core/src/links/repair.ts` (new).
 - **Dependencies:** KNW-420, KNW-421.
 - **Acceptance:**
-  - [ ] No text is changed.
-  - [ ] Large repairs need typed confirm.
+  - [x] No text is changed.
+  - [x] Large repairs need typed confirm.
   - [ ] Undo lasts 24 hours.
 - **Test plan:** repair test; undo test.
 - **Sources:** `../research/gap2a-notion-airtable-recovery-conflict-offline.md` (behavior only); our checks.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1, 2, 3, 5 and 6 in `packages/core/src/links/integrity.ts`: `planRepair` offers add missing, remove stale or both, plans nothing without a confirm, asks for a typed confirm above 1000 rows counted from the report totals rather than its examples, returns index rows only so page text cannot change, and stamps the 24 hour undo window. Rules 4, 7 and 8 (the log row, the re-check, waiting for editing to stop) are the write and the schedule.
 - **Arabic and RTL:** Typed confirm uses normalized text.
 
 ### KNW-423 [ ] Orphan attachments and embeds
