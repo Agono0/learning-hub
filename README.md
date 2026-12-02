@@ -127,7 +127,7 @@ your clone of this repo:
 
 (On Windows never spawn bare `npx` — use `node --import tsx <abs path>`.)
 
-273 built-in tools across 15 knowledge, review, focus, and cognitive domains + dynamic plugin contributions ·
+273 built-in tools across 15 knowledge, review, focus, and cognitive domains + dynamic plugin contributions · (counted from the arrays registered in `apps/mcp/src/index.ts`)
 Resources: `idea://{id}`, `note://{id}`, `graph://overview`. Inspect with
 `npx @modelcontextprotocol/inspector node --import tsx apps/mcp/src/index.ts`.
 
