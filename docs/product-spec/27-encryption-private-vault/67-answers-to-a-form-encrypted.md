@@ -228,9 +228,7 @@ A form can collect answers that the service should not read. These entries say h
   - 5. A test asserts that a republished form does not make old responses readable.
   - 6. The admin sees a count of unreadable responses and a note that the key is gone.
   - 7. The limits say that a form's responses die with the owner's key unless the owner handed over the key first.
-  - 8. Deleting a form makes its encrypted responses unreadable, and the confirmation says so before the person confirms.
-- **Scope:** the form-deletion confirmation states, before the person confirms, that the responses will become unreadable. It is a sentence in the confirmation, not a dismissible warning, and it is the only obligation this property puts on the product.
-- **Status:** decided. The unreadability is intended behaviour, not an owed fix.
+  - 8. Deleting a form makes its encrypted responses unreadable, and the form-deletion confirmation says so before the person confirms: one sentence in the confirmation, not a dismissible warning. That sentence is the only obligation this property puts on the product.
 - **Data:** the owner reference per form.
 - **API and events:** the closure event.
 - **UI:** The closed message and the unreadable count.
