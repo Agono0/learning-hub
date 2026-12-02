@@ -77,6 +77,11 @@ export const MOTION_SURFACES = {
     purpose: 'reward',
     note: 'The one celebration: composed once, 1.5s ceiling, never replayed on re-render.',
   },
+  'cards.note': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A note is text the learner is writing about a card; moving it would pull the eye off the words, so it does not move.',
+  },
   'decks.color': {
     archetype: 'static',
     purpose: 'static',

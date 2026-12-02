@@ -199,6 +199,7 @@ import { sceneSlotsMigration } from './304-scene-slots'
 import { mixerPresetsMigration } from './305-mixer-presets'
 import { focusNavigationDecisionsMigration } from './306-focus-navigation-decisions'
 import { searchIndexMigration } from './506-search-index'
+import { searchIndexScopeMigration } from './510-search-index-scope'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
@@ -232,8 +233,8 @@ import { journalReflectionsMigration } from './259-journal-reflections'
 import { journalAiConsentMigration } from './260-journal-ai-consent'
 import { quoteSourceRotationMigration } from './261-quote-source-rotation'
 import { analogyApprenticeshipProgressMigration } from './265-analogy-apprenticeship-progress'
-import { databaseAutoNumberMigration } from './277-database-auto-number'
 import { srlSessionsMigration } from './272-srl-sessions'
+import { databaseAutoNumberMigration } from './277-database-auto-number'
 import { widgetPresetsMigration } from './295-widget-presets'
 import { libraryReportsMigration } from './296-library-reports'
 import { libraryActionsMigration } from './297-library-actions'
@@ -256,6 +257,7 @@ import { coursePassMarksMigration } from './441-course-pass-marks'
 import { courseTeachersMigration } from './442-course-teachers'
 import { questionBankVersionsMigration } from './443-question-bank-versions'
 import { authoringLogMigration } from './444-authoring-log'
+import { cardNoteMigration } from './449-card-note'
 import { cardReplaceUndoMigration } from './450-card-replace-undo'
 import { deckDailyGoalMigration } from './451-deck-daily-goal'
 import { cardContentVersionsMigration } from './452-card-content-versions'
@@ -458,8 +460,8 @@ export const MIGRATIONS: readonly Migration[] = [
   journalAiConsentMigration,
   quoteSourceRotationMigration,
   analogyApprenticeshipProgressMigration,
-  databaseAutoNumberMigration,
   srlSessionsMigration,
+  databaseAutoNumberMigration,
   pageTemplateVersionsMigration,
   navPinsMigration,
   pageTemplateApplicationsMigration,
@@ -521,6 +523,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // Lane 12 (spec 20.21, LMS-210): question banks, their versions, and the version a course pins.
   questionBankVersionsMigration,
   authoringLogMigration,
+  cardNoteMigration,
   cardReplaceUndoMigration,
   deckDailyGoalMigration,
   cardContentVersionsMigration,
@@ -539,6 +542,7 @@ export const MIGRATIONS: readonly Migration[] = [
   searchIndexMigration,
   savedSearchScopeMigration,
   pagesNoCopyMigration,
+  searchIndexScopeMigration,
   pageGrantsAndMembersMigration,
   // Share links (spec 11 PRM-100), number 517 allocated in writing.
   shareLinksMigration,

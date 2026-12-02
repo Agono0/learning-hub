@@ -9,21 +9,23 @@ Header: read on branch `docs/product-spec-1`, code read at `main` 63249898. Temp
 - **Rules and edge cases:**
   - 1. The map is built in `apps/web/app/reading/page.tsx` from `GET /api/cards?limit=200`: key is the card front trimmed and lower-cased, value is card id and the back text. A card needs a front longer than 2 characters and a non-empty back.
   - 2. Only the first 200 cards returned are considered, so a larger vocabulary is partly invisible to the gloss list and the cut is not shown to the learner.
-  - 3. The splitter keeps separators as their own tokens: whitespace runs and the characters . , ! ? ; : ( ) [ ] { } and the double quote. Apostrophes, hyphens and slashes are not separators. The Arabic comma, the Arabic question mark, the Arabic semicolon and guillemets are separators too, so a word followed by one of them is still its own token and matches its card front.
+  - 3. The splitter keeps separators as their own tokens: whitespace runs and the characters . , ! ? ; : ( ) [ ] { } and the double quote. Apostrophes, hyphens and slashes are not separators. The Arabic comma, the Arabic question mark, the Arabic semicolon and guillemets are separators too (`GLOSS_SEPARATOR_PATTERN`), so a word followed by one of them is still its own token.
   - 4. Because tokens are single words, a card whose front has two or more words (for example a phrase) never matches.
-  - 5. Matching lower-cases only. Arabic diacritics and alef variants are not folded, so a vocalised word in the text does not match an unvocalised card front. The folding helper in `packages/core/src/i18n/normalize.ts` is not used here.
+  - 5. Matching folds both sides through `normalizeForSearch` in `packages/core/src/i18n/normalize.ts`: lower case, Arabic harakat and tatweel stripped, alef variants folded to alef, teh marbuta to heh, alef maqsura to yeh, and Latin accents dropped. A vocalised word in the text therefore matches an unvocalised card front, and the same function normalizes the map key, so the two sides cannot disagree.
   - 6. The page keeps the first occurrence of each normalized word (`unique` map) and drops later ones. A token has `isKnown` false only when a card matched; every other token is `isKnown` true, which includes words the learner does not know.
   - 7. The name `isKnown` therefore means not a target word, not learner knowledge; the page filters on `!isKnown && definition`.
 - **Data:** no storage. Reads the cards list; the gloss list is a `useMemo` over the fragment text and the cards.
 - **API and events:** `GET /api/cards?limit=200` (query key `vocab-cards`). No write; promoting a word to a card uses the separate exposure route in 18.
 - **UI:** a list of word and gloss pairs next to the reading fragment on `/reading`.
-- **Repo placement:** `packages/core/src/circadian/index.ts` (function and `GlossToken` type); `apps/web/app/reading/page.tsx` (map building and filtering).
+- **Repo placement:** `packages/core/src/circadian/index.ts` (`buildIncidentalGlossMap`, `extractIncidentalGlossTokens`, `normalizeGlossWord`, `GlossToken`); `apps/web/src/lib/reading-gloss.ts` (card shape and list building); `apps/web/app/reading/page.tsx` (panel).
 - **Dependencies:** 18 for the reading page and exposure ledger; 08 for cards.
 - **Acceptance:**
   - [ ] With a card front `ephemeral` and back `short-lived`, the text `An ephemeral joy.` lists ephemeral once.
   - [ ] A card with front `carry on` is never listed even when the text contains the phrase.
   - [ ] A card with front `ab` (2 characters) is never added to the map.
-  - [ ] The word `كتاب` in the text matches a card front `كتاب` and does not match `كِتاب`.
+  - [x] The word `كتاب` in the text matches a card front `كتاب`, and `كِتاب` matches it too once folded.
+  - [x] `résumé` as a card front is listed for the word `resume` in the text.
+  - [x] A card list longer than the limit sets `truncated`, and the panel states how many cards it covered.
 - **Test plan:** unit test of the tokenizer with each separator and with Arabic punctuation; page test that seeds 201 cards and asserts the 201st is absent.
 - **Sources:** `packages/core/src/circadian/index.ts`, `apps/web/app/reading/page.tsx`; read.
 - **Baseline:** [~] `packages/core/src/circadian/index.ts` and `apps/web/app/reading/page.tsx` implement single-word glossing; no phrases, no folding, no cap notice.
