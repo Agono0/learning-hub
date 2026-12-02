@@ -29,7 +29,7 @@ Some secrets are too important for one person to hold. These entries say how the
   - [ ] The pieces limit is stated.
 - **Test plan:** a split test, a below threshold test, a record test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` derives keys with PBKDF2 and has no secret sharing.
+- **Baseline:** `[ ]` nothing exists: no secret sharing. `shamir|thresholdShare|splitSecret|secretSharing` returns 0 files across `packages/core/src` and `apps/web/src`. The nearest pieces are the derivation (`deriveAesKey`, `packages/core/src/sync-crypto.ts:92`) and the key ring wrap (`packages/core/src/private-vault/key-ring.ts:27`), both single-party.
 - **Arabic and RTL:** The split screen is Arabic.
 
 ### ENC-811 Choosing the threshold
@@ -59,7 +59,7 @@ Some secrets are too important for one person to hold. These entries say how the
   - [ ] The no change limit is stated.
 - **Test plan:** a threshold test, a loss count test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no threshold to choose, because nothing is split.
 - **Arabic and RTL:** The sentence is Arabic with Arabic digits.
 
 ### ENC-812 Where the shares are kept
@@ -89,7 +89,7 @@ Some secrets are too important for one person to hold. These entries say how the
   - [ ] The loss margin limit is stated.
 - **Test plan:** a delivery test, a one per vault test, a record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no shares to keep. The nearest piece is the key ring's own storage (`packages/core/src/private-vault/key-ring.ts:27`), which keeps one wrapped key rather than parts of one.
 - **Arabic and RTL:** The delivery screen is Arabic.
 
 ### ENC-813 Rebuilding a split secret
@@ -119,7 +119,7 @@ Some secrets are too important for one person to hold. These entries say how the
   - [ ] The compromised device limit is stated.
 - **Test plan:** a rebuild test, a wrong share test, a record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: nothing rebuilds a secret from parts. `deriveAesKey` (`packages/core/src/sync-crypto.ts:92`) derives from one passphrase and one salt.
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-814 A share that a holder cannot find
@@ -149,7 +149,7 @@ Some secrets are too important for one person to hold. These entries say how the
   - [ ] The reversal limit is stated.
 - **Test plan:** a lost share test, a count test, a reversal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no share exists to be lost.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-815 A split secret that is a vault key
@@ -179,7 +179,7 @@ Some secrets are too important for one person to hold. These entries say how the
   - [ ] The combined access limit is stated.
 - **Test plan:** a custody test, a personal split test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no split of a vault key. The key ring wraps one key per vault (`packages/core/src/private-vault/key-ring.ts:27`) and never divides it.
 - **Arabic and RTL:** The screens are Arabic.
 
 ### ENC-816 A split made on a device that is lost
@@ -209,7 +209,7 @@ Some secrets are too important for one person to hold. These entries say how the
   - [ ] The holder reliance limit is stated.
 - **Test plan:** a device loss test, a rebuild test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no split is made on a device, so a lost device loses no share.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-817 A share delivered to someone who is not a member
@@ -239,7 +239,7 @@ Some secrets are too important for one person to hold. These entries say how the
   - [ ] The misdelivery limit is stated.
 - **Test plan:** a download test, a warning test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no share is delivered to anyone. The nearest piece is the invite path (`packages/core/src/groups/invites.ts:7`), which delivers membership rather than key material.
 - **Arabic and RTL:** The warning is Arabic.
 
 ### ENC-818 A split that someone asks to inspect
@@ -269,7 +269,7 @@ Some secrets are too important for one person to hold. These entries say how the
   - [ ] The proof limit is stated.
 - **Test plan:** an admin view test, a scan test, a record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: nothing to inspect, because no share is created.
 - **Arabic and RTL:** The view is Arabic.
 
 ### ENC-819 What splitting cannot promise
@@ -299,5 +299,5 @@ Some secrets are too important for one person to hold. These entries say how the
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits statement for splitting. The nearest bounds are the invite lifetimes (`packages/core/src/groups/invites.ts:7`, 8), which bound membership.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
