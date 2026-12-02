@@ -125,6 +125,12 @@ import * as dashboard from '../server/handlers/dashboard/route'
 import * as dashboardAgendaSkip from '../server/handlers/dashboard/agenda-skip/route'
 import * as decksId from '../server/handlers/decks/[id]/route'
 import * as decksIdPause from '../server/handlers/decks/[id]/pause/route'
+import * as decksIdDailyGoal from '../server/handlers/decks/[id]/daily-goal/route'
+import * as cardsIdVersions from '../server/handlers/cards/[id]/versions/route'
+import * as selections from '../server/handlers/selections/route'
+import * as selectionsId from '../server/handlers/selections/[id]/route'
+import * as selectionsIdRun from '../server/handlers/selections/[id]/run/route'
+import * as cardsIdRestoreVersion from '../server/handlers/cards/[id]/restore-version/route'
 import * as decksDoctor from '../server/handlers/decks/doctor/route'
 import * as decks from '../server/handlers/decks/route'
 import * as distractions from '../server/handlers/distractions/route'
@@ -147,6 +153,7 @@ import * as games from '../server/handlers/games/route'
 import * as search from '../server/handlers/search/route'
 import * as shareChannels from '../server/handlers/share-channels/route'
 import * as searchNl from '../server/handlers/search/nl/route'
+import * as searchIndex from '../server/handlers/search/index/route'
 import * as insights from '../server/handlers/insights/route'
 import * as insightsUntested from '../server/handlers/insights/untested/route'
 import * as timeline from '../server/handlers/timeline/route'
@@ -229,6 +236,7 @@ import * as applyTemplateRoute from '../server/handlers/pages/[id]/apply-templat
 import * as savedSearchesRoute from '../server/handlers/saved-searches/route'
 import * as widgetPresetsRoute from '../server/handlers/widget-presets/route'
 import * as marketplaceReportsRoute from '../server/handlers/marketplace/reports/route'
+import * as marketplaceModeratorsRoute from '../server/handlers/marketplace/moderators/route'
 import * as marketplaceModerateRoute from '../server/handlers/marketplace/moderate/route'
 import * as widgetPresetsArchiveRoute from '../server/handlers/widget-presets/archive/route'
 import * as savedSearchesNameRoute from '../server/handlers/saved-searches/[name]/route'
@@ -237,6 +245,8 @@ import * as ideasBrainwrite from '../server/handlers/ideas/brainwrite/route'
 import * as ideasCouncil from '../server/handlers/ideas/council/route'
 import * as ideasEvolve from '../server/handlers/ideas/evolve/route'
 import * as ideasId from '../server/handlers/ideas/[id]/route'
+import * as ideasLinks from '../server/handlers/ideas/links/route'
+import * as ideasProjects from '../server/handlers/ideas/projects/route'
 import * as ideasResurface from '../server/handlers/ideas/resurface/route'
 import * as ideas from '../server/handlers/ideas/route'
 import * as imagesId from '../server/handlers/images/[id]/route'
@@ -295,6 +305,9 @@ import * as threadsIdReopen from '../server/handlers/threads/[id]/reopen/route'
 import * as pagesIdPermissions from '../server/handlers/pages/[id]/permissions/route'
 import * as pagesIdGrants from '../server/handlers/pages/[id]/grants/route'
 import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics/route'
+// L8c: diagnostics screens read a written measurement (22.10, 22.22).
+import * as diagnosticsSpecHonesty from '../server/handlers/diagnostics/spec-honesty/route'
+import * as diagnosticsCapacity from '../server/handlers/diagnostics/capacity/route'
 // L2: saved page templates (spec 04 PGS-006, PGS-123).
 import * as pagesNewSettings from '../server/handlers/pages/new-settings/route'
 import * as pagesGraphPath from '../server/handlers/pages/graph/shortest-path/route'
@@ -342,8 +355,10 @@ import * as pagesHistoryDiff from '../server/handlers/pages/[id]/history/diff/ro
 import * as pagesHistoryVersion from '../server/handlers/pages/[id]/history/[version]/route'
 import * as pagesHistoryRestore from '../server/handlers/pages/[id]/history/[version]/restore/route'
 import * as pagesHistoryPin from '../server/handlers/pages/[id]/history/[version]/pin/route'
+import * as pagesHistoryExport from '../server/handlers/pages/[id]/history/[version]/export/route'
 import * as settingsHistory from '../server/handlers/settings/history/route'
 import * as pagesHistoryRetention from '../server/handlers/pages/[id]/history/retention/route'
+import * as pagesHistoryRepair from '../server/handlers/pages/[id]/history/repair/route'
 import * as pageWorkspaces from '../server/handlers/workspaces/route'
 import * as notesExport from '../server/handlers/notes/export/route'
 import * as notesImport from '../server/handlers/notes/import/route'
@@ -451,15 +466,25 @@ import * as curriculumExamAttempts from '../server/handlers/curriculum/exam-atte
 import * as curriculumCertificateCheck from '../server/handlers/curriculum/certificate-check/route'
 import * as curriculumCertificateLifecycle from '../server/handlers/curriculum/certificate-lifecycle/route'
 import * as curriculumCompletionAudits from '../server/handlers/curriculum/completion-audits/route'
+import * as curriculumLearnerExport from '../server/handlers/curriculum/learner-export/route'
+import * as curriculumMyCertificates from '../server/handlers/curriculum/my-certificates/route'
+import * as curriculumPassMark from '../server/handlers/curriculum/pass-mark/route'
+import * as curriculumRecertification from '../server/handlers/curriculum/recertification/route'
+import * as verifyCertificate from '../server/handlers/verify/certificate/route'
 import * as curriculumLearnerRecord from '../server/handlers/curriculum/learner-record/route'
+import * as curriculumTeaching from '../server/handlers/curriculum/teaching/route'
 import * as curriculumAccommodations from '../server/handlers/curriculum/accommodations/route'
 import * as curriculumCourseLifecycle from '../server/handlers/curriculum/course-lifecycle/route'
 import * as courseByIdRoute from '../server/handlers/courses/[id]/route'
 import * as curriculumEnrolments from '../server/handlers/curriculum/enrolments/route'
 import * as curriculumCourses from '../server/handlers/curriculum/courses/route'
+import * as curriculumCourseIdLog from '../server/handlers/curriculum/courses/[id]/log/route'
 import * as curriculumCourseId from '../server/handlers/curriculum/courses/[id]/route'
 import * as curriculumCourseExport from '../server/handlers/curriculum/courses/[id]/export/route'
 import * as curriculumCourseExam from '../server/handlers/curriculum/courses/[id]/exam/route'
+import * as curriculumBanks from '../server/handlers/curriculum/banks/route'
+import * as curriculumBankById from '../server/handlers/curriculum/banks/[id]/route'
+import * as curriculumCourseBank from '../server/handlers/curriculum/courses/[id]/bank/route'
 import * as curriculumCourseCertificate from '../server/handlers/curriculum/courses/[id]/certificate/route'
 import * as curriculumLessonId from '../server/handlers/curriculum/lessons/[id]/route'
 import * as curriculumPractice from '../server/handlers/curriculum/practice/route'
@@ -543,6 +568,7 @@ import * as invitesAcceptRoute from '../server/handlers/invites/accept/route'
 import * as adminMembersRoute from '../server/handlers/admin/members/route'
 import * as adminMembersRoleRoute from '../server/handlers/admin/members/role/route'
 import * as adminMembersRemoveRoute from '../server/handlers/admin/members/remove/route'
+import * as meAccessRoute from '../server/handlers/me/access/route'
 import * as adminRolesRoute from '../server/handlers/admin/roles/route'
 import * as adminOwnershipTransferRoute from '../server/handlers/admin/ownership/transfer/route'
 import * as adminSettingsRoute from '../server/handlers/admin/settings/route'
@@ -665,6 +691,10 @@ add('f/[publicId]', fPublic)
 add('f/[publicId]/submit', fPublicSubmit)
 add('f/[publicId]/plain', fPublicPlain)
 add('f/[publicId]/submit-plain', fPublicSubmitPlain)
+import * as fPublicEmbed from '../server/handlers/f/[publicId]/embed/route'
+add('f/[publicId]/embed', fPublicEmbed)
+import * as formsIdEmbed from '../server/handlers/forms/[id]/embed/route'
+add('forms/[id]/embed', formsIdEmbed)
 add('f/[publicId]/upload', fPublicUpload)
 add('achievements', achievements)
 add('ai/chat', aiChat)
@@ -705,6 +735,12 @@ add('dashboard/agenda-skip', dashboardAgendaSkip)
 add('decks', decks)
 add('decks/[id]', decksId)
 add('decks/[id]/pause', decksIdPause)
+add('decks/[id]/daily-goal', decksIdDailyGoal)
+add('cards/[id]/versions', cardsIdVersions)
+add('selections', selections)
+add('selections/[id]', selectionsId)
+add('selections/[id]/run', selectionsIdRun)
+add('cards/[id]/restore-version', cardsIdRestoreVersion)
 add('decks/doctor', decksDoctor)
 add('distractions', distractions)
 add('embeddings/search', embeddingsSearch)
@@ -794,6 +830,7 @@ add('pages/[id]/apply-template', applyTemplateRoute)
 add('saved-searches', savedSearchesRoute)
 add('widget-presets', widgetPresetsRoute)
 add('marketplace/reports', marketplaceReportsRoute)
+add('marketplace/moderators', marketplaceModeratorsRoute)
 add('marketplace/moderate', marketplaceModerateRoute)
 add('widget-presets/archive', widgetPresetsArchiveRoute)
 add('saved-searches/[name]', savedSearchesNameRoute)
@@ -803,6 +840,8 @@ add('ideas/[id]', ideasId)
 add('ideas/brainwrite', ideasBrainwrite)
 add('ideas/council', ideasCouncil)
 add('ideas/evolve', ideasEvolve)
+add('ideas/links', ideasLinks)
+add('ideas/projects', ideasProjects)
 add('ideas/resurface', ideasResurface)
 add('images', images)
 add('images/[id]', imagesId)
@@ -852,8 +891,10 @@ add('pages/[id]/history/diff', pagesHistoryDiff)
 add('pages/[id]/history/[version]', pagesHistoryVersion)
 add('pages/[id]/history/[version]/restore', pagesHistoryRestore)
 add('pages/[id]/history/[version]/pin', pagesHistoryPin)
+add('pages/[id]/history/[version]/export', pagesHistoryExport)
 add('pages/[id]/history/retention', pagesHistoryRetention)
 add('settings/history', settingsHistory)
+add('pages/[id]/history/repair', pagesHistoryRepair)
 add('vault/export', vaultExport)
 add('vault/import', vaultImport)
 add('vault/runs', vaultRuns)
@@ -943,6 +984,7 @@ add('review/attempt-image', reviewAttemptImage)
 add('review/stats', reviewStats)
 add('review/undo', reviewUndo)
 add('search', search)
+add('search/index', searchIndex)
 add('search/nl', searchNl)
 add('insights', insights)
 add('insights/untested', insightsUntested)
@@ -1009,14 +1051,24 @@ add('curriculum/exam-attempts', curriculumExamAttempts)
 add('curriculum/certificate-check', curriculumCertificateCheck)
 add('curriculum/certificate-lifecycle', curriculumCertificateLifecycle)
 add('curriculum/completion-audits', curriculumCompletionAudits)
+add('curriculum/learner-export', curriculumLearnerExport)
+add('curriculum/my-certificates', curriculumMyCertificates)
+add('curriculum/pass-mark', curriculumPassMark)
+add('curriculum/recertification', curriculumRecertification)
+add('verify/certificate', verifyCertificate)
 add('curriculum/learner-record', curriculumLearnerRecord)
+add('curriculum/teaching', curriculumTeaching)
 add('curriculum/accommodations', curriculumAccommodations)
 add('curriculum/course-lifecycle', curriculumCourseLifecycle)
 add('courses/[id]', courseByIdRoute)
 add('curriculum/courses', curriculumCourses)
+add('curriculum/courses/[id]/log', curriculumCourseIdLog)
 add('curriculum/courses/[id]', curriculumCourseId)
 add('curriculum/courses/[id]/export', curriculumCourseExport)
 add('curriculum/courses/[id]/exam', curriculumCourseExam)
+add('curriculum/banks', curriculumBanks)
+add('curriculum/banks/[id]', curriculumBankById)
+add('curriculum/courses/[id]/bank', curriculumCourseBank)
 add('curriculum/courses/[id]/certificate', curriculumCourseCertificate)
 add('curriculum/lessons/[id]', curriculumLessonId)
 add('curriculum/practice', curriculumPractice)
@@ -1125,6 +1177,7 @@ add('invites/accept', invitesAcceptRoute)
 add('admin/members', adminMembersRoute)
 add('admin/members/role', adminMembersRoleRoute)
 add('admin/members/remove', adminMembersRemoveRoute)
+add('me/access', meAccessRoute)
 add('admin/roles', adminRolesRoute)
 add('admin/ownership/transfer', adminOwnershipTransferRoute)
 add('admin/settings', adminSettingsRoute)
@@ -1231,6 +1284,8 @@ add('pages/[id]/suggestions/[suggestionId]/accept', pagesIdSuggestionAccept)
 add('pages/[id]/suggestions/[suggestionId]/reject', pagesIdSuggestionReject)
 add('pages/[id]/grants', pagesIdGrants)
 add('link-index/diagnostics', linkIndexDiagnostics)
+add('diagnostics/spec-honesty', diagnosticsSpecHonesty)
+add('diagnostics/capacity', diagnosticsCapacity)
 add('pages/new-settings', pagesNewSettings)
 add('pages/graph/path', pagesGraphPath)
 add('pages/graph/common', pagesGraphCommon)
@@ -1385,6 +1440,12 @@ import * as nearbySessionRoute from '../server/handlers/nearby/session/route'
 add('nearby/pairing', nearbyPairingRoute)
 add('nearby/peers', nearbyPeersRoute)
 add('nearby/session', nearbySessionRoute)
+
+// A11: journal privacy, search off by default (spec 33.05 JRA-503).
+import * as journalPrivacyRoute from '../server/handlers/journal/privacy/route'
+add('journal/privacy', journalPrivacyRoute)
+
+// Main: offline exam packs (spec 24/07 ARE-086..090).
 import * as examPacks from '../server/handlers/exam-packs/route'
 import * as examPack from '../server/handlers/exam-packs/[id]/route'
 add('exam-packs', examPacks)
@@ -1469,3 +1530,8 @@ import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+// Lane 11b: find and replace across cards (spec 10.99 FNR-001).
+import * as l11bBulkReplace from '../server/handlers/cards/bulk-replace/route'
+import * as l11bBulkReplaceUndo from '../server/handlers/cards/bulk-replace/undo/route'
+add('cards/bulk-replace', l11bBulkReplace)
+add('cards/bulk-replace/undo', l11bBulkReplaceUndo)
