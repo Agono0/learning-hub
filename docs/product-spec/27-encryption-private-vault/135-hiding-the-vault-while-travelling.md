@@ -29,7 +29,7 @@ A person may need to cross a border or a checkpoint with fewer secrets on the ph
   - [ ] The force limit is stated.
 - **Test plan:** a removal test, a trace test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` key removal is a plan nothing in the product runs: `device_wipe` is a scope of `runShred` (`packages/core/src/private-vault/shred.ts:13`, 59) and only the test references it (`packages/core/tests/vault-shred.test.ts:52`). The entry adds travel mode - chosen vaults, ciphertext left behind, keys back on a later sign in. `packages/core/src/vault/travel-mode.ts` is absent.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1277 What the app still shows
@@ -57,7 +57,7 @@ A person may need to cross a border or a checkpoint with fewer secrets on the ph
   - [ ] The guess limit is stated.
 - **Test plan:** a list test, a settings test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no normal-looking state for a hidden vault, so no function, caller or screen.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1278 What the service sees
@@ -85,7 +85,7 @@ A person may need to cross a border or a checkpoint with fewer secrets on the ph
   - [ ] The pattern limit is stated.
 - **Test plan:** an event test, a log test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no service-visible record of a key removal and a later restore.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1279 Restoring after travel
@@ -113,7 +113,7 @@ A person may need to cross a border or a checkpoint with fewer secrets on the ph
   - [ ] The network limit is stated.
 - **Test plan:** a restore test, a try test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the passphrase re-ask exists for the vault itself (`createKeyRing`, `packages/core/src/private-vault/key-ring.ts:199`); the entry adds a restore that checks the device and rebuilds the wrap.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1280 Under pressure
@@ -141,7 +141,7 @@ A person may need to cross a border or a checkpoint with fewer secrets on the ph
   - [ ] The risk limit is stated.
 - **Test plan:** a copy test, a link test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text about pressure.
 - **Arabic and RTL:** The note is Arabic.
 
 ### ENC-1281 Travel mode and shared vaults
@@ -169,7 +169,7 @@ A person may need to cross a border or a checkpoint with fewer secrets on the ph
   - [ ] The elsewhere limit is stated.
 - **Test plan:** a shared test, a rotation test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no shared vault, so nothing for a removal to leave unchanged.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1282 Testing before a trip
@@ -197,7 +197,7 @@ A person may need to cross a border or a checkpoint with fewer secrets on the ph
   - [ ] The pass limit is stated.
 - **Test plan:** a cycle test, a real vault test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no throwaway-vault test path.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1283 What this cannot promise
@@ -227,5 +227,5 @@ A person may need to cross a border or a checkpoint with fewer secrets on the ph
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.
