@@ -197,6 +197,72 @@ export function RecentSyncsList({
  * The trusted device list, presentational so a render test can cover the states without a
  * network: an active pair with a last sync, one never synced, and a revoked pair.
  */
+/**
+ * What the sync history costs on this device, and the two things a person can do about it
+ * (LSYN-030 retention, folder 41 storage pressure rule 3).
+ *
+ * It also surfaces a listener that lost its place: trimming can move the stream past a stored
+ * cursor, and that is a fact about this device's history the person should see rather than discover
+ * at the next sync.
+ */
+export function SyncHistorySection({ t }: { t: Translate }) {
+  const [storage, setStorage] = useState<{
+    events: { count: number }
+    sessions: { count: number }
+  } | null>(null)
+  const [gaps, setGaps] = useState<{ listener: string }[]>([])
+  const [busy, setBusy] = useState(false)
+
+  const load = useCallback(async () => {
+    try {
+      const res = await apiGet<{
+        storage: { events: { count: number }; sessions: { count: number } }
+        gaps?: { listener: string }[]
+      }>('/api/nearby/history')
+      setStorage(res.storage)
+      setGaps(res.gaps ?? [])
+    } catch {
+      setStorage(null)
+    }
+  }, [])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  const clear = useCallback(async () => {
+    setBusy(true)
+    try {
+      await apiSend('/api/nearby/history', 'POST', { action: 'clear' })
+      await load()
+    } catch {
+      // The section is informational: a failed clear leaves the numbers as they were.
+    } finally {
+      setBusy(false)
+    }
+  }, [load])
+
+  if (storage === null) return null
+
+  return (
+    <section className="flex flex-col gap-2" aria-label={t('nearby.historyStorage.title')}>
+      <h2 className="text-sm font-medium text-white">{t('nearby.historyStorage.title')}</h2>
+      <p className="text-xs text-white/60">
+        {t('nearby.historyStorage.line', {
+          events: String(storage.events.count),
+          sessions: String(storage.sessions.count),
+        })}
+      </p>
+      {gaps.length > 0 ? <Callout tone="warning">{t('nearby.historyStorage.gap')}</Callout> : null}
+      <div>
+        <Button variant="ghost" onClick={() => void clear()} disabled={busy}>
+          {t('nearby.historyStorage.clear')}
+        </Button>
+      </div>
+    </section>
+  )
+}
+
 export function TrustedDevicesList({
   peers,
   t,
@@ -812,6 +878,8 @@ export function NearbyPanel({ locale }: { locale?: string }) {
       </section>
 
       <RecentSyncsList records={records} t={t} formatTime={(at) => formatters.time(new Date(at))} />
+
+      <SyncHistorySection t={t} />
 
       <Sheet
         open={sheet !== 'closed'}

@@ -65,6 +65,11 @@ export const en: Record<string, string> = {
   'nearby.devices.rename.label': 'Name on this device',
   'nearby.devices.rename.save': 'Save',
   'nearby.devices.rename.cancel': 'Cancel',
+  'nearby.historyStorage.title': 'Sync history',
+  'nearby.historyStorage.line': '{events} events and {sessions} sessions kept on this device',
+  'nearby.historyStorage.gap':
+    'A listener lost its place: the history was trimmed past its cursor.',
+  'nearby.historyStorage.clear': 'Clear sync history',
   'nearby.devices.revoke': 'Revoke',
   'nearby.devices.revoke.title': 'Revoke the pairing with {name}?',
   'nearby.devices.revoke.body':
@@ -176,6 +181,10 @@ export const ar: Record<string, string> = {
   'nearby.devices.rename.label': 'الاسم على هذا الجهاز',
   'nearby.devices.rename.save': 'حفظ',
   'nearby.devices.rename.cancel': 'إلغاء',
+  'nearby.historyStorage.title': 'سجل المزامنة',
+  'nearby.historyStorage.line': '{events} حدثًا و{sessions} جلسة محفوظة على هذا الجهاز',
+  'nearby.historyStorage.gap': 'فقد أحد المستمعين موضعه: تم تقليم السجل إلى ما بعد مؤشره.',
+  'nearby.historyStorage.clear': 'مسح سجل المزامنة',
   'nearby.devices.revoke': 'إلغاء الاقتران',
   'nearby.devices.revoke.title': 'إلغاء الاقتران مع {name}؟',
   'nearby.devices.revoke.body':
