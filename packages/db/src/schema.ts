@@ -147,6 +147,8 @@ export const decks = table(
      * deck has none. Aspirational: it never raises the day's work and missing it changes nothing.
      */
     dailyGoal: integer('daily_goal'),
+    /** A palette id from `@learning-hub/core/decks/color`, or null for none (spec 10.100 DCL-001). */
+    color: text('color'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -4914,7 +4916,7 @@ export type BuddyPeerCheckRow = typeof buddyPeerChecks.$inferSelect
 export const syncMergeReports = table('sync_merge_reports', {
   id: text('id').primaryKey(),
   at: integer('at').notNull(),
-  /** restore-merge (file), cloud-pull or cloud-sync. */
+  /** restore-merge (file), cloud-pull, cloud-sync or local-session. */
   source: text('source').notNull(),
   ok: integer('ok', { mode: 'boolean' }).notNull(),
   tablesProcessed: integer('tables_processed').notNull().default(0),
@@ -6054,6 +6056,35 @@ export const tutorWeeklyCaps = table('tutor_weekly_caps', {
   updatedAt: integer('updated_at').notNull(),
 })
 
+/** One tutor stopping, then returning (SOC-1106). A time and a count, never content or a penalty. */
+export const tutorStops = table(
+  'tutor_stops',
+  {
+    id: text('id').primaryKey(),
+    tutor: text('tutor').notNull(),
+    stoppedAt: integer('stopped_at').notNull(),
+    declinedCount: integer('declined_count').notNull().default(0),
+    resumedAt: integer('resumed_at'),
+  },
+  (t) => [index('tutor_stops_tutor_idx').on(t.tutor, t.stoppedAt)],
+)
+export type TutorStopRow = typeof tutorStops.$inferSelect
+
+/** One learner a tutor will not take requests from (SOC-1107 rules 5 and 6). Never shown to them. */
+export const tutorBlocks = table(
+  'tutor_blocks',
+  {
+    tutor: text('tutor').notNull(),
+    learner: text('learner').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.tutor, t.learner] }),
+    index('tutor_blocks_learner_idx').on(t.learner),
+  ],
+)
+export type TutorBlockRow = typeof tutorBlocks.$inferSelect
+
 // ─── The moderation log (lane L9, migration 146) ────────────────────────────
 
 /** One moderator action, append-only: nothing updates or deletes a row (SOC-506). */
@@ -6566,6 +6597,24 @@ export const certificateAuditLog = table(
     summaryJson: text('summary_json').notNull(),
   },
   (t) => [index('certificate_audit_log_course_idx').on(t.courseId, t.at)],
+)
+
+/** A bulk re-certification run (LMS-137): its place, counts and state, so it can stop and resume. */
+export const recertificationRuns = table(
+  'recertification_runs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** Null means every course with a certificate. */
+    courseId: integer('course_id').references(() => courses.id, { onDelete: 'cascade' }),
+    startedBy: text('started_by').notNull(),
+    startedAt: integer('started_at').notNull(),
+    finishedAt: integer('finished_at'),
+    countsJson: text('counts_json').notNull(),
+    state: text('state').$type<'running' | 'stopped' | 'done'>().notNull().default('running'),
+    /** The last certificate id handled; the next batch starts after it. */
+    cursorCertificateId: integer('cursor_certificate_id').notNull().default(0),
+  },
+  (t) => [index('recertification_runs_state_idx').on(t.state, t.startedAt)],
 )
 
 /** A reopen after a grade, recorded so resubmitting is never silent (LMS-093 rule 6). */
@@ -8669,6 +8718,28 @@ export const collabOps = table(
   ],
 )
 export type CollabOpRow = typeof collabOps.$inferSelect
+
+/**
+ * The course change log (spec 21 LMS-167): one append-only row per authoring change, naming the
+ * course, the version it belongs to, who changed it, what they did and what it touched. A
+ * correction is a new row, and the log deletes with its course.
+ */
+export const authoringLog = table(
+  'authoring_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    version: text('version'),
+    actorId: text('actor_id').notNull(),
+    action: text('action').notNull(),
+    targetKind: text('target_kind'),
+    targetId: text('target_id'),
+    at: text('at').notNull(),
+  },
+  (t) => [index('authoring_log_course_idx').on(t.courseId, t.at)],
+)
 
 /**
  * Manual collections (spec 05 KNW-520): a named ordered list of pages per owner and

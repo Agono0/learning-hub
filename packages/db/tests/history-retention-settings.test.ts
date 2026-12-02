@@ -1,3 +1,4 @@
+import { eventBus } from '@learning-hub/core/events'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -67,6 +68,30 @@ it('asks for confirmation before a lowering deletes versions, then sweeps and lo
   expect(listStoredPageHistory(id, ws, db).versions.map((v) => v.version)).toEqual([4, 1])
   expect(getHistorySettings(ws, NOW, db).lastPurge?.bytesFreed).toBe(200)
   expect(db.select().from(historyPurges).all().length).toBeGreaterThan(0)
+})
+
+it('emits history.purged with cause settings when a confirmed lowering sweeps (HIS-022)', () => {
+  const events: {
+    workspaceId: string
+    pageId: string
+    removedCount: number
+    bytesFreed: number
+    cause: string
+  }[] = []
+  const off = eventBus.on('history.purged', (p) => events.push({ ...p }))
+  try {
+    const { ws, id } = seed('Purge event', [400, 200, 60, 1])
+    const refused = setHistorySettings(ws, { maxAgeDays: 30 }, { now: NOW, db })
+    expect(refused.applied).toBe(false)
+    expect(events).toEqual([])
+    const done = setHistorySettings(ws, { maxAgeDays: 30 }, { confirm: true, now: NOW, db })
+    expect(done.applied).toBe(true)
+    expect(events).toEqual([
+      { workspaceId: ws, pageId: id, removedCount: 2, bytesFreed: 200, cause: 'settings' },
+    ])
+  } finally {
+    off()
+  }
 })
 
 it('raising the limit needs no confirmation and forever keeps everything', () => {

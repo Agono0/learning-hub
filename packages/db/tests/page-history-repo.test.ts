@@ -1,13 +1,15 @@
+import { eventBus } from '@learning-hub/core/events'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import {
   initDb,
   workspacePageAliases,
   workspacePageBodies,
   workspacePages,
+  pageWorkspaces,
   pageSnapshots,
   historyRestores,
   type LearningHubDB,
@@ -22,9 +24,11 @@ import {
 import { createPageWorkspace } from '../src/repos/workspaces'
 import {
   diffStoredPageVersions,
+  exportStoredPageVersion,
   getStoredPageVersion,
   listStoredPageHistory,
   pinStoredPageVersion,
+  repairStoredPageHistory,
   unpinStoredPageVersion,
 } from '../src/repos/page-history'
 import { invalidatePageBlocks } from '../src/repos/blocks'
@@ -280,6 +284,48 @@ it('caps pins at 20, limits names to 60 characters and lets an unpinned version 
   expect(() => pinStoredPageVersion(id, ws, 999, null, db)).toThrow('does not exist')
 })
 
+it('exports a pinned version as JSON or Markdown without restoring it (HIS-027 rule 5)', () => {
+  at(T0)
+  const { ws, id } = fixture('Export', 'One')
+  at(T0 + 10 * MIN)
+  updateStoredPage(id, ws, { markdown: 'Two' }, db)
+  pinStoredPageVersion(id, ws, 1, 'Start', db)
+  const asJson = exportStoredPageVersion(id, ws, 1, 'json', db)
+  expect(asJson.format).toBe('json')
+  const parsed = JSON.parse(asJson.content)
+  expect(parsed.version).toBe(1)
+  expect(parsed.pinned).toBe(true)
+  expect(parsed.name).toBe('Start')
+  expect(Array.isArray(parsed.blocks)).toBe(true)
+  const asMd = exportStoredPageVersion(id, ws, 1, 'markdown', db)
+  expect(asMd.format).toBe('markdown')
+  expect(asMd.content).toContain('One')
+  expect(asMd.content).not.toContain('Two')
+  // No restore happened: the list is unchanged and the page body is still the latest save.
+  expect(versions(id, ws).map((v) => v.version)).toEqual([2, 1])
+  expect(text(id, ws, 2)).toContain('Two')
+})
+
+it('says when an unpinned version will be purged (HIS-027 rule 6)', () => {
+  at(T0)
+  const { ws, id } = fixture('Purge timing', 'One')
+  for (let k = 1; k <= 3; k++) {
+    at(T0 + k * 2 * MIN)
+    updateStoredPage(id, ws, { markdown: `v${k}` }, db)
+  }
+  pinStoredPageVersion(id, ws, 2, null, db)
+  // Inside the age window: purged when the version crosses the workspace's age limit.
+  const kept = unpinStoredPageVersion(id, ws, 2, db)
+  expect(kept.pinned).toBe(false)
+  expect(kept.purge.eligibleNow).toBe(false)
+  expect(kept.purge.at).toBe(T0 + 2 * MIN + 90 * 86_400_000)
+  // Already outside the age window: the next sweep takes it.
+  at(T0 + 200 * 86_400_000)
+  pinStoredPageVersion(id, ws, 2, null, db)
+  const old = unpinStoredPageVersion(id, ws, 2, db)
+  expect(old.purge.eligibleNow).toBe(true)
+})
+
 it('keeps at most 200 versions, keeps version 1 and pins, and every kept version still rebuilds', () => {
   at(T0)
   const { ws, id } = fixture('Retention', 'Line 0')
@@ -301,6 +347,65 @@ it('keeps at most 200 versions, keeps version 1 and pins, and every kept version
     expect(md.match(/Line \d+/g)).toEqual([v === 1 ? 'Line 0' : `Line ${v - 1}`])
     if (v > 1) expect(md.match(/Keeper \d/g)).toEqual([`Keeper ${(v - 1) % 3}`])
     expect(getStoredPageVersion(id, ws, v, db).notice).toBeUndefined()
+  }
+})
+
+it('marks versions restorable only while their chain reads back (HIS-021 rule 9)', () => {
+  at(T0)
+  // A second page in an existing workspace: the local workspace cap is 20 and this file's other
+  // fixtures already reach it.
+  const ws = db.select().from(pageWorkspaces).all()[0]!.id
+  const page = createStoredPage({ workspaceId: ws, title: 'Restorable', markdown: 'Line 0' }, db)
+  const id = page.id
+  for (let k = 1; k <= 3; k++) {
+    at(T0 + k * 2 * MIN)
+    updateStoredPage(id, ws, { markdown: `Line ${k}` }, db)
+  }
+  const flags = () =>
+    listStoredPageHistory(id, ws, db).versions.map((v) => [v.version, v.restorable])
+  expect(flags()).toEqual([
+    [4, true],
+    [3, true],
+    [2, true],
+    [1, true],
+  ])
+  // Damage version 2's payload so its checksum stops matching: it and every delta after it can no
+  // longer rebuild, while the full snapshot before it still can.
+  db.update(pageSnapshots)
+    .set({ blocksJson: '[]' })
+    .where(and(eq(pageSnapshots.pageId, id), eq(pageSnapshots.version, 2)))
+    .run()
+  expect(flags()).toEqual([
+    [4, false],
+    [3, false],
+    [2, false],
+    [1, true],
+  ])
+})
+
+it('emits history.purged with the count and bytes when the per-save sweep purges (HIS-022)', () => {
+  const events: { workspaceId: string; pageId: string; removedCount: number; cause: string }[] = []
+  const off = eventBus.on('history.purged', (p) => events.push({ ...p }))
+  try {
+    at(T0)
+    const { ws, id } = fixture('Purge event', 'Line 0')
+    for (let k = 1; k <= 4; k++) {
+      at(T0 + k * 2 * MIN)
+      updateStoredPage(id, ws, { markdown: `Line ${k}` }, db)
+    }
+    // A healthy save inside the window purges nothing and emits nothing.
+    expect(events).toEqual([])
+    at(T0 + 100 * 86_400_000)
+    updateStoredPage(id, ws, { markdown: 'Line late' }, db)
+    expect(events).toHaveLength(1)
+    expect(events[0]).toMatchObject({
+      workspaceId: ws,
+      pageId: id,
+      removedCount: 4,
+      cause: 'sweep',
+    })
+  } finally {
+    off()
   }
 })
 
@@ -331,4 +436,91 @@ it('compares two versions, or a version with the page now, by block id', () => {
   expect(now.to).toBeNull()
   expect(now.diff.added).toHaveLength(1)
   expect(() => diffStoredPageVersions(id, ws, 1, 9, db)).toThrow('does not exist')
+})
+
+it('repairs a chain broken mid-way: the damaged span goes, the base becomes full, later reads succeed', () => {
+  at(T0)
+  const { ws, id } = fixture('Repair', 'Line 0')
+  for (let k = 1; k <= 60; k++) {
+    at(T0 + k * 2 * MIN)
+    updateStoredPage(id, ws, { markdown: `Line ${k}` }, db)
+  }
+  const row = db
+    .select()
+    .from(pageSnapshots)
+    .where(eq(pageSnapshots.pageId, id))
+    .all()
+    .find((r) => r.version === 30)!
+  db.update(pageSnapshots)
+    .set({ blocksJson: '[{"id":"x"}]' })
+    .where(eq(pageSnapshots.id, row.id))
+    .run()
+  expect(getStoredPageVersion(id, ws, 35, db).notice).toContain('damaged')
+
+  const result = repairStoredPageHistory(id, ws, db)
+  expect(result.repaired).toBe(true)
+  expect(result.baseVersion).toBe(29)
+  expect(result.removedVersions).toHaveLength(20)
+  expect(result.removedVersions).toContain(30)
+  expect(result.removedVersions).toContain(49)
+
+  const kept = versions(id, ws).map((v) => v.version)
+  expect(kept).not.toContain(30)
+  expect(kept).toContain(29)
+  expect(kept).toContain(50)
+  expect(kept).toContain(61)
+  const base = getStoredPageVersion(id, ws, 29, db)
+  expect(base.version).toBe(29)
+  expect(base.notice).toBeUndefined()
+  expect(base.markdown).toContain('Line 28')
+  expect(getStoredPageVersion(id, ws, 50, db).notice).toBeUndefined()
+  expect(getStoredPageVersion(id, ws, 61, db).notice).toBeUndefined()
+  const baseRow = db
+    .select()
+    .from(pageSnapshots)
+    .where(eq(pageSnapshots.pageId, id))
+    .all()
+    .find((r) => r.version === 29)!
+  expect(baseRow.kind).toBe('full')
+  // The chain is healthy afterwards: a second pass finds nothing to do.
+  expect(repairStoredPageHistory(id, ws, db)).toEqual({
+    repaired: false,
+    baseVersion: null,
+    removedVersions: [],
+  })
+  // And new saves keep versioning on the repaired chain.
+  at(T0 + 500 * MIN)
+  updateStoredPage(id, ws, { markdown: 'After repair' }, db)
+  expect(text(id, ws, 62)).toContain('After repair')
+})
+
+it('refuses to repair a chain damaged from its first version', () => {
+  at(T0)
+  const { ws, id } = fixture('RepairNone', 'Only')
+  at(T0 + 10 * MIN)
+  updateStoredPage(id, ws, { markdown: 'Changed' }, db)
+  const first = db
+    .select()
+    .from(pageSnapshots)
+    .where(eq(pageSnapshots.pageId, id))
+    .all()
+    .find((r) => r.version === 1)!
+  db.update(pageSnapshots)
+    .set({ blocksJson: 'not json' })
+    .where(eq(pageSnapshots.id, first.id))
+    .run()
+  expect(() => repairStoredPageHistory(id, ws, db)).toThrow('cannot be repaired')
+})
+
+it('reports no repair needed for a healthy chain and still scopes to the workspace', () => {
+  at(T0)
+  const { ws, id } = fixture('RepairHealthy', 'One')
+  at(T0 + 10 * MIN)
+  updateStoredPage(id, ws, { markdown: 'Two' }, db)
+  expect(repairStoredPageHistory(id, ws, db)).toEqual({
+    repaired: false,
+    baseVersion: null,
+    removedVersions: [],
+  })
+  expect(() => repairStoredPageHistory(id, 'ws_elsewhere', db)).toThrow('unavailable')
 })
