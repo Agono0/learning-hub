@@ -12,6 +12,8 @@ export const highlightShownSnoozeMigration: Migration = {
   name: 'highlight-shown-snooze',
   up(ctx) {
     const cols = ctx.raw.prepare(`PRAGMA table_info("highlights")`).all() as Array<{ name: string }>
+    // A database that never had the table (a hand-built test one) has nothing to alter.
+    if (cols.length === 0) return
     const has = (n: string) => cols.some((c) => c.name === n)
     if (!has('last_shown_on'))
       ctx.raw.exec(`ALTER TABLE "highlights" ADD COLUMN "last_shown_on" TEXT`)

@@ -3,6 +3,7 @@ import React, { useState } from 'react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   defaultFormPresentation,
+  validateRules,
   type CellValue,
   type DatabaseProperty,
   type DatabaseState,
@@ -14,7 +15,15 @@ import { useStoredSetting } from '@/lib/settings-store'
 function writable(property: DatabaseProperty): boolean {
   return (
     property.deletedAt === null &&
-    !['formula', 'rollup', 'created_time', 'edited_time', 'relation'].includes(property.type)
+    ![
+      'formula',
+      'rollup',
+      'created_time',
+      'edited_time',
+      'relation',
+      'unique_id',
+      'auto_number',
+    ].includes(property.type)
   )
 }
 
@@ -74,6 +83,14 @@ export function DatabaseForm({
           (Array.isArray(value) && value.length === 0)
         if (empty) found[p.id] = t('database.views.formRequired')
       }
+    for (const p of fields) {
+      try {
+        for (const violation of validateRules(p, values[p.id] ?? null, locale))
+          if (!found[p.id]) found[p.id] = violation.message
+      } catch {
+        if (!found[p.id]) found[p.id] = t('database.views.invalid')
+      }
+    }
     setErrors(found)
     if (Object.keys(found).length) return
     setBusy(true)

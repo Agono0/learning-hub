@@ -27,7 +27,7 @@ The service stores ciphertext, so it cannot search. These entries cover how a pe
   - [ ] The outbound test exists.
 - **Test plan:** unit test over a fake transport asserting no query field, a manual proxy check of a search session.
 - **Sources:** our design; `research/encryption-local-first-E1.md` (ideas only, provisional).
-- **Baseline:** `[ ]` no vault search exists; `packages/core/src/crypto-sync.ts` provides the hashing helpers a token would use (verified).
+- **Baseline:** `[ ]` no vault search exists. The primitives a token would use are there: `packages/core/src/crypto-sync.ts:81` `hmacSha256`, `:104` `toHex` and `:122` `constantTimeEqual`.
 - **Arabic and RTL:** The search field is right-aligned, and matching folds alef variants and taa marbuta as described in ENC-241.
 
 ### ENC-241 The index is built on the device
@@ -55,7 +55,7 @@ The service stores ciphertext, so it cannot search. These entries cover how a pe
   - [ ] The offline restart test exists.
 - **Test plan:** unit tests for normalization and incremental add, manual script with a 10,000 record vault to time the rebuild.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing builds an index on any device; no index module exists in `packages/core/src`.
 - **Arabic and RTL:** Normalization is the direction-sensitive part and is tested with alef, taa marbuta, yaa and Arabic-Indic digit cases.
 
 ### ENC-242 Blind tokens for a server-assisted lookup
@@ -83,7 +83,7 @@ The service stores ciphertext, so it cannot search. These entries cover how a pe
   - [ ] The two-vault test exists.
 - **Test plan:** unit tests for derivation and determinism, handler test for shuffle and id-only response.
 - **Sources:** our design; `packages/core/src/crypto-sync.ts` (verified, hmacSha256 and toBase64Url) for the primitives.
-- **Baseline:** `[~]` the HMAC and encoding helpers exist in `packages/core/src/crypto-sync.ts`; no token index exists (verified).
+- **Baseline:** `[~]` the token primitives exist (`crypto-sync.ts:81,111,122`) and no token index does.
 - **Arabic and RTL:** Normalization before hashing follows ENC-241, so a query typed with alef hamza matches a record typed with bare alef.
 
 ### ENC-243 The search key and what rotating it costs
@@ -111,7 +111,7 @@ The service stores ciphertext, so it cannot search. These entries cover how a pe
   - [ ] The epoch mismatch test exists.
 - **Test plan:** unit test for lookup epoch filtering, manual script rotating keys and searching.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no epoch concept exists.
+- **Baseline:** `[ ]` no epoch or search-key version exists. The only versioned key field is the sealed item's (`private-vault/vault-key.ts:55`) and it is not an index epoch.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ENC-244 What the token index leaks
@@ -139,7 +139,7 @@ The service stores ciphertext, so it cannot search. These entries cover how a pe
   - [ ] The stop word test exists.
 - **Test plan:** unit test for the stop list, manual read of the security page with a reviewer.
 - **Sources:** our design; the general leakage of keyed equality indexes is documented in the research file (unverified).
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; there is no index for a leak analysis to describe.
 - **Arabic and RTL:** The stop list exists for Arabic and English separately, and the Arabic list folds the same variants as ENC-241.
 
 ### ENC-245 The index on a shared or borrowed device
@@ -167,7 +167,7 @@ The service stores ciphertext, so it cannot search. These entries cover how a pe
   - [ ] The no-file-after-signout test exists.
 - **Test plan:** unit test for deletion order, manual script on a shared machine.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; no shared-device input reaches any search path, and none exists.
 - **Arabic and RTL:** The sign-out list is Arabic and right-aligned, and the index line names the profile.
 
 ### ENC-246 Searching an encrypted export
@@ -195,7 +195,7 @@ The service stores ciphertext, so it cannot search. These entries cover how a pe
   - [ ] The build test exists.
 - **Test plan:** unit test for bundle layout, manual script opening a bundle on a second machine.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no export bundle format exists yet.
+- **Baseline:** `[ ]` an export archive exists (`vault/export.ts:130` `buildVaultArchive`) and it carries no index a search could read.
 - **Arabic and RTL:** The export dialog text is Arabic; the file names stay Latin.
 
 ### ENC-247 Deleting a record and the index
@@ -223,7 +223,7 @@ The service stores ciphertext, so it cannot search. These entries cover how a pe
   - [ ] The resurrection test exists.
 - **Test plan:** unit test for tombstone refusal, a sync test with an old device.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; there is no index record to delete, and item deletion does not exist either (`private-vault/shred.ts:13` is vault level).
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ENC-248 When the index is missing or wrong
@@ -251,7 +251,7 @@ The service stores ciphertext, so it cannot search. These entries cover how a pe
   - [ ] The truncated file test exists.
 - **Test plan:** unit tests for each failure branch, UI test for the three empty states.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; with no index there is no missing or wrong index state.
 - **Arabic and RTL:** The three empty states are separate Arabic sentences, not one sentence with a variable.
 
 ### ENC-249 What search will not do
@@ -279,5 +279,5 @@ The service stores ciphertext, so it cannot search. These entries cover how a pe
   - [ ] Attachment limits are stated in results.
 - **Test plan:** unit tests asserting each refusal returns a typed error, manual read of the help text.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` no limits copy for search.
 - **Arabic and RTL:** The help section is Arabic and right-aligned; the attachment notice names the file.

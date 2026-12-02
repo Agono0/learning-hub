@@ -6,6 +6,8 @@
  * Pure logic — DB layer persists positions/results.
  */
 
+import { normalizeArabic } from './i18n/arabic-text'
+
 const DAY_MS = 86_400_000
 
 // ─── Incremental reading position ───────────────────────────────────────────
@@ -16,7 +18,7 @@ export interface ReadingSource {
   content: string
   /** reading position, 0-100 (% of words already read) */
   position?: number
-  /** Exact start word when the caller stores it; beats the rounded percent. */
+  /** The exact word the next fragment starts at, when the caller has it; it beats the rounded percent. */
   positionWord?: number | null
 }
 
@@ -31,59 +33,37 @@ export interface ReadingFragment {
   /** position to persist after reading this fragment */
   nextPosition: number
   done: boolean
+  /** HLQ-003 rule 7: the sentence the card shows at the end, or null mid source. */
+  messageKey: string | null
 }
 
-/** Default and limits for the words-per-day setting (spec 18.75 HRS-001 rule 9). */
-export const WORDS_PER_DAY_DEFAULT = 800
+/** HLQ-003 rule 6: the size a reader may pick, and the size used when the setting is unusable. */
 export const WORDS_PER_DAY_MIN = 50
-export const WORDS_PER_DAY_MAX = 5000
+export const WORDS_PER_DAY_MAX = 5_000
+export const WORDS_PER_DAY_DEFAULT = 800
 
-/**
- * Check the words-per-day setting before it is saved. Only a whole number from 50 to 5000 is
- * accepted; the caller shows the message. The chunker itself never refuses, see `nextFragment`.
- */
-export function validateWordsPerDay(
-  value: unknown,
-): { ok: true; value: number } | { ok: false; error: 'not-a-whole-number' | 'out-of-range' } {
-  if (typeof value !== 'number' || !Number.isInteger(value)) {
-    return { ok: false, error: 'not-a-whole-number' }
-  }
-  if (value < WORDS_PER_DAY_MIN || value > WORDS_PER_DAY_MAX) {
-    return { ok: false, error: 'out-of-range' }
-  }
-  return { ok: true, value }
+/** A size that is not a number, or outside 50 to 5000, is replaced rather than passed on. */
+export function clampWordsPerDay(wordsPerDay: number): number {
+  if (!Number.isFinite(wordsPerDay)) return WORDS_PER_DAY_DEFAULT
+  const whole = Math.trunc(wordsPerDay)
+  if (whole < WORDS_PER_DAY_MIN || whole > WORDS_PER_DAY_MAX) return WORDS_PER_DAY_DEFAULT
+  return whole
 }
 
-/** How far (in words) the chunk end may move to land on the end of a sentence (rule 11). */
-export const CHUNK_SENTENCE_SLACK_WORDS = 100
-
-/** A word ends a sentence when it ends in . ! ? or the Arabic question mark, maybe followed by a closing quote or bracket. */
-const SENTENCE_END_WORD = /[.!?؟۔…]+["'”’)\]»]*$/u
-
 /**
- * The next daily fragment: about `wordsPerDay` words starting at the source's current position.
+ * The next daily fragment: `wordsPerDay` words starting at the source's
+ * current position (position is stored as a % — survives long documents).
  *
- * - A `wordsPerDay` that is not a finite number uses the default 800, never NaN. Any other number
- *   still gives at least one word (a fraction is floored).
- * - A `position` that is not a number reads from the start (it is repaired when the caller saves
- *   `nextPosition`). A `positionWord`, when the caller has it, is the exact start and beats the
- *   rounded percent.
- * - The chunk ends at the end of the sentence nearest the limit, up to 100 words either way, so a
- *   chunk does not stop mid sentence. With no sentence end in reach it stops at the limit.
- * - The text is cut out of the original between word offsets, so paragraph breaks, headings and
- *   Markdown survive. Text with single spaces reads the same as before.
+ * A source read to the end returns a finished state rather than an empty
+ * fragment, because an empty fragment reads as a bug to the person looking at
+ * it (HLQ-003 rule 7).
  */
 export function nextFragment(
   source: ReadingSource,
-  wordsPerDay: number = WORDS_PER_DAY_DEFAULT,
+  wordsPerDay = WORDS_PER_DAY_DEFAULT,
 ): ReadingFragment {
-  const content = source.content
-  // Word tokens with their offsets in the original text (white space separated, so Arabic works).
-  const tokens: { start: number; end: number }[] = []
-  for (const m of content.matchAll(/\S+/g)) {
-    tokens.push({ start: m.index ?? 0, end: (m.index ?? 0) + m[0].length })
-  }
-  const total = tokens.length
+  const words = source.content.split(/\s+/).filter(Boolean)
+  const total = words.length
   if (total === 0) {
     return {
       text: '',
@@ -93,47 +73,76 @@ export function nextFragment(
       position: 100,
       nextPosition: 100,
       done: true,
+      messageKey: 'l7f.reading.empty',
     }
   }
-  const rawPos = Number.isFinite(source.position) ? (source.position as number) : 0
-  const position = clampPct(rawPos)
+  const position = Number.isFinite(source.position) ? clampPct(source.position as number) : 0
   const exact = source.positionWord
   const fromWord =
     typeof exact === 'number' && Number.isInteger(exact) && exact >= 0
       ? Math.min(total, exact)
       : // A tiny epsilon keeps 40 percent of 2000 words at word 800 despite float rounding.
         Math.min(total, Math.floor((position / 100) * total + 1e-9))
-  const size = Number.isFinite(wordsPerDay)
-    ? Math.max(1, Math.floor(wordsPerDay))
-    : WORDS_PER_DAY_DEFAULT
-  let toWord = Math.min(total, fromWord + size)
-  if (toWord < total) {
-    // Look for the sentence end nearest the limit, in range, that still leaves at least one word.
-    let best = -1
-    let bestDist = Infinity
-    const lo = Math.max(fromWord + 1, toWord - CHUNK_SENTENCE_SLACK_WORDS)
-    const hi = Math.min(total, toWord + CHUNK_SENTENCE_SLACK_WORDS)
-    for (let end = lo; end <= hi; end++) {
-      const word = content.slice(tokens[end - 1].start, tokens[end - 1].end)
-      if (!SENTENCE_END_WORD.test(word)) continue
-      const dist = Math.abs(end - toWord)
-      if (dist < bestDist) {
-        best = end
-        bestDist = dist
-      }
-    }
-    if (best > 0) toWord = best
-  }
+  const size = clampWordsPerDay(wordsPerDay)
+  const toWord = Math.min(total, fromWord + size)
   const nextPosition = Math.min(100, (toWord / total) * 100)
+  const finished = toWord >= total
   return {
-    text: fromWord >= toWord ? '' : content.slice(tokens[fromWord].start, tokens[toWord - 1].end),
+    text: words.slice(fromWord, toWord).join(' '),
     fromWord,
     toWord,
     words: toWord - fromWord,
     position,
     nextPosition,
-    done: toWord >= total,
+    done: finished,
+    messageKey: finished ? 'l7f.reading.finished' : null,
   }
+}
+
+/** HLQ-003 rule 8: the place kept alongside the percent, so an edit can move it to the nearest match. */
+export interface FragmentAnchor {
+  word: number
+  text: string
+}
+
+/** Whole words only: a half word in the anchor would never match again after an edit. */
+export function fragmentAnchor(fragment: ReadingFragment, chars = 20): FragmentAnchor {
+  const words: string[] = []
+  let length = 0
+  for (const word of fragment.text.split(/\s+/).filter(Boolean)) {
+    const extra = words.length === 0 ? word.length : word.length + 1
+    if (length + extra > chars && words.length > 0) break
+    words.push(word)
+    length += extra
+  }
+  return { word: fragment.fromWord, text: words.join(' ') }
+}
+
+/**
+ * HLQ-003 rule 8: after an edit, find the anchored words again and return the
+ * percent for them. A position stored only as a percent moves by the size of an
+ * edit at the start; the anchor does not.
+ */
+export function positionFromAnchor(source: ReadingSource, anchor: FragmentAnchor): number {
+  const words = source.content.split(/\s+/).filter(Boolean)
+  const total = words.length
+  if (total === 0) return 100
+  const wanted = anchor.text.split(/\s+/).filter(Boolean).slice(0, 4)
+  if (wanted.length === 0) return clampPct((anchor.word / total) * 100)
+  const first = wanted[0]!
+  const from = Math.max(0, anchor.word - 200)
+  for (let i = from; i < Math.min(total, anchor.word + 200); i += 1) {
+    if (words[i] !== first) continue
+    let match = true
+    for (let k = 0; k < wanted.length; k += 1) {
+      if (words[i + k] !== wanted[k]) {
+        match = false
+        break
+      }
+    }
+    if (match) return clampPct((i / total) * 100)
+  }
+  return clampPct((anchor.word / total) * 100)
 }
 
 function clampPct(p: number): number {
@@ -153,7 +162,7 @@ export interface HighlightRow {
   strength: number
   lastReviewedAt?: string | null
   triaged: HighlightTriageState
-  /** UTC date (YYYY-MM-DD) the highlight was last shown in the daily list. Shown today means not again today. */
+  /** UTC date (YYYY-MM-DD) the highlight was last shown on; it does not come back the same day. */
   lastShownOn?: string | null
   /** UTC date (YYYY-MM-DD) until which the learner snoozed it. Not in the queue before that day. */
   snoozedUntil?: string | null
@@ -161,9 +170,6 @@ export interface HighlightRow {
 
 /** Snooze lengths the learner can pick, in days (HRS-002 rule 14). */
 export const SNOOZE_DAYS = [7, 30, 90] as const
-
-/** Highlights weaker than this get no never-reviewed bonus (HRS-002 rule 11). */
-export const NEW_BONUS_MIN_STRENGTH = 0.3
 
 /** The UTC calendar day of a date, as YYYY-MM-DD. */
 export function readingDayKey(d: Date): string {
@@ -184,35 +190,125 @@ const DAY_DECAY = Math.LN2 / RESURFACE_HALF_LIFE_DAYS
  * Discarded highlights are excluded; kept ones get a 1.25× boost.
  * Most weighty first, `limit` (default 10) items — the daily resurface queue.
  */
+/** HLQ-002 rule 6 and 7: a queue limit that is not a number or is out of range is replaced. */
+export function clampLimit(limit: number, fallback = 10): number {
+  if (!Number.isFinite(limit)) return fallback
+  return Math.min(50, Math.max(1, Math.trunc(limit)))
+}
+
+/** HLQ-002 rule 10: how many brand new highlights may take queue slots in one day. */
+export const NEW_PER_DAY_DEFAULT = 3
+
+export interface ResurfaceOptions {
+  /** New highlights allowed in the queue; the rest of the slots go to older ones. */
+  newPerDay?: number
+}
+
+export interface ResurfaceQueue {
+  items: (HighlightRow & { weight: number })[]
+  /** Review dates that could not be read and were treated as never reviewed. */
+  repairedDates: number
+  /** Review dates in the future, treated as today. */
+  futureDates: number
+}
+
+function reviewDays(
+  row: HighlightRow,
+  today: Date,
+): { days: number; repaired: boolean; future: boolean } {
+  if (!row.lastReviewedAt) return { days: Infinity, repaired: false, future: false }
+  const at = Date.parse(row.lastReviewedAt)
+  if (!Number.isFinite(at)) return { days: Infinity, repaired: true, future: false }
+  const days = (today.getTime() - at) / DAY_MS
+  if (days < 0) return { days: 0, repaired: false, future: true }
+  return { days, repaired: false, future: false }
+}
+
+/**
+ * The daily queue with its repairs and its cap on new items (HLQ-002 rules 8,
+ * 9, 10 and 6).
+ *
+ * A review date that cannot be read counts as never reviewed, so the weight is
+ * always a finite number: a `NaN` weight makes the sort order depend on the
+ * runtime, which can hide the highlight the reader most needs or push it to the
+ * end of a ten item queue. A date in the future is treated as today. New
+ * highlights are capped so an extract of eight candidates cannot take the whole
+ * queue away from the highlights the reader already kept.
+ */
+export function resurfaceQueue(
+  highlights: HighlightRow[],
+  today: Date,
+  limit = 10,
+  opts: ResurfaceOptions = {},
+): ResurfaceQueue {
+  let repairedDates = 0
+  let futureDates = 0
+  const todayKey = readingDayKey(today)
+  const scored = highlights
+    .filter((h) => h.triaged !== 2)
+    // A highlight shown today does not come back today (HRS-002 rule 10), and a snoozed one stays
+    // out until its day (rule 14).
+    .filter((h) => h.lastShownOn !== todayKey)
+    .filter((h) => !h.snoozedUntil || h.snoozedUntil <= todayKey)
+    .map((h) => {
+      const { days, repaired, future } = reviewDays(h, today)
+      if (repaired) repairedDates += 1
+      if (future) futureDates += 1
+      const decay = days === Infinity ? 0.5 : Math.exp(-days * DAY_DECAY)
+      const triageFactor = h.triaged === 1 ? 1.25 : 1
+      const weight = clamp01(h.strength * decay * triageFactor + (days === Infinity ? 0.5 : 0))
+      return { ...h, weight, isNew: days === Infinity }
+    })
+    .sort((a, b) => b.weight - a.weight || a.id - b.id)
+
+  const cap = Math.max(0, Math.trunc(opts.newPerDay ?? NEW_PER_DAY_DEFAULT))
+  const wanted = clampLimit(limit)
+  const items: (HighlightRow & { weight: number })[] = []
+  let newTaken = 0
+  for (const row of scored) {
+    if (items.length >= wanted) break
+    if (row.isNew) {
+      if (newTaken >= cap) continue
+      newTaken += 1
+    }
+    const { isNew: _isNew, ...rest } = row
+    items.push(rest)
+  }
+  return { items, repairedDates, futureDates }
+}
+
+/**
+ * The plain weight sort, without the new-per-day cap, for callers that want
+ * every candidate ranked. Repairs and the limit clamp still apply, because a
+ * finite weight and a clamped limit are correctness rather than policy.
+ */
 export function resurfaceHighlights(
   highlights: HighlightRow[],
   today: Date,
   limit = 10,
 ): (HighlightRow & { weight: number })[] {
-  const todayKey = readingDayKey(today)
-  return (
-    highlights
-      .filter((h) => h.triaged !== 2)
-      // A highlight shown today does not come back today (rule 10), and a snoozed one stays out
-      // until its day (rule 14).
-      .filter((h) => h.lastShownOn !== todayKey)
-      .filter((h) => !h.snoozedUntil || h.snoozedUntil <= todayKey)
-      .map((h) => {
-        // A missing or unreadable review date counts as never reviewed (rule 13), so one bad row
-        // cannot give a NaN weight and scramble the list.
-        const reviewedMs = h.lastReviewedAt ? Date.parse(h.lastReviewedAt) : NaN
-        const never = !Number.isFinite(reviewedMs)
-        const days = never ? Infinity : Math.max(0, (today.getTime() - reviewedMs) / DAY_MS)
-        const decay = never ? 0.5 : Math.exp(-days * DAY_DECAY)
-        const triageFactor = h.triaged === 1 ? 1.25 : 1
-        // The never-reviewed bonus is only for highlights that are not weak (rule 11).
-        const bonus = never && h.strength >= NEW_BONUS_MIN_STRENGTH ? 0.5 : 0
-        const weight = clamp01(h.strength * decay * triageFactor + bonus)
-        return { ...h, weight }
-      })
-      .sort((a, b) => b.weight - a.weight || a.id - b.id)
-      .slice(0, limit)
-  )
+  return resurfaceQueue(highlights, today, limit, { newPerDay: Infinity }).items
+}
+
+/** HLQ-002 rule 11: how long a discarded highlight can be brought back. */
+export const RESTORE_WINDOW_DAYS = 30
+
+/**
+ * Bringing a discarded highlight back sets it to new with a quarter strength,
+ * so it returns to the library and to resurfacing without pretending it is
+ * strong again. Past the window the row stays discarded.
+ */
+export function restoreHighlight(
+  highlight: HighlightRow,
+  today: Date,
+): (TriageUpdate & { triaged: 0 }) | null {
+  if (highlight.triaged !== 2) return null
+  const discardedAt = highlight.lastReviewedAt ? Date.parse(highlight.lastReviewedAt) : Number.NaN
+  if (Number.isFinite(discardedAt)) {
+    const days = (today.getTime() - discardedAt) / DAY_MS
+    if (days > RESTORE_WINDOW_DAYS) return null
+  }
+  return { triaged: 0, strength: 0.25, lastReviewedAt: today.toISOString() }
 }
 
 function clamp01(x: number): number {
@@ -224,7 +320,6 @@ export interface TriageUpdate {
   triaged: HighlightTriageState
   strength: number
   lastReviewedAt: string
-  /** Set when the highlight was shown today, so it is not offered again today. */
   lastShownOn?: string
 }
 
@@ -253,7 +348,7 @@ export function resurfaceSeen(h: HighlightRow, today: Date): TriageUpdate {
   const todayKey = readingDayKey(today)
   return {
     triaged: h.triaged,
-    // The bump counts once per highlight per day (HRS-002 rule 12).
+    // Seen twice on the same day counts once.
     strength: h.lastShownOn === todayKey ? h.strength : Math.min(1, h.strength + 0.05),
     lastReviewedAt: today.toISOString(),
     lastShownOn: todayKey,
@@ -262,48 +357,88 @@ export function resurfaceSeen(h: HighlightRow, today: Date): TriageUpdate {
 
 // ─── Highlight extraction (heuristic, no AI needed) ─────────────────────────
 
-/** Abbreviations whose full stop does not end a sentence (HRS-003 rule 10). */
-const ABBREVIATIONS = new Set(['dr', 'mr', 'mrs', 'ms', 'prof', 'e.g', 'i.e', 'vs', 'etc'])
+/**
+ * Arabic letters, which carry no case. The original split needed a capital
+ * letter after the full stop, so an Arabic paragraph never split and arrived as
+ * one item that the length window then dropped: the helper silently suggested
+ * nothing for Arabic (spec 18.68 HLX-003 rule 3).
+ */
+const ARABIC_LETTER =
+  /[\u0621-\u064A\u0660-\u0669\u066E\u066F\u0671-\u06D3\u06FA-\u06FF\u0750-\u077F\u08A0-\u08FF]/
+const SENTENCE_END = new Set(['.', '!', '?', '\u061F', '\u06D4'])
+const ARABIC_COMMA = '\u060C'
+/** An Arabic comma only ends a sentence once the sentence is long enough to be worth ending. */
+const ARABIC_COMMA_MIN = 120
 
 /**
- * Split a text into sentences. A sentence ends after . ! ? or the Arabic question mark and the
- * Urdu full stop (with any closing quote or bracket), whatever case the next letter is, except
- * after a known abbreviation. A full stop inside a number or a word (3.5, e.g.) has no space after
- * it, so it never splits.
+ * Titles and Latin abbreviations that carry a full stop without ending a
+ * sentence (HLQ-001 rule 10). Without this list "Dr. Smith found that" splits
+ * after "Dr.", the title fragment is dropped as too short, and the highlight
+ * loses the person it is about.
  */
-export function splitReadingSentences(text: string): string[] {
+const ABBREVIATIONS = new Set([
+  'dr',
+  'mr',
+  'mrs',
+  'ms',
+  'prof',
+  'sr',
+  'jr',
+  'st',
+  'vs',
+  'etc',
+  'eg',
+  'ie',
+  'cf',
+  'al',
+  'fig',
+  'no',
+  'us',
+])
+
+function abbreviationBefore(text: string, dotAt: number): boolean {
+  const before = text.slice(Math.max(0, dotAt - 12), dotAt)
+  const match = /([A-Za-z][A-Za-z.]*)$/.exec(before)
+  if (!match) return false
+  return ABBREVIATIONS.has(match[1]!.replace(/\./g, '').toLowerCase())
+}
+
+/**
+ * Sentences of a text. A terminator ends a sentence when what follows looks like
+ * the start of a new one: a capital, a digit, a quote, an open bracket or an
+ * Arabic letter. Arabic has no capitals, so the letter test is what makes the
+ * split work there. A full stop after a known title or abbreviation does not end
+ * a sentence.
+ */
+export function splitSentences(text: string): string[] {
   const flat = text.replace(/\s+/g, ' ').trim()
   const out: string[] = []
-  let start = 0
-  const re = /[.!?؟۔…]+["'”’)\]»]*(?=\s|$)/gu
-  for (const m of flat.matchAll(re)) {
-    const end = (m.index ?? 0) + m[0].length
-    const before = flat.slice(start, m.index ?? 0)
-    const lastWord = (before.split(' ').pop() ?? '').toLowerCase().replace(/^[("“'[]+/, '')
-    if (m[0].startsWith('.') && ABBREVIATIONS.has(lastWord)) continue
-    out.push(flat.slice(start, end).trim())
-    start = end
+  let from = 0
+  for (let i = 0; i < flat.length; i += 1) {
+    const ch = flat[i]!
+    const ends = SENTENCE_END.has(ch)
+    const longEnoughComma = ch === ARABIC_COMMA && i - from >= ARABIC_COMMA_MIN
+    if (!ends && !longEnoughComma) continue
+    if (ch === '.' && abbreviationBefore(flat, i)) continue
+    const next = flat[i + 1]
+    if (next !== undefined && next !== ' ') continue
+    const after = flat.slice(i + 2)
+    const head = after[0]
+    const startsNew =
+      longEnoughComma ||
+      (head !== undefined && (/[A-Z0-9"\u201c(]/.test(head) || ARABIC_LETTER.test(head)))
+    if (!startsNew) continue
+    const sentence = flat.slice(from, i + 1).trim()
+    if (sentence !== '') out.push(sentence)
+    from = i + 2
   }
-  const rest = flat.slice(start).trim()
-  if (rest) out.push(rest)
-  return out.filter(Boolean)
+  const tail = flat.slice(from).trim()
+  if (tail !== '') out.push(tail)
+  return out
 }
 
-/** True when most letters in the text are Arabic script. */
-function mostlyArabic(s: string): boolean {
-  const letters = s.match(/\p{L}/gu) ?? []
-  if (letters.length === 0) return false
-  const arabic = s.match(/\p{Script=Arabic}/gu) ?? []
-  return arabic.length / letters.length > 0.5
-}
-
-/** Length window per script, in characters: Latin 30 to 400, Arabic 20 to 300 (HRS-003 rule 12). */
-export function candidateWindow(sentence: string): { min: number; max: number } {
-  return mostlyArabic(sentence) ? { min: 20, max: 300 } : { min: 30, max: 400 }
-}
-
-/** English cue phrases. Other languages have no cue table yet and score on digits and position only. */
-const CUES = [
+/** English cue phrases (HLQ-001 rule 9): definition, cause, quantity, emphasis. */
+const EN_CUES = [
   'is defined as',
   'means that',
   'because',
@@ -327,57 +462,142 @@ const CUES = [
   '%',
 ]
 
-export interface CandidateResult {
-  /** New candidates in text order. */
-  candidates: string[]
-  /** Candidates dropped because the source already has that highlight. */
-  alreadySaved: number
-  /** True when the text is not English, so only digits and position scored (the UI says so). */
-  basic: boolean
+/**
+ * Arabic cue phrases for the same jobs (HLQ-001 rule 9). This is the set the
+ * spec names, written from the standard connectives of textbook Arabic; it is a
+ * starting list and wants a native speaker's review before it is treated as
+ * settled.
+ */
+const AR_CUES = [
+  'لأن',
+  'لذلك',
+  'تعريف',
+  'يعرف بأنه',
+  'تشير الدراسات',
+  'الأبحاث',
+  'مهم',
+  'دائمًا',
+  'أبدًا',
+  'أولًا',
+  'المفتاح',
+  'بالمئة',
+]
+
+function escapeRegExp(literal: string): string {
+  return literal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/** Word boundaries, not substrings: "firstly" is not "first" and "Neverland" is not "never". */
+const EN_CUE_RES = EN_CUES.map(
+  (cue) => new RegExp(`(?<![\\p{L}])${escapeRegExp(cue)}(?![\\p{L}])`, 'iu'),
+)
+
+const ARABIC_PREFIXES = new Set(['و', 'ف', 'ب', 'ل', 'ك'])
+const ARABIC_LETTER_RE = /[\u0621-\u064A\u0671-\u06D3\u06FA-\u06FF\u0750-\u077F\u08A0-\u08FF]/
+
+/** Arabic glues its conjunctions to the next word, so a cue may sit one prefix in. */
+function hasArabicCue(folded: string, cue: string): boolean {
+  let at = folded.indexOf(cue)
+  while (at >= 0) {
+    const before = at === 0 ? undefined : folded[at - 1]
+    const beforeThat = at < 2 ? undefined : folded[at - 2]
+    const cleanStart = before === undefined || !ARABIC_LETTER_RE.test(before)
+    const prefixed =
+      before !== undefined &&
+      ARABIC_PREFIXES.has(before) &&
+      (beforeThat === undefined || !ARABIC_LETTER_RE.test(beforeThat))
+    if (cleanStart || prefixed) return true
+    at = folded.indexOf(cue, at + 1)
+  }
+  return false
 }
 
 /**
- * Pull the most highlight-worthy sentences from a text: cue-phrase scoring (definitions, numbers,
- * causal words) with a length window, deterministic and with no model call. A candidate that
- * equals or contains an existing highlight of the same source is skipped (rule 13).
- * Used by POST /api/reading/highlights.
+ * HLQ-001 rule 11: a number is a cue only when it is a quantity, so "room 12"
+ * does not make a highlight. The rule as written ("2 or more characters") does
+ * not exclude "12", which is the example it gives, so the count is three digits,
+ * a decimal, or a percent sign.
  */
-export function extractCandidates(
-  text: string,
-  max = 10,
-  existing: readonly string[] = [],
-): CandidateResult {
-  const limit = Number.isFinite(max) ? Math.max(0, Math.floor(max)) : 10
-  const sentences = splitReadingSentences(text).filter((s) => {
-    const w = candidateWindow(s)
-    return s.length >= w.min && s.length <= w.max
-  })
-  const scored = sentences.map((s, i) => {
-    const lower = s.toLowerCase()
-    let score = 0
-    for (const c of CUES) if (lower.includes(c)) score += 2
-    if (/\p{Nd}/u.test(s)) score += 1.5
-    // slight preference for early sentences (authors front-load the point)
-    score += Math.max(0, 1 - i / Math.max(1, sentences.length))
-    return { s, score, i }
-  })
-  const known = existing.map((e) => e.replace(/\s+/g, ' ').trim()).filter(Boolean)
-  const top = scored
-    .filter(({ score }) => score >= 2)
-    .sort((a, b) => b.score - a.score || a.i - b.i)
-    .slice(0, limit)
-    .sort((a, b) => a.i - b.i)
-  const fresh = top.filter(({ s }) => !known.some((k) => s === k || s.includes(k)))
-  return {
-    candidates: fresh.map(({ s }) => s),
-    alreadySaved: top.length - fresh.length,
-    basic: !/[a-z]/i.test(text) || mostlyArabic(text),
-  }
+function hasNumberCue(text: string): boolean {
+  return (
+    /[0-9\u0660-\u0669\u06F0-\u06F9]{3,}/.test(text) ||
+    /[0-9][.,][0-9]/.test(text) ||
+    /[%\u066A]/.test(text)
+  )
 }
 
-/** The candidate sentences only, for callers that need no counts. */
+function cueScore(sentence: string): number {
+  let score = 0
+  for (const re of EN_CUE_RES) if (re.test(sentence)) score += 2
+  const folded = normalizeArabic(sentence)
+  for (const cue of AR_CUES) if (hasArabicCue(folded, normalizeArabic(cue))) score += 2
+  if (hasNumberCue(sentence)) score += 1.5
+  return score
+}
+
+/** HLQ-001 rule 12: a long sentence is cut at its last clause break rather than dropped. */
+export function cutLongSentence(sentence: string, max = 400): string {
+  if (sentence.length <= max) return sentence
+  const window = sentence.slice(0, max)
+  const breaks = [', ', '; ', '\u060C ', '\u061B ', ' - ', ' \u2014 ']
+  let at = -1
+  for (const brk of breaks) at = Math.max(at, window.lastIndexOf(brk))
+  if (at > 0) return sentence.slice(0, at).trim()
+  const space = window.lastIndexOf(' ')
+  return (space > 0 ? sentence.slice(0, space) : window).trim()
+}
+
+/** HLQ-001 rule 12: `max` is clamped to 1 to 50 and a value that is not a number uses the default. */
+export function clampMax(max: number, fallback = 10): number {
+  if (!Number.isFinite(max)) return fallback
+  return Math.min(50, Math.max(1, Math.trunc(max)))
+}
+
+export interface ExtractionReport {
+  candidates: string[]
+  /** Sentences the length window let through. */
+  seen: number
+  /** Sentences that scored at least 2. */
+  scored: number
+}
+
+/**
+ * The extractor with its counts (HLQ-001 rule 13), so an empty result can say
+ * why it is empty instead of only that it is.
+ */
+export function extractHighlightReport(text: string, max = 10): ExtractionReport {
+  const sentences = splitSentences(text)
+    .map((sentence) => cutLongSentence(sentence))
+    .filter((sentence) => sentence.length >= 30)
+  const scored = sentences
+    .map((s, i) => ({
+      s,
+      score: cueScore(s) + Math.max(0, 1 - i / Math.max(1, sentences.length)),
+      i,
+    }))
+    .filter(({ score }) => score >= 2)
+  const seenKeys = new Set<string>()
+  const unique = scored.filter(({ s }) => {
+    const key = normalizeArabic(s).toLowerCase()
+    if (seenKeys.has(key)) return false
+    seenKeys.add(key)
+    return true
+  })
+  const candidates = unique
+    .sort((a, b) => b.score - a.score || a.i - b.i)
+    .slice(0, clampMax(max))
+    .sort((a, b) => a.i - b.i)
+    .map(({ s }) => s)
+  return { candidates, seen: sentences.length, scored: scored.length }
+}
+
+/**
+ * Pull the most highlight-worthy sentences from a text — cue-phrase scoring
+ * (definitions, numbers, causal words) with a length window. Deterministic
+ * alternative to AI extraction; used by POST /api/reading/highlights.
+ */
 export function extractHighlightCandidates(text: string, max = 10): string[] {
-  return extractCandidates(text, max).candidates
+  return extractHighlightReport(text, max).candidates
 }
 
 // ─── Ghostreader-style cloze prompt (guardrailed to the source text) ────────

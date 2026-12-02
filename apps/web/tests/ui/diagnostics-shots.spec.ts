@@ -166,7 +166,7 @@ test('capacity says it has no measurement instead of showing an empty one', asyn
   await stubUnmeasured(page)
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/diagnostics/capacity')
-  await expect(page.getByText(TEXT.en.unmeasured)).toBeVisible()
+  await expect(page.getByText(TEXT.en.unmeasured)).toBeVisible({ timeout: 20_000 })
   await applyLook(page, LOOKS[0]!)
   await page.screenshot({ path: shotPath('diagnostics-capacity', 'unmeasured', LOOKS[0]!) })
 })

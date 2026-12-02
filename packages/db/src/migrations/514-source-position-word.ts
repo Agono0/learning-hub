@@ -13,6 +13,7 @@ export const sourcePositionWordMigration: Migration = {
   name: 'source-position-word',
   up(ctx) {
     const cols = ctx.raw.prepare(`PRAGMA table_info("sources")`).all() as Array<{ name: string }>
+    if (cols.length === 0) return
     if (!cols.some((c) => c.name === 'position_word')) {
       ctx.raw.exec(`ALTER TABLE "sources" ADD COLUMN "position_word" INTEGER`)
     }
