@@ -9189,6 +9189,74 @@ export const siteEditors = table(
 export type SiteEditorRow = typeof siteEditors.$inferSelect
 
 /**
+ * The owner-ordered public menu (NAV-001): per site and per language, so an Arabic menu orders
+ * itself independently. An item points at a page, an external URL or a group and nothing else;
+ * depth is capped at two in core, and `position` is stored rather than inferred.
+ */
+export const siteNavItems = table(
+  'site_nav_items',
+  {
+    id: text('id').primaryKey(),
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    parentId: text('parent_id'),
+    kind: text('kind').$type<'page' | 'external' | 'group'>().notNull(),
+    /** Page id, URL, or null for a group. */
+    target: text('target'),
+    label: text('label').notNull(),
+    position: integer('position').notNull(),
+    language: text('language').notNull().default('en'),
+  },
+  (t) => [index('site_nav_items_site_idx').on(t.siteId, t.language, t.position)],
+)
+export type SiteNavItemRow = typeof siteNavItems.$inferSelect
+
+/** One row per old path (NAV-003): a second rename retargets the row, so a chain stays one hop. */
+export const siteRedirects = table(
+  'site_redirects',
+  {
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    fromPath: text('from_path').notNull(),
+    toPath: text('to_path').notNull(),
+    createdAt: integer('created_at').notNull(),
+    reason: text('reason').notNull().default('rename'),
+  },
+  (t) => [primaryKey({ columns: [t.siteId, t.fromPath] })],
+)
+export type SiteRedirectRow = typeof siteRedirects.$inferSelect
+
+/** The published-page search index (NAV-002), rebuilt at publish from published pages only. */
+export const siteSearchDocs = table(
+  'site_search_docs',
+  {
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    slug: text('slug').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    /** Null when the page is open; a rule id when the page is behind one. */
+    accessRule: text('access_rule'),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.siteId, t.slug] })],
+)
+export type SiteSearchDocRow = typeof siteSearchDocs.$inferSelect
+
+/** The owner-written text a missing path shows (NAV-004), one row per site. */
+export const siteNotFoundPages = table('site_not_found_pages', {
+  siteId: text('site_id')
+    .primaryKey()
+    .references(() => sites.id),
+  body: text('body').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type SiteNotFoundPageRow = typeof siteNotFoundPages.$inferSelect
+
+/**
  * Subscribable calendar feed addresses (spec 10.54, token signed). Only the address's sha256 is
  * stored: the address is shown once when it is made, and rotating replaces it. A revoked row stays
  * so the owner's list keeps its history. Device-local, like the other per-install settings.

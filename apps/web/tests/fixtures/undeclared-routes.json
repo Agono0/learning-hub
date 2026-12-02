@@ -16,7 +16,9 @@
     "api/share/[token]",
     "api/vault/log-policy",
     "api/vault/metadata-policy",
-    "api/verify/certificate"
+    "api/verify/certificate",
+    "api/s/[publicId]/robots.txt",
+    "api/s/[publicId]/search"
   ],
   "undeclared": [
     "api/academic-calendars",
@@ -736,7 +738,11 @@
     "api/pages/statuses",
     "api/pages/reviews",
     "api/pages/outdated",
-    "api/pages/[id]/duplicate"
+    "api/pages/[id]/duplicate",
+    "api/sites/[id]/nav",
+    "api/sites/[id]/not-found",
+    "api/sites/[id]/redirects",
+    "api/sites/[id]/search"
   ],
   "pending": []
 }

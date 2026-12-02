@@ -262,6 +262,8 @@ import { cardNoteMigration } from './449-card-note'
 import { cardReplaceUndoMigration } from './450-card-replace-undo'
 import { deckDailyGoalMigration } from './451-deck-daily-goal'
 import { cardContentVersionsMigration } from './452-card-content-versions'
+import { siteNavRedirectsMigration } from './519-site-nav-redirects'
+import { siteSearchNotFoundMigration } from './520-site-search-notfound'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { inviteStatesAndCountersMigration } from './433-invite-states-and-counters'
 import { deckColorMigration } from './454-deck-color'
@@ -532,6 +534,8 @@ export const MIGRATIONS: readonly Migration[] = [
   cardReplaceUndoMigration,
   deckDailyGoalMigration,
   cardContentVersionsMigration,
+  siteNavRedirectsMigration,
+  siteSearchNotFoundMigration,
   savedSelectionsMigration,
   deckColorMigration,
   revlogZoneMigration,
