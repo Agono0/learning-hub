@@ -77,6 +77,25 @@ export const MOTION_SURFACES = {
     purpose: 'reward',
     note: 'The one celebration: composed once, 1.5s ceiling, never replayed on re-render.',
   },
+  'sites.publicSearch': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A visitor search box and its results. A result list that animates reads as slow.',
+  },
+  'sites.publicNotFound': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The site not-found page. It is a dead end, so nothing moves.',
+  },
+  'sites.nav': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The menu, redirect and not-found editor. Editing a list should not be animated.',
+  'cards.note': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A note is text the learner is writing about a card; moving it would pull the eye off the words, so it does not move.',
+  },
   'decks.color': {
     archetype: 'static',
     purpose: 'static',
@@ -91,6 +110,11 @@ export const MOTION_SURFACES = {
     archetype: 'static',
     purpose: 'static',
     note: 'A record of what the card said. Reading history should not be animated.',
+  },
+  'decks.export': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A permission with consequences outside the app; it states itself plainly and does not celebrate.',
   },
   'cards.history': {
     archetype: 'static',
@@ -132,6 +156,12 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'Assessment in progress: nothing moves while the timer runs.',
   },
+  'invite.accept': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The invite state card lands once and settles; the single primary action is the focus.',
+    reduced: 'fade',
+  },
   'inbox.automation': {
     archetype: 'entrance',
     purpose: 'explain hierarchy',
@@ -146,6 +176,11 @@ export const MOTION_SURFACES = {
     archetype: 'press',
     purpose: 'confirm interaction',
     note: 'The phone "All sections" sheet list: rows are already inside a drawer transition, so the list itself stays still and only confirms a tap.',
+  },
+  'pages.share-reader': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A share link opens on a page of text a stranger is reading: nothing enters, moves or reorders. Only the sign-in control confirms a press.',
   },
   'import.rejections': {
     archetype: 'static',

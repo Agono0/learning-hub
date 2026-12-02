@@ -116,6 +116,8 @@ export const decks = table(
     name: text('name').notNull(),
     description: text('description'),
     emoji: text('emoji').default('📚'),
+    /** Whether the deck may leave the app as a file (spec PRK-002); defaults to allowed. */
+    exportable: integer('exportable', { mode: 'boolean' }).notNull().default(true),
     /** Optional per-deck retention override in [0.5, 0.97]; null inherits global setting. */
     desiredRetention: real('desired_retention'),
     /**
@@ -209,6 +211,11 @@ export const cards = table(
     skillId: integer('skill_id'), // curriculum link
     /** Stable origin key, e.g. `lhcf:<course>/<lesson>/<n>` — re-imports update the card in place (keeping FSRS state). */
     sourceKey: text('source_key'),
+    /**
+     * The learner's own note on this card (spec 10.47 PNT-001), or null. A margin, not content: it
+     * never enters `content`, so no format renderer, computation or share reads it.
+     */
+    note: text('note'),
     suspended: integer('suspended', { mode: 'boolean' }).notNull().default(false),
     buryUntil: text('bury_until'), // sibling burying
     // ── FSRS-6 memory state (ts-fsrs Card serialized) ──
@@ -3755,6 +3762,30 @@ export const workspacePages = table(
   },
   (t) => [index('workspace_pages_tree_idx').on(t.workspaceId, t.parentId, t.position)],
 )
+/**
+ * Share links (spec 11 PRM-010, PRM-100). The token itself is never stored: only its
+ * sha256, so the table cannot be read back into a working address. `last_used_at` is
+ * sampled by the reader route, not written on every request.
+ */
+export const shareLinks = table(
+  'share_links',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    role: text('role').$type<'viewer' | 'commenter'>().notNull(),
+    expiresAt: integer('expires_at'),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+    revokedAt: integer('revoked_at'),
+    lastUsedAt: integer('last_used_at'),
+  },
+  (t) => [
+    uniqueIndex('share_links_token_idx').on(t.tokenHash),
+    index('share_links_page_idx').on(t.pageId),
+  ],
+)
+
 export const workspacePageBodies = table('workspace_page_bodies', {
   pageId: text('page_id')
     .primaryKey()
@@ -4032,6 +4063,17 @@ export const databaseValues = table(
   },
   (t) => [primaryKey({ columns: [t.rowId, t.propertyId] })],
 )
+/**
+ * Auto-number counters (DBS-191 rule 2): one row per database holding the last number handed out.
+ * A number is allocated inside the row-insert transaction, so a failed insert never consumes one and
+ * a deleted row keeps its number. A missing row means 0, so no backfill is needed.
+ */
+export const dbAutoCounters = table('db_auto_counters', {
+  databaseId: text('database_id')
+    .primaryKey()
+    .references(() => databases.id),
+  lastValue: integer('last_value').notNull().default(0),
+})
 export const databaseViews = table(
   'db_views',
   {
@@ -4192,6 +4234,8 @@ export const workspaceInvites = table(
     revokedAt: text('revoked_at'),
     resendCount: integer('resend_count').notNull().default(0),
     lastSentAt: text('last_sent_at'),
+    /** PRM-024 rule 3: set once the invite's only +7 day extension is used. */
+    extendedAt: text('extended_at'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -4200,6 +4244,22 @@ export const workspaceInvites = table(
     uniqueIndex('workspace_invites_token_idx').on(t.tokenHash),
     index('workspace_invites_ws_email_idx').on(t.workspaceId, t.email),
   ],
+)
+
+/**
+ * Invite creation rate counters (PRM-025 rule 4): attempts, not successes
+ * (rule 2), counted in the database so a restart never resets them. One row
+ * per scope and window; `scope` is 'principal_hour' or 'workspace_day'.
+ */
+export const inviteRateCounters = table(
+  'invite_rate_counters',
+  {
+    scope: text('scope').notNull(),
+    scopeId: text('scope_id').notNull(),
+    windowStart: text('window_start').notNull(),
+    count: integer('count').notNull().default(0),
+  },
+  (t) => [uniqueIndex('invite_rate_counters_pk').on(t.scope, t.scopeId, t.windowStart)],
 )
 
 /** Typed workspace settings (ADX-005); one row per changed key, defaults live in the core registry. */
@@ -4964,10 +5024,18 @@ export const pageSearchIndex = table(
     kind: text('kind').$type<'block' | 'comment' | 'attachment'>().notNull(),
     text: text('text').notNull(),
     updatedAt: integer('updated_at').notNull(),
+    /** Whether the row is the learner's own content or shared content (COL-120). */
+    visibilityScope: text('visibility_scope')
+      .$type<'shared' | 'mine'>()
+      .notNull()
+      .default('shared'),
+    /** Set when the row is in the trash: searched only when the toggle includes it. */
+    trashed: integer('trashed', { mode: 'boolean' }).notNull().default(false),
   },
   (t) => [
     primaryKey({ columns: [t.pageId, t.blockId, t.kind] }),
     index('page_search_index_workspace_idx').on(t.workspaceId, t.pageId),
+    index('page_search_index_scope_idx').on(t.workspaceId, t.visibilityScope, t.trashed),
   ],
 )
 export type PageSearchIndexRow = typeof pageSearchIndex.$inferSelect
@@ -9121,6 +9189,74 @@ export const siteEditors = table(
 export type SiteEditorRow = typeof siteEditors.$inferSelect
 
 /**
+ * The owner-ordered public menu (NAV-001): per site and per language, so an Arabic menu orders
+ * itself independently. An item points at a page, an external URL or a group and nothing else;
+ * depth is capped at two in core, and `position` is stored rather than inferred.
+ */
+export const siteNavItems = table(
+  'site_nav_items',
+  {
+    id: text('id').primaryKey(),
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    parentId: text('parent_id'),
+    kind: text('kind').$type<'page' | 'external' | 'group'>().notNull(),
+    /** Page id, URL, or null for a group. */
+    target: text('target'),
+    label: text('label').notNull(),
+    position: integer('position').notNull(),
+    language: text('language').notNull().default('en'),
+  },
+  (t) => [index('site_nav_items_site_idx').on(t.siteId, t.language, t.position)],
+)
+export type SiteNavItemRow = typeof siteNavItems.$inferSelect
+
+/** One row per old path (NAV-003): a second rename retargets the row, so a chain stays one hop. */
+export const siteRedirects = table(
+  'site_redirects',
+  {
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    fromPath: text('from_path').notNull(),
+    toPath: text('to_path').notNull(),
+    createdAt: integer('created_at').notNull(),
+    reason: text('reason').notNull().default('rename'),
+  },
+  (t) => [primaryKey({ columns: [t.siteId, t.fromPath] })],
+)
+export type SiteRedirectRow = typeof siteRedirects.$inferSelect
+
+/** The published-page search index (NAV-002), rebuilt at publish from published pages only. */
+export const siteSearchDocs = table(
+  'site_search_docs',
+  {
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    slug: text('slug').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    /** Null when the page is open; a rule id when the page is behind one. */
+    accessRule: text('access_rule'),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.siteId, t.slug] })],
+)
+export type SiteSearchDocRow = typeof siteSearchDocs.$inferSelect
+
+/** The owner-written text a missing path shows (NAV-004), one row per site. */
+export const siteNotFoundPages = table('site_not_found_pages', {
+  siteId: text('site_id')
+    .primaryKey()
+    .references(() => sites.id),
+  body: text('body').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type SiteNotFoundPageRow = typeof siteNotFoundPages.$inferSelect
+
+/**
  * Subscribable calendar feed addresses (spec 10.54, token signed). Only the address's sha256 is
  * stored: the address is shown once when it is made, and rotating replaces it. A revoked row stays
  * so the owner's list keeps its history. Device-local, like the other per-install settings.
@@ -9315,6 +9451,28 @@ export const authoringLog = table(
   },
   (t) => [index('authoring_log_course_idx').on(t.courseId, t.at)],
 )
+
+/**
+ * Weakness snapshots (migration 334, spec 46.06 MTC-605). One row per owner per calendar day with the
+ * counts the weakness page derives, so a trend can be read back. `owner_id` is the verified principal's
+ * actor id, set by the route and never read from a request body; a second snapshot on the same day
+ * replaces the first (`weakness_snapshots_owner_day_idx`).
+ */
+export const weaknessSnapshots = table(
+  'weakness_snapshots',
+  {
+    id: text('id').primaryKey(),
+    ownerId: text('owner_id').notNull(),
+    day: text('day').notNull(),
+    takenAt: text('taken_at').notNull(),
+    totalCards: integer('total_cards').notNull(),
+    leechCount: integer('leech_count').notNull(),
+    overconfidentCards: integer('overconfident_cards').notNull(),
+    leechThreshold: integer('leech_threshold').notNull(),
+  },
+  (t) => [uniqueIndex('weakness_snapshots_owner_day_idx').on(t.ownerId, t.day)],
+)
+export type WeaknessSnapshotRow = typeof weaknessSnapshots.$inferSelect
 
 /**
  * Per-device settings the planner day surfaces keep for the owner (spec 08.05, AMB-501/504/506).
