@@ -501,6 +501,10 @@ export const POST = withRoute(async (req: Request) => {
       session,
       changeSet: backupAll(),
       executor: createMergeBackupExecutor(),
+      // The host side records what it merged too, so a listener on this device sees both directions.
+      onMerged: (changeSet) => {
+        recordMergedChangeSet({ changeSet, peerId: peer.pairId, at: Date.now() })
+      },
     })
     const held: { server?: LanSessionServer } = {}
     const bridge = createLanBridge((connection) => held.server!.handleConnection(connection))

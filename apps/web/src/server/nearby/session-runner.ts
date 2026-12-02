@@ -376,6 +376,11 @@ export interface HostSessionOptions {
   changeSet: unknown
   /** Applies the guest's change set to this device's database. */
   executor: SessionMergeExecutor
+  /**
+   * Called with each change set the host applied, so the caller can record it in the history stream
+   * (LSYN-030). A throw here does not undo the merge; it is reported as `eventsError`.
+   */
+  onMerged?: (changeSet: unknown) => void
 }
 
 export interface HostSession {
@@ -392,6 +397,8 @@ export interface HostSession {
  */
 export function createHostSession(options: HostSessionOptions): HostSession {
   const { session, executor } = options
+  /** Why an event append failed, when one did; the merge still applied (LSYN-030 rule 3). */
+  let eventsError: string | undefined
   const pushed = new Map<number, Uint8Array>()
   let built: Awaited<ReturnType<typeof buildSessionManifest>> | null = null
   let settle: (result: SessionRunResult) => void = () => {}
@@ -525,6 +532,7 @@ export function createHostSession(options: HostSessionOptions): HostSession {
           bytesIn: snapshot.bytesIn,
           bytesOut: snapshot.bytesOut,
           lastAckedChunk: snapshot.lastAckedChunk,
+          eventsError,
         })
         return json(counts)
       } catch (err) {
