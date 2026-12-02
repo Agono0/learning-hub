@@ -29,7 +29,7 @@ Tags help find items and can leak what an item is about. These entries say how t
   - [ ] The memory limit is stated.
 - **Test plan:** a server test, an index test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` tags exist for other targets and in the clear: `tagLinks` (`packages/db/src/schema.ts:7730`) keys `(tagId, targetKind, targetId)` over cards, quotes, ideas, quick captures and page blocks, with `packages/db/src/repos/tags.ts` and `packages/db/src/repos/note-tag-index.ts` behind it. A vault item is not a target kind and no tag is encrypted.
 - **Arabic and RTL:** Tags follow text direction.
 
 ### ENC-1245 Folders
@@ -57,7 +57,7 @@ Tags help find items and can leak what an item is about. These entries say how t
   - [ ] The size limit is stated.
 - **Test plan:** a tree test, a move test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no folder structure for vault items. `packages/core/src/vault/paths.ts:85` builds page paths, not folders.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1246 Shared tags
@@ -85,7 +85,7 @@ Tags help find items and can leak what an item is about. These entries say how t
   - [ ] The topic limit is stated.
 - **Test plan:** a tag test, a kind test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no shared vault, so no shared tag.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1247 Search by tag
@@ -113,7 +113,7 @@ Tags help find items and can leak what an item is about. These entries say how t
   - [ ] The growth limit is stated.
 - **Test plan:** a search test, a log test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` tag search exists for notes (`packages/db/src/repos/note-tag-index.ts`); it runs over stored rows, not over a device index.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1248 Renaming and merging tags
@@ -141,7 +141,7 @@ Tags help find items and can leak what an item is about. These entries say how t
   - [ ] The time limit is stated.
 - **Test plan:** a rename test, a retry test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no rename or merge of tags across items.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1249 Auto tags
@@ -169,7 +169,7 @@ Tags help find items and can leak what an item is about. These entries say how t
   - [ ] The kind limit is stated.
 - **Test plan:** a model test, a template test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no automatic tagging.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1250 Exporting with tags
@@ -197,7 +197,7 @@ Tags help find items and can leak what an item is about. These entries say how t
   - [ ] The describe limit is stated.
 - **Test plan:** an export test, a confirm test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` export exists (`packages/core/src/vault/export.ts:130`) and carries no tags, because vault items have none.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1251 What this cannot promise
@@ -227,5 +227,5 @@ Tags help find items and can leak what an item is about. These entries say how t
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.

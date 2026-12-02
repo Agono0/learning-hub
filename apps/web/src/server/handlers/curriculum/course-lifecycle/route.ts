@@ -95,6 +95,8 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  // The panel that calls this is signed in, and the reads below name courses and their counts,
+  // so identity comes first; the management-only reads keep their own refusal on top.
   const params = new URL(req.url).searchParams
   // Every branch of this read sits behind a principal, the learner ones included: without this a
   // caller with no credential could name any learner and read their extension and certificate
