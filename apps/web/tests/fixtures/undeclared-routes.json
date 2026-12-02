@@ -96,6 +96,7 @@
     "api/backup/health",
     "api/backup/restore-plan",
     "api/backup/run",
+    "api/backup/safety",
     "api/backup/schedule",
     "api/backup/workspace",
     "api/bookmarks",
