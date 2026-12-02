@@ -25,6 +25,7 @@ import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../_shared'
+import { requirePrincipal } from '@/lib/auth'
 
 /** Exam-date row ids tied to a course, ascending. Empty when none were scheduled. */
 function examIdsOf(courseId: number): number[] {
@@ -42,7 +43,8 @@ function examOf(courseId: number) {
   return (row?.spec as LhcfCourse | null)?.finalExam ?? null
 }
 
-export const GET = withRoute(async (_req: Request, ctx: IdContext) => {
+export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   const exam = id ? examOf(id) : null
   if (!id || !exam) return notFound('exam')
@@ -60,6 +62,7 @@ export const GET = withRoute(async (_req: Request, ctx: IdContext) => {
 const submitSchema = z.object({ answers: z.array(z.unknown()).max(200) })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   const exam = id ? examOf(id) : null
   if (!id || !exam) return notFound('exam')

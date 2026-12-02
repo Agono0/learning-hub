@@ -37,6 +37,7 @@ import { CompletionAuditPanel } from '@/components/CompletionAuditPanel'
 import { LearnerRecordPanel } from '@/components/LearnerRecordPanel'
 import { CourseEnrolmentPanel } from '@/components/CourseEnrolmentPanel'
 import { CourseLifecyclePanel } from '@/components/CourseLifecyclePanel'
+import { AuthoringLogSection } from '@/components/AuthoringLogPanel'
 import { useStoredSetting } from '@/lib/settings-store'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { languageState } from '@learning-hub/core/courses'
@@ -235,7 +236,11 @@ function Course() {
       <ClayIn delayS={staggerDelay(1)}>
         <Panel>
           <div className="flex items-center gap-4">
-            <ProgressRing value={course.progress.fraction} size={64} />
+            <ProgressRing
+              value={course.progress.fraction}
+              size={64}
+              label={`${course.title}: ${Math.round(course.progress.fraction * 100)}% complete`}
+            />
             <div className="min-w-0 flex-1 space-y-1">
               <div className="text-sm">
                 {course.progress.completed} of {course.progress.total} lessons
@@ -531,6 +536,7 @@ function Course() {
       <LearnerRecordPanel courseId={course.id} locale={locale} />
       <CourseEnrolmentPanel courseId={course.id} locale={locale} />
       <CourseLifecyclePanel courseId={course.id} locale={locale} />
+      <AuthoringLogSection courseId={course.id} />
       <ImproveSheet courseId={course.id} open={improveOpen} onClose={() => setImproveOpen(false)} />
     </div>
   )
