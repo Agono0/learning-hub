@@ -5,6 +5,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parseUpdatePointer } from '@learning-hub/core/update'
+import { OwnerRequest as Request } from './helpers/principal'
 
 const POINTER = {
   channel: 'nightly',

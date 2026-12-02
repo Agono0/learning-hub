@@ -7,7 +7,8 @@
  * numbers without saying so would be the exact thing this spec is about.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -17,7 +18,9 @@ import {
   type TableMeasurement,
 } from '../src/capacity/table-sizes'
 
-const ARTIFACT = join(process.cwd(), 'src/capacity/capacity.artifact.json')
+/** `packages/core`, resolved from this file's own path, so the suite runs from the repo root or the package. */
+const CORE = join(dirname(fileURLToPath(import.meta.url)), '..')
+const ARTIFACT = join(CORE, 'src/capacity/capacity.artifact.json')
 
 const previous: readonly TableMeasurement[] = [
   { table: 'cards', rowEstimate: 1200, sizeBytes: 900_000, measuredAt: '2026-11-25T00:00:00.000Z' },
