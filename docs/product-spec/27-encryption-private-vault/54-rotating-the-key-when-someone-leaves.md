@@ -312,7 +312,7 @@ Someone with the workspace key loses access. These entries say when the key is r
 - **Parent / sub-features:** parent ENC-531
 - **What it does:** Names the state a rotation creates and nothing else covers: an item the client can see and cannot open.
 - **Rules and edge cases:**
-  - 1. A client that holds an item's ciphertext but not its epoch key cannot read it, and says so.
+  - 1. A client that holds an item's ciphertext but not its epoch key cannot read it, and says so. A pending fetch is not a lock: while the client is fetching the key it shows a loading state, and the locked reason appears only when the key cannot be obtained, because the client is not a custodian of that epoch.
   - 2. It does not delete, rewrite, re-seal or skip the item, and it never renders it as empty.
   - 3. It shows the item as locked with an explicit reason: sealed under a key you no longer hold. The lock is per item, and the rest of the vault stays readable.
   - 4. Backup and export carry a locked item's bytes unchanged. The search index records only that the item exists, its type and that it is locked, never any text derived from it, and a locked item never appears in results as a match.
