@@ -276,21 +276,21 @@ import { prepPlanVersionsMigration } from './354-prep-plan-versions'
 import { scenePrefsMigration } from './355-scene-prefs'
 import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
+import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { pdfOutlineMigration } from './411-pdf-outline'
 import { discoveredPeersMigration } from './421-discovered-peers'
 import { peerIdentityMigration } from './422-peer-identity'
 import { examPassagesMigration } from './369-exam-passages'
 import { examProfileVersionPassagesMigration } from './370-exam-profile-version-passages'
-import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { peerSyncModeMigration } from './423-peer-sync-mode'
+import { syncSessionsMigration } from './423-sync-sessions'
+import { syncEventsMigration } from './424-sync-events'
+import { syncListenerCursorsMigration } from './425-sync-listener-cursors'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { workspaceMemberActorMigration } from './431-workspace-member-actor'
 import { coursePassMarksMigration } from './441-course-pass-marks'
 import { courseTeachersMigration } from './442-course-teachers'
-import { syncSessionsMigration } from './423-sync-sessions'
-import { syncEventsMigration } from './424-sync-events'
-import { syncListenerCursorsMigration } from './425-sync-listener-cursors'
 import { questionBankVersionsMigration } from './443-question-bank-versions'
 import { authoringLogMigration } from './444-authoring-log'
 import { cardReplaceUndoMigration } from './450-card-replace-undo'
@@ -611,9 +611,9 @@ export const MIGRATIONS: readonly Migration[] = [
   inviteStatesAndCountersMigration,
   principalStatesAndLimitsMigration,
   pageOwnershipMigration,
-  coursePassMarksMigration,
   // Lane L12 (spec 20 courses, LMS-205). Reserved block 441-448; 441 is the pass mark and
   // 442 the teaching roster.
+  coursePassMarksMigration,
   courseTeachersMigration,
   // Lane 12 (spec 20.21, LMS-210): question banks, their versions, and the version a course pins.
   questionBankVersionsMigration,

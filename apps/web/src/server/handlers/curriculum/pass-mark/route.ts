@@ -1,0 +1,52 @@
+/**
+ * /api/curriculum/pass-mark (LMS-027, LMS-225). GET returns the mark in force for a course, the
+ * mark in its spec, the course's own mark and the change history. POST sets the course's own mark
+ * as a percent with up to two decimals, or clears it to fall back to the spec, for course staff
+ * only. A change changes nothing else: it returns how many issued certificates are under the new
+ * mark, and re-issues or revokes none. The actor is the verified caller.
+ */
+import { z } from 'zod'
+import { getPassMarkView, percentToFraction, setPassMark } from '@learning-hub/db'
+import { ApiError, readJson, withRoute } from '@/lib/api'
+import { courseActor } from '@/server/curriculum-identity'
+
+const bodySchema = z
+  .object({
+    courseId: z.number().int().positive(),
+    /** A percent from 0.01 to 100 with at most two decimals, or null to clear. */
+    percent: z.number().min(0).max(100).nullable(),
+  })
+  .strict()
+
+const STATUS: Record<string, number> = { unknown_course: 404, no_exam: 409, bad_mark: 400 }
+
+export const GET = withRoute(async (req: Request) => {
+  const actor = await courseActor(req)
+  const q = new URL(req.url).searchParams
+  if (q.has('userId') || q.has('actorId')) {
+    throw new ApiError(403, 'The caller is always you', undefined, 'actor_mismatch')
+  }
+  const id = Number(q.get('courseId'))
+  if (!Number.isInteger(id) || id <= 0) {
+    return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
+  }
+  const view = getPassMarkView(id)
+  if (!view) return Response.json({ ok: false, error: 'unknown_course' }, { status: 404 })
+  const staff = actor.role === 'publisher'
+  return Response.json({ ok: true, staff, view: staff ? view : { ...view, history: [] } })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const actor = await courseActor(req)
+  if (actor.role !== 'publisher') {
+    throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')
+  }
+  const body = await readJson(req, bodySchema)
+  const mark = body.percent === null ? null : percentToFraction(body.percent)
+  const res = setPassMark(body.courseId, mark, { id: actor.actorId, role: actor.role })
+  if (res.ok) return Response.json({ ok: true, result: res.value })
+  return Response.json(
+    { ok: false, error: res.error.code },
+    { status: STATUS[res.error.code] ?? 400 },
+  )
+})

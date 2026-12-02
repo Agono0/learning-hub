@@ -693,6 +693,80 @@ export const courseExamAttempts = table(
   },
   (t) => [index('course_exam_attempts_course_idx').on(t.courseId)],
 )
+/**
+ * A bank of exam questions that more than one course can draw from (LMS-210). The bank belongs to
+ * the author who created it, holds items with their own stable keys, and moves a version forward on
+ * every edit. A course references the bank through a pin, never a copy: it reads the items as they
+ * were at the version it pinned, so a later edit does not reach it until the author accepts it.
+ */
+export const questionBanks = table(
+  'question_banks',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The author who owns the bank. Sharing it with another author is an explicit act (rule 7). */
+    ownerId: text('owner_id').notNull(),
+    title: text('title').notNull(),
+    description: text('description'),
+    /** The newest version; every item edit, addition and removal moves it forward by one. */
+    version: integer('version').notNull().default(1),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [index('question_banks_owner_idx').on(t.ownerId)],
+)
+/** One question in a bank. `key` is stable for the life of the bank; a pin refers to it. */
+export const questionBankItems = table(
+  'question_bank_items',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    bankId: integer('bank_id')
+      .notNull()
+      .references(() => questionBanks.id, { onDelete: 'cascade' }),
+    key: text('item_key').notNull(),
+    /** The exercise itself, in the practice schema (mcq, true_false, numeric, free text…). */
+    exercise: text('exercise', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    position: integer('position').notNull().default(0),
+    /** The bank version this item's current wording and answer arrived at (rule 6). */
+    version: integer('version').notNull().default(1),
+    /** Set when the author removed it. A removed item is archived, never deleted (rule 5). */
+    archivedAt: integer('archived_at'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('question_bank_items_key_idx').on(t.bankId, t.key)],
+)
+/** The bank as it stood at one version: what a course pinned, frozen (rule 4). */
+export const questionBankVersions = table(
+  'question_bank_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    bankId: integer('bank_id')
+      .notNull()
+      .references(() => questionBanks.id, { onDelete: 'cascade' }),
+    version: integer('version').notNull(),
+    /** `[{ key, exercise, position }]` in bank order, archived items left out. */
+    snapshot: text('snapshot', { mode: 'json' })
+      .$type<{ key: string; exercise: Record<string, unknown>; position: number }[]>()
+      .notNull(),
+    /** What changed, in the author's words ("answer fixed", "item removed"). */
+    note: text('note'),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('question_bank_versions_idx').on(t.bankId, t.version)],
+)
+/** The version of a bank one course reads from. One bank per course; no row means no bank. */
+export const courseQuestionBankPins = table('course_question_bank_pins', {
+  courseId: integer('course_id')
+    .primaryKey()
+    .references(() => courses.id, { onDelete: 'cascade' }),
+  bankId: integer('bank_id')
+    .notNull()
+    .references(() => questionBanks.id, { onDelete: 'restrict' }),
+  pinnedVersion: integer('pinned_version').notNull(),
+  pinnedAt: integer('pinned_at').notNull(),
+  pinnedBy: text('pinned_by').notNull(),
+})
 /** Issued course certificates (one per course; re-issue keeps the code). */
 export const certificates = table(
   'certificates',
@@ -6366,6 +6440,59 @@ export const courseAnnouncements = table(
   (t) => [index('course_announcements_course_idx').on(t.courseId, t.postedAt)],
 )
 export type CourseAnnouncementRow = typeof courseAnnouncements.$inferSelect
+/**
+ * Who teaches a course (LMS-056 roles, LMS-205 a record that survives the teacher leaving). A row is
+ * added when a teacher joins and stays when they leave: `removed_at` records the leaving and deletes
+ * nothing, so a mark given in that time still names its author. A course with rows but no current one
+ * is unstaffed: it stays listed, its learners keep their records, and new enrolments pause. A course
+ * with no rows at all predates the roster and is not called unstaffed.
+ */
+export const courseTeachers = table(
+  'course_teachers',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    /** The account that teaches it. */
+    teacherId: text('teacher_id').notNull(),
+    /** The name kept on the row, so a departed teacher still has a name on every mark they gave. */
+    teacherName: text('teacher_name').notNull(),
+    role: text('role')
+      .$type<'owner' | 'co_teacher' | 'assistant'>()
+      .notNull()
+      .default('co_teacher'),
+    addedAt: integer('added_at').notNull(),
+    addedBy: text('added_by').notNull(),
+    /** Leaving deletes nothing: the row keeps who left, when, and why. */
+    removedAt: integer('removed_at'),
+    removedBy: text('removed_by'),
+    removedReason: text('removed_reason'),
+  },
+  (t) => [
+    index('course_teachers_course_idx').on(t.courseId, t.removedAt),
+    index('course_teachers_teacher_idx').on(t.teacherId),
+  ],
+)
+export type CourseTeacherRow = typeof courseTeachers.$inferSelect
+/** Every add and removal with its actor, so a returning teacher's path is on the record (LMS-205). */
+export const courseTeacherAudit = table(
+  'course_teacher_audit',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    teacherId: text('teacher_id').notNull(),
+    action: text('action').$type<'added' | 'removed'>().notNull(),
+    role: text('role').$type<'owner' | 'co_teacher' | 'assistant'>().notNull(),
+    at: integer('at').notNull(),
+    actorId: text('actor_id').notNull(),
+    reason: text('reason'),
+  },
+  (t) => [index('course_teacher_audit_course_idx').on(t.courseId, t.at)],
+)
+export type CourseTeacherAuditRow = typeof courseTeacherAudit.$inferSelect
 /** What "complete" means for a course, versioned so an older audit can be marked out of date (212). */
 export const courseCompletionRules = table('course_completion_rules', {
   courseId: integer('course_id')
@@ -6413,6 +6540,23 @@ export const certificateAuditLog = table(
   },
   (t) => [index('certificate_audit_log_course_idx').on(t.courseId, t.at)],
 )
+/** A bulk re-certification run (LMS-137): its place, counts and state, so it can stop and resume. */
+export const recertificationRuns = table(
+  'recertification_runs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** Null means every course with a certificate. */
+    courseId: integer('course_id').references(() => courses.id, { onDelete: 'cascade' }),
+    startedBy: text('started_by').notNull(),
+    startedAt: integer('started_at').notNull(),
+    finishedAt: integer('finished_at'),
+    countsJson: text('counts_json').notNull(),
+    state: text('state').$type<'running' | 'stopped' | 'done'>().notNull().default('running'),
+    /** The last certificate id handled; the next batch starts after it. */
+    cursorCertificateId: integer('cursor_certificate_id').notNull().default(0),
+  },
+  (t) => [index('recertification_runs_state_idx').on(t.state, t.startedAt)],
+)
 /** A reopen after a grade, recorded so resubmitting is never silent (LMS-093 rule 6). */
 export const submissionReopens = table(
   'submission_reopens',
@@ -6437,6 +6581,33 @@ export const courseExamSettings = table('course_exam_settings', {
   updatedAt: integer('updated_at').notNull(),
   updatedBy: text('updated_by').notNull(),
 })
+/** A pass mark a course sets for itself, over the mark in its spec (441, LMS-027, LMS-225). */
+export const coursePassMarks = table('course_pass_marks', {
+  courseId: integer('course_id')
+    .primaryKey()
+    .references(() => courses.id, { onDelete: 'cascade' }),
+  /** A fraction above 0 and up to 1. */
+  passMark: real('pass_mark').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+  updatedBy: text('updated_by').notNull(),
+})
+/** Every pass mark change with the value before and after (LMS-027 rule 8). */
+export const coursePassMarkAudit = table(
+  'course_pass_mark_audit',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    beforeMark: real('before_mark'),
+    afterMark: real('after_mark'),
+    at: integer('at').notNull(),
+    actorId: text('actor_id').notNull(),
+    /** Issued certificates whose stored score is under the new mark. Nothing is changed for them. */
+    certificatesBelow: integer('certificates_below').notNull().default(0),
+  },
+  (t) => [index('course_pass_mark_audit_course_idx').on(t.courseId, t.at)],
+)
 /** The one warning before a learner's record window ends, kept once it has been read (213, LMS-200). */
 export const learnerRecordNotices = table(
   'learner_record_notices',
@@ -9146,23 +9317,6 @@ export const pdfReadingOrder = table(
   (t) => [uniqueIndex('pdf_reading_order_version_uq').on(t.documentId, t.page, t.version)],
 )
 export type PdfReadingOrderRow = typeof pdfReadingOrder.$inferSelect
-/** A bulk re-certification run (LMS-137): its place, counts and state, so it can stop and resume. */
-export const recertificationRuns = table(
-  'recertification_runs',
-  {
-    id: integer('id').primaryKey({ autoIncrement: true }),
-    /** Null means every course with a certificate. */
-    courseId: integer('course_id').references(() => courses.id, { onDelete: 'cascade' }),
-    startedBy: text('started_by').notNull(),
-    startedAt: integer('started_at').notNull(),
-    finishedAt: integer('finished_at'),
-    countsJson: text('counts_json').notNull(),
-    state: text('state').$type<'running' | 'stopped' | 'done'>().notNull().default('running'),
-    /** The last certificate id handled; the next batch starts after it. */
-    cursorCertificateId: integer('cursor_certificate_id').notNull().default(0),
-  },
-  (t) => [index('recertification_runs_state_idx').on(t.state, t.startedAt)],
-)
 /**
  * Auto tag patterns (migration 327, RLS-003). One pattern per row, keyed by `patternKey` (the sync
  * natural key `pat:<patternKey>`). `matchesJson` is a JSON array of strings or numbers. Deletes are
@@ -9263,33 +9417,6 @@ export const relatedHidden = table(
   (t) => [primaryKey({ columns: [t.userId, t.pageId, t.otherId] })],
 )
 export type RelatedHiddenRow = typeof relatedHidden.$inferSelect
-/** A pass mark a course sets for itself, over the mark in its spec (441, LMS-027, LMS-225). */
-export const coursePassMarks = table('course_pass_marks', {
-  courseId: integer('course_id')
-    .primaryKey()
-    .references(() => courses.id, { onDelete: 'cascade' }),
-  /** A fraction above 0 and up to 1. */
-  passMark: real('pass_mark').notNull(),
-  updatedAt: integer('updated_at').notNull(),
-  updatedBy: text('updated_by').notNull(),
-})
-/** Every pass mark change with the value before and after (LMS-027 rule 8). */
-export const coursePassMarkAudit = table(
-  'course_pass_mark_audit',
-  {
-    id: integer('id').primaryKey({ autoIncrement: true }),
-    courseId: integer('course_id')
-      .notNull()
-      .references(() => courses.id, { onDelete: 'cascade' }),
-    beforeMark: real('before_mark'),
-    afterMark: real('after_mark'),
-    at: integer('at').notNull(),
-    actorId: text('actor_id').notNull(),
-    /** Issued certificates whose stored score is under the new mark. Nothing is changed for them. */
-    certificatesBelow: integer('certificates_below').notNull().default(0),
-  },
-  (t) => [index('course_pass_mark_audit_course_idx').on(t.courseId, t.at)],
-)
 /**
  * One stored result version of an attempt (ARE-053). Grading writes version 1;
  * every later correction is a new version beside it, so a learner who saw a
@@ -9654,59 +9781,6 @@ export const inviteRateCounters = table(
   },
   (t) => [uniqueIndex('invite_rate_counters_pk').on(t.scope, t.scopeId, t.windowStart)],
 )
-/**
- * Who teaches a course (LMS-056 roles, LMS-205 a record that survives the teacher leaving). A row is
- * added when a teacher joins and stays when they leave: `removed_at` records the leaving and deletes
- * nothing, so a mark given in that time still names its author. A course with rows but no current one
- * is unstaffed: it stays listed, its learners keep their records, and new enrolments pause. A course
- * with no rows at all predates the roster and is not called unstaffed.
- */
-export const courseTeachers = table(
-  'course_teachers',
-  {
-    id: integer('id').primaryKey({ autoIncrement: true }),
-    courseId: integer('course_id')
-      .notNull()
-      .references(() => courses.id, { onDelete: 'cascade' }),
-    /** The account that teaches it. */
-    teacherId: text('teacher_id').notNull(),
-    /** The name kept on the row, so a departed teacher still has a name on every mark they gave. */
-    teacherName: text('teacher_name').notNull(),
-    role: text('role')
-      .$type<'owner' | 'co_teacher' | 'assistant'>()
-      .notNull()
-      .default('co_teacher'),
-    addedAt: integer('added_at').notNull(),
-    addedBy: text('added_by').notNull(),
-    /** Leaving deletes nothing: the row keeps who left, when, and why. */
-    removedAt: integer('removed_at'),
-    removedBy: text('removed_by'),
-    removedReason: text('removed_reason'),
-  },
-  (t) => [
-    index('course_teachers_course_idx').on(t.courseId, t.removedAt),
-    index('course_teachers_teacher_idx').on(t.teacherId),
-  ],
-)
-export type CourseTeacherRow = typeof courseTeachers.$inferSelect
-/** Every add and removal with its actor, so a returning teacher's path is on the record (LMS-205). */
-export const courseTeacherAudit = table(
-  'course_teacher_audit',
-  {
-    id: integer('id').primaryKey({ autoIncrement: true }),
-    courseId: integer('course_id')
-      .notNull()
-      .references(() => courses.id, { onDelete: 'cascade' }),
-    teacherId: text('teacher_id').notNull(),
-    action: text('action').$type<'added' | 'removed'>().notNull(),
-    role: text('role').$type<'owner' | 'co_teacher' | 'assistant'>().notNull(),
-    at: integer('at').notNull(),
-    actorId: text('actor_id').notNull(),
-    reason: text('reason'),
-  },
-  (t) => [index('course_teacher_audit_course_idx').on(t.courseId, t.at)],
-)
-export type CourseTeacherAuditRow = typeof courseTeacherAudit.$inferSelect
 /** One approval rule per page (spec 09 COL-038). */
 export const reviewRules = table(
   'review_rules',
@@ -9861,80 +9935,6 @@ export const formResponseIdentities = table(
   (t) => [index('form_response_identities_key_idx').on(t.formId, t.identityKey)],
 )
 export type FormResponseIdentityRow = typeof formResponseIdentities.$inferSelect
-/**
- * A bank of exam questions that more than one course can draw from (LMS-210). The bank belongs to
- * the author who created it, holds items with their own stable keys, and moves a version forward on
- * every edit. A course references the bank through a pin, never a copy: it reads the items as they
- * were at the version it pinned, so a later edit does not reach it until the author accepts it.
- */
-export const questionBanks = table(
-  'question_banks',
-  {
-    id: integer('id').primaryKey({ autoIncrement: true }),
-    /** The author who owns the bank. Sharing it with another author is an explicit act (rule 7). */
-    ownerId: text('owner_id').notNull(),
-    title: text('title').notNull(),
-    description: text('description'),
-    /** The newest version; every item edit, addition and removal moves it forward by one. */
-    version: integer('version').notNull().default(1),
-    createdAt: integer('created_at').notNull(),
-    updatedAt: integer('updated_at').notNull(),
-  },
-  (t) => [index('question_banks_owner_idx').on(t.ownerId)],
-)
-/** One question in a bank. `key` is stable for the life of the bank; a pin refers to it. */
-export const questionBankItems = table(
-  'question_bank_items',
-  {
-    id: integer('id').primaryKey({ autoIncrement: true }),
-    bankId: integer('bank_id')
-      .notNull()
-      .references(() => questionBanks.id, { onDelete: 'cascade' }),
-    key: text('item_key').notNull(),
-    /** The exercise itself, in the practice schema (mcq, true_false, numeric, free text…). */
-    exercise: text('exercise', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
-    position: integer('position').notNull().default(0),
-    /** The bank version this item's current wording and answer arrived at (rule 6). */
-    version: integer('version').notNull().default(1),
-    /** Set when the author removed it. A removed item is archived, never deleted (rule 5). */
-    archivedAt: integer('archived_at'),
-    createdAt: integer('created_at').notNull(),
-    updatedAt: integer('updated_at').notNull(),
-  },
-  (t) => [uniqueIndex('question_bank_items_key_idx').on(t.bankId, t.key)],
-)
-/** The bank as it stood at one version: what a course pinned, frozen (rule 4). */
-export const questionBankVersions = table(
-  'question_bank_versions',
-  {
-    id: integer('id').primaryKey({ autoIncrement: true }),
-    bankId: integer('bank_id')
-      .notNull()
-      .references(() => questionBanks.id, { onDelete: 'cascade' }),
-    version: integer('version').notNull(),
-    /** `[{ key, exercise, position }]` in bank order, archived items left out. */
-    snapshot: text('snapshot', { mode: 'json' })
-      .$type<{ key: string; exercise: Record<string, unknown>; position: number }[]>()
-      .notNull(),
-    /** What changed, in the author's words ("answer fixed", "item removed"). */
-    note: text('note'),
-    createdBy: text('created_by').notNull(),
-    createdAt: integer('created_at').notNull(),
-  },
-  (t) => [uniqueIndex('question_bank_versions_idx').on(t.bankId, t.version)],
-)
-/** The version of a bank one course reads from. One bank per course; no row means no bank. */
-export const courseQuestionBankPins = table('course_question_bank_pins', {
-  courseId: integer('course_id')
-    .primaryKey()
-    .references(() => courses.id, { onDelete: 'cascade' }),
-  bankId: integer('bank_id')
-    .notNull()
-    .references(() => questionBanks.id, { onDelete: 'restrict' }),
-  pinnedVersion: integer('pinned_version').notNull(),
-  pinnedAt: integer('pinned_at').notNull(),
-  pinnedBy: text('pinned_by').notNull(),
-})
 /**
  * Local sync session records (migration 423, spec 26 LSYN-002 rule 2): one row per terminal
  * session, with the bytes each way, the last acknowledged chunk, the failure code and the merge
