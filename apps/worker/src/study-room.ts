@@ -11,9 +11,32 @@
 import {
   ROOM_MAX_PARTICIPANTS,
   WS_MAX_MESSAGE_CHARS,
+  parseHostAction,
   parseJoinParticipant,
   parseRoomInit,
+  type HostAction,
+  type JoinParticipant,
 } from './validation'
+import {
+  DEFAULT_ROOM_CAPACITY,
+  SEAT_OFFER_MS,
+  addCoHost,
+  admitWaiting,
+  decideRoomJoin,
+  handOverIfAway,
+  leaveQueue,
+  moderateParticipant,
+  offerSeat,
+  queuePosition,
+  removeCoHost,
+  setCapacity,
+  setLocked,
+  unmuteParticipant,
+  useAdmission,
+  type HostError,
+  type RoomAdmission,
+  type RoomSnapshot,
+} from '@learning-hub/core/groups/room-host'
 import {
   JOIN_ASSERTION_MAX_TTL_MS,
   joinAssertionPayload,
@@ -37,7 +60,17 @@ import {
 
 interface WsSessionAttachment {
   participantId?: string
+  /** Set while this socket waits for a seat instead of holding one. */
+  queuedId?: string
+  /** Whether the queued person joined with a verified key, carried to the seat they accept. */
+  queuedVerified?: boolean
 }
+
+/** How many removals one room remembers. Beyond this the oldest are forgotten. */
+const MAX_REMEMBERED_REMOVALS = 200
+
+/** How long a waiting place is held for someone with no socket open. */
+const QUEUE_ENTRY_TTL_MS = 15 * 60_000
 
 /** Most unexpired join-assertion ids remembered per room; beyond this, joins are refused. */
 const MAX_REMEMBERED_JTIS = 1000
@@ -55,6 +88,16 @@ export function upgradeRoom(stored: StudyRoomState, nowMs: number): StudyRoomSta
   const room: StudyRoomState = { ...stored }
   // Clear stale participants on boot
   room.participants = []
+  // Waiting people and per-session host state belong to sockets, and the sockets are gone when
+  // the object is rebuilt. Removals stay: they are the room's own record, not a session's.
+  room.queue = []
+  room.mutedIds = []
+  room.coHostIds = []
+  room.removedIds = room.removedIds ?? []
+  // Rooms written before capacity existed open at the default rather than at zero seats.
+  room.capacity =
+    typeof room.capacity === 'number' && room.capacity >= 1 ? room.capacity : DEFAULT_ROOM_CAPACITY
+  room.locked = room.locked === true
   if (!room.timer) {
     const end = room.timerExpiresAt ? Date.parse(room.timerExpiresAt) : Number.NaN
     const durationMs = roomBlockMs(
@@ -80,6 +123,34 @@ function roomNotFound(): Response {
   return Response.json({ ok: false, error: 'room_not_found' }, { status: 404 })
 }
 
+/**
+ * One host action, applied by the shared rules. The actor is the participant the socket joined
+ * as; it is never taken from the frame, so a client cannot act as someone else.
+ */
+function runHostRule(
+  room: RoomSnapshot,
+  actor: string,
+  action: Exclude<HostAction, { action: 'admit' }>,
+  now: number,
+): { ok: true; room: RoomSnapshot } | { ok: false; error: HostError } {
+  switch (action.action) {
+    case 'capacity':
+      return setCapacity(room, actor, action.value)
+    case 'lock':
+      return setLocked(room, actor, action.locked)
+    case 'mute':
+      return moderateParticipant(room, actor, action.target, 'mute')
+    case 'unmute':
+      return unmuteParticipant(room, actor, action.target)
+    case 'remove':
+      return moderateParticipant(room, actor, action.target, 'remove')
+    case 'co_host':
+      return addCoHost(room, actor, action.target)
+    case 'unco_host':
+      return removeCoHost(room, actor, action.target)
+  }
+}
+
 export class StudyRoom {
   private state: DurableObjectState
   private room: StudyRoomState
@@ -88,6 +159,10 @@ export class StudyRoom {
   private initialized = false
   /** Settles when the boot-time restore has finished; every request waits for it. */
   private ready: Promise<unknown>
+  /** Single-use admissions the host granted while the room is locked (spec SOC-1304). */
+  private admissions: RoomAdmission[] = []
+  /** Last frame or heartbeat per participant, for the host-away handover. */
+  private lastSeen = new Map<string, number>()
 
   constructor(state: DurableObjectState, env: StudyRoomEnv = {}) {
     this.state = state
@@ -101,6 +176,12 @@ export class StudyRoom {
       isBreak: false,
       timer: { ...IDLE_TIMER },
       hostId: null,
+      capacity: DEFAULT_ROOM_CAPACITY,
+      locked: false,
+      queue: [],
+      mutedIds: [],
+      removedIds: [],
+      coHostIds: [],
       participants: [],
     }
 
@@ -112,6 +193,8 @@ export class StudyRoom {
         this.room = upgradeRoom(stored, this.nowMs())
         this.initialized = true
       }
+      const admissions = await this.state.storage.get<RoomAdmission[]>('admissions')
+      this.admissions = Array.isArray(admissions) ? admissions : []
     })
   }
 
@@ -151,8 +234,18 @@ export class StudyRoom {
         isBreak: false,
         timer: { ...IDLE_TIMER, permission: v.permission },
         hostId: null,
+        capacity: v.capacity,
+        locked: false,
+        queue: [],
+        mutedIds: [],
+        removedIds: [],
+        coHostIds: [],
         participants: [],
       }
+      // A re-initialised room starts with no admissions and nobody remembered as removed.
+      this.admissions = []
+      this.lastSeen.clear()
+      await this.state.storage.put('admissions', this.admissions)
       await this.state.storage.put('room', this.room)
       await this.state.storage.deleteAlarm()
       this.initialized = true
@@ -201,31 +294,57 @@ export class StudyRoom {
             this.reject(ws, 'room_full')
             break
           }
-          const p = {
-            ...v.value,
-            verified: who.verified,
-            joinedAt: new Date().toISOString(),
-          } as StudyRoomParticipant
-          ws.serializeAttachment({ ...attach, participantId: p.id } as WsSessionAttachment)
-          this.room.participants = [...this.room.participants.filter((x) => x.id !== p.id), p]
-          // The first person in the room hosts the timer; a late joiner never takes it over.
-          if (!this.room.hostId) this.room.hostId = p.id
-          this.room.timer = settleTimer(this.room.timer, this.nowMs())
-          // A client cannot know the id the server chose for it (anonymous joins get one here),
-          // so it is told once, on this socket, which participant and which host it is.
-          try {
-            ws.send(
-              JSON.stringify({
-                type: 'welcome',
-                participantId: p.id,
-                hostId: this.room.hostId,
-                serverNowMs: this.nowMs(),
-              }),
-            )
-          } catch {
-            // socket already gone; the state broadcast below still reaches the rest
+          // The room's own rules decide this join: a locked room refuses, a full one puts the
+          // person in the queue with a position, and a removed one is refused with that reason.
+          const decision = decideRoomJoin(this.snapshot(), who.id, this.nowMs())
+          if (decision.result === 'refused') {
+            this.reject(ws, decision.reason === 'locked' ? 'room_locked' : 'removed_by_host')
+            break
           }
+          if (decision.result === 'queued') {
+            await this.waitForSeat(ws, attach, who.id, v.value.alias, who.verified)
+            break
+          }
+          // A locked room admits only with a live admission, and that admission is spent once.
+          if (this.room.locked) {
+            const used = useAdmission(this.admissions, who.id, this.nowMs())
+            if (!used.ok) {
+              this.reject(ws, 'room_locked')
+              break
+            }
+            this.admissions = used.admissions
+            await this.state.storage.put('admissions', this.admissions)
+          }
+          await this.seat(ws, attach, v.value, who.verified)
+          break
+        }
+
+        case 'queue_accept': {
+          await this.acceptSeat(ws, data)
+          break
+        }
+
+        case 'queue_leave': {
+          const attach = (ws.deserializeAttachment() as WsSessionAttachment | null) ?? {}
+          if (attach.participantId || !attach.queuedId) break
+          this.commitSnapshot(leaveQueue(this.snapshot(), attach.queuedId))
+          this.sendTo(ws, { type: 'queue_left' })
           await this.persistAndBroadcast()
+          break
+        }
+
+        case 'host_action': {
+          const parsed = parseHostAction(data)
+          const actor = this.actorOf(ws)
+          if (!parsed.ok) {
+            this.sendTo(ws, { type: 'host_refused', code: 'invalid_action', detail: parsed.error })
+            break
+          }
+          if (!actor) {
+            this.sendTo(ws, { type: 'host_refused', code: 'not_allowed' })
+            break
+          }
+          await this.applyHostAction(ws, actor, parsed.value)
           break
         }
 
@@ -267,6 +386,11 @@ export class StudyRoom {
         case 'chat': {
           const attach = ws.deserializeAttachment() as WsSessionAttachment | null
           const p = this.room.participants.find((x) => x.id === attach?.participantId)
+          // A muted participant keeps their seat and hears everyone; only their own messages stop.
+          if (p && this.room.mutedIds.includes(p.id)) {
+            this.sendTo(ws, { type: 'chat_refused', code: 'muted' })
+            break
+          }
           if (p && typeof data.content === 'string') {
             const { clean } = filterContentSafety(data.content.slice(0, 500))
             const chatPayload = JSON.stringify({
@@ -287,13 +411,266 @@ export class StudyRoom {
         }
 
         case 'ping': {
-          ws.send(JSON.stringify({ type: 'pong' }))
+          const actor = this.actorOf(ws)
+          if (actor) {
+            this.lastSeen.set(actor, this.nowMs())
+            // A host away past the window hands the room to the earliest co-host, so a room
+            // whose host closed the tab is not stuck without controls.
+            if (await this.settleHostAway()) {
+              await this.persistAndBroadcast()
+              await this.scheduleAlarm()
+            }
+          }
+          this.sendTo(ws, { type: 'pong' })
           break
         }
       }
     } catch {
       // Ignore malformed frames
     }
+  }
+
+  /** One frame to one socket. A dead socket is ignored; the broadcast still reaches the rest. */
+  private sendTo(ws: WebSocket, payload: Record<string, unknown>): void {
+    try {
+      ws.send(JSON.stringify(payload))
+    } catch {
+      // socket already gone
+    }
+  }
+
+  /**
+   * The room as the rules see it: roles, mute, queue and removals in one plain snapshot. The rules
+   * in `@learning-hub/core/groups/room-host` are pure, so they are applied here rather than
+   * re-implemented against the stored shape.
+   */
+  private snapshot(): RoomSnapshot {
+    const now = this.nowMs()
+    return {
+      capacity: this.room.capacity,
+      locked: this.room.locked,
+      participants: this.room.participants.map((p) => {
+        const joined = Date.parse(p.joinedAt)
+        return {
+          userId: p.id,
+          alias: p.alias,
+          role:
+            this.room.hostId === p.id
+              ? ('host' as const)
+              : this.room.coHostIds.includes(p.id)
+                ? ('co_host' as const)
+                : ('participant' as const),
+          muted: this.room.mutedIds.includes(p.id),
+          joinedAt: Number.isFinite(joined) ? joined : now,
+          lastSeenAt: this.lastSeen.get(p.id) ?? (Number.isFinite(joined) ? joined : now),
+        }
+      }),
+      queue: this.room.queue.map((q) => ({ userId: q.id, offeredAt: q.offeredAt })),
+      removed: this.room.removedIds,
+      admissions: this.admissions,
+    }
+  }
+
+  /**
+   * Writes a rule result back onto the stored room. Participant records keep their identity,
+   * status and review count: the snapshot only carries what the rules decide about them.
+   */
+  private commitSnapshot(snap: RoomSnapshot): void {
+    const kept = new Map(this.room.participants.map((p) => [p.id, p]))
+    this.room.participants = snap.participants
+      .map((p) => kept.get(p.userId))
+      .filter((p): p is StudyRoomParticipant => p !== undefined)
+    this.room.capacity = snap.capacity
+    this.room.locked = snap.locked
+    this.room.mutedIds = snap.participants.filter((p) => p.muted).map((p) => p.userId)
+    this.room.coHostIds = snap.participants
+      .filter((p) => p.role === 'co_host')
+      .map((p) => p.userId)
+    this.room.hostId = snap.participants.find((p) => p.role === 'host')?.userId ?? null
+    const waiting = new Map(this.room.queue.map((q) => [q.id, q]))
+    this.room.queue = snap.queue.map((q) => {
+      const known = waiting.get(q.userId)
+      return {
+        id: q.userId,
+        alias: known?.alias ?? 'Learner',
+        requestedAt: known?.requestedAt ?? this.nowMs(),
+        offeredAt: q.offeredAt,
+      }
+    })
+    this.room.removedIds = snap.removed.slice(-MAX_REMEMBERED_REMOVALS)
+  }
+
+  /** Puts a joined person in the room and tells that socket who it is. */
+  private async seat(
+    ws: WebSocket,
+    attach: WsSessionAttachment,
+    value: JoinParticipant,
+    verified: boolean,
+  ): Promise<void> {
+    const p = {
+      ...value,
+      verified,
+      joinedAt: new Date().toISOString(),
+    } as StudyRoomParticipant
+    ws.serializeAttachment({ ...attach, participantId: p.id } as WsSessionAttachment)
+    this.room.participants = [...this.room.participants.filter((x) => x.id !== p.id), p]
+    this.room.queue = this.room.queue.filter((q) => q.id !== p.id)
+    this.lastSeen.set(p.id, this.nowMs())
+    // The first person in the room hosts the timer; a late joiner never takes it over.
+    if (!this.room.hostId) this.room.hostId = p.id
+    this.room.timer = settleTimer(this.room.timer, this.nowMs())
+    // A client cannot know the id the server chose for it (anonymous joins get one here),
+    // so it is told once, on this socket, which participant and which host it is.
+    this.sendTo(ws, {
+      type: 'welcome',
+      participantId: p.id,
+      hostId: this.room.hostId,
+      serverNowMs: this.nowMs(),
+    })
+    await this.persistAndBroadcast()
+  }
+
+  /**
+   * A full or locked room puts the person in the queue with their position. The socket stays
+   * open: it is how a seat offer reaches them, and the position survives a reconnect because the
+   * id is the one the server gave them.
+   */
+  private async waitForSeat(
+    ws: WebSocket,
+    attach: WsSessionAttachment,
+    id: string,
+    alias: string,
+    verified: boolean,
+  ): Promise<void> {
+    const now = this.nowMs()
+    if (!this.room.queue.some((q) => q.id === id)) {
+      this.room.queue = [...this.room.queue, { id, alias, requestedAt: now, offeredAt: null }]
+    }
+    ws.serializeAttachment({
+      ...attach,
+      queuedId: id,
+      queuedVerified: verified,
+    } as WsSessionAttachment)
+    this.sendTo(ws, {
+      type: 'queued',
+      position: queuePosition(this.snapshot(), id),
+      capacity: this.room.capacity,
+      waiting: this.room.queue.length,
+      canAccept: this.room.queue.find((q) => q.id === id)?.offeredAt != null,
+    })
+    await this.persistAndBroadcast()
+    await this.scheduleAlarm()
+  }
+
+  /** A waiting person takes the seat that was offered to them, if it is still open. */
+  private async acceptSeat(ws: WebSocket, data: Record<string, unknown>): Promise<void> {
+    const attach = (ws.deserializeAttachment() as WsSessionAttachment | null) ?? {}
+    if (attach.participantId || !attach.queuedId) return
+    const entry = this.room.queue.find((q) => q.id === attach.queuedId)
+    if (!entry) {
+      this.sendTo(ws, { type: 'queue_refused', code: 'not_waiting' })
+      return
+    }
+    const now = this.nowMs()
+    if (entry.offeredAt === null || now - entry.offeredAt >= SEAT_OFFER_MS) {
+      // The offer lapsed. Settling it here also hands the seat to the next person waiting.
+      await this.offerSeats()
+      this.sendTo(ws, { type: 'queue_refused', code: 'no_offer' })
+      await this.persistAndBroadcast()
+      await this.scheduleAlarm()
+      return
+    }
+    const input = (data.participant ?? {}) as Record<string, unknown>
+    // The alias is the one the room stored when they started waiting, never this frame's.
+    const v = parseJoinParticipant({ ...input, id: entry.id, alias: entry.alias })
+    if (!v.ok) {
+      this.sendTo(ws, { type: 'queue_refused', code: 'invalid_participant' })
+      return
+    }
+    if (this.room.participants.length >= this.room.capacity) {
+      this.sendTo(ws, { type: 'queue_refused', code: 'room_full' })
+      return
+    }
+    await this.seat(ws, attach, v.value, attach.queuedVerified === true)
+    await this.scheduleAlarm()
+  }
+
+  /** Applies one host action through the rules and tells the actor when it was refused. */
+  private async applyHostAction(
+    ws: WebSocket,
+    actor: string,
+    action: HostAction,
+  ): Promise<void> {
+    if (action.action === 'admit') {
+      // A waiting person is offered the seat itself, not a token they would have to spend by
+      // joining again: their own socket is told, and they take it like any other offer.
+      const admitted = admitWaiting(this.snapshot(), actor, action.target, this.nowMs())
+      if (!admitted.ok) {
+        this.sendTo(ws, { type: 'host_refused', ...admitted.error })
+        return
+      }
+      this.commitSnapshot(admitted.room)
+      if (admitted.offered) this.offerSeatTo(action.target)
+      await this.persistAndBroadcast()
+      await this.scheduleAlarm()
+      return
+    }
+    const outcome = runHostRule(this.snapshot(), actor, action, this.nowMs())
+    if (!outcome.ok) {
+      this.sendTo(ws, { type: 'host_refused', ...outcome.error })
+      return
+    }
+    this.commitSnapshot(outcome.room)
+    if (action.action === 'remove') this.closeParticipant(action.target, 'removed_by_host')
+    if (action.action === 'remove' || action.action === 'capacity') await this.offerSeats()
+    await this.persistAndBroadcast()
+    await this.scheduleAlarm()
+  }
+
+  /** Tells one waiting person their seat is held, on every socket they hold. */
+  private offerSeatTo(userId: string): void {
+    for (const socket of this.state.getWebSockets()) {
+      const at = socket.deserializeAttachment() as WsSessionAttachment | null
+      if (at?.queuedId !== userId) continue
+      this.sendTo(socket, {
+        type: 'seat_offered',
+        expiresInMs: SEAT_OFFER_MS,
+        capacity: this.room.capacity,
+      })
+    }
+  }
+
+  /** Hands a freed seat to the first waiting person and tells that socket alone. */
+  private async offerSeats(): Promise<void> {
+    const before = this.room.queue.map((q) => `${q.id}:${q.offeredAt ?? ''}`).join('|')
+    const result = offerSeat(this.snapshot(), this.nowMs())
+    this.commitSnapshot(result.room)
+    const after = this.room.queue.map((q) => `${q.id}:${q.offeredAt ?? ''}`).join('|')
+    if (!result.offeredTo || before === after) return
+    this.offerSeatTo(result.offeredTo)
+  }
+
+  /** Ends one participant's session on every socket they hold. */
+  private closeParticipant(id: string, code: string): void {
+    for (const socket of this.state.getWebSockets()) {
+      const at = socket.deserializeAttachment() as WsSessionAttachment | null
+      if (at?.participantId !== id) continue
+      try {
+        socket.close(1008, code)
+      } catch {
+        // already closed
+      }
+    }
+  }
+
+  /** Moves the room off a host who has been away past the window. True when it changed hands. */
+  private async settleHostAway(): Promise<boolean> {
+    const before = this.room.hostId
+    const handed = handOverIfAway(this.snapshot(), this.nowMs())
+    const after = handed.participants.find((p) => p.role === 'host')?.userId ?? null
+    if (after === before) return false
+    this.commitSnapshot(handed)
+    return true
   }
 
   private reject(ws: WebSocket, code: string): void {
@@ -383,18 +760,19 @@ export class StudyRoom {
 
   async webSocketClose(ws: WebSocket): Promise<void> {
     const attach = ws.deserializeAttachment() as WsSessionAttachment | null
-    if (attach?.participantId) {
-      this.room.participants = this.room.participants.filter((x) => x.id !== attach.participantId)
-      // The host role passes to the longest-present participant. With nobody left it is unset,
-      // so a later joiner becomes host instead of inheriting control of an empty room.
-      if (this.room.hostId === attach.participantId) {
-        const next = [...this.room.participants].sort((a, b) =>
-          a.joinedAt.localeCompare(b.joinedAt),
-        )[0]
-        this.room.hostId = next ? next.id : null
-      }
-      await this.persistAndBroadcast()
+    if (!attach?.participantId) return
+    this.room.participants = this.room.participants.filter((x) => x.id !== attach.participantId)
+    this.lastSeen.delete(attach.participantId)
+    // The host role passes to the longest-present participant. With nobody left it is unset,
+    // so a later joiner becomes host instead of inheriting control of an empty room.
+    if (this.room.hostId === attach.participantId) {
+      const next = [...this.room.participants].sort((a, b) => a.joinedAt.localeCompare(b.joinedAt))[0]
+      this.room.hostId = next ? next.id : null
     }
+    // A seat just came free: the first person waiting is offered it.
+    await this.offerSeats()
+    await this.persistAndBroadcast()
+    await this.scheduleAlarm()
   }
 
   async webSocketError(ws: WebSocket): Promise<void> {
@@ -486,14 +864,42 @@ export class StudyRoom {
     await this.scheduleAlarm()
   }
 
-  /** One alarm per room, at the running block's end; none while paused, idle or ended. */
+  /**
+   * One alarm per room, at the next thing that happens on its own: the end of a running block,
+   * or the lapse of the earliest seat offer. None while the room is idle with nobody waiting.
+   */
   private async scheduleAlarm(): Promise<void> {
     const timer = this.room.timer
+    const next: number[] = []
     if (timer.status === 'running' && timer.startedAtMs !== null) {
-      await this.state.storage.setAlarm(timer.startedAtMs + timer.durationMs)
+      next.push(timer.startedAtMs + timer.durationMs)
+    }
+    for (const q of this.room.queue) {
+      if (q.offeredAt !== null) next.push(q.offeredAt + SEAT_OFFER_MS)
+    }
+    if (next.length === 0) {
+      await this.state.storage.deleteAlarm()
       return
     }
-    await this.state.storage.deleteAlarm()
+    await this.state.storage.setAlarm(Math.min(...next))
+  }
+
+  /**
+   * Drops waiting places that can no longer be reached: nobody holds a socket for them and they
+   * have been waiting past the window. A live waiter is never dropped, and the seat offer to a
+   * person who is still connected is what gets settled by the alarm.
+   */
+  private pruneQueue(): void {
+    const now = this.nowMs()
+    const live = new Set(
+      this.state
+        .getWebSockets()
+        .map((ws) => (ws.deserializeAttachment() as WsSessionAttachment | null)?.queuedId)
+        .filter((id): id is string => typeof id === 'string'),
+    )
+    this.room.queue = this.room.queue.filter(
+      (q) => live.has(q.id) || now - q.requestedAt < QUEUE_ENTRY_TTL_MS,
+    )
   }
 
   /** Ends a block whose time is up. Returns true when this call changed the room. */
@@ -511,7 +917,21 @@ export class StudyRoom {
    * room whose members all closed their tabs would keep a finished block "running" forever.
    */
   async alarm(): Promise<void> {
-    await this.settleRoomTimer()
+    const timerChanged = await this.settleRoomTimer()
+    const before = this.queueSignature()
+    this.pruneQueue()
+    // A lapsed seat offer frees the seat for the next person waiting.
+    await this.offerSeats()
+    const hostChanged = await this.settleHostAway()
+    if (!timerChanged && (hostChanged || before !== this.queueSignature())) {
+      await this.persistAndBroadcast()
+    }
+    await this.scheduleAlarm()
+  }
+
+  /** The queue as one comparable string, so an alarm only broadcasts when something moved. */
+  private queueSignature(): string {
+    return this.room.queue.map((q) => `${q.id}:${q.offeredAt ?? ''}`).join(',')
   }
 
   private async persistAndBroadcast(): Promise<void> {

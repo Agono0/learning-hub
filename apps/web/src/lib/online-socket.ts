@@ -28,6 +28,22 @@ export interface WelcomeFrame {
   serverNowMs: number
 }
 
+/** The room put this socket in the queue for a seat (spec SOC-1301). */
+export interface QueuedFrame {
+  /** Zero-based place in the queue. The screen shows it as position + 1. */
+  position: number
+  capacity: number
+  waiting: number
+  /** True when a seat is already offered to this person, so the accept button can show now. */
+  canAccept?: boolean
+}
+
+/** A seat was freed for this waiting socket and is held for a short window. */
+export interface SeatOfferFrame {
+  expiresInMs: number
+  capacity: number
+}
+
 export interface OnlineSocketOptions<TState, TChat> {
   url: string
   onState: (state: TState) => void
@@ -49,6 +65,16 @@ export interface OnlineSocketOptions<TState, TChat> {
    * stays connected: this is not a join refusal and must not close the socket.
    */
   onTimerRefused?: (code: string) => void
+  /** This socket is waiting for a seat, with its place in the queue. */
+  onQueued?: (frame: QueuedFrame) => void
+  /** A seat was freed for this socket; the room holds it for `expiresInMs`. */
+  onSeatOffered?: (frame: SeatOfferFrame) => void
+  /** A host action was refused. The room is unchanged and the socket stays open. */
+  onHostRefused?: (code: string) => void
+  /** This socket's message was refused, for example because the host muted them. */
+  onChatRefused?: (code: string) => void
+  /** Taking an offered seat or leaving the queue was refused. */
+  onQueueRefused?: (code: string) => void
 }
 
 /**
@@ -66,6 +92,11 @@ export class OnlineSocket<TState = unknown, TChat = unknown> {
   private onOpen?: (socket: OnlineSocket<TState, TChat>) => void
   private onWelcome?: (welcome: WelcomeFrame) => void
   private onTimerRefused?: (code: string) => void
+  private onQueued?: (frame: QueuedFrame) => void
+  private onSeatOffered?: (frame: SeatOfferFrame) => void
+  private onHostRefused?: (code: string) => void
+  private onChatRefused?: (code: string) => void
+  private onQueueRefused?: (code: string) => void
   private reconnectAttempts = 0
   private maxReconnectAttempts = MAX_RECONNECT_ATTEMPTS
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null
@@ -82,6 +113,11 @@ export class OnlineSocket<TState = unknown, TChat = unknown> {
     this.onOpen = options.onOpen
     this.onWelcome = options.onWelcome
     this.onTimerRefused = options.onTimerRefused
+    this.onQueued = options.onQueued
+    this.onSeatOffered = options.onSeatOffered
+    this.onHostRefused = options.onHostRefused
+    this.onChatRefused = options.onChatRefused
+    this.onQueueRefused = options.onQueueRefused
   }
 
   /** Detach handlers so a stale socket cannot call back after close/reconnect. */
@@ -131,6 +167,27 @@ export class OnlineSocket<TState = unknown, TChat = unknown> {
             this.onRefused?.(data.code)
           } else if (data.type === 'chat' && data.message && this.onChat) {
             this.onChat(data.message)
+          } else if (data.type === 'queued' && typeof data.position === 'number') {
+            // Waiting for a seat is not a refusal: the socket stays open for the seat offer.
+            this.onQueued?.({
+              position: data.position,
+              capacity: typeof data.capacity === 'number' ? data.capacity : 0,
+              waiting: typeof data.waiting === 'number' ? data.waiting : data.position + 1,
+              canAccept: data.canAccept === true,
+            })
+          } else if (data.type === 'seat_offered' && typeof data.expiresInMs === 'number') {
+            this.onSeatOffered?.({
+              expiresInMs: data.expiresInMs,
+              capacity: typeof data.capacity === 'number' ? data.capacity : 0,
+            })
+          } else if (data.type === 'host_refused' && typeof data.code === 'string') {
+            this.onHostRefused?.(data.code)
+          } else if (data.type === 'chat_refused' && typeof data.code === 'string') {
+            this.onChatRefused?.(data.code)
+          } else if (data.type === 'queue_refused' && typeof data.code === 'string') {
+            this.onQueueRefused?.(data.code)
+          } else if (data.type === 'queue_left') {
+            this.onQueueRefused?.('left')
           }
         } catch {
           // ignore
