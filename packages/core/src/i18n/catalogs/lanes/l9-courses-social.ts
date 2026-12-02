@@ -1398,6 +1398,17 @@ export const en: Record<string, string> = {
   'l9.outline.print.counts': '{modules} modules, {lessons} lessons, about {minutes} minutes',
   'l9.outline.print.hint':
     'Printing gives the syllabus alone. What you have finished is not printed.',
+  'l9.outline.health.title': 'Syllabus health',
+  'l9.outline.health.lead':
+    'Every course checked by the same rules a single course is checked by, worst first.',
+  'l9.outline.health.loading': 'Checking the catalog…',
+  'l9.outline.health.error': 'Could not check the catalog. Try again in a moment.',
+  'l9.outline.health.totals':
+    '{courses} courses checked: {blocking} blocking, {warnings} warnings, {notes} notes',
+  'l9.outline.health.download': 'Download as spreadsheet',
+  'l9.outline.health.empty': 'No course has a syllabus yet.',
+  'l9.outline.health.clean': 'Nothing to fix.',
+  'l9.outline.health.counts': '{lessons} lessons, {cards} cards, {minutes} minutes',
 }
 
 export const ar: Record<string, string> = {
@@ -2770,4 +2781,14 @@ export const ar: Record<string, string> = {
   'l9.outline.print.missing': 'افتح هذه الصفحة من دورة لطباعة منهجها.',
   'l9.outline.print.counts': '{modules} وحدات، {lessons} درسًا، نحو {minutes} دقيقة',
   'l9.outline.print.hint': 'الطباعة تعطي المنهج وحده، ولا تُطبع الدروس التي أكملتها.',
+  'l9.outline.health.title': 'سلامة المناهج',
+  'l9.outline.health.lead': 'كل دورة مفحوصة بالقواعد نفسها التي تُفحص بها دورة واحدة، والأسوأ أولًا.',
+  'l9.outline.health.loading': 'جارٍ فحص الكتالوج…',
+  'l9.outline.health.error': 'تعذر فحص الكتالوج. حاول بعد قليل.',
+  'l9.outline.health.totals':
+    '{courses} دورة مفحوصة: {blocking} مانع، {warnings} تحذير، {notes} ملاحظة',
+  'l9.outline.health.download': 'تنزيل بصيغة CSV',
+  'l9.outline.health.empty': 'لا توجد دورة لها منهج بعد.',
+  'l9.outline.health.clean': 'لا شيء لإصلاحه.',
+  'l9.outline.health.counts': '{lessons} درسًا، {cards} بطاقة، {minutes} دقيقة',
 }

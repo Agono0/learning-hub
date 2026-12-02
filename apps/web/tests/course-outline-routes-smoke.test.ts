@@ -69,4 +69,9 @@ describe('pages this batch adds', () => {
     const page = await import('../app/courses/course/syllabus/page')
     expect(typeof page.default).toBe('function')
   })
+
+  it('the authoring outlines page module resolves and exports a page', async () => {
+    const page = await import('../app/courses/authoring/outlines/page')
+    expect(typeof page.default).toBe('function')
+  })
 })
