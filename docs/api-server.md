@@ -96,10 +96,12 @@ its boundary is written down here and pinned by `tests/e2e/tier1-features/server
   not trust with that database.
 - **Beyond loopback.** A shared bearer token (`LEARNING_HUB_API_TOKEN`) is required, and without one
   every request except `GET /healthz` is refused. The token is a shared secret, not a person: it
-  does not identify who is calling. `LEARNING_HUB_ALLOW_UNAUTHENTICATED=1` removes even that and
-  warns at boot.
+  does not identify who is calling. `LEARNING_HUB_ALLOW_UNAUTHENTICATED=1` is an escape hatch, not a
+  supported mode: it removes even that, so anyone who can reach the port has full database authority
+  with no principal, and the server says so at boot.
 
-Anything that needs to know who is calling belongs on the web host, not here.
+"Every route requires a principal" holds for the web host. The headless server is loopback-only,
+with a 401 beyond it. Anything that needs to know who is calling belongs on the web host, not here.
 
 ## Endpoints
 
