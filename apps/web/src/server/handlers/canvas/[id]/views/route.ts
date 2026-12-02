@@ -28,8 +28,7 @@ function problemStatus(problem: string): number {
   return problem === 'cap' || problem === 'name-taken' ? 409 : 400
 }
 
-export const GET = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+export const GET = withRoute(async (_req: Request, ctx: Ctx) => {
   const id = canvasId((await ctx.params).id)
   if (id === null) return Response.json({ error: 'Invalid canvas id' }, { status: 400 })
   return Response.json({ views: listCanvasViews(id) })

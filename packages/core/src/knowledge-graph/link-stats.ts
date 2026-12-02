@@ -327,16 +327,7 @@ export function pageBacklinks(
   pageId: string,
   pages: readonly StatPage[],
   links: readonly StatLink[],
-  opts: {
-    limit?: number
-    cursor?: string | null
-    /**
-     * The source pages the reader may open (spec 11 PRM-037 rule 1). When given, a source page that
-     * is not in it contributes nothing: no group, no title, no context and no id, and the total
-     * counts only what the reader can see. Omit it only where there is no reader to filter for.
-     */
-    visibleSourceIds?: ReadonlySet<string>
-  } = {},
+  opts: { limit?: number; cursor?: string | null } = {},
 ): BacklinkPage {
   const limit = Math.max(1, Math.min(opts.limit ?? BACKLINK_PAGE_SIZE, BACKLINK_PAGE_SIZE))
   const byId = new Map(pages.map((p) => [p.id, p]))
@@ -346,7 +337,6 @@ export function pageBacklinks(
     if (link.unresolved || link.targetPageId !== pageId || link.sourcePageId === pageId) continue
     const source = byId.get(link.sourcePageId)
     if (!source || source.deletedAt !== null) continue
-    if (opts.visibleSourceIds && !opts.visibleSourceIds.has(source.id)) continue
     rawTotal++
     let item = groups.get(source.id)
     if (!item) {

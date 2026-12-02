@@ -9,7 +9,6 @@
 import { z } from 'zod'
 import { getDefaultOnlineServer, getOnlineIdentity } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'
 import { makeJoinAssertion } from '@/server/online-signing'
 
@@ -35,7 +34,6 @@ const roomInfoSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const url = new URL(req.url)
   const code = url.searchParams.get('code')?.toUpperCase()
   const server = getDefaultOnlineServer()
@@ -81,7 +79,6 @@ const remoteRoomSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const body = await readJson(req, createRoomSchema)
   const server = getDefaultOnlineServer()
   const identity = getOnlineIdentity()

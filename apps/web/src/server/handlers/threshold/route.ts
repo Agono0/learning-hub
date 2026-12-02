@@ -21,7 +21,6 @@ import {
   bridgeThresholdToCurriculum,
 } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 const ThresholdActionSchema = z.object({
   action: z
@@ -45,8 +44,7 @@ const ThresholdActionSchema = z.object({
   phase: z.enum(['PRE_LIMINAL', 'LIMINAL_OSCILLATING', 'POST_LIMINAL_TRANSFORMED']).optional(),
 })
 
-export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+export const GET = withRoute(async () => {
   const concepts = getStandardThresholdConcepts()
   const probes = getStandardMimicryProbes()
 
@@ -56,8 +54,7 @@ export const GET = withRoute(async (req: Request) => {
   })
 })
 
-export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+export const POST = withRoute(async (req) => {
   const body = await readJson(req, ThresholdActionSchema)
 
   if (body.action === 'evaluate_trajectory') {

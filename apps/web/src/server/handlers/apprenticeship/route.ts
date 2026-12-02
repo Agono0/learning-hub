@@ -42,7 +42,6 @@ import {
   type FSRSTacitHeuristicCard,
 } from '@learning-hub/core/apprenticeship'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 /** The six Collins-Brown (1989) stages — mirrors the core engine's union. */
 const apprenticeshipStageSchema = z.enum([
@@ -184,14 +183,8 @@ function buildDeckCards(
   return session.exportFSRSCards()
 }
 
-/**
- * GET /api/apprenticeship — the full calibrated suite corpus.
- *
- * The corpus is static, but it is course content behind the app's sign-in, not metadata, so the
- * caller is resolved first; a public declaration would be a product decision, not a default.
- */
-export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+/** GET /api/apprenticeship — the full calibrated suite corpus (static content). */
+export const GET = withRoute(async () => {
   return Response.json({
     ok: true,
     suites: CALIBRATED_APPRENTICESHIP_SUITES,
@@ -204,7 +197,6 @@ export const GET = withRoute(async (req: Request) => {
  * tacit-heuristic cards for the extracted-principle set).
  */
 export const POST = withRoute(async (req) => {
-  requirePrincipal(req)
   const body = await readJson(req, postApprenticeshipBodySchema)
   const suite = requireSuite(body.suiteId)
 

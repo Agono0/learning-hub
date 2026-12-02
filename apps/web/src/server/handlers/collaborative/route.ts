@@ -17,7 +17,6 @@ import {
   type DiscourseSubmission,
 } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 const postCollaborativeBodySchema = z.discriminatedUnion('action', [
   z.object({
@@ -37,16 +36,14 @@ const postCollaborativeBodySchema = z.discriminatedUnion('action', [
   }),
 ])
 
-export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+export const GET = withRoute(async () => {
   return Response.json({
     ok: true,
     scenarios: CANONICAL_COLLABORATIVE_SCENARIOS,
   })
 })
 
-export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+export const POST = withRoute(async (req) => {
   const body = await readJson(req, postCollaborativeBodySchema)
 
   if (body.action === 'evaluate') {

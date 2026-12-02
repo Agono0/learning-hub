@@ -13,7 +13,6 @@ import {
 import { getChatSession } from '@learning-hub/db'
 import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 const summarySchema = z.object({
   sessionId: z.number().int().positive(),
@@ -34,7 +33,6 @@ function transcriptOf(messages: unknown): string {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const body = await readJson(req, summarySchema)
   const session = getChatSession(body.sessionId)
   if (!session) return Response.json({ ok: false, error: 'Session not found' }, { status: 404 })

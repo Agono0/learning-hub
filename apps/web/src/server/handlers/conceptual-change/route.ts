@@ -45,7 +45,6 @@ import {
   type OntologicalDiagnosisResult,
 } from '@learning-hub/core/conceptual-change'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 const postConceptualChangeBodySchema = z.discriminatedUnion('action', [
   z.object({
@@ -105,8 +104,7 @@ function neutralDiagnosis(scenario: ConceptualMisconceptionScenario): Ontologica
  * the Chi (2013) process-attribute catalog and the diSessa (1993) p-prim
  * catalog (static content).
  */
-export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+export const GET = withRoute(async () => {
   return Response.json({
     ok: true,
     scenarios: CALIBRATED_MISCONCEPTION_SCENARIOS,
@@ -120,8 +118,7 @@ export const GET = withRoute(async (req: Request) => {
  * `diagnose` (full ontological diagnosis for a learner state) and `cards`
  * (FSRS-6 conceptual-shift flashcards for a scenario).
  */
-export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+export const POST = withRoute(async (req) => {
   const body = await readJson(req, postConceptualChangeBodySchema)
 
   if (body.action === 'diagnose') {

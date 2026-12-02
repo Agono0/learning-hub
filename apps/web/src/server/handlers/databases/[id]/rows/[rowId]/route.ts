@@ -1,11 +1,9 @@
 import { z } from 'zod'
 import { updateStoredDatabaseCell, deleteStoredDatabaseRow } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, cell } from '../../../route'
 type Context = { params: Promise<{ id: string; rowId: string }> }
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
   const { id, rowId } = await ctx.params
   const input = await readJson(
     req,

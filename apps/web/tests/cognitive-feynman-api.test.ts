@@ -3,7 +3,6 @@ import {
   GET as feynmanEvalGet,
   POST as feynmanEvalPost,
 } from '../src/server/handlers/cognitive/feynman-eval/route'
-import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Cognitive Feynman Teach-Back & Socratic API Endpoint', () => {
   it('GET returns sample diagnostic evaluation report', async () => {

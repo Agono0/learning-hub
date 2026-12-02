@@ -2,7 +2,6 @@ import { z } from 'zod'
 import { changeStoredView } from '@learning-hub/db'
 import type { DatabaseView } from '@learning-hub/core/databases/index'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import {
   databaseAction,
   databaseScope,
@@ -42,7 +41,6 @@ const schema = z.discriminatedUnion('action', [
     .strict(),
 ])
 export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
-  requirePrincipal(req)
   const { id } = await ctx.params
   const input = await readJson(req, schema)
   // Recursive filter grammar is bounded and checked by core before persistence.

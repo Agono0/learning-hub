@@ -24,7 +24,6 @@ import {
 } from '@learning-hub/db'
 import { MAX_LINK_CONTEXT, detectClusters, synthesisPairs } from '@learning-hub/core/pages/index'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../_collab'
 import { linkTypeMap, typeOfStep } from '../../_link-types'
 
@@ -98,14 +97,12 @@ function synthesisView(workspaceId: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const workspaceId = pageScope(req)
   readQuery(req, querySchema)
   return Response.json(synthesisView(workspaceId))
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const workspaceId = pageScope(req)
   const body = await readJson(req, bodySchema)
   if (body.action === 'dismiss') {

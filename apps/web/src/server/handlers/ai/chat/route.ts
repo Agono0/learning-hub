@@ -33,7 +33,6 @@ import {
 } from '@learning-hub/core/ai'
 import { requireAI } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 const HINT_ASK = /\b(hint|clue|stuck|don'?t know|no idea|just tell|give up|answer)\b/i
 
@@ -129,7 +128,6 @@ function streamResponse(
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const body = await readJson(req, chatSchema)
   const kind = body.kind ?? 'tutor'
   const messages = body.messages.filter((m) => m.role !== 'system')

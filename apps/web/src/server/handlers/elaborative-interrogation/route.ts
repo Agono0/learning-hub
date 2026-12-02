@@ -7,7 +7,6 @@
  */
 import { z } from 'zod'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import {
   buildPrompt,
   calibrationPointSchema,
@@ -28,8 +27,7 @@ import {
 } from '@learning-hub/core/elaborative-interrogation'
 
 /** GET /api/elaborative-interrogation — describes the actions and limits. */
-export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+export const GET = withRoute(async () => {
   return Response.json({
     actions: ['extract', 'queue', 'grade', 'summary', 'lint', 'calibration', 'export'],
     limits: { facts: 200, answerChars: 4000, queue: 50 },
@@ -69,7 +67,6 @@ const bodySchema = z.discriminatedUnion('action', [
 
 /** POST /api/elaborative-interrogation { action, ... } — pure computation, nothing is stored. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   switch (body.action) {
     case 'extract':

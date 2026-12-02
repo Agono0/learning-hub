@@ -88,16 +88,15 @@ const schema = z
       .optional(),
   })
   .strict()
-export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  return pageAction(() =>
+export const GET = withRoute(async (req: Request) =>
+  pageAction(() =>
     Response.json({
       pages: new URL(req.url).searchParams.has('q')
         ? searchStoredPages(pageScope(req), new URL(req.url).searchParams.get('q') ?? '')
         : listStoredPages(pageScope(req), new URL(req.url).searchParams.get('trash') === '1'),
     }),
-  )
-})
+  ),
+)
 /** The Inbox page a new page falls back to: a live page at the root named Inbox. */
 function inboxPageId(
   pages: { id: string; title: string; parentId: string | null }[],
@@ -114,7 +113,6 @@ function inboxPageId(
  * client that forgets them cannot bypass them. The locale query picks the localized Untitled word.
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const body = await readJson(req, schema)
   return pageAction(() => {
     const workspaceId = pageScope(req)

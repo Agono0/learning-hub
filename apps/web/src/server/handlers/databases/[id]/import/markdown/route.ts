@@ -11,7 +11,6 @@ import { z } from 'zod'
 import { importStoredMarkdown } from '@learning-hub/db'
 import { MARKDOWN_IMPORT_LIMITS } from '@learning-hub/core/databases/index'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, type DatabaseContext } from '../../../route'
 
 /** Total text is capped in core; the body only needs room for JSON escaping on top. */
@@ -39,7 +38,6 @@ const schema = z
   .strict()
 
 export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
-  requirePrincipal(req)
   const { id } = await ctx.params
   const { files, fingerprint } = await readJson(req, schema, { maxBytes: MAX_MARKDOWN_BODY_BYTES })
   return databaseAction(() =>

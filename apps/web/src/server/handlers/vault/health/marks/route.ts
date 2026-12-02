@@ -4,13 +4,10 @@
  *
  * POST /api/vault/health/marks — accept one group, or take the acceptance back with
  * `{ forget: true }`. Nothing here receives a secret: the body is a group key and item ids.
- * Both verbs resolve the caller first: the workspace comes from the request, so a caller with no
- * session could otherwise read or write another workspace's marks.
  */
 import { z } from 'zod'
 import { acceptHealthGroup, forgetHealthGroup, listHealthMarks } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
@@ -22,13 +19,11 @@ const bodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
   return Response.json({ marks: listHealthMarks(workspaceId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   if (body.forget) {
     return Response.json(

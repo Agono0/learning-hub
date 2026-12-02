@@ -7,7 +7,6 @@ import { describe, expect, it } from 'vitest'
 import { findUnknownAppliedCodes } from '@learning-hub/core'
 import { POST as epistemicPOST } from '../src/server/handlers/epistemic/route'
 import { POST as anchoredPOST } from '../src/server/handlers/anchored/route'
-import { OwnerRequest as Request } from './helpers/principal'
 
 const json = (url: string, body: object) =>
   new Request(url, {

@@ -12,7 +12,6 @@ import { CognitiveLoadStudio } from '../src/components/CognitiveLoadStudio'
 import CognitiveLoadPage from '../app/cognitive-load/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/cognitive-load/route'
-import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Cognitive Load Theory & Flow State Balancer Studio Web Integration', () => {
   it('renders CognitiveLoadFlowHUD correctly in server context', () => {

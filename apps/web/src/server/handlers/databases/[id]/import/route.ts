@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { importStoredDatabase } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../route'
 const schema = z
   .object({
@@ -23,7 +22,6 @@ const schema = z
   .strict()
 /** Omitted fingerprint previews only. Commit requires an unchanged reviewed snapshot. */
 export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
-  requirePrincipal(req)
   const { id } = await ctx.params
   const { fingerprint, ...input } = await readJson(req, schema)
   return databaseAction(() =>

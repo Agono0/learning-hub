@@ -8,7 +8,6 @@
 import { describe, expect, it } from 'vitest'
 import { CALIBRATED_DIAGNOSTIC_SCENARIOS } from '@learning-hub/core/dualprocess'
 import { POST } from '../src/server/handlers/dual-process/route'
-import { OwnerRequest as Request } from './helpers/principal'
 
 const scenario = CALIBRATED_DIAGNOSTIC_SCENARIOS[0]!
 const targetHypothesis = scenario.hypotheses.find((h) => h.isTargetOptimalSolution)!

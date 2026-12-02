@@ -10,7 +10,6 @@ import { deleteWorkspaceFile, readWorkspaceFile, renameWorkspaceFile } from '@le
 import { contentDisposition } from '@learning-hub/core/export'
 import { isInlineSafe } from '@learning-hub/core/vault/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../../pages/route'
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
@@ -55,7 +54,6 @@ const renameSchema = z.object({ name: z.string().min(1).max(300) }).strict()
 
 /** PATCH { name }: rename a file. Pages and canvases point at the id, so nothing breaks. */
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
   const { id } = await ctx.params
   const body = await readJson(req, renameSchema)
   return pageAction(() =>

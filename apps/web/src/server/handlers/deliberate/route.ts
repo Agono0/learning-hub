@@ -44,7 +44,6 @@ import {
   type ZPDFrontierState,
 } from '@learning-hub/core/deliberate'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 const bugClassSchema = z.enum([
   'misconception',
@@ -120,16 +119,14 @@ function buildMicroRepairCards(
   return cards
 }
 
-export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+export const GET = withRoute(async () => {
   return Response.json({
     ok: true,
     suites: CALIBRATED_DELIBERATE_SUITES,
   })
 })
 
-export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+export const POST = withRoute(async (req) => {
   const body = await readJson(req, postDeliberateBodySchema)
 
   if (body.action === 'zpd') {

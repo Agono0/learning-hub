@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { GET, POST } from '../src/server/handlers/cognitive/structural-invariance/route'
-import { OwnerRequest as Request } from './helpers/principal'
 
 describe('/api/cognitive/structural-invariance endpoint', () => {
   it('GET returns the calibrated plan with interleaved vs blocked comparator metrics', async () => {

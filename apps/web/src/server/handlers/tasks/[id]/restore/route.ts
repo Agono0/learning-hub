@@ -6,11 +6,9 @@
  */
 import { restoreTaskItem } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import { routeId, type IdContext } from '../../_shared'
 
-export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+export const POST = withRoute(async (_req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const restored = await restoreTaskItem(id)

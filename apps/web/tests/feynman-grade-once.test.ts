@@ -1,5 +1,4 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { makeTestOwner, type TestOwner } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -29,17 +28,19 @@ type Grade = typeof import('../src/server/handlers/ai/feynman/grade/route')
 let grade: Grade
 let db: typeof import('@learning-hub/db')
 let sessionId: number
-let owner: TestOwner
 
-// The route resolves its caller, so these requests carry a real owner session; the anonymous
-// refusal is asserted in every-route-requires-a-principal.
 const post = (body: unknown) =>
-  grade.POST(owner.request('/api/ai/feynman/grade', { method: 'POST', json: body }))
+  grade.POST(
+    new Request('http://localhost/api/ai/feynman/grade', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  )
 
 beforeAll(async () => {
   grade = await import('../src/server/handlers/ai/feynman/grade/route')
   db = await import('@learning-hub/db')
-  owner = await makeTestOwner()
   sessionId = db.createChatSession({
     kind: 'feynman',
     title: 'Heat',

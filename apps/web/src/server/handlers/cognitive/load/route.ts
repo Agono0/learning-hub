@@ -15,7 +15,6 @@ import {
   recordCognitiveTelemetryEvent,
 } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 const telemetryInputSchema = z.object({
   cardId: z.number().int().positive().optional(),
@@ -41,13 +40,11 @@ const INTERVENTION_SUGGESTION: Record<string, string> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const { cardId, limit } = readQuery(req, telemetryQuerySchema)
   return Response.json({ ok: true, events: getRecentCognitiveTelemetry(limit, cardId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const body = await readJson(req, telemetryInputSchema)
   // Telemetry rows FK onto cards — an unknown id is the caller's error, not a 500.
   if (body.cardId !== undefined && !cardExists(body.cardId)) {

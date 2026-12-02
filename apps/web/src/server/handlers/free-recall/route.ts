@@ -4,7 +4,6 @@
  */
 import { z } from 'zod'
 import { jsonError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import {
   gapList,
   gapsToEiFacts,
@@ -16,13 +15,12 @@ import {
 } from '@learning-hub/core/free-recall'
 
 /** GET /api/free-recall: actions and limits. */
-export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  return Response.json({
+export const GET = withRoute(async () =>
+  Response.json({
     actions: ['units', 'score'],
     limits: { passageChars: 30_000, recallChars: 20_000, rounds: 50 },
-  })
-})
+  }),
+)
 
 const bodySchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('units'), passage: passageSchema }),
@@ -40,7 +38,6 @@ const bodySchema = z.discriminatedUnion('action', [
  * `score` answers 422 when the passage yields no idea units.
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   const units = splitIdeaUnits(body.passage.text)
   if (body.action === 'units') return Response.json({ units })

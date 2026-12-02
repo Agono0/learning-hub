@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { GET, POST } from '../src/server/handlers/complex-problem-solving/route'
-import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Complex Problem Solving (CPS) & Micro-World Studio Integration', () => {
   it('GET returns all 5 canonical Micro-World scenarios or single scenario by id', async () => {

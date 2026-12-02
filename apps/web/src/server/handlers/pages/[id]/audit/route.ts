@@ -6,7 +6,6 @@
 import { z } from 'zod'
 import { listPageAudit } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'
 
 const query = z
@@ -19,7 +18,6 @@ const query = z
 type Context = { params: Promise<{ id: string }> }
 
 export const GET = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
   const { id } = await ctx.params
   pageScope(req)
   const { limit, before } = readQuery(req, query)

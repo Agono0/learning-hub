@@ -12,7 +12,6 @@ import { DynamicAssessmentStudio } from '../src/components/DynamicAssessmentStud
 import DynamicAssessmentPage from '../app/zpd/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/zpd/route'
-import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Dynamic Assessment & ZPD Studio Web Integration', () => {
   it('renders DynamicAssessmentHUD correctly in server context', () => {

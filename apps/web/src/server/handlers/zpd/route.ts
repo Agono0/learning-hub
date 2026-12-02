@@ -22,7 +22,6 @@ import {
   PromptAttemptEventSchema,
 } from '@learning-hub/core/dynamic-assessment'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 const ZpdActionSchema = z.object({
   action: z
@@ -40,8 +39,7 @@ const ZpdActionSchema = z.object({
   promptHistory: z.array(PromptAttemptEventSchema).optional(),
 })
 
-export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+export const GET = withRoute(async () => {
   const scenarios = listZpdScenarios()
 
   return Response.json({
@@ -50,8 +48,7 @@ export const GET = withRoute(async (req: Request) => {
   })
 })
 
-export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+export const POST = withRoute(async (req) => {
   const body = await readJson(req, ZpdActionSchema)
   const scenario = getZpdScenarioById(body.scenarioId) || listZpdScenarios()[0]
 

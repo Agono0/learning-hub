@@ -23,7 +23,6 @@ import {
   upsertConceptDagNode,
 } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 const nodeIdSchema = z.string().trim().min(1).max(120)
 
@@ -78,7 +77,6 @@ function toCoreEdge(e: DagRows['edges'][number]): GktEdge {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const { courseId } = readQuery(req, gktQuerySchema)
   const { nodes, edges } = getConceptDag(courseId)
   const coreEdges = edges.map(toCoreEdge)
@@ -90,7 +88,6 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const body = await readJson(req, gktPostSchema)
 
   switch (body.action) {

@@ -8,7 +8,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
-import { OwnerRequest as Request } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-ctxv-web-')), 'c.db')
 

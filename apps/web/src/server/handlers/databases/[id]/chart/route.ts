@@ -2,7 +2,6 @@ import { z } from 'zod'
 import { queryStoredChart } from '@learning-hub/db'
 import type { ViewConfig } from '@learning-hub/core/databases/index'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import {
   databaseAction,
   databaseScope,
@@ -20,7 +19,6 @@ const schema = z
   })
   .strict()
 export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
-  requirePrincipal(req)
   const { id } = await ctx.params,
     input = await readJson(req, schema)
   return databaseAction(() =>

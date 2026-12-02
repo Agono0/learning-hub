@@ -2,9 +2,7 @@
 import { EXCLUDED_EVENT_PREFIXES } from '@learning-hub/core/automations'
 import { subscribableEvents } from '@learning-hub/core/webhooks'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
-export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  return Response.json({ events: subscribableEvents(), excludedPrefixes: EXCLUDED_EVENT_PREFIXES })
-})
+export const GET = withRoute(async () =>
+  Response.json({ events: subscribableEvents(), excludedPrefixes: EXCLUDED_EVENT_PREFIXES }),
+)

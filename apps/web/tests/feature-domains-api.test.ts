@@ -112,7 +112,7 @@ describe('Feature Domains Handlers Integration', () => {
       expect(data.canvas.id).toBeDefined()
       createdCanvasId = data.canvas.id
 
-      const listRes = await M.canvas.GET(authed('http://localhost/api/canvas'))
+      const listRes = await M.canvas.GET()
       expect(listRes.status).toBe(200)
       const listData = (await listRes.json()) as { canvases: Array<{ id: number; title: string }> }
       expect(listData.canvases.some((c) => c.id === createdCanvasId)).toBe(true)

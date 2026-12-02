@@ -8,7 +8,6 @@
 import { z } from 'zod'
 import { importStoredCanvas } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../../pages/route'
 
 /** 9 MiB of JSON text: JSON Canvas files are capped at 8 MiB by the reader. */
@@ -19,7 +18,6 @@ const schema = z
   .strict()
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const body = await readJson(req, schema, { maxBytes: MAX_CANVAS_BODY_BYTES })
   return pageAction(() => Response.json(importStoredCanvas(pageScope(req), body), { status: 201 }))
 })

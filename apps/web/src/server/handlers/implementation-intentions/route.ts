@@ -31,7 +31,6 @@ import {
   projectAutomaticity,
 } from '@learning-hub/core/implementation-intentions'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 const ActionSchema = z.object({
   action: z
@@ -46,8 +45,7 @@ const ActionSchema = z.object({
 })
 
 /** GET /api/implementation-intentions — templates, obstacles, constants. */
-export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+export const GET = withRoute(async () => {
   return Response.json({
     templates: getCanonicalPlanTemplates(),
     obstacles: OBSTACLE_LIBRARY,
@@ -62,7 +60,6 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/implementation-intentions — run the requested studio action. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const body = await readJson(req, ActionSchema)
 
   switch (body.action) {

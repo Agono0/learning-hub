@@ -3,7 +3,6 @@ import { eventBus } from '@learning-hub/core'
 import { checkinHabit } from '@learning-hub/db'
 import { dayKey } from '@learning-hub/core'
 import { readJson, tzOffsetSchema, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 const checkinSchema = z.object({
   habitId: z.coerce.number().int().positive('habitId is required'),
@@ -21,7 +20,6 @@ const checkinSchema = z.object({
  * parameter) — the tzOffset only shifts the habit-log `date` key.
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const body = await readJson(req, checkinSchema)
   const today = dayKey(new Date(), body.tzOffset)
 

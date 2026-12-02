@@ -15,7 +15,6 @@ import {
 } from '@learning-hub/core'
 import { createSource } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import { boundedFetchText, BoundedFetchError } from '@/server/bounded-fetch'
 
 /** Article HTML cap: real pages are well under 5 MB; larger bodies are refused, not truncated. */
@@ -90,7 +89,6 @@ function youtubeFetchFailure(err: unknown, what: 'page' | 'captions'): Response 
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const body = await readJson(req, ingestSchema)
   const priority = body.priority ?? 50
 

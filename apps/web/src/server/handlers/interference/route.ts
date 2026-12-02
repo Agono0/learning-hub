@@ -7,7 +7,6 @@
  */
 import { z } from 'zod'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import {
   InterferenceLimitError,
   InterferenceValidationError,
@@ -27,7 +26,6 @@ const querySchema = z.object({
 
 /** GET /api/interference?deckId&windowDays */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const q = readQuery(req, querySchema)
   const run = runInterferenceAuditDb({ deckId: q.deckId, windowDays: q.windowDays })
   return Response.json({
@@ -75,7 +73,6 @@ function guard<T>(fn: () => T): T {
 
 /** POST /api/interference { action: confirm | dismiss | clear | drill | drill-log | order }. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   switch (body.action) {
     case 'confirm':

@@ -17,7 +17,6 @@ import {
   unresolvedLinks,
 } from '@learning-hub/core/vault/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import { decodeBase64 } from '../../notes/import/base64'
 import { pageAction, pageScope } from '../../pages/route'
 
@@ -73,7 +72,6 @@ function previewOf(plan: ReturnType<typeof planVaultImport>) {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const body = await readJson(req, schema, { maxBytes: MAX_VAULT_BODY_BYTES })
   const workspaceId = pageScope(req)
   const bytes = decodeBase64(body.archiveBase64)

@@ -76,13 +76,6 @@ import { VersionList } from '@/components/history/VersionList'
 import { pageLink, readRecentPages, recordRecentPage, type RecentPage } from '@/lib/page-navigation'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
 
-/**
- * The empty backlink line (PRM-037 rule 6). It says what the reader can see, never that nothing
- * exists: the list is already filtered by the grant check, so "none" and "none you can see" are the
- * same set and only the second is honest about why.
- */
-export const BACKLINK_EMPTY_KEY = 'pagesWs.noBacklinksYouCanSee'
-
 export function PageWorkspace() {
   const { ask, confirmDialog } = useConfirm()
   const confirmRef = useRef(ask)
@@ -1098,7 +1091,7 @@ export function PageWorkspace() {
                         ))}
                       </ul>
                     ) : (
-                      <p className="mt-2 text-sm opacity-60">{tr(BACKLINK_EMPTY_KEY)}</p>
+                      <p className="mt-2 text-sm opacity-60">{tr('pagesWs.noBacklinks')}</p>
                     )}
                   </div>
                   <div className="mt-6 flex justify-end">

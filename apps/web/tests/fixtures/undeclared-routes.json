@@ -9,8 +9,6 @@
     "api/f/[publicId]/upload",
     "api/s/[publicId]",
     "api/s/[publicId]/sitemap.xml",
-    "api/vault/log-policy",
-    "api/vault/metadata-policy",
     "api/verify/certificate"
   ],
   "undeclared": [
@@ -641,6 +639,8 @@
     "api/vault/files/[id]",
     "api/vault/health/marks",
     "api/vault/import",
+    "api/vault/log-policy",
+    "api/vault/metadata-policy",
     "api/vault/runs",
     "api/vault/runs/[id]",
     "api/webhooks",

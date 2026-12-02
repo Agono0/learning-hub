@@ -7,7 +7,6 @@
 import { describe, expect, it } from 'vitest'
 import { CALIBRATED_CURIOSITY_MYSTERIES } from '@learning-hub/core/curiosity'
 import { POST } from '../src/server/handlers/curiosity/route'
-import { OwnerRequest as Request } from './helpers/principal'
 
 const mystery = Object.values(CALIBRATED_CURIOSITY_MYSTERIES)[0]!
 

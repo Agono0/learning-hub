@@ -2,7 +2,6 @@ import { z } from 'zod'
 import { changeStoredProperty } from '@learning-hub/db'
 import { PROPERTY_TYPES } from '@learning-hub/core/databases/index'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import {
   databaseAction,
   databaseScope,
@@ -27,7 +26,6 @@ const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('restore'), id: entityId }).strict(),
 ])
 export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
-  requirePrincipal(req)
   const { id } = await ctx.params
   const input = await readJson(req, schema)
   return databaseAction(() =>

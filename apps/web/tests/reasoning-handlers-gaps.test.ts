@@ -3,7 +3,6 @@ import { CANONICAL_CONTRASTING_SETS } from '@learning-hub/core/contrasting'
 import { POST as contrasting } from '../src/server/handlers/contrasting/route'
 import { POST as inquiry } from '../src/server/handlers/inquiry/route'
 import { POST as epistemic } from '../src/server/handlers/epistemic/route'
-import { OwnerRequest as Request } from './helpers/principal'
 
 const post = (handler: (r: Request) => Promise<Response>, body: unknown) =>
   handler(

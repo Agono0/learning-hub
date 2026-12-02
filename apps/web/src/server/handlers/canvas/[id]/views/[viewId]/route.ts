@@ -36,8 +36,7 @@ export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
   }
 })
 
-export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+export const DELETE = withRoute(async (_req: Request, ctx: Ctx) => {
   const { viewId } = await ctx.params
   try {
     deleteCanvasView(viewId)

@@ -12,12 +12,10 @@ const createCanvasSchema = z.object({
   scopeId: z.number().int().positive().optional(),
 })
 
-/** The caller's canvases. Identity comes first: the list is somebody's own work. */
-export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+export async function GET() {
   const rows = listCanvases({ limit: 50 })
   return Response.json({ canvases: rows })
-})
+}
 
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)

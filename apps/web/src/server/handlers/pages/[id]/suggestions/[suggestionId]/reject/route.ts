@@ -5,13 +5,11 @@
 import { decidePageSuggestion, listPageSuggestions } from '@learning-hub/db'
 import { rejectSuggestion } from '@learning-hub/core/comments/suggestions'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import { LOCAL_ACTOR_ID, conflict, notFound, pageAction, pageScope } from '../../../../_collab'
 
 type Context = { params: Promise<{ id: string; suggestionId: string }> }
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
   const { id: pageId, suggestionId } = await ctx.params
   pageScope(req)
   return pageAction(() => {

@@ -4,7 +4,6 @@
 import { describe, expect, it } from 'vitest'
 import * as dualCodingHandler from '../src/server/handlers/cognitive/dual-coding/route'
 import * as flowStateHandler from '../src/server/handlers/cognitive/flow-state/route'
-import { OwnerRequest as Request } from './helpers/principal'
 
 const BASE = 'http://localhost'
 const get = (path: string) => new Request(`${BASE}${path}`)

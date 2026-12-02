@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { GET, POST } from '../src/server/handlers/system-dynamics/route'
-import { OwnerRequest as Request } from './helpers/principal'
 
 describe('System Dynamics Studio Integration', () => {
   it('GET returns all 5 canonical multidisciplinary scenarios', async () => {

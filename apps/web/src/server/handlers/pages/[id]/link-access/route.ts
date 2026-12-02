@@ -15,7 +15,6 @@ import {
   type LinkAccess,
 } from '@learning-hub/core/pages/link-access'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope, refuse, routeId, scopedPage, type IdContext } from '../../_collab'
 
 /** A fresh address, so a revoked link stops working the moment the state is turned back on. */
@@ -31,7 +30,6 @@ function currentLink(pageId: string): LinkAccess {
 }
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   return pageAction(() => {
@@ -52,7 +50,6 @@ const bodySchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   const input = await readJson(req, bodySchema)

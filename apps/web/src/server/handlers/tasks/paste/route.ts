@@ -11,7 +11,6 @@ import { z } from 'zod'
 import { createPastedTasks } from '@learning-hub/db'
 import { markdownTaskDraftSchema, MAX_PASTE_TASKS } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../_shared'
 
 const bodySchema = z
@@ -29,7 +28,6 @@ const bodySchema = z
 
 /** POST /api/tasks/paste - 201 with the created ids. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   try {
     const body = await readJson(req, bodySchema)
     const result = createPastedTasks(body.drafts, { today: body.today, keepDone: body.keepDone })

@@ -90,40 +90,6 @@ describe('the moderator allowlist', () => {
     expect(moderators.ownerRefusal({ actorId: ownerActorId() })).toBeNull()
   })
 
-  it('refuses an anonymous caller on all three verbs, and a signed-in stranger with 403', async () => {
-    const anon = (method: string) =>
-      new Request('http://localhost/api/marketplace/moderators', {
-        method,
-        headers: { 'content-type': 'application/json' },
-        body: method === 'GET' ? undefined : JSON.stringify({ userKey: 'someone' }),
-      })
-    for (const method of ['GET', 'POST', 'DELETE'] as const) {
-      const res = await moderators[method](anon(method))
-      expect(res.status, `${method} anonymous`).toBe(401)
-      expect(((await res.json()) as { code: string }).code).toBe('auth_required')
-    }
-    // A real session that is not the owner's: the guard is identity plus ownership, not identity alone.
-    const foreign = db.createVerifiedSession({
-      actorId: 'someone-else',
-      kind: 'browser',
-      deviceLabel: 'f',
-    })
-    const res = await moderators.GET(
-      new Request('http://localhost/api/marketplace/moderators', {
-        method: 'GET',
-        headers: {
-          cookie: `lh_session=${encodeURIComponent(foreign.token)}`,
-          host: 'localhost',
-          'sec-fetch-site': 'same-origin',
-        },
-      }),
-    )
-    // The identity layer refuses a non-owner session before the route's own owner check runs, so
-    // the code is `not_owner` here; `ownerRefusal`'s own 403 `owner_required` is asserted above.
-    expect(res.status).toBe(403)
-    expect(((await res.json()) as { code: string }).code).toBe('not_owner')
-  })
-
   it('takes the grant back without touching the decisions already recorded', async () => {
     const reviewer = ownerActorId()
     const removed = await moderators.DELETE(

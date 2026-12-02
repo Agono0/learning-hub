@@ -12,7 +12,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
-import { OwnerRequest as Request } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-metacognition-tmr-')), 'api.db')
 
@@ -91,7 +90,7 @@ async function seedCard(id: number) {
 describe('/api/cognitive/metacognition', () => {
   it('refuses an anonymous GET instead of returning an empty profile', async () => {
     const res = await H.metacognitionGet(
-      new globalThis.Request('http://localhost/api/cognitive/metacognition'),
+      new Request('http://localhost/api/cognitive/metacognition'),
     )
     expect(res.status).toBe(401)
     const data = await res.json()

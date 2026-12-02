@@ -22,7 +22,6 @@ import {
   type EpistemicDiscourseModel,
 } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 const EpistemicActionSchema = z.object({
   action: z.enum(['build_model', 'bridge_curriculum']).default('build_model'),
@@ -94,8 +93,7 @@ const activeModel: EpistemicDiscourseModel = buildEpistemicDiscourseModel(
   STANDARD_EPISTEMIC_CODES,
 )
 
-export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+export const GET = withRoute(async () => {
   return Response.json({
     model: activeModel,
     standardCodes: STANDARD_EPISTEMIC_CODES,
@@ -103,7 +101,6 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const body = await readJson(req, EpistemicActionSchema)
 
   if (body.action === 'bridge_curriculum') {

@@ -20,7 +20,6 @@ import {
   getConcepTestSuiteById,
 } from '@learning-hub/core/peer-instruction'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 const PIActionSchema = z.object({
   action: z
@@ -37,8 +36,7 @@ const PIActionSchema = z.object({
   simulatedClassroomAccuracyVote2: z.number().min(0).max(100).optional(),
 })
 
-export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+export const GET = withRoute(async () => {
   const suites = getCanonicalConcepTestSuites()
   return Response.json({
     success: true,
@@ -46,8 +44,7 @@ export const GET = withRoute(async (req: Request) => {
   })
 })
 
-export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+export const POST = withRoute(async (req) => {
   const body = await readJson(req, PIActionSchema)
   const suite = getConcepTestSuiteById(body.suiteId) || getCanonicalConcepTestSuites()[0]
 

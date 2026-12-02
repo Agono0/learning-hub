@@ -7,7 +7,6 @@ import {
   selectedOutsideLibrary,
   type LibrarySource,
 } from '../src/lib/reading-library-state'
-import { OwnerRequest as Request } from './helpers/principal'
 const scope = { query: '  literal%_  ', kind: 'pdf', status: 'done' }
 const source = (id: number): LibrarySource => ({
   id,

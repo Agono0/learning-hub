@@ -54,7 +54,6 @@ import {
   type WorkedExampleProblem,
 } from '@learning-hub/core/scaffolding'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 /** Renkl-Atkinson stages 1-4 — literal union so the parsed output IS a
  * `ScaffoldingStage` (no casts at the engine boundary). */
@@ -213,16 +212,14 @@ function hydrateSession(snapshot: ScaffoldingSessionState): WorkedExampleSession
   return session
 }
 
-export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+export const GET = withRoute(async () => {
   return Response.json({
     ok: true,
     problems: CALIBRATED_SCAFFOLDING_PROBLEMS,
   })
 })
 
-export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+export const POST = withRoute(async (req) => {
   const body = await readJson(req, postScaffoldingBodySchema)
 
   if (body.action === 'newSession') {

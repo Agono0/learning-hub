@@ -85,7 +85,6 @@ import {
   type GuardianArchetype,
 } from '@learning-hub/core'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 const DAY_MS = 86_400_000
 
@@ -136,8 +135,6 @@ function toPreviewRecord(items: { grade: Grade; label: string }[]): Record<Grade
 }
 
 export const GET = withRoute(async function GET(req: Request) {
-  // The queue is built from this person's due cards and the run is issued under their owner id.
-  requirePrincipal(req)
   const url = new URL(req.url)
   const deckIdsParam = url.searchParams.get('deckIds')
   const rematchParam = url.searchParams.get('rematch')
@@ -355,7 +352,6 @@ export const GET = withRoute(async function GET(req: Request) {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const body = await readJson(req, arenaSettlementSchema)
   const runId = body.runId
 

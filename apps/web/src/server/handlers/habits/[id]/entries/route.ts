@@ -17,7 +17,6 @@ import {
   upsertHabitEntry,
 } from '@learning-hub/db'
 import { readJson, tzOffsetSchema, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -43,7 +42,6 @@ const actionSchema = z.object({
  * Dates are local date strings; no UTC instant is stored.
  */
 export const POST = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
   const habitId = Number.parseInt((await params).id, 10)
   if (!Number.isInteger(habitId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const habit = getHabit(habitId)

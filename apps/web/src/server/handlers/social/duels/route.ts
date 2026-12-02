@@ -6,7 +6,6 @@ import { z } from 'zod'
 import { calculateElo } from '@learning-hub/core/guilds'
 import { listRecentDuels, recordDuelResult } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 const recordDuelSchema = z.object({
   player1Alias: z.string().min(1),
@@ -19,7 +18,6 @@ const recordDuelSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const url = new URL(req.url)
   const limit = queryLimit(url.searchParams, 10, 50)
   const duels = listRecentDuels(limit)
@@ -31,7 +29,6 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const body = await readJson(req, recordDuelSchema)
 
   const duel = recordDuelResult({

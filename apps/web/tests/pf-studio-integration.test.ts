@@ -12,7 +12,6 @@ import { ProductiveFailureStudio } from '../src/components/ProductiveFailureStud
 import ProductiveFailurePage from '../app/productive-failure/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/productive-failure/route'
-import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Productive Failure Studio Web Integration', () => {
   it('renders ProductiveFailureHUD correctly in server context', () => {

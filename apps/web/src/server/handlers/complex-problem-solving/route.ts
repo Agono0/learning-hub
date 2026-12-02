@@ -18,7 +18,6 @@ import {
   CPSSessionEvaluationSchema,
 } from '@learning-hub/core/complex-problem-solving'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 const postCPSBodySchema = z.discriminatedUnion('action', [
   z.object({
@@ -40,8 +39,7 @@ const postCPSBodySchema = z.discriminatedUnion('action', [
   }),
 ])
 
-export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+export const GET = withRoute(async (req) => {
   const url = new URL(req.url)
   const id = url.searchParams.get('id')
 
@@ -59,8 +57,7 @@ export const GET = withRoute(async (req: Request) => {
   })
 })
 
-export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+export const POST = withRoute(async (req) => {
   const body = await readJson(req, postCPSBodySchema)
 
   // A mistyped scenario id used to be evaluated against the first canonical

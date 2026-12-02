@@ -12,13 +12,11 @@
 import { z } from 'zod'
 import { getNewPageSettings, listStoredPages, setNewPageSettings } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/route'
 
 const querySchema = z.object({ workspaceId: z.string().optional() }).strict()
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const workspaceId = pageScope(req)
   readQuery(req, querySchema)
   const pages = listStoredPages(workspaceId)
@@ -44,7 +42,6 @@ const body = z
   .strict()
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const workspaceId = pageScope(req)
   readQuery(req, querySchema)
   const input = await readJson(req, body)

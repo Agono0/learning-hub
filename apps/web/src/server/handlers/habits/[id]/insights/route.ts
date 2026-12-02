@@ -8,8 +8,7 @@ import {
   shiftHabitDate,
 } from '@learning-hub/core'
 import { getHabit, getHabitPlan, habitContextFor, listHabitEntries } from '@learning-hub/db'
-import { tzOffsetFromQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { tzOffsetFromQuery } from '@/lib/api'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -20,8 +19,7 @@ type Params = { params: Promise<{ id: string }> }
  * day, scheduled or not, paused or not) and whether Skip and Repair can be
  * used right now. All rules come from the core habit module.
  */
-export const GET = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+export async function GET(req: Request, { params }: Params) {
   const habitId = Number.parseInt((await params).id, 10)
   if (!Number.isInteger(habitId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const habit = getHabit(habitId)
@@ -48,4 +46,4 @@ export const GET = withRoute(async (req: Request, { params }: Params) => {
     canSkip: canSkip(ctx, entries, today),
     repair: planRepair(ctx, entries, today),
   })
-})
+}

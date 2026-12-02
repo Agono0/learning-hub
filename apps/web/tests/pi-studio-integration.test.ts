@@ -15,7 +15,6 @@ import { PeerInstructionStudio } from '../src/components/PeerInstructionStudio'
 import PeerInstructionPage from '../app/peer-instruction/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/peer-instruction/route'
-import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Peer Instruction Studio Web Integration', () => {
   it('renders PeerInstructionHUD correctly in server context', () => {

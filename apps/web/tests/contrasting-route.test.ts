@@ -8,7 +8,6 @@
 import { describe, expect, it } from 'vitest'
 import { CANONICAL_CONTRASTING_SETS } from '@learning-hub/core/contrasting'
 import { POST } from '../src/server/handlers/contrasting/route'
-import { OwnerRequest as Request } from './helpers/principal'
 
 const caseSet = CANONICAL_CONTRASTING_SETS[0]!
 const deepDimension = caseSet.dimensions.find((d) => d.isDeepDimension)!

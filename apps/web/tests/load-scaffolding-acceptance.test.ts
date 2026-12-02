@@ -10,7 +10,6 @@ import { POST as cognitiveLoadPOST } from '../src/server/handlers/cognitive-load
 import { POST as scaffoldingPOST } from '../src/server/handlers/scaffolding/route'
 import { POST as thresholdPOST } from '../src/server/handlers/threshold/route'
 import { POST as zpdPOST } from '../src/server/handlers/zpd/route'
-import { OwnerRequest as Request } from './helpers/principal'
 
 const req = (url: string, body: unknown) =>
   new Request(url, {

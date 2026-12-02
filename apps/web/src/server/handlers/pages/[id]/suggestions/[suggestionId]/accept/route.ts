@@ -13,7 +13,6 @@ import {
 } from '@learning-hub/db'
 import { acceptSuggestion, type Suggestion } from '@learning-hub/core/comments/suggestions'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import {
   LOCAL_ACTOR_ID,
   conflict,
@@ -28,7 +27,6 @@ type Context = { params: Promise<{ id: string; suggestionId: string }> }
 const bodySchema = z.object({ blockText: z.string().max(200000).optional() }).strict()
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
   const { id: pageId, suggestionId } = await ctx.params
   const workspaceId = pageScope(req)
   const input = await readJson(req, bodySchema)
