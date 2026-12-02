@@ -7,7 +7,7 @@ import React from 'react'
  * from the REAL course workload (remaining hours, exam pressure). Exportable
  * as an .ics calendar file (all-day study blocks for the next 8 weeks).
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarPlus, CalendarCheck, Copy, Check } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -31,6 +31,9 @@ import {
 } from '@/components/StudyPlannerMatrix'
 import type { DailyTarget } from '@learning-hub/core'
 import { DailyTargetCard } from '@/components/planner/DailyTargetCard'
+import { EnergyCurveCard } from '@/components/planner/EnergyCurveCard'
+import { CloseDaySheet } from '@/components/planner/CloseDaySheet'
+import { NightGuardSheet } from '@/components/planner/NightGuardSheet'
 import { CloseOutCard } from '@/components/planner/CloseOutCard'
 import { CatchUpCard } from '@/components/planner/CatchUpCard'
 import { ExamPaceLines, type CoursePaceView } from '@/components/planner/ExamPaceLines'
@@ -50,6 +53,40 @@ interface PlannerData {
 
 export default function PlannerPage() {
   const qc = useQueryClient()
+  // The day the planner surfaces act on, and the minutes since midnight for the night guard. Both are
+  // read on the client so they follow the learner's own clock rather than the server's zone.
+  const todayKey = useMemo(() => {
+    const now = new Date()
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+      now.getDate(),
+    ).padStart(2, '0')}`
+  }, [])
+  const nowMinute = useMemo(() => {
+    const now = new Date()
+    return now.getHours() * 60 + now.getMinutes()
+  }, [])
+  // Today's planned blocks, shaped as close-day items so the sheet marks the plan the learner has.
+  const { data: todayBlocks } = useQuery<{
+    blocks: { id: number; date: string; minutes: number; label?: string | null; courseId?: number | null }[]
+  }>({
+    queryKey: ['planner-blocks', todayKey],
+    queryFn: () =>
+      apiGet<{
+        blocks: { id: number; date: string; minutes: number; label?: string | null; courseId?: number | null }[]
+      }>('/api/planner/blocks', { from: todayKey, to: todayKey }),
+  })
+  const dayItems = useMemo(
+    () =>
+      (todayBlocks?.blocks ?? []).map((block) => ({
+        id: String(block.id),
+        taskId: block.courseId ? String(block.courseId) : null,
+        date: block.date,
+        minutes: block.minutes,
+        state: 'pending' as const,
+        kind: block.label ?? undefined,
+      })),
+    [todayBlocks],
+  )
   // GSAP reveal ref for the planner matrix (see the wrapper below).
   const matrixRevealRef = useGsapReveal<HTMLDivElement>()
   const { data } = useQuery<PlannerData>({
@@ -144,6 +181,12 @@ export default function PlannerPage() {
       />
 
       <DailyTargetCard target={data?.todayTarget} />
+
+      <EnergyCurveCard />
+
+      <CloseDaySheet items={dayItems} />
+
+      <NightGuardSheet today={todayKey} nowMinute={nowMinute} sessionRunning={false} />
 
       <ExamPaceLines paces={data?.paces ?? []} />
 

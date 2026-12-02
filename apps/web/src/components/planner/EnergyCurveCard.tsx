@@ -1,0 +1,166 @@
+'use client'
+
+/**
+ * EnergyCurveCard (spec 08.05, AMB-501): the curve the planner orders flexible work by, where it came
+ * from, and the switch that turns it off.
+ *
+ * Three things this card is careful about:
+ * - It never calls the default curve a reading of the learner. Until MIN_RATED_SESSIONS_FOR_FIT rated
+ *   sessions exist it says "default", and the disclaimer sentence sits under the chart either way
+ *   (rules 1 and 7).
+ * - The fit is shown with the number of sessions behind it, and each moved hour says how many ratings
+ *   moved it (rule 3, "what changed and why").
+ * - Turning it off keeps due order, and says so (rule 5). Resetting clears the stored fit (rule 6).
+ */
+import React, { useEffect, useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { Sparkles } from 'lucide-react'
+import {
+  MIN_RATED_SESSIONS_FOR_FIT,
+  createTranslator,
+  defaultEnergyCurve,
+  fitEnergyCurve,
+  formatClock,
+  type EnergyCurve,
+  type FocusRating,
+} from '@learning-hub/core'
+import { apiGet } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
+import { Button, Callout } from '@/ui'
+import {
+  clearStoredFit,
+  ratingsFromSessions,
+  readEnergyEnabled,
+  readStoredFit,
+  writeEnergyEnabled,
+  writeStoredFit,
+  type SessionRowForEnergy,
+} from '@/lib/planner-day'
+
+/** The hour with the highest and the lowest attention, for the two summary lines. */
+function extremes(curve: EnergyCurve): { peak: number; dip: number } {
+  let peak = 0
+  let dip = 0
+  curve.points.forEach((point, hour) => {
+    if (point.value > curve.points[peak].value) peak = hour
+    if (point.value < curve.points[dip].value) dip = hour
+  })
+  return { peak, dip }
+}
+
+export function EnergyCurveCard() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const [enabled, setEnabled] = useState<boolean>(() => readEnergyEnabled())
+  const [cleared, setCleared] = useState<boolean>(false)
+
+  const { data } = useQuery<{ sessions: SessionRowForEnergy[] }>({
+    queryKey: ['sessions', 'energy'],
+    queryFn: () => apiGet<{ sessions: SessionRowForEnergy[] }>('/api/sessions', { limit: 60 }),
+  })
+
+  const ratings: FocusRating[] = useMemo(
+    () => ratingsFromSessions(data?.sessions ?? []),
+    [data?.sessions],
+  )
+  const fit = useMemo(() => fitEnergyCurve(ratings), [ratings])
+
+  // Keep the stored fit beside its session count, unless the learner just cleared it (rule 6).
+  useEffect(() => {
+    if (cleared) return
+    if (!fit.curve.isDefault) writeStoredFit(fit.curve)
+  }, [fit, cleared])
+
+  const stored = useMemo(() => readStoredFit(), [fit])
+  const curve: EnergyCurve = cleared
+    ? defaultEnergyCurve()
+    : !fit.curve.isDefault
+      ? fit.curve
+      : (stored ?? defaultEnergyCurve())
+  const { peak, dip } = extremes(curve)
+  const movedHours = fit.adjustments.slice(0, 3)
+
+  const toggle = () => {
+    const next = !enabled
+    setEnabled(next)
+    writeEnergyEnabled(next)
+  }
+
+  const reset = () => {
+    clearStoredFit()
+    setCleared(true)
+  }
+
+  return (
+    <section className="panel space-y-3" aria-labelledby="energy-fit-title">
+      <header className="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="energy-fit-title" className="flex items-center gap-2 text-sm font-medium">
+            <Sparkles aria-hidden className="h-4 w-4" />
+            {t('planner.day.energyTitle')}
+          </h2>
+          <p className="text-xs text-secondary">
+            {curve.isDefault
+              ? t('planner.day.energyDefault')
+              : t('planner.day.energyFitted', { sessions: String(curve.sessions) })}
+          </p>
+        </div>
+        <Button variant="ghost" onClick={toggle} aria-pressed={enabled}>
+          {enabled ? t('planner.day.energyOff') : t('planner.day.energyOn')}
+        </Button>
+      </header>
+
+      <div
+        className="flex h-24 items-end gap-1"
+        // Time runs left to right in both directions, so the chart itself is not mirrored (AMB-501 RTL).
+        dir="ltr"
+        role="img"
+        aria-label={t('planner.day.energyTitle')}
+      >
+        {curve.points.map((point) => (
+          <div
+            key={point.hour}
+            className="flex-1 rounded-sm bg-accent/60"
+            style={{ height: `${Math.max(4, Math.round(point.value * 100))}%` }}
+            title={`${formatClock(point.hour * 60)}`}
+          />
+        ))}
+      </div>
+
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-secondary">
+        <span>{t('planner.day.energyPeak', { time: formatClock(peak * 60) })}</span>
+        <span>{t('planner.day.energyDip', { time: formatClock(dip * 60) })}</span>
+      </div>
+
+      {ratings.length < MIN_RATED_SESSIONS_FOR_FIT ? (
+        <p className="text-xs text-secondary">
+          {t('planner.day.energyNeeds', {
+            count: String(MIN_RATED_SESSIONS_FOR_FIT - ratings.length),
+          })}
+        </p>
+      ) : null}
+
+      {!curve.isDefault && movedHours.length > 0 ? (
+        <ul className="space-y-1 text-xs text-secondary">
+          {movedHours.map((hour) => (
+            <li key={hour.hour}>
+              {t('planner.day.energyChanged', {
+                hour: String(hour.hour),
+                delta: `${hour.delta > 0 ? '+' : ''}${hour.delta.toFixed(2)}`,
+                ratings: String(hour.ratings),
+              })}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      <Callout tone="neutral">{t('planner.day.energyDisclaimer')}</Callout>
+
+      {!curve.isDefault || cleared ? (
+        <Button variant="ghost" onClick={reset} disabled={curve.isDefault && cleared}>
+          {cleared ? t('planner.day.energyResetDone') : t('planner.day.energyReset')}
+        </Button>
+      ) : null}
+    </section>
+  )
+}
