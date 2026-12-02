@@ -14,7 +14,12 @@
  */
 import { queryLimit } from '@/lib/query-params'
 import { notificationLogEntrySchema } from '@learning-hub/core/notification-center'
-import { countView, dayBoundaryLine } from '@learning-hub/core/observability/counts'
+import {
+  MIN_RATE_SAMPLE,
+  PROMISES,
+  countView,
+  dayBoundaryLine,
+} from '@learning-hub/core/observability/counts'
 import { DELIVERY_REASONS, REASON_WORDS } from '@learning-hub/core/observability/reasons'
 import { recordEvent } from '@learning-hub/core/observability/events'
 import { reasonWords, recordDelivery } from '@learning-hub/core/observability/reasons'
@@ -30,6 +35,13 @@ export const GET = withRoute(async (req: Request) => {
   const asOf = new Date().toISOString()
   const delivered = entries.filter((entry) => entry.decision === 'deliver').length
   const suppressed = entries.length - delivered
+  const promise = PROMISES.find((candidate) => candidate.key === 'notification-delivery')
+  const countFor = (key: string): number => {
+    if (key === 'attempted' || key === 'decided') return entries.length
+    if (key === 'delivered') return delivered
+    if (key === 'suppressed') return suppressed
+    return 0
+  }
   return Response.json({
     ok: true,
     entries,
@@ -47,6 +59,19 @@ export const GET = withRoute(async (req: Request) => {
         { total: entries.length, now: asOf },
       ),
       boundary: dayBoundaryLine(),
+      // The counts come from the promise the feature made, not from a list typed here, so a
+      // promise that gains a count cannot leave this view behind.
+      promise: promise ?? null,
+      byKey: Object.fromEntries(
+        (promise?.counts ?? []).map((key) => [
+          key,
+          countView(
+            { key, count: countFor(key), computedAt: asOf },
+            { total: entries.length, now: asOf },
+          ),
+        ]),
+      ),
+      sampleMinimum: MIN_RATE_SAMPLE,
     },
   })
 })

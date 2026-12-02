@@ -104,5 +104,21 @@ describe('the ledger route records a delivery with its reason', () => {
     expect(Object.keys(reasons.en).sort()).toEqual(Object.keys(reasons.ar).sort())
     expect(reasons.en['suppress_cap']).toBeTruthy()
     expect(reasons.ar['suppress_cap']).toMatch(/[\u0600-\u06FF]/)
+    const counts = (
+      data as unknown as {
+        counts: {
+          promise: { key: string; counts: string[] }
+          byKey: Record<string, { display: string; small: boolean }>
+          sampleMinimum: number
+        }
+      }
+    ).counts
+    expect(counts.promise.key).toBe('notification-delivery')
+    expect(Object.keys(counts.byKey).sort()).toEqual(
+      ['attempted', 'decided', 'delivered', 'suppressed'].sort(),
+    )
+    expect(counts.sampleMinimum).toBe(100)
+    expect(counts.byKey['suppressed']?.display).toBe('1 of 2')
+    expect(counts.byKey['decided']?.display).toBe('2 of 2')
   })
 })
