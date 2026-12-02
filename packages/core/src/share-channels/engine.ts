@@ -101,6 +101,12 @@ export const ChannelManifestSchema = z
     authorHandle: z.string().min(1).max(50),
     visibility: ChannelVisibilitySchema,
     createdAt: z.string(),
+    /**
+     * When the publisher took the channel down (spec 10.109, WDN-001). A closed
+     * channel still answers — honestly, and with none of its content — while the
+     * people already subscribed keep exactly what they have.
+     */
+    closedAt: z.string().nullable().optional(),
     currentVersion: z.number().int().positive(),
     versions: z.array(ChannelVersionSchema).min(1).max(MAX_VERSIONS_PER_MANIFEST),
   })

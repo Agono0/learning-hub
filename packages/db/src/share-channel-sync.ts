@@ -19,7 +19,7 @@ import {
 
 import type { FetchLike } from './cloud-sync'
 import type { DbChannelSyncStore } from './repos/share-channels'
-import { refreshSubscriptionManifestView } from './repos/share-channels'
+import { markSubscriptionClosed, refreshSubscriptionManifestView } from './repos/share-channels'
 
 export type { FetchLike }
 
@@ -82,12 +82,23 @@ export async function syncSubscriptionOverHttp(
   try {
     manifest = await http.fetchManifest(channelId, inviteToken ? { inviteToken } : undefined)
   } catch (err) {
+    const code = err instanceof TransportError ? err.code : 'network'
+    if (code === 'closed') {
+      // The publisher took the channel down. Keep the learner's copy exactly as
+      // it is and record the mark, so the deck list can say so instead of
+      // looking like a sync that silently stopped working.
+      markSubscriptionClosed(channelId, at)
+    }
     return failureRecord(
       store,
       channelId,
       at,
-      err instanceof TransportError ? err.code : 'network',
-      err instanceof Error ? err.message : String(err),
+      code,
+      code === 'closed'
+        ? 'the publisher ended this share'
+        : err instanceof Error
+          ? err.message
+          : String(err),
     )
   }
   if (manifest === null) {

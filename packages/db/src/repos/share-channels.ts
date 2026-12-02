@@ -266,6 +266,22 @@ export function refreshSubscriptionManifestView(input: {
     )
 }
 
+/**
+ * Record that a sync found the channel closed (spec 10.109). The subscriber's
+ * items are untouched: this only drives the "the publisher ended this share"
+ * mark, so a deck that stops updating reads as a decision, not as broken sync.
+ */
+export function markSubscriptionClosed(
+  channelId: string,
+  closedAt: string,
+  opts: { database?: RawSqliteHandle } = {},
+): void {
+  const database = opts.database ?? getRawDb()
+  database
+    .prepare(`UPDATE "share_channel_subscriptions" SET closed_at = ? WHERE channel_id = ?`)
+    .run(closedAt, channelId)
+}
+
 /** Record where a channel is hosted so sync-all can group subscriptions by host. */
 export function setSubscriptionHost(
   channelId: string,

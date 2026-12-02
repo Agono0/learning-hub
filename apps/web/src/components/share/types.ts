@@ -25,6 +25,8 @@ export interface ChannelManifestView {
   authorHandle: string
   visibility: ChannelVisibilityView
   createdAt?: string
+  /** Set once the publisher closed the channel; the link is dead from then on. */
+  closedAt?: string | null
   currentVersion: number
   versions: ChannelVersionView[]
 }
@@ -110,6 +112,8 @@ export interface HostedChannelView {
   type: string
   currentVersion: number
   updatedAt: string
+  /** Set once the publisher closed it (spec 10.109). */
+  closedAt?: string | null
 }
 
 /** One item title for previews, tolerant of deck and course payloads. */

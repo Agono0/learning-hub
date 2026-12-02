@@ -24,6 +24,7 @@ import {
   publishHostedChannelVersion,
   setHostedChannelManifest,
   unhostChannel,
+  closeHostedChannel,
   hostedChannelAnalytics,
   subscriptionSyncStats,
   saveCollection,
@@ -202,6 +203,7 @@ const postSchema = z.discriminatedUnion('action', [
     changelog: z.string().max(500),
   }),
   z.object({ action: z.literal('host-unhost'), channelId: z.string().min(1) }),
+  z.object({ action: z.literal('host-close'), channelId: z.string().min(1) }),
   z.object({
     action: z.literal('proposal-create'),
     channelId: z.string().min(1),
@@ -401,6 +403,12 @@ export const POST = withRoute(async (req: Request) => {
       )
     case 'host-unhost':
       return Response.json(unhostChannel(body.channelId))
+    case 'host-close': {
+      // Closing is the publisher's exit (spec 10.109): the link dies, the
+      // people already subscribed keep their copies, and no update flows.
+      const result = closeHostedChannel(body.channelId)
+      return Response.json(result, { status: result.ok ? 200 : 409 })
+    }
     case 'proposal-create':
       return Response.json(
         createChannelProposal({

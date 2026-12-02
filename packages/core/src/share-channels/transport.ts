@@ -63,6 +63,8 @@ export type TransportErrorCode =
   | 'unauthorized'
   /** The channel id is unknown to the host. */
   | 'not-found'
+  /** The publisher took the channel down (410). Not retryable. */
+  | 'closed'
   /** The host did not answer within the configured timeout. */
   | 'timeout'
   /** The destination or a redirect was refused by the host URL policy. Never retried. */
@@ -92,6 +94,7 @@ export class TransportError extends Error {
 export function codeForStatus(status: number): TransportErrorCode {
   if (status === 401 || status === 403) return 'unauthorized'
   if (status === 404) return 'not-found'
+  if (status === 410) return 'closed'
   return 'http'
 }
 

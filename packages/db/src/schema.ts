@@ -2693,6 +2693,11 @@ export const shareChannelManifests = table('share_channel_manifests', {
   updatedAt: text('updated_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
+  /**
+   * When the publisher closed the channel (spec 10.109). Kept beside the
+   * manifest JSON so a listing can say "closed" without parsing every manifest.
+   */
+  closedAt: text('closed_at'),
 })
 
 export const shareChannelSubscriptions = table('share_channel_subscriptions', {
@@ -2716,6 +2721,12 @@ export const shareChannelSubscriptions = table('share_channel_subscriptions', {
    * the token, the host only ever stores its hash.
    */
   inviteToken: text('invite_token'),
+  /**
+   * Set when a sync found the channel closed. The subscriber's copy stays
+   * exactly as it is; this only drives the "the publisher ended this share"
+   * mark, because a deck that silently stops updating reads as broken sync.
+   */
+  closedAt: text('closed_at'),
 })
 
 export const shareChannelItems = table(
