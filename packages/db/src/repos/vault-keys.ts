@@ -187,6 +187,13 @@ export function shredVaultKeys(vaultId: string, opts: Opts = {}): number {
   return Number(res.changes ?? 0)
 }
 
+/** Delete every key row on this device. A device holds one vault, so a reset has no vault id to name. */
+export function shredEveryVaultKey(opts: Opts = {}): number {
+  const db = opts.db ?? getDb()
+  const res = db.delete(vaultKeyRecords).run()
+  return Number(res.changes ?? 0)
+}
+
 /** True when a vault has both key rows. */
 export function isVaultSetUp(vaultId: string, opts: Opts = {}): boolean {
   return loadKeyRing(vaultId, opts) !== null
