@@ -1517,6 +1517,100 @@ export function listWorkspaceAudit(
     .all()
 }
 
+// ─── Reads the admin console needs ──────────────────────────────────────────
+//
+// These are reads the panels cannot get from any existing function: which member row the
+// signed-in person is, what a workspace's join domains currently say, and whether a delete is
+// already scheduled. No rules live here; each one is a projection of rows another function writes.
+
+/**
+ * The member row a session acts as (ADX-001). The admin panels act as the signed-in person, so
+ * they need this row rather than a "which member are you" picker: `null` means the actor holds no
+ * live seat in this workspace, and every admin action will refuse.
+ */
+export function memberIdForActor(
+  workspaceId: string,
+  actorId: string,
+  opts: { db?: LearningHubDB } = {},
+): string | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({ id: workspaceMembers.id })
+    .from(workspaceMembers)
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.actorId, actorId),
+        isNull(workspaceMembers.removedAt),
+      ),
+    )
+    .get()
+  return row?.id ?? null
+}
+
+/** Join domains with the state the panel must show: verified when, by which method, and the switch. */
+export function listWorkspaceDomains(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
+  const db = opts.db ?? getDb()
+  return db
+    .select({
+      id: workspaceDomains.id,
+      domain: workspaceDomains.domain,
+      verifiedAt: workspaceDomains.verifiedAt,
+      method: workspaceDomains.method,
+      verificationOk: workspaceDomains.verificationOk,
+      defaultRole: workspaceDomains.defaultRole,
+      joinEnabled: workspaceDomains.joinEnabled,
+      createdAt: workspaceDomains.createdAt,
+    })
+    .from(workspaceDomains)
+    .where(eq(workspaceDomains.workspaceId, workspaceId))
+    .all()
+    .sort((a, b) => a.domain.localeCompare(b.domain))
+}
+
+/** The workspace header the admin console names: identity and state, never content. */
+export function workspaceForAdmin(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({
+      id: workspaces.id,
+      name: workspaces.name,
+      slug: workspaces.slug,
+      planId: workspaces.planId,
+      state: workspaces.state,
+      createdAt: workspaces.createdAt,
+    })
+    .from(workspaces)
+    .where(eq(workspaces.id, workspaceId))
+    .get()
+  return row ?? null
+}
+
+/**
+ * The delete that is still running its grace period (ADX-006), so the danger zone can show the
+ * date and offer cancel instead of offering to schedule a second one.
+ */
+export function pendingWorkspaceDeletion(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({
+      id: workspaceDeletions.id,
+      scheduledAt: workspaceDeletions.scheduledAt,
+      scheduledFor: workspaceDeletions.scheduledFor,
+      requestedBy: workspaceDeletions.requestedBy,
+    })
+    .from(workspaceDeletions)
+    .where(
+      and(
+        eq(workspaceDeletions.workspaceId, workspaceId),
+        isNull(workspaceDeletions.canceledAt),
+        isNull(workspaceDeletions.completedAt),
+      ),
+    )
+    .get()
+  return row ?? null
+}
+
 // ─── Invite list, extension and link view (L5d, spec 11 PRM-021/022/024) ───
 
 /** The pending and expired invite list for the share dialog (PRM-022 rules 1, 4 and 6). */
