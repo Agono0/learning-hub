@@ -69,6 +69,7 @@ export type RegistryProblemKind =
   | 'adr-heading-mismatch'
   | 'adr-status-invalid'
   | 'adr-missing-section'
+  | 'adr-missing-date'
   | 'adr-missing-from-index'
   | 'docs-index-broken-link'
 
@@ -79,7 +80,14 @@ export interface RegistryProblem {
   readonly line: number
   /** The entry or ADR the problem is about, when it has one. */
   readonly id: string | null
+  /**
+   * The sentence in English, for logs, the artifact and a test that wants to read it. The panel does
+   * not render this: it renders `diagnostics.registry.detail.<kind>` with `params`, so an Arabic
+   * screen says the finding in Arabic instead of printing an English sentence under Arabic chrome.
+   */
   readonly detail: string
+  /** The values that sentence needs, so the catalog can say it in either language. */
+  readonly params: Readonly<Record<string, string | number>>
 }
 
 export interface RegistryCounts {
@@ -395,6 +403,7 @@ export function analyseRegistry(input: RegistryInput): RegistryAnalysis {
         line: entry.line,
         id: entry.id,
         detail: `already defined at ${first.path}:${first.line}`,
+        params: { first: `${first.path}:${first.line}` },
       })
     } else {
       byId.set(entry.id, entry)
@@ -409,6 +418,7 @@ export function analyseRegistry(input: RegistryInput): RegistryAnalysis {
         line: entry.line,
         id: entry.id,
         detail: `area ${entry.id.slice(0, 3)} is not in the id-scheme table`,
+        params: { area: entry.id.slice(0, 3) },
       })
     } else if (!entry.path.startsWith(`${folder}/`)) {
       problems.push({
@@ -418,6 +428,7 @@ export function analyseRegistry(input: RegistryInput): RegistryAnalysis {
         line: entry.line,
         id: entry.id,
         detail: `area ${entry.id.slice(0, 3)} belongs in ${folder}/`,
+        params: { area: entry.id.slice(0, 3), folder },
       })
     }
 
@@ -431,6 +442,7 @@ export function analyseRegistry(input: RegistryInput): RegistryAnalysis {
           line: entry.line,
           id: entry.id,
           detail: `parent ${parentId} is not defined`,
+          params: { parent: parentId },
         })
       }
     }
@@ -443,6 +455,7 @@ export function analyseRegistry(input: RegistryInput): RegistryAnalysis {
         line: entry.line,
         id: entry.id,
         detail: 'body follows neither documented entry shape',
+        params: {},
       })
     } else {
       for (const field of REQUIRED_FIELDS[entry.shape]) {
@@ -454,6 +467,7 @@ export function analyseRegistry(input: RegistryInput): RegistryAnalysis {
             line: entry.line,
             id: entry.id,
             detail: `${entry.shape} entry has no "${field}:"`,
+            params: { shape: entry.shape, field },
           })
         }
       }
@@ -484,6 +498,13 @@ export function analyseRegistry(input: RegistryInput): RegistryAnalysis {
         .slice(0, 5)
         .map((child) => child.id)
         .join(', ')}`,
+      params: {
+        count: open.length,
+        children: open
+          .slice(0, 5)
+          .map((child) => child.id)
+          .join(', '),
+      },
     })
   }
 
@@ -500,6 +521,7 @@ export function analyseRegistry(input: RegistryInput): RegistryAnalysis {
           line: entry.line,
           id: entry.id,
           detail: 'depends on itself',
+          params: {},
         })
       } else if (!byId.has(dep)) {
         problems.push({
@@ -509,6 +531,7 @@ export function analyseRegistry(input: RegistryInput): RegistryAnalysis {
           line: entry.line,
           id: entry.id,
           detail: `depends on ${dep}, which is not defined`,
+          params: { dependency: dep },
         })
       }
     }
@@ -523,6 +546,7 @@ export function analyseRegistry(input: RegistryInput): RegistryAnalysis {
       line: first?.line ?? 0,
       id: cycle[0] ?? null,
       detail: cycle.join(' → '),
+      params: { cycle: cycle.join(' → ') },
     })
   }
 
@@ -538,6 +562,7 @@ export function analyseRegistry(input: RegistryInput): RegistryAnalysis {
         line: adr.line,
         id: String(adr.number).padStart(4, '0'),
         detail: `number ${adr.number} is used by more than one record`,
+        params: { number: String(adr.number).padStart(4, '0') },
       })
     }
     seenNumbers.add(adr.number)
@@ -550,6 +575,7 @@ export function analyseRegistry(input: RegistryInput): RegistryAnalysis {
         line: adr.line,
         id: String(adr.number).padStart(4, '0'),
         detail: `heading reads "${adr.title}", file name says ${adr.number}`,
+        params: { heading: adr.title, number: String(adr.number).padStart(4, '0') },
       })
     }
     if (!adr.status || !ADR_STATUS_OK.test(adr.status)) {
@@ -560,16 +586,18 @@ export function analyseRegistry(input: RegistryInput): RegistryAnalysis {
         line: adr.line,
         id: String(adr.number).padStart(4, '0'),
         detail: adr.status ? `status "${adr.status}" is not in the template vocabulary` : 'no Status line',
+        params: { status: adr.status ?? '' },
       })
     }
     if (!adr.date) {
       problems.push({
-        kind: 'adr-missing-section',
+        kind: 'adr-missing-date',
         severity: 'warn',
         path: adr.path,
         line: adr.line,
         id: String(adr.number).padStart(4, '0'),
         detail: 'no Date line',
+        params: {},
       })
     }
     for (const section of ADR_SECTIONS) {
@@ -581,6 +609,7 @@ export function analyseRegistry(input: RegistryInput): RegistryAnalysis {
           line: adr.line,
           id: String(adr.number).padStart(4, '0'),
           detail: `no "## ${section}" section`,
+          params: { section },
         })
       }
     }
@@ -592,6 +621,7 @@ export function analyseRegistry(input: RegistryInput): RegistryAnalysis {
         line: adr.line,
         id: String(adr.number).padStart(4, '0'),
         detail: 'no row in docs/adr/README.md',
+        params: {},
       })
     }
   }
@@ -604,6 +634,7 @@ export function analyseRegistry(input: RegistryInput): RegistryAnalysis {
         line: 0,
         id: String(number).padStart(4, '0'),
         detail: `no ADR numbered ${number}; numbering is contiguous from 0001`,
+        params: { number: String(number).padStart(4, '0') },
       })
     }
   }
@@ -618,6 +649,7 @@ export function analyseRegistry(input: RegistryInput): RegistryAnalysis {
       line: link.line,
       id: null,
       detail: `link target ${link.target} does not exist`,
+      params: { target: link.target },
     })
   }
 

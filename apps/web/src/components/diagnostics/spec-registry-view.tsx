@@ -39,6 +39,8 @@ export interface SpecRegistryLabels {
   readonly emptyTitle: string
   readonly emptyBody: string
   readonly openOnly: string
+  /** The finding in the reader's language; ids and paths inside it stay as written. */
+  readonly detailFor: (problem: RegistryProblem) => string
 }
 
 /** How many rows a panel shows before it says it is showing a slice. */
@@ -105,7 +107,9 @@ function ProblemRow({
       <span className="min-w-0 text-xs text-tertiary [overflow-wrap:anywhere]" dir="ltr">
         {problem.path}:{problem.line}
       </span>
-      <span className="w-full text-xs text-secondary sm:w-auto">{problem.detail}</span>
+      <span className="w-full text-xs text-secondary sm:w-auto" dir="auto">
+        {labels.detailFor(problem)}
+      </span>
     </li>
   )
 }

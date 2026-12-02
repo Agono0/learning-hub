@@ -23,6 +23,12 @@ import {
   type SpecRegistryData,
   type SpecRegistryLabels,
 } from '@/components/diagnostics/spec-registry-view'
+import type { RegistryProblem } from '@learning-hub/core/observability/spec-registry'
+
+/** LRI…PDI around a Latin run inside a sentence in a right-to-left locale. */
+function isolate(value: string): string {
+  return value ? `\u2066${value}\u2069` : value
+}
 
 interface SpecRegistryResponse extends Omit<SpecRegistryData, 'problems'> {
   problems: SpecRegistryData['problems']
@@ -42,8 +48,10 @@ export default function SpecRegistryPage() {
       files: data?.counts.specFiles ?? 0,
       adrs: data?.counts.adrs ?? 0,
     }),
-    measured: t('diagnostics.common.measured', { at: data?.measuredAt ?? '' }),
-    at: t('diagnostics.common.at', { commit: data?.commit ?? '' }),
+    // The timestamp and the sha are Latin inside an Arabic sentence, so they are isolated: without
+    // this the bidi algorithm moves the leading digit of the sha to the other end of the line.
+    measured: t('diagnostics.common.measured', { at: isolate(data?.measuredAt ?? '') }),
+    at: t('diagnostics.common.at', { commit: isolate(data?.commit ?? '') }),
     shapes: t('diagnostics.registry.shapes'),
     shapeTemplate: t('diagnostics.registry.shape.template'),
     shapeBullet: t('diagnostics.registry.shape.bullet'),
@@ -61,6 +69,13 @@ export default function SpecRegistryPage() {
     emptyTitle: t('diagnostics.registry.emptyTitle'),
     emptyBody: t('diagnostics.registry.emptyBody'),
     openOnly: t('diagnostics.common.showingFirst'),
+    detailFor: (problem: RegistryProblem) => {
+      const key =
+        problem.kind === 'adr-status-invalid' && !problem.params.status
+          ? 'diagnostics.registry.detail.adr-status-missing'
+          : `diagnostics.registry.detail.${problem.kind}`
+      return t(key, { ...problem.params })
+    },
   }
 
   return (
