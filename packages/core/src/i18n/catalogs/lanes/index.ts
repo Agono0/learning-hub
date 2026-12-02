@@ -51,6 +51,10 @@ import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
 import * as a16m from './a16-maint'
 import * as l11br from './l11b-card-replace'
+import * as a16captureclipper from './a16-capture-clipper'
+import * as a16capturequick from './a16-capture-quick'
+import * as a16captureshare from './a16-capture-share'
+import * as a16capturetemplates from './a16-capture-templates'
 import * as a14hm from './a14-hand-marks'
 import * as l11c from './l11c-template-links'
 import * as l7g from './l7g-exposure'
@@ -105,6 +109,10 @@ export const LANE_FILES = {
   'a16-offline-stale': a16,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'a16-capture-clipper': a16captureclipper,
+  'a16-capture-quick': a16capturequick,
+  'a16-capture-share': a16captureshare,
+  'a16-capture-templates': a16capturetemplates,
   'a14-hand-marks': a14hm,
   'l11c-template-links': l11c,
   'l7g-exposure': l7g,
