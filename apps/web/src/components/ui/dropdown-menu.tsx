@@ -200,7 +200,7 @@ export function DropdownMenuCheckboxItem({
       className={cn(ITEM_CLASSES, 'ps-8', 'focus:bg-hub-accent/10 focus:text-strong', className)}
       {...props}
     >
-      <span className="pointer-events-none absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+      <span className="pointer-events-none absolute start-2 flex h-3.5 w-3.5 items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
           <Check className="h-4 w-4" aria-hidden />
         </DropdownMenuPrimitive.ItemIndicator>
@@ -224,7 +224,7 @@ export function DropdownMenuRadioItem({
       className={cn(ITEM_CLASSES, 'ps-8', 'focus:bg-hub-accent/10 focus:text-strong', className)}
       {...props}
     >
-      <span className="pointer-events-none absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+      <span className="pointer-events-none absolute start-2 flex h-3.5 w-3.5 items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
           <Circle className="h-2 w-2 fill-current" aria-hidden />
         </DropdownMenuPrimitive.ItemIndicator>
