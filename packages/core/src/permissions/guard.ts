@@ -51,8 +51,10 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/calendar.ics/[token]':
     'a calendar app subscribes by address; it cannot send a session cookie, so the address is the credential',
   'api/f/[publicId]': 'a published form, opened by whoever holds the link',
-  'api/f/[publicId]/submit': 'a public form submission',
-  'api/f/[publicId]/upload': 'a public form upload',
+  'api/f/[publicId]/submit':
+    "PUBLIC_BY_DESIGN: a submission to a published form, sent by whoever holds the form link; the form's own schema decides what it accepts",
+  'api/f/[publicId]/upload':
+    'PUBLIC_BY_DESIGN: an upload attached to a published form submission, by whoever holds the form link',
   'api/auth/pair': 'redeems a one-time pairing secret; there is no session yet',
   'api/s/[publicId]': 'a published site page, opened by whoever holds the site link',
   'api/s/[publicId]/sitemap.xml': 'a published site sitemap, served only when indexing is on',

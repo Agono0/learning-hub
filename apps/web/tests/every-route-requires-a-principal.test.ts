@@ -15,7 +15,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { isPublicRoute } from '@learning-hub/core'
+import { PUBLIC_ROUTES, isPublicRoute } from '@learning-hub/core'
 import baseline from './fixtures/routes-without-principal.json'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -94,6 +94,15 @@ const KNOWN = new Set<string>([
 describe('every API route requires a principal or is declared public', () => {
   it('found the tree', () => {
     expect(ROUTES.length).toBeGreaterThan(600)
+  })
+
+  it('gives every declared public route a reason', () => {
+    const declared = Object.entries(PUBLIC_ROUTES)
+    expect(declared.length, 'some routes are declared public').toBeGreaterThan(0)
+    for (const [path, reason] of declared) {
+      expect(reason.length, `${path} carries a reason`).toBeGreaterThan(40)
+      expect(ROUTES, `${path} exists in the tree`).toContain(path)
+    }
   })
 
   it('gives every owner-scoped route a reason and the seam it resolves through', () => {
