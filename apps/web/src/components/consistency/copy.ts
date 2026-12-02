@@ -7,6 +7,9 @@
  * catalog map, so the real translator (locale chain, direction, plurals) still
  * does the work. Moving the block into a lane catalog is a one-file change once
  * that index is free.
+ *
+ * Arabic here is MSA, matching the register the shipped catalog already uses
+ * (MSA markers dominate it heavily over Egyptian ones), not a dialect default.
  */
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
