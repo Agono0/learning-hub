@@ -10,6 +10,7 @@ import {
   extractTitle,
   planExtract,
   planSplitByHeadings,
+  uniqueTitle,
 } from '../src/knowledge/split'
 
 describe('extractTitle', () => {
@@ -163,5 +164,35 @@ describe('planSplitByHeadings', () => {
   it('copies the source tags to every note', () => {
     const out = planSplitByHeadings({ doc, level: 1, tags: ['a4', 'spec'] })
     expect(out.ok && out.notes.every((n) => n.tags.join() === 'a4,spec')).toBe(true)
+  })
+})
+
+describe('uniqueTitle', () => {
+  it('keeps a free title and numbers a taken one', () => {
+    expect(uniqueTitle('Notes', [])).toBe('Notes')
+    expect(uniqueTitle('Notes', ['Notes'])).toBe('Notes 2')
+    expect(uniqueTitle('Notes', ['Notes', 'Notes 2'])).toBe('Notes 3')
+  })
+})
+
+describe('planSplitByHeadings titles', () => {
+  it('numbers duplicate titles inside one split', () => {
+    const out = planSplitByHeadings({ doc: '# Notes\na\n# Notes\nb', level: 1 })
+    expect(out.ok && out.notes.map((n) => n.title)).toEqual(['Notes', 'Notes 2'])
+  })
+
+  it('avoids titles the workspace already uses', () => {
+    const out = planSplitByHeadings({
+      doc: '# Notes\na\n# Other\nb',
+      level: 1,
+      existingTitles: ['Notes', 'Notes 2'],
+    })
+    expect(out.ok && out.notes.map((n) => n.title)).toEqual(['Notes 3', 'Other'])
+  })
+
+  it('leaves a heading with no text as body rather than making an untitled note', () => {
+    const out = planSplitByHeadings({ doc: '# Real\nbody\n# \nmore', level: 1 })
+    expect(out.ok && out.notes.map((n) => n.title)).toEqual(['Real'])
+    expect(out.ok && out.notes[0].body).toBe('body\n# \nmore')
   })
 })

@@ -158,6 +158,12 @@ function sectionsAtLevel(doc: string, level: number): { sections: Section[]; pre
       }
     }
     const heading = inFence ? null : HEADING_RE.exec(line)
+    // A heading with no text names nothing to split on, so it stays as text.
+    if (heading && heading[2].trim() === '') {
+      if (current) current.lines.push(line)
+      else preamble.push(line)
+      continue
+    }
     if (heading) {
       const depth = heading[1].length
       if (depth === level) {
@@ -191,6 +197,18 @@ function trimBlank(lines: string[]): string {
 }
 
 /**
+ * A title that does not clash: the title itself when it is free, otherwise the
+ * first free `Title 2`, `Title 3` and so on (KNW-631 rule 3).
+ */
+export function uniqueTitle(title: string, taken: Iterable<string>): string {
+  const used = taken instanceof Set ? taken : new Set(taken)
+  if (!used.has(title)) return title
+  let n = 2
+  while (used.has(`${title} ${n}`)) n++
+  return `${title} ${n}`
+}
+
+/**
  * Plan a split of `doc` at `level`: one note per section, the content before the
  * first heading left in the source, and the source's tags copied to each note.
  */
@@ -199,6 +217,11 @@ export function planSplitByHeadings(input: SplitInput): SplitResult {
   if (sections.length === 0) return { ok: false, code: 'no-sections' }
   if (sections.length > SPLIT_MAX_NOTES) return { ok: false, code: 'too-many-sections' }
   const tags = [...(input.tags ?? [])]
-  const notes = sections.map((s) => ({ title: s.title, body: s.body, tags: [...tags] }))
+  const taken = new Set<string>(input.existingTitles ?? [])
+  const notes = sections.map((s) => {
+    const title = uniqueTitle(s.title, taken)
+    taken.add(title)
+    return { title, body: s.body, tags: [...tags] }
+  })
   return { ok: true, notes, preamble }
 }
