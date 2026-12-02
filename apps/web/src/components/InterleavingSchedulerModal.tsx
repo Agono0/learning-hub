@@ -85,7 +85,12 @@ export function InterleavingSchedulerModal({
   const [strategy, setStrategy] = useState<'interleaved' | 'blocked'>('interleaved')
 
   // Fetch available decks
-  const { data: decksData } = useQuery<{ decks: DeckSummary[] }>({
+  const {
+    data: decksData,
+    isPending: decksPending,
+    isError: decksError,
+    refetch: refetchDecks,
+  } = useQuery<{ decks: DeckSummary[] }>({
     queryKey: ['decks-for-interleaving'],
     queryFn: () => apiGet<{ decks: DeckSummary[] }>('/api/decks'),
     enabled: isOpen,
@@ -246,36 +251,60 @@ export function InterleavingSchedulerModal({
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {decksData?.decks?.map((deck) => {
-                const isSelected = selectedDeckIds.includes(deck.id)
-                const col = categoryColorMap.get(deck.name)
-                return (
+              {decksPending ? (
+                <p className="col-span-full text-xs text-faint">Loading your decks…</p>
+              ) : decksError ? (
+                <div
+                  role="alert"
+                  className="col-span-full flex flex-wrap items-center gap-2 text-xs text-danger-text"
+                >
+                  <span>
+                    Could not load your decks, so this empty list does not mean you have none.
+                  </span>
                   <button
-                    key={deck.id}
                     type="button"
-                    onClick={() => handleToggleDeck(deck.id)}
-                    className={`flex items-center justify-between p-2.5 rounded-xl text-xs font-medium border text-left transition ${
-                      isSelected
-                        ? 'bg-neutral-50 dark:bg-neutral-800/80 border-indigo-500/60 shadow-xs'
-                        : 'border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50/50 dark:hover:bg-neutral-800/40'
-                    }`}
+                    onClick={() => void refetchDecks()}
+                    className="underline underline-offset-2"
                   >
-                    <div className="flex items-center gap-2 truncate">
-                      <span
-                        className={`h-2.5 w-2.5 rounded-full shrink-0 ${
-                          isSelected && col ? col.bg : 'bg-neutral-300 dark:bg-neutral-700'
-                        }`}
-                      />
-                      <span className="truncate text-neutral-900 dark:text-neutral-100">
-                        {deck.name}
-                      </span>
-                    </div>
-                    {isSelected && (
-                      <CheckCircle2 className="h-4 w-4 text-ac-text dark:text-indigo-400 shrink-0" />
-                    )}
+                    Retry
                   </button>
-                )
-              })}
+                </div>
+              ) : decksData && decksData.decks.length === 0 ? (
+                <p className="col-span-full text-xs text-faint">
+                  No decks yet. Create one first, then come back to interleave it.
+                </p>
+              ) : (
+                decksData?.decks?.map((deck) => {
+                  const isSelected = selectedDeckIds.includes(deck.id)
+                  const col = categoryColorMap.get(deck.name)
+                  return (
+                    <button
+                      key={deck.id}
+                      type="button"
+                      onClick={() => handleToggleDeck(deck.id)}
+                      className={`flex items-center justify-between p-2.5 rounded-xl text-xs font-medium border text-left transition ${
+                        isSelected
+                          ? 'bg-neutral-50 dark:bg-neutral-800/80 border-indigo-500/60 shadow-xs'
+                          : 'border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50/50 dark:hover:bg-neutral-800/40'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 truncate">
+                        <span
+                          className={`h-2.5 w-2.5 rounded-full shrink-0 ${
+                            isSelected && col ? col.bg : 'bg-neutral-300 dark:bg-neutral-700'
+                          }`}
+                        />
+                        <span className="truncate text-neutral-900 dark:text-neutral-100">
+                          {deck.name}
+                        </span>
+                      </div>
+                      {isSelected && (
+                        <CheckCircle2 className="h-4 w-4 text-ac-text dark:text-indigo-400 shrink-0" />
+                      )}
+                    </button>
+                  )
+                })
+              )}
             </div>
           </div>
 
