@@ -150,4 +150,63 @@ describe('Reflective Equilibrium & Epistemic Calibration Engine', () => {
     expect(cards.length).toBe(1)
     expect(cards[0].domain).toContain('Biomedical Ethics')
   })
+
+  it('counts only strategies that resolve a triad the suite contains', () => {
+    const suite = CALIBRATED_EQUILIBRIUM_SUITES.distributed_consensus_wre
+    const predictions = suite.predictionBank
+
+    const knownOnly = evaluateReflectiveEquilibrium(suite, {
+      suiteId: suite.id,
+      activeAdjustments: {},
+      resolvedTriadStrategies: {
+        triad_cap_serializability_dilemma: 'reformulate_theory',
+      },
+      recordedPredictions: predictions,
+    })
+    const withStrayId = evaluateReflectiveEquilibrium(suite, {
+      suiteId: suite.id,
+      activeAdjustments: {},
+      resolvedTriadStrategies: {
+        triad_cap_serializability_dilemma: 'reformulate_theory',
+        triad_renamed_or_never_existed: 'revise_principle',
+      },
+      recordedPredictions: predictions,
+    })
+
+    expect(withStrayId.unresolvedContradictionCount).toBe(0)
+    expect(withStrayId.coherenceIndex).toBe(knownOnly.coherenceIndex)
+    expect(withStrayId.isEquilibriumAchieved).toBe(knownOnly.isEquilibriumAchieved)
+  })
+
+  it('does not let an unknown triad id hide an unresolved triad', () => {
+    const suite = CALIBRATED_EQUILIBRIUM_SUITES.distributed_consensus_wre
+
+    const strayOnly = evaluateReflectiveEquilibrium(suite, {
+      suiteId: suite.id,
+      activeAdjustments: {},
+      resolvedTriadStrategies: {
+        triad_renamed_or_never_existed: 'revise_principle',
+      },
+      recordedPredictions: suite.predictionBank,
+    })
+
+    expect(strayOnly.unresolvedContradictionCount).toBe(1)
+    expect(strayOnly.coherenceIndex).toBe(40)
+    expect(strayOnly.isEquilibriumAchieved).toBe(false)
+    expect(strayOnly.feedbackSummary).toContain('Dissonant Triads Remaining')
+  })
+
+  it('rejects resolving a triad id the active suite does not define', () => {
+    const session = new ReflectiveEquilibriumSession('distributed_consensus_wre')
+
+    expect(() =>
+      session.resolveTriad('triad_renamed_or_never_existed', 'revise_principle'),
+    ).toThrow(/Unknown dissonant triad "triad_renamed_or_never_existed"/)
+
+    const afterRejectedCall = session.evaluateProgress()
+    expect(afterRejectedCall.unresolvedContradictionCount).toBe(1)
+
+    session.resolveTriad('triad_cap_serializability_dilemma', 'reformulate_theory')
+    expect(session.evaluateProgress().unresolvedContradictionCount).toBe(0)
+  })
 })

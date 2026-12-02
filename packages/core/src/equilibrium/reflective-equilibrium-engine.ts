@@ -272,22 +272,30 @@ export function evaluateReflectiveEquilibrium(
   suite: ReflectiveEquilibriumSuite,
   sessionState: EquilibriumSessionState,
 ): ReflectiveEquilibriumEvaluation {
-  const resolvedCount = Object.keys(sessionState.resolvedTriadStrategies).length
   const totalTriads = suite.dissonantTriads.length
-  const unresolvedCount = totalTriads - resolvedCount
+
+  // Only strategies that resolve a triad this suite actually contains count as
+  // resolutions. A strategy stored under an unknown triad id (a stale client, a
+  // renamed suite, a hand-written payload) used to inflate the resolved count and
+  // drive unresolvedContradictionCount negative, which hid a genuinely open triad
+  // behind the "triads resolved" feedback branch.
+  let resolvedCount = 0
 
   let baseHarmony = 60
   for (const triad of suite.dissonantTriads) {
     const chosenStrategy = sessionState.resolvedTriadStrategies[triad.id]
-    if (chosenStrategy) {
-      const match = triad.availableResolutions.find((r) => r.strategy === chosenStrategy)
-      if (match) {
-        baseHarmony += match.resultingCoherenceGain
-      }
+    const match = chosenStrategy
+      ? triad.availableResolutions.find((r) => r.strategy === chosenStrategy)
+      : undefined
+    if (match) {
+      resolvedCount += 1
+      baseHarmony += match.resultingCoherenceGain
     } else {
       baseHarmony -= 20
     }
   }
+
+  const unresolvedCount = Math.max(0, totalTriads - resolvedCount)
 
   const normalizedCoherence = Math.min(100, Math.max(0, baseHarmony))
   const brierMetrics = calculateBrierCalibration(sessionState.recordedPredictions)
@@ -492,6 +500,12 @@ export class ReflectiveEquilibriumSession {
   }
 
   public resolveTriad(triadId: string, strategy: TriadResolutionStrategy): void {
+    const triad = this.activeSuite.dissonantTriads.find((t) => t.id === triadId)
+    if (!triad) {
+      throw new Error(
+        `Unknown dissonant triad "${triadId}" for suite "${this.activeSuite.id}". Known triads: ${this.activeSuite.dissonantTriads.map((t) => t.id).join(', ') || '(none)'}.`,
+      )
+    }
     this.state = {
       ...this.state,
       resolvedTriadStrategies: {
