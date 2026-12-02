@@ -221,3 +221,14 @@ export const QUEUE_CHANGED_EVENT = 'lh:offline-queue-changed'
 export function announceQueueChange(): void {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(QUEUE_CHANGED_EVENT))
 }
+
+/** Human age of a queued write, for the settings list. */
+export function describeAge(createdAt: number, now: number = Date.now()): string {
+  const seconds = Math.max(0, Math.round((now - createdAt) / 1000))
+  if (seconds < 60) return 'just now'
+  const minutes = Math.round(seconds / 60)
+  if (minutes < 60) return `${minutes} min ago`
+  const hours = Math.round(minutes / 60)
+  if (hours < 24) return `${hours} h ago`
+  return `${Math.round(hours / 24)} d ago`
+}

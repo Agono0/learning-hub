@@ -6,6 +6,7 @@ import {
   type QueueStorage,
   type QueuedWrite,
   clearQueue,
+  describeAge,
   enqueueWrite,
   flushQueue,
   loadQueue,
@@ -152,5 +153,13 @@ describe('offline write queue', () => {
     seed(storage, 2)
     clearQueue(storage)
     expect(loadQueue(storage)).toEqual([])
+  })
+
+  it("describes a queued write's age in words the list can show", () => {
+    const t0 = 1_000_000
+    expect(describeAge(t0, t0 + 5_000)).toBe('just now')
+    expect(describeAge(t0, t0 + 5 * 60_000)).toBe('5 min ago')
+    expect(describeAge(t0, t0 + 3 * 3_600_000)).toBe('3 h ago')
+    expect(describeAge(t0, t0 + 2 * 86_400_000)).toBe('2 d ago')
   })
 })
