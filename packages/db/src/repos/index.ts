@@ -128,6 +128,8 @@ export * from './link-index-quarantine'
 export * from './comments'
 export * from './page-suggestions'
 export * from './page-permissions'
+export * from './page-access'
+export * from './page-workspace-members'
 export * from './access-requests'
 export * from './page-guests'
 export * from './link-index'
@@ -281,5 +283,8 @@ export * from './card-replace'
 export * from './deck-daily-goal'
 export * from './card-versions'
 export * from './saved-selections'
+// ==== lane 11 / spec 11: workspace access revision (append-only region) ======================
+export * from './workspace-access'
+
 // ==== end lane 11b / spec 10.99 additions ===================================================
 export * from './search-index'
