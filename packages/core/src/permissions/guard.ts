@@ -55,6 +55,14 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
     "PUBLIC_BY_DESIGN: a submission to a published form, sent by whoever holds the form link; the form's own schema decides what it accepts",
   'api/f/[publicId]/upload':
     'PUBLIC_BY_DESIGN: an upload attached to a published form submission, by whoever holds the form link',
+  'api/forms/draft/[token]':
+    'PUBLIC_BY_DESIGN: the save-and-resume token is the credential - random, stored hashed, expires in 30 days, and the answers never live in the token; the submitter has no session yet',
+  'api/forms/submission/[token]':
+    'PUBLIC_BY_DESIGN: the confirmation token is the credential - issued once, stored hashed, and it is the only thing a submitter holds',
+  'api/forms/submission/[token]/deletion-request':
+    'PUBLIC_BY_DESIGN: the same confirmation token; a submitter asks the owner to delete their submission without an account',
+  'api/forms/uploads/[hash]':
+    'PUBLIC_BY_DESIGN: content-addressed by the sha256 of the bytes, served as an attachment with nosniff and the stored signed mime - knowing the hash means having the bytes',
   'api/auth/pair': 'redeems a one-time pairing secret; there is no session yet',
   'api/s/[publicId]': 'a published site page, opened by whoever holds the site link',
   'api/s/[publicId]/sitemap.xml': 'a published site sitemap, served only when indexing is on',
