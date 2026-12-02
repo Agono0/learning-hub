@@ -181,12 +181,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `pa
 - **Dependencies:** ANN-006, area 08.
 - **Acceptance:**
   - [x] `resurfaceHighlights` and `resurfaceSeen` exist.
-  - [ ] A promoted highlight stops resurfacing.
-  - [ ] The daily cap is enforced.
+  - [x] A promoted highlight stops resurfacing.
+  - [x] The daily cap is enforced.
   - [ ] Quiet hours are respected.
-- **Test plan:** unit with a fake clock over 30 days, e2e Today card, manual.
+- **Test plan:** unit with a fake clock over 30 days, e2e Today card, manual. Built as unit only: `packages/core/tests/resurface-plan.test.ts`, `describe('planResurfacing')` — the cap, a promoted highlight losing its slot, the discard offer past the cap, and the age wording. No e2e and no manual pass.
 - **Sources:** our design; the two functions are verified code.
-- **Baseline:** `[~]` functions exist; the surface is `[ ]`.
+- **Baseline:** `[~]` the ranking functions, the daily plan (cap, promoted filter, discard suggestion) and the card on `/reading/highlights` are `[x]`. `[ ]` quiet hours and the daily review load (rule 5), `seen_count` and `resurfaced_at` on the row, so the discard half is dormant, and the card is not on the Today page.
+- **Built where it is not placed:** the card landed on `apps/web/app/reading/highlights/page.tsx` beside the palette and the list, not on the Today page, and the seen promotion reuses the existing `POST /api/reading/highlights` with `{seenIds}` rather than a new `POST /api/highlights/:id/seen`. One endpoint that already promotes memory beats a second one that does the same thing; the Today placement is a separate surface decision and nothing in the plan module assumes it.
 - **Arabic and RTL:** the card renders the quote with its direction and the actions mirror.
 
 ### ANN-008 Highlight to card, cloze and question
