@@ -12,6 +12,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Network } from 'lucide-react'
 import { layoutForceGraph } from '@learning-hub/core/pages/index'
+import { formatDate } from '@learning-hub/core/i18n/index'
 import { EmptyState } from '@/ui'
 import { pagesRequest } from '@/lib/pages-api'
 import { resolveWorkspaceId } from '@/lib/notes-actions'
@@ -40,6 +41,10 @@ const FALLBACK: Record<string, string> = {
     'This graph draws the links between your pages over time. There are no pages in this space on {date}, so there is nothing to draw.',
   'graph.history.empty.action': 'Open your notes',
   'graph.history.counts': '{nodes} pages · {links} links',
+  'graph.history.counts.plural':
+    '{pages, plural, =0 {no pages} one {# page} other {# pages}} · {links, plural, =0 {no links} one {# link} other {# links}}',
+  'graph.history.speed-days.plural':
+    '{count, plural, one {# day per second} other {# days per second}}',
   'graph.stats.title': 'Growth',
   'graph.stats.chart': 'Chart',
   'graph.stats.table': 'Table',
@@ -66,6 +71,8 @@ interface AtResponse {
 
 export interface GraphHistoryProps {
   t?: Translate
+  /** BCP 47 tag for the dates on this page. The page passes the reader's stored language. */
+  locale?: string
   /**
    * Render seam: start from this range and snapshot instead of waiting for the first fetch. The
    * page never passes these; the render proof uses them to put the empty state on screen without
@@ -75,7 +82,7 @@ export interface GraphHistoryProps {
   initialAt?: AtResponse | null
 }
 
-export function GraphHistory({ t: tProp, initialRange, initialAt }: GraphHistoryProps) {
+export function GraphHistory({ t: tProp, locale, initialRange, initialAt }: GraphHistoryProps) {
   const t =
     tProp ??
     ((key: string, vars?: Record<string, string | number>) => {
@@ -179,6 +186,7 @@ export function GraphHistory({ t: tProp, initialRange, initialAt }: GraphHistory
       <div className="mt-3">
         <TimeSlider
           t={t}
+          locale={locale}
           from={range.from}
           to={range.to}
           value={value}
@@ -191,7 +199,7 @@ export function GraphHistory({ t: tProp, initialRange, initialAt }: GraphHistory
       </div>
       {at && (
         <p className="mt-2 text-xs text-gray-500" aria-live="polite">
-          {t('graph.history.counts', { nodes: at.nodes.length, links: at.links.length })}
+          {t('graph.history.counts.plural', { pages: at.nodes.length, links: at.links.length })}
         </p>
       )}
       {at && at.nodes.length > 0 && (
@@ -235,7 +243,9 @@ export function GraphHistory({ t: tProp, initialRange, initialAt }: GraphHistory
               </Link>
             }
           >
-            {t('graph.history.empty.body', { date: new Date(value).toLocaleDateString() })}
+            {t('graph.history.empty.body', {
+              date: formatDate(new Date(value), locale ?? 'en'),
+            })}
           </EmptyState>
         </div>
       )}

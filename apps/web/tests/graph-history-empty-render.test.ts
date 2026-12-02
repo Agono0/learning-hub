@@ -3,8 +3,8 @@
  *
  * The page used to draw the slider, the play control and a "0 pages · 0 links" line and then stop:
  * a new space looked broken instead of new. These render the real component through its state seam
- * so the empty branch, the drawn branch and both languages are covered without a workspace behind
- * it.
+ * so the empty branch, the drawn branch, both languages and the Arabic plural forms are covered
+ * without a workspace behind it.
  */
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -29,6 +29,7 @@ const html = (locale: string, at: typeof EMPTY | typeof DRAWN) =>
   renderToStaticMarkup(
     React.createElement(GraphHistory, {
       t: createTranslator(locale).t,
+      locale,
       initialRange: RANGE,
       initialAt: at,
     }),
@@ -41,8 +42,8 @@ describe('GraphHistory empty state', () => {
     expect(out).toContain('This graph draws the links between your pages over time.')
     expect(out).toContain('href="/notes"')
     expect(out).toContain('Open your notes')
-    // The counts line still tells the truth about the date being looked at.
-    expect(out).toContain('0 pages · 0 links')
+    // The counts line still tells the truth about the date being looked at, as language.
+    expect(out).toContain('no pages · no links')
     // No graph drawing: the only svg left is the empty state's icon.
     expect(out).not.toContain('viewBox="0 0 520 520"')
   })
@@ -52,6 +53,34 @@ describe('GraphHistory empty state', () => {
     expect(out).toContain('لا شيء لرسمه بعد')
     expect(out).toContain('افتح ملاحظاتك')
     expect(out).not.toContain('Nothing to draw yet')
+    expect(out).not.toContain('Open your notes')
+  })
+
+  it('uses Arabic plural forms for zero, not a count of nothing', () => {
+    const out = html('ar', EMPTY)
+    expect(out).toContain('لا صفحات · لا روابط')
+    expect(out).not.toContain('0 صفحة')
+    expect(out).not.toContain('0 رابط')
+  })
+
+  it('uses Arabic dual and few forms once there are pages', () => {
+    const out = html('ar', DRAWN)
+    expect(out).toContain('صفحتان · رابط واحد')
+  })
+
+  it('writes the speed in the form Arabic gives each number', () => {
+    const ar = html('ar', EMPTY)
+    expect(ar).toContain('يوم واحد في الثانية')
+    expect(ar).toContain('يومان في الثانية')
+    expect(ar).toContain('أيام في الثانية')
+    expect(ar).not.toContain('1 أيام')
+    const en = html('en', EMPTY)
+    expect(en).toContain('5 days per second')
+  })
+
+  it('localises the date on an Arabic page', () => {
+    expect(html('ar', EMPTY)).toContain('يناير')
+    expect(html('en', EMPTY)).toContain('Jan')
   })
 
   it('draws the graph, and no empty state, once there are pages', () => {
@@ -59,12 +88,6 @@ describe('GraphHistory empty state', () => {
     expect(out).toContain('<svg')
     expect(out).toContain('First page')
     expect(out).not.toContain('Nothing to draw yet')
-    expect(out).toContain('2 pages · 1 links')
-  })
-
-  it('renders the empty state in Arabic without an English fallback leaking in', () => {
-    const out = html('ar', DRAWN)
-    expect(out).toContain('<svg')
-    expect(out).not.toContain('Nothing to draw yet')
+    expect(out).toContain('2 pages · 1 link')
   })
 })

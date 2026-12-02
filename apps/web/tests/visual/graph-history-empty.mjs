@@ -58,7 +58,7 @@ const at = { date: '2026-01-01', incomplete: false, nodes: [], links: [] }
 const out: Record<string, string> = {}
 for (const locale of ['en', 'ar']) {
   out[locale] = renderToStaticMarkup(
-    <GraphHistory t={createTranslator(locale).t} initialRange={range} initialAt={at} />,
+    <GraphHistory t={createTranslator(locale).t} locale={locale} initialRange={range} initialAt={at} />,
   )
 }
 process.stdout.write(JSON.stringify(out))
