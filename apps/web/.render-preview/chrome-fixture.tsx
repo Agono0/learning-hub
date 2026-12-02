@@ -153,6 +153,9 @@ function Fixture() {
               {t('pagesWs.trash')}
             </button>
           </div>
+          <div className="panel mt-4 p-4 text-sm">
+            <p>{t('pagesWs.archivedEmpty')}</p>
+          </div>
           <div className="mt-4 space-y-1">
             <HiddenBlocksBar blocks={rows} locale={lang} onShow={() => undefined} />
             <div className="flex items-start gap-2">
@@ -166,9 +169,6 @@ function Fixture() {
               />
               <p className="min-w-0 flex-1 p-1 text-base">Week one plan</p>
             </div>
-          </div>
-          <div className="panel mt-4 p-4 text-sm">
-            <p>{t('pagesWs.archivedEmpty')}</p>
           </div>
           <DeletePageUndo onUndo={() => undefined} onExpire={() => undefined} />
         </section>
