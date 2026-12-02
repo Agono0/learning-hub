@@ -21,7 +21,7 @@ import {
   type TakedownReason,
 } from '@learning-hub/core/online/moderation'
 import { Badge, Button, Callout, Panel, SelectField, Skeleton, TextArea, useToast } from '@/ui'
-import { apiGet, apiSend } from '@/lib/transport'
+import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -38,6 +38,15 @@ export interface QueueEntry {
 }
 
 const DECISIONS = ['hide', 'restore', 'remove'] as const
+
+/**
+ * `.btn` sets its indigo background in unlayered CSS, and an unlayered rule beats a Tailwind
+ * utility, so `variant="danger"` alone still renders indigo. These two buttons are the destructive
+ * ones on this screen and they have to look it, so they take `.btn-danger`, which is unlayered like
+ * `.btn` and therefore wins. The shared variant is a separate decision: 22 files use it, and
+ * changing it there changes how all of them look.
+ */
+const DANGER_CLASS = 'btn-danger'
 const TAKEDOWN_REASONS = Object.keys(TAKEDOWN_REASON_LABEL_KEY) as TakedownReason[]
 
 function daysAgo(at: number | null, now: number): string {
@@ -75,7 +84,6 @@ export function ReportQueueView({
         <ul className="mt-3 space-y-3">
           {items.map((entry) => {
             const form = takedown?.itemId === entry.itemId ? takedown : null
-            const noteOk = (form?.note.trim().length ?? 0) >= NOTE_MIN_CHARS
             return (
               <li
                 key={entry.itemId}
@@ -100,7 +108,12 @@ export function ReportQueueView({
                       })}
                     </Badge>
                     <span className="text-secondary">
-                      {t('marketplace.queue.age', { n: daysAgo(entry.oldestAt, now) })}
+                      {t(
+                        daysAgo(entry.oldestAt, now) === '1'
+                          ? 'marketplace.queue.ageOne'
+                          : 'marketplace.queue.age',
+                        { n: daysAgo(entry.oldestAt, now) },
+                      )}
                     </span>
                   </span>
                 </div>
@@ -138,16 +151,20 @@ export function ReportQueueView({
                   {DECISIONS.map((action) => (
                     <Button
                       key={action}
-                      variant={action === 'hide' ? 'primary' : 'secondary'}
+                      variant="secondary"
                       disabled={busy}
                       onClick={() => onDecide(entry.itemId, action)}
                     >
                       {t(`marketplace.queue.action.${action}`)}
                     </Button>
                   ))}
+                  {/* The destructive action is the one that looks destructive, and it never fires
+                      from a single click: it opens the confirmation below. */}
                   <Button
-                    variant="ghost"
+                    variant="danger"
+                    className={DANGER_CLASS}
                     disabled={busy}
+                    aria-expanded={form !== null}
                     onClick={() =>
                       setTakedown(
                         form
@@ -161,42 +178,22 @@ export function ReportQueueView({
                 </div>
 
                 {form && (
-                  <div className="mt-2 space-y-2">
-                    <SelectField
-                      label={t('marketplace.queue.takedown.reason')}
-                      value={form.reason}
-                      onChange={(e) =>
-                        setTakedown({ ...form, reason: e.currentTarget.value })
-                      }
-                    >
-                      {TAKEDOWN_REASONS.map((reason) => (
-                        <option key={reason} value={reason}>
-                          {t(TAKEDOWN_REASON_LABEL_KEY[reason])}
-                        </option>
-                      ))}
-                    </SelectField>
-                    <TextArea
-                      label={t('marketplace.queue.takedown.note')}
-                      value={form.note}
-                      onChange={(e) => setTakedown({ ...form, note: e.currentTarget.value })}
-                    />
-                    <p className="text-xs text-secondary">
-                      {t('marketplace.queue.takedown.noteHint', { n: NOTE_MIN_CHARS })}
-                    </p>
-                    <Button
-                      variant="danger"
-                      disabled={busy || !noteOk}
-                      onClick={() => {
-                        onDecide(entry.itemId, 'takedown', {
-                          reason: form.reason,
-                          note: form.note.trim(),
-                        })
-                        setTakedown(null)
-                      }}
-                    >
-                      {t('marketplace.queue.takedown.send')}
-                    </Button>
-                  </div>
+                  <TakedownConfirm
+                    t={t}
+                    reason={form.reason}
+                    note={form.note}
+                    busy={busy}
+                    onReason={(reason) => setTakedown({ ...form, reason })}
+                    onNote={(note) => setTakedown({ ...form, note })}
+                    onConfirm={() => {
+                      onDecide(entry.itemId, 'takedown', {
+                        reason: form.reason,
+                        note: form.note.trim(),
+                      })
+                      setTakedown(null)
+                    }}
+                    onCancel={() => setTakedown(null)}
+                  />
                 )}
               </li>
             )
@@ -204,6 +201,76 @@ export function ReportQueueView({
         </ul>
       )}
     </Panel>
+  )
+}
+
+/**
+ * The takedown confirmation (MKT-205 rule 1).
+ *
+ * A takedown acts the moment it is recorded, so it gets a step of its own: it names what will
+ * happen, takes the policy reason and the note the log needs, and offers a way out. Exported so the
+ * test renders this step rather than trusting that it exists.
+ */
+export function TakedownConfirm({
+  t,
+  reason,
+  note,
+  busy = false,
+  onReason,
+  onNote,
+  onConfirm,
+  onCancel,
+}: {
+  t: T
+  reason: string
+  note: string
+  busy?: boolean
+  onReason: (reason: string) => void
+  onNote: (note: string) => void
+  onConfirm: () => void
+  onCancel: () => void
+}) {
+  const noteOk = note.trim().length >= NOTE_MIN_CHARS
+  return (
+    <div
+      className="mt-2 space-y-2 rounded-xl border border-danger-strong/40 bg-danger-soft p-3"
+      data-testid="takedown-confirm"
+    >
+      <p className="text-sm font-medium">{t('marketplace.queue.takedown.confirmTitle')}</p>
+      <p className="text-xs text-secondary">{t('marketplace.queue.takedown.confirmBody')}</p>
+      <SelectField
+        label={t('marketplace.queue.takedown.reason')}
+        value={reason}
+        onChange={(e) => onReason(e.currentTarget.value)}
+      >
+        {TAKEDOWN_REASONS.map((option) => (
+          <option key={option} value={option}>
+            {t(TAKEDOWN_REASON_LABEL_KEY[option])}
+          </option>
+        ))}
+      </SelectField>
+      <TextArea
+        label={t('marketplace.queue.takedown.note')}
+        value={note}
+        onChange={(e) => onNote(e.currentTarget.value)}
+      />
+      <p className="text-xs text-secondary">
+        {t('marketplace.queue.takedown.noteHint', { n: NOTE_MIN_CHARS })}
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          variant="danger"
+          className={DANGER_CLASS}
+          disabled={busy || !noteOk}
+          onClick={onConfirm}
+        >
+          {t('marketplace.queue.takedown.send')}
+        </Button>
+        <Button variant="ghost" disabled={busy} onClick={onCancel}>
+          {t('marketplace.queue.takedown.cancel')}
+        </Button>
+      </div>
+    </div>
   )
 }
 
@@ -216,6 +283,8 @@ interface QueueResponse {
 export function ReportQueuePanel({ t }: { t: T }) {
   const [data, setData] = useState<QueueResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
+  /** The route refused because this person is not on the moderator allowlist. */
+  const [refused, setRefused] = useState(false)
   const [busy, setBusy] = useState(false)
   const { toast } = useToast()
 
@@ -225,6 +294,12 @@ export function ReportQueuePanel({ t }: { t: T }) {
       setData(res)
       setError(null)
     } catch (e) {
+      // No grant, no screen: the queue is a moderator's tool, not a page to be turned away from.
+      if (e instanceof HubApiError && e.status === 403) {
+        setRefused(true)
+        setError(null)
+        return
+      }
       setError(e instanceof Error ? e.message : String(e))
     }
   }, [])
@@ -256,6 +331,7 @@ export function ReportQueuePanel({ t }: { t: T }) {
     }
   }
 
+  if (refused) return null
   if (error) return <Callout tone="danger">{error}</Callout>
   if (!data) return <Skeleton />
   return (

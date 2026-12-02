@@ -8,7 +8,11 @@
  *   409 { error, code: 'duplicate' } when this key already reported this item
  *
  * The reporter key is the session's actor, never a field in the payload, so one person cannot file
- * reports as somebody else and one key counts once per item. Whether the reporter had engaged with
+ * reports as somebody else and one key counts once per item.
+ *
+ * Filing a report is open to any signed-in person; READING the queue is not. The queue carries what
+ * reporters wrote in confidence and it is the screen decisions are made from, so GET requires the
+ * `marketplace.moderate` allowlist grant and answers 403 `moderator_required` without one. Whether the reporter had engaged with
  * the item is recorded, because the auto-hide threshold counts only engaged reporters.
  */
 import { z } from 'zod'
@@ -25,6 +29,7 @@ import { addReport, allActions, allReports, listReports, ReportConflictError } f
 import { readJson, withRoute } from '@/lib/api'
 import { safeMessage } from '@/server/handlers/errors'
 import { requirePrincipal } from '@/lib/auth'
+import { moderationRefusal } from '../moderator'
 
 const postSchema = z.object({
   reportId: z.string().min(1).max(80),
@@ -105,7 +110,8 @@ export function reportQueue(now: number = Date.now()): QueueEntry[] {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const refusal = moderationRefusal(requirePrincipal(req))
+  if (refusal) return refusal
   const now = Date.now()
   return Response.json({
     items: reportQueue(now),

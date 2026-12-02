@@ -14,9 +14,10 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n'
 import {
   ReportQueueView,
+  TakedownConfirm,
   type QueueEntry,
 } from '@/components/marketplace/ReportQueuePanel'
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-report-queue-')), 'q.db')
 
@@ -57,6 +58,9 @@ beforeAll(async () => {
   reports = await import('../src/server/handlers/marketplace/reports/route')
   moderate = await import('../src/server/handlers/marketplace/moderate/route')
   db = await import('@learning-hub/db')
+  // Moderation is allowlist-only (workspace rule 11): the reviewer in these tests holds the one row
+  // the suite writes. The refusal test below takes it away and puts it back.
+  db.grantModerator({ userKey: ownerActorId(), note: 'review queue suite' })
 })
 
 describe('GET /api/marketplace/reports', () => {
@@ -137,6 +141,44 @@ describe('GET /api/marketplace/reports', () => {
     expect(entry.lastDecision).toMatchObject({ action: 'hide', reason: 'offensive' })
   })
 
+  it('refuses the queue and the decision to anyone without an allowlist row', async () => {
+    const reviewer = ownerActorId()
+    expect(db.revokeModerator(reviewer)).toBe(true)
+    try {
+      const queue = await reports.GET(get())
+      expect(queue.status).toBe(403)
+      expect((await queue.json()).code).toBe('moderator_required')
+
+      const refused = await moderate.POST(
+        authed(
+          { actionId: 'a-item-refused', itemId: 'item-refused', action: 'hide' },
+          'http://localhost/api/marketplace/moderate',
+        ),
+      )
+      expect(refused.status).toBe(403)
+      // Nothing was recorded: a refused decision leaves no trace in the moderation log.
+      expect(db.allActions().some((row) => row.actionId === 'a-item-refused')).toBe(false)
+    } finally {
+      db.grantModerator({ userKey: reviewer })
+    }
+    // With the row back, the same request goes through.
+    const allowed = await moderate.POST(
+      authed(
+        { actionId: 'a-item-allowed', itemId: 'item-refused', action: 'hide' },
+        'http://localhost/api/marketplace/moderate',
+      ),
+    )
+    expect(allowed.status).toBe(200)
+  })
+
+  it('keeps filing a report open to anyone signed in', async () => {
+    // The report route never asks for the allowlist: reporting is the public half of moderation.
+    const res = await reports.POST(
+      authed({ reportId: 'r-anyone', itemId: 'item-anyone', reason: 'offensive' }),
+    )
+    expect(res.status).toBe(200)
+  })
+
   it('orders open items before decided ones', async () => {
     seed('item-e', 1)
     const body = await (await reports.GET(get())).json()
@@ -211,5 +253,38 @@ describe('the review queue panel', () => {
     for (const label of ['Hide', 'Restore', 'Remove', 'Takedown']) {
       expect(html).toContain(label)
     }
+  })
+
+  it('makes the takedown the loud control and hides an ordinary one', () => {
+    const html = render([entry()])
+    const classesFor = (label: string) =>
+      new RegExp(`<button[^>]*class="([^"]*)"[^>]*>\\s*${label}<`).exec(html)?.[1] ?? ''
+    // The most destructive action is the one that looks destructive...
+    expect(classesFor('Takedown')).toContain('bg-rose-600')
+    // ...and the common one is not the only filled button on the row.
+    expect(classesFor('Hide')).toContain('btn-secondary')
+    expect(classesFor('Restore')).toContain('btn-secondary')
+    expect(classesFor('Remove')).toContain('btn-secondary')
+  })
+
+  it('puts a step between the click and the takedown, and says what it does', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(TakedownConfirm, {
+        t,
+        reason: 'copyright',
+        note: '',
+        onReason: () => {},
+        onNote: () => {},
+        onConfirm: () => {},
+        onCancel: () => {},
+      }),
+    )
+    expect(html).toContain('Take this item down?')
+    expect(html).toContain('the author is told why and can appeal once within 30 days')
+    expect(html).toContain('Takedown reason')
+    expect(html).toContain('Note for the log')
+    expect(html).toContain('Cancel')
+    // Recording is refused until the note the log needs is long enough.
+    expect(html).toMatch(/<button[^>]*disabled[^>]*>\s*Record takedown/)
   })
 })
