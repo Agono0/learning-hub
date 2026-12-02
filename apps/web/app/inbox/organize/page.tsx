@@ -317,7 +317,7 @@ export default function InboxOrganizePage() {
   })
   const restore = useMutation({
     mutationFn: (ids: number[]) => apiSend('/api/capture/organize/archive', 'POST', { ids }),
-    onSuccess: () => {
+    onSuccess: (_data, ids) => {
       toast({ title: t('caporg.restored', { n: ids.length }) })
       refresh()
     },
