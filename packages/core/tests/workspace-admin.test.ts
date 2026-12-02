@@ -827,38 +827,54 @@ describe('invites (INV-001)', () => {
   })
 })
 
-describe('invite resend and revoke (INV-003)', () => {
-  it('enforces the resend limit with the limit named (rule 2)', () => {
+describe('invite resend and revoke (PRM-022, PRM-024)', () => {
+  it('allows a resend at most twice, an hour apart (PRM-022 rule 3, PRM-024 rule 2)', () => {
     expect(
       decideInviteResend({
         resendCount: INVITE_MAX_RESENDS_PER_INVITE,
         resendsTodayInWorkspace: 0,
         now: NOW,
+        lastSentAt: null,
         revokedAt: null,
         acceptedAt: null,
       }),
-    ).toMatchObject({ ok: false, reason: expect.stringMatching(/maximum of 5/) })
+    ).toMatchObject({ ok: false, reason: expect.stringMatching(/maximum of 2/) })
     expect(
       decideInviteResend({
         resendCount: 0,
         resendsTodayInWorkspace: 20,
         now: NOW,
+        lastSentAt: null,
         revokedAt: null,
         acceptedAt: null,
       }),
     ).toMatchObject({ ok: false })
+    // Within the hour the same invite cannot be resent, even under the counts.
+    expect(
+      decideInviteResend({
+        resendCount: 0,
+        resendsTodayInWorkspace: 0,
+        now: NOW,
+        lastSentAt: NOW,
+        revokedAt: null,
+        acceptedAt: null,
+      }),
+    ).toMatchObject({ ok: false, reason: expect.stringMatching(/less than 60 minutes/) })
   })
 
-  it('issues a fresh expiry on resend (rule 6)', () => {
+  it('keeps the expiry from the first send on a resend (PRM-024 rule 1)', () => {
     const decision = decideInviteResend({
       resendCount: 0,
       resendsTodayInWorkspace: 0,
       now: NOW,
+      lastSentAt: null,
       revokedAt: null,
       acceptedAt: null,
     })
     expect(decision).toMatchObject({ ok: true })
-    if (decision.ok) expect(Date.parse(decision.newExpiresAt)).toBeGreaterThan(Date.parse(NOW))
+    // No new expiry comes back: the resend sends the same token and the clock
+    // keeps running from the first send.
+    if (decision.ok) expect('newExpiresAt' in decision).toBe(false)
   })
 
   it('revokes once, frees the seat, and never touches an accepted invite (rules 3, 4 and 5)', () => {
@@ -898,14 +914,24 @@ describe('invite acceptance (INV-002)', () => {
     expect(decision).toMatchObject({ ok: true, outcome: 'joined-new-account' })
   })
 
-  it('grants nothing on a second use and says who joined (INV-001 rule 2)', () => {
+  it('grants nothing to a different address on a used invite and says who joined (INV-001 rule 2)', () => {
     const decision = decideInviteAccept({
       invite: invite({ acceptedAt: NOW, acceptedBy: 'first@example.com' }),
-      signedInEmail: 'new@example.com',
+      signedInEmail: 'stranger@example.com',
       now: NOW,
       alreadyMemberUnderAnotherAddress: false,
     })
     expect(decision).toMatchObject({ ok: false, alreadyJoinedBy: 'first@example.com' })
+  })
+
+  it('lets the invited address accept twice and returns the same grant (PRM-021 rule 5)', () => {
+    const decision = decideInviteAccept({
+      invite: invite({ acceptedAt: NOW, acceptedBy: 'new@example.com' }),
+      signedInEmail: 'new@example.com',
+      now: NOW,
+      alreadyMemberUnderAnotherAddress: false,
+    })
+    expect(decision).toMatchObject({ ok: true, outcome: 'already-accepted', audit: null })
   })
 
   it('refuses a different signed-in address with the invited one masked (INV-001 rule 3)', () => {
