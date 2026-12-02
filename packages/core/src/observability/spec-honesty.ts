@@ -17,8 +17,12 @@ export const PIN_PATTERN = /^Header:.*?checked at commit ([0-9a-f]{7,40})\b/m
 /** An id is a three letter area prefix and a number (REL-2402 rule 1). */
 export const ID_PATTERN = /\b[A-Z]{3}-\d{3,4}\b/g
 
-/** A heading is a definition: `### REL-2401 The wording` (REL-2402 rule 1). */
-const DEFINITION_HEADING = /^#{1,6}\s+([A-Z]{3}-\d{3,4})\b/
+/**
+ * A heading is a definition: `### REL-2401 The wording` (REL-2402 rule 1). A dotted sub-feature
+ * heading (`### HIS-1170.1 What a change means`) defines its own sub-id and does not redefine the
+ * parent, so the number must not be followed by a dot or another digit.
+ */
+const DEFINITION_HEADING = /^#{1,6}\s+([A-Z]{3}-\d{3,4})(?![\d.])/
 
 /** A range citation such as `REL-401..408`, read at its ends (REL-2402 rule 4). */
 const RANGE_CITATION = /\b([A-Z]{3})-(\d{3,4})\s*\.\.\s*(?:([A-Z]{3})-)?(\d{3,4})\b/g

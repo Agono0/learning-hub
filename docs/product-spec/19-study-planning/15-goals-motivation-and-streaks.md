@@ -46,7 +46,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** no new table; quests are computed per request from due counts, habit counts and the focus target.
 - **API and events:** `GET /api/quests/today`. No event is written for a skipped quest (`proposal`).
 - **UI:** quest card on the planner home.
-- **Repo placement:** `packages/core/src/goals/quests.ts` (`new`) wrapping `generateDailyQuests`.
+- **Repo placement:** `generateDailyQuests` and `MAX_QUEST_REVIEWS` in `packages/core/src/motivation.ts`, with `packages/db/src/repos/quests.ts`.
 - **Dependencies:** PLN-126, PLN-130, SOC-704.
 - **Acceptance:**
   - [ ] The dose never exceeds `MAX_QUEST_REVIEWS` or the user's ceiling.
@@ -64,7 +64,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **What it does:** A streak counts days with real activity, and the freezes that protect it are limited, visible and never bought.
 - **Rules and edge cases:**
   - 1. A day counts when at least one review or one completed session is recorded, using `recordActivity` and the local day key, so the day boundary is the user's own.
-  - 2. The `streaks` table already holds current, best, freezes and the weekend amulet (`packages/db/src/schema.ts` line 789); this entry defines the rules around them.
+  - 2. The `streaks` table already holds current, best, freezes and the weekend amulet (`packages/db/src/schema.ts` line 1109); this entry defines the rules around them.
   - 3. Freezes are limited in number, and the count is shown on the streak line before it is used.
   - 4. A freeze is consumed automatically for a missed day only while one is available, and the app says which day it covered.
   - 5. A freeze cannot be bought, earned by watching anything, or granted by another person.
@@ -74,7 +74,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** the existing `streaks` row; no new table.
 - **API and events:** `GET /api/streaks`. Events: `streak.freeze.used` (`new`).
 - **UI:** streak line with freeze count and the amulet state.
-- **Repo placement:** `packages/core/src/goals/streak-rules.ts` (`new`).
+- **Repo placement:** `recordActivity`, `isWeekend` and `localDayKey` in `packages/core/src/streaks.ts`.
 - **Dependencies:** PLN-130, SOC-704.
 - **Acceptance:**
   - [ ] A day counts only with a recorded review or session.
@@ -82,7 +82,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] No path buys or grants a freeze.
   - [ ] A timezone change does not break a past streak.
 - **Test plan:** a local-midnight boundary test; a freeze exhaustion test; a timezone change test using two offsets.
-- **Sources:** `recordActivity`, `localDayKey` and `isWeekend` are read from `packages/core/src/streaks.ts`; the row shape and the amulet are from the `streaks` table, `packages/db/src/schema.ts` line 789.
+- **Sources:** `recordActivity`, `localDayKey` and `isWeekend` are read from `packages/core/src/streaks.ts`; the row shape and the amulet are from the `streaks` table, `packages/db/src/schema.ts` line 1109.
 - **Baseline:** `[x]` streak state, freezes and the amulet exist. `[ ]` no stated rules and no freeze-used event.
 - **Arabic and RTL:** The streak line mirrors and the day names are written in the interface language; the number stays attached to its noun.
 
@@ -91,18 +91,18 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Parent / sub-features:** PLN-242, area 19 routines.
 - **What it does:** A habit is a small loop with an anchor, and the app says when a habit is solidifying or automatic using the repo thresholds.
 - **Rules and edge cases:**
-  - 1. A habit is saved through `validateHabit`, which enforces the cue, craving, response and reward fields the `habits` table stores (`packages/db/src/schema.ts` line 627).
+  - 1. A habit is saved through `validateHabit`, which enforces the cue, craving, response and reward fields the `habits` table stores (`packages/db/src/schema.ts` line 898).
   - 2. Stacking uses the `anchor` field, and the order of a stack is computed by `stackChainOrder` so a chain is shown in the order it runs.
   - 3. The two thresholds are the repo values in `SOLIDIFYING_THRESHOLDS`: solidifying at 21 logged days and automatic at 60.
   - 4. The thresholds are described as counts of logged days, not as a claim about the person's automaticity, and the screen says so.
-  - 5. One check per habit per day is enforced by the unique index on habit and date (`habit_logs_day_idx`, line 657), and a second check updates rather than duplicating.
+  - 5. One check per habit per day is enforced by the unique index on habit and date (`habit_logs_day_idx`, line 928), and a second check updates rather than duplicating.
   - 6. A habit with no anchor can be created and is shown as unanchored rather than being pushed into a stack.
   - 7. A missed day is not marked as a failure; the log simply has no row, and the count of logged days reflects that.
   - 8. Deleting a habit keeps its logs for the history window and removes it from the stack, and the history shows it as retired.
 - **Data:** the existing `habits` and `habit_logs` tables; `habits.retired_at` (`new` column).
 - **API and events:** `POST /api/habits`, `POST /api/habits/:id/check`. Events: `habit.checked`, `habit.solidified` (`new`).
 - **UI:** habit list with anchors and a logged-days count.
-- **Repo placement:** `packages/core/src/goals/habits.ts` (`new`) wrapping the existing validators.
+- **Repo placement:** `validateHabit`, `stackChainOrder` and `SOLIDIFYING_THRESHOLDS` in `packages/core/src/habits.ts`, with `packages/db/src/repos/habits.ts`.
 - **Dependencies:** PLN-150, PLN-242.
 - **Acceptance:**
   - [ ] A habit is validated by the existing validator before it is saved.
@@ -110,7 +110,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A second check on the same day does not create a second row.
   - [ ] A retired habit keeps its logs.
 - **Test plan:** a double-check test against the unique index; a threshold boundary test at 20, 21, 59 and 60; a stacking order test.
-- **Sources:** `validateHabit`, `stackChainOrder` and `SOLIDIFYING_THRESHOLDS` are read from `packages/core/src/habits.ts`; the tables and the unique index are from `packages/db/src/schema.ts` lines 627, 644 and 657.
+- **Sources:** `validateHabit`, `stackChainOrder` and `SOLIDIFYING_THRESHOLDS` are read from `packages/core/src/habits.ts`; the tables and the unique index are from `packages/db/src/schema.ts` lines 898, 915 and 928.
 - **Baseline:** `[x]` habits, logs, validation and thresholds exist. `[ ]` no retired state and no threshold screen.
 - **Arabic and RTL:** The habit list mirrors and the anchor sentence is written as a sentence in both languages; logged-day counts use the user's numerals.
 
@@ -158,7 +158,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** no new table; the setting lives with the user's notification preferences.
 - **API and events:** `GET /api/motivation/suggestion`. No event on dismissal (`proposal`).
 - **UI:** one line on the planner home with a dismiss control.
-- **Repo placement:** `packages/core/src/goals/suggestions.ts` (`new`) wrapping `dopamineSuggestion`.
+- **Repo placement:** `DOPAMINE_MENU` and `dopamineSuggestion` in `packages/core/src/habits.ts`.
 - **Dependencies:** PLN-241, REL-102.
 - **Acceptance:**
   - [ ] At most one suggestion per day and dismissal suppresses it.

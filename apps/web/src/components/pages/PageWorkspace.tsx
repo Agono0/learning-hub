@@ -16,7 +16,7 @@ import { TemplatePicker } from './TemplatePicker'
 import { Favorites } from './Favorites'
 import { usePins } from './usePins'
 import { commandBus } from '@/lib/command-bus'
-import { acknowledgeEdit, queueEdit, saveFailed } from '@/lib/sync-state'
+import { acknowledgeEdit, noteSaveFailure, queueEdit } from '@/lib/sync-state'
 import { LinksPanel } from './LinksPanel'
 import { PageWorkflow } from './PageWorkflow'
 import { PageCopyMenu } from './PageCopyMenu'
@@ -80,6 +80,13 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { VersionList } from '@/components/history/VersionList'
 import { pageLink, readRecentPages, recordRecentPage, type RecentPage } from '@/lib/page-navigation'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
+
+/**
+ * The empty backlink line (PRM-037 rule 6). It says what the reader can see, never that nothing
+ * exists: the list is already filtered by the grant check, so "none" and "none you can see" are the
+ * same set and only the second is honest about why.
+ */
+export const BACKLINK_EMPTY_KEY = 'pagesWs.noBacklinksYouCanSee'
 
 export function PageWorkspace() {
   const { ask, confirmDialog } = useConfirm()
@@ -998,7 +1005,7 @@ export function PageWorkspace() {
                               ...(blocksOn && !markdownTouched ? {} : { markdown }),
                             })
                           } catch (err) {
-                            saveFailed()
+                            noteSaveFailure(err)
                             throw err
                           }
                           acknowledgeEdit(seq)
@@ -1146,7 +1153,7 @@ export function PageWorkspace() {
                         ))}
                       </ul>
                     ) : (
-                      <p className="mt-2 text-sm opacity-60">{tr('pagesWs.noBacklinks')}</p>
+                      <p className="mt-2 text-sm opacity-60">{tr(BACKLINK_EMPTY_KEY)}</p>
                     )}
                   </div>
                   <div className="mt-6 flex justify-end">

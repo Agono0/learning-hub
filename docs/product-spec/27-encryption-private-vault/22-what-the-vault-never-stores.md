@@ -29,7 +29,7 @@ The shortest way to keep a secret is not to keep it. These entries list what the
   - [ ] The file-write test exists.
 - **Test plan:** the test in CI, manual script (unlock, browse, inspect storage).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no stated prohibition.
+- **Baseline:** `[~]` no plaintext-file rule is stated in code, and the module that would enforce it is not in this package: `packages/core/src/private-vault` holds key, relock and format logic (`relock.ts` with `IDLE_DEFAULT_MS` 2 minutes and `BACKGROUND_DEFAULT_MS` 15 seconds, `reveal.ts`, `watermark.ts`) and contains no `localStorage`, `sessionStorage` or `indexedDB` reference at all, so the sealed store lives outside this package and was not read here. For the worker rule: `registerServiceWorker` in `apps/web/src/platform/pwa.ts` registers `apps/web/public/sw.js`, in production only. Missing: the `vault-no-plaintext-file.test.ts` this entry names, and any code-level statement of the prohibition.
 - **Citation check (2026-12-02, main 4419c4c93):** `packages/core/tests/vault-no-plaintext-file.test.ts` does not resolve in the tree. The claim stands as written and is unverified.
 - **Arabic and RTL:** No interface text.
 
@@ -58,7 +58,7 @@ The shortest way to keep a secret is not to keep it. These entries list what the
   - [ ] The hash column test exists.
 - **Test plan:** the column test in CI, manual script (review a proposed hash column).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no rule.
+- **Baseline:** `[ ]` the entry names vault tables, and there are none: `packages/db` has no `vault_lock` or `vault_recovery` table, so there is no column to check and no `vault-columns.test.ts`. The only hash column near this work is `workspaceFileBlobs.hash` (sha256 of attachment bytes) in `packages/db/src/repos/vault.ts`, a file dedupe hash outside the private vault. A rule with no table behind it is not enforced, it is waiting for one.
 - **Citation check (2026-12-02, main 4419c4c93):** `packages/core/tests/vault-columns.test.ts` does not resolve in the tree. The claim stands as written and is unverified.
 - **Arabic and RTL:** No interface text.
 
@@ -87,7 +87,7 @@ The shortest way to keep a secret is not to keep it. These entries list what the
   - [ ] The content-type test exists.
 - **Test plan:** the content-type test in CI, manual script (export and inspect the file).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no export route.
+- **Baseline:** `[~]` the prohibition is violated, and only by the workspace export: `buildVaultArchive` in `packages/core/src/vault/export.ts` writes a plain Markdown archive with no encryption, `GET /api/vault/export` serves it, and the private vault has no export at all (no module in `packages/core/src/private-vault` and no `privatevault.export` key in the lane catalog). The export screen now says so above the button (`vault.export.plaintextWarning`).
 - **Citation check (2026-12-02, main 4419c4c93):** `packages/core/src/vault/export.ts` resolves. `apps/web/src/app/(app)/vault/` does not: the vault UI lives under `apps/web/src/server/handlers/vault/`. The baseline line `no export route` is contradicted by `apps/web/src/server/handlers/vault/export/route.ts`, which ships and returns `content-type: application/zip` at line 45. This entry's premise is false rather than its citation stale, and it needs a fresh read of the route before any re-tick.
 - **Arabic and RTL:** The dialog is one Arabic sentence naming the passphrase requirement.
 
@@ -116,7 +116,7 @@ The shortest way to keep a secret is not to keep it. These entries list what the
   - [ ] The kind test exists.
 - **Test plan:** the kind test in CI, manual script (read the lock settings line).
 - **Sources:** our design; `packages/core/src/focus-lock/pin.ts` normalizes the answer, and this entry keeps that value out of the item model.
-- **Baseline:** `[ ]` no stated rule.
+- **Baseline:** `[~]` holds where it can be checked: `securityAnswerSchema` is used only in `packages/core/src/focus-lock/pin.ts` (lines 38, 167 and 227) for the app lock, and no file under `packages/core/src/vault` or `packages/core/src/private-vault` mentions a security answer. Not verified: the device store, which this package does not contain.
 - **Citation check (2026-12-02, main 4419c4c93):** `packages/core/src/vault/items.ts` does not resolve; `packages/core/src/focus-lock/pin.ts` does. No security-question kind exists anywhere in `packages` or `apps` under `security_question` or `securityQuestion`, so rule 1 is untested rather than satisfied: a rule that passes because the thing it constrains does not exist pins nothing.
 - **Arabic and RTL:** The line is one Arabic sentence with no jargon.
 
@@ -145,7 +145,7 @@ The shortest way to keep a secret is not to keep it. These entries list what the
   - [ ] The no-network test exists.
 - **Test plan:** the no-network test in CI, manual script (read the reuse count).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no reuse check.
+- **Baseline:** `[~]` the local check is built: `packages/core/src/vault/health.ts` exists and is exported from `vault/index.ts`, and the reuse check runs against a bundled list in that module with no network call in the file. Not verified: that no route elsewhere proxies the check to a service.
 - **Citation check (2026-12-02, main 4419c4c93):** `packages/core/src/vault/health.ts` resolves and carries the reuse, weak-value and age checks (ENC-1228 to ENC-1231). The citation is sound; the baseline line below is not, because the check exists.
 - **Arabic and RTL:** The statement is one Arabic sentence and the count uses the Arabic plural form.
 
@@ -174,7 +174,7 @@ The shortest way to keep a secret is not to keep it. These entries list what the
   - [ ] The payload test exists.
 - **Test plan:** the payload test in CI, manual script (change a vault item and read the notification).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault notifications.
+- **Baseline:** `[~]` a notification path exists, but no vault notification does: `apps/web/src/platform/reminders.ts` and `permissions.ts` send notifications and `apps/web/public/sw.js` calls `showNotification` with `data.title` and a body, while nothing in the tree builds a notification from a vault change and there is no `packages/core/src/notifications/payload.ts`. So the prohibition is untested rather than enforced: the check this entry asks for is that no vault value reaches `showNotification`.
 - **Citation check (2026-12-02, main 4419c4c93):** `packages/core/src/notifications/payload.ts` does not resolve; there is no `packages/core/src/notifications/` directory. `packages/core/src/vault/index.ts` resolves. The claim stands as written and is unverified.
 - **Arabic and RTL:** The generic line is one Arabic sentence with no placeholder.
 
@@ -203,7 +203,7 @@ The shortest way to keep a secret is not to keep it. These entries list what the
   - [ ] The share test exists.
 - **Test plan:** the share test in CI, manual script (paste a vault value into a comment).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no paste warning.
+- **Baseline:** `[ ]` not built: no share or invite route mentions a vault item, there is no paste warning, and there is no `apps/web/src/components/editor/` directory (the editors are flat files in `apps/web/src/components`). The refusal rule has no code path to refuse in.
 - **Citation check (2026-12-02, main 4419c4c93):** `packages/core/src/vault/index.ts` resolves. `apps/web/src/components/editor/` does not resolve. The claim stands as written and is unverified.
 - **Arabic and RTL:** The warning is one Arabic sentence and the confirm label is one word.
 
@@ -232,7 +232,7 @@ The shortest way to keep a secret is not to keep it. These entries list what the
   - [ ] Stale allowlist entries fail the test.
 - **Test plan:** the bundle test in CI, manual script (add a fake key and watch the build fail).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no bundle check.
+- **Baseline:** `[ ]` not built: there is no `bundle-no-credentials.test.ts` in `packages/core/tests` and no build step that scans the bundle for key material. The prohibition holds only as long as no build step starts injecting one, which is not the same as being checked.
 - **Citation check (2026-12-02, main 4419c4c93):** `packages/core/tests/bundle-no-credentials.test.ts` does not resolve, and `build script` names no file. The claim stands as written and is unverified.
 - **Arabic and RTL:** No interface text.
 
@@ -261,7 +261,7 @@ The shortest way to keep a secret is not to keep it. These entries list what the
   - [ ] The column test exists.
 - **Test plan:** the column test in CI, manual script (read the security note).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no stated rule.
+- **Baseline:** `[~]` half-built, and its tables do not exist: key material is wrapped in `WrappedVaultKey` and `SealedItem` in `packages/core/src/private-vault/vault-key.ts`, the recovery secret is separate in `recovery-key.ts` (`RECOVERY_KEY_BYTES` 20, `RECOVERY_GROUPS` 5, `RECOVERY_GROUP_SIZE` 8, `generateRecoveryKey`, `formatRecoveryKey`), and `packages/db` has no `vault_lock` or `vault_recovery` table, so `vault-key-columns.test.ts` has no schema to read. Not verified: the device store that holds the wrapped records.
 - **Citation check (2026-12-02, main 4419c4c93):** `packages/core/src/vault/index.ts` resolves; `packages/core/tests/vault-key-columns.test.ts` does not. `packages/db/tests/vault-keys-repo.test.ts` and the `vault_key_records` table (migration 313) do exist, so the behaviour may be covered under another name; that is not established here.
 - **Arabic and RTL:** The sentence is one Arabic line with no jargon.
 
@@ -290,6 +290,6 @@ The shortest way to keep a secret is not to keep it. These entries list what the
   - [ ] The documentation test exists.
 - **Test plan:** the documentation test in CI, manual script (add a refusal without a date and watch it fail).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no process.
+- **Baseline:** `[ ]` no process is recorded: `docs/product-spec/tests/` does not exist, so the documentation test this entry names has nowhere to live, and no refusal with a date and a reason is written in this file.
 - **Citation check (2026-12-02, main 4419c4c93):** `docs/product-spec/tests/never-store.test.mjs` does not resolve and `docs/product-spec/tests` does not exist. The claim stands as written and is unverified.
 - **Arabic and RTL:** No interface text.

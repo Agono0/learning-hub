@@ -24,8 +24,10 @@ import * as l5 from './l5-security-vault'
 import * as l5o from './l5-owner-auth'
 import * as a8 from './a8-vault-keys'
 import * as l6 from './l6-learning-capture'
+import * as l6x from './l6x-excerpts'
 import * as l7 from './l7-forms-export'
 import * as l8 from './l8-platform-a11y'
+import * as l8e from './l8e-perf'
 import * as l9 from './l9-courses-social'
 import * as l9b from './l9b-tutor-attendance'
 import * as l9c from './l9c-tutor-counter'
@@ -37,6 +39,7 @@ import * as l11 from './l11-template-builder'
 import * as l12 from './l12-device-discovery'
 import * as l13 from './l13-a2-databases'
 import * as l1c from './l1c-editor-ui'
+import * as l14 from './l14-first-run'
 import * as a3 from './a3-pages-workspace'
 import * as a11 from './a11-metacognition'
 import * as l8d from './l8d-platform'
@@ -54,12 +57,23 @@ import * as l11bcd from './l11b-card-draft'
 import * as l11bdc from './l11b-deck-color'
 import * as l11brp from './l11b-card-reports'
 import * as l11bp from './l11b-deck-pause'
+import * as l5d from './l5d-invites'
 import * as a16 from './a16-offline-stale'
 import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
+import * as a11w from './a11-weakness-history'
+import * as p1dp from './p1-designer-panels'
+import * as l11bn from './l11b-card-note'
 import * as a16m from './a16-maint'
 import * as l11br from './l11b-card-replace'
+import * as l7cn from './l7c-site-nav'
+import * as l11cap from './l11c-ambient-presets'
+import * as l11sr from './l11-share-reader'
+import * as l4d from './l4d-p10-collab'
+import * as l11bpd from './l11b-planner-day'
+import * as a4 from './a4-links-mentions'
 import * as a16captureclipper from './a16-capture-clipper'
+import * as a16captureocr from './a16-capture-ocr'
 import * as a16capturequick from './a16-capture-quick'
 import * as a16captureshare from './a16-capture-share'
 import * as a16capturetemplates from './a16-capture-templates'
@@ -70,6 +84,7 @@ import * as a16ib from './a16-idea-inbox'
 import * as l7d from './l7d-resurface'
 import * as l7f from './l7f-observed'
 import * as a16n from './a16-nav'
+
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -92,8 +107,10 @@ export const LANE_FILES = {
   'l5-owner-auth': l5o,
   'a8-vault-keys': a8,
   'l6-learning-capture': l6,
+  'l6x-excerpts': l6x,
   'l7-forms-export': l7,
   'l8-platform-a11y': l8,
+  'l8e-perf': l8e,
   'l9-courses-social': l9,
   'l9b-tutor-attendance': l9b,
   'l9c-tutor-counter': l9c,
@@ -105,6 +122,7 @@ export const LANE_FILES = {
   'l12-device-discovery': l12,
   'l13-a2-databases': l13,
   'l1c-editor-ui': l1c,
+  'l14-first-run': l14,
   'a3-pages-workspace': a3,
   'a11-metacognition': a11,
   'l8d-platform': l8d,
@@ -113,7 +131,9 @@ export const LANE_FILES = {
   'a4-link-display': a4d,
   'a15-route-focus': a15f,
   'a6-ambient-blocklist': a6,
+  'l11b-card-note': l11bn,
   'l11b-card-replace': l11br,
+  'l11b-planner-day': l11bpd,
   'l11b-card-versions': l11bv,
   'l11b-deck-color': l11bdc,
   'l11b-print': l11bpr,
@@ -123,10 +143,19 @@ export const LANE_FILES = {
   'l11b-daily-goal': l11bg,
   'a11-calibration-panel': a11m,
   'l11b-deck-pause': l11bp,
+  'l5d-invites': l5d,
   'a16-offline-stale': a16,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'l7c-site-nav': l7cn,
+  'a11-weakness-history': a11w,
+  'l11c-ambient-presets': l11cap,
+  'l11-share-reader': l11sr,
+  'p1-designer-panels': p1dp,
+  'l4d-p10-collab': l4d,
+  'a4-links-mentions': a4,
   'a16-capture-clipper': a16captureclipper,
+  'a16-capture-ocr': a16captureocr,
   'a16-capture-quick': a16capturequick,
   'a16-capture-share': a16captureshare,
   'a16-capture-templates': a16capturetemplates,

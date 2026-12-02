@@ -1,6 +1,14 @@
 'use client'
 import React, { useCallback, useEffect, useState } from 'react'
 import { pagesRequest } from '@/lib/pages-api'
+import {
+  THREAD_FILTERS,
+  filterCounts,
+  filterRows,
+  rememberedFilter,
+  rememberPageFilter,
+  type ThreadFilter,
+} from '@/lib/comment-threads'
 import type { DiscussionComment } from './DiscussionFooter'
 import type { Translate } from './SuggestionPanel'
 
@@ -42,6 +50,14 @@ const FALLBACK: Record<string, string> = {
   'threads.panel.reply': 'Reply',
   'threads.panel.reply-failed': 'That reply did not send. Your text is still here.',
   'threads.panel.action-failed': 'That change did not save.',
+  'threads.filter.open': 'Open',
+  'threads.filter.resolved': 'Resolved',
+  'threads.filter.mine': 'Mine',
+  'threads.filter.mentions': 'Mentions',
+  'threads.filter.label': 'Which threads to show',
+  'threads.panel.empty-resolved': 'No resolved threads on this page.',
+  'threads.panel.empty-mine': 'You have not written a comment on this page.',
+  'threads.panel.empty-mentions': 'Nobody has mentioned you here.',
   'collab.comment.hidden': 'Hidden by a moderator',
   'collab.comment.hide': 'Hide',
   'collab.comment.unhide': 'Unhide',
@@ -71,6 +87,9 @@ export function ThreadPanelView({
   onReply,
   onResolve,
   onReopen,
+  filter = 'open',
+  counts = {},
+  onFilter,
   onReact,
   onHide,
   onUnhide,
@@ -85,6 +104,11 @@ export function ThreadPanelView({
   onReply: (thread: CommentThreadRow, body: string) => void
   onResolve: (thread: CommentThreadRow) => void
   onReopen: (thread: CommentThreadRow) => void
+  /** Which threads the bar shows (PGS-313); core owns the filter list. */
+  filter?: ThreadFilter
+  /** How many threads each filter would show, where the panel can count them. */
+  counts?: Partial<Record<ThreadFilter, number>>
+  onFilter?: (filter: ThreadFilter) => void
   onReact?: (commentId: string, emoji: string) => void
   onHide?: (commentId: string, reason: string) => void
   onUnhide?: (commentId: string) => void
@@ -99,6 +123,36 @@ export function ThreadPanelView({
       <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
         {t('threads.panel.title')}
       </h2>
+      <div
+        role="group"
+        aria-label={t('threads.filter.label')}
+        data-testid="thread-filters"
+        className="mt-3 flex flex-wrap gap-2"
+      >
+        {THREAD_FILTERS.map((option) => {
+          const active = option === filter
+          const count = counts[option]
+          return (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={active}
+              data-testid={`thread-filter-${option}`}
+              onClick={() => onFilter?.(option)}
+              className={`min-h-11 rounded-xl border px-3 text-sm ${
+                active
+                  ? 'border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900'
+                  : 'border-neutral-300/80 text-neutral-800 dark:border-neutral-600/80 dark:text-neutral-200'
+              }`}
+            >
+              {t(`threads.filter.${option}`)}
+              {count === undefined ? null : (
+                <span className="ms-2 text-xs opacity-70">{count}</span>
+              )}
+            </button>
+          )
+        })}
+      </div>
       {error ? (
         <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
           {error}
@@ -265,14 +319,20 @@ export function ThreadPanelView({
 export function ThreadPanel({
   workspaceId,
   pageId,
+  viewerId = '',
   t,
 }: {
   workspaceId: string
   pageId: string
+  /** Who is reading, so Mine and Mentions mean something; empty when the page has no session. */
+  viewerId?: string
   t?: Translate
 }) {
   const translate = t ?? t0
   const [threads, setThreads] = useState<CommentThreadRow[]>([])
+  const [allThreads, setAllThreads] = useState<CommentThreadRow[]>([])
+  const [filter, setFilter] = useState<ThreadFilter>(() => rememberedFilter(pageId))
+  const [counts, setCounts] = useState<Partial<Record<ThreadFilter, number>>>({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -285,18 +345,40 @@ export function ThreadPanel({
         `pages/${encodeURIComponent(pageId)}/comments?scope=inline`,
         workspaceId,
       )
+      setAllThreads(body.threads)
       setThreads(body.threads)
+      const all = filterCounts(body.threads, viewerId)
+      setCounts({ open: all.open, resolved: all.resolved })
       setError(null)
     } catch {
       setError(translate('threads.panel.failed'))
     } finally {
       setLoading(false)
     }
-  }, [pageId, workspaceId, translate])
+  }, [pageId, workspaceId, translate, viewerId])
 
   useEffect(() => {
     void load()
   }, [load])
+
+  /** Mine and Mentions are decided by who is reading, so the route answers them. */
+  useEffect(() => {
+    let live = true
+    if (filter !== 'mine' && filter !== 'mentions') return
+    pagesRequest<{ threads: CommentThreadRow[] }>(
+      `pages/${encodeURIComponent(pageId)}/comments?scope=inline&filter=${filter}`,
+      workspaceId,
+    )
+      .then((body) => {
+        if (live) setThreads(body.threads)
+      })
+      .catch(() => {
+        if (live) setError(translate('threads.panel.failed'))
+      })
+    return () => {
+      live = false
+    }
+  }, [filter, pageId, workspaceId, translate])
 
   const act = useCallback(
     async (thread: CommentThreadRow, path: string, body?: unknown) => {
@@ -332,9 +414,15 @@ export function ThreadPanel({
     [pageId, workspaceId, load, translate],
   )
 
+  const shown =
+    filter === 'mine' || filter === 'mentions' ? threads : filterRows(allThreads, filter, viewerId)
+
   return (
     <ThreadPanelView
-      threads={threads}
+      threads={shown}
+      filter={filter}
+      counts={counts}
+      onFilter={(next) => setFilter(rememberPageFilter(pageId, next))}
       loading={loading}
       error={error}
       busyId={busyId}

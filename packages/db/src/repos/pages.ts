@@ -36,6 +36,7 @@ import { rebuildWorkspacePageLinks, storedPageBacklinks } from './page-links'
 import { renameLinksInWorkspace } from './page-graph'
 import { reindexPageTags } from './note-tag-index'
 import { getPageTree, invalidatePageBlocks, readPageBlocks, reuseBlockIds } from './blocks'
+import { orphanCommentThreadsForMissingBlocks } from './comments'
 import {
   readHistoryVersion,
   recordPageBodySnapshot,
@@ -437,6 +438,13 @@ export function restoreStoredPageVersion(
       })
       .run()
     invalidatePageBlocks(handle, id)
+    // A restore replaces the body, so the block a comment was anchored to can be gone. Keep the
+    // thread and mark it as orphaned rather than leave it pointing at a block id that no longer
+    // exists; a reanchor clears the mark when the thread finds a new home.
+    orphanCommentThreadsForMissingBlocks(
+      { pageId: id, liveBlockIds: restored.map((b) => b.id) },
+      { db: handle, now },
+    )
     rebuildWorkspacePageLinks(handle, workspaceId)
     reindexPageTags(handle, workspaceId, id)
     const newVersion = recordPageRestore(handle, {

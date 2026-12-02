@@ -196,3 +196,20 @@ export const FORM_STRINGS: Record<FormLang, FormStrings> = { en, ar }
 export function formStrings(language: string | undefined): FormStrings {
   return (language ?? 'en').toLowerCase().startsWith('ar') ? ar : en
 }
+
+/**
+ * The page language for a visitor (DBS-304 rule 1): the workspace language wins, and a `lang`
+ * parameter overrides it per visitor so one shared link can cross language communities. An
+ * override that names a language this page cannot render is ignored rather than guessed at, so a
+ * stray `?lang=fr` never lands the visitor on a half-translated page.
+ */
+export function resolveFormLanguage(
+  formLanguage: string | undefined,
+  override: string | null | undefined,
+): string | undefined {
+  const asked = override?.trim().toLowerCase()
+  if (!asked) return formLanguage
+  if (asked === 'en' || asked.startsWith('en-')) return 'en'
+  if (asked === 'ar' || asked.startsWith('ar-')) return 'ar'
+  return formLanguage
+}
