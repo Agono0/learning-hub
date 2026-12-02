@@ -130,7 +130,7 @@ export default function CapacityPage() {
               {t('diagnostics.capacity.tables.title')}
             </h2>
             <div className="overflow-x-auto rounded-2xl border border-neutral-200 dark:border-(--hub-border)">
-              <table className="w-full min-w-[21rem] text-left text-xs sm:text-sm">
+              <table className="w-full min-w-[21rem] text-start text-xs sm:text-sm">
                 <thead className="bg-neutral-50 text-xs text-tertiary dark:bg-(--hub-panel-2)">
                   <tr>
                     <th className="px-3 py-2 font-medium">
@@ -197,7 +197,7 @@ export default function CapacityPage() {
               </div>
             </div>
             <div className="overflow-x-auto rounded-2xl border border-neutral-200 dark:border-(--hub-border)">
-              <table className="w-full min-w-[21rem] text-left text-xs sm:text-sm">
+              <table className="w-full min-w-[21rem] text-start text-xs sm:text-sm">
                 <thead className="bg-neutral-50 text-xs text-tertiary dark:bg-(--hub-panel-2)">
                   <tr>
                     <th className="px-3 py-2 font-medium">
