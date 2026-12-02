@@ -71,10 +71,30 @@ import {
 } from '@/lib/page-tabs'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { PageLockEntry } from './designer/PageLockEntry'
+import { PageCover } from './designer/PageCover'
+import { PageHeaderLine } from './designer/PageHeaderLine'
+import { PageWidthControl } from './designer/PageWidthControl'
 import { useStoredSetting } from '@/lib/settings-store'
 import { VersionList } from '@/components/history/VersionList'
 import { pageLink, readRecentPages, recordRecentPage, type RecentPage } from '@/lib/page-navigation'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
+
+/**
+ * A stored cover is `{ kind, value }`; the cover band draws from `cover.url`. The adapter lives here,
+ * at the call site, so the component keeps expecting the shape it was written for.
+ */
+function coverForView(cover: Record<string, unknown> | null | undefined) {
+  if (!cover) return null
+  const value = typeof cover.value === 'string' ? cover.value : ''
+  if (cover.kind === 'image' && value.startsWith('http')) return { url: value }
+  return null
+}
+
+/** The day a page shows under its name, when it holds one. */
+function pageDate(page: Page): string | null {
+  const date = page.properties?.date
+  return typeof date === 'string' && date.trim().length > 0 ? date : null
+}
 
 export function PageWorkspace() {
   const { ask, confirmDialog } = useConfirm()
@@ -88,6 +108,7 @@ export function PageWorkspace() {
   const [routePageId, setRoutePageId] = useState<string | null>(null)
   // The share dialog stays closed until the reader asks for it, so opening a page never fetches it.
   const [shareOpen, setShareOpen] = useState(false)
+  const [coverDraft, setCoverDraft] = useState<string | null>(null)
   const [helpOpen, setHelpOpen] = useState(false)
   useEffect(() => {
     const readRoute = async () => {
@@ -843,6 +864,70 @@ export function PageWorkspace() {
                       if (await mayLeave()) openPage(id)
                     }}
                   />
+                  <PageCover
+                    cover={coverForView(detail.page.cover)}
+                    locale={uiLocale}
+                    surface="page"
+                    onAdd={readOnly ? undefined : () => setCoverDraft('')}
+                    onRemove={
+                      readOnly
+                        ? undefined
+                        : () =>
+                            void action(async () => {
+                              const r = await pagesRequest<{ page: Page }>(
+                                `pages/${detail.page.id}`,
+                                workspaceId,
+                                'PATCH',
+                                { cover: null },
+                              )
+                              setDetail({ ...detail, page: r.page })
+                              await refresh(workspaceId)
+                            })
+                    }
+                  />
+                  {coverDraft !== null && !readOnly && (
+                    <div className="mt-3 flex flex-wrap items-end gap-2">
+                      <label className="min-w-0 flex-1 text-xs text-secondary">
+                        {tr('pagesWs.coverUrl')}
+                        <input
+                          dir="ltr"
+                          className={`${classes} mt-1 w-full text-sm`}
+                          value={coverDraft}
+                          onChange={(e) => setCoverDraft(e.target.value)}
+                        />
+                      </label>
+                      <button
+                        className={classes}
+                        disabled={busy || !coverDraft.trim().startsWith('http')}
+                        onClick={() =>
+                          void action(async () => {
+                            const r = await pagesRequest<{ page: Page }>(
+                              `pages/${detail.page.id}`,
+                              workspaceId,
+                              'PATCH',
+                              { cover: { kind: 'image', value: coverDraft.trim() } },
+                            )
+                            setDetail({ ...detail, page: r.page })
+                            setCoverDraft(null)
+                            await refresh(workspaceId)
+                          })
+                        }
+                      >
+                        {tr('pagesWs.save')}
+                      </button>
+                      <button className={classes} onClick={() => setCoverDraft(null)}>
+                        {tr('pagesWs.cancel')}
+                      </button>
+                    </div>
+                  )}
+                  {readOnly && (
+                    <PageHeaderLine
+                      title={title}
+                      date={pageDate(detail.page)}
+                      locale={uiLocale}
+                      className="mt-4"
+                    />
+                  )}
                   <label htmlFor="page-title" className="block text-sm font-medium">
                     {tr('pagesWs.titleLabel')}
                   </label>
@@ -959,6 +1044,23 @@ export function PageWorkspace() {
                     >
                       {tr('pagesWs.save')}
                     </button>
+                    <PageWidthControl
+                      width={detail.page.width ?? 720}
+                      locale={uiLocale}
+                      saving={busy}
+                      onChange={(width) =>
+                        void action(async () => {
+                          const r = await pagesRequest<{ page: Page }>(
+                            `pages/${detail.page.id}`,
+                            workspaceId,
+                            'PATCH',
+                            { width },
+                          )
+                          setDetail({ ...detail, page: r.page })
+                          await refresh(workspaceId)
+                        })
+                      }
+                    />
                     {!detail.legacyNoteId && (
                       <PageLockEntry
                         locked={detail.page.locked}
