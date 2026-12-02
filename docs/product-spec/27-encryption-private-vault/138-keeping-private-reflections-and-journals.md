@@ -29,7 +29,7 @@ A journal holds feelings and plans. These entries say how a journal is kept apar
   - [ ] The count limit is stated.
 - **Test plan:** an entry test, a digest test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[ ]` nothing exists: no journal, and nothing the app creates into the vault by default.
 - **Arabic and RTL:** Entries follow text direction.
 
 ### ENC-1301 Prompts
@@ -57,7 +57,7 @@ A journal holds feelings and plans. These entries say how a journal is kept apar
   - [ ] The topic limit is stated.
 - **Test plan:** a prompt test, a choice test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no bundled writing prompts.
 - **Arabic and RTL:** Arabic prompts are written, not translated by machine.
 
 ### ENC-1302 Mood marks
@@ -85,7 +85,7 @@ A journal holds feelings and plans. These entries say how a journal is kept apar
   - [ ] The nearby limit is stated.
 - **Test plan:** a chart test, a lock test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a mood value per day is already logged and charted on the device: `mood: DailyMetric[]` (`packages/core/src/insights.ts:20`) with the local-day rule stated at 92. That covers a mood number and local charts; the entry adds an encrypted mood field inside a vault entry. `packages/core/src/vault/wellness.ts` is absent.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1303 Sharing with a counsellor
@@ -113,7 +113,7 @@ A journal holds feelings and plans. These entries say how a journal is kept apar
   - [ ] The keep limit is stated.
 - **Test plan:** a share test, an end test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no share of chosen entries with a named person.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1304 Reminders to write
@@ -141,7 +141,7 @@ A journal holds feelings and plans. These entries say how a journal is kept apar
   - [ ] The routine limit is stated.
 - **Test plan:** a notice test, a text test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` reminders exist (`packages/core/src/reminders/schedule.ts:214`); the entry adds a fixed line that never names the journal.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-1305 Safety
@@ -169,7 +169,7 @@ A journal holds feelings and plans. These entries say how a journal is kept apar
   - [ ] The notice limit is stated.
 - **Test plan:** a scan test, a link test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no help links in settings for this area.
 - **Arabic and RTL:** Links are Arabic and regional.
 
 ### ENC-1306 Leaving the app
@@ -197,7 +197,7 @@ A journal holds feelings and plans. These entries say how a journal is kept apar
   - [ ] The copy limit is stated.
 - **Test plan:** an export test, an erase test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` vault export exists (`packages/core/src/vault/export.ts:130`) and key-first erasure is a plan nothing runs (`packages/core/src/private-vault/shred.ts:13`, 59, referenced only by `packages/core/tests/vault-shred.test.ts:52`); the entry adds an encrypted journal export.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1307 What this cannot promise
@@ -227,5 +227,5 @@ A journal holds feelings and plans. These entries say how a journal is kept apar
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.
