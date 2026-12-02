@@ -65,7 +65,7 @@ The web client has no secure enclave and no native process. These entries say wh
 ### ENC-522 Nothing about the key is written to browser storage
 
 - **Parent / sub-features:** parent ENC-520; children ENC-050
-- **What it does:** The web client keeps no key material and no unlock state in local storage, session storage, IndexedDB, or cookies.
+- **What it does:** The web client keeps no key material in local storage, session storage, IndexedDB, or cookies, ever; device-local state is allowed where the thing it describes is itself device-local.
 - **Rules and edge cases:**
   - 1. The rule covers the raw key, the unwrapped key, the PIN, and any derived value that alone unlocks the vault.
   - 2. It also covers the wrapped key, which the service holds and the browser does not need to keep.
@@ -74,6 +74,7 @@ The web client has no secure enclave and no native process. These entries say wh
   - 5. The client writes an allowlist of storage keys, and a test asserts that no key outside the allowlist is written.
   - 6. A crash dump or a browser sync of storage therefore cannot carry the key, and the help says that is the reason for the PIN cost.
   - 7. The allowlist is one constant, and a new storage write needs a change to it.
+  - 8. The one device-local entry is the vault's own access log, which describes this device's activity and stays on this device: it is never uploaded, and if it ever needs to leave the device it needs a different home and its own decision.
 - **Data:** the storage key allowlist.
 - **API and events:** none.
 - **UI:** The help line on why the PIN is asked again.
@@ -87,9 +88,10 @@ The web client has no secure enclave and no native process. These entries say wh
   - [ ] The allowlist is enforced and tested.
   - [ ] The help line states the reason.
   - [ ] The allowlist is a single constant.
+  - [ ] The access log is never uploaded.
 - **Test plan:** an allowlist test, a storage scan after a full session, a cookie test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing enforces this today, and the web client does write vault state to browser storage: `apps/web/src/components/PrivateVaultStudio.tsx:60` appends access-log rows with `appendAccessRow(window.localStorage, ...)` and passes `window.localStorage` as the storage at line 69. No key material goes there; the access log does.
+- **Baseline:** `[ ]` nothing enforces this today, and the web client does write vault state to browser storage: `apps/web/src/components/PrivateVaultStudio.tsx:60` appends access-log rows with `appendAccessRow(window.localStorage, ...)` and passes `window.localStorage` as the storage at line 69. No key material goes there; the access log does, as device-local state of the kind the rule now allows. Its only uses are local: `readAccessLog` and `appendAccessRow` against a local store (`apps/web/src/lib/private-vault-controller.ts:437`, `:442`, `:452`) and the same call at `apps/web/src/components/PrivateVaultStudio.tsx:60`, and no upload path for it exists.
 - **Arabic and RTL:** The help line is one Arabic sentence.
 
 ### ENC-523 When the browser discards a background tab
