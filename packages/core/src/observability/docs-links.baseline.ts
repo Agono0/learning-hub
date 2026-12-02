@@ -6,7 +6,7 @@
  * and an anchor that names a heading no longer there. Both are 0 at this commit, which is the point.
  */
 export const DOCS_LINKS_BASELINE = {
-  docs: 7484,
+  docs: 7486,
   relativeLinks: 181,
   anchorLinks: 79,
   brokenRelativeLinks: 0,
