@@ -5,7 +5,7 @@ Existing coverage: contract entries in `26-local-sync-device-discovery/218-api-h
 ### FBS-101 AS-BUILT: the classifier and audit are English substring checks
 
 - **Parent / sub-features:** Parent: area 48. Related: the route entry in `26-local-sync-device-discovery/218-api-handlers-g.md`.
-- **What it does:** `POST /api/feedback-studio` with `classify` (the default), `audit`, `grade_response` or `generate_deck`. Classification puts each statement into one of four levels (task, process, self_regulation, self) by summing weights of cue phrases from a lexicon. The audit checks the set of statements against seven guidelines. AS-BUILT: every check is a lowercase substring or regex test on English text, so short fragments match inside longer words and non-English feedback matches nothing. The divergence is against the engine's own description of a "transparent cue lexicon"; no owned entry states it.
+- **What it does:** `FeedbackStudio` calls the engine in the browser with `classify` (the default), `audit`, `grade_response` or `generate_deck`; the `/api/feedback-studio` route that served the same four actions was removed as a duplicate. Classification puts each statement into one of four levels (task, process, self_regulation, self) by summing weights of cue phrases from a lexicon. The audit checks the set of statements against seven guidelines. AS-BUILT: every check is a lowercase substring or regex test on English text, so short fragments match inside longer words and non-English feedback matches nothing. The divergence is against the engine's own description of a "transparent cue lexicon"; no owned entry states it.
 - **Rules and edge cases:**
   1. Text is lowercased and whitespace collapsed. A level's score is the sum of the weights of its cues found with `includes`. The highest score wins and a tie keeps the earlier level in the order task, process, self_regulation, self.
   2. With no cue at all the level is `task` and confidence 0. Otherwise confidence is the winner's share of the total cue weight. `declaredMismatch` is true when the author's `declaredLevel` differs from the computed one.
@@ -16,23 +16,23 @@ Existing coverage: contract entries in `26-local-sync-device-discovery/218-api-h
   7. Quality index is `round(0.4*alignment + 0.3*balance + 0.3*safety)`. A bare `classify` call with no statements returns 56 and a statement count of 0.
   8. Arabic or other non-English feedback matches no cue and no risk. It classifies as `task` with confidence 0, passes the self-risk checks and fails "specific".
 - **Data:** None stored.
-- **API and events:** `POST /api/feedback-studio`, `GET` for scenarios, guidelines, tags and the target mix. No events.
+- **API and events:** None on the web app: the studio computes in the browser and calls no route. The `POST` and `GET /api/feedback-studio` handler was removed as a duplicate of those calls. No events.
 - **UI:** The studio computes locally per `201-web-components-p.md`; this entry does not claim which surface calls the route.
-- **Repo placement:** `apps/web/src/server/handlers/feedback-studio/route.ts`, `packages/core/src/feedback-studio/feedback-engine.ts`, `packages/core/src/feedback-studio/content.ts` (cue lexicon, guidelines).
+- **Repo placement:** `apps/web/src/components/FeedbackStudio.tsx`, `packages/core/src/feedback-studio/feedback-engine.ts`, `packages/core/src/feedback-studio/content.ts` (cue lexicon, guidelines).
 - **Dependencies:** FBS-102.
 - **Acceptance:**
   - [ ] A statement with "frank" and no other cue gets no normative-comparison risk (fails today).
   - [ ] An empty audit returns 64 and an empty classify returns a quality index of 56 (documents the current defaults).
   - [ ] A tie between two levels returns the earlier level in the documented order.
 - **Test plan:** Engine tests for the three checks; the first needs word-boundary matching.
-- **Sources:** `packages/core/src/feedback-studio/feedback-engine.ts` (read, lines 84 to 540), `packages/core/src/feedback-studio/content.ts` (read, guideline ids and a lexicon sample), `apps/web/src/server/handlers/feedback-studio/route.ts` (read).
-- **Baseline:** [x] engine and route in the files above; matching is substring based.
+- **Sources:** `packages/core/src/feedback-studio/feedback-engine.ts` (read, lines 84 to 540), `packages/core/src/feedback-studio/content.ts` (read, guideline ids and a lexicon sample), `apps/web/src/components/FeedbackStudio.tsx` (read).
+- **Baseline:** [x] engine and studio in the files above; matching is substring based.
 - **Arabic and RTL:** English-only cue lexicon; no Arabic cues exist.
 
 ### FBS-102 AS-BUILT: grading an unknown scenario or option returns a 500
 
 - **Parent / sub-features:** Parent: FBS-101.
-- **What it does:** AS-BUILT: `grade_response` calls `gradeScenarioResponse`, which throws a plain `Error` for an unknown scenario id or option id. The shared route wrapper maps only its own `ApiError`, card-not-found and validation errors, so these become a 500 `Internal error`, not a 404 or 400. A missing `response` object is a 400 `response is required`. The divergence is against the route's own handling of the missing response; no owned entry states it.
+- **What it does:** AS-BUILT: `grade_response` calls `gradeScenarioResponse`, which throws a plain `Error` for an unknown scenario id or option id. The route that used to wrap that call and turn it into a 500 `Internal error` was removed as a duplicate, so the throw reaches a direct core caller unchanged, and the studio cannot produce it: its scenario select lists the canonical scenarios and falls back to the first. The divergence is against a caller's expectation of a named 404; no owned entry states it.
 - **Rules and edge cases:**
   1. `response` needs a non-empty `scenarioId` and `optionId`, and `confidence` is an integer 1 to 5 (default 3).
   2. The hypercorrection flag is true when the chosen option is wrong and confidence is 4 or higher. Confidence never changes the feedback text.
@@ -40,17 +40,17 @@ Existing coverage: contract entries in `26-local-sync-device-discovery/218-api-h
   4. A correct option returns its own feedback text; the response does not mark which option was right when the answer is wrong.
   5. The error text is not shown to the client; the 500 carries only the generic message, so a typo in a scenario id is indistinguishable from a server fault.
 - **Data:** None stored; nothing records the answer or the confidence.
-- **API and events:** `action: "grade_response"`.
+- **API and events:** None on the web app; the studio calls `gradeScenarioResponse` in the browser.
 - **UI:** Not confirmed.
-- **Repo placement:** `packages/core/src/feedback-studio/feedback-engine.ts` (`gradeScenarioResponse`), `apps/web/src/lib/api.ts` (`withRoute` error mapping), the route file.
+- **Repo placement:** `packages/core/src/feedback-studio/feedback-engine.ts` (`gradeScenarioResponse`), `apps/web/src/components/FeedbackStudio.tsx`.
 - **Dependencies:** FBS-101.
 - **Acceptance:**
-  - [ ] An unknown scenario id returns a 404 with a message naming it (fails today, returns 500).
+  - [ ] An unknown scenario id from a direct core caller throws an error naming it (the studio's select cannot produce one).
   - [ ] A wrong answer with confidence 4 returns `hypercorrectionFlag: true`; with confidence 3 returns false.
   - [ ] A missing `response` returns 400.
-- **Test plan:** Handler tests; the first needs the engine to throw a mapped error.
-- **Sources:** `packages/core/src/feedback-studio/feedback-engine.ts` (read, lines 540 to 580), `apps/web/src/lib/api.ts` (read, `withRoute` catch branch), `apps/web/src/server/handlers/feedback-studio/route.ts` (read).
-- **Baseline:** [~] grading works; error mapping diverges, per `feedback-engine.ts` and `apps/web/src/lib/api.ts`.
+- **Test plan:** Engine tests; the first needs the engine to throw an error naming the id.
+- **Sources:** `packages/core/src/feedback-studio/feedback-engine.ts` (read, lines 540 to 580), `apps/web/src/components/FeedbackStudio.tsx` (read, `PracticePanel`).
+- **Baseline:** [~] grading works; the throw is unnamed, per `feedback-engine.ts`.
 - **Arabic and RTL:** Feedback text is English content.
 
 ### FBS-103 Deck export silently drops unknown scenario ids
@@ -64,15 +64,15 @@ Existing coverage: contract entries in `26-local-sync-device-discovery/218-api-h
   4. Cards carry `front`, `back`, `tags` and `sourceRef` (`feedback-scenario:<id>` or `feedback-scenario:<id>#<option>`), but no FSRS stability or difficulty, in spite of the action name. The caller must pick the scheduler defaults.
   5. Tags are lowercased domain names plus `concept` or `misconception`.
 - **Data:** None stored.
-- **API and events:** `action: "generate_deck"`.
+- **API and events:** None on the web app; the studio calls `generateFeedbackFSRSCards` in the browser.
 - **UI:** Not confirmed.
-- **Repo placement:** `packages/core/src/feedback-studio/feedback-engine.ts` (`generateFeedbackFSRSCards`), the route file.
+- **Repo placement:** `packages/core/src/feedback-studio/feedback-engine.ts` (`generateFeedbackFSRSCards`), `apps/web/src/components/FeedbackStudio.tsx`.
 - **Dependencies:** FBS-101.
 - **Acceptance:**
   - [ ] An export of one known id returns one concept card and one card per tagged wrong option.
   - [ ] Only unknown ids return an empty list, or an error naming them.
   - [ ] Each card has a non-empty `sourceRef`.
 - **Test plan:** Engine tests for the three checks.
-- **Sources:** `packages/core/src/feedback-studio/feedback-engine.ts` (read, lines 620 to 650), `apps/web/src/server/handlers/feedback-studio/route.ts` (read).
+- **Sources:** `packages/core/src/feedback-studio/feedback-engine.ts` (read, lines 620 to 650), `apps/web/src/components/FeedbackStudio.tsx` (read).
 - **Baseline:** [x] `generateFeedbackFSRSCards` in `feedback-engine.ts`.
 - **Arabic and RTL:** Card text is English.
