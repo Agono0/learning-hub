@@ -1321,10 +1321,18 @@ export function registerDomain(
  * Record a verification result (INV-004 rule 2). The DNS/file proof itself
  * is hosted work; this stores the outcome with its date and method so the
  * admin screen can show it and the join switch can read it.
+ *
+ * The capability check is the same one registerDomain and setDomainJoinEnabled
+ * make (settings.domains, through requireCapability), because recording a
+ * domain as verified is what lets an unverified domain start admitting people:
+ * without it any signed-in principal could vouch for any workspace's domain.
+ * The audit row names the member who recorded it rather than "system", since a
+ * person is now the one asserting it.
  */
 export function markDomainVerified(
   input: {
     workspaceId: string
+    actorId: string
     domainId: string
     method: 'dns-txt' | 'well-known-file'
     ok: boolean
@@ -1334,6 +1342,12 @@ export function markDomainVerified(
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
   return db.transaction((tx) => {
+    requireCapability(
+      tx as unknown as LearningHubDB,
+      input.workspaceId,
+      input.actorId,
+      'settings.domains',
+    )
     const row = tx
       .select()
       .from(workspaceDomains)
@@ -1356,7 +1370,7 @@ export function markDomainVerified(
     if (input.ok) {
       writeAudit(tx as unknown as LearningHubDB, {
         workspaceId: input.workspaceId,
-        actor: 'system',
+        actor: input.actorId,
         action: 'domain.verified',
         target: input.domainId,
         newValue: { method: input.method },
