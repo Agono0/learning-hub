@@ -29,3 +29,17 @@ Not fixed here (needs `packages/db/src/backup.ts`, open #1354): `backupAll()` al
 tables, so a backup file carries session token hashes, API key hashes, pairing hashes and
 `install_secrets` values in plain JSON. Adding the six names to `DEVICE_LOCAL_TABLES` fixes export
 and restore at the source and makes `keep-auth.ts` redundant.
+
+## The download no longer carries credentials
+
+`GET /api/backup` goes through `handlers/backup/export-filter.ts`, which blanks the same six tables
+and restamps the checksum, so the file still verifies. `backup.ts` is untouched (open #1354). When
+that PR lands, adding the six names to `DEVICE_LOCAL_TABLES` there makes both `keep-auth.ts` and the
+export filter redundant, and they can go.
+
+**Backups made before this change.** Every backup file created so far carries session token hashes,
+API key hashes, pairing code hashes and `install_secrets` values (webhook signing secrets) in plain
+JSON. Anyone holding one should treat it as a credential file. If a backup ever left the machine
+(shared, emailed, synced to a drive), `install_secrets` should be rotated and API keys re-issued;
+that is for the owner to decide. Cloud sync's outbound push (`packages/db/src/cloud-sync.ts`) also
+builds on `backupAll()` and is not covered by this change.
