@@ -29,7 +29,7 @@ Putting a vault item into a message is the moment it can leave the vault. These 
   - [ ] The forwarding limit is stated.
 - **Test plan:** a link test, a body scan test, a share test.
 - **Sources:** our design.
-- **Baseline:** `[~]` the share layer is for decks and courses, not vault items: `packages/core/src/share/index.ts:15` defines the `lh-share/v1` envelope, `:54` `encodeShareString`, `:68` `decodeShareString` and `:90` `createShareEnvelope`, and `apps/web/src/lib/share-links.ts:70` holds an invite secret under `lh-share-invite-secret:`. No message attachment path and no vault item link.
+- **Baseline:** `[~]` link shares exist and a message attachment path does not. `packages/core/src/share/index.ts` defines the `lh-share/v1` envelope (`:15`, `encodeShareString` at `:54`, `decodeShareString` at `:68`) for decks and curricula, and `packages/core/src/access/share-link.ts` is the link share (`LINK_ROLES` at `:13`, `newLinkToken` at `:44`, `hashLinkToken` at `:51`, `resolveLink` at `:75`). Nothing attaches either to a message, so an item sent in a message has no path at all.
 - **Arabic and RTL:** The composer line is Arabic.
 
 ### ENC-741 What the recipient sees
@@ -59,7 +59,7 @@ Putting a vault item into a message is the moment it can leave the vault. These 
   - [ ] The device decryption limit is stated.
 - **Test plan:** a message test, an access test, a record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: there is no vault item link, so there is nothing to render for a recipient.
+- **Baseline:** `[ ]` not built: no composer path and no recipient view for a vault item, so nothing states what the recipient sees.
 - **Arabic and RTL:** The prompt is Arabic and the item name keeps its direction.
 
 ### ENC-742 An item sent to someone outside the workspace
@@ -89,7 +89,7 @@ Putting a vault item into a message is the moment it can leave the vault. These 
   - [ ] The forwarding mailbox limit is stated.
 - **Test plan:** an expiry test, a binding test, a draft test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no link share with a sender-chosen expiry exists for a vault item, and no composer says anything.
+- **Baseline:** `[~]` the expiry mechanism exists and the composer does not: `LINK_EXPIRY_CHOICES` never, 1d, 7d, 30d at `packages/core/src/access/share-link.ts:16` with `expiryFromChoice` at `:40` and `remainingLabel` at `:95`, so a sender can choose an expiry on a link share. There is no compose path that says so before a message goes, because no message can carry a vault item.
 - **Arabic and RTL:** The composer text is Arabic and the address stays Latin.
 
 ### ENC-743 An item sent inside a thread that is later shared
@@ -119,7 +119,7 @@ Putting a vault item into a message is the moment it can leave the vault. These 
   - [ ] The forward count limit is stated.
 - **Test plan:** a forward test, an ask test, a notice test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no vault link exists, so no onward-share rule has a subject.
+- **Baseline:** `[ ]` not built: no message record holds a vault link, so nothing can be shared onward and nothing states what happens if it is.
 - **Arabic and RTL:** The ask action is Arabic.
 
 ### ENC-744 An item deleted while a message points at it
@@ -149,7 +149,7 @@ Putting a vault item into a message is the moment it can leave the vault. These 
   - [ ] The earlier read limit is stated.
 - **Test plan:** a delete test, a restore test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no link-to-item state exists, so a deleted item has no ended message and no record.
+- **Baseline:** `[~]` a dead link has a resolution and a message record does not exist to explain it: `LinkResolution` at `packages/core/src/access/share-link.ts:62` and `resolveLink` at `:75` decide what a reader gets, and `linkStateKey` at `:90` names on and off. Nothing keeps an item id on a message, so the end cannot be explained from the message.
 - **Arabic and RTL:** The ended message is Arabic.
 
 ### ENC-745 Revoking the share behind a message
@@ -179,7 +179,7 @@ Putting a vault item into a message is the moment it can leave the vault. These 
   - [ ] The no recall limit is stated.
 - **Test plan:** a revoke test, a token test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: nothing revokes a vault share, because nothing creates one.
+- **Baseline:** `[~]` revoking works for a link and not for a message: a link share is re checked on every read through `resolveLink` at `packages/core/src/access/share-link.ts:75`, so turning it off ends access (`linkStateKey` at `:90`). There is no message holding the link, so nothing stays with an ended link.
 - **Arabic and RTL:** The message is Arabic.
 
 ### ENC-746 An item sent to a group
@@ -209,7 +209,7 @@ Putting a vault item into a message is the moment it can leave the vault. These 
   - [ ] The wider reach limit is stated.
 - **Test plan:** a group share test, a later member test, a removal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no group share of a vault item exists.
+- **Baseline:** `[ ]` not built: no group share exists to send to. The nearest grant machinery is `checkGrantCeiling` at `packages/core/src/access/ceiling.ts:27`, which grants roles and shares no key.
 - **Arabic and RTL:** The group name keeps its direction and the line is Arabic.
 
 ### ENC-747 An item sent with a note about its contents
@@ -239,7 +239,7 @@ Putting a vault item into a message is the moment it can leave the vault. These 
   - [ ] The indirect reveal limit is stated.
 - **Test plan:** a check test, a once test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no composer exists, so nothing warns about a note that names content.
+- **Baseline:** `[ ]` not built: no composer and no warning, so a note naming what an item holds is not caught anywhere.
 - **Arabic and RTL:** The warning is Arabic.
 
 ### ENC-748 An item sent from a vault the recipient cannot open
@@ -269,7 +269,7 @@ Putting a vault item into a message is the moment it can leave the vault. These 
   - [ ] The lost access limit is stated.
 - **Test plan:** a refusal test, a double check test, a draft test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: nothing checks a recipient's key at compose time, because there is no compose path for an item.
+- **Baseline:** `[ ]` not built: nothing refuses at compose time. The nearest refusal is `checkGrantCeiling` at `packages/core/src/access/ceiling.ts:27`, which refuses a grant above the granter's own role and knows nothing about keys.
 - **Arabic and RTL:** The error is Arabic and the vault name keeps its direction.
 
 ### ENC-749 What sending an item cannot promise
@@ -299,5 +299,5 @@ Putting a vault item into a message is the moment it can leave the vault. These 
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: the lane catalog has no limits sentence about a vault link inside a message.
+- **Baseline:** `[ ]` not built: no limits text for a vault link inside a message.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
