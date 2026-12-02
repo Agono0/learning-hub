@@ -28,6 +28,13 @@ export const en: Record<string, string> = {
   'collab.comment.hide.personal-data': 'Personal data',
   'collab.comment.edited': 'Edited',
   'collab.comment.reaction': 'React with',
+  'collab.search.source.library': 'your library',
+  'collab.search.source.shared-page': 'shared page',
+  'collab.search.source.comment': 'comment',
+  'collab.search.source.attachment': 'attachment',
+  'collab.search.result-revoked': 'You no longer have access to this page.',
+  'collab.search.index-stale': 'Index updated {when}',
+  'collab.search.rebuild-progress': 'Rebuilding the index: {percent}%',
 }
 
 export const ar: Record<string, string> = {
@@ -56,4 +63,11 @@ export const ar: Record<string, string> = {
   'collab.comment.hide.personal-data': 'بيانات شخصية',
   'collab.comment.edited': 'مُعدّل',
   'collab.comment.reaction': 'تفاعل بـ',
+  'collab.search.source.library': 'مكتبتك',
+  'collab.search.source.shared-page': 'صفحة مشتركة',
+  'collab.search.source.comment': 'تعليق',
+  'collab.search.source.attachment': 'مرفق',
+  'collab.search.result-revoked': 'لم يعد لديك وصول إلى هذه الصفحة.',
+  'collab.search.index-stale': 'تم تحديث الفهرس {when}',
+  'collab.search.rebuild-progress': 'جار إعادة بناء الفهرس: {percent}%',
 }

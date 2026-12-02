@@ -131,6 +131,8 @@ export const SKIP_TABLES = new Set([
   'history_purges',
   // Template version history (lane A3, migration 283): composite key, per device like the bodies.
   'page_template_versions',
+  // Favorites (lane A3, migration 284): composite key, personal to the actor and device.
+  'nav_pins',
   'note_tag_index',
   'note_property_defs',
   'note_system_settings',
@@ -145,6 +147,8 @@ export const SKIP_TABLES = new Set([
   'sync_configs',
   // Paired devices (migration 241): a trust decision about one peer made on THIS device. Never merged in.
   'paired_devices',
+  // Journal privacy (migration 332): a privacy choice made on THIS device. Never merged in.
+  'journal_privacy',
   // Practice studio sessions and attempts (migrations 337, 338): a sitting belongs to the device it was done on.
   'practice_studio_sessions',
   'practice_studio_attempts',

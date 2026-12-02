@@ -10,6 +10,7 @@ import { cards, db, decks, withTransaction } from '@learning-hub/db'
 import { cardPreviewText, parseCloze } from '@learning-hub/core'
 import { matchText } from '@learning-hub/core/practice'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const examSimQuerySchema = z.object({
   deckId: z.coerce.number().int().positive().optional(),
@@ -111,6 +112,7 @@ function extractAnswerDetails(c: { id: number; type: string; content: unknown })
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const query = readQuery(req, examSimQuerySchema)
 
   const deckRows = await db.select({ id: decks.id, name: decks.name }).from(decks)
@@ -173,6 +175,7 @@ const gradePostSchema = z.discriminatedUnion('action', [
 ])
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, gradePostSchema)
 
   if (body.action === 'create_cards_from_misses') {

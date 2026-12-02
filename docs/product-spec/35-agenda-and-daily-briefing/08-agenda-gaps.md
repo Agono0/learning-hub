@@ -24,7 +24,7 @@ Two themes are not built and do not fit the earlier files: learner control over 
   - [ ] The "more after this" count drops by one after a skip.
 - **Test plan:** Unit test for `skippedKinds`; handler test for the reject rule; manual: skip, reload, confirm persistence.
 - **Sources:** `packages/core/src/agenda.ts` (read, no skip input exists), `apps/web/src/components/dashboard/NextUpCard.tsx` (read, no skip control), `apps/web/src/server/handlers/dashboard/route.ts` (read).
-- **Baseline:** [ ] No skip input in `agenda.ts`, no control in `NextUpCard.tsx`.
+- **Baseline:** [x] `isSkippableAgendaKind` and `skippedKinds` in core, `/api/dashboard/agenda-skip`, the skip control and undo in `NextUpCard.tsx`, migration 119 and `agenda-skips.test.ts`.
 - **Arabic and RTL:** The control sits at the inline end of the card, so it flips under RTL.
 
 ### AGD-115 Row text, numbers and direction
@@ -50,5 +50,5 @@ Two themes are not built and do not fit the earlier files: learner control over 
   - [ ] The Next up arrow points left in RTL.
 - **Test plan:** Unit tests on the key builder; component test under `dir="rtl"`; visual check with an Arabic title.
 - **Sources:** `packages/core/src/agenda.ts` (read, literals), `apps/web/src/components/dashboard/NextUpCard.tsx` (read, `VERBS`, `greetingFor`, `ArrowRight`), `packages/core/tests/agenda.test.ts` (read, English assertions).
-- **Baseline:** [ ] All strings are literals in `agenda.ts` and `NextUpCard.tsx`.
+- **Baseline:** [x] rows carry `titleKey` and `detailKey`; `NextUpCard.tsx` translates them and `next-up-card.test.ts` checks English and Arabic.
 - **Arabic and RTL:** This entry is the Arabic and RTL treatment for the area. Plural forms, numerals, mirrored arrow and `dir="auto"` titles are the rules.

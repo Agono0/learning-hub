@@ -5,6 +5,7 @@ import { queryId } from '@/lib/query-params'
 import { z } from 'zod'
 import { getLatestCardAttemptImage, logCardAttemptImage } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /**
  * NEW limit, added with the request-size hardening: before it, imageData had no maximum at all
@@ -22,6 +23,7 @@ const attemptImageSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const cardId = queryId(url.searchParams, 'cardId')
   if (cardId === null) throw new ApiError(400, 'cardId query parameter required')
@@ -31,6 +33,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, attemptImageSchema, { maxBytes: MAX_ATTEMPT_IMAGE_BODY_BYTES })
   const logged = logCardAttemptImage({
     cardId: body.cardId,

@@ -23,6 +23,7 @@ import {
   fixDesign,
   type DesignSystem,
 } from '@learning-hub/core/design-systems'
+import { requirePrincipal } from '@/lib/auth'
 import {
   DesignConflictError,
   DesignLimitError,
@@ -50,7 +51,8 @@ const builtinSummaries = BUILTIN_DESIGNS.map((d) => ({
 }))
 
 /** GET /api/designs — built-ins, the user's designs, and which design is applied. */
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const active = getActiveDesign()
   return Response.json({
     builtins: builtinSummaries,
@@ -131,6 +133,7 @@ function importPayload(input: { doc: Record<string, unknown> | string }): Import
 }
 
 export const POST = withRoute(async (request: Request) => {
+  requirePrincipal(request)
   const body = await readJson(request, postSchema)
   try {
     switch (body.action) {
