@@ -126,6 +126,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/readiness': 'shell.nav.readiness',
   '/reading': 'shell.nav.reading',
   '/reading/highlights': 'route.title.reading.highlights',
+  '/reading/[id]': 'route.title.reading.source',
   '/representations': 'shell.nav.representations',
   '/retention-planner': 'shell.nav.retention-planner',
   '/retrieval-forgetting': 'shell.nav.retrieval-forgetting',

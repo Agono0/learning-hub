@@ -188,6 +188,12 @@ import { sceneSlotBoundariesMigration } from './330-scene-slot-boundaries'
 import { journalPrivacyMigration } from './332-journal-privacy'
 import { practiceStudioSessionsMigration } from './337-practice-studio-sessions'
 import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
+import { inkPagesMigration } from './385-ink-pages'
+import { inkPresetsMigration } from './386-ink-presets'
+import { readerHighlightsMigration } from './387-reader-highlights'
+import { readingPositionsMigration } from './388-reading-positions'
+import { readingBookmarksMigration } from './389-reading-bookmarks'
+import { pdfPagesMigration } from './390-pdf-pages'
 import { sitesMigration } from './397-sites'
 import { mentionIgnoresMigration } from './289-mention-ignores'
 import { linkStatsCacheMigration } from './290-link-stats-cache'
@@ -255,6 +261,7 @@ import { prepPlanVersionsMigration } from './354-prep-plan-versions'
 import { scenePrefsMigration } from './355-scene-prefs'
 import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
+import { pdfOutlineMigration } from './411-pdf-outline'
 import { examPassagesMigration } from './369-exam-passages'
 import { examProfileVersionPassagesMigration } from './370-exam-profile-version-passages'
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
@@ -529,6 +536,12 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteOfDayMigration,
   examCorpusMigration,
   examProfileVersionCorpusMigration,
+  inkPagesMigration,
+  inkPresetsMigration,
+  readerHighlightsMigration,
+  readingPositionsMigration,
+  readingBookmarksMigration,
+  pdfPagesMigration,
   examPassagesMigration,
   examProfileVersionPassagesMigration,
   presenceSessionsMigration,
@@ -537,6 +550,7 @@ export const MIGRATIONS: readonly Migration[] = [
   sitesMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
+  pdfOutlineMigration,
   calendarFeedTokensMigration,
   deckPauseMigration,
   vacationMigration,

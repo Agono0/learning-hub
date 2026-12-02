@@ -162,6 +162,16 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'Assessment in progress: nothing moves while the timer runs.',
   },
+  'reading.reader': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Long-form reading: the text, the outline and the marks never move; only a layer toggle swaps.',
+  },
+  'ink.canvas': {
+    archetype: 'press',
+    purpose: 'confirm interaction',
+    note: 'The drawing page carries press feedback on its controls only; a stroke never moves once drawn.',
+  },
   'invite.accept': {
     archetype: 'entrance',
     purpose: 'guide attention',
