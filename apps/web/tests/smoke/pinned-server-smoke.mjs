@@ -12,7 +12,7 @@
  *      refused (no fixture hit, no 200), proving fail-closed.
  * Uses a throwaway LEARNING_HUB_DB path. Exits non-zero on any unmet expectation.
  */
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import {
   existsSync,
   mkdtempSync,
@@ -138,10 +138,34 @@ async function startServer() {
   throw new Error('server did not start: ' + log.slice(-800))
 }
 
+// The ingest route requires a principal, so the smoke pairs an owner on its throwaway database
+// through the same pairing code the CLI uses, then sends the session like a same-origin browser.
+let sessionCookie = ''
+function pairOwner() {
+  const tsx = [
+    path.join(webDir, 'node_modules/.bin/tsx'),
+    path.join(webDir, '../../node_modules/.bin/tsx'),
+  ].find(existsSync)
+  if (!tsx) throw new Error('tsx not found; cannot pair the smoke owner')
+  const state = path.join(tmp, 'owner-state.json')
+  execFileSync(tsx, [path.join(webDir, 'tests/ui/setup/pair-owner.ts'), state], {
+    cwd: webDir,
+    env: { ...process.env, LEARNING_HUB_DB: path.join(tmp, 'smoke.db') },
+    stdio: 'inherit',
+  })
+  const c = JSON.parse(readFileSync(state, 'utf8')).cookies[0]
+  sessionCookie = `${c.name}=${c.value}`
+}
+
 async function ingest(url) {
+  if (!sessionCookie) pairOwner()
   const r = await fetch(`http://127.0.0.1:${PORT}/api/reading/ingest`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: {
+      'content-type': 'application/json',
+      cookie: sessionCookie,
+      'sec-fetch-site': 'same-origin',
+    },
     body: JSON.stringify({ mode: 'url', url }),
     signal: AbortSignal.timeout(30000),
   })

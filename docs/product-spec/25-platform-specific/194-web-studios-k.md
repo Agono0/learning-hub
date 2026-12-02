@@ -36,7 +36,7 @@ Grounded in `apps/web/src/components/{KnowledgeSpaceStudio,ArgumentationStudio,S
 ### PLAT-1383 Soundscape bar contract
 
 - **What it does:** SoundscapeBar.tsx (351 lines) is the ambient sound generator bar: noise colors and nature presets through the Web Audio graph.
-- **Repo placement:** `apps/web/src/components/SoundscapeBar.tsx` over core SOUNDSCAPE_CATALOG and the noise and impulse generators, through the shared audio graph.
+- **Repo placement:** Real: `SOUNDSCAPE_CATALOG` in `packages/core/src/focus-soundscape.ts` and `registerAudioSource` in `apps/web/src/lib/audio-graph.ts`. Not built: the bar component itself; no `SoundscapeBar.tsx` exists anywhere, which is the same gap AMB-40803 and AMB-40804 name.
 - **Rules:**
   - Presets come from the core SOUNDSCAPE_CATALOG; the active preset types as SoundscapePreset with none as the silence value.
   - All samples generate in core (brownian, pink, and white noise, droplet impulses, thunder bursts); the component only schedules them on the shared AudioContext.

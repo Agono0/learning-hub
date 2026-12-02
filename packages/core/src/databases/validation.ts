@@ -8,6 +8,7 @@ import {
   type DatabaseRow,
   type DatabaseState,
 } from './types'
+import { validateRuleConfig } from './rules'
 
 export function dbAssert(condition: unknown, code: string, message: string): asserts condition {
   if (!condition) throw new DatabaseError(code, message)
@@ -53,6 +54,7 @@ export function validateProperty(p: DatabaseProperty): void {
   dbAssert(isPosition(p.position), 'invalid_position', 'Invalid property position')
   if (p.deletedAt !== null) databaseTime(p.deletedAt)
   validatePropertyConfig(p.type, p.config)
+  validateRuleConfig(p)
 }
 export function validateRow(row: DatabaseRow, properties: readonly DatabaseProperty[]): void {
   databaseId(row.id)

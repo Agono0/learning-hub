@@ -4,16 +4,38 @@
  * runner, and asks before opening an external link the first time. It keeps page navigation in
  * local state and shows the outcome of an action that has no visible effect of its own.
  */
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   checkAction,
+  linkTextMismatch,
   readNodeActions,
+  templateLinkUrls,
   type ActionPlan,
+  type TemplateLinkProblem,
 } from '@learning-hub/core/template-runtime/actions'
 import type { TemplateDocument } from '@learning-hub/core/template-doc'
 import { Button, Callout } from '@/ui'
 import { TemplateRender, type TemplateRenderProps } from './TemplateRender'
-import { rememberConfirmedLink, runAction, type ActionContext } from './action-runner'
+import {
+  pruneConfirmedLinks,
+  rememberConfirmedLink,
+  runAction,
+  type ActionContext,
+} from './action-runner'
+
+const LINK_REFUSED_KEY: Record<TemplateLinkProblem, string> = {
+  invalid: 'l11c.link.refused.invalid',
+  'not-https': 'l11c.link.refused.notHttps',
+  'query-too-long': 'l11c.link.refused.queryTooLong',
+}
+
+/** The sheet's open link, with the text the learner sees and whether that text names another site. */
+interface PendingLink {
+  templateId: string
+  url: string
+  label: string
+  mismatch: boolean
+}
 
 export interface TemplateActionHostProps {
   doc: TemplateDocument
@@ -48,9 +70,16 @@ export function TemplateActionHost({
 }: TemplateActionHostProps) {
   const [inputValues, setInputValues] = useState<Record<string, unknown>>(initialInputs ?? {})
   const [current, setCurrent] = useState<string | undefined>(pageId)
-  const [pending, setPending] = useState<{ url: string } | null>(null)
+  const [pending, setPending] = useState<PendingLink | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const deps = useMemo(() => dependencies ?? {}, [dependencies])
+  // Normalized URLs cannot contain a newline, so the joined text is a stable key for the effect.
+  const linkUrlsKey = useMemo(() => templateLinkUrls(doc).join('\n'), [doc])
+
+  // An update that changes an address drops the old confirmation (VTB-360 rule 2).
+  useEffect(() => {
+    pruneConfirmedLinks(doc.templateId, linkUrlsKey ? linkUrlsKey.split('\n') : [])
+  }, [doc.templateId, linkUrlsKey])
 
   const ctx: ActionContext = {
     navigate: (id) => setCurrent(id),
@@ -65,12 +94,23 @@ export function TemplateActionHost({
   const run = (nodeId: string, action: ReturnType<typeof readNodeActions>[number]) => {
     const checked = checkAction(doc, action, deps)
     if ('issue' in checked) {
-      setNotice(t('template.action.refused', { reason: checked.issue.message }))
+      const { reason, message } = checked.issue
+      const text = reason ? t(LINK_REFUSED_KEY[reason]) : message
+      setNotice(t('template.action.refused', { reason: text }))
       return
     }
     const plan: ActionPlan = checked.plan
     const outcome = runAction(plan, ctx)
-    if (outcome.kind === 'needs-confirmation') setPending({ url: outcome.url })
+    if (outcome.kind === 'needs-confirmation') {
+      const label = doc.nodes[nodeId]?.props.label
+      const shown = typeof label === 'string' ? label.trim() : ''
+      setPending({
+        templateId: outcome.templateId,
+        url: outcome.url,
+        label: shown,
+        mismatch: shown !== '' && linkTextMismatch(shown, outcome.url),
+      })
+    }
   }
 
   return (
@@ -81,15 +121,35 @@ export function TemplateActionHost({
       {pending && (
         <Callout tone="warning">
           <div className="space-y-2">
-            <p dir="auto" className="break-all text-sm">
-              {t('template.action.linkConfirm', { url: pending.url })}
+            <p className="text-sm">{t('l11c.link.confirm')}</p>
+            {pending.label && (
+              <p className="text-sm">
+                <span className="text-tertiary">{t('l11c.link.text')}: </span>
+                <bdi dir="auto">{pending.label}</bdi>
+              </p>
+            )}
+            <p className="text-sm">
+              <span className="text-tertiary">{t('l11c.link.address')}: </span>
+              <bdi dir="ltr" className="break-all">
+                {pending.url}
+              </bdi>
             </p>
+            {pending.mismatch && (
+              <p role="alert" className="text-sm font-medium">
+                {t('l11c.link.mismatch')}
+              </p>
+            )}
             <div className="flex gap-2">
               <Button
                 onClick={() => {
-                  rememberConfirmedLink(pending.url)
+                  rememberConfirmedLink(pending.templateId, pending.url)
                   const again = runAction(
-                    { kind: 'open-link', url: pending.url, needsConfirmation: false },
+                    {
+                      kind: 'open-link',
+                      url: pending.url,
+                      needsConfirmation: false,
+                      templateId: pending.templateId,
+                    },
                     ctx,
                   )
                   if (again.kind === 'link-opened') setNotice(t('template.action.opened'))
