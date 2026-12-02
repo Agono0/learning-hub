@@ -18,8 +18,7 @@ const LOADERS: Record<string, () => Promise<Record<string, unknown>>> = {
   'notes/export/route': () => import('../src/server/handlers/notes/export/route'),
   'highlights/export/route': () => import('../src/server/handlers/highlights/export/route'),
   'arena/export/route': () => import('../src/server/handlers/arena/export/route'),
-  'tasks-worklog/export/route': () =>
-    import('../src/server/handlers/tasks-worklog/export/route'),
+  'tasks-worklog/export/route': () => import('../src/server/handlers/tasks-worklog/export/route'),
   'notifications/log/route': () => import('../src/server/handlers/notifications/log/route'),
 }
 

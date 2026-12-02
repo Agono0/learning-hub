@@ -173,14 +173,12 @@ export function TutorCounterPanel({ alias, locale }: { alias: string; locale?: s
 
   const load = useCallback(async () => {
     try {
-      const view = await apiGet<RequestsView>(
-        `/api/social/tutor-requests?alias=${encodeURIComponent(alias)}`,
-      )
+      const view = await apiGet<RequestsView>('/api/social/tutor-requests')
       const pending = [...view.incoming, ...view.mine].filter((r) => r.state === 'pending')
       const withCounters = await Promise.all(
         pending.map(async (request) => {
           const res = await apiGet<{ counters: CounterShown[] }>(
-            `/api/social/tutor-negotiation?alias=${encodeURIComponent(alias)}&requestId=${encodeURIComponent(request.id)}`,
+            `/api/social/tutor-negotiation?requestId=${encodeURIComponent(request.id)}`,
           )
           return { request, counters: res.counters }
         }),
