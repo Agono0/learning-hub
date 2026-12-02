@@ -15,7 +15,6 @@ describe('study default settings', () => {
     const d = (id: string) => SETTINGS_REGISTRY.get(id)!.default
     expect(d('study.new-cards-per-day')).toBe(20)
     expect(d('study.review-cap')).toBe(200)
-    expect(d('study.desired-retention')).toBe(0.9)
     expect(d('shortcuts.enabled')).toBe(true)
     expect(d('privacy.telemetry')).toBe(false)
     expect(d('sync.backup-reminder')).toBe(true)
@@ -33,7 +32,6 @@ describe('study default settings', () => {
     const f = (id: string, v: unknown) => loadSetting(SETTINGS_REGISTRY.get(id)!, v)
     expect(f('study.new-cards-per-day', 9999).value).toBe(20)
     expect(f('study.review-cap', 'x').fellBack).toBe(true)
-    expect(f('study.desired-retention', 0.2).value).toBe(0.9)
     expect(f('privacy.telemetry', 'yes').value).toBe(false)
     expect(f('sync.backup-interval-days', 1).value).toBe(30)
   })

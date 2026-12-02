@@ -29,7 +29,9 @@ function fakeDoc(ids: string[]) {
 
 describe('the index comes from the registry, not the page', () => {
   it('finds a setting by its English label', () => {
-    const hits = searchSettings(INDEX, 'desired retention')
+    // Retention itself is a server-backed field, not a registry setting, so it
+    // is not in this index; the study defaults are.
+    const hits = searchSettings(INDEX, 'new cards')
     expect(hits.length).toBeGreaterThan(0)
   })
 
