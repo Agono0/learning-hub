@@ -121,6 +121,7 @@ export const SKIP_TABLES = new Set([
   'sync_sessions',
   'sync_events',
   'sync_listener_cursors',
+  'sync_conflicts',
   // Local page projection is not enrolled in synchronization (bundle 2b).
   'page_workspaces',
   'workspace_pages',

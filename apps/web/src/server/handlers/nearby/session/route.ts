@@ -56,6 +56,7 @@ import {
   type ObservedConflict,
 } from '@/server/nearby/session-runner'
 import { pairProofFor } from '@/server/nearby/pair-keys'
+import { recordSessionConflicts } from '@/server/nearby/conflict-records'
 import { lastAddressForDevice, type PeerAddress } from '@/server/nearby/peer-address'
 import { recordMergedChangeSet } from '@/server/nearby/event-stream'
 import { discoveryService } from '@/server/nearby/discovery-singleton'
@@ -436,6 +437,15 @@ export const POST = withRoute(async (req: Request) => {
         recordMergedChangeSet({ changeSet, peerId: peer.pairId, at: Date.now() })
       },
     })
+    // Keep what the merge surfaced (LSYN-033): the response is a moment, the record is the point.
+    if (conflicts.length > 0) {
+      recordSessionConflicts({
+        conflicts,
+        sessionId: proof.sessionId,
+        peerId: peer.pairId,
+        at: Date.now(),
+      })
+    }
     if (result.ok) resumeCaches.delete(peer.pairId)
     else resumeCaches.set(peer.pairId, { cache: resume, at: nowMs })
     return Response.json({

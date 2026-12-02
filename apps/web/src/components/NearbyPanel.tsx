@@ -205,6 +205,108 @@ export function RecentSyncsList({
  * cursor, and that is a fact about this device's history the person should see rather than discover
  * at the next sync.
  */
+/**
+ * Conflicts a merge surfaced, and how to settle one (LSYN-033).
+ *
+ * The record is the point: a toast told whoever happened to be looking, and the losing value was
+ * gone with it. Here the person can see which table and fields disagreed, which side the merge took,
+ * and choose which side to keep.
+ */
+export function ConflictsSection({
+  t,
+  formatTime,
+}: {
+  t: Translate
+  formatTime: (at: number) => string
+}) {
+  const [conflicts, setConflicts] = useState<
+    {
+      id: string
+      subjectTable: string
+      field: string
+      winner: string
+      createdAt: number
+      peerId: string
+    }[]
+  >([])
+  const [busy, setBusy] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    try {
+      const res = await apiGet<{ conflicts: typeof conflicts }>('/api/nearby/conflicts')
+      setConflicts(res.conflicts)
+    } catch {
+      setConflicts([])
+    }
+  }, [])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  const resolve = useCallback(
+    async (id: string, resolution: 'keep_local' | 'keep_remote' | 'kept_both') => {
+      setBusy(id)
+      try {
+        await apiSend('/api/nearby/conflicts', 'POST', { id, resolution })
+        await load()
+      } catch {
+        // Leaving the row in place is the honest outcome: it is still unsettled.
+      } finally {
+        setBusy(null)
+      }
+    },
+    [load],
+  )
+
+  if (conflicts.length === 0) return null
+
+  return (
+    <section className="flex flex-col gap-2" aria-label={t('nearby.conflicts.title')}>
+      <h2 className="text-sm font-medium text-white">{t('nearby.conflicts.title')}</h2>
+      <ul className="flex flex-col gap-2">
+        {conflicts.slice(0, 5).map((conflict) => (
+          <li
+            key={conflict.id}
+            className="rounded-2xl border border-white/10 bg-white/5 p-3 text-xs text-white/70"
+          >
+            <p>
+              {t('nearby.conflicts.line', {
+                table: conflict.subjectTable,
+                field: conflict.field,
+                time: formatTime(conflict.createdAt),
+              })}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Button
+                variant="ghost"
+                disabled={busy === conflict.id}
+                onClick={() => void resolve(conflict.id, 'keep_local')}
+              >
+                {t('nearby.conflicts.keepLocal')}
+              </Button>
+              <Button
+                variant="ghost"
+                disabled={busy === conflict.id}
+                onClick={() => void resolve(conflict.id, 'keep_remote')}
+              >
+                {t('nearby.conflicts.keepRemote')}
+              </Button>
+              <Button
+                variant="ghost"
+                disabled={busy === conflict.id}
+                onClick={() => void resolve(conflict.id, 'kept_both')}
+              >
+                {t('nearby.conflicts.keepBoth')}
+              </Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 export function SyncHistorySection({ t }: { t: Translate }) {
   const [storage, setStorage] = useState<{
     events: { count: number }
@@ -888,6 +990,8 @@ export function NearbyPanel({ locale }: { locale?: string }) {
       <RecentSyncsList records={records} t={t} formatTime={(at) => formatters.time(new Date(at))} />
 
       <SyncHistorySection t={t} />
+
+      <ConflictsSection t={t} formatTime={(at) => formatters.time(new Date(at))} />
 
       <Sheet
         open={sheet !== 'closed'}
