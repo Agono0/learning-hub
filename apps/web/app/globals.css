@@ -649,6 +649,18 @@ html.theme-e-ink .panel-solid {
   background-color: var(--hub-panel);
 }
 
+/*
+ * Component classes live in @layer components, not in the unlayered sheet.
+ *
+ * Unlayered CSS beats every @layer rule, so while these were unlayered `.btn`'s own
+ * `@apply bg-indigo-600 px-4 py-2 text-sm` won against the utilities a caller passed in:
+ * `variant="danger"` painted the button in the accent colour instead of rose, and
+ * `className="px-2.5 text-xs"` did nothing. A variant system whose variants lose the
+ * cascade is a variant system that does not exist. In the components layer these keep
+ * their defaults and any utility the caller writes wins, which is what a utility-first
+ * sheet means.
+ */
+@layer components {
 .btn {
   @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white
     bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:pointer-events-none;
@@ -712,6 +724,7 @@ html.theme-e-ink .panel-solid {
 .input-icon-start {
   padding-inline-start: 2.25rem;
   padding-inline-end: 2.25rem;
+}
 }
 
 .label {
