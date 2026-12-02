@@ -27,7 +27,7 @@ A person may want someone to reach the vault when they cannot. This is the only 
   - [ ] Off unless set up.
 - **Test plan:** integration test that the server never decrypts the wrapped key, manual script (set up a nominee on two fixture accounts).
 - **Sources:** our design; the wrapping model in ENC-032 is reused rather than replaced.
-- **Baseline:** `[ ]` no emergency access.
+- **Baseline:** `[ ]` NOT BUILT: no emergency access. Nearest are `decideOwnershipTransfer` (`packages/core/src/workspace/ownership.ts:47`) and `planOwnerlessHold` (111).
 - **Arabic and RTL:** The section heading is Arabic and the waiting period is a number with the Arabic day noun.
 
 ### ENC-151 Setting up a nominee
@@ -55,7 +55,7 @@ A person may want someone to reach the vault when they cannot. This is the only 
   - [ ] The waiting period change re-wraps nothing.
 - **Test plan:** integration test per rule, manual script (invite and accept between two accounts).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no invites.
+- **Baseline:** `[ ]` NOT BUILT: no nominee. Nearest are the group invite bounds (`packages/core/src/groups/invites.ts:7`-17) and the share invite token functions (`packages/core/src/share-channels/invites.ts:15`, 21, 26, 34).
 - **Arabic and RTL:** The invite screen is Arabic and names the owner as their display name.
 
 ### ENC-152 The waiting period
@@ -83,7 +83,7 @@ A person may want someone to reach the vault when they cannot. This is the only 
   - [ ] The remaining time is server computed.
 - **Test plan:** integration test with a 3 day period and a clock override, manual script (request and cancel).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no requests.
+- **Baseline:** `[ ]` NOT BUILT: no waiting period. Nearest are `TOMBSTONE_MS` (`packages/core/src/groups/invites.ts:13`) and the pairing session expiry (`packages/core/src/device-discovery/pairing-session.ts:68`, 86).
 - **Arabic and RTL:** The remaining time shows whole days or hours with Arabic unit words.
 
 ### ENC-153 Cancelling a request
@@ -111,7 +111,7 @@ A person may want someone to reach the vault when they cannot. This is the only 
   - [ ] Repeat requests show a note after three.
 - **Test plan:** integration test per rule, manual script (cancel twice and read the note).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no cancel path.
+- **Baseline:** `[ ]` NOT BUILT: no cancel path for a request. Nearest is the admin delete cancel route (`apps/web/src/server/handlers/admin/workspace/delete/cancel/route.ts`).
 - **Arabic and RTL:** The nominee's notice is one Arabic sentence with no reason field.
 
 ### ENC-154 What the nominee receives
@@ -139,7 +139,7 @@ A person may want someone to reach the vault when they cannot. This is the only 
   - [ ] No chained nominee.
 - **Test plan:** integration test on the write refusal, manual script (complete a request end to end).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no grants.
+- **Baseline:** `[ ]` NOT BUILT: no grant. Nearest is `decideOwnershipTransfer` (`packages/core/src/workspace/ownership.ts:47`), a transfer between members.
 - **Arabic and RTL:** The nominee banner is one Arabic sentence naming the owner.
 
 ### ENC-155 The nominee sees the vault only
@@ -167,7 +167,7 @@ A person may want someone to reach the vault when they cannot. This is the only 
   - [ ] The ten-route test exists.
 - **Test plan:** the route test in CI, manual script (open a nominee session and try the workspace list).
 - **Sources:** our design.
-- **Baseline:** `[ ]` one session kind today.
+- **Baseline:** `[~]` BUILT: session kinds `'browser' | 'mobile'` (`packages/core/src/auth/session.ts:14`) with `sessionLimits` (66). NOT BUILT: a vault-only session.
 - **Arabic and RTL:** The reduced navigation has one Arabic label.
 
 ### ENC-156 Ending a grant
@@ -195,7 +195,7 @@ A person may want someone to reach the vault when they cannot. This is the only 
   - [ ] The relationship survives.
 - **Test plan:** integration test on the session end, manual script (end a grant and open the nominee session).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no expiry.
+- **Baseline:** `[ ]` NOT BUILT: no grant to end. Nearest are `INVITE_MAX_LIFETIME_MS` (`packages/core/src/groups/invites.ts:8`) and `SessionState = 'active' | 'expired' | 'revoked'` (`packages/core/src/auth/session.ts:86`, 89).
 - **Arabic and RTL:** The end date uses the app's digit style with the Arabic month name.
 
 ### ENC-157 Verifying a nominee request
@@ -223,7 +223,7 @@ A person may want someone to reach the vault when they cannot. This is the only 
   - [ ] No support bypass exists.
 - **Test plan:** integration test per rule, manual script (fail verification twice).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no verification step.
+- **Baseline:** `[ ]` NOT BUILT: no verification step. Nearest are `verifyPairingCode` (`packages/core/src/device-discovery/pairing-code.ts:82`) and `inviteTokenMatches` (`packages/core/src/share-channels/invites.ts:34`).
 - **Arabic and RTL:** The re-authentication screen is Arabic and names the action it protects.
 
 ### ENC-158 The server's role is only a timer and a mailbox
@@ -251,7 +251,7 @@ A person may want someone to reach the vault when they cannot. This is the only 
   - [ ] The no-plaintext test exists.
 - **Test plan:** the no-plaintext test in CI, manual script (inspect the route responses).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no such tables.
+- **Baseline:** `[ ]` NOT BUILT: no timer and no mailbox table. Nearest are the push subscription route (`apps/web/src/server/handlers/push/route.ts:18`) and `expireBundles` (`packages/db/src/repos/export-bundles.ts:62`).
 - **Arabic and RTL:** The security note sentence is Arabic and names the wrapped key with a plain phrase.
 
 ### ENC-159 The emergency record and its notices
@@ -279,5 +279,5 @@ A person may want someone to reach the vault when they cannot. This is the only 
   - [ ] Notices are retried, not duplicated.
 - **Test plan:** integration test per step, manual script (read the timeline after a full flow).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no event table.
+- **Baseline:** `[ ]` NOT BUILT: no event table for an emergency. Nearest are `ACCESS_LOG_ACTIONS` (`packages/core/src/private-vault/access-log.ts:11`) with `ACCESS_LOG_RETENTION_DAYS = 90` (29).
 - **Arabic and RTL:** Step names are ten fixed Arabic labels shown as a vertical timeline.
