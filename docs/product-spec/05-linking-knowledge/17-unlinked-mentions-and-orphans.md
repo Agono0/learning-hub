@@ -61,7 +61,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Ignore is remembered.
 - **Test plan:** link test; moved test; ignore test.
 - **Sources:** `../research/obsidian-inventory-01-links.md` (behavior only); our scan rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [~] Core rules exist in `packages/core/src/links/link-mentions.ts` (plan, apply, ignores, link-all confirmation); the `mention_findings` table, the link and ignore routes and the UnlinkedMentions UI are a follow-up head, and the existing ignore route is read-only state today.
 - **Arabic and RTL:** The alias keeps the typed Arabic form.
 
 ### KNW-312 [ ] Orphan page definition
