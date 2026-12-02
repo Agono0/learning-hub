@@ -24,7 +24,7 @@ export interface MissedNotification {
 }
 
 /** Why a missed item did not become a catch-up. */
-export type DropReason = 'stale' | 'coalesced' | 'cap'
+export type CatchupDropReason = 'stale' | 'coalesced' | 'cap'
 
 export interface CatchupDelivery {
   item: MissedNotification
@@ -34,7 +34,7 @@ export interface CatchupDelivery {
 
 export interface CatchupDropped {
   item: MissedNotification
-  reason: DropReason
+  reason: CatchupDropReason
 }
 
 export interface CatchupPlan {
