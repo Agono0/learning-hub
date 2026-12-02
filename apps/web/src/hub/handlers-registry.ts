@@ -1511,3 +1511,7 @@ import * as l11bBulkReplace from '../server/handlers/cards/bulk-replace/route'
 import * as l11bBulkReplaceUndo from '../server/handlers/cards/bulk-replace/undo/route'
 add('cards/bulk-replace', l11bBulkReplace)
 add('cards/bulk-replace/undo', l11bBulkReplaceUndo)
+
+// First-run lane: the welcome list's five counts (no spec entry id; see the PR body).
+import * as firstRunRoute from '../server/handlers/first-run/route'
+add('first-run', firstRunRoute)
