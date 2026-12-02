@@ -256,6 +256,7 @@ import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
 import { marketplaceModeratorsMigration } from './504-marketplace-moderators'
 // Renumbered 504 -> 505 -> 515: main took 504, 505 is chain B's reservation, 511-514 are #1072's.
 import { pageGrantsAndMembersMigration } from './515-page-grants-and-members'
+import { plannerDayStoreMigration } from './525-planner-day-store'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -508,6 +509,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // COL-122 search index. Renumbered 484 -> 506 at merge (docs/migrations/reserved.md).
   searchIndexMigration,
   pageGrantsAndMembersMigration,
+  // AMB-501/504/506 planner day store, claimed as 525 in #1456.
+  plannerDayStoreMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
