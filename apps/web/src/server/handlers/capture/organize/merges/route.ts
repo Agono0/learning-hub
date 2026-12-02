@@ -1,5 +1,5 @@
 /**
- * /api/capture/organize/merges (spec 17.26, MSC-001 rules 2 and 6; migration 523).
+ * /api/capture/organize/merges (spec 17.26, MSC-001 rules 2 and 6; migration 524).
  *
  * GET  -> { merges }: merges still inside their 30-day undo window, newest first, with the days
  *        left on each.

@@ -1,5 +1,5 @@
 /**
- * /api/capture/organize/merge (spec 17.26, MSC-001; migration 523).
+ * /api/capture/organize/merge (spec 17.26, MSC-001; migration 524).
  *
  * POST { ids } -> 201 { ok, mergeKey, noteId, trashedIds, daysLeft }: the picked captures become
  * one note, the originals go to the discarded state and stay recoverable for 30 days.
