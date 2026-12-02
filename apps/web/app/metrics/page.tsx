@@ -19,6 +19,7 @@
  * lands it can feed additional series — the record shape already fits.
  */
 import React, { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Activity, BarChart3 } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
@@ -383,6 +384,16 @@ export default function MetricsPage() {
               onSaved={() => void qc.invalidateQueries({ queryKey: ['tasks-metrics'] })}
             />
           )}
+        </section>
+        {/* PLN-242: the streak day by day, on its own screen. */}
+        <section className="panel space-y-2" aria-label="Consistency">
+          <h2 className="text-sm font-semibold text-strong">Consistency</h2>
+          <p className="text-xs text-tertiary">
+            Every day your streak counted, and every day a freeze or a pause covered it.
+          </p>
+          <Link href="/consistency" className="btn-ghost w-fit">
+            Open consistency
+          </Link>
         </section>
       </ClayIn>
     </div>
