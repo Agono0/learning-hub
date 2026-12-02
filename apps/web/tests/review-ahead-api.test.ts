@@ -155,6 +155,14 @@ describe('asking for the offer writes nothing', () => {
   })
 })
 
+describe('the URL exists, not just the handler', () => {
+  it('the app/api shim re-exports GET, so the route is reachable in the running app', async () => {
+    const shim = await import('../app/api/review/ahead/route')
+    expect(typeof shim.GET).toBe('function')
+    expect(shim.runtime).toBe('nodejs')
+  })
+})
+
 describe('access', () => {
   it('refuses a request with no session', async () => {
     const bare = new Request('http://localhost:3000/api/review/ahead?days=3', {
