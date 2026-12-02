@@ -8,6 +8,7 @@ import {
   REBUILD_BATCH,
   REPAIR_UNDO_MS,
   checkLinkIndex,
+  describeIntegrity,
   linksInText,
   planRebuild,
   planRepair,
@@ -162,5 +163,27 @@ describe('planRepair', () => {
     })
     expect(planRepair(big, 'missing').needsTypedConfirm).toBe(true)
     expect(planRepair(report, 'missing').needsTypedConfirm).toBe(false)
+  })
+})
+
+describe('describeIntegrity', () => {
+  it('names the time and the page count when the result is clean', () => {
+    const report = checkLinkIndex({
+      pages: [{ id: 'p1', text: 'see [[A]]', editedAt: 0 }],
+      indexRows: [{ pageId: 'p1', target: 'A' }],
+      now: Date.UTC(2026, 11, 2, 0, 12),
+    })
+    expect(describeIntegrity(report)).toBe('clean: 1 pages checked at 2026-12-02T00:12:00.000Z')
+  })
+
+  it('leads with the counts when there are findings', () => {
+    const report = checkLinkIndex({
+      pages: [{ id: 'p1', text: 'see [[A]]', editedAt: 0 }],
+      indexRows: [{ pageId: 'p1', target: 'Gone' }],
+      now: 10 * 60_000,
+    })
+    expect(describeIntegrity(report)).toBe(
+      '1 missing, 1 stale, 0 parse errors across 1 pages checked at 1970-01-01T00:10:00.000Z',
+    )
   })
 })

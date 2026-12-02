@@ -245,3 +245,18 @@ export function planRepair(
     confirmed,
   }
 }
+
+/**
+ * One line describing a check, the way the panel shows it (KNW-420 rule 8): a
+ * clean result names the time and the number of pages checked, and a result with
+ * findings leads with the counts. The time is ISO so the panel formats it for the
+ * reader's locale and digit setting.
+ */
+export function describeIntegrity(report: IntegrityReport): string {
+  const at = new Date(report.checkedAt).toISOString()
+  const { missing, stale, parseErrors } = report.counts
+  if (missing === 0 && stale === 0 && parseErrors === 0) {
+    return `clean: ${report.pagesChecked} pages checked at ${at}`
+  }
+  return `${missing} missing, ${stale} stale, ${parseErrors} parse errors across ${report.pagesChecked} pages checked at ${at}`
+}
