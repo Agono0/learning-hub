@@ -335,6 +335,46 @@ if (writeBaseline) {
   console.log(`wrote ${rel(BASELINE)} with ${acceptedEntries.length} accepted finding(s)`)
 }
 
+/**
+ * Route prefetch. A `<Link>` inside a list renders once per row, and Next prefetches a link that
+ * comes into view, so a catalog of forty cards asks for forty routes before the visitor picks one.
+ * The fix is not "no prefetch": it is scoped prefetch, on the few links a visitor is likely to take
+ * next, and `prefetch={false}` on the row links of a long list.
+ *
+ * This section reports rather than fails, and the window it looks through (220 characters before a
+ * Link for the nearest `.map(`) is a heuristic: it is close enough to name the screens worth a look
+ * and not precise enough to be a gate. A prefetch is a judgement about a screen, not a rule a
+ * script can make: a five-row list of the user's own decks is fine either way, and a two-row list of
+ * exam dates is not worth the prop. What the count is for is the reviewer: it says how much of the
+ * app still lets a list decide on its own.
+ */
+function listLinks() {
+  const offenders = []
+  let inList = 0
+  let marked = 0
+  for (const [file, source] of SOURCE) {
+    const positions = []
+    const re = /<Link\b/g
+    let m
+    while ((m = re.exec(source))) positions.push(m.index)
+    if (positions.length === 0) continue
+    let count = 0
+    for (const pos of positions) {
+      const before = source.slice(Math.max(0, pos - 220), pos)
+      if (!/\.map\(/.test(before)) continue
+      inList += 1
+      const after = source.slice(pos, pos + 400)
+      if (/\bprefetch\s*=/.test(after)) marked += 1
+      else count += 1
+    }
+    if (count > 0) offenders.push({ file: rel(file), count })
+  }
+  offenders.sort((a, b) => b.count - a.count)
+  return { inList, marked, offenders }
+}
+
+const prefetch = listLinks()
+
 const lines = []
 lines.push(`eager heavy packages: ${report.pages} pages scanned, ${report.entries.length} entries`)
 lines.push(
@@ -358,6 +398,20 @@ if (fresh.length) {
 } else if (list.length === 0) {
   lines.push('ok: no heavy package reaches a route eagerly')
 }
+lines.push('')
+lines.push(
+  `route prefetch: ${prefetch.inList} link(s) rendered inside a list, ${prefetch.marked} with an explicit prefetch`,
+)
+for (const item of prefetch.offenders.slice(0, 8)) {
+  lines.push(`  · ${item.file}: ${item.count} row link(s) let the default decide`)
+}
+if (prefetch.offenders.length > 8) {
+  lines.push(`  · and ${prefetch.offenders.length - 8} more file(s)`)
+}
+if (prefetch.offenders.length === 0) {
+  lines.push('  ok: every link rendered inside a list sets prefetch explicitly')
+}
+
 console.log(lines.join('\n'))
 
 if (strict && fresh.length) process.exit(1)
