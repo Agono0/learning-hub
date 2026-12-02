@@ -1,0 +1,138 @@
+/**
+ * The reschedule and workload routes (spec 19.2 PLN-112, PLN-113): a move shifts the blocks it overlaps and
+ * stores the day, a dry run stores nothing, undo restores the shifted blocks, a refused request changes nothing,
+ * and the workload route totals planned against available minutes.
+ */
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-resched-route-')), 'p.db')
+
+let owner: Awaited<ReturnType<typeof import('./helpers/principal').makeTestOwner>>
+let reschedule: typeof import('../src/server/handlers/planner/reschedule/route')
+let workload: typeof import('../src/server/handlers/planner/workload/route')
+let dbm: typeof import('@learning-hub/db')
+
+const day = '2026-12-02'
+const window = { startMinute: 540, endMinute: 900 }
+
+beforeAll(async () => {
+  dbm = await import('@learning-hub/db')
+  await dbm.initDb({ path: process.env.LEARNING_HUB_DB })
+  const { makeTestOwner } = await import('./helpers/principal')
+  owner = await makeTestOwner()
+  reschedule = await import('../src/server/handlers/planner/reschedule/route')
+  workload = await import('../src/server/handlers/planner/workload/route')
+})
+
+beforeEach(() => {
+  dbm.replacePlannedBlocks(
+    [
+      { date: day, startMinute: 540, endMinute: 600, minutes: 60, courseId: 7, label: 'Statistics' },
+      { date: day, startMinute: 600, endMinute: 660, minutes: 60, courseId: 8, label: 'Algebra' },
+    ],
+    { from: day, to: day },
+  )
+})
+
+const post = (json: unknown) =>
+  reschedule.POST(owner.request('/api/planner/reschedule', { method: 'POST', json }))
+const stored = () => dbm.listPlannedBlocks({ from: day, to: day })
+
+describe('POST /api/planner/reschedule', () => {
+  it('401 without a session', async () => {
+    const res = await reschedule.POST(
+      new Request('http://localhost:3000/api/planner/reschedule', {
+        method: 'POST',
+        headers: { host: 'localhost:3000', 'sec-fetch-site': 'same-origin' },
+        body: '{}',
+      }),
+    )
+    expect(res.status).toBe(401)
+  })
+
+  it('moves the block it lands on and stores the day', async () => {
+    const res = await post({
+      action: 'conflict',
+      date: day,
+      changed: { startMinute: 600, endMinute: 660, from: { startMinute: 540, endMinute: 600 } },
+      window,
+    })
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.applied).toBe(true)
+    expect(body.moved.length).toBeGreaterThan(0)
+    const rows = stored()
+    expect(rows).toHaveLength(2)
+    expect(rows.find((r) => r.courseId === 7)!.startMinute).toBe(600)
+    expect(rows.find((r) => r.courseId === 8)!.startMinute).toBeGreaterThanOrEqual(660)
+  })
+
+  it('stores nothing on a dry run', async () => {
+    const before = stored()
+    const res = await post({
+      action: 'conflict',
+      date: day,
+      dryRun: true,
+      changed: { startMinute: 600, endMinute: 660, from: { startMinute: 540, endMinute: 600 } },
+      window,
+    })
+    expect((await res.json()).applied).toBe(false)
+    expect(stored()).toEqual(before)
+  })
+
+  it('undo puts the shifted block back', async () => {
+    const moved = await (
+      await post({
+        action: 'conflict',
+        date: day,
+        changed: { startMinute: 600, endMinute: 660, from: { startMinute: 540, endMinute: 600 } },
+        window,
+      })
+    ).json()
+    const res = await post({ action: 'undo', date: day, undo: moved.undo })
+    expect(res.status).toBe(200)
+    const algebra = stored().find((r) => r.courseId === 8)!
+    expect([algebra.startMinute, algebra.endMinute]).toEqual([600, 660])
+  })
+
+  it('404 when no block sits where the move started, and the day is unchanged', async () => {
+    const before = stored()
+    const res = await post({
+      action: 'conflict',
+      date: day,
+      changed: { startMinute: 700, endMinute: 760, from: { startMinute: 100, endMinute: 160 } },
+      window,
+    })
+    expect(res.status).toBe(404)
+    expect(stored()).toEqual(before)
+  })
+
+  it('400 for a malformed day key', async () => {
+    const res = await post({ action: 'undo', date: 'tomorrow', undo: { restore: [], remove: [] } })
+    expect(res.status).toBe(400)
+  })
+})
+
+describe('GET /api/planner/workload', () => {
+  const get = (qs: string) => workload.GET(owner.request(`/api/planner/workload?${qs}`))
+
+  it('says the plan is over when planned exceeds available', async () => {
+    const body = await (await get(`day=${day}&availableMinutes=90`)).json()
+    expect(body.day.plannedMinutes).toBe(120)
+    expect(body.day.overcommitted).toBe(true)
+    expect(body.day.overByMinutes).toBe(30)
+  })
+
+  it('says it fits with enough time', async () => {
+    const body = await (await get(`day=${day}&availableMinutes=240`)).json()
+    expect(body.day.overcommitted).toBe(false)
+  })
+
+  it('400 for weekStart without a valid zone', async () => {
+    expect((await get(`day=${day}&availableMinutes=60&weekStart=1`)).status).toBe(400)
+    expect((await get(`day=${day}&availableMinutes=60&weekStart=1&zone=Nope/Zone`)).status).toBe(400)
+  })
+})

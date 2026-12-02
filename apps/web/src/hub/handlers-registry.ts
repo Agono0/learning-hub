@@ -1442,10 +1442,14 @@ add('practice-studio/sessions', practiceStudioSessions)
 // (spec 20.6 LMS-070, spec 19.2 PLN-110, spec 19.24 PLN-321/PLN-325).
 import * as curriculumImportBundleRoute from '../server/handlers/curriculum/import/bundle/route'
 import * as plannerBlocksRoute from '../server/handlers/planner/blocks/route'
+import * as plannerRescheduleRoute from '../server/handlers/planner/reschedule/route'
+import * as plannerWorkloadRoute from '../server/handlers/planner/workload/route'
 import * as examPrepAcceptRoute from '../server/handlers/exam-prep/accept/route'
 import * as examPrepPlanRoute from '../server/handlers/exam-prep/plan/route'
 add('curriculum/import/bundle', curriculumImportBundleRoute)
 add('planner/blocks', plannerBlocksRoute)
+add('planner/reschedule', plannerRescheduleRoute)
+add('planner/workload', plannerWorkloadRoute)
 add('exam-prep/accept', examPrepAcceptRoute)
 add('exam-prep/plan', examPrepPlanRoute)
 import * as platformIntakeRoute from '../server/handlers/platform/intake/route'

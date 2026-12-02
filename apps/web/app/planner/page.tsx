@@ -33,6 +33,7 @@ import type { DailyTarget } from '@learning-hub/core'
 import { DailyTargetCard } from '@/components/planner/DailyTargetCard'
 import { CloseOutCard } from '@/components/planner/CloseOutCard'
 import { CatchUpCard } from '@/components/planner/CatchUpCard'
+import { WorkloadCard } from '@/components/planner/WorkloadCard'
 import { ExamPaceLines, type CoursePaceView } from '@/components/planner/ExamPaceLines'
 import { CalendarSubscriptions } from '@/components/CalendarSubscriptions'
 import { CalendarFeedPanel } from '@/components/calendar-feed/CalendarFeedPanel'
@@ -142,6 +143,8 @@ export default function PlannerPage() {
         weeklyMinutes={data?.savedWeeklyMinutes}
         restDay={data?.savedRestDay}
       />
+
+      <WorkloadCard />
 
       <DailyTargetCard target={data?.todayTarget} />
 
