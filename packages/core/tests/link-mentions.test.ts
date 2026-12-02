@@ -2,7 +2,7 @@
  * Link it action for unlinked mentions (spec 05.17, KNW-311).
  */
 import { describe, expect, it } from 'vitest'
-import { planMentionLinks } from '../src/links/link-mentions'
+import { ignoreReason, ignoreRuleFor, planMentionLinks } from '../src/links/link-mentions'
 import type { MentionLinkRequest } from '../src/links/link-mentions'
 import type { MentionFinding } from '../src/links/unlinked-scan'
 import type { Runs } from '../src/blocks/text'
@@ -34,7 +34,7 @@ describe('planMentionLinks', () => {
     expect(plan.edits).toEqual([
       { blockId: 'b1', from: index, to: index + 5, href: '/p/tgt', alias: 'Ahmed' },
     ])
-    expect(plan.counts).toEqual({ linked: 1, skipped: 0 })
+    expect(plan.counts).toEqual({ linked: 1, skipped: 0, ignored: 0 })
   })
 
   it('keeps no alias when the typed text is the title', () => {
@@ -93,6 +93,41 @@ describe('planMentionLinks', () => {
       hrefFor,
     })
     expect(plan.skipped.map((s) => s.reason)).toEqual(['not-a-candidate'])
+  })
+
+  it('leaves an ignored match out and counts it apart from skipped', () => {
+    const ignores = [ignoreRuleFor(finding(), 'tgt', 'match')]
+    const plan = planMentionLinks({
+      requests: [{ finding: finding(), targetPageId: 'tgt' }],
+      blocks: blocks([{ t: text }]),
+      canEdit,
+      hrefFor,
+      ignores,
+    })
+    expect(plan.edits).toEqual([])
+    expect(plan.ignored.map((i) => i.reason)).toEqual(['ignored-match'])
+    expect(plan.counts).toEqual({ linked: 0, skipped: 0, ignored: 1 })
+  })
+
+  it('ignores a whole target on a page whatever the text', () => {
+    const ignores = [ignoreRuleFor(finding(), 'tgt', 'target')]
+    const other = finding({
+      index: text.length - 8,
+      match: 'roadmap',
+      candidates: [{ pageId: 'tgt', title: 'T' }],
+    })
+    expect(ignoreReason({ finding: other, targetPageId: 'tgt' }, ignores)).toBe('ignored-target')
+    expect(ignoreReason({ finding: other, targetPageId: 'other' }, ignores)).toBeNull()
+  })
+
+  it('remembers an ignore by source, target and folded text only', () => {
+    expect(ignoreRuleFor(finding({ match: 'Ahmed' }), 'tgt', 'match')).toEqual({
+      sourcePageId: 'src',
+      targetPageId: 'tgt',
+      scope: 'match',
+      matchText: 'ahmed',
+    })
+    expect(ignoreRuleFor(finding(), 'tgt', 'target').matchText).toBe('')
   })
 
   it('never nests two mentions in one block', () => {

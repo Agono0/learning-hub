@@ -12,7 +12,8 @@
  */
 import { rangeHasMark, toPlainText } from '../blocks/text'
 import type { Runs } from '../blocks/text'
-import type { MentionFinding } from './unlinked-scan'
+import { foldName } from './unlinked-scan'
+import type { MentionFinding, MentionIgnore } from './unlinked-scan'
 
 export type LinkSkipReason =
   'no-rights' | 'moved' | 'already-linked' | 'overlap' | 'not-a-candidate'
@@ -33,6 +34,8 @@ export interface MentionLinkPlanInput {
   hrefFor: (targetPageId: string) => string
   /** Target titles, so an alias is kept only when the typed text differs (rule 1). */
   titleFor?: (targetPageId: string) => string | undefined
+  /** Remembered ignores, from `MentionIgnore` (rules 4 and 5). */
+  ignores?: readonly MentionIgnore[]
 }
 
 export interface MentionLinkEdit {
@@ -50,11 +53,18 @@ export interface MentionLinkSkip {
   reason: LinkSkipReason
 }
 
+export interface MentionLinkIgnored {
+  finding: MentionFinding
+  reason: IgnoreReason
+}
+
 export interface MentionLinkPlan {
   /** One batch: the caller applies it in one transaction, which is one undo step. */
   edits: MentionLinkEdit[]
   skipped: MentionLinkSkip[]
-  counts: { linked: number; skipped: number }
+  /** Ignored matches, kept apart so the result can say linked, skipped and ignored. */
+  ignored: MentionLinkIgnored[]
+  counts: { linked: number; skipped: number; ignored: number }
 }
 
 /**
@@ -64,10 +74,16 @@ export interface MentionLinkPlan {
 export function planMentionLinks(input: MentionLinkPlanInput): MentionLinkPlan {
   const edits: MentionLinkEdit[] = []
   const skipped: MentionLinkSkip[] = []
+  const ignored: MentionLinkIgnored[] = []
   // Ranges already taken in a block, by block id, so two mentions never nest.
   const taken = new Map<string, [number, number][]>()
   for (const request of input.requests) {
     const { finding } = request
+    const ignore = ignoreReason(request, input.ignores ?? [])
+    if (ignore) {
+      ignored.push({ finding, reason: ignore })
+      continue
+    }
     const reason = skipReason(request, input, taken)
     if (reason) {
       skipped.push({ finding, reason })
@@ -90,7 +106,45 @@ export function planMentionLinks(input: MentionLinkPlanInput): MentionLinkPlan {
   return {
     edits,
     skipped,
-    counts: { linked: edits.length, skipped: skipped.length },
+    ignored,
+    counts: { linked: edits.length, skipped: skipped.length, ignored: ignored.length },
+  }
+}
+
+/**
+ * Whether a remembered ignore covers this match: `target` hides every match of
+ * that target on the page, `match` hides only the text that was ignored (rule 4).
+ */
+export function ignoreReason(
+  request: MentionLinkRequest,
+  ignores: readonly MentionIgnore[],
+): IgnoreReason | null {
+  const { finding } = request
+  const folded = foldName(finding.match)
+  for (const ignore of ignores) {
+    if (ignore.sourcePageId !== finding.sourcePageId) continue
+    if (ignore.targetPageId !== request.targetPageId) continue
+    if (ignore.scope === 'target') return 'ignored-target'
+    if (foldName(ignore.matchText) === folded) return 'ignored-match'
+  }
+  return null
+}
+
+/**
+ * The ignore record to remember when a person ignores one match (scope `match`)
+ * or a whole target on a page (scope `target`). Source, target and the folded
+ * text are all that is kept, so the rule survives a rescan (rules 4 and 5).
+ */
+export function ignoreRuleFor(
+  finding: MentionFinding,
+  targetPageId: string,
+  scope: MentionIgnore['scope'],
+): MentionIgnore {
+  return {
+    sourcePageId: finding.sourcePageId,
+    targetPageId,
+    scope,
+    matchText: scope === 'match' ? foldName(finding.match) : '',
   }
 }
 
