@@ -156,6 +156,42 @@ describe('Anchored Instruction & Situated Macrocontext Web Integration', () => {
     expect(Array.isArray(data.cards)).toBe(true)
   })
 
+  it('rejects an oversized submission field with a 400 instead of evaluating it', async () => {
+    const post = (body: object) =>
+      POST(
+        new Request('http://localhost/api/anchored', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        }),
+      )
+    const hugeJustification = await post({
+      action: 'evaluate_solution',
+      caseId: 'case-jasper-flight',
+      decisionJustification: 'x'.repeat(5001),
+    })
+    expect(hugeJustification.status).toBe(400)
+
+    const longSequence = await post({
+      action: 'evaluate_solution',
+      caseId: 'case-jasper-flight',
+      subGoalSequence: Array.from({ length: 41 }, (_, i) => `sg-${i}`),
+    })
+    expect(longSequence.status).toBe(400)
+
+    const manyKeys = await post({
+      action: 'evaluate_solution',
+      caseId: 'case-jasper-flight',
+      extractedDataValues: Object.fromEntries(
+        Array.from({ length: 201 }, (_, i) => [`data-${i}`, i]),
+      ),
+    })
+    expect(manyKeys.status).toBe(400)
+
+    const longCaseId = await post({ action: 'evaluate_solution', caseId: 'c'.repeat(121) })
+    expect(longCaseId.status).toBe(400)
+  })
+
   it('serves POST /api/anchored with simulate_sensitivity and generate_deck', async () => {
     // 1. What-if sensitivity simulation
     const simRes = await POST(

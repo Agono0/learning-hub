@@ -10,10 +10,12 @@
  *   comment when no thread id is given. A reply to a resolved thread reopens it.
  */
 import { z } from 'zod'
+import { aggregateReactions } from '@learning-hub/core/comments/index'
 import {
   addThreadComment,
   countPageComments,
   ensureFooterThread,
+  listCommentReactions,
   listCommentThreads,
   listMentionedThreadIds,
   listPageDiscussion,
@@ -72,12 +74,22 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
             deletedAt: comment.deletedAt,
             replyToId: comment.replyToId,
           }))
+    const reactionRows = listCommentReactions(
+      threads.flatMap((thread) => listThreadComments(thread.id, {}).map((comment) => comment.id)),
+    )
     return Response.json({
       count: countPageComments(pageId),
       discussion,
       threads: threads.map((thread) => ({
         ...thread,
-        comments: listThreadComments(thread.id, {}),
+        comments: listThreadComments(thread.id, {}).map((comment) => ({
+          ...comment,
+          reactions: aggregateReactions({
+            rows: reactionRows,
+            commentId: comment.id,
+            viewerId: LOCAL_ACTOR_ID,
+          }),
+        })),
       })),
     })
   })

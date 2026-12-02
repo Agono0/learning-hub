@@ -51,6 +51,8 @@ import { detectPlatform } from '@/lib/platform'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
 import { clearRecentSearches, getRecentSearches, rememberSearch } from '@/lib/recent-searches'
+import { cutSearchQuery, searchOutcomeText, truncationNotice } from '@/lib/palette-search'
+import { useAnnounce } from '@/ui/LiveAnnouncer'
 import { SEARCH_KIND_LABELS, type SearchHitKind } from '@/lib/search-kinds'
 
 interface SearchHit {
@@ -72,6 +74,8 @@ export function CommandPalette() {
   const [debounced, setDebounced] = useState('')
   const [recents, setRecents] = useState<string[]>([])
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const announce = useAnnounce()
+  const announcedRef = useRef('')
 
   const toggle = useCallback(() => setOpen((o) => !o), [])
 
@@ -167,12 +171,29 @@ export function CommandPalette() {
       s.query.toLowerCase().includes(debounced.toLowerCase()),
   )
 
-  const { data, isFetching } = useQuery<{ hits: SearchHit[]; mode: 'fts5' | 'like' }>({
-    queryKey: ['search', debounced],
-    queryFn: () => apiGet(`/api/search?q=${encodeURIComponent(debounced)}`),
+  // The query travels in a URL, so it is cut here, before it leaves the browser: what the server
+  // and its access log ever see is at most SEARCH_QUERY_MAX characters.
+  const cut = cutSearchQuery(debounced)
+  const cutNotice = truncationNotice(cut.truncated)
+
+  const { data, isFetching, isError } = useQuery<{ hits: SearchHit[]; mode: 'fts5' | 'like' }>({
+    queryKey: ['search', cut.query],
+    queryFn: () => apiGet(`/api/search?q=${encodeURIComponent(cut.query)}`),
     // commands-only mode (leading ">") never hits the server search
-    enabled: open && debounced.length > 0 && !debounced.startsWith('>'),
+    enabled: open && cut.query.length > 0 && !cut.query.startsWith('>'),
   })
+
+  // The count is visible but not audible: say it once per settled query, and say a failure as a
+  // failure rather than letting the empty state blame the learner's words.
+  useEffect(() => {
+    if (!open || cut.query.length === 0 || cut.query.startsWith('>')) return
+    if (isFetching) return
+    const settledKey = `${cut.query}|${isError ? 'error' : (data?.hits.length ?? 0)}`
+    if (announcedRef.current === settledKey) return
+    if (!isError && !data) return
+    announcedRef.current = settledKey
+    announce(searchOutcomeText(isError ? null : (data?.hits.length ?? 0)))
+  }, [announce, open, cut.query, isFetching, isError, data])
 
   const go = (href: string) => {
     setOpen(false)
@@ -199,9 +220,16 @@ export function CommandPalette() {
           className="w-full border-b border-neutral-200 bg-transparent px-4 py-3 text-sm outline-none dark:border-(--hub-border)"
         />
         <p className="px-4 pt-2 text-[11px] text-tertiary">{t('palette.commandsHint')}</p>
+        {cutNotice && <p className="px-4 pt-1 text-[11px] text-tertiary">{cutNotice}</p>}
         <Command.List className="max-h-[50dvh] overflow-y-auto p-2">
           <Command.Empty className="px-3 py-6 text-center text-sm text-tertiary">
-            {isFetching ? 'Searching…' : debounced ? 'No matches — try fewer words.' : null}
+            {isFetching
+              ? 'Searching…'
+              : isError
+                ? 'Search is unavailable right now.'
+                : debounced
+                  ? 'No matches — try fewer words.'
+                  : null}
           </Command.Empty>
 
           {parsed.query === '' && recentCommandIds.length > 0 && (
@@ -278,15 +306,15 @@ export function CommandPalette() {
               }
             >
               <Command.Item
-                value={`search everything ${debounced}`}
+                value={`search everything ${cut.query}`}
                 onSelect={() => {
-                  setRecents(rememberSearch(debounced))
-                  go(`/search?q=${encodeURIComponent(debounced)}`)
+                  setRecents(rememberSearch(cut.query))
+                  go(`/search?q=${encodeURIComponent(cut.query)}`)
                 }}
                 className="cursor-pointer rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
                 <SearchIcon className="h-4 w-4 shrink-0 text-faint" />
-                Search everything for “{debounced}”
+                Search everything for “{cut.query}”
               </Command.Item>
             </Command.Group>
           )}
@@ -304,7 +332,7 @@ export function CommandPalette() {
                   key={`${hit.kind}-${hit.id}`}
                   value={`${KIND_LABEL[hit.kind]} ${hit.title} ${hit.snippet}`}
                   onSelect={() => {
-                    setRecents(rememberSearch(debounced))
+                    setRecents(rememberSearch(cut.query))
                     go(hit.href)
                   }}
                   className="cursor-pointer rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"

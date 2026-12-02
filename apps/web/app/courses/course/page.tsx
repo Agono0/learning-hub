@@ -39,6 +39,7 @@ import { PassMarkPanel } from '@/components/PassMarkPanel'
 import { CertificatePanel } from '@/components/CertificatePanel'
 import { RecertificationPanel } from '@/components/RecertificationPanel'
 import { CompletionAuditPanel } from '@/components/CompletionAuditPanel'
+import { CourseOutlinePanel } from '@/components/CourseOutlinePanel'
 import { LearnerExportPanel } from '@/components/LearnerExportPanel'
 import { LearnerRecordPanel } from '@/components/LearnerRecordPanel'
 import { CourseEnrolmentPanel } from '@/components/CourseEnrolmentPanel'
@@ -553,6 +554,7 @@ function Course() {
 
       <CourseAnnouncementsPanel courseId={course.id} locale={locale} />
       <ExamAttemptsPanel courseId={course.id} locale={locale} />
+      <CourseOutlinePanel courseId={course.id} locale={locale} />
       <CourseBankPinPanel courseId={course.id} locale={locale} />
       <PassMarkPanel courseId={course.id} locale={locale} />
       <CompletionAuditPanel courseId={course.id} locale={locale} />

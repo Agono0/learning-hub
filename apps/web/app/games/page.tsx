@@ -512,7 +512,7 @@ function BossBattleSection() {
           {active.turnHistory && active.turnHistory.length > 0 && (
             <div className="space-y-2 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
               <div className="label">Recent Combat Turns</div>
-              <div className="max-h-40 space-y-1.5 overflow-y-auto pr-1 text-xs text-faint">
+              <div className="max-h-40 space-y-1.5 overflow-y-auto pe-1 text-xs text-faint">
                 {active.turnHistory
                   .slice(-5)
                   .reverse()
@@ -763,7 +763,7 @@ function SocialLeaderboardSection() {
       <Panel className="space-y-3">
         <h4 className="font-bold text-sm">Friends Leaderboard</h4>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-start text-sm">
             <thead>
               <tr className="border-b border-neutral-200 text-xs text-tertiary dark:border-(--hub-border)">
                 <th className="pb-2 font-medium">Rank</th>
@@ -771,7 +771,7 @@ function SocialLeaderboardSection() {
                 <th className="pb-2 font-medium">Streak</th>
                 <th className="pb-2 font-medium">Reviews</th>
                 <th className="pb-2 font-medium">XP</th>
-                <th className="pb-2 font-medium text-right">Actions</th>
+                <th className="pb-2 font-medium text-end">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-200 dark:divide-(--hub-border)">
@@ -804,7 +804,7 @@ function SocialLeaderboardSection() {
                   <td className="py-2.5 text-faint">{entry.streak}d</td>
                   <td className="py-2.5 text-faint">{entry.reviews}</td>
                   <td className="py-2.5 font-bold text-status-warning-text">{entry.xp} XP</td>
-                  <td className="py-2.5 text-right">
+                  <td className="py-2.5 text-end">
                     {!entry.isSelf && (
                       <IconButton
                         label={`Remove ${entry.name}`}
@@ -1023,7 +1023,7 @@ function DuelsArenaSection() {
                   <button
                     key={opt}
                     onClick={() => handlePickOption(opt)}
-                    className="rounded-lg border border-(--glass-border) bg-(--hub-panel) p-3 text-left text-xs font-medium text-secondary transition-colors hover:border-indigo-500 hover:bg-indigo-600/10 hover:text-strong"
+                    className="rounded-lg border border-(--glass-border) bg-(--hub-panel) p-3 text-start text-xs font-medium text-secondary transition-colors hover:border-indigo-500 hover:bg-indigo-600/10 hover:text-strong"
                   >
                     {opt}
                   </button>
@@ -1076,13 +1076,13 @@ function DuelsArenaSection() {
             </EmptyState>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full text-start text-xs">
                 <thead>
                   <tr className="border-b border-(--glass-border) text-tertiary">
                     <th className="pb-2 font-medium">Match</th>
                     <th className="pb-2 font-medium">Score</th>
                     <th className="pb-2 font-medium">Winner</th>
-                    <th className="pb-2 font-medium text-right">Date</th>
+                    <th className="pb-2 font-medium text-end">Date</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-(--hub-border)">
@@ -1099,7 +1099,7 @@ function DuelsArenaSection() {
                           {d.winnerAlias ?? 'Draw'}
                         </Badge>
                       </td>
-                      <td className="py-2.5 text-right text-tertiary">
+                      <td className="py-2.5 text-end text-tertiary">
                         {new Date(d.completedAt).toLocaleTimeString([], {
                           hour: '2-digit',
                           minute: '2-digit',

@@ -40,6 +40,7 @@ Existing coverage: DISC-609, DISC-949 and PLAT-1077 state the engine, route and 
   4. `originalValue` is the case data value of the parameter, or 0 for an unknown id, which gives `originalValue: 0` with no error.
   5. The route's defaults (`data-headwind`, 30) apply on a bare call; the route does not check that the parameter exists in the case.
   6. The route-level input schema `anchoredSensitivityInputSchema` requires `caseId`, `parameterId` and `variedValue`; the web route uses its own looser schema with defaults. Not verified: the first half of this rule was not checked against the core schema.
+  7. The web route bounds every field it accepts: `caseId` and `parameterId` 120 characters, `extractedDataValues` and `calculatedSubGoalOutputs` 200 keys, `subGoalSequence` 40 entries of 200 characters, `finalDecisionChoice` 200 and `decisionJustification` 5000. Anything larger is a 400 before the engine runs. `variedValue` is a plain number with no bound, so rule 2's negative or huge headwind still reaches `simulateAnchoredSensitivity`.
 - **Data:** None stored.
 - **API and events:** `simulate_sensitivity` in `POST /api/anchored`.
 - **UI:** No page call to this action was confirmed.

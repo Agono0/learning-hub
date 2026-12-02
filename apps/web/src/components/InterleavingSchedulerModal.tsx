@@ -282,7 +282,7 @@ export function InterleavingSchedulerModal({
                       key={deck.id}
                       type="button"
                       onClick={() => handleToggleDeck(deck.id)}
-                      className={`flex items-center justify-between p-2.5 rounded-xl text-xs font-medium border text-left transition ${
+                      className={`flex items-center justify-between p-2.5 rounded-xl text-xs font-medium border text-start transition ${
                         isSelected
                           ? 'bg-neutral-50 dark:bg-neutral-800/80 border-indigo-500/60 shadow-xs'
                           : 'border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50/50 dark:hover:bg-neutral-800/40'
