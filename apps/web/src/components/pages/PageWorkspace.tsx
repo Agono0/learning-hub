@@ -17,6 +17,7 @@ import { commandBus } from '@/lib/command-bus'
 import { acknowledgeEdit, queueEdit, saveFailed } from '@/lib/sync-state'
 import { LinksPanel } from './LinksPanel'
 import { DiscussionFooter } from './DiscussionFooter'
+import { PublishControl } from './PublishDialog'
 import { ShareDialog } from './ShareDialog'
 import { SuggestionPanel } from './SuggestionPanel'
 import { ThreadPanel } from './ThreadPanel'
@@ -1021,6 +1022,7 @@ export function PageWorkspace() {
                       restoreBlocked={Boolean(detail.legacyNoteId || detail.page.locked)}
                       hasUnsavedChanges={dirty}
                       onRestored={() => reloadAfterRestore(detail.page.id)}
+                      t={tr}
                     />
                   )}
                   <div className="mt-6 border-t pt-4">
@@ -1093,7 +1095,12 @@ export function PageWorkspace() {
                       <p className="mt-2 text-sm opacity-60">{tr('pagesWs.noBacklinks')}</p>
                     )}
                   </div>
-                  <div className="mt-6 flex justify-end">
+                  <div className="mt-6 flex flex-wrap justify-end gap-2">
+                    <PublishControl
+                      workspaceId={workspaceId}
+                      pageId={detail.page.id}
+                      t={(key, params) => translator.t(key, params)}
+                    />
                     <button
                       type="button"
                       onClick={() => setShareOpen(true)}

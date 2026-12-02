@@ -6,14 +6,15 @@ import { jsonError, readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } fro
 import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/journal?from=YYYY-MM-DD&to=YYYY-MM-DD&tzOffset=N — entries in range (default: today). */
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const from = url.searchParams.get('from') ?? dayKey(new Date(), tz)
   const to = url.searchParams.get('to') ?? from
   const rows = listJournalEntries({ from, to })
   return Response.json({ entries: rows, from, to })
-}
+})
 
 const postJournalSchema = z.object({
   date: calendarDay.optional(),

@@ -18,18 +18,35 @@ import * as l6 from './l6-learning-capture'
 import * as l7 from './l7-forms-export'
 import * as l8 from './l8-platform-a11y'
 import * as l9 from './l9-courses-social'
+import * as l9b from './l9b-tutor-attendance'
+import * as l9c from './l9c-tutor-counter'
+import * as l9d from './l9d-tutor-lifecycle'
 import * as l10A from './l10a-arena-economy'
 import * as l10B from './l10b-inbox-insights'
 import * as l10C from './l10c-studios'
 import * as l11 from './l11-template-builder'
 import * as l12 from './l12-device-discovery'
+import * as l13 from './l13-a2-databases'
+import * as l1c from './l1c-editor-ui'
 import * as a3 from './a3-pages-workspace'
+import * as a11 from './a11-metacognition'
 import * as l8d from './l8d-platform'
 import * as a15 from './a15-settings-a11y'
 import * as a15t from './a15-route-titles'
+import * as a15f from './a15-route-focus'
 import * as a6 from './a6-ambient-blocklist'
+import * as l11bg from './l11b-daily-goal'
+import * as l11bv from './l11b-card-versions'
+import * as l11bs from './l11b-saved-selections'
+import * as a11m from './a11-calibration-panel'
+import * as l11bpr from './l11b-print'
+import * as l11bdc from './l11b-deck-color'
 import * as l11bp from './l11b-deck-pause'
+import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
+import * as l11br from './l11b-card-replace'
+import * as l11bpub from './l11b-publish'
+import * as a16 from './a16-idea-inbox'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -46,18 +63,35 @@ export const LANE_FILES = {
   'l7-forms-export': l7,
   'l8-platform-a11y': l8,
   'l9-courses-social': l9,
+  'l9b-tutor-attendance': l9b,
+  'l9c-tutor-counter': l9c,
+  'l9d-tutor-lifecycle': l9d,
   'l10a-arena-economy': l10A,
   'l10b-inbox-insights': l10B,
   'l10c-studios': l10C,
   'l11-template-builder': l11,
   'l12-device-discovery': l12,
+  'l13-a2-databases': l13,
+  'l1c-editor-ui': l1c,
   'a3-pages-workspace': a3,
+  'a11-metacognition': a11,
   'l8d-platform': l8d,
   'a15-settings-a11y': a15,
   'a15-route-titles': a15t,
+  'a15-route-focus': a15f,
   'a6-ambient-blocklist': a6,
+  'l11b-card-replace': l11br,
+  'l11b-card-versions': l11bv,
+  'l11b-deck-color': l11bdc,
+  'l11b-print': l11bpr,
+  'l11b-saved-selections': l11bs,
+  'l11b-daily-goal': l11bg,
+  'a11-calibration-panel': a11m,
   'l11b-deck-pause': l11bp,
+  'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'l11b-publish': l11bpub,
+  'a16-idea-inbox': a16,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

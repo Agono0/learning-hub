@@ -48,8 +48,7 @@ async function main(): Promise<void> {
   if (guard.exposed && !guard.token) {
     console.warn(
       guard.allowUnauthenticated
-        ? '[server] WARNING: listening beyond loopback with no LEARNING_HUB_API_TOKEN and ' +
-            'LEARNING_HUB_ALLOW_UNAUTHENTICATED set: anyone who can reach this port can read and write your data.'
+        ? '[server] WARNING: listening beyond loopback with no token: anyone who can reach this port has full database authority, with no principal.'
         : '[server] listening beyond loopback with no LEARNING_HUB_API_TOKEN: every request is refused ' +
             'with 401. Set a token (see docs/api-server.md).',
     )

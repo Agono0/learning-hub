@@ -38,8 +38,8 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readJson(req, bodySchema)
   const actor = await courseActor(req)
+  const body = await readJson(req, bodySchema)
   if (actor.role !== 'publisher') {
     throw new ApiError(403, 'Only course staff may set the retake rules', undefined, 'staff_only')
   }

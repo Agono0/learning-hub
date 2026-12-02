@@ -15,6 +15,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createSyncBatcher, type SyncBatcher } from '@/lib/sync-batcher'
 import Link from 'next/link'
+import { RouteFocus } from './RouteFocus'
+import { SkipToNavigation } from './SkipToNavigation'
 import { usePathname, useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
@@ -642,14 +644,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // A published form (`/f`) is a public page for people with no account: no
   // sidebar, no onboarding, no owner tools around it (FRS-009 rule 1).
   const isPublicForm = pathname === '/f' || pathname?.startsWith('/f/') === true
+  // A published page (`/p/<address>`) is read by people with no account, so it gets no chrome and
+  // no reminder scheduler either (PGS-294 rule 4). `/p` and `/p/print` stay inside the app.
+  const isPublicPage = /^\/p\/[0-9A-HJKMNP-TV-Z]{26}$/.test(pathname ?? '')
+  const isPublicSurface = isPublicForm || isPublicPage
 
   useEffect(() => {
-    if (isPublicForm) return
+    if (isPublicSurface) return
     const teardown = initReminderScheduler()
     return teardown
-  }, [isPublicForm])
+  }, [isPublicSurface])
 
-  if (isPublicForm) return <>{children}</>
+  if (isPublicSurface) return <>{children}</>
 
   return (
     <LiveAnnouncerProvider>
@@ -658,10 +664,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             navigation chrome to the page content (docs/accessibility.md). */}
         <a
           href="#main-content"
-          className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-50 focus-visible:rounded-lg focus-visible:bg-indigo-600 focus-visible:px-3 focus-visible:py-2.5 focus-visible:text-sm focus-visible:font-medium focus-visible:text-white focus-visible:shadow-lg focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
+          className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:start-4 focus-visible:top-4 focus-visible:z-50 focus-visible:rounded-lg focus-visible:bg-indigo-600 focus-visible:px-3 focus-visible:py-2.5 focus-visible:text-sm focus-visible:font-medium focus-visible:text-white focus-visible:shadow-lg focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
         >
           {t('shell.skip')}
         </a>
+        <SkipToNavigation label={t('shell.skipNav')} />
+        <RouteFocus />
         <Sidebar pathname={pathname} />
         <Rail pathname={pathname} />
         <PhoneChrome pathname={pathname} />
