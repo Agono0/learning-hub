@@ -8,9 +8,15 @@
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
-import { percentDone, type RecertCounts, type RecertPreview } from '@learning-hub/core/courses'
+import {
+  RECERT_BATCH,
+  percentDone,
+  type RecertCounts,
+  type RecertPreview,
+} from '@learning-hub/core/courses'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { formatAppNumber } from '@/lib/format'
 
 export interface RunRow {
   id: number
@@ -128,7 +134,9 @@ export function RecertificationPanel({ locale = 'en' }: { locale?: string }) {
     <Panel className="space-y-3 rounded-3xl" dir={t.dir} data-testid="recertification">
       <div className="space-y-1">
         <h2 className="text-base font-semibold">{t.t('l9.recert.title')}</h2>
-        <p className="text-xs text-faint">{t.t('l9.recert.intro')}</p>
+        <p className="text-xs text-faint">
+          {t.t('l9.recert.intro', { count: formatAppNumber(RECERT_BATCH) })}
+        </p>
       </div>
       {load === 'loading' || !data ? (
         <p role="status" className="text-sm text-faint">

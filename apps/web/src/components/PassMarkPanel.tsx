@@ -6,6 +6,7 @@
  * nothing already stored changes. After a change it states how many issued certificates are under
  * the new mark, and that none was re-issued or revoked. Everyone else sees the mark in force.
  */
+import { formatAppNumber } from '@/lib/format'
 import React, { useCallback, useEffect, useState } from 'react'
 import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
@@ -19,8 +20,11 @@ export interface PassMarkData {
   history: { at: number; before: number | null; after: number | null; certificatesBelow: number }[]
 }
 
-export const pct = (f: number, locale: string) =>
-  new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 2 }).format(f)
+// The app's own number entry point (rule one of check-number-formatting): it
+// carries the locale, the digits and the invalid-number dash. The `locale`
+// argument stays for callers that already pass it; the formatter owns the value.
+export const pct = (f: number, _locale?: string) =>
+  formatAppNumber(f, { style: 'percent', maximumFractionDigits: 2 })
 
 export function PassMarkSummary({
   v,
@@ -111,7 +115,12 @@ export function PassMarkPanel({ courseId, locale = 'en' }: { courseId: number; l
       setText('')
       await refresh()
     } catch {
-      setNote(t.t('l9.pm.err'))
+      setNote(
+        t.t('l9.pm.err', {
+          min: formatAppNumber(0),
+          max: formatAppNumber(100),
+        }),
+      )
     } finally {
       setBusy(false)
     }
