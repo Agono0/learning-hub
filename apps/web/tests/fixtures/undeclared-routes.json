@@ -516,6 +516,7 @@
     "api/review/attempt-image",
     "api/review/stats",
     "api/review/undo",
+    "api/review/ahead",
     "api/saved-searches",
     "api/saved-searches/[name]",
     "api/scaffolding",

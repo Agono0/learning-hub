@@ -15,7 +15,7 @@ const plan = (counts: number[], windowDays = 3): AheadPanelState => ({
   days: counts.map((count, i) => ({ day: `2026-12-0${4 + i}`, count })),
   cards: counts.flatMap((count, i) =>
     Array.from({ length: count }, (_, k) => ({
-      id: i * 100 + k,
+      id: 100 + i * 10 + k,
       deckId: 1,
       front: `front ${i}-${k}`,
       due: `2026-12-0${4 + i}T09:00:00.000Z`,
@@ -30,9 +30,9 @@ const plan = (counts: number[], windowDays = 3): AheadPanelState => ({
   },
 })
 
-const render = (state: AheadPanelState, locale: string) => {
+const render = (state: AheadPanelState, locale: string, startHref?: string) => {
   const { t, dir } = createTranslator(locale)
-  return renderToString(h(AheadPanel, { state, dir, t, onWindowChange: () => {}, onStart: () => {} }))
+  return renderToString(h(AheadPanel, { state, dir, t, onWindowChange: () => {}, startHref }))
 }
 
 describe('the offer', () => {
@@ -98,6 +98,30 @@ describe('Arabic', () => {
         expect(html).not.toContain('l6x.ahead.')
       }
     }
+  })
+})
+
+describe('Start hands the chosen cards to the review screen', () => {
+  it('links to the review screen with the chosen ids, in the order they were shown', () => {
+    const state = plan([1, 2])
+    const html = render(state, 'en', '/review?cardIds=100,110,111')
+    expect(html).toContain('href="/review?cardIds=100,110,111"')
+    expect(html).toContain('Start the ahead session')
+    // The ids in the link are the plan's cards, in plan order.
+    expect(state.kind === 'plan' && state.cards.map((c) => c.id)).toEqual([100, 110, 111])
+  })
+
+  it('disables Start and says why when the window holds more cards than one session takes', () => {
+    const html = render(plan([2]), 'en')
+    expect(html).not.toContain('href="/review?cardIds=')
+    expect(html).toContain('more than one session takes')
+    expect(html).toMatch(/disabled/)
+  })
+
+  it('states the same limit in Arabic', () => {
+    const html = render(plan([2]), 'ar')
+    expect(html).toContain('أكثر من جلسة واحدة')
+    expect(html).not.toContain('href="/review?cardIds=')
   })
 })
 

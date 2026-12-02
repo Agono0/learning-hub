@@ -13,10 +13,12 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Badge, Callout, EmptyState } from '@/ui/Feedback'
 import { Button } from '@/ui/Button'
+import Link from 'next/link'
 import { SelectField } from '@/ui/Field'
 import { apiGet } from '@/lib/transport'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
+import { MAX_LIST, reviewHref } from '@/components/exam-prep/types'
 import {
   AHEAD_DEFAULT_WINDOW_DAYS,
   AHEAD_WINDOW_MAX_DAYS,
@@ -50,7 +52,11 @@ export interface AheadPanelProps {
   dir: 'ltr' | 'rtl'
   t: (key: string, values?: Record<string, string | number>) => string
   onWindowChange?: (days: number) => void
-  onStart?: () => void
+  /**
+   * Where Start goes: the ordinary review screen on exactly these cards, through the existing
+   * explicit `cardIds` list. Absent when the window holds more cards than one session takes.
+   */
+  startHref?: string
 }
 
 const WINDOW_OPTIONS = Array.from(
@@ -62,7 +68,7 @@ function dayLabel(day: string): string {
   return day
 }
 
-export function AheadPanel({ state, dir, t, onWindowChange, onStart }: AheadPanelProps) {
+export function AheadPanel({ state, dir, t, onWindowChange, startHref }: AheadPanelProps) {
   const windowDays = state.kind === 'plan' || state.kind === 'refused' ? state.windowDays : AHEAD_DEFAULT_WINDOW_DAYS
 
   return (
@@ -131,7 +137,18 @@ export function AheadPanel({ state, dir, t, onWindowChange, onStart }: AheadPane
           </section>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={onStart}>{t('l6x.ahead.start')}</Button>
+            {startHref ? (
+              <Link href={startHref} className="btn">
+                {t('l6x.ahead.start')}
+              </Link>
+            ) : (
+              <>
+                <Button disabled>{t('l6x.ahead.start')}</Button>
+                <p className="text-xs text-secondary">
+                  {t('l6x.ahead.tooMany', { count: state.cards.length })}
+                </p>
+              </>
+            )}
             <p className="text-xs text-secondary">{t('l6x.ahead.startNote')}</p>
           </div>
         </>
@@ -195,10 +212,11 @@ export function ReviewAheadOffer({ locale }: { locale?: string }): React.ReactEl
       dir={dir}
       t={t}
       onWindowChange={setWindowDays}
-      onStart={() => {
-        // The session is the ordinary review screen; this page only chooses the cards.
-        if (typeof window !== 'undefined') window.location.assign('/review')
-      }}
+      startHref={
+        state.kind === 'plan' && state.cards.length <= MAX_LIST
+          ? reviewHref(state.cards.map((c) => c.id))
+          : undefined
+      }
     />
   )
 }

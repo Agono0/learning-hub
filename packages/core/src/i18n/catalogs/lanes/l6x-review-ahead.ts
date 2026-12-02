@@ -26,6 +26,8 @@ export const en: Record<string, string> = {
   'l6x.ahead.refused.bad_window': 'The window must be a whole number of days from 1 to 7.',
   'l6x.ahead.refused.nothing_ahead': 'Nothing sits in that window.',
   'l6x.ahead.start': 'Start the ahead session',
+  'l6x.ahead.tooMany':
+    'This window holds {count} cards, more than one session takes. Narrow the window to start.',
   'l6x.ahead.startNote':
     'The session itself is the ordinary review screen; this page chooses the cards and states the price first.',
 }
@@ -55,6 +57,8 @@ export const ar: Record<string, string> = {
   'l6x.ahead.refused.bad_window': 'يجب أن يكون عدد الأيام عددًا صحيحًا داخل الحدود المسموح بها.',
   'l6x.ahead.refused.nothing_ahead': 'لا شيء في تلك الأيام.',
   'l6x.ahead.start': 'ابدأ جلسة المراجعة المبكرة',
+  'l6x.ahead.tooMany':
+    'هذه الأيام تحمل {count} بطاقة، أكثر من جلسة واحدة. ضيّق عدد الأيام للبدء.',
   'l6x.ahead.startNote':
     'الجلسة نفسها هي شاشة المراجعة المعتادة؛ هذه الصفحة تختار البطاقات وتذكر الثمن أولًا.',
 }
