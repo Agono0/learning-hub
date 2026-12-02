@@ -111,13 +111,7 @@ export function StudyDefaultsSection() {
       ) : null}
       <WholeNumberRow id="study.review-cap" t={t} locale={locale} />
 
-      {/* Off and saying why: the shared shortcut map has no dispatcher yet, and a
-          switch that looks live while nothing runs the map is the failure this
-          whole pass exists to remove. */}
-      <div className="space-y-1">
-        <ToggleRow id="shortcuts.enabled" t={t} disabled />
-        <p className="text-xs text-tertiary">{t('settings.study.shortcuts.notConnected')}</p>
-      </div>
+      <ToggleRow id="shortcuts.enabled" t={t} />
       <ToggleRow id="shortcuts.keep-chords" t={t} disabled={shortcuts} />
 
       <ToggleRow id="privacy.telemetry" t={t} />

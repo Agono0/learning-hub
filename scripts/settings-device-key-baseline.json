@@ -7,6 +7,5 @@
   "practice.ramadan-from": "The setting is the intent and the surface is missing: no seasonal window uses it yet. Stays until one does.",
   "practice.ramadan-to": "The setting is the intent and the surface is missing: no seasonal window uses it yet. Stays until one does.",
   "study.new-cards-per-day": "The setting is the intent and the surface is missing: the queue builder uses its own cap instead of this value. Stays until the queue reads it.",
-  "shortcuts.enabled": "The setting is the intent and the surface is missing: nothing dispatches the shared shortcut map, so there is no handler to switch off. Individual surfaces still handle their own keys. Stays until the dispatcher exists.",
   "sync.backup-reminder": "The setting is the intent and the surface is missing: nothing schedules the reminder yet. Stays until something does."
 }

@@ -14,6 +14,7 @@ import {
   type ShortcutFocus,
 } from '@learning-hub/core/pages/add-block-shortcut'
 import { resolveShortcut, type ShortcutOverrides } from '@learning-hub/core/tasks/shortcuts'
+import { useStoredSetting } from '@/lib/settings-store'
 
 function focusOf(node: Element | null): ShortcutFocus {
   if (!node) return 'page'
@@ -55,7 +56,12 @@ export function useAddBlockShortcut({
   currentIndex: number
   onAdd: (target: AddBlockTarget) => void
 }) {
+  // The switch on the settings page: off means no shortcut of the map fires,
+  // including this one. It was written by the page and read by nothing.
+  const shortcutsEnabled = useStoredSetting<boolean>('shortcuts.enabled')
+
   useEffect(() => {
+    if (!shortcutsEnabled) return
     function onKeyDown(event: KeyboardEvent) {
       if (resolveShortcut(event, overrides) !== ADD_BLOCK_BINDING) return
       // One press is one block: a held key adds nothing more.
@@ -76,5 +82,5 @@ export function useAddBlockShortcut({
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [overrides, editable, blockCount, currentId, currentIndex, onAdd])
+  }, [shortcutsEnabled, overrides, editable, blockCount, currentId, currentIndex, onAdd])
 }
