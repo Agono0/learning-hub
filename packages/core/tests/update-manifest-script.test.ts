@@ -282,7 +282,7 @@ describe('update-manifest script (O1-07)', () => {
       await writeFiles(dir, { 'safe.txt': 'ok' })
       await expect(
         buildPatchBundle(dir, [{ path: '../escape.txt', sha256: 'a'.repeat(64), size: 1 }]),
-      ).rejects.toThrow(/escapes/i)
+      ).rejects.toThrow(/Suspicious path/i)
     })
 
     it('diffManifests flags added and changed files, ignores deletions', () => {

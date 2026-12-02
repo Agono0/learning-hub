@@ -1,6 +1,6 @@
 # 12.41 History of a member's study sessions
 
-Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (notes, noteBullets with `cardId`, noteLinks), `apps/worker/src/study-room.ts` (`MAX_REMEMBERED_JTIS=1000`), `apps/worker/src/validation.ts` (`WS_MAX_MESSAGE_CHARS=4096`, `ROOM_MAX_PARTICIPANTS=50`), HIS-290 (own contributions export), HIS-203 (retention), COL-164 (group study session). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `revlog` (`packages/db/src/schema.ts:254`: cardId, rating, state before, elapsedDays, scheduledDays, timeMs, confidence, retrievability, reviewedAt, with indexes on card and time), `revlogUndos` (`:276`, append-only tombstones over revlog rows), `cards` (`:196`, with a `source` column described as where the card came from, a `sourceKey` and a unique index over it), `focusSessions` (`:1354`), `apps/worker/src/study-room.ts` (`MAX_REMEMBERED_JTIS=1000`), `apps/worker/src/validation.ts` (`WS_MAX_MESSAGE_CHARS=4096`, `ROOM_MAX_PARTICIPANTS=50`), HIS-290 (own contributions export), HIS-203 (retention), COL-164 (group study session). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 Study sessions produce answers, ratings and review dates. A member wants to know what they studied, when, and how it went; an owner wants a group's record without each member's personal answers. These entries state the session record.
 
@@ -27,7 +27,7 @@ Study sessions produce answers, ratings and review dates. A member wants to know
   - [ ] A deleted deck keeps its title as text.
 - **Test plan:** unit tests per rule; an interrupted-session test.
 - **Sources:** none external; the 30-second rule is our proposal.
-- **Baseline:** [~] Study state exists per card; no session record exists.
+- **Baseline:** [~] Study state exists per card and per answer, and no session record joins them. `revlog` (`packages/db/src/schema.ts:254`) holds one row per answer with `rating`, `timeMs`, `confidence`, `retrievability` and `reviewedAt`, indexed by card and by time; `focusSessions` (`:1354`) holds a focus session with start, end, planned and actual minutes, task and leaks. Neither carries a field that ties an answer to a sitting, and `revlog` has no session id at all.
 - **Arabic and RTL:** Times use Western digits; deck titles keep their own direction.
 
 ### HIS-471 Who sees a member's session record
@@ -53,7 +53,7 @@ Study sessions produce answers, ratings and review dates. A member wants to know
   - [ ] No role change widens it.
 - **Test plan:** unit tests per viewer; an owner-view test.
 - **Sources:** none external.
-- **Baseline:** [ ] No visibility rule exists for session records.
+- **Baseline:** [ ] No visibility rule exists for session records, and the record cannot be separated in the first place: `revlog` (`packages/db/src/schema.ts:254`) has no workspace column, so an owner cannot be given a group's record without the member's personal answers, because the two are the same rows.
 - **Arabic and RTL:** The totals view is Arabic-ready.
 
 ### HIS-472 A card's review history
@@ -79,7 +79,7 @@ Study sessions produce answers, ratings and review dates. A member wants to know
   - [ ] Other members never see ratings.
 - **Test plan:** unit tests per rule; a retention test.
 - **Sources:** none external; the one-year window is our proposal.
-- **Baseline:** [ ] Ratings are not stored as a history.
+- **Baseline:** [~] Ratings are stored as a history, one row per answer: `revlog` (`packages/db/src/schema.ts:254`) keeps `rating` (1 Again to 4 Easy), the state before the review, the elapsed and scheduled days, `timeMs`, `confidence` and `retrievability` with `reviewedAt`. It is append-only by rule: `revlogUndos` (`:276`) exists so an undo adds a tombstone instead of deleting or editing the review row. What is missing is the grouping, not the history.
 - **Arabic and RTL:** None beyond the rating labels being Arabic-ready.
 
 ### HIS-473 A session that used AI-generated cards
@@ -105,7 +105,7 @@ Study sessions produce answers, ratings and review dates. A member wants to know
   - [ ] No model name is stored.
 - **Test plan:** unit tests per rule; an edit test.
 - **Sources:** none external.
-- **Baseline:** [ ] Cards carry no source marker.
+- **Baseline:** [~] Cards do carry a source marker: `cards` (`packages/db/src/schema.ts:196`) has a `source` column described in the schema as where the card came from (pdf, ai, manual), and a `sourceKey` with a unique index so a re-import updates the card in place. What is absent is the other half of this entry: no record says which session used an AI-generated card, because `revlog` (`:254`) has no session id.
 - **Arabic and RTL:** The two count labels are Arabic-ready.
 
 ### HIS-474 Clearing a member's study history
@@ -131,7 +131,7 @@ Study sessions produce answers, ratings and review dates. A member wants to know
   - [ ] Owner totals are unchanged.
 - **Test plan:** unit tests per rule; a scheduling test.
 - **Sources:** none external.
-- **Baseline:** [ ] No clear path exists for study history.
+- **Baseline:** [ ] No clear path exists for study history, and the table's own rule forbids the obvious one: `revlog` (`packages/db/src/schema.ts:254`) is never deleted or updated, which is why `revlogUndos` (`:276`) stores tombstones over it. So clearing a member's study history has no supported path and would have to be a tombstone rule, not a delete.
 - **Arabic and RTL:** The explanation is Arabic-ready.
 
 ### HIS-475 Sessions across devices
@@ -157,5 +157,5 @@ Study sessions produce answers, ratings and review dates. A member wants to know
   - [ ] Simultaneous study makes two rows.
 - **Test plan:** unit tests per rule; a late-sync test.
 - **Sources:** none external; the 30-minute gap is our proposal.
-- **Baseline:** [ ] Sessions are not identified across devices.
+- **Baseline:** [ ] Sessions are not identified across devices: `revlog` (`packages/db/src/schema.ts:254`) has no session column and no device column, and its id is epoch milliseconds, so two devices reviewing at the same millisecond collide on the primary key rather than being told apart.
 - **Arabic and RTL:** Device labels keep their own direction.
