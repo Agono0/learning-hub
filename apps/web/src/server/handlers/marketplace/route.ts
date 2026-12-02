@@ -3,7 +3,7 @@
  *
  * GET                 the catalog page: `q type source arabic aa license recent sort cursor`
  * GET ?id=<listing>   one listing with its facts, install state, update summary and kept versions
- * POST {action}       publish, unpublish, import, install, update, rollback, remove
+ * POST {action}       preview, publish, unpublish, import, install, update, rollback, remove
  *
  * The catalog is the built-in palettes plus listings published or imported on this device. Nothing here
  * fetches from the network, so browse and install work the same offline (the browser keeps the last page in
@@ -20,7 +20,14 @@ import {
   summarizeChanges,
   type ListingQuery,
 } from '@learning-hub/core/marketplace'
-import { decodeShareString, deriveDesign } from '@learning-hub/core/design-systems'
+import { decodeShareString, deriveDesign, serializeDesignSystem, type DesignSystem } from '@learning-hub/core/design-systems'
+import {
+  payloadPreview,
+  publishGate,
+  screenshotPlan,
+  type PublishDraft,
+} from '@learning-hub/core/marketplace/publish-preview'
+import { checkPublish, quotaLine, LIMITS } from '@learning-hub/core/online/quota'
 import {
   DesignConflictError,
   DesignLimitError,
@@ -36,6 +43,8 @@ import {
   listCatalog,
   listInstalls,
   publishListing,
+  publishQuotaState,
+  publishVersionPreview,
   removeInstall,
   rollbackInstall,
   updateInstall,
@@ -142,6 +151,8 @@ const packInput = z.union([z.record(z.string(), z.unknown()), z.string().max(64 
 
 const postSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('publish'), doc: packInput }),
+  /** What would leave this device, before anything leaves it (MKT-021.1, MKT-204 rule 7). */
+  z.object({ action: z.literal('preview'), doc: packInput }),
   z.object({ action: z.literal('unpublish'), id: z.string().min(1) }),
   /** Import a listing pack: a design document or a share string, listed as someone else's work. */
   z.object({ action: z.literal('import'), doc: packInput }),
@@ -162,6 +173,27 @@ const postSchema = z.discriminatedUnion('action', [
   }),
   z.object({ action: z.literal('remove'), id: z.string().min(1) }),
 ])
+
+/** A design document, or a share string that decodes to one. */
+function designFrom(
+  input: unknown,
+): { ok: true; doc: DesignSystem } | { ok: false; response: Response } {
+  let doc: unknown = input
+  if (typeof doc === 'string' && doc.trim().startsWith('lhd1.')) {
+    const decoded = decodeShareString(doc)
+    if (!decoded.ok) {
+      return {
+        ok: false,
+        response: Response.json(
+          { error: 'Share string is not valid.', issues: decoded.issues },
+          { status: 400 },
+        ),
+      }
+    }
+    doc = decoded.value
+  }
+  return { ok: true, doc: doc as DesignSystem }
+}
 
 function failure(error: unknown): Response {
   if (error instanceof DesignValidationError) {
@@ -207,6 +239,32 @@ export const POST = withRoute(async (request: Request) => {
           { listing, created: result.created, versionBumped: result.versionBumped },
           { status: result.created ? 201 : 200 },
         )
+      }
+      case 'preview': {
+        const parsed = designFrom(body.doc)
+        if (!parsed.ok) return parsed.response
+        const doc = parsed.doc
+        const draft: PublishDraft = {
+          name: doc.name,
+          description: doc.description ?? '',
+          tags: [...(doc.tags ?? [])],
+          license: doc.license,
+          screenshotBytes: 0,
+          document: serializeDesignSystem(doc),
+        }
+        const now = Date.now()
+        const state = publishQuotaState()
+        const payload = payloadPreview(draft)
+        return Response.json({
+          payload,
+          gate: publishGate(draft, false),
+          screenshot: screenshotPlan(),
+          quota: { ...quotaLine(state, now), publishesLimit: LIMITS.publishesPerHour },
+          refusal: checkPublish(state, payload.totalBytes, now),
+          version: publishVersionPreview(doc),
+          /** Limits this preview cannot check yet, named rather than silently dropped. */
+          untracked: ['versions_per_day'],
+        })
       }
       case 'unpublish':
         return Response.json({ unpublished: withdrawListing(body.id) })
