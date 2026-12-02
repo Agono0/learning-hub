@@ -62,6 +62,7 @@ import {
   workspaceSlugRedirects,
   workspaces,
 } from '../schema'
+import { revokeMemberSessions } from './member-sessions'
 
 /** id helper: url-safe, unguessable enough for registry rows. */
 function newId(): string {
@@ -491,6 +492,12 @@ export function removeMember(
       .set({ removedAt: now, removalBranch: input.branch, state: 'active', updatedAt: Date.now() })
       .where(eq(workspaceMembers.id, input.memberId))
       .run()
+    // A removed member's sessions stop being accepted at all, not one seat check at a time.
+    if (target.actorId)
+      revokeMemberSessions(
+        { workspaceId: input.workspaceId, actorId: target.actorId },
+        { db: tx as unknown as LearningHubDB, now: Date.parse(now) },
+      )
     bumpAccess(tx, input.workspaceId)
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
@@ -1130,7 +1137,13 @@ export function revokeInvite(
  * (INV-001 rule 2).
  */
 export function acceptInvite(
-  input: { token: string; signedInEmail: string | null; acceptedBy: string },
+  input: {
+    token: string
+    signedInEmail: string | null
+    acceptedBy: string
+    /** The account accepting the invite. The seat is bound to it so a session can speak for it. */
+    actorId?: string | null
+  },
   opts: { db?: LearningHubDB; now?: string } = {},
 ) {
   const db = opts.db ?? getDb()
@@ -1185,6 +1198,9 @@ export function acceptInvite(
         state: 'active',
         joinedAt: now,
         invitedBy: invite.invitedBy,
+        // The account this seat belongs to. Without it the row can never be assumed by a session,
+        // which is what made "member" a label with nobody behind it (PRM-002 rule 5).
+        actorId: input.actorId ?? null,
         updatedAt: Date.now(),
       })
       .run()
