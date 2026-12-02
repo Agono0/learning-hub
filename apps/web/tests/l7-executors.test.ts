@@ -3,6 +3,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
+import { OwnerRequest as Request } from './helpers/principal'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'l7-msg-')), 'db.sqlite')
 const req = (path: string, method = 'GET', body?: unknown) =>
   new Request(`http://localhost/api/${path}`, {

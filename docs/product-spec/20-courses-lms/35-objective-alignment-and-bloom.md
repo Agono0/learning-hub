@@ -25,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] Learners never see scores.
 - **Test plan:** a two-score test; a help test; a hand-mark test.
 - **Sources:** `packages/core/src/curriculum/authoring/alignment.ts:1` to `:8`.
-- **Baseline:** `[x]` exists, hand marks `[ ]`.
+- **Baseline:** `[x]` exists. `[x]` hand marks on an exercise match: `packages/core/src/curriculum/authoring/hand-overrides.ts` (`applyHandOverrides`), page `/course-authoring/hand-marks`, tests `packages/core/tests/curriculum-hand-overrides.test.ts`.
 - **Arabic and RTL:** Term overlap on Arabic text depends on the term step, `[unverified]`.
 
 ### LMS-296 Match thresholds and basis
@@ -77,7 +77,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] The verb is shown.
 - **Test plan:** a three-verb test; an unmapped test; a hand-level test.
 - **Sources:** `packages/core/src/curriculum/authoring/bloom.ts:1` to `:30`.
-- **Baseline:** `[x]` exists, hand level `[ ]`.
+- **Baseline:** `[x]` exists. `[x]` hand level: `hand-overrides.ts` (`HandLevel`, `applyHandOverrides`), kept beside the verb reading; same page and tests.
 - **Arabic and RTL:** Verbs are English, Arabic verbs are a gap and need a mapping.
 
 ### LMS-298 What an exercise format can reach
@@ -155,5 +155,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] A hand link is kept.
 - **Test plan:** a two-outcome test; a top-three test; a link test.
 - **Sources:** `packages/core/src/curriculum/authoring/alignment.ts:48` and `:20`.
-- **Baseline:** `[~]` the row type exists, hand links `[ ]`.
+- **Baseline:** `[x]` the row type exists. `[x]` hand links: `hand-overrides.ts` (`HandOutcomeLinks`, keyed by the outcome text); same page and tests.
 - **Arabic and RTL:** The list mirrors.
