@@ -87,9 +87,9 @@ describe('migration 503', () => {
     lessonProgressLearnerMigration.up(createMigrationContext(raw as unknown as RawSqliteHandle))
     const count = raw.prepare('SELECT count(*) AS n FROM lesson_progress').get() as { n: number }
     expect(count.n).toBe(3)
-    const statuses = raw
-      .prepare('SELECT status FROM lesson_progress ORDER BY lesson_id')
-      .all() as { status: string }[]
+    const statuses = raw.prepare('SELECT status FROM lesson_progress ORDER BY lesson_id').all() as {
+      status: string
+    }[]
     expect(statuses.map((s) => s.status)).toEqual(['completed', 'completed', 'completed'])
   })
 
@@ -127,7 +127,9 @@ describe('migration 503', () => {
     lessonProgressLearnerMigration.up(ctx)
     expect(ctx.hasColumn('lesson_progress', 'user_id')).toBe(true)
     const indexes = raw
-      .prepare("SELECT name, sql FROM sqlite_master WHERE type = 'index' AND tbl_name = 'lesson_progress'")
+      .prepare(
+        "SELECT name, sql FROM sqlite_master WHERE type = 'index' AND tbl_name = 'lesson_progress'",
+      )
       .all() as { name: string; sql: string | null }[]
     const unique = indexes.find((i) => i.name === 'lesson_progress_user_lesson_idx')
     expect(unique?.sql).toMatch(/UNIQUE/i)
