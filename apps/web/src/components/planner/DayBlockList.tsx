@@ -1,0 +1,149 @@
+'use client'
+
+/**
+ * DayBlockList (spec 08.05, AMB-501 and AMB-505): today's plan as the blocks it is made of.
+ *
+ * The day surfaces could say "3 blocks moved off busy time" but a learner could not see which block,
+ * or when it now runs. This lists today's blocks in the order they happen, each with its time, its
+ * label and the mark the calendar put on it: moved, with where it went, or unplaceable, with the
+ * reason. Blocks are listed at the time they were planned for, and the mark carries the move, so the
+ * list and the banner tell the same story instead of two different ones.
+ *
+ * Three states that are not the happy path, all shown rather than hidden: nothing planned today, the
+ * plan still being read, and a calendar that could not be read (the list still shows, without marks,
+ * which is the rule for AMB-505 rule 5).
+ */
+import React, { useMemo } from 'react'
+import { CalendarClock, TriangleAlert } from 'lucide-react'
+import {
+  busyForDay,
+  createTranslator,
+  resolveConflicts,
+  type CalendarEvent,
+  type PlanBlock,
+} from '@learning-hub/core'
+import { useStoredSetting } from '@/lib/settings-store'
+import { blockMinutes, blocksInTimeOrder, conflictMarks, formatMinuteOfDay } from '@/lib/planner-day-blocks'
+
+export interface DayBlock extends PlanBlock {
+  /** What the block is for: a task label, a course name, or nothing. */
+  label?: string | null
+}
+
+export function DayBlockList({
+  blocks,
+  events,
+  visibleCalendars,
+  today,
+  calendarFailed = false,
+  loading = false,
+  dayStartMinute = 0,
+  dayEndMinute = 24 * 60,
+}: {
+  blocks: DayBlock[]
+  events: CalendarEvent[]
+  visibleCalendars: string[]
+  today: string
+  calendarFailed?: boolean
+  loading?: boolean
+  dayStartMinute?: number
+  dayEndMinute?: number
+}) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
+
+  const ordered = useMemo(() => blocksInTimeOrder(blocks), [blocks])
+  const marks = useMemo(() => {
+    if (calendarFailed) return {}
+    const busy = busyForDay(events, today, visibleCalendars)
+    const resolved = resolveConflicts(ordered, busy, { dayStartMinute, dayEndMinute })
+    return conflictMarks(resolved.moved, resolved.unresolved)
+  }, [calendarFailed, events, today, visibleCalendars, ordered, dayStartMinute, dayEndMinute])
+
+  const plannedMinutes = useMemo(
+    () => ordered.reduce((total, block) => total + blockMinutes(block), 0),
+    [ordered],
+  )
+
+  return (
+    <section className="rounded-lg border border-(--hub-border) px-3 py-3">
+      <header className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-sm font-semibold text-strong">{t('planner.day.blocksTitle')}</h2>
+        {ordered.length > 0 ? (
+          <p className="text-xs text-tertiary">
+            {t(ordered.length === 1 ? 'planner.day.blocksCountOne' : 'planner.day.blocksCount', {
+              count: String(ordered.length),
+              minutes: String(plannedMinutes),
+            })}
+          </p>
+        ) : null}
+      </header>
+
+      {loading ? (
+        <p className="text-xs text-secondary" role="status">
+          {t('planner.day.blocksLoading')}
+        </p>
+      ) : ordered.length === 0 ? (
+        <div className="space-y-0.5">
+          <p className="text-sm">{t('planner.day.blocksEmpty')}</p>
+          <p className="text-xs text-tertiary">{t('planner.day.blocksEmptyHint')}</p>
+        </div>
+      ) : (
+        <ul className="space-y-1">
+          {ordered.map((block) => {
+            const mark = marks[block.id]
+            return (
+              <li
+                key={block.id}
+                className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 rounded-md border border-(--hub-border) px-2.5 py-1.5"
+              >
+                <span className="font-mono text-xs text-secondary" dir="ltr">
+                  {t('planner.day.blocksRange', {
+                    from: formatMinuteOfDay(block.startMinute),
+                    to: formatMinuteOfDay(block.endMinute),
+                  })}
+                </span>
+                <span className="min-w-0 grow truncate text-sm">
+                  {block.label?.trim() ? block.label : t('planner.day.blocksUntitled')}
+                </span>
+                <span className="text-xs text-tertiary">
+                  {t('planner.day.blocksMinutes', { minutes: String(blockMinutes(block)) })}
+                </span>
+                {mark?.kind === 'moved' ? (
+                  <span
+                    className="flex items-center gap-1 text-xs text-secondary"
+                    aria-label={t('planner.day.blocksMovedLong', {
+                      from: formatMinuteOfDay(mark.fromStartMinute ?? block.startMinute),
+                      to: formatMinuteOfDay(mark.toStartMinute ?? block.startMinute),
+                    })}
+                  >
+                    <CalendarClock aria-hidden className="h-3.5 w-3.5" />
+                    {t('planner.day.blocksMovedLabel')}
+                    {/* The two clock times are isolated and read left to right, so an Arabic sentence
+                        does not flip them into "09:30 to 09:00". */}
+                    <bdi dir="ltr" className="font-mono">
+                      {`${formatMinuteOfDay(mark.fromStartMinute ?? block.startMinute)}\u2013${formatMinuteOfDay(
+                        mark.toStartMinute ?? block.startMinute,
+                      )}`}
+                    </bdi>
+                  </span>
+                ) : mark?.kind === 'unresolved' ? (
+                  <span className="flex items-center gap-1 text-xs text-status-warning-text">
+                    <TriangleAlert aria-hidden className="h-3.5 w-3.5" />
+                    {t('planner.day.blocksUnresolved')}
+                  </span>
+                ) : null}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+
+      {calendarFailed ? (
+        <p className="mt-2 text-xs text-secondary" role="status">
+          {t('planner.day.conflictDegraded')}
+        </p>
+      ) : null}
+    </section>
+  )
+}

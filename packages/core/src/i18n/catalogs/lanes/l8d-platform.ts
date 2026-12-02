@@ -45,7 +45,7 @@ export const en: Record<string, string> = {
   'platform.intake.reason.malformed': 'File could not be read',
   'platform.intake.reason.unreadable': 'File unreadable',
   'platform.intake.reason.other': 'Other',
-  'platform.intake.count': '{count} times',
+  'platform.intake.count': '{count, plural, one {# time} other {# times}}',
   'platform.intake.resume.title': 'An import stopped partway',
   'platform.intake.resume.body':
     '{pending} of {total} files are still waiting. Finished files will not import again.',
@@ -116,7 +116,8 @@ export const ar: Record<string, string> = {
   'platform.intake.reason.malformed': 'تعذّرت قراءة الملف',
   'platform.intake.reason.unreadable': 'الملف غير قابل للقراءة',
   'platform.intake.reason.other': 'أخرى',
-  'platform.intake.count': '{count} مرة',
+  'platform.intake.count':
+    '{count, plural, zero {لا مرات} one {مرة واحدة} two {مرتان} few {# مرات} many {# مرةً} other {# مرة}}',
   'platform.intake.resume.title': 'توقف استيراد في منتصفه',
   'platform.intake.resume.body':
     'ما زال {pending} من {total} ملفًا ينتظر. لن يُستورد المنتهي منها مرة أخرى.',
