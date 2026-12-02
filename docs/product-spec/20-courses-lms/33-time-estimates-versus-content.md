@@ -155,5 +155,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] The label is shown.
 - **Test plan:** a default test; a change test; a split test.
 - **Sources:** `packages/core/src/course-path/model.ts:15`.
-- **Baseline:** `[ ]` no plan block code found.
+- **Baseline:** `[x]` plan blocks from estimates: `packages/core/src/planner/estimate-blocks.ts` (`planFromEstimates`), shown on `/course-authoring/hand-marks`. `[ ]` the planner page does not use it yet.
 - **Arabic and RTL:** The label mirrors.

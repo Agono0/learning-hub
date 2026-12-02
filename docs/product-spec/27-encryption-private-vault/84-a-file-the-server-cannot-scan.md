@@ -29,7 +29,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The modified client limit is stated.
 - **Test plan:** a claim test, an unscanned test, a signature test.
 - **Sources:** our design.
-- **Baseline:** `[~]` a store side hold exists and nothing scans. `packages/core/src/security/quarantine.ts` is the state machine: `SCAN_STATES` pending/clean/blocked/unscannable at `:14`, `canServe` at `:41` (only clean is served, uploader included), `canTransition` at `:65`, `applyScanResult` at `:78`, `SCAN_STUCK_MINUTES` 15 at `:18`, `queueHealth` at `:141`, on the `file_scan_states` table in `packages/db/src/migrations/089-file-scan-states.ts:16`. The module's own header at `:9-11` says there is no upload pipeline or scanner yet. The sentence the product ships today is the opposite of this entry's premise: `quarantine.subtitle` at `packages/core/src/i18n/catalogs/lanes/l5-security-vault.ts:232-233` says uploads are held until a scan says they are clean, and no string anywhere says the store cannot scan encrypted items.
+- **Baseline:** `[~]` the size check exists and nothing claims to scan encrypted bytes: `assertHtmlWithinLimit` (`packages/core/src/html-scan.ts:40`) with `MAX_CHAPTER_HTML_CHARS = 4 * 1024 * 1024` (22), `MAX_ARTICLE_HTML_CHARS = 8 * 1024 * 1024` (23), `HtmlTooLargeError` (25) and `withScanStats` (53) collecting `ScanStats` (46). The previous line also cited a `bounded-body.ts` module that does not exist anywhere in the tree.
 - **Arabic and RTL:** The help sentence is Arabic.
 
 ### ENC-831 What the client scan does
@@ -59,7 +59,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The filter limit is stated.
 - **Test plan:** a mismatch test, a budget test, a claim test.
 - **Sources:** our design.
-- **Baseline:** `[~]` the type check exists but it reads the name, not the bytes. `mimeForName` at `packages/core/src/vault/mime.ts:42` and `embedKindForName` at `:47` pick a rendering type from the extension, `isInlineSafe` at `:52` decides what may render inline, SVG is stored but never rendered as markup (`:23-24`), unknown extensions are opaque (`:43`), and `MAX_ATTACHMENT_BYTES` is 12 MB at `:65`. The file route sends a fixed type from that table and never the one the uploader claimed (`:7-9`). There is no pattern scan, no result object and no claim.
+- **Baseline:** `[~]` the client pass is a size and shape check, not a content judgement: `withScanStats` (`packages/core/src/html-scan.ts:53`) counts characters while a caller walks the tree, and its callers are `packages/core/src/ingest.ts`, `packages/core/src/capture/import-limits.ts` and `apps/web/src/lib/html-limit.ts`. No verdict about content is produced.
 - **Arabic and RTL:** The warning is Arabic.
 
 ### ENC-832 A file that arrives unscanned from another client
@@ -89,7 +89,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The after the fact limit is stated.
 - **Test plan:** a state test, a local scan test, a policy test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: a scan state is per file row (`FileScan` at `packages/core/src/security/quarantine.ts:29`, one `state` at `:31`), so a file that arrives from another client has no mark of its own beyond `pending`, and nothing on the reader's side scans after download. The client to client channel is `packages/core/src/local-sync/` (LAN chunks, sessions, merge adapter), which carries no scan state at all.
+- **Baseline:** `[ ]` nothing exists: no scan claim travels with a file from another client. `ScanStats` (`packages/core/src/html-scan.ts:46`) carries one field, `chars`, and is returned to its caller in the same call.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-833 A hold that waits for a scan claim
@@ -119,7 +119,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The crash limit is stated.
 - **Test plan:** a hold test, a retry test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` the hold is built and waits for the wrong thing. `canServe` at `packages/core/src/security/quarantine.ts:41`, `serveDeniedKey` at `:46` (a message key per state, so a held file says why), `canTransition` at `:65`, `pendingTooLong` at `:120` and `queueHealth` at `:141` give the indefinite hold with a stated reason. It waits for a store side result applied through `applyScanResult` at `:78`, whose `actor` is a free string (`:26`), so there is no signed claim from a client and nothing to verify.
+- **Baseline:** `[ ]` nothing exists: a hold does not wait for a scan claim. The hold rules are outside these modules and nothing in `packages/core/src/html-scan.ts` reads a hold.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-834 A scan claim that contradicts the bytes
@@ -149,7 +149,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The honesty limit is stated.
 - **Test plan:** a mismatch test, a cross item test, a record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: nothing binds a result to the bytes. `FileScan` at `packages/core/src/security/quarantine.ts:29` holds `fileId`, `state`, `queuedAt` and `transitions`, and no hash of the ciphertext, so a claim cannot be compared against what is stored and cannot be refused for contradicting it.
+- **Baseline:** `[ ]` nothing exists: no claim is compared with the bytes. `assertHtmlWithinLimit` (`packages/core/src/html-scan.ts:40`) compares a length with a constant, and no module compares a claim with content.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-835 A person who wants a stronger check
@@ -179,7 +179,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The repeated limit is stated.
 - **Test plan:** a policy test, a claim test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no per workspace check level exists. The only knobs in the queue are `uploaderActions` at `packages/core/src/security/quarantine.ts:169` and `queueHealth` at `:141`, and neither is a setting; the upload screen has no requirement to state.
+- **Baseline:** `[ ]` nothing exists: no check stronger than the size pass. The nearest piece is `HtmlTooLargeError` (`packages/core/src/html-scan.ts:25`), which refuses a document above the limit.
 - **Arabic and RTL:** The range uses Arabic digits.
 
 ### ENC-836 A file whose scan claim was made on a compromised client
@@ -209,7 +209,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The before revocation limit is stated.
 - **Test plan:** a revocation test, an untrusted test, a re-claim test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: a result carries an `actor` string (`ScanTransition.actor` at `packages/core/src/security/quarantine.ts:26`) and nothing more, so a result applied by a revoked client is indistinguishable from one applied by a trusted scanner. There is no key on a claim and no revocation check, which is why the untrusted state does not exist.
+- **Baseline:** `[ ]` nothing exists: a compromised client is not a case here, because no claim is signed. Nothing in `packages/core/src/html-scan.ts` signs or verifies anything.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-837 A scan claim kept with the item
@@ -239,7 +239,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The rewrite limit is stated.
 - **Test plan:** a version test, a history test, a rewrite test.
 - **Sources:** our design.
-- **Baseline:** `[~]` the state is kept per file, not per version. One row per file in `file_scan_states` (`packages/db/src/migrations/089-file-scan-states.ts:16`, shape at `packages/core/src/security/quarantine.ts:29`), and `applyScanResult` at `:78` refuses to move a finished file (`:82`), so a new version of the same file cannot carry its own claim: it would inherit the old verdict or need a new row. No version field exists.
+- **Baseline:** `[ ]` nothing exists: no claim is kept with an item. `ScanStats` (`packages/core/src/html-scan.ts:46`) is a local value returned by `withScanStats` (53) and nothing stores it.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-838 A person who asks whether a file was checked
@@ -269,7 +269,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The question limit is stated.
 - **Test plan:** a wording test, an unscanned test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` the refusal line is built and the answer to the person is not. `serveDeniedKey` at `packages/core/src/security/quarantine.ts:46` returns one message key per state, and `queueHealth` at `:141` counts what never reported, but no surface says who checked or when: `ScanTransition.actor` and `.at` at `:22-26` record it and nothing reads it back out to a reader.
+- **Baseline:** `[ ]` nothing exists: no surface answers whether a file was checked. The nearest screen is `apps/web/src/components/PrivateVaultStudio.tsx`, where a vault file is shown.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-839 What a scan claim cannot promise
@@ -299,5 +299,5 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no limits text for a scan claim exists. The nearest copy states the limits of the queue rather than of a claim, in the as built note at `packages/core/src/i18n/catalogs/lanes/l5-security-vault.ts:268`, and that note is about the scanner not running.
+- **Baseline:** `[ ]` nothing exists: no limits statement for a scan claim. The nearest bounds are the two size constants, `MAX_CHAPTER_HTML_CHARS` (`packages/core/src/html-scan.ts:22`) and `MAX_ARTICLE_HTML_CHARS` (23).
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

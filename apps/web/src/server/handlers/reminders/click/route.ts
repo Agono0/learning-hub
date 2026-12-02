@@ -4,6 +4,7 @@
 import { z } from 'zod'
 import { recordReminderClick } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const clickReminderSchema = z.object({
   reminderLogId: z.number().int().positive().optional(),
@@ -12,6 +13,7 @@ const clickReminderSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, clickReminderSchema)
   const row = recordReminderClick({
     reminderLogId: body.reminderLogId,

@@ -72,7 +72,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No server change. Extension local state adds `lastCaptureResult {at, kind, ok, reason}` in `chrome.storage.local` (new key, proposal).
 - **API and events:** `POST /api/reading/ingest {mode:'url', url, title?}` and `POST /api/cards {deckId, type:'basic', content, tags, source}` (shapes verified in `apps/extension/src/capture.ts`). `GET /api/decks`.
 - **UI:** Two context menu entries. Badge shows a short result for 3 seconds. The popup shows the last result in text.
-- **Repo placement:** `packages/core/src/extension/context-menu.ts` (new), tests `packages/core/tests/context-menu.test.ts` (new)
+- **Repo placement:** both menus are in `apps/extension/src/service-worker.ts` (`lh-save-reader` and `lh-create-card`) with the request builders `buildReaderIngest`, `buildCardCreate`, `pickDeckId` and `resolveDeck` in `apps/extension/src/capture.ts`. Not built: the result badge, the popup status and the private window rule.
 - **Dependencies:** EXN-001
 - **Acceptance:**
   - [ ] `buildReaderIngest('ftp://x', 't')` returns null.

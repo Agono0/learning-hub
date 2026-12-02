@@ -29,7 +29,7 @@ A long text such as a key file or a seed phrase list needs care. These entries s
   - [ ] The size limit is stated.
 - **Test plan:** a chunk test, a swap test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` defines `DEFAULT_PBKDF2_ITERATIONS = 210_000` (line 19) and AES-256-GCM (lines 13, 27, 40), and nothing else here exists. Chunking in the tree belongs to other content: base64 upload chunks at `apps/web/src/server/storage.ts:48` and theory bodies chunked to a section limit at `packages/core/src/curriculum/lhcf/bundle.ts:35`. `packages/core/src/vault/large-secrets.ts` is absent.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1173 Showing a long value
@@ -57,7 +57,7 @@ A long text such as a key file or a seed phrase list needs care. These entries s
   - [ ] The watcher limit is stated.
 - **Test plan:** a page test, a search test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no function, no caller and no screen shows a long value in pages or masks it. Reveal exists for a single value (`packages/core/src/private-vault/reveal.ts:19`); mask does not (`packages/core/src/vault/mask.ts` is absent).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1174 A list of short secrets
@@ -85,7 +85,7 @@ A long text such as a key file or a seed phrase list needs care. These entries s
   - [ ] The union limit is stated.
 - **Test plan:** a reveal test, a used test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no item holds separate revealable values, so there is no function, caller or screen for it.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1175 Pasting a long value
@@ -113,7 +113,7 @@ A long text such as a key file or a seed phrase list needs care. These entries s
   - [ ] The manager limit is stated.
 - **Test plan:** a paste test, a cancel test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no paste path for vault content. The 1 MB refusal in file 112 has no code behind it either.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1176 Syncing a long value
@@ -141,7 +141,7 @@ A long text such as a key file or a seed phrase list needs care. These entries s
   - [ ] The visible limit is stated.
 - **Test plan:** a sync test, a resume test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no vault sync at all. Sync that exists is for pages (`packages/core/src/local-sync/protocol.ts`).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1177 A long value and the assistant
@@ -169,7 +169,7 @@ A long text such as a key file or a seed phrase list needs care. These entries s
   - [ ] The leave limit is stated.
 - **Test plan:** a part test, a pick test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no assistant path into vault content. `apps/web/src/lib/private-vault-controller.ts` has no assistant reference.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1178 Deleting a long value
@@ -197,7 +197,7 @@ A long text such as a key file or a seed phrase list needs care. These entries s
   - [ ] The trace limit is stated.
 - **Test plan:** a delete test, a retry test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no chunk list to destroy.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1179 What this cannot promise
@@ -227,5 +227,5 @@ A long text such as a key file or a seed phrase list needs care. These entries s
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.

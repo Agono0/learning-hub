@@ -17,6 +17,7 @@ import {
   type IngestedCardOutput,
 } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** ~500 KB of text — a long lecture transcript or paper; beyond that, split it. */
 const MAX_CONTENT_CHARS = 500_000
@@ -42,6 +43,7 @@ const multimodalIngestSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, multimodalIngestSchema, { maxBytes: MAX_MULTIMODAL_BODY_BYTES })
   const title = body.title || 'Ingested Source'
 

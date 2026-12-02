@@ -29,7 +29,7 @@ Paper is sometimes the only backup left. These entries say what printing produce
   - [ ] The paper limit is stated.
 - **Test plan:** a sheet test, an address scan test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` the key a sheet would carry is built in paper ready form and the sheet is not. `packages/core/src/private-vault/recovery-key.ts` makes 20 bytes (`RECOVERY_KEY_BYTES` at `:12`) as 5 groups of 8 (`RECOVERY_GROUPS` at `:13`, `RECOVERY_GROUP_SIZE` at `:14`) in Crockford base32 (`:18`) with an 8 character check suffix (`CHECK_CHARS` at `:15`, `formatRecoveryKey` at `:104`, `groupRecoveryKey` at `:81`), and the file states the design goal at `:1-9`: a key read off paper or a printed card is hard to mistype. There is no print action, no sheet, no label and no event, and the vault's only print path prints pages (`printOrder` at `packages/core/src/vault/print.ts:18`). Printing a vault page deliberately prints dots where a note was (`privatevault.capture.print` at `packages/core/src/i18n/catalogs/lanes/l5-security-vault.ts:425`), so a sheet with a readable key is the opposite of what the product does today.
+- **Baseline:** `[~]` a print pipeline exists and nothing prints a key: `packages/core/src/platform-print/index.ts` re-exports `pipeline`, `layout`, `pdf` and `telemetry` from that directory, and `platform-print` is imported by no file under `apps/web/src` or the rest of `packages/core/src` outside its own barrel. No module renders a key for paper.
 - **Arabic and RTL:** The sheet text is Arabic and the key is Latin.
 
 ### ENC-861 A sheet that survives a printer
@@ -59,7 +59,7 @@ Paper is sometimes the only backup left. These entries say what printing produce
   - [ ] The printer limit is stated.
 - **Test plan:** a style test, a page count test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` the character set and grouping are built for paper and the sheet is not. Crockford leaves out I, L, O and U (`CROCKFORD` at `packages/core/src/private-vault/recovery-key.ts:18`) and `normalizeRecoveryInput` at `:68` folds O to 0 and I and L to 1, so a smear that turns a character into a look alike still reads. Type size, contrast and layout of a sheet do not exist, and nothing renders one.
+- **Baseline:** `[ ]` nothing exists: no sheet is produced, so nothing is checked for surviving a printer. The nearest pieces are the layout and pdf modules under `packages/core/src/platform-print/`.
 - **Arabic and RTL:** The sheet text is Arabic.
 
 ### ENC-862 A sheet with a code instead of a typed key
@@ -89,7 +89,7 @@ Paper is sometimes the only backup left. These entries say what printing produce
   - [ ] The long lens limit is stated.
 - **Test plan:** a code test, a checksum test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no machine readable code carries a key. The only code generator in this area is `packages/core/src/local-sync/pairing-qr.ts`, which encodes a pairing payload for two devices and never a vault key.
+- **Baseline:** `[ ]` nothing exists: no code is printed in place of a key. `RECOVERY_GROUPS` (`packages/core/src/private-vault/recovery-key.ts:13`) groups a key for reading aloud and no module prints it.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-863 A sheet that someone else finds
@@ -119,7 +119,7 @@ Paper is sometimes the only backup left. These entries say what printing produce
   - [ ] The known account limit is stated.
 - **Test plan:** an account test, a label test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` a found sheet is already useless without its vault, and nothing labels it. The key carries no address (`formatRecoveryKey` at `packages/core/src/private-vault/recovery-key.ts:104` returns groups of characters only), a wrong vault is refused by `WrappedSlot.vaultId` at `packages/core/src/private-vault/key-ring.ts:33`, and a wrong key fails the check suffix at `packages/core/src/private-vault/recovery-key.ts:121`. There is no printed label, so the sheet also names no account.
+- **Baseline:** `[ ]` nothing exists: nothing is printed, so nothing can be found. The nearest piece is `formatPairingCode` (`packages/core/src/device-discovery/pairing-code.ts:94`), which formats a code for a screen.
 - **Arabic and RTL:** The label is Arabic and the key is Latin.
 
 ### ENC-864 A sheet that is printed twice
@@ -149,7 +149,7 @@ Paper is sometimes the only backup left. These entries say what printing produce
   - [ ] The lower bound limit is stated.
 - **Test plan:** a count test, a line test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no print action and no count. `parseRecoveryKey` at `packages/core/src/private-vault/recovery-key.ts:113` cannot tell a second sheet from the first, and nothing records how many exist.
+- **Baseline:** `[ ]` nothing exists: no record of how many sheets exist, because no sheet is made.
 - **Arabic and RTL:** The count uses Arabic digits.
 
 ### ENC-865 What printing leaves on the device
@@ -179,7 +179,7 @@ Paper is sometimes the only backup left. These entries say what printing produce
   - [ ] The network printer limit is stated.
 - **Test plan:** a file scan test, a copy review, a memory test.
 - **Sources:** our design.
-- **Baseline:** `[~]` nothing keeps a printed copy because nothing prints a key, and the zeroing discipline the entry wants exists one layer down: `GeneratedRecoveryKey.raw` at `packages/core/src/private-vault/recovery-key.ts:90-91` is documented as zeroed by the caller after wrapping. There is no print job to clear and no statement about the platform's queue.
+- **Baseline:** `[ ]` nothing exists: nothing is left on the device by a print, since the pipeline is not reached from the app.
 - **Arabic and RTL:** The sentence is Arabic.
 
 ### ENC-866 A sheet for a workspace recovery key
@@ -209,7 +209,7 @@ Paper is sometimes the only backup left. These entries say what printing produce
   - [ ] The useless alone limit is stated.
 - **Test plan:** a custodian test, a sheet test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: a workspace recovery share has no implementation here, so no sheet can be marked as one share of a key.
+- **Baseline:** `[ ]` nothing exists: no workspace recovery key is printed. The nearest piece is the per-person recovery key (`packages/core/src/private-vault/recovery-key.ts`).
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-867 A sheet that is damaged
@@ -239,7 +239,7 @@ Paper is sometimes the only backup left. These entries say what printing produce
   - [ ] The second copy limit is stated.
 - **Test plan:** a checksum test, a retype test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` a damaged sheet already fails before any derivation, and the message does not say which group. `RecoveryKeyError` at `packages/core/src/private-vault/recovery-key.ts:20-25` carries one of three codes, `bad_length`, `bad_character` or `bad_check`, and `parseRecoveryKey` at `:113` raises the check failure at `:121` before a key is derived, so a typo costs nothing. `normalizeRecoveryInput` at `:68` forgives case, spaces, dashes, underscores and the O, I and L look alikes. Nothing locates the unreadable group, because a check suffix over the whole key cannot.
+- **Baseline:** `[ ]` nothing exists: no damaged-sheet case. The nearest piece is `isWellFormedPairingCode` (`packages/core/src/device-discovery/pairing-code.ts:71`), which checks a typed code rather than a printed one.
 - **Arabic and RTL:** The message is Arabic.
 
 ### ENC-868 A sheet kept in a shared space
@@ -269,7 +269,7 @@ Paper is sometimes the only backup left. These entries say what printing produce
   - [ ] The nudge limit is stated.
 - **Test plan:** a question test, a record scan test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: there is no print screen, so there is no question about where a sheet will be kept and no line to show.
+- **Baseline:** `[ ]` nothing exists: no sheet to keep in a shared space.
 - **Arabic and RTL:** The answers are Arabic.
 
 ### ENC-869 What a printed sheet cannot promise
@@ -299,5 +299,5 @@ Paper is sometimes the only backup left. These entries say what printing produce
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no limits text for paper exists in the vault lane's copy.
+- **Baseline:** `[ ]` nothing exists: no limits statement for a printed sheet.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
