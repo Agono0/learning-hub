@@ -65,6 +65,7 @@ import * as p1dp from './p1-designer-panels'
 import * as l11bn from './l11b-card-note'
 import * as a16m from './a16-maint'
 import * as l11br from './l11b-card-replace'
+import * as l11cap from './l11c-ambient-presets'
 import * as l11sr from './l11-share-reader'
 import * as l4d from './l4d-p10-collab'
 import * as l11bpd from './l11b-planner-day'
@@ -143,6 +144,7 @@ export const LANE_FILES = {
   'a16-offline-stale': a16,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'l11c-ambient-presets': l11cap,
   'l11-share-reader': l11sr,
   'p1-designer-panels': p1dp,
   'l4d-p10-collab': l4d,
