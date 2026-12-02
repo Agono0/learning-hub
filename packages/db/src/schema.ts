@@ -9434,6 +9434,28 @@ export const collabOps = table(
 export type CollabOpRow = typeof collabOps.$inferSelect
 
 /**
+ * One time secrets (migration 325, specs 27.55 and 27.99, ENC-540 to ENC-549). One row per secret:
+ * its read limit and count, its expiry, and when it was revoked, used or last read. `ciphertext` is
+ * opaque to the service because the item key lives in the link fragment, and `owner_id` is the verified
+ * principal's actor id, set by the route and never read from a request body.
+ */
+export const oneTimeSecrets = table('one_time_secrets', {
+  id: text('id').primaryKey(),
+  ownerId: text('owner_id').notNull(),
+  title: text('title'),
+  readLimit: text('read_limit').notNull(),
+  readCount: integer('read_count').notNull().default(0),
+  ciphertext: text('ciphertext').notNull(),
+  expiresAt: integer('expires_at').notNull(),
+  createdAt: integer('created_at').notNull(),
+  revokedAt: integer('revoked_at'),
+  usedAt: integer('used_at'),
+  lastReadAt: integer('last_read_at'),
+})
+
+export type OneTimeSecretRow = typeof oneTimeSecrets.$inferSelect
+
+/**
  * Exam plan versions (migration 354, spec 19/03 PLN-125): every regenerated plan, with the inputs it
  * was made from and the plan itself, so the previous version stays readable for comparison. The
  * newest three are kept per exam; older ones are pruned with a note. A version whose exam row is
