@@ -218,6 +218,7 @@
     "api/designs",
     "api/devices/pairing",
     "api/devices/pairing/relay",
+    "api/diagnostics/capacity",
     "api/diagnostics/spec-honesty",
     "api/dialectic/arena",
     "api/dialectic/arena/export",
