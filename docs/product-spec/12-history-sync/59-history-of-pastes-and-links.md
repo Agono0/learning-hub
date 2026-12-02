@@ -1,6 +1,6 @@
 # 12.59 History of pastes and links
 
-Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` and `apps/web/public/sw.js`. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States what is recorded and how COL-830 pastes and COL-840 links behave across sync.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `pageAuditLog` (`packages/db/src/schema.ts:5446`), `workspacePageLinks` (`:3665`), `pageSnapshots` (`:3599`) with the retention policy in `packages/core/src/history/retention.ts`, the counter tables that do exist (`simpleCounters` `:2619`, `simpleCounterLogs` `:2633`, `taskViews` `:2664`), and the service worker (`apps/web/public/sw.js:4`-`:10`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States what is recorded and how COL-830 pastes and COL-840 links behave across sync.
 
 ### HIS-650 A paste as one edit
 
@@ -23,7 +23,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` and `apps
   - [ ] Provenance survives offline.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No paste sync rule exists.
+- **Baseline:** [ ] A paste is not a unit anywhere in the record. Page edits land as `pageSnapshots` versions (`packages/db/src/schema.ts:3599`) and as `pageAuditLog` rows with a free-text `action` and `detail` (`:5446`), and undo is the history restore path, which puts back a version rather than undoing one paste. Nothing marks a paste as one edit with its blocks, so rules 1, 2, 3 and 6 have no row, and rule 4's provenance marks have nothing to carry. Page history is deliberately per device (`page_snapshots` is on the merge skip list, `packages/db/src/sync.ts:127`), so a paste does not travel between devices at all.
 - **Arabic and RTL:** None.
 
 ### HIS-651 Provenance in history
@@ -47,7 +47,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` and `apps
   - [ ] Deleted source marked.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No provenance record exists.
+- **Baseline:** [ ] No provenance is stored. `pageAuditLog` (`packages/db/src/schema.ts:5446`) holds `workspaceId`, `pageId`, `actorId`, `action`, a free-text `detail` and `createdAt`, with no source page id and no source time; `workspacePageLinks` (`:3665`) records where a link points, not where text came from. So rule 1's source id and time, rule 2's source title and rule 3's deleted-source mark have no column, and rule 4 has nothing to align with the edit rows: page history keeps 200 versions or 90 days (`packages/core/src/history/retention.ts:4`-`:5`, `:20`-`:23`), which is the retention a provenance row would inherit.
 - **Arabic and RTL:** None.
 
 ### HIS-652 Links across moves and restores
@@ -71,7 +71,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` and `apps
   - [ ] Pointers expire.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No pointer record exists.
+- **Baseline:** [~] Links are keyed by id, and a cross-workspace move leaves no pointer. `workspacePageLinks` (`packages/db/src/schema.ts:3665`) stores `sourcePageId`, `sourceBlockId`, `occurrence`, `targetPageId`, `targetBlockId`, `kind` and `rawTarget`, all against `workspacePages.id`, so a restore that keeps the page id keeps its links (rule 1) and a copy with a new id gets new links (rule 3) as a property of the key rather than as a rule someone wrote. Rules 4 and 5 have nothing: there is no pointer record for a move across workspaces and no per-link permission gate, because a link row lives in the workspace database and is readable by whoever can read it.
 - **Arabic and RTL:** The note is Arabic-ready.
 
 ### HIS-653 Open counters and privacy
@@ -95,7 +95,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` and `apps
   - [ ] Sums merge.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No counter exists.
+- **Baseline:** [ ] There is no per-item open counter. The counter tables that exist are habit counters - `simpleCounters` (`packages/db/src/schema.ts:2619`) with `simpleCounterLogs` (`:2633`, one row per counter per day) - and saved task views (`taskViews`, `:2664`, which holds a filter, sort and group, not a count). Nothing records an open of a page or an item, so rule 1's total, rule 2's sum merge and rule 3's offline count have no row, and rule 5's exclusion from member backups has nothing to exclude.
 - **Arabic and RTL:** None.
 
 ### HIS-654 Return targets and offline
@@ -119,7 +119,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` and `apps
   - [ ] No write by link.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [~] `apps/web/public/sw.js` handles offline pages; deep link behavior is not stated.
+- **Baseline:** [~] The service worker covers the offline half and nothing about links. Its strategy block (`apps/web/public/sw.js:4`-`:10`) makes navigations network-first with the cached shell and offline page as fallback, static assets cache-first, same-origin API GETs network-first with a cache fallback, and non-GET calls never cached, so a cached item can be shown offline (rule 1) and a cached response carries no age marker of its own (rule 4). Nothing implements a return target after sign-in, a ten-minute hold for a QR scan with no network, or any link-driven write to the cache, so rules 2, 3 and 5 have no code.
 - **Arabic and RTL:** The page is Arabic-ready.
 
 ### HIS-655 Export and audit
@@ -143,5 +143,5 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` and `apps
   - [ ] Audit shows counts.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No such export exists.
+- **Baseline:** [ ] There is nothing to export and one rule is satisfied by absence. Provenance does not exist, so a page export cannot include provenance marks; counters do not exist, so link counters cannot be excluded; and the audit records page actions with a free-text `detail` that carries no clipboard content, so rule 4 holds trivially rather than by a guard. Rule 3's count of copy-control changes has no source, because no copy-control record exists.
 - **Arabic and RTL:** The note is Arabic-ready.
