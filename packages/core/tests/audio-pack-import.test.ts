@@ -298,3 +298,75 @@ describe('importPackFromFiles', () => {
     if (!report.ok) expect(report.errors[0]).toContain('thunder/hit.ogg')
   })
 })
+
+// ─── Decompression budget (offline import safety) ────────────────────────────
+
+/** Rewrites an entry's declared sizes in both headers, to fake a hostile archive. */
+function patchEntrySizes(
+  zip: Uint8Array,
+  entryName: string,
+  sizes: { declared?: number; compressed?: number },
+): Uint8Array {
+  const out = zip.slice()
+  const view = new DataView(out.buffer, out.byteOffset, out.byteLength)
+  const name = new TextEncoder().encode(entryName)
+  const matches = (at: number, len: number) =>
+    len === name.length && out.subarray(at, at + len).every((b, k) => b === name[k])
+  for (let i = 0; i + 30 < out.length; i++) {
+    if (view.getUint32(i, true) !== 0x04034b50) continue
+    const nameLen = view.getUint16(i + 26, true)
+    if (!matches(i + 30, nameLen)) continue
+    if (sizes.compressed !== undefined) view.setUint32(i + 18, sizes.compressed, true)
+    if (sizes.declared !== undefined) view.setUint32(i + 22, sizes.declared, true)
+  }
+  for (let i = 0; i + 46 < out.length; i++) {
+    if (view.getUint32(i, true) !== 0x02014b50) continue
+    const nameLen = view.getUint16(i + 28, true)
+    if (!matches(i + 46, nameLen)) continue
+    if (sizes.compressed !== undefined) view.setUint32(i + 20, sizes.compressed, true)
+    if (sizes.declared !== undefined) view.setUint32(i + 24, sizes.declared, true)
+  }
+  return out
+}
+
+describe('decompression budget', () => {
+  // A zip bomb: zeros deflate about 1000:1, so a 256 KB entry fits in a few
+  // hundred bytes and still expands past a small budget. The production budget
+  // is 4x the archive cap; the test passes its own so it stays cheap.
+  const budget = 64 * 1024
+
+  it('refuses a deflated entry that expands past the budget instead of buffering it', async () => {
+    const bomb = await makeZip([{ name: 'bomb.ogg', data: new Uint8Array(256 * 1024), method: 8 }])
+    expect(bomb.byteLength).toBeLessThan(budget)
+    await expect(parseZipEntries(bomb, { maxUncompressedBytes: budget })).rejects.toThrow(
+      /budget|past its declared/i,
+    )
+  })
+
+  it('refuses an entry that declares more than the budget before inflating it', async () => {
+    const zip = await makeZip([{ name: 'rain/loop.ogg', data: AUDIO_A, method: 8 }])
+    const lying = patchEntrySizes(zip, 'rain/loop.ogg', { declared: 4 * budget })
+    await expect(parseZipEntries(lying, { maxUncompressedBytes: budget })).rejects.toThrow(
+      /budget|declares/i,
+    )
+  })
+
+  it('refuses a stored entry whose declared size exceeds the bytes it carries', async () => {
+    const zip = await makeZip([{ name: 'rain/loop.ogg', data: AUDIO_A }])
+    const lying = patchEntrySizes(zip, 'rain/loop.ogg', { declared: PACK_MAX_BYTES })
+    await expect(parseZipEntries(lying)).rejects.toThrow(
+      /declares|declared|does not match|truncated/i,
+    )
+  })
+
+  it('refuses an entry whose data runs past the end of the archive', async () => {
+    const zip = await makeZip([{ name: 'rain/loop.ogg', data: AUDIO_A }])
+    const cut = patchEntrySizes(zip, 'rain/loop.ogg', { compressed: 4096 })
+    await expect(parseZipEntries(cut)).rejects.toThrow(/truncated|past the end|does not match/i)
+  })
+
+  it('still reads an ordinary small archive with the default budget', async () => {
+    const entries = await parseZipEntries(await goodZip(8))
+    expect(entries.map((e) => e.name)).toContain('rain/loop.ogg')
+  })
+})
