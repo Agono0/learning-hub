@@ -29,7 +29,7 @@ A check can point out weak or reused secrets. These entries say how it runs with
   - [x] The share limit is stated.
 - **Test plan:** a network test, a clear test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[x]` `packages/core/src/vault/health.ts` (the run, the fingerprints, the clear, the cancel), `packages/db/src/repos/vault-health.ts` with migration 093 for accepted groups, `GET/POST /api/vault/health/marks`, and the `/vault-health` screen. As built: the check runs in the browser over values the person pastes in, because no vault item store exists on this branch, so nothing here reads the vault directly and the screen clears the report when it is left; the run event is not emitted, since there is no vault audit writer.
+- **Baseline:** `[~]` already built, and the entry calls it new: `packages/core/src/vault/health.ts` (238 lines) runs the check in memory and sends nothing, with `fingerprint` (112), `HealthReport` (46), `clearedReport` (229) and `failureCount` (234), exported at `packages/core/src/vault/index.ts:18`. It has a test (`packages/core/tests/vault-health.test.ts`), a controller (`apps/web/src/lib/vault-health-controller.ts`, `summary` at 46) and a route (`apps/web/src/server/handlers/vault/health/marks/route.ts:2`). The component exists at `apps/web/src/components/VaultHealthStudio.tsx:49` and is mounted nowhere: its name appears only at its own definition. What is missing is the mount, not the check.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1229 Reused secrets
@@ -57,7 +57,7 @@ A check can point out weak or reused secrets. These entries say how it runs with
   - [x] The one failure limit is stated.
 - **Test plan:** a group test, a near test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[x]` groups of two or more from equal fingerprints, near matches left alone, accepted marks stored per workspace and group key, and the failure count counting a shared secret once.
+- **Baseline:** `[~]` built: `HealthGroup` (`packages/core/src/vault/health.ts:31`) with `fingerprint` (112) groups equal values in memory, and the module comment states that a near match is not a group.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1230 Weak secrets
@@ -85,7 +85,7 @@ A check can point out weak or reused secrets. These entries say how it runs with
   - [x] The partial limit is stated.
 - **Test plan:** a flag test, a list test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[x]` three reasons (short, common, pattern) with a bundled list of 40 common values, runs of four and keyboard rows, and flags that carry a name and a reason and no value.
+- **Baseline:** `[~]` built: `COMMON_SECRETS` (`packages/core/src/vault/health.ts:56`), `MIN_SECRET_LENGTH = 12` (100), `isPattern` (127) over `PATTERN_RUN` (104) and `KEYBOARD_ROWS` (105), and `weakness` (136).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1231 Old secrets
@@ -113,7 +113,7 @@ A check can point out weak or reused secrets. These entries say how it runs with
   - [x] The age limit is stated.
 - **Test plan:** an age test, an exclude test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[x]` a 365 day default, an age per item, an exclusion for a fixed secret by design, and a flag with no value.
+- **Baseline:** `[~]` built: `DEFAULT_AGE_DAYS = 365` (`packages/core/src/vault/health.ts:102`), `isOld` (146), with `changedAt`, `ageDays` and `fixedByDesign` on `HealthItem` (15).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1232 Breach lookups
@@ -141,7 +141,7 @@ A check can point out weak or reused secrets. These entries say how it runs with
   - [ ] The prefix limit is stated.
 - **Test plan:** a prefix test, a text test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no breach lookup of any kind. A grep for breach, hibp, pwned and k-anonymity returns only unrelated prose.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1233 Acting on a finding
@@ -169,7 +169,7 @@ A check can point out weak or reused secrets. These entries say how it runs with
   - [ ] The false alarm limit is stated.
 - **Test plan:** a change test, a mark test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` partly built: the marks route accepts a group and takes the acceptance back (`apps/web/src/server/handlers/vault/health/marks/route.ts:2`, 5) and the controller maps a reason to a key and a tone (`reasonKey` at `apps/web/src/lib/vault-health-controller.ts:35`, `reasonTone` 39). The link to the item and the advice note live only in the unmounted `apps/web/src/components/VaultHealthStudio.tsx:49`.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1234 What the report shows to others
@@ -197,7 +197,7 @@ A check can point out weak or reused secrets. These entries say how it runs with
   - [ ] The guess limit is stated.
 - **Test plan:** a summary test, a range test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no workspace view of counts. The marks route is per person (`apps/web/src/server/handlers/vault/health/marks/route.ts:2`).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1235 What this cannot promise
@@ -227,5 +227,5 @@ A check can point out weak or reused secrets. These entries say how it runs with
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.
