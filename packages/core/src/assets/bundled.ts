@@ -36,6 +36,12 @@ export interface BundledAsset {
   licence: string
   author: string
   source: string
+  /**
+   * Commit that added the file to this repository, when the commit history is all we
+   * know about where it came from. The screen builds a sentence in the reader's own
+   * language from this, and falls back to `source` when it is absent.
+   */
+  originCommit?: string
   /** ISO date (YYYY-MM-DD) the asset was added. */
   addedAt: string
   /** Text the licence requires next to the asset (CC BY, CC BY-SA). */

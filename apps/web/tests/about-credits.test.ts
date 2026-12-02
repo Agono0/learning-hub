@@ -78,6 +78,49 @@ describe('AboutCredits', () => {
     expect(out).toContain('@gsap/react')
   })
 
+  it("prints the provenance sentence in the reader's language when a commit is the origin", () => {
+    const withCommit: CreditsData = {
+      ...data,
+      assets: [
+        {
+          path: 'apps/web/public/icon-32.png',
+          hash: 'h',
+          kind: 'icon',
+          licence: 'original',
+          author: 'Learning Hub project',
+          source: 'Added to this repository by the project in commit 13a338808.',
+          originCommit: '13a338808',
+          addedAt: '2026-11-05',
+        },
+      ],
+    }
+    expect(render('en', withCommit)).toContain('Added to this repository in commit 13a338808.')
+    const ar = render('ar', withCommit)
+    expect(ar).toContain('13a338808')
+    expect(ar).toContain('أُضيف إلى هذا المستودع في الالتزام')
+    // The stored English sentence is a fallback, not what an Arabic reader sees.
+    expect(ar).not.toContain('Added to this repository by the project')
+  })
+
+  it('falls back to the stored source line when there is no origin commit', () => {
+    const out = render('en', {
+      ...data,
+      assets: [
+        {
+          path: 'a/b.png',
+          hash: 'h',
+          kind: 'image',
+          licence: 'CC-BY-4.0',
+          author: 'A. Writer',
+          source: 'https://example.com/x',
+          addedAt: '2026-12-01',
+        },
+      ],
+    })
+    expect(out).toContain('https://example.com/x')
+    expect(out).not.toContain('Origin recorded from the repository history')
+  })
+
   it('says so when nothing is listed', () => {
     const out = render('en', { assets: [], notices: [], noticesEntryCount: 0 })
     expect(out).toContain('No images or icons are listed yet.')
@@ -90,6 +133,7 @@ describe('AboutCredits', () => {
       for (const key of [
         'about.title',
         'about.assets.count',
+        'about.assets.origin.commit',
         'about.notices.scope.prod',
         'about.notices.scope.dev',
         'settings.packs.aboutLink',

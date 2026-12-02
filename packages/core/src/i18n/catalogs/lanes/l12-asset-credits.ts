@@ -14,10 +14,13 @@ export const en: Record<string, string> = {
   'about.assets.attribution': 'Attribution required',
   'about.assets.author': 'Author',
   'about.assets.source': 'Source',
+  'about.assets.origin.commit':
+    'Added to this repository in commit {commit}. Origin recorded from the repository history, not a separate clearance.',
   'about.assets.added': 'Added',
   'about.assets.folder': 'Files in this folder: {count}',
   'about.licence.read': 'Read the licence',
   'about.licence.label': 'Licence',
+  'about.licence.original': 'Original work',
   'about.notices.title': 'Software this app is built on',
   'about.notices.intro':
     'Packages whose licence asks something of us, such as keeping a notice or letting a library be replaced. The rest are permissive and are not listed one by one. Checked against the lockfile: {count} packages.',
@@ -38,10 +41,13 @@ export const ar: Record<string, string> = {
   'about.assets.attribution': 'يلزم ذكر المصدر',
   'about.assets.author': 'المؤلف',
   'about.assets.source': 'المصدر',
+  'about.assets.origin.commit':
+    'أُضيف إلى هذا المستودع في الالتزام {commit}. المصدر موثّق من تاريخ المستودع، لا بموافقة منفصلة.',
   'about.assets.added': 'تاريخ الإضافة',
   'about.assets.folder': 'عدد الملفات في هذا المجلد: {count}',
   'about.licence.read': 'اقرأ نص الرخصة',
   'about.licence.label': 'الرخصة',
+  'about.licence.original': 'عمل أصلي',
   'about.notices.title': 'البرمجيات التي بُني عليها هذا التطبيق',
   'about.notices.intro':
     'حزم تطلب رخصتها منا شيئًا، مثل الإبقاء على إشعار أو السماح باستبدال مكتبة. أما الباقي فرخصه متساهلة ولا يُذكر كل منها على حدة. تمت المطابقة مع ملف القفل: {count} حزمة.',

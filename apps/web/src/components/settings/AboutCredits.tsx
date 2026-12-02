@@ -41,10 +41,13 @@ function LicenceLink({
   t: AboutCreditsProps['t']
 }): React.ReactElement {
   const info = licenceInfo(licence)
+  // Our own work is not a third-party licence with a name of its own, so that label is
+  // translated. Real licence names stay as their authors wrote them.
+  const name = licence === 'original' ? t('about.licence.original') : info.name
   if (info.url === null) {
     return (
       <span className="font-medium" dir="auto">
-        {info.name}
+        {name}
       </span>
     )
   }
@@ -54,9 +57,9 @@ function LicenceLink({
       rel="noreferrer noopener"
       target="_blank"
       className="font-medium text-ac-text underline"
-      aria-label={`${t('about.licence.read')}: ${info.name}`}
+      aria-label={`${t('about.licence.read')}: ${name}`}
     >
-      <bdi>{info.name}</bdi>
+      <bdi>{name}</bdi>
     </a>
   )
 }
@@ -119,7 +122,9 @@ export function AboutCredits({ data, locale, t }: AboutCreditsProps): React.Reac
                   </p>
                   <p className="text-xs text-tertiary">{t('about.assets.source')}</p>
                   <p className="text-xs" dir="auto">
-                    {item.row.source}
+                    {item.row.originCommit
+                      ? t('about.assets.origin.commit', { commit: item.row.originCommit })
+                      : item.row.source}
                   </p>
                 </li>
               ))}
