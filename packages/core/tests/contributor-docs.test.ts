@@ -21,6 +21,7 @@ import {
   type ContributorAnalysis,
   type DocFile,
 } from '../src/observability/contributor-docs'
+import { ar, en } from '../src/i18n/catalogs/lanes/l3-designer-settings'
 
 const AGENTS = `## 3. Hard rules
 
@@ -161,5 +162,32 @@ describe('the analysis as a whole', () => {
     expect(contributorGrowth(analysis, baseline)).toEqual([
       { key: 'forbiddenTaught', was: 0, now: 1 },
     ])
+  })
+})
+
+describe("the panel speaks the reader's language", () => {
+  const ARABIC = /[\u0600-\u06FF]/
+  const keys = Object.keys(en).filter(
+    (key) => key.startsWith('diagnostics.contrib.') || key.startsWith('diagnostics.hub.contrib.'),
+  )
+
+  it('has an Arabic string for every key the panel renders, and every one of them is Arabic', () => {
+    // Same guard the registry panel carries: an Arabic screen with an English sentence in it is the
+    // failure. Commands, paths and ids stay Latin by design and travel in params, not in the sentence.
+    expect(keys.length).toBeGreaterThanOrEqual(15)
+    for (const key of keys) {
+      const value = ar[key]
+      expect(value, key).toBeTruthy()
+      expect(ARABIC.test(value ?? ''), `${key} is not Arabic: ${value}`).toBe(true)
+    }
+  })
+
+  it('keeps every finding sentence different from its English original', () => {
+    const details = Object.keys(en).filter((key) => key.startsWith('diagnostics.contrib.detail.'))
+    expect(details.length).toBeGreaterThanOrEqual(4)
+    for (const key of details) {
+      expect(ar[key], key).not.toBe(en[key])
+      expect(ARABIC.test(ar[key] ?? ''), key).toBe(true)
+    }
   })
 })
