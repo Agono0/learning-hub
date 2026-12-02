@@ -34,6 +34,7 @@ import { CourseAnnouncementsPanel } from '@/components/CourseAnnouncementsPanel'
 import { ExamAttemptsPanel } from '@/components/ExamAttemptsPanel'
 import { CertificatePanel } from '@/components/CertificatePanel'
 import { CompletionAuditPanel } from '@/components/CompletionAuditPanel'
+import { LearnerExportPanel } from '@/components/LearnerExportPanel'
 import { LearnerRecordPanel } from '@/components/LearnerRecordPanel'
 import { CourseEnrolmentPanel } from '@/components/CourseEnrolmentPanel'
 import { CourseLifecyclePanel } from '@/components/CourseLifecyclePanel'
@@ -534,6 +535,7 @@ function Course() {
       <CompletionAuditPanel courseId={course.id} locale={locale} />
       <CertificatePanel courseId={course.id} locale={locale} />
       <LearnerRecordPanel courseId={course.id} locale={locale} />
+      <LearnerExportPanel locale={locale} />
       <CourseEnrolmentPanel courseId={course.id} locale={locale} />
       <CourseLifecyclePanel courseId={course.id} locale={locale} />
       <AuthoringLogSection courseId={course.id} />
