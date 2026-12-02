@@ -265,6 +265,23 @@ export function auditSource(source: string): DirectionFinding[] {
   return findings.sort((a, b) => a.index - b.index)
 }
 
+/**
+ * Rewrites every physical-direction utility in a source file, keeping variants,
+ * the negative sign and arbitrary values. The codemod and the audit therefore
+ * read the same table: a fix cannot differ from what the report counted.
+ */
+export function rewriteSource(source: string): { source: string; changed: number } {
+  const findings = auditSource(source)
+  if (!findings.length) return { source, changed: 0 }
+  let out = source
+  for (const finding of [...findings].reverse()) {
+    const replacement = logicalToken(finding.token)
+    out =
+      out.slice(0, finding.index) + replacement + out.slice(finding.index + finding.token.length)
+  }
+  return { source: out, changed: findings.length }
+}
+
 /** Counts by kind, for a report line. */
 export function summarize(findings: readonly DirectionFinding[]): Record<DirectionUtilityKind, number> & {
   total: number
