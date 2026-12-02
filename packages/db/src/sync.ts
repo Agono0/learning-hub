@@ -117,6 +117,8 @@ export const SKIP_TABLES = new Set([
   // Date watcher fire ledger (lane L7): server-local, composite key, no id column to merge on.
   'automation_date_fires',
   // Local page projection is not enrolled in synchronization (bundle 2b).
+  // Reminder catch-up dismissals (RMD-005): a read marker on the device that showed the group.
+  'reminder_catchup_acks',
   'page_workspaces',
   'workspace_pages',
   'workspace_page_bodies',

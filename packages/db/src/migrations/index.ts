@@ -270,6 +270,8 @@ import { pageGrantsAndMembersMigration } from './515-page-grants-and-members'
 import { savedSearchScopeMigration } from './507-saved-search-scope'
 import { pagesNoCopyMigration } from './508-pages-no-copy'
 
+import { reminderCatchupAcksMigration } from './528-reminder-catchup'
+
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
   curriculumV2,
@@ -536,6 +538,8 @@ export const MIGRATIONS: readonly Migration[] = [
   savedSearchScopeMigration,
   pagesNoCopyMigration,
   pageGrantsAndMembersMigration,
+  // RMD-005 reminder catch-up dismissals. Reserved number 528 (docs/migrations/reserved.md).
+  reminderCatchupAcksMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
