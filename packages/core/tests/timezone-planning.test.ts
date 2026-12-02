@@ -7,7 +7,7 @@ import {
   planningDayKey,
   recordStamp,
   zoneDayKey,
-  zoneOffsetMinutes,
+  zoneOffsetEastMinutes,
   zonesDiffer,
 } from '../src/planner/timezone'
 import {
@@ -33,15 +33,15 @@ const LA = 'America/Los_Angeles'
 describe('PLN-275 the planning zone decides the day, not the device', () => {
   it('reads real offsets from real zones', () => {
     // Cairo is UTC+2 in winter; Tokyo is UTC+9 all year; London is UTC+0 in January.
-    expect(zoneOffsetMinutes(new Date('2026-01-15T12:00:00Z'), CAIRO)).toBe(120)
-    expect(zoneOffsetMinutes(new Date('2026-01-15T12:00:00Z'), TOKYO)).toBe(540)
-    expect(zoneOffsetMinutes(new Date('2026-01-15T12:00:00Z'), LONDON)).toBe(0)
+    expect(zoneOffsetEastMinutes(new Date('2026-01-15T12:00:00Z'), CAIRO)).toBe(120)
+    expect(zoneOffsetEastMinutes(new Date('2026-01-15T12:00:00Z'), TOKYO)).toBe(540)
+    expect(zoneOffsetEastMinutes(new Date('2026-01-15T12:00:00Z'), LONDON)).toBe(0)
   })
 
   it('follows a real daylight-saving shift instead of assuming a fixed offset', () => {
     // London moves from UTC+0 to UTC+1 on 2026-03-29; the same zone, two offsets.
-    expect(zoneOffsetMinutes(new Date('2026-03-01T12:00:00Z'), LONDON)).toBe(0)
-    expect(zoneOffsetMinutes(new Date('2026-04-01T12:00:00Z'), LONDON)).toBe(60)
+    expect(zoneOffsetEastMinutes(new Date('2026-03-01T12:00:00Z'), LONDON)).toBe(0)
+    expect(zoneOffsetEastMinutes(new Date('2026-04-01T12:00:00Z'), LONDON)).toBe(60)
   })
 
   it('gives both devices the same day key for the same instant', () => {

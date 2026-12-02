@@ -12,7 +12,7 @@
  * under a daylight-saving rule behaves the way the person's phone will.
  */
 import { createTranslator } from '../i18n'
-import { zoneDayKey, zoneOffsetMinutes } from '../planner/timezone'
+import { zoneDayKey, zoneOffsetEastMinutes } from '../planner/timezone'
 
 /** The fields of an exam that matter here (the row also carries the usual ids and notes). */
 export interface ExamZoneFields {
@@ -47,7 +47,7 @@ export function wallClockToInstant(date: string, time: string, timeZone: string)
   if (Number.isNaN(naive)) return Number.NaN
   let guess = naive
   for (let pass = 0; pass < 2; pass += 1) {
-    guess = naive - zoneOffsetMinutes(new Date(guess), timeZone) * 60_000
+    guess = naive - zoneOffsetEastMinutes(new Date(guess), timeZone) * 60_000
   }
   return guess
 }

@@ -20,8 +20,12 @@ import { createTranslator } from '../i18n'
  */
 export const CLOCK_DRIFT_BOUND_MINUTES = 5
 
-/** The offset a zone was on at a given instant, in minutes east of UTC. */
-export function zoneOffsetMinutes(instant: Date, timeZone: string): number {
+/**
+ * The offset a zone was on at a given instant, in minutes east of UTC (Cairo in January is
+ * `120`). Named for its sign because `time-prefs` already exports a `zoneOffsetMinutes` that
+ * goes the other way: minutes to add to a wall clock to reach UTC.
+ */
+export function zoneOffsetEastMinutes(instant: Date, timeZone: string): number {
   const name =
     new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' })
       .formatToParts(instant)
@@ -52,7 +56,7 @@ export function planningDayKey(instant: Date, planningZone: string): string {
 
 /** The offset the device's own clock is on, recorded beside a record for diagnosis only. */
 export function deviceOffsetMinutes(instant: Date, deviceZone: string): number {
-  return zoneOffsetMinutes(instant, deviceZone)
+  return zoneOffsetEastMinutes(instant, deviceZone)
 }
 
 export interface RecordStamp {
