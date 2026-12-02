@@ -64,10 +64,10 @@ export function DeckHistoryList({
   labels,
 }: DeckHistoryListProps) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
       {error ? <Callout tone="danger">{error}</Callout> : null}
       {!error && lines.length === 0 && !loading ? (
-        <p className="text-sm text-neutral-600 dark:text-neutral-300">{labels.empty}</p>
+        <p className="text-sm text-neutral-700 dark:text-neutral-300">{labels.empty}</p>
       ) : null}
       <ol className="flex flex-col gap-3">
         {lines.map((line) => (
@@ -76,14 +76,14 @@ export function DeckHistoryList({
             className="flex flex-col gap-0.5 border-b border-neutral-200 pb-3 dark:border-(--hub-border)"
           >
             <span className="text-sm text-neutral-900 dark:text-neutral-100">{line.summary}</span>
-            <span className="text-xs text-neutral-500 dark:text-neutral-400">
+            <span className="text-xs text-neutral-600 dark:text-neutral-400">
               {line.date}
               {line.actor ? ` · ${labels.actor(line.actor)}` : null}
             </span>
           </li>
         ))}
       </ol>
-      {footer ? <p className="text-xs text-neutral-500 dark:text-neutral-400">{footer}</p> : null}
+      {footer ? <p className="text-xs text-neutral-600 dark:text-neutral-400">{footer}</p> : null}
       {hasMore && onLoadMore ? (
         <Button variant="ghost" onClick={onLoadMore} disabled={loading}>
           {labels.loadMore}
@@ -142,6 +142,7 @@ export function DeckHistorySheet({ open, deckId, deckName, onClose }: DeckHistor
       onClose={onClose}
       dir={dir}
       title={deckName ? `${t('l11b.history.title')} · ${deckName}` : t('l11b.history.title')}
+      showHandle
     >
       <DeckHistoryList
         lines={lines}
