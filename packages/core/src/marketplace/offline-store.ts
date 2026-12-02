@@ -159,7 +159,7 @@ export type StepOutcome =
   | { kind: 'failed'; reason: QueuedFailureReason }
   | { kind: 'retry' }
 
-export interface FlushResult {
+export interface InstallFlushResult {
   themeId: string
   version: string
   ok: boolean
@@ -192,7 +192,7 @@ export function responseVersion(
 
 export interface Settled {
   queue: QueuedInstall[]
-  result: FlushResult | null
+  result: InstallFlushResult | null
   /** True when the flush must stop here (network back down). */
   stop: boolean
 }
@@ -222,9 +222,9 @@ export function settleStep(
 
 /** Results of the last flush are kept until dismissed, newest flush replacing the old summary. */
 export function mergeResults(
-  previous: readonly FlushResult[],
-  fresh: readonly FlushResult[],
-): FlushResult[] {
+  previous: readonly InstallFlushResult[],
+  fresh: readonly InstallFlushResult[],
+): InstallFlushResult[] {
   if (fresh.length === 0) return [...previous]
   const keys = new Set(fresh.map((r) => installKey(r.themeId, r.version)))
   return [...previous.filter((r) => !keys.has(installKey(r.themeId, r.version))), ...fresh].slice(

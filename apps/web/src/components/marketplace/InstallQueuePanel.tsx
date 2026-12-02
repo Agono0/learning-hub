@@ -7,7 +7,7 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Badge, Button, Callout, Panel } from '@/ui'
-import type { FlushResult, QueuedInstall } from '@learning-hub/core/marketplace'
+import type { InstallFlushResult, QueuedInstall } from '@learning-hub/core/marketplace'
 import { cancelQueued } from '@learning-hub/core/marketplace'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getDeviceIdentity } from '@/lib/device'
@@ -39,7 +39,7 @@ export function InstallQueueView({
 }: {
   lang: OfflineLang
   queue: readonly QueuedInstall[]
-  results: readonly FlushResult[]
+  results: readonly InstallFlushResult[]
   onCancel: (item: QueuedInstall) => void
   onDismiss: () => void
   names: Record<string, string>
@@ -101,7 +101,7 @@ export function InstallQueueView({
 
 export function InstallQueuePanel({ lang }: { lang: OfflineLang }) {
   const [queue, setQueue] = useState<QueuedInstall[]>([])
-  const [results, setResults] = useState<FlushResult[]>([])
+  const [results, setResults] = useState<InstallFlushResult[]>([])
   const [names, setNames] = useState<Record<string, string>>({})
   const running = useRef(false)
 
