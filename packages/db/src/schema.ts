@@ -7530,6 +7530,8 @@ export const savedSearches = table(
       .$defaultFn(() => new Date().toISOString()),
     /** Tombstone: set when the search is deleted, so sync carries the deletion across devices. */
     deletedAt: text('deleted_at'),
+    /** Where the query runs: all, shared or mine (spec 09 COL-125 rule 1). Never the results. */
+    scope: text('scope').notNull().default('all'),
   },
   // Partial: only live rows hold the name, so a tombstoned search's name can be saved again.
   (t) => [

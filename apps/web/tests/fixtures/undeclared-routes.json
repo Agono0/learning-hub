@@ -497,6 +497,7 @@
     "api/search",
     "api/search/nl",
     "api/search/result-link",
+    "api/search/saved",
     "api/security/quarantine",
     "api/security/quarantine/queue",
     "api/session-notes",
