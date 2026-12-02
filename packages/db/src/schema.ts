@@ -3880,6 +3880,11 @@ export const workspaces = table(
       .$type<'active' | 'held-for-support' | 'read-only-deleting'>()
       .notNull()
       .default('active'),
+    /**
+     * Bumped by every write that changes a role (PRM-102 rule 2). Cached effective roles carry the
+     * revision they were read at, so one bump makes every entry in the workspace stale at once.
+     */
+    accessRevision: integer('access_revision').notNull().default(0),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
