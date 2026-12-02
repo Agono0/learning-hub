@@ -105,6 +105,7 @@ export function queueEdit(pageId: string, body: string, at = Date.now()): number
   store = {
     state: reduceSync(store.state, { type: 'edit', at }),
     queue: enqueue(store.queue, pageId, body),
+    unreadable: store.unreadable,
   }
   persist()
   emit()
@@ -115,6 +116,7 @@ export function acknowledgeEdit(seq: number, at = Date.now()): void {
   store = {
     state: reduceSync(store.state, { type: 'ack', at, remaining: store.queue.changes.length - 1 }),
     queue: acknowledge(store.queue, seq),
+    unreadable: store.unreadable,
   }
   persist()
   emit()
@@ -124,6 +126,7 @@ export function rejectEdit(seq: number, reason: string, at = Date.now()): void {
   store = {
     state: reduceSync(store.state, { type: 'ack', at, remaining: store.queue.changes.length - 1 }),
     queue: reject(store.queue, seq, reason),
+    unreadable: store.unreadable,
   }
   persist()
   emit()
