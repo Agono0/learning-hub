@@ -8671,7 +8671,7 @@ export const collabOps = table(
 export type CollabOpRow = typeof collabOps.$inferSelect
 
 /**
- * Manual collections (migration 291, spec 05 KNW-520): a named ordered list of pages per owner and
+ * Manual collections (spec 05 KNW-520): a named ordered list of pages per owner and
  * workspace. `nameKey` is the folded name, unique per owner. Deleting one never deletes a page.
  */
 export const pageCollections = table(
