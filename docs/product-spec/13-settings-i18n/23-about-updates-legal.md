@@ -14,7 +14,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
 - **Data:** Build metadata (existing).
 - **API and events:** Local info endpoint.
 - **UI:** About screen; copy action.
-- **Repo placement:** App shell; `update/` (existing).
+- **Repo placement:** `compareVersions` and `platformSchema` in `packages/core/src/update/index.ts` (existing). Nothing else for this entry is built.
 - **Dependencies:** ARB-004.
 - **Acceptance:**
   - [ ] The copied block contains exactly the four fields (unit test).
@@ -35,7 +35,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
 - **Data:** Channel setting (verified schema).
 - **API and events:** Update routes (existing).
 - **UI:** Channel picker.
-- **Repo placement:** `update/` module (existing); settings.
+- **Repo placement:** `parseUpdatePointer` and `rolloutBucket` in `packages/core/src/update/index.ts` and `canApplyUpdate` in `packages/core/src/platform-updater/index.ts` (existing), with the channel policy in `packages/core/src/platform-policy/updates.ts`.
 - **Dependencies:** ABT-001.
 - **Acceptance:**
   - [ ] A non-HTTPS manifest URL is refused (unit test, verified `assertHttps`).
