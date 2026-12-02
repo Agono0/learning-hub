@@ -5,6 +5,7 @@
  * audio digest script generation for hands-free commute listening, and schemas.
  */
 import { z } from 'zod'
+import { decodeHtmlEntities } from '../ingest'
 
 export const speechEngineSchema = z.enum([
   'webspeech',
@@ -26,6 +27,8 @@ export interface AudioDigestCue {
 export interface AudioDigestScript {
   totalEstimatedSeconds: number
   cardCount: number
+  /** Cards left out because the back was empty once the markup was removed. */
+  skipped: number
   cues: AudioDigestCue[]
 }
 
@@ -202,28 +205,42 @@ export function resampleTo16k(input: Float32Array, inputSampleRate: number): Flo
 
 /**
  * Generates an audio narration script for commute/hands-free spaced repetition.
+ *
+ * ADC-001: the intro is written after the cards are chosen, so it names the
+ * number of cards actually in the script rather than the number fetched. It
+ * used to say "you have 10 cards" and then study 6, which is a small lie the
+ * listener notices at the end. The intro also no longer asks for a spoken
+ * answer nothing hears (ADC-003 rule 3): the digest is practice, and it says so.
  */
 export function generateAudioDigestScript(
   cards: CardReviewPrompt[],
   maxMinutes = 10,
 ): AudioDigestScript {
-  const cues: AudioDigestCue[] = []
-  const maxSeconds = maxMinutes * 60
-
-  cues.push({
-    id: 'intro',
-    phase: 'intro',
-    text: `Starting hands-free commute review. You have ${cards.length} cards scheduled. Speak your answer after each prompt.`,
-    pauseMs: 1500,
-  })
+  // ADC-001: the range is enforced here as well as at the route, so a caller
+  // that is not the route cannot ask for a 61 minute digest.
+  const minutes = Number.isFinite(maxMinutes) ? Math.min(60, Math.max(1, maxMinutes)) : 10
+  const maxSeconds = minutes * 60
+  const body: AudioDigestCue[] = []
 
   let accumulatedSeconds = 8
   let includedCards = 0
+  let skipped = 0
 
-  for (let i = 0; i < cards.length; i++) {
-    const card = cards[i]!
-    const cleanFront = card.front.replace(/<[^>]*>/g, '').trim()
-    const cleanBack = card.back.replace(/<[^>]*>/g, '').trim()
+  for (const card of cards) {
+    // Entities are decoded before anything is spoken, so `a &amp; b` is read as
+    // "a and b" instead of being spelled out as an entity.
+    const cleanFront = decodeHtmlEntities(card.front.replace(/<[^>]*>/g, ''))
+      .replace(/\s+/g, ' ')
+      .trim()
+    const cleanBack = decodeHtmlEntities(card.back.replace(/<[^>]*>/g, ''))
+      .replace(/\s+/g, ' ')
+      .trim()
+
+    // A card with no back teaches nothing aloud; it is counted, not silently dropped.
+    if (!cleanFront || !cleanBack) {
+      skipped += 1
+      continue
+    }
 
     // Estimate speaking duration: ~150 words per minute (2.5 words per sec)
     const promptWords = cleanFront.split(/\s+/).length
@@ -234,27 +251,27 @@ export function generateAudioDigestScript(
 
     const itemTotal = promptSecs + pauseSecs + answerSecs + 2
 
+    // The first card is always included, even when it alone is over the budget:
+    // a digest that says nothing is worse than one that runs long.
     if (accumulatedSeconds + itemTotal > maxSeconds && includedCards > 0) {
       break
     }
 
-    cues.push({
+    body.push({
       id: `prompt-${card.id}`,
       cardId: card.id,
       phase: 'prompt',
       text: cleanFront,
       pauseMs: 0,
     })
-
-    cues.push({
+    body.push({
       id: `pause-${card.id}`,
       cardId: card.id,
       phase: 'pause',
       text: '...',
       pauseMs: pauseSecs * 1000,
     })
-
-    cues.push({
+    body.push({
       id: `answer-${card.id}`,
       cardId: card.id,
       phase: 'answer',
@@ -266,16 +283,26 @@ export function generateAudioDigestScript(
     includedCards++
   }
 
-  cues.push({
-    id: 'outro',
-    phase: 'outro',
-    text: `Commute review session complete! You studied ${includedCards} cards. Great consistency.`,
-    pauseMs: 500,
-  })
+  const cues: AudioDigestCue[] = [
+    {
+      id: 'intro',
+      phase: 'intro',
+      text: `Starting hands-free commute review. You have ${includedCards} cards scheduled. Listen, answer in your head, then hear the answer.`,
+      pauseMs: 1500,
+    },
+    ...body,
+    {
+      id: 'outro',
+      phase: 'outro',
+      text: `Commute review session complete! You studied ${includedCards} cards. Great consistency.`,
+      pauseMs: 500,
+    },
+  ]
 
   return {
     totalEstimatedSeconds: accumulatedSeconds,
     cardCount: includedCards,
+    skipped,
     cues,
   }
 }
