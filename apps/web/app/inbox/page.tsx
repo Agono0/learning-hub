@@ -6,10 +6,12 @@
  * no default), deferred up to 30 days, or discarded. A discard can be undone right away, and stays
  * restorable from the Discarded tab.
  */
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Inbox as InboxIcon } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import {
   Button,
   Callout,
@@ -80,6 +82,8 @@ function CaptureRow({
   selected?: boolean
   onToggle?: (id: number, next: boolean) => void
 }) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
   const { toast } = useToast()
   const [mode, setMode] = useState<'none' | 'card' | 'defer'>('none')
   const [deckId, setDeckId] = useState('')
@@ -383,6 +387,7 @@ export default function InboxPage() {
         </ul>
       ) : (
         <InboxEmpty
+          t={t}
           state={inboxEmptyState({
             loading: false,
             // The inbox has no filter controls yet, so this variant is unreachable from the page and

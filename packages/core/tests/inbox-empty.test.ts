@@ -8,6 +8,7 @@ import { describe, it, expect } from 'vitest'
 import {
   INBOX_CAPTURE_PATHS,
   clearedTodayCount,
+  isolateLtr,
   inboxBadgeCount,
   inboxEmptyState,
   type InboxCounts,
@@ -98,5 +99,9 @@ describe('inboxEmptyState', () => {
     expect(clearedTodayCount(['2026-12-02T23:30:00Z'], '2026-12-02', 'UTC')).toBe(1)
     expect(clearedTodayCount(['2026-12-02T23:30:00Z'], '2026-12-03', 'UTC')).toBe(0)
     expect(clearedTodayCount([null, undefined, 'not a date'], '2026-12-03', 'Africa/Cairo')).toBe(0)
+  })
+
+  it('isolates a left-to-right run so an ISO date keeps its order in Arabic', () => {
+    expect(isolateLtr('2026-12-05')).toBe('\u20662026-12-05\u2069')
   })
 })

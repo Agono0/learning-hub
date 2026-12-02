@@ -8,32 +8,38 @@
  * wording in it.
  */
 import React from 'react'
-import { INBOX_CAPTURE_PATHS, type InboxEmptyState } from '@learning-hub/core/capture/inbox-empty'
+import { isolateLtr, type InboxEmptyState } from '@learning-hub/core/capture/inbox-empty'
+import type { Translator } from '@learning-hub/core/i18n/index'
 
 export interface InboxEmptyProps {
   state: InboxEmptyState
+  /** The translator, so the four sentences exist in both languages and no copy lives in this file. */
+  t: Translator
   /** Only used by the filtered ending (rule 4); the page passes it when it has filters. */
   onClearFilters?: () => void
   className?: string
 }
 
-export function InboxEmpty({ state, onClearFilters, className }: InboxEmptyProps) {
+export function InboxEmpty({ state, t, onClearFilters, className }: InboxEmptyProps) {
   if (!state.show) return null
 
-  const paths = `${INBOX_CAPTURE_PATHS.slice(0, -1).join(', ')} and ${INBOX_CAPTURE_PATHS.at(-1)}`
+  const paths = t('l6.inboxEmpty.join', {
+    first: `${t('l6.inboxEmpty.path.hud')}, ${t('l6.inboxEmpty.path.extension')}`,
+    last: t('l6.inboxEmpty.path.cli'),
+  })
 
   if (state.kind === 'filtered') {
     return (
       <div className={className} aria-live="polite">
-        <p className="text-sm">Nothing matches these filters.</p>
-        <p className="mt-1 text-xs text-tertiary">The inbox is not empty; this view of it is.</p>
+        <p className="text-sm">{t('l6.inboxEmpty.filtered.title')}</p>
+        <p className="mt-1 text-xs text-tertiary">{t('l6.inboxEmpty.filtered.body')}</p>
         {onClearFilters ? (
           <button
             type="button"
             className="mt-2 rounded-lg border border-neutral-300 px-2 py-1 text-xs dark:border-(--hub-border)"
             onClick={onClearFilters}
           >
-            Clear filters
+            {t('l6.inboxEmpty.filtered.clear')}
           </button>
         ) : null}
       </div>
@@ -43,10 +49,8 @@ export function InboxEmpty({ state, onClearFilters, className }: InboxEmptyProps
   if (state.kind === 'first') {
     return (
       <div className={className} aria-live="polite">
-        <p className="text-sm">This is your inbox.</p>
-        <p className="mt-1 text-xs text-tertiary">
-          Captures wait here until you file them. They arrive from {paths}.
-        </p>
+        <p className="text-sm">{t('l6.inboxEmpty.first.title')}</p>
+        <p className="mt-1 text-xs text-tertiary">{t('l6.inboxEmpty.first.body', { paths })}</p>
       </div>
     )
   }
@@ -55,20 +59,29 @@ export function InboxEmpty({ state, onClearFilters, className }: InboxEmptyProps
     <div className={className} aria-live="polite">
       <p className="text-sm">
         {state.kind === 'cleared'
-          ? `Cleared ${state.clearedToday} today.`
-          : 'Nothing new in the inbox.'}
+          ? t('l6.inboxEmpty.cleared.title', { count: state.clearedToday })
+          : t('l6.inboxEmpty.nothing.title')}
       </p>
       <p className="mt-1 text-xs text-tertiary">
         {state.deferred === 0
-          ? 'Nothing is deferred.'
-          : `${state.deferred} deferred${state.nextDeferred ? '' : ' and waiting'}.`}
+          ? t('l6.inboxEmpty.deferred.none')
+          : t(
+              state.nextDeferred
+                ? 'l6.inboxEmpty.deferred.count'
+                : 'l6.inboxEmpty.deferred.waiting',
+              { count: state.deferred },
+            )}
       </p>
       {state.nextDeferred ? (
         <p className="mt-1 text-xs text-tertiary">
-          Next: {state.nextDeferred.title} on {state.nextDeferred.date}.
+          {t('l6.inboxEmpty.next', {
+            // Isolated, or an ISO date reads as 05-12-2026 inside an Arabic sentence.
+            title: isolateLtr(state.nextDeferred.title),
+            date: isolateLtr(state.nextDeferred.date),
+          })}
         </p>
       ) : null}
-      <p className="mt-2 text-xs text-tertiary">Add one from {paths}.</p>
+      <p className="mt-2 text-xs text-tertiary">{t('l6.inboxEmpty.add', { paths })}</p>
     </div>
   )
 }

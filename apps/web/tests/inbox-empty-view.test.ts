@@ -9,6 +9,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { inboxEmptyState, type InboxCounts } from '@learning-hub/core/capture/inbox-empty'
 import { InboxEmpty } from '../src/components/capture/InboxEmpty'
+import { createTranslator } from '@learning-hub/core/i18n/index'
 
 const counts = (over: Partial<InboxCounts> = {}): InboxCounts => ({
   new: 0,
@@ -19,8 +20,12 @@ const counts = (over: Partial<InboxCounts> = {}): InboxCounts => ({
   ...over,
 })
 
+const en = createTranslator('en').t
+
 const html = (over: Parameters<typeof inboxEmptyState>[0], onClearFilters?: () => void) =>
-  renderToStaticMarkup(createElement(InboxEmpty, { state: inboxEmptyState(over), onClearFilters }))
+  renderToStaticMarkup(
+    createElement(InboxEmpty, { state: inboxEmptyState(over), t: en, onClearFilters }),
+  )
 
 describe('InboxEmpty', () => {
   it('renders nothing while loading', () => {
@@ -42,7 +47,8 @@ describe('InboxEmpty', () => {
     })
     expect(out).toContain('Cleared 4 today.')
     expect(out).toContain('2 deferred')
-    expect(out).toContain('Next: Read the PDF on 2026-12-05.')
+    // The title and the date are wrapped in LRI/PDI so an RTL page cannot reorder them.
+    expect(out).toContain('Next: \u2066Read the PDF\u2069 on \u20662026-12-05\u2069.')
   })
 
   it('offers to clear filters when the inbox is only filtered', () => {
@@ -52,5 +58,22 @@ describe('InboxEmpty', () => {
     )
     expect(out).toContain('Nothing matches these filters.')
     expect(out).toContain('Clear filters')
+  })
+
+  it('renders the Arabic copy in Arabic, with the date kept in its own order', () => {
+    const ar = createTranslator('ar').t
+    const out = renderToStaticMarkup(
+      createElement(InboxEmpty, {
+        state: inboxEmptyState({
+          loading: false,
+          filterActive: false,
+          counts: counts({ accepted: 3, deferred: 2, clearedToday: 4 }),
+          nextDeferred: { title: 'Read the PDF', date: '2026-12-05' },
+        }),
+        t: ar,
+      }),
+    )
+    expect(out).toContain('أُنجز 4 اليوم')
+    expect(out).toContain('\u20662026-12-05\u2069')
   })
 })

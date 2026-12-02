@@ -65,6 +65,16 @@ export function clearedTodayCount(
   return cleared
 }
 
+/**
+ * A run that must stay left to right inside right-to-left copy. An ISO date in an Arabic sentence is
+ * reordered by the bidi algorithm — "2026-12-05" reads as "05-12-2026" — and so is an English title
+ * quoted inside Arabic. The isolates (LRI…PDI) tell the renderer where the run starts and ends, so the
+ * date and the title keep their own order without changing the sentence around them.
+ */
+export function isolateLtr(text: string): string {
+  return `\u2066${text}\u2069`
+}
+
 function count(value: number | undefined): number {
   if (!Number.isFinite(value ?? NaN)) return 0
   return Math.max(0, Math.floor(value as number))
