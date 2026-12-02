@@ -13,7 +13,7 @@ Repo facts checked at commit 37105ab against packages/db/src/sync.ts. Marks: `[x
   4. The member can sign out all other devices in one action.
   5. Each sign out is logged.
   6. A test asserts that a signed out session is refused by the server.
-- **Data:** device rows; new migration, number assigned at implementation.
+- **Data:** device rows; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** `DELETE /api/me/devices/:id`.
 - **UI:** a devices list.
 - **Repo placement:** `packages/core/src/history/devices.ts` (new)
@@ -85,7 +85,7 @@ Repo facts checked at commit 37105ab against packages/db/src/sync.ts. Marks: `[x
   4. A rename is a plain edit that syncs.
   5. A removed device keeps its name in the log.
   6. A test asserts the 40 character cap.
-- **Data:** name column; new migration, number assigned at implementation.
+- **Data:** name column; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** `PATCH /api/me/devices/:id`.
 - **UI:** a name field.
 - **Repo placement:** `packages/core/src/history/device-name.ts` (new)

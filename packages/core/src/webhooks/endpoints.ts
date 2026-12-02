@@ -31,8 +31,12 @@ export function subscribableEvents(): readonly string[] {
 
 /**
  * Validate a URL at save time (rules 1, 2, 9, 10). Delivery re-runs this: a hostname can
- * change its DNS answer, and the host policy documents that a string check alone cannot
- * see that, so the server also pins the connect address (see WHK-003 rule 10).
+ * change its DNS answer, and the host policy documents that a string check alone cannot see
+ * that. The connect-time check is not in this function and cannot be: it lives in the sender
+ * each runtime delivers through, which must go through the address-pinned transport
+ * (`apps/server/src/delivery-sender.ts`, `apps/web/src/server/handlers/sites/events.ts`, both
+ * over `createPinnedNodePost`). A caller that sends with the global fetch gets only this
+ * string check, so it is not protected against a hostname that resolves privately.
  * `ownHosts` are our public hosts, refused to avoid a loop through our own API.
  */
 export function validateEndpointUrl(

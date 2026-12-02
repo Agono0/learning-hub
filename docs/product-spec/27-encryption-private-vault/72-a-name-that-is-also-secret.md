@@ -29,7 +29,7 @@ A file's name leaks as much as its contents. These entries say what the vault en
   - [ ] The guess limit is stated.
 - **Test plan:** a storage scan test, an index test, a rename test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no item name is encrypted. Names are used as they are to build page paths (`packages/core/src/vault/paths.ts:85`).
+- **Baseline:** `[~]` the opposite is built: `encryptSyncPayload` (`packages/core/src/sync-crypto.ts`) encrypts a whole payload with no per-item key, and the workspace vault export writes real titles into plaintext frontmatter (`pageFrontmatter` at `packages/core/src/vault/export.ts:77`, keys listed at `packages/core/src/vault/types.ts:29`). No name index exists anywhere.
 - **Arabic and RTL:** Names keep their own direction and the placeholder is Arabic.
 
 ### ENC-711 What the index reveals
@@ -59,7 +59,7 @@ A file's name leaks as much as its contents. These entries say what the vault en
   - [ ] The counting limit is stated.
 - **Test plan:** an index test, a rebuild test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no index value over names, so nothing to state about what it reveals.
+- **Baseline:** `[ ]` not built: there is no index value and no help copy about what an index would reveal.
 - **Arabic and RTL:** The help text is Arabic.
 
 ### ENC-712 A name with a person in it
@@ -89,7 +89,7 @@ A file's name leaks as much as its contents. These entries say what the vault en
   - [ ] The pattern limit is stated.
 - **Test plan:** a pattern test, a client check test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no warning about a name that holds a person's name or an identity number.
+- **Baseline:** `[ ]` not built: nothing inspects a name for a person's name or an identity number.
 - **Arabic and RTL:** The warning is Arabic and the suggested name is Arabic.
 
 ### ENC-713 A rename that hides what it was
@@ -119,7 +119,7 @@ A file's name leaks as much as its contents. These entries say what the vault en
   - [ ] The size limit is stated.
 - **Test plan:** a rename scan test, an activity test, a permission test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no rename path that hides the old name.
+- **Baseline:** `[ ]` not built: there is no item history in the tree and no rename path, so there is nothing that could keep an old name.
 - **Arabic and RTL:** The activity line is Arabic.
 
 ### ENC-714 Two items with the same name
@@ -149,7 +149,7 @@ A file's name leaks as much as its contents. These entries say what the vault en
   - [ ] The list limit is stated.
 - **Test plan:** a duplicate test, a copy test, a delete test.
 - **Sources:** our design.
-- **Baseline:** `[~]` items are told apart by an id already (`packages/core/src/vault/ids.ts:38` draws ids from the platform source); nothing handles two items with the same name.
+- **Baseline:** `[ ]` not built: `packages/core/src/vault/types.ts` carries plain page ids, and nothing distinguishes two items with the same name by an encrypted id and a version.
 - **Arabic and RTL:** The list is Arabic and names keep their direction.
 
 ### ENC-715 Searching names without decrypting everything
@@ -179,7 +179,7 @@ A file's name leaks as much as its contents. These entries say what the vault en
   - [ ] The page limit is stated.
 - **Test plan:** an exact test, a partial test, a no send test.
 - **Sources:** our design.
-- **Baseline:** `[~]` a link index exists for pages (`packages/db/src/repos/link-index.ts:41`); no name search over vault items exists.
+- **Baseline:** `[ ]` not built: there is no search module in `packages/core/src/vault` (no `search.ts`), so neither the exact-match index path nor the bounded decrypt page exists.
 - **Arabic and RTL:** The result line is Arabic.
 
 ### ENC-716 A name in an attachment
@@ -209,7 +209,7 @@ A file's name leaks as much as its contents. These entries say what the vault en
   - [ ] The count hint limit is stated.
 - **Test plan:** a scan test, an open test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no attachment name is encrypted, and the file route returns the stored name (`apps/web/src/server/handlers/vault/files/[id]/route.ts:15`).
+- **Baseline:** `[~]` attachment names are plaintext wherever they are written: `markdownAttachmentLinks` at `packages/core/src/vault/export.ts:115` and `VAULT_ATTACHMENT_DIR` `attachments` at `packages/core/src/vault/types.ts:17`. No attachment is encrypted with an item.
 - **Arabic and RTL:** The count uses Arabic digits.
 
 ### ENC-717 A name typed in a hurry
@@ -239,7 +239,7 @@ A file's name leaks as much as its contents. These entries say what the vault en
   - [ ] The near match limit is stated.
 - **Test plan:** a duplicate check test, a client test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no warning about names that are hard to tell apart.
+- **Baseline:** `[ ]` not built: nothing compares a new name against existing ones, so a near-duplicate name produces no warning.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-718 A name on an exported file
@@ -269,7 +269,7 @@ A file's name leaks as much as its contents. These entries say what the vault en
   - [ ] The plain folder limit is stated.
 - **Test plan:** an export test, a collision test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` an export writes real names (`buildVaultArchive`, `packages/core/src/vault/export.ts:130`); no confirm says the names leave the vault's protection.
+- **Baseline:** `[~]` the rule is true and built, and now said out loud: the export writes real names into a plain folder (`buildVaultArchive` at `packages/core/src/vault/export.ts:130`) and the export screen warns that the archive is not encrypted (`vault.export.plaintextWarning`, in the L5 lane catalog). Missing: the screen does not say specifically that names leave the vault's protection.
 - **Arabic and RTL:** The warning is Arabic and file names keep their direction.
 
 ### ENC-719 What an encrypted name cannot promise
@@ -299,5 +299,5 @@ A file's name leaks as much as its contents. These entries say what the vault en
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no limits text for this area.
+- **Baseline:** `[ ]` not built: the lane catalog has no limits sentence about an encrypted name.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
