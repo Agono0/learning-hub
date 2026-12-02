@@ -91,27 +91,28 @@ A vault opened in a second tab raises questions of keys held twice. These entrie
 ### ENC-1159 Cross site safety
 
 - **Parent / sub-features:** parent ENC-1156
-- **What it does:** The vault page sets headers that stop framing and sending data to other sites.
+- **What it does:** The vault page keeps the app's existing header policy and states the decision behind it: framing is denied, and the content policy is frame-ancestors only with no connect-src, deliberately, because inline hydration scripts, sqlite-wasm workers and user-chosen AI endpoints would break under a stricter policy. The cost is named with the decision: a script already running in the page is not stopped from sending data out.
 - **Rules and edge cases:**
-  - 1. The page sends headers that deny framing.
-  - 2. A content policy limits scripts to the app's own origin.
-  - 3. A test asserts that the policy blocks an inline script.
-  - 4. The page loads no third party script.
-  - 5. Cookies are not used for the vault key.
-  - 6. The limits say that a browser flaw can bypass headers.
+  - 1. Framing is denied for the whole app, the vault page included, by `X-Frame-Options: DENY` and `Content-Security-Policy: frame-ancestors 'none'`, which are already sent (`apps/web/next.config.ts:54`).
+  - 2. The content policy stays frame-ancestors only and carries no connect-src. That is the decision, not an omission: inline hydration scripts, sqlite-wasm workers and user-chosen AI endpoints would break under a stricter policy.
+  - 3. The cost of the decision is stated in the limits: a script already running in the page, or an extension with page access, is not stopped by these headers from sending data out.
+  - 4. The vault file route keeps its own sandboxing policy and `nosniff`, so a renamed file cannot run as a page.
+  - 5. The vault page loads no third party script, and the vault key is never put in a cookie.
+  - 6. A test asserts the headers are sent as described, and the limits say that a browser flaw can bypass headers.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/vault/sessions.ts` (new).
 - **Dependencies:** ENC-1156
 - **Acceptance:**
-  - [ ] Framing is denied.
-  - [ ] Scripts are limited.
-  - [ ] The test exists.
-  - [ ] No third party scripts load.
+  - [ ] Framing is denied for the vault page as it already is for the app.
+  - [ ] The frame-ancestors-only policy and its reason are stated as a decision.
+  - [ ] The cost of that decision is stated in the limits.
+  - [ ] The header test exists.
+  - [ ] No third party script loads on the vault page.
   - [ ] Cookies hold no key.
   - [ ] The flaw limit is stated.
-- **Test plan:** a header test, a script test, a copy review.
+- **Test plan:** a header test, a copy review that the decision and its cost are both stated.
 - **Sources:** our design.
 - **Baseline:** `[~]` framing is already blocked for the whole app, and restricting outbound connections is a decision the app has made the other way: `securityHeaders` at `apps/web/next.config.ts:54` sends `X-Frame-Options: DENY` (55) and `Content-Security-Policy: frame-ancestors 'none'` (57), and the comment at 49 says the CSP is frame-ancestors only so inline scripts and user-chosen endpoints stay open; the vault file route adds `nosniff` and a sandboxing CSP (`apps/web/src/server/handlers/vault/files/[id]/route.ts:15`). So the framing half is built and the data-leaving half is a statement to make, not a header to add.
 - **Arabic and RTL:** The screen text is Arabic.
