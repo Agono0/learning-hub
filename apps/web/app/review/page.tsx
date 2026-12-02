@@ -101,7 +101,9 @@ import {
   MotionSurface,
   duration,
   ease,
+  isRtlDocument,
   scale,
+  turnOffsets,
 } from '@/motion'
 import { ClayIn, Stagger, StaggerItem, motionOK, staggerDelay } from '@/lib/motion'
 
@@ -323,6 +325,8 @@ function ReviewPageInner() {
   // reduced-motion / e-ink users get instant card swaps instead of the
   // slide transition (motion law gating).
   const motionAllowed = useMemo(() => motionOK(), [])
+  // The Turn mirrors in Arabic: the card that leaves left in English leaves right in RTL.
+  const turn = useMemo(() => turnOffsets(isRtlDocument()), [])
 
   const { data: decksData } = useQuery<{ decks: DeckInfo[] }>({
     queryKey: queryKeys.decks,
@@ -1612,9 +1616,9 @@ function ReviewPageInner() {
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={current.id}
-          initial={motionAllowed ? { opacity: 0, x: 16 } : false}
+          initial={motionAllowed ? { opacity: 0, x: turn.enter } : false}
           animate={motionAllowed ? { opacity: 1, x: 0 } : undefined}
-          exit={motionAllowed ? { opacity: 0, x: -16 } : undefined}
+          exit={motionAllowed ? { opacity: 0, x: turn.exit } : undefined}
           transition={{ duration: duration.micro / 1000, ease: moveEase }}
         >
           <div className="panel min-h-[280px] space-y-4">
