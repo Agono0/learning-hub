@@ -321,6 +321,12 @@ export const en: Record<string, string> = {
   // Spec 17.70 IRS-001 rule 8: why an import dropped cards.
   'l6.importRejections.title': 'Why cards were not imported',
   'l6.importRejections.more': 'and {n} more not shown',
+  // 18.22 cleanup and notes export (ARV-007, ARV-008).
+  'l6.cleanup.duplicate': 'Duplicates',
+  'l6.cleanup.empty': 'Empty notes',
+  'l6.cleanup.unanchored': 'Marks that lost their place',
+  'l6.cleanup.clean': 'Nothing to clean up in this document.',
+  'l6.notes.export': 'Export notes',
 }
 export const ar: Record<string, string> = {
   'l6.inboxEmpty.filtered.title': 'لا شيء يطابق عوامل التصفية هذه.',
@@ -631,4 +637,9 @@ export const ar: Record<string, string> = {
   'l6.arabicFonts.cacheFull': 'لا توجد مساحة لخط آخر. أزل خطًا لا تستخدمه.',
   'l6.importRejections.title': 'لماذا لم تُستورد البطاقات',
   'l6.importRejections.more': 'و{n} أخرى غير معروضة',
+  'l6.cleanup.duplicate': 'مكررة',
+  'l6.cleanup.empty': 'ملاحظات فارغة',
+  'l6.cleanup.unanchored': 'علامات فقدت موضعها',
+  'l6.cleanup.clean': 'لا شيء لتنظيفه في هذا المستند.',
+  'l6.notes.export': 'تصدير الملاحظات',
 }
