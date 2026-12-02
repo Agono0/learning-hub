@@ -1,6 +1,6 @@
 # 12.53 History of connection events and saved answers
 
-Repo facts checked at commit 37105ab against `apps/worker/src/study-room.ts` and `packages/db/src/sync.ts`. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States what is recorded about COL-710 states and COL-720 answers.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `presenceBeats` (`packages/db/src/schema.ts:6330`) and `presenceSessions` (`:8663`), the study-room worker (`apps/worker/src/study-room.ts`), the absence of any saved-answer table across `packages` and `apps`, and the sync lists (`packages/db/src/sync.ts:81`-`:82`, `:99`-`:127`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States what is recorded about COL-710 states and COL-720 answers.
 
 ### HIS-590 Connection event log
 
@@ -24,7 +24,7 @@ Repo facts checked at commit 37105ab against `apps/worker/src/study-room.ts` and
   - [ ] Clears on sign out.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No connection log exists; COL-017 is the debug panel.
+- **Baseline:** [~] Connection state is recorded and its changes are not. `presenceBeats` (`packages/db/src/schema.ts:6330`) keeps one row per member per guild with `lastSeenAt` and `hidden`; `presenceSessions` (`:8663`) keeps one row per open tab (`pageId`, `userId`, `deviceId`, `tabId`, `state`, `cursorJson`, `lastSeenAt`, `joinedAt`) under a unique index on those four ids. Both are current state that the next beat overwrites: no row carries a reason code, nothing caps the rows at 100, nothing clears them on sign out, and the study-room worker (`apps/worker/src/study-room.ts:3`) only describes participant presence. So the debug panel has state to read, not a log to show (control: `connection` over `packages/db/src/schema.ts` finds no connection table, while `presence` finds these two).
 - **Arabic and RTL:** Times use Western digits.
 
 ### HIS-591 Sync of saved answers
@@ -48,7 +48,7 @@ Repo facts checked at commit 37105ab against `apps/worker/src/study-room.ts` and
   - [ ] Cap is enforced at the server.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No answer sync exists.
+- **Baseline:** [ ] There is no saved-answer table at all: `savedAnswer` and `saved_answers` return nothing across `packages` and `apps` (control: the same grep shape finds `savedSearches` at `packages/db/src/schema.ts:7517` and `savedExamPlans` at `:8408`). With no answer row there is no id to key, no note to merge by time, no removal to tombstone and no 500-answer cap at any layer.
 - **Arabic and RTL:** The line is Arabic-ready.
 
 ### HIS-592 Answer history
@@ -72,7 +72,7 @@ Repo facts checked at commit 37105ab against `apps/worker/src/study-room.ts` and
   - [ ] No answer text in history.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No answer history exists.
+- **Baseline:** [ ] No answer history exists, because no answer row exists: save, note edit, review, insert and remove have nothing to write to, and there is no table to hold an actor, a time or a tombstone line for a removed answer.
 - **Arabic and RTL:** Dates follow the calendar setting.
 
 ### HIS-593 Backup and restore of answers
@@ -96,7 +96,7 @@ Repo facts checked at commit 37105ab against `apps/worker/src/study-room.ts` and
   - [ ] Cap skips counted.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No answer restore exists.
+- **Baseline:** [ ] No answer restore exists. A backup carries every present table except the device-local set (`packages/db/src/backup.ts:89`), and none of those tables holds a saved answer, so there is no label to preserve across a restore and no skipped row to count.
 - **Arabic and RTL:** The summary is Arabic-ready.
 
 ### HIS-594 Offline saving
@@ -120,7 +120,7 @@ Repo facts checked at commit 37105ab against `apps/worker/src/study-room.ts` and
   - [ ] Refusals keep text copyable.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No answer queue exists.
+- **Baseline:** [ ] No answer queue exists: there is no saved answer to queue. The only `outbox` in `packages/core` is the in-memory operation buffer in the collaboration session (`packages/core/src/collab-merge/session.ts:34`), which does not survive a restart, so rule 5's "queued saves survive an app restart" has no mechanism behind it.
 - **Arabic and RTL:** None.
 
 ### HIS-595 Export and audit
@@ -144,5 +144,5 @@ Repo facts checked at commit 37105ab against `apps/worker/src/study-room.ts` and
   - [ ] Audit shows counts.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No such export exists.
+- **Baseline:** [ ] There is nothing to export or audit. No answer data exists, so a workspace export cannot carry answers with labels and an audit has no per-member counts to show; and rule 3's exclusion has nothing to exclude, because what exists for connections is the two presence tables above, which hold state rather than a log.
 - **Arabic and RTL:** The note is Arabic-ready.
