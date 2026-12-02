@@ -30,8 +30,13 @@ Lanes read this file and never write it. It has one writer, the lane that keeps 
 | 514    | #1072 `feat/l6-learning-capture-12`           | `source-position-word`                                |
 | 515    | #1400 `batch/l5-permissions`                  | `page-grants-and-members`                             |
 | 516    | #1426 `batch/rel-diagnostics-privacy` (draft) | `planned-block-zone`                                  |
+| 518    | #1438 `batch/community-catalogue` (draft)     | `party-raids`                                         |
+| 519    | #1438 (draft)                                 | `event-results`                                       |
+| 520    | #1438 (draft)                                 | `group-link-previews`                                 |
+| 521    | #1438 (draft)                                 | `course-share-links`                                  |
+| 522    | #1438 (draft)                                 | `theme-collections`                                   |
 
-The next number to hand out is 517. 508 is #1378's `pages-no-copy`. 509 was taken twice in one pass, by #1387's `509-vault-shred-log-vault` and #1393's `509-search-index-scope`, before either was in this table. It is resolved: #1387 keeps 509 and #1393 renamed to `510-search-index-scope.ts` with `id: 510` at `a35b665b8`, so 510 is theirs and nothing else takes it. Six numbers above the old ceiling were already on heads when these rows were written: 511 to 514 are one lane's four migrations on #1072, 515 is #1400, 516 is a draft. Each has a single owner and none collides with another head, so they are recorded rather than renumbered. Rows 503 and 506 are main's own, merged as #1360 and #1194. Two lanes picked a number off this file's stale row tonight: 504 before it was allocated, and 507 by slice 4 after, which is why this table is on main rather than only on a resolution map.
+The next number to hand out is 517, and the number after it is 523. 508 is #1378's `pages-no-copy`. 509 was taken twice in one pass, by #1387's `509-vault-shred-log-vault` and #1393's `509-search-index-scope`, before either was in this table. It is resolved: #1387 keeps 509 and #1393 renamed to `510-search-index-scope.ts` with `id: 510` at `a35b665b8`, so 510 is theirs and nothing else takes it. Six numbers above the old ceiling were already on heads when these rows were written: 511 to 514 are one lane's four migrations on #1072, 515 is #1400, 516 is a draft. Each has a single owner and none collides with another head, so they are recorded rather than renumbered. Rows 503 and 506 are main's own, merged as #1360 and #1194. Two lanes picked a number off this file's stale row tonight: 504 before it was allocated, and 507 by slice 4 after, which is why this table is on main rather than only on a resolution map.
 
 ## 498, and why this file exists
 
