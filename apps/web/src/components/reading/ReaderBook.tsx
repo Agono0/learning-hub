@@ -289,6 +289,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
       <ReaderSettingsSheet
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
+        direction={direction}
         settings={settings ?? payload.settings}
         directionPreference={directionPreference}
         fonts={ARABIC_FONTS.map((font) => ({ id: font.id, label: t(font.labelKey) }))}

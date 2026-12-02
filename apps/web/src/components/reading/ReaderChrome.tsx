@@ -136,10 +136,17 @@ export interface ReaderSettingsLabels {
   savedEverywhere: string
 }
 
-/** The settings sheet: font, size, line height and direction, each one reporting the change instead of making it. */
+/**
+ * The settings sheet: font, size, line height and direction, each one reporting the change instead of making it.
+ *
+ * It carries the book's direction like the contents sheet does, because it is a sheet about this book opened over this
+ * book: it reads the way the book reads even when the page around it does not. Without it, an LTR page showing an RTL
+ * book put two sheets of the same reader in opposite directions.
+ */
 export function ReaderSettingsSheet({
   open,
   onClose,
+  direction,
   settings,
   directionPreference,
   fonts,
@@ -151,6 +158,7 @@ export function ReaderSettingsSheet({
 }: {
   open: boolean
   onClose: () => void
+  direction: BookDirection
   settings: ReaderSettings
   directionPreference: DirectionPreference
   fonts: readonly { id: string; label: string }[]
@@ -161,7 +169,7 @@ export function ReaderSettingsSheet({
   labels: ReaderSettingsLabels
 }) {
   return (
-    <Sheet open={open} onClose={onClose} title={labels.title}>
+    <Sheet open={open} onClose={onClose} title={labels.title} dir={direction}>
       <div className="space-y-4 text-sm">
         <label className="block">
           {labels.font}
