@@ -29,6 +29,7 @@ import type {
 import { serializeFormBody, serializeJsonBody, takeTransferables } from '@/hub/protocol'
 import { handleNetMessage } from './net-host'
 import { normalizePath, recordRequest } from './request-timing'
+import { readThrough, type ReadResult } from './read-cache'
 
 /** True inside a Tauri webview (worker RPC); false in a plain browser (HTTP). */
 export const isTauri: boolean = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
@@ -463,6 +464,21 @@ export async function apiGet<T>(
     )
   }
   return expectJson<T>(await sharedGet(path + search, options))
+}
+
+/**
+ * A GET that falls back to the last successful answer for the same path when the call
+ * fails, and says how old that answer is. Callers that show a cached value must show
+ * its age too: a list from an hour ago that looks current is a wrong answer, not a
+ * graceful degradation.
+ */
+export async function apiGetWithCache<T>(
+  path: string,
+  query?: Record<string, string | number | undefined>,
+  options?: RequestOptions,
+): Promise<ReadResult<T>> {
+  const key = path + buildSearch(query)
+  return readThrough<T>(key, () => apiGet<T>(path, query, options))
 }
 
 const SEND_METHODS: readonly string[] = ['POST', 'PUT', 'PATCH', 'DELETE']
