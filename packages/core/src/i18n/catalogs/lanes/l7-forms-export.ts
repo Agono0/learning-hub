@@ -381,6 +381,11 @@ export const en: Record<string, string> = {
   'l7.forms.paste.confirm': 'Add {count} fields',
   'l7.forms.paste.added': '{count} fields added.',
   'l7.run.step.open': 'Open',
+  'l7.forms.response.link.copy': 'Copy link',
+  'l7.forms.response.link.copied': 'Link copied',
+  'l7.forms.response.linked.title': 'Linked response',
+  'l7.forms.response.linked.close': 'Close',
+  'l7.forms.response.linked.gone': 'This response is no longer here.',
   'l7.forms.welcome.title': 'Welcome screen',
   'l7.forms.welcome.hint':
     'One screen before question one: what the form is and how long it takes. It is not a question and never counts as a response.',
@@ -780,6 +785,11 @@ export const ar: Record<string, string> = {
   'l7.forms.paste.confirm': 'أضف {count} حقلًا',
   'l7.forms.paste.added': 'أُضيفت {count} حقول.',
   'l7.run.step.open': 'فتح',
+  'l7.forms.response.link.copy': 'انسخ الرابط',
+  'l7.forms.response.link.copied': 'تم نسخ الرابط',
+  'l7.forms.response.linked.title': 'الرد المرتبط',
+  'l7.forms.response.linked.close': 'إغلاق',
+  'l7.forms.response.linked.gone': 'هذا الرد لم يعد موجودًا.',
   'l7.forms.welcome.title': 'شاشة الترحيب',
   'l7.forms.welcome.hint':
     'شاشة واحدة قبل السؤال الأول: ما هذا النموذج وكم يستغرق. ليست سؤالًا ولا تُحسب ردًا.',

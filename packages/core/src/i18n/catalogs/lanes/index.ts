@@ -27,6 +27,7 @@ import * as l6 from './l6-learning-capture'
 import * as l6x from './l6x-excerpts'
 import * as l7 from './l7-forms-export'
 import * as l8 from './l8-platform-a11y'
+import * as l8e from './l8e-perf'
 import * as l9 from './l9-courses-social'
 import * as l9b from './l9b-tutor-attendance'
 import * as l9c from './l9c-tutor-counter'
@@ -63,10 +64,11 @@ import * as l11b from './l11b-calendar-feed'
 import * as a16m from './a16-maint'
 import * as l11br from './l11b-card-replace'
 import * as l11bcc from './l11b-channel-close'
-
+import * as l4d from './l4d-p10-collab'
 import * as l11bpd from './l11b-planner-day'
 import * as a4 from './a4-links-mentions'
 import * as a16captureclipper from './a16-capture-clipper'
+import * as a16captureocr from './a16-capture-ocr'
 import * as a16capturequick from './a16-capture-quick'
 import * as a16captureshare from './a16-capture-share'
 import * as a16capturetemplates from './a16-capture-templates'
@@ -102,6 +104,7 @@ export const LANE_FILES = {
   'l6x-excerpts': l6x,
   'l7-forms-export': l7,
   'l8-platform-a11y': l8,
+  'l8e-perf': l8e,
   'l9-courses-social': l9,
   'l9b-tutor-attendance': l9b,
   'l9c-tutor-counter': l9c,
@@ -142,8 +145,10 @@ export const LANE_FILES = {
   'a16-offline-stale': a16,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'l4d-p10-collab': l4d,
   'a4-links-mentions': a4,
   'a16-capture-clipper': a16captureclipper,
+  'a16-capture-ocr': a16captureocr,
   'a16-capture-quick': a16capturequick,
   'a16-capture-share': a16captureshare,
   'a16-capture-templates': a16capturetemplates,
