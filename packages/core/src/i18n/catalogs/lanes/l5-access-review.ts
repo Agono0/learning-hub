@@ -93,7 +93,7 @@ export const ar: Record<string, string> = {
   'access.review.export.action': 'صدّر المراجعة',
   'access.review.export.warning': 'جدول بالمعرّفات والأدوار والقرارات، دون نص أي عنصر.',
   'access.review.schedule.label': 'أعد المراجعة كل {days} يومًا',
-  'access.review.limits.heading': 'ما لا يمكن أن تَعِده المراجعة',
+  'access.review.limits.heading': 'ما لا يمكن أن تَعِد به المراجعة',
   'access.review.limit.need':
     'لا تستطيع التحقق من أن شخصًا ما زال يحتاج صلاحيته. الإجابة والقرار كلاهما بشري.',
   'access.review.limit.owner':
