@@ -1515,6 +1515,7 @@ import * as a4LinksQuery from '../server/handlers/links/query/route'
 import * as a4LinksCommon from '../server/handlers/links/common/route'
 import * as a4PagesIdMentionsScan from '../server/handlers/pages/[id]/mentions/scan/route'
 import * as a4MentionsIgnore from '../server/handlers/mentions/ignore/route'
+import * as a4MentionsLinkAll from '../server/handlers/pages/[id]/mentions/link-all/route'
 add('links/stats', a4LinksStats)
 add('links/stats/vault', a4LinksStatsVault)
 add('links/backlinks', a4LinksBacklinks)
@@ -1523,6 +1524,7 @@ add('links/query', a4LinksQuery)
 add('links/common', a4LinksCommon)
 add('pages/[id]/mentions/scan', a4PagesIdMentionsScan)
 add('mentions/ignore', a4MentionsIgnore)
+add('pages/[id]/mentions/link-all', a4MentionsLinkAll)
 // L4c: page presence and live cursors (spec 09 COL-002, COL-003).
 import * as collabPresenceRoute from '../server/handlers/collab/presence/route'
 add('collab/presence', collabPresenceRoute)

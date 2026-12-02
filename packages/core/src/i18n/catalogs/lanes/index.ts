@@ -59,6 +59,7 @@ import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
 import * as a16m from './a16-maint'
 import * as l11br from './l11b-card-replace'
+import * as a4 from './a4-links-mentions'
 import * as a16captureclipper from './a16-capture-clipper'
 import * as a16capturequick from './a16-capture-quick'
 import * as a16captureshare from './a16-capture-share'
@@ -69,6 +70,7 @@ import * as l7g from './l7g-exposure'
 import * as a16ib from './a16-idea-inbox'
 import * as l7d from './l7d-resurface'
 import * as l7f from './l7f-observed'
+
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -125,6 +127,7 @@ export const LANE_FILES = {
   'a16-offline-stale': a16,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'a4-links-mentions': a4,
   'a16-capture-clipper': a16captureclipper,
   'a16-capture-quick': a16capturequick,
   'a16-capture-share': a16captureshare,
