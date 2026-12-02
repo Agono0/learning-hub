@@ -189,6 +189,10 @@ export default function DecksPage() {
   const [newDeckName, setNewDeckName] = useState('')
   const [filterTags, setFilterTags] = useState('')
   const [filterState, setFilterState] = useState('')
+  // Text order (spec 10.40 LCL-001/LCL-003): the list route sorts with the reader's collation,
+  // so the same deck reads the same way on every device. `created` keeps the newest-first list.
+  const [sortOrder, setSortOrder] = useState<'created' | 'text-asc' | 'text-desc'>('created')
+  const sortLocale = useStoredSetting<string>('language.locale')
   const [editing, setEditing] = useState<CardRow | 'new' | null>(null)
   const [bulkOpen, setBulkOpen] = useState(false)
   const [replaceOpen, setReplaceOpen] = useState(false)
@@ -241,12 +245,17 @@ export default function DecksPage() {
       }),
   })
   const cards = useQuery<{ cards: CardRow[] }>({
-    queryKey: ['cards', activeDeck, filterTags, filterState],
+    queryKey: ['cards', activeDeck, filterTags, filterState, sortOrder, sortLocale],
     queryFn: () => {
       const params = new URLSearchParams()
       if (activeDeck) params.set('deckId', String(activeDeck))
       if (filterTags) params.set('tags', filterTags)
       if (filterState !== '') params.set('state', filterState)
+      if (sortOrder !== 'created') {
+        params.set('sort', 'text')
+        params.set('dir', sortOrder === 'text-desc' ? 'desc' : 'asc')
+        params.set('locale', sortLocale || 'en')
+      }
       return apiGet<{ cards: CardRow[] }>(`/api/cards?${params}`)
     },
   })
@@ -740,6 +749,20 @@ export default function DecksPage() {
             <option value="1">{t('l7.decks.state.learning')}</option>
             <option value="2">{t('l7.decks.state.review')}</option>
             <option value="3">{t('l7.decks.state.relearning')}</option>
+          </SelectField>
+          {/* The ordering rule is stated here, not left invisible: an order nobody can explain
+              reads as a bug (spec 10.40 LCL-001 rule 1). */}
+          <SelectField
+            label={t('l7.decks.sort')}
+            hint={t('l7.decks.sort.rule')}
+            className="max-w-[240px]"
+            title={t('l7.decks.sort.rule')}
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value as 'created' | 'text-asc' | 'text-desc')}
+          >
+            <option value="created">{t('l7.decks.sort.newest')}</option>
+            <option value="text-asc">{t('l7.decks.sort.textAsc')}</option>
+            <option value="text-desc">{t('l7.decks.sort.textDesc')}</option>
           </SelectField>
           <span className="ms-auto text-xs text-tertiary">
             {selectedBox

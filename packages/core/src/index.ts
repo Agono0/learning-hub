@@ -11,6 +11,7 @@ export * from './streaks'
 export * from './fsrs'
 export * from './fsrs-optimizer'
 export * from './cards'
+export * from './cards/collation'
 export * from './practice'
 export * from './arena'
 // practice/text.ts also declares a richer (diacritics-stripping)
