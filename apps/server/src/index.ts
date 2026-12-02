@@ -4,7 +4,7 @@
  * Exposes the same brain as the web app and MCP server (packages/core +
  * packages/db) over plain JSON REST:
  *
- *   GET  /health          liveness + resolved DB path
+ *   GET  /health          liveness, no path and no data
  *   GET  /decks           decks with card/due/new counts
  *   GET  /cards           browse cards (?deckId=&due=1&limit=)
  *   POST /review          grade one card (executeReview)
