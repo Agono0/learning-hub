@@ -16,6 +16,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Tags as TagsIcon, Trash2 } from 'lucide-react'
 import { filterTasksByTags, workContextTotals, type TagFilterMode } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
+import { cachedPlaceholder } from '@/lib/query-cache-persist'
 import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
@@ -73,6 +74,7 @@ export default function TagsPage() {
   const tagsQ = useQuery({
     queryKey: ['tasks-tags'],
     queryFn: () => apiGet<TagsResponse>('/api/tasks-tags'),
+    placeholderData: () => cachedPlaceholder<TagsResponse>(['tasks-tags'])?.data,
   })
   const tasksQ = useQuery({
     queryKey: ['tasks', 'all', 'tags'],
@@ -113,6 +115,9 @@ export default function TagsPage() {
   )
 
   const loading = tagsQ.isLoading || tasksQ.isLoading
+  // The tag list can paint from the last answer on this device; say so rather than let an
+  // old list look current.
+  const showingLastVisit = tagsQ.isPlaceholderData
 
   function toggleTag(id: number): void {
     setSelectedTagIds((prev) => {
@@ -125,6 +130,11 @@ export default function TagsPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
+      {showingLastVisit ? (
+        <p className="mb-2 text-sm text-tertiary" role="status">
+          Showing your tags from your last visit while they refresh.
+        </p>
+      ) : null}
       <header className="mb-4">
         <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-strong">
           <TagsIcon className="size-6" aria-hidden />
