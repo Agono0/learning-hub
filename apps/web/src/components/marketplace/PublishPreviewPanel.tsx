@@ -61,6 +61,16 @@ function timeOf(at: number): string {
   return new Date(at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
 }
 
+/** One labelled line, so a label and its value never drift apart in a narrow column. */
+function Row({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="flex justify-between gap-3">
+      <dt className="text-secondary">{label}</dt>
+      <dd className="text-end tabular-nums">{value}</dd>
+    </div>
+  )
+}
+
 export function PublishPreviewPanel({
   t,
   facts,
@@ -105,40 +115,33 @@ export function PublishPreviewPanel({
         </tbody>
       </table>
 
-      <dl className="mt-3 grid gap-1 text-xs">
-        <div className="flex justify-between gap-3">
-          <dt className="text-secondary">{t('design.preview.quota')}</dt>
-          <dd className="tabular-nums">
-            {t('design.preview.items', {
-              used: facts.quota.itemsUsed,
-              limit: facts.quota.itemsLimit,
-            })}
-          </dd>
-        </div>
-        <div className="flex justify-between gap-3">
-          <dt className="text-secondary" />
-          <dd className="tabular-nums">
-            {t('design.preview.stored', {
-              used: formatBytes(facts.quota.bytesUsed),
-              limit: formatBytes(facts.quota.bytesLimit),
-            })}
-          </dd>
-        </div>
-        <div className="flex justify-between gap-3">
-          <dt className="text-secondary" />
-          <dd className="tabular-nums">
-            {t('design.preview.publishesLeft', { n: facts.quota.publishesLeft })}
-          </dd>
-        </div>
-        <div className="flex justify-between gap-3">
-          <dt className="text-secondary">{t('design.preview.version')}</dt>
-          <dd>
-            {facts.version.created
-              ? t('design.preview.versionNew', { n: facts.version.version })
-              : t('design.preview.versionSame', { n: facts.version.version })}
-          </dd>
-        </div>
+      <dl className="mt-3 grid gap-1 border-t border-border pt-2 text-xs">
+        <Row
+          label={t('design.preview.itemsLabel')}
+          value={t('design.preview.itemsValue', {
+            used: facts.quota.itemsUsed,
+            limit: facts.quota.itemsLimit,
+          })}
+        />
+        <Row
+          label={t('design.preview.storedLabel')}
+          value={t('design.preview.storedValue', {
+            used: formatBytes(facts.quota.bytesUsed),
+            limit: formatBytes(facts.quota.bytesLimit),
+          })}
+        />
+        <Row
+          label={t('design.preview.publishesLabel')}
+          value={t('design.preview.publishesValue', { n: facts.quota.publishesLeft })}
+        />
       </dl>
+
+      <p className="text-xs">
+        <span className="text-secondary">{t('design.preview.version')}: </span>
+        {facts.version.created
+          ? t('design.preview.versionNew', { n: facts.version.version })
+          : t('design.preview.versionSame', { n: facts.version.version })}
+      </p>
 
       {unsafe && (
         <Callout tone="danger" title={t('design.preview.unsafeTitle')}>

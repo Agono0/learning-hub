@@ -131,9 +131,9 @@ describe('the publish preview panel', () => {
 
   it('shows the quota, the version and the limits it cannot check', () => {
     const html = render()
-    expect(html).toContain('3 of 20 items published')
-    expect(html).toContain('2.0 KB of 5.0 MB stored')
-    expect(html).toContain('4 publishes left this hour')
+    expect(html).toContain('3 of 20 published')
+    expect(html).toContain('2.0 KB of 5.0 MB')
+    expect(html).toContain('4 this hour')
     expect(html).toContain('Publishing creates version 1.')
     expect(html).toContain('Versions per day is not counted yet')
   })
