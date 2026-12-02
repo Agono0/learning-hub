@@ -110,7 +110,7 @@ for (const look of LOOKS) {
 
     // Nothing changes on preview: the count and the sample are the whole offer (FNR-001.4).
     await dialog.getByRole('button', { name: t.preview }).click()
-    await expect(dialog.getByText(t.matches)).toBeVisible()
+    await expect(dialog).toContainText(t.matches)
     expect(await fitsViewport(page)).toBe(true)
     await page.screenshot({ path: shotPath('card-replace', 'preview', look), fullPage: true })
 
