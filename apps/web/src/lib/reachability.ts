@@ -80,3 +80,28 @@ export function useReachability(): Reachability {
 
   return state
 }
+
+/**
+ * The banner copy, as a pure function so the wording is tested rather than eyeballed.
+ *
+ * The point of the line is to say what will happen to the work the user is about to do:
+ * "offline" alone leaves them to guess whether a save is kept or lost.
+ */
+export function bannerMessage(state: Reachability, pending: number): string | null {
+  const waiting =
+    pending > 0 ? `${pending} ${pending === 1 ? 'change is' : 'changes are'} waiting` : null
+  if (state === 'offline') {
+    return waiting
+      ? `You are offline. ${waiting} and will be sent when the connection comes back.`
+      : 'You are offline. Saves are kept and sent when the connection comes back.'
+  }
+  if (state === 'unreachable') {
+    return waiting
+      ? `Cannot reach the server. ${waiting}.`
+      : 'Cannot reach the server. Saves are kept until it answers.'
+  }
+  if (pending > 0) {
+    return `Sending ${pending} waiting ${pending === 1 ? 'change' : 'changes'}…`
+  }
+  return null
+}

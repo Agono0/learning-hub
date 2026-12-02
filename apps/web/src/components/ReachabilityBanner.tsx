@@ -1,20 +1,17 @@
 'use client'
 
-import { isDegraded, useReachability } from '@/lib/reachability'
+import { bannerMessage, useReachability } from '@/lib/reachability'
+import { usePendingWrites } from '@/lib/offline-writes'
 
 /**
- * One line, only when something is wrong. It says what will happen to work the user is
- * about to do, because "offline" alone leaves them to guess: nothing here is queued, so a
- * save made now fails, and the honest thing is to say so before they make it.
+ * One line, only when something is wrong or something is waiting. It says what will
+ * happen to work the user is about to do, because "offline" alone leaves them to guess.
  */
 export function ReachabilityBanner() {
   const state = useReachability()
-  if (!isDegraded(state)) return null
-
-  const message =
-    state === 'offline'
-      ? 'You are offline. Saves will fail until the connection comes back.'
-      : 'Cannot reach the server. Saves will fail until it answers.'
+  const { count } = usePendingWrites()
+  const message = bannerMessage(state, count)
+  if (!message) return null
 
   return (
     <div

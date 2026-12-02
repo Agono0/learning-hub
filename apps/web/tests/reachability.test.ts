@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isDegraded, nextReachability } from '@/lib/reachability'
+import { bannerMessage, isDegraded, nextReachability } from '@/lib/reachability'
 
 /**
  * `navigator.onLine` is not the same question as "can we reach the server": a captive
@@ -32,5 +32,14 @@ describe('reachability', () => {
     expect(isDegraded('online')).toBe(false)
     expect(isDegraded('offline')).toBe(true)
     expect(isDegraded('unreachable')).toBe(true)
+  })
+
+  it('the banner says what happens to work, not just that the network is down', () => {
+    expect(bannerMessage('online', 0)).toBeNull()
+    expect(bannerMessage('offline', 0)).toContain('Saves are kept')
+    expect(bannerMessage('unreachable', 0)).toContain('Saves are kept')
+    expect(bannerMessage('offline', 1)).toContain('1 change is waiting')
+    expect(bannerMessage('offline', 3)).toContain('3 changes are waiting')
+    expect(bannerMessage('online', 2)).toContain('Sending 2 waiting changes')
   })
 })
