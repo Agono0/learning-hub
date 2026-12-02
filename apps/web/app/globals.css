@@ -1720,4 +1720,34 @@ html[data-lh-contrast='more'] :focus-visible {
   .settings-search-hit {
     transition: none;
   }
+
+/* ---- Arabic and RTL typography -------------------------------------------
+   Arabic is a joined script. Letter-spacing, positive or negative, pulls the
+   joins apart or crowds them together, and it needs more leading than Latin
+   because of its marks and ascenders. Nothing below touches Latin text: every
+   rule is scoped to :lang(ar) or [dir='rtl'].
+
+   The face is bundled in app/layout.tsx (IBM Plex Sans Arabic, 400-700), so
+   Arabic no longer renders in whatever the device happens to have. The family
+   rule is :where()-scoped so it stays at one class worth of specificity and
+   still wins over the Tailwind utilities it has to replace; code and mono stay
+   Latin because a code sample is not prose. */
+:lang(ar) :where(:not(code, pre, kbd, samp)) {
+  font-family: var(--font-arabic), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Tracking is a Latin habit. In an RTL document every element gets none. */
+[dir='rtl'] * {
+  letter-spacing: 0;
+}
+
+/* Body copy and headings lead differently in Arabic: the marks sit above and
+   below the baseline, so the same 1.5 that reads well in English crowds the
+   lines. Headings lead tighter than body, but not as tight as the Latin 1.15. */
+:lang(ar) :where(p, li, dd, dt, blockquote, figcaption, td, th) {
+  line-height: 1.75;
+}
+:lang(ar) :where(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.35;
+  letter-spacing: 0;
 }
