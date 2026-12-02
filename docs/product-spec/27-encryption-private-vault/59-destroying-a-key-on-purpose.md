@@ -2,10 +2,12 @@
 
 Sometimes the fastest way to make content unreadable is to destroy its key. These entries say when that is allowed, what it proves, and where it fails.
 
+**Owed work, whole file: key destruction is not built.** There is no `key-destroy` module, no `destroyKey` anywhere, and no retire or revoke in `packages/core/src/private-vault/`. `packages/core/src/private-vault/shred.ts` exports `ShredScope` (line 13), `assertKeysFirst` (51) and `shredNotice` (94), and nothing outside that file references them: the plan has a name and no executor, so it looks wired, resolves to nothing, and passes every gate because no gate checks that a thing is used. Every entry below is a requirement, not behaviour.
+
 ### ENC-580 What key destruction does and does not do
 
 - **Parent / sub-features:** children ENC-581 (when), ENC-585 (proof), ENC-589 (limits)
-- **What it does:** Destroying an item key makes the ciphertext unreadable to everyone, including the service, and leaves the ciphertext in place until the deletion job removes it.
+- **What it does:** Destroying an item key must make the ciphertext unreadable to everyone, including the service, and must leave the ciphertext in place until the deletion job removes it. Neither the destruction nor the tombstone exists today; this is owed work.
 - **Rules and edge cases:**
   - 1. The key is deleted from every wrapping that holds it, and the deletion is a tombstone rather than a silent gap.
   - 2. The ciphertext stays until the normal deletion job runs, because removing the key first is what makes the removal safe to interrupt.
