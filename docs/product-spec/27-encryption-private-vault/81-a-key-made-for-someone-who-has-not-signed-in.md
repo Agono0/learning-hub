@@ -29,7 +29,7 @@ An invite has to hand over something before the person arrives. These entries sa
   - [ ] The server key limit is stated.
 - **Test plan:** a pending record test, a wrap test, a waiting test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` wraps a key per vault and has no pending invite wrap.
+- **Baseline:** `[~]` invites exist as membership policy: `INVITE_MIN_LIFETIME_MS` and `INVITE_MAX_LIFETIME_MS` (`packages/core/src/groups/invites.ts:7`, 8), `INVITE_DEFAULT_USES` and `INVITE_MAX_USES` (9, 10), `INVITE_CODE_LENGTH` (15), with acceptance at `apps/web/src/server/handlers/invites/accept/route.ts`. No invite carries a wrapped key: `inviteWrap|wrappedKey|pendingWrap` appears in no file under `packages/core/src/private-vault/`.
 - **Arabic and RTL:** The waiting line is Arabic.
 
 ### ENC-801 The first sign in of an invited person
@@ -59,7 +59,7 @@ An invite has to hand over something before the person arrives. These entries sa
   - [ ] The offline inviter limit is stated.
 - **Test plan:** a key test, a waiting test, a proof test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no first sign-in path unwraps anything. The nearest piece is `apps/web/src/server/handlers/invites/accept/route.ts`, which records membership.
 - **Arabic and RTL:** The waiting state is Arabic.
 
 ### ENC-802 An invite that is accepted on a device that already has a key
@@ -89,7 +89,7 @@ An invite has to hand over something before the person arrives. These entries sa
   - [ ] The blast radius limit is stated.
 - **Test plan:** a key reuse test, a replay test, a republication test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no case of an invite accepted on a device that already holds a key, because no invite carries one.
 - **Arabic and RTL:** The settings line is Arabic.
 
 ### ENC-803 A wrap that goes to the wrong key
@@ -119,7 +119,7 @@ An invite has to hand over something before the person arrives. These entries sa
   - [ ] The intent limit is stated.
 - **Test plan:** a binding test, a refusal test, a list test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no wrap to misdirect. `INVITE_CODE_LENGTH` (`packages/core/src/groups/invites.ts:15`) bounds a code, not a key.
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-804 An invitee who never signs in
@@ -149,7 +149,7 @@ An invite has to hand over something before the person arrives. These entries sa
   - [ ] The risk limit is stated.
 - **Test plan:** an expiry test, a message test, a list test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: an invitee who never signs in leaves no wrap behind, because none is made. `MAX_ACTIVE_INVITES` (`packages/core/src/groups/invites.ts:11`) bounds how many invites exist at once.
 - **Arabic and RTL:** The state is Arabic.
 
 ### ENC-805 Withdrawing an invite after the wrap
@@ -179,7 +179,7 @@ An invite has to hand over something before the person arrives. These entries sa
   - [ ] The local copy limit is stated.
 - **Test plan:** a withdrawal test, a rotation test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no wrap to withdraw. Withdrawing an invite is bounded by `MAX_ACTIVE_INVITES` (`packages/core/src/groups/invites.ts:11`) and `INVITE_MAX_USES` (10).
 - **Arabic and RTL:** The two lines are Arabic.
 
 ### ENC-806 A wrap made by a person who then leaves
@@ -209,7 +209,7 @@ An invite has to hand over something before the person arrives. These entries sa
   - [ ] The permanent copy limit is stated.
 - **Test plan:** a survival test, a removal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no wrap is made by a person who later leaves, so nothing is orphaned.
 - **Arabic and RTL:** The maker line is Arabic.
 
 ### ENC-807 A new member added to many items at once
@@ -239,7 +239,7 @@ An invite has to hand over something before the person arrives. These entries sa
   - [ ] The progress limit is stated.
 - **Test plan:** a queue test, a batch test, a count test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no bulk add of a member to many items. The nearest bounds are `MAX_ACTIVE_INVITES` (`packages/core/src/groups/invites.ts:11`) and `INVITE_MAX_USES` (10).
 - **Arabic and RTL:** The count uses Arabic digits.
 
 ### ENC-808 A key registration that fails
@@ -269,7 +269,7 @@ An invite has to hand over something before the person arrives. These entries sa
   - [ ] The no route limit is stated.
 - **Test plan:** a failure test, a retry test, a record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no key registration to fail. The nearest piece is `KeyRefusal` (`packages/core/src/publicapi/keys.ts:26`), which is about API keys rather than a person's key.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-809 What an invite wrap cannot promise
@@ -299,5 +299,5 @@ An invite has to hand over something before the person arrives. These entries sa
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits statement for an invite wrap. The nearest bounds are the invite lifetimes (`packages/core/src/groups/invites.ts:7`, 8).
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
