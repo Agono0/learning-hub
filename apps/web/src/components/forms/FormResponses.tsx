@@ -15,6 +15,8 @@ import {
   type EditorField,
   type SnapshotProperty,
 } from '@/lib/form-editor'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
+import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Badge, Button, Callout, SelectField } from '@/ui'
 
 interface Row {
@@ -35,6 +37,7 @@ export function FormResponses({
   properties: SnapshotProperty[]
   initialFilter?: Filter
 }) {
+  const tr = createTranslator(currentAppLocale())
   const [fields, setFields] = useState<EditorField[]>([])
   const [rows, setRows] = useState<Row[]>([])
   const [cursor, setCursor] = useState<string | null>(null)
@@ -203,7 +206,7 @@ export function FormResponses({
         {rows.map((r) => (
           <li key={r.id} className="panel space-y-2">
             <p className="flex flex-wrap items-center gap-2">
-              <time dateTime={r.createdAt}>{new Date(r.createdAt).toLocaleString()}</time>
+              <time dateTime={r.createdAt}>{formatMoment(r.createdAt, currentAppLocale())}</time>
               <Badge tone={r.status === 'new' ? 'accent' : 'neutral'}>{r.status}</Badge>
             </p>
             <dl className="space-y-1">
