@@ -172,6 +172,32 @@ export const en: Record<string, string> = {
   'shell.nav.notifications': 'Notifications',
   'shell.nav.permissions': 'Permissions',
   'shell.nav.session-regions': 'Session regions',
+  'shell.nav.diagnostics': 'Diagnostics',
+  'diagnostics.hub.title': 'Diagnostics',
+  'diagnostics.hub.subtitle':
+    "What the app knows about itself: the specification's own checks, and how big it is.",
+  'diagnostics.hub.specHonesty.title': 'Spec honesty',
+  'diagnostics.hub.specHonesty.body':
+    'Citations the specification makes that nothing defines, ids defined twice, and headers without a pin.',
+  'diagnostics.hub.capacity.title': 'Capacity',
+  'diagnostics.hub.capacity.body':
+    'How big the database is, which tables grew past the share, and the limits the worker runs under.',
+  'diagnostics.hub.open': 'Open',
+  'diagnostics.hub.note':
+    'Both screens read a written measurement rather than computing one, so the number is tied to the run that produced it and opening a screen costs a file read.',
+  'diagnostics.hub.unmeasured': 'no measurement written yet',
+  'diagnostics.hub.reading': 'reading the last measurement',
+  'diagnostics.hub.summary.specHonesty':
+    '{dangling} dangling, {duplicates, plural, one {# duplicate} other {# duplicates}}, {when} at {commit}',
+  'diagnostics.hub.summary.capacity':
+    '{tables, plural, one {# table} other {# tables}}, {growing} growing, {when}',
+  'diagnostics.hub.summary.fixture': ', fixture numbers',
+  'diagnostics.hub.when.justNow': 'measured just now',
+  'diagnostics.hub.when.minutes': 'measured {count, plural, one {# minute} other {# minutes}} ago',
+  'diagnostics.hub.when.hours': 'measured {count, plural, one {# hour} other {# hours}} ago',
+  'diagnostics.hub.when.days': 'measured {count, plural, one {# day} other {# days}} ago',
+  'diagnostics.hub.when.never': 'never measured',
+  'shell.navShort.diagnostics': 'Diag',
   'shell.nav.vault-health': 'Secrets health',
   'shell.nav.private-vault': 'Private vault',
   'shell.nav.workspace-audit': 'Audit log',
@@ -1678,6 +1704,30 @@ export const ar: Record<string, string> = {
   'shell.nav.notifications': 'الإشعارات',
   'shell.nav.permissions': 'الأذونات',
   'shell.nav.session-regions': 'مناطق الجلسات',
+  'shell.nav.diagnostics': 'التشخيص',
+  'diagnostics.hub.title': 'التشخيص',
+  'diagnostics.hub.subtitle': 'ما يعرفه التطبيق عن نفسه: فحوص المواصفة، وحجمه.',
+  'diagnostics.hub.specHonesty.title': 'صدق المواصفة',
+  'diagnostics.hub.specHonesty.body':
+    'إحالات في المواصفة لا يعرّفها شيء، ومعرّفات معرّفة مرتين، وعناوين بلا تثبيت.',
+  'diagnostics.hub.capacity.title': 'السعة',
+  'diagnostics.hub.capacity.body':
+    'حجم قاعدة البيانات، والجداول التي تجاوزت حصتها، والحدود التي يعمل تحتها العامل.',
+  'diagnostics.hub.open': 'افتح',
+  'diagnostics.hub.note':
+    'الشاشتان تقرآن قياسا مكتوبا ولا تحسبانه، فالرقم مربوط بالتشغيل الذي أنتجه، وفتح الشاشة يكلف قراءة ملف.',
+  'diagnostics.hub.unmeasured': 'لا يوجد قياس مكتوب بعد',
+  'diagnostics.hub.reading': 'جار قراءة آخر قياس',
+  'diagnostics.hub.summary.specHonesty':
+    '{dangling} إحالة معلقة، {duplicates} معرّفا مكررا، {when} عند {commit}',
+  'diagnostics.hub.summary.capacity': '{tables} جدولا، {growing} في نمو، {when}',
+  'diagnostics.hub.summary.fixture': '، أرقام تجريبية',
+  'diagnostics.hub.when.justNow': 'قيس الآن',
+  'diagnostics.hub.when.minutes': 'قيس قبل {count} دقيقة',
+  'diagnostics.hub.when.hours': 'قيس قبل {count} ساعة',
+  'diagnostics.hub.when.days': 'قيس قبل {count} يوم',
+  'diagnostics.hub.when.never': 'لم يقس قط',
+  'shell.navShort.diagnostics': 'تشخيص',
   'shell.nav.vault-health': 'سلامة الأسرار',
   'shell.nav.private-vault': 'الخزنة الخاصة',
   'shell.nav.workspace-audit': 'سجل التدقيق',

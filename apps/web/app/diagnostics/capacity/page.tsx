@@ -8,6 +8,7 @@
  * the database's own statistics or from a fixture, because a console showing fixture numbers without
  * saying so is worse than no console.
  */
+import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle, Database, Gauge, HardDrive } from 'lucide-react'
 import { apiGet } from '@/lib/transport'

@@ -12,6 +12,7 @@
  * written differently counts as unpinned even when its claims are current, so it is not the same
  * kind of number as a dangling citation.
  */
+import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle, FileWarning, ListChecks, ShieldQuestion } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
