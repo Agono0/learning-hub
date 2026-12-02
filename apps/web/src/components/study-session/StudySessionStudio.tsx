@@ -10,9 +10,13 @@
  * different set than the one you checked.
  */
 import React, { useState } from 'react'
+import { SavedSelections } from './SavedSelections'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Check } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
-import { Badge, Button, Callout, EmptyState, Panel, SelectField, TextField } from '@/ui'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { Badge, Button, Callout, Panel, SelectField, TextField } from '@/ui'
+import { useStoredSetting } from '@/lib/settings-store'
 import { SessionCard } from './SessionCard'
 import {
   DUE_WINDOWS,
@@ -28,7 +32,29 @@ import {
 
 const ENDPOINT = '/api/study-session/preview'
 
+/** Catalog keys for the filter labels declared in ./types, in the same order. */
+const DUE_KEY: Record<string, string> = {
+  '': 'l7.study.due.any',
+  '0': 'l7.study.due.now',
+  '7': 'l7.study.due.d7',
+  '30': 'l7.study.due.d30',
+}
+const SORT_KEY: Record<string, string> = {
+  'most-overdue': 'l7.study.sort.overdue',
+  'lowest-recall': 'l7.study.sort.recall',
+  'most-lapses': 'l7.study.sort.lapses',
+  newest: 'l7.study.sort.newest',
+}
+const STATE_KEY = [
+  'l7.study.state.new',
+  'l7.study.state.learning',
+  'l7.study.state.review',
+  'l7.study.state.relearning',
+]
+
 export function StudySessionStudio() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
   const qc = useQueryClient()
   const [form, setForm] = useState<SessionForm>(EMPTY_FORM)
   const [applied, setApplied] = useState<Record<string, string> | null>(null)
@@ -38,6 +64,7 @@ export function StudySessionStudio() {
   const [startError, setStartError] = useState('')
   const set = <K extends keyof SessionForm>(k: K, v: SessionForm[K]) =>
     setForm((f) => ({ ...f, [k]: v }))
+  const isOn = (i: number) => form.states.includes(i)
 
   const decks = useQuery({
     queryKey: ['study-session', 'decks'],
@@ -86,17 +113,17 @@ export function StudySessionStudio() {
   const stuck = data ? emptiedBy(data.funnel) : null
 
   return (
-    <div className="space-y-4" data-testid="study-session-studio">
+    <div className="mx-auto w-full max-w-3xl space-y-4" data-testid="study-session-studio">
       <form onSubmit={submit}>
-        <Panel title="Choose cards" data-testid="session-controls">
+        <Panel title={t('l7.study.chooseCards')} data-testid="session-controls">
           <div className="grid gap-3 sm:grid-cols-2">
             <SelectField
-              label="Deck"
+              label={t('l7.study.deck')}
               value={form.deckId}
               onChange={(e) => set('deckId', e.target.value)}
               data-testid="session-deck"
             >
-              <option value="">All decks</option>
+              <option value="">{t('l7.study.allDecks')}</option>
               {(decks.data?.decks ?? []).map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.name}
@@ -104,52 +131,52 @@ export function StudySessionStudio() {
               ))}
             </SelectField>
             <TextField
-              label="Tags (every one must match)"
+              label={t('l7.study.tags')}
               value={form.tags}
               onChange={(e) => set('tags', e.target.value)}
-              placeholder="biology, chapter-3"
+              placeholder={t('l7.study.tagsPlaceholder')}
               data-testid="session-tags"
             />
             <TextField
-              label="At least this many lapses"
+              label={t('l7.study.minLapses')}
               inputMode="numeric"
               value={form.minLapses}
               onChange={(e) => set('minLapses', e.target.value)}
               data-testid="session-lapses"
             />
             <TextField
-              label="Estimated recall below (%)"
+              label={t('l7.study.recallBelow')}
               inputMode="numeric"
               value={form.recallBelowPct}
               onChange={(e) => set('recallBelowPct', e.target.value)}
               data-testid="session-recall"
             />
             <SelectField
-              label="Due"
+              label={t('l7.study.due')}
               value={form.dueBy}
               onChange={(e) => set('dueBy', e.target.value)}
               data-testid="session-due"
             >
               {DUE_WINDOWS.map((w) => (
                 <option key={w.value} value={w.value}>
-                  {w.label}
+                  {DUE_KEY[w.value] ? t(DUE_KEY[w.value]) : w.label}
                 </option>
               ))}
             </SelectField>
             <SelectField
-              label="Order"
+              label={t('l7.study.order')}
               value={form.sort}
               onChange={(e) => set('sort', e.target.value)}
               data-testid="session-sort"
             >
               {SORTS.map((s) => (
                 <option key={s.value} value={s.value}>
-                  {s.label}
+                  {SORT_KEY[s.value] ? t(SORT_KEY[s.value]) : s.label}
                 </option>
               ))}
             </SelectField>
             <TextField
-              label={`Cards per session (1 to ${MAX_SESSION_CARDS})`}
+              label={t('l7.study.limit', { max: MAX_SESSION_CARDS })}
               inputMode="numeric"
               value={form.limit}
               onChange={(e) => set('limit', e.target.value)}
@@ -157,25 +184,43 @@ export function StudySessionStudio() {
             />
           </div>
           <fieldset className="mt-3">
-            <legend className="text-sm font-medium">States (none chosen means all)</legend>
+            <legend className="text-sm font-medium">{t('l7.study.states')}</legend>
             <div className="mt-1 flex flex-wrap gap-2">
               {STATE_NAMES.map((name, i) => (
                 <label
                   key={name}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-black/15 px-3 text-sm dark:border-white/20"
+                  className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm transition-colors ${
+                    isOn(i)
+                      ? 'border-transparent bg-(--ac-strong) font-medium text-white shadow-sm'
+                      : 'border-black/15 hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/5'
+                  }`}
                 >
-                  <input
-                    type="checkbox"
-                    checked={form.states.includes(i)}
-                    onChange={(e) =>
-                      set(
-                        'states',
-                        e.target.checked ? [...form.states, i] : form.states.filter((s) => s !== i),
-                      )
-                    }
-                    data-testid={`session-state-${i}`}
-                  />
-                  {name}
+                  <span className="relative inline-flex shrink-0 items-center">
+                    <input
+                      type="checkbox"
+                      className={`h-4 w-4 cursor-pointer appearance-none rounded-[4px] border-2 transition-colors ${
+                        isOn(i) ? 'border-white bg-white' : 'border-current/60'
+                      }`}
+                      checked={isOn(i)}
+                      onChange={(e) =>
+                        set(
+                          'states',
+                          e.target.checked
+                            ? [...form.states, i]
+                            : form.states.filter((s) => s !== i),
+                        )
+                      }
+                      data-testid={`session-state-${i}`}
+                    />
+                    <Check
+                      aria-hidden
+                      strokeWidth={3}
+                      className={`pointer-events-none absolute start-0 top-0 h-4 w-4 text-(--ac-strong) ${
+                        isOn(i) ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    />
+                  </span>
+                  {t(STATE_KEY[i] ?? '') || name}
                 </label>
               ))}
             </div>
@@ -187,59 +232,65 @@ export function StudySessionStudio() {
           )}
           <div className="mt-3">
             <Button type="submit" loading={preview.isFetching} data-testid="session-preview">
-              Preview cards
+              {t('l7.study.preview')}
             </Button>
           </div>
-          <p className="mt-2 text-xs opacity-70">
-            Suspended and buried cards are never picked. Previewing changes nothing.
-          </p>
+          <p className="mt-2 text-xs opacity-70">{t('l7.study.previewHint')}</p>
         </Panel>
       </form>
 
+      <SavedSelections applied={applied} />
+
       {applied === null && (
-        <EmptyState title="Choose what to study">
-          Pick filters and preview the cards. Nothing starts until you press Start.
-        </EmptyState>
+        <div
+          className="rounded-[20px] border border-dashed border-neutral-300 px-4 py-4 dark:border-(--hub-border)"
+          data-testid="session-empty"
+        >
+          <div className="text-sm font-medium">{t('l7.study.empty.title')}</div>
+          <p className="mt-1 text-xs text-tertiary">{t('l7.study.empty.body')}</p>
+        </div>
       )}
       {applied !== null && preview.isError && (
-        <Callout tone="danger">
-          Could not build the session. If you have a very large collection, choose one deck.
-        </Callout>
+        <Callout tone="danger">{t('l7.study.buildError')}</Callout>
       )}
 
       {data && (
         <>
           <Panel
-            title="Your session"
-            actions={<Badge tone="accent">{`${data.selected} of ${data.matched} matching`}</Badge>}
+            title={t('l7.study.yourSession')}
+            actions={
+              <Badge tone="accent">
+                {t('l7.study.matching', { selected: data.selected, matched: data.matched })}
+              </Badge>
+            }
             data-testid="session-summary"
           >
             <div className="space-y-2">
-              {changed && (
-                <Callout tone="warning">
-                  Your cards changed since the last preview, so the list below was updated. Check
-                  it, then press Start again.
-                </Callout>
-              )}
+              {changed && <Callout tone="warning">{t('l7.study.changed')}</Callout>}
               {data.cards.length === 0 ? (
                 <Callout tone="warning">
                   {stuck
-                    ? `No cards match. The list emptied at "${stuck.label}". Loosen that filter.`
-                    : 'No cards match these filters.'}
+                    ? t('l7.study.noMatch.filter', { label: stuck.label })
+                    : t('l7.study.noMatch')}
                 </Callout>
               ) : (
                 <p className="text-sm" data-testid="session-headline">
-                  {data.selected} {data.selected === 1 ? 'card' : 'cards'} picked from{' '}
-                  {data.matched} that match, out of {data.scanned} scanned. Taken{' '}
-                  {data.asOf.slice(0, 16).replace('T', ' ')} UTC.
+                  {t('l7.study.headline', {
+                    selected: data.selected,
+                    matched: data.matched,
+                    scanned: data.scanned,
+                    time: data.asOf.slice(0, 16).replace('T', ' '),
+                  })}
                 </p>
               )}
               {data.truncated && (
                 <div data-testid="session-truncated">
                   <Callout tone="neutral">
-                    {data.matched - data.selected} more cards match but a session holds at most{' '}
-                    {data.selected}. The list is cut by your chosen order, not at random. Raise the
-                    size (up to {MAX_SESSION_CARDS}) or narrow the filters.
+                    {t('l7.study.truncated', {
+                      more: data.matched - data.selected,
+                      selected: data.selected,
+                      max: MAX_SESSION_CARDS,
+                    })}
                   </Callout>
                 </div>
               )}
@@ -255,33 +306,32 @@ export function StudySessionStudio() {
                 data.excluded.buried > 0 ||
                 data.excluded.unreadableDue > 0) && (
                 <p className="text-xs opacity-70">
-                  Left out: {data.excluded.suspended} suspended, {data.excluded.buried} buried
+                  {t('l7.study.leftOut', {
+                    suspended: data.excluded.suspended,
+                    buried: data.excluded.buried,
+                  })}
                   {data.excluded.unreadableDue > 0
-                    ? `, ${data.excluded.unreadableDue} with an unreadable due date`
+                    ? t('l7.study.leftOut.unreadable', { count: data.excluded.unreadableDue })
                     : ''}
                   .
                 </p>
               )}
               {data.noRecallEstimate > 0 && (
                 <p className="text-xs opacity-70">
-                  {data.noRecallEstimate} cards were skipped by the recall filter because the model
-                  has no estimate for them (new cards, or no stored review).
+                  {t('l7.study.noRecall', { count: data.noRecallEstimate })}
                 </p>
               )}
             </div>
           </Panel>
 
           {data.cards.length > 0 && (
-            <Panel title="Cards in this session" data-testid="session-list">
+            <Panel title={t('l7.study.cardsInSession')} data-testid="session-list">
               <ol className="space-y-2">
                 {data.cards.map((c) => (
                   <SessionCard key={c.id} card={c} />
                 ))}
               </ol>
-              <p className="mt-3 text-xs opacity-70">
-                Start opens the review queue on exactly these cards, in this order. You answer each
-                one yourself, and it counts as a real review.
-              </p>
+              <p className="mt-3 text-xs opacity-70">{t('l7.study.startHint')}</p>
               {startError && (
                 <div className="mt-2" data-testid="session-start-error">
                   <Callout tone="danger">{startError}</Callout>
@@ -289,14 +339,14 @@ export function StudySessionStudio() {
               )}
               <div className="mt-3">
                 <Button onClick={start} loading={checking} data-testid="session-start">
-                  {`Start ${data.cards.length} ${data.cards.length === 1 ? 'card' : 'cards'}`}
+                  {t('l7.study.start', { count: data.cards.length })}
                 </Button>
               </div>
             </Panel>
           )}
 
-          <Panel title="How to read this" data-testid="session-assumptions">
-            <ul className="list-disc space-y-1 pl-5 text-xs opacity-80">
+          <Panel title={t('l7.study.howToRead')} data-testid="session-assumptions">
+            <ul className="list-disc space-y-1 ps-5 text-xs opacity-80">
               {data.assumptions.map((a) => (
                 <li key={a}>{a}</li>
               ))}

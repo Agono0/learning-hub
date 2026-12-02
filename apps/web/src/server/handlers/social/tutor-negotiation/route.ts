@@ -55,7 +55,15 @@ function newId(): string {
   return `tc_${Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')}`
 }
 
-/** GET ?requestId= lists the counters; GET ?tutor= shows that tutor's cap and slots left. */
+/**
+ * GET ?requestId= lists the counters; GET ?tutor= shows that tutor's cap and slots left.
+ *
+ * The ?tutor= read is deliberately unbound: the cap and the slots left are public availability
+ * data, per SOC-402 rule 7 ("a tutor can set a weekly cap on accepted sessions, and the cap is
+ * visible to a requester as availability"), and capAvailability is documented as "what a
+ * requester sees". It returns a cap and a count, never a name, a contact detail or a session.
+ * Anything added to this response beyond those two numbers needs a binding check first.
+ */
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   await callerAlias(req)

@@ -44,6 +44,17 @@ const diagnostics = {
     ],
   },
   mergeTotals: { reports: 1, failures: 0, conflicts: 1 },
+  recentConflicts: [
+    {
+      id: 'c1',
+      at: Date.UTC(2026, 2, 2, 9, 30),
+      table: 'cards',
+      winner: 'local' as const,
+      columns: ['front', 'due_at'],
+      incomingAt: '2026-03-02T09:00:00.000Z',
+      localAt: '2026-03-02T09:10:00.000Z',
+    },
+  ],
 }
 
 function client(withData: boolean) {
@@ -82,6 +93,21 @@ describe('SyncDiagnosticsPanel', () => {
     expect(html).toContain('Save to file')
     // The error branch is not shown when the report loaded.
     expect(html).not.toContain('Could not load the diagnostics report.')
+  })
+
+  it('lists the settled conflicts with the columns that disagreed and the winning side', () => {
+    const html = render(client(true))
+    expect(html).toContain('aria-label="Recent conflicts"')
+    expect(html).toContain('Recent conflicts (1)')
+    expect(html).toContain('front, due_at')
+    expect(html).toContain('the incoming copy won')
+  })
+
+  it('says how many conflicts are not shown when the list is shorter than the total', () => {
+    const many = { ...diagnostics, mergeTotals: { reports: 4, failures: 0, conflicts: 7 } }
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    qc.setQueryData(['sync-diagnostics'], { ok: true, diagnostics: many })
+    expect(render(qc)).toContain('Recent conflicts (1 of 7)')
   })
 
   it('marks the report region for assistive tech', () => {

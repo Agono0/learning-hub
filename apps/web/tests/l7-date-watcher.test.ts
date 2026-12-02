@@ -3,7 +3,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
-import { ownerHeaders } from './helpers/principal'
+import { ownerHeaders, ownerActorId } from './helpers/principal'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -36,7 +36,7 @@ it('offers only forms with a date question, then lists upcoming fires for a rule
       {
         databaseId: 'd',
         workspaceId: 'w-date',
-        ownerId: 'u',
+        ownerId: ownerActorId(),
         title,
         settings: { timezone: 'Africa/Cairo' },
       },
@@ -76,7 +76,7 @@ it('offers only forms with a date question, then lists upcoming fires for a rule
   const created = await H.auto.POST(
     req('automations', 'POST', {
       workspaceId: 'w-date',
-      actorId: 'u',
+      actorId: ownerActorId(),
       rule: {
         name: 'Remind',
         trigger: {
@@ -113,7 +113,7 @@ it('rejects an out-of-range offset when creating a date rule', async () => {
   const res = await H.auto.POST(
     req('automations', 'POST', {
       workspaceId: 'w-date',
-      actorId: 'u',
+      actorId: ownerActorId(),
       rule: {
         name: 'Bad',
         trigger: {
