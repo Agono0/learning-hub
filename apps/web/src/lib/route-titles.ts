@@ -87,6 +87,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/ideas': 'shell.nav.ideas',
   '/implementation-intentions': 'shell.nav.implementation-intentions',
   '/inbox': 'shell.nav.inbox',
+  '/inbox/automation': 'l6.automation.title',
   '/inbox/rules': 'route.title.inbox.rules',
   '/ingest': 'shell.nav.ingest',
   '/ink': 'shell.nav.ink',

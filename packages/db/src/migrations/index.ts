@@ -180,6 +180,8 @@ import { vaultKeyRecordsMigration } from './313-vault-key-records'
 import { vaultSecuritySettingsMigration } from './314-vault-security-settings'
 import { vaultShredLogMigration } from './315-vault-shred-log'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
+import { captureAutoTagPatternsMigration } from './327-capture-auto-tags'
+import { quickCapturesAutoTagsMigration } from './328-quick-captures-auto-tags'
 import { sceneSlotBoundariesMigration } from './330-scene-slot-boundaries'
 import { journalPrivacyMigration } from './332-journal-privacy'
 import { practiceStudioSessionsMigration } from './337-practice-studio-sessions'
@@ -468,6 +470,8 @@ export const MIGRATIONS: readonly Migration[] = [
   vaultSecuritySettingsMigration,
   vaultShredLogMigration,
   planChangeRequestsMigration,
+  captureAutoTagPatternsMigration,
+  quickCapturesAutoTagsMigration,
   sceneSlotBoundariesMigration,
   journalPrivacyMigration,
   tutorPracticeSessionsMigration,

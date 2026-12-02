@@ -1979,6 +1979,10 @@ export const quickCaptures = table(
     pinned: integer('pinned', { mode: 'boolean' }).default(false),
     /** Inbox rules (migration 230): set by a `file-to-course` action. */
     course: text('course'),
+    /** Auto tags (migration 328): which of `tags` a pattern added (shown marked auto). Nullable, no NOT NULL, so an older device's merged row does not fail. */
+    autoTags: text('auto_tags', { mode: 'json' }).$type<string[]>(),
+    /** Auto tags (migration 328): tags the person removed from this capture, which no pattern adds back. */
+    removedTags: text('removed_tags', { mode: 'json' }).$type<string[]>(),
   },
   (t) => [index('quick_captures_processed_idx').on(t.processed)],
 )
@@ -9089,6 +9093,35 @@ export const pageFreshness = table('page_freshness', {
   verifiedUntil: integer('verified_until'),
 })
 export type PageFreshnessRow = typeof pageFreshness.$inferSelect
+/**
+ * Auto tag patterns (migration 327, RLS-003). One pattern per row, keyed by `patternKey` (the sync
+ * natural key `pat:<patternKey>`). `matchesJson` is a JSON array of strings or numbers. Deletes are
+ * tombstones (`deletedAt`) so sync carries them; the partial unique index frees the key.
+ */
+export const captureAutoTagPatterns = table(
+  'capture_auto_tag_patterns',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    patternKey: text('pattern_key').notNull(),
+    tag: text('tag').notNull(),
+    matchesJson: text('matches_json').notNull(),
+    enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('capture_auto_tag_patterns_key_uq')
+      .on(t.patternKey)
+      .where(sql`"deleted_at" IS NULL`),
+  ],
+)
+export type CaptureAutoTagPatternRow = typeof captureAutoTagPatterns.$inferSelect
+
 /**
  * The course change log (spec 21 LMS-167): one append-only row per authoring change, naming the
  * course, the version it belongs to, who changed it, what they did and what it touched. A

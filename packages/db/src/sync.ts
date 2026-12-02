@@ -538,6 +538,8 @@ export function computeRecordNaturalKey(
       return `name:${str(row['name_key'])}`
     case 'capture_rules':
       return `rule:${str(row['rule_key'])}`
+    case 'capture_auto_tag_patterns':
+      return `pat:${str(row['pattern_key'])}`
     case 'concept_dependencies':
       return `src:${str(row['source_concept'])}:tgt:${str(row['target_concept'])}`
     case 'seasonal_progress':

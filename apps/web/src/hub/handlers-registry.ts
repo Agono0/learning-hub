@@ -230,6 +230,10 @@ import * as captureItemRestore from '../server/handlers/capture/items/[id]/resto
 import * as captureRulesRoute from '../server/handlers/capture/rules/route'
 import * as captureRulesPreviewRoute from '../server/handlers/capture/rules/preview/route'
 import * as captureRulesUndoRoute from '../server/handlers/capture/rules/undo/route'
+import * as captureAutoTagsRoute from '../server/handlers/capture/auto-tags/route'
+import * as captureRemoveTagRoute from '../server/handlers/capture/remove-tag/route'
+import * as captureUsageRoute from '../server/handlers/capture/usage/route'
+import * as captureReviewRoute from '../server/handlers/capture/review/route'
 import * as navPinsRoute from '../server/handlers/nav/pins/route'
 import * as applyTemplateRoute from '../server/handlers/pages/[id]/apply-template/route'
 import * as savedSearchesRoute from '../server/handlers/saved-searches/route'
@@ -821,6 +825,10 @@ add('capture/items/[id]/restore', captureItemRestore)
 add('capture/rules', captureRulesRoute)
 add('capture/rules/preview', captureRulesPreviewRoute)
 add('capture/rules/undo', captureRulesUndoRoute)
+add('capture/auto-tags', captureAutoTagsRoute)
+add('capture/remove-tag', captureRemoveTagRoute)
+add('capture/usage', captureUsageRoute)
+add('capture/review', captureReviewRoute)
 // L6: saved searches, sync-backed (spec 17.22, QRY-001; migration 229).
 add('nav/pins', navPinsRoute)
 add('pages/[id]/apply-template', applyTemplateRoute)

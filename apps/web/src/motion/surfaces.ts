@@ -127,6 +127,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'Assessment in progress: nothing moves while the timer runs.',
   },
+  'inbox.automation': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Inbox automation settles once so the three sections read top to bottom; forms stay still.',
+  },
   'nav.sidebar': {
     archetype: 'press',
     purpose: 'confirm interaction',

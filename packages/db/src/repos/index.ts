@@ -223,6 +223,8 @@ export * as planRequestsRepo from './plan-requests'
 export * as trustedPeersRepo from './trusted-peers'
 export * from './announcements'
 export * as captureRulesRepo from './capture-rules'
+export * as captureAutoTagsRepo from './capture-auto-tags'
+export * as captureUsageRepo from './capture-usage'
 
 // ==== lane B3 / specs 33 and 38 additions (append-only region) ==================
 export * from './journal-reflections'
