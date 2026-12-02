@@ -3,7 +3,7 @@
  *
  * Add this lane's keys here, in both locales, and nowhere else: no other lane edits this file, so
  * parallel PRs never conflict on the catalog. Keys must be unique across the whole catalog
- * (tests/i18n-lanes.test.ts). Every string is a key, never a literal in the component (SET-003).
+ * (tests/i18n-lanes.test.ts). Every string is a key, never a literal in the component.
  *
  * Counts are plural templates, not numbers dropped into a sentence. Arabic picks the noun form
  * from the number, so "{target} بطاقة" cannot serve for ten; the Arabic side writes out every
