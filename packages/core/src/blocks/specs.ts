@@ -8,6 +8,8 @@
  */
 import { z } from 'zod'
 import type { BlockSpec } from './registry'
+import { COUNTER_MIN } from './counter'
+import { parseDay } from './date'
 
 export const CALLOUT_KINDS = [
   'note',
@@ -33,6 +35,10 @@ const TEXT_CHILDREN = [
   'divider',
   'equation',
   'image',
+  'counter',
+  'links',
+  'date',
+  'steps',
 ] as const
 
 export const BUILTIN_SPECS: readonly BlockSpec[] = [
@@ -186,6 +192,87 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     allowsChildren: true,
     allowedChildren: ['to_do'],
     markdown: { carrierOnly: true },
+  },
+  {
+    // DSG-13900: one number the person steps up and down, kept with the block.
+    type: 'counter',
+    label: 'Counter',
+    icon: 'hash',
+    keywords: ['counter', 'count', 'tally', 'number'],
+    propsSchema: z.object({
+      value: z.number().int().min(COUNTER_MIN),
+      label: z.string().max(40),
+      top: z.number().int().min(COUNTER_MIN).nullable(),
+    }),
+    defaultProps: { value: COUNTER_MIN, label: '', top: null },
+    holdsText: false,
+    allowsChildren: false,
+    markdown: { carrierOnly: true },
+    toPlainText: (b) =>
+      [String(b.props.value ?? COUNTER_MIN), String(b.props.label ?? '')].join(' ').trim(),
+  },
+  {
+    // DSG-14000: a short list of addresses, each with the name the person typed.
+    type: 'links',
+    label: 'Link list',
+    icon: 'link',
+    keywords: ['links', 'link list', 'addresses', 'bookmarks', 'urls'],
+    propsSchema: z.object({
+      rows: z
+        .array(
+          z.object({
+            name: z.string().max(200),
+            address: z.string().max(2048),
+            touched: z.boolean().optional(),
+          }),
+        )
+        .max(200),
+    }),
+    defaultProps: { rows: [{ name: '', address: '' }] },
+    holdsText: false,
+    allowsChildren: false,
+    markdown: { carrierOnly: true },
+    toPlainText: (b) =>
+      Array.isArray(b.props.rows)
+        ? (b.props.rows as { name?: string; address?: string }[])
+            .map((row) => row.name || row.address || '')
+            .join(' ')
+            .trim()
+        : '',
+  },
+  {
+    // DSG-14300: one day, stored as text, with no time of day.
+    type: 'date',
+    label: 'Date',
+    icon: 'calendar',
+    keywords: ['date', 'day', 'calendar', 'when'],
+    // A stored day has to be a day this app can draw: the module that draws it decides.
+    propsSchema: z.object({ day: z.string().refine((day) => parseDay(day) !== null).nullable() }),
+    defaultProps: { day: null },
+    holdsText: false,
+    allowsChildren: false,
+    markdown: { carrierOnly: true },
+    toPlainText: (b) => (typeof b.props.day === 'string' ? b.props.day : ''),
+  },
+  {
+    // DSG-15100: an ordered list whose numbers come from the order, never from the person.
+    type: 'steps',
+    label: 'Steps',
+    icon: 'list-ordered',
+    keywords: ['steps', 'how to', 'instructions', 'numbered', 'procedure'],
+    propsSchema: z.object({
+      steps: z
+        .array(z.object({ text: z.string().max(500), done: z.boolean() }))
+        .max(200),
+    }),
+    defaultProps: { steps: [{ text: '', done: false }] },
+    holdsText: false,
+    allowsChildren: false,
+    markdown: { carrierOnly: true },
+    toPlainText: (b) =>
+      Array.isArray(b.props.steps)
+        ? (b.props.steps as { text?: string }[]).map((step) => step.text ?? '').join(' ').trim()
+        : '',
   },
   {
     type: 'image',

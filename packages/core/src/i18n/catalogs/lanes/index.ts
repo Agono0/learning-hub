@@ -121,6 +121,7 @@ import * as a18o from './a18-outline'
 import * as a18f from './a18-footnotes'
 import * as a18q from './a18-quotes'
 import * as a18r from './a18-resume'
+import * as p2pb from './p2-page-building'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -184,6 +185,7 @@ export const LANE_FILES = {
   'a4-passage-links': a4p,
   'a6-ambient-blocklist': a6,
   'l11b-card-replace': l11br,
+  'p2-page-building': p2pb,
   'l11b-card-versions': l11bv,
   'l11b-card-draft': l11bcd,
   'l11b-share-reach': l11bsr,
