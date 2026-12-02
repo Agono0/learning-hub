@@ -1029,6 +1029,7 @@ export function PageWorkspace() {
                       restoreBlocked={Boolean(detail.legacyNoteId || detail.page.locked)}
                       hasUnsavedChanges={dirty}
                       onRestored={() => reloadAfterRestore(detail.page.id)}
+                      t={tr}
                     />
                   )}
                   <div className="mt-6 border-t pt-4">
