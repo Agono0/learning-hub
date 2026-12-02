@@ -46,6 +46,9 @@ Someone with the workspace key loses access. These entries say when the key is r
   - 5. The epoch number is monotonic and never reused, even after a rollback of a rotation.
   - 6. An item rewritten under the new epoch keeps its old versions under the old epoch.
   - 7. A test asserts that a reader with only the new epoch key can read new content and cannot read old content until it fetches the old key.
+  - 8. The workspace key envelope carries the current epoch, and each sealed item records the epoch it was sealed under. The envelope's number is never used to describe an item.
+  - 9. Rotation does not re-encrypt content already written: an item stays under the epoch it was sealed with, and the epoch key it needs is retained until no item or version references it. Re-encrypting is the separate optional job in ENC-533, not a step of the rotation.
+  - 10. A rotation that fails part way leaves every item on the epoch it was already on. There is no state in which an item's header and its key disagree.
 - **Data:** the epoch number and the per item epoch.
 - **API and events:** the epoch change event.
 - **UI:** The epoch shown in the item detail for admins.
@@ -303,3 +306,32 @@ Someone with the workspace key loses access. These entries say when the key is r
 - **Sources:** our design.
 - **Baseline:** `[ ]` nothing exists.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
+
+### ENC-1316 An item whose epoch key is gone
+
+- **Parent / sub-features:** parent ENC-531
+- **What it does:** Names the state a rotation creates and nothing else covers: an item the client can see and cannot open.
+- **Rules and edge cases:**
+  - 1. A client that holds an item's ciphertext but not its epoch key cannot read it, and says so.
+  - 2. It does not delete, rewrite, re-seal or skip the item, and it never renders it as empty.
+  - 3. It shows the item as locked with an explicit reason: sealed under a key you no longer hold. The lock is per item, and the rest of the vault stays readable.
+  - 4. Backup and export carry a locked item's bytes unchanged. The search index records only that the item exists, its type and that it is locked, never any text derived from it, and a locked item never appears in results as a match.
+  - 5. A locked item survives a sync round trip unchanged.
+  - 6. A test asserts three things: an item with a missing epoch key renders locked rather than empty, a sync round trip leaves its bytes unchanged, and a search for a phrase that only the locked item contains returns nothing.
+- **Data:** the item's epoch, already required by ENC-531. The lock is derived from whether the client holds the epoch key, never stored as a flag.
+- **API and events:** the item read returns the locked state with a reason code; no new event.
+- **UI:** the locked row in the item list and the item detail, both with the same one-sentence reason.
+- **Repo placement:** `packages/core/src/vault/locked-item.ts` (new), beside the future key-rotation module.
+- **Dependencies:** ENC-531, ENC-530.
+- **Acceptance:**
+  - [ ] A missing epoch key shows locked, never empty.
+  - [ ] A locked item is never deleted, rewritten or skipped.
+  - [ ] The reason names the missing key.
+  - [ ] Backup and export carry its bytes unchanged.
+  - [ ] The index records existence, type and lock, and nothing derived from the content.
+  - [ ] A locked item never appears as a search match.
+  - [ ] The three-assertion test exists.
+- **Test plan:** a missing-key fixture test, a sync round-trip test, a search exclusion test.
+- **Sources:** our design.
+- **Baseline:** `[ ]` no epoch exists, so no item can be locked this way yet.
+- **Arabic and RTL:** the reason is one Arabic sentence, and the identifier stays Latin.
