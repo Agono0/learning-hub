@@ -29,7 +29,7 @@ A push notification is the one place vault metadata leaves the device on purpose
   - [ ] The allow list test exists.
 - **Test plan:** a payload test per event kind, a network assertion that no title leaves the device.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault notification module exists.
+- **Baseline:** `[ ]` no vault notification module exists: `packages/core/src/vault/notifications.ts` is absent. Notification surfaces exist as components (`apps/web/src/components/NotificationCenter.tsx`, `apps/web/src/components/NotificationBell.tsx`) and none of them knows what a vault item is.
 - **Arabic and RTL:** The templates exist per language, and a count uses the plural form for its band.
 
 ### ENC-401 The push payload and the provider
@@ -59,7 +59,7 @@ A push notification is the one place vault metadata leaves the device on purpose
   - [ ] The exact bytes test exists.
 - **Test plan:** a byte level payload test, a toggle test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no push payload is built for a vault event.
 - **Arabic and RTL:** The one line under the toggle is a single Arabic sentence.
 
 ### ENC-402 What shows on a locked screen
@@ -89,7 +89,7 @@ A push notification is the one place vault metadata leaves the device on purpose
   - [ ] The setting survives an update.
 - **Test plan:** a settings test per level, an update persistence test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no locked-screen rendering rule for a vault event.
 - **Arabic and RTL:** The three level labels are short Arabic words that fit one line each.
 
 ### ENC-403 Timing is metadata too
@@ -119,7 +119,7 @@ A push notification is the one place vault metadata leaves the device on purpose
   - [ ] The batching limit is stated.
 - **Test plan:** a batching test with a fake clock, a quiet hours test across a timezone boundary.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no timing rule for vault notifications, so the metadata question is unaddressed.
 - **Arabic and RTL:** Times use the 24 hour clock in Arabic and the reader's timezone.
 
 ### ENC-404 Notifications in a shared vault
@@ -149,7 +149,7 @@ A push notification is the one place vault metadata leaves the device on purpose
   - [ ] The settings text names both surfaces.
 - **Test plan:** a payload test per case, a settings test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no shared vault exists in the tree.
+- **Baseline:** `[ ]` no shared vault exists in the tree, so there is nothing for a shared-vault notification to be about.
 - **Arabic and RTL:** The settings text is Arabic and the vault name keeps its own direction when shown.
 
 ### ENC-405 Notifications when a device is locked out
@@ -179,7 +179,7 @@ A push notification is the one place vault metadata leaves the device on purpose
   - [ ] No self removal notification.
 - **Test plan:** a payload test per case, a settings test for the security messages.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no notification when a device is locked out.
 - **Arabic and RTL:** The removal state is two Arabic sentences with one action.
 
 ### ENC-406 Email about vault events
@@ -209,7 +209,7 @@ A push notification is the one place vault metadata leaves the device on purpose
   - [ ] A bounce is surfaced in app.
 - **Test plan:** a template test asserting no item fields, a bounce test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no security mail path exists.
+- **Baseline:** `[ ]` no security mail path exists: `packages/core/src/vault/security-mail.ts` is absent.
 - **Arabic and RTL:** The email is sent in the person's chosen language with the device label as stored.
 
 ### ENC-407 The notification settings page
@@ -239,7 +239,7 @@ A push notification is the one place vault metadata leaves the device on purpose
   - [ ] The private option is one step.
 - **Test plan:** a copy review of every line, a preview state test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no settings page exists.
+- **Baseline:** `[~]` settings pages exist and none is about vault notifications: `apps/web/app/settings/` holds `deletions`, `developer`, `devices`, `log-redaction` and `platform-intake`; `apps/web/src/app/settings/vault-notifications.tsx` does not exist.
 - **Arabic and RTL:** The page uses Arabic labels and the preview renders right to left.
 
 ### ENC-408 Turning notifications off entirely
@@ -269,7 +269,7 @@ A push notification is the one place vault metadata leaves the device on purpose
   - [ ] The server learns nothing about the choice.
 - **Test plan:** a toggle test per surface, a payload assertion after off.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no vault notification exists, so none can be turned off.
 - **Arabic and RTL:** The one sentence is a single Arabic sentence with the action named.
 
 ### ENC-409 What notifications cannot protect
@@ -299,5 +299,5 @@ A push notification is the one place vault metadata leaves the device on purpose
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a settings page render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no vault notification is sent, so none is qualified.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
