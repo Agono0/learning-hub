@@ -1,6 +1,6 @@
 # 12.51 History of challenges and pairs
 
-Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States how COL-670 challenges and COL-680 pairs sync, restore and age.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `sessionRegionChallenges` (`packages/db/src/schema.ts:5627`) and the skip list entry for it (`packages/db/src/sync.ts:284`), the buddy family (`buddyPairings` `:4856`, `buddyShare` `:4874`, `buddyPeerChecks` `:4889`) with `packages/db/src/repos/study-buddies.ts` and `packages/core/src/buddies/pairing.ts`, and the sync lists (`sync.ts:81`-`:82`, `:99`-`:127`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States how COL-670 challenges and COL-680 pairs sync, restore and age.
 
 ### HIS-570 Challenge answers offline
 
@@ -23,7 +23,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] Late answers drop.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No challenge sync exists.
+- **Baseline:** [ ] There is no challenge to sync. The only `*challenge*` table is `sessionRegionChallenges` (`packages/db/src/schema.ts:5627`), a region check issued to a study session on this device, and merge skips it by name with that reason (`packages/db/src/sync.ts:284`). Nothing stores a challenge, an answer keyed by challenge, card and member, or a window to close, so rules 1 to 5 have no row to act on (control: `export const \w*([Cc]hallenge|[Pp]air)\w* = table` over `schema.ts` finds this one and the buddy pairings, never a social challenge table).
 - **Arabic and RTL:** The line is Arabic-ready.
 
 ### HIS-571 Challenge records
@@ -47,7 +47,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] Card text is dropped on delete.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No challenge record exists.
+- **Baseline:** [ ] No challenge record exists: there is no challenge row, so no creator totals, no participant totals and no per-answer rows exist to keep for 1 year or 90 days. What is skipped rather than kept is the session region check above (`packages/db/src/sync.ts:284`).
 - **Arabic and RTL:** Dates follow the calendar setting.
 
 ### HIS-572 Restoring challenge data
@@ -71,7 +71,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] Skips counted.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No restore exists.
+- **Baseline:** [ ] No restore exists, because there is no challenge data in any table. A backup exports every present table except the device-local set (`packages/db/src/backup.ts:89`) and none of them holds a challenge, so there is no restored or skipped count to state.
 - **Arabic and RTL:** The summary is Arabic-ready.
 
 ### HIS-573 Pair state history
@@ -95,7 +95,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] 30-day retention.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No pair history exists.
+- **Baseline:** [~] A pairing row keeps its formed and ended times, and nothing else. `buddyPairings` (`packages/db/src/schema.ts:4856`) holds `courseId`, `inviter`, `invitee`, `state` (`invited`, `active`, `ended`), `endedBy`, `createdAt` and `lastActiveAt`; `inviteBuddy` (`packages/db/src/repos/study-buddies.ts:48`), `acceptBuddy` (`:70`) and `endBuddy` (`:82`) move it through those states, with the rules in `packages/core/src/buddies/pairing.ts`. Not kept: nudge counts per day (no nudge column or table), and the row is named in neither sync list (`packages/db/src/sync.ts:81`-`:82`, `:99`-`:127`), so it merges as an ordinary mutable row. A 30-day rule does exist one table over, for checks rather than pairings: `purgeBuddyChecks` (`packages/db/src/repos/study-buddies.ts:242`) deletes `buddyPeerChecks` rows 30 days after they close.
 - **Arabic and RTL:** None.
 
 ### HIS-574 Pair chat and offline
@@ -119,7 +119,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] Duplicates drop.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No pair chat sync exists.
+- **Baseline:** [ ] There is no pair chat. The closest row is a structured check, `buddyPeerChecks` (`packages/db/src/schema.ts:4889`: `pairingId`, `sender`, `body`, `createdAt`, `verdict`, `comment`, `closedAt`), written by `sendBuddyCheck` (`packages/db/src/repos/study-buddies.ts:163`) and answered by `replyBuddyCheck` (`:199`), listed by `listBuddyChecks` (`:220`). One body per check with a verdict is not a message stream: there is no ordering, dedupe, queue or history cap for it, so rules 1 to 5 have no machinery to describe.
 - **Arabic and RTL:** None.
 
 ### HIS-575 Both in export and audit
@@ -143,5 +143,5 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] Audits show counts.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No such export exists.
+- **Baseline:** [ ] Neither family reaches an export or a workspace audit. No challenge data exists to export, and no export or account module in `packages/core/src` names buddy data: a case-insensitive `buddy` grep over `packages/core/src` returns only `buddies/pairing.ts` and two i18n catalogues, and none of them is an export path (control: the same grep over `packages/db/src/repos` finds `study-buddies.ts`, so the pattern does find the family where it lives).
 - **Arabic and RTL:** The note is Arabic-ready.
