@@ -14,7 +14,12 @@
  */
 
 import React from 'react'
-import { SETTINGS_REGISTRY, createTranslator, formatNumber, type SettingDef } from '@learning-hub/core'
+import {
+  SETTINGS_REGISTRY,
+  createTranslator,
+  formatNumber,
+  type SettingDef,
+} from '@learning-hub/core'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Toggle } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
@@ -55,9 +60,9 @@ export function SoundControlsView({ values, locale, t, onChange }: SoundControls
             <Toggle
               checked={values[id] === true}
               onChange={(next) => onChange(id, next)}
-              label={t(def.labelKey)}
+              label={<span className="label">{t(def.labelKey)}</span>}
+              description={t(def.descriptionKey)}
             />
-            <p className="mt-1 text-xs text-tertiary">{t(def.descriptionKey)}</p>
           </div>
         )
       })}
@@ -74,7 +79,11 @@ export function SoundControlsView({ values, locale, t, onChange }: SoundControls
             aria-label={t(minutesDef.labelKey)}
             onChange={(e) => {
               const next = Number(e.target.value)
-              if (Number.isFinite(next) && next >= (minutesDef.min ?? 5) && next <= (minutesDef.max ?? 120)) {
+              if (
+                Number.isFinite(next) &&
+                next >= (minutesDef.min ?? 5) &&
+                next <= (minutesDef.max ?? 120)
+              ) {
                 onChange(MILESTONE_MINUTES, Math.round(next))
               }
             }}
