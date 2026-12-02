@@ -16,6 +16,7 @@ import * as l4cLinks from './l4c-search-links'
 import * as l4cFind from './l4c-page-find'
 import * as l4cSaved from './l4c-saved-search'
 import * as l4cExport from './l4c-search-export'
+import * as l4cShare from './l4c-search-share'
 import * as l5 from './l5-security-vault'
 import * as l5o from './l5-owner-auth'
 import * as l6 from './l6-learning-capture'
@@ -59,6 +60,7 @@ export const LANE_FILES = {
   'l4c-page-find': l4cFind,
   'l4c-saved-search': l4cSaved,
   'l4c-search-export': l4cExport,
+  'l4c-search-share': l4cShare,
   'l5-security-vault': l5,
   'l5-owner-auth': l5o,
   'l6-learning-capture': l6,
