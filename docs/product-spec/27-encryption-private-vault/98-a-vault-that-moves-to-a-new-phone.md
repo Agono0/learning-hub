@@ -29,7 +29,7 @@ A person replaces a phone. These entries say how the vault arrives without a key
   - [ ] The both devices limit is stated.
 - **Test plan:** a pairing test, a mismatch test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has the sync key and no device pairing.
+- **Baseline:** `[~]` device pairing exists and moves no vault: `packages/core/src/device-discovery/index.ts` re-exports `types`, `identity`, `pairing-code`, `pairing-session`, `discovery-registry`, `protocol`, `pairing-exchange` and `mediator-url` (8-15), and `packages/core/src/auth/pairing.ts` sits beside it. No module in that set carries a vault key.
 - **Arabic and RTL:** The pairing screen is Arabic.
 
 ### ENC-971 What the old device sends
@@ -59,7 +59,7 @@ A person replaces a phone. These entries say how the vault arrives without a key
   - [ ] The real grant limit is stated.
 - **Test plan:** a message test, a token test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: nothing moves a vault between devices. The nearest piece is `pairing-exchange` under `packages/core/src/device-discovery/`, which exchanges pairing material.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-972 A pairing that a person starts on the wrong device
@@ -89,7 +89,7 @@ A person replaces a phone. These entries say how the vault arrives without a key
   - [ ] The in flight limit is stated.
 - **Test plan:** a cancel test, a timeout test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the wrong-device case is modelled as a session state: `PAIRING_STATES` includes `'cancelled'` and `'locked'` (`packages/core/src/device-discovery/types.ts:78`), and `settlePairingSession` (`packages/core/src/device-discovery/pairing-session.ts:82`) settles a session against a clock.
 - **Arabic and RTL:** The action is Arabic.
 
 ### ENC-973 A new device that already has another account
@@ -119,7 +119,7 @@ A person replaces a phone. These entries say how the vault arrives without a key
   - [ ] The two vaults limit is stated.
 - **Test plan:** a slot test, an other account test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no second-account case on a new device. The nearest piece is `requirePrincipal` in the pairing route (`apps/web/src/server/handlers/devices/pairing/route.ts:52`).
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-974 A pairing on a shared device
@@ -149,7 +149,7 @@ A person replaces a phone. These entries say how the vault arrives without a key
   - [ ] The borrowed phone limit is stated.
 - **Test plan:** an inheritance test, a clear test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no shared-device case for a move. The nearest piece is `RelockSettings` (`packages/core/src/private-vault/relock.ts:14`), which has no shared-device field.
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-975 A person with no old device
@@ -179,7 +179,7 @@ A person replaces a phone. These entries say how the vault arrives without a key
   - [ ] The loss limit is stated.
 - **Test plan:** an absent path test, a recovery test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no path for a person with no old device. The nearest piece is the recovery key (`packages/core/src/private-vault/recovery-key.ts`).
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-976 A new device that cannot reach the old one
@@ -209,7 +209,7 @@ A person replaces a phone. These entries say how the vault arrives without a key
   - [ ] The network limit is stated.
 - **Test plan:** a failure test, a retry test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no unreachable-old-device case. The nearest piece is `DEFAULT_CANDIDATE_TTL_MS = 90_000` (`packages/core/src/device-discovery/types.ts:97`), which expires a discovered peer.
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-977 A pairing that moves two vaults
@@ -239,7 +239,7 @@ A person replaces a phone. These entries say how the vault arrives without a key
   - [ ] The two keys limit is stated.
 - **Test plan:** a pairing test, a record test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no two-vault move.
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-978 A pairing while the old device is being wiped
@@ -269,7 +269,7 @@ A person replaces a phone. These entries say how the vault arrives without a key
   - [ ] The race limit is stated.
 - **Test plan:** a wipe test, a completed test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no move during a wipe. The nearest piece is `ShredScope = 'vault_reset' | 'device_wipe' | 'account_delete'` (`packages/core/src/private-vault/shred.ts:13`).
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-979 What moving a vault cannot promise
@@ -299,5 +299,5 @@ A person replaces a phone. These entries say how the vault arrives without a key
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits statement for moving a vault.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
