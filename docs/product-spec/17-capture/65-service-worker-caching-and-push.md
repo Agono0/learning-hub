@@ -101,7 +101,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Existing table behind `/api/reminders/click` (server) stores clicks by `reminderLogId`; no change.
 - **API and events:** `POST /api/reminders/click` (verified call). Payload for capture follow ups adds `kind: 'capture_followup'`.
 - **UI:** The notification, then the app screen with focus on its heading.
-- **Repo placement:** `packages/core/src/platform/notification-click.ts` (new), tests `packages/core/tests/notification-click.test.ts` (new)
+- **Repo placement:** the `push` handler and the `notificationclick` listener in `apps/web/public/sw.js` (tag default `lh-reminder`, POST `/api/reminders/click`). Not built: per-capture tags, the deleted-target screen and private text.
 - **Dependencies:** SWK-003, PSH-004
 - **Acceptance:**
   - [ ] Two capture follow ups with different tags both stay visible; two with the same tag collapse to one.
