@@ -16,7 +16,7 @@
 import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { visibleFieldIds, type Challenge } from '@learning-hub/core/forms'
 import { apiGet, apiSend, apiSendWithProgress, HubApiError } from '@/lib/transport'
-import { formStrings } from '@/lib/form-strings'
+import { formStrings, resolveFormLanguage } from '@/lib/form-strings'
 import {
   describeUploadLimits,
   fieldDomId,
@@ -59,7 +59,13 @@ interface PublicForm {
 
 type Phase = 'loading' | 'missing' | 'ready' | 'sent'
 
-export function PublishedForm({ linkId }: { linkId: string }) {
+export function PublishedForm({
+  linkId,
+  languageOverride,
+}: {
+  linkId: string
+  languageOverride?: string | null
+}) {
   const [form, setForm] = useState<PublicForm | null>(null)
   const [phase, setPhase] = useState<Phase>('loading')
   const [answers, setAnswers] = useState<Answers>({})
@@ -127,8 +133,9 @@ export function PublishedForm({ linkId }: { linkId: string }) {
     })()
   }, [uploads, linkBase])
 
-  // The page language sets the words, the digits and the direction.
-  const t = formStrings(form?.language)
+  // The page language sets the words, the digits and the direction. A `lang` parameter on the
+  // link overrides it per visitor (DBS-304 rule 1).
+  const t = formStrings(resolveFormLanguage(form?.language, languageOverride))
   const dir = t.dir
 
   function addFiles(list: FileList | null) {
@@ -211,7 +218,10 @@ export function PublishedForm({ linkId }: { linkId: string }) {
     announce(sentMessage)
   }, [sentMessage, announce])
 
-  if (phase === 'loading') return <p role="status">{formStrings(undefined).loading}</p>
+  if (phase === 'loading')
+    return (
+      <p role="status">{formStrings(resolveFormLanguage(undefined, languageOverride)).loading}</p>
+    )
   if (phase === 'missing' || !form)
     return (
       <main className="mx-auto max-w-xl p-4">
