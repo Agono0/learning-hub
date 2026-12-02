@@ -647,18 +647,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // A published form (`/f`) is a public page for people with no account: no
   // sidebar, no onboarding, no owner tools around it (FRS-009 rule 1).
   const isPublicForm = pathname === '/f' || pathname?.startsWith('/f/') === true
-  // A published page (`/p/<address>`) is read by people with no account, so it gets no chrome and
-  // no reminder scheduler either (PGS-294 rule 4). `/p` and `/p/print` stay inside the app.
-  const isPublicPage = /^\/p\/[0-9A-HJKMNP-TV-Z]{26}$/.test(pathname ?? '')
-  const isPublicSurface = isPublicForm || isPublicPage
 
   useEffect(() => {
-    if (isPublicSurface) return
+    if (isPublicForm) return
     const teardown = initReminderScheduler()
     return teardown
-  }, [isPublicSurface])
+  }, [isPublicForm])
 
-  if (isPublicSurface) return <>{children}</>
+  if (isPublicForm) return <>{children}</>
 
   return (
     <LiveAnnouncerProvider>

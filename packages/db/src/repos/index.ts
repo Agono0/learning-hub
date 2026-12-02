@@ -222,7 +222,6 @@ export * as planRequestsRepo from './plan-requests'
 export * as trustedPeersRepo from './trusted-peers'
 export * from './announcements'
 export * as captureRulesRepo from './capture-rules'
-export * from './published-pages'
 
 // ==== lane B3 / specs 33 and 38 additions (append-only region) ==================
 export * from './journal-reflections'
@@ -279,6 +278,7 @@ export * as pagePresenceRepo from './page-presence'
 export * as collabOpsRepo from './collab-ops'
 export * from './page-template-applications'
 export * from './link-ambiguity'
+export * from './page-workflow'
 
 // ==== lane 11b / spec 10.99: find and replace across cards (append-only region) ==============
 export * from './card-replace'

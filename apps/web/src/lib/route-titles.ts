@@ -190,7 +190,6 @@ export const EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
   '/f': 'public form, title is the form name',
   '/p': 'published page, title is the page name',
   '/p/canvas': 'published canvas, title is the canvas name',
-  '/p/[token]': 'published page reader, title is the page name',
   '/print': 'print sheet, the document title is the deck name in the header line',
   '/p/print': 'print view of a published page',
   '/s/[publicId]/[[...path]]': 'public share, title is the shared item name',

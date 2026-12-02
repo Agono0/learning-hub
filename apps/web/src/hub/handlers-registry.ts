@@ -1439,15 +1439,6 @@ import * as nearbyPeersRoute from '../server/handlers/nearby/peers/route'
 import * as nearbySessionRoute from '../server/handlers/nearby/session/route'
 add('nearby/pairing', nearbyPairingRoute)
 add('nearby/peers', nearbyPeersRoute)
-
-// L11b: publishing a page to the web (spec 04 PGS-290..295). The public routes answer without a
-// principal, so the webview worker must serve them the same way the Next shim does.
-import * as pagesIdPublish from '../server/handlers/pages/[id]/publish/route'
-import * as publicPage from '../server/handlers/public/pages/[token]/route'
-import * as publicPageReport from '../server/handlers/public/pages/[token]/report/route'
-add('pages/[id]/publish', pagesIdPublish)
-add('public/pages/[token]', publicPage)
-add('public/pages/[token]/report', publicPageReport)
 add('nearby/session', nearbySessionRoute)
 
 // A11: journal privacy, search off by default (spec 33.05 JRA-503).
@@ -1533,6 +1524,28 @@ import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+
+// L2: page status, review requests, freshness and verification (spec 04.35 PGS-460 to PGS-465).
+import * as wfWorkflowRoute from '../server/handlers/pages/[id]/workflow/route'
+import * as wfStatusRoute from '../server/handlers/pages/[id]/status/route'
+import * as wfReviewsRoute from '../server/handlers/pages/[id]/reviews/route'
+import * as wfReviewIdRoute from '../server/handlers/pages/[id]/reviews/[reviewId]/route'
+import * as wfRenewRoute from '../server/handlers/pages/[id]/renew/route'
+import * as wfFreshnessRoute from '../server/handlers/pages/[id]/freshness/route'
+import * as wfVerifyRoute from '../server/handlers/pages/[id]/verify/route'
+import * as wfStatusesRoute from '../server/handlers/pages/statuses/route'
+import * as wfMyReviewsRoute from '../server/handlers/pages/reviews/route'
+import * as wfOutdatedRoute from '../server/handlers/pages/outdated/route'
+add('pages/[id]/workflow', wfWorkflowRoute)
+add('pages/[id]/status', wfStatusRoute)
+add('pages/[id]/reviews', wfReviewsRoute)
+add('pages/[id]/reviews/[reviewId]', wfReviewIdRoute)
+add('pages/[id]/renew', wfRenewRoute)
+add('pages/[id]/freshness', wfFreshnessRoute)
+add('pages/[id]/verify', wfVerifyRoute)
+add('pages/statuses', wfStatusesRoute)
+add('pages/reviews', wfMyReviewsRoute)
+add('pages/outdated', wfOutdatedRoute)
 // Lane 11b: find and replace across cards (spec 10.99 FNR-001).
 import * as l11bBulkReplace from '../server/handlers/cards/bulk-replace/route'
 import * as l11bBulkReplaceUndo from '../server/handlers/cards/bulk-replace/undo/route'

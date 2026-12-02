@@ -16,8 +16,8 @@ import { TemplatePicker } from './TemplatePicker'
 import { commandBus } from '@/lib/command-bus'
 import { acknowledgeEdit, queueEdit, saveFailed } from '@/lib/sync-state'
 import { LinksPanel } from './LinksPanel'
+import { PageWorkflow } from './PageWorkflow'
 import { DiscussionFooter } from './DiscussionFooter'
-import { PublishControl } from './PublishDialog'
 import { ShareDialog } from './ShareDialog'
 import { SuggestionPanel } from './SuggestionPanel'
 import { ThreadPanel } from './ThreadPanel'
@@ -858,6 +858,13 @@ export function PageWorkspace() {
                       setDirty(true)
                     }}
                   />
+                  <PageWorkflow
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    readOnly={readOnly}
+                    locale={uiLocale ?? 'en'}
+                    t={(key, params) => translator.t(key, params)}
+                  />
                   <PageOutline
                     className="mt-5 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700"
                     markdown={detail.legacyNoteId ? (detail.legacyContent ?? markdown) : markdown}
@@ -1095,12 +1102,7 @@ export function PageWorkspace() {
                       <p className="mt-2 text-sm opacity-60">{tr('pagesWs.noBacklinks')}</p>
                     )}
                   </div>
-                  <div className="mt-6 flex flex-wrap justify-end gap-2">
-                    <PublishControl
-                      workspaceId={workspaceId}
-                      pageId={detail.page.id}
-                      t={(key, params) => translator.t(key, params)}
-                    />
+                  <div className="mt-6 flex justify-end">
                     <button
                       type="button"
                       onClick={() => setShareOpen(true)}

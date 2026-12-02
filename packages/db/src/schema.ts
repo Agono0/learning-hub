@@ -8177,72 +8177,6 @@ export const linkEvents = table(
 )
 export type LinkEventRow = typeof linkEvents.$inferSelect
 
-/**
- * Publishing a page to the web (spec 04 PGS-290 to PGS-295). One row per page that has ever been
- * published. A taken down row is kept with its token, so turning publish back on restores the same
- * address and a retired address is never handed to another page. Device-local: the address belongs
- * to this install's public surface, so the table is on the sync skip list.
- */
-export const publishedPages = table(
-  'published_pages',
-  {
-    pageId: text('page_id').primaryKey(),
-    workspaceId: text('workspace_id').notNull(),
-    /**
-     * sha256 of the address. The address itself is never stored: it is shown once when it is made,
-     * and an owner who loses it regenerates rather than recovering it.
-     */
-    tokenHash: text('token_hash').notNull(),
-    includeChildren: integer('include_children', { mode: 'boolean' }).notNull().default(false),
-    searchIndex: integer('search_index', { mode: 'boolean' }).notNull().default(false),
-    /** Property keys the publisher marked visible. Hidden by default (PGS-291 rule 2). */
-    visibleProperties: text('visible_properties', { mode: 'json' })
-      .$type<string[]>()
-      .notNull()
-      .default([]),
-    /** The page whose publish created this row for a child page; null when the page was published itself. */
-    parentPublication: text('parent_publication'),
-    publishedBy: text('published_by').notNull(),
-    publishedAt: integer('published_at').notNull(),
-    updatedAt: integer('updated_at').notNull(),
-    expiresAt: integer('expires_at'),
-    revokedAt: integer('revoked_at'),
-    revokedBy: text('revoked_by'),
-    revokedReason: text('revoked_reason'),
-    reminderSentAt: integer('reminder_sent_at'),
-  },
-  (t) => [
-    uniqueIndex('published_pages_token_hash_uq').on(t.tokenHash),
-    index('published_pages_workspace_idx').on(t.workspaceId, t.revokedAt),
-    index('published_pages_parent_idx').on(t.parentPublication),
-  ],
-)
-
-/** Addresses this install has retired, so a token can never be issued to a second page. */
-export const publishedPageTokens = table('published_page_tokens', {
-  tokenHash: text('token_hash').primaryKey(),
-  pageId: text('page_id').notNull(),
-  retiredAt: integer('retired_at').notNull(),
-})
-
-/** A visitor's report about a published page (PGS-294 rule 8). No reporter address is stored. */
-export const pageReports = table(
-  'page_reports',
-  {
-    id: integer('id').primaryKey({ autoIncrement: true }),
-    pageId: text('page_id').notNull(),
-    /** sha256 of the address the report was about; the address itself is not stored here. */
-    tokenHash: text('token_hash').notNull(),
-    reason: text('reason').notNull(),
-    detail: text('detail'),
-    reporterKey: text('reporter_key').notNull(),
-    createdAt: integer('created_at').notNull(),
-  },
-  (t) => [
-    index('page_reports_token_time_idx').on(t.tokenHash, t.createdAt),
-    index('page_reports_page_idx').on(t.pageId),
-  ],
-)
 // ==== lane B3 / spec 33 additions (append-only region) ==========================
 // Kept at the tail on purpose: additive only, no edits above this line, so a
 // forward merge of main never conflicts with other lanes' schema work.
@@ -9075,6 +9009,86 @@ export const collabOps = table(
 )
 export type CollabOpRow = typeof collabOps.$inferSelect
 
+/** A workspace's page status values (spec 04.35 PGS-460, migration 204). Keys are fixed; label and color are the workspace's. */
+export const workspaceStatuses = table(
+  'workspace_statuses',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    key: text('key').notNull(),
+    label: text('label').notNull(),
+    color: text('color').notNull(),
+    position: integer('position').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.key] })],
+)
+export type WorkspaceStatusRow = typeof workspaceStatuses.$inferSelect
+
+/** A page's status when it is not none (PGS-460 rule 5). */
+export const pageStatus = table(
+  'page_status',
+  {
+    pageId: text('page_id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    statusKey: text('status_key').notNull(),
+    changedBy: text('changed_by').notNull(),
+    changedAt: integer('changed_at').notNull(),
+  },
+  (t) => [index('page_status_ws_idx').on(t.workspaceId, t.statusKey)],
+)
+export type PageStatusRow = typeof pageStatus.$inferSelect
+
+/** A review request on a page (PGS-461, migration 204). */
+export const pageApprovalRequests = table(
+  'page_approval_requests',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    pageId: text('page_id').notNull(),
+    requestedBy: text('requested_by').notNull(),
+    /** A calendar day, `YYYY-MM-DD`, in the workspace's day (PGS-462 rule 1). */
+    dueDate: text('due_date'),
+    note: text('note'),
+    state: text('state').$type<'open' | 'approved' | 'changes' | 'canceled'>().notNull(),
+    /** The page's edit time at the request, so a later edit flags the earlier approvals. */
+    pageUpdatedAt: integer('page_updated_at').notNull(),
+    requestedAt: integer('requested_at').notNull(),
+    closedAt: integer('closed_at'),
+    overdueNotifiedAt: integer('overdue_notified_at'),
+  },
+  (t) => [index('page_approval_requests_page_idx').on(t.pageId, t.state)],
+)
+export type PageApprovalRequestRow = typeof pageApprovalRequests.$inferSelect
+
+/** One named reviewer of a review and their vote (PGS-461). */
+export const reviewVotes = table(
+  'review_votes',
+  {
+    reviewId: text('review_id').notNull(),
+    userId: text('user_id').notNull(),
+    vote: text('vote').$type<'pending' | 'approve' | 'changes'>().notNull(),
+    comment: text('comment'),
+    votedAt: integer('voted_at'),
+    snoozedUntil: integer('snoozed_until'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.reviewId, t.userId] }),
+    index('review_votes_user_idx').on(t.userId),
+  ],
+)
+export type ReviewVoteRowDb = typeof reviewVotes.$inferSelect
+
+/** The review interval, last review and verification of a page (PGS-463, PGS-464). */
+export const pageFreshness = table('page_freshness', {
+  pageId: text('page_id').primaryKey(),
+  workspaceId: text('workspace_id').notNull(),
+  intervalDays: integer('interval_days'),
+  lastReviewedAt: integer('last_reviewed_at'),
+  lastReviewedBy: text('last_reviewed_by'),
+  verifiedBy: text('verified_by'),
+  verifiedAt: integer('verified_at'),
+  verifiedUntil: integer('verified_until'),
+})
+export type PageFreshnessRow = typeof pageFreshness.$inferSelect
 /**
  * The course change log (spec 21 LMS-167): one append-only row per authoring change, naming the
  * course, the version it belongs to, who changed it, what they did and what it touched. A

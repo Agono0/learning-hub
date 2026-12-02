@@ -46,7 +46,6 @@ import * as l11bp from './l11b-deck-pause'
 import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
 import * as l11br from './l11b-card-replace'
-import * as l11bpub from './l11b-publish'
 import * as a16 from './a16-idea-inbox'
 
 export const LANE_FILES = {
@@ -92,7 +91,6 @@ export const LANE_FILES = {
   'l11b-deck-pause': l11bp,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
-  'l11b-publish': l11bpub,
   'a16-idea-inbox': a16,
 } as const
 

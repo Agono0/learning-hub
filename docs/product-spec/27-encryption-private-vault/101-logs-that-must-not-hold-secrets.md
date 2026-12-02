@@ -59,7 +59,7 @@ The product keeps logs. These entries say what a log may contain and how a secre
   - [ ] The support limit is stated.
 - **Test plan:** a log scan test, a setting test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` rules 1 and 2 are built in `packages/core/src/vault/logs.ts`: `DEBUG_FIELDS` is duration and state only, `debugLine` adds them to the five fields and nothing else, and `DEBUG_LOG_TTL_MINUTES` is 60. Not verified in this read: a test asserting the debug line has no value field, reading and clearing the debug log from settings, the never-uploaded and copy-it-yourself rule, the one line shown when it is turned on, and the limits text.
+- **Baseline:** `[ ]` nothing exists.
 - **Arabic and RTL:** The setting is Arabic.
 
 ### ENC-1002 A crash report
@@ -89,7 +89,7 @@ The product keeps logs. These entries say what a log may contain and how a secre
   - [ ] The review limit is stated.
 - **Test plan:** a report scan test, a choice test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing on main. An open PR (#1032) proposes `packages/core/src/vault/crash-report.ts`; this line records what main has, not what a branch has.
+- **Baseline:** `[ ]` nothing exists.
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-1003 A log that a support person reads
@@ -119,7 +119,7 @@ The product keeps logs. These entries say what a log may contain and how a secre
   - [ ] The cannot answer limit is stated.
 - **Test plan:** a consent test, a revocation test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing on main. An open PR (#1025) proposes `packages/core/src/support/case-attachments.ts`; this line records what main has.
+- **Baseline:** `[ ]` nothing exists.
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-1004 A log that holds a search query
@@ -179,7 +179,7 @@ The product keeps logs. These entries say what a log may contain and how a secre
   - [ ] The future change limit is stated.
 - **Test plan:** a signature test, a build test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` the construction is built: `REDACTED_FIELDS` names value, fileName, note, body and message with a reason key each, `logLine` copies the five fields and drops any other key a caller passes, and `errorCode` returns a code or `unknown_error` rather than a message. Not verified: the tests that would keep it that way.
+- **Baseline:** `[ ]` nothing exists.
 - **Arabic and RTL:** The help is Arabic.
 
 ### ENC-1006 A log on a shared device
@@ -239,7 +239,7 @@ The product keeps logs. These entries say what a log may contain and how a secre
   - [ ] The durable record limit is stated.
 - **Test plan:** an age test, a clear test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` accurate for the main log: no retention or expiry exists in `packages/core/src/vault/logs.ts`. Only the debug log has a lifetime (`DEBUG_LOG_TTL_MINUTES` 60), and that is ENC-1001's hour, not this entry.
+- **Baseline:** `[ ]` nothing exists.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-1008 A log that a person asks to see
@@ -269,7 +269,7 @@ The product keeps logs. These entries say what a log may contain and how a secre
   - [ ] The device only limit is stated.
 - **Test plan:** a view test, a copy test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` the pieces the entry leans on are built: `revealLogLine` logs a reveal as an ordinary action with no value, `REVIEW_VALUE_KEY` carries the sentence about what a value-free log is still good for, and `logPolicy` lists the allowed, debug and redacted keys in display order. Not verified: a screen where a person asks to see their own log.
+- **Baseline:** `[ ]` nothing exists.
 - **Arabic and RTL:** The view is Arabic.
 
 ### ENC-1009 What a log cannot promise
