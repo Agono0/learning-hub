@@ -24,8 +24,14 @@ Lanes read this file and never write it. It has one writer, the lane that keeps 
 | 508    | #1378 `feat/l2-saved-search-scope`           | `pages-no-copy`, in play on a pushed head             |
 | 509    | #1387 `batch/vault-surfaces`                 | `vault-shred-log-vault`, keeps 509                    |
 | 510    | #1393 `feat/search-shared-scope` (slice 4)   | `search-index-scope`, re-cut off 509 at `a35b665b8`   |
+| 511    | #1072                                        | 511 to 514, in play on a pushed head                  |
+| 512    | #1072                                        | 511 to 514, in play on a pushed head                  |
+| 513    | #1072                                        | 511 to 514, in play on a pushed head                  |
+| 514    | #1072                                        | 511 to 514, in play on a pushed head                  |
+| 515    | #1400                                        | page grants, in play on a pushed head                 |
+| 516    | chain B `batch/rel-diagnostics-privacy`      | `planned_blocks` zone and device offset, PLN-275      |
 
-The next number to hand out is 511. 508 is #1378's `pages-no-copy`. 509 was taken twice in one pass, by #1387's `509-vault-shred-log-vault` and #1393's `509-search-index-scope`, before either was in this table. It is resolved: #1387 keeps 509 and #1393 renamed to `510-search-index-scope.ts` with `id: 510` at `a35b665b8`, so 510 is theirs and nothing else takes it. Rows 504, 505 and 507 are decided and owned but not yet visible on a pushed head. Rows 503 and 506 are main's own, merged as #1360 and #1194. Two lanes picked a number off this file's stale row tonight: 504 before it was allocated, and 507 by slice 4 after, which is why this table is on main rather than only on a resolution map.
+The next number to hand out is 517. 511 to 514 belong to #1072, 515 to #1400 and 516 to chain B's PLN-275 work; 517 was offered to chain B with 516 and came back unused, because the exam zone PLN-272 needed already existed as `exam_dates.zone_id` (ARE-080). 508 is #1378's `pages-no-copy`. 509 was taken twice in one pass, by #1387's `509-vault-shred-log-vault` and #1393's `509-search-index-scope`, before either was in this table. It is resolved: #1387 keeps 509 and #1393 renamed to `510-search-index-scope.ts` with `id: 510` at `a35b665b8`, so 510 is theirs and nothing else takes it. Rows 504, 505 and 507 are decided and owned but not yet visible on a pushed head. Rows 503 and 506 are main's own, merged as #1360 and #1194. Two lanes picked a number off this file's stale row tonight: 504 before it was allocated, and 507 by slice 4 after, which is why this table is on main rather than only on a resolution map.
 
 ## 498, and why this file exists
 

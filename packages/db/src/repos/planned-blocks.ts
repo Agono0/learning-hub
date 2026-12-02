@@ -8,7 +8,9 @@
  * - two blocks can never start at the same minute on the same day (unique index), which is what
  *   keeps "no overlapping blocks" true in storage as well as in the placement function;
  * - a block's `date` is the learner's own day key, so a block stays on its wall clock across a
- *   daylight-saving change (PLN-271).
+ *   daylight-saving change (PLN-271);
+ * - the zone that produced that day key is recorded on the row, and the device's own offset is
+ *   recorded beside it for diagnosis only (PLN-275). A device offset never moves a day.
  */
 import { and, asc, eq, gte, lte } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../index'
@@ -18,6 +20,13 @@ import { plannedBlocks, type PlannedBlockRow } from '../schema'
 /** One block to store: the shape `placeWeeklyPlan` returns. */
 export interface PlannedBlockInput {
   date: string
+  /**
+   * The zone that produced `date` (PLN-275). Optional so existing callers keep working; when it
+   * is present the row records it, which is what makes two devices' blocks comparable.
+   */
+  planningZone?: string | null
+  /** The device's own offset in minutes east of UTC. Diagnostic only, never used for the day. */
+  deviceOffsetMinutes?: number | null
   startMinute: number
   endMinute: number
   minutes: number
@@ -48,6 +57,8 @@ export function replacePlannedBlocks(
     if (!blocks.length) return { deleted: removed, created: 0 }
     const rows = blocks.map((b) => ({
       date: b.date,
+      planningZone: b.planningZone ?? null,
+      deviceOffsetMinutes: b.deviceOffsetMinutes ?? null,
       startMinute: b.startMinute,
       endMinute: b.endMinute,
       minutes: b.minutes,

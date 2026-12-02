@@ -194,6 +194,7 @@ import { sceneSlotsMigration } from './304-scene-slots'
 import { mixerPresetsMigration } from './305-mixer-presets'
 import { focusNavigationDecisionsMigration } from './306-focus-navigation-decisions'
 import { searchIndexMigration } from './506-search-index'
+import { plannedBlockZoneMigration } from './516-planned-block-zone'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
@@ -503,6 +504,7 @@ export const MIGRATIONS: readonly Migration[] = [
   marketplaceModeratorsMigration,
   // COL-122 search index. Renumbered 484 -> 506 at merge (docs/migrations/reserved.md).
   searchIndexMigration,
+  plannedBlockZoneMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
