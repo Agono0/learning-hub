@@ -248,3 +248,58 @@ export function findingsWithoutAPath(text: string): readonly number[] {
   }
   return bare
 }
+
+/**
+ * REL-2404 with a surface: the same analysis, written down once, so a screen and a test read one
+ * number instead of computing two. The artifact is produced by the check that fails on growth
+ * (`UPDATE_SPEC_HONESTY=1`), carries the commit and the instant it measured, and is the only thing a
+ * reader needs to see how the spec stands.
+ */
+export interface SpecHonestyArtifact {
+  readonly measuredAt: string
+  readonly commit: string
+  readonly counts: SpecAnalysis['counts']
+  readonly dangling: readonly IdCitation[]
+  readonly duplicates: readonly IdDefinition[]
+  readonly unpinned: readonly { readonly path: string }[]
+}
+
+export function buildArtifact(
+  files: readonly SpecFile[],
+  meta: { readonly measuredAt: string; readonly commit: string },
+): SpecHonestyArtifact {
+  const analysis = analyseSpec(files)
+  return {
+    measuredAt: meta.measuredAt,
+    commit: meta.commit,
+    counts: analysis.counts,
+    dangling: analysis.dangling,
+    duplicates: analysis.duplicates,
+    unpinned: analysis.pins.filter((pin) => pin.commit === null).map((pin) => ({ path: pin.path })),
+  }
+}
+
+/** A growth check that reads a written artifact rather than a constant, so the two cannot drift. */
+export function growthSinceArtifact(
+  analysis: SpecAnalysis,
+  artifact: SpecHonestyArtifact,
+): readonly SpecProblem[] {
+  const problems: SpecProblem[] = []
+  if (analysis.counts.dangling > artifact.counts.dangling) {
+    problems.push({
+      kind: 'dangling-citation',
+      path: 'docs/product-spec',
+      line: 0,
+      detail: `dangling citations grew from ${artifact.counts.dangling} to ${analysis.counts.dangling}`,
+    })
+  }
+  if (analysis.counts.duplicates > artifact.counts.duplicates) {
+    problems.push({
+      kind: 'duplicate-definition',
+      path: 'docs/product-spec',
+      line: 0,
+      detail: `duplicate definitions grew from ${artifact.counts.duplicates} to ${analysis.counts.duplicates}`,
+    })
+  }
+  return problems
+}

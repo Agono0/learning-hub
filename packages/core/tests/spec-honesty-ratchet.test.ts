@@ -6,13 +6,26 @@
  * an id has to be fixed or the number has to be raised on purpose, in a diff someone reads. Lowering
  * them is always allowed.
  */
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { analyseSpec, type SpecFile } from '../src/observability/spec-honesty'
+import {
+  analyseSpec,
+  buildArtifact,
+  growthSinceArtifact,
+  type SpecFile,
+  type SpecHonestyArtifact,
+} from '../src/observability/spec-honesty'
 
 const ROOT = join(process.cwd(), '../../docs/product-spec')
+
+const ARTIFACT = join(process.cwd(), 'src/observability/spec-honesty.artifact.json')
+
+/** The artifact the panel reads, rewritten with UPDATE_SPEC_HONESTY=1 and never by a normal run. */
+function readArtifact(): SpecHonestyArtifact {
+  return JSON.parse(readFileSync(ARTIFACT, 'utf8')) as SpecHonestyArtifact
+}
 
 function readTree(): readonly SpecFile[] {
   const files: SpecFile[] = []
@@ -38,9 +51,23 @@ function readTree(): readonly SpecFile[] {
 const RATCHET = { dangling: 1104, duplicates: 1 } as const
 
 describe('the spec tree against the honesty checks', () => {
-  it('defines every id it cites no more than the ratchet allows', () => {
+  it('writes the artifact the panel reads when asked, and only when asked', () => {
+    if (process.env.UPDATE_SPEC_HONESTY !== '1') {
+      expect(readArtifact().counts.definitions).toBeGreaterThan(1000)
+      return
+    }
+    const artifact = buildArtifact(readTree(), {
+      measuredAt: new Date().toISOString(),
+      commit: process.env.GIT_COMMIT ?? 'unknown',
+    })
+    writeFileSync(ARTIFACT, `${JSON.stringify(artifact, null, 2)}\n`)
+    expect(artifact.counts.definitions).toBeGreaterThan(1000)
+  })
+
+  it('does not let the dangling or duplicate count grow past the written artifact', () => {
     const analysis = analyseSpec(readTree())
-    expect(analysis.counts.definitions).toBeGreaterThan(1000)
+    const artifact = readArtifact()
+    expect(growthSinceArtifact(analysis, artifact)).toEqual([])
     expect(analysis.counts.dangling).toBeLessThanOrEqual(RATCHET.dangling)
     expect(analysis.counts.duplicates).toBeLessThanOrEqual(RATCHET.duplicates)
   })
