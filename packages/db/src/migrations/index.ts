@@ -163,6 +163,7 @@ import { completionAuditsMigration } from './212-completion-audits'
 import { learnerRecordNoticesMigration } from './213-learner-record-notices'
 import { courseExamSettingsMigration } from './214-course-exam-settings'
 import { certificateLifecycleMigration } from './215-certificate-lifecycle'
+import { recertificationRunsMigration } from './216-recertification-runs'
 import { syncStatusMigration } from './217-sync-status'
 import { deletionLogMigration } from './218-deletion-log'
 import { automationRuleTemplateMigration } from './223-automation-rule-template'
@@ -236,16 +237,20 @@ import { examPlanAcceptsMigration } from './351-exam-plan-accepts'
 import { savedExamPlansMigration } from './352-saved-exam-plans'
 import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
+import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { workspaceMemberActorMigration } from './431-workspace-member-actor'
-import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
+import { coursePassMarksMigration } from './441-course-pass-marks'
+import { courseTeachersMigration } from './442-course-teachers'
+import { questionBankVersionsMigration } from './443-question-bank-versions'
 import { authoringLogMigration } from './444-authoring-log'
 import { cardReplaceUndoMigration } from './450-card-replace-undo'
 import { deckDailyGoalMigration } from './451-deck-daily-goal'
 import { cardContentVersionsMigration } from './452-card-content-versions'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { deckColorMigration } from './454-deck-color'
+import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -418,6 +423,7 @@ export const MIGRATIONS: readonly Migration[] = [
   learnerRecordNoticesMigration,
   courseExamSettingsMigration,
   certificateLifecycleMigration,
+  recertificationRunsMigration,
   syncStatusMigration,
   deletionLogMigration,
   trustedPeersMigration,
@@ -477,12 +483,21 @@ export const MIGRATIONS: readonly Migration[] = [
   deckPauseMigration,
   vacationMigration,
   workspaceMemberActorMigration,
+  // Lane L12 (spec 20 courses, LMS-205). Reserved block 441-448; 441 is the pass mark and
+  // 442 the teaching roster.
+  coursePassMarksMigration,
+  courseTeachersMigration,
+  // Lane 12 (spec 20.21, LMS-210): question banks, their versions, and the version a course pins.
+  questionBankVersionsMigration,
   authoringLogMigration,
   cardReplaceUndoMigration,
   deckDailyGoalMigration,
   cardContentVersionsMigration,
   savedSelectionsMigration,
   deckColorMigration,
+  // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
+  // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
+  lessonProgressLearnerMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
