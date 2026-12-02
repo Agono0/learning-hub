@@ -61,6 +61,7 @@ import * as l5d from './l5d-invites'
 import * as a16 from './a16-offline-stale'
 import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
+import * as a11w from './a11-weakness-history'
 import * as p1dp from './p1-designer-panels'
 import * as l11bn from './l11b-card-note'
 import * as a16m from './a16-maint'
@@ -144,6 +145,7 @@ export const LANE_FILES = {
   'a16-offline-stale': a16,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'a11-weakness-history': a11w,
   'l11c-ambient-presets': l11cap,
   'l11-share-reader': l11sr,
   'p1-designer-panels': p1dp,

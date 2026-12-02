@@ -211,6 +211,7 @@
     "api/curriculum/recertification",
     "api/curriculum/result",
     "api/curriculum/skills",
+    "api/curriculum/skills/weakness-history",
     "api/curriculum/skills/weakness-v2",
     "api/curriculum/stages/[id]",
     "api/curriculum/submissions",
