@@ -8,8 +8,8 @@ import { describe, expect, it } from 'vitest'
 import { liveStreak, recordActivity, type StreakState } from '../src/streaks'
 import {
   buildStreakLedger,
-  isDayKey,
-  isoWeekday,
+  isStreakDayKey,
+  weekdayOfDayKey,
   reconcileStreak,
   shiftDay,
   streakLine,
@@ -26,10 +26,10 @@ function marks(days: ReturnType<typeof buildStreakLedger>['days']) {
 
 describe('day helpers', () => {
   it('accepts real day keys and rejects impossible ones', () => {
-    expect(isDayKey('2026-12-04')).toBe(true)
-    expect(isDayKey('2026-02-30')).toBe(false)
-    expect(isDayKey('4 Dec 2026')).toBe(false)
-    expect(isDayKey(null)).toBe(false)
+    expect(isStreakDayKey('2026-12-04')).toBe(true)
+    expect(isStreakDayKey('2026-02-30')).toBe(false)
+    expect(isStreakDayKey('4 Dec 2026')).toBe(false)
+    expect(isStreakDayKey(null)).toBe(false)
   })
 
   it('shifts across month and year boundaries', () => {
@@ -38,10 +38,10 @@ describe('day helpers', () => {
   })
 
   it('numbers weekdays the ISO way, Monday 1 through Sunday 7', () => {
-    expect(isoWeekday('2026-12-04')).toBe(5) // Friday
-    expect(isoWeekday('2026-12-05')).toBe(6) // Saturday
-    expect(isoWeekday('2026-12-06')).toBe(7) // Sunday
-    expect(isoWeekday('2026-12-07')).toBe(1) // Monday
+    expect(weekdayOfDayKey('2026-12-04')).toBe(5) // Friday
+    expect(weekdayOfDayKey('2026-12-05')).toBe(6) // Saturday
+    expect(weekdayOfDayKey('2026-12-06')).toBe(7) // Sunday
+    expect(weekdayOfDayKey('2026-12-07')).toBe(1) // Monday
   })
 })
 

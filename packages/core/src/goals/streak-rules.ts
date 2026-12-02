@@ -122,8 +122,8 @@ export interface StreakLedgerOptions {
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
 
-/** True for a real calendar day key. Mirrors `isDayKey` in `settings/streak-pause`. */
-export function isDayKey(value: unknown): value is string {
+/** True for a real calendar day key. Same contract as `isDayKey` in `settings/streak-pause`, renamed here so the two cannot be confused. */
+export function isStreakDayKey(value: unknown): value is string {
   if (typeof value !== 'string' || !DAY_KEY.test(value)) return false
   const [y, m, d] = value.split('-').map(Number) as [number, number, number]
   const date = new Date(Date.UTC(y, m - 1, d))
@@ -137,14 +137,14 @@ export function shiftDay(day: string, delta: number): string {
 }
 
 /** ISO weekday of a day key: Monday 1 … Sunday 7. */
-export function isoWeekday(day: string): number {
+export function weekdayOfDayKey(day: string): number {
   const [y, m, d] = day.split('-').map(Number) as [number, number, number]
   const js = new Date(Date.UTC(y, m - 1, d)).getUTCDay() // 0 = Sunday
   return js === 0 ? 7 : js
 }
 
 /** True when `day` falls inside any pause. */
-export function isPaused(day: string, pauses: readonly LedgerPause[]): boolean {
+export function isDayPaused(day: string, pauses: readonly LedgerPause[]): boolean {
   return pauses.some((p) => day >= p.start && day <= p.end)
 }
 
@@ -179,7 +179,7 @@ export function buildStreakLedger(
   options: StreakLedgerOptions,
 ): StreakLedger {
   const { today } = options
-  if (!isDayKey(today)) throw new Error(`buildStreakLedger: today is not a day key: ${today}`)
+  if (!isStreakDayKey(today)) throw new Error(`buildStreakLedger: today is not a day key: ${today}`)
   const freezes = Math.max(0, Math.trunc(options.freezes ?? 0))
   const weekendAmulet = options.weekendAmulet === true
   const pauses = options.pauses ?? []
@@ -187,7 +187,7 @@ export function buildStreakLedger(
   const windowDays = Math.max(1, Math.trunc(options.windowDays ?? 182))
 
   const active = new Set<string>()
-  for (const day of activeDays) if (isDayKey(day)) active.add(day)
+  for (const day of activeDays) if (isStreakDayKey(day)) active.add(day)
 
   const days: LedgerDay[] = []
   const counts = EMPTY_COUNTS()
@@ -204,7 +204,7 @@ export function buildStreakLedger(
     const isActive = active.has(date)
     let mark: DayMark
 
-    if (isPaused(date, pauses)) {
+    if (isDayPaused(date, pauses)) {
       mark = 'paused'
     } else if (isActive) {
       mark = 'counted'
@@ -212,7 +212,7 @@ export function buildStreakLedger(
     } else if (i === 0) {
       // Today is still open: nothing recorded yet is not a miss.
       mark = 'open'
-    } else if (restDays.has(isoWeekday(date))) {
+    } else if (restDays.has(weekdayOfDayKey(date))) {
       mark = 'rest'
     } else if (!stopped && isBridgeable(date, active, pauses)) {
       // A gap of exactly one missed day, bridged in the order PLN-242 states:
@@ -239,7 +239,7 @@ export function buildStreakLedger(
     }
 
     counts[mark] += 1
-    days.push({ date, weekday: isoWeekday(date), mark, active: isActive })
+    days.push({ date, weekday: weekdayOfDayKey(date), mark, active: isActive })
     if (i === 0) todayMark = mark
   }
 
@@ -271,7 +271,7 @@ function isBridgeable(date: string, active: Set<string>, pauses: readonly Ledger
   // A paused day between the gap and the activity is transparent: it breaks
   // nothing, so the day behind it is the one the gap is measured against.
   let probe = older
-  for (let guard = 0; guard < 366 && isPaused(probe, pauses); guard += 1) {
+  for (let guard = 0; guard < 366 && isDayPaused(probe, pauses); guard += 1) {
     probe = shiftDay(probe, -1)
     if (active.has(probe)) return true
   }
@@ -279,7 +279,7 @@ function isBridgeable(date: string, active: Set<string>, pauses: readonly Ledger
 }
 
 function isWeekendDay(day: string): boolean {
-  const wd = isoWeekday(day)
+  const wd = weekdayOfDayKey(day)
   return wd === 6 || wd === 7
 }
 
