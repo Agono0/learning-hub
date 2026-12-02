@@ -56,12 +56,12 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Repo placement:** `apps/web/src/components/pages/Hub.tsx` (new).
 - **Dependencies:** KNW-480.
 - **Acceptance:**
-  - [ ] Pages can be in several hubs.
-  - [ ] Automatic list is capped at 100.
-  - [ ] Flag is removable.
+  - [x] Pages can be in several hubs.
+  - [x] Automatic list is capped at 100.
+  - [x] Flag is removable.
 - **Test plan:** hub tests.
 - **Sources:** `../research/roam-inventory-01-core-model.md` (behavior only); our id and hub rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 3, 5, 7 and 8 as pure rules in `packages/core/src/pages/hub.ts`: `autoSectionPages` sorts an automatic section by title or by most recent edit and caps it at 100, `hubCounts` counts distinct pages across manual and automatic sections plus the section count, `canLinkHubTo` refuses a hub linking to itself, and `clearHubFlag` turns the flag off while keeping every section and link. Rules 1, 2, 4 and 6 (the flag, the sections, a page in several hubs, the larger graph node) are the write and the graph, not this module.
 - **Arabic and RTL:** Badge sits at the inline end.
 
 ### KNW-482 [ ] Hub membership view
@@ -83,12 +83,12 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Repo placement:** `apps/web/src/components/pages/HubMembership.tsx` (new).
 - **Dependencies:** KNW-481.
 - **Acceptance:**
-  - [ ] Candidates exclude archived.
+  - [x] Candidates exclude archived.
   - [ ] Adds are undoable.
-  - [ ] Unreadable hidden.
+  - [x] Unreadable hidden.
 - **Test plan:** membership fixtures.
 - **Sources:** `../research/roam-inventory-01-core-model.md` (behavior only); our id and hub rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1, 2, 5, 6 and 7 in `packages/core/src/pages/hub.ts`: `hubsListing` returns every hub that lists a page from manual links, `hubCandidates` drops pages already listed, archived pages and unreadable pages, and pages twenty at a time with the next offset. Rules 3, 4 and 8 (append to a section, the flagged page, one undo step) are the write.
 - **Arabic and RTL:** Lists mirror.
 
 ### KNW-483 [ ] Maps of content templates
@@ -110,12 +110,12 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Repo placement:** `packages/core/src/pages/hub-starters/` (new).
 - **Dependencies:** KNW-481, PGS-262.
 - **Acceptance:**
-  - [ ] Starters are static.
-  - [ ] Applying adds at the end.
-  - [ ] Arabic starters exist.
+  - [x] Starters are static.
+  - [x] Applying adds at the end.
+  - [x] Arabic starters exist.
 - **Test plan:** starter schema test.
 - **Sources:** `../research/roam-inventory-01-core-model.md` (behavior only); our id and hub rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1 to 8 in `packages/core/src/pages/hub-starters/index.ts`: the three starters (topic, project, course) with the headings and one line hints the spec names, in English and Arabic, as static data, and `applyStarter` adds them at the end of a hub with ids that do not clash. The picker is UI and is not built.
 - **Arabic and RTL:** Arabic starters have Arabic headings and hints.
 
 ### KNW-484 [ ] Id and hub in export and import
