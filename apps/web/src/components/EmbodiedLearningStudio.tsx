@@ -216,7 +216,7 @@ export function EmbodiedLearningStudio() {
             </div>
             <div>
               <p className="text-xs font-medium uppercase text-neutral-500">Sources</p>
-              <ul className="list-disc pl-5 text-xs text-neutral-500">
+              <ul className="list-disc ps-5 text-xs text-neutral-500">
                 {scenario.citations.map((c) => (
                   <li key={c}>{c}</li>
                 ))}
@@ -257,7 +257,7 @@ export function EmbodiedLearningStudio() {
             </Button>
             {planReport && (
               <Callout tone={planReport.missingElements.length === 0 ? 'success' : 'warning'}>
-                <ul className="list-disc pl-5 text-sm">
+                <ul className="list-disc ps-5 text-sm">
                   {planReport.advice.map((a) => (
                     <li key={a}>{a}</li>
                   ))}
@@ -311,7 +311,7 @@ export function EmbodiedLearningStudio() {
                   {mismatchReport.transitional && (
                     <Badge tone="accent">Transitional state: prime moment for instruction</Badge>
                   )}
-                  <ul className="mt-1 list-disc pl-5 text-sm">
+                  <ul className="mt-1 list-disc ps-5 text-sm">
                     {mismatchReport.coaching.map((c) => (
                       <li key={c}>{c}</li>
                     ))}
@@ -413,7 +413,7 @@ export function EmbodiedLearningStudio() {
             )}
             <div>
               <p className="text-xs font-medium uppercase text-neutral-500">Reflection</p>
-              <ul className="list-disc pl-5 text-sm text-neutral-700">
+              <ul className="list-disc ps-5 text-sm text-neutral-700">
                 {scenario.reflectionPrompts.map((p) => (
                   <li key={p}>{p}</li>
                 ))}

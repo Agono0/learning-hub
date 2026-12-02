@@ -19,6 +19,7 @@ import {
   generateContrastingFSRSDeck,
 } from '@learning-hub/core/contrasting'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const ContrastingActionSchema = z.object({
   action: z.enum(['evaluate_invention', 'generate_deck']).default('evaluate_invention'),
@@ -34,14 +35,16 @@ const ContrastingActionSchema = z.object({
   cdtsBaseline: z.number().min(0).max(100).optional(),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({
     success: true,
     sets: CANONICAL_CONTRASTING_SETS,
   })
 })
 
-export const POST = withRoute(async (req) => {
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, ContrastingActionSchema)
   const caseSet = CANONICAL_CONTRASTING_SETS.find((s) => s.id === body.setId)
   if (!caseSet) throw new ApiError(404, `Unknown contrasting set: ${body.setId}`)

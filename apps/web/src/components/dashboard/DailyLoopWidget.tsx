@@ -22,6 +22,7 @@ import { motionOK, Stagger, StaggerItem } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import type { WidgetProps } from './widgets'
 import { countLabel, focusBadgeLabel, reviewTargetOf } from './momentum-model'
+import { useDashCopy } from '@/lib/dashboard-copy'
 
 /** Due-queue size the "due now" ring saturates at — any real queue reads as "ready". */
 const DUE_SATURATION = 20
@@ -108,6 +109,7 @@ function LoopTileView({ tile }: { tile: LoopTile }): ReactElement {
 }
 
 export function DailyLoopWidget({ data: d }: WidgetProps) {
+  const { c } = useDashCopy()
   const dueFraction =
     d.dueCount > 0 ? Math.min(1, d.dueCount / Math.max(d.dueCount, DUE_SATURATION)) : 0
   const target = reviewTargetOf(d.reviewTarget)
@@ -118,33 +120,43 @@ export function DailyLoopWidget({ data: d }: WidgetProps) {
       key: 'due',
       value: d.dueCount,
       target: null,
-      label: d.dueCount > 0 ? 'Due now' : 'all clear',
+      label:
+        d.dueCount > 0 ? c('dash.loop.dueNow', 'Due now') : c('dash.loop.allClear', 'all clear'),
       fraction: dueFraction,
       ringLabel:
         d.dueCount > 0
-          ? countLabel(d.dueCount, 'card due', 'cards due')
-          : 'All clear — no cards due right now',
+          ? c('dash.loop.cardsDue', countLabel(d.dueCount, 'card due', 'cards due'), {
+              count: d.dueCount,
+            })
+          : c('dash.loop.allClearRing', 'All clear — no cards due right now'),
     },
     {
       key: 'reviews',
       value: d.reviewsToday,
       // Past the target the number stands alone: "60 / 20" reads as a ratio over one.
       target: d.reviewsToday > target ? null : target,
-      label: 'Reviews today',
+      label: c('dash.loop.reviewsToday', 'Reviews today'),
       fraction: reviewFraction,
       ringLabel:
         d.reviewsToday > target
-          ? `${d.reviewsToday} reviews today, past the target of ${target}`
-          : `${d.reviewsToday} of ${target} reviews today`,
+          ? c(
+              'dash.loop.pastTarget',
+              `${d.reviewsToday} reviews today, past the target of ${target}`,
+              { count: d.reviewsToday, target },
+            )
+          : c('dash.loop.ofTarget', `${d.reviewsToday} of ${target} reviews today`, {
+              count: d.reviewsToday,
+              target,
+            }),
     },
   ]
 
   return (
-    <section className="panel" aria-label="Review loop">
+    <section className="panel" aria-label={c('dash.loop.title', 'Review loop')}>
       {/* Kit SectionHeader (audit L5); the live-focus badge rides the action
           slot and keeps its 44px touch target. */}
       <SectionHeader
-        title="Review loop"
+        title={c('dash.loop.title', 'Review loop')}
         action={
           d.runningFocus ? (
             <Link
@@ -156,6 +168,7 @@ export function DailyLoopWidget({ data: d }: WidgetProps) {
                   d.runningFocus.startedAt,
                   d.runningFocus.plannedMinutes,
                   new Date(),
+                  c,
                 )}
               </Badge>
             </Link>
