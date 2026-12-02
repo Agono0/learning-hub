@@ -18,6 +18,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { eq } from 'drizzle-orm'
 import { isWorkspaceEmpty } from '@learning-hub/core/workspace'
 import {
   acceptInvite,
@@ -273,6 +274,40 @@ describe('member admin (ADX-001/003/004)', () => {
       .all()
       .find((m) => m.id === joined.memberId)!
     expect(row).toMatchObject({ removedAt: expect.any(String), removalBranch: 'archive' })
+  })
+
+  it('leaves the state column alone on removal, so a suspended member stays suspended', () => {
+    const { created, owner } = setup()
+    const invite = createInvite(
+      { workspaceId: created.workspaceId, actorId: owner.id, email: 's@x.com', role: 'editor' },
+      { db, now: NOW },
+    )
+    const joined = acceptInvite(
+      { token: invite.token, signedInEmail: 's@x.com', acceptedBy: 's@x.com' },
+      { db, now: NOW },
+    )
+    db.update(workspaceMembers)
+      .set({ state: 'suspended' })
+      .where(eq(workspaceMembers.id, joined.memberId))
+      .run()
+    removeMember(
+      {
+        workspaceId: created.workspaceId,
+        actorId: owner.id,
+        memberId: joined.memberId,
+        branch: 'archive',
+      },
+      { db, now: NOW },
+    )
+    const row = db
+      .select()
+      .from(workspaceMembers)
+      .all()
+      .find((m) => m.id === joined.memberId)!
+    // Removal is removedAt's job; state has no removed value (ADX-001 rule 1), and this path must not
+    // quietly un-suspend someone on the way out.
+    expect(row.state).toBe('suspended')
+    expect(row.removedAt).toEqual(expect.any(String))
   })
 })
 
