@@ -17,12 +17,25 @@
 import { type RegisteredCommand } from './registry'
 import { analyzeDualCoding, type DualCodingAnalysis } from '@learning-hub/core'
 
+/**
+ * Value of `--flag <value>`. A missing value, or a value that is itself a flag,
+ * returns undefined: `--verbal --json` used to take `--json` as the retention
+ * probability, and a trailing `--verbal` silently fell back to the engine
+ * default with no error. Callers that need a value treat undefined as invalid
+ * and report it, so a mistyped command never runs with a number the user did
+ * not give.
+ */
 function parseFlag(args: string[], flag: string): string | undefined {
   const idx = args.indexOf(flag)
-  if (idx !== -1 && idx + 1 < args.length) {
-    return args[idx + 1]
-  }
-  return undefined
+  if (idx === -1) return undefined
+  const value = args[idx + 1]
+  if (value === undefined || value.startsWith('-')) return undefined
+  return value
+}
+
+/** True when the flag is present but carries no usable value. */
+function flagValueMissing(args: string[], flag: string): boolean {
+  return args.includes(flag) && parseFlag(args, flag) === undefined
 }
 
 function hasFlag(args: string[], flag: string): boolean {
@@ -35,7 +48,7 @@ function hasFlag(args: string[], flag: string): boolean {
  */
 function parsePositiveIntFlag(args: string[], flag: string): number | undefined | null {
   const raw = parseFlag(args, flag)
-  if (raw === undefined) return undefined
+  if (raw === undefined) return flagValueMissing(args, flag) ? null : undefined
   const n = Number(raw)
   if (!Number.isInteger(n) || n <= 0) return null
   return n
@@ -47,7 +60,7 @@ function parsePositiveIntFlag(args: string[], flag: string): number | undefined 
  */
 function parseUnitIntervalFlag(args: string[], flag: string): number | undefined | null {
   const raw = parseFlag(args, flag)
-  if (raw === undefined) return undefined
+  if (raw === undefined) return flagValueMissing(args, flag) ? null : undefined
   const n = Number(raw)
   if (Number.isNaN(n) || n < 0 || n > 1) return null
   return n
@@ -86,7 +99,9 @@ function printAnalysis(analysis: DualCodingAnalysis, text: string, mode: 'scan' 
  * evaluation from the terminal; pure engine surface (no DB reads or writes).
  */
 export function dualcodingCommand(args: string[]): void {
-  const sub = args[0] || 'analyze'
+  // A leading flag means the default subcommand: `dualcoding --text "x"` used to
+  // treat `--text` as an unknown subcommand and print usage instead of scanning.
+  const sub = args[0] && !args[0].startsWith('-') ? args[0] : 'analyze'
 
   if (sub === 'analyze' || sub === 'scan') {
     const cardId = parsePositiveIntFlag(args, '--card')

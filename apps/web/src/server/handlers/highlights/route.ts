@@ -6,9 +6,11 @@
 import { countAnnotations, filterAnnotations } from '@learning-hub/core'
 import { listAnnotations } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { filterFromUrl } from './query'
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const filter = filterFromUrl(new URL(req.url))
   const all = listAnnotations()
   return Response.json({

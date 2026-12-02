@@ -1,6 +1,6 @@
 # 20.13 Course discovery, preview and enrolment
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-001..008 and LMS-020..027. Grounded in the `courses` table (`packages/db/src/schema.ts` line 355: `title`, `description`, `subtitle`, `emoji`, `level` beginner or intermediate or advanced, `language`, `estHours`, `slug` as the upsert key, `spec` holding the validated LHCF document, `deckId`, `updatedAt`), the `units` and `lessons` tables under it (line 383 onward), and the `course-path` module (`packages/core/src/course-path.ts`). There is no enrolment table in the repo, so enrolment is new here. Nothing in this file ranks courses by popularity or ranks learners against each other.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-001..008 and LMS-020..027. Grounded in the `courses` table (`packages/db/src/schema.ts` line 446: `title`, `description`, `subtitle`, `emoji`, `level` beginner or intermediate or advanced, `language`, `estHours`, `slug` as the upsert key, `spec` holding the validated LHCF document, `deckId`, `updatedAt`), the `units` and `lessons` tables under it (line 507 onward), and the `course-path` module (`packages/core/src/course-path.ts`). There is no enrolment table in the repo, so enrolment is new here. Nothing in this file ranks courses by popularity or ranks learners against each other.
 
 ### LMS-140 Finding a course with filters that are facts
 
@@ -18,7 +18,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** no new table; filters read the existing `courses` columns.
 - **API and events:** `GET /api/courses?level=&language=&hours=`. No event (`proposal`).
 - **UI:** catalogue page with a filter bar and a result count.
-- **Repo placement:** `packages/core/src/course-path/catalogue.ts` (`new`).
+- **Repo placement:** Real: `filterByLanguage` in `packages/core/src/courses`, used at `apps/web/app/courses/page.tsx`. Not built: a level filter, an `estHours` band, and a stated result order; those belong in `filterCatalogue` in `packages/core/src/course-path/catalogue.ts` (new).
 - **Dependencies:** LMS-020, LMS-021.
 - **Acceptance:**
   - [ ] Filters use only stored fields.
@@ -26,7 +26,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] An empty result names the filter that emptied it.
   - [ ] No popularity or rating sort exists.
 - **Test plan:** a filter matrix test; an empty-result message test; a URL round trip test that carries no learner id.
-- **Sources:** the columns and their allowed `level` values are read from `packages/db/src/schema.ts` lines 355 to 378.
+- **Sources:** the columns and their allowed `level` values are read from `packages/db/src/schema.ts` lines 446 to 504.
 - **Baseline:** `[x]` the course fields exist. `[ ]` no catalogue, filter or order rule.
 - **Arabic and RTL:** Level and language names are translated and the filter bar mirrors; the result count uses the user's numerals.
 
@@ -46,7 +46,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** no new table.
 - **API and events:** `GET /api/courses/:slug/preview`. No event (`proposal`).
 - **UI:** preview page with unit list and the completion rule line.
-- **Repo placement:** `packages/core/src/course-path/preview.ts` (`new`).
+- **Repo placement:** the preview is `apps/web/app/courses/course/page.tsx`, which lists modules and lesson rows with `estMinutes`. Nothing exists at `packages/core/src/course-path/preview.ts`, and the completion-rule restatement is not built.
 - **Dependencies:** LMS-140, LMS-040.
 - **Acceptance:**
   - [ ] The preview lists units and lesson counts from the course records.
@@ -54,7 +54,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] An invalid `spec` course is not shown.
   - [ ] The preview is readable with no account and stores nothing.
 - **Test plan:** a preview payload test; a test that an invalid spec is excluded; a no-account fetch test.
-- **Sources:** the fields are read from `packages/db/src/schema.ts` line 355 and the completion rule from LMS-007 and LMS-041.
+- **Sources:** the fields are read from `packages/db/src/schema.ts` line 446 and the completion rule from LMS-007 and LMS-041.
 - **Baseline:** `[x]` course fields and the LHCF `spec` exist. `[ ]` no preview page.
 - **Arabic and RTL:** The preview mirrors and the unit list keeps its numbering on the reading side; course titles in Arabic render with the Arabic font stack.
 
@@ -194,7 +194,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] An empty result offers the other scope and does not widen.
   - [ ] Arabic normalisation applies and no query is stored.
 - **Test plan:** a scope test that a course id restricts results; an Arabic variant test; a test that no query is written to telemetry.
-- **Sources:** our design; the search and indexing rules are REL-901..908 in folder 22, and the fields searched are the `courses` columns in `packages/db/src/schema.ts` line 355.
+- **Sources:** our design; the search and indexing rules are REL-901..908 in folder 22, and the fields searched are the `courses` columns in `packages/db/src/schema.ts` line 446.
 - **Baseline:** `[ ]` no course search. `[x]` an app-wide search surface exists in `apps/web/app/search`.
 - **Arabic and RTL:** The search field mirrors and the scope label sits on the reading side; Arabic results show the matched term in context rather than only the title.
 
@@ -203,7 +203,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Parent / sub-features:** LMS-141, LMS-142, SOC-1201.
 - **What it does:** A shared course link opens the preview, and enrolling from it enrols in the same course rather than a copy.
 - **Rules and edge cases:**
-  - 1. A shared course uses the existing share channel content type `'course'` (`shareChannelSubscriptions.contentType`, `packages/db/src/schema.ts` lines 2441 to 2455), and the link opens the preview from LMS-141.
+  - 1. A shared course uses the existing share channel content type `'course'` (`shareChannelSubscriptions.contentType` at `packages/db/src/schema.ts` line 2798), and the link opens the preview from LMS-141.
   - 2. A link shared with `'link'` visibility is readable without an account; enrolling requires one, and the sign-in returns the learner to the same course.
   - 3. A link shared with `'invite'` visibility requires an accepted invite, and the preview is not readable before acceptance.
   - 4. Enrolling from a shared link creates the same enrolment row as enrolling from the catalogue, with no separate source field that changes the rules.
@@ -214,7 +214,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** no new table; the existing share channel tables and the `course_enrolments` row from LMS-142.
 - **API and events:** `GET /api/shared/course/:token`, then `POST /api/courses/:id/enrol`. Events: `course.enrolled` with a source of `share` (`new` field on the event only).
 - **UI:** shared preview page with an enrol action.
-- **Repo placement:** `packages/core/src/course-path/shared.ts` (`new`).
+- **Repo placement:** Real: the share channel accepts `'course'` (`contentType` in `packages/db/src/schema.ts` line 2798, `listChannelSubscriptions` in `packages/db/src/repos/share-channels.ts`). Not built: a shared course preview and an enrol-from-link path.
 - **Dependencies:** LMS-141, LMS-142, SOC-1201.
 - **Acceptance:**
   - [ ] A shared course uses the existing `'course'` content type.
@@ -222,6 +222,6 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A withdrawn share 404s while existing enrolments keep working.
   - [ ] Enrolling does not auto-subscribe to channel updates.
 - **Test plan:** a test that both enrol paths produce the same row shape; a withdrawn-share test; a subscription test.
-- **Sources:** the share channel columns are read from `packages/db/src/schema.ts` lines 2441 to 2455, and shared decks in groups are SOC-1201..1208.
+- **Sources:** the share channel columns are read from `packages/db/src/schema.ts`, `shareChannelSubscriptions.contentType` at line 2798, and shared decks in groups are SOC-1201..1208.
 - **Baseline:** `[x]` share channels support the `'course'` content type. `[ ]` no shared course preview or enrol path.
 - **Arabic and RTL:** The shared preview mirrors; the author handle stays left-to-right and the enrol action sits on the reading side.

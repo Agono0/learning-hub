@@ -13,7 +13,7 @@ Repo facts checked at commit 37105ab against packages/db/src/sync.ts and package
   4. Rollback is itself a new batch, so it can be rolled back.
   5. Only owners can roll back (proposal).
   6. A test asserts that later edits are skipped.
-- **Data:** rollback batch rows; new migration, number assigned at implementation.
+- **Data:** rollback batch rows; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** `POST /api/history/batches/:id/rollback`.
 - **UI:** a rollback button on a batch.
 - **Repo placement:** `packages/core/src/history/rollback.ts` (new)
@@ -61,7 +61,7 @@ Repo facts checked at commit 37105ab against packages/db/src/sync.ts and package
   4. Older batches show an expired note.
   5. Two rollbacks of one batch cannot run at once.
   6. A test asserts the chunking.
-- **Data:** chunk rows; new migration, number assigned at implementation.
+- **Data:** chunk rows; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** error code `rollback_expired`.
 - **UI:** an expired note.
 - **Repo placement:** `packages/core/src/history/rollback-limits.ts` (new)
@@ -109,7 +109,7 @@ Repo facts checked at commit 37105ab against packages/db/src/sync.ts and package
   4. The log keeps entries 365 days (proposal).
   5. Members affected are told once in a summary.
   6. A test asserts that entries cannot be edited.
-- **Data:** audit rows; new migration, number assigned at implementation.
+- **Data:** audit rows; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** `GET /api/history/rollbacks`.
 - **UI:** an audit list.
 - **Repo placement:** `packages/core/src/history/rollback-audit.ts` (new)

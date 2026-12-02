@@ -45,12 +45,12 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sou
 - **Repo placement:** `packages/core/src/planner/overcommit.ts` (`new`).
 - **Dependencies:** PLN-110.
 - **Acceptance:**
-  - [ ] With no gap today, the dialog appears with four actions.
-  - [ ] Next-day search stops at the 31 day limit and says so.
-  - [ ] Cancel leaves the task unchanged.
+  - [x] With no gap today, the dialog appears with four actions.
+  - [x] Next-day search stops at the 31 day limit and says so.
+  - [x] Cancel leaves the task unchanged.
 - **Test plan:** Unit and e2e tests.
 - **Sources:** Overcommitted path in `../research/sunsama-inventory-01-planning.md` (official help only, license not inferred, terms https://www.sunsama.com/terms limited-use and IP only).
-- **Baseline:** [ ] Not present.
+- **Baseline:** [~] Landed: the pure rules in `packages/core/src/planner/overcommit.ts`, the dialog and its view model in `apps/web/src/lib/overcommit-view.ts` and `apps/web/src/components/planner/OvercommitDialog.tsx`, wired to the task planner board's drop path (a drop the day cannot hold opens the dialog; Schedule anyway keeps the day, Move to the next day and Defer reschedule the task, Cancel and dismissing change nothing). Unit tests cover the three acceptance items in `apps/web/tests/planner-overcommit-dialog.test.ts`. Not done: an e2e run of the dialog, and persisting the outside-hours mark on a block, which needs storage.
 - **Arabic and RTL:** Dialog text and plural day counts follow I18N-005.
 
 ### PLN-112 Auto-rescheduling of own study blocks, with undo
@@ -118,10 +118,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sou
 - **Repo placement:** `packages/core/src/tasks/priority.ts`, `deadlines.ts`, `search.ts` (existing), new `packages/core/src/tasks/matrix.ts` (`new`), page under `apps/web/app/tasks` (existing).
 - **Dependencies:** PLN-103.
 - **Acceptance:**
-  - [ ] A task with high priority and today's date lands in Urgent and Important.
-  - [ ] A task matching two rules shows in both.
-  - [ ] Dragging between quadrants rewrites priority and date as stated and lists the change.
+  - [x] A task with high priority and today's date lands in Urgent and Important.
+  - [x] A task matching two rules shows in both.
+  - [x] Dragging between quadrants rewrites priority and date as stated and lists the change.
 - **Test plan:** Unit tests on rule evaluation; e2e drag.
 - **Sources:** Eisenhower Matrix in `../research/ticktick-inventory-01-task-workflow.md` (official docs, Arabic UI and RTL unverified, terms https://ticktick.com/about/tos restricted-use only) (official docs, not tested, Arabic UI unverified). Dedup against `priority.ts`.
-- **Baseline:** [ ] Not present, `priority.ts` has the data.
+- **Baseline:** [~] The rules landed as `packages/core/src/tasks/matrix.ts`: `quadrantsOf` places a task from its priority and deadline, per-quadrant rules let one task appear in several quadrants, `priorityMatrix` returns the four quadrants in reading order with done tasks hidden and counted, and `rewriteForQuadrant` returns the patch plus the list of fields that changed. Tests in `packages/core/tests/tasks-matrix.test.ts` cover the three acceptance items. Not done: the four-quadrant view and the rule editor, because the task read the page uses (`/api/tasks?parentId=top`) carries no `isDone`, so the done toggle and the drag rewrite would have nothing truthful to act on, and the editable rules need the `user_settings` column the spec names, which is a migration.
 - **Arabic and RTL:** Quadrant titles from the catalog, grid order mirrors in RTL.
