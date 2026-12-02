@@ -1,6 +1,7 @@
 import { searchStoredNotes } from '@learning-hub/db'
 import { MAX_QUERY_LENGTH } from '@learning-hub/core/note-system/index'
 import { ApiError, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../pages/route'
 
 /**
@@ -9,7 +10,9 @@ import { pageAction, pageScope } from '../pages/route'
  * [property:value] and [rating>3] clauses, and a leading - to leave a term out.
  * Returns { hits: [{ id, title, snippet }], truncated }.
  */
-export const GET = withRoute(async (req: Request) =>
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  return (
   pageAction(() => {
     const scope = pageScope(req)
     const url = new URL(req.url)
@@ -18,4 +21,5 @@ export const GET = withRoute(async (req: Request) =>
     const limit = Math.min(200, Math.max(1, Number(url.searchParams.get('limit') ?? 100) || 100))
     return Response.json(searchStoredNotes(scope, q, { limit }))
   }),
-)
+  )
+})
