@@ -9,10 +9,47 @@
  * - Same-origin API GETs: network-first with cache fallback (read-only offline).
  * - Non-GET API calls: never cached; failures surface to the UI as usual.
  */
-const VERSION = 'lh-sw-v1'
+// v2: the page cache stopped storing error responses, every put is awaited, and
+// both caches are trimmed. The bump also drops the v1 caches on activate, which
+// may hold a cached 500 or a page nobody visits any more.
+const VERSION = 'lh-sw-v2'
 const STATIC_CACHE = `${VERSION}-static`
 const PAGE_CACHE = `${VERSION}-pages`
+const API_CACHE = `${VERSION}-api`
 const OFFLINE_URL = '/offline.html'
+// Entry caps. `caches.keys()` returns keys in insertion order, so dropping from
+// the front is oldest-written-first. It is not true LRU (a cache hit does not
+// move an entry), which is fine here: what it prevents is a phone accumulating
+// every visited route and every API URL forever.
+const MAX_PAGES = 40
+const MAX_API = 200
+
+// A saved API copy is a snapshot, not the current answer. Past a day it stops
+// being "the last saved copy" and starts being a claim about a state nobody
+// checked, so it is dropped instead of served.
+const MAX_API_AGE_MS = 24 * 60 * 60 * 1000
+
+/** True when a cached API copy is too old to present as saved data. */
+function isStaleCopy(cachedAtHeader, now) {
+  const cachedAt = Number(cachedAtHeader)
+  if (!Number.isFinite(cachedAt) || cachedAt <= 0) return true
+  return now - cachedAt > MAX_API_AGE_MS
+}
+
+/** The response to store, carrying the moment it was stored. */
+function stampCopy(res, now) {
+  const headers = new Headers(res.headers)
+  headers.set('x-lh-cached-at', String(now))
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers })
+}
+
+/** Drop the oldest entries until the cache holds at most `max`. */
+async function trimCache(cache, max) {
+  const keys = await cache.keys()
+  for (let i = 0; i < keys.length - max; i += 1) {
+    await cache.delete(keys[i])
+  }
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -48,7 +85,9 @@ self.addEventListener('fetch', (event) => {
         if (hit) return hit
         try {
           const res = await fetch(req)
-          if (res.ok) cache.put(req, res.clone())
+          // Content-hashed, so a good copy never goes stale. Await the put so
+          // the worker is not torn down before the entry lands.
+          if (res.ok) await cache.put(req, res.clone())
           return res
         } catch {
           return new Response('', { status: 504 })
@@ -64,8 +103,14 @@ self.addEventListener('fetch', (event) => {
       (async () => {
         try {
           const res = await fetch(req)
-          const cache = await caches.open(PAGE_CACHE)
-          cache.put(req, res.clone())
+          // Cache only a page that actually rendered. An error page or a
+          // redirect stored here would be served as this route's offline copy
+          // and would outlive the outage that produced it.
+          if (res.ok && !res.redirected) {
+            const cache = await caches.open(PAGE_CACHE)
+            await cache.put(req, res.clone())
+            await trimCache(cache, MAX_PAGES)
+          }
           return res
         } catch {
           const cache = await caches.open(PAGE_CACHE)
@@ -87,20 +132,24 @@ self.addEventListener('fetch', (event) => {
         try {
           const res = await fetch(req)
           if (res.ok) {
-            const cache = await caches.open(`${VERSION}-api`)
-            cache.put(req, res.clone())
+            const cache = await caches.open(API_CACHE)
+            await cache.put(req, stampCopy(res.clone(), Date.now()))
+            await trimCache(cache, MAX_API)
           }
           return res
         } catch {
-          const cache = await caches.open(`${VERSION}-api`)
+          const cache = await caches.open(API_CACHE)
           const hit = await cache.match(req)
-          return (
-            hit ||
-            new Response(JSON.stringify({ ok: false, error: 'offline' }), {
-              status: 503,
-              headers: { 'content-type': 'application/json' },
-            })
-          )
+          if (hit) {
+            if (!isStaleCopy(hit.headers.get('x-lh-cached-at'), Date.now())) return hit
+            // Too old to pass as saved data. Drop it and answer as offline, so
+            // the screen reports a failed read instead of an ancient number.
+            await cache.delete(req)
+          }
+          return new Response(JSON.stringify({ ok: false, error: 'offline' }), {
+            status: 503,
+            headers: { 'content-type': 'application/json' },
+          })
         }
       })(),
     )

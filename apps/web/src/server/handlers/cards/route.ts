@@ -8,6 +8,7 @@ import { db, cards, withTransaction } from '@learning-hub/db'
 import { eventBus } from '@learning-hub/core'
 import { lintCard, validateCardContent, type LintResult } from '@learning-hub/core'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const CARD_FORMATS = [
   'basic',
@@ -49,7 +50,8 @@ const bulkSchema = z.object({
   items: z.array(bulkCardItemSchema).min(1, 'items required'),
 })
 
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const deckId = url.searchParams.get('deckId')
   const tags = url.searchParams.get('tags') // comma-separated; card must contain all
@@ -79,9 +81,10 @@ export async function GET(req: Request) {
   }
 
   return Response.json({ cards: rows })
-}
+})
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, createCardSchema)
   const validated = validateCardContent(body.type, body.content)
   if (!validated.ok) {
@@ -128,6 +131,7 @@ export const POST = withRoute(async (req: Request) => {
 
 /** Bulk create (paste import) — POST /api/cards?bulk=1 with { deckId, items: [...] }. */
 export const PUT = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   if (url.searchParams.get('bulk') !== '1') {
     throw new ApiError(400, 'unsupported')
@@ -174,6 +178,7 @@ export const PUT = withRoute(async (req: Request) => {
 
 /** DELETE /api/cards?ids=1,2,3 — bulk delete used by the browser view. */
 export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const ids = (url.searchParams.get('ids') ?? '')
     .split(',')

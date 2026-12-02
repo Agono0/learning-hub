@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { dayKeyInZone, isValidZone } from '@learning-hub/core'
 import { addPause, listPauses, removePause } from '@learning-hub/db'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const dayKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 const addSchema = z.object({
@@ -18,9 +19,13 @@ const addSchema = z.object({
   dayStartHour: z.number().int().min(0).max(6).default(0),
 })
 
-export const GET = withRoute(async () => Response.json({ ok: true, pauses: listPauses() }))
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  return Response.json({ ok: true, pauses: listPauses() })
+})
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, addSchema)
   if (!isValidZone(body.zone)) throw new ApiError(400, 'Unknown time zone')
   const today = dayKeyInZone(new Date(), body.zone, body.dayStartHour)
@@ -30,6 +35,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const id = Number(new URL(req.url).searchParams.get('id'))
   if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'id is required')
   return Response.json({ ok: removePause(id), pauses: listPauses() })
