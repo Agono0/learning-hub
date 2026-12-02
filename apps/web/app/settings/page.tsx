@@ -107,6 +107,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
+import { PaletteContrastMarks } from '@/components/settings/PaletteContrastMarks'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import {
   AlertDialog,
@@ -126,6 +127,9 @@ import { LanguageSection } from './sections/LanguageSection'
 import { HotkeysSection } from '@/components/settings/HotkeysSection'
 import { DiagnosticsSection } from '@/components/settings/DiagnosticsSection'
 import { PracticeSection } from './sections/PracticeSection'
+import { OfflineQueueSection } from './sections/OfflineQueueSection'
+import { PerformanceSection } from './sections/PerformanceSection'
+import { CachedReadsSection } from './sections/CachedReadsSection'
 import { PlaybackSection } from './sections/PlaybackSection'
 import { CalendarSection } from './sections/CalendarSection'
 import { AppearanceSection } from './sections/AppearanceSection'
@@ -333,7 +337,7 @@ function SectionJumpNav({ onJump }: { onJump: (id: string) => void }) {
     >
       <div
         ref={chipsRef}
-        className="flex gap-1.5 overflow-x-auto rounded-2xl border border-neutral-200 bg-white p-1.5 pr-10 dark:border-(--hub-border) dark:bg-(--hub-sunken)"
+        className="flex gap-1.5 overflow-x-auto rounded-2xl border border-neutral-200 bg-white p-1.5 pe-10 dark:border-(--hub-border) dark:bg-(--hub-sunken)"
       >
         {SECTION_ANCHORS.map((anchor) => (
           <button
@@ -361,7 +365,7 @@ function SectionJumpNav({ onJump }: { onJump: (id: string) => void }) {
           pointer-events-none keeps every chip tappable beneath the overlay. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-1.5 right-px w-10 rounded-r-2xl bg-gradient-to-l from-white via-white/80 to-transparent dark:from-(--hub-sunken) dark:via-(--hub-sunken)/80 dark:to-transparent"
+        className="pointer-events-none absolute inset-y-1.5 right-px w-10 rounded-e-2xl bg-gradient-to-l from-white via-white/80 to-transparent dark:from-(--hub-sunken) dark:via-(--hub-sunken)/80 dark:to-transparent"
       />
     </nav>
   )
@@ -847,6 +851,9 @@ export default function SettingsPage() {
       <Reveal>
         <AmbientSection />
         <PracticeSection />
+        <OfflineQueueSection />
+        <PerformanceSection />
+        <CachedReadsSection />
       </Reveal>
 
       {/* Playback and per-surface volumes (spec 13.46, 13.81). */}
@@ -929,6 +936,7 @@ export default function SettingsPage() {
                 ),
               }))}
             />
+            <PaletteContrastMarks />
           </div>
         </section>
       </Reveal>
@@ -1429,7 +1437,7 @@ function LearnerProfileSection() {
               onClick={() => applyPreset.mutate(preset.id)}
               aria-pressed={active}
               disabled={applyPreset.isPending}
-              className={`min-h-[44px] rounded-xl border p-3 text-left transition-colors ${
+              className={`min-h-[44px] rounded-xl border p-3 text-start transition-colors ${
                 active
                   ? 'border-transparent bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
                   : 'border-(--glass-border) text-secondary hover:bg-hub-accent/5'

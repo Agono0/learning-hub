@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
-  "description": "The research-backed self-learning system: FSRS spaced repetition, curriculum, motivation, addiction defense, ideas \u2014 all AI-agent accessible via MCP",
+  "description": "The research-backed self-learning system: FSRS spaced repetition, curriculum, motivation, addiction defense, ideas — all AI-agent accessible via MCP",
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -45,10 +45,15 @@
     "check:scope-order": "node scripts/check-scope-order.mjs",
     "check:direction": "node scripts/check-logical-direction.mjs",
     "check:motion": "node scripts/check-motion-adoption.mjs",
+    "check:perf": "node scripts/check-perf-budget.mjs --strict",
+    "perf:record": "tsx scripts/perf-record.ts",
     "ci:changes": "node scripts/ci-changes.mjs",
     "ci:changes:test": "node --test scripts/ci-changes.test.mjs",
+    "test:ux-shots": "node --test scripts/ux-shots.test.mjs",
+    "test:vendor-sqlite-wasm": "node --test scripts/vendor-sqlite-wasm.test.mjs",
     "check:numbers": "node scripts/check-number-formatting.mjs",
-    "check:arabic": "tsx scripts/check-arabic-quality.mjs"
+    "check:arabic": "tsx scripts/check-arabic-quality.mjs",
+    "test:update-manifest": "node --test scripts/update-manifest.test.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [

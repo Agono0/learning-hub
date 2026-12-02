@@ -29,7 +29,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The compaction limit is stated.
 - **Test plan:** a base test, a divergence test, a chain test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` encrypts payloads and has no version chain.
+- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` encrypts a whole payload, and its `v: 1` is the envelope format version (`EncryptedSyncEnvelope` at `:22`), not an item version. There is no version chain and no based-on field.
 - **Arabic and RTL:** The version note is Arabic.
 
 ### ENC-751 A divergent edit is not merged automatically
@@ -59,7 +59,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The quick pick limit is stated.
 - **Test plan:** a divergence test, a pick test, a branch test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: there is no conflict module: a grep of `packages/core/src/vault` and `packages/core/src/private-vault` for `conflict` returns nothing.
 - **Arabic and RTL:** The version view is Arabic and names keep their direction.
 
 ### ENC-752 A conflict on a file rather than a note
@@ -89,7 +89,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The mistake limit is stated.
 - **Test plan:** a file conflict test, a download test, a manifest test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no file conflict state exists.
 - **Arabic and RTL:** The file view is Arabic and names keep their direction.
 
 ### ENC-753 A conflict the person never sees
@@ -119,7 +119,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The ignore limit is stated.
 - **Test plan:** a mark test, a list test, a notice test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no item list marks a conflict, because there is no conflict.
 - **Arabic and RTL:** The mark is Arabic.
 
 ### ENC-754 A conflict copy instead of a conflict
@@ -149,7 +149,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The storage limit is stated.
 - **Test plan:** a copy test, a share test, a name test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no conflict copy path exists.
 - **Arabic and RTL:** The name field is Arabic and the name keeps its direction.
 
 ### ENC-755 A conflict on an item that is under a hold
@@ -179,7 +179,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The storage limit is stated.
 - **Test plan:** a hold test, a pick test, a release test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no hold exists in these modules, so there is no interaction to rule on.
 - **Arabic and RTL:** The mark is Arabic.
 
 ### ENC-756 A conflict between a person and a bot
@@ -209,7 +209,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The workflow limit is stated.
 - **Test plan:** a bot author test, a resolve test, a refusal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no author is recorded on an edit in these modules, so a bot cannot be named as the other author.
 - **Arabic and RTL:** The bot label is Arabic and the bot name keeps its direction.
 
 ### ENC-757 A conflict after a long time offline
@@ -239,7 +239,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The correctness limit is stated.
 - **Test plan:** an age test, a review line test, a compaction test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no version age exists to show.
 - **Arabic and RTL:** The age line uses Arabic digits.
 
 ### ENC-758 A conflict on an item with a name that changed
@@ -269,7 +269,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The two acts limit is stated.
 - **Test plan:** a name conflict test, a separate pick test, an export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no rename path and no separate name conflict exist.
 - **Arabic and RTL:** Names keep their direction and the lines are Arabic.
 
 ### ENC-759 What an offline conflict cannot promise
@@ -299,5 +299,5 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: the lane catalog has no limits sentence about an offline conflict.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
