@@ -51,13 +51,14 @@ const record = {
 describe('the list', () => {
   it('is short, ordered, and states each promise once', () => {
     expect(minimisationLines().map((line) => line.key)).toEqual([
+      'l9.keep.noTiming',
       'l9.keep.noClicks',
       'l9.keep.noDevice',
       'l9.keep.noPrediction',
       'l9.keep.noComparison',
       'l9.keep.teacherSees',
     ])
-    expect(MINIMISATION_LINES).toHaveLength(5)
+    expect(MINIMISATION_LINES).toHaveLength(6)
   })
 })
 
