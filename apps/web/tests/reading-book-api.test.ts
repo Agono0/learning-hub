@@ -140,12 +140,12 @@ describe('PUT /api/reading/[id]/position', () => {
 
 describe('GET and PUT /api/reading/prefs', () => {
   it('round-trips the reader settings and answers with what was stored', async () => {
-    const before = await (await prefsRoute.GET()).json()
+    const before = await (await prefsRoute.GET(new Request('http://localhost/api/reading/prefs'))).json()
     expect(before.settings.fontId).toBe('noto-naskh-arabic')
 
     const put = await prefsRoute.PUT(json({ fontId: 'amiri', sizeLevel: 4, direction: 'rtl' }, 'PUT'))
     expect(put.status).toBe(200)
-    const after = await (await prefsRoute.GET()).json()
+    const after = await (await prefsRoute.GET(new Request('http://localhost/api/reading/prefs'))).json()
     expect(after.settings).toEqual({ fontId: 'amiri', sizeLevel: 4, lineHeight: 1.7, direction: 'rtl' })
   })
 
