@@ -1,8 +1,9 @@
+import { eventBus } from '@learning-hub/core/events'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
-import { pageSnapshots, initDb, type LearningHubDB } from '../src/index'
+import { historyPurges, pageSnapshots, initDb, type LearningHubDB } from '../src/index'
 import { createStoredPage } from '../src/repos/pages'
 import { createPageWorkspace } from '../src/repos/workspaces'
 import {
@@ -77,4 +78,30 @@ it('has nothing to remove when every version is young', () => {
     { version: 2, age: 0 },
   ])
   expect(planStoredPageRetention(id, ws, NOW, db)).toEqual({ remove: [], kept: 2, total: 2 })
+})
+
+it('routes the manual cleanup through the sweep: the purge is logged and emitted (HIS-022)', () => {
+  const events: { pageId: string; removedCount: number; bytesFreed: number; cause: string }[] = []
+  const off = eventBus.on('history.purged', (p) => events.push({ ...p }))
+  try {
+    const { ws, id } = seed('Sweep routing', [
+      { version: 1, age: 400, reason: 'baseline' },
+      { version: 2, age: 200 },
+      { version: 3, age: 1 },
+    ])
+    const result = applyStoredPageRetention(id, ws, NOW, db)
+    expect(result.removed).toEqual([2])
+    expect(events).toEqual([
+      { workspaceId: ws, pageId: id, removedCount: 1, bytesFreed: 10, cause: 'sweep' },
+    ])
+    const logs = db
+      .select()
+      .from(historyPurges)
+      .all()
+      .filter((r) => r.pageId === id)
+    expect(logs).toHaveLength(1)
+    expect(logs[0]).toMatchObject({ removedCount: 1, bytesFreed: 10, cause: 'sweep' })
+  } finally {
+    off()
+  }
 })

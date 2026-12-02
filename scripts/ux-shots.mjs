@@ -29,6 +29,10 @@ const ROUTES = [
   ['worklog', 'worklog'],
   ['metrics', 'metrics'],
   ['planner', 'planner'],
+  // Diagnostics entry point and the two screens behind it (spec 22.10, 22.22).
+  ['diagnostics', 'diagnostics'],
+  ['diagnostics/spec-honesty', 'diagnostics-spec'],
+  ['diagnostics/capacity', 'diagnostics-capacity'],
   ['definitely-not-a-route', '404'],
 ]
 const LIGHT_PAGES = new Set(['dashboard', 'review', 'settings', 'decks'])

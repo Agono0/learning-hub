@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { HistoryError } from '@learning-hub/core/history/index'
 import { listStoredPageHistory } from '@learning-hub/db'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'
 
 /** History errors keep their code; page errors go through the shared page mapping. */
@@ -13,7 +14,9 @@ export async function historyAction<T>(fn: () => T | Promise<T>): Promise<T> {
       throw new ApiError(
         error.code === 'not_found'
           ? 404
-          : error.code === 'pin_limit' || error.code === 'unreadable'
+          : error.code === 'pin_limit' ||
+              error.code === 'unreadable' ||
+              error.code === 'unrepairable'
             ? 409
             : 400,
         error.message,
@@ -38,6 +41,9 @@ const query = z
   .strict()
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req, {
+    workspaceId: new URL(req.url).searchParams.get('workspaceId') ?? undefined,
+  })
   const { id } = await ctx.params
   const { limit, before } = readQuery(req, query)
   return historyAction(() =>
