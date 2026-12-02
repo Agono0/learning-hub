@@ -102,7 +102,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** no new table; joins read `group_invites` and write a membership row.
 - **API and events:** `POST /api/groups/join`. Events: `group.joined` (`new`).
 - **UI:** join screen with the code field and the role line.
-- **Repo placement:** `packages/core/src/groups/join.ts` (`new`).
+- **Repo placement:** `INVITE_ALPHABET` and the invite state machine in `packages/core/src/groups/invites.ts` (digest-only storage, lifetime bounds).
 - **Dependencies:** SOC-1601, SOC-803.
 - **Acceptance:**
   - [ ] The alphabet excludes the five look-alike characters.

@@ -102,7 +102,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** `party_raids` (`new`): id, event_id, state_json (validated by `partyRaidStateSchema`), created_at.
 - **API and events:** `POST /api/raids`, `POST /api/raids/:id/join`. Events: `raid.joined`, `raid.ended` (`new`).
 - **UI:** raid page with the member list, limit and target bar.
-- **Repo placement:** `packages/core/src/community/raids.ts` (`new`).
+- **Repo placement:** Real: `partyRaidStateSchema` and `partyRaidMemberSchema` in `packages/core/src/online/index.ts` (boss and party HP, a members array). Not built: a member-limit constant and the raid rules.
 - **Dependencies:** SOC-1403, SOC-1401.
 - **Acceptance:**
   - [ ] The member limit is stated before joining and enforced.
@@ -158,7 +158,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** no new table; the result is computed from `event_totals` and the guild score.
 - **API and events:** `GET /api/events/:id/result`. Events: `event.result.published` (`new`).
 - **UI:** result card with the four figures and the milestone line when it changes.
-- **Repo placement:** `packages/core/src/community/results.ts` (`new`).
+- **Repo placement:** Not built. There is no group-result-without-ranking module; `calculateGuildLevel` in `packages/core/src/guilds/index.ts` covers milestones only, with no event total and no result surface. The result rule belongs in `eventResults` in `packages/core/src/community/results.ts` (new).
 - **Dependencies:** SOC-1403, SOC-901, SOC-704.
 - **Acceptance:**
   - [ ] The result carries no member ordering.

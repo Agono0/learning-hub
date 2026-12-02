@@ -130,7 +130,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** `guilds.closed_at` (`new` column), since the table has no closed state today.
 - **API and events:** `POST /api/groups/:id/leave`, `POST /api/groups/:id/close`. Events: `group.closed` (`new`).
 - **UI:** the leave flow with the two choices.
-- **Repo placement:** `packages/core/src/guilds/roles.ts` (`new`).
+- **Repo placement:** `leavingState` and `leaveAsLeader` in `packages/db/src/repos/guild-leaving.ts`, with `packages/db/src/migrations/156-guild-leaving.ts`.
 - **Dependencies:** SOC-1802, SOC-1606, REL-1905.
 - **Acceptance:**
   - [x] A leader hands over in the same flow.

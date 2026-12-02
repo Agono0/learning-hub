@@ -185,7 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** `link_previews` (`new`): url_hash, title, description, fetched_at, state.
 - **API and events:** `POST /api/rooms/:id/messages` triggers a preview job. Events: `preview.fetched`, `preview.refused` (`new`).
 - **UI:** link with host shown, preview card when available.
-- **Repo placement:** `packages/core/src/groups/previews.ts` (`new`).
+- **Repo placement:** Real: `checkHostUrl` and `MAX_REDIRECT_HOPS` in `packages/core/src/share-channels/host-policy.ts`. Not built: link previews; no `linkPreview` or `previewCard` exists anywhere.
 - **Dependencies:** SOC-1701, SOC-1201, SOC-505.
 - **Acceptance:**
   - [ ] The host is shown in full and the link is not hidden.
