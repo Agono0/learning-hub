@@ -21,6 +21,14 @@ import {
 } from '@learning-hub/core/link-index/diagnostics-a11y'
 import type { DiagnosticsAction, DiagnosticsValue } from '@learning-hub/core/link-index/diagnostics'
 
+/** A value as the panel receives it from the route: the core shape without the note. */
+export interface PanelValue {
+  key: string
+  value: number | null
+  unavailable: boolean
+  measuredAt: number
+}
+
 export type Translate = (key: string, params?: Record<string, string | number>) => string
 
 /** Keys that hold a timestamp, so the cell prints a date instead of a number. */
@@ -35,8 +43,12 @@ export function isStampKey(key: string): boolean {
 }
 
 /** The values as a captioned table: label, number and read time in one row. */
-export function diagnosticsTable(values: readonly DiagnosticsValue[]): ValuesTable {
-  return valuesTable(values)
+export function diagnosticsTable(values: readonly PanelValue[]): ValuesTable {
+  const withNotes: DiagnosticsValue[] = values.map((value) => ({
+    ...value,
+    note: value.unavailable ? { key: 'diagnostics.unavailable' } : null,
+  }))
+  return valuesTable(withNotes)
 }
 
 /** The actions as buttons: name carries the estimate, prune last. */
