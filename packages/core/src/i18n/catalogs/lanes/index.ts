@@ -14,6 +14,7 @@ import * as l4 from './l4-sync-collab'
 import * as l4c from './l4c-collab'
 import * as l5 from './l5-security-vault'
 import * as l5o from './l5-owner-auth'
+import * as a8 from './a8-vault-keys'
 import * as l6 from './l6-learning-capture'
 import * as l7 from './l7-forms-export'
 import * as l8 from './l8-platform-a11y'
@@ -27,6 +28,7 @@ import * as l10C from './l10c-studios'
 import * as l11 from './l11-template-builder'
 import * as l12 from './l12-device-discovery'
 import * as l13 from './l13-a2-databases'
+import * as l1c from './l1c-editor-ui'
 import * as a3 from './a3-pages-workspace'
 import * as a11 from './a11-metacognition'
 import * as l8d from './l8d-platform'
@@ -37,6 +39,7 @@ import * as a6 from './a6-ambient-blocklist'
 import * as l11bg from './l11b-daily-goal'
 import * as l11bv from './l11b-card-versions'
 import * as l11bs from './l11b-saved-selections'
+import * as a11m from './a11-calibration-panel'
 import * as l11bpr from './l11b-print'
 import * as l11bdc from './l11b-deck-color'
 import * as l11bp from './l11b-deck-pause'
@@ -56,6 +59,7 @@ export const LANE_FILES = {
   'l4c-collab': l4c,
   'l5-security-vault': l5,
   'l5-owner-auth': l5o,
+  'a8-vault-keys': a8,
   'l6-learning-capture': l6,
   'l7-forms-export': l7,
   'l8-platform-a11y': l8,
@@ -69,6 +73,7 @@ export const LANE_FILES = {
   'l11-template-builder': l11,
   'l12-device-discovery': l12,
   'l13-a2-databases': l13,
+  'l1c-editor-ui': l1c,
   'a3-pages-workspace': a3,
   'a11-metacognition': a11,
   'l8d-platform': l8d,
@@ -82,6 +87,7 @@ export const LANE_FILES = {
   'l11b-print': l11bpr,
   'l11b-saved-selections': l11bs,
   'l11b-daily-goal': l11bg,
+  'a11-calibration-panel': a11m,
   'l11b-deck-pause': l11bp,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,

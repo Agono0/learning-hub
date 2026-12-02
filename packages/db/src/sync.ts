@@ -136,6 +136,11 @@ export const SKIP_TABLES = new Set([
   'note_tag_index',
   'note_property_defs',
   'note_system_settings',
+  'workspace_statuses',
+  'page_status',
+  'page_approval_requests',
+  'review_votes',
+  'page_freshness',
   'agenda_skips',
   'quote_of_day',
   'databases',
@@ -533,6 +538,8 @@ export function computeRecordNaturalKey(
       return `name:${str(row['name_key'])}`
     case 'capture_rules':
       return `rule:${str(row['rule_key'])}`
+    case 'capture_auto_tag_patterns':
+      return `pat:${str(row['pattern_key'])}`
     case 'concept_dependencies':
       return `src:${str(row['source_concept'])}:tgt:${str(row['target_concept'])}`
     case 'seasonal_progress':
