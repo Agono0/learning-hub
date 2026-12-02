@@ -40,6 +40,7 @@ import {
   type ReflectiveMindTier,
 } from '@learning-hub/core'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 // -----------------------------------------------------------------------------
 // Boundary schemas (zod at every boundary; shapes mirror the studio's session
@@ -199,7 +200,8 @@ function evaluateDualProcessSession(session: z.infer<typeof dualProcessSessionSc
  * canonical cognitive-bias catalog. Static content lookup: same body on every
  * host (web shim, hub worker, headless server), no database required.
  */
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({
     ok: true,
     scenarios: CALIBRATED_DIAGNOSTIC_SCENARIOS,
@@ -213,7 +215,8 @@ export const GET = withRoute(async () => {
  * variant is zod-validated and every response carries `ok: true` beside the
  * computed output (never client-claimed metrics).
  */
-export const POST = withRoute(async (req) => {
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, postDualProcessBodySchema)
 
   if (body.action === 'evaluate') {

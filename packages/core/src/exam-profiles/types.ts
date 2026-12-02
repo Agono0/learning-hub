@@ -75,6 +75,14 @@ export interface ExamScoring {
   bands: readonly ExamBand[]
 }
 
+/** Whether and when the same profile can be sat again (ARE-033). */
+export type ExamRetakePolicy =
+  | { kind: 'unlimited' }
+  /** Wait this many whole hours after the last sitting closed. */
+  | { kind: 'cooldown'; hours: number }
+  /** At most this many sittings started in any rolling 24 hours. */
+  | { kind: 'max_per_day'; perDay: number }
+
 /** The part of a profile that changes when someone edits it. */
 export interface ExamProfileConfig {
   timing: ExamTiming
@@ -85,6 +93,8 @@ export interface ExamProfileConfig {
    * refuse with the named reason (ARE-089 rule 4). Absent means allowed.
    */
   offlineAllowed?: boolean
+  /** Retake rule (ARE-033). Absent means unlimited, which is what every older profile does. */
+  retake?: ExamRetakePolicy
 }
 
 /** A profile as the user writes it, before it has an id or a version. */

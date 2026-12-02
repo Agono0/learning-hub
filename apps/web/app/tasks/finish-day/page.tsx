@@ -21,7 +21,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, CalendarCheck, PartyPopper } from 'lucide-react'
 import { formatTracked } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Button, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { Button, EmptyState, LoadFailure, PageHeader, Skeleton } from '@/ui'
 import { PlanTomorrow } from '@/components/tasks/PlanTomorrow'
 
 export interface FinishDayResponse {
@@ -142,6 +142,14 @@ export default function FinishDayPage() {
           <Skeleton className="h-24 w-full rounded-xl" />
           <Skeleton className="h-16 w-full rounded-xl" />
         </div>
+      ) : tasksQ.isError ? (
+        // "The day is still open" over a failed load would invite someone to close a day
+        // they already closed, or one whose tasks we never read.
+        <LoadFailure
+          error={tasksQ.error}
+          what="today's tasks"
+          onRetry={() => void tasksQ.refetch()}
+        />
       ) : result === null ? (
         <EmptyState
           icon={<CalendarCheck className="size-8" aria-hidden />}

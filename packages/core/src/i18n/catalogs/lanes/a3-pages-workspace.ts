@@ -4,6 +4,8 @@
  */
 export const en: Record<string, string> = {
   'pagesWs.crumbs.label': 'Page path',
+  'pagesWs.apply.undo': 'Undo',
+  'pagesWs.apply.undone': 'Template removed.',
   'pagesWs.crumbs.untitled': 'Untitled',
   'pagesWs.crumbs.overflow': 'Show {count} hidden levels',
   'pagesWs.crumbs.overflowMenu': 'Hidden levels',
@@ -30,9 +32,15 @@ export const en: Record<string, string> = {
   'pagesWs.fav.down': 'Move down',
   'pagesWs.fav.limit': 'You can pin at most 50 pages.',
   'pagesWs.fav.invalid': 'Only pages that exist can be pinned.',
+  'pagesWs.fav.failed': 'The favorites list could not be changed.',
+  'pagesWs.fav.collapse': 'Collapse favorites',
+  'pagesWs.fav.expand': 'Expand favorites',
+  'pagesWs.fav.manage': 'Manage favorites',
 }
 export const ar: Record<string, string> = {
   'pagesWs.crumbs.label': 'مسار الصفحة',
+  'pagesWs.apply.undo': 'تراجع',
+  'pagesWs.apply.undone': 'تمت إزالة القالب.',
   'pagesWs.crumbs.untitled': 'بلا عنوان',
   'pagesWs.crumbs.overflow': 'عرض {count} مستويات مخفية',
   'pagesWs.crumbs.overflowMenu': 'المستويات المخفية',
@@ -59,4 +67,8 @@ export const ar: Record<string, string> = {
   'pagesWs.fav.down': 'تحريك للأسفل',
   'pagesWs.fav.limit': 'يمكنك تثبيت 50 صفحة كحد أقصى.',
   'pagesWs.fav.invalid': 'يمكن تثبيت الصفحات الموجودة فقط.',
+  'pagesWs.fav.failed': 'تعذّر تغيير قائمة المفضلة.',
+  'pagesWs.fav.collapse': 'طيّ المفضلة',
+  'pagesWs.fav.expand': 'توسيع المفضلة',
+  'pagesWs.fav.manage': 'إدارة المفضلة',
 }

@@ -7,9 +7,21 @@
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { ArrowLeft, Download, History, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
-import { Badge, Button, Callout, Modal, Panel, SelectField, Skeleton, useToast } from '@/ui'
+import {
+  Badge,
+  Button,
+  Callout,
+  Modal,
+  Panel,
+  SelectField,
+  Skeleton,
+  TextArea,
+  useToast,
+} from '@/ui'
+import { REPORT_REASONS, REPORT_REASON_LABEL_KEY } from '@learning-hub/core/online/reports'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { DetailResponse } from '@/lib/marketplace-client'
+import { formatNumber } from '@learning-hub/core'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -40,8 +52,10 @@ function PreviewRoot({
   const style = tokens as React.CSSProperties
   const page = mode === 'light' ? 'var(--n-50)' : 'var(--hub-bg)'
   const card = mode === 'light' ? '#ffffff' : 'var(--hub-panel)'
+  // The preview's digit switch goes through the one formatter, so the marketplace
+  // stops carrying a second copy of the numeral rule (LAN-006, FMT-001).
   const num = (n: number) =>
-    new Intl.NumberFormat(digits === 'arab' ? 'ar-EG-u-nu-arab' : 'en-US-u-nu-latn').format(n)
+    formatNumber(n, digits === 'arab' ? 'ar-EG' : 'en-US', undefined, digits)
   return (
     <div
       dir={dir}
@@ -82,7 +96,11 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
   const [data, setData] = useState<DetailResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [dialog, setDialog] = useState<null | 'install' | 'update' | 'remove' | 'unpublish'>(null)
+  const [dialog, setDialog] = useState<
+    null | 'install' | 'update' | 'remove' | 'unpublish' | 'report'
+  >(null)
+  const [reportReason, setReportReason] = useState<string>(REPORT_REASONS[0])
+  const [reportNote, setReportNote] = useState('')
   // Default the preview to the app's current theme (lh-theme, see ThemeSync); the selector overrides it.
   const [mode, setMode] = useState<'light' | 'dark'>(() =>
     typeof window !== 'undefined' && window.localStorage.getItem('lh-theme') === 'dark'
@@ -108,6 +126,31 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
   useEffect(() => {
     void load()
   }, [load])
+
+  /** File one report for this listing (MKT-202). The server takes the reporter from the session. */
+  async function report() {
+    setBusy(true)
+    try {
+      await apiSend('/api/marketplace/reports', 'POST', {
+        reportId: `${id}-${Date.now()}`,
+        itemId: id,
+        reason: reportReason,
+        note: reportNote.trim() || undefined,
+        engaged: Boolean(installed),
+      })
+      setDialog(null)
+      setReportNote('')
+      toast({ tone: 'success', title: t('marketplace.report.done') })
+    } catch (e) {
+      toast({
+        tone: 'danger',
+        title: t('marketplace.report.failed'),
+        description: e instanceof Error ? e.message : String(e),
+      })
+    } finally {
+      setBusy(false)
+    }
+  }
 
   async function act(body: Record<string, unknown>, done: string) {
     setBusy(true)
@@ -286,6 +329,9 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
                 {t('marketplace.action.unpublish')}
               </Button>
             )}
+            <Button variant="ghost" disabled={busy} onClick={() => setDialog('report')}>
+              {t('marketplace.report.button')}
+            </Button>
           </div>
           {offline && <p className="text-xs text-secondary">{t('marketplace.stale.installOff')}</p>}
           {installed && history.length > 1 && (
@@ -425,6 +471,40 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
       </Modal>
 
       <Modal
+        open={dialog === 'report'}
+        onClose={() => setDialog(null)}
+        title={t('marketplace.report.title', { name: listing.name })}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDialog(null)}>
+              {t('marketplace.cancel')}
+            </Button>
+            <Button loading={busy} onClick={() => void report()}>
+              {t('marketplace.report.send')}
+            </Button>
+          </>
+        }
+      >
+        <SelectField
+          label={t('marketplace.report.reason')}
+          value={reportReason}
+          onChange={(e) => setReportReason(e.currentTarget.value)}
+        >
+          {REPORT_REASONS.map((reason) => (
+            <option key={reason} value={reason}>
+              {t(REPORT_REASON_LABEL_KEY[reason])}
+            </option>
+          ))}
+        </SelectField>
+        <TextArea
+          label={t('marketplace.report.note')}
+          value={reportNote}
+          onChange={(e) => setReportNote(e.currentTarget.value)}
+        />
+        <p className="mt-1 text-xs text-secondary">{t('marketplace.report.noteHint')}</p>
+      </Modal>
+
+      <Modal
         open={dialog === 'unpublish'}
         onClose={() => setDialog(null)}
         title={t('marketplace.unpublish.title', { name: listing.name })}
@@ -434,8 +514,10 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
             <Button variant="ghost" onClick={() => setDialog(null)}>
               {t('marketplace.cancel')}
             </Button>
+            {/* Unpublishing is one click back from republishing, so it is the affirmative of its
+                own confirmation, not a threat. Remove, in the dialog above, keeps the red. */}
             <Button
-              variant="danger"
+              variant="primary"
               loading={busy}
               onClick={() => void act({ action: 'unpublish', id }, t('marketplace.unpublish.done'))}
             >

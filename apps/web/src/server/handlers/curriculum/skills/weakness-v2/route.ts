@@ -8,10 +8,14 @@ import { desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { cards, db, decks, revlog, withTransaction } from '@learning-hub/db'
 import {
+  LEECH_LAPSE_THRESHOLD,
+  candidateKeys,
   cardPreviewText,
   calculateTopicRetentionForecast,
   decomposeLeechCard,
   detectConfusionPairs,
+  partitionDuplicateCandidates,
+  type DecompositionCandidate,
   type LeechDecomposition,
 } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
@@ -105,9 +109,9 @@ export const GET = withRoute(async (req: Request) => {
     })),
   )
 
-  // 3. Leech atomic decompositions (lapses >= 5)
+  // 3. Leech atomic decompositions (lapses >= the shared leech threshold, spec 46.06 MTC-605)
   const leechCandidates = cardRows
-    .filter((c) => c.lapses >= 5)
+    .filter((c) => c.lapses >= LEECH_LAPSE_THRESHOLD)
     .sort((a, b) => b.lapses - a.lapses)
     .slice(0, 10)
 
@@ -127,7 +131,7 @@ export const GET = withRoute(async (req: Request) => {
     topicForecasts,
     leechDecompositions,
     totalCards: cardRows.length,
-    leechCount: cardRows.filter((c) => c.lapses >= 5).length,
+    leechCount: cardRows.filter((c) => c.lapses >= LEECH_LAPSE_THRESHOLD).length,
   })
 })
 
@@ -178,9 +182,37 @@ export const POST = withRoute(async (req: Request) => {
 
   const now = new Date().toISOString()
 
+  // What the target deck already holds, compared on what the learner would see: type, front and
+  // back. Applying the same candidates twice must not create a second copy of any card
+  // (spec 46.06 MTC-605, third acceptance).
+  const existingRows = await db
+    .select({ id: cards.id, type: cards.type, content: cards.content })
+    .from(cards)
+    .where(eq(cards.deckId, targetDeckId))
+
+  const existingKeys = candidateKeys(
+    existingRows.map((row) => {
+      const { front, back } = extractCardQandA(row)
+      return {
+        front,
+        back,
+        format: (row.type === 'cloze' ? 'cloze' : 'basic') as DecompositionCandidate['format'],
+      }
+    }),
+  )
+
+  const { fresh, duplicates } = partitionDuplicateCandidates(
+    existingKeys,
+    body.candidates.map((cand) => ({
+      front: cand.front,
+      back: cand.back,
+      format: cand.format,
+    })),
+  )
+
   // Multi-row transactional write complying with Rule #6
   withTransaction((tx) => {
-    for (const cand of body.candidates) {
+    for (const cand of fresh) {
       if (cand.format === 'cloze') {
         tx.insert(cards)
           .values({
@@ -210,7 +242,9 @@ export const POST = withRoute(async (req: Request) => {
 
   return Response.json({
     ok: true,
-    createdCount: body.candidates.length,
+    createdCount: fresh.length,
+    // Named back to the caller so a second apply is visible, not silent.
+    skippedDuplicateCount: duplicates.length,
     originalSuspended: !!body.originalCardId,
   })
 })
