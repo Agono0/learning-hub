@@ -110,9 +110,7 @@ export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?
 
   const load = useCallback(async () => {
     try {
-      const res = await apiGet<{ sessions: SessionView[] }>(
-        '/api/social/tutor-sessions',
-      )
+      const res = await apiGet<{ sessions: SessionView[] }>('/api/social/tutor-sessions')
       setRows(res.sessions)
       setState('ok')
     } catch {
