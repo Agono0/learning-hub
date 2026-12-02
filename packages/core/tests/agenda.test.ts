@@ -12,6 +12,7 @@ import {
   type AgendaInput,
 } from '../src/agenda'
 import { buildNotifications } from '../src/notifications'
+import { parseDayKey } from '../src/time-prefs/zone'
 import { createTranslator } from '../src/i18n/index'
 
 const base: AgendaInput = {
@@ -126,6 +127,26 @@ describe('examDaysLeft', () => {
 
   it('returns NaN for invalid input', () => {
     expect(examDaysLeft('bad', '2026-11-29')).toBeNaN()
+  })
+
+  it('rejects a day that does not exist instead of rolling into the next month', () => {
+    // 2026-02-31 used to become 3 March through Date.UTC, so a typo produced a real countdown.
+    expect(examDaysLeft('2026-02-31', '2026-02-01')).toBeNaN()
+    expect(examDaysLeft('2026-02-29', '2026-02-01')).toBeNaN()
+    expect(examDaysLeft('2026-02-01', '2026-02-31')).toBeNaN()
+  })
+
+  it('keeps a real leap day', () => {
+    expect(examDaysLeft('2028-02-29', '2028-02-28')).toBe(1)
+  })
+
+  it('agrees with the platform day key parser', () => {
+    const keys = ['2026-01-01', '2026-02-28', '2026-12-31', '2026-02-31', '2026-13-01', 'bad']
+    for (const key of keys) {
+      const platform = parseDayKey(key)
+      const here = examDaysLeft(key, key)
+      expect(Number.isNaN(here)).toBe(platform === null)
+    }
   })
 })
 
