@@ -3539,6 +3539,7 @@ export const workspacePages = table(
      * to move it. Null means the page belongs to the workspace, not to a person.
      */
     ownerPrincipalId: text('owner_principal_id'),
+    /**
      * An owner has marked this page no-copy (spec 09 COL-431 rule 4). Whole-page copy is blocked;
      * copying a search snippet of it stays allowed, because a snippet is what the search already
      * showed the reader.
