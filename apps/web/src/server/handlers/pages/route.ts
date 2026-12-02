@@ -89,7 +89,10 @@ export const PAGES_LITERAL_SEGMENTS: ReadonlySet<string> = new Set([
   'graph',
   'learning-path',
   'new-settings',
+  'outdated',
+  'reviews',
   'slugs',
+  'statuses',
 ])
 
 /** Refuse a page the principal cannot open, in the shape a missing page already uses. */

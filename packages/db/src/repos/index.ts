@@ -215,12 +215,16 @@ export * from './extensions'
 export * from './accommodations'
 export * from './lifecycle'
 export * as pairedDevicesRepo from './paired-devices'
+export * as journalPrivacyRepo from './journal-privacy'
 export * as practiceStudioRepo from './practice-studio'
+export * as srlSessionsRepo from './srl-sessions'
 export * as planRequestsRepo from './plan-requests'
 
 export * as trustedPeersRepo from './trusted-peers'
 export * from './announcements'
 export * as captureRulesRepo from './capture-rules'
+export * as captureAutoTagsRepo from './capture-auto-tags'
+export * as captureUsageRepo from './capture-usage'
 
 // ==== lane B3 / specs 33 and 38 additions (append-only region) ==================
 export * from './journal-reflections'
@@ -277,6 +281,8 @@ export * as pagePresenceRepo from './page-presence'
 export * as collabOpsRepo from './collab-ops'
 export * from './page-template-applications'
 export * from './link-ambiguity'
+export * from './comment-moderation'
+export * from './page-workflow'
 
 // ==== lane 11b / spec 10.99: find and replace across cards (append-only region) ==============
 export * from './card-replace'
@@ -285,6 +291,5 @@ export * from './card-versions'
 export * from './saved-selections'
 // ==== lane 11 / spec 11: workspace access revision (append-only region) ======================
 export * from './workspace-access'
-
 // ==== end lane 11b / spec 10.99 additions ===================================================
 export * from './search-index'

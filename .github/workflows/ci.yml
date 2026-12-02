@@ -29,6 +29,12 @@ on:
   # there is deliberately no pull_request trigger. Do not add one without asking.
   push:
     branches: [main]
+  # Merge queue. Built and deliberately inert: the queue is not enabled on the repo and main has
+  # no branch protection, so this trigger does not fire today. It is here so that switching the
+  # queue on is a settings change and not a code change that would block every merge the moment it
+  # is enabled. Do not enable the queue while the Playwright baseline is red - required checks
+  # would then block the whole queue, not just the red shards.
+  merge_group:
   workflow_dispatch:
 
 permissions:
@@ -40,10 +46,11 @@ concurrency:
   # never runs during the push window it exists for. Two manual runs on the same ref still
   # supersede each other, which is fine.
   group: ci-${{ github.event_name == 'workflow_dispatch' && 'manual-' || '' }}${{ github.ref }}
-  # A burst of merges cancels the runs it supersedes instead of queueing them. The trade: a
-  # main commit overtaken by a newer one never finishes its own run; the newer run covers it.
-  # Push runs keep exactly that behavior; only manual runs are immune, by the group above.
-  cancel-in-progress: true
+  # A push to main is never cancelled by a newer push. While merges stream in, cancelling meant no
+  # main run ever finished, so nothing could say whether main was green. GitHub still keeps only one
+  # run waiting behind the one that is running, so a burst collapses to the run in progress plus the
+  # newest commit, and every run that starts finishes. Manual runs keep their own group above.
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:
   # onnxruntime-node (via @huggingface/transformers) has a postinstall that

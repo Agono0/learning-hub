@@ -60,6 +60,17 @@ describe('static accessibility rules (spec 22/06 REL-701)', () => {
     expect(btn.check('<button>Save</button>')).toEqual([])
   })
 
+  it('error-text-needs-alert and smooth-scroll-needs-guard fail on a fixture', () => {
+    const err = rule('error-text-needs-alert')
+    expect(err.check('<p className="text-xs text-rose-600">{error}</p>')).toEqual([1])
+    expect(err.check('<p role="alert" className="text-xs text-rose-600">{error}</p>')).toEqual([])
+    expect(err.check('<div role="alert"><p className="text-rose-600">{error}</p></div>')).toEqual([])
+    expect(err.check('<p className="text-rose-600">{t(\'static.label\')}</p>')).toEqual([])
+    const smooth = rule('smooth-scroll-needs-guard')
+    expect(smooth.check("el.scrollIntoView({ behavior: 'smooth' })")).toEqual([1])
+    expect(smooth.check("el.scrollIntoView({ behavior: motionOK() ? 'smooth' : 'auto' })")).toEqual([])
+  })
+
   it('the app source has no finding beyond the ratchet baseline, and the baseline only shrinks', () => {
     const files = ROOTS.flatMap((r) => walk(r))
     expect(files.length).toBeGreaterThan(50)
