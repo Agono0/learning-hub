@@ -16,11 +16,13 @@ function view(props: Partial<React.ComponentProps<typeof InAppNoticesView>> = {}
     startMin: 1320,
     endMin: 420,
     breakReminder: true,
+    sessionEnd: true,
     t,
     onEnabled: noop,
     onStart: noop,
     onEnd: noop,
     onBreakReminder: noop,
+    onSessionEnd: noop,
     ...props,
   })
 }

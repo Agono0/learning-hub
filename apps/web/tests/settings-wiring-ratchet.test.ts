@@ -110,6 +110,28 @@ describe('settings wiring', () => {
     expect(stale).toEqual([])
   })
 
+  it('mounts every settings control component somewhere', () => {
+    // The blind spot this closes: a control that writes the right id but is
+    // imported by nothing passes every check above. Static import reachability
+    // is not proof it renders, but it is the difference between "wired" and
+    // "wired into a file nobody imports".
+    const controls = readdirSync(join(WEB, 'src/components/settings'))
+      .filter((f) => f.endsWith('.tsx'))
+      .map((f) => ({ name: f.replace('.tsx', '') }))
+    const importers = sources.filter(({ file }) => !file.includes(join(WEB, 'src/components/settings')))
+    const unmounted = controls
+      .filter(
+        ({ name }) =>
+          !importers.some(({ text }) => new RegExp(`from ['"][^'"]*${name}['"]`).test(text)),
+      )
+      .map(({ name }) => name)
+    const excused: Record<string, string> = JSON.parse(
+      readFileSync(join(REPO, 'scripts/settings-mount-baseline.json'), 'utf8'),
+    )
+    expect(unmounted.filter((name) => !(name in excused))).toEqual([])
+    expect(Object.keys(excused).filter((name) => !unmounted.includes(name))).toEqual([])
+  })
+
   it('records a reason for every excused finding', () => {
     for (const [id, reason] of Object.entries(baseline)) {
       expect(reason.trim().length, id).toBeGreaterThan(10)

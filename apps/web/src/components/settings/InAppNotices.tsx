@@ -29,11 +29,13 @@ export interface InAppNoticesViewProps {
   startMin: number
   endMin: number
   breakReminder: boolean
+  sessionEnd: boolean
   t: T
   onEnabled: (next: boolean) => void
   onStart: (minutes: number) => void
   onEnd: (minutes: number) => void
   onBreakReminder: (next: boolean) => void
+  onSessionEnd: (next: boolean) => void
 }
 
 /** Presentational half, so the rendered copy and wiring can be tested. */
@@ -42,11 +44,13 @@ export function InAppNoticesView({
   startMin,
   endMin,
   breakReminder,
+  sessionEnd,
   t,
   onEnabled,
   onStart,
   onEnd,
   onBreakReminder,
+  onSessionEnd,
 }: InAppNoticesViewProps) {
   return (
     <section id="settings-in-app-notices" className="panel scroll-mt-32 space-y-3 md:scroll-mt-24">
@@ -84,6 +88,15 @@ export function InAppNoticesView({
 
       <div className="pt-1">
         <Toggle
+          checked={sessionEnd}
+          onChange={onSessionEnd}
+          label={t('settings.notice.sessionEnd.label')}
+        />
+        <p className="mt-1 text-xs text-tertiary">{t('settings.notice.sessionEnd.description')}</p>
+      </div>
+
+      <div className="pt-1">
+        <Toggle
           checked={breakReminder}
           onChange={onBreakReminder}
           label={t('settings.inAppNotices.breakReminder.label')}
@@ -104,6 +117,7 @@ export function InAppNotices() {
   const startMin = useStoredSetting<number>('notice.quiet-start') as number
   const endMin = useStoredSetting<number>('notice.quiet-end') as number
   const breakReminder = useStoredSetting<boolean>('notice.break-reminder') as boolean
+  const sessionEnd = useStoredSetting<boolean>('notice.session-end') as boolean
 
   return (
     <InAppNoticesView
@@ -111,11 +125,13 @@ export function InAppNotices() {
       startMin={startMin}
       endMin={endMin}
       breakReminder={breakReminder}
+      sessionEnd={sessionEnd}
       t={t}
       onEnabled={(next) => writeStoredSetting('notice.quiet-enabled', next)}
       onStart={(minutes) => writeStoredSetting('notice.quiet-start', minutes)}
       onEnd={(minutes) => writeStoredSetting('notice.quiet-end', minutes)}
       onBreakReminder={(next) => writeStoredSetting('notice.break-reminder', next)}
+      onSessionEnd={(next) => writeStoredSetting('notice.session-end', next)}
     />
   )
 }

@@ -1,8 +1,1 @@
-{
-  "notice.session-end": "Read by the notice policy (lib/use-notice-policy.ts) and there is no switch for it yet: the in-app notices block carries the break reminder only. Work list, not an accepted state.",
-  "focus.cue.start": "Read by the session lifecycle and the sound rules. There is no sound controls block yet, so the start cue cannot be switched off. Work list.",
-  "focus.cue.end": "Read by the session lifecycle and the sound rules. There is no sound controls block yet. Work list.",
-  "focus.cue.milestone": "Read by the session lifecycle and the sound rules. There is no sound controls block yet. Work list.",
-  "focus.cue.milestone-minutes": "Read by the session lifecycle. There is no sound controls block yet, so the spacing cannot be changed. Work list.",
-  "focus.cue.volume": "Read by the session lifecycle and the sound rules. There is no sound controls block yet, so the volume cannot be changed. Work list."
-}
+{}

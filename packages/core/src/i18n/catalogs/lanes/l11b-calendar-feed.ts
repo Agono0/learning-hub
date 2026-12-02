@@ -59,6 +59,9 @@ export const en: Record<string, string> = {
     'Anyone who can see your screen sees the session. This changes what is on it, not who is in the room.',
   'settings.focus.shared.hide-title.audienceNote':
     'The title is replaced with a neutral label, so the people around you see that a session is running without seeing what it is about.',
+  'settings.sounds.heading': 'Sounds',
+  'settings.sounds.intro': 'The app\'s own cues. They play only while a session is open, and every cue also shows a line on screen.',
+  'settings.sounds.volumeValue': '{percent}%',
   // In-app notices (SET-006 follow-up): deliberately different words from the
   // reminder controls above them, because they are a different channel.
   'settings.inAppNotices.heading': 'While the app is open',
@@ -130,6 +133,9 @@ export const ar: Record<string, string> = {
     'كل من يرى شاشتك يرى الجلسة. هذا الإعداد يغيّر ما يظهر عليها، لا من في الغرفة.',
   'settings.focus.shared.hide-title.audienceNote':
     'يُستبدل العنوان بتسمية محايدة، فيرى من حولك أن جلسة جارية دون أن يعرفوا موضوعها.',
+  'settings.sounds.heading': 'الأصوات',
+  'settings.sounds.intro': 'نغمات التطبيق نفسها. لا تعمل إلا أثناء فتح جلسة، وكل نغمة يظهر معها سطر على الشاشة.',
+  'settings.sounds.volumeValue': '{percent}٪',
   'settings.inAppNotices.heading': 'أثناء فتح التطبيق',
   'settings.inAppNotices.intro':
     'ما يقوله التطبيق أثناء المذاكرة. هذه ليست التذكيرات المرسلة إليك، ولا شيء هنا يصل إلى هاتفك.',
