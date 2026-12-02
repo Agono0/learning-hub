@@ -14,15 +14,11 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-vault-family-'
 
 type Handler = (req: Request, ctx?: unknown) => Promise<Response>
 
-// Four pairs are left out on purpose, as gaps rather than as public routes:
-//   GET+POST vault/health/marks - the POST writes a health group under a workspaceId taken from the
-//     body with no session behind it, and its own test calls the handler anonymously, so guarding
-//     it changes what that test asserts. A write keyed by a body's workspaceId needs its owner's
-//     decision, not mine.
-//   GET vault/log-policy, GET vault/metadata-policy - static policy constants with no user data,
-//     and existing tests call both anonymously. Whether a security note is readable before sign-in
-//     is a product decision; it is not defaulted to public here, it is reported.
+// GET vault/log-policy and GET vault/metadata-policy are not in this list because they are
+// declared public by design in the core PUBLIC_ROUTES table, with the reason, and asserted below.
 const ROUTES: [string, string][] = [
+  ['vault/health/marks', 'GET'],
+  ['vault/health/marks', 'POST'],
   ['vault/canvases', 'GET'],
   ['vault/canvases', 'POST'],
   ['vault/canvases/[id]', 'DELETE'],
@@ -46,6 +42,16 @@ const ctx = { params: Promise.resolve({ id: '1' }) }
 beforeAll(async () => {
   const dbm = await import('@learning-hub/db')
   await dbm.initDb({ path: process.env.LEARNING_HUB_DB })
+})
+
+describe('the two policy reads are public on purpose', () => {
+  it('is declared in the core table with a reason, not merely unguarded', async () => {
+    const core = await import('@learning-hub/core')
+    for (const path of ['api/vault/log-policy', 'api/vault/metadata-policy']) {
+      expect(core.isPublicRoute(path), `${path} is declared public`).toBe(true)
+      expect(core.PUBLIC_ROUTES[path]).toContain('PUBLIC_BY_DESIGN')
+    }
+  })
 })
 
 describe('the vault family without a principal', () => {
