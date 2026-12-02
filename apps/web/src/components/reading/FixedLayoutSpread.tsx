@@ -116,12 +116,13 @@ export function FixedLayoutSpread(props: FixedLayoutSpreadProps) {
         {/* The arrow points at the edge the control sits on: outward, away from the page. Source order decides the side
             inside the button too, because the button inherits the block's direction. */}
         {action === 'prev' ? (prevEdge === 'left' ? '←' : '→') : null}
-        <span className="hidden sm:inline">{action === 'next' ? labels.next : labels.previous}</span>
+        <span className="hidden sm:inline">
+          {action === 'next' ? labels.next : labels.previous}
+        </span>
         {action === 'next' ? (nextEdge === 'left' ? '←' : '→') : null}
       </button>
     )
   }
-
 
   return (
     <div className="space-y-3">
@@ -141,11 +142,14 @@ export function FixedLayoutSpread(props: FixedLayoutSpreadProps) {
         </header>
       )}
 
-      <div className="panel" dir={direction} data-reader-direction={direction} data-first-side={firstSide}>
+      <div
+        className="panel"
+        dir={direction}
+        data-reader-direction={direction}
+        data-first-side={firstSide}
+      >
         <div className="mb-3 flex items-center justify-between gap-2 text-xs text-secondary">
-          <span>
-            {spread.pages.length > 1 ? labels.spreadDouble : labels.spreadSingle}
-          </span>
+          <span>{spread.pages.length > 1 ? labels.spreadDouble : labels.spreadSingle}</span>
           {/* The counter is its own direction: a number pair must not be re-ordered by the block around it. */}
           <span dir={counter.dir} data-page-counter>
             {counter.text}

@@ -246,6 +246,8 @@ export const en: Record<string, string> = {
     'Follow the book uses the language the book is written in. Your choice is kept for this book.',
   'l6.reader.savedEverywhere':
     'Your font, size, spacing and place in the book are saved with your data and sync between your devices.',
+  'l6.reader.savedEverywhereFixed':
+    'Your direction and your place in the book are saved with your data and sync between your devices.',
 }
 export const ar: Record<string, string> = {
   'l6.closeOut.once': 'عند إغلاق اليوم أو تخطيه يبقى كذلك على كل أجهزتك.',
@@ -485,4 +487,6 @@ export const ar: Record<string, string> = {
     '«حسب الكتاب» يستخدم اللغة التي كُتب بها الكتاب. اختيارك يُحفظ لهذا الكتاب.',
   'l6.reader.savedEverywhere':
     'خطك وحجمك وتباعدك وموضعك في الكتاب تُحفظ مع بياناتك وتتزامن بين أجهزتك.',
+  'l6.reader.savedEverywhereFixed':
+    'اتجاهك وموضعك في الكتاب يُحفظان مع بياناتك ويتزامنان بين أجهزتك.',
 }
