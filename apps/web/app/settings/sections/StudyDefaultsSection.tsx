@@ -44,7 +44,7 @@ function WholeNumberRow({ id, t, locale }: { id: string; t: T; locale: string })
       return
     }
     setBad(false)
-    setText(fmt.format(n))
+    setText(fmt(n))
   }
   return (
     <div className="space-y-1.5">
