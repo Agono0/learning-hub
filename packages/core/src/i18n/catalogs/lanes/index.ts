@@ -38,6 +38,7 @@ import * as l11bs from './l11b-saved-selections'
 import * as l11bpr from './l11b-print'
 import * as l11bcd from './l11b-card-draft'
 import * as l11bdc from './l11b-deck-color'
+import * as l11brp from './l11b-card-reports'
 import * as l11bp from './l11b-deck-pause'
 import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
@@ -77,6 +78,7 @@ export const LANE_FILES = {
   'l11b-deck-color': l11bdc,
   'l11b-print': l11bpr,
   'l11b-card-draft': l11bcd,
+  'l11b-card-reports': l11brp,
   'l11b-saved-selections': l11bs,
   'l11b-daily-goal': l11bg,
   'l11b-deck-pause': l11bp,
