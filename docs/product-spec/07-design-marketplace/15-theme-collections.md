@@ -17,7 +17,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 - **Data:** `theme_collection` with title, description, items.
 - **API and events:** events `collection.created`, `collection.deleted`.
 - **UI:** a collection page with the ordered theme cards.
-- **Repo placement:** core `packages/core/src/online/collection.ts` (new), marketplace screens.
+- **Repo placement:** Not built. No collection kind and no module: `communityItemSchema` in `packages/core/src/online/index.ts` covers deck and course only, and nothing matches `theme_collection`. The collection rule belongs in `parseCollection` in `packages/core/src/online/collection.ts` (new).
 - **Dependencies:** MKT-002, MKT-700.
 - **Acceptance:**
   - [ ] Item limits enforced.
