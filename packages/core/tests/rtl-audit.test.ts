@@ -5,7 +5,7 @@ import {
   countPhysicalDirection,
   logicalToken,
   rewriteClassList,
-  summarizeFindings,
+  countFindingsByKind,
 } from '../src/i18n/rtl-audit'
 
 describe('classifyUtility', () => {
@@ -112,7 +112,7 @@ describe('auditSource', () => {
   })
 
   it('summarizes by kind', () => {
-    const s = summarizeFindings(auditSource(source))
+    const s = countFindingsByKind(auditSource(source))
     expect(s.total).toBe(5)
     expect(s.spacing).toBe(4)
     expect(s['text-align']).toBe(1)

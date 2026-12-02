@@ -283,7 +283,7 @@ export function rewriteSource(source: string): { source: string; changed: number
 }
 
 /** Counts by kind, for a report line. */
-export function summarizeFindings(findings: readonly DirectionFinding[]): Record<DirectionUtilityKind, number> & {
+export function countFindingsByKind(findings: readonly DirectionFinding[]): Record<DirectionUtilityKind, number> & {
   total: number
 } {
   const out = {
