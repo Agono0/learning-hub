@@ -180,7 +180,7 @@ export function TutorCounterPanel({ alias, locale }: { alias: string; locale?: s
       const withCounters = await Promise.all(
         pending.map(async (request) => {
           const res = await apiGet<{ counters: CounterShown[] }>(
-            `/api/social/tutor-negotiation?alias=${encodeURIComponent(alias)}&requestId=${encodeURIComponent(request.id)}`,
+            `/api/social/tutor-negotiation?requestId=${encodeURIComponent(request.id)}`,
           )
           return { request, counters: res.counters }
         }),
