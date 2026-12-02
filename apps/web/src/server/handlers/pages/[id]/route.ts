@@ -14,6 +14,7 @@ import {
   parsePageIcon,
 } from '@learning-hub/core/pages/identity'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../route'
 const patch = z
   .object({
@@ -32,10 +33,12 @@ const patch = z
   .strict()
 type Context = { params: Promise<{ id: string }> }
 export const GET = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   return pageAction(() => Response.json(getStoredPage(id, pageScope(req))))
 })
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params,
     body = await readJson(req, patch)
   return pageAction(() => {
@@ -57,6 +60,7 @@ export const PATCH = withRoute(async (req: Request, ctx: Context) => {
   })
 })
 export const DELETE = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   return pageAction(() => {
     const workspaceId = pageScope(req)
