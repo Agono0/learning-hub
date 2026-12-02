@@ -29,7 +29,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The host key limit is stated.
 - **Test plan:** a grant test, an outside item test, a purpose test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` derives a key per vault and has no service identity.
+- **Baseline:** `[~]` an API key is its own credential: `generateKey` (`packages/core/src/publicapi/keys.ts:47`), `parseKey` (56), `checkKey` (74) with `KeyRefusal = 'malformed' | 'unknown' | 'revoked' | 'expired' | 'principal_removed'` (26), issued through `POST /api/api-keys` (`apps/web/src/server/handlers/api-keys/route.ts:24`-38). It is not a vault identity: no key carries item keys, and `apiKey|ApiKey` appears in no file under `packages/core/src/private-vault/` or `apps/web/src/server/handlers/vault`.
 - **Arabic and RTL:** The purpose field is Arabic.
 
 ### ENC-771 What a grant lets a script do
@@ -59,7 +59,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The overwrite limit is stated.
 - **Test plan:** a level test, a delete test, a notification test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` scopes exist: `SCOPE_CATALOG` (`packages/core/src/publicapi/scopes.ts:27`), `validateScopes` (58), `expandScopes` (74), `authorizeScopes` (88), `isWidening` (102) and `ADMIN_ONLY_RESOURCES = ['member', 'key', 'export', 'billing', 'role']` (40). No scope names a vault item.
 - **Arabic and RTL:** The level labels are Arabic.
 
 ### ENC-772 A grant that is withdrawn
@@ -89,7 +89,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The permission versus crypto limit is stated.
 - **Test plan:** a withdrawal test, a cached key test, a rotation test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` withdrawal exists: revoking sets `revokedAt` (`packages/core/src/publicapi/keys.ts:112`) and `checkKey` refuses with `'revoked'` (84); `'principal_removed'` (87) covers a person who leaves. Rotating an item key is a separate act and nothing joins the two.
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-773 A script that reads a whole folder
@@ -119,7 +119,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The lag limit is stated.
 - **Test plan:** a coverage test, a future item test, a change test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no folder-scoped grant. A scope is a resource name (`SCOPE_CATALOG`, `packages/core/src/publicapi/scopes.ts:27`) and no scope carries a path or a folder.
 - **Arabic and RTL:** The choices are Arabic.
 
 ### ENC-774 A script on a machine someone else controls
@@ -149,7 +149,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The copied key limit is stated.
 - **Test plan:** an origin test, a grant test, a rate limit test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no device-bound key. A key is a bearer credential checked by hash (`hashSecret`, `packages/core/src/publicapi/keys.ts:42`) and nothing binds it to a machine.
 - **Arabic and RTL:** The line is Arabic and the origin stays Latin.
 
 ### ENC-775 What the record says about a script
@@ -179,7 +179,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The granularity limit is stated.
 - **Test plan:** a record test, a count test, a retention test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the record exists for keys: `publicView` (`packages/core/src/publicapi/keys.ts:92`) exposes prefix, label, scopes and last use and never the hash, and `auditSubject` (98) names the subject for an audit line. Nothing records what a key read from a vault.
 - **Arabic and RTL:** The activity view is Arabic.
 
 ### ENC-776 A script that fails to unwrap
@@ -209,7 +209,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The hard stop limit is stated.
 - **Test plan:** a code test, a pause test, a clear test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: a key never unwraps anything. `deriveKek` (`packages/core/src/private-vault/key-ring.ts:93`) takes a person's secret, and no path reaches it from an API key.
 - **Arabic and RTL:** The notice is Arabic.
 
 ### ENC-777 A person who leaves and leaves a script behind
@@ -239,7 +239,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The fetched key limit is stated.
 - **Test plan:** a departure test, a takeover test, a withdrawal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` partly built: `'principal_removed'` is a refusal reason (`packages/core/src/publicapi/keys.ts:26`, 87) and `KEYS_PER_WORKSPACE = 50` (39) bounds how many keys exist. Nothing ties a departure to rotation, and no screen offers it.
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-778 A script and a person editing the same item
@@ -269,7 +269,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The no reasoning limit is stated.
 - **Test plan:** a conflict test, a refusal test, a notice test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no script writes an item. Rate limits exist (`API_LIMITS`, `packages/core/src/publicapi/limits.ts:10`, `ApiLimiter` 55) and no write path reaches the vault.
 - **Arabic and RTL:** The view is Arabic.
 
 ### ENC-779 What a script grant cannot promise
@@ -299,5 +299,5 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits statement for a script grant. The nearest bounds are `API_LIMITS` (`packages/core/src/publicapi/limits.ts:10`) and `KEYS_PER_WORKSPACE = 50` (`packages/core/src/publicapi/keys.ts:39`).
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
