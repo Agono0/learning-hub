@@ -47,6 +47,9 @@ export const STUDY_DEFAULT_DEFS: readonly SettingDef[] = [
     max: 0.99,
     scope: 'account',
     apply: 'live',
+    // The control is the scheduler block's slider, which writes the server
+    // column `desiredRetention`. This entry exists so search can find it.
+    serverBacked: true,
     keywords: { en: ['fsrs', 'recall', 'retention'], ar: ['الاستبقاء', 'التذكر'] },
   },
   {

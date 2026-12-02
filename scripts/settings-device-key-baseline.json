@@ -1,0 +1,11 @@
+{
+  "calendar.weekend": "The setting is the intent and the surface is missing: no grid shades weekend days yet. Stays until a calendar renders them.",
+  "calendar.weekend-auto": "The setting is the intent and the surface is missing: no scheduler skips weekends yet. Stays until one does.",
+  "calendar.hijri": "The setting is the intent and the surface is missing: no screen renders a hijri date yet, so this stays until one does. Not a dead key to delete.",
+  "practice.method": "The setting is the intent and the surface is missing: no practice engine reads the method yet. Stays until one does.",
+  "practice.city": "The setting is the intent and the surface is missing: prayer times are not computed yet. Stays until they are.",
+  "practice.ramadan-from": "The setting is the intent and the surface is missing: no seasonal window uses it yet. Stays until one does.",
+  "practice.ramadan-to": "The setting is the intent and the surface is missing: no seasonal window uses it yet. Stays until one does.",
+  "study.new-cards-per-day": "The setting is the intent and the surface is missing: the queue builder uses its own cap instead of this value. Stays until the queue reads it.",
+  "sync.backup-reminder": "The setting is the intent and the surface is missing: nothing schedules the reminder yet. Stays until something does."
+}

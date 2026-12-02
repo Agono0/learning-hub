@@ -25,6 +25,22 @@ export function resolveNumberingSystem(
   return preference === 'arab' ? 'arab' : 'latn'
 }
 
+/**
+ * The numbering system CLDR gives a locale when the user has chosen none:
+ * `ar` resolves to latn, `ar-EG` to arab. Callers that must keep a locale's own
+ * digits (the shared timer chip, form strings) pass this as the preference, so
+ * they still go through one formatter instead of constructing Intl themselves.
+ */
+export function localeNumberingSystem(locale: string): NumberingSystem {
+  try {
+    return new Intl.NumberFormat(locale).resolvedOptions().numberingSystem === 'arab'
+      ? 'arab'
+      : 'latn'
+  } catch {
+    return 'latn'
+  }
+}
+
 /** Appends the numbering-system extension used by every core formatter. */
 export function withNumberingSystem(
   locale: string,

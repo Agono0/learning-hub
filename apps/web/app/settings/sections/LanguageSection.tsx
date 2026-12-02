@@ -16,6 +16,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppFormatters } from '@/lib/format'
 import { ReloadPendingBadge } from '@/components/settings/ReloadPendingBadge'
+import { AudienceNote } from '@/components/settings/AudienceNote'
 
 interface EnumRowProps {
   id: string
@@ -108,6 +109,9 @@ export function LanguageSection() {
         onChange={(next) => writeStoredSetting('language.numerals', next)}
         t={t}
       />
+      {/* The numerals choice changes how numbers look in anything the learner
+          shares, which is what this line says (SET-007). */}
+      <AudienceNote id="language.numerals" />
       <EnumRow
         id="language-direction"
         labelKey="settings.language.direction.label"

@@ -109,6 +109,16 @@ export class DuckController {
  */
 let shared: DuckController | null = null
 
+/**
+ * Whether the person lets cues duck the ambient bed. The stored value is the
+ * answer; anything other than an explicit `false` ducks, because the sound
+ * setting ships on and a missing or unreadable value must not silently take the
+ * behaviour away.
+ */
+export function duckingEnabled(stored: unknown): boolean {
+  return stored !== false
+}
+
 export async function getDuckController(): Promise<DuckController> {
   if (shared) return shared
   const { ambientEngine } = await import('./ambient-engine')
@@ -133,5 +143,17 @@ export async function getDuckController(): Promise<DuckController> {
       },
     },
   )
+  // `ambient.ducking` is the switch (AMB-106 rule 4). It lives in the device
+  // store, so read it here and follow every later change rather than capturing
+  // the value once.
+  const { readStoredSetting, SETTINGS_CHANGED_EVENT } = await import('./settings-store')
+  shared.setEnabled(duckingEnabled(readStoredSetting<boolean>('ambient.ducking')))
+  if (typeof window !== 'undefined') {
+    window.addEventListener(SETTINGS_CHANGED_EVENT, (event) => {
+      const id = (event as CustomEvent<{ id?: string }>).detail?.id
+      if (id !== 'ambient.ducking' || !shared) return
+      shared.setEnabled(duckingEnabled(readStoredSetting<boolean>('ambient.ducking')))
+    })
+  }
   return shared
 }

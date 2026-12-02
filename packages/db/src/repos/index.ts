@@ -353,3 +353,4 @@ export * as syncHistorySearchRepo from './sync-history-search'
 // ==== end lane L26 / spec 26 discovery additions ================================
 export * as savedSearchScopeRepo from './saved-search-scope'
 export * as pageNoCopyRepo from './page-no-copy'
+export * from './card-reports'

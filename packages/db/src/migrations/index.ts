@@ -298,6 +298,7 @@ import { deckDailyGoalMigration } from './451-deck-daily-goal'
 import { cardContentVersionsMigration } from './452-card-content-versions'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { deckColorMigration } from './454-deck-color'
+import { cardReportsMigration } from './501-card-reports'
 import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
 import { auditChainMigration } from './491-audit-chain'
 import { accessGrantsMigration } from './492-access-grants'
@@ -313,7 +314,6 @@ import { deckExportableMigration } from './455-deck-exportable'
 import { deckPresetsMigration } from './456-deck-presets'
 import { deckSettingsUndosMigration } from './485-deck-settings-undos'
 import { revlogZoneMigration } from './486-revlog-zone'
-import { cardReportsMigration } from './487-card-reports'
 import { manifestUpdateNotesMigration } from './488-manifest-update-notes'
 import { digestSettingsMigration } from './477-digest-settings'
 import { oneResponsePerMigration } from './493-one-response-per'
@@ -602,6 +602,7 @@ export const MIGRATIONS: readonly Migration[] = [
   discoveredPeersMigration,
   peerIdentityMigration,
   syncSessionsMigration,
+  peerSyncModeMigration,
   syncEventsMigration,
   syncListenerCursorsMigration,
   syncConflictsMigration,
@@ -650,14 +651,13 @@ export const MIGRATIONS: readonly Migration[] = [
   workspacePresenceMigration,
   deckSettingsUndosMigration,
   revlogZoneMigration,
-  cardReportsMigration,
   manifestUpdateNotesMigration,
   shareLinksMigration,
-  peerSyncModeMigration,
   auditChainMigration,
   accessGrantsMigration,
   oneResponsePerMigration,
   formAttemptsMigration,
+  cardReportsMigration,
   // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
   lessonProgressLearnerMigration,

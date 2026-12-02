@@ -5,9 +5,11 @@ import { Providers } from '@/components/Providers'
 import { AppShell } from '@/components/AppShell'
 import { GlobalErrorBoundary } from '@/components/GlobalErrorBoundary'
 import { LocaleBootstrap } from '@/components/LocaleBootstrap'
+import { LastPathTracker } from '@/components/LastPathTracker'
 import { RouteTitle } from '@/components/RouteTitle'
 import { FirstRunGate } from '@/components/FirstRunGate'
 import { LOCALE_INIT_SCRIPT } from '@/lib/locale-init'
+import { LANDING_INIT_SCRIPT } from '@/lib/landing-init'
 import { AmbientAura } from '@/components/ui/card-aura'
 
 /**
@@ -70,10 +72,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
+        {/* Pre-paint landing choice (appearance.landing-page). A client script, not a server
+            redirect: the desktop build runs output: 'export', where server routing does not exist. */}
+        <script dangerouslySetInnerHTML={{ __html: LANDING_INIT_SCRIPT }} />
       </head>
       <body>
         {/* Applies stored interface language/direction to <html> after mount (I18N-002). */}
         <LocaleBootstrap />
+        <LastPathTracker />
         <RouteTitle />
         {/* Decorative palette wash the glass cards sample (globals.css .ambient-aura). */}
         <AmbientAura />

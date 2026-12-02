@@ -72,7 +72,9 @@ import * as l11bcd from './l11b-card-draft'
 import * as l11bsr from './l11b-share-reach'
 import * as l11brs from './l11b-deck-reset'
 import * as l11bpr from './l11b-print'
+import * as l11bcd from './l11b-card-draft'
 import * as l11bdc from './l11b-deck-color'
+import * as l11brp from './l11b-card-reports'
 import * as l11bp from './l11b-deck-pause'
 import * as l5d from './l5d-invites'
 import * as a7 from './a7-history-settings'
@@ -189,6 +191,8 @@ export const LANE_FILES = {
   'l11b-deck-reset': l11brs,
   'l11b-deck-color': l11bdc,
   'l11b-print': l11bpr,
+  'l11b-card-draft': l11bcd,
+  'l11b-card-reports': l11brp,
   'l11b-saved-selections': l11bs,
   'l11b-daily-goal': l11bg,
   'a11-calibration-panel': a11m,

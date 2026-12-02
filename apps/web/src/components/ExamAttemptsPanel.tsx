@@ -7,7 +7,7 @@
  * for 90 days, with a removed question shown as removed. Course staff set the retake rules.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { createTranslator, formatNumber, type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 
@@ -35,7 +35,7 @@ export interface ExamAttemptsData {
 }
 
 const percent = (n: number, locale: string) =>
-  new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(n)
+  formatNumber(n, locale, { style: 'percent', maximumFractionDigits: 0 })
 
 export function AttemptList({
   attempts,

@@ -46,7 +46,10 @@ export function isTypingTarget(target: TaskKeyEvent['target']): boolean {
 export function taskKeyAction(
   event: TaskKeyEvent,
   overrides: ShortcutOverrides,
+  /** `shortcuts.enabled`. Off means the map is off, whatever the chords are. */
+  enabled = true,
 ): TaskKeyAction | null {
+  if (!enabled) return null
   if (event.isComposing) return null
   if (event.metaKey) return null // the command key is never part of the grammar
   if (isTypingTarget(event.target)) return null
