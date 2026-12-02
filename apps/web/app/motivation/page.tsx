@@ -73,6 +73,12 @@ interface AchievementRow {
   description: string
   unlocked: boolean
   unlockedAt: string | null
+  /** the counter the badge measures and the value that unlocks it (ECO-809) */
+  metric: string
+  target: number
+  /** the counter's value now, so a locked badge can show distance, not a bare lock */
+  current: number
+  ratio: number
 }
 
 interface Commitment {
@@ -492,6 +498,19 @@ export default function MotivationPage() {
                 {a.title}
               </p>
               <p className="mt-1 text-xs text-tertiary">{a.description}</p>
+              {!a.unlocked && (
+                <div className="mt-2">
+                  <div className="h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-border)">
+                    <div
+                      className="h-full rounded-full bg-indigo-500"
+                      style={{ width: `${Math.min(100, Math.round(a.ratio * 100))}%` }}
+                    />
+                  </div>
+                  <p className="mt-1 text-right text-xs tabular-nums text-faint">
+                    {Math.min(a.current, a.target)} / {a.target}
+                  </p>
+                </div>
+              )}
             </div>
           ))}
         </div>
