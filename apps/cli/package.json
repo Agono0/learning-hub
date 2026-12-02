@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Learning HUB terminal client: capture, review sessions, stats, focus timers and quick quotes",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "keywords": [
     "cli",
     "learning",
