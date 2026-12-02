@@ -22,11 +22,11 @@ export const ar: Record<string, string> = {
   'l13b.catchup.count':
     '{count, plural, =0 {لم يفت أي تذكير} one {تذكير واحد فائت} two {تذكيران فائتان} few {# تذكيرات فائتة} many {# تذكيرًا فائتًا} other {# تذكير فائت}}',
   'l13b.catchup.hint':
-    'هذه التذكيرات فاتت أثناء إغلاق التطبيق. لم يُعَد إرسال شيء إلى جهازك: هذه القائمة هي المكان الوحيد الذي تظهر فيه.',
-  'l13b.catchup.gotIt': 'تمام',
+    'حان موعد هذه التذكيرات أثناء إغلاق التطبيق. لم يُعَد إرسال أي شيء إلى جهازك: هذه القائمة هي المكان الوحيد الذي تظهر فيه.',
+  'l13b.catchup.gotIt': 'حسنًا',
   'l13b.catchup.dismiss': 'إخفاء',
   'l13b.catchup.due': 'كان موعدها {when}',
-  'l13b.catchup.timeCritical': 'حرج التوقيت',
-  'l13b.catchup.failed': 'لم يُحفظ الإخفاء. جرّب مرة أخرى.',
+  'l13b.catchup.timeCritical': 'حساس للتوقيت',
+  'l13b.catchup.failed': 'تعذّر حفظ الإخفاء. حاول مرة أخرى.',
   'l13b.catchup.taskPrefix': 'تذكير بمهمة:',
 }
