@@ -6455,6 +6455,24 @@ export const groupMessages = table(
 )
 export type GroupMessageRow = typeof groupMessages.$inferSelect
 
+/**
+ * A link preview on a group message (SOC-1707). One row per message at most. Only filtered text is
+ * stored, never the raw page, and the row can be removed without touching the message.
+ */
+export const groupLinkPreviews = table('group_link_previews', {
+  messageId: text('message_id').primaryKey(),
+  guildId: integer('guild_id').notNull(),
+  url: text('url').notNull(),
+  host: text('host'),
+  title: text('title'),
+  description: text('description'),
+  state: text('state').$type<'ready' | 'pending' | 'refused'>().notNull(),
+  refusal: text('refusal'),
+  filtered: integer('filtered').notNull().default(0),
+  fetchedAt: text('fetched_at'),
+})
+export type GroupLinkPreviewRow = typeof groupLinkPreviews.$inferSelect
+
 /** A resolved mention: one row per person per message, so a repeat never doubles it (SOC-1701). */
 export const messageMentions = table(
   'message_mentions',

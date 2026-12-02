@@ -196,6 +196,7 @@ import { focusNavigationDecisionsMigration } from './306-focus-navigation-decisi
 import { searchIndexMigration } from './506-search-index'
 import { partyRaidsMigration } from './518-party-raids'
 import { eventResultsMigration } from './519-event-results'
+import { groupLinkPreviewsMigration } from './520-group-link-previews'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
@@ -509,6 +510,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // given: 511 to 514 are #1072's, 515 is #1400's, 516 and 517 are batch/rel-diagnostics-privacy's.
   partyRaidsMigration,
   eventResultsMigration,
+  groupLinkPreviewsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

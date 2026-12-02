@@ -6,13 +6,19 @@
  */
 import { z } from 'zod'
 import {
+  cardFor,
   markGroupRead,
   mentionsFor,
   messagesOf,
   postMessage,
+  previewsFor,
+  removePreview,
+  storePreview,
   threadOf,
   unreadFor,
 } from '@learning-hub/db'
+import { firstLink, linkPreview } from '@learning-hub/core/groups'
+import { serverPreviewFetcher } from '@/server/social/link-preview'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 import { guardWrite, limitRefusal } from '@/server/social/write-guard'
@@ -31,9 +37,17 @@ const bodySchema = z.discriminatedUnion('action', [
     muted: z.boolean().optional(),
   }),
   z.object({ action: z.literal('read'), guildId, alias }),
+  // Taking a preview down leaves the message alone: only the card goes (SOC-1707).
+  z.object({
+    action: z.literal('remove-preview'),
+    guildId,
+    alias,
+    messageId: z.string().min(1).max(64),
+  }),
 ])
 
 const STATUS: Record<string, number> = {
+  forbidden: 403,
   too_long: 400,
   unsafe: 422,
   empty: 400,
@@ -48,9 +62,11 @@ export const GET = withRoute(async (req: Request) => {
   if (!Number.isInteger(gid) || gid <= 0) {
     return Response.json({ ok: false, error: 'pass guildId' }, { status: 400 })
   }
+  const messages = messagesOf(gid)
   return Response.json({
     ok: true,
-    messages: messagesOf(gid),
+    messages,
+    previews: previewsFor(messages.map((message) => message.id)),
     thread: thread ? threadOf(gid, thread) : null,
     unread: who ? unreadFor(gid, who) : null,
     mentions: who ? mentionsFor(who) : [],
@@ -61,6 +77,16 @@ export const POST = withRoute(async (req: Request) => {
   const body = await readJson(await withSessionAlias(req), bodySchema)
   await bindCaller(req, body)
   const now = Date.now()
+  if (body.action === 'remove-preview') {
+    const removed = removePreview(body.messageId, body.alias)
+    if (!removed.ok) {
+      return Response.json(
+        { ok: false, error: removed.error.code },
+        { status: STATUS[removed.error.code] ?? 400 },
+      )
+    }
+    return Response.json({ ok: true, removed: body.messageId })
+  }
   if (body.action === 'read') {
     markGroupRead({ guildId: body.guildId, reader: body.alias }, now)
     return Response.json({ ok: true, unread: unreadFor(body.guildId, body.alias) })
@@ -96,8 +122,16 @@ export const POST = withRoute(async (req: Request) => {
       { status: STATUS[res.error.code] ?? 400 },
     )
   }
+  // A link in the message gets its preview now, on the server, so a reader never waits for it and no
+  // client fetches the host on the sender's behalf. The text is filtered before it is stored.
+  const link = firstLink(body.body)
+  if (link) {
+    const preview = await linkPreview(link, serverPreviewFetcher)
+    storePreview(res.message.id, body.guildId, preview)
+  }
   return Response.json({
     ok: true,
+    preview: cardFor(res.message.id),
     message: res.message,
     notify: res.notify,
     plain: res.plain,
