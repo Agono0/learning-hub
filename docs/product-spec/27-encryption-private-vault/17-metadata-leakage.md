@@ -7,12 +7,13 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
 - **Parent / sub-features:** children ENC-161 (sizes), ENC-162 (timing), ENC-165 (counts)
 - **What it does:** The folder states exactly what an observer with full database access can learn about an encrypted vault, so nobody assumes encryption hides everything.
 - **Rules and edge cases:**
-  - 1. Learnable: the number of items, the creation and update times, the ciphertext sizes, the envelope version, the device that wrote each change, and the sync pattern over time.
+  - 1. Learnable: the number of items, the creation and update times, the envelope version, the device that wrote each change, and the sync pattern over time.
   - 2. Not learnable: titles, field names, values, kinds, and the plaintext of any item.
   - 3. Item kinds are stored inside the ciphertext and not as a column, so a count by kind is not possible server side.
   - 4. The statement appears in the security note (ENC-089) in one paragraph with the same list in both languages.
   - 5. A change that would add a plaintext column to a vault table requires an entry here first.
   - 6. A test asserts that the vault tables have no column holding a title, a kind or a value.
+  - 7. Item sizes are not in that list. Sealed items stay on this device and are never uploaded, so no server observes a ciphertext length (ENC-161); the length is visible only to a reader of this device storage, and the note says so.
 - **Data:** the vault tables.
 - **API and events:** none.
 - **UI:** The security note paragraph, at `/settings/vault-metadata`.
@@ -27,36 +28,41 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
   - [x] The column test exists.
 - **Test plan:** the column test in CI, manual script (read the security note).
 - **Sources:** our design; the item model in ENC-030 keeps kind inside the payload, and this entry records the consequence.
-- **Baseline:** AS-BUILT. `packages/core/src/vault/metadata.ts` holds `LEARNABLE` (count, times, sizes, envelope version, writing device, sync pattern) and `NOT_LEARNABLE` (titles, field names, values, kinds), `PLAINTEXT_COLUMN_NAMES` with `findPlaintextColumns` for the schema test, and `metadataPolicy()`. The paragraph exists in en and ar (`metadata.paragraph`) and `GET /api/vault/metadata-policy` plus `/settings/vault-metadata` show both lists. Note: the list has six learnable fields because rule 1 names six; the acceptance line says five.
+- **Baseline:** AS-BUILT. `packages/core/src/vault/metadata.ts` holds `LEARNABLE` (count, times, envelope version, writing device, sync pattern) and `NOT_LEARNABLE` (titles, field names, values, kinds), `PLAINTEXT_COLUMN_NAMES` with `findPlaintextColumns` for the schema test, and `metadataPolicy()`. The paragraph exists in en and ar (`metadata.paragraph`) and `GET /api/vault/metadata-policy` plus `/settings/vault-metadata` show both lists. The list has five learnable fields, matching the acceptance line. It had six until Dec 2, when `sizes` was removed and the note gained `metadata.local.line` (sealed items stay on this device, their length is visible only to a reader of this device storage): no server stores a vault item, so no server can observe a size, and the old entry is what put the padding claim in the note (ENC-161).
 - **Arabic and RTL:** The paragraph is Arabic, with the two lists separated by a line rather than by punctuation.
 
 ### ENC-161 Size buckets for stored items
 
 - **Parent / sub-features:** children ENC-161.1 (buckets), ENC-161.2 (padding), ENC-161.3 (limits)
-- **What it does:** Stored ciphertext is padded to a size bucket so the ciphertext length does not reveal the plaintext length precisely.
+- **What it does:** Nothing, by decision on Dec 2. Padding exists to stop a stored ciphertext length from revealing the plaintext length, and in this design no server stores a vault item, so there is no length for anyone to observe. The rules below are dormant and apply again only if a synced item store is ever built.
 - **Rules and edge cases:**
-  - 1. Buckets grow by 25 percent steps: 256 bytes, 512, 1 KiB, 2 KiB, 4 KiB and so on up to 1 MiB (`proposal`).
+  - 1. Buckets grow in doublings from 256 bytes to 1 MiB: 256, 512, 1 KiB, 2 KiB and so on (`proposal`).
   - 2. Padding is applied to the plaintext before encryption using a length prefix scheme, so the decoder knows where the real content ends.
-  - 3. The padding bytes are random, not zeros, so two padded plaintexts of the same length do not share a suffix pattern after decryption attempts by an attacker with the key.
+  - 3. The padding bytes are random, not zeros, so two padded plaintexts of the same length do not share a suffix pattern.
   - 4. An item larger than 1 MiB is split into parts of at most 1 MiB, and each part is bucketed, which is the same rule as the sync envelope bounds.
   - 5. The bucket is not stored as a column; it is derivable from the ciphertext length.
-  - 6. A test asserts that two items of 300 and 400 bytes produce ciphertexts of the same bucket.
-- **Data:** vault tables only.
+  - 6. The bucket, the padding and the split all travel with the envelope version that wrote them, so a version that never padded is never read as one that did.
+  - 7. No rule here is implemented while items stay local (see the decision in the baseline).
+- **Data:** none.
 - **API and events:** none.
-- **UI:** none.
-- **Repo placement:** `packages/core/src/vault/padding.ts` (new), `packages/core/src/sync-crypto.ts`.
+- **UI:** None. The note at `/settings/vault-metadata` says where a sealed item lives and that its length is visible only to a reader of this device storage (ENC-160 rule 7).
+- **Repo placement:** none. `packages/core/src/vault/padding.ts` was removed.
 - **Dependencies:** ENC-160, ENC-032, ENC-001.
 - **Acceptance:**
-  - [~] Buckets grow by 25 percent.
-  - [x] Padding is length prefixed.
-  - [x] Padding bytes are random.
-  - [x] Large items split at 1 MiB.
   - [x] No bucket column exists.
-  - [x] The two-size test exists.
-- **Test plan:** the bucket test in CI, manual script (encrypt two sizes and compare lengths).
+  - [x] No server stores an item, so no server observes a ciphertext length.
+  - [x] The policy route reports no buckets, and a test asserts it.
+  - [ ] Padding returns, with the versioned envelope, if a synced item store is built.
+- **Test plan:** none while the rules are dormant. `apps/web/tests/vault-metadata-api.test.ts` asserts the policy route answers with no `buckets` and no `maxItemBytes`.
 - **Sources:** our design; the 1 MiB item bound in `packages/core/src/bounded-body.ts` is reused as the split size.
-- **Baseline:** AS-BUILT in `packages/core/src/vault/padding.ts`: `sizeBucket` (the smallest bucket that holds the length prefix and the content), `padPlaintext` with a four-byte big-endian prefix and caller-supplied random filler, `unpadPlaintext`, `splitParts` at 1 MiB and `sameBucket`; 300 and 400 bytes land in the same 512-byte bucket in the test. Note: rule 1 says 25 percent steps but then names 256, 512, 1 KiB, 2 KiB and 4 KiB, which are doublings; the list was followed and the discrepancy is left for a product decision. No bucket column exists. Still open: nothing encrypts through `padPlaintext` yet, so the stored ciphertext is still plaintext length plus overhead until the vault writer calls it.
-- **Arabic and RTL:** No interface text.
+- **Baseline:** NOT IMPLEMENTED, by decision on Dec 2. `packages/core/src/vault/padding.ts` (`bucketSizes`, `sizeBucket`, `padPlaintext`, `unpadPlaintext`, `splitParts`, `sameBucket`, `MAX_ITEM_BYTES`) and its unit tests were deleted, `packages/core/src/vault/metadata.ts` stopped listing `sizes` as learnable, and the policy route stopped reporting buckets.
+  - Why the module went: its only caller was a test. `git log -S padPlaintext` over a full (not shallow) clone returns exactly one commit, `90b7ca0d8` (#377), which added the module, the security note, the note's route and the note's tests together. The scaffolding shipped and was described as done in the same commit, so there was no regression to find and no call site that disappeared.
+  - Why the claim was false at its root, not just unimplemented: sealed items are written to this device's storage by `apps/web/src/lib/private-vault-controller.ts` and never uploaded, and the only ciphertext the database holds is `vault_key_records.wrapped`, at a fixed size. Padding would protect against someone who can already read this device's storage, which is not what the note described, so wiring `padPlaintext` up would have made the code match a sentence that was still wrong.
+  - What the note used to say: that stored ciphertext is padded to buckets from 256 bytes to 1 MiB, in three places, the paragraph (`metadata.paragraph`), the learnable list (`metadata.learn.sizes`) and a line under the timing (`metadata.sizes.line`). All three are replaced by `metadata.local.line` in en and ar, and the module's passing test is no longer there to read as protection.
+  - The 25 percent question is dead with the module: rule 1 said 25 percent steps and then named doublings, and the code followed the list. There is nothing left to decide.
+  - This entry already said "still open: nothing encrypts through `padPlaintext` yet" while the user-facing string claimed padding. The discrepancy was known in the spec and never reached the note, which is the part to remember.
+  - If a synced item store is ever built, the padding work returns inside that head, against the versioned envelope of rule 6, and this entry is reopened then. Padding is not correct before that store exists.
+- **Arabic and RTL:** No interface text in this entry; the note line that replaced the padding sentence is `metadata.local.line` in `l5-security-vault.ts`, en and ar.
 
 ### ENC-162 Timing of writes
 
@@ -185,8 +191,8 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
 - **Data:** vault tables.
 - **API and events:** none.
 - **UI:** none.
-- **Repo placement:** `packages/core/src/vault/padding.ts`.
-- **Dependencies:** ENC-161, ENC-032.
+- **Repo placement:** none yet. Padding lives in ENC-161, which is dormant while sealed items stay on the device, so this entry is dormant with it.
+- **Dependencies:** ENC-161 (dormant, see its baseline), ENC-032.
 - **Acceptance:**
   - [ ] Compress then encrypt.
   - [ ] No compression below 512 bytes.

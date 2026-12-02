@@ -1,8 +1,8 @@
 /**
  * Metadata leakage (ENC-160 to ENC-163): the two inference lists, no plaintext column in a vault
- * table, size buckets with random length-prefixed padding and a 1 MiB split, batched writes with an
- * idle flush, jitter, no per-keystroke reset and no cover traffic, and random 128-bit ids that carry
- * no meaning with a hard error on collision.
+ * table, batched writes with an idle flush, jitter, no per-keystroke reset and no cover traffic, and
+ * random 128-bit ids that carry no meaning with a hard error on collision. Size buckets are not
+ * tested here because they do not exist: sealed items stay on the device (ENC-161).
  */
 import { describe, expect, it } from 'vitest'
 import {
@@ -11,15 +11,6 @@ import {
   findPlaintextColumns,
   metadataPolicy,
 } from '../src/vault/metadata'
-import {
-  MAX_ITEM_BYTES,
-  bucketSizes,
-  padPlaintext,
-  sameBucket,
-  sizeBucket,
-  splitParts,
-  unpadPlaintext,
-} from '../src/vault/padding'
 import { ITEM_ID_BYTES, assertNoCollisions, deviceFingerprint, newItemId } from '../src/vault/ids'
 import {
   BATCH_INTERVAL_MS,
@@ -30,15 +21,11 @@ import {
   shouldSendBatch,
 } from '../src/vault/sync'
 
-const zeros = (n: number) => new Uint8Array(n)
-const ones = (n: number) => new Uint8Array(n).fill(1)
-
 describe('what the server can still infer', () => {
   it('states what is learnable and what is not', () => {
     expect(LEARNABLE.map((l) => l.field)).toEqual([
       'count',
       'times',
-      'sizes',
       'envelopeVersion',
       'writingDevice',
       'syncPattern',
@@ -50,37 +37,6 @@ describe('what the server can still infer', () => {
   it('finds a plaintext column in a vault table', () => {
     expect(findPlaintextColumns(['id', 'ciphertext', 'nonce', 'created_at'])).toEqual([])
     expect(findPlaintextColumns(['id', 'title', 'kind'])).toEqual(['title', 'kind'])
-  })
-})
-
-describe('size buckets', () => {
-  it('grows in doubling steps from 256 bytes to 1 MiB', () => {
-    const sizes = bucketSizes()
-    expect(sizes[0]).toBe(256)
-    expect(sizes[sizes.length - 1]).toBe(MAX_ITEM_BYTES)
-    expect(sizes).toContain(512)
-    expect(sizes).toContain(1024)
-  })
-
-  it('puts 300 and 400 bytes in the same bucket', () => {
-    expect(sameBucket(300, 400)).toBe(true)
-    expect(sizeBucket(300)).toBe(512)
-    expect(sizeBucket(400)).toBe(512)
-  })
-
-  it('pads with a length prefix and random filler', () => {
-    const a = padPlaintext(new Uint8Array([1, 2, 3]), zeros)
-    const b = padPlaintext(new Uint8Array([1, 2, 3]), ones)
-    expect(a.byteLength).toBe(256)
-    expect(b.byteLength).toBe(256)
-    expect(unpadPlaintext(a)).toEqual(new Uint8Array([1, 2, 3]))
-    // Same length, different filler: no shared suffix pattern.
-    expect(a.slice(7)).not.toEqual(b.slice(7))
-  })
-
-  it('splits an item over 1 MiB into parts of at most 1 MiB', () => {
-    expect(splitParts(MAX_ITEM_BYTES + 10)).toEqual([MAX_ITEM_BYTES, 10])
-    expect(splitParts(10)).toEqual([10])
   })
 })
 

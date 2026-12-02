@@ -3,8 +3,8 @@
 /**
  * The security note on metadata (spec 27.17, ENC-160). One paragraph in the person's words, then the
  * two lists the entry requires: what an observer with full database access can learn, and what it
- * cannot. Under them, the size buckets and the write timing, each with the sentence that admits what
- * remains visible rather than claiming more than the design gives.
+ * cannot. Under them, where a sealed item actually lives and the write timing, each with the sentence
+ * that admits what remains visible rather than claiming more than the design gives.
  */
 import { useEffect, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
@@ -21,8 +21,6 @@ interface PolicyBody {
   learnable: Row[]
   notLearnable: Row[]
   paragraphKey: string
-  buckets: number[]
-  maxItemBytes: number
   timing: {
     batchIntervalMs: number
     idleFlushMs: number
@@ -60,6 +58,8 @@ export function VaultMetadataNote({ locale = 'en' }: { locale?: string }) {
           <p className="rounded-2xl border border-white/10 bg-white/5 p-5 text-sm leading-relaxed text-white/80 backdrop-blur">
             {t(body.paragraphKey)}
           </p>
+
+          <p className="text-sm leading-relaxed text-white/60">{t('metadata.local.line')}</p>
 
           <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
             <h2 className="flex items-center gap-2 text-sm font-medium text-white">
@@ -106,11 +106,6 @@ export function VaultMetadataNote({ locale = 'en' }: { locale?: string }) {
               {t('metadata.timing.title')}
             </h2>
             <p className="mt-2 text-sm text-white/60">
-              {t('metadata.sizes.line')
-                .replace('{first}', String(body.buckets[0]))
-                .replace('{last}', String(body.maxItemBytes))}
-            </p>
-            <p className="mt-1 text-sm text-white/60">
               {t('metadata.timing.line')
                 .replace('{batch}', String(body.timing.batchIntervalMs / 1000))
                 .replace('{idle}', String(body.timing.idleFlushMs / 1000))

@@ -1,6 +1,7 @@
 /**
- * Metadata policy API (ENC-160 to ENC-163): the two inference lists, the buckets, and the timing with
- * the sentence that admits what remains visible.
+ * Metadata policy API (ENC-160 to ENC-163): the two inference lists and the timing with the sentence
+ * that admits what remains visible. It reports no size buckets, because sealed items never leave the
+ * device, so no server can see a ciphertext length (ENC-161).
  */
 import { beforeAll, describe, expect, it } from 'vitest'
 
@@ -12,19 +13,20 @@ beforeAll(async () => {
 })
 
 describe('GET /api/vault/metadata-policy', () => {
-  it('answers with both lists, the buckets and the timing', async () => {
+  it('answers with both lists and the timing, and claims no size buckets', async () => {
     const res = await H.policy.GET(new Request('http://localhost/api/vault/metadata-policy'))
     const body = await res.json()
     expect(res.status).toBe(200)
     expect(body.learnable.map((r: { field: string }) => r.field)).toContain('syncPattern')
+    expect(body.learnable.map((r: { field: string }) => r.field)).not.toContain('sizes')
     expect(body.notLearnable.map((r: { field: string }) => r.field)).toEqual([
       'titles',
       'fieldNames',
       'values',
       'kinds',
     ])
-    expect(body.buckets[0]).toBe(256)
-    expect(body.maxItemBytes).toBe(1048576)
+    expect(body.buckets).toBeUndefined()
+    expect(body.maxItemBytes).toBeUndefined()
     expect(body.timing.batchIntervalMs).toBe(5000)
     expect(body.timing.remainingKey).toBe('metadata.timing.remaining')
   })

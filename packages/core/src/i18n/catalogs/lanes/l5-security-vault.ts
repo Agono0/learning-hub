@@ -579,11 +579,10 @@ export const en: Record<string, string> = {
   'metadata.title': 'What the vault still shows',
   'metadata.subtitle': 'Encryption hides content, not the fact that something was written.',
   'metadata.paragraph':
-    'Someone with full access to the database can learn how many items exist, when they were created and updated, how large each ciphertext is, which envelope version wrote it, which device made each change, and the pattern of syncs over time. They cannot learn a title, a field name, a value, a kind or any plaintext, because those live inside the ciphertext.',
+    'Someone with full access to the database can learn how many items exist, when they were created and updated, which envelope version wrote it, which device made each change, and the pattern of syncs over time. They cannot learn a title, a field name, a value, a kind or any plaintext, because those live inside the ciphertext.',
   'metadata.learn.title': 'Can be learned',
   'metadata.learn.count': 'How many items exist.',
   'metadata.learn.times': 'When each item was created and updated.',
-  'metadata.learn.sizes': 'The size of each ciphertext, in buckets.',
   'metadata.learn.envelopeVersion': 'Which envelope version wrote the ciphertext.',
   'metadata.learn.writingDevice': 'Which device wrote each change.',
   'metadata.learn.syncPattern': 'The pattern of syncs over time.',
@@ -593,8 +592,8 @@ export const en: Record<string, string> = {
   'metadata.cannot.fieldNames': 'A field name.',
   'metadata.cannot.values': 'A value.',
   'metadata.cannot.kinds': 'A kind. Counting items by kind is impossible on the server.',
-  'metadata.sizes.line':
-    'Stored ciphertext is padded to buckets from {first} bytes up to {last}, and an item larger than that is split into parts of that size.',
+  'metadata.local.line':
+    'Sealed items are written to this device storage and are not uploaded. Their length is visible only to someone who can read this device storage, not to the server.',
   'metadata.timing.title': 'Timing of writes',
   'metadata.timing.line':
     'Writes are batched at most every {batch} seconds, sent when the person pauses for {idle} seconds, with up to {jitter} seconds of random jitter.',
@@ -1192,11 +1191,10 @@ export const ar: Record<string, string> = {
   'metadata.title': 'ما لا يزال يظهر من الخزنة',
   'metadata.subtitle': 'التشفير يخفي المحتوى، لا حقيقة أن شيئاً كُتب.',
   'metadata.paragraph':
-    'من يملك وصولاً كاملاً إلى قاعدة البيانات يستطيع معرفة عدد العناصر، وأوقات إنشائها وتحديثها، وحجم كل نص مشفّر، وإصدار الغلاف الذي كتبه، والجهاز الذي أجرى كل تغيير، ونمط المزامنة عبر الوقت. ولا يستطيع معرفة عنوان ولا اسم حقل ولا قيمة ولا نوع ولا أي نص صريح، لأنها تعيش داخل النص المشفّر.',
+    'من يملك وصولاً كاملاً إلى قاعدة البيانات يستطيع معرفة عدد العناصر، وأوقات إنشائها وتحديثها، وإصدار الغلاف الذي كتبه، والجهاز الذي أجرى كل تغيير، ونمط المزامنة عبر الوقت. ولا يستطيع معرفة عنوان ولا اسم حقل ولا قيمة ولا نوع ولا أي نص صريح، لأنها تعيش داخل النص المشفّر.',
   'metadata.learn.title': 'يمكن معرفته',
   'metadata.learn.count': 'عدد العناصر الموجودة.',
   'metadata.learn.times': 'وقت إنشاء كل عنصر وتحديثه.',
-  'metadata.learn.sizes': 'حجم كل نص مشفّر، بدلالة الفئات.',
   'metadata.learn.envelopeVersion': 'إصدار الغلاف الذي كتب النص المشفّر.',
   'metadata.learn.writingDevice': 'الجهاز الذي كتب كل تغيير.',
   'metadata.learn.syncPattern': 'نمط المزامنة عبر الوقت.',
@@ -1206,8 +1204,8 @@ export const ar: Record<string, string> = {
   'metadata.cannot.fieldNames': 'اسم الحقل.',
   'metadata.cannot.values': 'القيمة.',
   'metadata.cannot.kinds': 'النوع. عدّ العناصر حسب النوع مستحيل على الخادم.',
-  'metadata.sizes.line':
-    'يُحشى النص المشفّر إلى فئات من {first} بايت حتى {last}، والعنصر الأكبر من ذلك يُقسَّم إلى أجزاء بهذا الحجم.',
+  'metadata.local.line':
+    'تُكتب العناصر المشفّرة في تخزين هذا الجهاز ولا تُرفع. لذلك لا يرى طولها إلا من يستطيع قراءة تخزين هذا الجهاز، لا الخادم.',
   'metadata.timing.title': 'توقيت الكتابة',
   'metadata.timing.line':
     'تُجمع الكتابات كل {batch} ثوانٍ على الأكثر، وتُرسل عند توقف الشخص {idle} ثانيتين، مع حتى {jitter} ثانيتين من التأخير العشوائي.',

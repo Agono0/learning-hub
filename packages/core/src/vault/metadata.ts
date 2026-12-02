@@ -6,6 +6,9 @@
  * database access can learn (rule 1), and what they cannot (rule 2). Item kinds live inside the
  * ciphertext, so a count by kind is impossible server side (rule 3).
  *
+ * Item sizes are not in the learnable list: sealed items stay on this device and are never
+ * uploaded, so no server observes a ciphertext length (ENC-161).
+ *
  * Rule 5: a change that adds a plaintext column to a vault table needs an entry here first, so
  * `findPlaintextColumns` is what a schema test calls.
  */
@@ -14,7 +17,6 @@
 export const LEARNABLE = [
   { field: 'count', key: 'metadata.learn.count' },
   { field: 'times', key: 'metadata.learn.times' },
-  { field: 'sizes', key: 'metadata.learn.sizes' },
   { field: 'envelopeVersion', key: 'metadata.learn.envelopeVersion' },
   { field: 'writingDevice', key: 'metadata.learn.writingDevice' },
   { field: 'syncPattern', key: 'metadata.learn.syncPattern' },
