@@ -1,6 +1,6 @@
 # 08.72 Ambient focus: what the app stores, stated in the app
 
-Repo checked at commit 01ccc63c. Template: `../00-entry-template.md`. Baseline read from the session record code, the local draft and the settings page. Everything below is our design unless a Sources line says otherwise. Export is AMB-906 and the record views are AMB-900s; this covers the screen that states what is kept.
+Repo checked at commit 01ccc63c. Template: `../00-entry-template.md`. Baseline read from the session record code, the local draft and the settings page. Corrected 2026-12-02: one baseline said no screen states what is stored, and the storage panel does state it in categories and sizes; the negative is now the narrow one that is true. Everything below is our design unless a Sources line says otherwise. Export is AMB-906 and the record views are AMB-900s; this covers the screen that states what is kept.
 
 ### AMB-7000 The list of what is stored
 
@@ -26,7 +26,7 @@ Repo checked at commit 01ccc63c. Template: `../00-entry-template.md`. Baseline r
   - [ ] Generated from the stored kinds.
 - **Test plan:** unit (list coverage), visual check.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no screen stating what is stored.
+- **Baseline:** `[~]` The nearest thing is the storage panel: `StoragePressurePanel` (`apps/web/src/components/pages/StoragePressurePanel.tsx:91`, mounted at `PageWorkspace.tsx:1150`) shows "What takes the space" with a size per category, so a screen does say something about what is stored. What no screen does is this entry's list of five kinds with where each is kept, and nothing generates that list from the stored kinds.
 - **Arabic and RTL:** The screen mirrors; the list is translated.
 
 ### AMB-7001 Deleting what is stored
