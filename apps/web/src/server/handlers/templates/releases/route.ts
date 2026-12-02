@@ -11,6 +11,7 @@ import { addTemplateRelease, listTemplateReleases } from '@learning-hub/db'
 import type { TemplateDocument } from '@learning-hub/core/template-doc'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { mapTemplateStoreError } from '../store-error'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({ templateId: z.string().min(1).max(120) })
 const bodySchema = z.object({
@@ -20,11 +21,13 @@ const bodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { templateId } = readQuery(req, querySchema)
   return Response.json({ releases: listTemplateReleases(templateId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   try {
     const release = addTemplateRelease({

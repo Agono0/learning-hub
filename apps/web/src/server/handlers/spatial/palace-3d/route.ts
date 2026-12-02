@@ -18,6 +18,7 @@ import {
   upsertPalace3dScene,
 } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const archetypeSchema = z.enum([
   'roman_villa',
@@ -35,6 +36,7 @@ const sceneQuerySchema = z.object({
 const DEFAULT_CAMERA = { x: 0, y: 1.6, z: 5, pitch: 0, yaw: 0 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { palaceId, archetype } = readQuery(req, sceneQuerySchema)
   const palace = getPalaceForScene(palaceId)
   if (!palace) throw new ApiError(404, 'palace not found')
@@ -56,6 +58,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, palace3dSceneSchema)
   if (!getPalaceForScene(body.palaceId)) throw new ApiError(404, 'palace not found')
 
