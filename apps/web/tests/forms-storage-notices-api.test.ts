@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { ownerHeaders } from './helpers/principal'
+import { ownerHeaders, ownerActorId } from './helpers/principal'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -60,7 +60,7 @@ async function publishedForm(settings: Record<string, unknown> = {}) {
         json('POST', {
           databaseId: 'db-4',
           workspaceId: 'ws-4',
-          ownerId: 'u',
+          ownerId: ownerActorId(),
           title: 'Four',
           properties,
         }),
@@ -80,7 +80,9 @@ async function publishedForm(settings: Record<string, unknown> = {}) {
   const f1 = await add('p1', 'text', 'Name')
   await add('p2', 'select', 'Colour')
   const pub = await readJson(
-    await H.publish.POST(Req(url(`/api/forms/${form.id}/publish`), json('POST', { actorId: 'u' }))),
+    await H.publish.POST(
+      Req(url(`/api/forms/${form.id}/publish`), json('POST', { actorId: ownerActorId() })),
+    ),
   )
   return { formId: form.id as string, publicId: pub.publicId as string, fieldId: f1.id as string }
 }

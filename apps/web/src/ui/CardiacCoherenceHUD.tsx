@@ -4,6 +4,7 @@ import React, { useMemo } from 'react'
 import { Activity, Heart, ShieldAlert, Sparkles, Wind } from 'lucide-react'
 import { calculateHrvMetrics, type HrvMetrics } from '@learning-hub/core/coherence'
 import { cx } from './cx'
+import { MotionSurface } from '@/motion'
 
 export interface CardiacCoherenceHUDProps {
   /** Inter-beat intervals stream (IBI in ms) */
@@ -99,9 +100,10 @@ export function CardiacCoherenceHUD({
   const strokeDashoffset = circumference - coherenceRatio * circumference
 
   return (
-    <div
+    <MotionSurface
+      id="hud.cardiac-coherence"
       className={cx(
-        'relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-xl backdrop-blur-md transition-all',
+        'relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-xl backdrop-blur-md transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         tierColors.glow,
         className,
       )}
@@ -125,7 +127,10 @@ export function CardiacCoherenceHUD({
                 cx="44"
                 cy="44"
                 r={radius}
-                className={cx('transition-all duration-700 ease-out', tierColors.ring)}
+                className={cx(
+                  'transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-700 ease-out',
+                  tierColors.ring,
+                )}
                 strokeWidth="6"
                 strokeDasharray={circumference}
                 strokeDashoffset={strokeDashoffset}
@@ -188,7 +193,7 @@ export function CardiacCoherenceHUD({
           <button
             type="button"
             onClick={onOpenStudio}
-            className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600/20 border border-indigo-500/40 px-4 py-2.5 text-xs font-semibold text-indigo-300 hover:bg-indigo-600/30 hover:text-white transition-all active:scale-95 shadow-sm"
+            className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600/20 border border-indigo-500/40 px-4 py-2.5 text-xs font-semibold text-indigo-300 hover:bg-indigo-600/30 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-sm"
           >
             <Wind className="h-4 w-4" />
             <span>{isBreathingActive ? 'Adjust Pacer' : 'Prime Focus (2 min)'}</span>
@@ -203,6 +208,6 @@ export function CardiacCoherenceHUD({
           {metrics.recommendation}
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

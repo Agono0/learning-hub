@@ -12,7 +12,7 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
   - 3. A link naming an item outside the domain list is ignored.
   - 4. Warshall's pass folds each set into every set that reaches it.
   - 5. The result maps a target to all of its transitive prerequisites.
-  - 6. The cost is cubic in the item count with set unions, and no size limit is set, a finding.
+  - 6. The cost is cubic in the item count with set unions, and a domain above the enumeration cap is refused before the closure runs.
   - 7. A link from an item to itself changes nothing.
   - 8. A test asserts a chain a to b to c gives c the set a, b and c.
 - **Data:** a map of item to prerequisite set.
@@ -25,7 +25,7 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
   - [ ] The edge cases are tested.
 - **Test plan:** a unit test per rule; an edge test; a repeat test.
 - **Sources:** `packages/core/src/knowledge-space/surmise.ts`:`:27` to `:67`
-- **Baseline:** `[x]` exists, size limit `[ ]`.
+- **Baseline:** `[x]` exists, size limit `[x]`: `surmiseSizeRefusal` refuses a domain above `MAX_ENUMERABLE_ITEMS`.
 - **Arabic and RTL:** Task titles keep their own script and direction; the layout mirrors for RTL.
 
 ### LMS-363 Prerequisite reduction to a Hasse diagram
@@ -115,21 +115,21 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
   - 2. The empty set is added with the key for empty.
   - 3. Pairs are merged until no new union appears.
   - 4. Each union is keyed by the sorted item ids joined by commas.
-  - 5. The loop rescans all pairs each round, so the cost grows with the square of the state count each time, a finding.
-  - 6. The state count can reach two to the power of the number of items for a flat domain, with no cap, a finding.
-  - 7. The small and large branches should give the same family for a 16 item case, a test to write.
-  - 8. A proposal adds a cap and a clear refusal message.
+  - 5. The loop rescans all pairs each round, so the cost grows with the square of the state count each time.
+  - 6. The state count can reach two to the power of the number of items for a flat domain, so the cap refuses the domain instead of enumerating it.
+  - 7. The small and large branches give the same family for a 16 item case, asserted by passing `branch`.
+  - 8. A domain above the cap is refused with a message that names the item count, the cap and the reason.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** A refusal message for too large a domain.
 - **Repo placement:** `packages/core/src/knowledge-space/surmise.ts`:`:198` to `:231`
 - **Dependencies:** LMS-023
 - **Acceptance:**
-  - [ ] The rule is exact.
-  - [ ] The edge cases are tested.
+  - [x] The rule is exact.
+  - [x] The edge cases are tested.
 - **Test plan:** a unit test per rule; an edge test; a repeat test.
 - **Sources:** `packages/core/src/knowledge-space/surmise.ts`:`:198` to `:231`
-- **Baseline:** `[x]` exists, cap `[ ]`.
+- **Baseline:** `[x]` exists, cap `[x]`: `generateDownSets` throws the refusal line above `MAX_ENUMERABLE_ITEMS`.
 - **Arabic and RTL:** Task titles keep their own script and direction; the layout mirrors for RTL.
 
 ### LMS-367 Quasi-ordinal knowledge space build
@@ -141,21 +141,21 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
   - 2. A state has a key, its sorted item ids and a level equal to its size.
   - 3. The description states the item and state counts.
   - 4. The structure is marked as a knowledge space and quasi-ordinal.
-  - 5. `isWellGraded` is always true, though the comment limits it to domains with no multi-item cycles, a finding.
+  - 5. `isWellGraded` follows the cycle check, so a domain with a multi-item cycle is not marked well graded.
   - 6. `learningPathsCount` is 0 and is filled elsewhere.
   - 7. The build does not call the cycle check.
-  - 8. A test asserts a cyclic input is not marked well graded, which would fail today.
+  - 8. A test asserts a cyclic input is not marked well graded.
 - **Data:** a knowledge structure with its states.
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/knowledge-space/surmise.ts`:`:233` to `:270`
 - **Dependencies:** LMS-023
 - **Acceptance:**
-  - [ ] The rule is exact.
-  - [ ] The edge cases are tested.
+  - [x] The rule is exact.
+  - [x] The edge cases are tested.
 - **Test plan:** a unit test per rule; an edge test; a repeat test.
 - **Sources:** `packages/core/src/knowledge-space/surmise.ts`:`:233` to `:270`
-- **Baseline:** `[x]` exists, well graded flag `[~]` defect.
+- **Baseline:** `[x]` exists, well graded flag `[x]`: computed from `detectSurmiseCycles`.
 - **Arabic and RTL:** Task titles keep their own script and direction; the layout mirrors for RTL.
 
 ### LMS-368 Surmise system validation
@@ -167,7 +167,7 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
   - 2. Each prerequisite in each path must be a domain item.
   - 3. Every fault adds one message naming the item.
   - 4. The result is a valid flag and the list of messages.
-  - 5. Cycles, duplicate targets and empty paths are not checked, a finding.
+  - 5. Cycles, duplicate targets and empty paths are each reported, so a system that would free an item or hide a clause is refused.
   - 6. An empty clause list is valid.
   - 7. The messages are English text.
   - 8. A test asserts two unknown items give two messages.
@@ -177,11 +177,11 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
 - **Repo placement:** `packages/core/src/knowledge-space/surmise.ts`:`:276` to `:302`
 - **Dependencies:** LMS-257
 - **Acceptance:**
-  - [ ] The rule is exact.
-  - [ ] The edge cases are tested.
+  - [x] The rule is exact.
+  - [x] The edge cases are tested.
 - **Test plan:** a unit test per rule; an edge test; a repeat test.
 - **Sources:** `packages/core/src/knowledge-space/surmise.ts`:`:276` to `:302`
-- **Baseline:** `[x]` exists, extra checks `[ ]`.
+- **Baseline:** `[x]` exists, extra checks `[x]`: duplicate targets, empty paths and mutual needs are reported.
 - **Arabic and RTL:** Messages need Arabic text for authors.
 
 ### LMS-369 States from surmise clauses
@@ -203,9 +203,9 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
 - **Repo placement:** `packages/core/src/knowledge-space/surmise.ts`:`:304` to `:360`
 - **Dependencies:** LMS-023
 - **Acceptance:**
-  - [ ] The rule is exact.
-  - [ ] The edge cases are tested.
+  - [x] The rule is exact.
+  - [x] The edge cases are tested.
 - **Test plan:** a unit test per rule; an edge test; a repeat test.
 - **Sources:** `packages/core/src/knowledge-space/surmise.ts`:`:304` to `:360`
-- **Baseline:** `[x]` exists, size cap `[ ]`.
+- **Baseline:** `[x]` exists, size cap `[x]`: the mask search refuses a domain above `MAX_ENUMERABLE_ITEMS`.
 - **Arabic and RTL:** Task titles keep their own script and direction; the layout mirrors for RTL.
