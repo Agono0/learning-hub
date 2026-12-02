@@ -60,4 +60,10 @@ describe('ResurfaceCards', () => {
     expect(out).toContain('Quiet hours until 08:00')
     expect(out).not.toContain('Nothing to revisit today')
   })
+
+  it('says the day is already full of reviews instead of adding to it', () => {
+    const out = html({ items: [], deferredForLoad: 63 })
+    expect(out).toContain('63 reviews due')
+    expect(out).not.toContain('Nothing to revisit today')
+  })
 })

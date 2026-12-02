@@ -7,6 +7,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   RESURFACE_DAILY_CAP,
+  RESURFACE_REVIEW_LOAD_CAP,
   discardSuggestion,
   planResurfacing,
   type ResurfaceCandidate,
@@ -65,7 +66,12 @@ describe('planResurfacing', () => {
   })
 
   it('is empty and calm when there is nothing to resurface', () => {
-    expect(planResurfacing([], today)).toEqual({ show: [], offerDiscard: [], quiet: false })
+    expect(planResurfacing([], today)).toEqual({
+      show: [],
+      offerDiscard: [],
+      quiet: false,
+      deferredForLoad: false,
+    })
   })
 
   it('keeps the weight order the review flow uses, so the two cannot disagree', () => {
@@ -139,5 +145,23 @@ describe('discardSuggestion', () => {
     expect(off.quiet).toBe(false)
     expect(off.show).toHaveLength(1)
     expect(empty.quiet).toBe(false)
+  })
+
+  it('stays out of a day that is already full of reviews', () => {
+    const rows = [row(1, { strength: 0.9 })]
+    const full = planResurfacing(rows, today, {
+      reviewLoad: { dueNow: RESURFACE_REVIEW_LOAD_CAP },
+    })
+    const busy = planResurfacing(rows, today, { reviewLoad: { dueNow: 12 } })
+    expect(full.deferredForLoad).toBe(true)
+    expect(full.show).toEqual([])
+    expect(busy.deferredForLoad).toBe(false)
+    expect(busy.show).toHaveLength(1)
+  })
+
+  it('takes a load cap the caller sets, so a light reader is not deferred', () => {
+    const rows = [row(1, { strength: 0.9 })]
+    const plan = planResurfacing(rows, today, { reviewLoad: { dueNow: 12, cap: 10 } })
+    expect(plan.deferredForLoad).toBe(true)
   })
 })

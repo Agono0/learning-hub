@@ -46,6 +46,8 @@ export interface ResurfaceCardsProps {
   error?: string | null
   /** Set while the reader's quiet hours are on, so the card explains the silence instead of looking empty. */
   quietUntil?: string | null
+  /** Set when the reader's day is already full of reviews, with how many are waiting. */
+  deferredForLoad?: number | null
   className?: string
 }
 
@@ -58,6 +60,7 @@ export function ResurfaceCards({
   notice,
   error,
   quietUntil,
+  deferredForLoad,
   className,
 }: ResurfaceCardsProps) {
   return (
@@ -81,7 +84,9 @@ export function ResurfaceCards({
           <p className="mt-2 text-xs text-tertiary">
             {quietUntil
               ? `Quiet hours until ${quietUntil}. Nothing comes back before then.`
-              : 'Nothing to revisit today. Highlights come back as they fade.'}
+              : deferredForLoad
+                ? `You already have ${deferredForLoad} reviews due. Highlights stay out of the way today.`
+                : 'Nothing to revisit today. Highlights come back as they fade.'}
           </p>
         ) : (
           <ul className="mt-3 space-y-3">
@@ -145,6 +150,7 @@ export function ResurfacePanel({ className }: { className?: string }) {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [quiet, setQuiet] = useState<QuietWindow | null>(null)
+  const [dueNow, setDueNow] = useState<number | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -183,8 +189,29 @@ export function ResurfacePanel({ className }: { className?: string }) {
     }
   }, [])
 
+  // Rule 5, the load half: how many cards are already due. A failed read is "no load known", which
+  // never hides the card — silence about reviews must not look like a quiet day.
+  useEffect(() => {
+    let alive = true
+    void (async () => {
+      try {
+        const w = await apiGet<{ overdueCount?: number }>('/api/workload', { days: 1 })
+        if (alive) setDueNow(typeof w.overdueCount === 'number' ? w.overdueCount : null)
+      } catch {
+        if (alive) setDueNow(null)
+      }
+    })()
+    return () => {
+      alive = false
+    }
+  }, [])
+
   const now = useMemo(() => new Date(), [rows])
-  const plan = useMemo(() => planResurfacing(rows ?? [], now, { quiet }), [rows, now, quiet])
+  const plan = useMemo(
+    () =>
+      planResurfacing(rows ?? [], now, { quiet, reviewLoad: dueNow === null ? null : { dueNow } }),
+    [rows, now, quiet, dueNow],
+  )
 
   const seen = useCallback(async (id: number) => {
     try {
@@ -221,6 +248,7 @@ export function ResurfacePanel({ className }: { className?: string }) {
       notice={notice}
       error={error}
       quietUntil={plan.quiet ? (quiet?.end ?? null) : null}
+      deferredForLoad={plan.deferredForLoad ? dueNow : null}
     />
   )
 }

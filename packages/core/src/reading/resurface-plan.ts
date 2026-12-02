@@ -23,6 +23,13 @@ export const RESURFACE_DAILY_CAP = 5
 /** How many times a highlight may come back without an action before it is offered for discard. */
 export const RESURFACE_SEEN_BEFORE_DISCARD = 3
 
+/**
+ * How many cards already due means the reader's day is full, so resurfacing stays out of it
+ * (ANN-007 rule 5, the daily review load half). Fifty is a day's work by any measure: a reader with
+ * fifty reviews waiting does not need five more things to read.
+ */
+export const RESURFACE_REVIEW_LOAD_CAP = 50
+
 /** What this module needs to know about a highlight beyond the weight it already computes. */
 export interface ResurfaceCandidate extends HighlightRow {
   /** The card this highlight became, if any; a promoted highlight stops resurfacing (rule 2). */
@@ -38,6 +45,8 @@ export interface PlannedResurface {
   offerDiscard: (ResurfaceCandidate & { weight: number })[]
   /** True when the reader's quiet hours are on right now, so nothing is shown at all. */
   quiet: boolean
+  /** True when the reader already has a full day of reviews due, so nothing is added to it. */
+  deferredForLoad: boolean
 }
 
 /** The reader's quiet hours, and what time it is where they are (ANN-007 rule 5). */
@@ -60,6 +69,11 @@ export interface ResurfaceOptions {
    * highlight that surfaces at 3am server time is a highlight at 5am in Cairo.
    */
   quiet?: QuietWindow | null
+  /**
+   * Rule 5, the daily review load half: how many cards are due right now. A reader whose day is already
+   * full gets no resurfacing card, because a nudge on top of a backlog is one more thing to ignore.
+   */
+  reviewLoad?: { dueNow: number; cap?: number } | null
 }
 
 /** Plan today's resurfacing: what to show, and what to offer for discard instead. */
@@ -75,7 +89,14 @@ export function planResurfacing(
   // that will not be shown would only make the discard offers disagree with what the reader saw.
   const quiet = options.quiet
   if (quiet?.enabled && isQuietHours(quiet.nowHHMM, quiet.start, quiet.end)) {
-    return { show: [], offerDiscard: [], quiet: true }
+    return { show: [], offerDiscard: [], quiet: true, deferredForLoad: false }
+  }
+
+  // The daily review load is checked before the ranking too, for the same reason: nothing is shown, so
+  // there is no day to plan.
+  const load = options.reviewLoad
+  if (load && load.dueNow >= (load.cap ?? RESURFACE_REVIEW_LOAD_CAP)) {
+    return { show: [], offerDiscard: [], quiet: false, deferredForLoad: true }
   }
 
   // Promoted highlights are removed BEFORE the cap is applied, so a card never takes a slot from a
@@ -90,7 +111,7 @@ export function planResurfacing(
     return (candidate.seenCount ?? 0) >= seenBefore
   })
 
-  return { show: ranked.slice(0, cap), offerDiscard, quiet: false }
+  return { show: ranked.slice(0, cap), offerDiscard, quiet: false, deferredForLoad: false }
 }
 
 /** How long ago a highlight was last reviewed, in words, for the line under its quote. */
