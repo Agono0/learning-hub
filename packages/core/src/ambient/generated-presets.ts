@@ -42,6 +42,12 @@ export interface GeneratedPreset {
   cost: GpuCost
   /** Every preset keeps a still frame for reduced motion and for the poster (rule 3). */
   staticFrame: true
+  /**
+   * How the preset treats the theme, said out loud so the picker can state it: `theme` adapts (paper
+   * is cream on a light page and dark paper on a dark one), `dark` is a deliberately dark surface
+   * whatever the page does (a star field that turned pale would not be a star field).
+   */
+  surface: 'theme' | 'dark'
   params: readonly PresetParamSpec[]
 }
 
@@ -56,6 +62,7 @@ export const GENERATED_PRESETS: readonly GeneratedPreset[] = [
     descriptionKey: 'ambient.preset.driftingGradient.body',
     cost: 'low',
     staticFrame: true,
+    surface: 'theme',
     params: [speed, intensity, hueShift],
   },
   {
@@ -64,6 +71,7 @@ export const GENERATED_PRESETS: readonly GeneratedPreset[] = [
     descriptionKey: 'ambient.preset.aurora.body',
     cost: 'medium',
     staticFrame: true,
+    surface: 'theme',
     params: [speed, intensity, hueShift],
   },
   {
@@ -72,6 +80,7 @@ export const GENERATED_PRESETS: readonly GeneratedPreset[] = [
     descriptionKey: 'ambient.preset.starField.body',
     cost: 'low',
     staticFrame: true,
+    surface: 'dark',
     params: [intensity, hueShift],
   },
   {
@@ -80,6 +89,7 @@ export const GENERATED_PRESETS: readonly GeneratedPreset[] = [
     descriptionKey: 'ambient.preset.softGrid.body',
     cost: 'low',
     staticFrame: true,
+    surface: 'dark',
     params: [speed, intensity, hueShift],
   },
   {
@@ -88,6 +98,7 @@ export const GENERATED_PRESETS: readonly GeneratedPreset[] = [
     descriptionKey: 'ambient.preset.paperGrain.body',
     cost: 'high',
     staticFrame: true,
+    surface: 'theme',
     params: [intensity, hueShift],
   },
 ]

@@ -42,6 +42,14 @@ describe('the registry', () => {
     }
   })
 
+  it('says how each preset treats the theme', () => {
+    const surfaces = Object.fromEntries(GENERATED_PRESETS.map((preset) => [preset.id, preset.surface]))
+    expect(surfaces['paper-grain']).toBe('theme')
+    expect(surfaces['star-field']).toBe('dark')
+    expect(surfaces['soft-grid']).toBe('dark')
+    for (const preset of GENERATED_PRESETS) expect(['theme', 'dark']).toContain(preset.surface)
+  })
+
   it('exposes only speed, intensity and hue shift, never anything else', () => {
     const keys = new Set(GENERATED_PRESETS.flatMap((preset) => preset.params.map((spec) => spec.key)))
     expect([...keys].sort()).toEqual(['hueShift', 'intensity', 'speed'])

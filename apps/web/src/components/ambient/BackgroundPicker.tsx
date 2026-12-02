@@ -113,6 +113,9 @@ export function BackgroundPicker({
                 <span className="block text-tertiary">
                   {allowed ? t(entry.descriptionKey) : t('ambient.preset.tooHeavy')}
                 </span>
+                {entry.surface === 'dark' ? (
+                  <span className="block text-tertiary">{t('ambient.preset.alwaysDark')}</span>
+                ) : null}
               </button>
             </li>
           )
