@@ -199,6 +199,7 @@ export const EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
 export const OWN_METADATA_ROUTES: readonly string[] = [
   '/anchored',
   '/argumentation',
+  '/card-schedule',
   '/inquiry',
   '/reciprocal-teaching',
 ]
