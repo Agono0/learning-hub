@@ -94,3 +94,24 @@ describe('local sync merge over two devices', () => {
     expect(rows(b, 'quotes')).toBe(0)
   })
 })
+
+describe('local sync merge logging', () => {
+  it('leaves a merge report for a session merge, so it is not a silent path', async () => {
+    const a = device()
+    const b = device()
+    setDb(a.db)
+    createQuote({ text: 'Recorded merge', author: 'Anon' })
+    await applyRemoteChangeSet(createMergeBackupExecutor(b.raw), backupAll(a.raw))
+    const report = b.sqlite
+      .prepare(
+        `SELECT "source", "ok", "inserted" FROM "sync_merge_reports" ORDER BY "at" DESC, "rowid" DESC LIMIT 1`,
+      )
+      .get() as { source: string; ok: number; inserted: number } | undefined
+    expect(report).toBeDefined()
+    expect(report!.source).toBe('local-session')
+    expect(report!.ok).toBe(1)
+    expect(report!.inserted).toBeGreaterThanOrEqual(1)
+    b.sqlite.close()
+    a.sqlite.close()
+  })
+})
