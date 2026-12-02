@@ -88,6 +88,7 @@ import {
   MapPin,
   HeartPulse,
   ShieldOff,
+  Receipt,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -532,6 +533,7 @@ export const NAV: NavGroup[] = [
       { href: '/settings/log-redaction', label: 'Log contents', icon: ScrollText },
       { href: '/settings/vault-metadata', label: 'Vault metadata', icon: Eye },
       { href: '/settings/vault-erasure', label: 'Erase vault', icon: ShieldOff },
+      { href: '/settings/billing-tax', label: 'Billing and tax', icon: Receipt },
       { href: '/settings/telemetry', label: 'Telemetry', icon: Radio },
       { href: '/feedback-studio', label: 'Feedback Studio', icon: Sparkles },
       {
