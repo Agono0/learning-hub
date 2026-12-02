@@ -20,12 +20,12 @@ import {
   createTranslator,
   resolveConflicts,
   type CalendarEvent,
-  type PlanBlock,
+  type PlannerBlock,
 } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { blockMinutes, blocksInTimeOrder, conflictMarks, formatMinuteOfDay } from '@/lib/planner-day-blocks'
 
-export interface DayBlock extends PlanBlock {
+export interface DayBlock extends PlannerBlock {
   /** What the block is for: a task label, a course name, or nothing. */
   label?: string | null
 }

@@ -10,7 +10,7 @@ import {
   resolveConflicts,
   weekdayOf,
   type CalendarEvent,
-  type PlanBlock,
+  type PlannerBlock,
 } from '../src/planner/conflicts'
 
 const at = (hhmm: string) => {
@@ -69,21 +69,43 @@ describe('busy periods for a day', () => {
 
 describe('conflict detection', () => {
   const busy = [
-    { calendarId: 'work', startMinute: at('10:00'), endMinute: at('11:00'), title: null, allDay: false },
+    {
+      calendarId: 'work',
+      startMinute: at('10:00'),
+      endMinute: at('11:00'),
+      title: null,
+      allDay: false,
+    },
   ]
 
   it('ignores an overlap of five minutes and counts one of six', () => {
     expect(MIN_CONFLICT_MINUTES).toBe(5)
-    const touching: PlanBlock[] = [{ id: 'b1', startMinute: at('10:55'), endMinute: at('11:30') }]
+    const touching: PlannerBlock[] = [
+      { id: 'b1', startMinute: at('10:55'), endMinute: at('11:30') },
+    ]
     expect(detectConflicts(touching, busy)).toEqual([])
-    const overlapping: PlanBlock[] = [{ id: 'b2', startMinute: at('10:54'), endMinute: at('11:30') }]
+    const overlapping: PlannerBlock[] = [
+      { id: 'b2', startMinute: at('10:54'), endMinute: at('11:30') },
+    ]
     expect(detectConflicts(overlapping, busy)).toHaveLength(1)
   })
 
   it('reports each block once, with its worst overlap', () => {
     const twoMeetings = [
-      { calendarId: 'a', startMinute: at('10:00'), endMinute: at('10:30'), title: null, allDay: false },
-      { calendarId: 'b', startMinute: at('10:30'), endMinute: at('11:00'), title: null, allDay: false },
+      {
+        calendarId: 'a',
+        startMinute: at('10:00'),
+        endMinute: at('10:30'),
+        title: null,
+        allDay: false,
+      },
+      {
+        calendarId: 'b',
+        startMinute: at('10:30'),
+        endMinute: at('11:00'),
+        title: null,
+        allDay: false,
+      },
     ]
     const conflicts = detectConflicts(
       [{ id: 'block', startMinute: at('10:00'), endMinute: at('11:00') }],
@@ -96,7 +118,13 @@ describe('conflict detection', () => {
 
 describe('moving a conflicting block', () => {
   const busy = [
-    { calendarId: 'work', startMinute: at('10:00'), endMinute: at('11:00'), title: null, allDay: false },
+    {
+      calendarId: 'work',
+      startMinute: at('10:00'),
+      endMinute: at('11:00'),
+      title: null,
+      allDay: false,
+    },
   ]
 
   it('finds the next free slot after the busy time', () => {
@@ -116,7 +144,7 @@ describe('moving a conflicting block', () => {
   })
 
   it('moves only the conflicting blocks and names each move', () => {
-    const blocks: PlanBlock[] = [
+    const blocks: PlannerBlock[] = [
       { id: 'free', startMinute: at('08:00'), endMinute: at('08:30') },
       { id: 'clash', startMinute: at('10:15'), endMinute: at('10:45') },
     ]
@@ -137,7 +165,9 @@ describe('moving a conflicting block', () => {
   })
 
   it('keeps a block it cannot move and names it instead of dropping it', () => {
-    const blocks: PlanBlock[] = [{ id: 'clash', startMinute: at('10:15'), endMinute: at('10:45') }]
+    const blocks: PlannerBlock[] = [
+      { id: 'clash', startMinute: at('10:15'), endMinute: at('10:45') },
+    ]
     const result = resolveConflicts(blocks, busy, {
       dayStartMinute: at('08:00'),
       dayEndMinute: at('10:30'),
@@ -149,7 +179,7 @@ describe('moving a conflicting block', () => {
 
 describe('a failed calendar read', () => {
   it('leaves the plan as it was and asks for a banner', () => {
-    const blocks: PlanBlock[] = [{ id: 'a', startMinute: 540, endMinute: 600 }]
+    const blocks: PlannerBlock[] = [{ id: 'a', startMinute: 540, endMinute: 600 }]
     expect(degradedPlan(blocks)).toEqual({ placements: blocks, banner: 'calendar-unavailable' })
   })
 })

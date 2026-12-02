@@ -22,7 +22,7 @@ import {
   windowFor,
   windowWarning,
   type CalendarEvent,
-  type PlanBlock,
+  type PlannerBlock,
   type PlanWindow,
   type WindowItem,
 } from '@learning-hub/core'
@@ -39,7 +39,7 @@ export function ConflictBanner({
   dayStartMinute = 0,
   dayEndMinute = 24 * 60,
 }: {
-  blocks: PlanBlock[]
+  blocks: PlannerBlock[]
   events: CalendarEvent[]
   visibleCalendars: string[]
   today: string
@@ -49,7 +49,10 @@ export function ConflictBanner({
 }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useMemo(() => createTranslator(locale), [locale])
-  const busy = useMemo(() => busyForDay(events, today, visibleCalendars), [events, today, visibleCalendars])
+  const busy = useMemo(
+    () => busyForDay(events, today, visibleCalendars),
+    [events, today, visibleCalendars],
+  )
   const resolved = useMemo(
     () => resolveConflicts(blocks, busy, { dayStartMinute, dayEndMinute }),
     [blocks, busy, dayStartMinute, dayEndMinute],
@@ -70,7 +73,10 @@ export function ConflictBanner({
   if (resolved.moved.length === 0 && resolved.unresolved.length === 0) return null
 
   return (
-    <div className="space-y-1 rounded-lg border border-(--hub-border) px-3 py-2 text-xs" role="status">
+    <div
+      className="space-y-1 rounded-lg border border-(--hub-border) px-3 py-2 text-xs"
+      role="status"
+    >
       <p className="flex items-center gap-2 font-medium">
         <CalendarClock aria-hidden className="h-4 w-4" />
         {t('planner.day.conflictBanner', { count: String(resolved.moved.length) })}
@@ -110,10 +116,7 @@ export function ExamWindowBanner({
   const { t } = useMemo(() => createTranslator(locale), [locale])
   const merged = useMemo(() => mergeWindows(windows), [windows])
   const active = windowFor(today, merged.windows)
-  const applied = useMemo(
-    () => applyWindow(items, active, dayMinutes),
-    [items, active, dayMinutes],
-  )
+  const applied = useMemo(() => applyWindow(items, active, dayMinutes), [items, active, dayMinutes])
 
   if (!active) return null
 
@@ -122,7 +125,10 @@ export function ExamWindowBanner({
   const merge = merged.merges.find((m) => m.ids.length > 1)
 
   return (
-    <div className="space-y-1 rounded-lg border border-(--hub-border) px-3 py-2 text-xs" role="status">
+    <div
+      className="space-y-1 rounded-lg border border-(--hub-border) px-3 py-2 text-xs"
+      role="status"
+    >
       <p className="flex flex-wrap items-center gap-2 font-medium">
         <CalendarClock aria-hidden className="h-4 w-4" />
         {t('planner.day.windowTitle')}

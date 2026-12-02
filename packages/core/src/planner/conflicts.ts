@@ -89,11 +89,13 @@ export function busyForDay(
     })
   }
 
-  return periods.sort((a, b) => a.startMinute - b.startMinute || a.calendarId.localeCompare(b.calendarId))
+  return periods.sort(
+    (a, b) => a.startMinute - b.startMinute || a.calendarId.localeCompare(b.calendarId),
+  )
 }
 
 /** One block the plan wants to place. */
-export interface PlanBlock {
+export interface PlannerBlock {
   id: string
   startMinute: number
   endMinute: number
@@ -105,7 +107,10 @@ export interface Conflict {
   overlapMinutes: number
 }
 
-function overlapMinutes(a: { startMinute: number; endMinute: number }, b: { startMinute: number; endMinute: number }): number {
+function overlapMinutes(
+  a: { startMinute: number; endMinute: number },
+  b: { startMinute: number; endMinute: number },
+): number {
   return Math.max(0, Math.min(a.endMinute, b.endMinute) - Math.max(a.startMinute, b.startMinute))
 }
 
@@ -116,7 +121,7 @@ function overlapMinutes(a: { startMinute: number; endMinute: number }, b: { star
  * appear three times for the same block.
  */
 export function detectConflicts(
-  blocks: readonly PlanBlock[],
+  blocks: readonly PlannerBlock[],
   busy: readonly BusyPeriod[],
   minOverlap: number = MIN_CONFLICT_MINUTES,
 ): Conflict[] {
@@ -147,7 +152,7 @@ export interface SlotOptions {
  * rest of the day cannot hold it, and the caller lists it as unresolved rather than dropping it.
  */
 export function nextFreeSlot(
-  block: PlanBlock,
+  block: PlannerBlock,
   busy: readonly BusyPeriod[],
   options: SlotOptions = {},
 ): { startMinute: number; endMinute: number } | null {
@@ -166,7 +171,7 @@ export function nextFreeSlot(
 
 export interface ResolveResult {
   /** Every block with its final minutes: unchanged when there was no conflict. */
-  placements: PlanBlock[]
+  placements: PlannerBlock[]
   /** Blocks that moved, with where they were and where they went, for the conflict banner (rule 3). */
   moved: { id: string; fromStartMinute: number; toStartMinute: number; overlapMinutes: number }[]
   /** Blocks the rest of the day could not hold. They stay where they were and are named. */
@@ -179,14 +184,16 @@ export interface ResolveResult {
  * it was and comes back in `unresolved`.
  */
 export function resolveConflicts(
-  blocks: readonly PlanBlock[],
+  blocks: readonly PlannerBlock[],
   busy: readonly BusyPeriod[],
   options: SlotOptions = {},
 ): ResolveResult {
-  const ordered = [...blocks].sort((a, b) => a.startMinute - b.startMinute || a.id.localeCompare(b.id))
+  const ordered = [...blocks].sort(
+    (a, b) => a.startMinute - b.startMinute || a.id.localeCompare(b.id),
+  )
   const conflicts = new Map(detectConflicts(ordered, busy).map((c) => [c.blockId, c]))
   const taken: BusyPeriod[] = [...busy]
-  const placements: PlanBlock[] = []
+  const placements: PlannerBlock[] = []
   const moved: ResolveResult['moved'] = []
   const unresolved: string[] = []
 
@@ -232,7 +239,10 @@ export function resolveConflicts(
  * What the page shows when the calendar could not be read (rule 5): the plan itself, unchanged, and a
  * banner saying the busy times are missing. A failed read never blocks the plan.
  */
-export function degradedPlan(blocks: readonly PlanBlock[]): { placements: PlanBlock[]; banner: 'calendar-unavailable' } {
+export function degradedPlan(blocks: readonly PlannerBlock[]): {
+  placements: PlannerBlock[]
+  banner: 'calendar-unavailable'
+} {
   return { placements: [...blocks], banner: 'calendar-unavailable' }
 }
 
@@ -281,7 +291,9 @@ export function busyFromAcademicPeriods(
       day = nextDay(day)
     }
   }
-  return out.sort((a, b) => a.date.localeCompare(b.date) || a.calendarId.localeCompare(b.calendarId))
+  return out.sort(
+    (a, b) => a.date.localeCompare(b.date) || a.calendarId.localeCompare(b.calendarId),
+  )
 }
 
 /** YYYY-MM-DD plus one day, in UTC so a month end cannot skip a day. */
