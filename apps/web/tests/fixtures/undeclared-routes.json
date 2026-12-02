@@ -506,6 +506,7 @@
     "api/reading/sq3r",
     "api/reciprocal-teaching",
     "api/recovery/deletions",
+    "api/reminders/catchup",
     "api/reminders/click",
     "api/reminders/log",
     "api/reminders/plan",
