@@ -66,27 +66,10 @@ describe('writers', () => {
     dbpkg.createBasicCards(deckId, 'Q: one\nA: uno\nQ: one more\nA: dos')
 
     const res = await replaceRoute.POST(
-      owner.request(
-        '/api/cards/bulk-replace',
-        { method: 'POST' },
-        {
-          'content-type': 'application/json',
-        },
-      ) instanceof Request
-        ? post('/api/cards/bulk-replace', {
-            deckId,
-            field: 'basic.front',
-            find: 'one',
-            replace: 'uno',
-            confirm: true,
-          })
-        : post('/api/cards/bulk-replace', {
-            deckId,
-            field: 'basic.front',
-            find: 'one',
-            replace: 'uno',
-            confirm: true,
-          }),
+      owner.request('/api/cards/bulk-replace', {
+        method: 'POST',
+        json: { deckId, field: 'basic.front', find: 'one', replace: 'uno', confirm: true },
+      }),
     )
     expect(res.status).toBe(200)
     const body = (await res.json()) as { count: number; ran: boolean }
