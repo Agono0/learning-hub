@@ -294,7 +294,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                 </span>
               )}
             </span>
-            <span className="w-7 text-right text-[11px] tabular-nums">
+            <span className="w-7 text-end text-[11px] tabular-nums">
               {volumePercent(mixer.masterVolume)}
             </span>
           </div>
@@ -388,7 +388,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                   className="h-1.5 flex-1 cursor-pointer accent-(--ac-strong) disabled:opacity-40"
                   aria-label={`${generator ? t(generator.nameKey) : channel.sound} volume`}
                 />
-                <span className="w-8 text-right text-[11px] tabular-nums text-tertiary">
+                <span className="w-8 text-end text-[11px] tabular-nums text-tertiary">
                   {volumePercent(channel.volume)}
                 </span>
                 {tonal && (
@@ -478,7 +478,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                       disabled={used}
                       onClick={() => handleAdd(generator.id)}
                       title={t(generator.descriptionKey)}
-                      className={`rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
+                      className={`rounded-lg px-2.5 py-1.5 text-start text-xs transition-colors ${
                         used
                           ? 'cursor-default bg-emerald-500/10 font-medium text-emerald-700 dark:text-emerald-300'
                           : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-secondary dark:hover:bg-neutral-700'

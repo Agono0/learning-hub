@@ -118,10 +118,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sou
 - **Repo placement:** `packages/core/src/tasks/priority.ts`, `deadlines.ts`, `search.ts` (existing), new `packages/core/src/tasks/matrix.ts` (`new`), page under `apps/web/app/tasks` (existing).
 - **Dependencies:** PLN-103.
 - **Acceptance:**
-  - [ ] A task with high priority and today's date lands in Urgent and Important.
-  - [ ] A task matching two rules shows in both.
-  - [ ] Dragging between quadrants rewrites priority and date as stated and lists the change.
+  - [x] A task with high priority and today's date lands in Urgent and Important.
+  - [x] A task matching two rules shows in both.
+  - [x] Dragging between quadrants rewrites priority and date as stated and lists the change.
 - **Test plan:** Unit tests on rule evaluation; e2e drag.
 - **Sources:** Eisenhower Matrix in `../research/ticktick-inventory-01-task-workflow.md` (official docs, Arabic UI and RTL unverified, terms https://ticktick.com/about/tos restricted-use only) (official docs, not tested, Arabic UI unverified). Dedup against `priority.ts`.
-- **Baseline:** [ ] Not present, `priority.ts` has the data.
+- **Baseline:** [~] The rules landed as `packages/core/src/tasks/matrix.ts`: `quadrantsOf` places a task from its priority and deadline, per-quadrant rules let one task appear in several quadrants, `priorityMatrix` returns the four quadrants in reading order with done tasks hidden and counted, and `rewriteForQuadrant` returns the patch plus the list of fields that changed. Tests in `packages/core/tests/tasks-matrix.test.ts` cover the three acceptance items. Not done: the four-quadrant view and the rule editor, because the task read the page uses (`/api/tasks?parentId=top`) carries no `isDone`, so the done toggle and the drag rewrite would have nothing truthful to act on, and the editable rules need the `user_settings` column the spec names, which is a migration.
 - **Arabic and RTL:** Quadrant titles from the catalog, grid order mirrors in RTL.

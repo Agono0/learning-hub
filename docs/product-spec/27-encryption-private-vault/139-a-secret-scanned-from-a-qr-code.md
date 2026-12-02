@@ -27,7 +27,7 @@ A setup code on a screen or a page can be scanned by the camera. These entries s
   - [ ] The onlooker limit is stated.
 - **Test plan:** a file test, a stop test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[ ]` nothing exists: no camera path. The only capture code in the tree is audio (`apps/web/src/lib/stt-client.ts:89`) and no scannable-code library is present (a grep for qrcode and BarcodeDetector returns nothing).
 - **Arabic and RTL:** The camera help text is Arabic.
 
 ### ENC-1309 Checking what the code is
@@ -55,7 +55,7 @@ A setup code on a screen or a page can be scanned by the camera. These entries s
   - [ ] The issuer limit is stated.
 - **Test plan:** a form test, a size test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no code form to check.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1310 Storing the scanned secret
@@ -83,7 +83,7 @@ A setup code on a screen or a page can be scanned by the camera. These entries s
   - [ ] The title limit is stated.
 - **Test plan:** a seal test, a repeat test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no vault item created from a scan.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1311 Reading a code from a screenshot
@@ -111,7 +111,7 @@ A setup code on a screen or a page can be scanned by the camera. These entries s
   - [ ] The library limit is stated.
 - **Test plan:** a picker test, a many test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no image picking for a scan.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1312 Showing a code again later
@@ -139,7 +139,7 @@ A setup code on a screen or a page can be scanned by the camera. These entries s
   - [ ] The camera limit is stated.
 - **Test plan:** a time test, a capture test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no code shown again for a new device.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1313 A code that has been used
@@ -167,7 +167,7 @@ A setup code on a screen or a page can be scanned by the camera. These entries s
   - [ ] The issuer limit is stated.
 - **Test plan:** a mark test, a delete test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no used mark on a scanned code.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1314 Scanning on a shared device
@@ -195,7 +195,7 @@ A setup code on a screen or a page can be scanned by the camera. These entries s
   - [ ] The signal limit is stated.
 - **Test plan:** a guest test, a camera test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no guest mode anywhere (a grep for guestMode returns nothing).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1315 What this cannot promise
@@ -225,5 +225,5 @@ A setup code on a screen or a page can be scanned by the camera. These entries s
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.

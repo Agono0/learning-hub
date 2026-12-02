@@ -1,6 +1,6 @@
 # 07.26 Design marketplace: item dependencies
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/plugin.ts`, `plugin-loader.ts` and `apps/web/src/lib/plugins.ts`. Everything below is our design unless a Sources line says otherwise.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/plugin.ts`, `plugin-loader.ts` and `apps/web/src/lib/plugins.ts`. Corrected 2026-12-02: MKT-2504's two budgets are recorded as unbuilt after a grep of the code for the figure and for any dependency size limit; the number stands and only the mechanism is missing. Everything below is our design unless a Sources line says otherwise.
 
 ### MKT-2500 Declaring what an item needs
 
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Limits in one config file.
 - **Test plan:** unit (limit enforcement), integration (install size display).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no limits.
+- **Baseline:** `[ ]` UNBUILT. Nothing enforces either budget. `packages/core/src/marketplace/install.ts` caps kept versions (`MAX_KEPT_VERSIONS = 3`) and `install-dialog.ts` checks requirements and sample data; no module under `packages/core/src/marketplace` mentions a dependency at all (`git grep -i dependenc` over that directory returns nothing). No constant carries the figure: the only three `25 * 1024 * 1024` constants in the tree are `TOTAL_BYTES_MAX` (`packages/core/src/courses/submissions.ts:10`), `INLINE_MEDIA_MAX_BYTES` (`packages/core/src/platform-media/index.ts:62`) and `DIAGNOSTICS_BUNDLE_MAX_BYTES` (`packages/core/src/platform-recovery/index.ts:100`), and none of them is an install chain. The 25 MB stays as written: the entry is right about the number and wrong about the mechanism, and a documented limit with no enforcement is a promise nothing keeps.
 - **Arabic and RTL:** Numbers use locale digits; limit messages are translated.
 
 ### MKT-2505 Dependencies and offline installs
