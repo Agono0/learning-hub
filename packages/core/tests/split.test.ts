@@ -8,10 +8,12 @@ import {
   SPLIT_MAX_NOTES,
   applyExtract,
   extractTitle,
+  inheritSplitMeta,
   planExtract,
   planSplitByHeadings,
   uniqueTitle,
 } from '../src/knowledge/split'
+import type { SourceMeta } from '../src/knowledge/split'
 
 describe('extractTitle', () => {
   it('takes the first line of content', () => {
@@ -194,5 +196,42 @@ describe('planSplitByHeadings titles', () => {
     const out = planSplitByHeadings({ doc: '# Real\nbody\n# \nmore', level: 1 })
     expect(out.ok && out.notes.map((n) => n.title)).toEqual(['Real'])
     expect(out.ok && out.notes[0].body).toBe('body\n# \nmore')
+  })
+})
+
+describe('inheritSplitMeta', () => {
+  const source: SourceMeta = {
+    noteId: 'note-1',
+    spaceId: 'space-9',
+    visibility: 'invite',
+    tags: ['a4', 'spec'],
+    aliases: ['Old name'],
+    properties: { status: 'draft', owner: 'someone else' },
+  }
+
+  it('inherits space and visibility and copies the tags', () => {
+    const meta = inheritSplitMeta(source, { owner: 'ahmed', now: '2026-12-02T00:00:00Z' })
+    expect(meta.spaceId).toBe('space-9')
+    expect(meta.visibility).toBe('invite')
+    expect(meta.tags).toEqual(['a4', 'spec'])
+  })
+
+  it('leaves aliases behind', () => {
+    expect(inheritSplitMeta(source, { owner: 'ahmed', now: 'x' }).aliases).toEqual([])
+  })
+
+  it('copies only the custom properties that were chosen', () => {
+    expect(inheritSplitMeta(source, { owner: 'ahmed', now: 'x' }).properties).toEqual({})
+    expect(
+      inheritSplitMeta(source, { owner: 'ahmed', now: 'x', copyProperties: ['status', 'missing'] })
+        .properties,
+    ).toEqual({ status: 'draft' })
+  })
+
+  it('sets the splitter as owner, created now, and the source link', () => {
+    const meta = inheritSplitMeta(source, { owner: 'ahmed', now: '2026-12-02T00:00:00Z' })
+    expect(meta.owner).toBe('ahmed')
+    expect(meta.createdAt).toBe('2026-12-02T00:00:00Z')
+    expect(meta.extractedFrom).toBe('note-1')
   })
 })

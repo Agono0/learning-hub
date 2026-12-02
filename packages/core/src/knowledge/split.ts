@@ -225,3 +225,61 @@ export function planSplitByHeadings(input: SplitInput): SplitResult {
   })
   return { ok: true, notes, preamble }
 }
+
+/** What a source note carries that a split may pass on (KNW-633). */
+export interface SourceMeta {
+  /** Id of the note being split; stored on every new note. */
+  noteId: string
+  spaceId: string
+  /** Copied verbatim: this module does not interpret a workspace's visibility values. */
+  visibility: string
+  tags: string[]
+  aliases: string[]
+  properties: Record<string, string>
+}
+
+export interface SplitMetaOptions {
+  /** The person doing the split; they own the new notes, not the source's author. */
+  owner: string
+  /** When the split runs, as an ISO timestamp. */
+  now: string
+  /** Custom properties to copy; anything not named here stays behind. */
+  copyProperties?: string[]
+}
+
+export interface SplitNoteMeta {
+  spaceId: string
+  visibility: string
+  tags: string[]
+  /** Always empty: aliases belong to the source and do not travel (KNW-633 rule 3). */
+  aliases: string[]
+  properties: Record<string, string>
+  owner: string
+  createdAt: string
+  /** The source note, so a new note can point back at where it came from. */
+  extractedFrom: string
+}
+
+/**
+ * Metadata for a note a split creates: space and visibility inherited from the
+ * source, tags copied, aliases left behind, custom properties only when named,
+ * the splitter as owner, created now, and a link back to the source.
+ */
+export function inheritSplitMeta(source: SourceMeta, options: SplitMetaOptions): SplitNoteMeta {
+  const copy = options.copyProperties ?? []
+  const properties: Record<string, string> = {}
+  for (const key of copy) {
+    const value = source.properties[key]
+    if (value !== undefined) properties[key] = value
+  }
+  return {
+    spaceId: source.spaceId,
+    visibility: source.visibility,
+    tags: [...source.tags],
+    aliases: [],
+    properties,
+    owner: options.owner,
+    createdAt: options.now,
+    extractedFrom: source.noteId,
+  }
+}
