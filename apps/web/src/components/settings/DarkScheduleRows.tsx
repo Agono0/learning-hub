@@ -29,6 +29,13 @@ import { createTranslator } from '@learning-hub/core'
 import { Button } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 
+/** A wall-clock `HH:MM` as a date on an arbitrary day, only so Intl can format it. */
+function minutesToDate(hhmm: string): Date {
+  const [h, m] = hhmm.split(':').map(Number)
+  const d = new Date(2026, 0, 1, Number.isFinite(h) ? h : 0, Number.isFinite(m) ? m : 0)
+  return d
+}
+
 function timeLabel(at: Date, locale: string, timeZone: string): string {
   try {
     return new Intl.DateTimeFormat(locale === 'ar' ? 'ar' : 'en', {
@@ -96,6 +103,17 @@ export function DarkScheduleRows() {
           />
         </label>
       </div>
+
+      {/* A native time input renders in the browser's locale, not the page's,
+          so an Arabic page can still show "08:00 PM" inside the widget. This
+          line states the window in the interface's own language and format, so
+          the row reads correctly whatever the browser is set to. */}
+      <p className="text-sm text-secondary" data-testid="dark-schedule-window">
+        {t('settings.appearance.schedule.window', {
+          start: timeLabel(minutesToDate(schedule.start), locale, zone),
+          end: timeLabel(minutesToDate(schedule.end), locale, zone),
+        })}
+      </p>
 
       <p className="text-sm text-tertiary" data-testid="dark-schedule-next">
         {changed
