@@ -291,6 +291,7 @@ import * as pagesDaily from '../server/handlers/pages/daily/route'
 import * as pagesDailyTemplate from '../server/handlers/pages/daily/template/route'
 import * as noteSystemNoteTags from '../server/handlers/note-tags/route'
 import * as noteSystemNoteSearch from '../server/handlers/note-search/route'
+import * as searchShared from '../server/handlers/search/shared/route'
 import * as noteSystemNoteProperties from '../server/handlers/note-properties/route'
 import * as noteSystemNotePropertiesId from '../server/handlers/note-properties/[id]/route'
 import * as noteSystemNoteTemplates from '../server/handlers/note-templates/route'
@@ -954,6 +955,7 @@ add('pages/daily', pagesDaily)
 add('pages/daily/template', pagesDailyTemplate)
 add('note-tags', noteSystemNoteTags)
 add('note-search', noteSystemNoteSearch)
+add('search/shared', searchShared)
 add('note-properties', noteSystemNoteProperties)
 add('note-properties/[id]', noteSystemNotePropertiesId)
 add('note-templates', noteSystemNoteTemplates)
