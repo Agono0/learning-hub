@@ -29,7 +29,7 @@ A preview is a second copy of a file. These entries say where a preview is kept 
   - [ ] The look limit is stated.
 - **Test plan:** a disk test, a size test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` BUILT: an image is stored and served from the vault - `ImageStore`/`DbImageStore` (`apps/web/src/server/storage.ts:39`, 67) over the files route (`apps/web/src/server/handlers/vault/files/route.ts:22`). NOT BUILT: a preview distinct from the file.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1069 The platform thumbnail cache
@@ -57,7 +57,7 @@ A preview is a second copy of a file. These entries say where a preview is kept 
   - [ ] The platform limit is stated.
 - **Test plan:** a folder test, a crash test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` NOT BUILT: nothing writes a platform thumbnail cache for the vault. Nearest are `thumbnailKey` (`packages/core/src/marketplace/offline.ts:60`) and the recent-apps rule (`packages/core/src/platform-lock/policy.ts:55`).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1070 Search by file name and image text
@@ -85,7 +85,7 @@ A preview is a second copy of a file. These entries say where a preview is kept 
   - [ ] The growth limit is stated.
 - **Test plan:** an index test, an opt in test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` NOT BUILT: no search over file names or image text. Nearest is `mimeForName` (`packages/core/src/vault/mime.ts:42`).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1071 Sharing a file with a preview
@@ -113,7 +113,7 @@ A preview is a second copy of a file. These entries say where a preview is kept 
   - [ ] The save limit is stated.
 - **Test plan:** a wrap test, a removal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` NOT BUILT: no sharing of a file with its preview. Nearest is `ChannelContentTypeSchema` (`packages/core/src/share-channels/engine.ts:54`).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1072 Video and audio previews
@@ -141,7 +141,7 @@ A preview is a second copy of a file. These entries say where a preview is kept 
   - [ ] The face limit is stated.
 - **Test plan:** a frame test, a buffer test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` BUILT: an embed kind per name - `embedKindForName` (`packages/core/src/vault/mime.ts:47`). NOT BUILT: a video or audio preview surface.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1073 A preview after the key rotates
@@ -169,7 +169,7 @@ A preview is a second copy of a file. These entries say where a preview is kept 
   - [ ] The copy limit is stated.
 - **Test plan:** a rotation test, a stop test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` NOT BUILT: nothing re-derives a preview after a key change. Nearest is `rotateRecoveryKey` (`packages/core/src/private-vault/key-ring.ts:324`).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1074 Previews in backups and exports
@@ -196,7 +196,7 @@ A preview is a second copy of a file. These entries say where a preview is kept 
   - [ ] The plain limit is stated.
 - **Test plan:** a backup test, an export test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` BUILT: the backup knows which tables never leave the device - `DEVICE_LOCAL_TABLES` (`packages/db/src/backup.ts:89`). NOT BUILT: previews in an export, because no preview exists.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1075 What this cannot promise
@@ -226,5 +226,5 @@ A preview is a second copy of a file. These entries say where a preview is kept 
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` NOT BUILT: no statement of what a preview cannot promise. Nearest is `AT_REST_LIMITS` (`packages/core/src/private-vault/at-rest.ts:198`).
 - **Arabic and RTL:** The limits text is Arabic.
