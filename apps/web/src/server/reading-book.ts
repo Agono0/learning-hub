@@ -53,18 +53,18 @@ export function refuseFixedLayoutBook(extracted: {
     | { ok: false; reasonKey: string; href: string | null }
 }): void {
   if (extracted.layout !== 'fixed') return
+  // The refusal carries a catalog key, because a person reads it: the words live in en and ar with the rest, and this
+  // English line is only the fallback for a caller with no catalog.
   if (!extracted.pages.ok) {
-    const why =
-      extracted.pages.reasonKey === 'l6.epub.pagesOverLimit'
-        ? 'it has more pages than the 400-page bound'
-        : extracted.pages.reasonKey === 'l6.epub.imageTooBig'
-          ? `page ${extracted.pages.href ?? ''} is over the 8 MB per-image bound`
-          : 'its pages are over the 200 MB total bound'
-    throw new ApiError(400, `This is a fixed-layout book and ${why}.`)
+    const code = extracted.pages.reasonKey
+    throw new ApiError(400, `This is a fixed-layout book and ${code}.`, { code, href: extracted.pages.href }, code)
   }
   const count = extracted.pages.images.length
+  const code = 'l6.epub.fixedNotStored'
   throw new ApiError(
     400,
     `This is a fixed-layout book: ${count} page${count === 1 ? '' : 's'} read, and this build cannot store pages yet.`,
+    { code, count },
+    code,
   )
 }

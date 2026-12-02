@@ -18,6 +18,7 @@ let bookRoute: typeof import('../src/server/handlers/reading/book/route')
 let positionRoute: typeof import('../src/server/handlers/reading/position/route')
 let prefsRoute: typeof import('../src/server/handlers/reading/prefs/route')
 let readingRoute: typeof import('../src/server/handlers/reading/route')
+let ingestRoute: typeof import('../src/server/handlers/reading/ingest/route')
 let bookId = 0
 
 const params = (id: number | string) => ({ params: Promise.resolve({ id: String(id) }) })
@@ -40,6 +41,7 @@ beforeAll(async () => {
   positionRoute = await import('../src/server/handlers/reading/position/route')
   prefsRoute = await import('../src/server/handlers/reading/prefs/route')
   readingRoute = await import('../src/server/handlers/reading/route')
+  ingestRoute = await import('../src/server/handlers/reading/ingest/route')
 
   const source = db.createSource({
     kind: 'epub',
@@ -171,5 +173,51 @@ describe('EPUB import stores the book', () => {
     expect(body.sources.some((s: { id: number }) => s.id === source.id)).toBe(true)
     const book = await (await bookRoute.GET(new Request('http://localhost/api'), params(source.id))).json()
     expect(book.book.chapters).toHaveLength(1)
+  })
+})
+
+describe('a fixed-layout book at import', () => {
+  /** A pre-paginated EPUB: two page documents, two images, and the OPF saying so. */
+  const fixedEpubBase64 = async (): Promise<string> => {
+    const { strToU8, zipSync } = await import('fflate')
+    const files: Record<string, Uint8Array> = {
+      mimetype: strToU8('application/epub+zip'),
+      'META-INF/container.xml': strToU8(
+        `<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>`,
+      ),
+      'OEBPS/p1.xhtml': strToU8(
+        `<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><body><img src="images/p1.jpg" alt="صفحة ١"/></body></html>`,
+      ),
+      'OEBPS/p2.xhtml': strToU8(
+        `<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><body><img src="images/p2.jpg" alt="صفحة ٢"/></body></html>`,
+      ),
+      'OEBPS/images/p1.jpg': new Uint8Array(2048).fill(7),
+      'OEBPS/images/p2.jpg': new Uint8Array(2048).fill(9),
+      'OEBPS/content.opf': strToU8(
+        `<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>رياضيات</dc:title><meta property="rendition:layout">pre-paginated</meta></metadata><manifest><item id="p1" href="p1.xhtml" media-type="application/xhtml+xml"/><item id="p2" href="p2.xhtml" media-type="application/xhtml+xml"/><item id="i1" href="images/p1.jpg" media-type="image/jpeg"/><item id="i2" href="images/p2.jpg" media-type="image/jpeg"/></manifest><spine><itemref idref="p1"/><itemref idref="p2"/></spine></package>`,
+      ),
+    }
+    const bytes = zipSync(files)
+    let binary = ''
+    for (const byte of bytes) binary += String.fromCharCode(byte)
+    return btoa(binary)
+  }
+
+  it('refuses it with a catalog code and the page count, and writes nothing', async () => {
+    const before = await (await readingRoute.GET(new Request('http://localhost/api/reading?kind=epub&limit=50'))).json()
+    const response = await ingestRoute.POST(
+      new Request('http://localhost/api/reading/ingest', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ mode: 'epub', base64: await fixedEpubBase64(), title: 'رياضيات' }),
+      }),
+    )
+    expect(response.status).toBe(400)
+    const body = await response.json()
+    // A person reads this refusal, so it travels as a key the catalog answers, not as English prose.
+    expect(body.code).toBe('l6.epub.fixedNotStored')
+    expect(body.detail.count).toBe(2)
+    const after = await (await readingRoute.GET(new Request('http://localhost/api/reading?kind=epub&limit=50'))).json()
+    expect(after.sources).toHaveLength(before.sources.length)
   })
 })
