@@ -45,7 +45,17 @@ describe('StartHerePanel', () => {
     const html = render(midFlight, 'ar')
     expect(html).toContain('dir="rtl"')
     expect(html).toContain('ابدأ من هنا')
-    expect(html).toContain('1 من 5 مكتملة')
+    expect(html).toContain('خطوة واحدة من 5')
+  })
+
+  it('counts the way Arabic counts, not by pasting numbers into a sentence', () => {
+    const ar = render(midFlight, 'ar')
+    // 3 of the 10 cards the step asks for: the noun agrees with the ten, so it is the few form.
+    expect(ar).toContain('3 من 10 كروت')
+    expect(ar).toContain('10 كروت')
+
+    const fresh = startHerePlan({ decks: 0, cards: 0, reviews: 0, focusSessions: 0, courses: 0 })
+    expect(render(fresh, 'ar')).toContain('مافيش خطوات مكتملة من 5')
   })
 
   it('never leaks a raw catalog key, in either locale', () => {
