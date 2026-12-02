@@ -175,7 +175,7 @@ export function DropdownMenuItem({
       data-variant={variant}
       className={cn(
         ITEM_CLASSES,
-        inset && 'pl-8',
+        inset && 'ps-8',
         'focus:bg-hub-accent/10 focus:text-strong',
         variant === 'destructive' &&
           'text-rose-400 focus:bg-rose-500/10 focus:text-rose-400 [&_svg]:text-rose-400',
@@ -197,7 +197,7 @@ export function DropdownMenuCheckboxItem({
     <DropdownMenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset}
-      className={cn(ITEM_CLASSES, 'pl-8', 'focus:bg-hub-accent/10 focus:text-strong', className)}
+      className={cn(ITEM_CLASSES, 'ps-8', 'focus:bg-hub-accent/10 focus:text-strong', className)}
       {...props}
     >
       <span className="pointer-events-none absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
@@ -221,7 +221,7 @@ export function DropdownMenuRadioItem({
     <DropdownMenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
       data-inset={inset}
-      className={cn(ITEM_CLASSES, 'pl-8', 'focus:bg-hub-accent/10 focus:text-strong', className)}
+      className={cn(ITEM_CLASSES, 'ps-8', 'focus:bg-hub-accent/10 focus:text-strong', className)}
       {...props}
     >
       <span className="pointer-events-none absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
@@ -246,7 +246,7 @@ export function DropdownMenuLabel({
       data-inset={inset}
       className={cn(
         'px-2 py-1.5 text-xs font-semibold tracking-wide uppercase text-tertiary',
-        inset && 'pl-8',
+        inset && 'ps-8',
         className,
       )}
       {...props}
@@ -274,7 +274,7 @@ export function DropdownMenuShortcut(props: ComponentProps<'span'>) {
   return (
     <span
       data-slot="dropdown-menu-shortcut"
-      className={cn('ml-auto text-xs tracking-widest text-faint', className)}
+      className={cn('ms-auto text-xs tracking-widest text-faint', className)}
       {...rest}
     />
   )
@@ -300,7 +300,7 @@ export function DropdownMenuSubTrigger(
       {...rest}
     >
       {children}
-      <ChevronRight className="ml-auto h-4 w-4" aria-hidden />
+      <ChevronRight className="ms-auto h-4 w-4" aria-hidden />
     </DropdownMenuPrimitive.SubTrigger>
   )
 }

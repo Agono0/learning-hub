@@ -499,19 +499,19 @@ export default function TasksPage() {
             <kbd className="rounded bg-neutral-100 px-2 py-0.5 font-mono text-xs dark:bg-(--hub-panel-2)">
               J
             </kbd>
-            <span className="min-w-0 flex-1 text-right text-body">Next task</span>
+            <span className="min-w-0 flex-1 text-end text-body">Next task</span>
           </li>
           <li className="flex justify-between gap-4">
             <kbd className="rounded bg-neutral-100 px-2 py-0.5 font-mono text-xs dark:bg-(--hub-panel-2)">
               K
             </kbd>
-            <span className="min-w-0 flex-1 text-right text-body">Previous task</span>
+            <span className="min-w-0 flex-1 text-end text-body">Previous task</span>
           </li>
           <li className="flex justify-between gap-4">
             <kbd className="rounded bg-neutral-100 px-2 py-0.5 font-mono text-xs dark:bg-(--hub-panel-2)">
               X
             </kbd>
-            <span className="min-w-0 flex-1 text-right text-body">
+            <span className="min-w-0 flex-1 text-end text-body">
               Select / deselect the cursor task
             </span>
           </li>
@@ -519,13 +519,13 @@ export default function TasksPage() {
             <kbd className="rounded bg-neutral-100 px-2 py-0.5 font-mono text-xs dark:bg-(--hub-panel-2)">
               ?
             </kbd>
-            <span className="min-w-0 flex-1 text-right text-body">Toggle this cheat sheet</span>
+            <span className="min-w-0 flex-1 text-end text-body">Toggle this cheat sheet</span>
           </li>
           <li className="flex justify-between gap-4">
             <kbd className="rounded bg-neutral-100 px-2 py-0.5 font-mono text-xs dark:bg-(--hub-panel-2)">
               Esc
             </kbd>
-            <span className="min-w-0 flex-1 text-right text-body">Close panels</span>
+            <span className="min-w-0 flex-1 text-end text-body">Close panels</span>
           </li>
         </ul>
       </Sheet>
