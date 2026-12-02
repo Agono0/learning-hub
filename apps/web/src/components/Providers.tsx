@@ -3,7 +3,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { MotionConfig, useStillness } from '@/motion'
-import { ToastProvider } from '@/ui'
+import { ToastProvider } from '@/ui/Toast'
 import { GlobalTimerProvider } from '@/lib/use-global-timer'
 import { MaxFocusNotifier } from '@/lib/use-max-focus-notifier'
 import { FormNotifier } from '@/lib/use-form-notifier'

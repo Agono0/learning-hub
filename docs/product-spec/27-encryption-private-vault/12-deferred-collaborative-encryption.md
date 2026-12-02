@@ -44,7 +44,7 @@ Everything here is out of release 1. The entries exist so that a later build inh
 - **Data:** local index files; `vault_index_blobs` (deferred).
 - **API and events:** none in release 1.
 - **UI:** The search surface states the locked case.
-- **Repo placement:** `packages/core/src/vault/search.ts` (existing per ENC-033).
+- **Repo placement:** Not built. There is no vault or encrypted search: `packages/core/src/search/` (index-freshness, query-parser, rebuild, snippet, tag-chips, visibility) and `packages/db/src/repos/search-index.ts` never mention vault, locked or encrypt. The rule belongs in `searchVault` in `packages/core/src/vault/search.ts` (new).
 - **Dependencies:** ENC-033, ENC-031, ENC-072.
 - **Acceptance:**
   - [ ] Search is local only.
@@ -99,7 +99,7 @@ Everything here is out of release 1. The entries exist so that a later build inh
 - **Data:** no table.
 - **API and events:** no endpoint exists, which is the enforcement.
 - **UI:** The reset flow states that old items are lost.
-- **Repo placement:** this file, `packages/core/src/vault/recovery.ts`.
+- **Repo placement:** Policy, no module. The correct implementation is the absence of a code path: no endpoint may accept a wrapped key. The only mention of escrow is `CALIBRATED_FLEXIBILITY_SUITES` in `packages/core/src/flexibility/content.ts`, which is unrelated. Nothing to build.
 - **Dependencies:** ENC-037, ENC-060, ENC-064, PRM-051.
 - **Acceptance:**
   - [ ] No escrow endpoint exists.
@@ -154,7 +154,7 @@ Everything here is out of release 1. The entries exist so that a later build inh
 - **Data:** `audit_events` (existing).
 - **API and events:** none.
 - **UI:** none.
-- **Repo placement:** `packages/core/src/audit/` (existing).
+- **Repo placement:** Real: `clampRetentionDays` and `matchesFilter` in `packages/core/src/access/audit-view.ts` and `auditCsv` in `packages/core/src/admin-export/audit.ts`. Not built: neither file mentions encryption, so this entry's encrypted-audit rules have no code.
 - **Dependencies:** PRM-040, PRM-043, ENC-089.
 - **Acceptance:**
   - [ ] The log is not encrypted.
