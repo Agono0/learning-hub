@@ -29,7 +29,7 @@
 ### AGD-108 Exam rows have no countdown window
 
 - **Parent / sub-features:** Parent: AGD-107. Children: none.
-- **What it does:** AS-BUILT: the `AgendaInput.exams` comment says "exams within their countdown window, soonest first". The handler applies no window. It selects the two soonest exams with `date >= today`, however far away, and passes both. An exam in 200 days becomes a priority 0 row above all due cards. The divergence is against the code's own comment on `AgendaInput.exams` in `agenda.ts`, not an owned entry. It stays open for reconciliation.
+- **What it does:** SETTLED, matching the code. An exam outside the countdown window stays on the agenda but drops below review: `buildAgenda` ranks an exam at priority 0 when `daysLeft <= windowDays` (default `AGENDA_EXAM_WINDOW_DAYS` = 7) and at 1.5 otherwise, and reviews sit at 1.0. The owner chose visible-but-calm over dropping: a far exam is a real deadline, so hiding it entirely would lose a commitment the learner still has, while ranking it below due reviews keeps today's list calm. The handler fetches five upcoming exams so a far one cannot take a slot from a nearer one it was never compared against. The earlier reading of this entry asked for a drop; that reading is withdrawn.
 - **Rules and edge cases:**
   1. A window must be a number of days. Any value is a `proposal`; none exists in the code today.
   2. An exam outside the window should be dropped from the agenda but stay in `openLoops` and the calendar feed.
@@ -43,10 +43,10 @@
 - **Repo placement:** `apps/web/src/server/handlers/dashboard/route.ts` (the `upcomingExams` query), `packages/core/src/agenda.ts` (could take `windowDays`).
 - **Dependencies:** AGD-107.
 - **Acceptance:**
-  - [ ] An exam 200 days away does not produce an agenda row under the default window.
-  - [ ] An exam 3 days away does produce one.
-  - [ ] The far exam still appears in `openLoops`.
-- **Test plan:** Handler test with exams at 3 and 200 days; unit test with a `windowDays` input.
-- **Sources:** `apps/web/src/server/handlers/dashboard/route.ts` (read, `upcomingExams`), `packages/core/src/agenda.ts` (read, the `exams` comment).
-- **Baseline:** [ ] No window logic in `route.ts` or `agenda.ts`.
+  - [x] An exam 3 days away ranks at priority 0, above review.
+  - [x] An exam 200 days away stays listed at priority 1.5, below review, and does not read as urgent.
+  - [x] The far exam still appears in `openLoops`.
+- **Test plan:** `packages/core/tests/agenda.test.ts` covers the rank split at the window boundary; the handler needs no window of its own now that the builder owns it.
+- **Sources:** `apps/web/src/server/handlers/dashboard/route.ts` (read, `upcomingExams`), `packages/core/src/agenda.ts` (read, `AGENDA_EXAM_WINDOW_DAYS` and the rank split in `buildAgenda`).
+- **Baseline:** [x] Window ranking implemented in `agenda.ts` (`windowDays` input, `AGENDA_EXAM_WINDOW_DAYS` default).
 - **Arabic and RTL:** No direction-specific behavior.

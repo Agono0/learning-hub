@@ -204,11 +204,17 @@ function Clause({
         <select
           className={`${control} w-full`}
           aria-label={`${label} ${t('database.views.value')}`}
-          value={String(clause.value === true)}
-          onChange={(e) => commit({ ...clause, operator, value: e.target.value === 'true' })}
+          value={clause.value === true ? 'true' : clause.value === false ? 'false' : 'either'}
+          onChange={(e) => {
+            // Tri-state (DBS-419 rule 1): "either" is the absence of a constraint, so it removes
+            // the clause rather than saving a filter that matches every row.
+            if (e.target.value === 'either') return onRemove()
+            commit({ ...clause, operator, value: e.target.value === 'true' })
+          }}
         >
           <option value="true">✓</option>
           <option value="false">✕</option>
+          <option value="either">{t('database.filters.either')}</option>
         </select>
       )}
       {(spec.operand === 'option' || spec.operand === 'options') && (
