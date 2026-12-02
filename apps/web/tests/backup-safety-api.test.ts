@@ -1,0 +1,113 @@
+import { beforeAll, describe, expect, it } from 'vitest'
+import { existsSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { OwnerRequest as Request, ownerHeaders } from './helpers/principal'
+// Isolated temp database: the migrations run for real when the db package initialises.
+const dbPath = join(mkdtempSync(join(tmpdir(), 'lh-safety-')), 'test.db')
+process.env.LEARNING_HUB_DB = dbPath
+let backup: typeof import('../src/server/handlers/backup/route')
+let safety: typeof import('../src/server/handlers/backup/safety/route')
+let db: typeof import('@learning-hub/db')
+beforeAll(async () => {
+  db = await import('@learning-hub/db')
+  backup = await import('../src/server/handlers/backup/route')
+  safety = await import('../src/server/handlers/backup/safety/route')
+  ownerHeaders()
+})
+const deckNames = () =>
+  (db.getRawDb().prepare('SELECT name FROM decks ORDER BY id').all() as { name: string }[]).map((d) => d.name)
+const addDeck = (id: number, name: string) =>
+  db
+    .getRawDb()
+    .prepare("INSERT INTO decks (id, name, description, created_at) VALUES (?, ?, 'x', '2026-01-01T00:00:00.000Z')")
+    .run(id, name)
+const post = (url: string, body: unknown) =>
+  new Request(`http://localhost${url}`, { method: 'POST', body: JSON.stringify(body) })
+const get = (url: string) => new Request(`http://localhost${url}`)
+const dir = () => join(dirname(dbPath), 'restore-safety')
+
+describe('restore safety net', () => {
+  it('lists nothing before any restore', async () => {
+    const r = await safety.GET(get('/api/backup/safety'))
+    expect(r.status).toBe(200)
+    expect(r.headers.get('cache-control')).toBe('no-store')
+    expect((await r.json()).snapshots).toEqual([])
+  })
+
+  it('a Full Replace keeps a copy of what it replaced, and undo puts it back', async () => {
+    addDeck(1, 'Mine one')
+    addDeck(2, 'Mine two')
+    // Same sessions as now (a restore replaces them too), different decks, no stale checksum.
+    const now = db.backupAll()
+    const { checksum: _drop, ...rest } = now
+    const other = {
+      ...rest,
+      tables: { ...rest.tables, decks: [{ ...now.tables.decks![0]!, id: 9, name: 'From the wrong file' }] },
+    }
+    const r = await backup.POST(post('/api/backup', other))
+    expect(r.status).toBe(200)
+    const done = await r.json()
+    expect(done.safetyCopy).toMatch(/^pre-replace-/)
+    expect(deckNames()).toEqual(['From the wrong file'])
+
+    const list = (await (await safety.GET(get('/api/backup/safety'))).json()).snapshots
+    expect(list).toHaveLength(1)
+    expect(list[0].id).toBe(done.safetyCopy)
+
+    const undo = await safety.POST(post('/api/backup/safety', { id: done.safetyCopy, confirm: 'UNDO' }))
+    expect(undo.status).toBe(200)
+    expect(deckNames()).toEqual(['Mine one', 'Mine two'])
+    // The undo took its own copy first, so it can be undone too.
+    const after = (await (await safety.GET(get('/api/backup/safety'))).json()).snapshots
+    expect(after.map((s: { reason: string }) => s.reason).sort()).toEqual(['replace', 'undo'])
+  })
+
+  it('does not restore without the confirm word, and changes nothing', async () => {
+    const before = deckNames()
+    const id = (await (await safety.GET(get('/api/backup/safety'))).json()).snapshots[0].id
+    const r = await safety.POST(post('/api/backup/safety', { id, confirm: 'undo' }))
+    expect(r.status).toBe(400)
+    expect(deckNames()).toEqual(before)
+  })
+
+  it.each(['../../etc/passwd', 'pre-replace-20261203T001200123Z.json/../x', 42, null])(
+    'refuses a path-shaped or unknown id %j',
+    async (id) => {
+      const r = await safety.POST(post('/api/backup/safety', { id, confirm: 'UNDO' }))
+      expect(r.status).toBe(400)
+    },
+  )
+
+  it('answers 404 for a well-formed id whose file is gone', async () => {
+    const r = await safety.POST(post('/api/backup/safety', { id: 'pre-replace-20200101T000000000Z.json', confirm: 'UNDO' }))
+    expect(r.status).toBe(404)
+  })
+
+  it('a rejected restore file leaves the data in place (the copy is harmless)', async () => {
+    const before = deckNames()
+    const r = await backup.POST(post('/api/backup', { version: 99, exportedAt: 'x', tables: {} }))
+    expect(r.status).toBe(400)
+    expect(deckNames()).toEqual(before)
+  })
+
+  it('keeps only the newest three copies and never deletes foreign files', async () => {
+    writeFileSync(join(dir(), 'keep-me.txt'), 'not ours')
+    for (let i = 0; i < 5; i++) {
+      const r = await backup.POST(post('/api/backup', db.backupAll()))
+      expect(r.status).toBe(200)
+      await new Promise((res) => setTimeout(res, 3))
+    }
+    const mine = readdirSync(dir()).filter((n) => n.startsWith('pre-'))
+    expect(mine.length).toBe(3)
+    expect(existsSync(join(dir(), 'keep-me.txt'))).toBe(true)
+    expect(readdirSync(dir()).some((n) => n.endsWith('.tmp'))).toBe(false)
+  })
+
+  it('merge mode takes no safety copy', async () => {
+    const n = readdirSync(dir()).length
+    const r = await backup.POST(post('/api/backup?mode=merge', db.backupAll()))
+    expect(r.status).toBe(200)
+    expect(readdirSync(dir()).length).toBe(n)
+  })
+})

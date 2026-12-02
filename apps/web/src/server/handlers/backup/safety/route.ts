@@ -1,0 +1,45 @@
+/**
+ * /api/backup/safety: the pre-restore copies a Full Replace leaves behind.
+ * GET  → { snapshots: [{ id, reason, takenAt, bytes }] }, newest first.
+ * POST { id, confirm: "UNDO" } → puts that snapshot back with a Full Replace. The current data is
+ *   snapshotted first (reason "undo"), so an undo can itself be undone.
+ * No file path is ever accepted: `id` must match the snapshot name pattern.
+ */
+import { restoreAll } from '@learning-hub/db'
+import { isSnapshotId, undoConfirmed } from '@learning-hub/core/backup-safety/index'
+import { ApiError, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import { SafetyRefusal, listSafety, readSafety, takeSafety } from '../safety-store'
+
+const NO_STORE = { 'cache-control': 'no-store' }
+
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'backup.read' })
+  return Response.json({ snapshots: listSafety() }, { headers: NO_STORE })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'backup.restore' })
+  let body: unknown
+  try {
+    body = await req.json()
+  } catch {
+    throw new ApiError(400, 'expected a JSON body')
+  }
+  const { id, confirm } = (body ?? {}) as { id?: unknown; confirm?: unknown }
+  if (!isSnapshotId(id)) throw new ApiError(400, 'unknown safety copy')
+  if (typeof confirm !== 'string' || !undoConfirmed(confirm)) {
+    throw new ApiError(400, 'type UNDO to put this copy back')
+  }
+  const envelope = readSafety(id)
+  if (envelope === null) throw new ApiError(404, 'that safety copy is gone')
+  let safety
+  try {
+    safety = takeSafety('undo')
+  } catch (err) {
+    if (err instanceof SafetyRefusal) throw new ApiError(409, err.message)
+    throw err
+  }
+  const result = restoreAll(envelope)
+  return Response.json({ ok: true, restoredFrom: id, safety, ...result }, { headers: NO_STORE })
+})
