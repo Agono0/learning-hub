@@ -84,7 +84,7 @@ export function CognitiveLoadMeter({
           </div>
         </div>
 
-        <div className="text-right">
+        <div className="text-end">
           <div className="text-lg font-bold font-mono text-neutral-900 dark:text-neutral-100">
             {clampedTotal}%
           </div>
