@@ -163,6 +163,7 @@ import { completionAuditsMigration } from './212-completion-audits'
 import { learnerRecordNoticesMigration } from './213-learner-record-notices'
 import { courseExamSettingsMigration } from './214-course-exam-settings'
 import { certificateLifecycleMigration } from './215-certificate-lifecycle'
+import { recertificationRunsMigration } from './216-recertification-runs'
 import { syncStatusMigration } from './217-sync-status'
 import { deletionLogMigration } from './218-deletion-log'
 import { automationRuleTemplateMigration } from './223-automation-rule-template'
@@ -241,6 +242,8 @@ import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { workspaceMemberActorMigration } from './431-workspace-member-actor'
+import { coursePassMarksMigration } from './441-course-pass-marks'
+import { courseTeachersMigration } from './442-course-teachers'
 import { questionBankVersionsMigration } from './443-question-bank-versions'
 import { authoringLogMigration } from './444-authoring-log'
 import { cardReplaceUndoMigration } from './450-card-replace-undo'
@@ -420,6 +423,7 @@ export const MIGRATIONS: readonly Migration[] = [
   learnerRecordNoticesMigration,
   courseExamSettingsMigration,
   certificateLifecycleMigration,
+  recertificationRunsMigration,
   syncStatusMigration,
   deletionLogMigration,
   trustedPeersMigration,
@@ -479,6 +483,10 @@ export const MIGRATIONS: readonly Migration[] = [
   deckPauseMigration,
   vacationMigration,
   workspaceMemberActorMigration,
+  // Lane L12 (spec 20 courses, LMS-205). Reserved block 441-448; 441 is the pass mark and
+  // 442 the teaching roster.
+  coursePassMarksMigration,
+  courseTeachersMigration,
   // Lane 12 (spec 20.21, LMS-210): question banks, their versions, and the version a course pins.
   questionBankVersionsMigration,
   authoringLogMigration,

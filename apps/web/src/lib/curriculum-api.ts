@@ -67,11 +67,25 @@ export interface ExamResult {
   certificate: { eligible: boolean; missing: string[] } | null
 }
 
+/**
+ * What the certificate endpoint returns for an issued certificate. The row is what the API sends, so
+ * the lifecycle fields the print sheet reads (state, reissue, expiry) are typed from it rather than
+ * narrowed away: a narrower type only moves the failure into `tsc`.
+ */
 export interface CertificateResponse {
   course: { title: string; emoji: string | null }
   eligible: boolean
   missing: string[]
-  issued: { code: string; issuedAt: string; snapshot: Record<string, unknown> } | null
+  issued: {
+    code: string
+    issuedAt: string
+    snapshot: Record<string, unknown>
+    /** 'issued' or 'revoked'; expiry is read from `expiresAt`, never stored as a state. */
+    state: 'issued' | 'revoked'
+    reissuedAt: string | null
+    /** Null means the certificate does not expire. */
+    expiresAt: string | null
+  } | null
 }
 
 /** One course reading a bank, with how many attempts it has already graded from it (LMS-210). */
@@ -155,7 +169,6 @@ export const curriculumApi = {
     id: number,
     body: {
       action: 'start' | 'time' | 'complete' | 'reopen'
-      timeSpentSec?: number
       reflections?: string[]
     },
   ) =>

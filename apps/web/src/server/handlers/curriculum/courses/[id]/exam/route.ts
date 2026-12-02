@@ -17,6 +17,7 @@ import type { Exercise } from '@learning-hub/core/practice'
 import type { LhcfCourse } from '@learning-hub/core/curriculum'
 import {
   courses,
+  effectivePassMark,
   examDates,
   examItemsForCourse,
   getCourseOverview,
@@ -68,7 +69,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const overview = getCourseOverview(id)
   return Response.json({
     exercises: exam.exercises,
-    passScore: exam.passScore,
+    passScore: effectivePassMark(id, exam.passScore) ?? exam.passScore,
     minutes: exam.minutes ?? null,
     bestScore: overview?.exam?.bestScore ?? null,
     attempts: overview?.exam?.attempts ?? 0,
@@ -95,10 +96,11 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     )
   }
   const graded = exam.exercises.map((exercise, i) => gradeExercise(exercise, answers[i]))
+  const passScore = effectivePassMark(id, exam.passScore) ?? exam.passScore
   const { score, passed } = recordExamAttempt(
     id,
     graded.map((g) => g.score),
-    exam.passScore,
+    passScore,
     undefined,
     exam.bank,
   )
@@ -106,7 +108,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   return Response.json({
     score,
     passed,
-    passScore: exam.passScore,
+    passScore,
     results: graded.map((g) => ({
       score: g.score,
       correct: g.correct,
