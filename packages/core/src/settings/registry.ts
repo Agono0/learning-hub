@@ -20,7 +20,6 @@
 /** Setting sections with stable route ids (SET-001). */
 import { PRACTICE_CITIES, PRACTICE_METHODS } from '../practices/prayer'
 import { L3_SETTING_DEFS } from './l3-definitions'
-import { LOCAL_SYNC_SETTING_DEFS } from './local-sync-defaults'
 import { STUDY_DEFAULT_DEFS } from './study-defaults'
 
 export const SETTINGS_SECTIONS = [
@@ -560,7 +559,4 @@ export const SETTINGS_REGISTRY = defineRegistry([
   // Lane L3: calendar, region and appearance settings (see l3-definitions.ts).
   ...L3_SETTING_DEFS,
   ...STUDY_DEFAULT_DEFS,
-  // Lane L26: discovery and local sync settings (see local-sync-defaults.ts).
-  // Device scope throughout, so SET-004 keeps them out of sync payloads.
-  ...LOCAL_SYNC_SETTING_DEFS,
 ])

@@ -1,6 +1,6 @@
 # 12.02 Page history, versions and the activity log
 
-Baseline at commit 37105ab: `notes` and `noteBullets` carry `updated_at` and nothing older, `packages/db/src/schema.ts` has no version or snapshot table, and `shareChannelSubscriptions.localVersion` is a channel version counter, not page history. That was true at 37105ab and is no longer true at 2a364163: page version history now exists end to end, in `page_snapshots` (`packages/db/src/schema.ts`), the history repo (`packages/db/src/repos/page-history.ts`), the pure core modules (`packages/core/src/history/`), and the routes under `apps/web/src/server/handlers/pages/[id]/history/`. Per-block edit log and field-level history are still absent. Each entry below states which of the two it is.
+Baseline at commit 37105ab: `notes` and `noteBullets` carry `updated_at` and nothing older, `packages/db/src/schema.ts` has no version or snapshot table, and `shareChannelSubscriptions.localVersion` is a channel version counter, not page history. So there is no page version history, no per-block edit log and no field-level record today. Every entry here is new.
 
 ### HIS-020 Page version snapshots
 
@@ -18,7 +18,7 @@ Baseline at commit 37105ab: `notes` and `noteBullets` carry `updated_at` and not
 - **Data:** `page_snapshots(id, page_id, version, parent_version, kind ('full' | 'delta'), blocks_json, deleted_block_ids_json, props_json, checksum, bytes, author_id, created_at, reason)`, migration 041. Index on `(page_id, created_at)`.
 - **API and events:** `GET /api/pages/:id/history`, `POST /api/pages/:id/history/snapshot` (internal); events `history.snapshot.created`.
 - **UI:** history list with time, author, reason and size; "history" entry in the page menu.
-- **Repo placement:** core `packages/core/src/history/snapshots.ts`, repo `packages/db/src/repos/page-history.ts`, handler `apps/web/src/server/handlers/pages/[id]/history/route.ts` (the path is `pages/[id]/history/`, not `pages/history/`).
+- **Repo placement:** core `packages/core/src/history/snapshots.ts` (new), repo `packages/db/src/repos/page-history.ts` (new), handler `apps/web/src/server/handlers/pages/history/route.ts` (new).
 - **Dependencies:** HIS-021, HIS-022, BLK-030, COL-010.
 - **Acceptance:**
   - [ ] Ten minutes of editing produces at most one snapshot plus the close snapshot.
@@ -27,7 +27,7 @@ Baseline at commit 37105ab: `notes` and `noteBullets` carry `updated_at` and not
   - [ ] A corrupt snapshot falls back with a notice instead of failing the view.
 - **Test plan:** unit tests for delta encoding and reconstruction; fake-clock cadence test; corruption injection test; reconstruction fixture test.
 - **Sources:** `../research/gap2b-obsidian-anki-recovery.md` (device-local snapshots and recovery described, untested), `../research/gap2a-notion-airtable-recovery-conflict-offline.md` (snapshot and restore scope).
-- **Baseline:** [x] Built. `page_snapshots` in `packages/db/src/schema.ts` holds the rows; `recordPageBodySnapshot` and `sweepPageHistory` in `packages/db/src/repos/page-history.ts` write them on the cadence; `packages/core/src/history/snapshots.ts` holds the pure cadence and delta rules; the list route is `apps/web/src/server/handlers/pages/[id]/history/route.ts`.
+- **Baseline:** [ ] No snapshot table or cadence.
 - **Arabic and RTL:** Snapshots store text as UTF-8 JSON with no direction data beyond the block's own attributes, so restore is direction-neutral. Titles in the list use `dir="auto"`.
 
 ### HIS-021 View, compare and restore a version
@@ -56,7 +56,7 @@ Baseline at commit 37105ab: `notes` and `noteBullets` carry `updated_at` and not
   - [ ] Restoring while others edit goes through the merge model and notifies them.
 - **Test plan:** diff fixture tests; restore integration test with history assertions; two-client restore test.
 - **Sources:** `../research/gap2a-notion-airtable-recovery-conflict-offline.md` (version compare and restore described, dated).
-- **Baseline:** [x] Built. UI `apps/web/src/components/history/VersionList.tsx` and `CompareView.tsx`; diff and block restore in `packages/core/src/history/diff.ts` (`diffVersions`, `wordDiff`) and `block-restore.ts` (`restoreSelectedBlocks`); read, diff and restore in `packages/db/src/repos/page-history.ts` (`listStoredPageHistory`, `getStoredPageVersion`, `diffStoredPageVersions`, `recordPageRestore`); routes `pages/[id]/history/route.ts`, `.../history/[version]/route.ts`, `.../history/[version]/restore/route.ts`, `.../history/[version]/pin/route.ts` and `.../history/diff/route.ts`.
+- **Baseline:** [ ] No history view, no compare, no restore.
 - **Arabic and RTL:** Word-level diff must not split Arabic grapheme clusters; the compare view shows each block in its own direction and mirrors the two panes under RTL.
 
 ### HIS-022 History retention
@@ -82,7 +82,7 @@ Baseline at commit 37105ab: `notes` and `noteBullets` carry `updated_at` and not
 - **Test plan:** fake-clock purge test; setting change test; byte accounting test.
 - **Sources:** none external. Competitor retention numbers are not adopted.
 - **Arabic and RTL:** Storage sizes and day counts use locale formatting.
-- **Baseline:** [x] Built. `packages/core/src/history/retention.ts` holds the policy rules; `getHistoryPolicy`, `planStoredPageRetention` and `applyStoredPageRetention` in `packages/db/src/repos/page-history.ts` read and enforce it; the routes are `apps/web/src/server/handlers/pages/[id]/history/retention/route.ts` and `apps/web/src/server/handlers/settings/history/route.ts`. The settings route exists but no settings view on main renders it yet, so the window can be read and changed over the API only.
+- **Baseline:** [ ] No retention policy for history. `tasks/trash.ts` has a 30 day constant for tasks only.
 
 ### HIS-023 Version authors and attribution
 
@@ -106,7 +106,7 @@ Baseline at commit 37105ab: `notes` and `noteBullets` carry `updated_at` and not
 - **Test plan:** unit tests over synthetic snapshot metadata; UI check of the tooltip.
 - **Sources:** none external.
 - **Arabic and RTL:** Names use `dir="auto"`. The "and N others" string uses locale plural rules.
-- **Baseline:** [~] Half built. `page_snapshots.authorId` exists in `packages/db/src/schema.ts` and defaults to `'local'`, and `packages/core/src/history/list-view.ts` has `authorDisplay` and `authorLabel`, but `apps/web/src/components/history/VersionList.tsx` renders time, reason and size and no author, and no caller passes a real actor id yet, so every row currently reads as local.
+- **Baseline:** [ ] No author attribution. Snapshots and rows carry `updated_at` only.
 
 ### HIS-024 Snapshot storage format and repair
 
@@ -132,7 +132,7 @@ Baseline at commit 37105ab: `notes` and `noteBullets` carry `updated_at` and not
 - **Test plan:** corruption and repair tests; migration fixture test; large page test.
 - **Sources:** none external.
 - **Arabic and RTL:** Canonical JSON keeps text as stored; no normalization changes Arabic characters or diacritics, so a round trip is lossless.
-- **Baseline:** [~] Half built. The format exists: `page_snapshots` carries `schemaVersion`, `contentHash`, `checksum` and `bytes` (`packages/db/src/schema.ts`), and `packages/db/src/repos/page-history.ts` writes and reads it. The repair and verify path is not on main: nothing checks a stored checksum against the row, so a damaged snapshot is only detected when a decode fails. `backup.ts` keeps `BACKUP_VERSION = 1` and its table-order merge, which is a different format.
+- **Baseline:** [ ] No snapshot format. `backup.ts` has `BACKUP_VERSION = 1` and a table-order merge, which is a different format.
 
 ### HIS-025 Diff rules
 
@@ -159,7 +159,7 @@ Baseline at commit 37105ab: `notes` and `noteBullets` carry `updated_at` and not
 - **Test plan:** diff fixture tests per rule; performance test at 5,000 blocks; Arabic fixture.
 - **Sources:** none external.
 - **Arabic and RTL:** The character-level rule for scripts without spaces exists for Arabic; the fixture includes diacritics and tatweel.
-- **Baseline:** [x] Built. `packages/core/src/history/diff.ts` (`diffVersions`, `wordDiff`), with the view rules in `list-view.ts` (`changeMarks`, `hiddenUnchanged`, `isNoChange`, `propertyChanges`) and the formatting-only label and grapheme handling added since.
+- **Baseline:** [ ] No diff engine anywhere in `packages/core`.
 
 ### HIS-026 Restore semantics
 
@@ -185,7 +185,7 @@ Baseline at commit 37105ab: `notes` and `noteBullets` carry `updated_at` and not
   - [ ] A refused restore names the missing capability.
 - **Test plan:** integration tests per rule; attachment fixture; permission test.
 - **Sources:** `../research/gap2a-notion-airtable-recovery-conflict-offline.md` (restore scope described).
-- **Baseline:** [x] Built. `recordPageRestore` in `packages/db/src/repos/page-history.ts` writes the restore as a new version, `restoreSelectedBlocks` in `packages/core/src/history/block-restore.ts` handles the block scope, and `apps/web/src/server/handlers/pages/[id]/history/[version]/restore/route.ts` is the route. Restoring a page that is in the trash still does not restore it from the trash first.
+- **Baseline:** [ ] No restore path for pages.
 - **Arabic and RTL:** Restored blocks keep their stored direction attributes; the result summary is translated.
 
 ### HIS-027 Named and pinned versions
@@ -210,7 +210,7 @@ Baseline at commit 37105ab: `notes` and `noteBullets` carry `updated_at` and not
   - [ ] Export of a pinned version needs no restore.
 - **Test plan:** purge test with pins; cap test; export test.
 - **Sources:** none external.
-- **Baseline:** [x] Built for pinning and naming. `pinStoredPageVersion` and `unpinStoredPageVersion` in `packages/db/src/repos/page-history.ts`, the `pinned` and `name` columns on `page_snapshots`, the routes `pages/[id]/history/[version]/pin/route.ts`, and the pin controls in `apps/web/src/components/history/VersionList.tsx`. Retention never removes a pinned version: `packages/core/src/history/retention.ts`.
+- **Baseline:** [ ] Not built.
 - **Arabic and RTL:** Version names use `dir="auto"`.
 
 ### HIS-028 Database and row history

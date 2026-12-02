@@ -32,7 +32,6 @@ import type {
   QuestItem,
   SourceKind,
   SpatialLocus,
-  SyncMode,
   TmrEarcon,
   XPSource,
 } from '@learning-hub/core'
@@ -5247,12 +5246,6 @@ export const trustedPeers = table(
     pairedAt: integer('paired_at').notNull(),
     lastSyncAt: integer('last_sync_at'),
     revokedAt: integer('revoked_at'),
-    /**
-     * How this peer syncs: manual, on meeting, or scheduled (LSYN-026, migration
-     * 423). Defaults to manual and an unrecognised stored value resolves to
-     * manual, so a corrupt row can never start a session on its own.
-     */
-    syncMode: text('sync_mode').$type<SyncMode>().notNull().default('manual'),
   },
   (t) => [uniqueIndex('trusted_peers_device_uq').on(t.deviceId)],
 )

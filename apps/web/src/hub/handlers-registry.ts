@@ -1568,6 +1568,10 @@ add('pages/[id]/verify', wfVerifyRoute)
 add('pages/statuses', wfStatusesRoute)
 add('pages/reviews', wfMyReviewsRoute)
 add('pages/outdated', wfOutdatedRoute)
+
+// L2: duplicate a page (spec 04.40 PGS-510, PGS-514).
+import * as duplicateRoute from '../server/handlers/pages/[id]/duplicate/route'
+add('pages/[id]/duplicate', duplicateRoute)
 // Lane 11b: find and replace across cards (spec 10.99 FNR-001).
 import * as l11bBulkReplace from '../server/handlers/cards/bulk-replace/route'
 import * as l11bBulkReplaceUndo from '../server/handlers/cards/bulk-replace/undo/route'

@@ -18,7 +18,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Award, CheckCircle2, Gavel, Scale, Sparkles, User, XCircle } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { verdictBody } from '@/lib/debate-verdict'
+import { canSubmitVerdict, verdictBody } from '@/lib/debate-verdict'
 import { SocraticDialecticStudio } from '@/components/SocraticDialecticStudio'
 import {
   Button,
@@ -453,7 +453,7 @@ export default function DebateArenaPage() {
                     <Button
                       icon={<Award className="h-4 w-4" />}
                       loading={submitVerdict.isPending}
-                      disabled={verdict.trim().length < 15}
+                      disabled={!canSubmitVerdict(verdict)}
                       onClick={() => submitVerdict.mutate(verdict)}
                     >
                       {debate.learnerVerdict ? 'Revise ruling' : 'Submit ruling'}

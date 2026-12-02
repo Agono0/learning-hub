@@ -222,6 +222,18 @@ export const MOTION_SURFACES = {
     purpose: 'confirm interaction',
     note: 'StatCard.tsx: the value fill transitions width at duration.slow; the card itself stays still.',
   },
+  'copy.bar': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The copy bar settles in once beside the title; the duplicate panel opens in place with no extra motion.',
+    reduced: 'fade',
+  },
+  'insights.panel': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The counts panel settles in once beside the title; counts change in place with no animation.',
+    reduced: 'fade',
+  },
 } as const satisfies Record<string, MotionSurfaceSpec>
 
 /** Every registered surface id. Using an unregistered id is a type error. */
