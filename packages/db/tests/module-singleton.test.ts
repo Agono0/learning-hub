@@ -12,6 +12,10 @@
  * the one the test file sits in produces exactly that: `import '@learning-hub/db'` and
  * `import '../src/index'` are then two separate modules. This test says so in one line
  * instead of leaving the next person to read a minified variable name.
+ *
+ * If you arrived here because a test threw `ReferenceError: Cannot access 'g' before
+ * initialization` from `activeState`: that is this failure, and the assertion below is the
+ * one that names it. Run this file before reading the stack any further.
  */
 import { describe, expect, it } from 'vitest'
 import * as viaRelative from '../src/index'
