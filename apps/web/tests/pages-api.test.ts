@@ -49,7 +49,7 @@ it('serves scoped CRUD, lock, trash and restore and refuses cross-workspace acce
         ctx(page.id),
       )
     ).status,
-  ).toBe(404)
+  ).toBe(403)
   expect(
     (
       await H.detail.PATCH(
