@@ -125,6 +125,7 @@ import { DiagnosticsSection } from '@/components/settings/DiagnosticsSection'
 import { PracticeSection } from './sections/PracticeSection'
 import { OfflineQueueSection } from './sections/OfflineQueueSection'
 import { PerformanceSection } from './sections/PerformanceSection'
+import { CachedReadsSection } from './sections/CachedReadsSection'
 import { PlaybackSection } from './sections/PlaybackSection'
 import { CalendarSection } from './sections/CalendarSection'
 import { AppearanceSection } from './sections/AppearanceSection'
@@ -807,6 +808,7 @@ export default function SettingsPage() {
         <PracticeSection />
         <OfflineQueueSection />
         <PerformanceSection />
+        <CachedReadsSection />
       </Reveal>
 
       {/* Playback and per-surface volumes (spec 13.46, 13.81). */}

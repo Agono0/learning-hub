@@ -120,6 +120,26 @@ export function cachedReadCount(
   return prune(readAll(storage), now).length
 }
 
+/** One cached entry, without its body, for a list that says what is stored. */
+export interface CachedReadSummary {
+  path: string
+  ageMs: number
+  stale: boolean
+}
+
+/** What is cached right now, oldest first, with ages and no bodies. */
+export function cachedReads(
+  now: number = Date.now(),
+  storage: ReadStorage | null = defaultStorage(),
+): CachedReadSummary[] {
+  return prune(readAll(storage), now)
+    .map((entry) => {
+      const ageMs = Math.max(0, now - entry.at)
+      return { path: entry.path, ageMs, stale: ageMs > MAX_FRESH_AGE_MS }
+    })
+    .sort((a, b) => b.ageMs - a.ageMs)
+}
+
 export interface ReadResult<T> {
   value: T
   /** True when the value came from the cache because the fetch failed. */

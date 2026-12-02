@@ -4,6 +4,7 @@ import {
   MAX_CACHED_READS,
   MAX_FRESH_AGE_MS,
   cachedReadCount,
+  cachedReads,
   clearReadCache,
   describeCacheAge,
   dropCachedRead,
@@ -160,5 +161,29 @@ describe('describeCacheAge', () => {
     expect(describeCacheAge(5 * 3_600_000)).toBe('5 hours ago')
     expect(describeCacheAge(26 * 3_600_000)).toBe('a day ago')
     expect(describeCacheAge(72 * 3_600_000)).toBe('3 days ago')
+  })
+})
+
+describe('cachedReads', () => {
+  it('lists entries oldest first with ages and staleness', () => {
+    const storage = memoryStorage()
+    putCachedRead('/api/a', 1, T0, storage)
+    putCachedRead('/api/b', 2, T0 + MAX_FRESH_AGE_MS + 1000, storage)
+    const rows = cachedReads(T0 + MAX_FRESH_AGE_MS + 2000, storage)
+    expect(rows.map((r) => r.path)).toEqual(['/api/a', '/api/b'])
+    expect(rows[0]).toMatchObject({ stale: true })
+    expect(rows[1]).toMatchObject({ stale: false })
+    expect(rows[0]?.ageMs).toBeGreaterThan(rows[1]!.ageMs)
+  })
+
+  it('never returns the stored body, only its age', () => {
+    const storage = memoryStorage()
+    putCachedRead('/api/a', { secret: 'x' }, T0, storage)
+    const rows = cachedReads(T0 + 1000, storage)
+    expect(Object.keys(rows[0]!).sort()).toEqual(['ageMs', 'path', 'stale'])
+  })
+
+  it('is empty when nothing is cached', () => {
+    expect(cachedReads(T0, memoryStorage())).toEqual([])
   })
 })
