@@ -23,8 +23,10 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-report-queue-'
 
 type Reports = typeof import('../src/server/handlers/marketplace/reports/route')
 type Moderate = typeof import('../src/server/handlers/marketplace/moderate/route')
+type Moderators = typeof import('../src/server/handlers/marketplace/moderators/route')
 let reports: Reports
 let moderate: Moderate
+let moderators: Moderators
 let db: typeof import('@learning-hub/db')
 
 const authed = (body: unknown, path = 'http://localhost/api/marketplace/reports') =>
@@ -58,9 +60,50 @@ beforeAll(async () => {
   reports = await import('../src/server/handlers/marketplace/reports/route')
   moderate = await import('../src/server/handlers/marketplace/moderate/route')
   db = await import('@learning-hub/db')
-  // Moderation is allowlist-only (workspace rule 11): the reviewer in these tests holds the one row
-  // the suite writes. The refusal test below takes it away and puts it back.
-  db.grantModerator({ userKey: ownerActorId(), note: 'review queue suite' })
+  moderators = await import('../src/server/handlers/marketplace/moderators/route')
+  // Moderation is allowlist-only (workspace rule 11), and the first row comes from the owner route:
+  // no SQL, no seeded fixture. The refusal test below takes it away and puts it back.
+  const granted = await moderators.POST(
+    authed(
+      { userKey: ownerActorId(), note: 'review queue suite' },
+      'http://localhost/api/marketplace/moderators',
+    ),
+  )
+  expect(granted.status).toBe(200)
+})
+
+describe('the moderator allowlist', () => {
+  it('is written by the owner and by nobody else', async () => {
+    const listed = await moderators.GET(
+      new Request('http://localhost/api/marketplace/moderators', {
+        method: 'GET',
+        headers: ownerHeaders(),
+      }),
+    )
+    expect(listed.status).toBe(200)
+    expect((await listed.json()).moderators).toContain(ownerActorId())
+
+    // The guard itself, on the path a second person would take.
+    const stranger = moderators.ownerRefusal({ actorId: 'actor-not-the-owner' })
+    expect(stranger?.status).toBe(403)
+    expect((await stranger!.json()).code).toBe('owner_required')
+    expect(moderators.ownerRefusal({ actorId: ownerActorId() })).toBeNull()
+  })
+
+  it('takes the grant back without touching the decisions already recorded', async () => {
+    const reviewer = ownerActorId()
+    const removed = await moderators.DELETE(
+      authed({ userKey: reviewer }, 'http://localhost/api/marketplace/moderators'),
+    )
+    expect(removed.status).toBe(200)
+    expect((await removed.json()).revoked).toBe(true)
+    expect((await reports.GET(get())).status).toBe(403)
+    // Put it back for the rest of the suite.
+    await moderators.POST(
+      authed({ userKey: reviewer }, 'http://localhost/api/marketplace/moderators'),
+    )
+    expect((await reports.GET(get())).status).toBe(200)
+  })
 })
 
 describe('GET /api/marketplace/reports', () => {
