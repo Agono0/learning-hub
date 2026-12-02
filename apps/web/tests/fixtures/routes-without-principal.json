@@ -1,8 +1,6 @@
 {
   "_comment": "Routes that answer an unauthenticated caller today, captured from every-route-requires-a-principal. `open` served a 200 with no credentials: a leak or a mis-declared public route. `parameter_first` answered 400/404 before identity: reachable but not serving data. This list can only shrink: fixing a route means deleting its line, and adding one is refused by the test.",
   "open": [
-    "api/ai/chat/sessions",
-    "api/ai/transport",
     "api/anchored",
     "api/arena/history",
     "api/arena/nemesis",
@@ -121,11 +119,6 @@
     "api/admin/export-bundles/[id]",
     "api/admin/export-bundles/[id]/download",
     "api/admin/export-schedule",
-    "api/ai/chat",
-    "api/ai/chat/summary",
-    "api/ai/feynman/grade",
-    "api/ai/generate",
-    "api/ai/rubric",
     "api/arena/card/[id]",
     "api/arena/history/[id]",
     "api/audio/grade",
