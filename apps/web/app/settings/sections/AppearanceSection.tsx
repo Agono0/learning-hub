@@ -13,6 +13,7 @@
 import { SETTINGS_REGISTRY, createTranslator, optionKey, type SettingDef } from '@learning-hub/core'
 import { SelectField } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
+import { SectionResetButton } from '@/components/settings/SectionResetButton'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 
 /** Enum rows in display order. */
@@ -51,7 +52,10 @@ export function AppearanceSection() {
   const { t } = createTranslator(locale)
   return (
     <section id="settings-appearance-lane" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
-      <SectionHeader title={t('settings.section.appearanceLane')} />
+      <SectionHeader
+        title={t('settings.section.appearanceLane')}
+        action={<SectionResetButton section="appearance" />}
+      />
       {ROWS.map((id) => (
         <EnumRow key={id} id={id} />
       ))}

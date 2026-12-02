@@ -19,6 +19,7 @@ import {
 } from '@learning-hub/core'
 import { Toggle } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
+import { SectionResetButton } from '@/components/settings/SectionResetButton'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 
 type T = (key: string, params?: Record<string, string | number>) => string
@@ -102,7 +103,10 @@ export function StudyDefaultsSection() {
 
   return (
     <section id="settings-study-defaults" className="panel scroll-mt-32 space-y-5 md:scroll-mt-24">
-      <SectionHeader title={t('settings.section.studyDefaults')} />
+      <SectionHeader
+        title={t('settings.section.studyDefaults')}
+        action={<SectionResetButton section="study" />}
+      />
       <WholeNumberRow id="study.new-cards-per-day" t={t} locale={locale} />
       {newCards === 0 ? (
         <p className="text-sm text-secondary">{t('settings.study.zeroNew')}</p>

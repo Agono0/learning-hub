@@ -9,6 +9,12 @@ export const en: Record<string, string> = {
   'l11b.settingsSearch.results':
     '{count, plural, one {# setting found} other {# settings found}}',
   'l11b.settingsSearch.empty': 'No setting matches that name.',
+  'l11b.sectionReset.action': 'Reset section',
+  'l11b.sectionReset.title': 'Reset this section to its defaults?',
+  'l11b.sectionReset.body': '{count, plural, one {# setting will change.} other {# settings will change.}}',
+  'l11b.sectionReset.confirm': 'Reset section',
+  'l11b.sectionReset.cancel': 'Keep my settings',
+  'l11b.sectionReset.done': 'Section reset to its defaults.',
   'l11b.feed.title': 'Subscribe to your calendar',
   'l11b.feed.hint':
     'Paste this address into Google Calendar, Apple Calendar or Outlook and your exams, study blocks and due cards appear there. Anyone who has the address can read those dates, so treat it like a password: make a new one whenever you need to.',
@@ -53,6 +59,13 @@ export const ar: Record<string, string> = {
   'l11b.settingsSearch.results':
     '{count, plural, zero {لا إعدادات مطابقة} one {إعداد واحد مطابق} two {إعدادان مطابقان} few {# إعدادات مطابقة} many {# إعدادًا مطابقًا} other {# إعداد مطابق}}',
   'l11b.settingsSearch.empty': 'لا يوجد إعداد بهذا الاسم.',
+  'l11b.sectionReset.action': 'إعادة ضبط القسم',
+  'l11b.sectionReset.title': 'إعادة هذا القسم إلى إعداداته الافتراضية؟',
+  'l11b.sectionReset.body':
+    '{count, plural, zero {لن يتغيّر أي إعداد.} one {سيتغيّر إعداد واحد.} two {سيتغيّران إعدادين.} few {ستتغيّر # إعدادات.} many {سيتغيّر # إعدادًا.} other {سيتغيّر # إعداد.}}',
+  'l11b.sectionReset.confirm': 'إعادة الضبط',
+  'l11b.sectionReset.cancel': 'الإبقاء على إعداداتي',
+  'l11b.sectionReset.done': 'أُعيد ضبط القسم إلى إعداداته الافتراضية.',
   'l11b.feed.title': 'اشترك في تقويمك',
   'l11b.feed.hint':
     'ألصق هذا العنوان في تقويم Google أو تقويم Apple أو Outlook لتظهر هناك مواعيد اختباراتك وجلسات خطتك والبطاقات المستحقة. أي شخص يملك العنوان يمكنه قراءة هذه المواعيد، فتعامل معه ككلمة مرور: أنشئ عنوانًا جديدًا متى احتجت.',
