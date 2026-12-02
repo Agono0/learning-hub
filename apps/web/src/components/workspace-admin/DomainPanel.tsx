@@ -109,6 +109,7 @@ export function DomainPanel({ workspaceId, members, selfMemberId, t }: PanelProp
     try {
       await apiSend('/api/workspaces/domains/verify', 'POST', {
         workspaceId,
+        actorId: self.id,
         domainId: row.id,
         method,
         ok,
