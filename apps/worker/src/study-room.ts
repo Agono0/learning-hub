@@ -269,10 +269,42 @@ export class StudyRoom {
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
     if (typeof message !== 'string' || message.length > WS_MAX_MESSAGE_CHARS) return
 
+    let data: Record<string, unknown>
     try {
-      const data = JSON.parse(message)
+      const parsed: unknown = JSON.parse(message)
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        this.sendTo(ws, { type: 'frame_refused', code: 'invalid_frame' })
+        return
+      }
+      data = parsed as Record<string, unknown>
+    } catch {
+      // Malformed JSON is the client's mistake and it is told so; it is not silence.
+      this.sendTo(ws, { type: 'frame_refused', code: 'invalid_json' })
+      return
+    }
 
-      switch (data.type) {
+    try {
+      await this.dispatch(ws, data)
+    } catch (err) {
+      // A throwing handler used to vanish here, and a vanished handler is a button that quietly
+      // does nothing. The frame type and the room go to the log, and the socket is told the frame
+      // failed, so the screen can say so instead of waiting for a state that never comes.
+      console.error('study-room frame failed', {
+        room: this.room.code,
+        frame: String(data.type ?? ''),
+        error: err instanceof Error ? err.message : String(err),
+      })
+      this.sendTo(ws, {
+        type: 'frame_refused',
+        code: 'internal_error',
+        frame: String(data.type ?? ''),
+      })
+    }
+  }
+
+  /** One parsed frame, dispatched by type. A throw here is caught by `webSocketMessage`. */
+  private async dispatch(ws: WebSocket, data: Record<string, unknown>): Promise<void> {
+    switch (data.type) {
         case 'join': {
           const attach = (ws.deserializeAttachment() as WsSessionAttachment | null) ?? {}
           // A socket joins once. It cannot switch to another identity afterwards.
@@ -424,9 +456,6 @@ export class StudyRoom {
           this.sendTo(ws, { type: 'pong' })
           break
         }
-      }
-    } catch {
-      // Ignore malformed frames
     }
   }
 

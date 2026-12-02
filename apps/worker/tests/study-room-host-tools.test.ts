@@ -9,7 +9,7 @@
  * unless the host admitted the person, a muted participant's messages stop while they keep their
  * seat, a removed participant's socket is closed, and only the host may change the room.
  */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { StudyRoom } from '../src/study-room'
 import type { StudyRoomState } from '@learning-hub/core/online'
 import { HOST_AWAY_MS, SEAT_OFFER_MS } from '@learning-hub/core/groups/room-host'
@@ -408,5 +408,52 @@ describe('letting a waiting person in', () => {
     // Only the host and co-hosts may let anyone in.
     await send(room, guest, { type: 'host_action', action: 'admit', target: waitingId })
     expect(guest.framesOfType('host_refused').at(-1)).toMatchObject({ code: 'not_allowed' })
+  })
+})
+describe('a handler that throws', () => {
+  it('tells the socket the frame failed instead of swallowing it, and keeps the room working', async () => {
+    const clock = { now: T0 }
+    const { room, sockets } = makeRoom(clock)
+    await initRoom(room, { capacity: 5 })
+
+    const host = fakeSocket()
+    await join(room, sockets, host)
+
+    // The loop used to catch every throw and say nothing, so a bug in any handler looked to the
+    // person pressing the button exactly like a button that does nothing.
+    const boom = vi
+      .spyOn(room as unknown as { applyHostAction: () => Promise<void> }, 'applyHostAction')
+      .mockRejectedValueOnce(new Error('boom'))
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    await send(room, host, { type: 'host_action', action: 'lock', locked: true })
+    expect(host.framesOfType('frame_refused')[0]).toMatchObject({
+      code: 'internal_error',
+      frame: 'host_action',
+    })
+    expect(errors).toHaveBeenCalled()
+    expect(JSON.stringify(errors.mock.calls[0])).toContain('host_action')
+
+    boom.mockRestore()
+    errors.mockRestore()
+
+    // The room is still serving frames on the same socket.
+    await send(room, host, { type: 'ping' })
+    expect(host.framesOfType('pong')).toHaveLength(1)
+  })
+
+  it('refuses a frame it cannot parse, by name, instead of dropping it', async () => {
+    const clock = { now: T0 }
+    const { room, sockets } = makeRoom(clock)
+    await initRoom(room, { capacity: 5 })
+
+    const host = fakeSocket()
+    await join(room, sockets, host)
+
+    await room.webSocketMessage(host as unknown as WebSocket, 'not json at all')
+    expect(host.framesOfType('frame_refused')[0]).toMatchObject({ code: 'invalid_json' })
+
+    await room.webSocketMessage(host as unknown as WebSocket, '[1,2,3]')
+    expect(host.framesOfType('frame_refused')[1]).toMatchObject({ code: 'invalid_frame' })
   })
 })

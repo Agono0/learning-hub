@@ -73,6 +73,8 @@ export interface OnlineSocketOptions<TState, TChat> {
   onHostRefused?: (code: string) => void
   /** This socket's message was refused, for example because the host muted them. */
   onChatRefused?: (code: string) => void
+  /** The room failed to handle a frame. The screen says so rather than waiting for a state frame. */
+  onFrameRefused?: (code: string, frame: string) => void
   /** Taking an offered seat or leaving the queue was refused. */
   onQueueRefused?: (code: string) => void
 }
@@ -96,6 +98,7 @@ export class OnlineSocket<TState = unknown, TChat = unknown> {
   private onSeatOffered?: (frame: SeatOfferFrame) => void
   private onHostRefused?: (code: string) => void
   private onChatRefused?: (code: string) => void
+  private onFrameRefused?: (code: string, frame: string) => void
   private onQueueRefused?: (code: string) => void
   private reconnectAttempts = 0
   private maxReconnectAttempts = MAX_RECONNECT_ATTEMPTS
@@ -117,6 +120,7 @@ export class OnlineSocket<TState = unknown, TChat = unknown> {
     this.onSeatOffered = options.onSeatOffered
     this.onHostRefused = options.onHostRefused
     this.onChatRefused = options.onChatRefused
+    this.onFrameRefused = options.onFrameRefused
     this.onQueueRefused = options.onQueueRefused
   }
 
@@ -188,6 +192,8 @@ export class OnlineSocket<TState = unknown, TChat = unknown> {
             this.onQueueRefused?.(data.code)
           } else if (data.type === 'queue_left') {
             this.onQueueRefused?.('left')
+          } else if (data.type === 'frame_refused' && typeof data.code === 'string') {
+            this.onFrameRefused?.(data.code, typeof data.frame === 'string' ? data.frame : '')
           }
         } catch {
           // ignore

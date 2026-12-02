@@ -99,6 +99,7 @@ export const en: Record<string, string> = {
   'rooms.queue.admit': 'Let in',
   'rooms.queue.refused': 'That did not go through: that seat is no longer yours to take.',
   'rooms.chat.muted': 'The host muted you. You can read the room but not post.',
+  'rooms.frame.failed': 'That did not go through. Try it again.',
 }
 
 export const ar: Record<string, string> = {
@@ -196,4 +197,5 @@ export const ar: Record<string, string> = {
   'rooms.queue.admit': 'اسمح بالدخول',
   'rooms.queue.refused': 'لم ينجح ذلك: هذا المقعد لم يبق لك.',
   'rooms.chat.muted': 'كتمك المضيف. يمكنك قراءة الغرفة دون الكتابة فيها.',
+  'rooms.frame.failed': 'لم ينجح ذلك. حاول مرة أخرى.',
 }

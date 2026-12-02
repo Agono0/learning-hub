@@ -114,6 +114,7 @@ export function RoomScreen({ code }: { code: string }) {
         onHostRefused: (refused) => setNotice(hostNotice(refused)),
         onChatRefused: () => setNotice(t('rooms.chat.muted')),
         onQueueRefused: () => setNotice(t('rooms.queue.refused')),
+        onFrameRefused: () => setNotice(t('rooms.frame.failed')),
         onRefused: (refused) => {
           setRefusal(joinRefusalKey(refused))
           setOwnId(null)
