@@ -76,6 +76,12 @@ export function FixedLayoutSpread(props: FixedLayoutSpreadProps) {
     )
   }
 
+  // The forward control sits on the edge the book turns toward: the left in an RTL book, the right in an LTR one. The
+  // container carries the book's direction, so its first child lands on the START edge (right in RTL, left in LTR).
+  // Source order is therefore previous then next in both directions, and the forward control lands at the end edge.
+  const nextEdge = firstSide === 'right' ? 'left' : 'right'
+  const prevEdge = nextEdge === 'left' ? 'right' : 'left'
+
   const button = (action: 'next' | 'prev'): ReactNode => {
     const disabled =
       action === 'next'
@@ -89,14 +95,15 @@ export function FixedLayoutSpread(props: FixedLayoutSpreadProps) {
         disabled={disabled}
         aria-label={action === 'next' ? labels.next : labels.previous}
       >
-        {action === 'prev' ? '→' : null}
+        {/* The arrow points at the edge the control sits on: outward, away from the page. Source order decides the side
+            inside the button too, because the button inherits the block's direction. */}
+        {action === 'prev' ? (prevEdge === 'left' ? '←' : '→') : null}
         <span className="hidden sm:inline">{action === 'next' ? labels.next : labels.previous}</span>
-        {action === 'next' ? '←' : null}
+        {action === 'next' ? (nextEdge === 'left' ? '←' : '→') : null}
       </button>
     )
   }
 
-  const nextOnLeft = firstSide === 'right'
 
   return (
     <div className="space-y-3">
@@ -130,8 +137,8 @@ export function FixedLayoutSpread(props: FixedLayoutSpreadProps) {
           ))}
         </div>
         <div className="mt-5 flex items-center justify-between border-t border-black/5 pt-3">
-          {nextOnLeft ? button('next') : button('prev')}
-          {nextOnLeft ? button('prev') : button('next')}
+          {button('prev')}
+          {button('next')}
         </div>
       </div>
     </div>
