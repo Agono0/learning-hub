@@ -82,8 +82,13 @@ describe('CompareView word spans (HIS-025 rule 3)', () => {
       ],
     }
     const html = render(withWords)
-    expect(html).toContain('<ins class="bg-green-100 no-underline dark:bg-green-900">red</ins>')
-    expect(html).toContain('<del class="bg-red-100 dark:bg-red-900">brown</del>')
+    // Structure and text, not styling: the classes are the design-law test's question
+    // (apps/web/tests/design-laws.test.ts), and pinning them here is how a banned palette
+    // pair survived in this file after the law that bans it.
+    expect(html).toContain('<ins')
+    expect(html).toContain('>red</ins>')
+    expect(html).toContain('<del')
+    expect(html).toContain('>brown</del>')
     // One marked-up line replaces the plain Before and After pair.
     expect(html).not.toContain('Before: ')
     expect(html).toContain('the quick ')
