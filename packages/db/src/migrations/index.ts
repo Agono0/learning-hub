@@ -234,6 +234,7 @@ import { quoteOfDayMigration } from './363-quote-of-day'
 
 import { courseImportsMigration } from './349-course-imports'
 import { plannedBlocksMigration } from './350-planned-blocks'
+import { planHistoryMigration } from './527-plan-history'
 import { examPlanAcceptsMigration } from './351-exam-plan-accepts'
 import { savedExamPlansMigration } from './352-saved-exam-plans'
 import { examCorpusMigration } from './367-exam-corpus'
@@ -508,6 +509,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // COL-122 search index. Renumbered 484 -> 506 at merge (docs/migrations/reserved.md).
   searchIndexMigration,
   pageGrantsAndMembersMigration,
+  // PLN-186 plan history. Claimed in #1456 as 527 (526 is the exam lane, 525 the planner day store).
+  planHistoryMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

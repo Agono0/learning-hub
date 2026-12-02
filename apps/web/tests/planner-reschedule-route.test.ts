@@ -214,3 +214,68 @@ describe('GET /api/planner/month', () => {
     expect((await get('month=2026-13')).status).toBe(400)
   })
 })
+
+describe('POST /api/planner/rebalance and GET /api/planner/history', () => {
+  let rebalance: typeof import('../src/server/handlers/planner/rebalance/route')
+  let history: typeof import('../src/server/handlers/planner/history/route')
+  const d1 = '2026-12-03'
+  const d2 = '2026-12-04'
+  beforeAll(async () => {
+    rebalance = await import('../src/server/handlers/planner/rebalance/route')
+    history = await import('../src/server/handlers/planner/history/route')
+  })
+  beforeEach(() => {
+    // three blocks on one day, nothing on the next
+    dbm.replacePlannedBlocks(
+      [540, 600, 660].map((s) => ({ date: d1, startMinute: s, endMinute: s + 60, minutes: 60, courseId: 7, label: 'Statistics' })),
+      { from: d1, to: '2026-12-10' },
+    )
+  })
+  const send = (json: unknown) => rebalance.POST(owner.request('/api/planner/rebalance', { method: 'POST', json }))
+  const base = { today: d1, lastDay: d2, ceilingItems: 2 }
+
+  it('401 without a session', async () => {
+    const res = await rebalance.POST(
+      new Request('http://localhost:3000/api/planner/rebalance', {
+        method: 'POST',
+        headers: { host: 'localhost:3000', 'sec-fetch-site': 'same-origin' },
+        body: '{}',
+      }),
+    )
+    expect(res.status).toBe(401)
+  })
+
+  it('preview stores nothing', async () => {
+    const body = await (await send({ action: 'preview', ...base })).json()
+    expect(body.preview.moves.length).toBe(1)
+    expect(dbm.listPlannedBlocks({ from: d1, to: d2 }).filter((b) => b.date === d1)).toHaveLength(3)
+  })
+
+  it('refuse changes nothing', async () => {
+    const body = await (await send({ action: 'refuse', ...base })).json()
+    expect(body.changed).toBe(false)
+    expect(dbm.listPlannedBlocks({ from: d1, to: d2 })).toHaveLength(3)
+  })
+
+  it('accept moves the block, appends one history entry and the history route lists it', async () => {
+    const p = await (await send({ action: 'preview', ...base })).json()
+    const res = await send({ action: 'accept', ...base, fingerprint: p.fingerprint })
+    const body = await res.json()
+    expect(body.applied).toBe(1)
+    expect(dbm.listPlannedBlocks({ from: d2, to: d2 })).toHaveLength(1)
+    const h = await (await history.GET(owner.request('/api/planner/history?pageSize=5'))).json()
+    expect(h.entries.length).toBeGreaterThanOrEqual(1)
+    expect(h.entries[0].kind).toBe('rebalance-accepted')
+  })
+
+  it('409 when the plan changed after the preview', async () => {
+    const p = await (await send({ action: 'preview', ...base })).json()
+    dbm.replacePlannedBlocks([], { from: d1, to: '2026-12-10' })
+    const res = await send({ action: 'accept', ...base, fingerprint: p.fingerprint })
+    expect(res.status).toBe(409)
+  })
+
+  it('400 when the last day is before today', async () => {
+    expect((await send({ action: 'preview', today: d2, lastDay: d1, ceilingItems: 2 })).status).toBe(400)
+  })
+})

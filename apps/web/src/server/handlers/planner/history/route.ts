@@ -1,0 +1,28 @@
+/**
+ * /api/planner/history?pageSize=N&beforeSeq=N: what changed the plan, newest first (spec 19.9 PLN-186).
+ *
+ * Per learner only: the history is never shown to a teacher, a group or a league, and this route is
+ * a workspace-member route with no sharing path. Read only. Paging is by sequence number, so a new entry never
+ * shifts a page the learner is already reading.
+ */
+import { z } from 'zod'
+import { historyFromRows, historyPage } from '@learning-hub/core'
+import { listPlanHistory } from '@learning-hub/db'
+import { requirePrincipal } from '@/lib/auth'
+import { readQuery, withRoute } from '@/lib/api'
+
+const querySchema = z.object({
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  beforeSeq: z.coerce.number().int().min(1).optional(),
+})
+
+/** GET /api/planner/history */
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const q = readQuery(req, querySchema)
+  const page = historyPage(historyFromRows(listPlanHistory()), q.pageSize, q.beforeSeq ?? null)
+  return Response.json({ ok: true, ...page })
+})
+
+/** Access declaration (PRM-080): a workspace route, denied by default. */
+export const access = { public: false, scope: 'workspace-member' } as const
