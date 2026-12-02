@@ -64,18 +64,10 @@ export const backgroundSchema = z.discriminatedUnion('kind', [
   }),
   z.object({
     kind: z.literal('generated'),
-    /** One of the procedural background presets (AMB-951); the registry bounds their parameters. */
-    preset: z.enum(['drifting-gradient', 'aurora', 'star-field', 'soft-grid', 'paper-grain']),
+    /** One of the procedural background presets (aurora, stars, drift...). */
+    preset: z.enum(['drifting-gradient', 'aurora', 'star-field']),
     /** Deterministic seed so the generated background restores identically. */
     seed: z.number().int().nonnegative(),
-    /** Bounded parameters only; a preset never exposes code as a parameter (AMB-951 rule 1). */
-    params: z
-      .object({
-        speed: volume01.optional(),
-        intensity: volume01.optional(),
-        hueShift: z.number().min(-180).max(180).optional(),
-      })
-      .optional(),
   }),
   z.object({
     kind: z.literal('video'),

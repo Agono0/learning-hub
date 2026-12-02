@@ -16,7 +16,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createRandom, createTranslator, resolvePresetParams, type SceneBackground } from '@learning-hub/core'
+import { createRandom, createTranslator, type SceneBackground } from '@learning-hub/core'
 import { useEmbedAllowed } from '@/lib/embed-policy'
 import { useScenePower } from './useScenePower'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -64,7 +64,7 @@ function meshCss(background: Extract<SceneBackground, { kind: 'mesh' }>): {
 }
 
 /** Deterministic star field for the generated `star-field` preset. */
-function StarField({ seed, intensity, hueShift }: { seed: number; intensity: number; hueShift: number }) {
+function StarField({ seed }: { seed: number }) {
   const stars = useMemo(() => {
     const rand = createRandom(seed)
     return Array.from({ length: 120 }, () => ({
@@ -75,10 +75,7 @@ function StarField({ seed, intensity, hueShift }: { seed: number; intensity: num
     }))
   }, [seed])
   return (
-    <div
-      className="absolute inset-0"
-      style={{ backgroundColor: `hsl(${(230 + hueShift + 360) % 360} 45% ${4 + intensity * 4}%)` }}
-    >
+    <div className="absolute inset-0 bg-[#060913]">
       {stars.map((star, i) => (
         <span
           key={i}
@@ -125,86 +122,16 @@ function BackgroundLayer({
     case 'mesh':
       return <div className="absolute inset-0" style={meshCss(background)} />
     case 'generated': {
-      // Every preset reads its numbers from the registry (AMB-951), so a stored value from an older
-      // build is clamped here rather than trusted, and the same seed draws the same frame anywhere.
-      const params = resolvePresetParams(background.preset, background.params)
-      if (background.preset === 'star-field') {
-        return <StarField seed={background.seed} intensity={params.intensity} hueShift={params.hueShift} />
-      }
-      if (background.preset === 'soft-grid') {
-        const hue = (200 + params.hueShift + 360) % 360
-        return (
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundColor: `hsl(${hue} 30% ${8 + params.intensity * 4}%)`,
-              backgroundImage: `linear-gradient(hsl(${hue} 45% 55% / ${0.1 + params.intensity * 0.22}) 1px, transparent 1px), linear-gradient(90deg, hsl(${hue} 45% 55% / ${0.1 + params.intensity * 0.22}) 1px, transparent 1px)`,
-              backgroundSize: '48px 48px',
-            }}
-          />
-        )
-      }
-      if (background.preset === 'paper-grain') {
-        // A still grain drawn from the seed, so it costs nothing per frame and never moves under
-        // reduced motion. The cost is declared as high in the registry, so a low tier turns it off.
-        const rand = createRandom(background.seed)
-        const dots = Array.from({ length: 220 }, () => ({
-          left: rand() * 100,
-          top: rand() * 100,
-          size: rand() * 1.2 + 0.3,
-          opacity: (rand() * 0.5 + 0.1) * (0.4 + params.intensity),
-        }))
-        const grain = (lightness: number, dotClass: string, wrapper: string) => (
-          <div
-            className={`absolute inset-0 ${wrapper}`}
-            style={{ backgroundColor: `hsl(${(35 + params.hueShift + 360) % 360} 18% ${lightness}%)` }}
-          >
-            {dots.map((dot, index) => (
-              <span
-                key={index}
-                className={`absolute rounded-full ${dotClass}`}
-                style={{ left: `${dot.left}%`, top: `${dot.top}%`, width: dot.size, height: dot.size, opacity: dot.opacity }}
-              />
-            ))}
-          </div>
-        )
-        // Paper is paper in both themes: cream on a light page, dark paper on a dark one, so a dark
-        // page does not get a bright slab in the middle of it.
-        return (
-          <>
-            {grain(92, 'bg-black', 'dark:hidden')}
-            {grain(14, 'bg-white', 'hidden dark:block')}
-          </>
-        )
-      }
-      // Aurora is its own composition, not the drifting mesh in another colour: a soft band of two
-      // hues across the frame. Two presets that render the same still frame are one preset with two
-      // names, and a learner picking a background should see the difference before it moves.
-      if (background.preset === 'aurora') {
-        const rand = createRandom(background.seed)
-        const hue = (Math.floor(rand() * 360) + params.hueShift + 360) % 360
-        const seconds = Math.round(60 - params.speed * 40)
-        return (
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundColor: `hsl(${hue} 45% ${5 + params.intensity * 4}%)`,
-              backgroundImage: `linear-gradient(105deg, transparent 8%, hsl(${hue} 75% 52% / ${0.16 + params.intensity * 0.34}) 34%, hsl(${(hue + 80) % 360} 75% 55% / ${0.12 + params.intensity * 0.3}) 58%, transparent 84%)`,
-              filter: 'blur(12px)',
-              animation: reducedMotion ? undefined : `scene-hue-rotate ${seconds}s linear infinite`,
-              animationPlayState: reducedMotion ? undefined : paused ? 'paused' : undefined,
-            }}
-          />
-        )
-      }
-      // drifting-gradient: slow animated mesh; static under reduced motion. Speed comes from the
-      // registry, so a learner can slow the layer without it restarting.
+      if (background.preset === 'star-field') return <StarField seed={background.seed} />
+      // drifting-gradient / aurora: slow animated mesh; static under reduced
+      // motion. Both are deterministic per seed via the fixed blob layout.
       const rand = createRandom(background.seed)
-      const hue = (Math.floor(rand() * 360) + params.hueShift + 360) % 360
-      const seconds = Math.round(60 - params.speed * 40)
+      const hue = Math.floor(rand() * 360)
       const animation = reducedMotion
         ? undefined
-        : `scene-drift ${seconds + 12}s ease-in-out infinite alternate`
+        : background.preset === 'aurora'
+          ? 'scene-hue-rotate 24s linear infinite'
+          : 'scene-drift 36s ease-in-out infinite alternate'
       return (
         <div
           className="absolute inset-0"
