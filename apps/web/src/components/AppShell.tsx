@@ -15,6 +15,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createSyncBatcher, type SyncBatcher } from '@/lib/sync-batcher'
 import Link from 'next/link'
+import { RouteFocus } from './RouteFocus'
+import { SkipToNavigation } from './SkipToNavigation'
 import { usePathname, useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
@@ -34,14 +36,18 @@ import { BranchedNav } from './nav/BranchedNav'
 import { PermissionNudge } from './PermissionNudge'
 import { TimerChip } from './TimerChip'
 import { NotificationBell } from './NotificationBell'
-import { CommandPalette, openCommandPalette } from './CommandPalette'
+import { OnDemandDialogs } from './OnDemandDialogs'
+import { openCommandPalette } from '@/lib/on-demand-dialogs'
 import { NotesCommandHost } from './notes/NotesCommandHost'
 import { QuickHudModal } from './QuickHudModal'
 import { OnboardingWizard } from './OnboardingWizard'
 import { UpdateController } from './UpdateController'
 import { apiGet, apiSend, hubStoragePersistent, onHubStoragePersistence } from '@/lib/transport'
 import { initReminderScheduler } from '@/platform/reminders'
-import { IconButton, LiveAnnouncerProvider, OfflineBanner, useToast } from '@/ui'
+import { IconButton } from '@/ui/IconButton'
+import { LiveAnnouncerProvider } from '@/ui/LiveAnnouncer'
+import { OfflineBanner } from '@/ui/OfflineBanner'
+import { useToast } from '@/ui/Toast'
 import { queryKeys } from '@/lib/query-keys'
 import { claySpring } from '@/lib/motion'
 import { AppearanceApplier } from './AppearanceApplier'
@@ -223,7 +229,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
   }
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 print:hidden flex-col border-r border-neutral-200 bg-white backdrop-blur lg:flex dark:border-(--hub-border) dark:bg-(--hub-sunken)">
+    <aside className="fixed inset-y-0 start-0 z-20 hidden w-60 print:hidden flex-col border-e border-neutral-200 bg-white backdrop-blur lg:flex dark:border-(--hub-border) dark:bg-(--hub-sunken)">
       <div className="flex items-center justify-between px-4 pt-4 pb-2">
         <Brand />
         <span className="flex items-center gap-1">
@@ -273,7 +279,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
             <span className="relative">
               <Cloud className="h-3.5 w-3.5 shrink-0" />
               {sync.configured && (
-                <span className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span className="absolute -top-0.5 -end-0.5 h-1.5 w-1.5 rounded-full bg-emerald-500" />
               )}
             </span>
           )}
@@ -349,7 +355,7 @@ function Rail({ pathname }: { pathname: string | null }) {
   }
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-20 hidden w-16 print:hidden flex-col items-center border-r border-neutral-200 bg-white pt-[max(1rem,env(safe-area-inset-top))] backdrop-blur md:flex lg:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)">
+    <aside className="fixed inset-y-0 start-0 z-20 hidden w-16 print:hidden flex-col items-center border-e border-neutral-200 bg-white pt-[max(1rem,env(safe-area-inset-top))] backdrop-blur md:flex lg:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)">
       <Brand compact />
       <div className="mt-2 flex flex-col items-center gap-1">
         <IconButton
@@ -373,7 +379,7 @@ function Rail({ pathname }: { pathname: string | null }) {
         >
           <Cloud className="h-5 w-5" />
           {sync.configured && (
-            <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <span className="absolute top-2 end-2 h-1.5 w-1.5 rounded-full bg-emerald-500" />
           )}
         </IconButton>
         <NotificationBell align="start" />
@@ -457,16 +463,19 @@ function MoreSheet({ pathname, onClose }: { pathname: string | null; onClose: ()
         onClick={onClose}
       />
       <div className="sheet-panel absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-2xl border-t border-neutral-200 bg-white pb-[max(1rem,env(safe-area-inset-bottom))] dark:border-(--hub-border) dark:bg-(--hub-sunken)">
-        <div className="sticky top-0 flex items-center justify-between bg-inherit px-4 pb-2 pt-3">
+        {/* Three columns so the close button keeps its own space: absolutely positioning it
+            over the header made it overlap the search field below on a 390px screen. */}
+        <div className="sticky top-0 grid grid-cols-[1fr_auto_1fr] items-center bg-inherit px-4 pb-2 pt-3">
+          <span aria-hidden />
           <div
-            className="mx-auto h-1 w-10 rounded-full bg-neutral-300 dark:bg-neutral-700"
+            className="h-1 w-10 justify-self-center rounded-full bg-neutral-300 dark:bg-neutral-700"
             aria-hidden
           />
           <IconButton
             label={t('shell.close')}
             size="lg"
             onClick={onClose}
-            className="absolute right-2 top-2 rounded-full"
+            className="justify-self-end rounded-full"
           >
             <X className="h-5 w-5" />
           </IconButton>
@@ -561,7 +570,7 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
           >
             <Cloud className="h-4 w-4" />
             {sync.configured && (
-              <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <span className="absolute top-1.5 end-1.5 h-1.5 w-1.5 rounded-full bg-emerald-500" />
             )}
           </IconButton>
           <TimerChip />
@@ -658,14 +667,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             navigation chrome to the page content (docs/accessibility.md). */}
         <a
           href="#main-content"
-          className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-50 focus-visible:rounded-lg focus-visible:bg-indigo-600 focus-visible:px-3 focus-visible:py-2.5 focus-visible:text-sm focus-visible:font-medium focus-visible:text-white focus-visible:shadow-lg focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
+          className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:start-4 focus-visible:top-4 focus-visible:z-50 focus-visible:rounded-lg focus-visible:bg-indigo-600 focus-visible:px-3 focus-visible:py-2.5 focus-visible:text-sm focus-visible:font-medium focus-visible:text-white focus-visible:shadow-lg focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
         >
           {t('shell.skip')}
         </a>
+        <SkipToNavigation label={t('shell.skipNav')} />
+        <RouteFocus />
         <Sidebar pathname={pathname} />
         <Rail pathname={pathname} />
         <PhoneChrome pathname={pathname} />
-        <CommandPalette />
+        <OnDemandDialogs />
         <NotesCommandHost />
         <AppearanceApplier />
         <SnoozeRunner />
@@ -674,7 +685,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main
           id="main-content"
           tabIndex={-1}
-          className="min-w-0 flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 md:pl-16 lg:pl-60 print:p-0"
+          className="min-w-0 flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 md:ps-16 lg:ps-60 print:p-0"
         >
           <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
             <OfflineBanner />

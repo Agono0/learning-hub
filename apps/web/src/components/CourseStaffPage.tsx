@@ -95,6 +95,7 @@ export function CourseStaffPage({
               {courses.map((c) => (
                 <li key={c.id}>
                   <Link
+                    prefetch={false}
                     href={`/courses/${desk}?courseId=${c.id}`}
                     className="flex min-h-11 items-center gap-2 py-2 text-sm hover:underline"
                   >

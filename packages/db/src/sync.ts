@@ -94,7 +94,7 @@ const APPEND_ONLY_TABLES = new Set([
 ])
 
 export const SKIP_TABLES = new Set([
-  // Annotation history and the highlight trash (lane L6, migrations 460 and 461): per device, and a note's old text must not travel.
+  // Annotation history and the highlight trash (lane L6, migrations 511 and 512): per device, and a note's old text must not travel.
   'annotation_log',
   'highlight_trash',
   // Design marketplace (lane L11b, migration 205): device-local catalog, install records and rollback history.
@@ -139,6 +139,11 @@ export const SKIP_TABLES = new Set([
   'note_tag_index',
   'note_property_defs',
   'note_system_settings',
+  'workspace_statuses',
+  'page_status',
+  'page_approval_requests',
+  'review_votes',
+  'page_freshness',
   'agenda_skips',
   'quote_of_day',
   'databases',
@@ -146,10 +151,13 @@ export const SKIP_TABLES = new Set([
   'db_rows',
   'db_values',
   'db_views',
+  'db_auto_counters',
   'schema_migrations',
   'sync_configs',
   // Paired devices (migration 241): a trust decision about one peer made on THIS device. Never merged in.
   'paired_devices',
+  // Journal privacy (migration 332): a privacy choice made on THIS device. Never merged in.
+  'journal_privacy',
   // Practice studio sessions and attempts (migrations 337, 338): a sitting belongs to the device it was done on.
   'practice_studio_sessions',
   'practice_studio_attempts',
@@ -239,6 +247,7 @@ export const SKIP_TABLES = new Set([
   'workspace_members',
   'workspace_roles',
   'workspace_invites',
+  'invite_rate_counters',
   'workspace_settings',
   'workspace_domains',
   'workspace_deletions',
@@ -534,6 +543,8 @@ export function computeRecordNaturalKey(
       return `name:${str(row['name_key'])}`
     case 'capture_rules':
       return `rule:${str(row['rule_key'])}`
+    case 'capture_auto_tag_patterns':
+      return `pat:${str(row['pattern_key'])}`
     case 'concept_dependencies':
       return `src:${str(row['source_concept'])}:tgt:${str(row['target_concept'])}`
     case 'seasonal_progress':

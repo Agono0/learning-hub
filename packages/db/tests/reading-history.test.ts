@@ -1,4 +1,4 @@
-/** Migrations 460 to 463 and the reading history repo: log, trash, restore, snooze, dedupe (spec 18.51, 18.75). */
+/** Migrations 511 to 514 and the reading history repo: log, trash, restore, snooze, dedupe (spec 18.51, 18.75). */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -35,10 +35,10 @@ beforeEach(async () => {
 const src = () => createSource({ kind: 'article', title: 'T', content: 'body' }, { db })!
 const NOW = new Date('2026-11-01T10:00:00.000Z')
 
-describe('migrations 460 to 463', () => {
+describe('migrations 511 to 514', () => {
   it('are registered once each, in order', () => {
     expect(() => assertMigrationOrder(MIGRATIONS)).not.toThrow()
-    for (const id of [460, 461, 462, 463]) {
+    for (const id of [511, 512, 513, 514]) {
       expect(MIGRATIONS.filter((m) => m.id === id)).toHaveLength(1)
     }
   })

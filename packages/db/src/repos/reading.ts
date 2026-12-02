@@ -6,7 +6,7 @@
 import { rowLimit } from '../limits'
 import { and, asc, desc, eq, inArray, lte, sql, type SQL } from 'drizzle-orm'
 import {
-  extractCandidates,
+  extractHighlightReport,
   extractSurveyHeadings,
   highlightSnoozeUntil,
   nextFragment,
@@ -69,7 +69,7 @@ export interface PatchSourceInput {
   content?: string
   url?: string | null
   position?: number
-  /** Exact word offset the next chunk starts at (migration 463). */
+  /** Exact word offset the next chunk starts at (migration 514). */
   positionWord?: number | null
   priority?: number
   status?: string
@@ -409,13 +409,17 @@ export function extractAndSaveHighlights(
     .where(eq(highlights.sourceId, sourceId))
     .all()
     .map((r) => r.text)
-  const result = extractCandidates(text, max, existing)
-  const rows = createHighlightCandidates(sourceId, result.candidates, { db })
+  // Main's extractor picks the candidates (English and Arabic cues); a candidate the source already
+  // has as a highlight, the same text or containing it, is skipped here (HRS-003 rule 13).
+  const known = existing.map((e) => e.replace(/\s+/g, ' ').trim()).filter(Boolean)
+  const picked = extractHighlightReport(text, max).candidates
+  const fresh = picked.filter((c) => !known.some((k) => c === k || c.includes(k)))
+  const rows = createHighlightCandidates(sourceId, fresh, { db })
   return {
     rows,
-    candidates: result.candidates,
-    alreadySaved: result.alreadySaved,
-    basic: result.basic,
+    candidates: fresh,
+    alreadySaved: picked.length - fresh.length,
+    basic: false,
   }
 }
 

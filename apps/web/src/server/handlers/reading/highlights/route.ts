@@ -43,6 +43,7 @@ import {
   triageHighlight,
   updateHighlightLink,
 } from '@learning-hub/db'
+import { extractHighlightCandidates } from '@learning-hub/core'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
