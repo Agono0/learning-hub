@@ -1789,8 +1789,7 @@ export const ar: Record<string, string> = {
   'diagnostics.spec.dangling.title': 'الإحالات المعلقة',
   'diagnostics.spec.dangling.hint': 'مستشهدة ولا يعرّفها شيء. أي زيادة تفشل الفحص.',
   'diagnostics.spec.dangling.emptyTitle': 'لا إحالات معلقة',
-  'diagnostics.spec.dangling.emptyBody':
-    'كل معرّف تستشهده هذه الشجرة معرّف فيها. لا شيء لإصلاحه.',
+  'diagnostics.spec.dangling.emptyBody': 'كل معرّف تستشهده هذه الشجرة معرّف فيها. لا شيء لإصلاحه.',
   'diagnostics.spec.duplicates.title': 'معرّفات معرّفة مرتين',
   'diagnostics.spec.duplicates.hint': 'التكرار يفشل الفحص حتى لو تطابقت النصوص.',
   'diagnostics.spec.duplicates.emptyTitle': 'لا معرّف معرّف مرتين',
