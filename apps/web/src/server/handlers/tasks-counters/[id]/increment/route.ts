@@ -8,6 +8,7 @@ import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
 import { incrementCounter } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, type IdContext } from '../../../tasks/_shared'
 
 const bodySchema = z.object({
@@ -23,6 +24,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   try {
