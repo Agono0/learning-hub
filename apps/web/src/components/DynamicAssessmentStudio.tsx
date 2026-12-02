@@ -23,7 +23,16 @@ import {
   type PromptAttemptEvent,
   type ZpdMetrics,
 } from '@learning-hub/core/dynamic-assessment'
-import { Badge, Button, DynamicAssessmentHUD, Panel, Tabs } from '@/ui'
+import { Badge, Button, DynamicAssessmentHUD, Panel, Tabs, useAnnounce } from '@/ui'
+import {
+  answerAnnouncement,
+  hintAnnouncement,
+  nextOptionIndex,
+  optionLetter,
+  optionResultText,
+  radarTableRows,
+  stepAnnouncement,
+} from '@/lib/studio-a11y'
 import {
   Activity,
   ArrowRight,
@@ -41,6 +50,7 @@ import {
 } from 'lucide-react'
 
 export function DynamicAssessmentStudio() {
+  const announce = useAnnounce()
   const [activeTab, setActiveTab] = useState<
     'sandwich_workbench' | 'zpd_radar' | 'transfer_crucible' | 'fsrs_deck'
   >('sandwich_workbench')
@@ -131,6 +141,7 @@ export function DynamicAssessmentStudio() {
         { tierLevel: nextTier, timestamp: now, timeSpentMs: timeSpent },
       ])
       setPromptStartTime(now)
+      announce(hintAnnouncement(nextTier))
     }
   }
 
@@ -151,6 +162,27 @@ export function DynamicAssessmentStudio() {
   }
 
   const uniqueId = useId()
+  const preTestQuestionId = `${uniqueId}-pretest-question`
+  const mediatedQuestionId = `${uniqueId}-mediated-question`
+  const postTestQuestionId = `${uniqueId}-posttest-question`
+
+  /**
+   * Arrow keys move the choice and the focus together, the way a radio group behaves; Enter and
+   * Space then commit through the normal button press (DAS-003 rule 6).
+   */
+  const optionKeyDown = (
+    event: React.KeyboardEvent<HTMLDivElement>,
+    current: number | null,
+    count: number,
+    choose: (index: number) => void,
+  ): void => {
+    const next = nextOptionIndex(current ?? -1, event.key, count)
+    if (next === null) return
+    event.preventDefault()
+    choose(next)
+    const radios = event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')
+    radios[next]?.focus()
+  }
 
   return (
     <div className="flex flex-col gap-6 w-full">
@@ -175,6 +207,7 @@ export function DynamicAssessmentStudio() {
               <button
                 key={sc.id}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => {
                   setSelectedScenarioId(sc.id)
                   handleResetWorkbench()
@@ -330,15 +363,32 @@ export function DynamicAssessmentStudio() {
                 {scenario.preTestProblem.context}
               </div>
 
-              <div className="text-sm font-semibold text-strong">
+              <div id={preTestQuestionId} className="text-sm font-semibold text-strong">
                 {scenario.preTestProblem.question}
               </div>
 
               {/* Options */}
-              <div className="space-y-2.5">
+              <div
+                role="radiogroup"
+                aria-labelledby={preTestQuestionId}
+                className="space-y-2.5"
+                onKeyDown={(event) =>
+                  optionKeyDown(
+                    event,
+                    preTestAnswer,
+                    scenario.preTestProblem.options.length,
+                    setPreTestAnswer,
+                  )
+                }
+              >
                 {scenario.preTestProblem.options.map((opt, idx) => {
                   const isSelected = preTestAnswer === idx
                   const isCorrect = idx === scenario.preTestProblem.correctOptionIndex
+                  const resultText = optionResultText({
+                    submitted: preTestSubmitted,
+                    selected: isSelected,
+                    correct: isCorrect,
+                  })
                   let optionClass =
                     'border-neutral-200 dark:border-(--hub-border) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2)'
                   if (preTestSubmitted) {
@@ -358,14 +408,19 @@ export function DynamicAssessmentStudio() {
                     <button
                       key={idx}
                       type="button"
+                      role="radio"
+                      aria-checked={isSelected}
                       disabled={preTestSubmitted}
                       onClick={() => setPreTestAnswer(idx)}
                       className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-start text-xs transition-all min-h-[44px] ${optionClass}`}
                     >
                       <span className="font-mono font-bold w-5 h-5 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2) flex items-center justify-center shrink-0 text-strong">
-                        {String.fromCharCode(65 + idx)}
+                        {optionLetter(idx)}
                       </span>
                       <span className="text-strong leading-normal">{opt}</span>
+                      <span className="ms-auto shrink-0 text-[10px] font-bold uppercase tracking-wider">
+                        {resultText}
+                      </span>
                     </button>
                   )
                 })}
@@ -377,7 +432,17 @@ export function DynamicAssessmentStudio() {
                   <Button
                     variant="primary"
                     disabled={preTestAnswer === null}
-                    onClick={() => setPreTestSubmitted(true)}
+                    onClick={() => {
+                      setPreTestSubmitted(true)
+                      announce(
+                        answerAnnouncement({
+                          correct: preTestAnswer === scenario.preTestProblem.correctOptionIndex,
+                          correctOptionLabel: optionLetter(
+                            scenario.preTestProblem.correctOptionIndex,
+                          ),
+                        }),
+                      )
+                    }}
                   >
                     Submit Independent Answer
                   </Button>
@@ -397,7 +462,10 @@ export function DynamicAssessmentStudio() {
                     </div>
                     <Button
                       variant="primary"
-                      onClick={() => setActiveStep('mediated')}
+                      onClick={() => {
+                        setActiveStep('mediated')
+                        announce(stepAnnouncement('mediated'))
+                      }}
                       className="flex items-center gap-1.5"
                     >
                       <span>Proceed to Mediated Learning</span>
@@ -457,7 +525,7 @@ export function DynamicAssessmentStudio() {
                   {scenario.mediatedProblem.context}
                 </div>
 
-                <div className="text-sm font-semibold text-strong">
+                <div id={mediatedQuestionId} className="text-sm font-semibold text-strong">
                   {scenario.mediatedProblem.question}
                 </div>
 
@@ -498,10 +566,27 @@ export function DynamicAssessmentStudio() {
                 )}
 
                 {/* Mediated Options */}
-                <div className="space-y-2.5">
+                <div
+                  role="radiogroup"
+                  aria-labelledby={mediatedQuestionId}
+                  className="space-y-2.5"
+                  onKeyDown={(event) =>
+                    optionKeyDown(
+                      event,
+                      mediatedAnswer,
+                      scenario.mediatedProblem.options.length,
+                      setMediatedAnswer,
+                    )
+                  }
+                >
                   {scenario.mediatedProblem.options.map((opt, idx) => {
                     const isSelected = mediatedAnswer === idx
                     const isCorrect = idx === scenario.mediatedProblem.correctOptionIndex
+                    const resultText = optionResultText({
+                      submitted: mediatedSubmitted,
+                      selected: isSelected,
+                      correct: isCorrect,
+                    })
                     let optionClass =
                       'border-neutral-200 dark:border-(--hub-border) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2)'
                     if (mediatedSubmitted) {
@@ -521,14 +606,19 @@ export function DynamicAssessmentStudio() {
                       <button
                         key={idx}
                         type="button"
+                        role="radio"
+                        aria-checked={isSelected}
                         disabled={mediatedSubmitted}
                         onClick={() => setMediatedAnswer(idx)}
                         className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-start text-xs transition-all min-h-[44px] ${optionClass}`}
                       >
                         <span className="font-mono font-bold w-5 h-5 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2) flex items-center justify-center shrink-0 text-strong">
-                          {String.fromCharCode(65 + idx)}
+                          {optionLetter(idx)}
                         </span>
                         <span className="text-strong leading-normal">{opt}</span>
+                        <span className="ms-auto shrink-0 text-[10px] font-bold uppercase tracking-wider">
+                          {resultText}
+                        </span>
                       </button>
                     )
                   })}
@@ -540,7 +630,17 @@ export function DynamicAssessmentStudio() {
                     <Button
                       variant="primary"
                       disabled={mediatedAnswer === null}
-                      onClick={() => setMediatedSubmitted(true)}
+                      onClick={() => {
+                        setMediatedSubmitted(true)
+                        announce(
+                          answerAnnouncement({
+                            correct: mediatedAnswer === scenario.mediatedProblem.correctOptionIndex,
+                            correctOptionLabel: optionLetter(
+                              scenario.mediatedProblem.correctOptionIndex,
+                            ),
+                          }),
+                        )
+                      }}
                     >
                       Commit Mediated Solution
                     </Button>
@@ -554,7 +654,10 @@ export function DynamicAssessmentStudio() {
                       </div>
                       <Button
                         variant="primary"
-                        onClick={() => setActiveStep('post_test')}
+                        onClick={() => {
+                          setActiveStep('post_test')
+                          announce(stepAnnouncement('post_test'))
+                        }}
                         className="flex items-center gap-1.5"
                       >
                         <span>Advance to Post-Test (PDL)</span>
@@ -591,15 +694,32 @@ export function DynamicAssessmentStudio() {
                 {scenario.postTestProblem.context}
               </div>
 
-              <div className="text-sm font-semibold text-strong">
+              <div id={postTestQuestionId} className="text-sm font-semibold text-strong">
                 {scenario.postTestProblem.question}
               </div>
 
               {/* Options */}
-              <div className="space-y-2.5">
+              <div
+                role="radiogroup"
+                aria-labelledby={postTestQuestionId}
+                className="space-y-2.5"
+                onKeyDown={(event) =>
+                  optionKeyDown(
+                    event,
+                    postTestAnswer,
+                    scenario.postTestProblem.options.length,
+                    setPostTestAnswer,
+                  )
+                }
+              >
                 {scenario.postTestProblem.options.map((opt, idx) => {
                   const isSelected = postTestAnswer === idx
                   const isCorrect = idx === scenario.postTestProblem.correctOptionIndex
+                  const resultText = optionResultText({
+                    submitted: postTestSubmitted,
+                    selected: isSelected,
+                    correct: isCorrect,
+                  })
                   let optionClass =
                     'border-neutral-200 dark:border-(--hub-border) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2)'
                   if (postTestSubmitted) {
@@ -619,14 +739,19 @@ export function DynamicAssessmentStudio() {
                     <button
                       key={idx}
                       type="button"
+                      role="radio"
+                      aria-checked={isSelected}
                       disabled={postTestSubmitted}
                       onClick={() => setPostTestAnswer(idx)}
                       className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-start text-xs transition-all min-h-[44px] ${optionClass}`}
                     >
                       <span className="font-mono font-bold w-5 h-5 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2) flex items-center justify-center shrink-0 text-strong">
-                        {String.fromCharCode(65 + idx)}
+                        {optionLetter(idx)}
                       </span>
                       <span className="text-strong leading-normal">{opt}</span>
+                      <span className="ms-auto shrink-0 text-[10px] font-bold uppercase tracking-wider">
+                        {resultText}
+                      </span>
                     </button>
                   )
                 })}
@@ -638,7 +763,17 @@ export function DynamicAssessmentStudio() {
                   <Button
                     variant="primary"
                     disabled={postTestAnswer === null}
-                    onClick={() => setPostTestSubmitted(true)}
+                    onClick={() => {
+                      setPostTestSubmitted(true)
+                      announce(
+                        answerAnnouncement({
+                          correct: postTestAnswer === scenario.postTestProblem.correctOptionIndex,
+                          correctOptionLabel: optionLetter(
+                            scenario.postTestProblem.correctOptionIndex,
+                          ),
+                        }),
+                      )
+                    }}
                   >
                     Commit Post-Test Assessment
                   </Button>
@@ -694,6 +829,8 @@ export function DynamicAssessmentStudio() {
             {/* Interactive SVG Zone Visualization */}
             <div className="w-full flex flex-col items-center p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40">
               <svg
+                aria-hidden
+                focusable="false"
                 viewBox="0 0 600 240"
                 className="w-full max-w-2xl h-auto overflow-visible select-none"
               >
@@ -857,6 +994,40 @@ export function DynamicAssessmentStudio() {
               </svg>
             </div>
 
+            {/* The same five figures as text, for a learner who cannot see the zones (DAS-003). */}
+            <table className="w-full text-xs border-collapse">
+              <caption className="text-start text-xs font-bold uppercase tracking-wider text-secondary pb-2">
+                ZPD radar numbers
+              </caption>
+              <thead>
+                <tr className="text-start text-tertiary">
+                  <th scope="col" className="py-1 pe-3 font-semibold">
+                    Measure
+                  </th>
+                  <th scope="col" className="py-1 pe-3 font-semibold">
+                    Value
+                  </th>
+                  <th scope="col" className="py-1 font-semibold">
+                    Meaning
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {radarTableRows(metrics).map((row) => (
+                  <tr
+                    key={row.key}
+                    className="border-t border-neutral-200 dark:border-(--hub-border)"
+                  >
+                    <th scope="row" className="py-1.5 pe-3 text-start font-semibold text-strong">
+                      {row.label}
+                    </th>
+                    <td className="py-1.5 pe-3 font-mono text-strong">{row.value}</td>
+                    <td className="py-1.5 text-secondary">{row.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
             {/* Feuerstein Mediated Learning Criteria Accordion */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
               <div className="panel-inset p-4 space-y-1.5 text-xs">
@@ -970,12 +1141,31 @@ export function DynamicAssessmentStudio() {
                       </div>
                     </div>
 
-                    <div className="text-xs font-semibold text-strong">{probe.question}</div>
+                    <div
+                      id={`${uniqueId}-transfer-${probe.id}-question`}
+                      className="text-xs font-semibold text-strong"
+                    >
+                      {probe.question}
+                    </div>
 
                     {/* Transfer Options */}
-                    <div className="space-y-2">
+                    <div
+                      role="radiogroup"
+                      aria-labelledby={`${uniqueId}-transfer-${probe.id}-question`}
+                      className="space-y-2"
+                      onKeyDown={(event) =>
+                        optionKeyDown(event, selectedIdx ?? null, probe.options.length, (next) =>
+                          setTransferAnswers((prev) => ({ ...prev, [probe.id]: next })),
+                        )
+                      }
+                    >
                       {probe.options.map((opt, optIdx) => {
                         const isOptSelected = selectedIdx === optIdx
+                        const resultText = optionResultText({
+                          submitted: isSubmitted,
+                          selected: isOptSelected,
+                          correct: optIdx === probe.correctOptionIndex,
+                        })
                         let optStyle =
                           'border-neutral-200 dark:border-(--hub-border) hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'
                         if (isSubmitted) {
@@ -995,6 +1185,8 @@ export function DynamicAssessmentStudio() {
                           <button
                             key={optIdx}
                             type="button"
+                            role="radio"
+                            aria-checked={isOptSelected}
                             disabled={isSubmitted}
                             onClick={() =>
                               setTransferAnswers((prev) => ({ ...prev, [probe.id]: optIdx }))
@@ -1002,9 +1194,12 @@ export function DynamicAssessmentStudio() {
                             className={`w-full flex items-start gap-3 p-3 rounded-lg border text-start text-xs transition-all min-h-[44px] ${optStyle}`}
                           >
                             <span className="font-mono font-bold w-5 h-5 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2) flex items-center justify-center shrink-0 text-strong">
-                              {String.fromCharCode(65 + optIdx)}
+                              {optionLetter(optIdx)}
                             </span>
                             <span className="text-strong leading-normal">{opt}</span>
+                            <span className="ms-auto shrink-0 text-[10px] font-bold uppercase tracking-wider">
+                              {resultText}
+                            </span>
                           </button>
                         )
                       })}
@@ -1014,9 +1209,15 @@ export function DynamicAssessmentStudio() {
                       <Button
                         variant="secondary"
                         disabled={selectedIdx === undefined}
-                        onClick={() =>
+                        onClick={() => {
                           setTransferSubmitted((prev) => ({ ...prev, [probe.id]: true }))
-                        }
+                          announce(
+                            answerAnnouncement({
+                              correct: isCorrect,
+                              correctOptionLabel: optionLetter(probe.correctOptionIndex),
+                            }),
+                          )
+                        }}
                         className="text-xs px-2.5 py-1"
                       >
                         Verify Transfer Solution

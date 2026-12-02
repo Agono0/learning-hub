@@ -4,6 +4,7 @@
 import { z } from 'zod'
 import { searchCardEmbeddingsCosine, upsertCardEmbedding } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const searchSchema = z.object({
   queryVector: z.array(z.number()),
@@ -18,6 +19,7 @@ const upsertSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const isUpsert = url.searchParams.get('mode') === 'upsert'
 

@@ -11,17 +11,31 @@
  * - FSRS Spaced Repetition Hypercorrection Bridge
  */
 
-import React, { useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   CrucibleOption,
   EPISTEMIC_CRUCIBLE_PROBLEMS,
   exportHypercorrectionToFSRSCards,
   HypercorrectionSession,
+  type MetacognitiveCalibrationProfile,
 } from '@learning-hub/core/metacognition'
-import { MetacognitiveCalibrationHUD, Badge, Button, Panel, ProgressBar, Markdown } from '@/ui'
+import {
+  MetacognitiveCalibrationHUD,
+  MetacognitiveCalibrationLivePanel,
+  type LiveCalibrationState,
+  Badge,
+  Button,
+  Panel,
+  ProgressBar,
+  Markdown,
+} from '@/ui'
+import { apiGet } from '@/lib/transport'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { MetacognitionRealDataPanel } from './MetacognitionRealDataPanel'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticMedium, hapticLight } from '../platform/haptics'
 import {
+  Activity,
   BarChart3,
   Brain,
   CheckCircle2,
@@ -35,17 +49,30 @@ import {
   Zap,
 } from 'lucide-react'
 
+/** Shape of `GET /api/cognitive/metacognition` (spec 46.02 MTC-205). */
+interface MetacognitionLiveResponse {
+  ok?: boolean
+  error?: string
+  profile?: MetacognitiveCalibrationProfile
+  crucibleDrillIds?: number[]
+  sampleSize?: number
+}
+
 export interface MetacognitionStudioProps {
   initialProblemBank?: typeof EPISTEMIC_CRUCIBLE_PROBLEMS
   onExportCards?: (cards: ReturnType<typeof exportHypercorrectionToFSRSCards>) => void
+  locale?: string
 }
 
-type StudioTab = 'crucible' | 'calibration_curve' | 'hypercorrection_lab' | 'fsrs_cards'
+type StudioTab =
+  'crucible' | 'calibration_curve' | 'hypercorrection_lab' | 'fsrs_cards' | 'real_data'
 
 export function MetacognitionStudio({
   initialProblemBank = EPISTEMIC_CRUCIBLE_PROBLEMS,
   onExportCards,
+  locale = 'en',
 }: MetacognitionStudioProps) {
+  const { t } = createTranslator(locale)
   const [session, setSession] = useState(() => new HypercorrectionSession(initialProblemBank))
   const [activeTab, setActiveTab] = useState<StudioTab>('crucible')
 
@@ -54,6 +81,37 @@ export function MetacognitionStudio({
   const [retrospectiveConfidence, setRetrospectiveConfidence] = useState<number>(0.8)
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null)
   const [exportedSuccess, setExportedSuccess] = useState<boolean>(false)
+
+  // The profile above is built from this session's practice trials. This one is
+  // built from the learner's real review log, so the studio shows both and never
+  // presents practice numbers as if they came from reviews (MTC-206).
+  const [live, setLive] = useState<LiveCalibrationState>({ kind: 'loading' })
+
+  const loadLiveProfile = useCallback(async () => {
+    setLive({ kind: 'loading' })
+    try {
+      const res = await apiGet<MetacognitionLiveResponse>('/api/cognitive/metacognition')
+      if (!res.ok || !res.profile) {
+        setLive({
+          kind: 'error',
+          message: res.error ?? 'Your review log could not be read.',
+        })
+        return
+      }
+      setLive({
+        kind: 'ready',
+        profile: res.profile,
+        sampleSize: res.sampleSize ?? res.profile.sampleSize,
+        drillCount: res.crucibleDrillIds?.length ?? 0,
+      })
+    } catch (err) {
+      setLive({ kind: 'error', message: err instanceof Error ? err.message : String(err) })
+    }
+  }, [])
+
+  useEffect(() => {
+    void loadLiveProfile()
+  }, [loadLiveProfile])
 
   // Feedback display state
   const [lastFeedback, setLastFeedback] = useState<{
@@ -204,6 +262,9 @@ export function MetacognitionStudio({
         currentIllusion={state.trials[state.trials.length - 1]?.detectedIllusion}
       />
 
+      {/* The same calibration, but measured on the learner's real review log */}
+      <MetacognitiveCalibrationLivePanel state={live} onRefresh={loadLiveProfile} />
+
       {/* Workspace Navigation Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-2">
         <div className="flex flex-wrap gap-2">
@@ -270,6 +331,19 @@ export function MetacognitionStudio({
                 {generatedCards.length}
               </Badge>
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('real_data')}
+            className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+              activeTab === 'real_data'
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'bg-neutral-100/50 dark:bg-(--hub-panel-2)/50 text-tertiary bg-neutral-100 dark:bg-(--hub-panel-2) hover:text-strong'
+            }`}
+          >
+            <Activity className="h-4 w-4" />
+            <span>{t('mtc.realData.tab')}</span>
           </button>
         </div>
 
@@ -806,6 +880,9 @@ export function MetacognitionStudio({
           </Panel>
         </div>
       )}
+
+      {/* TAB 5: THE LEARNER'S OWN CALIBRATION (MTC-206) */}
+      {activeTab === 'real_data' && <MetacognitionRealDataPanel locale={locale} />}
     </div>
   )
 }

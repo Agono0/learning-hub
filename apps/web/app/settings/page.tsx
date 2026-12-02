@@ -78,6 +78,8 @@ import { effectiveIntegrationMode } from '@learning-hub/core/world'
 import Link from 'next/link'
 import { SemanticIndexPanel } from '@/components/SemanticIndexPanel'
 import { PushSettingsPanel } from '@/components/PushSettingsPanel'
+import { AddDevicePanel } from '@/components/settings/AddDevicePanel'
+import { ShortcutsSection } from '@/components/settings/ShortcutsSection'
 import { UpdatesSettingsSection } from '@/components/UpdatesSettingsSection'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -123,10 +125,15 @@ import { LanguageSection } from './sections/LanguageSection'
 import { HotkeysSection } from '@/components/settings/HotkeysSection'
 import { DiagnosticsSection } from '@/components/settings/DiagnosticsSection'
 import { PracticeSection } from './sections/PracticeSection'
+import { OfflineQueueSection } from './sections/OfflineQueueSection'
+import { PerformanceSection } from './sections/PerformanceSection'
+import { CachedReadsSection } from './sections/CachedReadsSection'
 import { PlaybackSection } from './sections/PlaybackSection'
 import { CalendarSection } from './sections/CalendarSection'
 import { AppearanceSection } from './sections/AppearanceSection'
+import { InAppNotices } from '@/components/settings/InAppNotices'
 import { StudyDefaultsSection } from './sections/StudyDefaultsSection'
+import { SettingsSearchBar } from '@/components/settings/SettingsSearchBar'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
 
@@ -276,11 +283,30 @@ const SECTION_ANCHORS = [
   { id: 'settings-reminders', labelKey: 'settings.section.reminders' },
   { id: 'settings-permissions', labelKey: 'settings.section.permissions' },
   { id: 'settings-updates', labelKey: 'settings.section.updates' },
+  { id: 'settings-shortcuts', labelKey: 'settings.pageSection.shortcuts' },
   { id: 'settings-online', labelKey: 'settings.section.online' },
   { id: 'settings-power-tools', labelKey: 'settings.section.powerTools' },
   { id: 'settings-anki', labelKey: 'settings.section.anki' },
   { id: 'settings-world', labelKey: 'settings.section.world' },
 ] as const
+
+/**
+ * Registry section to page anchor (SET-002). Registry sections and page
+ * anchors are named differently, so a search result whose row is not mounted
+ * still lands on the right part of the page.
+ */
+const SETTINGS_ANCHOR_FOR_SECTION: Record<string, string> = {
+  account: 'settings-profile',
+  appearance: 'settings-appearance',
+  language: 'settings-language',
+  study: 'settings-study-defaults',
+  notifications: 'settings-reminders',
+  sync: 'settings-updates',
+  integrations: 'settings-anki',
+  ai: 'settings-ai',
+  privacy: 'settings-permissions',
+  advanced: 'settings-power-tools',
+}
 
 /** Accordion item values for the low-frequency sections (collapsed by default). */
 const ADVANCED_SECTION_IDS = [
@@ -609,6 +635,17 @@ export default function SettingsPage() {
    * expand first (they are collapsed by default) so the anchor lands on real
    * content; the scroll itself is smooth only when motion is allowed.
    */
+  /**
+   * A search jump may land in a collapsed advanced section, so it expands
+   * first; the bar scrolls and highlights on the next frame.
+   */
+  const prepareSearchJump = (target: { id: string; section: string }) => {
+    const anchor = SETTINGS_ANCHOR_FOR_SECTION[target.section]
+    if (anchor && (ADVANCED_SECTION_IDS as readonly string[]).includes(anchor)) {
+      setOpenAdvanced((prev) => (prev.includes(anchor) ? prev : [...prev, anchor]))
+    }
+  }
+
   const jumpToSection = (id: string) => {
     if ((ADVANCED_SECTION_IDS as readonly string[]).includes(id)) {
       setOpenAdvanced((prev) => (prev.includes(id) ? prev : [...prev, id]))
@@ -628,6 +665,10 @@ export default function SettingsPage() {
       </ClayIn>
 
       <SectionJumpNav onJump={jumpToSection} />
+      <SettingsSearchBar
+        anchorForSection={SETTINGS_ANCHOR_FOR_SECTION}
+        onJump={prepareSearchJump}
+      />
 
       <Reveal>
         <section id="settings-ai" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
@@ -756,6 +797,11 @@ export default function SettingsPage() {
         <PushSettingsPanel />
       </Reveal>
 
+      {/* ── Add a device (lane L5): one-time code that signs another browser in ── */}
+      <Reveal>
+        <AddDevicePanel />
+      </Reveal>
+
       {/* ── Learner profile (onboarding engine; tunes the knobs below) ── */}
       <Reveal>
         <LearnerProfileSection />
@@ -803,6 +849,9 @@ export default function SettingsPage() {
       <Reveal>
         <AmbientSection />
         <PracticeSection />
+        <OfflineQueueSection />
+        <PerformanceSection />
+        <CachedReadsSection />
       </Reveal>
 
       {/* Playback and per-surface volumes (spec 13.46, 13.81). */}
@@ -1168,6 +1217,12 @@ export default function SettingsPage() {
         </section>
       </Reveal>
 
+      {/* ── While the app is open (SET-006 follow-up): the in-app notice channel,
+          deliberately separate from the reminder controls above it. ── */}
+      <Reveal>
+        <InAppNotices />
+      </Reveal>
+
       {/* ── Device Permissions (summary → Permission Center) ── */}
       <Reveal>
         <section id="settings-permissions" className="panel scroll-mt-32 space-y-3 md:scroll-mt-24">
@@ -1191,6 +1246,11 @@ export default function SettingsPage() {
       {/* ── Updates (O1-14): channel + cadence, device-local (audit L7a) ── */}
       <Reveal>
         <UpdatesSettingsSection />
+      </Reveal>
+
+      {/* ── Keyboard shortcuts (S3-35): the task-shortcut map, per device ── */}
+      <Reveal>
+        <ShortcutsSection />
       </Reveal>
 
       {/* ── Low-frequency sections (audit L6): collapsed accordion so the page

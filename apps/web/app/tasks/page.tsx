@@ -26,6 +26,21 @@ import { MultiSelectBar } from '@/components/tasks/MultiSelectBar'
 import { TaskRow, type TaskRowTask } from '@/components/tasks/TaskRow'
 import { WindowedTaskList } from '@/components/tasks/WindowedTaskList'
 import { TaskDetail } from '@/components/tasks/TaskDetail'
+import { GroupedTaskList } from '@/components/tasks/GroupedTaskList'
+import { TaskViewCustomizer } from '@/components/tasks/TaskViewCustomizer'
+import { SaveViewBar } from '@/components/tasks/SaveViewBar'
+import { ArchiveView } from '@/components/tasks/ArchiveView'
+import { TrashView } from '@/components/tasks/TrashView'
+import { groupTasks } from '@/lib/task-groups'
+import {
+  defaultTaskViewSettings,
+  loadTaskViewSettings,
+  saveTaskViewSettings,
+  type TaskViewSettings,
+} from '@/lib/task-view-settings'
+import type { TrashEntry } from '@learning-hub/core'
+import { putTrashEntry, removeTrashEntry } from '@/lib/task-trash'
+import { peekTaskUndo, popTaskUndo, pushTaskUndo, type TaskUndoEntry } from '@/lib/task-undo'
 import { taskKeyAction } from '@/lib/task-keys'
 import { loadShortcutOverrides } from '@/lib/shortcut-overrides'
 
@@ -92,6 +107,56 @@ export default function TasksPage() {
     queryFn: () => apiGet<SubtasksResponse>('/api/tasks?parentId=any&includeDone=1'),
   })
 
+  const [undoEntry, setUndoEntry] = useState<TaskUndoEntry | null>(null)
+  const [trashOpen, setTrashOpen] = useState(false)
+  const [archiveOpen, setArchiveOpen] = useState(false)
+  const [viewOpen, setViewOpen] = useState(false)
+  const [viewSettings, setViewSettings] = useState<TaskViewSettings>(defaultTaskViewSettings())
+
+  // The grouping the settings module has always offered and the list never read (S3-61).
+  useEffect(() => {
+    setViewSettings(loadTaskViewSettings('today'))
+  }, [])
+
+  function changeViewSettings(next: TaskViewSettings): void {
+    setViewSettings(next)
+    saveTaskViewSettings('today', next)
+  }
+
+  /** Pushes a reversible op and shows it; the toast and the stack read the same entry. */
+  function remember(entry: {
+    op: Parameters<typeof pushTaskUndo>[0]['op']
+    label: string
+    trash?: TrashEntry
+  }): void {
+    const stack = pushTaskUndo(entry, new Date().toISOString())
+    setUndoEntry(stack[0] ?? null)
+  }
+
+  function titleOf(id: number): string {
+    return tasksQ.data?.tasks.find((task) => task.id === id)?.title ?? 'task'
+  }
+
+  /** Applies the top of the stack. One path: the toast calls this, and so does Ctrl+Z. */
+  async function undoLast(): Promise<void> {
+    const entry = popTaskUndo()
+    setUndoEntry(peekTaskUndo())
+    if (!entry) return
+    try {
+      if (entry.op.op === 'delete' && entry.trash) {
+        await apiSend('/api/tasks/trash/restore', 'POST', { entry: entry.trash })
+        removeTrashEntry(entry.trash.taskId)
+      } else if (entry.op.op === 'complete') {
+        await apiSend(`/api/tasks/${entry.op.taskId}/reopen`, 'POST')
+      } else if (entry.op.op === 'reopen') {
+        await apiSend(`/api/tasks/${entry.op.taskId}/complete`, 'POST')
+      }
+      invalidate()
+    } catch (e) {
+      setPageError(e instanceof Error ? e.message : 'Could not undo that')
+    }
+  }
+
   function invalidate(): void {
     void qc.invalidateQueries({ queryKey: ['tasks'] })
     void qc.invalidateQueries({ queryKey: ['tasks-sections'] })
@@ -99,9 +164,11 @@ export default function TasksPage() {
 
   const completeM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks/${id}/complete`, 'POST'),
-    onSuccess: () => {
+    onSuccess: (_res, id) => {
       invalidate()
       void qc.invalidateQueries({ queryKey: ['tasks-time'] })
+      // The same entry the toast shows is the one Ctrl+Z reads (S3-13).
+      remember({ op: { op: 'complete', taskId: id }, label: `Completed "${titleOf(id)}"` })
     },
     onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not complete the task'),
   })
@@ -114,9 +181,20 @@ export default function TasksPage() {
 
   const deleteM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks/${id}?via=task-row`, 'DELETE'),
-    onSuccess: () => {
+    onSuccess: (res, id) => {
       invalidate()
       setSelected(new Set())
+      // DELETE hands back the trash snapshot. It goes into the store the trash view reads AND into
+      // the undo entry the toast uses, so there is one copy and no second path to disagree with.
+      const trash = (res as { trash?: TrashEntry } | null)?.trash
+      if (trash) {
+        if (today !== '') putTrashEntry(trash, today)
+        remember({
+          op: { op: 'delete', taskId: id, trashRef: String(trash.taskId) },
+          label: `Deleted "${trash.title}"`,
+          trash,
+        })
+      }
     },
     onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not delete the task'),
   })
@@ -183,6 +261,22 @@ export default function TasksPage() {
     return map
   }, [tagsQ.data])
   const ids = useMemo(() => tasks.map((t) => t.id), [tasks])
+  const projectNames = useMemo(() => {
+    const map = new Map<number, string>()
+    for (const p of projectsQ.data?.projects ?? []) map.set(p.id, p.title)
+    return map
+  }, [projectsQ.data])
+  const groups = useMemo(
+    () =>
+      groupTasks({
+        tasks,
+        groupBy: viewSettings.groupBy,
+        today,
+        projectName: (id) => projectNames.get(id) ?? `Project ${id}`,
+        tagName: (id) => tagNames.get(id) ?? `Tag ${id}`,
+      }),
+    [tasks, viewSettings.groupBy, today, projectNames, tagNames],
+  )
   const openTask = openTaskId !== null ? (tasks.find((t) => t.id === openTaskId) ?? null) : null
   const sectionOf = useMemo(() => {
     const map = new Map<number, number>()
@@ -286,6 +380,36 @@ export default function TasksPage() {
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
       <div className="flex items-start justify-between gap-3">
         <PageHeader title="Tasks" subtitle="Today and Inbox — one calm list" />
+        <div className="flex shrink-0 items-center gap-2">
+          <label className="flex items-center gap-2 text-xs text-tertiary">
+            <span className="sr-only">Group the list</span>
+            <select
+              className="min-h-[44px] rounded-lg border border-neutral-300 bg-transparent px-2 text-sm dark:border-(--hub-border)"
+              value={viewSettings.groupBy}
+              onChange={(e) =>
+                changeViewSettings({
+                  ...viewSettings,
+                  groupBy: e.target.value as TaskViewSettings['groupBy'],
+                })
+              }
+            >
+              <option value="none">No grouping</option>
+              <option value="project">By project</option>
+              <option value="tag">By tag</option>
+              <option value="priority">By priority</option>
+              <option value="due">By due day</option>
+            </select>
+          </label>
+          <Button variant="ghost" onClick={() => setViewOpen(true)}>
+            View options
+          </Button>
+          <Button variant="ghost" onClick={() => setTrashOpen(true)}>
+            Recently deleted
+          </Button>
+          <Button variant="ghost" onClick={() => setArchiveOpen(true)}>
+            Archive
+          </Button>
+        </div>
         <Link
           href="/tasks/finish-day"
           className="btn-ghost min-h-[44px] shrink-0 px-3 leading-[44px]"
@@ -325,6 +449,30 @@ export default function TasksPage() {
           Add the first task above — #tags, +projects, 10m estimates and @due dates all work in one
           line.
         </EmptyState>
+      ) : viewSettings.groupBy !== 'none' ? (
+        <GroupedTaskList
+          groups={groups}
+          emptyLabel={
+            viewSettings.groupBy === 'project'
+              ? 'No project'
+              : viewSettings.groupBy === 'tag'
+                ? 'Untagged'
+                : viewSettings.groupBy === 'due'
+                  ? 'No due date'
+                  : 'No priority'
+          }
+          tagNames={tagNames}
+          today={today}
+          selected={selected}
+          onToggleSelect={toggleSelect}
+          onComplete={(id) => completeM.mutate(id)}
+          onOpen={setOpenTaskId}
+          onDuplicate={(id) => duplicateM.mutate(id)}
+          onDelete={(id) => deleteM.mutate(id)}
+          onMove={move}
+          onArchive={archiveM.isPending ? undefined : (id) => archiveM.mutate(id)}
+          subtaskProgress={(id) => subtaskProgressByParent.get(id)}
+        />
       ) : (
         <div className="flex flex-col gap-2">
           {unsectioned.length === 0 ? null : unsectioned.length >= WINDOW_THRESHOLD ? (
@@ -529,6 +677,47 @@ export default function TasksPage() {
           </li>
         </ul>
       </Sheet>
+
+      <Sheet open={viewOpen} onClose={() => setViewOpen(false)} title="View options">
+        <div className="flex flex-col gap-4">
+          <TaskViewCustomizer
+            viewName="Today"
+            settings={viewSettings}
+            onSettingsChange={changeViewSettings}
+            filter={{}}
+            onSaveView={() => setViewOpen(false)}
+          />
+          <SaveViewBar filter={{}} sortBy={viewSettings.sortBy} groupBy={viewSettings.groupBy} />
+        </div>
+      </Sheet>
+
+      <Sheet open={archiveOpen} onClose={() => setArchiveOpen(false)} title="Archive">
+        <ArchiveView onRestored={() => invalidate()} />
+      </Sheet>
+
+      <Sheet open={trashOpen} onClose={() => setTrashOpen(false)} title="Recently deleted">
+        <TrashView
+          today={today === '' ? null : today}
+          onRestored={() => {
+            invalidate()
+          }}
+        />
+      </Sheet>
+
+      {undoEntry !== null ? (
+        <div
+          role="status"
+          className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-fit items-center gap-3 rounded-2xl border border-white/15 bg-neutral-900/95 px-4 py-2 text-sm text-white shadow-lg"
+        >
+          <span className="max-w-[60vw] truncate">{undoEntry.label}</span>
+          <Button variant="ghost" onClick={() => void undoLast()}>
+            Undo
+          </Button>
+          <Button variant="ghost" onClick={() => setUndoEntry(null)}>
+            Dismiss
+          </Button>
+        </div>
+      ) : null}
 
       <TaskDetail
         taskId={openTaskId ?? 0}

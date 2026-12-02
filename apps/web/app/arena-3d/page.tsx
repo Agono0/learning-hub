@@ -37,6 +37,8 @@ import {
   type GuardianArchetype,
 } from '@learning-hub/core'
 import type { CardContent, CardFormat, Grade } from '@learning-hub/core/types'
+import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import {
@@ -250,7 +252,12 @@ const GRADE_BUTTONS: { grade: Grade; label: string }[] = [
 const CHALLENGE_OPTIONS = ['5', '10', '15', '20'] as const
 const DEFAULT_CHALLENGES = '10'
 
-const GRADE_LABEL: Record<number, string> = { 1: 'Again', 2: 'Hard', 3: 'Good', 4: 'Easy' }
+const GRADE_LABEL: Record<number, string> = {
+  1: 'arena.grade.again',
+  2: 'arena.grade.hard',
+  3: 'arena.grade.good',
+  4: 'arena.grade.easy',
+}
 const GRADE_TONE: Record<number, 'danger' | 'warning' | 'accent' | 'success'> = {
   1: 'danger',
   2: 'warning',
@@ -259,22 +266,27 @@ const GRADE_TONE: Record<number, 'danger' | 'warning' | 'accent' | 'success'> = 
 }
 
 const STATE_LABEL: Record<number, string> = {
-  0: 'New',
-  1: 'Learning',
-  2: 'Review',
-  3: 'Relearning',
+  0: 'arena.state.new',
+  1: 'arena.state.learning',
+  2: 'arena.state.review',
+  3: 'arena.state.relearning',
+}
+
+/** The key for a scheduling state, falling back to Review. */
+function stateLabelKey(state: number): string {
+  return state in STATE_LABEL ? STATE_LABEL[state]! : 'arena.state.review'
 }
 
 /** Compact "in 5m / in 2d" style label for a due timestamp. */
-function dueLabel(dueIso: string, nowMs: number): string {
+function dueLabel(dueIso: string, nowMs: number, t: Translator['t']): string {
   const diffMs = Date.parse(dueIso) - nowMs
-  if (diffMs <= 0) return 'due now'
+  if (diffMs <= 0) return t('arena.due.now')
   const mins = Math.round(diffMs / 60_000)
-  if (mins < 60) return `in ${mins}m`
+  if (mins < 60) return t('arena.due.minutes', { count: mins })
   const hours = Math.round(mins / 60)
-  if (hours < 48) return `in ${hours}h`
+  if (hours < 48) return t('arena.due.hours', { count: hours })
   const days = Math.round(hours / 24)
-  return `in ${days}d`
+  return t('arena.due.days', { count: days })
 }
 
 // ─── Card text extraction (mirrors the review page's voice helpers) ─────────
@@ -310,6 +322,7 @@ function cardBack(card: ArenaCard): string {
 // ─── Page ───────────────────────────────────────────────────────────────────
 
 export default function Arena3DPage() {
+  const tr = createTranslator(useStoredSetting<string>('language.locale')).t
   const reducedMotion = useReducedMotion()
   const { toast } = useToast()
   const arenaHandle = useRef<ArenaCanvasHandle>(null)
@@ -1031,7 +1044,9 @@ export default function Arena3DPage() {
                                 {contentFront(entry?.content ?? null)}
                               </span>
                               <Badge tone={GRADE_TONE[round.grade] ?? 'neutral'}>
-                                {GRADE_LABEL[round.grade] ?? round.grade}
+                                {round.grade in GRADE_LABEL
+                                  ? tr(GRADE_LABEL[round.grade]!)
+                                  : round.grade}
                               </Badge>
                               <span className="ms-auto text-faint">
                                 {(round.timeMs / 1000).toFixed(1)}s
@@ -1389,7 +1404,7 @@ export default function Arena3DPage() {
                               {card ? cardFront(card) : `Card ${ex.cardId}`}
                             </span>
                             <Badge tone={GRADE_TONE[ex.grade] ?? 'neutral'}>
-                              {GRADE_LABEL[ex.grade] ?? ex.grade}
+                              {ex.grade in GRADE_LABEL ? tr(GRADE_LABEL[ex.grade]!) : ex.grade}
                             </Badge>
                             {ex.crit ? (
                               <Badge tone="warning" data-testid="recap-crit">
@@ -1416,10 +1431,15 @@ export default function Arena3DPage() {
                               <span
                                 className="text-xs text-faint"
                                 data-testid="recap-schedule"
-                                title={`${STATE_LABEL[sched.state] ?? 'Review'} · rep ${sched.reps}`}
+                                title={tr('arena.recap.scheduleTitle', {
+                                  state: tr(stateLabelKey(sched.state)),
+                                  reps: sched.reps,
+                                })}
                               >
-                                → {STATE_LABEL[sched.state] ?? 'Review'}{' '}
-                                {dueLabel(sched.due, Date.now())}
+                                {tr('arena.recap.scheduleLine', {
+                                  state: tr(stateLabelKey(sched.state)),
+                                  due: dueLabel(sched.due, Date.now(), tr),
+                                })}
                               </span>
                             ) : null}
                           </li>

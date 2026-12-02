@@ -31,6 +31,7 @@ import {
 import { ClayIn, Stagger, StaggerItem, staggerDelay } from '@/lib/motion'
 import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
+import { JournalSearchNotice } from '@/components/JournalSearchNotice'
 
 interface SearchHit {
   kind: string
@@ -188,6 +189,8 @@ function SearchPageInner() {
           subtitle="Full-text search across all 17 knowledge surfaces plus your tasks — notes, cards, lessons, journal, quotes, reading, mind maps, canvases, palaces, goals, habits, captures and tutor chats."
         />
       </ClayIn>
+
+      <JournalSearchNotice locale={locale} />
 
       <ClayIn delayS={staggerDelay(1)}>
         <Panel>
@@ -411,6 +414,8 @@ function SearchPageInner() {
               {shown.map((hit, i) => (
                 <StaggerItem key={`${hit.kind}:${hit.id}`} index={i}>
                   <Link
+                    // Every result is a route: a page of results would prefetch the lot.
+                    prefetch={false}
                     href={hit.href}
                     className="panel block w-full text-start transition-colors hover:border-indigo-400/60"
                   >

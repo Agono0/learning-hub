@@ -224,6 +224,82 @@ Content-Type: application/json\r\n\r\n{\"error\":\"Not Found\"}";
 
 // ─── Windows Foreground Watchdog ────────────────────────────────────────────
 
+/// Windows processes the watchdog never touches, whatever the user allowlist says (PLAT-934):
+/// the shell, the Start menu and search hosts, the input and lock surfaces, and this app.
+/// Task Manager stays reachable on purpose, so a lock never traps someone with a hung app.
+pub const SYSTEM_APPS: [&str; 10] = [
+    "explorer.exe",
+    "learning-hub.exe",
+    "shellexperiencehost.exe",
+    "startmenuexperiencehost.exe",
+    "searchhost.exe",
+    "textinputhost.exe",
+    "lockapp.exe",
+    "ctfmon.exe",
+    "dwm.exe",
+    "taskmgr.exe",
+];
+
+/// Chrome counts as allowed only while the extension heartbeat is this fresh (PLAT-934).
+pub const CHROME_HEARTBEAT_SECS: u64 = 90;
+
+/// What the watchdog does to the foreground window (PLAT-934).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WatchdogAction {
+    /// Leave the window alone.
+    Ignore,
+    /// Minimize the window.
+    Minimize,
+    /// Minimize the window and ask it to close; strict sessions only.
+    MinimizeAndClose,
+}
+
+/// Decide what the watchdog does to the foreground process (PLAT-934).
+///
+/// The evaluation order is fixed, and each step can only ever make the outcome gentler:
+/// 1. an unreadable image name is ignored, because a failed read is not an offender;
+/// 2. system processes are ignored before the user allowlist is consulted;
+/// 3. the user allowlist matches on the executable name, case-insensitively, so an entry may be a
+///    full path or a bare name;
+/// 4. `chrome.exe` is allowed only while the extension heartbeat is fresh, and otherwise treated
+///    like any other unlisted app;
+/// 5. everything left is minimized, and closed too when the session is strict.
+///
+/// Pure: the caller reads the foreground window and passes the facts in, so the order above is
+/// testable without a desktop.
+pub fn watchdog_action(
+    exe_name: &str,
+    allowed_apps: &[String],
+    strict: bool,
+    heartbeat_age_secs: Option<u64>,
+) -> WatchdogAction {
+    if exe_name.is_empty() {
+        return WatchdogAction::Ignore;
+    }
+    let exe = exe_name.to_lowercase();
+    if SYSTEM_APPS.contains(&exe.as_str()) {
+        return WatchdogAction::Ignore;
+    }
+    let allowed = allowed_apps.iter().any(|app| {
+        let normalized = app.to_lowercase();
+        let base = normalized.rsplit('\\').next().unwrap_or(&normalized);
+        base == exe.as_str()
+    });
+    if allowed {
+        return WatchdogAction::Ignore;
+    }
+    if exe == "chrome.exe"
+        && matches!(heartbeat_age_secs, Some(age) if age <= CHROME_HEARTBEAT_SECS)
+    {
+        return WatchdogAction::Ignore;
+    }
+    if strict {
+        WatchdogAction::MinimizeAndClose
+    } else {
+        WatchdogAction::Minimize
+    }
+}
+
 #[cfg(windows)]
 fn start_watchdog(state: Arc<Mutex<FocusState>>) {
     use windows::Win32::Foundation::{CloseHandle, HWND};
@@ -300,48 +376,17 @@ fn start_watchdog(state: Arc<Mutex<FocusState>>) {
                 continue;
             }
 
-            // System allowlist
-            let system_apps = [
-                "explorer.exe",
-                "learning-hub.exe",
-                "shellexperiencehost.exe",
-                "startmenuexperiencehost.exe",
-                "searchhost.exe",
-                "textinputhost.exe",
-                "lockapp.exe",
-                "ctfmon.exe",
-                "dwm.exe",
-                "taskmgr.exe",
-            ];
+            let action = watchdog_action(
+                &exe_name,
+                &lock.apps,
+                lock.strict,
+                last_hb.map(|hb| hb.elapsed().as_secs()),
+            );
 
-            if system_apps.contains(&exe_name.as_str()) {
-                continue;
-            }
-
-            // User allowlist
-            let mut is_allowed = false;
-            for app in &lock.apps {
-                let norm = app.to_lowercase();
-                let clean = norm.rsplit('\\').next().unwrap_or(&norm);
-                if exe_name == clean {
-                    is_allowed = true;
-                    break;
-                }
-            }
-
-            // Chrome allowed only if extension heartbeat received within 90s
-            if exe_name == "chrome.exe" {
-                if let Some(hb) = last_hb {
-                    if hb.elapsed() <= Duration::from_secs(90) {
-                        is_allowed = true;
-                    }
-                }
-            }
-
-            if !is_allowed {
+            if action != WatchdogAction::Ignore {
                 log::info!("[watchdog] minimizing unallowed foreground window: {}", exe_name);
                 let _ = ShowWindow(hwnd, SW_MINIMIZE);
-                if lock.strict {
+                if action == WatchdogAction::MinimizeAndClose {
                     let _ = PostMessageW(Some(hwnd), WM_CLOSE, windows::Win32::Foundation::WPARAM(0), windows::Win32::Foundation::LPARAM(0));
                 }
             }
@@ -1476,5 +1521,115 @@ mod release_tests {
         let lock = s.lock.as_ref().unwrap();
         assert_eq!(lock.token, "secret");
         assert_eq!(lock.ends_at, FAR_FUTURE);
+    }
+}
+
+#[cfg(test)]
+mod watchdog_decision_tests {
+    use super::*;
+
+    fn apps(names: &[&str]) -> Vec<String> {
+        names.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn an_unreadable_image_name_is_never_an_offender() {
+        // The loop cannot read the process image; a failed read must not minimize anything.
+        assert_eq!(
+            watchdog_action("", &apps(&[]), true, None),
+            WatchdogAction::Ignore
+        );
+    }
+
+    #[test]
+    fn system_processes_survive_every_session_including_strict() {
+        for exe in SYSTEM_APPS {
+            assert_eq!(
+                watchdog_action(exe, &apps(&[]), false, None),
+                WatchdogAction::Ignore,
+                "{exe} is a system process"
+            );
+            assert_eq!(
+                watchdog_action(exe, &apps(&[]), true, None),
+                WatchdogAction::Ignore,
+                "{exe} must survive a strict session"
+            );
+        }
+    }
+
+    #[test]
+    fn the_system_allowlist_is_lowercase_and_free_of_duplicates() {
+        let mut seen = SYSTEM_APPS.to_vec();
+        seen.sort_unstable();
+        seen.dedup();
+        assert_eq!(seen.len(), SYSTEM_APPS.len());
+        for exe in SYSTEM_APPS {
+            assert_eq!(exe, exe.to_lowercase().as_str());
+        }
+    }
+
+    #[test]
+    fn the_user_allowlist_matches_a_bare_name_or_a_full_path() {
+        let allow = apps(&["Slack.EXE", "C:\\Program Files\\Zoom\\zoom.exe"]);
+        assert_eq!(
+            watchdog_action("slack.exe", &allow, true, None),
+            WatchdogAction::Ignore
+        );
+        assert_eq!(
+            watchdog_action("zoom.exe", &allow, true, None),
+            WatchdogAction::Ignore
+        );
+    }
+
+    #[test]
+    fn an_unlisted_app_is_minimized_and_strict_sessions_also_close_it() {
+        assert_eq!(
+            watchdog_action("steam.exe", &apps(&[]), false, None),
+            WatchdogAction::Minimize
+        );
+        assert_eq!(
+            watchdog_action("steam.exe", &apps(&[]), true, None),
+            WatchdogAction::MinimizeAndClose
+        );
+    }
+
+    #[test]
+    fn chrome_is_allowed_only_while_the_extension_heartbeat_is_fresh() {
+        assert_eq!(
+            watchdog_action("chrome.exe", &apps(&[]), true, Some(0)),
+            WatchdogAction::Ignore
+        );
+        assert_eq!(
+            watchdog_action("chrome.exe", &apps(&[]), true, Some(CHROME_HEARTBEAT_SECS)),
+            WatchdogAction::Ignore,
+            "exactly at the heartbeat window still counts"
+        );
+        assert_eq!(
+            watchdog_action("chrome.exe", &apps(&[]), true, Some(CHROME_HEARTBEAT_SECS + 1)),
+            WatchdogAction::MinimizeAndClose
+        );
+        assert_eq!(
+            watchdog_action("chrome.exe", &apps(&[]), false, None),
+            WatchdogAction::Minimize,
+            "no heartbeat yet means no extension, so Chrome is treated as unlisted"
+        );
+    }
+
+    #[test]
+    fn the_heartbeat_rule_never_covers_another_browser() {
+        assert_eq!(
+            watchdog_action("firefox.exe", &apps(&[]), false, Some(0)),
+            WatchdogAction::Minimize
+        );
+    }
+
+    #[test]
+    fn system_processes_win_over_the_heartbeat_and_the_user_list() {
+        // The order is fixed: a system process is ignored even when the user list names it too.
+        let allow = apps(&["explorer.exe"]);
+        assert_eq!(
+            watchdog_action("explorer.exe", &allow, true, Some(0)),
+            WatchdogAction::Ignore
+        );
     }
 }

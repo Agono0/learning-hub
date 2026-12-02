@@ -27,7 +27,7 @@ Every device has its own clock and some of them are wrong. These entries set whi
   - [ ] The year-ahead test exists.
 - **Test plan:** unit tests with injected clocks, handler test for the response field.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no time policy exists.
+- **Baseline:** `[ ]` no time policy exists in the vault: `packages/core/src/vault/time.ts` is absent, no response carries `server_time`, no `clock_skew_too_large` code exists and no skew column exists on any table. The repo does measure skew in two other areas (`packages/core/src/exam-sim/timing.ts:26`, `packages/core/src/leagues/signed.ts:142` with `MAX_CLOCK_SKEW_MS` (declared at `:28`)), so the concept exists and the vault policy does not.
 - **Arabic and RTL:** The warning states the difference in minutes with Western digits.
 
 ### ENC-311 Times inside an envelope
@@ -55,7 +55,7 @@ Every device has its own clock and some of them are wrong. These entries set whi
   - [ ] The tamper test exists.
 - **Test plan:** unit tests for tamper detection and the future case.
 - **Sources:** our design; `packages/core/src/sync-crypto.ts` defines the authenticated envelope fields (verified).
-- **Baseline:** `[~]` the envelope exists in `packages/core/src/sync-crypto.ts`; no time handling policy exists (verified).
+- **Baseline:** `[~]` the envelope exists in `packages/core/src/sync-crypto.ts` and its only time field is `exportedAt`, set at `:155` from the device clock; `subtle.encrypt` at `:144` passes no additional data, so the time sits outside the authenticated bytes and a changed `exportedAt` still opens. The spec's premise that the time is inside the authenticated payload has no counterpart in the tree.
 - **Arabic and RTL:** The written-at line uses the interface calendar and direction.
 
 ### ENC-312 Expiry and the skew allowance
@@ -83,7 +83,7 @@ Every device has its own clock and some of them are wrong. These entries set whi
   - [ ] The 30 and 90 second tests exist.
 - **Test plan:** unit tests at both boundaries, handler test for the refusal codes.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no allowance exists.
+- **Baseline:** `[ ]` no skew allowance exists: no `CLOCK_SKEW_SECONDS`, and no `expired` or `not_yet_valid` refusal code anywhere in `packages/core/src/vault`. `MAX_CLOCK_SKEW_MS` in `packages/core/src/leagues/signed.ts:28` is a league envelope's freshness window, not an expiry allowance.
 - **Arabic and RTL:** The expired state is one Arabic phrase, and the reason is a second short line.
 
 ### ENC-313 Ordering without a trusted clock
@@ -111,7 +111,7 @@ Every device has its own clock and some of them are wrong. These entries set whi
   - [ ] The clock-back test exists.
 - **Test plan:** unit tests with a simulated clock change, a handler test for receipt ordering.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` there is no per-device counter: `packages/core/src/vault/versions.ts` is absent and no `record_versions` table exists. `sync_devices` carries `lastRevision` as text (`packages/db/src/schema.ts:2246`) and `packages/core/src/vault/sync.ts` holds only batching timings (`BATCH_INTERVAL_MS` at `:14`, `IDLE_FLUSH_MS` at `:15`, `MAX_JITTER_MS` at `:16`), so nothing orders two versions deterministically.
 - **Arabic and RTL:** The time label uses the interface calendar; the version order is numeric.
 
 ### ENC-314 A clock that jumps
@@ -139,7 +139,7 @@ Every device has its own clock and some of them are wrong. These entries set whi
   - [ ] The marker test exists.
 - **Test plan:** unit tests with injected clock values, UI test for the marker.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no `clock_markers` table, no `time_suspect` column, and no jump detection in `packages/core/src/vault` or `apps/web/src`.
 - **Arabic and RTL:** The marker line is Arabic and shows both times in the interface calendar.
 
 ### ENC-315 Conflicts when both clocks are wrong
@@ -167,7 +167,7 @@ Every device has its own clock and some of them are wrong. These entries set whi
   - [ ] The later-looking test exists.
 - **Test plan:** unit tests over fixture conflicts, a code check that the resolver signature has no time parameter.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: `packages/core/src/vault/conflicts.ts` is absent and no resolver takes two versions.
 - **Arabic and RTL:** Both labels use the interface calendar and are shown side by side.
 
 ### ENC-316 Time in the audit record
@@ -195,7 +195,7 @@ Every device has its own clock and some of them are wrong. These entries set whi
   - [ ] The sort test exists.
 - **Test plan:** unit test over a fixture event set, handler test for the sort.
 - **Sources:** our design.
-- **Baseline:** `[~]` the audit repo exists; no dual time fields exist (verified).
+- **Baseline:** `[~]` the audit area exists under other names: `workspace_audit_log` (`packages/db/src/schema.ts:4049`) carries one `at` column (`:4059`) and is read by `packages/db/src/repos/workspace-audit-read.ts`; `packages/db/src/repos/audit.ts` does not exist and there are no dual `occurred_at` and `reported_at` fields.
 - **Arabic and RTL:** The secondary time is shown smaller and the difference in minutes.
 
 ### ENC-317 What the service does with a wrong device clock
@@ -223,7 +223,7 @@ Every device has its own clock and some of them are wrong. These entries set whi
   - [ ] The unchanged-time test exists.
 - **Test plan:** unit tests with a fake clock, handler test for the device list fields.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: `sync_devices` (`packages/db/src/schema.ts:2234`) has `lastPushAt`, `lastPullAt`, `lastRevision` and `createdAt`, with no skew column and no `clock_unreliable`, and no write path compares a device time with a service time.
 - **Arabic and RTL:** The mark is a short Arabic label next to the device name.
 
 ### ENC-318 Showing time to a person
@@ -251,7 +251,7 @@ Every device has its own clock and some of them are wrong. These entries set whi
   - [ ] The timezone test exists.
 - **Test plan:** UI tests for the component, a unit test for the relative computation.
 - **Sources:** our design.
-- **Baseline:** `[~]` timestamp rendering exists; no origin label exists (verified).
+- **Baseline:** `[~]` rendering exists in `apps/web/src/lib/format.ts` (`currentLocale` at `:14`, `formatAppDate` at `:36`, `formatAppTime` at `:40`, `formatAppDateTime` at `:53`); `apps/web/src/components/timestamp.tsx` does not exist. No surface says which clock a time came from, and no relative label is computed from a service time.
 - **Arabic and RTL:** The component respects calendar, numerals and direction, and the origin label is Arabic.
 
 ### ENC-319 What time handling cannot guarantee
@@ -279,5 +279,5 @@ Every device has its own clock and some of them are wrong. These entries set whi
   - [ ] The limits test exists.
 - **Test plan:** unit test on the constant, manual read with a reviewer.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text is shipped, and the five statements live in this spec only.
 - **Arabic and RTL:** The five limits are Arabic sentences, each naming one case.
