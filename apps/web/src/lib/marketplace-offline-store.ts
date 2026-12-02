@@ -19,7 +19,7 @@ import {
   serializeQueue,
   settleStep,
   type CachedDetail,
-  type FlushResult,
+  type InstallFlushResult,
   type OfflineEntry,
   type QueuedInstall,
   type StepOutcome,
@@ -119,12 +119,12 @@ export function saveQueue(
   return write(store, QUEUE_KEY, serializeQueue(queue, deviceId))
 }
 
-export function loadResults(store: Store | null = defaultStore()): FlushResult[] {
-  const parsed = readJson<FlushResult[]>(store, RESULTS_KEY)
+export function loadResults(store: Store | null = defaultStore()): InstallFlushResult[] {
+  const parsed = readJson<InstallFlushResult[]>(store, RESULTS_KEY)
   return Array.isArray(parsed) ? parsed : []
 }
 
-export function saveResults(results: readonly FlushResult[], store: Store | null = defaultStore()) {
+export function saveResults(results: readonly InstallFlushResult[], store: Store | null = defaultStore()) {
   if (results.length === 0) {
     try {
       store?.removeItem(RESULTS_KEY)
@@ -147,7 +147,7 @@ export interface FlushDeps {
   deviceId: string
   store?: Store | null
   /** Called after each step so a screen can show the queue shrinking. */
-  onProgress?: (queue: QueuedInstall[], results: FlushResult[]) => void
+  onProgress?: (queue: QueuedInstall[], results: InstallFlushResult[]) => void
 }
 
 interface HttpLike {
@@ -191,13 +191,13 @@ async function runStep(item: QueuedInstall, deps: FlushDeps): Promise<StepOutcom
  */
 export async function flushInstallQueue(deps: FlushDeps): Promise<{
   queue: QueuedInstall[]
-  results: FlushResult[]
+  results: InstallFlushResult[]
 }> {
   const store = deps.store === undefined ? defaultStore() : deps.store
   const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)))
   let queue = loadQueue(deps.deviceId, store)
   let all = loadResults(store)
-  const ran: FlushResult[] = []
+  const ran: InstallFlushResult[] = []
   const plan = flushPlan(queue)
   let previousStart = 0
   for (const step of plan) {
