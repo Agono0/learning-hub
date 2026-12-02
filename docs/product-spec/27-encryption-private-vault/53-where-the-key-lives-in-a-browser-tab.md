@@ -29,7 +29,7 @@ The web client has no secure enclave and no native process. These entries say wh
   - [ ] The non-extractable test exists.
 - **Test plan:** an extractability test, a global scope scan test, a two tab test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no web vault key handling exists.
+- **Baseline:** `[~]` the key handling exists in core, not in the web app: `packages/core/src/private-vault/vault-key.ts:110`, `packages/core/src/private-vault/at-rest.ts:78` and `packages/core/src/private-vault/key-ring.ts:182` each import the key as a non-extractable AES-GCM `CryptoKey`, and `apps/web/src/lib/private-vault-controller.ts:114` holds it as `private key: CryptoKey | null`, documented at line 13 as a non-extractable key in memory. What does not exist is the named module: `apps/web/src/lib/vault/` is not a directory.
 - **Arabic and RTL:** The lock state labels are short Arabic words.
 
 ### ENC-521 A reload locks the vault
@@ -59,7 +59,7 @@ The web client has no secure enclave and no native process. These entries say wh
   - [ ] The storage scan test exists.
 - **Test plan:** a reload test, a two tab test, a storage scan test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` locking on a reload is already the client's behaviour: `apps/web/src/components/PrivateVaultStudio.tsx:132` locks on unmount, with the comment that leaving the page locks the vault and the key never outlives the screen, and line 112 registers a `visibilitychange` handler that locks when the tab goes hidden. What does not exist is a session module at the named path.
 - **Arabic and RTL:** The lock screen text is Arabic.
 
 ### ENC-522 Nothing about the key is written to browser storage
@@ -89,7 +89,7 @@ The web client has no secure enclave and no native process. These entries say wh
   - [ ] The allowlist is a single constant.
 - **Test plan:** an allowlist test, a storage scan after a full session, a cookie test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing enforces this today, and the web client does write vault state to browser storage: `apps/web/src/components/PrivateVaultStudio.tsx:60` appends access-log rows with `appendAccessRow(window.localStorage, ...)` and passes `window.localStorage` as the storage at line 69. No key material goes there; the access log does.
 - **Arabic and RTL:** The help line is one Arabic sentence.
 
 ### ENC-523 When the browser discards a background tab
@@ -119,7 +119,7 @@ The web client has no secure enclave and no native process. These entries say wh
   - [ ] No keep alive attempt exists.
 - **Test plan:** a discard test, an in flight report test, a timeout test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a hidden tab already locks: `apps/web/src/components/PrivateVaultStudio.tsx:112` registers `onVis`, which calls `setBackground(document.visibilityState === 'hidden')` through the controller (`setBackground` at `apps/web/src/lib/private-vault-controller.ts:259`), and the lock reason is `privatevault.lock.background`. What does not exist is discard-specific handling, and no `pageshow` or bfcache handler exists anywhere in apps/web.
 - **Arabic and RTL:** The not completed message is one Arabic sentence.
 
 ### ENC-524 Two tabs on the same account
@@ -149,7 +149,7 @@ The web client has no secure enclave and no native process. These entries say wh
   - [ ] The message scan test exists.
 - **Test plan:** a two tab test, a deep link test, a conflict test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no cross-tab coordination for the vault. The only cross-tab listeners in apps/web are appearance (`apps/web/src/components/AppearanceApplier.tsx:57`) and hotkeys (`apps/web/src/lib/hotkey-store.ts:81`).
 - **Arabic and RTL:** The unlock prompt is Arabic.
 
 ### ENC-525 The back button cache
@@ -179,7 +179,7 @@ The web client has no secure enclave and no native process. These entries say wh
   - [ ] A locked restore shows the lock screen, not a spinner.
 - **Test plan:** a back cache test per case, a paint order test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no `pageshow` or bfcache handler in apps/web, so a page restored from the back and forward cache is not re-checked today.
 - **Arabic and RTL:** The lock screen text is Arabic.
 
 ### ENC-526 The service worker never holds a key
@@ -209,7 +209,7 @@ The web client has no secure enclave and no native process. These entries say wh
   - [ ] The offline limit is stated.
 - **Test plan:** a bundle scan test, a message allowlist test, an offline sync test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no service worker exists.
+- **Baseline:** `[~]` a service worker exists, just not at the named path: `apps/web/public/sw.js` (157 lines), registered from `apps/web/src/platform/pwa.ts:28`. Its header (lines 4-11) says navigations are network-first with a cached shell and non-GET API calls are never cached, and it holds no key and does no decryption. `apps/web/src/service-worker.ts` is absent.
 - **Arabic and RTL:** The notification text is Arabic and comes from metadata, so the worker needs no key.
 
 ### ENC-527 Crash reports and telemetry
@@ -239,7 +239,7 @@ The web client has no secure enclave and no native process. These entries say wh
   - [ ] The extension limit is stated.
 - **Test plan:** a canary test, a route normalization test, a hook coverage test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no telemetry redaction exists.
+- **Baseline:** `[~]` telemetry redaction exists: `apps/web/src/lib/telemetry.ts` (`CrashReportPayload` line 15, `sanitizeString` line 59, `sanitizeContext` line 83, `reportError` line 127), with the rules from `packages/core/src/logging/scrub.ts` (`CRASH_REDACTION_RULES`) applied in `apps/web/src/server/handlers/telemetry/policy/route.ts:8`. What is missing is a vault-specific rule: no scrub rule names key material, and `apps/web/src/lib/telemetry/` is not a directory.
 - **Arabic and RTL:** Not applicable to payloads; any user facing error text is Arabic.
 
 ### ENC-528 Clipboard and screen protection in a browser
@@ -269,7 +269,7 @@ The web client has no secure enclave and no native process. These entries say wh
   - [ ] The three browser limits are named.
 - **Test plan:** a copy string review, a clipboard attempt test, a paste routing test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a clipboard module exists in core: `packages/core/src/private-vault/clipboard.ts` (`SecretClipboard` line 37, `CLIPBOARD_CLEAR_MS = 30_000` line 17). The browser-specific module does not: `apps/web/src/lib/vault/clipboard.ts` is absent and `apps/web/src/lib/vault/` is not a directory.
 - **Arabic and RTL:** The help line is one Arabic sentence.
 
 ### ENC-529 What the browser client cannot promise
@@ -299,5 +299,5 @@ The web client has no secure enclave and no native process. These entries say wh
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no browser limits text and no session module at the named path.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
