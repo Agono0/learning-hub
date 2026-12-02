@@ -9,6 +9,7 @@
 import { z } from 'zod'
 import { listImportRuns, rollbackImportRun } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../../route'
 
 const schema = z.object({ runId: entityId, skipEdited: z.boolean().optional() }).strict()
@@ -19,6 +20,7 @@ export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
 })
 
 export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const body = await readJson(req, schema)
   return databaseAction(() => {

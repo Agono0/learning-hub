@@ -14,13 +14,12 @@ import { expect, it } from 'vitest'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'exportscope-')), 'db.sqlite')
 
 const LOADERS: Record<string, () => Promise<Record<string, unknown>>> = {
-  'export/route': () => import('../src/server/handlers/export/route.ts'),
-  'notes/export/route': () => import('../src/server/handlers/notes/export/route.ts'),
-  'highlights/export/route': () => import('../src/server/handlers/highlights/export/route.ts'),
-  'arena/export/route': () => import('../src/server/handlers/arena/export/route.ts'),
-  'tasks-worklog/export/route': () =>
-    import('../src/server/handlers/tasks-worklog/export/route.ts'),
-  'notifications/log/route': () => import('../src/server/handlers/notifications/log/route.ts'),
+  'export/route': () => import('../src/server/handlers/export/route'),
+  'notes/export/route': () => import('../src/server/handlers/notes/export/route'),
+  'highlights/export/route': () => import('../src/server/handlers/highlights/export/route'),
+  'arena/export/route': () => import('../src/server/handlers/arena/export/route'),
+  'tasks-worklog/export/route': () => import('../src/server/handlers/tasks-worklog/export/route'),
+  'notifications/log/route': () => import('../src/server/handlers/notifications/log/route'),
 }
 
 async function call(mod: string, path: string, headers: Record<string, string>) {
