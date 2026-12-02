@@ -17,7 +17,7 @@ import dynamic from 'next/dynamic'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import * as THREE from 'three'
+import type { PalaceWalkHandle } from '@/lib/three/palace-walk-scene'
 import {
   calculateSpatialAudioAttenuation,
   moveAlongYaw,
@@ -114,8 +114,7 @@ const errorText = (e: unknown) => (e instanceof Error ? e.message : 'Something w
 export default function Palace3dPage() {
   const queryClient = useQueryClient()
   const mountRef = useRef<HTMLDivElement>(null)
-  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null)
-  const meshesRef = useRef<THREE.Mesh[]>([])
+  const sceneHandleRef = useRef<PalaceWalkHandle | null>(null)
   const [palaceId, setPalaceId] = useState<number | null>(null)
   const [viewMode, setViewMode] = useState<'studio' | 'classic'>('studio')
   const [archetypeOverride, setArchetypeOverride] = useState<EnvironmentArchetype | null>(null)
@@ -170,124 +169,56 @@ export default function Palace3dPage() {
     },
   })
 
+  // Keep the newest camera and selection where the loader can read them: the scene
+  // module arrives after the first render, and it must open on the right view.
+  const latestRef = useRef({ cameraPos, yaw, selectedId })
+  latestRef.current = { cameraPos, yaw, selectedId }
+
   // ── Build the WebGL scene (once per archetype + loci) ─────────────────────
   useEffect(() => {
     const mount = mountRef.current
     if (!mount || !scene) return
-    const colors = COLORS[archetype]
-    const height = mount.clientHeight || 360
-    const width = mount.clientWidth || 600
+    let cancelled = false
+    let handle: PalaceWalkHandle | null = null
 
-    const three = new THREE.Scene()
-    three.background = new THREE.Color(colors.bg)
-    const camera = new THREE.PerspectiveCamera(65, width / height, 0.1, 100)
-    camera.rotation.order = 'YXZ'
-    cameraRef.current = camera
-
-    let renderer: THREE.WebGLRenderer
-    try {
-      renderer = new THREE.WebGLRenderer({ antialias: true })
-    } catch {
-      return // no WebGL: the loci list below still works
-    }
-    renderer.setSize(width, height)
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio))
-    mount.appendChild(renderer.domElement)
-
-    const disposables: Array<{ dispose: () => void }> = []
-    three.add(new THREE.AmbientLight(0xffffff, 0.7))
-    const dir = new THREE.DirectionalLight(colors.light, 1.2)
-    dir.position.set(5, 12, 7)
-    three.add(dir)
-
-    const floorGeo = new THREE.PlaneGeometry(30, 30)
-    const floorMat = new THREE.MeshStandardMaterial({ color: colors.floor, roughness: 0.8 })
-    disposables.push(floorGeo, floorMat)
-    const floor = new THREE.Mesh(floorGeo, floorMat)
-    floor.rotation.x = -Math.PI / 2
-    three.add(floor)
-
-    const meshes: THREE.Mesh[] = []
-    for (const locus of loci) {
-      const geo =
-        locus.assetType === 'holographic_orb'
-          ? new THREE.SphereGeometry(0.45, 16, 16)
-          : locus.assetType === 'wall_canvas'
-            ? new THREE.BoxGeometry(1.4, 1, 0.08)
-            : new THREE.CylinderGeometry(0.35, 0.4, 0.9, 8)
-      const mat = new THREE.MeshStandardMaterial({ color: colors.locus, emissiveIntensity: 0.6 })
-      disposables.push(geo, mat)
-      const mesh = new THREE.Mesh(geo, mat)
-      mesh.position.set(...locus.position)
-      mesh.rotation.y = locus.rotationY
-      mesh.userData = { locusId: locus.id, spins: locus.assetType !== 'wall_canvas' }
-      three.add(mesh)
-      meshes.push(mesh)
-    }
-    meshesRef.current = meshes
-
-    let animId = 0
-    const animate = () => {
-      if (!reducedMotion) {
-        animId = requestAnimationFrame(animate)
-        for (const m of meshes) if (m.userData.spins) m.rotation.y += 0.008
-      }
-      renderer.render(three, camera)
-    }
-    animate()
-
-    const onResize = () => {
-      const w = mount.clientWidth || width
-      const h = mount.clientHeight || height
-      camera.aspect = w / h
-      camera.updateProjectionMatrix()
-      renderer.setSize(w, h)
-    }
-    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null
-    observer?.observe(mount)
-
-    // Click a locus to select it (raycast from the camera).
-    const raycaster = new THREE.Raycaster()
-    const pointer = new THREE.Vector2()
-    const onClick = (e: MouseEvent) => {
-      const rect = renderer.domElement.getBoundingClientRect()
-      pointer.set(
-        ((e.clientX - rect.left) / rect.width) * 2 - 1,
-        -((e.clientY - rect.top) / rect.height) * 2 + 1,
-      )
-      raycaster.setFromCamera(pointer, camera)
-      const hit = raycaster.intersectObjects(meshes)[0]
-      if (hit) setSelectedId(String(hit.object.userData.locusId))
-    }
-    renderer.domElement.addEventListener('click', onClick)
+    // three.js loads here, not with the route: this module is the only thing that
+    // imports it, so the page's first paint does not carry the library.
+    void import('@/lib/three/palace-walk-scene')
+      .then(({ createPalaceWalk }) => {
+        if (cancelled) return
+        handle = createPalaceWalk({
+          mount,
+          loci,
+          colors: COLORS[archetype],
+          reducedMotion,
+          onSelect: (id) => setSelectedId(id),
+        })
+        sceneHandleRef.current = handle
+        if (handle) {
+          handle.setCamera(latestRef.current.cameraPos, latestRef.current.yaw)
+          handle.setSelected(latestRef.current.selectedId)
+        }
+      })
+      .catch(() => {
+        // No WebGL, or the chunk failed to load: the loci list below still works.
+        sceneHandleRef.current = null
+      })
 
     return () => {
-      cancelAnimationFrame(animId)
-      observer?.disconnect()
-      renderer.domElement.removeEventListener('click', onClick)
-      for (const d of disposables) d.dispose()
-      renderer.dispose()
-      if (renderer.domElement.parentNode === mount) mount.removeChild(renderer.domElement)
-      meshesRef.current = []
-      cameraRef.current = null
+      cancelled = true
+      handle?.dispose()
+      sceneHandleRef.current = null
     }
-  }, [scene, archetype, loci])
+  }, [scene, archetype, loci, reducedMotion])
 
   // ── Move the real camera (no scene rebuild) ───────────────────────────────
   useEffect(() => {
-    const camera = cameraRef.current
-    if (!camera) return
-    camera.position.set(...cameraPos)
-    camera.rotation.set(0, yaw, 0)
+    sceneHandleRef.current?.setCamera(cameraPos, yaw)
   }, [cameraPos, yaw, scene])
 
   // ── Selection highlight (no scene rebuild) ────────────────────────────────
   useEffect(() => {
-    for (const m of meshesRef.current) {
-      const mat = m.material as THREE.MeshStandardMaterial
-      const on = m.userData.locusId === selectedId
-      mat.emissive.setHex(on ? 0x0284c7 : 0x000000)
-    }
+    sceneHandleRef.current?.setSelected(selectedId)
   }, [selectedId, scene])
 
   const walk = (forward: number, strafe: number) =>
