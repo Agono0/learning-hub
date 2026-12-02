@@ -40,6 +40,7 @@ import {
   Volume2,
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { cachedPlaceholder } from '@/lib/query-cache-persist'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 /**
  * three.js is the heaviest dependency in the app and only this view needs it, so the
@@ -126,6 +127,9 @@ export default function Palace3dPage() {
   const palaces = useQuery<PalaceListResponse>({
     queryKey: ['palaces-for-3d'],
     queryFn: () => apiGet<PalaceListResponse>('/api/palace'),
+    // Paint the list from the last answer instead of a skeleton, and say so below when
+    // that is what is on screen: an old list that looks current is a wrong answer.
+    placeholderData: () => cachedPlaceholder<PalaceListResponse>(['palaces-for-3d'])?.data,
   })
   useEffect(() => {
     if (palaceId === null && palaces.data?.palaces[0])
@@ -279,6 +283,12 @@ export default function Palace3dPage() {
           onChange={setViewMode}
         />
       </div>
+
+      {palaces.isPlaceholderData ? (
+        <p className="mt-2 text-sm text-tertiary">
+          Showing the palace list from your last visit while it refreshes.
+        </p>
+      ) : null}
 
       {palaces.isLoading ? (
         <Skeleton className="h-96" />
