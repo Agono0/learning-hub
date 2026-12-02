@@ -16,40 +16,40 @@ Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template
 - **Data:** none stored; labs and seed cards are in `content.ts` (5 labs, 3 seed cards each).
 - **API and events:** none on the web app: `InquiryStudio` runs `runInquiryTrial` from `@learning-hub/core/inquiry` in the browser. The `/api/inquiry` route that used to return `{ success, action, labId, trial }` for `action: 'run_trial'` was removed.
 - **UI:** the inquiry studio and HUD.
-- **Repo placement:** `runInquiryTrial` in the engine; handler above.
+- **Repo placement:** `runInquiryTrial` in `packages/core/src/inquiry/inquiry-engine.ts`; `apps/web/src/components/InquiryStudio.tsx` calls it.
 - **Dependencies:** PLAT-1484, DISC-661 (structure only).
 - **Acceptance:**
   - [ ] An unknown lab id fails a content test, not a silent constant.
   - [ ] Settings outside a variable's declared range return 400.
   - [ ] Zero varied variables is reported as "no change", not as a VOTAT violation.
 - **Test plan:** the existing tests cover pendulum, enzyme and induction; add photosynthesis, QE and the unknown id.
-- **Sources:** engine, `packages/core/tests/inquiry-engine.test.ts`, handler (read); `apps/web/tests/inquiry-studio-integration.test.ts` renders UI.
+- **Sources:** engine, `packages/core/tests/inquiry-engine.test.ts` (read); `apps/web/tests/inquiry-studio-integration.test.ts` renders UI.
 - **Baseline:** [~] works for the five shipped labs.
 - **Arabic and RTL:** variable names and units are English.
 
-### RSN-162 Handler builds a two-trial sequence
+### RSN-162 The studio accumulates trials and computes metrics live
 
 - **Parent / sub-features:** RSN-161. Children: none.
-- **What it does:** `calculate_metrics` (the default) and `generate_deck` score a fixed two-trial sequence that the handler assembles.
+- **What it does:** `InquiryStudio` appends every `runInquiryTrial` result to a `trials` list and recomputes `calculateInquiryMetrics` over that list on each render. The handler that assembled a fixed two-trial sequence for `calculate_metrics` was removed with the route.
 - **Rules and edge cases:**
-  1. `labId` defaults to `lab-pendulum-period`; an unknown id silently uses the first lab, and the response reports the lab that was used.
-  2. Trial 0 uses `previousSettings` when given, otherwise each variable's `defaultValue`. Trial 1 uses `variableSettings` and compares with trial 0.
-  3. Only variables present in `variableSettings` can count as varied. Measured: the all-defaults request sends `{}`, so no variable is varied, and the VOTAT index is 0.
-  4. `falsificationTrialCount` (default 1) and `finalHypothesisCapturesInvariant` (default true) are claimed by the caller. They are not derived from any trial.
-  5. At most one anomalous submission is built, from `anomalousReaction` and the first anomaly of the lab. The explanation defaults to "Restructured schema". `trialIndex` is used only by `run_trial`.
-  6. Whatever the learner did before, the handler never sees more than two trials, so VOTAT rigor can only be 0 or 1 here.
+  1. Each run calls `runInquiryTrial(lab, trials.length, variableSettings, prevTrial?.variableSettings)`, so trial 0 has no previous settings and every later trial compares against the trial before it. The lab comes from the studio's own select over `getCanonicalInquiryLabs()`, so an unknown lab id cannot be produced from the UI.
+  2. The list has no cap: the learner runs as many trials as they like, so VOTAT rigor is computed over the whole series instead of at most two trials.
+  3. Only variables present in `variableSettings` can count as varied. Measured: an untouched settings object is `{}`, so no variable is varied and the VOTAT index is 0.
+  4. `falsificationTrialCount` is derived, not claimed: it is the number of trials at odd indices.
+  5. `finalHypothesisCapturesInvariant` is derived too: it is true when any anomalous submission's reaction is `theory_revision`.
+  6. At most one anomalous submission is kept. It takes the lab's first anomaly, the learner's selected reaction and their explanation, and a lab with no anomaly leaves the submit with nothing to record.
 - **Data:** none stored.
 - **API and events:** none on the web app: the studio computes `metrics` and the `deck` in the browser from core.
-- **UI:** the studio posts trial pairs.
-- **Repo placement:** the POST in the handler above.
+- **UI:** the empirical trial tab appends one trial per run; the causal synthesis tab records the single anomalous submission.
+- **Repo placement:** `apps/web/src/components/InquiryStudio.tsx` (`handleRunTrial`, `handleSubmitAnomaly`), `calculateInquiryMetrics` in `packages/core/src/inquiry/inquiry-engine.ts`.
 - **Dependencies:** RSN-161.
 - **Acceptance:**
-  - [ ] The handler accepts the full trial list, so rigor is computed over real trials.
+  - [ ] Rigor is computed over the full trial list the learner ran, not over a pair.
   - [ ] Falsification count is derived from trials, not claimed.
-  - [ ] An unknown lab id returns 404.
-- **Test plan:** handler tests for empty body, mismatched lab id and a one-variable change.
-- **Sources:** handler and engine (read).
-- **Baseline:** [~] works as a demo; scores rest on caller claims.
+  - [ ] An unknown lab id cannot be produced from the studio's select.
+- **Test plan:** studio tests for the trial append, the metric recompute and a one-variable change.
+- **Sources:** `apps/web/src/components/InquiryStudio.tsx` (read) and the engine (read).
+- **Baseline:** [~] rigor, falsification count and invariant capture are derived from the trial list; the anomaly score still comes from the fixed weight table.
 - **Arabic and RTL:** the default explanation text is English.
 
 ### RSN-163 Discovery index, bands and card scheduling
