@@ -36,6 +36,7 @@ export function MyCertificatesList({
       {rows.map((r) => (
         <li key={r.courseId}>
           <Link
+            prefetch={false}
             href={`/courses/certificate?id=${r.courseId}`}
             className="flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 p-3 text-sm"
           >

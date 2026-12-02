@@ -34,7 +34,7 @@ const CausalActionSchema = z.object({
       'grade_diagnostics',
       'bridge_curriculum',
     ])
-    .default('evaluate_counterfactual'),
+    .optional(),
   interventions: z.record(z.string(), z.number()).optional(),
   evidence: z.record(z.string(), z.number()).optional(),
   targetVariableId: z.string().optional(),
@@ -89,16 +89,27 @@ export const POST = withRoute(async (req: Request) => {
     }
   }
 
-  if (body.action === 'simulate_intervention') {
+  const action = body.action ?? 'evaluate_counterfactual'
+  /** Every input the handler filled in, so a caller can tell a default from a supplied value. */
+  const defaultsApplied: string[] = []
+  if (body.action === undefined) defaultsApplied.push('action=evaluate_counterfactual')
+
+  if (action === 'simulate_intervention') {
+    if (body.interventions === undefined) defaultsApplied.push('interventions={}')
     const interventionalValues = simulateIntervention(model, body.interventions ?? {})
     return Response.json({
       success: true,
-      action: body.action,
+      action,
+      defaultsApplied,
       interventionalValues,
     })
   }
 
-  if (body.action === 'evaluate_counterfactual') {
+  if (action === 'evaluate_counterfactual') {
+    if (body.evidence === undefined) defaultsApplied.push('evidence=standard-learner')
+    if (body.interventions === undefined)
+      defaultsApplied.push('interventions=StudyHours-16,SleepRest-80')
+    if (body.targetVariableId === undefined) defaultsApplied.push('targetVariableId=ExamScore')
     const result = evaluateCounterfactual(model, {
       modelId: model.id,
       evidence: body.evidence ?? { Aptitude: 50, StudyHours: 6, SleepRest: 50, ExamScore: 52 },
@@ -107,12 +118,16 @@ export const POST = withRoute(async (req: Request) => {
     })
     return Response.json({
       success: true,
-      action: body.action,
+      action,
+      defaultsApplied,
       result,
     })
   }
 
-  if (body.action === 'check_dsep') {
+  if (action === 'check_dsep') {
+    if (body.treatmentVar === undefined) defaultsApplied.push('treatmentVar=StudyTechnique')
+    if (body.outcomeVar === undefined) defaultsApplied.push('outcomeVar=ExamScore')
+    if (body.conditioningSet === undefined) defaultsApplied.push('conditioningSet=[Aptitude]')
     const treatment = body.treatmentVar ?? 'StudyTechnique'
     const outcome = body.outcomeVar ?? 'ExamScore'
     const zSet = body.conditioningSet ?? ['Aptitude']
@@ -120,13 +135,16 @@ export const POST = withRoute(async (req: Request) => {
     const backdoor = evaluateBackdoorAdmissibility(model, treatment, outcome, zSet)
     return Response.json({
       success: true,
-      action: body.action,
+      action,
+      defaultsApplied,
       dsep,
       backdoor,
     })
   }
 
-  if (body.action === 'grade_diagnostics') {
+  if (action === 'grade_diagnostics') {
+    if (body.diagnosticResponses === undefined) defaultsApplied.push('diagnosticResponses={}')
+    if (body.baseMastery === undefined) defaultsApplied.push('baseMastery=0.75')
     const assessment = evaluateDiagnosticResponses(body.diagnosticResponses ?? {})
     const bridge = bridgeCausalToCurriculum(
       body.baseMastery ?? 0.75,
@@ -135,13 +153,17 @@ export const POST = withRoute(async (req: Request) => {
     )
     return Response.json({
       success: true,
-      action: body.action,
+      action,
+      defaultsApplied,
       assessment,
       bridge,
     })
   }
 
   // Action: bridge_curriculum
+  if (body.baseMastery === undefined) defaultsApplied.push('baseMastery=0.75')
+  if (body.causalMasteryScore === undefined) defaultsApplied.push('causalMasteryScore=85')
+  if (body.ladderLevel === undefined) defaultsApplied.push('ladderLevel=L3_COUNTERFACTUAL')
   const bridge = bridgeCausalToCurriculum(
     body.baseMastery ?? 0.75,
     body.causalMasteryScore ?? 85,
@@ -149,7 +171,8 @@ export const POST = withRoute(async (req: Request) => {
   )
   return Response.json({
     success: true,
-    action: body.action,
+    action,
+    defaultsApplied,
     bridge,
   })
 })
