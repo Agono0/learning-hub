@@ -25,7 +25,7 @@ The first five minutes decide whether the rest of this folder holds. These entri
   - [ ] The order is one array with a test.
 - **Test plan:** unit test on the sequence, integration test that interrupts after step three and resumes, manual script (kill the app mid-ceremony).
 - **Sources:** our design; the key hierarchy in research `../research/encryption-local-first-E1.md` section 3 separates a long-lived data key from unlock methods, and this entry applies that separation to the setup order.
-- **Baseline:** `[ ]` NOT BUILT: no ceremony state machine. Nearest is `apps/web/src/components/FirstRunGate.tsx`, which holds no key state.
+- **Baseline:** `[~]` BUILT: a ceremony model for passkeys - `CeremonyInterruptionOutcome` (`packages/core/src/platform-passkeys/index.ts:79`), with the three rules at 74-78. NOT BUILT: a first-run key ceremony; nearest `apps/web/src/components/FirstRunGate.tsx`, which holds no key state.
 - **Arabic and RTL:** Step names are short Arabic labels, and the indicator reads right to left without mirroring the numerals.
 
 ### ENC-101 Failure at a step

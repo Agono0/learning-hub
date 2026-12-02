@@ -233,5 +233,5 @@ Keys get lost, devices get replaced and defaults change. These entries say what 
   - [ ] A review item confirms the text.
 - **Test plan:** UI (expander content), review checklist run, manual script (read the page in both languages).
 - **Sources:** our design; research `../research/encryption-local-first-E1.md` sections 7 and 9 record the WebCrypto limits and the deliberate absence of sender authentication in sealed boxes, which inform items 2 and 3.
-- **Baseline:** `[ ]` NOT BUILT: nearest is `packages/core/src/vault/health.ts` (`weakness` 136, `isOld` 146, `clearedReport` 229), mounted by `apps/web/src/components/VaultHealthStudio.tsx`; it scores strength and age, not residual risk.
+- **Baseline:** `[ ]` NOT BUILT: no residual-risk page. `residualRisk|residual risk` over the six files of this batch finds nothing; the one hit elsewhere is a comment in `apps/web/src/server/bounded-fetch.ts:15`. Nearest is `packages/core/src/vault/health.ts` (`weakness` 136, `isOld` 146, `clearedReport` 229), imported at `apps/web/src/components/VaultHealthStudio.tsx:16` and rendered by `apps/web/app/vault-health/page.tsx:4`; it scores strength and age, not residual risk.
 - **Arabic and RTL:** Each risk is authored in Arabic as a full sentence with the subject first, and the expander keeps its order in RTL.

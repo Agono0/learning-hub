@@ -54,7 +54,7 @@ A crypto failure is a state, not a crash. These entries fix the codes, the sente
   - [ ] Sync pauses and retries.
 - **Test plan:** unit test on the counters, manual script (lock and open a list).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: locked is not a state. Nearest are `MAX_FAILED_ATTEMPTS = 5` and `unlockInputAllowed` (`packages/core/src/platform-lock/attempts.ts:12`, 20).
+- **Baseline:** `[ ]` NOT BUILT: locked is not a state. `vaultLockedState|lockedAsState` over both trees: 0. Control: `unlockInputAllowed` fires in `packages/core/src/platform-lock/attempts.ts:20`; nearest also `MAX_FAILED_ATTEMPTS = 5` (12).
 - **Arabic and RTL:** The banner uses a count with the Arabic plural form and one unlock label.
 
 ### ENC-122 A wrong key and a corrupt payload look the same to the person
@@ -110,7 +110,7 @@ A crypto failure is a state, not a crash. These entries fix the codes, the sente
   - [ ] Nothing is rewritten on refusal.
 - **Test plan:** unit tests per version case, manual script (hand-edit a fixture version).
 - **Sources:** our design; the version handling in `packages/core/src/sync-crypto.ts` is the code under change.
-- **Baseline:** `[ ]` NOT BUILT: no unsupported-version error. Nearest is `checkParams` (`packages/core/src/private-vault/key-ring.ts:87`), which bounds parameters, not versions.
+- **Baseline:** `[ ]` NOT BUILT: no version error for vault keys. `unsupported version|bad_version` over `packages/core/src/private-vault` and `packages/core/src/vault`: 0, while the same pattern fires elsewhere in the tree, at `packages/core/src/ambient/scene-codec.ts:140` and `packages/core/src/designer/config-migrations.ts:23`. Control: those two hits. Nearest in the vault is `checkParams` (`packages/core/src/private-vault/key-ring.ts:87`), which bounds parameters, not versions.
 - **Arabic and RTL:** The update message is one Arabic sentence with a two-word action.
 
 ### ENC-124 Missing device key
@@ -249,7 +249,7 @@ A crypto failure is a state, not a crash. These entries fix the codes, the sente
   - [ ] The id is backed up.
 - **Test plan:** unit test on the id path, integration test with a forced timeout.
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no write id for a retry. Nearest is `nextWriteStep` (`packages/core/src/platform-storage/quota.ts:116`).
+- **Baseline:** `[~]` BUILT: `idempotencyKey` (`packages/core/src/platform-network/network.ts:232`), a stable key reused on every retry of one mutation. NOT BUILT: one for a vault write; nearest `nextWriteStep` (`packages/core/src/platform-storage/quota.ts:116`).
 - **Arabic and RTL:** No interface text.
 
 ### ENC-129 What an error must never contain
@@ -277,5 +277,5 @@ A crypto failure is a state, not a crash. These entries fix the codes, the sente
   - [ ] Crash reports are covered.
 - **Test plan:** the fuzz test in CI, manual script (trigger each error and inspect the log).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no rule on what an error must never contain. Nearest is `packages/core/src/logging/scrub.ts`.
+- **Baseline:** `[~]` BUILT: never-contain rules exist elsewhere - `packages/core/src/design-systems/css.ts:28` and `packages/core/src/export/manifest.ts:75`. NOT BUILT: one for error text; nearest `packages/core/src/logging/scrub.ts`.
 - **Arabic and RTL:** No interface text.

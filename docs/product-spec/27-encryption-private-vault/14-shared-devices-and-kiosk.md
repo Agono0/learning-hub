@@ -27,7 +27,7 @@ Some devices belong to nobody. These entries cover what the vault does when the 
   - [ ] Turning it off needs a sign-out.
 - **Test plan:** integration test on each end condition, manual script (reload a shared session and confirm it locks).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no shared-device session mode. Nearest is `RelockSettings` (`packages/core/src/private-vault/relock.ts:14`), which has no shared-device field.
+- **Baseline:** `[~]` BUILT: a shared-device flag for focus sessions - `sharedDevice` (`packages/core/src/focus/session-notices.ts:108`), set from `focus.shared.enabled` (`apps/web/src/components/focus/FocusLifecycle.tsx:163`). NOT BUILT: one for the vault; `RelockSettings` (`packages/core/src/private-vault/relock.ts:14`) has no such field.
 - **Arabic and RTL:** The chip is one Arabic word and the note is one sentence naming what will not be saved.
 
 ### ENC-131 Unlocking on a shared device
@@ -167,7 +167,7 @@ Some devices belong to nobody. These entries cover what the vault does when the 
   - [ ] The restore test exists.
 - **Test plan:** the restore test in CI, manual script (navigate away and press back).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no tab-close or back-forward handling. Nearest is the visibility handler in `apps/web/src/components/PrivateVaultStudio.tsx`.
+- **Baseline:** `[~]` BUILT: a `beforeunload` guard in `apps/web/src/components/pages/PageWorkspace.tsx:399`. NOT BUILT: one for the vault; `beforeunload|pagehide|bfcache` over `packages/core/src/private-vault` and `apps/web/src/components/PrivateVaultStudio.tsx`: 0, and the studio handles only `visibilitychange`.
 - **Arabic and RTL:** No new interface text.
 
 ### ENC-136 What remains after a shared session
@@ -223,7 +223,7 @@ Some devices belong to nobody. These entries cover what the vault does when the 
   - [ ] The two-person test exists.
 - **Test plan:** the two-person test in CI, manual script (sign out and in again on the same tab).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no hand-over flow. Nearest is `RelockSettings` (`packages/core/src/private-vault/relock.ts:14`).
+- **Baseline:** `[~]` BUILT: role handover in groups - `LeaveResult` with `{ kind: 'handover' }` (`packages/core/src/groups/roles.ts:175`, 194). NOT BUILT: a device hand-over; nearest `RelockSettings` (`packages/core/src/private-vault/relock.ts:14`).
 - **Arabic and RTL:** The reminder line is one Arabic sentence and the sign-in labels are unchanged.
 
 ### ENC-138 Two accounts in one browser profile
@@ -251,7 +251,7 @@ Some devices belong to nobody. These entries cover what the vault does when the 
   - [ ] The switch test exists.
 - **Test plan:** the switch test in CI, manual script (two accounts in one profile).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no second account in one profile; no accounts module exists. Nearest is `requirePrincipal` (`apps/web/src/server/handlers/devices/pairing/route.ts:52`).
+- **Baseline:** `[~]` BUILT: a deliberate statement that it is unsupported - `multiAccountSupported(): false` (`packages/core/src/platform-auth/index.ts:32`). NOT BUILT: a second account in one profile; nearest `requirePrincipal` (`apps/web/src/server/handlers/devices/pairing/route.ts:10`).
 - **Arabic and RTL:** The one-line notice is Arabic and names the account that was locked by its display name.
 
 ### ENC-139 Sessions from shared devices are visible

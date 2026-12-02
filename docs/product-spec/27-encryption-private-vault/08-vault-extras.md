@@ -77,7 +77,7 @@ These entries extend the vault from 27.4 with the item types a learner actually 
   - [ ] A copied database has no usable index.
 - **Test plan:** unit (normalization, rebuild, key derivation), db test (index is not plaintext), UI (sort while locked), manual script (copy the database and inspect the column).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no encrypted title index. Names build page paths as they are (`packages/core/src/vault/paths.ts:85`).
+- **Baseline:** `[ ]` NOT BUILT: no encrypted title index; `titleIndex|encryptedIndex` over `packages/core/src` and `apps/web/src`: 0. Control: `layoutPagePaths` and `safeSegment` fire in `packages/core/src/vault/paths.ts:90`, 27, and names build page paths as they are.
 - **Arabic and RTL:** The Arabic normalization table is shared with PRM-034 and ENC-033, so a title sorts the same way it is found.
 
 ### ENC-073 Enrolling a second device
@@ -129,7 +129,7 @@ These entries extend the vault from 27.4 with the item types a learner actually 
   - [ ] The import is one transaction.
 - **Test plan:** unit (mapping, row validation, transaction), UI (three steps), manual script (import a 50 row fixture).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no password-manager CSV import. Nearest is `packages/core/src/vault/import.ts`, which imports vault documents.
+- **Baseline:** `[ ]` NOT BUILT: no password-manager CSV import; `bitwarden|lastpass|1password|csvImport` over both trees: 0. Control: `planVaultImport` fires in `packages/core/src/vault/import.ts:204`, which imports vault documents.
 - **Arabic and RTL:** Arabic titles and notes import as UTF-8 and keep their direction; the preview table mirrors and the line numbers stay LTR.
 
 ### ENC-075 A self-expiring note
