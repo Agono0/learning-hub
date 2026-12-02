@@ -8,11 +8,13 @@ import {
   HUMAN_ID_TIMESTAMP_DIGITS,
   allocateHumanIds,
   formatHumanId,
+  formatOfId,
   humanIdFromLink,
   isValidHumanId,
   isValidPrefix,
   nextHumanIdValue,
   parseHumanId,
+  planFormatChange,
 } from '../src/pages/human-id'
 
 describe('isValidPrefix', () => {
@@ -116,5 +118,33 @@ describe('nextHumanIdValue and allocateHumanIds', () => {
 
   it('refuses a fractional count', () => {
     expect(() => allocateHumanIds({ kind: 'timestamp' }, 0, 1.5)).toThrow(RangeError)
+  })
+})
+
+describe('planFormatChange', () => {
+  it('keeps existing ids as they are and reports a mixed workspace', () => {
+    const out = planFormatChange({ kind: 'timestamp' }, ['ZK-0042', '202612020207'])
+    expect(out.format).toEqual({ kind: 'timestamp' })
+    expect(out.unchanged).toEqual(['ZK-0042', '202612020207'])
+    expect(out.mixed).toBe(true)
+  })
+
+  it('is not mixed when every id shares a format, and works with no ids', () => {
+    expect(planFormatChange({ kind: 'timestamp' }, ['ZK-0042']).mixed).toBe(false)
+    expect(planFormatChange({ kind: 'prefix', prefix: 'ZK' })).toEqual({
+      format: { kind: 'prefix', prefix: 'ZK' },
+      unchanged: [],
+      mixed: false,
+    })
+  })
+
+  it('refuses a bad prefix', () => {
+    expect(() => planFormatChange({ kind: 'prefix', prefix: 'toolong' })).toThrow(RangeError)
+  })
+
+  it('reads the format of an id', () => {
+    expect(formatOfId('ZK-0042')).toBe('prefix')
+    expect(formatOfId('202612020207')).toBe('timestamp')
+    expect(formatOfId('nope')).toBeNull()
   })
 })

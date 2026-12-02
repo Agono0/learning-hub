@@ -112,3 +112,36 @@ export function allocateHumanIds(
   }
   return { ids, nextCounter: value - 1 }
 }
+
+/** Which format an existing id is written in, or null when it is not an id. */
+export function formatOfId(id: string): 'prefix' | 'timestamp' | null {
+  return parseHumanId(id)?.kind ?? null
+}
+
+export interface FormatChangePlan {
+  /** The format the workspace will use from now on. */
+  format: HumanIdFormat
+  /** Existing ids, which keep the format they were written in (KNW-480 rule 2). */
+  unchanged: string[]
+  /** True when the workspace already holds ids in both formats. */
+  mixed: boolean
+}
+
+/**
+ * Plan a change of id format. The new format applies to ids written from now on;
+ * existing ids are listed unchanged rather than renumbered, and a workspace that
+ * already holds both kinds is reported as mixed instead of being rewritten.
+ */
+export function planFormatChange(
+  next: HumanIdFormat,
+  idsInUse: Iterable<string> = [],
+): FormatChangePlan {
+  if (next.kind === 'prefix' && !isValidPrefix(next.prefix)) {
+    throw new RangeError(`invalid id prefix: ${next.prefix}`)
+  }
+  const unchanged = [...idsInUse]
+  const kinds = new Set(
+    unchanged.map(formatOfId).filter((k): k is 'prefix' | 'timestamp' => k !== null),
+  )
+  return { format: next, unchanged, mixed: kinds.size > 1 }
+}
