@@ -53,9 +53,10 @@ env:
   ONNXRUNTIME_NODE_INSTALL: skip
   NEXT_TELEMETRY_DISABLED: '1'
   # On a title edit (action `edited`) the base is the checked-out commit itself, so the planner sees an empty
-  # diff and every path-gated job skips; only the title check runs. Otherwise: the PR base, or the commit
-  # before the push. Empty on manual runs (they run everything).
-  CI_BASE: ${{ github.event_name == 'pull_request' && github.event.action == 'edited' && github.sha || github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
+  # diff and every path-gated job skips; only the title check runs. Otherwise: the PR base. Empty on a
+  # push to main and on manual runs, so both run everything: a push's diff is only its last merge, and a
+  # docs-only merge at the end of a train would otherwise skip every job for the merges under it.
+  CI_BASE: ${{ github.event_name == 'pull_request' && github.event.action == 'edited' && github.sha || github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
 
 jobs:
   # Job map:
