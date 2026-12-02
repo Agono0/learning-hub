@@ -36,6 +36,43 @@ describe('GET /api/diagnostics/capacity', () => {
     expect(data.budgets.courseBytes).toBe(500 * 1024 * 1024)
   })
 
+  it('carries the observability contract the three core modules state, not a restatement', async () => {
+    const { GET } = await handler()
+    const [{ RECORD_FAMILIES }, { CLOSED_DIMENSIONS, OPEN_DIMENSIONS }, { NOT_INSTRUMENTED }] =
+      await Promise.all([
+        import('@learning-hub/core/observability/retention'),
+        import('@learning-hub/core/observability/dimensions'),
+        import('@learning-hub/core/observability/not-instrumented'),
+      ])
+    const res = await GET(new OwnerRequest('http://localhost/api/diagnostics/capacity'))
+    const data = (await res.json()) as {
+      observability: {
+        families: Array<{ key: string; days: number | null; source: string }>
+        dimensions: Array<{ key: string; values: number }>
+        refusedDimensions: string[]
+        notRecorded: Array<{ key: string; why: string }>
+      }
+    }
+    // Same data, read from the modules: a copy pasted into the route would drift from the rule.
+    expect(data.observability.families.map((f) => f.key)).toEqual(RECORD_FAMILIES.map((f) => f.key))
+    expect(data.observability.families.map((f) => f.days)).toEqual(
+      RECORD_FAMILIES.map((f) => f.days),
+    )
+    expect(data.observability.dimensions).toEqual(
+      CLOSED_DIMENSIONS.map((d) => ({ key: d.key, values: d.values.length })),
+    )
+    expect(data.observability.refusedDimensions).toEqual([...OPEN_DIMENSIONS])
+    expect(data.observability.notRecorded).toEqual(
+      NOT_INSTRUMENTED.map((n) => ({ key: n.key, why: n.why })),
+    )
+    // A family with no period says who sets it instead of showing a number it does not have.
+    const unperioded = data.observability.families.filter((f) => f.days === null)
+    expect(unperioded.length).toBeGreaterThan(0)
+    for (const family of unperioded) {
+      expect(['configuration', 'platform', 'person-history']).toContain(family.source)
+    }
+  })
+
   it('names the tables the statistics did not report, so a gap is not read as flat growth', async () => {
     const { GET } = await handler()
     const res = await GET(new OwnerRequest('http://localhost/api/diagnostics/capacity'))
