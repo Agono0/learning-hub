@@ -5,9 +5,11 @@ import { describe, expect, it } from 'vitest'
 import {
   EXTRACT_MAX_CHARS,
   EXTRACT_TITLE_MAX,
+  SPLIT_MAX_NOTES,
   applyExtract,
   extractTitle,
   planExtract,
+  planSplitByHeadings,
 } from '../src/knowledge/split'
 
 describe('extractTitle', () => {
@@ -102,5 +104,64 @@ describe('applyExtract', () => {
       ok: false,
       code: 'empty-selection',
     })
+  })
+})
+
+describe('planSplitByHeadings', () => {
+  const doc = [
+    'Intro paragraph.',
+    '',
+    '# One',
+    '',
+    'first body',
+    '',
+    '## One child',
+    'child text',
+    '',
+    '# Two',
+    'second body',
+  ].join('\n')
+
+  it('makes one note per section at the level and keeps the preamble', () => {
+    const out = planSplitByHeadings({ doc, level: 1 })
+    expect(out.ok).toBe(true)
+    if (!out.ok) return
+    expect(out.preamble).toBe('Intro paragraph.')
+    expect(out.notes.map((n) => n.title)).toEqual(['One', 'Two'])
+    expect(out.notes[0].body).toBe('first body\n\n## One child\nchild text')
+    expect(out.notes[1].body).toBe('second body')
+  })
+
+  it('splits a level deeper without taking the parent heading', () => {
+    const out = planSplitByHeadings({ doc, level: 2 })
+    expect(out.ok && out.notes.map((n) => n.title)).toEqual(['One child'])
+    expect(out.ok && out.preamble).toContain('# One')
+  })
+
+  it('refuses a document with no heading at that level', () => {
+    expect(planSplitByHeadings({ doc: 'just text', level: 1 })).toEqual({
+      ok: false,
+      code: 'no-sections',
+    })
+  })
+
+  it('refuses more than 50 sections', () => {
+    const many = Array.from({ length: SPLIT_MAX_NOTES + 1 }, (_, i) => `# n${i}\nbody`).join('\n')
+    expect(planSplitByHeadings({ doc: many, level: 1 })).toEqual({
+      ok: false,
+      code: 'too-many-sections',
+    })
+  })
+
+  it('does not split on a heading inside a code fence', () => {
+    const fenced = '# Real\nbody\n```\n# not a heading\n```\nmore'
+    const out = planSplitByHeadings({ doc: fenced, level: 1 })
+    expect(out.ok && out.notes).toHaveLength(1)
+    expect(out.ok && out.notes[0].body).toContain('# not a heading')
+  })
+
+  it('copies the source tags to every note', () => {
+    const out = planSplitByHeadings({ doc, level: 1, tags: ['a4', 'spec'] })
+    expect(out.ok && out.notes.every((n) => n.tags.join() === 'a4,spec')).toBe(true)
   })
 })

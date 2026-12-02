@@ -101,3 +101,104 @@ export function applyExtract(
     sourceText: `${input.doc.slice(0, start)}${replacement}${input.doc.slice(end)}`,
   }
 }
+
+/** Most notes one split may create (KNW-631 rule 5). */
+export const SPLIT_MAX_NOTES = 50
+
+export interface SplitInput {
+  /** The source note's text. */
+  doc: string
+  /** Heading level to split on: 1, 2 or 3 (KNW-631 rule 1). */
+  level: 1 | 2 | 3
+  /** Titles already taken in the workspace, so a new one does not clash. */
+  existingTitles?: Iterable<string>
+  /** The source note's tags, copied to every new note (KNW-631 rule 7). */
+  tags?: string[]
+}
+
+export interface SplitNote {
+  title: string
+  body: string
+  tags: string[]
+}
+
+export interface SplitPlan {
+  ok: true
+  notes: SplitNote[]
+  /** Content before the first heading: it stays in the source (KNW-631 rule 6). */
+  preamble: string
+}
+
+export type SplitResult = SplitPlan | { ok: false; code: 'no-sections' | 'too-many-sections' }
+
+const HEADING_RE = /^(#{1,6})[ \t]+(.*?)[ \t]*#*[ \t]*$/
+
+interface Section {
+  title: string
+  body: string
+}
+
+/** Split a document into sections at one heading level, ignoring headings in code. */
+function sectionsAtLevel(doc: string, level: number): { sections: Section[]; preamble: string } {
+  const lines = doc.split('\n')
+  const sections: Section[] = []
+  const preamble: string[] = []
+  let current: { title: string; lines: string[] } | null = null
+  let inFence = false
+  let fenceChar = ''
+  for (const line of lines) {
+    const fence = /^\s*(`{3,}|~{3,})/.exec(line)
+    if (fence) {
+      const char = fence[1][0]
+      if (!inFence) {
+        inFence = true
+        fenceChar = char
+      } else if (char === fenceChar) {
+        inFence = false
+      }
+    }
+    const heading = inFence ? null : HEADING_RE.exec(line)
+    if (heading) {
+      const depth = heading[1].length
+      if (depth === level) {
+        if (current) sections.push({ title: current.title, body: trimBlank(current.lines) })
+        current = { title: heading[2].trim(), lines: [] }
+        continue
+      }
+      if (depth < level) {
+        if (current) {
+          current.lines.push(line)
+          sections.push({ title: current.title, body: trimBlank(current.lines) })
+          current = null
+        } else {
+          preamble.push(line)
+        }
+        continue
+      }
+    }
+    if (current) current.lines.push(line)
+    else preamble.push(line)
+  }
+  if (current) sections.push({ title: current.title, body: trimBlank(current.lines) })
+  return { sections, preamble: trimBlank(preamble) }
+}
+
+function trimBlank(lines: string[]): string {
+  const copy = [...lines]
+  while (copy.length > 0 && copy[0].trim() === '') copy.shift()
+  while (copy.length > 0 && copy[copy.length - 1].trim() === '') copy.pop()
+  return copy.join('\n')
+}
+
+/**
+ * Plan a split of `doc` at `level`: one note per section, the content before the
+ * first heading left in the source, and the source's tags copied to each note.
+ */
+export function planSplitByHeadings(input: SplitInput): SplitResult {
+  const { sections, preamble } = sectionsAtLevel(input.doc, input.level)
+  if (sections.length === 0) return { ok: false, code: 'no-sections' }
+  if (sections.length > SPLIT_MAX_NOTES) return { ok: false, code: 'too-many-sections' }
+  const tags = [...(input.tags ?? [])]
+  const notes = sections.map((s) => ({ title: s.title, body: s.body, tags: [...tags] }))
+  return { ok: true, notes, preamble }
+}
