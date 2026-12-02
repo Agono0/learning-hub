@@ -29,7 +29,7 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] The person in the loop limit is stated.
 - **Test plan:** an action scan test, a note test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has no script path.
+- **Baseline:** `[~]` script credentials exist and are not vault items: `generateKey` (`packages/core/src/publicapi/keys.ts:47`), `parseKey` (56), `checkKey` (74), `KeyRefusal = 'malformed' | 'unknown' | 'revoked' | 'expired' | 'principal_removed'` (26), `publicView` (92) and `SCOPE_CATALOG` (`packages/core/src/publicapi/scopes.ts:27`).
 - **Arabic and RTL:** The note is Arabic.
 
 ### ENC-991 A script secret that several jobs share
@@ -59,7 +59,7 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] The blast radius limit is stated.
 - **Test plan:** a consumer test, a rotation test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` shared use is bounded by scopes: `authorizeScopes` (`packages/core/src/publicapi/scopes.ts:88`) with `isWidening` (102) and `ADMIN_ONLY_RESOURCES` (40), and rate limits `API_LIMITS` (`packages/core/src/publicapi/limits.ts:10`) with `ApiLimiter` (55).
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-992 A script secret that a person pastes into a config file
@@ -89,7 +89,7 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] The environment limit is stated.
 - **Test plan:** a help test, a copy review, an action scan test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no paste of a script secret into a config file. The nearest piece is `SecretClipboard` (`packages/core/src/private-vault/clipboard.ts:37`).
 - **Arabic and RTL:** The section is Arabic.
 
 ### ENC-993 A script secret whose rotation fails
@@ -119,7 +119,7 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] The cannot verify limit is stated.
 - **Test plan:** a failure test, a mark test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` rotation exists as revocation plus reissue: `revoke` (`packages/core/src/publicapi/keys.ts:112`) sets `revokedAt` and `checkKey` refuses with `'revoked'` (84). Nothing reports a failed rotation.
 - **Arabic and RTL:** The mark is Arabic.
 
 ### ENC-994 A script secret that a person shares with a contractor
@@ -149,7 +149,7 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] The unlearn limit is stated.
 - **Test plan:** a rotation test, a due line test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no contractor share. The nearest piece is `KEYS_PER_WORKSPACE = 50` (`packages/core/src/publicapi/keys.ts:39`).
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-995 A script secret that the product can check
@@ -179,7 +179,7 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] The right shape limit is stated.
 - **Test plan:** a check test, a copy review, an action scan test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no check that a script secret is still valid beyond `checkKey` (`packages/core/src/publicapi/keys.ts:74`), which answers for a key and not for a secret.
 - **Arabic and RTL:** The field is Arabic.
 
 ### ENC-996 A script secret in a workspace that a person leaves
@@ -209,7 +209,7 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] The copied value limit is stated.
 - **Test plan:** a leaver test, a due test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a departing person is a refusal reason: `'principal_removed'` (`packages/core/src/publicapi/keys.ts:26`, 87). Nothing rotates anything on the way out.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-997 A script secret that a person cannot open
@@ -239,7 +239,7 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] The metadata limit is stated.
 - **Test plan:** a note test, a list test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no case of a person unable to open their own script secret. The nearest piece is `publicView` (`packages/core/src/publicapi/keys.ts:92`), which never exposes the hash.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-998 A script secret that a person exports
@@ -269,7 +269,7 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] The different tool limit is stated.
 - **Test plan:** an action scan test, a help test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no export of a script secret. The nearest piece is `auditSubject` (`packages/core/src/publicapi/keys.ts:98`), which names a subject for an audit line.
 - **Arabic and RTL:** The section is Arabic.
 
 ### ENC-999 What a script secret cannot promise
@@ -299,5 +299,5 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits statement for a script secret. The nearest bounds are `API_LIMITS` (`packages/core/src/publicapi/limits.ts:10`) and `KEYS_PER_WORKSPACE = 50` (`packages/core/src/publicapi/keys.ts:39`).
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
