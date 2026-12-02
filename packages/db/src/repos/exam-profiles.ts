@@ -406,3 +406,32 @@ export function listExamAttempts(
     ? query.orderBy(desc(examAttempts.startedAt)).all()
     : query.where(eq(examAttempts.profileId, profileId)).orderBy(desc(examAttempts.startedAt)).all()
 }
+
+/** Sittings still open, newest first (the resume offer, ARE-237). */
+export function listRunningExamAttempts(
+  opts: ExamProfileOptions = {},
+): Array<typeof examAttempts.$inferSelect> {
+  const db = opts.db ?? getDb()
+  return db
+    .select()
+    .from(examAttempts)
+    .where(eq(examAttempts.status, 'running'))
+    .orderBy(desc(examAttempts.startedAt))
+    .all()
+}
+
+/**
+ * Discard a sitting that is still open (ARE-237 rule 2). A closed sitting is
+ * history and is never removed here: the `status = 'running'` guard is in the
+ * statement, so a submit that lands first wins and this returns false.
+ */
+export function discardRunningExamAttempt(id: number, opts: ExamProfileOptions = {}): boolean {
+  const db = opts.db ?? getDb()
+  return (
+    db
+      .delete(examAttempts)
+      .where(and(eq(examAttempts.id, id), eq(examAttempts.status, 'running')))
+      .returning({ id: examAttempts.id })
+      .all().length > 0
+  )
+}

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildExamHeatmap,
   buildExamTimeline,
+  buildResumeOffers,
   heatmapWeeks,
   type ExamHistoryRow,
 } from '../src/exam-profiles'
@@ -175,5 +176,50 @@ describe('heatmapWeeks', () => {
       .flat()
       .filter((c) => c !== null)
     expect(flat.map((c) => c!.day)).toEqual(cells.map((c) => c.day))
+  })
+})
+
+describe('buildResumeOffers (ARE-237)', () => {
+  const now = Date.parse('2026-12-02T12:00:00Z')
+  const open = (id: number, startedAt: string, endsAt: string) => ({
+    id,
+    profileId: 1,
+    startedAt,
+    endsAt,
+  })
+
+  it('reports the time left on the server clock', () => {
+    const [o] = buildResumeOffers([open(1, '2026-12-02T11:00:00Z', '2026-12-02T12:30:00Z')], now)
+    expect(o).toMatchObject({ attemptId: 1, remainingMs: 30 * 60_000, overdue: false })
+  })
+
+  it('marks a sitting whose end passed as overdue with zero left, never negative', () => {
+    const [o] = buildResumeOffers([open(1, '2026-12-02T09:00:00Z', '2026-12-02T10:00:00Z')], now)
+    expect(o).toMatchObject({ remainingMs: 0, overdue: true })
+  })
+
+  it('treats the exact end instant as overdue', () => {
+    const [o] = buildResumeOffers([open(1, '2026-12-02T11:00:00Z', '2026-12-02T12:00:00Z')], now)
+    expect(o!.overdue).toBe(true)
+  })
+
+  it('puts sittings with time left first, then newest start first', () => {
+    const offers = buildResumeOffers(
+      [
+        open(1, '2026-12-02T09:00:00Z', '2026-12-02T10:00:00Z'),
+        open(2, '2026-12-02T10:30:00Z', '2026-12-02T13:00:00Z'),
+        open(3, '2026-12-02T11:30:00Z', '2026-12-02T14:00:00Z'),
+      ],
+      now,
+    )
+    expect(offers.map((o) => o.attemptId)).toEqual([3, 2, 1])
+  })
+
+  it('skips a row with an unreadable end rather than offering a sitting with no clock', () => {
+    expect(buildResumeOffers([open(1, '2026-12-02T09:00:00Z', 'soon')], now)).toEqual([])
+  })
+
+  it('is empty for no open sittings', () => {
+    expect(buildResumeOffers([], now)).toEqual([])
   })
 })

@@ -239,6 +239,19 @@ export const en: Record<string, string> = {
   'exam.review.late': 'This answer arrived after the end and was not graded.',
   'exam.review.failed': 'The review did not load.',
   'exam.review.empty': 'This paper had no questions.',
+  'exam.history.profile': 'Paper',
+  'exam.history.allProfiles': 'All papers',
+  'exam.resume.title': 'Sittings you left open',
+  'exam.resume.timeLeft': '{minutes} min left',
+  'exam.resume.overdue': 'time is up',
+  'exam.resume.resume': 'Resume',
+  'exam.resume.open': 'Open and submit',
+  'exam.resume.discard': 'Discard',
+  'exam.resume.discardConfirm':
+    'Discard this sitting? The answers saved so far are deleted and cannot be restored.',
+  'exam.resume.discardYes': 'Discard sitting',
+  'exam.resume.keep': 'Keep it',
+  'exam.resume.discardFailed': 'That sitting could not be discarded. It may already be closed.',
 }
 
 export const ar: Record<string, string> = {
@@ -470,4 +483,16 @@ export const ar: Record<string, string> = {
   'exam.review.late': 'وصلت هذه الإجابة بعد النهاية ولم تُحتسب.',
   'exam.review.failed': 'تعذّر تحميل المراجعة.',
   'exam.review.empty': 'لم تكن في هذه الورقة أسئلة.',
+  'exam.history.profile': 'الورقة',
+  'exam.history.allProfiles': 'كل الأوراق',
+  'exam.resume.title': 'جلسات تركتها مفتوحة',
+  'exam.resume.timeLeft': 'متبقي {minutes} دقيقة',
+  'exam.resume.overdue': 'انتهى الوقت',
+  'exam.resume.resume': 'استئناف',
+  'exam.resume.open': 'افتح وسلّم',
+  'exam.resume.discard': 'تجاهل',
+  'exam.resume.discardConfirm': 'تجاهل هذه الجلسة؟ تُحذف الإجابات المحفوظة ولا يمكن استعادتها.',
+  'exam.resume.discardYes': 'تجاهل الجلسة',
+  'exam.resume.keep': 'أبقِها',
+  'exam.resume.discardFailed': 'تعذّر تجاهل هذه الجلسة. ربما أُغلقت بالفعل.',
 }

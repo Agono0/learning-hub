@@ -7,6 +7,10 @@
  * GET   /api/exam-attempts?id=N&review=1 - a closed sitting's review: each
  *       question, the answer given, what the grader accepted (ARE-040). A
  *       running sitting answers 409, so the key never leaves early.
+ * GET   /api/exam-attempts?running=1 - sittings left open, with the time each
+ *       has left on the server clock (the resume offer, ARE-237).
+ * DELETE /api/exam-attempts?id=N - discard a sitting that is still open; a
+ *       closed one is history and answers 409 (ARE-237 rule 2).
  * GET   /api/exam-attempts?tzOffset=M[&profileId=P] - history across sittings:
  *       a timeline by month and a year heatmap on the reader's day (ARE-282,
  *       ARE-283).
@@ -19,6 +23,7 @@ import {
   buildAttemptReview,
   buildExamHeatmap,
   buildExamTimeline,
+  buildResumeOffers,
   gradePaper,
   publicPaper,
   type ExamHistoryRow,
@@ -62,6 +67,19 @@ function history(req: Request): Response {
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const params = new URL(req.url).searchParams
+  if (params.get('running') === '1') {
+    const offers = buildResumeOffers(examProfilesRepo.listRunningExamAttempts(), Date.now())
+    const names = new Map(
+      examProfilesRepo.listExamProfiles({ includeArchived: true }).map((p) => [p.id, p]),
+    )
+    return Response.json({
+      sittings: offers.map((o) => ({
+        ...o,
+        profileNameEn: names.get(o.profileId)?.nameEn ?? '',
+        profileNameAr: names.get(o.profileId)?.nameAr ?? '',
+      })),
+    })
+  }
   if (!params.has('id')) return history(req)
   const id = attemptId(req)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
@@ -157,4 +175,15 @@ export const POST = withRoute(async (req: Request) => {
     lines: graded.lines,
     excludedCardIds: graded.excludedCardIds,
   })
+})
+
+/** DELETE /api/exam-attempts?id=N - discard an open sitting. */
+export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const id = attemptId(req)
+  if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
+  if (examProfilesRepo.discardRunningExamAttempt(id)) return Response.json({ discarded: id })
+  const attempt = examProfilesRepo.getExamAttempt(id)
+  if (!attempt) return Response.json({ error: 'Sitting not found' }, { status: 404 })
+  return Response.json({ error: 'Sitting is already closed' }, { status: 409 })
 })

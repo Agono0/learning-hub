@@ -20,6 +20,7 @@ import {
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
+import { ExamResumeBanner } from './ExamResumeBanner'
 
 export interface HistoryResponse {
   timeline: ExamTimelineMonth[]
@@ -170,13 +171,29 @@ export function ExamHistoryView({ data, t }: { data: HistoryResponse; t: T }) {
   )
 }
 
+interface ProfileOption {
+  id: number
+  nameEn: string
+  nameAr: string
+}
+
 export function ExamHistoryStudio() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useMemo(() => createTranslator(locale), [locale])
+  const arabic = locale.startsWith('ar')
   const offset = useMemo(() => new Date().getTimezoneOffset(), [])
+  const [profileId, setProfileId] = useState<number | null>(null)
   const q = useQuery({
-    queryKey: ['exam-history', offset],
-    queryFn: () => apiGet<HistoryResponse>(`/api/exam-attempts?tzOffset=${offset}`),
+    queryKey: ['exam-history', offset, profileId],
+    queryFn: () =>
+      apiGet<HistoryResponse>(
+        `/api/exam-attempts?tzOffset=${offset}${profileId === null ? '' : `&profileId=${profileId}`}`,
+      ),
+    refetchOnWindowFocus: false,
+  })
+  const profilesQ = useQuery({
+    queryKey: ['exam-profiles-options'],
+    queryFn: () => apiGet<{ profiles: ProfileOption[] }>('/api/exam-profiles'),
     refetchOnWindowFocus: false,
   })
   const header = (
@@ -185,13 +202,14 @@ export function ExamHistoryStudio() {
   const frame = (child: React.ReactNode) => (
     <div className="container max-w-3xl space-y-4 py-6">
       {header}
+      <ExamResumeBanner />
       {child}
     </div>
   )
   if (q.isLoading) return frame(<Skeleton className="h-40" />)
   if (q.isError || !q.data)
     return frame(<Callout tone="warning">{t('exam.history.failed')}</Callout>)
-  if (q.data.count === 0) {
+  if (q.data.count === 0 && profileId === null) {
     return frame(
       <EmptyState title={t('exam.history.empty')}>
         <Link href="/exam-sim/profiles" className="text-sm font-medium text-ac-text underline">
@@ -200,9 +218,28 @@ export function ExamHistoryStudio() {
       </EmptyState>,
     )
   }
+  const profiles = profilesQ.data?.profiles ?? []
   return (
     <div className="container max-w-3xl space-y-5 py-6" data-testid="exam-history">
       {header}
+      <ExamResumeBanner />
+      {profiles.length > 1 && (
+        <label className="flex items-center gap-2 text-sm">
+          <span className="text-secondary">{t('exam.history.profile')}</span>
+          <select
+            className="rounded-md border border-subtle bg-transparent px-2 py-1"
+            value={profileId ?? ''}
+            onChange={(e) => setProfileId(e.target.value === '' ? null : Number(e.target.value))}
+          >
+            <option value="">{t('exam.history.allProfiles')}</option>
+            {profiles.map((p) => (
+              <option key={p.id} value={p.id}>
+                {(arabic ? p.nameAr : p.nameEn) || p.nameEn || p.nameAr}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <ExamHistoryView data={q.data} t={t} />
     </div>
   )

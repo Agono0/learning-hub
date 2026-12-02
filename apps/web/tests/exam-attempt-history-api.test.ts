@@ -142,3 +142,45 @@ describe('review', () => {
     expect((await R.GET(get('id=zero&review=1'))).status).toBe(400)
   })
 })
+
+describe('resume and discard (ARE-237)', () => {
+  const del = (qs: string) => new Request(`http://x/api/exam-attempts?${qs}`, { method: 'DELETE' })
+
+  it('lists only open sittings with the time left and the profile name', async () => {
+    const out = (await (await R.GET(get('running=1'))).json()) as {
+      sittings: Array<{
+        attemptId: number
+        overdue: boolean
+        remainingMs: number
+        profileNameEn: string
+      }>
+    }
+    expect(out.sittings.map((s) => s.attemptId)).toEqual([ids.running])
+    expect(out.sittings[0]).toMatchObject({ overdue: false, profileNameEn: 'History' })
+    expect(out.sittings[0]!.remainingMs).toBeGreaterThan(0)
+  })
+
+  it('refuses to discard a closed sitting and keeps it', async () => {
+    expect((await R.DELETE(del(`id=${ids.submitted}`))).status).toBe(409)
+    expect((await R.GET(get(`id=${ids.submitted}`))).status).toBe(200)
+  })
+
+  it('404s an unknown sitting and 400s a bad id', async () => {
+    expect((await R.DELETE(del('id=999999'))).status).toBe(404)
+    expect((await R.DELETE(del('id=nope'))).status).toBe(400)
+  })
+
+  it('discards an open sitting, then it is gone from the offer and from history', async () => {
+    const res = await R.DELETE(del(`id=${ids.running}`))
+    expect(res.status).toBe(200)
+    expect(((await res.json()) as { discarded: number }).discarded).toBe(ids.running)
+    const offers = (await (await R.GET(get('running=1'))).json()) as { sittings: unknown[] }
+    expect(offers.sittings).toEqual([])
+    expect((await R.GET(get(`id=${ids.running}`))).status).toBe(404)
+    expect(((await (await R.GET(get('tzOffset=0'))).json()) as { count: number }).count).toBe(2)
+  })
+
+  it('a second discard of the same sitting is a 404, not a silent success', async () => {
+    expect((await R.DELETE(del(`id=${ids.running}`))).status).toBe(404)
+  })
+})

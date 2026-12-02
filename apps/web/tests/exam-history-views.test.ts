@@ -11,6 +11,10 @@ import {
 } from '@learning-hub/core/exam-profiles'
 import { ExamHistoryView } from '../src/components/exam-profiles/ExamHistoryStudio'
 import { ReviewLineView } from '../src/components/exam-profiles/ExamReviewPanel'
+import {
+  ExamResumeView,
+  type ResumeSitting,
+} from '../src/components/exam-profiles/ExamResumeBanner'
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 const rows: ExamHistoryRow[] = [
@@ -152,5 +156,108 @@ describe('ReviewLineView', () => {
     expect(
       html(React.createElement(ReviewLineView, { line: { ...base, excluded: true }, index: 1, t })),
     ).toContain(t('exam.review.late'))
+  })
+})
+
+const sitting = (over: Partial<ResumeSitting> = {}): ResumeSitting => ({
+  attemptId: 5,
+  profileId: 1,
+  startedAt: '2026-12-02T10:00:00Z',
+  remainingMs: 25 * 60_000,
+  overdue: false,
+  profileNameEn: 'Mock paper',
+  profileNameAr: 'ورقة تجريبية',
+  ...over,
+})
+
+describe('ExamResumeView', () => {
+  it('renders nothing when no sitting is open', () => {
+    const { t } = createTranslator('en')
+    expect(
+      html(
+        React.createElement(ExamResumeView, {
+          sittings: [],
+          t,
+          arabic: false,
+          onDiscard: () => {},
+        }),
+      ),
+    ).toBe('')
+  })
+
+  it.each([
+    ['en', 'Mock paper', false],
+    ['ar', 'ورقة تجريبية', true],
+  ] as const)(
+    'offers resume with minutes left and the profile name in %s',
+    (locale, name, arabic) => {
+      const { t } = createTranslator(locale)
+      const out = html(
+        React.createElement(ExamResumeView, {
+          sittings: [sitting()],
+          t,
+          arabic,
+          onDiscard: () => {},
+        }),
+      )
+      expect(out).toContain(name)
+      expect(out).toContain(t('exam.resume.timeLeft', { minutes: 25 }))
+      expect(out).toContain('/exam-sim/sitting?attempt=5')
+      expect(out).toContain(t('exam.resume.resume'))
+      expect(out).toContain(t('exam.resume.discard'))
+      // The destructive confirmation is not shown until asked for.
+      expect(out).not.toContain(t('exam.resume.discardConfirm'))
+    },
+  )
+
+  it('says time is up and offers to open and submit, not to resume', () => {
+    const { t } = createTranslator('en')
+    const out = html(
+      React.createElement(ExamResumeView, {
+        sittings: [sitting({ overdue: true, remainingMs: 0 })],
+        t,
+        arabic: false,
+        onDiscard: () => {},
+      }),
+    )
+    expect(out).toContain(t('exam.resume.overdue'))
+    expect(out).toContain(t('exam.resume.open'))
+    expect(out).not.toContain(`>${t('exam.resume.resume')}<`)
+  })
+
+  it('shows the failure notice when a discard did not go through', () => {
+    const { t } = createTranslator('en')
+    expect(
+      html(
+        React.createElement(ExamResumeView, {
+          sittings: [sitting()],
+          t,
+          arabic: false,
+          onDiscard: () => {},
+          failed: true,
+        }),
+      ),
+    ).toContain(t('exam.resume.discardFailed'))
+  })
+
+  it('has every resume and filter key in both languages', () => {
+    for (const locale of ['en', 'ar']) {
+      const { t } = createTranslator(locale)
+      for (const key of [
+        'exam.resume.title',
+        'exam.resume.timeLeft',
+        'exam.resume.overdue',
+        'exam.resume.resume',
+        'exam.resume.open',
+        'exam.resume.discard',
+        'exam.resume.discardConfirm',
+        'exam.resume.discardYes',
+        'exam.resume.keep',
+        'exam.resume.discardFailed',
+        'exam.history.profile',
+        'exam.history.allProfiles',
+      ])
+        expect(t(key), `${locale}:${key}`).not.toBe(key)
+    }
   })
 })
