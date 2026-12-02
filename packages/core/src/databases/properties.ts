@@ -1,5 +1,8 @@
 import { formatDate, formatTime } from '../i18n/index'
 import { withNumberingSystem, type NumeralPreference } from '../i18n/format-options'
+import { operatorsFor } from './operators'
+import { validateRelationConfig, validateRelationValue } from './relation'
+import { ROLLUP_AGGREGATIONS } from './types'
 import {
   DATABASE_LIMITS,
   DatabaseError,
@@ -135,9 +138,27 @@ const specs: PropertySpec[] = [
   {
     type: 'formula',
     computed: true,
-    operators: [],
+    operators: operatorsFor('formula'),
     validate() {
       invalid('A formula is computed and cannot be written as a cell')
+    },
+  },
+  {
+    type: 'relation',
+    computed: false,
+    operators: operatorsFor('relation'),
+    validate(value, config) {
+      validateRelationValue(value)
+      if (config.cardinality === 'one' && (value as string[]).length > 1)
+        invalid('This relation holds one row')
+    },
+  },
+  {
+    type: 'rollup',
+    computed: true,
+    operators: operatorsFor('rollup'),
+    validate() {
+      invalid('A rollup is computed and cannot be written as a cell')
     },
   },
   ...(['created_time', 'edited_time'] as const).map((type) => ({
@@ -156,7 +177,16 @@ export function propertySpec(type: PropertyType): PropertySpec {
   if (!found) throw new DatabaseError('unknown_type', 'Unknown database property type')
   return { ...found, operators: [...found.operators] }
 }
-export function validatePropertyConfig(type: PropertyType, config: PropertyConfig): void {
+export interface PropertyConfigOptions {
+  /** A stored config can name an aggregation this build does not know; loading tolerates it. */
+  tolerateUnknownAggregation?: boolean
+}
+
+export function validatePropertyConfig(
+  type: PropertyType,
+  config: PropertyConfig,
+  options: PropertyConfigOptions = {},
+): void {
   propertySpec(type)
   if (!config || typeof config !== 'object' || Array.isArray(config))
     invalid('Property config must be an object')
@@ -167,7 +197,11 @@ export function validatePropertyConfig(type: PropertyType, config: PropertyConfi
         ? ['options']
         : type === 'formula'
           ? ['formula']
-          : []
+          : type === 'relation'
+            ? ['relationId', 'cardinality']
+            : type === 'rollup'
+              ? ['relationId', 'targetPropertyId', 'aggregation']
+              : []
   if (Object.keys(config).some((k) => !allowed.includes(k)))
     invalid('Config is not valid for this property type')
   if (type === 'select' || type === 'multi_select') {
@@ -194,6 +228,16 @@ export function validatePropertyConfig(type: PropertyType, config: PropertyConfi
   if (type === 'formula') {
     if (typeof config.formula !== 'string' || config.formula.length > 100_000)
       invalid('Formula config needs formula text of at most 100000 characters')
+  }
+  if (type === 'relation') validateRelationConfig(config)
+  if (type === 'rollup') {
+    if (typeof config.relationId !== 'string' || !config.relationId)
+      invalid('A rollup needs a relation property')
+    if (config.aggregation === undefined) invalid('Unknown aggregation')
+    if (!ROLLUP_AGGREGATIONS.includes(config.aggregation)) {
+      if (!options.tolerateUnknownAggregation) invalid('Unknown aggregation')
+    } else if (config.aggregation !== 'count_all' && typeof config.targetPropertyId !== 'string')
+      invalid('This aggregation needs a target property')
   }
   if (type === 'number') {
     if (config.format !== undefined && !['plain', 'percent', 'currency'].includes(config.format))
@@ -304,6 +348,11 @@ export function cellText(
 ): string {
   const value = cellValue(row, p)
   if (value === null) return ''
+  if (p.type === 'relation') {
+    // Titles come from the caller's resolver; the data path keeps the stored ids.
+    const ids = Array.isArray(value) ? value : []
+    return ids.join(', ')
+  }
   if (p.type === 'select' || p.type === 'multi_select')
     return (Array.isArray(value) ? value : [value])
       .map((id) => p.config.options?.find((o) => o.id === id)?.label ?? '')

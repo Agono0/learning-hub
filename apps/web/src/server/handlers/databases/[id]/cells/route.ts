@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { gridWriteStored, undoGridWriteStored } from '@learning-hub/db'
 import { GRID_CELL_LIMIT } from '@learning-hub/core/databases/index'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../route'
 
 /**
@@ -51,6 +52,7 @@ const schema = z.union([
 ])
 
 export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
+  requirePrincipal(req)
   const { id } = await ctx.params,
     input = await readJson(req, schema)
   return databaseAction(() => {

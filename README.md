@@ -12,9 +12,8 @@ calibration training · AI-generated curricula · motivation & habit science · 
 so any AI agent can run your study session.
 
 [![CI](https://github.com/Agono0/learning-hub/actions/workflows/ci.yml/badge.svg 'CI status')](https://github.com/Agono0/learning-hub/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg 'MIT license')](./LICENSE)
+[![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg 'Proprietary, all rights reserved')](./LICENSE)
 [![Node](https://img.shields.io/badge/node-%E2%89%A524-blue 'Node 24+')](https://nodejs.org)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg 'PRs welcome')](./CONTRIBUTING.md)
 [![MCP](https://img.shields.io/badge/MCP-128%20tools-8a2be2 'Model Context Protocol server')](#connect-any-ai-agent-mcp)
 
 [Quickstart](#quick-start) · [Screenshots](#-see-it) · [Learning science](#-built-on-learning-science) ·
@@ -340,4 +339,15 @@ Elmes) whose scheduling concepts informed the review pipeline, **Tauri**, **Next
 
 ## 📄 License
 
-Released under the [MIT License](./LICENSE). © 2026 Learning HUB contributors.
+Copyright © 2026 Abdelrhman Mohamed. All rights reserved.
+
+This repository is **proprietary**. No licence is granted to anyone: no copying, no
+modification, no redistribution, no derivative works, no commercial use, no
+sublicensing, and no use of the source to train, fine-tune or evaluate machine-learning
+models. The full terms are in [LICENSE](./LICENSE). Third-party components keep their own
+licences; see [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).
+
+This repository is public, and GitHub's terms let anyone fork a public repository
+regardless of its licence. The licence governs what a person may do with the code; it
+does not stop a fork existing on GitHub, and it cannot withdraw rights already granted
+on earlier versions published under MIT.

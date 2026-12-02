@@ -111,6 +111,7 @@ describe('fts search', () => {
       quickCaptures,
       sq3rSessions,
       chatSessions,
+      journalPrivacyRepo,
     } = await import('../src/index')
 
     await db.insert(journalEntries).values({
@@ -151,6 +152,10 @@ describe('fts search', () => {
       messages: [],
     })
 
+    // Journal text is searchable only after the owner opts in (spec 33.05 JRA-503).
+    expect(searchAll(db, 'hippocampus').hits.filter((h) => h.kind === 'journal')).toEqual([])
+    journalPrivacyRepo.updateJournalPrivacy({ searchEnabled: true }, { db })
+
     const res = searchAll(db, 'hippocampus')
     expect(res.mode).toBe('fts5')
     expect(res.hits.filter((h) => h.kind === 'journal').length).toBeGreaterThan(0)
@@ -177,7 +182,7 @@ describe('fts search', () => {
 
     // Promoted-idea projects deep-link to the ideas page, not /courses.
     const projectHit = searchAll(db, 'consolidation').hits.find((h) => h.kind === 'project')
-    expect(projectHit?.href).toBe('/ideas')
+    expect(projectHit?.href).toBe(`/ideas?project=${projectHit?.id}`)
   })
 })
 

@@ -1,3 +1,10 @@
+/**
+ * Value model for databases (spec 03-databases, DBS-001 to DBS-003).
+ *
+ * One row per database entity, one property registry, one view config. View configs are data:
+ * they store operator ids, property ids and option ids, never resolved values, so a saved view
+ * survives renames and keeps working when the same view is opened by another viewer.
+ */
 export const DATABASE_LIMITS = {
   properties: 100,
   rows: 200000,
@@ -7,6 +14,10 @@ export const DATABASE_LIMITS = {
   filterDepth: 8,
   filterConditions: 100,
   queryLimit: 1000,
+  /** Sort clauses per view (DBS-130 rule 2). */
+  sorts: 8,
+  /** Relations a row may point at through one property. */
+  relations: 1000,
 } as const
 export const PROPERTY_TYPES = [
   'title',
@@ -19,6 +30,8 @@ export const PROPERTY_TYPES = [
   'created_time',
   'edited_time',
   'formula',
+  'relation',
+  'rollup',
 ] as const
 export type PropertyType = (typeof PROPERTY_TYPES)[number]
 export interface SelectOption {
@@ -26,6 +39,27 @@ export interface SelectOption {
   label: string
   color: string
 }
+/** Aggregations a rollup or a column footer can apply (DBS-021, DBS-050, DBS-150 to DBS-160). */
+export const ROLLUP_AGGREGATIONS = [
+  'count_all',
+  'count_values',
+  'count_unique',
+  'count_empty',
+  'count_not_empty',
+  'percent_empty',
+  'percent_not_empty',
+  'sum',
+  'mean',
+  'median',
+  'min',
+  'max',
+  'earliest',
+  'latest',
+  'range',
+  'percent_checked',
+  'show_values',
+] as const
+export type RollupAggregation = (typeof ROLLUP_AGGREGATIONS)[number]
 export interface PropertyConfig {
   options?: SelectOption[]
   format?: 'plain' | 'percent' | 'currency'
@@ -33,6 +67,14 @@ export interface PropertyConfig {
   currency?: string
   /** Formula text for a formula property (DBS-060). Evaluated on read, never stored per row. */
   formula?: string
+  /** Target database id for a relation property (DBS-020). */
+  relationId?: string
+  /** A relation holds one row or many (DBS-020). */
+  cardinality?: 'one' | 'many'
+  /** Property read from each related row by a rollup (DBS-021). */
+  targetPropertyId?: string
+  /** Aggregation a rollup applies (DBS-021, DBS-150). */
+  aggregation?: RollupAggregation
 }
 export interface DatabaseProperty {
   id: string
@@ -59,7 +101,66 @@ export interface DatabaseRow {
   updatedAt: number
   deletedAt: number | null
 }
+/**
+ * Filter operator ids are a storage contract: saved views and API payloads hold them, so an id
+ * never changes. The first block is the namespaced registry (DBS-100 to DBS-123); the second
+ * block is the legacy short ids still accepted from older saved views and canonicalized on read.
+ */
 export type FilterOperator =
+  | 'text.is'
+  | 'text.is_not'
+  | 'text.contains'
+  | 'text.does_not_contain'
+  | 'text.starts_with'
+  | 'text.ends_with'
+  | 'text.is_empty'
+  | 'text.is_not_empty'
+  | 'number.eq'
+  | 'number.neq'
+  | 'number.lt'
+  | 'number.lte'
+  | 'number.gt'
+  | 'number.gte'
+  | 'number.between'
+  | 'number.not_between'
+  | 'number.is_empty'
+  | 'number.is_not_empty'
+  | 'select.is'
+  | 'select.is_not'
+  | 'select.is_any_of'
+  | 'select.is_none_of'
+  | 'select.is_empty'
+  | 'select.is_not_empty'
+  | 'multi_select.contains'
+  | 'multi_select.does_not_contain'
+  | 'multi_select.contains_all'
+  | 'multi_select.contains_any'
+  | 'multi_select.is_empty'
+  | 'multi_select.is_not_empty'
+  | 'date.is'
+  | 'date.before'
+  | 'date.after'
+  | 'date.on_or_before'
+  | 'date.on_or_after'
+  | 'date.today'
+  | 'date.within_past'
+  | 'date.within_next'
+  | 'date.this_week'
+  | 'date.this_month'
+  | 'date.this_year'
+  | 'date.is_empty'
+  | 'date.is_not_empty'
+  | 'checkbox.is'
+  | 'relation.contains'
+  | 'relation.does_not_contain'
+  | 'relation.count_eq'
+  | 'relation.count_lt'
+  | 'relation.count_gt'
+  | 'relation.is_empty'
+  | 'relation.is_not_empty'
+  | 'formula.has_error'
+  | 'formula.is_empty'
+  | 'formula.is_not_empty'
   | 'eq'
   | 'neq'
   | 'contains'
@@ -77,7 +178,18 @@ export type FilterOperator =
 export interface FilterCondition {
   propertyId: string
   operator: FilterOperator
+  /** Single operand, or the set operand for `is_any_of` and `contains_*` (DBS-109, DBS-112). */
   value?: CellValue
+  /** Lower bound of a `between` range (DBS-106). */
+  min?: number
+  /** Upper bound of a `between` range (DBS-106). */
+  max?: number
+  /** Window size in days for `date.within_past` and `date.within_next` (DBS-114). */
+  days?: number
+  /** Per-clause matching option; off means folded and case-insensitive (DBS-125). */
+  caseSensitive?: boolean
+  /** Per-clause Arabic folding option (DBS-125). */
+  arabicLoose?: boolean
 }
 export interface FilterGroup {
   op: 'and' | 'or'
@@ -87,6 +199,8 @@ export type Filter = FilterCondition | FilterGroup
 export interface Sort {
   propertyId: string
   direction: 'asc' | 'desc'
+  /** Collation override for a view that mixes languages (DBS-131 rule 2). */
+  locale?: string
 }
 /** Chart settings are leaf definitions shared by layouts. */
 export type ChartType = 'bar' | 'line' | 'donut' | 'number'
@@ -108,6 +222,29 @@ export interface ListPresentation {
   showPropertyIds: string[]
   density: 'compact' | 'default'
 }
+export interface GalleryPresentation {
+  /** Property whose first file becomes the cover; null uses the first image on the row page. */
+  coverPropertyId: string | null
+  fit: 'cover' | 'contain'
+  size: 'small' | 'medium' | 'large'
+  showPropertyIds: string[]
+}
+export interface FeedPresentation {
+  /** Date property that orders the feed; null orders by last edit, newest first. */
+  datePropertyId: string | null
+  showPropertyIds: string[]
+  /** Newest first by default; oldest first is a per-view choice. */
+  order: 'newest' | 'oldest'
+}
+export interface FormPresentation {
+  /** Properties the form asks for, in order (DBS-048). */
+  fieldPropertyIds: string[]
+  requiredPropertyIds: string[]
+  labels: Record<string, string>
+  thankYou: string
+  /** Off by default: a public link is a publishing decision, not a view default. */
+  publicLink: boolean
+}
 export interface ViewConfig {
   version: 1
   visiblePropertyIds: string[]
@@ -115,8 +252,13 @@ export interface ViewConfig {
   sorts: Sort[]
   groupBy: string | null
   showNewProperties: boolean
+  /** Place empty cells first instead of last in every sort (DBS-138 rule 4). */
+  emptiesFirst?: boolean
   table?: TablePresentation
   list?: ListPresentation
+  gallery?: GalleryPresentation
+  feed?: FeedPresentation
+  form?: FormPresentation
   chart?: ChartSettings
   timeline?: {
     datePropertyId: string | null
@@ -125,10 +267,22 @@ export interface ViewConfig {
   }
   calendar?: { datePropertyId: string | null; mode: 'month' | 'agenda' }
 }
+export const VIEW_LAYOUTS = [
+  'table',
+  'board',
+  'list',
+  'gallery',
+  'calendar',
+  'timeline',
+  'chart',
+  'feed',
+  'form',
+] as const
+export type ViewLayout = (typeof VIEW_LAYOUTS)[number]
 export interface DatabaseView {
   id: string
   name: string
-  layout: 'table' | 'board' | 'calendar' | 'timeline' | 'chart' | 'list'
+  layout: ViewLayout
   position: string
   config: ViewConfig
 }

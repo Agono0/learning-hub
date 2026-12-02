@@ -11,7 +11,13 @@
  * stops sync and says plainly that already-synced content stays on both devices.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
+import {
+  FailureStreak,
+  PAIRING_FAILURE_CODES,
+  createTranslator,
+  guidanceFor,
+  type PairingFailureCode,
+} from '@learning-hub/core'
 import { KeyRound, Pencil, Radar, RefreshCw, Trash2 } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Sheet, Skeleton, TextField } from '@/ui'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
@@ -250,6 +256,48 @@ export function SyncSessionCard({
   )
 }
 
+type Translate = (key: string, params?: Record<string, string | number>) => string
+
+/**
+ * A pairing failure, said the way the catalogue says it (DISC-036).
+ *
+ * The copy comes from the failure code, the next action from its guidance, and the third
+ * failure in a row adds the troubleshooting line instead of a bare retry. Nothing here invents
+ * a hint: a failure whose guidance withholds one (a crypto failure) shows the copy alone, and
+ * only a failure that has a fallback suggests one.
+ */
+export function PairingFailureNotice({
+  failure,
+  attemptsRemaining,
+  showHelp,
+  t,
+}: {
+  failure: PairingFailureCode
+  attemptsRemaining: number
+  showHelp: boolean
+  t: Translate
+}) {
+  const guidance = guidanceFor(failure)
+  return (
+    <div className="space-y-1">
+      <Callout tone="danger">
+        {failure === 'mismatch'
+          ? `${t(guidance.copyKey)} ${t('nearby.pair.mismatch', { n: attemptsRemaining })}`
+          : t(guidance.copyKey)}
+      </Callout>
+      {guidance.offerRetryHint && guidance.retry !== 'none' ? (
+        <p className="text-sm text-tertiary">
+          {t(guidance.retry === 'same_code' ? 'pairing.retry.sameCode' : 'pairing.retry.newCode')}
+        </p>
+      ) : null}
+      {guidance.fallback === 'qr' ? (
+        <p className="text-sm text-tertiary">{t('pairing.fallback.qr')}</p>
+      ) : null}
+      {showHelp ? <p className="text-sm text-secondary">{t('pairing.failed.help')}</p> : null}
+    </div>
+  )
+}
+
 export function NearbyPanel({ locale }: { locale?: string }) {
   const formatters = useAppFormatters()
   const activeLocale = locale ?? formatters.locale
@@ -260,6 +308,13 @@ export function NearbyPanel({ locale }: { locale?: string }) {
   const [sheet, setSheet] = useState<'closed' | 'choose' | 'show' | 'enter'>('closed')
   const [session, setSession] = useState<PairingSnapshot | null>(null)
   const [pairError, setPairError] = useState<string | null>(null)
+  const [pairFailure, setPairFailure] = useState<{
+    reason: PairingFailureCode
+    attemptsRemaining: number
+    showHelp: boolean
+  } | null>(null)
+  /** Consecutive pairing failures, so the third one offers help instead of another retry. */
+  const failureStreak = useRef(new FailureStreak())
   const [pairNotice, setPairNotice] = useState<string | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const [code, setCode] = useState('')
@@ -449,6 +504,8 @@ export function NearbyPanel({ locale }: { locale?: string }) {
         peerDeviceId,
         peerName,
       })
+      failureStreak.current.reset()
+      setPairFailure(null)
       setPairNotice(t('nearby.pair.confirmed', { name: peerName }))
       setSession(null)
       setCode('')
@@ -462,13 +519,17 @@ export function NearbyPanel({ locale }: { locale?: string }) {
           ? (err.detail as { reason?: string; session?: PairingSnapshot })
           : null
       if (detail?.session) setSession(detail.session)
-      if (detail?.reason === 'mismatch') {
-        setPairError(t('nearby.pair.mismatch', { n: detail.session?.attemptsRemaining ?? 0 }))
-      } else if (detail?.reason === 'locked') {
-        setPairError(t('nearby.pair.locked'))
-      } else if (detail?.reason === 'expired') {
-        setPairError(t('nearby.pair.expired'))
+      const reason = detail?.reason
+      if (reason && (PAIRING_FAILURE_CODES as readonly string[]).includes(reason)) {
+        const streak = failureStreak.current.record()
+        setPairFailure({
+          reason: reason as PairingFailureCode,
+          attemptsRemaining: detail?.session?.attemptsRemaining ?? 0,
+          showHelp: streak.showHelp,
+        })
+        setPairError(null)
       } else {
+        setPairFailure(null)
         setPairError(t('nearby.pair.error'))
       }
     } finally {
@@ -655,6 +716,14 @@ export function NearbyPanel({ locale }: { locale?: string }) {
               maxLength={128}
               onChange={(event) => setPeerDeviceId(event.target.value)}
             />
+            {pairFailure ? (
+              <PairingFailureNotice
+                failure={pairFailure.reason}
+                attemptsRemaining={pairFailure.attemptsRemaining}
+                showHelp={pairFailure.showHelp}
+                t={t}
+              />
+            ) : null}
             {pairError ? <Callout tone="danger">{pairError}</Callout> : null}
             <div className="flex flex-wrap gap-2">
               <Button
@@ -669,6 +738,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
                 variant="ghost"
                 onClick={() => {
                   setPairError(null)
+                  setPairFailure(null)
                   setSheet('choose')
                 }}
               >
