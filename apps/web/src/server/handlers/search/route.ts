@@ -22,6 +22,7 @@ import {
   toParsedQuery,
 } from '@learning-hub/core/search/query-parser'
 import { resolveTagChips } from '@learning-hub/core/search/tag-chips'
+import { buildSnippet } from '@learning-hub/core/search/snippet'
 import { db } from '@/lib/db'
 import { liveTagRegistry } from '@/lib/tag-registry'
 import { withRoute } from '@/lib/api'
@@ -126,7 +127,14 @@ export const GET = withRoute(async (req: Request) => {
         }))
       : []
 
-  const hits = [...taskHits, ...result.hits]
+  // COL-123: a hit carries the ranges of the match inside its snippet, so the page can mark the
+  // match without re-finding it and without the server ever sending marked-up HTML. The snippet
+  // text is passed through untouched: the ranges index into the stored string as it is.
+  const hits = [...taskHits, ...result.hits].map((hit) => {
+    const snippet = typeof hit.snippet === 'string' ? hit.snippet : ''
+    const built = snippet ? buildSnippet({ text: snippet, query: q }) : null
+    return { ...hit, snippetRanges: built?.ranges ?? [] }
+  })
   // Existing callers without scope/bounds retain their original envelope.
   const detailed = ['kind', 'limit', 'offset'].some((key) => url.searchParams.has(key))
   return Response.json({
