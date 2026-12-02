@@ -22,7 +22,9 @@ import { endnotes } from '@learning-hub/core/footnotes/endnotes'
 import { createQuote, quoteHeading } from '@learning-hub/core/quote-tools/create'
 import { libraryCounts, previewOf } from '@learning-hub/core/fragments/library'
 import { defaultTitle, saveFragment } from '@learning-hub/core/fragments/save'
-import { Button, EmptyState, PageHeader } from '@/ui'
+import { Button } from '@/ui/Button'
+import { EmptyState } from '@/ui/Feedback'
+import { PageHeader } from '@/ui/PageHeader'
 
 const PASSAGE =
   'Rivers carry sediment[1] downstream and build deltas where they meet the sea.[2] The delta is the record of everything the river dropped on the way.'
