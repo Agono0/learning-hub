@@ -1432,6 +1432,14 @@ export const en: Record<string, string> = {
   'l9.outline.import.diff.recounted': '{count} recounted',
   'l9.outline.import.diff.none': 'No change: it matches the course as it stands.',
   'l9.outline.import.health-link': 'Syllabus health across the catalog',
+  'l9.outline.progresspage.title': 'Your progress',
+  'l9.outline.progresspage.lead': 'Where you stand across the course, module by module.',
+  'l9.outline.progresspage.loading': 'Reading your progress…',
+  'l9.outline.progresspage.missing': 'Open this page from a course to see your progress in it.',
+  'l9.outline.progresspage.error': 'Could not read your progress. Try again in a moment.',
+  'l9.outline.progresspage.open': 'Open the lesson',
+  'l9.outline.progresspage.module.counts': '{done} of {total} done, {percent}%',
+  'l9.outline.progresspage.module.remaining': '{minutes} minutes left here',
 }
 
 export const ar: Record<string, string> = {
@@ -2836,4 +2844,12 @@ export const ar: Record<string, string> = {
   'l9.outline.import.diff.recounted': '{count} بعدّ مختلف',
   'l9.outline.import.diff.none': 'لا تغيير: يطابق الدورة كما هي.',
   'l9.outline.import.health-link': 'سلامة المناهج في الكتالوج',
+  'l9.outline.progresspage.title': 'تقدمك',
+  'l9.outline.progresspage.lead': 'أين أنت في الدورة، وحدة بوحدة.',
+  'l9.outline.progresspage.loading': 'جارٍ قراءة تقدمك…',
+  'l9.outline.progresspage.missing': 'افتح هذه الصفحة من دورة لترى تقدمك فيها.',
+  'l9.outline.progresspage.error': 'تعذر قراءة تقدمك. حاول بعد قليل.',
+  'l9.outline.progresspage.open': 'افتح الدرس',
+  'l9.outline.progresspage.module.counts': '{done} من {total} مكتمل، {percent}%',
+  'l9.outline.progresspage.module.remaining': 'بقي {minutes} دقيقة هنا',
 }
