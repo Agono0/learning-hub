@@ -2,6 +2,8 @@
 
 A person can ask the product to wipe a device they no longer hold. These entries say what the wipe reaches, what it cannot, and how the product knows it happened.
 
+**Owed work, whole file: a remote wipe is not built.** Nothing sends a wipe to another device, there is no device command queue (a grep for `pendingCommand`, `deviceCommand` and `commandQueue` returns nothing), and no device reports completion. The only wipe in the product is local and self-triggered after too many wrong attempts (`apps/web/src/lib/private-vault-controller.ts:226`, toggle at `apps/web/src/components/PrivateVaultStudio.tsx:824`). Every entry below is a requirement, not behaviour. The admin wipe in ENC-576 also needs a second approver that exists nowhere in the tree; that is a security gap and it sits on the same owed list as member removal not revoking access.
+
 ### ENC-570 What a remote wipe is
 
 - **Parent / sub-features:** children ENC-571 (reach), ENC-574 (proof), ENC-579 (limits)
@@ -185,7 +187,7 @@ A person can ask the product to wipe a device they no longer hold. These entries
 ### ENC-576 A wipe requested by an admin for someone else's device
 
 - **Parent / sub-features:** parent ENC-570; children PRM-500
-- **What it does:** An admin can wipe a managed device only with a second approver and a stated reason, and the person is told.
+- **What it does:** An admin must not be able to wipe a managed device without a second approver and a stated reason, and the person is told. Neither half exists today: there is no wipe to approve and no second-approver mechanism, so this is owed work.
 - **Rules and edge cases:**
   - 1. The action is available for a device the workspace manages, and needs two admins.
   - 2. The reason is required and is one of a fixed set: lost, stolen, departing, suspected compromise.
