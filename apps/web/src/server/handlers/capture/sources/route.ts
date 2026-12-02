@@ -9,7 +9,7 @@
  */
 import { z } from 'zod'
 import { captureOrganizeRepo } from '@learning-hub/db'
-import { findDuplicates, searchSources, sortSources } from '@learning-hub/core/capture/sources'
+import { findCaptureDuplicates, searchSources, sortSources } from '@learning-hub/core/capture/sources'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -38,7 +38,7 @@ export const GET = withRoute(async (req: Request) => {
     sources = sortSources(sources, sort, p.get('dir') === 'desc' ? 'desc' : 'asc')
   }
   const body: Record<string, unknown> = { sources }
-  if (p.get('dupes') === '1') body.duplicates = findDuplicates(captureOrganizeRepo.listSources())
+  if (p.get('dupes') === '1') body.duplicates = findCaptureDuplicates(captureOrganizeRepo.listSources())
   return Response.json(body)
 })
 

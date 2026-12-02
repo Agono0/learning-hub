@@ -5,12 +5,12 @@ import {
   MAX_TAGS_PER_CAPTURE,
   buildFolderTree,
   normalizeFolder,
-  normalizeTag,
+  normalizeCaptureTag,
   planFolderDissolve,
   planFolderMove,
   planTagMerge,
   planTagRemove,
-  planTagRename,
+  planCaptureTagRename,
   tagCounts,
   tagKey,
   undoTagPlan,
@@ -23,14 +23,14 @@ const cap = (id: number, tags: string[], folder?: string | null): TaggedCapture 
   folder,
 })
 
-describe('normalizeTag', () => {
+describe('normalizeCaptureTag', () => {
   it('trims, collapses spaces and drops leading hashes', () => {
-    expect(normalizeTag('  ##Cell   biology ')).toEqual({ ok: true, tag: 'Cell biology' })
+    expect(normalizeCaptureTag('  ##Cell   biology ')).toEqual({ ok: true, tag: 'Cell biology' })
   })
   it('refuses empty, over-long and separator tags', () => {
-    expect(normalizeTag(' # ')).toEqual({ ok: false, error: 'empty' })
-    expect(normalizeTag('x'.repeat(41))).toEqual({ ok: false, error: 'too-long' })
-    expect(normalizeTag('a,b')).toEqual({ ok: false, error: 'has-separator' })
+    expect(normalizeCaptureTag(' # ')).toEqual({ ok: false, error: 'empty' })
+    expect(normalizeCaptureTag('x'.repeat(41))).toEqual({ ok: false, error: 'too-long' })
+    expect(normalizeCaptureTag('a,b')).toEqual({ ok: false, error: 'has-separator' })
   })
   it('keys Arabic and Latin case-insensitively', () => {
     expect(tagKey('Bio')).toBe(tagKey('BIO'))
@@ -48,9 +48,9 @@ describe('tagCounts', () => {
   })
 })
 
-describe('planTagRename (MSC-003)', () => {
+describe('planCaptureTagRename (MSC-003)', () => {
   it('rewrites every capture that has the tag', () => {
-    const r = planTagRename([cap(1, ['a', 'b']), cap(2, ['c']), cap(3, ['A'])], 'a', 'alpha')
+    const r = planCaptureTagRename([cap(1, ['a', 'b']), cap(2, ['c']), cap(3, ['A'])], 'a', 'alpha')
     expect(r.ok).toBe(true)
     if (!r.ok) return
     expect(r.plan.writes).toEqual([
@@ -59,18 +59,18 @@ describe('planTagRename (MSC-003)', () => {
     ])
   })
   it('collapses duplicates when the target already exists', () => {
-    const r = planTagRename([cap(1, ['a', 'b'])], 'a', 'b')
+    const r = planCaptureTagRename([cap(1, ['a', 'b'])], 'a', 'b')
     expect(r.ok && r.plan.writes[0]!.after).toEqual(['b'])
   })
   it('allows a case-only rename and refuses a no-op', () => {
-    expect(planTagRename([cap(1, ['bio'])], 'bio', 'Bio').ok).toBe(true)
-    expect(planTagRename([cap(1, ['bio'])], 'bio', 'bio')).toEqual({ ok: false, error: 'same-tag' })
+    expect(planCaptureTagRename([cap(1, ['bio'])], 'bio', 'Bio').ok).toBe(true)
+    expect(planCaptureTagRename([cap(1, ['bio'])], 'bio', 'bio')).toEqual({ ok: false, error: 'same-tag' })
   })
   it('refuses an unknown tag, a bad target and a tag overflow', () => {
-    expect(planTagRename([cap(1, ['x'])], 'y', 'z')).toEqual({ ok: false, error: 'not-found' })
-    expect(planTagRename([cap(1, ['x'])], 'x', '')).toEqual({ ok: false, error: 'empty' })
+    expect(planCaptureTagRename([cap(1, ['x'])], 'y', 'z')).toEqual({ ok: false, error: 'not-found' })
+    expect(planCaptureTagRename([cap(1, ['x'])], 'x', '')).toEqual({ ok: false, error: 'empty' })
     const full = Array.from({ length: MAX_TAGS_PER_CAPTURE + 1 }, (_, i) => `t${i}`)
-    expect(planTagRename([cap(1, full)], 't0', 'renamed')).toEqual({
+    expect(planCaptureTagRename([cap(1, full)], 't0', 'renamed')).toEqual({
       ok: false,
       error: 'too-many-tags',
     })

@@ -8,7 +8,7 @@ import {
   planMerge,
   planSplit,
   planUndoMerge,
-  sourceLabel,
+  captureSourceLabel,
   unionTags,
   type MergeInput,
 } from '../src/capture/merge'
@@ -25,18 +25,18 @@ const item = (id: number, over: Partial<MergeInput> = {}): MergeInput => ({
 
 const NOW = new Date('2026-12-02T12:00:00.000Z')
 
-describe('sourceLabel', () => {
+describe('captureSourceLabel', () => {
   it('prefers the title, then the host without www, then a number', () => {
-    expect(sourceLabel({ id: 1, sourceTitle: ' Paper ', sourceUrl: 'https://a.org/x' })).toBe(
+    expect(captureSourceLabel({ id: 1, sourceTitle: ' Paper ', sourceUrl: 'https://a.org/x' })).toBe(
       'Paper',
     )
-    expect(sourceLabel({ id: 1, sourceTitle: null, sourceUrl: 'https://www.a.org/x' })).toBe(
+    expect(captureSourceLabel({ id: 1, sourceTitle: null, sourceUrl: 'https://www.a.org/x' })).toBe(
       'a.org',
     )
-    expect(sourceLabel({ id: 7, sourceTitle: '  ', sourceUrl: null })).toBe('Capture 7')
+    expect(captureSourceLabel({ id: 7, sourceTitle: '  ', sourceUrl: null })).toBe('Capture 7')
   })
   it('keeps an unparseable url as written', () => {
-    expect(sourceLabel({ id: 1, sourceTitle: null, sourceUrl: 'not a url' })).toBe('not a url')
+    expect(captureSourceLabel({ id: 1, sourceTitle: null, sourceUrl: 'not a url' })).toBe('not a url')
   })
 })
 

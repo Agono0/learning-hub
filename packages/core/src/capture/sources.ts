@@ -1,5 +1,5 @@
 /**
- * Source library and bibliography (spec 17.29, REF-001 to REF-004).
+ * CaptureSourceRecord library and bibliography (spec 17.29, REF-001 to REF-004).
  *
  * A source is a document, link or book that captures come from. The library lists every source
  * with its metadata and the captures attached to it (REF-001), finds duplicates by URL key or by
@@ -12,11 +12,11 @@
  * Pure: no I/O, no clock besides the `now` the caller passes for the access date.
  */
 
-export type SourceKind = 'web' | 'book' | 'article' | 'document'
+export type CaptureSourceKind = 'web' | 'book' | 'article' | 'document'
 
-export interface Source {
+export interface CaptureSourceRecord {
   id: number
-  kind: SourceKind
+  kind: CaptureSourceKind
   title: string
   /** Authors as "Family, Given" or a single organisation name. */
   authors: string[]
@@ -67,12 +67,12 @@ const fold = (s: string) =>
     .trim()
 
 /** A stable key from the title, first author's family name and year, for sources without a URL. */
-export function metadataKey(s: Pick<Source, 'title' | 'authors' | 'year'>): string {
+export function metadataKey(s: Pick<CaptureSourceRecord, 'title' | 'authors' | 'year'>): string {
   const family = fold((s.authors[0] ?? '').split(',')[0] ?? '')
   return `${fold(s.title)}|${family}|${s.year ?? ''}`
 }
 
-export interface DuplicateGroup {
+export interface CaptureDuplicateGroup {
   /** `url:` or `meta:` key shared by the group. */
   key: string
   ids: number[]
@@ -83,8 +83,8 @@ export interface DuplicateGroup {
  * matches; the rest match on title, family name and year. A source can only be in one group, and
  * the strongest key (DOI, ISBN, URL, then metadata) wins.
  */
-export function findDuplicates(sources: Source[]): DuplicateGroup[] {
-  const keyOf = (s: Source): string => {
+export function findCaptureDuplicates(sources: CaptureSourceRecord[]): CaptureDuplicateGroup[] {
+  const keyOf = (s: CaptureSourceRecord): string => {
     if (s.doi) return `doi:${s.doi.toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//, '')}`
     if (s.isbn) return `isbn:${s.isbn.replace(/[^0-9X]/gi, '').toUpperCase()}`
     const u = urlKey(s.url)
@@ -107,11 +107,11 @@ export type SourceSort = 'author' | 'year' | 'title'
 
 /** Sort a copy of the list. Missing authors and years go last; ties break on title then id. */
 export function sortSources(
-  sources: Source[],
+  sources: CaptureSourceRecord[],
   by: SourceSort,
   dir: 'asc' | 'desc' = 'asc',
-): Source[] {
-  const cmp = (a: Source, b: Source): number => {
+): CaptureSourceRecord[] {
+  const cmp = (a: CaptureSourceRecord, b: CaptureSourceRecord): number => {
     const missing = (x: boolean, y: boolean) => (x === y ? 0 : x ? 1 : -1)
     let r = 0
     if (by === 'author') {
@@ -136,7 +136,7 @@ export function sortSources(
 }
 
 /** Case-insensitive search over title, authors, publisher, container and URL. */
-export function searchSources(sources: Source[], query: string): Source[] {
+export function searchSources(sources: CaptureSourceRecord[], query: string): CaptureSourceRecord[] {
   const q = fold(query)
   if (!q) return sources
   const words = q.split(' ')
@@ -151,7 +151,7 @@ export function searchSources(sources: Source[], query: string): Source[] {
 export type SourceError = 'no-title' | 'bad-year' | 'bad-url' | 'bad-doi' | 'bad-isbn'
 
 /** Check a source before it is saved. Returns every problem, not only the first. */
-export function validateSource(s: Partial<Source>): SourceError[] {
+export function validateSource(s: Partial<CaptureSourceRecord>): SourceError[] {
   const errors: SourceError[] = []
   if (!s.title?.trim()) errors.push('no-title')
   if (s.year != null && (!Number.isInteger(s.year) || s.year < 1000 || s.year > 2200))
@@ -256,7 +256,7 @@ function doiUrl(doi: string): string {
 }
 
 /** APA 7 reference entry. */
-export function formatApa(s: Source): string {
+export function formatApa(s: CaptureSourceRecord): string {
   const names = s.authors.map(parseName)
   const authors = apaAuthors(names)
   const year = s.year ?? 'n.d.'
@@ -281,7 +281,7 @@ export function formatApa(s: Source): string {
 }
 
 /** MLA 9 works-cited entry. `now` supplies the access date for web sources. */
-export function formatMla(s: Source, now: Date = new Date()): string {
+export function formatMla(s: CaptureSourceRecord, now: Date = new Date()): string {
   const authors = mlaAuthors(s.authors.map(parseName))
   const parts: string[] = []
   if (authors) parts.push(endWithDot(authors))
@@ -301,7 +301,7 @@ export function formatMla(s: Source, now: Date = new Date()): string {
 }
 
 /** A BibTeX cite key: family name of the first author, the year, the first long word of the title. */
-export function bibtexKey(s: Source, taken: Set<string> = new Set()): string {
+export function bibtexKey(s: CaptureSourceRecord, taken: Set<string> = new Set()): string {
   const family = fold(parseName(s.authors[0] ?? '').family).replace(/\s+/g, '') || 'anon'
   const word =
     fold(s.title)
@@ -320,7 +320,7 @@ const bibEscape = (v: string) =>
     .trim()
 
 /** BibTeX entry. Authors are joined with ` and `; a missing field is left out, not written blank. */
-export function formatBibtex(s: Source, key: string): string {
+export function formatBibtex(s: CaptureSourceRecord, key: string): string {
   const type =
     s.kind === 'book'
       ? 'book'
@@ -351,7 +351,7 @@ export function formatBibtex(s: Source, key: string): string {
 }
 
 /** RIS record (TY ... ER). */
-export function formatRis(s: Source): string {
+export function formatRis(s: CaptureSourceRecord): string {
   const ty =
     s.kind === 'book' ? 'BOOK' : s.kind === 'article' ? 'JOUR' : s.kind === 'web' ? 'ELEC' : 'GEN'
   const lines: string[] = [`TY  - ${ty}`]
@@ -377,7 +377,7 @@ export function formatRis(s: Source): string {
  * rule), BibTeX and RIS keep library order. Entries are separated by a blank line.
  */
 export function formatBibliography(
-  sources: Source[],
+  sources: CaptureSourceRecord[],
   style: BibliographyStyle,
   now: Date = new Date(),
 ): string {

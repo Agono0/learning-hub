@@ -7,14 +7,14 @@ import {
   dailyDigest,
   digestToMarkdown,
   findStale,
-  foldForSearch,
-  localDay,
+  foldCaptureText,
+  captureLocalDay,
   normalizeStaleDays,
   planArchiveStale,
-  previewOf,
+  capturePreviewOf,
   searchDigest,
   unreadOrUnfiled,
-  weekStartOf,
+  captureWeekStartOf,
   weeklyDigest,
   type DigestCapture,
 } from '../src/capture/organize-digest'
@@ -32,20 +32,20 @@ const mk = (id: number, createdAt: string, over: Partial<DigestCapture> = {}): D
   ...over,
 })
 
-describe('localDay and weekStartOf', () => {
+describe('captureLocalDay and captureWeekStartOf', () => {
   it('cuts the day by the reader clock', () => {
     // 22:30 UTC is already the next day in Cairo (+120).
-    expect(localDay('2026-12-02T22:30:00Z', 120)).toBe('2026-12-03')
-    expect(localDay('2026-12-02T22:30:00Z', 0)).toBe('2026-12-02')
-    expect(localDay('2026-12-02T01:00:00Z', -300)).toBe('2026-12-01')
-    expect(localDay('garbage', 0)).toBe('')
+    expect(captureLocalDay('2026-12-02T22:30:00Z', 120)).toBe('2026-12-03')
+    expect(captureLocalDay('2026-12-02T22:30:00Z', 0)).toBe('2026-12-02')
+    expect(captureLocalDay('2026-12-02T01:00:00Z', -300)).toBe('2026-12-01')
+    expect(captureLocalDay('garbage', 0)).toBe('')
   })
   it('finds the week start for Sunday, Monday and Saturday weeks', () => {
     // 2026-12-02 is a Wednesday.
-    expect(weekStartOf('2026-12-02', 0)).toBe('2026-11-29')
-    expect(weekStartOf('2026-12-02', 1)).toBe('2026-11-30')
-    expect(weekStartOf('2026-12-02', 6)).toBe('2026-11-28')
-    expect(weekStartOf('2026-11-29', 0)).toBe('2026-11-29')
+    expect(captureWeekStartOf('2026-12-02', 0)).toBe('2026-11-29')
+    expect(captureWeekStartOf('2026-12-02', 1)).toBe('2026-11-30')
+    expect(captureWeekStartOf('2026-12-02', 6)).toBe('2026-11-28')
+    expect(captureWeekStartOf('2026-11-29', 0)).toBe('2026-11-29')
   })
 })
 
@@ -141,7 +141,7 @@ describe('searchDigest (DGS-008)', () => {
   ]
   const digest = dailyDigest(caps, '2026-12-02')
   it('folds Arabic diacritics and alef variants', () => {
-    expect(foldForSearch('أَحياء')).toBe(foldForSearch('احياء'))
+    expect(foldCaptureText('أَحياء')).toBe(foldCaptureText('احياء'))
     expect(searchDigest(caps, digest, 'مدرسه').count).toBe(1)
   })
   it('needs every word, applies the tag filter and stays inside the period', () => {
@@ -171,8 +171,8 @@ describe('digestToMarkdown (DGS-005, DGS-007)', () => {
     expect(digestToMarkdown(weeklyDigest([], '2026-12-02'))).toContain('2026-11-29 to 2026-12-05')
   })
   it('shortens long previews', () => {
-    expect(previewOf('x'.repeat(100)).length).toBe(80)
-    expect(previewOf('   ')).toBe('')
+    expect(capturePreviewOf('x'.repeat(100)).length).toBe(80)
+    expect(capturePreviewOf('   ')).toBe('')
   })
 })
 

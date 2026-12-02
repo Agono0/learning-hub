@@ -21,7 +21,7 @@ import {
   planFolderMove,
   planTagMerge,
   planTagRemove,
-  planTagRename,
+  planCaptureTagRename,
   type TaggedCapture,
 } from '@learning-hub/core/capture/folders-tags'
 import {
@@ -41,7 +41,7 @@ import {
 import {
   urlKey,
   validateSource,
-  type Source,
+  type CaptureSourceRecord,
   type SourceError,
 } from '@learning-hub/core/capture/sources'
 import { getDb, type LearningHubDB } from '../index'
@@ -375,7 +375,7 @@ export function changeTag(
       .all()
       .map((r) => ({ id: r.id, tags: r.tags ?? [], folder: r.folder }))
     let plan
-    if (action.kind === 'rename') plan = planTagRename(set, action.from, action.to)
+    if (action.kind === 'rename') plan = planCaptureTagRename(set, action.from, action.to)
     else if (action.kind === 'merge') plan = planTagMerge(set, action.sources, action.into)
     else plan = { ok: true as const, plan: planTagRemove(set, action.tag) }
     if (!plan.ok) return fail(400, TAG_ERRORS[plan.error] ?? plan.error)
@@ -599,10 +599,10 @@ export function restoreArchived(ids: number[], opts: Opts = {}): number {
 
 // ─── sources ─────────────────────────────────────────────────────────────────────────────────
 
-function toSource(row: CaptureSourceRow): Source {
+function toSource(row: CaptureSourceRow): CaptureSourceRecord {
   return {
     id: row.id,
-    kind: (row.kind as Source['kind']) ?? 'web',
+    kind: (row.kind as CaptureSourceRecord['kind']) ?? 'web',
     title: row.title,
     authors: row.authors ?? [],
     year: row.year,
@@ -616,7 +616,7 @@ function toSource(row: CaptureSourceRow): Source {
   }
 }
 
-export function listSources(opts: Opts = {}): Source[] {
+export function listSources(opts: Opts = {}): CaptureSourceRecord[] {
   const db = opts.db ?? getDb()
   return db
     .select()
@@ -627,7 +627,7 @@ export function listSources(opts: Opts = {}): Source[] {
     .map(toSource)
 }
 
-export type SourceInput = Omit<Source, 'id' | 'captureIds'> & { captureIds?: number[] }
+export type SourceInput = Omit<CaptureSourceRecord, 'id' | 'captureIds'> & { captureIds?: number[] }
 
 const SOURCE_ERRORS: Record<SourceError, string> = {
   'no-title': 'A source needs a title.',
@@ -637,7 +637,7 @@ const SOURCE_ERRORS: Record<SourceError, string> = {
   'bad-isbn': 'That ISBN does not pass its check digit.',
 }
 
-export function addSource(input: SourceInput, opts: Opts = {}): OrganizeResult<Source> {
+export function addSource(input: SourceInput, opts: Opts = {}): OrganizeResult<CaptureSourceRecord> {
   const problems = validateSource(input)
   if (problems.length > 0) return fail(400, problems.map((p) => SOURCE_ERRORS[p]).join(' '))
   const db = opts.db ?? getDb()
@@ -669,7 +669,7 @@ export function updateSource(
   id: number,
   input: SourceInput,
   opts: Opts = {},
-): OrganizeResult<Source> {
+): OrganizeResult<CaptureSourceRecord> {
   const problems = validateSource(input)
   if (problems.length > 0) return fail(400, problems.map((p) => SOURCE_ERRORS[p]).join(' '))
   const db = opts.db ?? getDb()
@@ -713,7 +713,7 @@ export function attachCaptures(
   id: number,
   captureIds: number[],
   opts: Opts = {},
-): OrganizeResult<Source> {
+): OrganizeResult<CaptureSourceRecord> {
   const db = opts.db ?? getDb()
   const row = db
     .select()

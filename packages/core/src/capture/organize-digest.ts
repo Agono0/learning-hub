@@ -42,7 +42,7 @@ export const UNFILED_LABEL = 'Unfiled'
 const DAY_MS = 86_400_000
 
 /** Local calendar day `YYYY-MM-DD` of an instant for a reader at `tzOffsetMinutes` east of UTC. */
-export function localDay(iso: string, tzOffsetMinutes: number): string {
+export function captureLocalDay(iso: string, tzOffsetMinutes: number): string {
   const t = Date.parse(iso)
   if (Number.isNaN(t)) return ''
   return new Date(t + tzOffsetMinutes * 60_000).toISOString().slice(0, 10)
@@ -53,7 +53,7 @@ const dayNumber = (day: string) => Math.floor(Date.parse(`${day}T00:00:00Z`) / D
 const dayFromNumber = (n: number) => new Date(n * DAY_MS).toISOString().slice(0, 10)
 
 /** First day of the week containing `day`, for a week that starts on `weekStart`. */
-export function weekStartOf(day: string, weekStart = 0): string {
+export function captureWeekStartOf(day: string, weekStart = 0): string {
   const n = dayNumber(day)
   const dow = new Date(n * DAY_MS).getUTCDay()
   const back = (dow - weekStart + 7) % 7
@@ -78,7 +78,7 @@ export interface Digest {
   empty: boolean
 }
 
-export function previewOf(text: string, max = 80): string {
+export function capturePreviewOf(text: string, max = 80): string {
   const line = text.replace(/\s+/g, ' ').trim()
   return line.length > max ? `${line.slice(0, max - 1).trimEnd()}…` : line
 }
@@ -93,7 +93,7 @@ export function buildDigest(
   const inRange = captures
     .filter((c) => c.state !== 'discarded')
     .filter((c) => {
-      const d = localDay(c.createdAt, tzOffsetMinutes)
+      const d = captureLocalDay(c.createdAt, tzOffsetMinutes)
       return d !== '' && d >= from && d <= to
     })
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id - b.id)
@@ -105,7 +105,7 @@ export function buildDigest(
     const course = c.course?.trim() || UNFILED_LABEL
     const g = byCourse.get(course) ?? { course, count: 0, items: [] }
     g.count += 1
-    g.items.push({ id: c.id, preview: previewOf(c.text), createdAt: c.createdAt, source: c.source })
+    g.items.push({ id: c.id, preview: capturePreviewOf(c.text), createdAt: c.createdAt, source: c.source })
     byCourse.set(course, g)
     sources.set(c.source, (sources.get(c.source) ?? 0) + 1)
     const seen = new Set<string>()
@@ -150,7 +150,7 @@ export function weeklyDigest(
   tz = 0,
   weekStart = 0,
 ): Digest {
-  const from = weekStartOf(day, weekStart)
+  const from = captureWeekStartOf(day, weekStart)
   return buildDigest(captures, from, dayFromNumber(dayNumber(from) + 6), tz)
 }
 
@@ -170,7 +170,7 @@ export function compareWeeks(
   source?: CaptureSource,
 ): WeekCompare {
   const pick = source ? captures.filter((c) => c.source === source) : captures
-  const thisStart = weekStartOf(day, weekStart)
+  const thisStart = captureWeekStartOf(day, weekStart)
   const lastDay = dayFromNumber(dayNumber(thisStart) - 1)
   const thisWeek = weeklyDigest(pick, day, tz, weekStart).total
   const lastWeek = weeklyDigest(pick, lastDay, tz, weekStart).total
@@ -200,7 +200,7 @@ export function unreadOrUnfiled(
 const AR_DIACRITICS = /[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g
 
 /** Fold for matching: lower-case, Arabic diacritics and tatweel removed, alef and ya variants joined. */
-export function foldForSearch(s: string): string {
+export function foldCaptureText(s: string): string {
   return s
     .normalize('NFKC')
     .replace(AR_DIACRITICS, '')
@@ -218,12 +218,12 @@ export function searchDigest(
   tag?: string,
 ): { matches: DigestCapture[]; count: number } {
   const ids = new Set(digest.groups.flatMap((g) => g.items.map((i) => i.id)))
-  const words = foldForSearch(query).split(/\s+/).filter(Boolean)
-  const tagKey = tag ? foldForSearch(tag) : null
+  const words = foldCaptureText(query).split(/\s+/).filter(Boolean)
+  const tagKey = tag ? foldCaptureText(tag) : null
   const matches = captures.filter((c) => {
     if (!ids.has(c.id)) return false
-    if (tagKey && !c.tags.some((t) => foldForSearch(t) === tagKey)) return false
-    const hay = foldForSearch(c.text)
+    if (tagKey && !c.tags.some((t) => foldCaptureText(t) === tagKey)) return false
+    const hay = foldCaptureText(c.text)
     return words.every((w) => hay.includes(w))
   })
   return { matches, count: matches.length }

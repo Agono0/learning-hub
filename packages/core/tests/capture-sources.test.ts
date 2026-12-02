@@ -1,8 +1,8 @@
-/** Source library and bibliography (spec 17.29, REF-001 to REF-004). */
+/** CaptureSourceRecord library and bibliography (spec 17.29, REF-001 to REF-004). */
 import { describe, expect, it } from 'vitest'
 import {
   bibtexKey,
-  findDuplicates,
+  findCaptureDuplicates,
   formatApa,
   formatBibliography,
   formatBibtex,
@@ -14,10 +14,10 @@ import {
   sortSources,
   urlKey,
   validateSource,
-  type Source,
+  type CaptureSourceRecord,
 } from '../src/capture/sources'
 
-const src = (id: number, over: Partial<Source> = {}): Source => ({
+const src = (id: number, over: Partial<CaptureSourceRecord> = {}): CaptureSourceRecord => ({
   id,
   kind: 'article',
   title: `Title ${id}`,
@@ -49,9 +49,9 @@ describe('urlKey', () => {
   })
 })
 
-describe('findDuplicates (REF-001 rule 5)', () => {
+describe('findCaptureDuplicates (REF-001 rule 5)', () => {
   it('groups by url key', () => {
-    const d = findDuplicates([
+    const d = findCaptureDuplicates([
       src(1, { url: 'https://a.org/p?utm_medium=z' }),
       src(2, { url: 'http://www.a.org/p/' }),
       src(3, { url: 'https://a.org/q' }),
@@ -59,7 +59,7 @@ describe('findDuplicates (REF-001 rule 5)', () => {
     expect(d).toEqual([{ key: 'url:a.org/p', ids: [1, 2] }])
   })
   it('groups by doi even when urls differ, and by isbn', () => {
-    const d = findDuplicates([
+    const d = findCaptureDuplicates([
       src(1, { doi: '10.1000/xyz', url: 'https://a.org/1' }),
       src(2, { doi: 'https://doi.org/10.1000/XYZ', url: 'https://b.org/2' }),
       src(3, { isbn: '978-0-306-40615-7' }),
@@ -75,10 +75,10 @@ describe('findDuplicates (REF-001 rule 5)', () => {
     const b = src(2, { title: 'deep  work', authors: ['Newport, C.'], year: 2016 })
     const c = src(3, { title: 'deep work', authors: ['Newport, Cal'], year: 2017 })
     expect(metadataKey(a)).toBe(metadataKey(b))
-    expect(findDuplicates([a, b, c])).toEqual([{ key: `meta:${metadataKey(a)}`, ids: [1, 2] }])
+    expect(findCaptureDuplicates([a, b, c])).toEqual([{ key: `meta:${metadataKey(a)}`, ids: [1, 2] }])
   })
   it('ignores sources with neither title nor url', () => {
-    expect(findDuplicates([src(1, { title: ' ' }), src(2, { title: '' })])).toEqual([])
+    expect(findCaptureDuplicates([src(1, { title: ' ' }), src(2, { title: '' })])).toEqual([])
   })
 })
 

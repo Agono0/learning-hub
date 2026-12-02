@@ -2,7 +2,7 @@
  * Folders and tag management for captures (spec 17.26, MSC-003 to MSC-005).
  *
  * A capture's tags are free text. This module is the one place that decides what a tag is
- * (`normalizeTag`), how a rename or a merge of tags rewrites every capture (`planTagRename`,
+ * (`normalizeCaptureTag`), how a rename or a merge of tags rewrites every capture (`planCaptureTagRename`,
  * `planTagMerge`), and how folders nest (`buildFolderTree`, `planFolderMove`). Folders are a path
  * of slash-separated names kept on the capture (`course/unit/week`), so a folder is never a row
  * that can be orphaned: an empty folder simply does not exist (rule 3).
@@ -24,7 +24,7 @@ export const MAX_FOLDER_NAME = 60
 export type TagError = 'empty' | 'too-long' | 'has-separator'
 
 /** Normalize a tag: trim, collapse spaces to one, drop a leading `#`, keep its case. */
-export function normalizeTag(
+export function normalizeCaptureTag(
   raw: string,
 ): { ok: true; tag: string } | { ok: false; error: TagError } {
   const tag = raw.trim().replace(/^#+/, '').replace(/\s+/g, ' ').trim()
@@ -99,12 +99,12 @@ export interface TagPlan {
  * Rename `from` to `to` on every capture that has it. Renaming to an existing tag is a merge
  * (rule 4): the two collapse to one on each capture. Case-only renames are allowed.
  */
-export function planTagRename(
+export function planCaptureTagRename(
   captures: TaggedCapture[],
   from: string,
   to: string,
 ): { ok: true; plan: TagPlan } | { ok: false; error: TagPlanError } {
-  const target = normalizeTag(to)
+  const target = normalizeCaptureTag(to)
   if (!target.ok) return target
   const fromKey = tagKey(from)
   if (fromKey === tagKey(target.tag) && from.trim() === target.tag)
@@ -126,7 +126,7 @@ export function planTagMerge(
   sources: string[],
   into: string,
 ): { ok: true; plan: TagPlan } | { ok: false; error: TagPlanError } {
-  const target = normalizeTag(into)
+  const target = normalizeCaptureTag(into)
   if (!target.ok) return target
   const sourceKeys = new Set(sources.map(tagKey))
   sourceKeys.delete('')

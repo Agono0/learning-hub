@@ -66,7 +66,7 @@ export type CaptureMergeResult = { ok: true; plan: MergePlan } | { ok: false; er
 const clean = (s: string) => s.replace(/\r\n?/g, '\n').trim()
 
 /** How a source reads under a heading: title if present, else host, else a plain number. */
-export function sourceLabel(item: Pick<MergeInput, 'id' | 'sourceTitle' | 'sourceUrl'>): string {
+export function captureSourceLabel(item: Pick<MergeInput, 'id' | 'sourceTitle' | 'sourceUrl'>): string {
   const title = item.sourceTitle?.trim()
   if (title) return title
   const url = item.sourceUrl?.trim()
@@ -126,7 +126,7 @@ export function planMerge(items: MergeInput[], now: Date = new Date()): CaptureM
   for (const item of ordered) {
     const text = clean(item.text)
     if (!text) continue
-    const label = sourceLabel(item)
+    const label = captureSourceLabel(item)
     sources.push({ id: item.id, label })
     const heading = firstLine(text) || label
     const sourceLine = item.sourceUrl?.trim()
@@ -145,7 +145,7 @@ export function planMerge(items: MergeInput[], now: Date = new Date()): CaptureM
   return {
     ok: true,
     plan: {
-      title: `Merged: ${firstLine(ordered[0]?.text ?? '', 48) || sourceLabel(ordered[0]!)}`,
+      title: `Merged: ${firstLine(ordered[0]?.text ?? '', 48) || captureSourceLabel(ordered[0]!)}`,
       body,
       tags,
       attachmentIds,

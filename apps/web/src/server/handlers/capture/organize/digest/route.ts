@@ -13,7 +13,7 @@ import { captureOrganizeRepo } from '@learning-hub/db'
 import {
   dailyDigest,
   digestToMarkdown,
-  localDay,
+  captureLocalDay,
   searchDigest,
   weeklyDigest,
 } from '@learning-hub/core/capture/organize-digest'
@@ -27,7 +27,7 @@ export const GET = withRoute(async (req: Request) => {
   const p = new URL(req.url).searchParams
   const tz = Number(p.get('tz') ?? '0')
   const tzOffset = Number.isFinite(tz) ? Math.trunc(tz) : 0
-  const day = p.get('day') ?? localDay(new Date().toISOString(), tzOffset)
+  const day = p.get('day') ?? captureLocalDay(new Date().toISOString(), tzOffset)
   if (!DAY.test(day)) {
     return Response.json({ error: 'Day must be YYYY-MM-DD.' }, { status: 400 })
   }

@@ -11,7 +11,7 @@
  * - `BULK_CAPS` and `checkBulkSize` (PWR-008): every bulk operation has a cap, shows its count and
  *   can be undone; this table is the single place the caps live.
  */
-import { MAX_TAGS_PER_CAPTURE, normalizeTag, tagKey } from './folders-tags'
+import { MAX_TAGS_PER_CAPTURE, normalizeCaptureTag, tagKey } from './folders-tags'
 import { urlKey } from './sources'
 
 /** Largest selection per bulk operation (PWR-008 rule 1). One table so web, native and CLI agree. */
@@ -141,7 +141,7 @@ export function planBulkTagMove(
   if (!size.ok) return { ok: false, error: size.error }
   const add: string[] = []
   for (const raw of opts.addTags ?? []) {
-    const t = normalizeTag(raw)
+    const t = normalizeCaptureTag(raw)
     if (!t.ok) return { ok: false, error: 'bad-tag' }
     add.push(t.tag)
   }
