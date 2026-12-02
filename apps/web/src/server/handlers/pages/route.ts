@@ -52,7 +52,9 @@ export async function pageAction<T>(fn: () => T | Promise<T>): Promise<T> {
  * with (PRM-085: a refusal never confirms that the target exists).
  */
 export function pageScope(req: Request): string {
-  const principal = requirePrincipal(req)
+  // A member may reach this far: the seat check below and the page check after it are what decide,
+  // which is the whole point of the grant table.
+  const principal = requirePrincipal(req, { allowMember: true })
   const url = new URL(req.url)
   const id = url.searchParams.get('workspaceId')
   if (!id || !/^[0-9A-HJKMNP-TV-Z]{26}$/.test(id))
@@ -145,7 +147,7 @@ const schema = z
   })
   .strict()
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   return pageAction(() =>
     Response.json({
       pages: new URL(req.url).searchParams.has('q')
@@ -170,7 +172,7 @@ function inboxPageId(
  * client that forgets them cannot bypass them. The locale query picks the localized Untitled word.
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, schema)
   return pageAction(() => {
     const workspaceId = pageScope(req)

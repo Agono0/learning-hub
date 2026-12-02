@@ -5,12 +5,11 @@
  * workspace is not access to a page in it, and the effective role comes from the resolver fed from
  * `page_share_grants`.
  *
- * Two facts bound what this suite can prove. A session belongs to the install owner or to nobody
- * (`packages/core/src/auth/principal.ts`, refusal `actor_not_owner`), so the only principal that
- * can reach a page route is the owner; the member cases (a grant raising or lowering, a deny
- * deciding) live in `packages/db/tests/page-access.test.ts` at the resolver. And the install owner
- * can never be denied, so the reachable proof that the route asks the resolver at all is the one
- * answer the resolver gives the owner too: a page whose ancestor chain is deeper than its limit.
+ * A member may now hold a session (PRM-002 rule 5, PRM-007), so a page route is reached by more
+ * than the owner: the seat check and the page's own role are what decide, and the member cases live
+ * in `apps/web/tests/page-access-member-session.test.ts`. The install owner can never be denied, so
+ * the proof here that the route asks the resolver at all is the one answer the resolver gives the
+ * owner too: a page whose ancestor chain is deeper than its limit.
  */
 import { ownerActorId, ownerHeaders } from './helpers/principal'
 import {
@@ -80,7 +79,7 @@ it('refuses a caller with no session at all, on identity', async () => {
   expect(res.status).toBe(401)
 })
 
-it('refuses a session that belongs to anyone but the owner, before any page is judged', async () => {
+it('refuses a member session with no seat in the workspace, before any page is judged', async () => {
   const { workspaceId, pageId } = await page()
   const session = createVerifiedSession({
     actorId: 'actor-member-1',
@@ -91,7 +90,7 @@ it('refuses a session that belongs to anyone but the owner, before any page is j
     cookie: `lh_session=${encodeURIComponent(session.token)}`,
   })
   expect(res.status).toBe(403)
-  expect((await res.json()).code).toBe('not_owner')
+  expect((await res.json()).code).toBe('wrong_workspace')
 })
 
 it('refuses a page whose ancestor chain is deeper than the resolver allows', async () => {
