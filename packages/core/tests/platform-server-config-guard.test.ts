@@ -11,11 +11,18 @@ import {
   resolveServerConfig,
 } from '../src/platform-server/config-policy'
 import {
-  decideGuard,
-  defaultGuardPolicy,
-  hostnameOf,
-  originHostname,
-  type GuardPolicy,
+  LIVENESS_PATH,
+  NATIVE_ORIGINS,
+  checkRequest,
+  hostAllowed,
+  isJsonContentType,
+  isLoopbackBind,
+  isLivenessProbe,
+  parseHost,
+  readGuardConfig,
+  tokenMatches,
+  type GuardConfig,
+  type GuardRequest,
 } from '../src/platform-server/guard-policy'
 
 describe('server config: port', () => {
@@ -111,127 +118,355 @@ describe('server config: what the result means', () => {
   })
 })
 
-describe('guard policy: name matching', () => {
-  it('ignores the port on a host header', () => {
-    expect(hostnameOf('127.0.0.1:3300')).toBe('127.0.0.1')
-    expect(hostnameOf('LocalHost:8080')).toBe('localhost')
+const baseConfig: GuardConfig = {
+  allowedHosts: [],
+  allowedOrigins: [],
+  extensionIds: [],
+}
+
+function request(overrides: Partial<GuardRequest> = {}): GuardRequest {
+  return {
+    method: 'GET',
+    url: '/api/state',
+    host: '127.0.0.1:3300',
+    origin: null,
+    secFetchSite: null,
+    authorization: null,
+    ...overrides,
+  }
+}
+
+describe('guard: host parsing', () => {
+  it('parses a bare authority and keeps the port', () => {
+    expect(parseHost('127.0.0.1:3300')).toEqual({ hostname: '127.0.0.1', port: '3300' })
+    expect(parseHost('Example.COM.')).toEqual({ hostname: 'example.com', port: '' })
   })
 
-  it('keeps a bracketed v6 host intact', () => {
-    expect(hostnameOf('[::1]:3300')).toBe('[::1]')
+  it('refuses anything that is not a bare authority', () => {
+    expect(parseHost('user@host')).toBeNull()
+    expect(parseHost('host/path')).toBeNull()
+    expect(parseHost('host?q=1')).toBeNull()
+    expect(parseHost('a b')).toBeNull()
+    expect(parseHost('a,b')).toBeNull()
+    expect(parseHost('')).toBeNull()
+    expect(parseHost(null)).toBeNull()
   })
 
-  it('reads the host out of an origin', () => {
-    expect(originHostname('http://localhost:5173')).toBe('localhost')
-    expect(originHostname('https://evil.example/path')).toBe('evil.example')
-    expect(originHostname('null')).toBeUndefined()
-    expect(originHostname('not a url')).toBeUndefined()
+  it('refuses a Host longer than the ceiling', () => {
+    expect(parseHost(`${'a'.repeat(256)}`)).toBeNull()
   })
 })
 
-describe('guard policy: the decision', () => {
-  const policy: GuardPolicy = {
-    allowedHosts: ['127.0.0.1', 'localhost'],
-    allowedOrigins: ['http://localhost:5173'],
-    bearerToken: 's3cret',
-  }
-
-  it('allows a same-origin read from a served host', () => {
-    expect(decideGuard({ method: 'GET', host: '127.0.0.1:3300' }, policy)).toEqual({ allow: true })
-  })
-
-  it('refuses a host the server does not serve, which is the rebinding case', () => {
-    const verdict = decideGuard({ method: 'GET', host: 'attacker.example' }, policy)
-    expect(verdict.allow).toBe(false)
-    if (!verdict.allow) expect(verdict.reason).toBe('host-not-allowed')
-  })
-
-  it('refuses a cross-origin write from an origin it does not allow', () => {
-    const verdict = decideGuard(
-      { method: 'POST', host: '127.0.0.1', origin: 'https://evil.example' },
-      policy,
-    )
-    expect(verdict.allow).toBe(false)
-    if (!verdict.allow) {
-      expect(verdict.reason).toBe('origin-not-allowed')
-      expect(verdict.status).toBe(403)
+describe('guard: which hosts are served', () => {
+  it('serves loopback names', () => {
+    for (const name of ['localhost', '127.0.0.1', '[::1]']) {
+      expect(hostAllowed({ hostname: name, port: '' }, baseConfig)).toBe(true)
     }
   })
 
-  it('allows a cross-origin write from an allowed origin', () => {
-    expect(
-      decideGuard({ method: 'POST', host: 'localhost', origin: 'http://localhost:5173' }, policy),
-    ).toEqual({ allow: true })
+  it('serves an IP literal, which cannot be a rebinding name', () => {
+    expect(hostAllowed({ hostname: '192.168.1.20', port: '' }, baseConfig)).toBe(true)
+    expect(hostAllowed({ hostname: '::1', port: '' }, baseConfig)).toBe(true)
+    expect(hostAllowed({ hostname: 'fe80::1', port: '' }, baseConfig)).toBe(true)
   })
 
-  it('does not apply the origin rule to a read', () => {
-    expect(
-      decideGuard({ method: 'GET', host: 'localhost', origin: 'https://evil.example' }, policy),
-    ).toEqual({ allow: true })
+  it('refuses a hostname nobody configured', () => {
+    expect(hostAllowed({ hostname: 'attacker.example', port: '' }, baseConfig)).toBe(false)
   })
 
-  it('requires a token from a write that sent no origin', () => {
-    const verdict = decideGuard({ method: 'POST', host: 'localhost' }, policy)
-    expect(verdict.allow).toBe(false)
-    if (!verdict.allow) expect(verdict.reason).toBe('token-required')
+  it('serves a configured hostname, and pins the port when the entry names one', () => {
+    const config = { ...baseConfig, allowedHosts: ['hub.local', 'pinned.local:3300'] }
+    expect(hostAllowed({ hostname: 'hub.local', port: '8080' }, config)).toBe(true)
+    expect(hostAllowed({ hostname: 'pinned.local', port: '3300' }, config)).toBe(true)
+    expect(hostAllowed({ hostname: 'pinned.local', port: '8080' }, config)).toBe(false)
+  })
+})
+
+describe('guard: content types', () => {
+  it('accepts json and the +json family, with parameters', () => {
+    expect(isJsonContentType('application/json')).toBe(true)
+    expect(isJsonContentType('application/json; charset=utf-8')).toBe(true)
+    expect(isJsonContentType('application/vnd.api+json')).toBe(true)
+    expect(isJsonContentType(' APPLICATION/JSON ')).toBe(true)
   })
 
-  it('refuses the wrong token and allows the right one', () => {
-    const wrong = decideGuard(
-      { method: 'POST', host: 'localhost', authorization: 'Bearer nope' },
-      policy,
+  it('refuses what a cross-site form would send', () => {
+    expect(isJsonContentType('text/plain')).toBe(false)
+    expect(isJsonContentType('application/x-www-form-urlencoded')).toBe(false)
+    expect(isJsonContentType(null)).toBe(false)
+    expect(isJsonContentType(undefined)).toBe(false)
+  })
+})
+
+describe('guard: the bearer token', () => {
+  it('accepts the exact token in either case of the scheme', () => {
+    expect(tokenMatches('Bearer s3cret', 's3cret')).toBe(true)
+    expect(tokenMatches('bearer s3cret', 's3cret')).toBe(true)
+  })
+
+  it('refuses a different token, a different length, or no header', () => {
+    expect(tokenMatches('Bearer other', 's3cret')).toBe(false)
+    expect(tokenMatches('Bearer s3cre', 's3cret')).toBe(false)
+    expect(tokenMatches('Bearer s3cret ', 's3cret')).toBe(false)
+    expect(tokenMatches(null, 's3cret')).toBe(false)
+    expect(tokenMatches('s3cret', 's3cret')).toBe(false)
+  })
+})
+
+describe('guard: reading the configuration', () => {
+  it('splits lists, trims them, and drops empties', () => {
+    const config = readGuardConfig({
+      LEARNING_HUB_ALLOWED_HOSTS: ' a.local , ,b.local',
+      LEARNING_HUB_ALLOWED_ORIGINS: 'http://a.local:5173,http://b.local:5173',
+      LEARNING_HUB_EXTENSION_IDS: 'abc, def',
+    })
+    expect(config.allowedHosts).toEqual(['a.local', 'b.local'])
+    expect(config.allowedOrigins).toEqual(['http://a.local:5173', 'http://b.local:5173'])
+    expect(config.extensionIds).toEqual(['abc', 'def'])
+  })
+
+  it('merges TAURI_DEV_HOST into the served hosts', () => {
+    expect(readGuardConfig({ TAURI_DEV_HOST: 'tauri.local' }).allowedHosts).toEqual(['tauri.local'])
+  })
+
+  it('treats an empty or blank token as no token', () => {
+    expect(readGuardConfig({}).token).toBeUndefined()
+    expect(readGuardConfig({ LEARNING_HUB_API_TOKEN: '   ' }).token).toBeUndefined()
+    expect(readGuardConfig({ LEARNING_HUB_API_TOKEN: ' t ' }).token).toBe('t')
+  })
+
+  it('reads the opt-out flags as 1 or true only', () => {
+    expect(readGuardConfig({ LEARNING_HUB_ALLOW_UNAUTHENTICATED: '1' }).allowUnauthenticated).toBe(
+      true,
     )
-    expect(wrong.allow).toBe(false)
-    if (!wrong.allow) expect(wrong.reason).toBe('token-invalid')
     expect(
-      decideGuard({ method: 'POST', host: 'localhost', authorization: 'Bearer s3cret' }, policy),
-    ).toEqual({ allow: true })
-  })
-
-  it('does not demand a token for a same-origin read, which browsers send with no Origin', () => {
-    expect(decideGuard({ method: 'GET', host: 'localhost:3300' }, policy)).toEqual({ allow: true })
-    expect(decideGuard({ method: 'HEAD', host: 'localhost' }, policy)).toEqual({ allow: true })
-  })
-
-  it('does demand one when the request named no Host at all', () => {
-    const verdict = decideGuard({ method: 'GET' }, policy)
-    expect(verdict.allow).toBe(false)
-    if (!verdict.allow) expect(verdict.reason).toBe('token-required')
-  })
-
-  it('accepts a lowercase scheme, which some clients send', () => {
+      readGuardConfig({ LEARNING_HUB_ALLOW_UNAUTHENTICATED: 'TRUE' }).allowUnauthenticated,
+    ).toBe(true)
     expect(
-      decideGuard({ method: 'POST', host: 'localhost', authorization: 'bearer s3cret' }, policy),
-    ).toEqual({ allow: true })
-  })
-
-  it('has no token tier when none is configured', () => {
-    const open = { ...policy, bearerToken: undefined }
-    expect(decideGuard({ method: 'GET', host: 'localhost' }, open)).toEqual({ allow: true })
-  })
-
-  it('starts from a loopback policy that allows no cross-origin caller', () => {
-    const initial = defaultGuardPolicy()
-    expect(initial.allowedHosts).toContain('127.0.0.1')
-    expect(initial.allowedOrigins).toEqual([])
-    expect(
-      decideGuard({ method: 'POST', host: 'localhost', origin: 'http://localhost:5173' }, initial)
-        .allow,
+      readGuardConfig({ LEARNING_HUB_ALLOW_UNAUTHENTICATED: 'yes' }).allowUnauthenticated,
     ).toBe(false)
+    expect(
+      readGuardConfig({ LEARNING_HUB_ALLOW_ANY_CONTENT_TYPE: 'true' }).allowAnyContentType,
+    ).toBe(true)
   })
 
-  it('lets a caller name its own write methods', () => {
-    const readOnlyPolicy = { ...policy, writeMethods: ['GET'] }
+  it('treats loopback binds as private, including the 127/8 range', () => {
+    expect(isLoopbackBind('127.0.0.1')).toBe(true)
+    expect(isLoopbackBind('127.1.2.3')).toBe(true)
+    expect(isLoopbackBind('::1')).toBe(true)
+    expect(isLoopbackBind('[::1]')).toBe(true)
+    expect(isLoopbackBind('0.0.0.0')).toBe(false)
+    expect(isLoopbackBind('192.168.1.5')).toBe(false)
+  })
+})
+
+describe('guard: the decision, in the middleware order', () => {
+  it('refuses an unparseable or unserved host with 421 before anything else', () => {
+    expect(checkRequest(request({ host: 'attacker.example' }), baseConfig)).toEqual({
+      ok: false,
+      status: 421,
+      reason: 'host-not-allowed',
+    })
+    expect(checkRequest(request({ host: null }), baseConfig)).toEqual({
+      ok: false,
+      status: 421,
+      reason: 'host-not-allowed',
+    })
+  })
+
+  it('lets the liveness probe through with no token, but only from a served host', () => {
+    const exposed = { ...baseConfig, exposed: true }
+    expect(checkRequest(request({ url: LIVENESS_PATH }), exposed)).toEqual({ ok: true })
+    expect(checkRequest(request({ url: `${LIVENESS_PATH}?probe=1` }), exposed)).toEqual({
+      ok: true,
+    })
+    expect(checkRequest(request({ url: LIVENESS_PATH, host: 'evil.example' }), exposed)).toEqual({
+      ok: false,
+      status: 421,
+      reason: 'host-not-allowed',
+    })
+    expect(checkRequest(request({ url: LIVENESS_PATH, method: 'POST' }), exposed)).toEqual({
+      ok: false,
+      status: 401,
+      reason: 'token-not-configured',
+    })
+  })
+
+  it('refuses everything on an exposed bind with no token', () => {
+    expect(checkRequest(request(), { ...baseConfig, exposed: true })).toEqual({
+      ok: false,
+      status: 401,
+      reason: 'token-not-configured',
+    })
+  })
+
+  it('honours the unauthenticated opt-out on an exposed bind', () => {
     expect(
-      decideGuard(
+      checkRequest(request(), {
+        ...baseConfig,
+        exposed: true,
+        allowUnauthenticated: true,
+      }),
+    ).toEqual({ ok: true })
+  })
+
+  it('demands the token for every request when one is configured, browsers included', () => {
+    const config = { ...baseConfig, token: 's3cret' }
+    expect(checkRequest(request(), config)).toEqual({
+      ok: false,
+      status: 401,
+      reason: 'token-required',
+    })
+    expect(checkRequest(request({ authorization: 'Bearer wrong' }), config)).toEqual({
+      ok: false,
+      status: 401,
+      reason: 'token-required',
+    })
+    expect(checkRequest(request({ authorization: 'Bearer s3cret' }), config)).toEqual({ ok: true })
+  })
+
+  it('refuses a non-JSON body on a write with 415', () => {
+    const write = request({ method: 'POST', hasBody: true, contentType: 'text/plain' })
+    expect(checkRequest(write, baseConfig)).toEqual({
+      ok: false,
+      status: 415,
+      reason: 'json-required',
+    })
+    expect(checkRequest({ ...write, contentType: 'application/json' }, baseConfig)).toEqual({
+      ok: true,
+    })
+    expect(checkRequest(write, { ...baseConfig, allowAnyContentType: true })).toEqual({ ok: true })
+    expect(checkRequest({ ...write, hasBody: false }, baseConfig)).toEqual({ ok: true })
+  })
+
+  it('does not apply the body rule to a safe method', () => {
+    expect(
+      checkRequest(
         {
           method: 'GET',
-          host: 'localhost',
-          origin: 'https://evil.example',
-          authorization: 'Bearer s3cret',
+          host: '127.0.0.1',
+          origin: null,
+          secFetchSite: null,
+          authorization: null,
+          hasBody: true,
+          contentType: 'text/plain',
         },
-        readOnlyPolicy,
-      ).allow,
-    ).toBe(false)
+        baseConfig,
+      ),
+    ).toEqual({ ok: true })
+  })
+
+  it('refuses a cross-site write even with no Origin', () => {
+    expect(
+      checkRequest(
+        request({
+          method: 'POST',
+          secFetchSite: 'cross-site',
+          contentType: 'application/json',
+          hasBody: true,
+        }),
+        baseConfig,
+      ),
+    ).toEqual({ ok: false, status: 403, reason: 'cross-site-write' })
+  })
+
+  it('refuses the literal null origin', () => {
+    expect(checkRequest(request({ origin: 'null' }), baseConfig)).toEqual({
+      ok: false,
+      status: 403,
+      reason: 'origin-null',
+    })
+  })
+
+  it('allows a same-origin write', () => {
+    expect(
+      checkRequest(
+        request({
+          method: 'POST',
+          origin: 'http://127.0.0.1:3300',
+          contentType: 'application/json',
+          hasBody: true,
+        }),
+        baseConfig,
+      ),
+    ).toEqual({ ok: true })
+  })
+
+  it('allows the native shell origins', () => {
+    for (const origin of NATIVE_ORIGINS) {
+      expect(
+        checkRequest(
+          request({ method: 'POST', origin, contentType: 'application/json', hasBody: true }),
+          baseConfig,
+        ),
+      ).toEqual({ ok: true })
+    }
+  })
+
+  it('allows a configured origin', () => {
+    const config = { ...baseConfig, allowedOrigins: ['http://localhost:5173'] }
+    expect(
+      checkRequest(
+        request({
+          method: 'POST',
+          origin: 'http://localhost:5173',
+          contentType: 'application/json',
+          hasBody: true,
+        }),
+        config,
+      ),
+    ).toEqual({ ok: true })
+  })
+
+  it('accepts any extension origin when no IDs are configured, and only listed IDs otherwise', () => {
+    const any = checkRequest(request({ origin: 'chrome-extension://abcdef' }), baseConfig)
+    expect(any).toEqual({ ok: true })
+    const listed = { ...baseConfig, extensionIds: ['abcdef'] }
+    expect(checkRequest(request({ origin: 'chrome-extension://abcdef' }), listed)).toEqual({
+      ok: true,
+    })
+    // A listed-ID check only gates the write path: an unlisted extension can still
+    // read, exactly as any other unlisted cross-origin caller can, because the
+    // browser withholds the response without CORS headers.
+    expect(
+      checkRequest(
+        request({
+          method: 'POST',
+          origin: 'chrome-extension://zzzzzz',
+          hasBody: true,
+          contentType: 'application/json',
+        }),
+        listed,
+      ),
+    ).toEqual({ ok: false, status: 403, reason: 'cross-origin-write' })
+  })
+
+  it('lets an unlisted cross-origin caller read but not write', () => {
+    expect(checkRequest(request({ origin: 'https://elsewhere.example' }), baseConfig)).toEqual({
+      ok: true,
+    })
+    expect(
+      checkRequest(
+        request({
+          method: 'PUT',
+          origin: 'https://elsewhere.example',
+          contentType: 'application/json',
+          hasBody: true,
+        }),
+        baseConfig,
+      ),
+    ).toEqual({ ok: false, status: 403, reason: 'cross-origin-write' })
+  })
+
+  it('treats a request with no Origin as a non-browser client and lets it read', () => {
+    expect(checkRequest(request({ origin: null }), baseConfig)).toEqual({ ok: true })
+  })
+
+  it('recognises the probe by exact method and path only', () => {
+    expect(isLivenessProbe({ method: 'GET', url: LIVENESS_PATH } as GuardRequest)).toBe(true)
+    expect(isLivenessProbe({ method: 'GET', url: `${LIVENESS_PATH}/x` } as GuardRequest)).toBe(
+      false,
+    )
+    expect(isLivenessProbe({ method: 'HEAD', url: LIVENESS_PATH } as GuardRequest)).toBe(false)
   })
 })
