@@ -10,22 +10,22 @@
  * It also maps stored history rows to the pure `PlanHistory` and back (PLN-186).
  */
 import { freeGapsBetween } from './reschedule'
-import type { StoredBlock } from './block-rows'
+import type { PlanStoredBlock } from './block-rows'
 import type { ItemMove, RebalanceItem } from './rebalance'
-import type { HistoryCounts, HistoryEntry, HistoryKind, PlanHistory } from './history'
+import type { HistoryCounts, PlanHistoryEntry, HistoryKind, PlanHistory } from './history'
 
 /** The item id of a block: its day and start, unique because a day never holds two blocks with one start. */
 export const blockItemId = (b: { date: string; startMinute: number }): string => `${b.date}@${b.startMinute}`
 
 /** Blocks on or after `today` as rebalance items. */
-export function blocksToItems(blocks: readonly StoredBlock[], today: string): RebalanceItem[] {
+export function blocksToItems(blocks: readonly PlanStoredBlock[], today: string): RebalanceItem[] {
   return blocks
     .filter((b) => b.date >= today)
     .map((b) => ({ id: blockItemId(b), day: b.date, done: false, dropped: false }))
 }
 
 export interface PlacedMoves {
-  blocks: StoredBlock[]
+  blocks: PlanStoredBlock[]
   /** Moves that were applied. */
   applied: ItemMove[]
   /** Moves with no room on the target day: not applied, the block stayed. */
@@ -37,7 +37,7 @@ export interface PlacedMoves {
  * `[window.startMinute, window.endMinute)`, that holds the block's full length. The result is sorted by day and start.
  */
 export function placeMoves(
-  blocks: readonly StoredBlock[],
+  blocks: readonly PlanStoredBlock[],
   moves: readonly ItemMove[],
   window: { startMinute: number; endMinute: number },
 ): PlacedMoves {
@@ -90,7 +90,7 @@ const KINDS: readonly HistoryKind[] = [
 
 /** Stored rows (oldest first) to a `PlanHistory`. A row of an unknown kind or with unreadable counts is skipped. */
 export function historyFromRows(rows: readonly HistoryRowLike[]): PlanHistory {
-  const entries: HistoryEntry[] = []
+  const entries: PlanHistoryEntry[] = []
   for (const r of rows) {
     if (!KINDS.includes(r.kind as HistoryKind)) continue
     let counts: HistoryCounts
@@ -107,6 +107,6 @@ export function historyFromRows(rows: readonly HistoryRowLike[]): PlanHistory {
 }
 
 /** The row to store for an entry. */
-export function entryToRow(e: HistoryEntry): HistoryRowLike {
+export function entryToRow(e: PlanHistoryEntry): HistoryRowLike {
   return { seq: e.seq, day: e.day, kind: e.kind, summary: e.summary, counts: JSON.stringify(e.counts), linkDay: e.linkDay }
 }

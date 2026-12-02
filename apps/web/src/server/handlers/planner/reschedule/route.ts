@@ -21,7 +21,7 @@ import {
   storedToRows,
   undoReschedule,
   type PlanBlockRow,
-  type StoredBlock,
+  type PlanStoredBlock,
 } from '@learning-hub/core'
 import { listPlannedBlocks, replacePlannedBlocks } from '@learning-hub/db'
 import { requirePrincipal } from '@/lib/auth'
@@ -84,7 +84,7 @@ const bodySchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('undo'), date, undo: undoSchema }),
 ])
 
-function dayBlocks(day: string): StoredBlock[] {
+function dayBlocks(day: string): PlanStoredBlock[] {
   return listPlannedBlocks({ from: day, to: day }).map((b) => ({
     date: b.date,
     startMinute: b.startMinute,
@@ -100,7 +100,7 @@ function dayBlocks(day: string): StoredBlock[] {
 const same = (a: { startMinute: number; endMinute: number }, b: { startMinute: number; endMinute: number }) =>
   a.startMinute === b.startMinute && a.endMinute === b.endMinute
 
-function store(day: string, blocks: StoredBlock[]) {
+function store(day: string, blocks: PlanStoredBlock[]) {
   return replacePlannedBlocks(blocks, { from: day, to: day })
 }
 
@@ -147,7 +147,7 @@ export const POST = withRoute(async (req: Request) => {
     if (body.changed.endMinute - body.changed.startMinute !== from.endMinute - from.startMinute) {
       throw new ApiError(400, 'A move keeps the length of the block')
     }
-    const moved: StoredBlock = { ...from, startMinute: body.changed.startMinute, endMinute: body.changed.endMinute }
+    const moved: PlanStoredBlock = { ...from, startMinute: body.changed.startMinute, endMinute: body.changed.endMinute }
     const others = stored.filter((b) => b !== from)
     const { rows, meta } = storedToRows([moved, ...others], pins, new Map([[moved, 'changed']]))
     metaOut = meta

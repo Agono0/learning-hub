@@ -29,7 +29,7 @@ export interface HistoryCounts {
   to?: number
 }
 
-export interface HistoryEntry {
+export interface PlanHistoryEntry {
   readonly seq: number
   readonly day: string
   readonly kind: HistoryKind
@@ -40,7 +40,7 @@ export interface HistoryEntry {
 }
 
 export interface PlanHistory {
-  readonly entries: readonly HistoryEntry[]
+  readonly entries: readonly PlanHistoryEntry[]
   readonly nextSeq: number
 }
 
@@ -81,7 +81,7 @@ export function appendHistory(
     const v = entry.counts?.[k]
     if (typeof v === 'number' && Number.isFinite(v)) counts[k] = Math.max(0, Math.trunc(v))
   }
-  const next: HistoryEntry = Object.freeze({
+  const next: PlanHistoryEntry = Object.freeze({
     seq: history.nextSeq,
     day: entry.day,
     kind: entry.kind,
@@ -99,7 +99,7 @@ export function planHistoryPage(
   history: PlanHistory,
   pageSize = 20,
   beforeSeq: number | null = null,
-): { entries: HistoryEntry[]; nextBeforeSeq: number | null } {
+): { entries: PlanHistoryEntry[]; nextBeforeSeq: number | null } {
   const size = Math.max(1, Math.min(HISTORY_CAP, Math.trunc(pageSize)))
   const all = [...history.entries].reverse().filter((e) => beforeSeq === null || e.seq < beforeSeq)
   const page = all.slice(0, size)

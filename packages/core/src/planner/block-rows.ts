@@ -8,7 +8,7 @@
  */
 import type { PlanBlockRow } from './reschedule'
 
-export interface StoredBlock {
+export interface PlanStoredBlock {
   date: string
   startMinute: number
   endMinute: number
@@ -29,12 +29,12 @@ export function blockGeometryId(b: { startMinute: number; endMinute: number }): 
  * No stored block is pinned today (there is no pinned column); a caller that knows better passes `pinnedIds`.
  */
 export function storedToRows(
-  blocks: readonly StoredBlock[],
+  blocks: readonly PlanStoredBlock[],
   pinnedIds: ReadonlySet<string> = new Set(),
   /** Give one block a fixed id (the one the learner moved), so it cannot collide with a block it now overlaps. */
-  idOverride: ReadonlyMap<StoredBlock, string> = new Map(),
-): { rows: PlanBlockRow[]; meta: Map<string, StoredBlock> } {
-  const meta = new Map<string, StoredBlock>()
+  idOverride: ReadonlyMap<PlanStoredBlock, string> = new Map(),
+): { rows: PlanBlockRow[]; meta: Map<string, PlanStoredBlock> } {
+  const meta = new Map<string, PlanStoredBlock>()
   const rows = blocks.map((b) => {
     const id = idOverride.get(b) ?? blockGeometryId(b)
     meta.set(id, b)
@@ -57,11 +57,11 @@ export function storedToRows(
  */
 export function rowsToStored(
   rows: readonly PlanBlockRow[],
-  meta: ReadonlyMap<string, StoredBlock>,
-): { blocks: StoredBlock[]; orphans: string[] } {
+  meta: ReadonlyMap<string, PlanStoredBlock>,
+): { blocks: PlanStoredBlock[]; orphans: string[] } {
   const originals = [...meta.values()]
   const byId = meta
-  const out: StoredBlock[] = []
+  const out: PlanStoredBlock[] = []
   const orphans: string[] = []
   for (const r of rows) {
     const baseId = r.id.split('#')[0]!

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { blockGeometryId, rowsToStored, storedToRows, type StoredBlock } from '../src/planner/block-rows'
+import { blockGeometryId, rowsToStored, storedToRows, type PlanStoredBlock } from '../src/planner/block-rows'
 import { rescheduleOnConflict, undoReschedule } from '../src/planner/reschedule'
 
 const date = '2026-12-02'
-const stored = (s: number, e: number, courseId: number | null, label: string): StoredBlock => ({
+const stored = (s: number, e: number, courseId: number | null, label: string): PlanStoredBlock => ({
   date, startMinute: s, endMinute: e, minutes: e - s, courseId, label, source: 'study-plan',
 })
 

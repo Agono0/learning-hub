@@ -23,7 +23,7 @@ import {
   planDayAdd,
   planFingerprint,
   previewRebalance,
-  type StoredBlock,
+  type PlanStoredBlock,
 } from '@learning-hub/core'
 import { appendPlanHistoryRow, listPlanHistory, listPlannedBlocks, replacePlannedBlocks } from '@learning-hub/db'
 import { requirePrincipal } from '@/lib/auth'
@@ -51,7 +51,7 @@ export const POST = withRoute(async (req: Request) => {
   if (body.action === 'refuse') return Response.json({ ok: true, action: 'refuse', changed: false })
 
   const readTo = planDayAdd(body.lastDay, READ_PAST_DAYS)
-  const stored: StoredBlock[] = listPlannedBlocks({ from: body.today, to: readTo }).map((r) => ({
+  const stored: PlanStoredBlock[] = listPlannedBlocks({ from: body.today, to: readTo }).map((r) => ({
     date: r.date,
     startMinute: r.startMinute,
     endMinute: r.endMinute,

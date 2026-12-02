@@ -7,10 +7,10 @@ import {
   historyFromRows,
   placeMoves,
   previewRebalance,
-  type StoredBlock,
+  type PlanStoredBlock,
 } from '../src/planner'
 
-const b = (date: string, start: number, end: number, courseId = 7): StoredBlock => ({
+const b = (date: string, start: number, end: number, courseId = 7): PlanStoredBlock => ({
   date,
   startMinute: start,
   endMinute: end,
