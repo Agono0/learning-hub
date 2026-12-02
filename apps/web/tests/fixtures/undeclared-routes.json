@@ -52,6 +52,7 @@
     "api/ambient/presets/[id]",
     "api/analogy-progress",
     "api/analytics",
+    "api/analytics/consistency",
     "api/anchored",
     "api/anki/connect",
     "api/api-keys",

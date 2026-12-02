@@ -20,7 +20,8 @@ function ledger(current: number) {
   const days = []
   for (let back = 20; back >= 0; back -= 1) {
     const date = shift(today, -back)
-    const mark = back === 0 ? 'open' : back <= current ? 'counted' : 'missed'
+    const mark: 'counted' | 'open' | 'missed' =
+      back === 0 ? 'open' : back <= current ? 'counted' : 'missed'
     days.push({
       date,
       weekday: new Date(`${date}T00:00:00Z`).getUTCDay() || 7,

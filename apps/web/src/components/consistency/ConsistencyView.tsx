@@ -21,6 +21,9 @@ import { Callout, PageHeader } from '@/ui'
 import { formatNumber } from '@learning-hub/core/i18n/index'
 import { useConsistencyCopy } from './copy'
 
+/** The screen's translate function (the translator's `t`, not the translator). */
+type T = (key: string, params?: Record<string, string | number>) => string
+
 export type DayMark = 'counted' | 'frozen' | 'amulet' | 'paused' | 'rest' | 'open' | 'missed'
 
 export interface LedgerDayView {
@@ -128,7 +131,7 @@ function Calendar({
 }: {
   days: LedgerDayView[]
   locale: string
-  t: ReturnType<typeof useConsistencyCopy>
+  t: T
   label: string
 }) {
   return (
@@ -170,7 +173,7 @@ function Calendar({
   )
 }
 
-function Legend({ t }: { t: ReturnType<typeof useConsistencyCopy> }) {
+function Legend({ t }: { t: T }) {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
       <span className="text-[11px] font-semibold text-tertiary">{t('consistency.legend')}</span>
@@ -190,7 +193,7 @@ function StandingLine({
   fmt,
 }: {
   ledger: LedgerView
-  t: ReturnType<typeof useConsistencyCopy>
+  t: T
   fmt: (n: number) => string
 }) {
   const s = ledger.standing
