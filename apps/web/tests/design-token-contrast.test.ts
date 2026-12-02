@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join, resolve as pathResolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { PALETTE_IDS } from '@/lib/palettes'
 import {
   assertAA,
   collectVars,
@@ -35,11 +36,13 @@ const WEB = pathResolve(here, '..')
 const css = readFileSync(join(WEB, 'app/globals.css'), 'utf8')
 const blocks = parseCssCustomProperties(css)
 
-const PALETTES = ['atelier', 'calm', 'forest', 'ocean', 'sunset', 'blossom', 'midnight'] as const
+// The ids come from the picker's own list (lib/palettes), never a second copy:
+// a palette added there is iterated here by construction (SET-014).
+const PALETTES = PALETTE_IDS
 
 /** One palette+mode resolved the way the cascade resolves it:
  * :root base, then the palette block, then .dark overrides last. */
-function varsFor(palette: (typeof PALETTES)[number], mode: 'light' | 'dark') {
+function varsFor(palette: string, mode: 'light' | 'dark') {
   const selectors = [':root']
   if (palette !== 'calm') selectors.push(`[data-theme='${palette}']`)
   if (mode === 'dark') selectors.push('.dark')

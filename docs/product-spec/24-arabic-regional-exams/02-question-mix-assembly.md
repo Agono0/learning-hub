@@ -23,7 +23,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] No card repeats inside one assembled exam.
 - **Test plan:** Unit with seeded card pools, including a pool too small for one type; handler test on assembly response counts.
 - **Sources:** Our design; card types match the existing `ExamQuestion.type` field (verified).
-- **Baseline:** [~] `ExamQuestion.type` exists as a free string; no mix control.
+- **Baseline:** [x] built. `packages/core/src/exam-sim/assemble.ts:75` `assembleSection` draws from the pool by mix entry (`MixEntry` at `:11`, `SectionSpec` at `:17`).
 - **Arabic and RTL:** Type names are catalog strings with Arabic translations (I18N-001).
 
 ### ARE-011 Bloom level spread
@@ -45,7 +45,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Results screen shows target and actual side by side.
 - **Test plan:** Unit with pools skewed to one level; UI snapshot.
 - **Sources:** Repo code (verified `bloomLevel` and `bloomBreakdown`).
-- **Baseline:** [~] levels exist on questions and in results; no targeting.
+- **Baseline:** [~] levels exist on questions and in results, and nothing targets them: `packages/core/src/exam-sim/assemble.ts:75` `assembleSection` draws by mix entry only, with no level field in `MixEntry` at `:11`.
 - **Arabic and RTL:** Level names are catalog strings; no direction-specific behavior.
 
 ### ARE-012 Assembly seed and reproducibility
@@ -68,7 +68,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A re-run after a card deletion lists the substitution.
 - **Test plan:** Unit determinism test; handler; manual re-run.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built; assembly is ad hoc.
+- **Baseline:** [x] built. `packages/core/src/exam-sim/assemble.ts:36` `examSeededRandom` seeds the draw, so the same seed gives the same paper.
 - **Arabic and RTL:** No direction-specific behavior.
 
 ### ARE-013 Question drawing respects study state
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] No review state changes after assembly (read-only).
 - **Test plan:** Unit per policy with a stub recall model; handler; manual.
 - **Sources:** Repo code (verified exam-prep model).
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] not built. `packages/core/src/exam-sim/assemble.ts:75` `assembleSection` has no study-state input, and the readiness module it would read from is `packages/core/src/readiness/` (`model.ts`, `gap.ts`, `forecast.ts`), which assembly never imports.
 - **Arabic and RTL:** Policy names are catalog strings.
 
 ### ARE-014 Oral and dictation question types
@@ -115,7 +115,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Audio never leaves the device without a share action (code review check).
 - **Test plan:** Unit grading policy; UI states for mic denied; manual audio round trip.
 - **Sources:** `../research/diacritics-keyboard-inventory-09.md` (diacritics policy rule, design-only); speech-text helper location verified.
-- **Baseline:** [ ] not built; `speech-text.ts` exists for other surfaces.
+- **Baseline:** [~] half built. The question type exists in the union at `packages/core/src/exam-sim/grading.ts:26` (`'dictation'`), and the oral reading rubric is written on `a16/spec-24-grading-gaps` (`packages/core/src/exam-sim/oral-reading.ts`), not on main. Not built: dictation grading (there is no grade function for it, and `'dictation'` has no key shape), and the TTS surface, though `apps/web/src/lib/speech-text.ts` exists for other surfaces.
 - **Arabic and RTL:** Core of the entry: Arabic dictation and reading are the primary use; rubric rows are bilingual.
 
 ### ARE-015 Passage-based question groups
@@ -160,7 +160,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Tolerance bounds are inclusive and tested at both edges.
 - **Test plan:** Unit table of 15 numeric inputs; handler.
 - **Sources:** Digit folding per `../research/cldr-arabic-numbers-dates-bidi-04.md` (numbering systems).
-- **Baseline:** [ ] not built.
+- **Baseline:** [x] built. `packages/core/src/exam-sim/grading.ts:336` `gradeNumeric` compares a parsed number inside the key's tolerance (`:66`), and `:116` `parseExamNumber` reads a number with a unit, Arabic-Indic digits included. The earlier baseline said this was not built; it predates the function.
 - **Arabic and RTL:** Digit input accepts both numeral families per CLDR numbering data.
 
 ### ARE-017 Profile health check
@@ -182,7 +182,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Dry runs create no rows in any attempt table (query check).
 - **Test plan:** Unit with a small pool; handler; manual.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] built and unwired. `packages/core/src/exam-sim/health.ts:28` `profileHealth` simulates assemblies and reports per-section fill, type coverage and level spread, with `HEALTH_FILL_THRESHOLD` at `:25` and `HEALTH_DEFAULT_RUNS` at `:26`. Only `packages/core/tests/exam-sim-health.test.ts` calls it: nothing under `apps/` does, so the profile editor action does not exist. The page that should call it is `apps/web/app/exam-sim/profiles`.
 - **Arabic and RTL:** Report strings are catalog entries.
 
 ### ARE-018 Profile duplication and templates from attempts
@@ -203,7 +203,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] From-attempt profiles reproduce the same assembly with the same seed.
 - **Test plan:** Handler tests; manual.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] not built. No duplication or attempt-derived preset function exists in `packages/core/src/exam-profiles/`; `presets.ts:26` holds the bundled regional presets only.
 - **Arabic and RTL:** The 'copy of' pattern is a catalog string with Arabic plural-safe form (single noun, no plural needed).
 
 ### ARE-019 Exam profile deletion and archive rules
@@ -225,5 +225,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] An archived profile still renders its attempts' results screens.
 - **Test plan:** Handler tests for each guard; manual.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] partial. The archive field exists at `packages/core/src/exam-profiles/types.ts:109` (`archivedAt`) with an index at `packages/db/src/schema.ts:7341`, so the data model can hold an archived profile. Not built: the delete-versus-archive rule itself, since nothing refuses a hard delete of a profile with history.
 - **Arabic and RTL:** Confirm strings are catalog entries.

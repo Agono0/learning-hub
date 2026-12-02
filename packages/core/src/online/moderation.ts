@@ -27,6 +27,8 @@ export const TAKEDOWN_REASON_LABEL_KEY: Readonly<Record<TakedownReason, string>>
 export const NOTE_MIN_CHARS = 20
 export const APPEAL_MAX_CHARS = 2000
 export const APPEAL_WINDOW_MS = 30 * 24 * 60 * 60 * 1000
+/** The same window in whole days, for copy that names it rather than implying it. */
+export const APPEAL_WINDOW_DAYS = APPEAL_WINDOW_MS / (24 * 60 * 60 * 1000)
 export const RETENTION_MS = 365 * 24 * 60 * 60 * 1000
 
 /**
