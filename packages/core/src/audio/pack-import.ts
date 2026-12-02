@@ -107,7 +107,14 @@ async function inflate(
   expectedSize: number,
   budget: number,
 ): Promise<Uint8Array> {
-  if (method === 0) return data
+  if (method === 0) {
+    if (data.length !== expectedSize) {
+      throw new ZipFormatError(
+        `stored entry carries ${data.length} bytes, the directory declares ${expectedSize}`,
+      )
+    }
+    return data
+  }
   if (method !== 8) throw new ZipFormatError(`unsupported compression method ${method}`)
   if (typeof DecompressionStream === 'undefined') {
     throw new ZipFormatError('this platform cannot inflate zip entries')
@@ -231,6 +238,11 @@ export async function parseZipEntries(
     const localNameLen = view.getUint16(localOffset + 26, true)
     const localExtraLen = view.getUint16(localOffset + 28, true)
     const dataStart = localOffset + 30 + localNameLen + localExtraLen
+    if (dataStart + compressedSize > bytes.length) {
+      throw new ZipFormatError(
+        `entry ${name} data runs past the end of the archive (${dataStart + compressedSize} > ${bytes.length})`,
+      )
+    }
     const data = bytes.subarray(dataStart, dataStart + compressedSize)
     entries.push({ name, data: await inflate(method, data, size, budget) })
   }
