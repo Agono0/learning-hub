@@ -15,6 +15,7 @@ import {
 } from '@learning-hub/core'
 import { createSource } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { boundedFetchText, BoundedFetchError } from '@/server/bounded-fetch'
 import { persistImportedBook } from '@/server/reading-book'
 
@@ -90,6 +91,7 @@ function youtubeFetchFailure(err: unknown, what: 'page' | 'captions'): Response 
 }
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, ingestSchema)
   const priority = body.priority ?? 50
 

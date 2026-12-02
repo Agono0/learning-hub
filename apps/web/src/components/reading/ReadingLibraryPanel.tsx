@@ -127,7 +127,7 @@ export function ReadingLibraryPanel(props: Props) {
               <div key={source.id}>
               <button
                 key={source.id}
-                className={`panel w-full text-left text-sm ${props.activeId === source.id ? 'border-indigo-500' : ''}`}
+                className={`panel w-full text-start text-sm ${props.activeId === source.id ? 'border-indigo-500' : ''}`}
                 aria-pressed={props.activeId === source.id}
                 onClick={() => props.onSelect(source.id)}
               >

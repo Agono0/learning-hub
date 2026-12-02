@@ -31,9 +31,12 @@ import {
   repairStoredPageHistory,
   unpinStoredPageVersion,
 } from '../src/repos/page-history'
-import { invalidatePageBlocks } from '../src/repos/blocks'
+import { invalidatePageBlocks, readPageBlocks } from '../src/repos/blocks'
+import { createCommentThread, listCommentThreads } from '../src/repos/comments'
 
 let db: LearningHubDB
+/** The workspace the last fixture made. A test that needs a page but no new workspace reads it. */
+let lastWorkspace = ''
 const T0 = Date.UTC(2026, 0, 10, 12, 0, 0)
 const MIN = 60_000
 beforeAll(async () => {
@@ -50,6 +53,7 @@ const text = (pageId: string, ws: string, v: number) =>
 function fixture(name: string, markdown = 'One') {
   const ws = createPageWorkspace(name, db)
   const page = createStoredPage({ workspaceId: ws.id, title: 'Title', markdown }, db)
+  lastWorkspace = ws.id
   return { ws: ws.id, id: page.id }
 }
 
@@ -245,6 +249,35 @@ it('restores a trashed page from the trash first, and a locked page refuses', ()
   at(T0 + 30 * MIN)
   expect(() => restoreStoredPageVersion(id, ws, 2, db)).toThrow('locked')
   expect(getStoredPage(id, ws, db).markdown).toContain('Alpha')
+})
+
+it('marks a comment thread as orphaned when a restore removes the block it was anchored to', () => {
+  at(T0)
+  // The file reaches the 20-workspace limit, so this test adds a page to the last fixture's
+  // workspace rather than a workspace of its own.
+  const ws = lastWorkspace
+  const id = createStoredPage({ workspaceId: ws, title: 'Orphan', markdown: 'One' }, db).id
+  at(T0 + 10 * MIN)
+  updateStoredPage(id, ws, { markdown: 'One\n\nTwo' }, db)
+  const two = readPageBlocks(id, db)[1]
+  createCommentThread(
+    {
+      id: 'thread-orphan',
+      workspaceId: ws,
+      pageId: id,
+      blockId: two.id,
+      startOffset: 0,
+      endOffset: 3,
+      quote: 'Two',
+      createdBy: 'user-1',
+    },
+    { db, now: T0 + 15 * MIN },
+  )
+  at(T0 + 20 * MIN)
+  restoreStoredPageVersion(id, ws, 1, db)
+  expect(readPageBlocks(id, db).map((b) => b.id)).not.toContain(two.id)
+  const [thread] = listCommentThreads({ pageId: id, scope: 'inline' }, { db })
+  expect(thread.orphanedAt).toBe(T0 + 20 * MIN)
 })
 
 it('refuses to restore into an imported legacy note and in another workspace', () => {

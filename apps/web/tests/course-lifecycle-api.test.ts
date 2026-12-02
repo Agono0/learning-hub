@@ -1,10 +1,12 @@
 /**
- * /api/curriculum/course-lifecycle: the reads stay open, every privileged change refuses.
+ * /api/curriculum/course-lifecycle: every read needs a principal, every privileged change refuses.
  *
- * This build has no account flow, so the route cannot verify who is asking. Retiring, copying,
- * renaming, changing the language, skipping, deleting and the management reads all answer 403
- * `authority_unavailable` and touch nothing (see @/server/authority). Publishing a draft stays
- * available because it is the supported activation path, and it still carries the language guard.
+ * The reads and the changes both run as the paired owner here, so the route sees a real session.
+ * Retiring, copying, renaming, changing the language, skipping, deleting and the management reads
+ * all answer 403 `authority_unavailable` for a caller without the course-staff capability and touch
+ * nothing (see @/server/authority). Publishing a draft stays available because it is the supported
+ * activation path, and it still carries the language guard. The learner-read scoping has its own
+ * suite: course-lifecycle-learner-scope.test.ts.
  */
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
