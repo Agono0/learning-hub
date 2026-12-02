@@ -29,7 +29,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The guess limit is stated.
 - **Test plan:** an expiry test, a single use test, a wrong code test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/identity-crypto.ts` signs with ECDSA P-256 and has no pairing flow.
+- **Baseline:** `[~]` built in core: `generatePairingCode` (`packages/core/src/device-discovery/pairing-code.ts:43`) with its checksum (33), `normalizePairingCode` (61), `isWellFormedPairingCode` (71), `verifyPairingCode` (82, compared without leaking where the first difference is) and `formatPairingCode` (94); sessions in `packages/core/src/device-discovery/pairing-session.ts` via `createPairingSession` (49) and `settlePairingSession` (82); the life and attempt rules are `DEFAULT_PAIRING_TTL_MS = 5 * 60_000` (`packages/core/src/device-discovery/types.ts:89`) and `MAX_PAIRING_ATTEMPTS = 5` (90). What is not in these modules is the screen that shows a code.
 - **Arabic and RTL:** The code uses Latin digits and the instructions are Arabic.
 
 ### ENC-731 What actually moves at pairing
@@ -59,7 +59,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The trust limit is stated.
 - **Test plan:** a wrap test, an empty list test, a discard test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no key material moves at pairing. The route stores a descriptor and a fingerprint only (`apps/web/src/server/handlers/devices/pairing/route.ts:67`-73) and says in its own note that a paired device is a sync peer. Searched `keyMaterial|transferKey|wrapFor|vaultKey` over `packages/core/src/device-discovery` and `apps/web/src/server/handlers/devices`: 0 hits, with `wrap` in `packages/core/src/private-vault/key-ring.ts` returning hits on the same tree as the control.
 - **Arabic and RTL:** The note is Arabic.
 
 ### ENC-732 Two devices that compare words
@@ -89,7 +89,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The skipped check limit is stated.
 - **Test plan:** a word derivation test, a mismatch test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no two devices derive a phrase to compare. Searched `comparison|wordlist|shortAuth|SAS` over `packages/core/src/device-discovery` and `packages/core/src/private-vault`: 0 hits. The nearest piece is the checksum character in `pairingCodeChecksum` (`packages/core/src/device-discovery/pairing-code.ts:33`), which rejects a typo and is not a comparison between devices.
 - **Arabic and RTL:** The words are Arabic words and each is shown on its own line.
 
 ### ENC-733 A pairing the person did not start
@@ -119,7 +119,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The approval limit is stated.
 - **Test plan:** a denial test, an expiry test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` partly built: `PAIRING_STATES` names `cancelled` and `locked` (`packages/core/src/device-discovery/types.ts:78`) and `settlePairingSession` (`packages/core/src/device-discovery/pairing-session.ts:82`) settles a session against a clock. The entry adds the refusal of a code from a session the person did not start, and that needs the state to be visible where the code is entered.
 - **Arabic and RTL:** The prompt is Arabic.
 
 ### ENC-734 Pairing when the old device is gone
@@ -149,7 +149,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The no copy limit is stated.
 - **Test plan:** a recovery test, a notice test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: pairing carries no recovery path. `packages/core/src/device-discovery/pairing-session.ts` works from device descriptors and a code, and the recovery module (`packages/core/src/private-vault/recovery-key.ts`) is not imported by anything under `device-discovery`.
 - **Arabic and RTL:** Both lines are Arabic.
 
 ### ENC-735 The list of paired devices
@@ -179,7 +179,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The no wipe limit is stated.
 - **Test plan:** a list test, a removal test, a stale mark test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` built at three levels: `GET /api/devices/pairing` (`apps/web/src/server/handlers/devices/pairing/route.ts:51`) lists through `pairedDevicesRepo.listPairedDevices` (54) with revoked rows behind `?revoked=1`, revoke is `POST { action: 'revoke' }` (61-65) and answers 404 for an unknown or already-revoked device, and the screen is `apps/web/src/components/PairedDevicesPanel.tsx:32`. The route's note states a paired device is a sync peer and that nothing there grants owner or session authority.
 - **Arabic and RTL:** The list is Arabic and device names keep their direction.
 
 ### ENC-736 Pairing over a network someone is watching
@@ -209,7 +209,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The both screens limit is stated.
 - **Test plan:** a replace test, a connection test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the principal check exists: both methods call `requirePrincipal` with the capability `devices.pair` (`apps/web/src/server/handlers/devices/pairing/route.ts:25`, 52, 59), so no credential is 401 and another principal's session is 403. What the entry adds is the pairing-specific statement that a plain connection is refused, which lives in the sync connection rules (ENC-673) rather than in this route.
 - **Arabic and RTL:** The words are Arabic and the code uses Latin digits.
 
 ### ENC-737 Pairing a device with no keyboard
@@ -239,7 +239,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The shared screen limit is stated.
 - **Test plan:** a reversed flow test, a words test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: the device that shows the code is the one that generates it (`generatePairingCode`, `packages/core/src/device-discovery/pairing-code.ts:43`) and no path reverses which side generates. `PAIRING_STATES` has no state for the reversed direction.
 - **Arabic and RTL:** The warning is Arabic.
 
 ### ENC-738 A paired device that never syncs
@@ -269,7 +269,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The risk limit is stated.
 - **Test plan:** a pending test, a removal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the pending states exist as names: `awaiting_claim` and `awaiting_confirmation` in `PAIRING_STATES` (`packages/core/src/device-discovery/types.ts:78`), and the route treats a paired device as a sync peer (`apps/web/src/server/handlers/devices/pairing/route.ts:11`). Nothing in the route or in `packages/core/src/device-discovery/pairing-session.ts` withholds item keys from a device that is paired but has never synced.
 - **Arabic and RTL:** The pending mark is Arabic.
 
 ### ENC-739 What pairing cannot promise
@@ -299,5 +299,5 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits statement for pairing. The nearest piece is `MAX_PAIRING_ATTEMPTS = 5` (`packages/core/src/device-discovery/types.ts:90`), which bounds one code rather than saying what pairing cannot promise.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
