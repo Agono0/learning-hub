@@ -2069,7 +2069,7 @@ export const ar: Record<string, string> = {
   'diagnostics.registry.title': 'سجل المواصفة',
   'diagnostics.registry.subtitle':
     'المواصفة مقروءة كسجل: المعرّفات وأشكال المداخل والاعتماديات وسجلات القرار، مقيسة لا مفترضة.',
-  'diagnostics.registry.unmeasured': 'لم يُقس السجل في هذا البناء، فلا شيء يعرضه اللوح.',
+  'diagnostics.registry.unmeasured': 'لم يُقس السجل في هذا البناء، فلا شيء تعرضه اللوحة.',
   'diagnostics.registry.counts': '{entries} مدخلًا في {files} ملفًا · {adrs} سجل قرار',
   'diagnostics.registry.shapes': 'المداخل بحسب الشكل',
   'diagnostics.registry.shape.template': 'قالب 00-README',
