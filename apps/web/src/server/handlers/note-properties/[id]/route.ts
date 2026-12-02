@@ -11,6 +11,7 @@ import {
 } from '@learning-hub/core/note-system/index'
 import { PageError } from '@learning-hub/core/pages/index'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../pages/route'
 
 /**
@@ -41,10 +42,12 @@ function rows(id: string, scope: string) {
   return { page, rows: describeProperties(page.properties, listPropertyDefs(scope)) }
 }
 export const GET = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   return pageAction(() => Response.json(rows(id, pageScope(req))))
 })
 export const PUT = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const body = await readJson(req, put)
   return pageAction(() => {
@@ -58,6 +61,7 @@ export const PUT = withRoute(async (req: Request, ctx: Context) => {
   })
 })
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const body = await readJson(req, rename)
   return pageAction(() => {
@@ -70,6 +74,7 @@ export const PATCH = withRoute(async (req: Request, ctx: Context) => {
   })
 })
 export const DELETE = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   return pageAction(() => {
     const scope = pageScope(req)

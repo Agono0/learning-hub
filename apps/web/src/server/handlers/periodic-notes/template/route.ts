@@ -3,6 +3,7 @@ import { getPeriodicTemplate, savePeriodicTemplate } from '@learning-hub/db'
 import { MAX_TEMPLATE_LENGTH } from '@learning-hub/core/pages/index'
 import { NOTE_TEMPLATE_VARIABLES, PERIODIC_KINDS } from '@learning-hub/core/note-system/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../pages/route'
 
 /**
@@ -13,6 +14,7 @@ import { pageAction, pageScope } from '../../pages/route'
  */
 export const GET = withRoute(async (req: Request) =>
   pageAction(() => {
+    requirePrincipal(req)
     const kind = z.enum(PERIODIC_KINDS).safeParse(new URL(req.url).searchParams.get('kind'))
     if (!kind.success) throw new ApiError(400, 'kind must be weekly, monthly, quarterly or yearly')
     return Response.json({
@@ -22,6 +24,7 @@ export const GET = withRoute(async (req: Request) =>
   }),
 )
 export const PUT = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(
     req,
     z

@@ -20,6 +20,7 @@ import {
   generateAnchoredFSRSDeck,
 } from '@learning-hub/core/anchored'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 // Every field is bounded: the route evaluates whatever it is handed, so an unbounded string or
 // array is work a client can ask for without limit. The limits are generous for real submissions
@@ -47,14 +48,16 @@ const AnchoredActionSchema = z.object({
   decisionJustification: z.string().max(5000).optional(),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({
     success: true,
     cases: CANONICAL_MACROCONTEXT_CASES,
   })
 })
 
-export const POST = withRoute(async (req) => {
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, AnchoredActionSchema)
   const macroCase = CANONICAL_MACROCONTEXT_CASES.find((c) => c.id === body.caseId)
   if (!macroCase) {
