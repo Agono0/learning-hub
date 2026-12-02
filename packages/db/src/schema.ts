@@ -635,13 +635,20 @@ export const examDates = table('exam_dates', {
 })
 
 /**
- * Per-lesson study progress (Coursera-style "in progress / completed").
+ * Per-lesson study progress (Coursera-style "in progress / completed"), one row per learner per lesson.
  * `lessons.completedAt` is kept in sync for older readers (quests, achievements).
  */
 export const lessonProgress = table(
   'lesson_progress',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /**
+     * The learner this progress belongs to. Nullable only for rows written before migration 503 that
+     * could not be attributed: a lesson belongs to a course, many learners enrol on a course, so an
+     * unattributed row cannot be assigned to any of them without inventing an owner. Learner-scoped
+     * reads never see a null row; user_id becomes NOT NULL once the unattributed rows are drained.
+     */
+    userId: text('user_id'),
     lessonId: integer('lesson_id')
       .notNull()
       .references(() => lessons.id, { onDelete: 'cascade' }),
@@ -656,7 +663,10 @@ export const lessonProgress = table(
     reflections: text('reflections', { mode: 'json' }).$type<string[]>(),
     updatedAt: text('updated_at').notNull(),
   },
-  (t) => [uniqueIndex('lesson_progress_lesson_idx').on(t.lessonId)],
+  (t) => [
+    index('lesson_progress_lesson_idx').on(t.lessonId),
+    uniqueIndex('lesson_progress_user_lesson_idx').on(t.userId, t.lessonId),
+  ],
 )
 
 /** Hyperskill-style project stages of an LHCF course (one row per stage). */
