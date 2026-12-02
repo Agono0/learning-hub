@@ -6,9 +6,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   MAX_SET_DUE_DAYS,
-  dayNumber,
+  scheduleDayNumber,
   isScheduleFields,
-  localDayKey,
+  scheduleLocalDayKey,
   localDayStartIso,
   planForget,
   planSetDue,
@@ -82,9 +82,9 @@ function fresh_with(over: Partial<ScheduleFields>): ScheduleFields {
 
 describe('the learner day', () => {
   it('reads UTC+2 (offset -120) as the next day after 22:00 UTC', () => {
-    expect(localDayKey(NOW, -120)).toBe('2026-12-03')
-    expect(localDayKey(NOW, 0)).toBe('2026-12-02')
-    expect(localDayKey(NOW, 300)).toBe('2026-12-02')
+    expect(scheduleLocalDayKey(NOW, -120)).toBe('2026-12-03')
+    expect(scheduleLocalDayKey(NOW, 0)).toBe('2026-12-02')
+    expect(scheduleLocalDayKey(NOW, 300)).toBe('2026-12-02')
   })
 
   it('starts a local day at the UTC instant that opens it', () => {
@@ -93,11 +93,11 @@ describe('the learner day', () => {
   })
 
   it('rejects dates that do not exist', () => {
-    expect(dayNumber('2026-02-30')).toBeNull()
-    expect(dayNumber('2026-13-01')).toBeNull()
-    expect(dayNumber('12/02/2026')).toBeNull()
-    expect(dayNumber('2028-02-29')).not.toBeNull()
-    expect(dayNumber('2027-02-29')).toBeNull()
+    expect(scheduleDayNumber('2026-02-30')).toBeNull()
+    expect(scheduleDayNumber('2026-13-01')).toBeNull()
+    expect(scheduleDayNumber('12/02/2026')).toBeNull()
+    expect(scheduleDayNumber('2028-02-29')).not.toBeNull()
+    expect(scheduleDayNumber('2027-02-29')).toBeNull()
   })
 })
 
@@ -153,7 +153,7 @@ describe('set the due date by hand', () => {
   })
 
   it('allows exactly the far limit and refuses one day past it', () => {
-    const today = dayNumber('2026-12-02')!
+    const today = scheduleDayNumber('2026-12-02')!
     const key = (n: number) => new Date(n * 86_400_000).toISOString().slice(0, 10)
     expect(
       planSetDue(review(), { day: key(today + MAX_SET_DUE_DAYS), offsetMinutes: 0 }, NOW).ok,

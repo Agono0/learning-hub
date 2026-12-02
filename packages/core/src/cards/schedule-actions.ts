@@ -146,7 +146,7 @@ const DAY_KEY = /^(\d{4})-(\d{2})-(\d{2})$/
 const DAY_MS = 86_400_000
 
 /** Parse a `YYYY-MM-DD` key into a calendar day number (days since 1970-01-01), or null if it is not a real date. */
-export function dayNumber(day: string): number | null {
+export function scheduleDayNumber(day: string): number | null {
   const m = DAY_KEY.exec(day)
   if (!m) return null
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])]
@@ -162,14 +162,14 @@ export function dayNumber(day: string): number | null {
  * The learner's day for an instant, from the zone offset a browser reports
  * (`Date.getTimezoneOffset()`: minutes UTC is ahead of local, so UTC+2 is -120).
  */
-export function localDayKey(instant: Date, offsetMinutes: number): string {
+export function scheduleLocalDayKey(instant: Date, offsetMinutes: number): string {
   const local = new Date(instant.getTime() - offsetMinutes * 60_000)
   return local.toISOString().slice(0, 10)
 }
 
 /** The instant a learner's local day starts, as ISO. */
 export function localDayStartIso(day: string, offsetMinutes: number): string | null {
-  const n = dayNumber(day)
+  const n = scheduleDayNumber(day)
   if (n === null) return null
   return new Date(n * DAY_MS + offsetMinutes * 60_000).toISOString()
 }
@@ -187,12 +187,12 @@ export function planSetDue(
 ): SetDuePlan | Refused {
   const before = scheduleFieldsOf(card)
   if (before.state === CARD_STATE_NEW) return { ok: false, refusal: 'card_is_new' }
-  const chosen = dayNumber(input.day)
+  const chosen = scheduleDayNumber(input.day)
   if (chosen === null) return { ok: false, refusal: 'bad_date' }
   if (!Number.isFinite(input.offsetMinutes) || Math.abs(input.offsetMinutes) > 14 * 60) {
     return { ok: false, refusal: 'bad_date' }
   }
-  const today = dayNumber(localDayKey(now, input.offsetMinutes))
+  const today = scheduleDayNumber(scheduleLocalDayKey(now, input.offsetMinutes))
   if (today === null) return { ok: false, refusal: 'bad_date' }
   if (chosen < today) return { ok: false, refusal: 'date_in_past' }
   if (chosen - today > MAX_SET_DUE_DAYS) return { ok: false, refusal: 'date_too_far' }
@@ -201,7 +201,7 @@ export function planSetDue(
   if (dueIso === null) return { ok: false, refusal: 'bad_date' }
   const oldDue = Date.parse(before.due)
   if (Number.isNaN(oldDue)) return { ok: false, refusal: 'bad_date' }
-  const oldDay = dayNumber(localDayKey(new Date(oldDue), input.offsetMinutes))
+  const oldDay = scheduleDayNumber(scheduleLocalDayKey(new Date(oldDue), input.offsetMinutes))
   if (oldDay === null) return { ok: false, refusal: 'bad_date' }
   if (oldDay === chosen) return { ok: false, refusal: 'same_day' }
 
