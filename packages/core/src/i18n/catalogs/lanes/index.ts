@@ -17,6 +17,7 @@ import * as l5o from './l5-owner-auth'
 import * as l6 from './l6-learning-capture'
 import * as l7 from './l7-forms-export'
 import * as l8 from './l8-platform-a11y'
+import * as l8e from './l8e-perf'
 import * as l9 from './l9-courses-social'
 import * as l9b from './l9b-tutor-attendance'
 import * as l9c from './l9c-tutor-counter'
@@ -56,6 +57,7 @@ export const LANE_FILES = {
   'l6-learning-capture': l6,
   'l7-forms-export': l7,
   'l8-platform-a11y': l8,
+  'l8e-perf': l8e,
   'l9-courses-social': l9,
   'l9b-tutor-attendance': l9b,
   'l9c-tutor-counter': l9c,

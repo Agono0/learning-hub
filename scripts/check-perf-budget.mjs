@@ -1,0 +1,363 @@
+#!/usr/bin/env node
+/**
+ * Eager-reach gate for heavy packages (spec 16.40, SPD-003 rule 2).
+ *
+ * The question this answers is narrow and it answers it without a build: **which heavy packages does a
+ * route download before the person has asked for them?** A package is a finding when a static import
+ * chain from the root layout or a page reaches it, because that chain is the path the route takes. A
+ * chain that goes through a barrel (`index.ts` re-exports) is reported as `indirect`: a bundler may
+ * tree-shake an unused re-export away, so the check must not claim the bytes are shipped, and it must
+ * not stay silent either.
+ *
+ * Why not just read the build output: `next build` does not complete on a 2 GB box, and CI builds only
+ * on main. A check that needs a build is a check that never runs on the branch where the regression is
+ * introduced. This one needs nothing but the source tree, so it runs on every PR.
+ *
+ * What it does not model, said plainly: tree shaking, `sideEffects`, the server/client boundary inside
+ * a file that has no `'use client'`, and conditional imports behind a runtime flag. Server-only files
+ * (route handlers, `src/server/**`, `instrumentation.ts`) are excluded, because nothing in them reaches
+ * a browser bundle.
+ *
+ *   node scripts/check-perf-budget.mjs                     # report, exit 0 (advisory)
+ *   node scripts/check-perf-budget.mjs --strict            # report, exit 1 on a finding not in the baseline
+ *   node scripts/check-perf-budget.mjs --write-baseline    # accept today's findings, with reasons
+ *   node scripts/check-perf-budget.mjs --write-artifact apps/web/src/lib/perf-report.json
+ */
+import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
+
+const ROOT = resolve(import.meta.dirname, '..')
+const WEB = join(ROOT, 'apps/web')
+const SRC = join(WEB, 'src')
+const APP = join(WEB, 'app')
+const BASELINE = join(ROOT, 'scripts/perf-eager-baseline.json')
+const HEAVY_TABLE = join(ROOT, 'packages/core/src/perf/heavy-modules.json')
+
+const strict = process.argv.includes('--strict')
+const writeBaseline = process.argv.includes('--write-baseline')
+const artifactIndex = process.argv.indexOf('--write-artifact')
+const artifactPath = artifactIndex >= 0 ? resolve(ROOT, process.argv[artifactIndex + 1] ?? '') : null
+
+const heavyTable = JSON.parse(readFileSync(HEAVY_TABLE, 'utf8'))
+const HEAVY = heavyTable.packages.map((entry) => entry.pkg)
+const EXEMPT = new Set(heavyTable.alwaysEagerAllowed.map((entry) => entry.pkg))
+const SERVER_ONLY = [
+  /^apps\/web\/app\/.*\/route\.ts$/,
+  /^apps\/web\/src\/server\//,
+  /^apps\/web\/src\/instrumentation\.ts$/,
+  /^apps\/web\/.*\.server\.ts$/,
+  /^apps\/web\/proxy\.ts$/,
+  /^apps\/web\/next\.config\.ts$/,
+]
+
+const rel = (file) => relative(ROOT, file).split('\\').join('/')
+const isServerOnly = (file) => SERVER_ONLY.some((re) => re.test(rel(file)))
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    if (name === 'node_modules' || name.startsWith('.')) continue
+    const path = join(dir, name)
+    if (statSync(path).isDirectory()) walk(path, out)
+    else if (/\.(tsx|ts)$/.test(name) && !/\.test\.tsx?$/.test(name)) out.push(path)
+  }
+  return out
+}
+
+const FILES = walk(APP).concat(walk(SRC))
+
+/**
+ * Remove comments before parsing. Without this, a doc comment that mentions `import type ... from
+ * 'gsap'` reads as a static import of gsap, and the check fails a file whose only mention of the
+ * package is prose explaining why it is loaded dynamically. Strings are kept: a specifier lives in one.
+ */
+function stripComments(source) {
+  let out = ''
+  let i = 0
+  let quote = null
+  while (i < source.length) {
+    const ch = source[i]
+    const next = source[i + 1]
+    if (quote) {
+      out += ch
+      if (ch === '\\') {
+        out += next ?? ''
+        i += 2
+        continue
+      }
+      if (ch === quote) quote = null
+      i += 1
+      continue
+    }
+    if (ch === '/' && next === '/') {
+      while (i < source.length && source[i] !== '\n') i += 1
+      continue
+    }
+    if (ch === '/' && next === '*') {
+      i += 2
+      while (i < source.length && !(source[i] === '*' && source[i + 1] === '/')) i += 1
+      i += 2
+      continue
+    }
+    if (ch === '"' || ch === "'" || ch === '`') quote = ch
+    out += ch
+    i += 1
+  }
+  return out
+}
+
+const SOURCE = new Map(FILES.map((file) => [file, stripComments(readFileSync(file, 'utf8'))]))
+
+const FROM_RE = /\b(import|export)\b([\s\S]{0,300}?)\bfrom\s*['"]([^'"]+)['"]/g
+const BARE_RE = /\bimport\s*['"]([^'"]+)['"]/g
+const DYNAMIC_RE = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g
+
+/** Static specifiers a file names, type-only imports excluded (they are erased before the bundle). */
+function staticSpecifiers(file) {
+  const source = SOURCE.get(file) ?? ''
+  const out = []
+  FROM_RE.lastIndex = 0
+  let match
+  while ((match = FROM_RE.exec(source))) {
+    const between = match[2] ?? ''
+    if (/^\s*type\b/.test(between)) continue
+    out.push(match[3])
+  }
+  BARE_RE.lastIndex = 0
+  while ((match = BARE_RE.exec(source))) out.push(match[1])
+  return out
+}
+
+/** Specifiers loaded on demand. They break the eager chain, which is the whole point of the rule. */
+function dynamicSpecifiers(file) {
+  const source = SOURCE.get(file) ?? ''
+  const out = []
+  DYNAMIC_RE.lastIndex = 0
+  let match
+  while ((match = DYNAMIC_RE.exec(source))) out.push(match[1])
+  return out
+}
+
+const EXTENSIONS = ['', '.tsx', '.ts', '/index.tsx', '/index.ts']
+function resolveFile(base) {
+  for (const extension of EXTENSIONS) {
+    const candidate = base + extension
+    if (existsSync(candidate) && statSync(candidate).isFile()) return candidate
+  }
+  return null
+}
+
+/** A specifier resolved to a file in the repo, or null for a package (which is where the walk stops). */
+function resolveSpecifier(from, specifier) {
+  if (specifier.startsWith('@/')) return resolveFile(join(SRC, specifier.slice(2)))
+  if (specifier.startsWith('.')) return resolveFile(resolve(dirname(from), specifier))
+  if (specifier === '@learning-hub/core') return resolveFile(join(ROOT, 'packages/core/src/index.ts'))
+  if (specifier.startsWith('@learning-hub/core/'))
+    return resolveFile(join(ROOT, 'packages/core/src', specifier.slice('@learning-hub/core/'.length)))
+  return null
+}
+
+function packageOf(specifier) {
+  return HEAVY.find((pkg) => specifier === pkg || specifier.startsWith(`${pkg}/`)) ?? null
+}
+
+function isExempt(specifier) {
+  for (const pkg of EXEMPT) if (specifier === pkg || specifier.startsWith(`${pkg}/`)) return true
+  return false
+}
+
+/**
+ * A route may accept an eager import of a heavy package by naming it in the package's `eagerOn`, and
+ * only there: the exception then lives beside the reason in `heavy-modules.json` instead of in a comment
+ * somewhere in the app.
+ */
+function eagerAccepted(pkg, routePath) {
+  if (routePath === '(layout)') return false
+  const entry = heavyTable.packages.find((candidate) => candidate.pkg === pkg)
+  if (!entry) return true
+  return (entry.eagerOn ?? []).some(
+    (prefix) => routePath === prefix || routePath.startsWith(`${prefix}/`),
+  )
+}
+
+/** A barrel is a re-export module: `index.ts` / `index.tsx`. Passing through one is tree-shakeable. */
+function isBarrel(file) {
+  return /\/(index)\.tsx?$/.test(rel(file))
+}
+
+/** Route path a page file serves, with route groups removed and dynamic segments kept. */
+function routePathOf(pageFile) {
+  const relPath = relative(APP, pageFile).split('\\').join('/')
+  const segments = relPath
+    .replace(/\/?page\.tsx$/, '')
+    .split('/')
+    .filter((segment) => segment && !(segment.startsWith('(') && segment.endsWith(')')))
+  return `/${segments.join('/')}`.replace(/\/$/, '') || '/'
+}
+
+const ENTRIES = [join(APP, 'layout.tsx'), ...FILES.filter((f) => /\/app\/.*page\.tsx$/.test(f))].filter(
+  (file) => existsSync(file) && !isServerOnly(file),
+)
+
+/**
+ * Breadth-first walk over static edges. The first time a heavy package is reached, the path to it is
+ * the shortest one, which is the path a report should show.
+ */
+function scanEntry(entry) {
+  const prev = new Map([[entry, null]])
+  const queue = [entry]
+  const found = []
+  while (queue.length) {
+    const file = queue.shift()
+    if (isServerOnly(file)) continue
+    for (const specifier of staticSpecifiers(file)) {
+      const pkg = packageOf(specifier)
+      if (pkg) {
+        if (isExempt(specifier)) continue
+        found.push({ pkg, importedBy: file, via: chain(prev, file), specifier })
+        continue
+      }
+      const target = resolveSpecifier(file, specifier)
+      if (!target || prev.has(target) || isServerOnly(target)) continue
+      prev.set(target, file)
+      queue.push(target)
+    }
+  }
+  return found
+}
+
+function chain(prev, file) {
+  const path = []
+  let current = file
+  while (current) {
+    path.unshift(rel(current))
+    current = prev.get(current) ?? null
+  }
+  return path
+}
+
+const findings = new Map() // `${pkg}|${kind}` -> finding
+const routeHits = new Map() // same key -> Set(route)
+for (const entry of ENTRIES) {
+  const route = /\/page\.tsx$/.test(entry) ? routePathOf(entry) : '(layout)'
+  for (const hit of scanEntry(entry)) {
+    if (eagerAccepted(hit.pkg, route)) continue
+    const viaBarrel = hit.via.slice(1).some((file) => /(^|\/)index\.tsx?$/.test(file))
+    const kind = viaBarrel ? 'indirect' : 'direct'
+    const key = `${hit.pkg}|${kind}`
+    if (!findings.has(key)) {
+      findings.set(key, {
+        pkg: hit.pkg,
+        kind,
+        // The shortest chain found, which is the one a reader can act on.
+        via: hit.via,
+        importedBy: rel(hit.importedBy),
+        importers: [],
+        publishedUnpackedKb:
+          heavyTable.packages.find((entry) => entry.pkg === hit.pkg)?.publishedUnpackedKb ?? 0,
+      })
+    }
+    const finding = findings.get(key)
+    if (finding.via.length > hit.via.length) {
+      finding.via = hit.via
+      finding.importedBy = rel(hit.importedBy)
+    }
+    const importer = rel(hit.importedBy)
+    if (!finding.importers.includes(importer)) finding.importers.push(importer)
+    if (!routeHits.has(key)) routeHits.set(key, new Set())
+    routeHits.get(key).add(route)
+  }
+}
+
+const list = [...findings.entries()].map(([key, finding]) => {
+  const routes = [...(routeHits.get(key) ?? [])].sort()
+  return {
+    ...finding,
+    importers: finding.importers.sort(),
+    routeCount: routes.length,
+    routes: routes.slice(0, 5),
+  }
+})
+list.sort((a, b) => {
+  if (a.kind !== b.kind) return a.kind === 'direct' ? -1 : 1
+  return b.publishedUnpackedKb - a.publishedUnpackedKb
+})
+
+const baseline = existsSync(BASELINE)
+  ? JSON.parse(readFileSync(BASELINE, 'utf8'))
+  : { generatedAt: null, accepted: [] }
+const accepted = new Set((baseline.accepted ?? []).map((entry) => `${entry.pkg}|${entry.kind}`))
+const fresh = list.filter((finding) => !accepted.has(`${finding.pkg}|${finding.kind}`))
+const stale = (baseline.accepted ?? []).filter(
+  (entry) => !list.some((f) => f.pkg === entry.pkg && f.kind === entry.kind),
+)
+
+const commit = (() => {
+  try {
+    return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim()
+  } catch {
+    return null
+  }
+})()
+
+const report = {
+  version: 1,
+  generatedAt: new Date().toISOString(),
+  commit,
+  pages: ENTRIES.filter((entry) => /\/page\.tsx$/.test(entry)).length,
+  entries: ENTRIES.map(rel),
+  findings: list,
+  counts: {
+    direct: list.filter((f) => f.kind === 'direct').length,
+    indirect: list.filter((f) => f.kind === 'indirect').length,
+    packages: new Set(list.map((f) => f.pkg)).size,
+  },
+}
+
+if (artifactPath) {
+  writeFileSync(artifactPath, `${JSON.stringify(report, null, 2)}\n`)
+  console.log(`wrote ${rel(artifactPath)}`)
+}
+
+if (writeBaseline) {
+  const acceptedEntries = list.map((finding) => ({
+    pkg: finding.pkg,
+    kind: finding.kind,
+    importedBy: finding.importedBy,
+    why:
+      baseline.accepted?.find((entry) => entry.pkg === finding.pkg && entry.kind === finding.kind)?.why ??
+      'accepted on the day the check landed; replace with a reason and a plan',
+  }))
+  writeFileSync(
+    BASELINE,
+    `${JSON.stringify({ generatedAt: new Date().toISOString(), accepted: acceptedEntries }, null, 2)}\n`,
+  )
+  console.log(`wrote ${rel(BASELINE)} with ${acceptedEntries.length} accepted finding(s)`)
+}
+
+const lines = []
+lines.push(`eager heavy packages: ${report.pages} pages scanned, ${report.entries.length} entries`)
+lines.push(
+  `  ${report.counts.direct} direct, ${report.counts.indirect} through a barrel, ${report.counts.packages} distinct packages`,
+)
+for (const finding of list) {
+  const mark = accepted.has(`${finding.pkg}|${finding.kind}`) ? '·' : '!'
+  lines.push(
+    `  ${mark} ${finding.pkg} (${finding.kind}, ${finding.routeCount} route${finding.routeCount === 1 ? '' : 's'}, ${finding.importers.length} importer${finding.importers.length === 1 ? '' : 's'}) via ${finding.importedBy}`,
+  )
+  if (finding.kind === 'direct') lines.push(`      ${finding.via.join(' -> ')}`)
+}
+if (stale.length) {
+  lines.push(`  ${stale.length} baseline entr${stale.length === 1 ? 'y is' : 'ies are'} no longer found; drop them with --write-baseline`)
+}
+if (fresh.length) {
+  lines.push('')
+  lines.push(
+    `FAIL ${fresh.length} finding(s) are not in the baseline. Move the import behind next/dynamic or an import(), or accept it with a reason in scripts/perf-eager-baseline.json.`,
+  )
+} else if (list.length === 0) {
+  lines.push('ok: no heavy package reaches a route eagerly')
+}
+console.log(lines.join('\n'))
+
+if (strict && fresh.length) process.exit(1)

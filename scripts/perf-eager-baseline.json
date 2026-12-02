@@ -1,0 +1,36 @@
+{
+  "generatedAt": "2026-12-02T22:15:32.322Z",
+  "note": "Findings accepted on the day the eager-reach check landed, each with the reason it is accepted and what would remove it. The check fails on anything that is not listed here, so this file can only shrink without a decision. Regenerate with --write-baseline after a fix, and write the reason by hand: a row that still says 'accepted on the day the check landed' is a row nobody has thought about.",
+  "accepted": [
+    {
+      "pkg": "@dnd-kit/core",
+      "kind": "direct",
+      "importedBy": "apps/web/app/games/page.tsx",
+      "why": "The matching game's board is defined inside the games page itself (MatchingBoard plus Slot and Chip, ~180 lines), so there is no module to load on demand yet. Accepted until those three components move into their own file and the page loads MatchingBoard through next/dynamic, which then loads dnd-kit on the first matching game and not on /games' first paint. Named here so the debt is a task and not a surprise."
+    },
+    {
+      "pkg": "katex",
+      "kind": "indirect",
+      "importedBy": "apps/web/src/components/pages/editor/renderers/MathBlock.tsx",
+      "why": "Reached through the editor's renderer registry barrel from two editor routes. Indirect: the bundler drops a re-export nobody uses, and the editor does use it on those routes. Not made dynamic because the registry is rendered synchronously by renderToStaticMarkup in apps/web/tests/editor-renderers.test.ts, so a lazy math renderer needs a loading placeholder in the editor and a test change, which belongs with the editor lane rather than with a budget PR."
+    },
+    {
+      "pkg": "react-markdown",
+      "kind": "indirect",
+      "importedBy": "apps/web/src/ui/Markdown.tsx",
+      "why": "167 pages import the `@/ui` barrel, and the barrel re-exports Markdown, which is where react-markdown is named. Indirect by definition: a bundler tree-shakes an unused re-export, so this is a reachability risk rather than a measured byte. Gating it would mean rewriting 167 imports to skip the barrel, which is a convention change for the UI lane. It is recorded so that a NEW eager import of react-markdown (kind direct) fails the check, which is the case that would actually ship bytes."
+    },
+    {
+      "pkg": "rehype-katex",
+      "kind": "indirect",
+      "importedBy": "apps/web/src/ui/Markdown.tsx",
+      "why": "Same barrel path as react-markdown: it is part of the markdown pipeline in src/ui/Markdown.tsx, reached through `@/ui`. Indirect, recorded for the same reason."
+    },
+    {
+      "pkg": "remark-math",
+      "kind": "indirect",
+      "importedBy": "apps/web/src/ui/Markdown.tsx",
+      "why": "Same barrel path as react-markdown: the math remark plugin in the markdown pipeline, reached through `@/ui`. Indirect, recorded for the same reason."
+    }
+  ]
+}
