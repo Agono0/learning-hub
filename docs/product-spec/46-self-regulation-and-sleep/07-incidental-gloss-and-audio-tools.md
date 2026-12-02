@@ -27,7 +27,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main` 63249898. Temp
 - **Test plan:** unit test of the tokenizer with each separator and with Arabic punctuation; page test that seeds 201 cards and asserts the 201st is absent.
 - **Sources:** `packages/core/src/circadian/index.ts`, `apps/web/app/reading/page.tsx`; read.
 - **Baseline:** [~] `packages/core/src/circadian/index.ts` and `apps/web/app/reading/page.tsx` implement single-word glossing; no phrases, no folding, no cap notice.
-- **Arabic and RTL:** Arabic words match only on exact characters including diacritics, and the Arabic punctuation marks do not split tokens, so a word followed by the Arabic comma attaches to it and fails to match.
+- **Arabic and RTL:** The Arabic punctuation marks split tokens, so a word followed by the Arabic comma is its own token and matches its card front.
 
 ### MTC-702 audio_schedule MCP tool
 
