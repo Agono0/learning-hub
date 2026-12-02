@@ -367,6 +367,7 @@
     "api/marketplace/moderate",
     "api/marketplace/moderators",
     "api/marketplace/reports",
+    "api/me/access",
     "api/mentions/ignore",
     "api/metrics/focus",
     "api/metrics/streak",
