@@ -1,0 +1,84 @@
+import { beforeAll, describe, expect, it } from 'vitest'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { OwnerRequest as Request, ownerActorId, ownerHeaders } from './helpers/principal'
+// Isolated temp database: the migrations run for real when the db package initialises.
+const dbPath = join(mkdtempSync(join(tmpdir(), 'lh-sessions-')), 'test.db')
+process.env.LEARNING_HUB_DB = dbPath
+let backup: typeof import('../src/server/handlers/backup/route')
+let db: typeof import('@learning-hub/db')
+beforeAll(async () => {
+  db = await import('@learning-hub/db')
+  backup = await import('../src/server/handlers/backup/route')
+  ownerHeaders()
+})
+const post = (url: string, body: unknown) =>
+  new Request(`http://localhost${url}`, { method: 'POST', body: JSON.stringify(body) })
+
+
+describe('a Full Replace keeps this device signed in', () => {
+  const sessions = () =>
+    db.getRawDb().prepare('SELECT id, token_hash FROM user_sessions ORDER BY id').all() as { id: string; token_hash: string | null }[]
+
+  it('keeps the current session when the file carries none, and the next request still authenticates', async () => {
+    const before = sessions()
+    expect(before.length).toBeGreaterThan(0)
+    const { checksum: _c, ...rest } = db.backupAll()
+    const r = await backup.POST(post('/api/backup', { ...rest, tables: { ...rest.tables, user_sessions: [] } }))
+    expect(r.status).toBe(200)
+    expect(sessions()).toEqual(before)
+    const next = await backup.GET(new Request('http://localhost/api/backup'))
+    expect(next.status).toBe(200)
+  })
+
+  it('does not let session rows that arrive in a file authenticate here', async () => {
+    const before = sessions()
+    const { checksum: _c, ...rest } = db.backupAll()
+    const template = db.getRawDb().prepare('SELECT * FROM user_sessions LIMIT 1').get() as Record<string, unknown>
+    const foreign = { ...template, id: 'sess-from-another-install', token_hash: 'f'.repeat(64) }
+    const r = await backup.POST(post('/api/backup', { ...rest, tables: { ...rest.tables, user_sessions: [...(rest.tables.user_sessions ?? []), foreign] } }))
+    expect(r.status).toBe(200)
+    expect(sessions()).toEqual(before)
+    expect(sessions().some((s) => s.id === 'sess-from-another-install')).toBe(false)
+  })
+})
+
+describe('a restore file cannot create or revive a session (auth)', () => {
+  const FAR = '2999-01-01T00:00:00.000Z'
+  const addSession = async (id: string, revokedAt: string | null) => {
+    const core = await import('@learning-hub/core')
+    const token = core.generateSessionToken()
+    db.getRawDb()
+      .prepare(
+        `INSERT INTO user_sessions (id, actor_id, kind, device_label, created_at, last_seen_at, absolute_expires_at, revoked_at, persistent, token_hash)
+         VALUES (?, ?, 'browser', 'x', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', ?, ?, 0, ?)`,
+      )
+      .run(id, ownerActorId(), FAR, revokedAt, core.hashSessionToken(token))
+    return token
+  }
+  const withCookie = (token: string) =>
+    new Request('http://localhost/api/backup', { headers: { cookie: `lh_session=${encodeURIComponent(token)}` } })
+
+  it('a session planted in the file does not authenticate after the restore', async () => {
+    const planted = await addSession('planted-by-file', null)
+    // The file is a snapshot that contains the planted row; the live row is then removed, so the
+    // only place the token exists is the file the learner restores.
+    const { checksum: _c, ...file } = db.backupAll()
+    db.getRawDb().prepare("DELETE FROM user_sessions WHERE id = 'planted-by-file'").run()
+    expect((await backup.GET(withCookie(planted))).status).toBe(401)
+    const r = await backup.POST(post('/api/backup', file))
+    expect(r.status).toBe(200)
+    expect((await backup.GET(withCookie(planted))).status).toBe(401)
+  })
+
+  it('a session ended after the backup was taken stays ended after restoring that backup', async () => {
+    const token = await addSession('later-ended', null)
+    const { checksum: _c, ...old } = db.backupAll()
+    db.getRawDb().prepare("UPDATE user_sessions SET revoked_at = '2026-12-03T00:00:00.000Z' WHERE id = 'later-ended'").run()
+    expect((await backup.GET(withCookie(token))).status).toBe(401)
+    const r = await backup.POST(post('/api/backup', old))
+    expect(r.status).toBe(200)
+    expect((await backup.GET(withCookie(token))).status).toBe(401)
+  })
+})
