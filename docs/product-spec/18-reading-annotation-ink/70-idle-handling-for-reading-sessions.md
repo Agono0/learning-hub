@@ -25,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Enter on the dialog keeps the time.
   - [ ] The dialog states the gap in minutes.
   - [ ] Subtraction never goes below zero.
-- **Test plan:** Existing tests in `packages/core/src/tasks/idle.ts`, `packages/core/tests/tasks-idle.test.ts` and `apps/native/src-tauri/src/idle.rs` (read) ('jitter under the ignore threshold stays active', 'mid-length idle suggests a break', 'at/over the discard threshold suggests discarding the gap', 'a forgotten-overnight gap cannot wipe the whole day (cap)', 'negative input clamps to zero', 'Max Focus suppresses the gate', 'thresholds are configurable and validated', 'discard subtracts the capped gap', 'assign keeps the time', 'break keeps the time and never subtracts'). New: `boundary_119999_vs_120000`, `boundary_599999_vs_600000`, `dialog_default_focus_keep`, `dialog_states_minutes`.
+- **Test plan:** The classification math is covered by the existing tests in `packages/core/tests/tasks-idle.test.ts`. The dialog is covered in `packages/core/tests/session-idle.test.ts` (named for the session use rather than `reading-session.test.ts`, which belongs to 18.43): `uses the task thresholds rather than a second set` (pins 119999 active, 120000 suggest-break, 600000 suggest-discard), `dialog_default_focus_keep`, `dialog_states_minutes`.
 - **Sources:** `packages/core/src/tasks/idle.ts`, `packages/core/tests/tasks-idle.test.ts` and `apps/native/src-tauri/src/idle.rs` (read).
 - **Baseline:** `[x]` the classification math exists with ten tests (`packages/core/src/tasks/idle.ts`, verified). The dialog defaults and wording are `[ ]`.
 - **Arabic and RTL:** Dialog wording exists in both languages.
@@ -52,7 +52,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] On other platforms it returns available false and the web view falls back to the in page signal.
   - [ ] A hidden page counts as idle after 10 seconds.
   - [ ] An unavailable read never counts as zero idle.
-- **Test plan:** Tests: Rust unit for the wrapping subtract (`wrapping_sub` across the 4294967295 to 0 boundary gives a small positive number) (new); web: `unavailable_falls_back_to_page_signal`, `hidden_10s_counts_idle`, `second_screen_reading_only_suggests`. Existing core tests cover classification only.
+- **Test plan:** The core half is in `packages/core/tests/session-idle.test.ts`: `unavailable_falls_back_to_page_signal`, `an unavailable read never counts as zero idle` (the dialog suggests a break, it never discards on a weak signal), `hidden_10s_counts_idle`. The Rust wrapping subtract and the Tauri command are not in this head.
 - **Sources:** `apps/native/src-tauri/src/idle.rs` (read in full).
 - **Baseline:** `[~]` the Windows reader and the unavailable result exist (`apps/native/src-tauri/src/idle.rs`, verified). The in page signal, other platforms and visibility rule are `[ ]`.
 - **Arabic and RTL:** No direction handling.
@@ -80,7 +80,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A 12 minute gap with Discard removes exactly 10 minutes and the summary says so.
   - [ ] Focus mode shows no question.
   - [ ] A session left unanswered for 30 minutes ends at the last activity.
-- **Test plan:** Tests (new, in `packages/core/tests/reading-session.test.ts`): `gap_1m_counted_no_prompt`, `gap_5m_keep_adds_5m`, `gap_12m_discard_removes_10m`, `focus_mode_no_prompt`, `unanswered_30m_ends_at_last_activity`, `summary_words_counted_and_removed`. Classification itself is covered by `packages/core/tests/tasks-idle.test.ts` (read).
+- **Test plan:** Tests (new, in `packages/core/tests/session-idle.test.ts`): `gap_1m_counted_no_prompt`, `gap_5m_keep_adds_5m`, `gap_12m_discard_removes_10m`, `a break ends the session at the last activity`, `focus_mode_no_prompt`, `unanswered_30m_ends_at_last_activity`, `summary_words_counted_and_removed`. Classification itself is covered by `packages/core/tests/tasks-idle.test.ts`.
 - **Sources:** `packages/core/src/tasks/idle.ts`, `packages/core/tests/tasks-idle.test.ts` and `apps/native/src-tauri/src/idle.rs` (read).
 - **Baseline:** `[~]` the math exists for tasks (`packages/core/src/tasks/idle.ts`, verified). Reading session use, prompts and summary are `[ ]`.
 - **Arabic and RTL:** Question and summary wording exist in Arabic.
