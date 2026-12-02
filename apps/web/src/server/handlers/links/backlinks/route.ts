@@ -8,7 +8,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { guard, pageIdParam, pageScope } from '../_shared'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const workspaceId = pageScope(req)
   const pageId = pageIdParam(req)
   const params = new URL(req.url).searchParams
@@ -18,5 +18,13 @@ export const GET = withRoute(async (req: Request) => {
     throw new ApiError(400, 'limit must be a positive whole number')
   }
   const cursor = params.get('cursor')
-  return Response.json(guard(() => storedBacklinkPage(pageId, workspaceId, { limit, cursor })))
+  return Response.json(
+    guard(() =>
+      storedBacklinkPage(pageId, workspaceId, {
+        limit,
+        cursor,
+        readerId: principal.actorId,
+      }),
+    ),
+  )
 })
