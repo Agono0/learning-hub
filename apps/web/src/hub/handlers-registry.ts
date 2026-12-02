@@ -1445,6 +1445,7 @@ import * as plannerBlocksRoute from '../server/handlers/planner/blocks/route'
 import * as plannerRescheduleRoute from '../server/handlers/planner/reschedule/route'
 import * as plannerWorkloadRoute from '../server/handlers/planner/workload/route'
 import * as plannerDeadlinesRoute from '../server/handlers/planner/deadlines/route'
+import * as plannerWeekSuggestionsRoute from '../server/handlers/planner/week-suggestions/route'
 import * as examPrepAcceptRoute from '../server/handlers/exam-prep/accept/route'
 import * as examPrepPlanRoute from '../server/handlers/exam-prep/plan/route'
 add('curriculum/import/bundle', curriculumImportBundleRoute)
@@ -1452,6 +1453,7 @@ add('planner/blocks', plannerBlocksRoute)
 add('planner/reschedule', plannerRescheduleRoute)
 add('planner/workload', plannerWorkloadRoute)
 add('planner/deadlines', plannerDeadlinesRoute)
+add('planner/week-suggestions', plannerWeekSuggestionsRoute)
 add('exam-prep/accept', examPrepAcceptRoute)
 add('exam-prep/plan', examPrepPlanRoute)
 import * as platformIntakeRoute from '../server/handlers/platform/intake/route'

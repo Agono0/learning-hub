@@ -687,7 +687,8 @@
     "api/zpd",
     "api/planner/reschedule",
     "api/planner/workload",
-    "api/planner/deadlines"
+    "api/planner/deadlines",
+    "api/planner/week-suggestions"
   ],
   "pending": []
 }

@@ -53,6 +53,20 @@ export const en: Record<string, string> = {
   'pln.deadlines.missed': 'Missed',
   'pln.deadlines.binding': 'The plan works toward this one',
   'pln.deadlines.local': 'These are saved on this device only.',
+  'pln.week.title': 'This week, from your plan',
+  'pln.week.empty': 'Nothing in this week stands out. No suggestion.',
+  'pln.week.loading': 'Reading your week',
+  'pln.week.error': 'Could not read your week.',
+  'pln.week.retry': 'Try again',
+  'pln.week.range': '{from} to {to}',
+  'pln.week.capacity':
+    'On {days, plural, one {# day} other {# days}} you planned more than the time you had, {min, plural, one {# minute} other {# minutes}} over in all.',
+  'pln.week.shorter': 'You planned {planned} minutes on planned days and logged {done} of them.',
+  'pln.week.noRest': 'Every day of this week had study planned or logged.',
+  'pln.week.actionPlanner': 'Open the planner',
+  'pln.week.actionSettings': 'Open study hours',
+  'pln.week.dismiss': 'Not this week',
+  'pln.week.note': 'These are suggestions. Nothing changes unless you change it.',
 }
 
 export const ar: Record<string, string> = {
@@ -106,4 +120,18 @@ export const ar: Record<string, string> = {
   'pln.deadlines.missed': 'فات',
   'pln.deadlines.binding': 'الخطة تعمل نحو هذا الموعد',
   'pln.deadlines.local': 'تُحفظ هذه المواعيد على هذا الجهاز فقط.',
+  'pln.week.title': 'هذا الأسبوع من خطتك',
+  'pln.week.empty': 'لا شيء لافت في هذا الأسبوع. لا اقتراح.',
+  'pln.week.loading': 'جارٍ قراءة أسبوعك',
+  'pln.week.error': 'تعذّرت قراءة أسبوعك.',
+  'pln.week.retry': 'حاول مرة أخرى',
+  'pln.week.range': '{from} إلى {to}',
+  'pln.week.capacity':
+    'في {days, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} خططت لأكثر من الوقت المتاح، بزيادة {min, plural, zero {# دقيقة} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} في المجموع.',
+  'pln.week.shorter': 'خططت {planned} دقيقة في الأيام المخططة وسجّلت منها {done}.',
+  'pln.week.noRest': 'كان في كل يوم من هذا الأسبوع مذاكرة مخططة أو مسجّلة.',
+  'pln.week.actionPlanner': 'افتح المخطِّط',
+  'pln.week.actionSettings': 'افتح ساعات المذاكرة',
+  'pln.week.dismiss': 'ليس هذا الأسبوع',
+  'pln.week.note': 'هذه اقتراحات. لا يتغير شيء ما لم تغيّره أنت.',
 }

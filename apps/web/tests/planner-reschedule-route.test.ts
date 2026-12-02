@@ -172,3 +172,24 @@ describe('POST /api/planner/deadlines', () => {
     expect(res.status).toBe(400)
   })
 })
+
+describe('GET /api/planner/week-suggestions', () => {
+  let week: typeof import('../src/server/handlers/planner/week-suggestions/route')
+  beforeAll(async () => {
+    week = await import('../src/server/handlers/planner/week-suggestions/route')
+  })
+  const get = (qs: string) => week.GET(owner.request(`/api/planner/week-suggestions?${qs}`))
+
+  it('reads the week of the day and raises nothing for a quiet week', async () => {
+    const res = await get(`day=${day}&weekStart=1`)
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.weekStart).toBe('2026-11-30')
+    expect(body.days).toHaveLength(7)
+    expect(body.suggestions).toEqual([])
+  })
+
+  it('400 for a malformed day', async () => {
+    expect((await get('day=soon')).status).toBe(400)
+  })
+})
