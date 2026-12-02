@@ -521,6 +521,7 @@
     "api/session-notes/[id]",
     "api/sessions",
     "api/sessions/[id]",
+    "api/sessions/custom",
     "api/settings",
     "api/settings/history",
     "api/share-channels",
