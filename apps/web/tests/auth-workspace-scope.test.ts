@@ -93,15 +93,15 @@ const ROUTES: { mod: string; method: string; path: string; body?: unknown }[] = 
 ]
 
 const LOADERS: Record<string, () => Promise<Record<string, unknown>>> = {
-  'bookmarks/route': () => import('../src/server/handlers/bookmarks/route.ts'),
-  'databases/route': () => import('../src/server/handlers/databases/route.ts'),
-  'home/route': () => import('../src/server/handlers/home/route.ts'),
-  'vault/export/route': () => import('../src/server/handlers/vault/export/route.ts'),
-  'backup/workspace/route': () => import('../src/server/handlers/backup/workspace/route.ts'),
-  'backup/run/route': () => import('../src/server/handlers/backup/run/route.ts'),
-  'backup/health/route': () => import('../src/server/handlers/backup/health/route.ts'),
-  'backup/schedule/route': () => import('../src/server/handlers/backup/schedule/route.ts'),
-  'backup/restore-plan/route': () => import('../src/server/handlers/backup/restore-plan/route.ts'),
+  'bookmarks/route': () => import('../src/server/handlers/bookmarks/route'),
+  'databases/route': () => import('../src/server/handlers/databases/route'),
+  'home/route': () => import('../src/server/handlers/home/route'),
+  'vault/export/route': () => import('../src/server/handlers/vault/export/route'),
+  'backup/workspace/route': () => import('../src/server/handlers/backup/workspace/route'),
+  'backup/run/route': () => import('../src/server/handlers/backup/run/route'),
+  'backup/health/route': () => import('../src/server/handlers/backup/health/route'),
+  'backup/schedule/route': () => import('../src/server/handlers/backup/schedule/route'),
+  'backup/restore-plan/route': () => import('../src/server/handlers/backup/restore-plan/route'),
 }
 
 async function call(
@@ -172,11 +172,50 @@ it('the owner keeps a seat in every workspace that exists', async () => {
   const owner = await makeTestOwner()
   await seedWorkspaces(owner.actorId)
   const res = await owner.request(`/api/home?workspaceId=${WS_OTHER}`)
-  const h = (await import('../src/server/handlers/home/route.ts')) as Record<string, unknown>
+  const h = (await import('../src/server/handlers/home/route')) as Record<string, unknown>
   const out = await (
     h.GET as (req: Request, ctx: { params: Promise<Record<string, string>> }) => Promise<Response>
   )(res, {
     params: Promise.resolve({}),
   })
   expect(out.status).toBe(200)
+})
+
+it('a key is pinned: it passes only in its own workspace, a session is not pinned', async () => {
+  const { makeTestOwner } = await import('./helpers/principal')
+  const { requireWorkspaceMember } = await import('../src/lib/auth')
+  const { ApiError } = await import('../src/lib/api')
+  const owner = await makeTestOwner()
+  await seedWorkspaces(owner.actorId)
+  const key = (pin: string | null) => ({
+    actorId: owner.actorId,
+    workspaceId: pin,
+    capabilities: ['*'],
+    via: 'api_key' as const,
+    keyId: 'key-1',
+  })
+  const refusal = (fn: () => unknown) => {
+    try {
+      fn()
+    } catch (err) {
+      return err
+    }
+    return null
+  }
+  // Pinned to WS_MINE: allowed there, refused on the owner's other workspace.
+  expect(requireWorkspaceMember(key(WS_MINE), WS_MINE).keyId).toBe('key-1')
+  const other = refusal(() => requireWorkspaceMember(key(WS_MINE), WS_OTHER))
+  expect(other).toBeInstanceOf(ApiError)
+  expect((other as InstanceType<typeof ApiError>).status).toBe(403)
+  expect((other as InstanceType<typeof ApiError>).code).toBe('wrong_workspace')
+  // A key with no pin is refused, not let through.
+  const unpinned = refusal(() => requireWorkspaceMember(key(null), WS_MINE))
+  expect((unpinned as InstanceType<typeof ApiError>).code).toBe('wrong_workspace')
+  // A session for the same owner has no pin and still reaches any workspace it has a seat in.
+  expect(
+    requireWorkspaceMember(
+      { actorId: owner.actorId, workspaceId: null, capabilities: ['*'], via: 'session' as const },
+      WS_OTHER,
+    ).actorId,
+  ).toBe(owner.actorId)
 })
