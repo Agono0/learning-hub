@@ -13,7 +13,7 @@
  *
  * GET /api/vault/shred — the erase history, newest last: one row per run, with the vault id, the
  * name the person saw at the time, the time and the result. It never carries content. The name is a
- * snapshot taken when the run happened (migration 498), so renaming the vault later does not
+ * snapshot taken when the run happened (migration 508), so renaming the vault later does not
  * rewrite what the log says was destroyed; a row from before the column existed, or one whose name
  * was unknown then, comes back with a null name for the screen to say "unnamed".
  */

@@ -1,5 +1,5 @@
 /**
- * 498: the shred log learns which vault it destroyed. The upgrade path is the point — a database
+ * 508: the shred log learns which vault it destroyed. The upgrade path is the point — a database
  * that already ran 315 has the table without the columns, and the migration must add them without
  * touching the rows it already holds.
  */
@@ -7,7 +7,7 @@ import Database from 'better-sqlite3'
 import { expect, it } from 'vitest'
 import { MIGRATIONS, assertMigrationOrder } from '../src/migrations'
 import { vaultShredLogMigration } from '../src/migrations/315-vault-shred-log'
-import { vaultShredLogVaultMigration } from '../src/migrations/498-vault-shred-log-vault'
+import { vaultShredLogVaultMigration } from '../src/migrations/508-vault-shred-log-vault'
 import { createMigrationContext } from '../src/migrations/runner'
 import type { RawSqliteHandle } from '../src/index'
 
@@ -39,7 +39,7 @@ it('adds the vault columns to a log that predates them, twice, without losing ro
 
 it('is registered after 315 and in order', () => {
   assertMigrationOrder(MIGRATIONS)
-  expect(MIGRATIONS.some((m) => m.id === 498)).toBe(true)
+  expect(MIGRATIONS.some((m) => m.id === 508)).toBe(true)
   const ids = MIGRATIONS.map((m) => m.id)
-  expect(ids.indexOf(498)).toBeGreaterThan(ids.indexOf(315))
+  expect(ids.indexOf(508)).toBeGreaterThan(ids.indexOf(315))
 })

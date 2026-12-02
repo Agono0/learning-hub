@@ -1,6 +1,8 @@
 /**
- * 498, which vault an erase destroyed (spec 27 ENC-067, ENC-1204). Number reserved by the map
- * keeper's table, not picked by scanning the tree: 495 is slice 8, 496 is #697 and 497 is chain B.
+ * 508, which vault an erase destroyed (spec 27 ENC-067, ENC-1204). The number comes from the map
+ * keeper's reserved table, not from scanning the tree: main's highest is 503, 504 to 507 are
+ * recorded as taken on #1372, and 508 is the next free. It was briefly written as 498, which is
+ * long since used; the rename is recorded in the commit that carried it.
  *
  * The shred log recorded the scope kind only, so a row could not say what it destroyed. `vault_id`
  * is the key ring's own id; `vault_name` is the name the person saw at the time, kept as a
@@ -10,7 +12,7 @@
 import type { Migration } from './runner'
 
 export const vaultShredLogVaultMigration: Migration = {
-  id: 498,
+  id: 508,
   name: 'vault-shred-log-vault',
   up(ctx) {
     const table = ctx.raw
