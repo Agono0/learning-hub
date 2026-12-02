@@ -202,6 +202,17 @@ export { weekdayOf, type Adherence } from './habits/index'
 export { type MergeResult } from './share-channels'
 export { detectConflicts } from './tasks'
 export { type PlanBlock } from './planner'
+
+// The private-vault lane wrote its own copies of names other modules already own (its inbox and form
+// response carry the same vocabulary as the retention, league, task and knowledge-graph modules). The
+// existing owner keeps the package-level name and the vault's own versions stay reachable as
+// '@learning-hub/core/private-vault'.
+export { type MembershipChange } from './auth'
+export { type ExportPlan, planExport } from './knowledge-graph'
+export { enqueue } from './leagues'
+export { type SearchHit, restoreFromTrash } from './tasks'
+export { type RetentionPlan, planRetention } from './retention/schedule'
+export { type EnqueueResult } from './local-sync/session-queue'
 export * from './exam-sim'
 export * from './settings/appearance'
 export * from './settings/calendar-prefs'
