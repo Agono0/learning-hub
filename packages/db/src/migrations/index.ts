@@ -152,6 +152,7 @@ import { linkEventsMigration } from './194-link-events'
 import { canvasViewsMigration } from './195-canvas-views'
 import { tagsRegistryMigration } from './196-tags-registry'
 import { bookmarksMigration } from './197-bookmarks'
+import { collectionsMigration } from './198-collections'
 import { examProfilesMigration } from './199-exam-profiles'
 import { examDatesMigration } from './200-exam-dates'
 import { academicCalendarsMigration } from './201-academic-calendars'
@@ -450,6 +451,7 @@ export const MIGRATIONS: readonly Migration[] = [
   canvasViewsMigration,
   tagsRegistryMigration,
   bookmarksMigration,
+  collectionsMigration,
   examProfilesMigration,
   examDatesMigration,
   academicCalendarsMigration,

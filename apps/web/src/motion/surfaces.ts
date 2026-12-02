@@ -224,6 +224,16 @@ export const MOTION_SURFACES = {
     note: 'Hero storytelling: scroll-scrubbed, GPU-only, off under reduced motion and below the high tier.',
     tier: 'high-only',
   },
+  'collections.index': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The collection list settles in once as a block; rows are draggable, so they never animate individually.',
+  },
+  'collections.detail': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'An ordered list the user reorders by hand: it stays still so a drop target never moves under the pointer.',
+  },
   'workflow.bar': {
     archetype: 'entrance',
     purpose: 'guide attention',

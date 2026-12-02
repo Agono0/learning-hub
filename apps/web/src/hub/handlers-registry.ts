@@ -1559,6 +1559,19 @@ add('links/query', a4LinksQuery)
 add('links/common', a4LinksCommon)
 add('pages/[id]/mentions/scan', a4PagesIdMentionsScan)
 add('mentions/ignore', a4MentionsIgnore)
+
+// L2: manual collections (spec 05.39 KNW-520..522).
+import * as collectionsRoute from '../server/handlers/collections/route'
+import * as collectionsIdRoute from '../server/handlers/collections/[id]/route'
+import * as collectionsIdCleanupRoute from '../server/handlers/collections/[id]/cleanup/route'
+import * as collectionsIdItemsRoute from '../server/handlers/collections/[id]/items/route'
+import * as collectionsIdShareRoute from '../server/handlers/collections/[id]/share/route'
+add('collections', collectionsRoute)
+add('collections/[id]', collectionsIdRoute)
+add('collections/[id]/cleanup', collectionsIdCleanupRoute)
+add('collections/[id]/items', collectionsIdItemsRoute)
+add('collections/[id]/share', collectionsIdShareRoute)
+
 add('pages/[id]/mentions/link-all', a4MentionsLinkAll)
 // L4c: page presence and live cursors (spec 09 COL-002, COL-003).
 import * as collabPresenceRoute from '../server/handlers/collab/presence/route'
