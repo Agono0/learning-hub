@@ -5,7 +5,8 @@
  * aggregation from ./aggregates. Values are computed on read and never stored, so a rollup can
  * never disagree with the cells it summarizes. A rollup over zero rows is empty, not zero.
  */
-import { aggregate, aggregationsFor } from './aggregates'
+import { scopedAggregate } from '../access/aggregate-scope'
+import { aggregationsFor } from './aggregates'
 import { relationTargets } from './relation'
 import {
   DatabaseError,
@@ -84,6 +85,16 @@ export interface RollupTable {
   values: Map<string, CellValue>
   /** Cells whose aggregation failed; they render as an error, never as a value (DBS-061). */
   errors: Map<string, string>
+  /**
+   * Cells whose related rows include one this reader cannot open (PRM-036 rule 2). The value is the
+   * reader's own, never the owner's, and the flag carries no count of what was withheld.
+   */
+  partials: Map<string, boolean>
+}
+
+/** What the reader may open. Absent means every row (an owner, a test, a local read). */
+export interface RollupVisibility {
+  canRead(rowId: string): boolean
 }
 
 function cellOf(row: DatabaseRow, property: DatabaseProperty | undefined): CellValue {
@@ -99,11 +110,13 @@ export function computeRollupTable(
   state: DatabaseState,
   rows: readonly DatabaseRow[],
   lookup: RelatedLookup = localLookup(state),
+  visibility?: RollupVisibility,
 ): RollupTable {
   const values = new Map<string, CellValue>()
   const errors = new Map<string, string>()
+  const partials = new Map<string, boolean>()
   const rollups = state.properties.filter((p) => p.type === 'rollup' && p.deletedAt === null)
-  if (!rollups.length) return { values, errors }
+  if (!rollups.length) return { values, errors, partials }
   const byId = new Map(state.properties.map((p) => [p.id, p]))
   for (const row of rows) {
     for (const rollup of rollups) {
@@ -121,15 +134,31 @@ export function computeRollupTable(
       const target = rollup.config.targetPropertyId
         ? lookup.property(targetDatabase, rollup.config.targetPropertyId)
         : undefined
-      const cells = related.map((r) => cellOf(r, target))
-      const result = aggregate(rollup.config.aggregation ?? 'count_all', cells, {
+      // PRM-036: the aggregation runs over the rows this reader may open. A related row that is
+      // withheld takes its value with it and marks the cell partial; its absence is never filled
+      // with a zero or with the owner's number.
+      const visible = visibility ? related.filter((r) => visibility.canRead(r.id)) : related
+      // `count_all` counts references, including ones whose row was deleted (DBS-150 rule 1); a
+      // reference to a row this reader cannot open is not one of their references.
+      const visibleIds = visibility
+        ? ids.filter((id) => {
+            const row = lookup.row(targetDatabase, id)
+            return !row || visibility.canRead(row.id)
+          })
+        : ids
+      const cells = visible.map((r) => cellOf(r, target))
+      const result = scopedAggregate({
+        kind: rollup.config.aggregation ?? 'count_all',
+        visibleValues: cells,
+        visibleRows:
+          rollup.config.aggregation === 'count_all' ? visibleIds.length : visible.length,
+        hiddenReferences: visible.length !== related.length,
         property: target,
-        // `count_all` counts references, including ones whose row was deleted (DBS-150 rule 1).
-        rows: rollup.config.aggregation === 'count_all' ? ids.length : related.length,
       })
+      if (result.partial) partials.set(key, true)
       if (result.error) errors.set(key, result.error)
       else values.set(key, result.value)
     }
   }
-  return { values, errors }
+  return { values, errors, partials }
 }
