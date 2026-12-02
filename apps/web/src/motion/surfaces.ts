@@ -80,7 +80,7 @@ export const MOTION_SURFACES = {
   'decks.color': {
     archetype: 'static',
     purpose: 'static',
-    note: 'A palette row; a mark that animates draws the eye away from the deck names.',
+    note: 'A marker the learner picks and reads back. Colour is never information, so nothing here animates.',
   },
   'selections.saved': {
     archetype: 'static',
@@ -768,6 +768,26 @@ export const MOTION_SURFACES = {
     purpose: 'guide attention',
     note: 'The counts panel settles in once beside the title; counts change in place with no animation.',
     reduced: 'fade',
+  },
+  'pages.share-reader': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A share link opens on a page of text a stranger is reading: nothing enters, moves or reorders. Only the sign-in control confirms a press.',
+  },
+  'sites.publicSearch': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A visitor search box and its results. A result list that animates reads as slow.',
+  },
+  'sites.publicNotFound': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The site not-found page. It is a dead end, so nothing moves.',
+  },
+  'sites.nav': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The menu, redirect and not-found editor. Editing a list should not be animated.',
   },
   'decks.export': {
     archetype: 'static',

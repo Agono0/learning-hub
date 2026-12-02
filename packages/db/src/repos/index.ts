@@ -286,6 +286,7 @@ export * from './exam-corpus'
 export * from './exam-passages'
 // ==== end lane A17 / spec 24 corpus additions ==================================
 export * as sitesRepo from './sites'
+export * as siteNavRepo from './site-nav'
 export * as pagePresenceRepo from './page-presence'
 export * as collabOpsRepo from './collab-ops'
 export * from './page-template-applications'
@@ -348,3 +349,4 @@ export * from './share-links'
 export * as syncEventsRepo from './sync-events'
 export * as syncCursorsRepo from './sync-cursors'
 // ==== end lane L26 / spec 26 discovery additions ================================
+export * from './search-index'

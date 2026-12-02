@@ -18,6 +18,13 @@ import * as l5c from './l5c-permissions-audit'
 import * as a8 from './a8-vault-keys'
 import * as l6 from './l6-learning-capture'
 import * as l6c from './l6c-capture-surfaces'
+import * as l6u from './l6u-reading-lists'
+import * as l6v from './l6v-resume'
+import * as l6x from './l6x-excerpts'
+import * as l6y from './l6y-shelf'
+import * as l6z from './l6z-lookup'
+import * as l7a from './l7a-prompts'
+import * as l7b from './l7b-sessions'
 import * as l7 from './l7-forms-export'
 import * as l8 from './l8-platform-a11y'
 import * as l9 from './l9-courses-social'
@@ -53,11 +60,10 @@ import * as l11bg from './l11b-daily-goal'
 import * as l11bv from './l11b-card-versions'
 import * as l11bs from './l11b-saved-selections'
 import * as a11m from './a11-calibration-panel'
-import * as l11bpr from './l11b-print'
-import * as l11bdc from './l11b-deck-color'
 import * as l11bcd from './l11b-card-draft'
 import * as l11bsr from './l11b-share-reach'
-import * as l11brs from './l11b-deck-reset'
+import * as l11bpr from './l11b-print'
+import * as l11bdc from './l11b-deck-color'
 import * as l11bp from './l11b-deck-pause'
 import * as l5d from './l5d-invites'
 import * as a7 from './a7-history-settings'
@@ -76,6 +82,7 @@ import * as l11br from './l11b-card-replace'
 import * as a16x2 from './a16-idea-inbox'
 import * as l11bx2 from './l11b-publish'
 import * as l11bn from './l11b-card-note'
+import * as l11brs from './l11b-deck-reset'
 import * as a16sx2 from './a16-settings-state'
 import * as a16o from './a16-offline-use'
 import * as a16m from './a16-maint'
@@ -86,6 +93,7 @@ import * as a16k from './a16-keyfirst'
 import * as a16cx2 from './a16-capture-clipper'
 import * as a16cx3 from './a16-capture-quick'
 import * as a16cs from './a16-capture-settings'
+import * as l11sr from './l11-share-reader'
 import * as a16captureclipper from './a16-capture-clipper'
 import * as a16capturequick from './a16-capture-quick'
 import * as a16captureaccessibi from './a16-capture-accessibility'
@@ -100,6 +108,8 @@ import * as a16siteaccess from './a16-site-access'
 import * as a16watchedfolders from './a16-watched-folders'
 import * as a16ea from './a16-exam-a11y'
 import * as a16eg from './a16-exam-grading'
+import * as l7cn from './l7c-site-nav'
+import * as l7c from './l7c-chunks'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -116,6 +126,13 @@ export const LANE_FILES = {
   'a8-vault-keys': a8,
   'l6-learning-capture': l6,
   'l6c-capture-surfaces': l6c,
+  'l6u-reading-lists': l6u,
+  'l6v-resume': l6v,
+  'l6x-excerpts': l6x,
+  'l6y-shelf': l6y,
+  'l6z-lookup': l6z,
+  'l7a-prompts': l7a,
+  'l7b-sessions': l7b,
   'l7-forms-export': l7,
   'l8-platform-a11y': l8,
   'l9-courses-social': l9,
@@ -148,9 +165,9 @@ export const LANE_FILES = {
   'a4-passage-links': a4p,
   'a6-ambient-blocklist': a6,
   'l11b-card-replace': l11br,
-  'l11b-print': l11bpr,
-  'l11b-deck-color': l11bdc,
   'l11b-card-versions': l11bv,
+  'l11b-card-draft': l11bcd,
+  'l11b-share-reach': l11bsr,
   'l11b-deck-color': l11bdc,
   'l11b-print': l11bpr,
   'l11b-saved-selections': l11bs,
@@ -160,9 +177,6 @@ export const LANE_FILES = {
   'l11b-card-draft': l11bcd,
   'l11b-card-draft': l11bcd,
   'l11b-share-reach': l11bsr,
-  'l11b-card-draft': l11bcd,
-  'l11b-share-reach': l11bsr,
-  'l11b-deck-reset': l11brs,
   'l11b-card-draft': l11bcd,
   'l11b-share-reach': l11bsr,
   'l11b-deck-reset': l11brs,
@@ -193,6 +207,7 @@ export const LANE_FILES = {
   'a16-capture-clipper': a16cx2,
   'a16-capture-quick': a16cx3,
   'a16-capture-settings': a16cs,
+  'l11-share-reader': l11sr,
   'a16-capture-clipper': a16cx2,
   'a16-capture-quick': a16cx3,
   'a16-capture-accessibility': a16captureaccessibi,
@@ -210,6 +225,8 @@ export const LANE_FILES = {
   'a4-local-graph-filters': a4lgf,
   'a16-exam-a11y': a16ea,
   'a16-exam-grading': a16eg,
+  'l7c-site-nav': l7cn,
+  'l7c-chunks': l7c,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

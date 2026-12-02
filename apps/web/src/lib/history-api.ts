@@ -11,6 +11,8 @@ export interface HistoryVersion {
   title: string
   bytes: number
   authorId: string
+  /** False when the stored chain is damaged: the row is listed but cannot be restored. */
+  restorable: boolean
 }
 
 export interface HistoryPreview {

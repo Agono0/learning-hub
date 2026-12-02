@@ -174,8 +174,6 @@ import { automationRunKindMigration } from './224-automation-run-kind'
 import { savedSearchesMigration } from './229-saved-searches'
 import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
-import { auditChainMigration } from './454-audit-chain'
-import { accessGrantsMigration } from './455-access-grants'
 import { formOpeningScheduleMigration } from './465-form-opening-schedule'
 import { pageTemplateVersionsMigration } from './283-page-template-versions'
 import { navPinsMigration } from './284-nav-pins'
@@ -219,6 +217,7 @@ import { publishToWebMigration } from './427-publish-to-web'
 
 import { collabSeedsMigration } from './393-collab-seeds'
 import { collabFlagsMigration } from './394-collab-flags'
+import { searchIndexMigration } from './484-search-index'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
@@ -282,7 +281,6 @@ import { discoveredPeersMigration } from './421-discovered-peers'
 import { peerIdentityMigration } from './422-peer-identity'
 import { examPassagesMigration } from './369-exam-passages'
 import { examProfileVersionPassagesMigration } from './370-exam-profile-version-passages'
-import { peerSyncModeMigration } from './423-peer-sync-mode'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { workspaceMemberActorMigration } from './431-workspace-member-actor'
@@ -293,9 +291,11 @@ import { deckDailyGoalMigration } from './451-deck-daily-goal'
 import { cardContentVersionsMigration } from './452-card-content-versions'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { deckColorMigration } from './454-deck-color'
+import { auditChainMigration } from './491-audit-chain'
+import { accessGrantsMigration } from './492-access-grants'
 import { cardNoteMigration } from './449-card-note'
 import { coursePassMarksMigration } from './441-course-pass-marks'
-import { formAttemptsMigration } from './466-form-attempts'
+import { formAttemptsMigration } from './494-form-attempts'
 import { reviewRequestsMigration } from './473-review-requests'
 import { inviteStatesAndCountersMigration } from './433-invite-states-and-counters'
 import { courseTeachersMigration } from './442-course-teachers'
@@ -310,7 +310,8 @@ import { revlogZoneMigration } from './486-revlog-zone'
 import { cardReportsMigration } from './487-card-reports'
 import { manifestUpdateNotesMigration } from './488-manifest-update-notes'
 import { digestSettingsMigration } from './477-digest-settings'
-import { oneResponsePerMigration } from './465-one-response-per'
+import { oneResponsePerMigration } from './493-one-response-per'
+import { peerSyncModeMigration } from './490-peer-sync-mode'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
 import { syncSessionsMigration } from './423-sync-sessions'
 import { syncEventsMigration } from './424-sync-events'
@@ -330,9 +331,11 @@ import { annotationLogMigration } from './460-annotation-log'
 import { highlightTrashMigration } from './461-highlight-trash'
 import { highlightShownSnoozeMigration } from './462-highlight-shown-snooze'
 import { sourcePositionWordMigration } from './463-source-position-word'
+import { siteNavRedirectsMigration } from './458-site-nav-redirects'
+import { siteSearchNotFoundMigration } from './459-site-search-notfound'
 
 export const MIGRATIONS: readonly Migration[] = [
-  // Sorted by id: assertMigrationOrder needs strictly increasing ids. Comments from per-lane blocks were dropped by the consolidation.
+  // Sorted by id: assertMigrationOrder needs strictly increasing ids.
   exposureEventsMigration,
   prototypeExemplarSessionsMigration,
   learnerProfileMigration,
@@ -562,7 +565,6 @@ export const MIGRATIONS: readonly Migration[] = [
   pdfReadingOrderMigration,
   discoveredPeersMigration,
   peerIdentityMigration,
-  peerSyncModeMigration,
   syncSessionsMigration,
   syncEventsMigration,
   syncListenerCursorsMigration,
@@ -584,17 +586,15 @@ export const MIGRATIONS: readonly Migration[] = [
   cardContentVersionsMigration,
   savedSelectionsMigration,
   deckColorMigration,
-  auditChainMigration,
-  accessGrantsMigration,
   deckExportableMigration,
   deckPresetsMigration,
+  siteNavRedirectsMigration,
+  siteSearchNotFoundMigration,
   annotationLogMigration,
   highlightTrashMigration,
   highlightShownSnoozeMigration,
   sourcePositionWordMigration,
   formOpeningScheduleMigration,
-  oneResponsePerMigration,
-  formAttemptsMigration,
   sitePageLanguagesMigration,
   siteLanguagesMigration,
   formEmbedsMigration,
@@ -609,11 +609,17 @@ export const MIGRATIONS: readonly Migration[] = [
   peerReviewsMigration,
   pageTurnInsMigration,
   workspacePresenceMigration,
+  searchIndexMigration,
   deckSettingsUndosMigration,
   revlogZoneMigration,
   cardReportsMigration,
   manifestUpdateNotesMigration,
   shareLinksMigration,
+  peerSyncModeMigration,
+  auditChainMigration,
+  accessGrantsMigration,
+  oneResponsePerMigration,
+  formAttemptsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

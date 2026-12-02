@@ -121,6 +121,8 @@ export const decks = table(
      * start of the next session. Off by default.
      */
     delayedFeedback: integer('delayed_feedback', { mode: 'boolean' }).notNull().default(false),
+    // The preset this deck follows, or null when it carries its own values (RSD-001).
+    presetId: integer('preset_id'),
     /** Optional per-deck 21-parameter FSRS-6 weight vector; null inherits global weights. */
     fsrsWeights: text('fsrs_weights', { mode: 'json' }).$type<number[]>(),
     /** Deck options (spec 10, migration 094). See core deck-options for each rule. */
@@ -165,6 +167,12 @@ export const savedSelections = table(
   },
   (t) => [uniqueIndex('saved_selections_name_idx').on(t.name)],
 )
+/**
+ */
+
+/**
+ */
+
 /**
  * What a card used to say (spec 10.106 CVH-001): the content an edit replaced, its format, who
  * changed it and why. Never scheduling state; deletes with the card.
@@ -9183,7 +9191,7 @@ export const captureAutoTagPatterns = table(
 )
 export type CaptureAutoTagPatternRow = typeof captureAutoTagPatterns.$inferSelect
 /**
- * Manual collections (migration 291, spec 05 KNW-520): a named ordered list of pages per owner and
+ * Manual collections (spec 05 KNW-520): a named ordered list of pages per owner and
  * workspace. `nameKey` is the folded name, unique per owner. Deleting one never deletes a page.
  */
 export const pageCollections = table(
@@ -9505,8 +9513,8 @@ export const pageStatus = table(
 )
 export type PageStatusRow = typeof pageStatus.$inferSelect
 /** A review request on a page (PGS-461, migration 204). */
-export const pageReviews = table(
-  'page_reviews',
+export const pageApprovalRequests = table(
+  'page_approval_requests',
   {
     id: text('id').primaryKey(),
     workspaceId: text('workspace_id').notNull(),
@@ -9522,9 +9530,9 @@ export const pageReviews = table(
     closedAt: integer('closed_at'),
     overdueNotifiedAt: integer('overdue_notified_at'),
   },
-  (t) => [index('page_reviews_page_idx').on(t.pageId, t.state)],
+  (t) => [index('page_approval_requests_page_idx').on(t.pageId, t.state)],
 )
-export type PageReviewRow = typeof pageReviews.$inferSelect
+export type PageApprovalRequestRow = typeof pageApprovalRequests.$inferSelect
 /** One named reviewer of a review and their vote (PGS-461). */
 export const reviewVotes = table(
   'review_votes',
@@ -10013,7 +10021,7 @@ export const formEmbeds = table('form_embeds', {
 })
 export type FormEmbedRow = typeof formEmbeds.$inferSelect
 /**
- * Note resurfacing (lane A4, migration 292, spec 05.42 KNW-550 and KNW-551). One row per note shown
+ * Note resurfacing (lane A4, spec 05.42 KNW-550 and KNW-551). One row per note shown
  * on a day, with the person's one tap answer, and one row per note that carries a standing answer.
  * Device-local (sync.ts SKIP_TABLES) and private to the person: nothing here is shared.
  */
@@ -10094,6 +10102,25 @@ export const pageReviewRequests = table(
   (t) => [index('page_review_requests_page_idx').on(t.pageId, t.createdAt)],
 )
 export type PageReviewRequestRow = typeof pageReviewRequests.$inferSelect
+export const pageReviews = table(
+  'page_reviews',
+  {
+    id: text('id').primaryKey(),
+    requestId: text('request_id').notNull(),
+    reviewerId: text('reviewer_id').notNull(),
+    status: text('status').$type<'draft' | 'submitted' | 'withdrawn'>().notNull().default('draft'),
+    scores: text('scores', { mode: 'json' })
+      .$type<{ index: number; score: number; comment?: string }[]>()
+      .notNull(),
+    versionId: text('version_id'),
+    submittedAt: integer('submitted_at'),
+    openedAt: integer('opened_at'),
+    withdrawnAt: integer('withdrawn_at'),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [index('page_reviews_request_idx').on(t.requestId, t.status)],
+)
+export type PageReviewRow = typeof pageReviews.$inferSelect
 /** A turn in of a shared page (spec 09 COL-1080 to COL-1085): the frozen copy plus its history. */
 export const pageTurnIns = table('page_turn_ins', {
   id: text('id').primaryKey(),
@@ -10233,3 +10260,99 @@ export const syncListenerCursors = table('sync_listener_cursors', {
   updatedAt: integer('updated_at').notNull(),
 })
 export type SyncListenerCursorRow = typeof syncListenerCursors.$inferSelect
+/**
+ * Direct share rows (PGS-320, PGS-322): one person's level on one page, which the share dialog
+ * lists and an approved access request writes. Inherited rows are not stored here; they are read
+ * from the parent chain, so a break copies nothing and a restore deletes nothing.
+ */
+/** The search index over shared content (spec 09 COL-122). Derived, per device, never synced. */
+export const pageSearchIndex = table(
+  'page_search_index',
+  {
+    pageId: text('page_id').notNull(),
+    blockId: text('block_id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    /** What the row came from: a block, a comment, or an attachment's extracted text. */
+    kind: text('kind').$type<'block' | 'comment' | 'attachment'>().notNull(),
+    text: text('text').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.pageId, t.blockId, t.kind] }),
+    index('page_search_index_workspace_idx').on(t.workspaceId, t.pageId),
+  ],
+)
+export type PageSearchIndexRow = typeof pageSearchIndex.$inferSelect
+/** When the index was last written, when the content last changed, and which shape it used. */
+export const searchIndexState = table('search_index_state', {
+  id: text('id').primaryKey(),
+  indexVersion: integer('index_version').notNull().default(1),
+  lastIndexedAt: integer('last_indexed_at'),
+  lastContentChangeAt: integer('last_content_change_at'),
+  lastError: text('last_error'),
+})
+export type SearchIndexStateRow = typeof searchIndexState.$inferSelect
+/**
+ * The owner-ordered public menu (NAV-001): per site and per language, so an Arabic menu orders
+ * itself independently. An item points at a page, an external URL or a group and nothing else;
+ * depth is capped at two in core, and `position` is stored rather than inferred.
+ */
+export const siteNavItems = table(
+  'site_nav_items',
+  {
+    id: text('id').primaryKey(),
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    parentId: text('parent_id'),
+    kind: text('kind').$type<'page' | 'external' | 'group'>().notNull(),
+    /** Page id, URL, or null for a group. */
+    target: text('target'),
+    label: text('label').notNull(),
+    position: integer('position').notNull(),
+    language: text('language').notNull().default('en'),
+  },
+  (t) => [index('site_nav_items_site_idx').on(t.siteId, t.language, t.position)],
+)
+export type SiteNavItemRow = typeof siteNavItems.$inferSelect
+/** One row per old path (NAV-003): a second rename retargets the row, so a chain stays one hop. */
+export const siteRedirects = table(
+  'site_redirects',
+  {
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    fromPath: text('from_path').notNull(),
+    toPath: text('to_path').notNull(),
+    createdAt: integer('created_at').notNull(),
+    reason: text('reason').notNull().default('rename'),
+  },
+  (t) => [primaryKey({ columns: [t.siteId, t.fromPath] })],
+)
+export type SiteRedirectRow = typeof siteRedirects.$inferSelect
+/** The published-page search index (NAV-002), rebuilt at publish from published pages only. */
+export const siteSearchDocs = table(
+  'site_search_docs',
+  {
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    slug: text('slug').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    /** Null when the page is open; a rule id when the page is behind one. */
+    accessRule: text('access_rule'),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.siteId, t.slug] })],
+)
+export type SiteSearchDocRow = typeof siteSearchDocs.$inferSelect
+/** The owner-written text a missing path shows (NAV-004), one row per site. */
+export const siteNotFoundPages = table('site_not_found_pages', {
+  siteId: text('site_id')
+    .primaryKey()
+    .references(() => sites.id),
+  body: text('body').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type SiteNotFoundPageRow = typeof siteNotFoundPages.$inferSelect
