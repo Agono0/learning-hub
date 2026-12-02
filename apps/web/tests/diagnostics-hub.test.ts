@@ -22,6 +22,7 @@ import { createTranslator } from '@learning-hub/core'
 import { describe, expect, it } from 'vitest'
 import DiagnosticsPage from '../app/diagnostics/page'
 import { ALL_NAV_ITEMS, navItemLabel } from '../src/components/nav'
+import { measuredAtText } from '../src/lib/measurement-time'
 
 const PAGES = [
   'diagnostics/page.tsx',
@@ -161,6 +162,25 @@ describe('diagnostics entry point', () => {
     const tables = ar.t('diagnostics.hub.summary.capacity', { tables: 3, growing: 1, when })
     expect(tables).toContain('3 جداول')
     expect(tables).toContain('واحد في نمو')
+  })
+
+  it('writes the measured instant in the reader order, not as an ISO string', () => {
+    const iso = '2026-12-02T02:20:00.000Z'
+    const enBadge = en.t('diagnostics.common.measured', { at: measuredAtText('en', iso) })
+    const arBadge = ar.t('diagnostics.common.measured', { at: measuredAtText('ar', iso) })
+    // English: a named month, and the zone spelled out rather than left to the reader's offset.
+    expect(enBadge).toContain('Dec')
+    expect(enBadge).toContain('UTC')
+    expect(enBadge).not.toContain('T02:20')
+    // Arabic: the month and the clock are the reader's, the digits stay Latin (spec 13.11),
+    // and the zone is still explicit.
+    expect(arBadge).toContain('ديسمبر')
+    expect(arBadge).toContain('UTC')
+    expect(arBadge).toContain('02:20')
+    expect(arBadge).not.toMatch(/[\u0660-\u0669]/)
+    expect(arBadge).not.toBe(enBadge)
+    // A value that is not a date comes back untouched rather than as "Invalid Date".
+    expect(measuredAtText('en', 'not a date')).toBe('not a date')
   })
 
   it('reaches the hub from the navigation, in the reader language, at a page that exists', () => {

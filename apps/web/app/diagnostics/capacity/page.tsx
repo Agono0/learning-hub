@@ -13,6 +13,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Database, Gauge, HardDrive } from 'lucide-react'
 import { createTranslator } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
+import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 
@@ -43,7 +44,8 @@ function bytes(value: number, t: Translate): string {
 }
 
 export default function CapacityPage() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
   const { data, isLoading, isError } = useQuery({
     queryKey: ['diagnostics', 'capacity'],
     queryFn: () => apiGet<Capacity>('/api/diagnostics/capacity'),
@@ -70,7 +72,7 @@ export default function CapacityPage() {
             </Badge>
             <Badge tone="neutral">
               {t('diagnostics.common.measured', {
-                at: new Date(data.measuredAt).toISOString().slice(0, 16).replace('T', ' '),
+                at: measuredAtText(locale, data.measuredAt),
               })}
             </Badge>
             <Badge tone="neutral">
