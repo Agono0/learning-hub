@@ -57,6 +57,14 @@ export function greetingKey(hour: number): string {
   return 'agenda.card.greeting.evening'
 }
 
+/**
+ * Rows after the first one: the number in the "N more after this" label and the length of the
+ * list under it. One function feeds both, so the label cannot disagree with the rows (AGD-111).
+ */
+export function agendaMoreCount(agenda: readonly AgendaItem[]): number {
+  return Math.max(0, agenda.length - 1)
+}
+
 type Translate = ReturnType<typeof createTranslator>['t']
 
 /** Row title in the active language; falls back to the English text on old payloads. */
@@ -175,7 +183,7 @@ export function NextUpCard({ data }: { data: DashboardData }) {
   }
   const Icon = ICONS[item.kind]
   const rest = data.agenda.slice(1)
-  const more = rest.length
+  const more = agendaMoreCount(data.agenda)
   const detail = rowDetail(t, item)
 
   return (
