@@ -47,6 +47,8 @@ export const MAX_QUEUE_AGE_MS = 7 * 24 * 60 * 60 * 1000
  * server that is already struggling, so a failed entry waits before its next attempt.
  * The cap is short: this is a queue of the user's own edits, not a background job.
  */
+/** A queue of user edits is small; if it is not, something is wrong and the oldest goes. */
+export const MAX_QUEUE_BYTES = 512 * 1024
 export const RETRY_BACKOFF_BASE_MS = 2_000
 export const RETRY_BACKOFF_CAP_MS = 60_000
 
@@ -111,9 +113,38 @@ function newId(): string {
   return `q-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 }
 
+/** Rough size of one entry as it will be stored, for the byte cap. */
+export function entryBytes(entry: QueuedWrite): number {
+  try {
+    return JSON.stringify(entry).length
+  } catch {
+    return 0
+  }
+}
+
+function queueBytes(entries: QueuedWrite[]): number {
+  return entries.reduce((total, entry) => total + entryBytes(entry), 0)
+}
+
+/**
+ * Two entries are the same write when the method, path and body are identical. Sending it
+ * twice would produce the same result twice, which is harmless for a PUT and wrong for a
+ * POST that appends; either way the user did the thing once.
+ */
+function sameWrite(a: QueuedWrite, b: EnqueueInput): boolean {
+  if (a.method !== b.method || a.path !== b.path) return false
+  try {
+    return JSON.stringify(a.body ?? null) === JSON.stringify(b.body ?? null)
+  } catch {
+    return false
+  }
+}
+
 /**
  * Adds a write. When the queue is full the OLDEST entry is dropped, because the newest
- * work is the work the user just did and is the most likely to still matter.
+ * work is the work the user just did and is the most likely to still matter. An identical
+ * write already queued is not added twice, and the byte cap does the same job as the entry
+ * cap for a few large bodies: drop from the front until it fits.
  */
 export function enqueueWrite(
   input: EnqueueInput,
@@ -121,6 +152,9 @@ export function enqueueWrite(
   now: number = Date.now(),
 ): { entries: QueuedWrite[]; dropped: QueuedWrite[] } {
   const existing = loadQueue(storage)
+  const duplicate = existing.find((entry) => sameWrite(entry, input))
+  if (duplicate) return { entries: existing, dropped: [] }
+
   const entry: QueuedWrite = {
     id: newId(),
     path: input.path,
@@ -133,6 +167,10 @@ export function enqueueWrite(
   const next = [...existing, entry]
   const dropped: QueuedWrite[] = []
   while (next.length > MAX_QUEUED_WRITES) {
+    const oldest = next.shift()
+    if (oldest) dropped.push(oldest)
+  }
+  while (next.length > 1 && queueBytes(next) > MAX_QUEUE_BYTES) {
     const oldest = next.shift()
     if (oldest) dropped.push(oldest)
   }

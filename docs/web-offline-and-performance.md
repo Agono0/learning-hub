@@ -52,7 +52,10 @@ Tests: `reachability.test.ts`.
 A write made while the server is unreachable is queued, not refused and not silently dropped.
 `src/lib/offline-queue.ts` owns the storage and the rules:
 
-- 50 entries maximum, oldest dropped first.
+- 50 entries maximum, oldest dropped first; 512 KB of stored bodies maximum, oldest dropped
+  first for the same reason.
+- An identical write already queued is not added again. A double-tap on a dead network should
+  replay once, not twice.
 - 7 day age limit: a write older than that is not replayed blind, because the record it edits
   may no longer exist.
 - A 4xx response drops the entry as permanently refused and reports it. Retrying a refusal
