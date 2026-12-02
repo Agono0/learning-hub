@@ -525,7 +525,7 @@ export function readRecordRows(records: readonly OverviewReadRecord[]): Overview
   return records.map((r) => ({ adminId: r.adminId, memberId: r.memberId, at: r.at }))
 }
 
-export interface Disagreement {
+export interface OverviewDisagreement {
   /** The item's own check wins, always (PRM-1077 rule 1). */
   itemWins: true
   pageId: string
@@ -545,7 +545,7 @@ export function disagreement(input: {
   principalId: string
   overviewRole: BuiltinRole | null
   itemRole: BuiltinRole | null
-}): Disagreement | null {
+}): OverviewDisagreement | null {
   if (roleRank(input.overviewRole ?? '') === roleRank(input.itemRole ?? '')) return null
   return {
     itemWins: true,
