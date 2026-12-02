@@ -24,16 +24,36 @@ export interface WordSpan {
 }
 
 /**
- * Word-level diff of two strings. Words come from Intl.Segmenter (grapheme-safe, so an Arabic
- * cluster is never split) and fall back to whitespace splitting where it is missing. The
- * result is a longest-common-subsequence walk, capped so a very long block stays cheap.
+ * Scripts that write without spaces between words. A block in one of them is diffed per grapheme,
+ * because a "word" segment there is a whole clause and the reader cannot see what changed.
+ */
+const SCRIPT_WITHOUT_SPACES =
+  /[\u0E00-\u0E7F\u0E80-\u0EFF\u1000-\u109F\u1780-\u17FF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/
+
+/** True when the block's script separates words with spaces, so a word is the unit to diff. */
+export function isSpaceDelimited(text: string): boolean {
+  return !SCRIPT_WITHOUT_SPACES.test(text)
+}
+
+/**
+ * Word-level diff of two strings (HIS-025 rule 3): words for a script that separates them with
+ * spaces, single graphemes for one that does not. Segments come from Intl.Segmenter, so a letter
+ * with Arabic combining marks is never split, and fall back to whitespace splitting where it is
+ * missing. The result is a longest-common-subsequence walk, capped so a very long block stays cheap.
  */
 export function wordDiff(before: string, after: string): WordSpan[] {
+  const granularity = (text: string): 'word' | 'grapheme' =>
+    isSpaceDelimited(text) ? 'word' : 'grapheme'
   const split = (text: string): string[] => {
     const Seg = (Intl as { Segmenter?: typeof Intl.Segmenter }).Segmenter
-    if (Seg)
-      return [...new Seg(undefined, { granularity: 'word' }).segment(text)].map((x) => x.segment)
-    return text.split(/(\s+)/).filter((x) => x !== '')
+    if (Seg) {
+      return [...new Seg(undefined, { granularity: granularity(text) }).segment(text)].map(
+        (x) => x.segment,
+      )
+    }
+    return granularity(text) === 'grapheme'
+      ? Array.from(text)
+      : text.split(/(\s+)/).filter((x) => x !== '')
   }
   const a = split(before)
   const b = split(after)
@@ -83,9 +103,26 @@ function fullText(block: StoredBlock): string {
   return Array.isArray(block.text) ? toPlainText(block.text as never) : ''
 }
 
+/**
+ * Cut a preview at a grapheme boundary. `slice` would split a letter with combining marks or a
+ * family emoji in half, and a broken cluster renders as a replacement character in the panel.
+ */
+export function truncateAtGrapheme(text: string, limit: number): string {
+  if (text.length <= limit) return text
+  const Seg = (Intl as { Segmenter?: typeof Intl.Segmenter }).Segmenter
+  if (!Seg) return `${Array.from(text).slice(0, limit).join('')}...`
+  const segmenter = new Seg(undefined, { granularity: 'grapheme' })
+  let out = ''
+  for (const { segment } of segmenter.segment(text)) {
+    if (out.length + segment.length > limit) break
+    out += segment
+  }
+  return `${out}...`
+}
+
 function preview(block: StoredBlock): string {
   const text = Array.isArray(block.text) ? toPlainText(block.text as never) : ''
-  return text.length > PREVIEW_CHARS ? `${text.slice(0, PREVIEW_CHARS)}...` : text
+  return truncateAtGrapheme(text, PREVIEW_CHARS)
 }
 
 function live(blocks: readonly StoredBlock[]): StoredBlock[] {

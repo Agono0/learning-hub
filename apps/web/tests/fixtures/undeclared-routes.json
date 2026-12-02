@@ -363,6 +363,7 @@
     "api/links/stats/vault",
     "api/marketplace",
     "api/marketplace/moderate",
+    "api/marketplace/moderators",
     "api/marketplace/reports",
     "api/mentions/ignore",
     "api/metrics/focus",
