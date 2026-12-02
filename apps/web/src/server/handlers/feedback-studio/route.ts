@@ -33,6 +33,7 @@ import {
   TARGET_LEVEL_MIX,
 } from '@learning-hub/core/feedback-studio'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const FeedbackActionSchema = z.object({
   action: z.enum(['classify', 'grade_response', 'generate_deck', 'audit']).default('classify'),
@@ -48,7 +49,8 @@ const FeedbackActionSchema = z.object({
 })
 
 /** GET /api/feedback-studio — scenarios, guidelines, and reference constants. */
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({
     scenarios: getCanonicalFeedbackScenarios(),
     guidelines: SHUTE_GUIDELINES,
@@ -59,6 +61,7 @@ export const GET = withRoute(async () => {
 
 /** POST /api/feedback-studio — run the requested studio action. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, FeedbackActionSchema)
 
   switch (body.action) {

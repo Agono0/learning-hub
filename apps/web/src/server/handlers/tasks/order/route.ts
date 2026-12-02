@@ -11,6 +11,7 @@
 import { z } from 'zod'
 import { moveTaskItem, setTaskOrder } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../_shared'
 
 const bodySchema = z.union([
@@ -24,6 +25,7 @@ const bodySchema = z.union([
 
 /** POST /api/tasks/order — dense renumber or single move. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   try {
     const body = await readJson(req, bodySchema)
     if ('ids' in body) {
