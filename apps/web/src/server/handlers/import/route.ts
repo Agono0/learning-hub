@@ -19,6 +19,7 @@ import {
   type CardContent,
   type CardFormat,
 } from '@learning-hub/core'
+import { collectRejections, type RejectedCardInput } from '@learning-hub/core/import/rejections'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
 /** The .apkg payload is base64 — capped at 50MB per the import contract. */
@@ -50,6 +51,12 @@ interface ParsedImport {
   cards: { type: CardFormat; content: CardContent; tags: string[] }[]
   skippedModels: string[]
   source: string
+  /**
+   * Cards the parser itself refused, with the validator's reasons. Only the JSON path can report
+   * these: `parseHubDeckJson` validates inside the parser, so a card it drops never reaches this
+   * route's own per-card loop (IRS-001 rule 8).
+   */
+  invalidCards?: { index: number; errors: string[] }[]
 }
 
 /** Decode + parse the payload into a ParsedImport (throws ApiError on bad input). */
@@ -92,7 +99,15 @@ async function parsePayload(kind: 'apkg' | 'txt' | 'json', payload: string): Pro
   }
   try {
     const deck = parseHubDeckJson(payload)
-    return { name: deck.name, skippedModels: [], source: 'json-import', cards: deck.cards }
+    return {
+      name: deck.name,
+      skippedModels: [],
+      source: 'json-import',
+      cards: deck.cards,
+      // The cards the JSON parser refused, with the validator's reasons, so the response can say why
+      // (IRS-001 rule 8). Without this the JSON path reported a count and nothing else.
+      invalidCards: deck.invalidCards,
+    }
   } catch (err) {
     throw new ApiError(400, err instanceof Error ? err.message : 'invalid deck JSON')
   }
@@ -118,15 +133,25 @@ export const POST = withRoute(async (req: Request) => {
 
   // Per-format content validation — invalid rows are skipped, not inserted.
   const valid: ImportableCard[] = []
-  let rejectedCards = 0
-  for (const card of parsed.cards) {
+  // Why cards were refused, in file order, so the learner can fix the file instead of guessing
+  // (IRS-001 rule 8). The position is 1-based and counts every card in the file, imported or not.
+  const rejected: RejectedCardInput[] = []
+  for (const [position, card] of parsed.cards.entries()) {
     const validated = validateCardContent(card.type, card.content)
     if (!validated.ok) {
-      rejectedCards++
+      rejected.push({ index: position + 1, errors: validated.errors })
       continue
     }
     valid.push({ type: card.type, content: validated.data, tags: card.tags })
   }
+  // The JSON path validates inside `parseHubDeckJson`, before this loop ever sees the card, so its
+  // refusals arrive as `invalidCards` with their reasons. Merge both sources and keep file order, so a
+  // JSON import reports the same thing a text import does (IRS-001 rule 8).
+  const jsonRejected: RejectedCardInput[] =
+    'invalidCards' in parsed && Array.isArray(parsed.invalidCards) ? parsed.invalidCards : []
+  const rejectionReport = collectRejections(
+    [...jsonRejected, ...rejected].sort((a, b) => a.index - b.index),
+  )
 
   const deckName = await uniqueDeckName(body.deckName ?? parsed.name)
   const due = new Date().toISOString()
@@ -165,7 +190,12 @@ export const POST = withRoute(async (req: Request) => {
       deckId: result,
       deckName,
       imported: valid.length,
-      rejectedCards,
+      rejectedCards: rejectionReport.total,
+      // The first 20 reasons and whether there were more (IRS-001 rule 8). Absent-when-empty keeps
+      // the old response byte-identical for a clean import, which existing callers rely on.
+      ...(rejectionReport.total > 0
+        ? { rejections: rejectionReport.reasons, rejectionsTruncated: rejectionReport.truncated }
+        : {}),
       skippedModels: parsed.skippedModels,
     },
     { status: 201 },

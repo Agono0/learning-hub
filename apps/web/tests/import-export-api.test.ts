@@ -100,6 +100,62 @@ describe('Import & Export API Handlers (/api/import, /api/export)', () => {
     expect(data.imported).toBe(1)
   })
 
+  it('POST /api/import returns the first rejection reasons (IRS-001 rule 8)', async () => {
+    // Two good cards and two broken ones: the response must name the broken positions with the
+    // validator's own words, and leave a clean import's response unchanged (asserted below).
+    // Built through the real export shape, then two broken entries spliced in, so the payload is a
+    // deck this importer accepts and the only failures are the ones under test.
+    const deck = exportDeckToJSON({
+      name: 'Partly broken deck',
+      cards: [
+        { type: 'basic', content: { basic: { front: 'ok one', back: 'a' } } },
+        { type: 'basic', content: { basic: { front: 'ok two', back: 'b' } } },
+      ],
+    } as never) as unknown as { cards: unknown[] }
+    deck.cards.splice(1, 0, { type: 'basic', content: { basic: { back: 'no front' } } })
+    deck.cards.push({ type: 'cloze', content: { cloze: { answers: ['x'], mode: 'basic' } } })
+    const payload = JSON.stringify(deck)
+    const req = new Request('http://localhost/api/import', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ kind: 'json', payload }),
+    })
+    const res = await M.importHandler.POST(req)
+    expect(res.status).toBe(201)
+    const data = (await res.json()) as {
+      imported: number
+      rejectedCards: number
+      rejections?: { index: number; reason: string }[]
+      rejectionsTruncated?: boolean
+    }
+    expect(data.imported).toBe(2)
+    expect(data.rejectedCards).toBe(2)
+    expect(data.rejections).toHaveLength(2)
+    // 1-based positions in the file: the second and fourth cards were refused.
+    expect(data.rejections!.map((r) => r.index)).toEqual([2, 4])
+    expect(data.rejections!.every((r) => r.reason.length > 0 && r.reason !== 'unknown')).toBe(true)
+    expect(data.rejectionsTruncated).toBe(false)
+  })
+
+  it('leaves a clean import response without a rejections field', async () => {
+    const payload = JSON.stringify(
+      exportDeckToJSON({
+        name: 'Clean deck',
+        cards: [{ type: 'basic', content: { basic: { front: 'q', back: 'a' } } }],
+      } as never),
+    )
+    const req = new Request('http://localhost/api/import', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ kind: 'json', payload }),
+    })
+    const res = await M.importHandler.POST(req)
+    expect(res.status).toBe(201)
+    const data = (await res.json()) as Record<string, unknown>
+    expect(data.imported).toBe(1)
+    expect('rejections' in data).toBe(false)
+  })
+
   it('GET /api/export downloads deck in JSON format with attachment header', async () => {
     const req = new Request(`http://localhost/api/export?deckId=${createdDeckId}&format=json`)
     const res = await M.exportHandler.GET(req)

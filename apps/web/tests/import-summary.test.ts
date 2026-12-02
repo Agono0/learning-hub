@@ -49,6 +49,40 @@ describe('summarizeImport', () => {
   })
 })
 
+describe('IRS-001 rule 8: the summary names why cards were refused', () => {
+  it('repeats the reasons the server sent, at most two, and counts the rest', () => {
+    const s = summarizeImport({
+      imported: 2,
+      rejectedCards: 4,
+      rejections: [
+        { index: 3, reason: 'basic.front: Required' },
+        { index: 5, reason: 'basic.back: Required' },
+        { index: 9, reason: 'cloze.text: Required' },
+      ],
+      rejectionsTruncated: true,
+    })
+    expect(s.warning).toContain('4 cards were not imported')
+    expect(s.warning).toContain(
+      'First refused: card 3: basic.front: Required; card 5: basic.back: Required (and 2 more).',
+    )
+  })
+
+  it('keeps the old wording when the server sends no reasons', () => {
+    const s = summarizeImport({ imported: 3, rejectedCards: 1 })
+    expect(s.warning).toBe('1 card was not imported because it failed validation.')
+  })
+
+  it('ignores malformed reason rows instead of printing them', () => {
+    const s = summarizeImport({
+      imported: 1,
+      rejectedCards: 2,
+      // A server that sends junk must not turn into a sentence.
+      rejections: [{ index: 0, reason: '' } as never],
+    })
+    expect(s.warning).toBe('2 cards were not imported because they failed validation.')
+  })
+})
+
 describe('StatusLineView', () => {
   const html = (kind: 'ok' | 'warn' | 'error' | 'info') =>
     renderToStaticMarkup(createElement(StatusLineView, { line: { kind, text: 'x' } }))
