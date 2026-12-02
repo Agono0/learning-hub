@@ -38,7 +38,7 @@ function Row({ item, pinned, t, onNote }: { item: RecentItem; pinned: boolean; t
       </Link>
       <IconButton
         size="sm"
-        label={act(pinned ? 'nav.recent.unpin' : 'nav.recent.pin')}
+        label={act(pinned ? 'nav.recent.unpinRecent' : 'nav.recent.pin')}
         onClick={() => {
           if (pinned) return unpinItem(item.id)
           const res = pinItem(item.id)

@@ -4,11 +4,11 @@ import {
   PINNED_MAX,
   RECENT_MAX,
   parseRecent,
-  pin,
+  pinRecent,
   recordOpen,
   removeFromList,
   serializeRecent,
-  unpin,
+  unpinRecent,
   visibleLists,
   type RecentItem,
   type RecentState,
@@ -51,44 +51,44 @@ describe('recent', () => {
 describe('pins', () => {
   const base = (): RecentState => recordOpen(recordOpen(EMPTY_RECENT, item(1)), item(2))
   it('moves a recent item to the pins and keeps pin order', () => {
-    const a = pin(base(), 'course:1')
+    const a = pinRecent(base(), 'course:1')
     expect(a.ok).toBe(true)
     if (!a.ok) return
-    const b = pin(a.state, 'course:2')
+    const b = pinRecent(a.state, 'course:2')
     if (!b.ok) throw new Error('expected ok')
     expect(b.state.pinned.map((p) => p.id)).toEqual(['course:1', 'course:2'])
     expect(b.state.recent).toEqual([])
   })
   it('pinning twice changes nothing; pinning an unknown item is refused', () => {
-    const a = pin(base(), 'course:1')
+    const a = pinRecent(base(), 'course:1')
     if (!a.ok) throw new Error('expected ok')
-    const again = pin(a.state, 'course:1')
+    const again = pinRecent(a.state, 'course:1')
     expect(again).toEqual({ ok: true, state: a.state })
-    expect(pin(base(), 'course:99')).toEqual({ ok: false, reason: 'unknown' })
+    expect(pinRecent(base(), 'course:99')).toEqual({ ok: false, reason: 'unknown' })
   })
   it('stops at 20 pins', () => {
     let s: RecentState = { recent: [], pinned: [] }
     for (let i = 1; i <= PINNED_MAX; i++) s = { ...s, pinned: [...s.pinned, item(i)] }
     s = { ...s, recent: [item(99)] }
-    expect(pin(s, 'course:99')).toEqual({ ok: false, reason: 'full' })
+    expect(pinRecent(s, 'course:99')).toEqual({ ok: false, reason: 'full' })
   })
   it('a pinned item stays pinned and is not shown twice when opened again', () => {
-    const a = pin(base(), 'course:1')
+    const a = pinRecent(base(), 'course:1')
     if (!a.ok) throw new Error('expected ok')
     const s = recordOpen(a.state, item(1, { openedAt: 50 }))
     expect(s.pinned).toHaveLength(1)
     expect(s.pinned[0]?.openedAt).toBe(50)
     expect(s.recent.some((r) => r.id === 'course:1')).toBe(false)
   })
-  it('unpin returns the item to recent in time order', () => {
-    const a = pin(base(), 'course:1')
+  it('unpinRecent returns the item to recent in time order', () => {
+    const a = pinRecent(base(), 'course:1')
     if (!a.ok) throw new Error('expected ok')
-    const s = unpin(a.state, 'course:1')
+    const s = unpinRecent(a.state, 'course:1')
     expect(s.pinned).toEqual([])
     expect(s.recent.map((r) => r.id)).toEqual(['course:2', 'course:1'])
   })
   it('remove from list also removes a pin, never anything else', () => {
-    const a = pin(base(), 'course:1')
+    const a = pinRecent(base(), 'course:1')
     if (!a.ok) throw new Error('expected ok')
     expect(removeFromList(a.state, 'course:1').pinned).toEqual([])
   })
@@ -109,7 +109,7 @@ describe('private items', () => {
 
 describe('storage', () => {
   it('round trips', () => {
-    const a = pin(recordOpen(recordOpen(EMPTY_RECENT, item(1, { private: true })), item(2)), 'course:2')
+    const a = pinRecent(recordOpen(recordOpen(EMPTY_RECENT, item(1, { private: true })), item(2)), 'course:2')
     if (!a.ok) throw new Error('expected ok')
     expect(parseRecent(serializeRecent(a.state))).toEqual(a.state)
   })

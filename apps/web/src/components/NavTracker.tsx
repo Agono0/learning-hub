@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { createTranslator } from '@learning-hub/core/i18n/index'
-import { parseDeepLink, previewLabelKey } from '@learning-hub/core/nav/index'
+import { parseItemLink, previewLabelKey } from '@learning-hub/core/nav/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { routeTitleKey } from '@/lib/route-titles'
 import { trackRoute } from '@/lib/nav-store'
@@ -23,7 +23,7 @@ export function NavTracker() {
     const query = search?.toString() ?? ''
     const path = query ? `${pathname}?${query}` : pathname
     const { t } = createTranslator(locale)
-    const link = parseDeepLink(path)
+    const link = parseItemLink(path)
     const key = routeTitleKey(pathname)
     const title = link
       ? t('nav.recent.item', { kind: t(previewLabelKey(link.kind)), id: link.id })

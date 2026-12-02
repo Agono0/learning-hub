@@ -47,10 +47,10 @@ export function recordOpen(state: RecentState, item: RecentItem): RecentState {
   return { recent: [item, ...rest].slice(0, RECENT_MAX), pinned: state.pinned }
 }
 
-export type PinResult = { ok: true; state: RecentState } | { ok: false; reason: 'full' | 'unknown' }
+export type RecentPinResult = { ok: true; state: RecentState } | { ok: false; reason: 'full' | 'unknown' }
 
 /** Pin an item that is in the recent list (or already pinned). Pinning twice changes nothing. */
-export function pin(state: RecentState, id: string): PinResult {
+export function pinRecent(state: RecentState, id: string): RecentPinResult {
   if (state.pinned.some((p) => p.id === id)) return { ok: true, state }
   const item = state.recent.find((r) => r.id === id)
   if (!item) return { ok: false, reason: 'unknown' }
@@ -62,7 +62,7 @@ export function pin(state: RecentState, id: string): PinResult {
 }
 
 /** Unpin: the item goes back to the recent list at the place its time gives it. */
-export function unpin(state: RecentState, id: string): RecentState {
+export function unpinRecent(state: RecentState, id: string): RecentState {
   const item = state.pinned.find((p) => p.id === id)
   if (!item) return state
   const recent = [...state.recent, item].sort((a, b) => b.openedAt - a.openedAt).slice(0, RECENT_MAX)

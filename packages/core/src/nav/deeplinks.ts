@@ -34,7 +34,7 @@ export interface DeepLink {
 }
 
 /** Build the link for an item, or null when the id could not be put in a link safely. */
-export function buildDeepLink(link: DeepLink): string | null {
+export function buildItemLink(link: DeepLink): string | null {
   const spec = DEEP_LINK_KINDS[link.kind]
   if (!spec || !ID_PATTERN.test(link.id)) return null
   const query = new URLSearchParams()
@@ -44,7 +44,7 @@ export function buildDeepLink(link: DeepLink): string | null {
 }
 
 /** Read a link back. An unknown pane is dropped; an unknown route or a bad id gives null. */
-export function parseDeepLink(href: string): DeepLink | null {
+export function parseItemLink(href: string): DeepLink | null {
   if (typeof href !== 'string' || href[0] !== '/' || href[1] === '/') return null
   const at = href.indexOf('?')
   const path = at < 0 ? href : href.slice(0, at)

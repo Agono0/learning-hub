@@ -1,37 +1,37 @@
 import { describe, expect, it } from 'vitest'
-import { buildDeepLink, noticeFor, parseDeepLink, previewLabelKey } from '../src/nav/deeplinks'
+import { buildItemLink, noticeFor, parseItemLink, previewLabelKey } from '../src/nav/deeplinks'
 
 describe('deep links', () => {
   it('builds and parses each kind with the id only', () => {
-    expect(buildDeepLink({ kind: 'course', id: '7' })).toBe('/courses/course?id=7')
-    expect(buildDeepLink({ kind: 'lesson', id: '12' })).toBe('/courses/lesson?id=12')
-    expect(buildDeepLink({ kind: 'bank', id: '3' })).toBe('/courses/bank?id=3')
-    expect(buildDeepLink({ kind: 'page', id: '01HZX' })).toBe('/p?pageId=01HZX')
+    expect(buildItemLink({ kind: 'course', id: '7' })).toBe('/courses/course?id=7')
+    expect(buildItemLink({ kind: 'lesson', id: '12' })).toBe('/courses/lesson?id=12')
+    expect(buildItemLink({ kind: 'bank', id: '3' })).toBe('/courses/bank?id=3')
+    expect(buildItemLink({ kind: 'page', id: '01HZX' })).toBe('/p?pageId=01HZX')
     for (const l of [
       { kind: 'course', id: '7' },
       { kind: 'page', id: '01HZX', pane: 'comments' },
     ] as const)
-      expect(parseDeepLink(buildDeepLink(l) as string)).toEqual(l)
+      expect(parseItemLink(buildItemLink(l) as string)).toEqual(l)
   })
   it('keeps a known pane and drops an unknown one', () => {
-    expect(buildDeepLink({ kind: 'course', id: '7', pane: 'members' })).toBe(
+    expect(buildItemLink({ kind: 'course', id: '7', pane: 'members' })).toBe(
       '/courses/course?id=7&pane=members',
     )
-    expect(buildDeepLink({ kind: 'course', id: '7', pane: 'secrets' })).toBe('/courses/course?id=7')
-    expect(parseDeepLink('/courses/course?id=7&pane=secrets')).toEqual({ kind: 'course', id: '7' })
-    expect(buildDeepLink({ kind: 'bank', id: '3', pane: 'outline' })).toBe('/courses/bank?id=3')
+    expect(buildItemLink({ kind: 'course', id: '7', pane: 'secrets' })).toBe('/courses/course?id=7')
+    expect(parseItemLink('/courses/course?id=7&pane=secrets')).toEqual({ kind: 'course', id: '7' })
+    expect(buildItemLink({ kind: 'bank', id: '3', pane: 'outline' })).toBe('/courses/bank?id=3')
   })
   it('refuses ids that are not ids, so a title cannot ride in a link', () => {
-    expect(buildDeepLink({ kind: 'course', id: 'Biology 101' })).toBeNull()
-    expect(buildDeepLink({ kind: 'course', id: '' })).toBeNull()
-    expect(buildDeepLink({ kind: 'course', id: 'a'.repeat(65) })).toBeNull()
-    expect(parseDeepLink('/courses/course?id=Biology%20101')).toBeNull()
+    expect(buildItemLink({ kind: 'course', id: 'Biology 101' })).toBeNull()
+    expect(buildItemLink({ kind: 'course', id: '' })).toBeNull()
+    expect(buildItemLink({ kind: 'course', id: 'a'.repeat(65) })).toBeNull()
+    expect(parseItemLink('/courses/course?id=Biology%20101')).toBeNull()
   })
   it('does not parse other routes or off-site targets', () => {
-    expect(parseDeepLink('/review?id=3')).toBeNull()
-    expect(parseDeepLink('//evil.example/courses/course?id=3')).toBeNull()
-    expect(parseDeepLink('https://evil.example/courses/course?id=3')).toBeNull()
-    expect(parseDeepLink('/courses/course')).toBeNull()
+    expect(parseItemLink('/review?id=3')).toBeNull()
+    expect(parseItemLink('//evil.example/courses/course?id=3')).toBeNull()
+    expect(parseItemLink('https://evil.example/courses/course?id=3')).toBeNull()
+    expect(parseItemLink('/courses/course')).toBeNull()
   })
   it('a missing item offers search; a denied one does not say the item is missing', () => {
     expect(noticeFor('missing')).toEqual({

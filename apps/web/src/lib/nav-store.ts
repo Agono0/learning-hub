@@ -11,20 +11,20 @@ import {
   goBack,
   goForward,
   isPrivateRoute,
-  parseDeepLink,
+  parseItemLink,
   parseNavHistory,
   parseRecent,
-  pin,
+  pinRecent,
   recordOpen,
   recordScroll,
   removeFromList,
   serializeNavHistory,
   serializeRecent,
-  unpin,
+  unpinRecent,
   visit,
   type NavEntry,
   type NavHistory,
-  type PinResult,
+  type RecentPinResult,
   type RecentItem,
   type RecentState,
 } from '@learning-hub/core/nav/index'
@@ -101,7 +101,7 @@ export const clearPendingMove = (): void => {
 
 /** The recent-list id and kind for a path: an item link when it parses as one, else the route. */
 export function recentIdentity(path: string): { id: string; kind: RecentItem['kind'] } {
-  const link = parseDeepLink(path)
+  const link = parseItemLink(path)
   if (link) return { id: `${link.kind}:${link.id}`, kind: link.kind }
   return { id: `route:${path.split('?')[0] ?? path}`, kind: 'route' }
 }
@@ -132,14 +132,14 @@ export function stepHistory(direction: 'back' | 'forward', scrollY: number): Nav
   return move.target
 }
 
-export function pinItem(id: string): PinResult {
-  const result = pin(getRecentSnapshot(), id)
+export function pinItem(id: string): RecentPinResult {
+  const result = pinRecent(getRecentSnapshot(), id)
   if (result.ok) write(NAV_RECENT_KEY, serializeRecent(result.state))
   return result
 }
 
 export function unpinItem(id: string): void {
-  write(NAV_RECENT_KEY, serializeRecent(unpin(getRecentSnapshot(), id)))
+  write(NAV_RECENT_KEY, serializeRecent(unpinRecent(getRecentSnapshot(), id)))
 }
 
 export function removeItem(id: string): void {
