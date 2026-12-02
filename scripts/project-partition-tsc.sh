@@ -37,14 +37,18 @@
 # component-sized web closure of about 2500 files does fit, at about 1600 MB. So this script is for
 # core-sized programs; for web, run the component's own closure rather than the project.
 #
-# The same holds for packages/core, measured on a 1993 MiB box with this script (no typeRoots):
-#   packages/core/src/**      1489 files  program 2561  exit 0  peak 1557 MB   fits
-#   packages/core/tests/**     887 files  killed       exit 137 peak 1839 MB   does not fit
-#   packages/core/**          2376 files  killed       exit 137 peak 1839 MB   does not fit
-# The reason is one clause: the vitest type graph joins the program, so a partition that includes
-# core's tests reads far more than the files it listed. The rule that follows, and it applies to
-# every cell here: a run killed at its peak is reported as did-not-fit with that peak, never as red,
-# because a box limit is not a code failure. Source-only core partitions are the useful unit.
+# The same holds for packages/core, and harder, measured on a 1993 MiB box with this script:
+#   packages/core/src/**      1489 files  killed  exit 137  peak 1689 MB   does not fit
+#   packages/core/tests/**     887 files  killed  exit 137  peak 1692 MB   does not fit
+#   packages/core/**          2376 files  killed  exit 137  peak 1688 MB   does not fit
+#   one source file and its closure        exit 0  program 2911  peak 1672 MB   fits
+# The reason is one clause: packages/core sets `types: ["vitest/globals"]`, and since v7.1 resolves
+# that entry, the vitest type graph joins every core partition, so a partition reads far more than
+# the files it listed. While the entry could not resolve, the same 1489-file src partition ran at
+# 546 MB in 1.9 s and reported TS2688 instead. So on this box a core partition has to be small: one
+# component, not a whole src/, and expect the program count to include the vitest graph.
+# The rule that follows, and it applies to every cell here: a run killed at its peak is reported as
+# did-not-fit with that peak, never as red, because a box limit is not a code failure.
 #
 # Coverage: files come from the project's OWN resolved list (`tsc -p tsconfig.json --showConfig`),
 # never a glob written here, and the union line reports the summed partition files against that
