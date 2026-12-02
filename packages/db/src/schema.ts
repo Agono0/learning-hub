@@ -9393,6 +9393,7 @@ export const deckChangeLog = table(
   (t) => [index('deck_change_log_deck_idx').on(t.deckId, t.createdAt)],
 )
 
+/**
  * Per-device settings the planner day surfaces keep for the owner (spec 08.05, AMB-501/504/506).
  *
  * Three small documents - the fitted energy curve, the night guard preferences and the exam windows -
@@ -9400,6 +9401,7 @@ export const deckChangeLog = table(
  * their shape belongs to core, not to SQL. The key is validated at the route, and the value is the
  * exact JSON the client already wrote to localStorage, so the move off the device is a read and a
  * write in the same shape.
+ */
 export const plannerDayStore = table('planner_day_store', {
   key: text('key').primaryKey(),
   value: text('value').notNull(),
@@ -9412,8 +9414,10 @@ export const plannerDayStore = table('planner_day_store', {
  * from the three phase scores (0..1, the engine's own scale). `owner_id` is the verified principal's
  * actor id, set by the route and never read from a request body. Sessions are the learner's own record,
  * so the history is `(owner_id, started_at)` and the row is never deleted by the studio.
+ */
 export const srlSessions = table(
   'srl_sessions',
+  {
     id: text('id').primaryKey(),
     ownerId: text('owner_id').notNull(),
     challengeId: text('challenge_id').notNull(),
@@ -9428,6 +9432,7 @@ export const srlSessions = table(
     startedAt: text('started_at').notNull(),
     completedAt: text('completed_at'),
     metricsJson: text('metrics_json'),
+  },
   (t) => [index('srl_sessions_owner_started_idx').on(t.ownerId, t.startedAt)],
+)
 export type SrlSessionRow = typeof srlSessions.$inferSelect
-
