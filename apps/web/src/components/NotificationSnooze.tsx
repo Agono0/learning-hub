@@ -166,7 +166,7 @@ export function SnoozeRunner() {
         }
         if (due.length) void qc.invalidateQueries({ queryKey: KEY })
       } catch {
-        /* offline or not ready: try again next minute */
+        /* silent-write-ok: offline or not ready; the next minute retries, and the snooze is marked before delivery on purpose */
       } finally {
         running.current = false
       }

@@ -82,7 +82,7 @@ export function PracticeSection() {
           setNote(t('habits.practice.removed', { count: formatNumber(res.count, locale) }))
         }
       } catch {
-        // The switch is already off; the anchors are cleaned on the next try.
+        // silent-write-ok: the switch is already off locally and the anchors are cleaned on the next try.
       }
     }
   }

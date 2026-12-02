@@ -194,7 +194,7 @@ export function PrototypeExemplarStudio() {
           }
         }
       } catch {
-        // fall through to local computation
+        // silent-write-ok: API-first with a pure-engine fallback, which computes the same result locally
       }
       return {
         evaluation: evaluateCategorizationSession(activeSet, buildSubmission()),
@@ -222,7 +222,7 @@ export function PrototypeExemplarStudio() {
         })
         if (res?.plan) return res.plan
       } catch {
-        // fall through to local computation
+        // silent-write-ok: API-first with a pure-engine fallback, which computes the same result locally
       }
       return planDiscriminatingBlock(activeSet, 6)
     },
@@ -242,7 +242,7 @@ export function PrototypeExemplarStudio() {
         })
         if (res?.deck) return res.deck
       } catch {
-        // fall through to local computation
+        // silent-write-ok: API-first with a pure-engine fallback, which computes the same result locally
       }
       return generateCategorizationDeck(activeSet, currentEvaluation)
     },
@@ -261,7 +261,7 @@ export function PrototypeExemplarStudio() {
         })
         if (res?.map) return res.map
       } catch {
-        // fall through to local computation
+        // silent-write-ok: API-first with a pure-engine fallback, which computes the same result locally
       }
       return buildCategorizationMap(activeSet, buildSubmission())
     },
@@ -322,7 +322,7 @@ export function PrototypeExemplarStudio() {
         })
         if (planned?.schedule) return planned.schedule
       } catch {
-        // fall through to local planning
+        // silent-write-ok: session history is a nicety; the plan is computed locally either way
       }
       return planCategorizationStudy(history, {
         now: new Date().toISOString(),

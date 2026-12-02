@@ -379,7 +379,7 @@ export function WorkedExampleStudio({
         })
         if (res?.state && gen === sessionGen.current) setSession(res.state)
       } catch {
-        // Manual mode (rule 9): the in-browser mirror already holds this state.
+        // silent-write-ok: manual mode (rule 9) - the in-browser mirror already holds this state.
       }
     })
   }

@@ -143,7 +143,7 @@ export function useMaxFocusNotifier(): null {
           })
         }
       } catch {
-        /* the notification pipeline must never break the UI */
+        /* silent-write-ok: the notification pipeline must never break the UI; the log is telemetry */
       }
     })()
     // Depend on the observation itself: polls produce fresh objects, but the

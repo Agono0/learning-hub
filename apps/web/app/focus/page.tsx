@@ -634,7 +634,7 @@ export default function FocusPage() {
         delaySec,
       })
     } catch {
-      /* best-effort */
+      /* silent-write-ok: friction telemetry, best effort; the gate itself is already ticked */
     }
     if (proceeded) {
       setTimeout(() => setGate(null), 600)
