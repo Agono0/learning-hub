@@ -226,6 +226,12 @@ export * as reminderSchedule from './reminders/schedule'
 export * as localeNegotiation from './i18n/locale-negotiation'
 export * as messageLint from './i18n/message-lint'
 
+export * as integrityOrphans from './integrity/orphans'
+export * as integrityCounts from './integrity/counts'
+export * as integrityDuplicates from './integrity/duplicates'
+export * as integrityRepair from './integrity/repair'
+export * as integrityBackfill from './integrity/backfill-check'
+
 export * from './discovery'
 export * from './local-sync/lan-server'
 export * from './local-sync/lan-session-host'

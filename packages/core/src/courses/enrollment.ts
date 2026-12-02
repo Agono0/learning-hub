@@ -33,6 +33,8 @@ export interface CourseForEnrolment {
   mode: EnrolmentMode
   /** True when this learner holds an invite for the course. */
   invited?: boolean
+  /** No teacher is left (LMS-205): the course stays listed and readable, new enrolments pause. */
+  unstaffed?: boolean
 }
 
 /** One learner's row for one course, as stored. */
@@ -52,6 +54,7 @@ export type EnrolmentErrorCode =
   | 'already_requested'
   | 'not_active'
   | 'not_requested'
+  | 'unstaffed'
 
 /** What the course page states before the learner tries anything. */
 export type EnrolmentAvailability =
@@ -60,7 +63,7 @@ export type EnrolmentAvailability =
   | { kind: 'open' }
   | { kind: 'by_invite' }
   | { kind: 'by_approval' }
-  | { kind: 'closed'; reason: 'not_published' | 'archived' }
+  | { kind: 'closed'; reason: 'not_published' | 'archived' | 'unstaffed' }
 
 export function availability(
   course: CourseForEnrolment,
@@ -70,6 +73,7 @@ export function availability(
   if (record?.state === 'requested') return { kind: 'pending' }
   if (!course.published) return { kind: 'closed', reason: 'not_published' }
   if (course.archived) return { kind: 'closed', reason: 'archived' }
+  if (course.unstaffed) return { kind: 'closed', reason: 'unstaffed' }
   if (course.mode === 'invite') return { kind: 'by_invite' }
   if (course.mode === 'approval') return { kind: 'by_approval' }
   return { kind: 'open' }
@@ -87,6 +91,7 @@ export function enrol(
 ): EnrolDecision {
   if (!course.published) return { ok: false, error: { code: 'not_published' } }
   if (course.archived) return { ok: false, error: { code: 'archived' } }
+  if (course.unstaffed) return { ok: false, error: { code: 'unstaffed' } }
   if (record?.state === 'active') return { ok: false, error: { code: 'already_enrolled' } }
   if (record?.state === 'requested') return { ok: false, error: { code: 'already_requested' } }
   if (course.mode === 'invite' && !course.invited) {
