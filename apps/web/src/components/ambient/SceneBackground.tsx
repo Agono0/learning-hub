@@ -154,16 +154,27 @@ function BackgroundLayer({
           size: rand() * 1.2 + 0.3,
           opacity: (rand() * 0.5 + 0.1) * (0.4 + params.intensity),
         }))
-        return (
-          <div className="absolute inset-0" style={{ backgroundColor: `hsl(${(35 + params.hueShift + 360) % 360} 18% 92%)` }}>
+        const grain = (lightness: number, dotClass: string, wrapper: string) => (
+          <div
+            className={`absolute inset-0 ${wrapper}`}
+            style={{ backgroundColor: `hsl(${(35 + params.hueShift + 360) % 360} 18% ${lightness}%)` }}
+          >
             {dots.map((dot, index) => (
               <span
                 key={index}
-                className="absolute rounded-full bg-black"
+                className={`absolute rounded-full ${dotClass}`}
                 style={{ left: `${dot.left}%`, top: `${dot.top}%`, width: dot.size, height: dot.size, opacity: dot.opacity }}
               />
             ))}
           </div>
+        )
+        // Paper is paper in both themes: cream on a light page, dark paper on a dark one, so a dark
+        // page does not get a bright slab in the middle of it.
+        return (
+          <>
+            {grain(92, 'bg-black', 'dark:hidden')}
+            {grain(14, 'bg-white', 'hidden dark:block')}
+          </>
         )
       }
       // Aurora is its own composition, not the drifting mesh in another colour: a soft band of two
