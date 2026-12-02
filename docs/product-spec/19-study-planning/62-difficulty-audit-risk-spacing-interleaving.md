@@ -21,11 +21,11 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
 - **Repo placement:** `packages/core/src/difficulty-audit/index.ts`:`:332` to `:371`
 - **Dependencies:** PLN-502
 - **Acceptance:**
-  - [ ] The rule is exact.
-  - [ ] The edge cases are tested.
+  - [x] The rule is exact.
+  - [x] The edge cases are tested.
 - **Test plan:** a unit test per rule; an edge test; a repeat test.
 - **Sources:** `packages/core/src/difficulty-audit/index.ts`:`:332` to `:371`
-- **Baseline:** `[x]` exists, empty case `[ ]`, window `[ ]`.
+- **Baseline:** `[x]` exists, empty case `[x]`: a learner with no self-reported minutes and no measured retrieval scores 0 and reads low with the reason; window `[x]`: the sixty minute floor scales with `windowDays`.
 - **Arabic and RTL:** Guidance text is English; the Arabic text is a proposal, and the layout mirrors for RTL.
 
 ### PLN-554 Fluency risk labels
@@ -47,11 +47,11 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
 - **Repo placement:** `packages/core/src/difficulty-audit/index.ts`:`:372` to `:386`
 - **Dependencies:** PLN-502
 - **Acceptance:**
-  - [ ] The rule is exact.
-  - [ ] The edge cases are tested.
+  - [x] The rule is exact.
+  - [x] The edge cases are tested.
 - **Test plan:** a unit test per rule; an edge test; a repeat test.
 - **Sources:** `packages/core/src/difficulty-audit/index.ts`:`:372` to `:386`
-- **Baseline:** `[x]` exists, boundary tests `[ ]`.
+- **Baseline:** `[x]` exists, boundary tests `[x]`: a short series divides by the days reported, so three reported days cannot be judged against seven.
 - **Arabic and RTL:** Guidance text is English; the Arabic text is a proposal, and the layout mirrors for RTL.
 
 ### PLN-555 Spacing audit inputs and no data
@@ -73,11 +73,11 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
 - **Repo placement:** `packages/core/src/difficulty-audit/index.ts`:`:398` to `:445`
 - **Dependencies:** PLN-502
 - **Acceptance:**
-  - [ ] The rule is exact.
-  - [ ] The edge cases are tested.
+  - [x] The rule is exact.
+  - [x] The edge cases are tested.
 - **Test plan:** a unit test per rule; an edge test; a repeat test.
 - **Sources:** `packages/core/src/difficulty-audit/index.ts`:`:398` to `:445`
-- **Baseline:** `[x]` exists, short series `[ ]`.
+- **Baseline:** `[x]` exists, short series `[x]`: `auditSpacing` uses the days actually reported for the ratio and the spread.
 - **Arabic and RTL:** Guidance text is English; the Arabic text is a proposal, and the layout mirrors for RTL.
 
 ### PLN-556 Spacing spread and verdicts
@@ -125,9 +125,9 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
 - **Repo placement:** `packages/core/src/difficulty-audit/index.ts`:`:501` to `:561`
 - **Dependencies:** PLN-502
 - **Acceptance:**
-  - [ ] The rule is exact.
-  - [ ] The edge cases are tested.
+  - [x] The rule is exact.
+  - [x] The edge cases are tested.
 - **Test plan:** a unit test per rule; an edge test; a repeat test.
 - **Sources:** `packages/core/src/difficulty-audit/index.ts`:`:501` to `:561`
-- **Baseline:** `[x]` exists, run bound `[~]`.
+- **Baseline:** `[x]` exists, run bound `[x]`: the result carries `runIsUpperBound` so a screen never presents the pair count as a measured run.
 - **Arabic and RTL:** Guidance text is English; the Arabic text is a proposal, and the layout mirrors for RTL.
