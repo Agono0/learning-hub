@@ -1,0 +1,70 @@
+/**
+ * Graph history with no pages yet (first-run lane).
+ *
+ * The page used to draw the slider, the play control and a "0 pages · 0 links" line and then stop:
+ * a new space looked broken instead of new. These render the real component through its state seam
+ * so the empty branch, the drawn branch and both languages are covered without a workspace behind
+ * it.
+ */
+import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { GraphHistory } from '../src/components/graph/GraphHistory'
+
+const RANGE = { from: Date.UTC(2025, 0, 1), to: Date.UTC(2026, 0, 1) }
+
+const EMPTY = { date: '2026-01-01', incomplete: false, nodes: [], links: [] }
+const DRAWN = {
+  date: '2026-01-01',
+  incomplete: false,
+  nodes: [
+    { id: 'p1', title: 'First page' },
+    { id: 'p2', title: 'Second page' },
+  ],
+  links: [{ sourceId: 'p1', targetId: 'p2' }],
+}
+
+const html = (locale: string, at: typeof EMPTY | typeof DRAWN) =>
+  renderToStaticMarkup(
+    React.createElement(GraphHistory, {
+      t: createTranslator(locale).t,
+      initialRange: RANGE,
+      initialAt: at,
+    }),
+  ).replace(/<!-- -->/g, '')
+
+describe('GraphHistory empty state', () => {
+  it('explains a space with no pages instead of drawing nothing', () => {
+    const out = html('en', EMPTY)
+    expect(out).toContain('Nothing to draw yet')
+    expect(out).toContain('This graph draws the links between your pages over time.')
+    expect(out).toContain('href="/notes"')
+    expect(out).toContain('Open your notes')
+    // The counts line still tells the truth about the date being looked at.
+    expect(out).toContain('0 pages · 0 links')
+    // No graph drawing: the only svg left is the empty state's icon.
+    expect(out).not.toContain('viewBox="0 0 520 520"')
+  })
+
+  it('says the same thing in Arabic, from the catalog rather than the fallback', () => {
+    const out = html('ar', EMPTY)
+    expect(out).toContain('لا شيء لرسمه بعد')
+    expect(out).toContain('افتح ملاحظاتك')
+    expect(out).not.toContain('Nothing to draw yet')
+  })
+
+  it('draws the graph, and no empty state, once there are pages', () => {
+    const out = html('en', DRAWN)
+    expect(out).toContain('<svg')
+    expect(out).toContain('First page')
+    expect(out).not.toContain('Nothing to draw yet')
+    expect(out).toContain('2 pages · 1 links')
+  })
+
+  it('renders the empty state in Arabic without an English fallback leaking in', () => {
+    const out = html('ar', DRAWN)
+    expect(out).toContain('<svg')
+    expect(out).not.toContain('Nothing to draw yet')
+  })
+})

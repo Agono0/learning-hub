@@ -69,6 +69,7 @@ import * as l7g from './l7g-exposure'
 import * as a16ib from './a16-idea-inbox'
 import * as l7d from './l7d-resurface'
 import * as l7f from './l7f-observed'
+import * as l14b from './l14b-graph-history-empty'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -92,6 +93,7 @@ export const LANE_FILES = {
   'a8-vault-keys': a8,
   'l6-learning-capture': l6,
   'l7-forms-export': l7,
+  'l14b-graph-history-empty': l14b,
   'l8-platform-a11y': l8,
   'l9-courses-social': l9,
   'l9b-tutor-attendance': l9b,

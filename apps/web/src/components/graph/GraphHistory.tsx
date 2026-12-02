@@ -9,7 +9,10 @@
  * readers get instant redraws with no fades (KNW-371 rule 3).
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
+import { Network } from 'lucide-react'
 import { layoutForceGraph } from '@learning-hub/core/pages/index'
+import { EmptyState } from '@/ui'
 import { pagesRequest } from '@/lib/pages-api'
 import { resolveWorkspaceId } from '@/lib/notes-actions'
 import { TimeSlider, dayFloor } from './TimeSlider'
@@ -32,6 +35,10 @@ const FALLBACK: Record<string, string> = {
   'graph.history.continue': 'Keep playing',
   'graph.history.play-reduced-motion': 'Play is off with reduced motion; step the slider by hand.',
   'graph.history.load-failed': 'The history could not be read.',
+  'graph.history.empty.title': 'Nothing to draw yet',
+  'graph.history.empty.body':
+    'This graph draws the links between your pages over time. There are no pages in this space on {date}, so there is nothing to draw.',
+  'graph.history.empty.action': 'Open your notes',
   'graph.history.counts': '{nodes} pages · {links} links',
   'graph.stats.title': 'Growth',
   'graph.stats.chart': 'Chart',
@@ -59,9 +66,16 @@ interface AtResponse {
 
 export interface GraphHistoryProps {
   t?: Translate
+  /**
+   * Render seam: start from this range and snapshot instead of waiting for the first fetch. The
+   * page never passes these; the render proof uses them to put the empty state on screen without
+   * a workspace or a database behind it.
+   */
+  initialRange?: { from: number; to: number }
+  initialAt?: AtResponse | null
 }
 
-export function GraphHistory({ t: tProp }: GraphHistoryProps) {
+export function GraphHistory({ t: tProp, initialRange, initialAt }: GraphHistoryProps) {
   const t =
     tProp ??
     ((key: string, vars?: Record<string, string | number>) => {
@@ -70,9 +84,9 @@ export function GraphHistory({ t: tProp }: GraphHistoryProps) {
       return s
     })
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
-  const [range, setRange] = useState<{ from: number; to: number } | null>(null)
-  const [value, setValue] = useState<number>(Date.now())
-  const [at, setAt] = useState<AtResponse | null>(null)
+  const [range, setRange] = useState<{ from: number; to: number } | null>(initialRange ?? null)
+  const [value, setValue] = useState<number>(initialRange?.to ?? Date.now())
+  const [at, setAt] = useState<AtResponse | null>(initialAt ?? null)
   const [stats, setStats] = useState<GrowthPointRow[]>([])
   const [failed, setFailed] = useState(false)
   const positions = useRef(new Map<string, { x: number; y: number }>())
@@ -206,6 +220,24 @@ export function GraphHistory({ t: tProp }: GraphHistoryProps) {
             )
           })}
         </svg>
+      )}
+      {at && at.nodes.length === 0 && (
+        <div className="mt-4">
+          <EmptyState
+            icon={<Network className="size-8" aria-hidden />}
+            title={t('graph.history.empty.title')}
+            action={
+              <Link
+                href="/notes"
+                className="text-sm font-medium text-ac-text underline-offset-4 hover:underline"
+              >
+                {t('graph.history.empty.action')}
+              </Link>
+            }
+          >
+            {t('graph.history.empty.body', { date: new Date(value).toLocaleDateString() })}
+          </EmptyState>
+        </div>
       )}
       {stats.length > 0 && (
         <div className="mt-4">
