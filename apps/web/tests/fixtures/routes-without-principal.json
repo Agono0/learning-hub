@@ -3,7 +3,6 @@
   "open": [
     "api/ai/chat/sessions",
     "api/ai/transport",
-    "api/analytics",
     "api/anchored",
     "api/apprenticeship",
     "api/arena",
