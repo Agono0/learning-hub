@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest'
 import { HUB_METHODS, matchRoute, registeredRoutes } from '@/hub/handlers-registry'
 
 const API_DIR = resolve(__dirname, '../app/api')
+const HANDLERS_DIR = resolve(__dirname, '../src/server/handlers')
 
 function routeFiles(dir: string): string[] {
   const out: string[] = []
@@ -64,6 +65,40 @@ describe('hub handler registry', () => {
       .map((r) => `${r.method} ${r.path}`)
       .filter((key) => !shimmed.has(key))
     expect(missing).toEqual([])
+  })
+
+  /**
+   * The direction that was missing, and the one that let `tasks/trash/restore` ship unreachable: a
+   * handler file under `src/server/handlers/**` that the registry never imports, or imports and
+   * never adds, exists, typechecks and passes its own test while no request can reach it in either
+   * runtime. The two tests above walk `app/api`; a handler with no shim is invisible to both.
+   */
+  it('imports every handler module and registers every import', () => {
+    const registry = readFileSync(
+      resolve(__dirname, '../src/hub/handlers-registry.ts'),
+      'utf8',
+    )
+    const imports = [...registry.matchAll(/import \* as (\w+) from '\.\.\/server\/handlers\/([^']+)'/g)]
+    const importedPaths = new Set(imports.map((m) => m[2] ?? ''))
+
+    const handlers: string[] = []
+    const walk = (dir: string): void => {
+      for (const entry of readdirSync(dir)) {
+        const full = join(dir, entry)
+        if (statSync(full).isDirectory()) walk(full)
+        else if (entry === 'route.ts')
+          handlers.push(relative(HANDLERS_DIR, full).split(sep).join('/').replace(/\.ts$/, ''))
+      }
+    }
+    walk(HANDLERS_DIR)
+
+    const neverImported = handlers.filter((h) => !importedPaths.has(h))
+    expect(neverImported).toEqual([])
+
+    const neverAdded = imports
+      .filter((m) => !new RegExp(`add\\(\\s*'[^']*'\\s*,\\s*${m[1]}\\s*\\)`).test(registry))
+      .map((m) => m[2] ?? '')
+    expect(neverAdded).toEqual([])
   })
 
   it('prefers literal segments over dynamic ones', () => {

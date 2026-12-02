@@ -1296,7 +1296,9 @@ add('pages/learning-path', pagesLearningPath)
 add('pages/learning-path/bottlenecks', pagesBottlenecks)
 // L6: pasted markdown list bulk create (spec 17.76).
 import * as tasksPaste from '../server/handlers/tasks/paste/route'
+import * as tasksTrashRestore from '../server/handlers/tasks-trash/route'
 add('tasks/paste', tasksPaste)
+add('tasks/trash/restore', tasksTrashRestore)
 add('streak-pauses', streakPausesRoute)
 add('calendar-feeds', calendarFeedsRoute)
 add('notifications/snooze', notificationsSnoozeRoute)
