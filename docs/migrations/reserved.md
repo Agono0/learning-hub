@@ -4,7 +4,11 @@ Read this before you choose a number. Take one above the ceiling in the table, o
 
 Read it from `origin/main` (`git show origin/main:docs/migrations/reserved.md`), not from your own branch. A branch cut before the last change to this file carries the table as it was then: one lane read "the next number is 508" from its own tree after this file on main already said 511, which is the same stale-row failure this file exists to stop, one level down.
 
-Lanes read this file and never write it. It has one writer, the lane that keeps the shared-file resolution map, and it changes in a map pass or in a fix PR. A file that fifteen branches edit at once is a conflict generator, and this one has to be right.
+Numbers are allocated, not chosen, and the allocation and the row are one commit.
+
+Ask the integration lead for a number and get it in writing. Then write your own row here and your migration under that number in the same commit, and nothing else in this file. Nobody picks a number themselves, and nobody writes another lane's row.
+
+This replaces the single-writer rule that used to stand here ("lanes read this file and never write it"). That rule made the file correct and the process wrong: one writer for a file every lane needs becomes a queue, and a queue nobody honours at 04:00 produces exactly what it produced tonight, five numbers taken twice in one evening and two lanes reading a stale row from their own branch. Central allocation keeps the number unique without the queue, because the only thing that has to be serial is the allocation, not the row. The row is written by the lane that owns it, in the same commit as the migration, so a number cannot be claimed without a file and a file cannot land without a row.
 
 | number | owner                                         | state                                                 |
 | ------ | --------------------------------------------- | ----------------------------------------------------- |
@@ -31,7 +35,7 @@ Lanes read this file and never write it. It has one writer, the lane that keeps 
 | 515    | #1400 `batch/l5-permissions`                  | `page-grants-and-members`                             |
 | 516    | #1426 `batch/rel-diagnostics-privacy` (draft) | `planned-block-zone`                                  |
 
-The next number to hand out is 517. 508 is #1378's `pages-no-copy`. 509 was taken twice in one pass, by #1387's `509-vault-shred-log-vault` and #1393's `509-search-index-scope`, before either was in this table. It is resolved: #1387 keeps 509 and #1393 renamed to `510-search-index-scope.ts` with `id: 510` at `a35b665b8`, so 510 is theirs and nothing else takes it. Six numbers above the old ceiling were already on heads when these rows were written: 511 to 514 are one lane's four migrations on #1072, 515 is #1400, 516 is a draft. Each has a single owner and none collides with another head, so they are recorded rather than renumbered. Rows 503 and 506 are main's own, merged as #1360 and #1194. Two lanes picked a number off this file's stale row tonight: 504 before it was allocated, and 507 by slice 4 after, which is why this table is on main rather than only on a resolution map.
+517 is free and is the next number to hand out. 518 to 522 are #1438's five, claimed on its head. The ceiling on main is 506; the ceiling across every open head is 522, so anything above that is 523 and up. 508 is #1378's `pages-no-copy`. 509 was taken twice in one pass, by #1387's `509-vault-shred-log-vault` and #1393's `509-search-index-scope`, before either was in this table. It is resolved: #1387 keeps 509 and #1393 renamed to `510-search-index-scope.ts` with `id: 510` at `a35b665b8`, so 510 is theirs and nothing else takes it. Six numbers above the old ceiling were already on heads when these rows were written: 511 to 514 are one lane's four migrations on #1072, 515 is #1400, 516 is a draft. Each has a single owner and none collides with another head, so they are recorded rather than renumbered. Rows 503 and 506 are main's own, merged as #1360 and #1194. Two lanes picked a number off this file's stale row tonight: 504 before it was allocated, and 507 by slice 4 after, which is why this table is on main rather than only on a resolution map.
 
 ## 498, and why this file exists
 
