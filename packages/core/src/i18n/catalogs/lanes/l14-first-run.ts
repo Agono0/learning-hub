@@ -6,8 +6,11 @@
  * (tests/i18n-lanes.test.ts). Every string is a key, never a literal in the component (SET-003).
  *
  * Counts are plural templates, not numbers dropped into a sentence. Arabic picks the noun form
- * from the number, so "{target} كارت" printed "10 كارت" where the language wants "10 كروت"; the
- * Arabic side writes out every category (zero, one, two, few, many, other) for each count it shows.
+ * from the number, so "{target} بطاقة" cannot serve for ten; the Arabic side writes out every
+ * category (zero, one, two, few, many, other) for each count it shows.
+ *
+ * Register: MSA, matching the existing product catalog (measured: the shipped Arabic copy is
+ * overwhelmingly MSA). No Egyptian markers, no borrowed colloquial nouns.
  */
 export const en: Record<string, string> = {
   'firstRun.title': 'Start here',
@@ -34,23 +37,24 @@ export const en: Record<string, string> = {
 
 export const ar: Record<string, string> = {
   'firstRun.title': 'ابدأ من هنا',
-  'firstRun.hint': 'خمس حاجات، بالترتيب اللي بيساعد أكتر. القائمة دي بتختفي لوحدها لما تخلص.',
+  'firstRun.hint': 'خمسة أمور، بالترتيب الأكثر فائدة. تختفي هذه القائمة تلقائياً عند إتمامها.',
   'firstRun.progress':
-    '{done, plural, zero {مافيش خطوات مكتملة من {total}} one {خطوة واحدة من {total}} two {خطوتين من {total}} few {# خطوات من {total}} many {# خطوة من {total}} other {# خطوة من {total}}}',
+    '{done, plural, zero {لم تُنجز أي خطوة من {total}} one {خطوة واحدة من {total}} two {خطوتان من {total}} few {# خطوات من {total}} many {# خطوة من {total}} other {# خطوة من {total}}}',
   'firstRun.next': 'التالي',
-  'firstRun.stepDone': 'خلصت',
-  'firstRun.hide': 'اخفي القائمة دي',
+  'firstRun.stepDone': 'تم',
+  'firstRun.hide': 'إخفاء هذه القائمة',
 
-  'firstRun.step.deck.title': 'أضف دك',
-  'firstRun.step.deck.body': 'الدك بيشيل الكروت اللي بتراجعها. اختار دك جاهز أو استورد بتاعك.',
+  'firstRun.step.deck.title': 'أضف مجموعة بطاقات',
+  'firstRun.step.deck.body':
+    'تحتوي المجموعة على البطاقات التي تراجعها. اختر مجموعة جاهزة أو استورد مجموعتك.',
   'firstRun.step.cards.title':
-    'وصّل {target, plural, zero {صفر كروت} one {كارت واحد} two {كارتّين} few {# كروت} many {# كارت} other {# كارت}}',
+    'أكمل {target, plural, zero {صفر بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'firstRun.step.cards.body':
-    '{have} من {target, plural, zero {صفر كروت} one {كارت واحد} two {كارتّين} few {# كروت} many {# كارت} other {# كارت}}. عشرة كفاية عشان التباعد يبقى ليه معنى.',
-  'firstRun.step.review.title': 'راجع أول كارت',
-  'firstRun.step.review.body': 'تقييم واحد صادق كفاية عشان الجدول يبدأ.',
-  'firstRun.step.session.title': 'خلّص جلسة تركيز واحدة',
-  'firstRun.step.session.body': 'بلوك واحد بوقت، وبعدها خلاص.',
-  'firstRun.step.course.title': 'امشي ورا كورس',
-  'firstRun.step.course.body': 'دروس بالترتيب، وتقدمك محفوظ.',
+    '{have} من {target, plural, zero {صفر بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}. عشر بطاقات كافية ليكون للتباعد معنى.',
+  'firstRun.step.review.title': 'راجع أول بطاقة',
+  'firstRun.step.review.body': 'تقييم واحد صادق يكفي لبدء الجدول.',
+  'firstRun.step.session.title': 'أكمل جلسة تركيز واحدة',
+  'firstRun.step.session.body': 'فترة واحدة محددة بوقت، ثم تنتهي.',
+  'firstRun.step.course.title': 'تابع دورة',
+  'firstRun.step.course.body': 'دروس بالترتيب، مع حفظ تقدمك.',
 }

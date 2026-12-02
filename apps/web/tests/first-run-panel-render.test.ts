@@ -51,11 +51,19 @@ describe('StartHerePanel', () => {
   it('counts the way Arabic counts, not by pasting numbers into a sentence', () => {
     const ar = render(midFlight, 'ar')
     // 3 of the 10 cards the step asks for: the noun agrees with the ten, so it is the few form.
-    expect(ar).toContain('3 من 10 كروت')
-    expect(ar).toContain('10 كروت')
+    expect(ar).toContain('3 من 10 بطاقات')
+    expect(ar).toContain('10 بطاقات')
 
     const fresh = startHerePlan({ decks: 0, cards: 0, reviews: 0, focusSessions: 0, courses: 0 })
-    expect(render(fresh, 'ar')).toContain('مافيش خطوات مكتملة من 5')
+    expect(render(fresh, 'ar')).toContain('لم تُنجز أي خطوة من 5')
+  })
+
+  it('keeps the Arabic in MSA, the house register', () => {
+    // The colloquial markers the Arabic sweep listed; product copy does not use them.
+    const ar = render(midFlight, 'ar')
+    for (const marker of ['مش', 'اللي', 'عايز', 'كده', 'خلاص', 'مفيش', 'عشان', 'كروت', 'كورس']) {
+      expect(ar, marker).not.toContain(marker)
+    }
   })
 
   it('never leaks a raw catalog key, in either locale', () => {
