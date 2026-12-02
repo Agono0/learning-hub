@@ -1371,6 +1371,9 @@ export const en: Record<string, string> = {
     '{added} added, {removed} removed, {moved} moved, {recounted} recounted.',
   'l9.outline.preview.same': 'Nothing would change.',
   'l9.outline.preview.readonly': 'Preview only. Nothing has been saved.',
+  'l9.outline.print': 'Printable syllabus',
+  'l9.outline.plan.ics': 'Add the plan to a calendar',
+  'l9.outline.plan.icsHint': 'One event per lesson, starting next week.',
 }
 
 export const ar: Record<string, string> = {
@@ -2717,4 +2720,7 @@ export const ar: Record<string, string> = {
   'l9.outline.preview.diff': '{added} مضاف، {removed} محذوف، {moved} منقول، {recounted} معدّل العدّ.',
   'l9.outline.preview.same': 'لن يتغيّر شيء.',
   'l9.outline.preview.readonly': 'معاينة فقط. لم يُحفظ شيء.',
+  'l9.outline.print': 'مخطط قابل للطباعة',
+  'l9.outline.plan.ics': 'أضف الخطة إلى التقويم',
+  'l9.outline.plan.icsHint': 'حدث لكل درس، يبدأ الأسبوع القادم.',
 }

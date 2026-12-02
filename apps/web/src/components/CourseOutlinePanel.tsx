@@ -100,6 +100,23 @@ export function CourseOutlinePanel({
     }
   }, [courseId, markdown])
 
+  const downloadHtml = useCallback(async () => {
+    await apiDownload(
+      `/api/curriculum/courses/${courseId}/outline?format=html`,
+      `course-${courseId}-syllabus.html`,
+    )
+  }, [courseId])
+
+  const downloadIcs = useCallback(async () => {
+    const start = new Date()
+    start.setDate(start.getDate() + ((7 - start.getDay()) % 7))
+    const iso = start.toISOString().slice(0, 10)
+    await apiDownload(
+      `/api/curriculum/courses/${courseId}/outline/plan?minutesPerWeek=${weeklyMinutes}&start=${iso}`,
+      `course-${courseId}-plan.ics`,
+    )
+  }, [courseId, weeklyMinutes])
+
   const download = useCallback(async () => {
     await apiDownload(
       `/api/curriculum/courses/${courseId}/outline?format=markdown`,
@@ -119,6 +136,9 @@ export function CourseOutlinePanel({
             </Button>
             <Button variant="ghost" onClick={download} data-testid="outline-download">
               {t.t('l9.outline.download')}
+            </Button>
+            <Button variant="ghost" onClick={downloadHtml} data-testid="outline-download-html">
+              {t.t('l9.outline.print')}
             </Button>
           </div>
         ) : null
@@ -240,6 +260,15 @@ export function CourseOutlinePanel({
                   </ol>
                 </>
               )}
+              <Button
+                variant="ghost"
+                onClick={downloadIcs}
+                disabled={plan.weeks.length === 0}
+                data-testid="outline-plan-ics"
+              >
+                {t.t('l9.outline.plan.ics')}
+              </Button>
+              <p className="text-xs text-tertiary">{t.t('l9.outline.plan.icsHint')}</p>
             </div>
           ) : null}
           <div data-testid="outline-preview" className="space-y-2">

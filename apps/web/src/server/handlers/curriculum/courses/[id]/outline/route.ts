@@ -13,6 +13,7 @@ import { getCourseOverview } from '@learning-hub/db'
 import {
   auditCourseOutline,
   buildCourseOutline,
+  outlineToHtml,
   outlineToMarkdown,
 } from '@learning-hub/core/courses'
 import { withRoute } from '@/lib/api'
@@ -44,6 +45,14 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const findings = auditCourseOutline(outline)
 
   const format = new URL(req.url).searchParams.get('format')
+  if (format === 'html') {
+    return new Response(outlineToHtml(outline, findings), {
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        'content-disposition': `attachment; filename="course-${overview.course.id}-syllabus.html"`,
+      },
+    })
+  }
   if (format === 'markdown') {
     return new Response(outlineToMarkdown(outline, findings), {
       headers: {

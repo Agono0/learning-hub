@@ -105,6 +105,16 @@ describe('GET course outline', () => {
     expect(text).toContain('## Outline checks')
   })
 
+  it('serves a standalone printable syllabus as HTML', async () => {
+    const res = await call('http://localhost/api/curriculum/courses/7/outline?format=html')
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toContain('text/html')
+    expect(res.headers.get('content-disposition')).toContain('course-7-syllabus.html')
+    const html = await res.text()
+    expect(html.startsWith('<!doctype html>')).toBe(true)
+    expect(html).toContain('<title>Bridge basics</title>')
+  })
+
   it('refuses when the session does not resolve to a principal', async () => {
     const { ApiError } = await import('../src/lib/api')
     refusal = new ApiError(401, 'Sign in first', undefined, 'unauthenticated')
