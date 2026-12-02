@@ -1,0 +1,66 @@
+/**
+ * Touch-target ratchet - run via `npm run check:touch-targets`.
+ *
+ * Counts hand-written controls (<button>, <a href>, <Link>, <summary>) under
+ * apps/web whose class list fixes a box under 44px and never grows it on a
+ * coarse pointer. Compares per-file counts with
+ * scripts/touch-targets-baseline.json: a file may not get worse, and a new file
+ * starts at 0. Fewer is fine: run with --update to lower the baseline.
+ * Rules live in packages/core/src/touch-targets.
+ */
+import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
+import { join, dirname, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { findSmallTouchTargets } from '../packages/core/src/touch-targets/index.ts'
+
+const root = dirname(dirname(fileURLToPath(import.meta.url)))
+const BASELINE = join(root, 'scripts', 'touch-targets-baseline.json')
+const SKIP = new Set(['node_modules', '.next', 'out', 'tests', 'dist'])
+
+/** Per-file finding lists, keyed by repo-relative path. */
+export function scan(dir = join(root, 'apps', 'web')) {
+  const out = {}
+  const walk = (d) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      if (SKIP.has(e.name)) continue
+      const p = join(d, e.name)
+      if (e.isDirectory()) walk(p)
+      else if (/\.tsx$/.test(e.name)) {
+        const found = findSmallTouchTargets(readFileSync(p, 'utf8'))
+        if (found.length) out[relative(root, p).split('\\').join('/')] = found
+      }
+    }
+  }
+  walk(dir)
+  return out
+}
+
+/** Files whose count rose above the baseline (a missing baseline entry is 0). */
+export function regressions(counts, baseline) {
+  return Object.entries(counts)
+    .filter(([f, n]) => n > (baseline[f] ?? 0))
+    .map(([f, n]) => ({ file: f, now: n, was: baseline[f] ?? 0 }))
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const found = scan()
+  const counts = Object.fromEntries(Object.entries(found).map(([f, l]) => [f, l.length]))
+  if (process.argv.includes('--update')) {
+    const sorted = Object.fromEntries(Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)))
+    writeFileSync(BASELINE, JSON.stringify(sorted, null, 2) + '\n')
+    console.log(`baseline written: ${Object.keys(sorted).length} files, ${Object.values(sorted).reduce((a, b) => a + b, 0)} controls`)
+    process.exit(0)
+  }
+  const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
+  const bad = regressions(counts, baseline)
+  if (bad.length) {
+    for (const r of bad) {
+      console.error(`${r.file}: ${r.now} small controls (baseline ${r.was})`)
+      for (const f of found[r.file]) console.error(`  line ${f.line} <${f.tag}> ${f.token} = ${f.px}px (${f.kind})`)
+    }
+    console.error('Add [@media(pointer:coarse)]:min-h-11 (and min-w-11 for icon-only controls) or use IconButton/Button.')
+    process.exit(1)
+  }
+  const total = Object.values(counts).reduce((a, b) => a + b, 0)
+  console.log(`touch targets ok: ${total} legacy small controls in ${Object.keys(counts).length} files, none new`)
+}
