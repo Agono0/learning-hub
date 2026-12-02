@@ -289,3 +289,19 @@ describe('engine-marked snippets (QRY-005)', () => {
     ])
   })
 })
+
+describe('counts per kind (QRY-006)', () => {
+  it('counts what each kind would return for the query', async () => {
+    const { countAll } = await import('../src/index')
+    const counts = countAll(db, 'alpha')
+    expect(counts.note).toBeGreaterThanOrEqual(1)
+    expect(counts.card).toBe(0)
+    expect(Object.keys(counts).length).toBe(17)
+  })
+
+  it('counts nothing for an empty query', async () => {
+    const { countAll } = await import('../src/index')
+    const counts = countAll(db, '   ')
+    expect(Object.values(counts).every((n) => n === 0)).toBe(true)
+  })
+})

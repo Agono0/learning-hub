@@ -406,6 +406,57 @@ export function searchAll(
 }
 
 /**
+ * How many hits each kind holds for `query` (QRY-006 rule 7: an `All` overview shows a count per
+ * group, and 'See all N in Notes' needs N). Same MATCH expression and same LIKE fallback as
+ * {@link searchAll}, one count per kind, so the number a group shows is the number the scope will
+ * return. Kinds whose shadow table is missing count zero rather than throwing.
+ */
+export function countAll(
+  db: LearningHubDB,
+  query: string,
+  options?: { matchExpression?: string; limitPerKind?: number },
+): Record<SearchKind, number> {
+  const counts = Object.fromEntries(SEARCH_KINDS.map((kind) => [kind, 0])) as Record<
+    SearchKind,
+    number
+  >
+  const q = query.replace(/[\u0000-\u001f\u007f]/g, ' ').trim()
+  if (!q) return counts
+  let ftsAvailable = false
+  try {
+    ftsAvailable = db.all<{ name: string }>(
+      sql`SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'fts_notes'`,
+    ).length > 0
+  } catch {
+    ftsAvailable = false
+  }
+  const match = ftsAvailable ? (options?.matchExpression ?? ftsExpression(q)) : ''
+  const like = `%${q.replace(/[%_]/g, '')}%`
+  for (const spec of SPECS) {
+    try {
+      if (ftsAvailable && match) {
+        const exists = db.all<{ name: string }>(
+          sql`SELECT name FROM sqlite_master WHERE type = 'table' AND name = ${spec.fts}`,
+        )
+        if (exists.length === 0) continue
+        const [row] = db.all<{ n: number }>(
+          sql`SELECT count(*) AS n FROM ${sql.raw(spec.fts)} WHERE ${sql.raw(spec.fts)} MATCH ${match}`,
+        )
+        counts[spec.kind] = Number(row?.n ?? 0)
+      } else {
+        const [row] = db.all<{ n: number }>(
+          sql`SELECT count(*) AS n FROM (${spec.like(like)}) x`,
+        )
+        counts[spec.kind] = Number(row?.n ?? 0)
+      }
+    } catch {
+      counts[spec.kind] = 0
+    }
+  }
+  return counts
+}
+
+/**
  * Filtered search over the same index (spec 04.02 PGS-041). Takes the parsed
  * query from `@learning-hub/core/search/query-parser` so there is exactly one
  * parser and one executor: phrases stay phrases, exclusions become FTS5 `NOT`,
