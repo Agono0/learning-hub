@@ -13,6 +13,7 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-trust-api-')),
 
 let reports: typeof import('@/server/handlers/marketplace/reports/route')
 let moderate: typeof import('@/server/handlers/marketplace/moderate/route')
+let moderators: typeof import('@/server/handlers/marketplace/moderators/route')
 let owner: TestOwner
 
 beforeAll(async () => {
@@ -21,7 +22,24 @@ beforeAll(async () => {
   reports = await import('@/server/handlers/marketplace/reports/route')
   moderate = await import('@/server/handlers/marketplace/moderate/route')
   owner = await makeTestOwner()
+  moderators = await import('@/server/handlers/marketplace/moderators/route')
 })
+
+/**
+ * Moderation is allowlist-only (spec 07.03 MKT-202, workspace rule 11): a signed-in owner is not a
+ * moderator, which is why the two tests below got 403 the moment the allowlist landed. The grant
+ * goes through the owner route rather than SQL, so this file exercises the same path a real first
+ * moderator takes.
+ */
+async function grantModerator(): Promise<void> {
+  const res = await moderators.POST(
+    owner.request('/api/marketplace/moderators', {
+      method: 'POST',
+      json: { userKey: owner.actorId, note: 'trust api suite' },
+    }),
+  )
+  expect(res.status).toBe(200)
+}
 
 const report = (over: Record<string, unknown> = {}) => ({
   reportId: 'r-1',
@@ -93,6 +111,8 @@ describe('reporting (MKT-202)', () => {
 })
 
 describe('moderating (MKT-202, MKT-205)', () => {
+  beforeAll(grantModerator)
+
   it('records a hide with the session actor as reviewer', async () => {
     const res = await moderate.POST(
       owner.request('/api/marketplace/moderate', {
