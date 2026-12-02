@@ -688,7 +688,8 @@
     "api/planner/reschedule",
     "api/planner/workload",
     "api/planner/deadlines",
-    "api/planner/week-suggestions"
+    "api/planner/week-suggestions",
+    "api/planner/month"
   ],
   "pending": []
 }

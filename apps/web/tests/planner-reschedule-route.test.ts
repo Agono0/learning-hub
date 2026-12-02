@@ -193,3 +193,24 @@ describe('GET /api/planner/week-suggestions', () => {
     expect((await get('day=soon')).status).toBe(400)
   })
 })
+
+describe('GET /api/planner/month', () => {
+  let month: typeof import('../src/server/handlers/planner/month/route')
+  beforeAll(async () => {
+    month = await import('../src/server/handlers/planner/month/route')
+  })
+  const get = (qs: string) => month.GET(owner.request(`/api/planner/month?${qs}`))
+
+  it('sums the planned blocks of the month and says done is not measured without a session', async () => {
+    const body = await (await get('month=2026-12&weekStart=1')).json()
+    expect(body.from).toBe('2026-12-01')
+    expect(body.to).toBe('2026-12-31')
+    expect(body.plannedMinutes).toBe(120)
+    expect(body.doneMinutes).toBeNull()
+    expect(body.weeks.reduce((n: number, w: { days: number }) => n + w.days, 0)).toBe(31)
+  })
+
+  it('400 for a malformed month', async () => {
+    expect((await get('month=2026-13')).status).toBe(400)
+  })
+})
