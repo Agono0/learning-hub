@@ -36,6 +36,13 @@ for (const spec of specs) {
       await page.waitForTimeout(400)
     }
   }
+  if (flags.includes('rows')) {
+    const toggle = page.locator('[data-row-menu-toggle]').first()
+    if (await toggle.count()) {
+      await toggle.click()
+      await page.waitForTimeout(400)
+    }
+  }
   if (flags.includes('scroll')) {
     await page.evaluate(() => window.scrollTo(0, 600))
     await page.waitForTimeout(300)

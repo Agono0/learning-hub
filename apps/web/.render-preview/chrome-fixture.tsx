@@ -15,6 +15,8 @@ import { PageWidthControl } from '@/components/pages/designer/PageWidthControl'
 import { DesignerPageMenu } from '@/components/pages/designer/DesignerPageMenu'
 import { ArchivedPageList } from '@/components/pages/designer/ArchivedPageList'
 import { DeletePageUndo } from '@/components/pages/designer/DeletePageUndo'
+import { BlockRowMenu } from '@/components/pages/designer/BlockRowMenu'
+import { HiddenBlocksBar } from '@/components/pages/designer/HiddenBlocksBar'
 
 const lang = new URLSearchParams(location.search).get('lang') ?? 'en'
 document.documentElement.lang = lang
@@ -26,6 +28,12 @@ try {
 }
 
 const { t } = createTranslator(lang)
+
+/** Two paragraphs, one of them hidden, so the bar and the row menu have something real to show. */
+const rows = [
+  { id: 'r1', pageId: 'p', parentId: null, type: 'paragraph', text: [{ t: 'Week one plan' }], props: {}, position: 'a0', createdAt: 1, updatedAt: 1, deletedAt: null },
+  { id: 'r2', pageId: 'p', parentId: null, type: 'paragraph', text: [{ t: 'A hidden note' }], props: { hidden: true }, position: 'a1', createdAt: 1, updatedAt: 1, deletedAt: null },
+] as never
 
 const archived = [
   {
@@ -110,6 +118,20 @@ function Fixture() {
             <button className="min-h-11 rounded-xl border border-neutral-300/80 px-4 text-sm">
               {t('pagesWs.trash')}
             </button>
+          </div>
+          <div className="mt-4 space-y-1">
+            <HiddenBlocksBar blocks={rows} locale={lang} onShow={() => undefined} />
+            <div className="flex items-start gap-2">
+              <p className="min-w-0 flex-1 p-1 text-base">Week one plan</p>
+              <BlockRowMenu
+                locale={lang}
+                canMoveUp={false}
+                canMoveDown
+                onHide={() => undefined}
+                onMoveUp={() => undefined}
+                onMoveDown={() => undefined}
+              />
+            </div>
           </div>
           <div className="panel mt-4 p-4 text-sm">
             <p>{t('pagesWs.archivedEmpty')}</p>
