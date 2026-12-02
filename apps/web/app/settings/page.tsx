@@ -46,6 +46,7 @@ import {
   User,
   Vibrate,
   Wand2,
+  Clock,
 } from 'lucide-react'
 import { createTranslator } from '@learning-hub/core'
 import type { AIProvider } from '@learning-hub/core/types'
@@ -873,6 +874,7 @@ export default function SettingsPage() {
                   { key: 'light', label: t('settings.theme.light'), icon: Sun },
                   { key: 'system', label: t('settings.theme.system'), icon: Monitor },
                   { key: 'e-ink', label: t('settings.theme.eink'), icon: BookOpen },
+                  { key: 'schedule', label: t('settings.theme.schedule'), icon: Clock },
                 ] as const
               ).map((opt) => {
                 const Icon = opt.icon

@@ -751,6 +751,21 @@ export const en: Record<string, string> = {
   'settings.appearance.fontScale.option.default': 'Default',
   'settings.appearance.fontScale.option.large': 'Large',
   'settings.appearance.fontScale.option.xlarge': 'Extra large',
+  'settings.theme.schedule': 'Schedule',
+  'settings.appearance.schedule.heading': 'Dark mode schedule',
+  'settings.appearance.schedule.hint':
+    'Dark from the first time to the second, in your own time zone. The window follows you when you travel.',
+  'settings.appearance.schedule.start': 'Dark starts',
+  'settings.appearance.schedule.end': 'Dark ends',
+  'settings.appearance.schedule.nextSwitch': 'Next change: {time}',
+  'settings.appearance.schedule.noSwitch': 'This window never changes; set two different times.',
+  'settings.appearance.schedule.darkNow': 'Dark now',
+  'settings.appearance.schedule.lightNow': 'Light now',
+  'settings.appearance.schedule.overrideHeld':
+    'Your manual choice holds until the next change at {time}.',
+  'settings.appearance.schedule.clearOverride': 'Follow the schedule again',
+  'settings.appearance.schedule.needsMode':
+    'These times apply when the theme above is set to Schedule.',
   'settings.appearance.arabicFace.label': 'Arabic font',
   'settings.appearance.arabicFace.description':
     'The face Arabic text renders in. Bundled with the app, so it works offline. Applies to this device only.',
@@ -2340,6 +2355,19 @@ export const ar: Record<string, string> = {
   'settings.appearance.fontScale.option.default': 'افتراضي',
   'settings.appearance.fontScale.option.large': 'كبير',
   'settings.appearance.fontScale.option.xlarge': 'كبير جدًا',
+  'settings.theme.schedule': 'مجدول',
+  'settings.appearance.schedule.heading': 'جدول الوضع الداكن',
+  'settings.appearance.schedule.hint':
+    'الوضع الداكن من الوقت الأول إلى الثاني، بتوقيتك أنت. النافذة تتحرك معك عندما تسافر.',
+  'settings.appearance.schedule.start': 'يبدأ الداكن',
+  'settings.appearance.schedule.end': 'ينتهي الداكن',
+  'settings.appearance.schedule.nextSwitch': 'التغيير القادم: {time}',
+  'settings.appearance.schedule.noSwitch': 'هذه النافذة لا تتغير أبدًا؛ ضع وقتين مختلفين.',
+  'settings.appearance.schedule.darkNow': 'داكن الآن',
+  'settings.appearance.schedule.lightNow': 'فاتح الآن',
+  'settings.appearance.schedule.overrideHeld': 'اختيارك اليدوي يظل حتى التغيير القادم في {time}.',
+  'settings.appearance.schedule.clearOverride': 'العودة إلى الجدول',
+  'settings.appearance.schedule.needsMode': 'هذه الأوقات تعمل عندما يكون المظهر أعلاه على «مجدول».',
   'settings.appearance.arabicFace.label': 'الخط العربي',
   'settings.appearance.arabicFace.description':
     'الخط الذي يُعرض به النص العربي. مضمَّن مع التطبيق، فيعمل دون إنترنت. يخص هذا الجهاز فقط.',

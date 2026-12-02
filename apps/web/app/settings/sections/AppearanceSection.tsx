@@ -18,6 +18,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { SectionResetButton } from '@/components/settings/SectionResetButton'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { ArabicFontPicker } from '@/components/settings/ArabicFontPicker'
+import { DarkScheduleRows } from '@/components/settings/DarkScheduleRows'
 
 /** Enum rows in display order. */
 const ROWS = [
@@ -68,6 +69,8 @@ export function AppearanceSection() {
           {id === 'appearance.font-scale' && <ArabicFontPicker />}
         </React.Fragment>
       ))}
+      {/* Dark mode on a schedule (THM-002): two wall-clock times and the next change. */}
+      <DarkScheduleRows />
       {/* The sample reads the live scale, so the effect of a change is visible in place. */}
       <p className="rounded-lg border border-line p-3" data-testid="appearance-preview">
         {t('settings.appearance.preview')}

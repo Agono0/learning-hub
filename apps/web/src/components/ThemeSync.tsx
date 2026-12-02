@@ -6,8 +6,13 @@ import { apiGet } from '@/lib/transport'
 import { setHapticsEnabled } from '@/platform/haptics'
 import { queryKeys } from '@/lib/query-keys'
 import { DEFAULT_PALETTE, normalizePalette, type PaletteId } from '@/lib/palettes'
+import {
+  THEME_SCHEDULE_CHANGE_EVENT,
+  msUntilNextSwitch,
+  resolveNow,
+} from '@/lib/theme-schedule-store'
 
-export type ThemePreference = 'dark' | 'light' | 'system' | 'e-ink'
+export type ThemePreference = 'dark' | 'light' | 'system' | 'e-ink' | 'schedule'
 
 export const THEME_STORAGE_KEY = 'lh-theme'
 
@@ -26,7 +31,7 @@ export {
 } from '@/lib/palettes'
 
 export function normalizeThemePreference(raw: string | null | undefined): ThemePreference {
-  if (raw === 'light' || raw === 'system' || raw === 'e-ink') return raw
+  if (raw === 'light' || raw === 'system' || raw === 'e-ink' || raw === 'schedule') return raw
   return 'dark'
 }
 
@@ -48,7 +53,9 @@ export function applyThemePreference(pref: ThemePreference): void {
     // ignore storage restrictions
   }
   const isEInk = pref === 'e-ink'
-  const isDark = resolveIsDark(pref)
+  // A schedule is a wall-clock window, so it is resolved now rather than being a
+  // fixed answer (THM-002). The timer in ThemeSync re-applies it at the boundary.
+  const isDark = pref === 'schedule' ? resolveNow().dark : resolveIsDark(pref)
   document.documentElement.classList.toggle('dark', isDark)
   document.documentElement.classList.toggle('theme-e-ink', isEInk)
   document.documentElement.style.colorScheme = isEInk ? 'light' : isDark ? 'dark' : 'light'
@@ -122,6 +129,25 @@ export function ThemeSync() {
       data?.settings?.theme == null ? window.localStorage.getItem(THEME_STORAGE_KEY) : null
     const effective = normalizeThemePreference(data?.settings?.theme ?? stored)
     applyThemePreference(effective)
+    if (effective === 'schedule') {
+      // Re-apply at the next boundary, and again whenever the schedule or an
+      // override is edited in another tab or in the settings rows.
+      let timer: ReturnType<typeof setTimeout> | undefined
+      const arm = () => {
+        applyThemePreference('schedule')
+        if (timer) clearTimeout(timer)
+        // One second past the boundary, so the switch lands on the new side.
+        timer = setTimeout(arm, msUntilNextSwitch() + 1000)
+      }
+      arm()
+      window.addEventListener(THEME_SCHEDULE_CHANGE_EVENT, arm)
+      window.addEventListener('storage', arm)
+      return () => {
+        if (timer) clearTimeout(timer)
+        window.removeEventListener(THEME_SCHEDULE_CHANGE_EVENT, arm)
+        window.removeEventListener('storage', arm)
+      }
+    }
     if (effective !== 'system' || typeof window.matchMedia !== 'function') return
     const mql = window.matchMedia('(prefers-color-scheme: dark)')
     const onChange = () => applyThemePreference('system')
