@@ -82,6 +82,25 @@ What this is not: on a loopback bind, a request with no `Origin` header (curl, a
 program) passes the Host and Origin checks, so only the token protects against another program
 that can reach the port. CORS headers are never sent, so other origins cannot read responses.
 
+## Trust boundary
+
+This server has no login and no per-user principal, unlike the web host, where every route
+requires one. It is not a second front door to the same data. It is a local-process interface, and
+its boundary is written down here and pinned by `tests/e2e/tier1-features/server-trust-boundary.test.ts`:
+
+- **Bind.** It listens on `127.0.0.1` unless you pass `--host` or set `LEARNING_HUB_HOST`.
+- **One listener.** `apps/server/src/index.ts` is the only place that listens, and every request
+  passes `withGuard` (Host, Origin, content type, token) before `dispatch`.
+- **Loopback.** Any program running as a user on this machine can reach the port and acts with the
+  full authority of the database it opened. Do not run it on a machine shared with people you do
+  not trust with that database.
+- **Beyond loopback.** A shared bearer token (`LEARNING_HUB_API_TOKEN`) is required, and without one
+  every request except `GET /healthz` is refused. The token is a shared secret, not a person: it
+  does not identify who is calling. `LEARNING_HUB_ALLOW_UNAUTHENTICATED=1` removes even that and
+  warns at boot.
+
+Anything that needs to know who is calling belongs on the web host, not here.
+
 ## Endpoints
 
 All responses are JSON. Mutations return `{"ok":true,…}`; errors use the same
