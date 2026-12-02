@@ -316,6 +316,24 @@ export function SyncHistorySection({ t }: { t: Translate }) {
   const [attention, setAttention] = useState(0)
   const [preview, setPreview] = useState<{ tables: number; rows: number } | null>(null)
   const [busy, setBusy] = useState(false)
+  const [query, setQuery] = useState('')
+  const [found, setFound] = useState<number | null>(null)
+
+  const search = useCallback(async (text: string) => {
+    const trimmed = text.trim()
+    if (trimmed.length === 0) {
+      setFound(null)
+      return
+    }
+    try {
+      const res = await apiGet<{ matches: unknown[] }>(
+        `/api/nearby/history/search?q=${encodeURIComponent(trimmed)}`,
+      )
+      setFound(res.matches.length)
+    } catch {
+      setFound(null)
+    }
+  }, [])
 
   const load = useCallback(async () => {
     try {
@@ -381,11 +399,27 @@ export function SyncHistorySection({ t }: { t: Translate }) {
         </p>
       ) : null}
       {gaps.length > 0 ? <Callout tone="warning">{t('nearby.historyStorage.gap')}</Callout> : null}
-      <div>
+      <div className="flex flex-wrap items-end gap-2">
+        <TextField
+          label={t('nearby.historyStorage.search.label')}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') void search(query)
+          }}
+        />
+        <Button variant="ghost" onClick={() => void search(query)}>
+          {t('nearby.historyStorage.search.action')}
+        </Button>
         <Button variant="ghost" onClick={() => void clear()} disabled={busy}>
           {t('nearby.historyStorage.clear')}
         </Button>
       </div>
+      {found !== null ? (
+        <p className="text-xs text-white/60">
+          {t('nearby.historyStorage.search.found', { count: String(found) })}
+        </p>
+      ) : null}
     </section>
   )
 }
