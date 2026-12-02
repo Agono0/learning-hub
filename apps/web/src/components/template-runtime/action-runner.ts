@@ -5,7 +5,11 @@
  * the device, and no plan can delete learner data because the registry has no such action.
  */
 import type { ActionPlan } from '@learning-hub/core/template-runtime/actions'
-import { needsLinkConfirmation } from '@learning-hub/core/template-runtime/actions'
+import {
+  needsLinkConfirmation,
+  pruneTemplateLinkConfirmations,
+  templateLinkConfirmationKey,
+} from '@learning-hub/core/template-runtime/actions'
 
 const CONFIRMED_LINKS_KEY = 'learning-hub.template-links.v1'
 
@@ -22,20 +26,35 @@ export function readConfirmedLinks(): Set<string> {
   }
 }
 
-export function rememberConfirmedLink(url: string): void {
+export function rememberConfirmedLink(templateId: string, url: string): void {
   try {
     const next = new Set(readConfirmedLinks())
-    next.add(url)
+    next.add(templateLinkConfirmationKey(templateId, url))
     window.localStorage.setItem(CONFIRMED_LINKS_KEY, JSON.stringify([...next]))
   } catch {
     // confirmation is per device; a storage failure just asks again
   }
 }
 
+/**
+ * Forget the confirmations of one template for addresses it no longer uses, so an update that
+ * changes an address asks again (VTB-360 rule 2). Other templates keep theirs.
+ */
+export function pruneConfirmedLinks(templateId: string, currentUrls: readonly string[]): void {
+  try {
+    const current = readConfirmedLinks()
+    const next = pruneTemplateLinkConfirmations(templateId, currentUrls, current)
+    if (next.size === current.size) return
+    window.localStorage.setItem(CONFIRMED_LINKS_KEY, JSON.stringify([...next]))
+  } catch {
+    // a storage failure keeps the old entries; the learner is asked again for a new address
+  }
+}
+
 export type ActionOutcome =
   | { kind: 'navigated'; pageId: string }
   | { kind: 'link-opened'; url: string }
-  | { kind: 'needs-confirmation'; url: string }
+  | { kind: 'needs-confirmation'; templateId: string; url: string }
   | { kind: 'review-started'; scope: string }
   | { kind: 'focus-started'; minutes: number }
   | { kind: 'variable-set'; id: string; value: unknown }
@@ -64,8 +83,11 @@ export function runAction(plan: ActionPlan, ctx: ActionContext = {}): ActionOutc
       ctx.navigate?.(plan.pageId)
       return { kind: 'navigated', pageId: plan.pageId }
     case 'open-link': {
-      if (plan.needsConfirmation && needsLinkConfirmation(plan.url, readConfirmedLinks()))
-        return { kind: 'needs-confirmation', url: plan.url }
+      if (
+        plan.needsConfirmation &&
+        needsLinkConfirmation(plan.templateId, plan.url, readConfirmedLinks())
+      )
+        return { kind: 'needs-confirmation', templateId: plan.templateId, url: plan.url }
       const open = ctx.openWindow ?? ((url: string) => window.open(url, '_blank', 'noopener'))
       open(plan.url)
       return { kind: 'link-opened', url: plan.url }

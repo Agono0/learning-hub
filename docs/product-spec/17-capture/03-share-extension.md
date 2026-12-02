@@ -25,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The MIME list is minimal.
 - **Test plan:** device test from 4 source apps, handler test with fixtures, manifest assertion.
 - **Sources:** our design; share target behavior per platform is `[unverified]`.
-- **Baseline:** `[ ]` no share target exists.
+- **Baseline:** `[x]` the four payload kinds and the field each keeps, the title cut at 300 characters, the source app name, the minimal MIME list and the empty payload refusal are in `packages/core/src/capture/share-payload.ts`, covered by `packages/core/tests/share-extension.test.ts`; the native share target and the `POST /api/capture/share` route are `[ ]`, and no manifest or permission changes in this PR.
 - **Arabic and RTL:** shared Arabic text is stored as typed and rendered with its direction; the source app name follows the device language.
 
 ### SHR-002 One tap save with an optional destination
@@ -50,7 +50,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The save button is never covered by the keyboard.
 - **Test plan:** device test, UI test with the keyboard open, manual.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no share UI exists.
+- **Baseline:** `[x]` save dismissing the sheet, choosing a destination keeping the payload, the remembered chip offered and never applied, the keyboard raising the save button and the one line preview are in `packages/core/src/capture/share-sheet.ts`, covered by `packages/core/tests/share-extension.test.ts`; the screen itself is `[ ]`.
 - **Arabic and RTL:** the sheet mirrors and the summary line uses the item type name from the catalog.
 
 ### SHR-003 Handoff to the main app with bounded storage
@@ -75,7 +75,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A failed handoff retries once.
 - **Test plan:** device test with the app killed, unit on the cap, manual with a 15 MB video share.
 - **Sources:** our design; container size limits per platform are `[unverified]`.
-- **Baseline:** `[ ]` no shared container exists.
+- **Baseline:** `[x]` the ten item and 20 MB caps with the dropped count, the ordered read that clears in one step, the by reference path for an oversize payload and its move on launch, and the rule that the handoff never blocks on the main app are in `packages/core/src/capture/share-handoff.ts`, covered by `packages/core/tests/share-extension.test.ts`; the platform container is `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior in the handoff.
 
 ### SHR-004 Unsupported source and empty payload
@@ -110,7 +110,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A failed HUD capture shows its reason and keeps the text.
 - **Test plan:** Tests (core and extension; the extension has a capture test file whose cases were not read): `blank_selection_returns_null`, `undefined_selection_returns_null`, `front_cut_at_1000_units`, `front_never_ends_in_lone_surrogate` (fails today), `reader_refuses_ftp_chrome_file_javascript_empty`, `reader_accepts_upper_case_scheme`, `reader_title_cut_300_blank_left_out`, `pick_deck_skips_zero_and_string_ids`, `pick_deck_null_when_no_decks`, `hud_route_refuses_whitespace_only_text` (fails today), `hud_form_shows_error_on_failure` (fails today), `cli_blank_text_usage_exit_1`, `cli_title_cut_never_splits_emoji` (fails today), `cli_capture_visible_in_inbox_new_tab` (fails today), `unsupported_message_names_kind`, `save_as_text_only_with_text`, `log_holds_no_payload`, `log_capped_at_50`.
 - **Sources:** `apps/extension/src/capture.ts` (115 lines; the builders `buildCardCreate`, `buildReaderIngest`, `pickDeckId`, `sendToFirst`, run as a copy here with Node 22 type stripping, not the repo runner, so the quoted results are observed), `apps/web/src/server/handlers/hud/capture/route.ts` (the capture schema, read), `apps/web/src/components/QuickHudModal.tsx` (the HUD form, read) and `apps/cli/src/commands/capture.ts` (read; on this branch and on main it is the same file); there is no mobile share sheet code in `apps/native` (a Tauri shell folder only).
-- **Baseline:** `[~]` the extension builders refuse blank selections and non http addresses (read and run) and the command line refuses blank text; the shared check, named messages, whole character cuts, the route's whitespace check, HUD error display and the local log are `[ ]`; there is no share sheet code; observed or read defects: a lone surrogate at the card cut, the command line capture goes to a table the inbox does not read.
+- **Baseline:** `[~]` the extension builders refuse blank selections and non http addresses (read and run) and the command line refuses blank text; the shared check with a named message, the safe cut at the card front and at the 300 character title, the unsupported scheme list and the size refusal are now in `packages/core/src/capture/share-refusal.ts`, covered by `packages/core/tests/share-extension.test.ts`, and the lone surrogate defect at the card cut is fixed there by cutting before a surrogate pair; the route's whitespace check, the HUD error display, the local log and the command line writing to the inbox table are `[ ]`.
 - **Arabic and RTL:** Messages name the received kind in the device language; the cut rule works on code points, and Arabic text without combining marks is unaffected, while a mark after the cut would be separated (needs a grapheme based cut, unverified).
 
 ### SHR-005 Desktop drop target on the window and the tray
@@ -140,7 +140,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The tray labels are shown in the app language.
 - **Test plan:** Tests (shell and web): `tray_menu_has_four_items_plus_quit_today` (documents, by reading), `tray_menu_has_capture_clipboard` (fails today), `left_click_shows_window`, `close_hides_window_not_quit`, `link_drop_becomes_link_item`, `text_drop_becomes_text_item`, `drop_21_files_imports_20_and_names_one`, `drop_before_ready_is_queued_and_delivered_once`, `queue_expires_after_60s_with_notice`, `clipboard_item_creates_inbox_text` (manual on Windows), `tray_labels_translated` (fails today), `reviews_route_trailing_slash_redirect` (manual check; unverified).
 - **Sources:** `apps/native/src-tauri/src/lib.rs` (lines 266 to 345: `setup_desktop_shell`, desktop only: five tray menu items, left click shows the window, close hides the window), `apps/native/src-tauri/tauri.conf.json` (one window labelled `main`, no drag drop setting, no deep link plugin) and `apps/web/public/manifest.webmanifest` (no `share_target` and no `shortcuts` member); all by reading, not run. The existing tray is not a drop target: Tauri's tray events used here are click events only, and whether the platform tray can receive a drop at all is unverified and not checked (on some desktops it cannot).
-- **Baseline:** `[~]` a tray with a menu, a left click and close to tray exist (read); a clipboard capture item, window drop handling, a drop queue, a file count limit and translated tray labels are `[ ]`; a tray drop is unverified and not promised; the earlier note that no tray exists was wrong.
+- **Baseline:** `[~]` a tray with a menu, a left click and close to tray exist (read); the clipboard capture item, the drop routing by payload kind, the twenty file limit and the twenty payload queue with the sixty second expiry are in `packages/core/src/capture/drop-target.ts`, covered by `packages/core/tests/share-extension.test.ts`; the tray menu item, the Tauri window drop configuration and the translated tray labels are `[ ]`; a tray drop stays unverified and is not promised.
 - **Arabic and RTL:** The tray labels are literals in English today, so an Arabic user sees English labels; they move to translated strings read from the app language at start. The overlay and notices follow the app direction.
 
 ### SHR-006 Shared text with mixed Arabic and Latin content
@@ -165,7 +165,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A trailing URL stays in the text.
 - **Test plan:** unit fixture test, manual share from two apps.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no share path exists.
+- **Baseline:** `[x]` line ending conversion only, diacritics and tatweel preserved, direction runs left for the bidi rules, a trailing url kept inside the text and the byte for byte comparison are in `packages/core/src/capture/share-text.ts`, covered by `packages/core/tests/share-extension.test.ts`; the five shared fixtures are `[ ]`.
 - **Arabic and RTL:** this entry is the Arabic share rule.
 
 ### SHR-007 Share to a specific deck or course
@@ -190,7 +190,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A repeated choice becomes the remembered default.
 - **Test plan:** unit on the memory, manual from a browser share, handler test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no share destination exists.
+- **Baseline:** `[x]` the last three decks and courses as chips, a deck getting a note unless a card was asked for, a course getting a resource, a read only deck disabled with its reason and a target remembered only after the second pick are in `packages/core/src/capture/share-destination.ts`, covered by `packages/core/tests/share-extension.test.ts`; the chip row itself is `[ ]`.
 - **Arabic and RTL:** deck names render with their own direction inside the chips.
 
 ### SHR-008 Share sheet performance and cold start
@@ -215,7 +215,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A slow open logs a trace id.
 - **Test plan:** device timing run of 5 cold shares, profiler check of initialization, manual update case.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no share sheet exists.
+- **Baseline:** `[x]` the 800 ms interactive target, the no database and no sync rule with tokens only, the trace id past 1.5 seconds, the device language before the account settings and the payload delivered after an update are in `packages/core/src/capture/share-performance.ts`, covered by `packages/core/tests/share-extension.test.ts`; the sheet that has to meet the budget is `[ ]`.
 - **Arabic and RTL:** the device language is used before account settings load, so an Arabic device shows Arabic immediately.
 
 ### SHR-009 Share payload privacy on the lock screen and in notifications
@@ -240,7 +240,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The lock screen setting applies.
 - **Test plan:** unit on the payload builder, manual on a locked device.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no share notification exists.
+- **Baseline:** `[x]` the count only waiting notification, the failure naming only its reason, no lock screen thumbnail, the tap that opens the inbox with the item selected and the privacy setting covering share notifications are in `packages/core/src/capture/share-privacy.ts`, covered by `packages/core/tests/share-extension.test.ts`; the notification itself is `[ ]`.
 - **Arabic and RTL:** the neutral line is translated.
 
 ### SHR-010 Share failure recovery and retry budget
@@ -265,5 +265,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A manual retry never duplicates a saved item.
 - **Test plan:** unit with a fake clock, handler test for duplicate protection, manual.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no share retry exists.
+- **Baseline:** `[x]` the three retries at 2, 8 and 30 seconds, the failed state with its reason, the seven day payload keep with one notice, the manual retry that never duplicates and the size refusal that is not retried are in `packages/core/src/capture/share-retry.ts`, covered by `packages/core/tests/share-extension.test.ts`; the queue that schedules them is `[ ]`.
 - **Arabic and RTL:** the reason text is translated and the retry button sits on the reading side.
