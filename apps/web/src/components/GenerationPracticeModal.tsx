@@ -122,6 +122,7 @@ export function GenerationPracticeModal({
   const [showHint, setShowHint] = useState(false)
   const [soundEnabled, setSoundEnabled] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [persistWarning, setPersistWarning] = useState<string | null>(null)
   const [evaluation, setEvaluation] = useState<GenerationEvaluationResult | null>(null)
   const [trialsHistory, setTrialsHistory] = useState<
     Array<{ tier: GenerationTier; isCorrect: boolean; multiplier: number }>
@@ -255,8 +256,12 @@ export function GenerationPracticeModal({
         cardId,
         deckId,
       })
-    } catch {
-      // offline / client-only mode safe
+    } catch (err) {
+      // The trial is what the scheduler learns from: losing it silently means the user
+      // believes work was recorded that was not.
+      setPersistWarning(
+        `This trial was not saved (${err instanceof Error ? err.message : String(err)}). It stays in this session only.`,
+      )
     } finally {
       setIsSubmitting(false)
       if (onComplete) {
@@ -638,13 +643,20 @@ export function GenerationPracticeModal({
 
         {/* Footer Actions */}
         <div className="flex items-center justify-between px-5 py-4 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50/80 dark:bg-neutral-900/80">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 text-xs font-medium text-neutral-700 dark:text-secondary hover:bg-neutral-200/60 dark:hover:bg-neutral-800 rounded-lg transition"
-          >
-            Finish Practice
-          </button>
+          <div className="flex flex-col gap-1">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 text-xs font-medium text-neutral-700 dark:text-secondary hover:bg-neutral-200/60 dark:hover:bg-neutral-800 rounded-lg transition"
+            >
+              Finish Practice
+            </button>
+            {persistWarning ? (
+              <span role="alert" className="text-[11px] text-rose-600 dark:text-rose-400">
+                {persistWarning}
+              </span>
+            ) : null}
+          </div>
 
           <div className="flex items-center gap-2">
             <button
