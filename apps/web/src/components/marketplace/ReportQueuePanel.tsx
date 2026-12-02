@@ -86,7 +86,12 @@ export function ReportQueueView({
                   <span className="font-medium">{entry.itemId}</span>
                   <span className="flex flex-wrap items-center gap-2 text-xs">
                     <Badge tone={entry.autoHide ? 'danger' : 'neutral'}>
-                      {t('marketplace.queue.reports', { n: entry.reportCount })}
+                      {t(
+                        entry.reportCount === 1
+                          ? 'marketplace.queue.reportsOne'
+                          : 'marketplace.queue.reports',
+                        { n: entry.reportCount },
+                      )}
                     </Badge>
                     <Badge tone={entry.engagedCount >= threshold ? 'warning' : 'neutral'}>
                       {t('marketplace.queue.engaged', {
@@ -133,7 +138,7 @@ export function ReportQueueView({
                   {DECISIONS.map((action) => (
                     <Button
                       key={action}
-                      variant={action === 'remove' ? 'danger' : 'secondary'}
+                      variant={action === 'hide' ? 'primary' : 'secondary'}
                       disabled={busy}
                       onClick={() => onDecide(entry.itemId, action)}
                     >
