@@ -12,7 +12,8 @@ const src = readFileSync(path.resolve(__dirname, '../app/review/page.tsx'), 'utf
 
 describe('review setup accessibility contract', () => {
   it('names the session size input', () => {
-    expect(src).toMatch(/aria-label="Session size \(cards\)"/)
+    // The page renders the label through the l7 catalog, so the contract is the key, not English.
+    expect(src).toContain("aria-label={t('l7.review.size.label')}")
   })
 
   it('exposes pressed state on deck chips, multi-deck chips and session modes', () => {
@@ -23,7 +24,7 @@ describe('review setup accessibility contract', () => {
   })
 
   it('keeps exactly one primary Start session button on the setup screen', () => {
-    const matches = src.match(/<Zap className="h-4 w-4" \/> Start session/g) ?? []
+    const matches = src.match(/<Zap className="h-4 w-4" \/> \{t\('l7\.review\.start'\)\}/g) ?? []
     expect(matches).toHaveLength(1)
   })
 })
