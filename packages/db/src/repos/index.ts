@@ -305,6 +305,7 @@ export * from './deck-daily-goal'
 export * from './card-versions'
 export * from './saved-selections'
 // ==== end lane 11b / spec 10.99 additions ===================================================
+export * from './search-index'
 
 // ==== lane L26 / spec 26 discovery additions (append-only region) ================
 export * as discoveredPeersRepo from './discovered-peers'
@@ -345,10 +346,10 @@ export * from './workspace-presence'
 export * from './share-links'
 export * as syncEventsRepo from './sync-events'
 export * as syncCursorsRepo from './sync-cursors'
-// ==== end lane L26 / spec 26 discovery additions ================================
-export * from './search-index'
 export * as syncRetentionRepo from './sync-retention'
 export * as peerHealthRepo from './peer-health'
 export * as syncConflictsRepo from './sync-conflicts'
 export * as syncHistorySearchRepo from './sync-history-search'
 // ==== end lane L26 / spec 26 discovery additions ================================
+export * as savedSearchScopeRepo from './saved-search-scope'
+export * as pageNoCopyRepo from './page-no-copy'

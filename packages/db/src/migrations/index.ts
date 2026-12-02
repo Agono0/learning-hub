@@ -210,12 +210,12 @@ import { sceneOrderMigration } from './303-scene-order'
 import { sceneSlotsMigration } from './304-scene-slots'
 import { mixerPresetsMigration } from './305-mixer-presets'
 import { focusNavigationDecisionsMigration } from './306-focus-navigation-decisions'
+import { searchIndexMigration } from './506-search-index'
 import { captureClientIdMigration } from './379-capture-client-id'
 import { publishToWebMigration } from './427-publish-to-web'
 
 import { collabSeedsMigration } from './393-collab-seeds'
 import { collabFlagsMigration } from './394-collab-flags'
-import { searchIndexMigration } from './484-search-index'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
@@ -281,6 +281,7 @@ import { peerIdentityMigration } from './422-peer-identity'
 import { examPassagesMigration } from './369-exam-passages'
 import { examProfileVersionPassagesMigration } from './370-exam-profile-version-passages'
 import { peerSyncModeMigration } from './423-peer-sync-mode'
+
 import { syncSessionsMigration } from './423-sync-sessions'
 import { syncEventsMigration } from './424-sync-events'
 import { syncListenerCursorsMigration } from './425-sync-listener-cursors'
@@ -332,6 +333,8 @@ import { highlightShownSnoozeMigration } from './462-highlight-shown-snooze'
 import { sourcePositionWordMigration } from './463-source-position-word'
 import { siteNavRedirectsMigration } from './458-site-nav-redirects'
 import { siteSearchNotFoundMigration } from './459-site-search-notfound'
+import { savedSearchScopeMigration } from './507-saved-search-scope'
+import { pagesNoCopyMigration } from './508-pages-no-copy'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -645,7 +648,6 @@ export const MIGRATIONS: readonly Migration[] = [
   peerReviewsMigration,
   pageTurnInsMigration,
   workspacePresenceMigration,
-  searchIndexMigration,
   deckSettingsUndosMigration,
   revlogZoneMigration,
   cardReportsMigration,
@@ -659,6 +661,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
   lessonProgressLearnerMigration,
+  // COL-122 search index. Renumbered 484 -> 506 at merge (docs/migrations/reserved.md).
+  searchIndexMigration,
+  savedSearchScopeMigration,
+  pagesNoCopyMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

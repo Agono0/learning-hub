@@ -4673,6 +4673,38 @@ export const pagePermissionSettings = table('page_permission_settings', {
   updatedAt: integer('updated_at').notNull(),
 })
 export type PagePermissionSettingsRow = typeof pagePermissionSettings.$inferSelect
+/**
+ * Direct share rows (PGS-320, PGS-322): one person's level on one page, which the share dialog
+ * lists and an approved access request writes. Inherited rows are not stored here; they are read
+ * from the parent chain, so a break copies nothing and a restore deletes nothing.
+ */
+/** The search index over shared content (spec 09 COL-122). Derived, per device, never synced. */
+export const pageSearchIndex = table(
+  'page_search_index',
+  {
+    pageId: text('page_id').notNull(),
+    blockId: text('block_id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    /** What the row came from: a block, a comment, or an attachment's extracted text. */
+    kind: text('kind').$type<'block' | 'comment' | 'attachment'>().notNull(),
+    text: text('text').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.pageId, t.blockId, t.kind] }),
+    index('page_search_index_workspace_idx').on(t.workspaceId, t.pageId),
+  ],
+)
+export type PageSearchIndexRow = typeof pageSearchIndex.$inferSelect
+/** When the index was last written, when the content last changed, and which shape it used. */
+export const searchIndexState = table('search_index_state', {
+  id: text('id').primaryKey(),
+  indexVersion: integer('index_version').notNull().default(1),
+  lastIndexedAt: integer('last_indexed_at'),
+  lastContentChangeAt: integer('last_content_change_at'),
+  lastError: text('last_error'),
+})
+export type SearchIndexStateRow = typeof searchIndexState.$inferSelect
 export const pageShareGrants = table(
   'page_share_grants',
   {
@@ -4682,8 +4714,6 @@ export const pageShareGrants = table(
     principalId: text('principal_id').notNull(),
     level: text('level').$type<'full' | 'edit' | 'comment' | 'view'>().notNull().default('view'),
     createdAt: integer('created_at').notNull(),
-    /** Null on a permanent grant; epoch ms on one that ends on its own (spec 09 COL-1170). */
-    expiresAt: integer('expires_at'),
   },
   (t) => [
     primaryKey({ columns: [t.pageId, t.principalId] }),
@@ -7493,6 +7523,8 @@ export const savedSearches = table(
       .$defaultFn(() => new Date().toISOString()),
     /** Tombstone: set when the search is deleted, so sync carries the deletion across devices. */
     deletedAt: text('deleted_at'),
+    /** Where the query runs: all, shared or mine (spec 09 COL-125 rule 1). Never the results. */
+    scope: text('scope').notNull().default('all'),
   },
   // Partial: only live rows hold the name, so a tombstoned search's name can be saved again.
   (t) => [
@@ -10106,38 +10138,6 @@ export const syncListenerCursors = table('sync_listener_cursors', {
   updatedAt: integer('updated_at').notNull(),
 })
 export type SyncListenerCursorRow = typeof syncListenerCursors.$inferSelect
-/**
- * Direct share rows (PGS-320, PGS-322): one person's level on one page, which the share dialog
- * lists and an approved access request writes. Inherited rows are not stored here; they are read
- * from the parent chain, so a break copies nothing and a restore deletes nothing.
- */
-/** The search index over shared content (spec 09 COL-122). Derived, per device, never synced. */
-export const pageSearchIndex = table(
-  'page_search_index',
-  {
-    pageId: text('page_id').notNull(),
-    blockId: text('block_id').notNull(),
-    workspaceId: text('workspace_id').notNull(),
-    /** What the row came from: a block, a comment, or an attachment's extracted text. */
-    kind: text('kind').$type<'block' | 'comment' | 'attachment'>().notNull(),
-    text: text('text').notNull(),
-    updatedAt: integer('updated_at').notNull(),
-  },
-  (t) => [
-    primaryKey({ columns: [t.pageId, t.blockId, t.kind] }),
-    index('page_search_index_workspace_idx').on(t.workspaceId, t.pageId),
-  ],
-)
-export type PageSearchIndexRow = typeof pageSearchIndex.$inferSelect
-/** When the index was last written, when the content last changed, and which shape it used. */
-export const searchIndexState = table('search_index_state', {
-  id: text('id').primaryKey(),
-  indexVersion: integer('index_version').notNull().default(1),
-  lastIndexedAt: integer('last_indexed_at'),
-  lastContentChangeAt: integer('last_content_change_at'),
-  lastError: text('last_error'),
-})
-export type SearchIndexStateRow = typeof searchIndexState.$inferSelect
 /**
  * The owner-ordered public menu (NAV-001): per site and per language, so an Arabic menu orders
  * itself independently. An item points at a page, an external URL or a group and nothing else;

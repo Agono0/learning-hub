@@ -302,6 +302,7 @@ export * as widgetSnapshot from './widgets/snapshot'
 export * as bridgeRoutes from './bridge/routes'
 export * as publishCheck from './authoring/publish-check'
 export * as authoringLinkCheck from './authoring/link-check'
+
 export * as submissionStates from './assignments/states'
 export * as lessonRevisions from './authoring/revisions'
 export * as teaching from './teaching'

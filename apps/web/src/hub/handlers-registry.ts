@@ -1381,7 +1381,11 @@ add('pages/learning-path', pagesLearningPath)
 add('pages/learning-path/bottlenecks', pagesBottlenecks)
 // L6: pasted markdown list bulk create (spec 17.76).
 import * as tasksPaste from '../server/handlers/tasks/paste/route'
+import * as tasksTrashRestore from '../server/handlers/tasks-trash/route'
+import * as tasksArchiveBrowse from '../server/handlers/tasks-archive/route'
 add('tasks/paste', tasksPaste)
+add('tasks/trash/restore', tasksTrashRestore)
+add('tasks/archive', tasksArchiveBrowse)
 add('streak-pauses', streakPausesRoute)
 add('calendar-feeds', calendarFeedsRoute)
 add('notifications/snooze', notificationsSnoozeRoute)
@@ -1503,6 +1507,7 @@ add('devices/pairing/relay', devicesPairingRelay)
 import * as nearbyPairingRoute from '../server/handlers/nearby/pairing/route'
 import * as nearbyPeersRoute from '../server/handlers/nearby/peers/route'
 import * as nearbySessionRoute from '../server/handlers/nearby/session/route'
+import * as nearbyDiscoveryRoute from '../server/handlers/nearby/discovery/route'
 add('nearby/pairing', nearbyPairingRoute)
 add('nearby/peers', nearbyPeersRoute)
 // L5c: audit trail integrity, retention, saved filters, self views (spec 11 PRM-039, 043, 045, 046, 047).
@@ -1539,6 +1544,7 @@ import * as journalPrivacyRoute from '../server/handlers/journal/privacy/route'
 add('journal/privacy', journalPrivacyRoute)
 
 // Main: offline exam packs (spec 24/07 ARE-086..090).
+add('nearby/discovery', nearbyDiscoveryRoute)
 import * as examPacks from '../server/handlers/exam-packs/route'
 import * as examPack from '../server/handlers/exam-packs/[id]/route'
 add('exam-packs', examPacks)
@@ -1792,3 +1798,15 @@ add('notifications/digest/due', a4NotificationsDigestDue)
 add('notifications/digest/settings', a4NotificationsDigestSettings)
 import * as shareTokenRoute from '../server/handlers/share/[token]/route'
 add('share/[token]', shareTokenRoute)
+// Lane L4c: shared search result links (spec 09 COL-125).
+import * as l4cSearchResultLink from '../server/handlers/search/result-link/route'
+add('search/result-link', l4cSearchResultLink)
+// Lane L4c: saved shared searches (spec 09 COL-125).
+import * as l4cSearchSaved from '../server/handlers/search/saved/route'
+add('search/saved', l4cSearchSaved)
+import * as l4cSearchExport from '../server/handlers/search/export/route'
+add('search/export', l4cSearchExport)
+import * as l4cPageCopy from '../server/handlers/pages/[id]/copy/route'
+add('pages/[id]/copy', l4cPageCopy)
+import * as l4cAiAsk from '../server/handlers/ai/ask/route'
+add('ai/ask', l4cAiAsk)
