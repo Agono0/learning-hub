@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react'
 import {
   SETTINGS_REGISTRY,
   createTranslator,
+  formatNumber,
   parseWholeNumber,
   retentionPercent,
   type SettingDef,
@@ -25,11 +26,11 @@ type T = (key: string, params?: Record<string, string | number>) => string
 function WholeNumberRow({ id, t, locale }: { id: string; t: T; locale: string }) {
   const def = SETTINGS_REGISTRY.get(id) as SettingDef
   const value = useStoredSetting<number>(id)
-  const fmt = new Intl.NumberFormat(locale, { useGrouping: false })
-  const [text, setText] = useState(fmt.format(value))
+  const fmt = (n: number) => formatNumber(n, locale, { useGrouping: false })
+  const [text, setText] = useState(fmt(value))
   const [bad, setBad] = useState(false)
   useEffect(() => {
-    setText(new Intl.NumberFormat(locale, { useGrouping: false }).format(value))
+    setText(formatNumber(value, locale, { useGrouping: false }))
   }, [value, locale])
   const commit = () => {
     const n = parseWholeNumber(text)
@@ -97,7 +98,7 @@ export function StudyDefaultsSection() {
   const shortcuts = useStoredSetting<boolean>('shortcuts.enabled')
   const backupOn = useStoredSetting<boolean>('sync.backup-reminder')
   const retentionDef = SETTINGS_REGISTRY.get('study.desired-retention') as SettingDef
-  const pct = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 })
+  const pct = (n: number) => formatNumber(n, locale, { style: 'percent', maximumFractionDigits: 0 })
 
   return (
     <section id="settings-study-defaults" className="panel scroll-mt-32 space-y-5 md:scroll-mt-24">
@@ -114,7 +115,7 @@ export function StudyDefaultsSection() {
             {t(retentionDef.labelKey)}
           </label>
           <span className="text-sm tabular-nums text-tertiary">
-            {pct.format(retentionPercent(retention) / 100)}
+            {pct(retentionPercent(retention) / 100)}
           </span>
         </div>
         <p className="text-sm text-tertiary">

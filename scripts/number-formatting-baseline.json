@@ -1,23 +1,5 @@
 {
   "apps/web/app/online/page.tsx": {
     "number-plus-noun": 2
-  },
-  "apps/web/app/settings/sections/StudyDefaultsSection.tsx": {
-    "direct-intl": 3
-  },
-  "apps/web/src/components/ExamAttemptsPanel.tsx": {
-    "direct-intl": 1
-  },
-  "apps/web/src/components/marketplace/MarketplaceDetail.tsx": {
-    "direct-intl": 1
-  },
-  "apps/web/src/components/PlatformIntakePanel.tsx": {
-    "direct-intl": 1
-  },
-  "apps/web/src/lib/form-strings.ts": {
-    "direct-intl": 2
-  },
-  "apps/web/src/lib/shared-timer-view.ts": {
-    "direct-intl": 2
   }
 }

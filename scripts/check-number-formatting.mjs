@@ -34,11 +34,21 @@ export const RULES = ['direct-intl', 'number-plus-noun']
 const DIRECT_INTL = /new\s+Intl\.NumberFormat\s*\(/g
 
 const CALL = String.raw`(?:formatAppNumber|formatAppCompact|formatAppCompactLong|formatNumber|formatCompact|formatCompactLong)\([^()]*\)`
-/** Template or JSX: `${format(n)} cards` and `{format(n)} cards` in one pass. */
+/**
+ * Template or JSX: `${format(n)} cards` and `{format(n)} cards` in one pass.
+ * The word after the number is captured so measurement abbreviations can be
+ * exempted below: "12 KB" and "40 ms" are units, not nouns that inflect.
+ */
 const NUMBER_THEN_WORD = new RegExp(
-  String.raw`(?:\$)?\{\s*${CALL}\s*\}\s+[A-Za-z\u0600-\u06FF]`,
+  String.raw`(?:\$)?\{\s*${CALL}\s*\}\s+([A-Za-z\u0600-\u06FF][\w\u0600-\u06FF]*)`,
   'g',
 )
+
+/** Unit symbols that never take a plural form, so joining one is not a noun join. */
+export const MEASUREMENT_UNITS = new Set([
+  'B', 'KB', 'MB', 'GB', 'TB', 'PB',
+  'ms', 's', 'min', 'h', 'px', 'rem', 'em', 'pt', 'dpi', 'fps', 'Hz', 'kHz',
+])
 
 /** Findings for one file's source, before the baseline is applied. */
 export function scanText(text, file = '') {
@@ -47,7 +57,10 @@ export function scanText(text, file = '') {
     const n = text.match(DIRECT_INTL)?.length ?? 0
     if (n > 0) found.push({ rule: 'direct-intl', count: n })
   }
-  const joined = text.match(NUMBER_THEN_WORD)?.length ?? 0
+  let joined = 0
+  for (const m of text.matchAll(NUMBER_THEN_WORD)) {
+    if (!MEASUREMENT_UNITS.has(m[1])) joined += 1
+  }
   if (joined > 0) found.push({ rule: 'number-plus-noun', count: joined })
   return found
 }

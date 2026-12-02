@@ -42,3 +42,11 @@ test('a file above its baseline is a regression; a new file is one too', () => {
 test('counts that fall are fine', () => {
   assert.deepEqual(regressions({ 'a.tsx': { 'direct-intl': 1 } }, { 'a.tsx': { 'direct-intl': 4 } }), [])
 })
+
+test('measurement abbreviations are units, not nouns', () => {
+  assert.deepEqual(scanText('`${formatAppNumber(n)} KB`', 'apps/web/src/x.tsx'), [])
+  assert.deepEqual(scanText('`${formatAppNumber(n)} ms`', 'apps/web/src/x.tsx'), [])
+  assert.deepEqual(scanText('`${formatAppNumber(n)} cards`', 'apps/web/src/x.tsx'), [
+    { rule: 'number-plus-noun', count: 1 },
+  ])
+})

@@ -6,7 +6,7 @@
  * and no file name is ever shown or stored in the log.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator, formatNumber } from '@learning-hub/core'
 import { Link2 } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -44,7 +44,7 @@ function formatBytes(bytes: number, locale: string): string {
     value /= 1024
     i += 1
   }
-  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value)} ${units[i]}`
+  return `${formatNumber(value, locale, { maximumFractionDigits: 1 })} ${units[i]}`
 }
 
 export function PlatformIntakePanel({ locale: localeProp }: { locale?: string }) {

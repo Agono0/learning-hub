@@ -17,6 +17,7 @@ import {
   formatCompactLong,
   formatMinutes,
   formatNumber,
+  localeNumberingSystem,
 } from '../src/i18n/index'
 
 /** Intl may use a no-break space between the number and the unit. */
@@ -55,6 +56,21 @@ describe('one entry point for every style (FMT-001 rule 1)', () => {
       '٤٢٪؜',
     )
     expect(formatNumber(1234.5, 'ar', undefined, 'arab')).toBe('١٬٢٣٤٫٥')
+  })
+})
+
+describe('locale digits (LAN-006)', () => {
+  it('reports the numbering system CLDR gives a locale when nobody chose one', () => {
+    expect(localeNumberingSystem('ar')).toBe('latn')
+    expect(localeNumberingSystem('ar-EG')).toBe('arab')
+    expect(localeNumberingSystem('en')).toBe('latn')
+    expect(localeNumberingSystem('not-a-locale')).toBe('latn')
+  })
+
+  it('keeps a locale its own digits through the shared formatter', () => {
+    expect(formatNumber(65, 'ar-EG', { useGrouping: false }, localeNumberingSystem('ar-EG'))).toBe(
+      '٦٥',
+    )
   })
 })
 
