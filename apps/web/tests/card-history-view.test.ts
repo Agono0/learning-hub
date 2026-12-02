@@ -46,7 +46,7 @@ const events: ReviewEvent[] = [
   },
 ]
 
-const page = (hasMore: boolean, undone: number[] = [2], t = en) => {
+const page = (hasMore: boolean, undone: number[] = [2]) => {
   const rows = buildHistory(events, new Set(undone))
   return {
     limit: 20,
@@ -96,7 +96,7 @@ describe('CardHistoryList', () => {
   })
 
   it('mirrors for Arabic, with the arrow pointing the way the interval moved', () => {
-    const out = html(page(false, [2], ar), ar)
+    const out = html(page(false, [2]), ar)
     expect(out).toContain('سجل')
     expect(out).toContain('ملغاة')
     expect(out).toContain('\u2190')
