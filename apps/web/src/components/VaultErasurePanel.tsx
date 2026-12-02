@@ -73,7 +73,7 @@ export function VaultErasurePanel({ locale = 'en' }: { locale?: string }) {
       <section className="rounded-2xl border border-neutral-200 bg-neutral-50/60 p-5 backdrop-blur dark:border-(--hub-border) dark:bg-(--hub-panel)/40">
         <p className="text-sm leading-relaxed text-secondary">{t('vault.erase.body')}</p>
         <div className="mt-4">
-          <Callout tone="warning" title={t('vault.erase.title')}>
+          <Callout tone="warning" title={t('vault.erase.limit.title')}>
             {t('vault.erase.limit')}
           </Callout>
         </div>
@@ -117,12 +117,20 @@ export function VaultErasurePanel({ locale = 'en' }: { locale?: string }) {
                 className="flex flex-col gap-1 rounded-xl border border-neutral-200 px-3 py-2 text-sm sm:grid sm:grid-cols-[9rem_6rem_minmax(0,1fr)] sm:items-baseline sm:gap-x-3 dark:border-(--hub-border)"
               >
                 <span className="font-mono text-secondary break-words">{entry.scope}</span>
-                <Badge tone={entry.result === 'done' ? 'neutral' : 'warning'}>
+                <Badge
+                  className="self-start sm:justify-self-start"
+                  tone={entry.result === 'done' ? 'neutral' : 'warning'}
+                >
                   {entry.result === 'done'
                     ? t('vault.erase.log.done')
-                    : t('vault.erase.log.failed', { step: entry.failedStep ?? entry.scope })}
+                    : t('vault.erase.log.failed')}
                 </Badge>
-                <span className="text-tertiary">{entry.at}</span>
+                <span className="text-tertiary">
+                  {entry.at}
+                  {entry.result === 'failed' && entry.failedStep
+                    ? ` · ${t('vault.erase.log.step', { step: entry.failedStep })}`
+                    : null}
+                </span>
               </li>
             ))}
           </ul>
