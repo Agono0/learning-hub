@@ -151,6 +151,7 @@ import * as games from '../server/handlers/games/route'
 import * as search from '../server/handlers/search/route'
 import * as shareChannels from '../server/handlers/share-channels/route'
 import * as searchNl from '../server/handlers/search/nl/route'
+import * as searchIndex from '../server/handlers/search/index/route'
 import * as insights from '../server/handlers/insights/route'
 import * as insightsUntested from '../server/handlers/insights/untested/route'
 import * as timeline from '../server/handlers/timeline/route'
@@ -965,6 +966,7 @@ add('review/attempt-image', reviewAttemptImage)
 add('review/stats', reviewStats)
 add('review/undo', reviewUndo)
 add('search', search)
+add('search/index', searchIndex)
 add('search/nl', searchNl)
 add('insights', insights)
 add('insights/untested', insightsUntested)

@@ -37,9 +37,10 @@ beforeAll(async () => {
       db.insert(schema.lessons).values({ unitId: unit.id, title }).returning().all()[0]!.id,
     )
   }
-  db.insert(schema.enrollments).values({ courseId, userId: 'a', state: 'active' }).run()
+  db.insert(schema.enrollments).values({ courseId, userId: 'owner', state: 'active' }).run()
   db.insert(schema.lessonProgress)
     .values({
+      userId: 'owner',
       lessonId: lessonIds[0]!,
       status: 'completed',
       startedAt: 'x',

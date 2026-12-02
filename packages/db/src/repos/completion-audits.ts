@@ -205,14 +205,19 @@ export function runAudit(
   const course = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
   if (!course) return { ok: false, error: { code: 'unknown_course' } }
   const lessonRows = courseLessons(courseId, db)
+  // The audit route is reachable by any learner, so the completed-lesson set is the runner's own.
+  // Course-wide here would be one learner reading another learner's completions.
   const progress = lessonRows.length
     ? db
         .select()
         .from(lessonProgress)
         .where(
-          inArray(
-            lessonProgress.lessonId,
-            lessonRows.map((l) => l.id),
+          and(
+            eq(lessonProgress.userId, actor.id),
+            inArray(
+              lessonProgress.lessonId,
+              lessonRows.map((l) => l.id),
+            ),
           ),
         )
         .all()

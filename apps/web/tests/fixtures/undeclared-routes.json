@@ -503,6 +503,7 @@
     "api/scenes/order",
     "api/scenes/slots",
     "api/search",
+    "api/search/index",
     "api/search/nl",
     "api/security/quarantine",
     "api/security/quarantine/queue",
