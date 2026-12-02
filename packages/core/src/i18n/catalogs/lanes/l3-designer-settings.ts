@@ -2112,7 +2112,7 @@ export const ar: Record<string, string> = {
   'diagnostics.contrib.emptyBody':
     'الدليل يعلّم البوابة التي يذكرها الدليل الأساسي، وكل وثيقة عليا يصل إليها الفهرس.',
   'diagnostics.contrib.detail.forbidden-command-taught':
-    'يعلّم {command}، وهي ممنوعة محليًا بقاعدة 17 في AGENTS.md',
+    'يعلّم {command}، وهي ممنوعة محليًا بقاعدة البناء المحلي في AGENTS.md',
   'diagnostics.contrib.detail.allowed-command-not-taught':
     'البوابة تسمح بـ {command} وهذا الدليل لا يذكرها',
   'diagnostics.contrib.detail.doc-unreachable': 'لا رابط من فهرس الوثائق يصل إلى هذا الملف',
@@ -2126,7 +2126,7 @@ export const ar: Record<string, string> = {
   'diagnostics.registry.unmeasured': 'لم يُقس السجل في هذا البناء، فلا شيء يعرضه اللوح.',
   'diagnostics.registry.counts': '{entries} مدخلًا في {files} ملفًا · {adrs} سجل قرار',
   'diagnostics.registry.shapes': 'المداخل بحسب الشكل',
-  'diagnostics.registry.shape.template': 'قالب 00-README',
+  'diagnostics.registry.shape.template': 'قالب فهرس المواصفة',
   'diagnostics.registry.shape.bullet': 'عناوين نقاط عريضة',
   'diagnostics.registry.shape.unknown': 'لا هذا ولا ذاك',
   'diagnostics.registry.statuses': 'المربّعات',
