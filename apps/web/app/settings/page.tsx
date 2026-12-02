@@ -124,6 +124,7 @@ import { HotkeysSection } from '@/components/settings/HotkeysSection'
 import { DiagnosticsSection } from '@/components/settings/DiagnosticsSection'
 import { PracticeSection } from './sections/PracticeSection'
 import { OfflineQueueSection } from './sections/OfflineQueueSection'
+import { PerformanceSection } from './sections/PerformanceSection'
 import { PlaybackSection } from './sections/PlaybackSection'
 import { CalendarSection } from './sections/CalendarSection'
 import { AppearanceSection } from './sections/AppearanceSection'
@@ -805,6 +806,7 @@ export default function SettingsPage() {
         <AmbientSection />
         <PracticeSection />
         <OfflineQueueSection />
+        <PerformanceSection />
       </Reveal>
 
       {/* Playback and per-surface volumes (spec 13.46, 13.81). */}
