@@ -75,23 +75,6 @@ export function NotificationCenter() {
     copy(`notif.channel.${id}.title`, NOTIFICATION_CHANNELS[id].title)
   const channelDescription = (id: NotificationChannelId) =>
     copy(`notif.channel.${id}.description`, NOTIFICATION_CHANNELS[id].description)
-  /**
-   * How the delivery promise stands over the rows this feed just read. Below the stated sample
-   * minimum a count stays a count, so a two-row day cannot read as a fifty percent failure rate.
-   */
-  const countsLine = (() => {
-    const counts = logQ.data?.counts
-    if (!counts) return ''
-    const delivered = counts.delivered?.display
-    const suppressed = counts.suppressed?.display
-    if (!delivered || !suppressed) return ''
-    const asOf = counts.delivered?.asOf
-    const when = asOf
-      ? new Date(asOf).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      : ''
-    return `${delivered} delivered, ${suppressed} held${when ? ` as of ${when}` : ''}`
-  })()
-
   const formatDecision = (decision: string): string => {
     const fromServer = reasonWords(decision)
     if (fromServer) return fromServer
@@ -114,6 +97,23 @@ export function NotificationCenter() {
     queryKey: ['notifications', 'log'],
     queryFn: () => apiGet<LogPayload>('/api/notifications/log?limit=50'),
   })
+
+  /**
+   * How the delivery promise stands over the rows this feed just read. Below the stated sample
+   * minimum a count stays a count, so a two-row day cannot read as a fifty percent failure rate.
+   */
+  const countsLine = (() => {
+    const counts = logQ.data?.counts
+    if (!counts) return ''
+    const delivered = counts.delivered?.display
+    const suppressed = counts.suppressed?.display
+    if (!delivered || !suppressed) return ''
+    const asOf = counts.delivered?.asOf
+    const when = asOf
+      ? new Date(asOf).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      : ''
+    return `${delivered} delivered, ${suppressed} held${when ? ` as of ${when}` : ''}`
+  })()
 
   /**
    * The words a suppressed notification is explained with, in the reader's language. The server

@@ -4478,6 +4478,7 @@ export const vaultImportRuns = table('vault_import_runs', {
 })
 export type VaultImportRunRow = typeof vaultImportRuns.$inferSelect
 /* ─────────────── Collaboration: comments, suggestions, sharing, link index ───────────────
+    /**
  * Spec 04 PGS-310 to PGS-325 and spec 05 KNW-240 to KNW-250. These live in their own tables so
  * the shared page tables stay untouched by this lane. Fresh databases get them from
  * schema-ddl; existing databases get them from migrations 070 to 075.
@@ -7309,6 +7310,27 @@ export const libraryActions = table(
   ],
 )
 export type LibraryActionRow = typeof libraryActions.$inferSelect
+
+/**
+ * The marketplace moderator allowlist (spec 07.03 MKT-202, migration 504).
+ *
+ * `marketplace.moderate` is an allowlist-only capability (workspace rule 11): no role holds it, so a
+ * fresh install starts with nobody able to hide, remove or take anything down. One row here is one
+ * person who can, keyed by the session actor id that moderation decisions are recorded against, and
+ * deleting the row takes the grant back.
+ */
+export const marketplaceModerators = table(
+  'marketplace_moderators',
+  {
+    userKey: text('user_key').primaryKey(),
+    grantedAt: text('granted_at').notNull(),
+    /** Why this person is on the list. Kept for the audit read, never shown in the queue. */
+    note: text('note'),
+  },
+  (t) => [index('marketplace_moderators_granted_idx').on(t.grantedAt)],
+)
+export type MarketplaceModeratorRow = typeof marketplaceModerators.$inferSelect
+
 // ─── Owner identity and pairing (migration 187, lane L5) ─────────────────────
 
 /**

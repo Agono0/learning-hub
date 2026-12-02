@@ -335,6 +335,7 @@ import { siteNavRedirectsMigration } from './458-site-nav-redirects'
 import { siteSearchNotFoundMigration } from './459-site-search-notfound'
 import { savedSearchScopeMigration } from './507-saved-search-scope'
 import { pagesNoCopyMigration } from './508-pages-no-copy'
+import { marketplaceModeratorsMigration } from './504-marketplace-moderators'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -661,6 +662,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
   lessonProgressLearnerMigration,
+  marketplaceModeratorsMigration,
   // COL-122 search index. Renumbered 484 -> 506 at merge (docs/migrations/reserved.md).
   searchIndexMigration,
   savedSearchScopeMigration,

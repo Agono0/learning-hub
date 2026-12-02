@@ -32,11 +32,13 @@ byte-identical on both trees and fails identically on the earlier one.
 - `tests/ui/l1-databases-screens.spec.ts:252:1 › row views render in Arabic RTL`
 
 ### Card replace (shard 1/4)
+
 - `tests/ui/card-replace-shots.spec.ts:85:3 › card replace, preview and run (dark en)`
 - `tests/ui/card-replace-shots.spec.ts:85:3 › card replace, preview and run (light ar)`
 - `tests/ui/card-replace-shots.spec.ts:85:3 › card replace, preview and run (dark ar)`
 
 ### Print (shard 3/4)
+
 - `tests/ui/print-shots.spec.ts:52:3 › print view, both layouts (light en)`
 - `tests/ui/print-shots.spec.ts:52:3 › print view, both layouts (dark en)`
 - `tests/ui/print-shots.spec.ts:52:3 › print view, both layouts (light ar)`
@@ -47,6 +49,7 @@ byte-identical on both trees and fails identically on the earlier one.
 - `tests/ui/print-shots.spec.ts:52:3 › print view, both layouts (dark ar)`
 
 ### Study session and sync diagnostics (shard 4/4)
+
 - `tests/ui/study-session.spec.ts:134:3 › study session renders cleanly (desktop)`
 - `tests/ui/study-session.spec.ts:134:3 › study session renders cleanly (narrow)`
 - `tests/ui/study-session.spec.ts:134:3 › study session renders cleanly (reduced-motion)`
