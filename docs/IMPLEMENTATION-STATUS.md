@@ -14,6 +14,10 @@ Rules for every implementation PR:
 
 Status values: `open`, `claimed by <who>`, `in PR #N`, `merged <sha>`.
 
+## Claims from implementer D: SCH-004 (2026-12-03)
+
+- SCH-004 Interval fuzz (spec 10, file 02-scheduling-comparison): claimed by feat/sch-004-interval-fuzz. Status `[~]`: seeded jitter rules are pure and tested; the scheduler does not call them yet and the window bands are unconfirmed. SCH-004.2 (two-device replay) is not done.
+
 ## Bundles
 
 Each bundle is roughly a tenth of the spec by feature count and groups folders that share code. Folder `23-brainstorm-original-ideas` is ideas only and is never implemented as written. Folders 28 to 30 (bro's lane, in review) join bundle 10 when merged into the spec.

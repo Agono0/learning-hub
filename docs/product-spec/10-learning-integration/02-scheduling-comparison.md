@@ -43,7 +43,7 @@ Acceptance:
 - [ ] SCH-003.2 Workload preview using `forecastNext30Days`.
 - [ ] SCH-003.3 Planner recommendation for a retention target from exam date and capacity (`retention-planner/recommend.ts`).
 
-### SCH-004 [ ] Interval fuzz
+### SCH-004 [~] Interval fuzz
 
 Source: Anki (fuzz exists and changes numeric examples, per the research)
 Priority: P2 Effort: S Depends on: SCH-001
@@ -55,7 +55,7 @@ Acceptance:
 - Intervals under 3 days get no jitter.
 - A toggle turns it off for tests and exports.
   Sub-features:
-- [ ] SCH-004.1 Seeded jitter.
+- [~] SCH-004.1 Seeded jitter. Pure, seeded by card id and review count, under 3 days no jitter, toggle off: `packages/core/src/deck-options/interval-fuzz.ts` (tests: `packages/core/tests/interval-fuzz.test.ts`). Not yet done: the scheduler does not call it, and the window bands are a choice still to be confirmed.
 - [ ] SCH-004.2 Replay-determinism test across two devices.
 
 ### SCH-005 [ ] Learning steps for new cards
