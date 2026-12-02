@@ -235,3 +235,57 @@ export function resolveConflicts(
 export function degradedPlan(blocks: readonly PlanBlock[]): { placements: PlanBlock[]; banner: 'calendar-unavailable' } {
   return { placements: [...blocks], banner: 'calendar-unavailable' }
 }
+
+/**
+ * The one busy source the app actually has (AMB-505): the academic calendar a person entered
+ * themselves, whose periods are terms, breaks and exam windows (ARE-081). A period that covers a day
+ * in the asked range becomes an all-day busy day for that date, with the period's own name as its
+ * title, because the learner typed it and can see it.
+ *
+ * Read-only by construction: it takes periods and returns periods, and nothing in this module can
+ * reach a calendar to write to it (rule 4).
+ */
+export interface AcademicPeriodLike {
+  calendarId: number | string
+  name: string
+  /** First day, inclusive, YYYY-MM-DD. */
+  startDate: string
+  /** Last day, inclusive. */
+  endDate: string
+}
+
+export interface DatedBusyPeriod extends BusyPeriod {
+  date: string
+}
+
+/** A range is clamped to the asked days and to a year, so a bad input cannot expand without end. */
+export function busyFromAcademicPeriods(
+  periods: readonly AcademicPeriodLike[],
+  from: string,
+  to: string,
+): DatedBusyPeriod[] {
+  const out: DatedBusyPeriod[] = []
+  for (const period of periods) {
+    if (period.endDate < from || period.startDate > to) continue
+    let day = period.startDate < from ? from : period.startDate
+    const last = period.endDate > to ? to : period.endDate
+    for (let i = 0; i < 366 && day <= last; i += 1) {
+      out.push({
+        calendarId: `academic:${period.calendarId}`,
+        startMinute: 0,
+        endMinute: 24 * 60,
+        title: period.name,
+        allDay: true,
+        date: day,
+      })
+      day = nextDay(day)
+    }
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date) || a.calendarId.localeCompare(b.calendarId))
+}
+
+/** YYYY-MM-DD plus one day, in UTC so a month end cannot skip a day. */
+function nextDay(date: string): string {
+  const [y, m, d] = date.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10)
+}

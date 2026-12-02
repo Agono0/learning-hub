@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   MIN_CONFLICT_MINUTES,
   busyForDay,
+  busyFromAcademicPeriods,
   degradedPlan,
   detectConflicts,
   nextFreeSlot,
@@ -150,5 +151,40 @@ describe('a failed calendar read', () => {
   it('leaves the plan as it was and asks for a banner', () => {
     const blocks: PlanBlock[] = [{ id: 'a', startMinute: 540, endMinute: 600 }]
     expect(degradedPlan(blocks)).toEqual({ placements: blocks, banner: 'calendar-unavailable' })
+  })
+})
+
+describe('busy time from the academic calendar', () => {
+  const periods = [
+    { calendarId: 7, name: 'Midterms', startDate: '2026-12-01', endDate: '2026-12-03' },
+    { calendarId: 7, name: 'Winter break', startDate: '2026-12-20', endDate: '2027-01-05' },
+  ]
+
+  it('turns each day of a period inside the range into an all-day busy day, keeping its name', () => {
+    const busy = busyFromAcademicPeriods(periods, '2026-12-01', '2026-12-05')
+    expect(busy.map((b) => b.date)).toEqual(['2026-12-01', '2026-12-02', '2026-12-03'])
+    expect(busy[0]).toEqual({
+      calendarId: 'academic:7',
+      startMinute: 0,
+      endMinute: 1440,
+      title: 'Midterms',
+      allDay: true,
+      date: '2026-12-01',
+    })
+  })
+
+  it('clamps a period that starts before the range to the first asked day', () => {
+    const busy = busyFromAcademicPeriods(periods, '2026-12-28', '2026-12-30')
+    expect(busy.map((b) => b.date)).toEqual(['2026-12-28', '2026-12-29', '2026-12-30'])
+  })
+
+  it('ignores a period that does not touch the range', () => {
+    expect(busyFromAcademicPeriods(periods, '2026-11-01', '2026-11-30')).toEqual([])
+  })
+
+  it('is deterministic for the same input', () => {
+    expect(busyFromAcademicPeriods(periods, '2026-12-01', '2026-12-05')).toEqual(
+      busyFromAcademicPeriods(periods, '2026-12-01', '2026-12-05'),
+    )
   })
 })

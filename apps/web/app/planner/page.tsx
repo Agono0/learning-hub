@@ -34,6 +34,7 @@ import { DailyTargetCard } from '@/components/planner/DailyTargetCard'
 import { EnergyCurveCard } from '@/components/planner/EnergyCurveCard'
 import { CloseDaySheet } from '@/components/planner/CloseDaySheet'
 import { NightGuardSheet } from '@/components/planner/NightGuardSheet'
+import { ConflictBanner } from '@/components/planner/DayBanners'
 import { CloseOutCard } from '@/components/planner/CloseOutCard'
 import { CatchUpCard } from '@/components/planner/CatchUpCard'
 import { ExamPaceLines, type CoursePaceView } from '@/components/planner/ExamPaceLines'
@@ -65,15 +66,20 @@ export default function PlannerPage() {
     const now = new Date()
     return now.getHours() * 60 + now.getMinutes()
   }, [])
-  // Today's planned blocks, shaped as close-day items so the sheet marks the plan the learner has.
-  const { data: todayBlocks } = useQuery<{
-    blocks: { id: number; date: string; minutes: number; label?: string | null; courseId?: number | null }[]
-  }>({
+  // Today's planned blocks, shaped as close-day items and as blocks the conflict rules can move.
+  type DayBlockRow = {
+    id: number
+    date: string
+    startMinute?: number
+    endMinute?: number
+    minutes: number
+    label?: string | null
+    courseId?: number | null
+  }
+  const { data: todayBlocks } = useQuery<{ blocks: DayBlockRow[] }>({
     queryKey: ['planner-blocks', todayKey],
     queryFn: () =>
-      apiGet<{
-        blocks: { id: number; date: string; minutes: number; label?: string | null; courseId?: number | null }[]
-      }>('/api/planner/blocks', { from: todayKey, to: todayKey }),
+      apiGet<{ blocks: DayBlockRow[] }>('/api/planner/blocks', { from: todayKey, to: todayKey }),
   })
   const dayItems = useMemo(
     () =>
@@ -86,6 +92,51 @@ export default function PlannerPage() {
         kind: block.label ?? undefined,
       })),
     [todayBlocks],
+  )
+  const dayBlocks = useMemo(
+    () =>
+      (todayBlocks?.blocks ?? [])
+        .filter((block) => typeof block.startMinute === 'number')
+        .map((block) => ({
+          id: String(block.id),
+          startMinute: block.startMinute as number,
+          endMinute: typeof block.endMinute === 'number' ? block.endMinute : (block.startMinute as number) + block.minutes,
+        })),
+    [todayBlocks],
+  )
+  // Busy time the app actually has: the learner's own academic calendar, read-only (AMB-505).
+  const { data: busy, isError: busyFailed } = useQuery<{
+    periods: { calendarId: string; startMinute: number; endMinute: number; title: string | null; allDay: boolean; date: string }[]
+  }>({
+    queryKey: ['planner-busy', todayKey],
+    queryFn: () =>
+      apiGet<{
+        periods: {
+          calendarId: string
+          startMinute: number
+          endMinute: number
+          title: string | null
+          allDay: boolean
+          date: string
+        }[]
+      }>('/api/planner/busy', { from: todayKey, to: todayKey }),
+  })
+  const busyEvents = useMemo(
+    () =>
+      (busy?.periods ?? []).map((period, index) => ({
+        id: `${period.calendarId}-${period.date}-${index}`,
+        calendarId: period.calendarId,
+        startMinute: period.startMinute,
+        endMinute: period.endMinute,
+        date: period.date,
+        title: period.title,
+        allDay: period.allDay,
+      })),
+    [busy],
+  )
+  const busyCalendars = useMemo(
+    () => [...new Set((busy?.periods ?? []).map((period) => period.calendarId))],
+    [busy],
   )
   // GSAP reveal ref for the planner matrix (see the wrapper below).
   const matrixRevealRef = useGsapReveal<HTMLDivElement>()
@@ -185,6 +236,14 @@ export default function PlannerPage() {
       <EnergyCurveCard />
 
       <CloseDaySheet items={dayItems} />
+
+      <ConflictBanner
+        blocks={dayBlocks}
+        events={busyEvents}
+        visibleCalendars={busyCalendars}
+        today={todayKey}
+        calendarFailed={busyFailed}
+      />
 
       <NightGuardSheet today={todayKey} nowMinute={nowMinute} sessionRunning={false} />
 

@@ -163,7 +163,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Occurrences are expanded per day.
 - **Test plan:** unit (conflict detection with fixtures), UI (banner), manual script (revoke calendar access).
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/planner/conflicts.ts` (occurrences for the day, titles only for visible calendars, a conflict only above five minutes, moves to the next free slot, `degradedPlan` for a failed read) and the conflict half of `apps/web/src/components/planner/DayBanners.tsx`. Missing: a busy-time endpoint to feed it, so the banner is not mounted yet.
+- **Baseline:** `[~]` `packages/core/src/planner/conflicts.ts` (occurrences for the day, titles only for visible calendars, a conflict only above five minutes, moves to the next free slot, `degradedPlan` for a failed read), the read-only `apps/web/src/server/handlers/planner/busy/route.ts` (`GET /api/planner/busy`, no write path to any calendar), and the conflict half of `apps/web/src/components/planner/DayBanners.tsx`, mounted on `/planner`. Busy time comes from the learner's own academic calendar through `busyFromAcademicPeriods`, because nothing in the repo reads an external calendar yet; a connected calendar and the per-block conflict icon are still missing.
 - **Arabic and RTL:** Busy labels are localized, and the conflict banner mirrors; event titles keep their own direction.
 
 ### AMB-506 [~] Exam window mode
