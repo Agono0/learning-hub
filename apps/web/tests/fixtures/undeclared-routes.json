@@ -272,7 +272,6 @@
     "api/exam-profiles/[id]",
     "api/exam-profiles/[id]/attempts",
     "api/export",
-    "api/feedback-studio",
     "api/focus",
     "api/focus/[id]",
     "api/focus/allowlists",
