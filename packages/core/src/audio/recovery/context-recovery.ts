@@ -49,7 +49,14 @@ export interface RebuildDecision {
  */
 export function planRebuild(input: {
   status: ContextStatus
-  snapshot: SoundscapeSnapshot
+  /**
+   * The soundscape playing when the context was lost, or null when none is
+   * playing yet. A context can suspend or close before the first scene starts,
+   * and then there is nothing to restore: the rebuild is still counted and the
+   * caller still resumes, it just restores no soundscape. Null is a real state
+   * here, so the input says so instead of the caller inventing a scene.
+   */
+  snapshot: SoundscapeSnapshot | null
   nowMs: number
   gestureAvailable: boolean
   state: RebuildState
@@ -80,7 +87,7 @@ export function planRebuild(input: {
   return {
     state: input.state,
     action: 'rebuild',
-    snapshot: restoreSnapshot(input.snapshot),
+    snapshot: input.snapshot ? restoreSnapshot(input.snapshot) : null,
     messageKey: null,
   }
 }

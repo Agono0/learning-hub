@@ -14,6 +14,18 @@ import {
 const snapshot = { sceneId: 'rain', gains: { rain: 0.4, thunder: 0.2 }, loopPositionMs: 1234 }
 
 describe('rebuilding a lost audio context (AMB-2002)', () => {
+  it('rebuilds with no snapshot when no soundscape is playing yet', () => {
+    const d = planRebuild({
+      status: 'suspended',
+      snapshot: null,
+      nowMs: 1_000,
+      gestureAvailable: true,
+      state: NO_REBUILDS,
+    })
+    expect(d.action).toBe('rebuild')
+    expect(d.snapshot).toBeNull()
+  })
+
   it('rebuilds a suspended context from the stored snapshot', () => {
     const d = planRebuild({
       status: 'suspended',

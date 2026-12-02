@@ -88,6 +88,11 @@ export async function getSharedAudioContext(): Promise<AudioContext> {
     // rebuild is counted, three failures inside ten minutes stop the retrying
     // (AMB-2002 rule 5), and a browser that blocks autoplay asks for a gesture
     // rather than failing quietly (rule 2).
+    // No soundscape snapshot is tracked in apps/web yet: this graph is built
+    // before any scene starts, so a suspended or closed context here has no
+    // scene, gains or loop position to restore. Null is passed deliberately and
+    // the rebuild is still counted, still gives up after three failures in ten
+    // minutes, and still resumes the context (AMB-2002 rules 1 and 5).
     const decision = planRebuild({
       status: sharedContext.state,
       snapshot: null,
