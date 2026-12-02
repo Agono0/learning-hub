@@ -13,6 +13,7 @@
 import { safeMessage } from '../errors'
 import { z } from 'zod'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { outboundFetch } from '@/server/bounded-fetch'
 import {
   createChannelProposal,
@@ -281,6 +282,7 @@ const postSchema = z.discriminatedUnion('action', [
 
 /** POST /api/share-channels { action, ... } — run one channel engine step. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, postSchema)
   switch (body.action) {
     case 'create':

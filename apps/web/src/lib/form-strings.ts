@@ -41,6 +41,8 @@ export interface FormStrings {
   sendFailed: string
   checkAnswers: string
   uploadFailedNetwork: string
+  /** WSC-001: the welcome screen's start button when the owner wrote no label. */
+  start: string
   limits: (maxFiles: number, maxBytes: number, types: string[]) => string
   bytes: (n: number) => string
   refusal: {
@@ -115,6 +117,7 @@ const en: FormStrings = {
   sendFailed: 'The form could not be sent. Your answers are still here, try again.',
   checkAnswers: 'The form could not be sent. Check your answers.',
   uploadFailedNetwork: 'The file could not be uploaded. Check your connection and retry.',
+  start: 'Start',
   bytes: (n) => sizeText(n, enNum, ['MB', 'KB', 'B']),
   limits: (f, b, types) =>
     `Up to ${f} ${f === 1 ? 'file' : 'files'}, ${sizeText(b, enNum, ['MB', 'KB', 'B'])} each. Accepted: ${typeList(types, ', ')}.`,
@@ -169,6 +172,7 @@ const ar: FormStrings = {
   sendFailed: 'تعذّر إرسال النموذج. إجاباتك ما زالت هنا، حاول مرة أخرى.',
   checkAnswers: 'تعذّر إرسال النموذج. راجع إجاباتك.',
   uploadFailedNetwork: 'تعذّر رفع الملف. تحقق من الاتصال وأعد المحاولة.',
+  start: 'ابدأ',
   bytes: (n) => sizeText(n, arNum, arUnits),
   limits: (f, b, types) =>
     `حتى ${arNum(f)} ${f === 1 ? 'ملف' : 'ملفات'}، ${sizeText(b, arNum, arUnits)} لكل ملف. المقبول: ${typeList(types, '، ')}.`,

@@ -11,16 +11,26 @@
  * moved to another item or another vault fails to open. A fresh 12 byte nonce is drawn
  * for every seal. This file is runtime neutral Web Crypto, like `sync-crypto.ts`.
  *
- * Limits: this protects data at rest against someone without the passphrase. It does not
- * hide item sizes, the item count or timestamps from the store, and it cannot protect a
- * weak passphrase from an offline guess.
+ * Limits: this protects data at rest against someone without the passphrase. It hides the
+ * plaintext length only to a size bucket (256 bytes up to 1 MiB): a sealed item's ciphertext
+ * length shows which bucket it falls in, never its exact length, and rows sealed before
+ * version 2 keep their exact length. It does not hide the item count or timestamps from the
+ * store, and it cannot protect a weak passphrase from an offline guess.
  */
 import { DEFAULT_PBKDF2_ITERATIONS } from '../sync-crypto'
+import { LENGTH_PREFIX_BYTES, MAX_ITEM_BYTES, padPlaintext, unpadPlaintext } from '../vault/padding'
 
 export const VAULT_KEY_BYTES = 32
 export const NONCE_BYTES = 12
 export const SALT_BYTES = 16
 export const MIN_ITERATIONS = 10_000
+/**
+ * A ceiling on the stored iteration count. The count comes from the row, so a corrupt or hostile
+ * value would otherwise make the client derive for minutes: a hang on a phone and worse on a
+ * battery. Above this the row is refused as bad_params rather than silently clamped, because a
+ * clamped read would succeed with a weaker derivation than the row asked for.
+ */
+export const MAX_ITERATIONS = 2_000_000
 
 export interface WrappedVaultKey {
   v: 1
@@ -33,14 +43,24 @@ export interface WrappedVaultKey {
   vaultId: string
 }
 
+/** Version 2 pads the plaintext to a size bucket before sealing; version 1 did not. */
+export const SEALED_PADDED_VERSION = 2
+
 export interface SealedItem {
-  v: 1
+  /**
+   * 1 = sealed before padding was wired, so its ciphertext length is its plaintext length.
+   * 2 = padded to a size bucket. The version is bound into the associated data, so a row
+   * whose version is edited fails to open instead of decoding as garbage.
+   */
+  v: 1 | typeof SEALED_PADDED_VERSION
   iv: string
   ciphertext: string
 }
 
 export class VaultCryptoError extends Error {
-  constructor(public code: 'wrong_passphrase' | 'bad_item' | 'bad_params' | 'empty_passphrase') {
+  constructor(
+    public code: 'wrong_passphrase' | 'bad_item' | 'bad_params' | 'empty_passphrase' | 'too_large',
+  ) {
     super(code)
     this.name = 'VaultCryptoError'
   }
@@ -63,9 +83,16 @@ function fromB64(b64: string): Bytes {
   return out
 }
 
+/**
+ * `getRandomValues` refuses a view over 65,536 bytes, and the padding filler can be up to a
+ * megabyte, so the fill is chunked. A single call for a 12 byte nonce or a 16 byte salt is
+ * unchanged in effect.
+ */
 function random(n: number): Bytes {
   const out = new Uint8Array(new ArrayBuffer(n))
-  globalThis.crypto.getRandomValues(out)
+  for (let i = 0; i < n; i += 65_536) {
+    globalThis.crypto.getRandomValues(out.subarray(i, Math.min(i + 65_536, n)))
+  }
   return out
 }
 
@@ -80,6 +107,7 @@ async function kekFromPassphrase(
   if (!Number.isInteger(iterations) || iterations < MIN_ITERATIONS) {
     throw new VaultCryptoError('bad_params')
   }
+  if (iterations > MAX_ITERATIONS) throw new VaultCryptoError('bad_params')
   const material = await crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, [
     'deriveKey',
   ])
@@ -96,8 +124,13 @@ function wrapAad(vaultId: string): Bytes {
   return enc.encode(`lh-vault-key/v1|${vaultId}`) as Bytes
 }
 
-function itemAad(vaultId: string, itemId: string): Bytes {
-  return enc.encode(`lh-vault-item/v1|${vaultId}|${itemId}`) as Bytes
+/**
+ * The version is part of the associated data, which is why an edited `v` cannot be used to
+ * re-read a row under the other format: the tag fails first. Version 1 keeps the exact string
+ * it always used, so every row sealed before padding was wired still authenticates.
+ */
+function itemAad(vaultId: string, itemId: string, version: 1 | 2 = 1): Bytes {
+  return enc.encode(`lh-vault-item/v${version}|${vaultId}|${itemId}`) as Bytes
 }
 
 export interface CreatedVault {
@@ -198,37 +231,58 @@ export async function rewrapVaultKey(
   }
 }
 
+/**
+ * Seal one item, padding it to a size bucket first (spec 27.17, ENC-161). The length prefix and
+ * the bucket both live inside the ciphertext, so the store sees only the bucket size.
+ */
 export async function sealItem(
   key: CryptoKey,
   vaultId: string,
   itemId: string,
   plaintext: string,
 ): Promise<SealedItem> {
+  const body = enc.encode(plaintext)
+  if (body.byteLength > MAX_ITEM_BYTES - LENGTH_PREFIX_BYTES) {
+    throw new VaultCryptoError('too_large')
+  }
   const iv = random(NONCE_BYTES)
+  const padded = padPlaintext(body, random)
   const ct = new Uint8Array(
     await crypto.subtle.encrypt(
-      { name: 'AES-GCM', iv, additionalData: itemAad(vaultId, itemId) },
+      { name: 'AES-GCM', iv, additionalData: itemAad(vaultId, itemId, SEALED_PADDED_VERSION) },
       key,
-      enc.encode(plaintext),
+      padded as Bytes,
     ),
   )
-  return { v: 1, iv: toB64(iv), ciphertext: toB64(ct) }
+  return { v: SEALED_PADDED_VERSION, iv: toB64(iv), ciphertext: toB64(ct) }
 }
 
+/**
+ * Open one item. Version 2 is unpadded after decryption; version 1 is returned as it is,
+ * because a row sealed before padding was wired was never padded and unpadding it would strip
+ * real bytes. The version is what decides, never the length: a legacy plaintext whose length
+ * happens to equal a bucket size is indistinguishable from a padded row by length alone.
+ */
 export async function openItem(
   key: CryptoKey,
   vaultId: string,
   itemId: string,
   sealed: SealedItem,
 ): Promise<string> {
-  if (sealed.v !== 1) throw new VaultCryptoError('bad_item')
+  if (sealed.v !== 1 && sealed.v !== SEALED_PADDED_VERSION) throw new VaultCryptoError('bad_item')
   try {
-    const pt = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: fromB64(sealed.iv), additionalData: itemAad(vaultId, itemId) },
-      key,
-      fromB64(sealed.ciphertext),
+    const pt = new Uint8Array(
+      await crypto.subtle.decrypt(
+        {
+          name: 'AES-GCM',
+          iv: fromB64(sealed.iv),
+          additionalData: itemAad(vaultId, itemId, sealed.v),
+        },
+        key,
+        fromB64(sealed.ciphertext),
+      ),
     )
-    return new TextDecoder().decode(pt)
+    return new TextDecoder().decode(sealed.v === SEALED_PADDED_VERSION ? unpadPlaintext(pt) : pt)
   } catch {
     throw new VaultCryptoError('bad_item')
   }

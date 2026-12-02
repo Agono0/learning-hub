@@ -31,7 +31,7 @@
  * `data-highlighted` attributes are preserved for styling and tests.
  *
  * Motion law: a single entrance — fade + scale 0.97 on the kit clay spring
- * (`claySpring` from `@/lib/motion`), transform/opacity only, gated by
+ * (the settle transition from `@/motion`), transform/opacity only, gated by
  * {@link motionOK} (reduced-motion / e-ink renders instantly). There is no
  * exit animation by design: Radix unmounts the menu content on close (its
  * presence logic only defers removal for CSS keyframe animations, which
@@ -41,13 +41,19 @@
  * server-side.
  */
 
-import { motion } from 'framer-motion'
+import { duration, ease, motion } from '@/motion'
+
 import { Check, ChevronRight, Circle } from 'lucide-react'
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui'
 import React, { type ComponentProps } from 'react'
-import { claySpring, motionOK } from '@/lib/motion'
+import { motionOK } from '@/lib/motion'
 import { cn } from './lib'
 
+/** Physics contract (blueprint §3): tokens only, never ad-hoc numbers. */
+const settleEase: [number, number, number, number] = [...ease.settle]
+const enterEase: [number, number, number, number] = [...ease.enter]
+const exitEase: [number, number, number, number] = [...ease.exit]
+const popTransition = { duration: duration.instant / 1000, ease: settleEase }
 /** Props of the dropdown root (Radix `DropdownMenu.Root`). */
 export type DropdownMenuProps = ComponentProps<typeof DropdownMenuPrimitive.Root>
 
@@ -134,7 +140,7 @@ export function DropdownMenuContent({
         className={cn(PANEL_CLASSES, className)}
         initial={animated ? { opacity: 0, scale: 0.97 } : false}
         animate={{ opacity: 1, scale: 1 }}
-        transition={claySpring}
+        transition={popTransition}
       />
     </DropdownMenuPrimitive.Portal>
   )
@@ -318,7 +324,7 @@ export function DropdownMenuSubContent({
       className={cn(PANEL_CLASSES, className)}
       initial={animated ? { opacity: 0, scale: 0.97 } : false}
       animate={{ opacity: 1, scale: 1 }}
-      transition={claySpring}
+      transition={popTransition}
     />
   )
 }
