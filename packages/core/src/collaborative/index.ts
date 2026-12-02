@@ -1,1 +1,5 @@
 export * from './collaborative-engine'
+export * from './session'
+export * from './errors'
+export * from './merge-summary'
+export * from './presence-fanout'
