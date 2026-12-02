@@ -677,7 +677,8 @@
     "api/sites/[id]/pages/[pageId]/verify",
     "api/sites/[id]/publish",
     "api/sites/[id]/rotate",
-    "api/sites/[id]/unpublish"
+    "api/sites/[id]/unpublish",
+    "api/curriculum/teaching"
   ],
   "pending": []
 }
