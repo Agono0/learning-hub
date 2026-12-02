@@ -13,6 +13,8 @@ import { getCourseOverview } from '@learning-hub/db'
 import {
   auditCourseOutline,
   buildCourseOutline,
+  findingsToCsv,
+  outlineToCsv,
   outlineToHtml,
   outlineToMarkdown,
   summariseOutlineProgress,
@@ -53,6 +55,15 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
       headers: {
         'content-type': 'text/html; charset=utf-8',
         'content-disposition': `attachment; filename="course-${overview.course.id}-syllabus.html"`,
+      },
+    })
+  }
+  if (format === 'csv') {
+    const csv = `${outlineToCsv(outline)}\r\n${findingsToCsv(findings)}`
+    return new Response(csv, {
+      headers: {
+        'content-type': 'text/csv; charset=utf-8',
+        'content-disposition': `attachment; filename="course-${overview.course.id}-outline.csv"`,
       },
     })
   }

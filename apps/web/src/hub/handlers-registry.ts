@@ -466,6 +466,7 @@ import * as curriculumCourses from '../server/handlers/curriculum/courses/route'
 import * as curriculumCourseIdOutline from '../server/handlers/curriculum/courses/[id]/outline/route'
 import * as curriculumCourseIdOutlinePreview from '../server/handlers/curriculum/courses/[id]/outline/preview/route'
 import * as curriculumCourseIdOutlinePlan from '../server/handlers/curriculum/courses/[id]/outline/plan/route'
+import * as curriculumOutlinesHealth from '../server/handlers/curriculum/outlines/health/route'
 import * as curriculumCourseIdLog from '../server/handlers/curriculum/courses/[id]/log/route'
 import * as curriculumCourseId from '../server/handlers/curriculum/courses/[id]/route'
 import * as curriculumCourseExport from '../server/handlers/curriculum/courses/[id]/export/route'
@@ -1033,6 +1034,7 @@ add('curriculum/courses', curriculumCourses)
 add('curriculum/courses/[id]/outline', curriculumCourseIdOutline)
 add('curriculum/courses/[id]/outline/preview', curriculumCourseIdOutlinePreview)
 add('curriculum/courses/[id]/outline/plan', curriculumCourseIdOutlinePlan)
+add('curriculum/outlines/health', curriculumOutlinesHealth)
 add('curriculum/courses/[id]/log', curriculumCourseIdLog)
 add('curriculum/courses/[id]', curriculumCourseId)
 add('curriculum/courses/[id]/export', curriculumCourseExport)

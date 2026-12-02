@@ -1381,6 +1381,7 @@ export const en: Record<string, string> = {
   'l9.outline.stats.line':
     '{cards} cards per lesson, {perCard} minutes per card, heaviest module {heavy}, {over} lessons over {threshold} minutes',
   'l9.outline.stats.none': 'none',
+  'l9.outline.csv': 'Download as spreadsheet',
 }
 
 export const ar: Record<string, string> = {
@@ -2737,4 +2738,5 @@ export const ar: Record<string, string> = {
   'l9.outline.stats.line':
     '{cards} بطاقات لكل درس، {perCard} دقيقة لكل بطاقة، أثقل وحدة {heavy}، {over} دروس تتجاوز {threshold} دقيقة',
   'l9.outline.stats.none': 'لا شيء',
+  'l9.outline.csv': 'تنزيل كجدول بيانات',
 }

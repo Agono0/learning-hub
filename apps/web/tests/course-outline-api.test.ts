@@ -128,6 +128,17 @@ describe('GET course outline', () => {
     expect(html).toContain('<title>Bridge basics</title>')
   })
 
+  it('serves the outline and its findings as CSV', async () => {
+    const res = await call('http://localhost/api/curriculum/courses/7/outline?format=csv')
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toContain('text/csv')
+    const csv = await res.text()
+    expect(csv).toContain(
+      'module_position,module,lesson_position,lesson,cards,minutes,locked,status',
+    )
+    expect(csv).toContain('severity,code,module_id,lesson_id,message')
+  })
+
   it('refuses when the session does not resolve to a principal', async () => {
     const { ApiError } = await import('../src/lib/api')
     refusal = new ApiError(401, 'Sign in first', undefined, 'unauthenticated')

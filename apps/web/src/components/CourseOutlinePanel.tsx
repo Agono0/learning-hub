@@ -104,6 +104,13 @@ export function CourseOutlinePanel({
     }
   }, [courseId, markdown])
 
+  const downloadCsv = useCallback(async () => {
+    await apiDownload(
+      `/api/curriculum/courses/${courseId}/outline?format=csv`,
+      `course-${courseId}-outline.csv`,
+    )
+  }, [courseId])
+
   const downloadHtml = useCallback(async () => {
     await apiDownload(
       `/api/curriculum/courses/${courseId}/outline?format=html`,
@@ -143,6 +150,9 @@ export function CourseOutlinePanel({
             </Button>
             <Button variant="ghost" onClick={downloadHtml} data-testid="outline-download-html">
               {t.t('l9.outline.print')}
+            </Button>
+            <Button variant="ghost" onClick={downloadCsv} data-testid="outline-download-csv">
+              {t.t('l9.outline.csv')}
             </Button>
           </div>
         ) : null
