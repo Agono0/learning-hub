@@ -240,7 +240,6 @@ import { examProfileVersionCorpusMigration } from './368-exam-profile-version-co
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
-import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { workspaceMemberActorMigration } from './431-workspace-member-actor'
 import { coursePassMarksMigration } from './441-course-pass-marks'
 import { courseTeachersMigration } from './442-course-teachers'
