@@ -38,7 +38,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - 2. Loop points must produce no click and no gap, verified by an automated render of 30 seconds across the loop.
   - 3. Measured loudness per layer is supplied and must fall within the pack reference range, or the pack is rescaled at build.
   - 4. No layer may contain a sudden transient louder than the rest by more than 6 dB, which would trip the limiter audibly.
-  - 5. A pack's total download size is capped at 8 MB, the same cap the import path enforces (`PACK_MAX_BYTES`, AMB-1904 rule 1), and a pack over the cap is refused with the size stated; a cap set above the import gate would bind nothing, so the review cap is the gate's number.
+  - 5. A pack's total download size is capped at 8 MB, the same cap the import path enforces (`PACK_MAX_BYTES`, AMB-1904 rule 1), and a pack over the cap is refused with the size stated; a cap set above the import gate would bind nothing, so the review cap is the gate's number. The 25 MB this rule carried until 2026-12-02 opened a band: a pack between 8 and 25 MB passed review here and was then refused at both import points, so an author who followed the rules shipped a pack nobody could install. Naming the band is what keeps 25 from coming back.
   - 6. Files are delivered without embedded metadata, cover art or trailing silence, and the build strips any it finds.
   - 7. A pack that fails any of these is refused at review with the failing check named, not silently fixed.
 - **Data:** per layer loudness and loop points.
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] 8 MB cap with the size stated.
 - **Test plan:** audio (loop render and transient check), unit (size cap).
 - **Sources:** our design.
-- **Baseline:** `[x]` `packages/core/src/audio/pack-rules/audio-rules.ts` holds the two sample rates, the clipping, loop click, loop gap, loudness, transient and metadata checks each named, the 8 MB cap with the size stated, and the refusal that fixes nothing silently.
+- **Baseline:** `[x]` `packages/core/src/audio/pack-rules/audio-rules.ts` holds the two sample rates, the clipping, loop click, loop gap, loudness, transient and metadata checks each named, the 8 MB cap with the size stated, and the refusal that fixes nothing silently. `PACK_MAX_BYTES` in `packages/core/src/audio/packs.ts` cites AMB-1904 rule 1 in its own comment, so the constant documented its rule while this entry drifted to 25: where a document and an enforced constant disagree, the constant is the fact until someone shows the constant is wrong.
 - **Arabic and RTL:** Not applicable; audio is language neutral.
 
 ### AMB-3302 Motion rules for a scene pack
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] 8 MB cap and frame budget measured.
 - **Test plan:** performance measurement on the reference device, contrast measurement, unit (size cap).
 - **Sources:** our design.
-- **Baseline:** `[x]` `packages/core/src/audio/pack-rules/scene-rules.ts` holds the three moving layer ceiling, the 30 fps cap, the refusal of flash and strobe, the chosen still frame, the clock contrast at both ends, the refusal of activity-bound motion, the 8 MB cap and the two missed budgets in review.
+- **Baseline:** `[x]` `packages/core/src/audio/pack-rules/scene-rules.ts` holds the three moving layer ceiling, the 30 fps cap, the refusal of flash and strobe, the chosen still frame, the clock contrast at both ends, the refusal of activity-bound motion, the 8 MB cap and the two missed budgets in review. This 8 MB is a review rule and not a runtime cap: no scene-pack type, store or import path exists anywhere in the tree, so unlike the sound pack's cap there is nothing enforcing it yet, and the two 8 MBs must not be read as two enforced kinds.
 - **Arabic and RTL:** Scenes must state whether they mirror in RTL; a scene that cannot mirror must say so in its manifest.
 
 ### AMB-3303 Content rules for pack names and text
