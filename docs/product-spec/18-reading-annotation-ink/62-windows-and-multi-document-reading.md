@@ -1,6 +1,6 @@
 # 18.62 Reading several documents together
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover side by side reading, comparison and linked views. Core reading is 18.4.
+Header: repo checked at commit 37105ab. Core built on `batch/core-reading-ink`: `packages/core/src/multidoc/` with WDW-001 to WDW-006 and 36 tests. No panes, tab strip or diff rendering yet. Template: `../00-entry-template.md`. These entries cover side by side reading, comparison and linked views. Core reading is 18.4.
 
 ### WDW-001 Side by side documents
 
@@ -19,10 +19,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** DSK-003
 - **Acceptance:**
   - [ ] Independent scroll.
-- **Test plan:** UI test.
+- **Test plan:** Unit, `packages/core/tests/multidoc.test.ts`, `describe('WDW-001 side by side documents')`: two documents open one per side, scroll is independent and clamped, swap keeps each document with its own scroll, closing a pane leaves focus on the other, and the pair memory holds without duplicates up to its limit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` the split state, independent scroll, swap, close, focus and the pair memory. `[ ]` the drawn split, the focus indicator and the independent scroll containers are UI.
+- **Arabic and RTL:** the split follows the document direction per pane, so an Arabic document on the right reads right to left without turning the whole window around; scroll offsets are fractions and are direction free.
 
 ### WDW-002 Linked scrolling
 
@@ -41,10 +41,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** WDW-001
 - **Acceptance:**
   - [ ] Toggle works.
-- **Test plan:** UI test.
+- **Test plan:** Unit, `packages/core/tests/multidoc.test.ts`, `describe('WDW-002 linked scrolling')`: off by default, one key cycles off, page, heading, off, page mode copies the fraction with the offset, a follower that runs out says so, and heading mode follows the section the leader is inside.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` the modes, the toggle, the offset and the heading mapping. `[ ]` the keyboard binding itself and the scroll containers are UI.
+- **Arabic and RTL:** the split follows the document direction per pane, so an Arabic document on the right reads right to left without turning the whole window around; scroll offsets are fractions and are direction free.
 
 ### WDW-003 Compare two versions
 
@@ -63,10 +63,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** WDW-001
 - **Acceptance:**
   - [ ] Navigate changes.
-- **Test plan:** Unit.
+- **Test plan:** Unit, `packages/core/tests/multidoc.test.ts`, `describe('WDW-003 compare two versions')`: a changed word becomes one change, an addition and a removal are reported with an empty side, identical text has no changes, navigation wraps both ways, the list exports as lines, and a document too large for the table is not claimed to have been compared word by word.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` the local word diff, the change list, navigation and export. `[ ]` the two-pane rendering of the diff is UI. Nothing leaves the device.
+- **Arabic and RTL:** the split follows the document direction per pane, so an Arabic document on the right reads right to left without turning the whole window around; scroll offsets are fractions and are direction free.
 
 ### WDW-004 Copy between documents
 
@@ -85,10 +85,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** QTA-001
 - **Acceptance:**
   - [ ] Source kept.
-- **Test plan:** UI test.
+- **Test plan:** Unit, `packages/core/tests/multidoc.test.ts`, `describe('WDW-004 copy between documents')`: a copy keeps its source and page, undo removes only the copied text, and undo with nothing to undo changes nothing.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` the copy with its source reference, the citation line and undo. `[ ]` drag between panes and the keyboard path are UI.
+- **Arabic and RTL:** the split follows the document direction per pane, so an Arabic document on the right reads right to left without turning the whole window around; scroll offsets are fractions and are direction free.
 
 ### WDW-005 Tabs for documents
 
@@ -107,10 +107,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** WDW-001
 - **Acceptance:**
   - [ ] Restore works.
-- **Test plan:** UI test.
+- **Test plan:** Unit, `packages/core/tests/multidoc-tabs.test.ts`, `describe('WDW-005 tabs for documents')`: opening activates, reopening does not duplicate, at the limit the oldest makes room, closing the active tab activates its neighbour, close others keeps one, reorder moves a tab, and restore drops a tab whose document is gone.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` the tab list, the limit, reorder, close others and restore. `[ ]` the tab strip and its screen reader roles are UI.
+- **Arabic and RTL:** the split follows the document direction per pane, so an Arabic document on the right reads right to left without turning the whole window around; scroll offsets are fractions and are direction free.
 
 ### WDW-006 Window state restore
 
@@ -129,10 +129,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** WDW-005
 - **Acceptance:**
   - [ ] Missing doc handled.
-- **Test plan:** Unit.
+- **Test plan:** Unit, `packages/core/tests/multidoc-tabs.test.ts`, `describe('WDW-006 window state restore')`: state is saved per device and replaces the same device's earlier state, a layout restores with its scroll, a pane whose document is gone is dropped and linking turns off with it, and two missing documents give a clean layout.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` the per device state, the restore and the missing document handling. `[ ]` writing the state to storage on the device is the client's job.
+- **Arabic and RTL:** the split follows the document direction per pane, so an Arabic document on the right reads right to left without turning the whole window around; scroll offsets are fractions and are direction free.
 
 ### WDW-007 Tablet multitasking
 
@@ -151,10 +151,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** DSP-001
 - **Acceptance:**
   - [ ] Resize safe.
-- **Test plan:** Manual.
+- **Test plan:** Manual. Split screen and slide over are the operating system's behaviour; the core layout above is resize safe because it holds fractions rather than pixels.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[ ]` nothing exists for tablet multitasking; the OS limits are unverified, as the entry says.
+- **Arabic and RTL:** the split follows the document direction per pane, so an Arabic document on the right reads right to left without turning the whole window around; scroll offsets are fractions and are direction free.
 
 ### WDW-008 Multi document tests
 
@@ -183,4 +183,4 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Test plan:** Vitest `packages/core/tests/side-by-side.test.ts`: `layout_1280_two_panes`, `layout_480_single_pane_switch`, `divider_clamped_25_75`, `divider_arrow_5_percent`, `swap_keeps_scroll_and_focus`, `linked_600_to_300`, `link_off_right_static`, `restore_within_1_percent`, `restore_deleted_second_doc_notice`, `close_one_gives_full_width`, `active_pane_text_label`.
 - **Sources:** our design
 - **Baseline:** `[ ]` side by side reading does not exist; no reader layout code was found under `apps/web/src/ui` in the component list read.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Arabic and RTL:** the split follows the document direction per pane, so an Arabic document on the right reads right to left without turning the whole window around; scroll offsets are fractions and are direction free.
