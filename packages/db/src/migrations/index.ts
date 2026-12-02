@@ -252,6 +252,7 @@ import { savedSelectionsMigration } from './453-saved-selections'
 import { deckColorMigration } from './454-deck-color'
 import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
 import { savedSearchScopeMigration } from './507-saved-search-scope'
+import { pagesNoCopyMigration } from './508-pages-no-copy'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -500,6 +501,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
   lessonProgressLearnerMigration,
   savedSearchScopeMigration,
+  pagesNoCopyMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

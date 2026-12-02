@@ -3633,6 +3633,12 @@ export const workspacePages = table(
     locked: integer('locked', { mode: 'boolean' }).notNull().default(false),
     /** Chosen page width in px, 480 to 1200 (DSG-13500). Null means the default width. */
     width: integer('width'),
+    /**
+     * An owner has marked this page no-copy (spec 09 COL-431 rule 4). Whole-page copy is blocked;
+     * copying a search snippet of it stays allowed, because a snippet is what the search already
+     * showed the reader.
+     */
+    noCopy: integer('no_copy', { mode: 'boolean' }).notNull().default(false),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
