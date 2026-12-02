@@ -80,7 +80,7 @@ export function SettingsPanel({
           type="button"
           onClick={close}
           aria-label={t('designer.panel.close')}
-          className="grid h-8 w-8 place-items-center rounded-xl text-secondary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
+          className="grid h-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-8 place-items-center rounded-xl text-secondary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
         >
           <X aria-hidden className="h-4 w-4" />
         </button>

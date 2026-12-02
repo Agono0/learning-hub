@@ -426,7 +426,7 @@ export function WorkloadStudio() {
                       key={name}
                       type="button"
                       onClick={() => toggleEasyDay(i)}
-                      className={`h-9 w-12 rounded-xl text-xs font-semibold transition ${
+                      className={`h-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-12 rounded-xl text-xs font-semibold transition ${
                         active
                           ? 'bg-indigo-600 text-white shadow-sm ring-1 ring-indigo-400'
                           : 'bg-white/5 text-faint border border-white/10 hover:bg-white/10 hover:text-white'

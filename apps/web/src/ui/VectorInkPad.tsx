@@ -280,7 +280,7 @@ export function VectorInkPad({
                 aria-pressed={state.tool === tool}
                 onClick={() => dispatch({ type: 'tool', tool })}
                 className={cx(
-                  'flex h-9 w-9 items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-400',
+                  'flex h-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-9 items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-400',
                   state.tool === tool
                     ? 'bg-indigo-500 text-white shadow-sm'
                     : 'text-secondary hover:bg-black/5 hover:text-strong dark:hover:bg-white/10',
@@ -302,7 +302,7 @@ export function VectorInkPad({
                 onClick={() => dispatch({ type: 'color', color: c.value })}
                 style={{ backgroundColor: c.value }}
                 className={cx(
-                  'h-6 w-8 rounded-lg transition-transform duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400',
+                  'h-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-8 rounded-lg transition-transform duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400',
                   state.color === c.value
                     ? 'scale-110 ring-2 ring-indigo-400 ring-offset-2 ring-offset-transparent'
                     : 'opacity-75 hover:opacity-100',
@@ -341,7 +341,7 @@ export function VectorInkPad({
               title="Undo (Ctrl+Z)"
               disabled={!canUndo(state)}
               onClick={() => dispatch({ type: 'undo' })}
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-secondary transition-colors hover:bg-black/5 hover:text-strong disabled:opacity-35 dark:hover:bg-white/10"
+              className="flex h-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-9 items-center justify-center rounded-lg text-secondary transition-colors hover:bg-black/5 hover:text-strong disabled:opacity-35 dark:hover:bg-white/10"
             >
               <Undo2 className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
             </button>
@@ -351,7 +351,7 @@ export function VectorInkPad({
               title="Redo (Ctrl+Shift+Z)"
               disabled={!canRedo(state)}
               onClick={() => dispatch({ type: 'redo' })}
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-secondary transition-colors hover:bg-black/5 hover:text-strong disabled:opacity-35 dark:hover:bg-white/10"
+              className="flex h-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-9 items-center justify-center rounded-lg text-secondary transition-colors hover:bg-black/5 hover:text-strong disabled:opacity-35 dark:hover:bg-white/10"
             >
               <Redo2 className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
             </button>

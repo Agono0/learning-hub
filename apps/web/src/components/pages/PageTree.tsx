@@ -220,7 +220,7 @@ export function PageTree({
                 <button
                   tabIndex={-1}
                   aria-label={`${expanded.has(row.page.id) ? 'Collapse' : 'Expand'} ${row.page.title || 'Untitled page'}`}
-                  className="h-11 w-8 shrink-0"
+                  className="h-11 w-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 shrink-0"
                   onClick={() => {
                     setActive(row.page.id)
                     toggle(row.page.id)

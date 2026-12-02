@@ -93,7 +93,7 @@ export function StepsBlock({
               aria-label={t(STEPS_DONE_KEY)}
               data-step-done
               className={cx(
-                'mt-0.5 h-4 w-4 shrink-0 rounded-full border text-[9px] leading-none transition-colors focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none',
+                'mt-0.5 h-4 relative before:absolute before:-inset-y-3 before:-inset-x-0.5 before:content-[''] w-4 shrink-0 rounded-full border text-[9px] leading-none transition-colors focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none',
                 step.done
                   ? 'border-transparent bg-neutral-900/15 text-body dark:bg-white/20'
                   : 'border-black/15 text-transparent dark:border-white/25',
