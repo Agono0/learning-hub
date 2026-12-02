@@ -560,7 +560,7 @@ export function PageWorkspace() {
       <div className="grid gap-6 md:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="order-2 rounded-2xl border border-neutral-200 p-3 md:order-1 dark:border-neutral-700">
           <label className="mb-2 block text-sm font-medium" htmlFor="page-workspace">
-            Workspace
+            {tr('pagesWs.workspace')}
           </label>
           <select
             id="page-workspace"
@@ -1298,7 +1298,7 @@ export function PageWorkspace() {
                       onClick={() => setShareOpen(true)}
                       className="min-h-11 rounded-xl border border-neutral-300/80 px-4 text-sm text-neutral-800 transition-colors hover:bg-neutral-900/5 dark:border-neutral-600/80 dark:text-neutral-200 dark:hover:bg-white/10"
                     >
-                      Share
+                      {tr('pagesWs.share')}
                     </button>
                   </div>
                   <ShareDialog
