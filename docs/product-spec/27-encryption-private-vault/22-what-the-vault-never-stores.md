@@ -2,6 +2,8 @@
 
 The shortest way to keep a secret is not to keep it. These entries list what the vault and its service refuse to hold, with the reason for each refusal.
 
+**Citation check, 2026-12-02 (main 4419c4c93):** 9 of the 10 entries below cite at least one path that does not resolve in the tree, and 5 of those 9 have no cited path that resolves at all. An earlier count of six was an undercount from a partial pass over six entries before the remaining paths were checked; this line carries the corrected figure. Each entry is flagged in place under its Baseline line with the paths it cites, which of them resolved and which did not. No claim has been corrected or deleted, every acceptance box is untouched, and an entry marked unverified is unverified rather than disproved. The tenth, ENC-214, resolves and is flagged as sound with a baseline that is not.
+
 ### ENC-210 No plaintext copy anywhere
 
 - **Parent / sub-features:** children ENC-211 (derived), ENC-212 (exports), ENC-215 (logs)
@@ -28,6 +30,7 @@ The shortest way to keep a secret is not to keep it. These entries list what the
 - **Test plan:** the test in CI, manual script (unlock, browse, inspect storage).
 - **Sources:** our design.
 - **Baseline:** `[ ]` no stated prohibition.
+- **Citation check (2026-12-02, main 4419c4c93):** `packages/core/tests/vault-no-plaintext-file.test.ts` does not resolve in the tree. The claim stands as written and is unverified.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-211 No plaintext derived data
@@ -56,6 +59,7 @@ The shortest way to keep a secret is not to keep it. These entries list what the
 - **Test plan:** the column test in CI, manual script (review a proposed hash column).
 - **Sources:** our design.
 - **Baseline:** `[ ]` no rule.
+- **Citation check (2026-12-02, main 4419c4c93):** `packages/core/tests/vault-columns.test.ts` does not resolve in the tree. The claim stands as written and is unverified.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-212 No unencrypted export
@@ -84,6 +88,7 @@ The shortest way to keep a secret is not to keep it. These entries list what the
 - **Test plan:** the content-type test in CI, manual script (export and inspect the file).
 - **Sources:** our design.
 - **Baseline:** `[ ]` no export route.
+- **Citation check (2026-12-02, main 4419c4c93):** `packages/core/src/vault/export.ts` resolves. `apps/web/src/app/(app)/vault/` does not: the vault UI lives under `apps/web/src/server/handlers/vault/`. The baseline line `no export route` is contradicted by `apps/web/src/server/handlers/vault/export/route.ts`, which ships and returns `content-type: application/zip` at line 45. This entry's premise is false rather than its citation stale, and it needs a fresh read of the route before any re-tick.
 - **Arabic and RTL:** The dialog is one Arabic sentence naming the passphrase requirement.
 
 ### ENC-213 No security answers in the vault
@@ -112,6 +117,7 @@ The shortest way to keep a secret is not to keep it. These entries list what the
 - **Test plan:** the kind test in CI, manual script (read the lock settings line).
 - **Sources:** our design; `packages/core/src/focus-lock/pin.ts` normalizes the answer, and this entry keeps that value out of the item model.
 - **Baseline:** `[ ]` no stated rule.
+- **Citation check (2026-12-02, main 4419c4c93):** `packages/core/src/vault/items.ts` does not resolve; `packages/core/src/focus-lock/pin.ts` does. No security-question kind exists anywhere in `packages` or `apps` under `security_question` or `securityQuestion`, so rule 1 is untested rather than satisfied: a rule that passes because the thing it constrains does not exist pins nothing.
 - **Arabic and RTL:** The line is one Arabic sentence with no jargon.
 
 ### ENC-214 No password reuse checking against a server
@@ -140,6 +146,7 @@ The shortest way to keep a secret is not to keep it. These entries list what the
 - **Test plan:** the no-network test in CI, manual script (read the reuse count).
 - **Sources:** our design.
 - **Baseline:** `[ ]` no reuse check.
+- **Citation check (2026-12-02, main 4419c4c93):** `packages/core/src/vault/health.ts` resolves and carries the reuse, weak-value and age checks (ENC-1228 to ENC-1231). The citation is sound; the baseline line below is not, because the check exists.
 - **Arabic and RTL:** The statement is one Arabic sentence and the count uses the Arabic plural form.
 
 ### ENC-215 No secret in a notification
@@ -168,6 +175,7 @@ The shortest way to keep a secret is not to keep it. These entries list what the
 - **Test plan:** the payload test in CI, manual script (change a vault item and read the notification).
 - **Sources:** our design.
 - **Baseline:** `[ ]` no vault notifications.
+- **Citation check (2026-12-02, main 4419c4c93):** `packages/core/src/notifications/payload.ts` does not resolve; there is no `packages/core/src/notifications/` directory. `packages/core/src/vault/index.ts` resolves. The claim stands as written and is unverified.
 - **Arabic and RTL:** The generic line is one Arabic sentence with no placeholder.
 
 ### ENC-216 No secret in a share or an invite
@@ -196,6 +204,7 @@ The shortest way to keep a secret is not to keep it. These entries list what the
 - **Test plan:** the share test in CI, manual script (paste a vault value into a comment).
 - **Sources:** our design.
 - **Baseline:** `[ ]` no paste warning.
+- **Citation check (2026-12-02, main 4419c4c93):** `packages/core/src/vault/index.ts` resolves. `apps/web/src/components/editor/` does not resolve. The claim stands as written and is unverified.
 - **Arabic and RTL:** The warning is one Arabic sentence and the confirm label is one word.
 
 ### ENC-217 No key material in the app bundle or config
@@ -224,6 +233,7 @@ The shortest way to keep a secret is not to keep it. These entries list what the
 - **Test plan:** the bundle test in CI, manual script (add a fake key and watch the build fail).
 - **Sources:** our design.
 - **Baseline:** `[ ]` no bundle check.
+- **Citation check (2026-12-02, main 4419c4c93):** `packages/core/tests/bundle-no-credentials.test.ts` does not resolve, and `build script` names no file. The claim stands as written and is unverified.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-218 No backup of the vault key outside the vault
@@ -252,6 +262,7 @@ The shortest way to keep a secret is not to keep it. These entries list what the
 - **Test plan:** the column test in CI, manual script (read the security note).
 - **Sources:** our design.
 - **Baseline:** `[ ]` no stated rule.
+- **Citation check (2026-12-02, main 4419c4c93):** `packages/core/src/vault/index.ts` resolves; `packages/core/tests/vault-key-columns.test.ts` does not. `packages/db/tests/vault-keys-repo.test.ts` and the `vault_key_records` table (migration 313) do exist, so the behaviour may be covered under another name; that is not established here.
 - **Arabic and RTL:** The sentence is one Arabic line with no jargon.
 
 ### ENC-219 Reviewing a new "never store" rule
@@ -280,4 +291,5 @@ The shortest way to keep a secret is not to keep it. These entries list what the
 - **Test plan:** the documentation test in CI, manual script (add a refusal without a date and watch it fail).
 - **Sources:** our design.
 - **Baseline:** `[ ]` no process.
+- **Citation check (2026-12-02, main 4419c4c93):** `docs/product-spec/tests/never-store.test.mjs` does not resolve and `docs/product-spec/tests` does not exist. The claim stands as written and is unverified.
 - **Arabic and RTL:** No interface text.

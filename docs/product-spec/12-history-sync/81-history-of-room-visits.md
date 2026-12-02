@@ -13,7 +13,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts. Mark
   4. Visits are private to the member.
   5. A visit is written when the member leaves or the session ends.
   6. A test asserts that no other names are stored.
-- **Data:** visit rows; new migration, number assigned at implementation.
+- **Data:** visit rows; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** `GET /api/me/room-visits`.
 - **UI:** a visits list.
 - **Repo placement:** `packages/core/src/history/room-visits.ts` (new)
@@ -85,7 +85,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts. Mark
   4. A workspace owner cannot read visits.
   5. A data request returns the member's visits.
   6. A test asserts that owners cannot read visits.
-- **Data:** retention setting; new migration, number assigned at implementation.
+- **Data:** retention setting; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** none.
 - **UI:** a retention setting.
 - **Repo placement:** `packages/core/src/history/room-visit-retention.ts` (new)

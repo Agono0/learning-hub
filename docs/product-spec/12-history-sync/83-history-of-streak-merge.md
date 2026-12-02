@@ -109,7 +109,7 @@ Repo facts checked at commit 37105ab by reading packages/db/src/sync.ts (the str
   4. A one day gap from this can cost a streak, so the history view lists last_active_date as stored.
   5. A proposal: store the zone beside the date at the next migration.
   6. A test asserts that dates compare as text.
-- **Data:** proposed zone column; new migration, number assigned at implementation.
+- **Data:** proposed zone column; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/db/src/sync.ts`
