@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import {
   FOOTNOTE_LABEL_MAX_LENGTH,
   FOOTNOTE_MAX_PER_PAGE,
+  auditFootnotes,
   expandInlineFootnotes,
   isValidFootnoteLabel,
   maskCodeSpans,
@@ -121,5 +122,54 @@ describe('expandInlineFootnotes', () => {
     expect(out.labels).toEqual([])
     expect(out.overflow).toBe(1)
     expect(out.text).toBe('x ^[new]')
+  })
+})
+
+describe('auditFootnotes', () => {
+  it('finds nothing wrong with a clean page', () => {
+    expect(auditFootnotes('text [^a]\n\n[^a]: note')).toEqual([])
+  })
+
+  it('reports a label outside the allowed set, with its line', () => {
+    expect(auditFootnotes('one\ntwo [^under_score]')).toEqual([
+      { code: 'label-invalid', label: 'under_score', line: 2 },
+    ])
+  })
+
+  it('reports a label over the cap and accepts an Arabic label', () => {
+    const long = 'a'.repeat(FOOTNOTE_LABEL_MAX_LENGTH + 1)
+    expect(auditFootnotes(`x [^${long}]`)).toEqual([
+      { code: 'label-invalid', label: long, line: 1 },
+    ])
+    expect(auditFootnotes('x [^هامش]\n\n[^هامش]: ملاحظة')).toEqual([])
+  })
+
+  it('reports a second definition of the same label at its own line', () => {
+    expect(auditFootnotes('[^a]: one\n[^a]: two\n\nuse [^a]')).toEqual([
+      { code: 'duplicate-definition', label: 'a', line: 2 },
+    ])
+  })
+
+  it('reports a definition nothing references', () => {
+    expect(auditFootnotes('[^a]: one\n\nno refs')).toEqual([
+      { code: 'unused-definition', label: 'a', line: 1 },
+    ])
+  })
+
+  it('reports a page over the cap once, with the total', () => {
+    const refs = Array.from({ length: FOOTNOTE_MAX_PER_PAGE + 1 }, (_, i) => `[^n${i}]`).join(' ')
+    expect(auditFootnotes(refs)).toEqual([
+      { code: 'too-many-footnotes', label: '', line: null, count: FOOTNOTE_MAX_PER_PAGE + 1 },
+    ])
+  })
+
+  it('ignores a footnote inside code', () => {
+    expect(auditFootnotes('write `[^under_score]` here')).toEqual([])
+  })
+})
+
+describe('auditFootnotes boundaries', () => {
+  it('does not read a line that starts with a reference as a definition', () => {
+    expect(auditFootnotes('[^a] starts the line, [^b] follows')).toEqual([])
   })
 })

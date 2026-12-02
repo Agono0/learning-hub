@@ -193,3 +193,68 @@ function documentLabels(maskedDoc: string): string[] {
   }
   return [...labels]
 }
+
+export interface FootnoteProblem {
+  /** What is wrong. */
+  code: 'label-invalid' | 'duplicate-definition' | 'unused-definition' | 'too-many-footnotes'
+  /** The label the problem is about, or an empty string for a whole page problem. */
+  label: string
+  /** 1-based line the problem sits on, or null for a whole page problem. */
+  line: number | null
+  /** How many footnotes the page holds, on `too-many-footnotes` only. */
+  count?: number
+}
+
+const DEF_LINE_RE = /^ {0,3}\[\^([^\]\s]+)\]:/
+const MENTION_RE = /\[\^([^\]\s]+)\]/g
+
+/**
+ * Report what is wrong with the footnotes in a document: a label outside the
+ * allowed set, a label defined twice, a definition nothing references, or a page
+ * over the cap. Code is masked first, so a footnote inside a code span or a fence
+ * is neither counted nor reported. A marker with no definition is not a problem:
+ * KNW-500 rule 4 renders it as a pending mark.
+ */
+export function auditFootnotes(doc: string): FootnoteProblem[] {
+  const masked = maskCodeSpans(doc)
+  const lines = masked.split('\n')
+  const problems: FootnoteProblem[] = []
+  const definedAt = new Map<string, number>()
+  const duplicate: FootnoteProblem[] = []
+  const mentioned = new Map<string, number>()
+
+  for (let i = 0; i < lines.length; i++) {
+    const def = DEF_LINE_RE.exec(lines[i])
+    if (def) {
+      if (definedAt.has(def[1])) {
+        duplicate.push({ code: 'duplicate-definition', label: def[1], line: i + 1 })
+      } else {
+        definedAt.set(def[1], i + 1)
+      }
+      continue
+    }
+    MENTION_RE.lastIndex = 0
+    let m: RegExpExecArray | null
+    while ((m = MENTION_RE.exec(lines[i])) !== null) {
+      if (escapedAt(lines[i], m.index)) continue
+      if (!mentioned.has(m[1])) mentioned.set(m[1], i + 1)
+    }
+  }
+
+  const firstLine = new Map<string, number>(mentioned)
+  for (const [label, line] of definedAt) if (!firstLine.has(label)) firstLine.set(label, line)
+
+  for (const [label, line] of firstLine) {
+    if (!isValidFootnoteLabel(label)) problems.push({ code: 'label-invalid', label, line })
+  }
+  for (const [label, line] of definedAt) {
+    if (!mentioned.has(label)) problems.push({ code: 'unused-definition', label, line })
+  }
+  problems.push(...duplicate)
+  if (firstLine.size > FOOTNOTE_MAX_PER_PAGE) {
+    problems.push({ code: 'too-many-footnotes', label: '', line: null, count: firstLine.size })
+  }
+  return problems.sort(
+    (a, b) => (a.line ?? Number.MAX_SAFE_INTEGER) - (b.line ?? Number.MAX_SAFE_INTEGER),
+  )
+}
