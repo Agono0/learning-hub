@@ -127,6 +127,7 @@ import { PlaybackSection } from './sections/PlaybackSection'
 import { CalendarSection } from './sections/CalendarSection'
 import { AppearanceSection } from './sections/AppearanceSection'
 import { StudyDefaultsSection } from './sections/StudyDefaultsSection'
+import { SettingsSearchBar } from '@/components/settings/SettingsSearchBar'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
 
@@ -281,6 +282,24 @@ const SECTION_ANCHORS = [
   { id: 'settings-anki', labelKey: 'settings.section.anki' },
   { id: 'settings-world', labelKey: 'settings.section.world' },
 ] as const
+
+/**
+ * Registry section to page anchor (SET-002). Registry sections and page
+ * anchors are named differently, so a search result whose row is not mounted
+ * still lands on the right part of the page.
+ */
+const SETTINGS_ANCHOR_FOR_SECTION: Record<string, string> = {
+  account: 'settings-profile',
+  appearance: 'settings-appearance',
+  language: 'settings-language',
+  study: 'settings-study-defaults',
+  notifications: 'settings-reminders',
+  sync: 'settings-updates',
+  integrations: 'settings-anki',
+  ai: 'settings-ai',
+  privacy: 'settings-permissions',
+  advanced: 'settings-power-tools',
+}
 
 /** Accordion item values for the low-frequency sections (collapsed by default). */
 const ADVANCED_SECTION_IDS = [
@@ -609,6 +628,17 @@ export default function SettingsPage() {
    * expand first (they are collapsed by default) so the anchor lands on real
    * content; the scroll itself is smooth only when motion is allowed.
    */
+  /**
+   * A search jump may land in a collapsed advanced section, so it expands
+   * first; the bar scrolls and highlights on the next frame.
+   */
+  const prepareSearchJump = (target: { id: string; section: string }) => {
+    const anchor = SETTINGS_ANCHOR_FOR_SECTION[target.section]
+    if (anchor && (ADVANCED_SECTION_IDS as readonly string[]).includes(anchor)) {
+      setOpenAdvanced((prev) => (prev.includes(anchor) ? prev : [...prev, anchor]))
+    }
+  }
+
   const jumpToSection = (id: string) => {
     if ((ADVANCED_SECTION_IDS as readonly string[]).includes(id)) {
       setOpenAdvanced((prev) => (prev.includes(id) ? prev : [...prev, id]))
@@ -628,6 +658,7 @@ export default function SettingsPage() {
       </ClayIn>
 
       <SectionJumpNav onJump={jumpToSection} />
+      <SettingsSearchBar anchorForSection={SETTINGS_ANCHOR_FOR_SECTION} onJump={prepareSearchJump} />
 
       <Reveal>
         <section id="settings-ai" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">

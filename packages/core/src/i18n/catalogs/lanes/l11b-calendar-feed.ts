@@ -4,6 +4,11 @@
  * conflict on the catalog. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  'l11b.settingsSearch.label': 'Find a setting',
+  'l11b.settingsSearch.placeholder': 'Find a setting by name',
+  'l11b.settingsSearch.results':
+    '{count, plural, one {# setting found} other {# settings found}}',
+  'l11b.settingsSearch.empty': 'No setting matches that name.',
   'l11b.feed.title': 'Subscribe to your calendar',
   'l11b.feed.hint':
     'Paste this address into Google Calendar, Apple Calendar or Outlook and your exams, study blocks and due cards appear there. Anyone who has the address can read those dates, so treat it like a password: make a new one whenever you need to.',
@@ -43,6 +48,11 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
+  'l11b.settingsSearch.label': 'ابحث عن إعداد',
+  'l11b.settingsSearch.placeholder': 'ابحث عن إعداد بالاسم',
+  'l11b.settingsSearch.results':
+    '{count, plural, zero {لا إعدادات مطابقة} one {إعداد واحد مطابق} two {إعدادان مطابقان} few {# إعدادات مطابقة} many {# إعدادًا مطابقًا} other {# إعداد مطابق}}',
+  'l11b.settingsSearch.empty': 'لا يوجد إعداد بهذا الاسم.',
   'l11b.feed.title': 'اشترك في تقويمك',
   'l11b.feed.hint':
     'ألصق هذا العنوان في تقويم Google أو تقويم Apple أو Outlook لتظهر هناك مواعيد اختباراتك وجلسات خطتك والبطاقات المستحقة. أي شخص يملك العنوان يمكنه قراءة هذه المواعيد، فتعامل معه ككلمة مرور: أنشئ عنوانًا جديدًا متى احتجت.',
