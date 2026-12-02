@@ -1,6 +1,6 @@
 # 12.43 History of assignment changes
 
-Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (notes, `taskAttachments`), COL-162 (assigning study to a member), COL-036 (assignments and review requests), COL-164 (group study session), HIS-203 (retention), HIS-360 (notification preference history, which covers the notification side). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `assignments` (`packages/db/src/schema.ts:6432`: courseId, unitId, title, instructions, dueAt, zone, pointsMax, submissionKind, rubricId, state, resubmission, gradedSubmissionId, reopenedAt, createdAt, updatedAt, publishedAt, and no assignee column), the repo functions `createAssignment` (`packages/db/src/repos/assignments.ts:52`), `updateAssignment` (:109), `publishAssignment` (:155), `getAssignmentForLearner` (:207) and `deleteAssignment` (:230), `listTaskSectionAssignments` (`packages/db/src/repos/tasks.ts:1508`), COL-162 (assigning study to a member), COL-036 (assignments and review requests), COL-164 (group study session), HIS-203 (retention), HIS-360 (notification preference history, which covers the notification side). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 An assignment says who should study or review what, by when. It changes: a deadline moves, a member is swapped, an assignment is dropped. A member needs to know what they were asked to do and when that changed, and an owner needs to know who changed it. These entries state that record.
 
@@ -27,7 +27,7 @@ An assignment says who should study or review what, by when. It changes: a deadl
   - [ ] A no-op writes nothing.
 - **Test plan:** unit tests per rule; a no-op test.
 - **Sources:** none external.
-- **Baseline:** [~] Assignments exist; their changes are not recorded.
+- **Baseline:** [~] An assignment row exists and every change is in place. `assignments` (`packages/db/src/schema.ts:6432`) is course work: `courseId`, `unitId`, `title`, `instructions`, `dueAt`, `zone`, `pointsMax`, `submissionKind`, `rubricId`, `state`, `resubmissionAllowed`, `resubmissionMax`, `gradedSubmissionId`, `reopenedAt`, `createdAt`, `updatedAt`, `publishedAt`. `updateAssignment` (`packages/db/src/repos/assignments.ts:109`) rewrites the row, and no assignment history or audit table exists (a grep for `assignment` combined with `audit|history|version|log` over `packages/db/src/schema.ts` returns nothing; control: the same file yields `assignments` at :6432). The row also has no assignee, so the "who should study this" half of the entry has no field to change.
 - **Arabic and RTL:** Values that are text keep their own direction; dates use Western digits.
 
 ### HIS-491 A deadline that moved
@@ -53,7 +53,7 @@ An assignment says who should study or review what, by when. It changes: a deadl
   - [ ] A missed deadline is recorded.
 - **Test plan:** unit tests per rule; a missed-deadline test.
 - **Sources:** none external; the 5-move threshold and the 24-hour window are our proposals.
-- **Baseline:** [ ] Deadline changes are not recorded.
+- **Baseline:** [ ] A deadline is a current value: `dueAt` and `zone` sit on the assignment row (`packages/db/src/schema.ts:6432`), `updateAssignment` (`packages/db/src/repos/assignments.ts:109`) rewrites them in place, and nothing stores the due moment that was replaced.
 - **Arabic and RTL:** The notification is Arabic-ready.
 
 ### HIS-492 A member swapped on an assignment
@@ -79,7 +79,7 @@ An assignment says who should study or review what, by when. It changes: a deadl
   - [ ] A departed member cannot be assigned.
 - **Test plan:** unit tests per rule; a progress test.
 - **Sources:** none external.
-- **Baseline:** [ ] Reassignment leaves no record.
+- **Baseline:** [ ] Reassignment has no field to change: `assignments` (`packages/db/src/schema.ts:6432`) carries `courseId` and `unitId` and no member column at all, and a grep for `assignedTo|assignee|assigneeId` over the schema returns nothing (control: the same grep finds `courseId` on the assignment row). A member sees an assignment because they are in the course, not because they were assigned it, so there is nothing to swap and nothing to record.
 - **Arabic and RTL:** Names keep their own direction.
 
 ### HIS-493 Who sees the assignment record
@@ -105,7 +105,7 @@ An assignment says who should study or review what, by when. It changes: a deadl
   - [ ] The bundle excludes the record.
 - **Test plan:** unit tests per viewer; a filter test.
 - **Sources:** none external.
-- **Baseline:** [ ] No visibility rule exists because no record exists.
+- **Baseline:** [ ] No visibility rule exists because no record exists: the only assignment state is the current row (`packages/db/src/schema.ts:6432`), read by `getAssignmentForLearner` (`packages/db/src/repos/assignments.ts:207`), so there are no changes to show an owner or to hide from a learner.
 - **Arabic and RTL:** The owner view is Arabic-ready.
 
 ### HIS-494 Undoing an assignment change
@@ -131,7 +131,7 @@ An assignment says who should study or review what, by when. It changes: a deadl
   - [ ] No rows are deleted by a restore.
 - **Test plan:** unit tests per rule; a round-trip test.
 - **Sources:** none external.
-- **Baseline:** [ ] Assignment values cannot be restored.
+- **Baseline:** [ ] Assignment values cannot be restored: `updateAssignment` (`packages/db/src/repos/assignments.ts:109`) overwrites the row and `deleteAssignment` (:230) removes it outright, with no earlier value kept anywhere.
 - **Arabic and RTL:** The past-date marker is Arabic-ready.
 
 ### HIS-495 Keeping and exporting the assignment record
@@ -157,5 +157,5 @@ An assignment says who should study or review what, by when. It changes: a deadl
   - [ ] Account deletion keeps the actor name as text.
 - **Test plan:** unit tests per rule; a retention test.
 - **Sources:** none external; the one-year retention is our proposal.
-- **Baseline:** [ ] No assignment record exists to keep or export.
+- **Baseline:** [ ] There is no assignment record to keep or export, only the current row (`packages/db/src/schema.ts:6432`). An export would carry the assignment as it stands and nothing about what it was.
 - **Arabic and RTL:** Exported rows keep names in their own direction.
