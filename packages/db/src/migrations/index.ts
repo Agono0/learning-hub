@@ -181,6 +181,7 @@ import { vaultSecuritySettingsMigration } from './314-vault-security-settings'
 import { vaultShredLogMigration } from './315-vault-shred-log'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
 import { sceneSlotBoundariesMigration } from './330-scene-slot-boundaries'
+import { journalPrivacyMigration } from './332-journal-privacy'
 import { practiceStudioSessionsMigration } from './337-practice-studio-sessions'
 import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
 import { sitesMigration } from './397-sites'
@@ -203,6 +204,8 @@ import { tutorLifecycleMigration } from './346-tutor-lifecycle'
 import { tutorBlocksMigration } from './347-tutor-blocks'
 import { platformIntakeLogMigration } from './409-platform-intake-log'
 import { importManifestsMigration } from './410-import-manifests'
+import { ideaLinkIntegrityMigration } from './361-idea-link-integrity'
+import { ideasProjectIndexMigration } from './362-ideas-project-index'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -252,7 +255,11 @@ import { deckDailyGoalMigration } from './451-deck-daily-goal'
 import { cardContentVersionsMigration } from './452-card-content-versions'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { deckColorMigration } from './454-deck-color'
+import { accessRevisionMigration } from './495-access-revision'
 import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
+import { marketplaceModeratorsMigration } from './504-marketplace-moderators'
+// Renumbered 504 -> 505 -> 515: main took 504, 505 is chain B's reservation, 511-514 are #1072's.
+import { pageGrantsAndMembersMigration } from './515-page-grants-and-members'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -460,6 +467,7 @@ export const MIGRATIONS: readonly Migration[] = [
   vaultShredLogMigration,
   planChangeRequestsMigration,
   sceneSlotBoundariesMigration,
+  journalPrivacyMigration,
   tutorPracticeSessionsMigration,
   practiceStudioSessionsMigration,
   practiceStudioAttemptsMigration,
@@ -472,6 +480,8 @@ export const MIGRATIONS: readonly Migration[] = [
   plannedBlocksMigration,
   examPlanAcceptsMigration,
   savedExamPlansMigration,
+  ideaLinkIntegrityMigration,
+  ideasProjectIndexMigration,
   // Lane A6 (spec 08 ambient focus, spec 37 site blocking). Numeric
   // order; the block is 301-306 and nothing registers above 372.
   quoteOfDayMigration,
@@ -498,11 +508,14 @@ export const MIGRATIONS: readonly Migration[] = [
   cardContentVersionsMigration,
   savedSelectionsMigration,
   deckColorMigration,
+  accessRevisionMigration,
   // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
   lessonProgressLearnerMigration,
+  marketplaceModeratorsMigration,
   // COL-122 search index. Renumbered 484 -> 506 at merge (docs/migrations/reserved.md).
   searchIndexMigration,
+  pageGrantsAndMembersMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

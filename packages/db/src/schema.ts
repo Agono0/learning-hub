@@ -3971,6 +3971,11 @@ export const workspaces = table(
       .$type<'active' | 'held-for-support' | 'read-only-deleting'>()
       .notNull()
       .default('active'),
+    /**
+     * Bumped by every write that changes a role (PRM-102 rule 2). Cached effective roles carry the
+     * revision they were read at, so one bump makes every entry in the workspace stale at once.
+     */
+    accessRevision: integer('access_revision').notNull().default(0),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -4017,6 +4022,12 @@ export const workspaceMembers = table(
      * row (identity lane, migration 431).
      */
     actorId: text('actor_id'),
+    /**
+     * Epoch ms of the last write to this row (spec 11 PRM-102 rule 1, migration 495). A cached
+     * effective role carries it and misses when it moves, so a role change is never served from a
+     * remembered answer. Zero on rows written before the column existed.
+     */
+    updatedAt: integer('updated_at').notNull().default(0),
   },
   (t) => [
     uniqueIndex('workspace_members_ws_email_idx').on(t.workspaceId, t.email),
@@ -4824,6 +4835,19 @@ export const pageShareGrants = table(
       .references(() => workspacePages.id, { onDelete: 'cascade' }),
     principalId: text('principal_id').notNull(),
     level: text('level').$type<'full' | 'edit' | 'comment' | 'view'>().notNull().default('view'),
+    /**
+     * The role this row gives (PRM-004). NULL on rows written before migration 504; those resolve
+     * from `level` through `grantRoleForLevel`, so a pre-504 row and a fresh write agree.
+     */
+    role: text('role').$type<'admin' | 'editor' | 'commenter' | 'viewer'>(),
+    /** 'page' applies to this page; 'tree' applies to it and its descendants (PRM-004). */
+    scope: text('scope').$type<'page' | 'tree'>().notNull().default('page'),
+    /** 'allow' or 'deny'; a deny at a scope beats every allow at the same scope (PRM-006). */
+    effect: text('effect').$type<'allow' | 'deny'>().notNull().default('allow'),
+    /** 'user' or 'group'. Only 'user' is written today; PRM-008 has no group table yet. */
+    principalKind: text('principal_kind').$type<'user' | 'group'>().notNull().default('user'),
+    /** Absolute epoch ms, or null for no expiry. An expired row is ignored at read (PRM-004 rule 6). */
+    expiresAt: integer('expires_at'),
     createdAt: integer('created_at').notNull(),
   },
   (t) => [
@@ -4832,6 +4856,38 @@ export const pageShareGrants = table(
   ],
 )
 export type PageShareGrantRow = typeof pageShareGrants.$inferSelect
+/**
+ * The people a page workspace holds besides its owner (spec 11 PRM-004, PRM-006).
+ *
+ * A page workspace is a different table from a tenant `workspaces` row and had no members at all:
+ * `workspace_members.workspace_id` references `workspaces.id`, so the only principal that could
+ * reach a page was the install owner. Sharing a page therefore recorded a row in a dialog and
+ * changed nothing, because there was nobody else to admit. This table is that missing membership:
+ * one row per person in a page workspace, with the workspace-level role the resolver starts from.
+ *
+ * `principal_id` is an account actor id, the same id `workspace_members.actor_id` carries, so a
+ * session resolves to exactly one principal in both worlds.
+ */
+export const pageWorkspaceMembers = table(
+  'page_workspace_members',
+  {
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => pageWorkspaces.id, { onDelete: 'cascade' }),
+    principalId: text('principal_id').notNull(),
+    /** The workspace role this person holds here. Ownership stays with the install owner. */
+    role: text('role').$type<'admin' | 'editor' | 'commenter' | 'viewer'>().notNull(),
+    /** 'active' seats; 'suspended' keeps the row and admits nobody. */
+    state: text('state').$type<'active' | 'suspended'>().notNull().default('active'),
+    addedAt: integer('added_at').notNull(),
+    addedBy: text('added_by'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.principalId] }),
+    index('page_workspace_members_principal_idx').on(t.principalId),
+  ],
+)
+export type PageWorkspaceMemberRow = typeof pageWorkspaceMembers.$inferSelect
 /**
  * Agenda skips (spec 35, AGD-114): the soft agenda rows a learner hid for one agenda day (UTC day
  * key). The key changes at midnight, so a skip ends by itself. Device-local, not synced.
@@ -7507,6 +7563,26 @@ export const libraryActions = table(
 )
 export type LibraryActionRow = typeof libraryActions.$inferSelect
 
+/**
+ * The marketplace moderator allowlist (spec 07.03 MKT-202, migration 504).
+ *
+ * `marketplace.moderate` is an allowlist-only capability (workspace rule 11): no role holds it, so a
+ * fresh install starts with nobody able to hide, remove or take anything down. One row here is one
+ * person who can, keyed by the session actor id that moderation decisions are recorded against, and
+ * deleting the row takes the grant back.
+ */
+export const marketplaceModerators = table(
+  'marketplace_moderators',
+  {
+    userKey: text('user_key').primaryKey(),
+    grantedAt: text('granted_at').notNull(),
+    /** Why this person is on the list. Kept for the audit read, never shown in the queue. */
+    note: text('note'),
+  },
+  (t) => [index('marketplace_moderators_granted_idx').on(t.grantedAt)],
+)
+export type MarketplaceModeratorRow = typeof marketplaceModerators.$inferSelect
+
 // ─── Owner identity and pairing (migration 187, lane L5) ─────────────────────
 
 /**
@@ -7992,6 +8068,19 @@ export const pairedDevices = table(
 export type PairedDeviceRow = typeof pairedDevices.$inferSelect
 
 /**
+ * Journal privacy (migration 332, spec 33.05 JRA-503): one row, id 1. `searchEnabled` is false until the
+ * person opts in; while false, journal text stays out of global search, embeddings and MCP search.
+ * Device-local (sync skip list).
+ */
+export const journalPrivacy = table('journal_privacy', {
+  id: integer('id').primaryKey(),
+  searchEnabled: integer('search_enabled', { mode: 'boolean' }).notNull().default(false),
+  noticeSeen: integer('notice_seen', { mode: 'boolean' }).notNull().default(false),
+  updatedAt: text('updated_at').notNull(),
+})
+export type JournalPrivacyRow = typeof journalPrivacy.$inferSelect
+
+/**
  * Plan-change requests (migration 319, spec 15.36 PLC-001 to PLC-003): a member asks the owner for a bigger
  * plan because a limit bit. One open row per member per limit (partial unique index). The decision keeps the
  * price facts as the owner saw them. A request is a hosted workspace record, so it sits on the sync skip list.
@@ -8022,7 +8111,6 @@ export const planChangeRequests = table(
   ],
 )
 export type PlanChangeRequestRow = typeof planChangeRequests.$inferSelect
-
 /**
  * Mention ignores (migration 289, spec 05 KNW-311): an unlinked mention the person chose to hide,
  * by one text (`match`) or for every match of the target on the page (`target`).

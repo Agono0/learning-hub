@@ -11,6 +11,7 @@ import { join } from 'node:path'
 import { strToU8, zipSync } from 'fflate'
 import { beforeAll, expect, it } from 'vitest'
 import { planPackImport } from '@learning-hub/core/templates/pack'
+import { OwnerRequest as Request } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'packs-')), 'db.sqlite')
 
