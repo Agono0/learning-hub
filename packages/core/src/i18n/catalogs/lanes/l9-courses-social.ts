@@ -677,6 +677,17 @@ export const en: Record<string, string> = {
   'l9.enrol.err.pending': 'Your request is already waiting.',
   'l9.enrol.err.notActive': 'You are not enrolled in this course.',
   'l9.enrol.err.generic': 'That did not work. Try again.',
+  'l9.keep.title': 'What this course never keeps about you',
+  'l9.keep.intro': 'A short list, stated here rather than behind a policy link.',
+  'l9.keep.noTiming': 'No reading time, no time on a page and no scroll depth.',
+  'l9.keep.noClicks':
+    'No clickstream. A lesson view is a completion event, not a recording of the session.',
+  'l9.keep.noDevice': 'No device fingerprint, no address history and no location.',
+  'l9.keep.noPrediction':
+    'No stored prediction of your ability, and no such prediction shown to a teacher.',
+  'l9.keep.noComparison': 'No comparison between learners is computed.',
+  'l9.keep.teacherSees':
+    'A teacher sees your submissions, your marks, the participation you made visible and your completion state. Nothing else.',
   'l9.asg.title': 'Assignments',
   'l9.asg.intro':
     'Say what to hand in, how it is judged and when it is due. A learner sees it only once it is published.',
@@ -2041,6 +2052,15 @@ export const ar: Record<string, string> = {
   'l9.enrol.err.pending': 'طلبك في الانتظار بالفعل.',
   'l9.enrol.err.notActive': 'أنت غير مسجّل في هذه الدورة.',
   'l9.enrol.err.generic': 'لم تنجح العملية. حاول مرة أخرى.',
+  'l9.keep.title': 'ما لا تحتفظ به هذه الدورة عنك',
+  'l9.keep.intro': 'قائمة قصيرة، تُقال هنا لا خلف رابط سياسة.',
+  'l9.keep.noTiming': 'لا زمن قراءة، ولا زمن بقاء في صفحة، ولا عمق تمرير.',
+  'l9.keep.noClicks': 'لا تسجيل نقرات. فتح الدرس حدث إكمال، لا تسجيل للجلسة.',
+  'l9.keep.noDevice': 'لا بصمة جهاز، ولا سجل عناوين، ولا موقع.',
+  'l9.keep.noPrediction': 'لا تخزين لتوقّع قدرتك، ولا عرض لمثل هذا التوقّع على معلّم.',
+  'l9.keep.noComparison': 'لا تُحسب أي مقارنة بين المتعلمين.',
+  'l9.keep.teacherSees':
+    'يرى المعلّم تسليماتك ودرجاتك والمشاركة التي أظهرتها وحالة إكمالك. لا شيء غير ذلك.',
   'l9.asg.title': 'الواجبات',
   'l9.asg.intro': 'قل ما يُسلَّم، وكيف يُقيَّم، ومتى موعده. لا يراه المتعلم إلا بعد النشر.',
   'l9.asg.loading': 'جارٍ تحميل الواجبات',
