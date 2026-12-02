@@ -571,11 +571,23 @@ export function recordExamAttempt(
   results: number[],
   passScore: number,
   database?: LearningHubDB,
+  /** The bank and version the exam drew from, when it drew from one (LMS-210 rule 3). */
+  bank?: { bankId: number; bankVersion: number } | null,
 ): { score: number; passed: boolean } {
   const score = results.length ? results.reduce((a, b) => a + b, 0) / results.length : 0
   const passed = score >= passScore
   withTransaction((tx) => {
-    tx.insert(courseExamAttempts).values({ courseId, score, passed, results, takenAt: now() }).run()
+    tx.insert(courseExamAttempts)
+      .values({
+        courseId,
+        score,
+        passed,
+        results,
+        takenAt: now(),
+        bankId: bank?.bankId ?? null,
+        bankVersion: bank?.bankVersion ?? null,
+      })
+      .run()
   }, database)
   return { score, passed }
 }

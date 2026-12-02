@@ -13,11 +13,13 @@
  */
 import { z } from 'zod'
 import { gradeExercise } from '@learning-hub/core/practice'
+import type { Exercise } from '@learning-hub/core/practice'
 import type { LhcfCourse } from '@learning-hub/core/curriculum'
 import {
   courses,
   effectivePassMark,
   examDates,
+  examItemsForCourse,
   getCourseOverview,
   getExamAttempts,
   recordExamAttempt,
@@ -39,9 +41,24 @@ function examIdsOf(courseId: number): number[] {
     .sort((a, b) => a - b)
 }
 
+/**
+ * The exam a learner sits. A course that pins a question bank (LMS-210 rule 4) draws its questions
+ * from the frozen version it pinned, so a later bank edit never reaches it; the pass mark and the
+ * time limit stay the course's own. A course with no bank reads the questions in its document.
+ */
 function examOf(courseId: number) {
   const row = db.select({ spec: courses.spec }).from(courses).where(eq(courses.id, courseId)).get()
-  return (row?.spec as LhcfCourse | null)?.finalExam ?? null
+  const spec = (row?.spec as LhcfCourse | null)?.finalExam ?? null
+  const bank = examItemsForCourse(courseId)
+  if (bank && bank.items.length > 0) {
+    return {
+      passScore: spec?.passScore ?? 0.8,
+      minutes: spec?.minutes,
+      exercises: bank.items.map((i) => i.exercise) as unknown as Exercise[],
+      bank: { bankId: bank.bankId, bankVersion: bank.bankVersion },
+    }
+  }
+  return spec ? { ...spec, bank: null } : null
 }
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
@@ -57,6 +74,8 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
     bestScore: overview?.exam?.bestScore ?? null,
     attempts: overview?.exam?.attempts ?? 0,
     examIds: examIdsOf(id),
+    /** The bank version the questions came from, so the page can say which one (LMS-210). */
+    bank: exam.bank,
   })
 })
 
@@ -82,6 +101,8 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     id,
     graded.map((g) => g.score),
     passScore,
+    undefined,
+    exam.bank,
   )
   const certificate = getCourseOverview(id)?.certificate
   return Response.json({
