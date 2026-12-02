@@ -1,6 +1,6 @@
 # 08.39 Ambient focus: storage and pack size
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/audio-engine.ts`, `packages/core/src/focus-soundscape.ts` and `apps/web/src/lib/plugins.ts`. Everything below is our design unless a Sources line says otherwise.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/audio-engine.ts`, `packages/core/src/focus-soundscape.ts`, `apps/web/src/lib/plugins.ts`, `packages/core/src/platform-storage/quota.ts` and `apps/web/src/platform/storage-health.ts`. Corrected 2026-12-02: the six baselines below named no code; each now names the rule that exists, or says that nothing does. Everything below is our design unless a Sources line says otherwise.
 
 ### AMB-3700 What a scene or sound pack costs on disk
 
@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Measured sizes only.
 - **Test plan:** unit (size sum test), UI (storage breakdown), visual check of locale formatting.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no size reporting.
+- **Baseline:** `[~]` A marketplace listing carries `sizeBytes`, the serialized size of the document (`packages/core/src/marketplace/types.ts`, set in `listing.ts`), and that is the only size the app measures. There is no download-versus-installed pair, no breakdown into packs, records and cache, no 8 MB or 25 MB cap check and no locale-formatted size line on a listing.
 - **Arabic and RTL:** Sizes use locale digits and separators; the breakdown mirrors.
 
 ### AMB-3701 Installing when storage is low
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Cache offered first for clearing.
 - **Test plan:** unit (refusal path), manual script (fill storage and install).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no space check.
+- **Baseline:** `[ ]` No install checks free space. The rule exists as `preflightWrite` in `packages/core/src/platform-storage/quota.ts`: it reserves a fixed 64 MiB (`DISK_RESERVE_BYTES`) rather than a 10 percent margin, lets the write proceed when free space is unknown (rule 5), and has no caller outside its test. `readStorageHealth` (`apps/web/src/platform/storage-health.ts`) reads `navigator.storage.estimate()` through `assessQuota` for the platform intake panel, not for an install.
 - **Arabic and RTL:** The refusal line is translated; amounts use locale digits.
 
 ### AMB-3702 Clearing packs and cache
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Records and notes never touched.
 - **Test plan:** integration (clear cache, remove a pack in a preset), unit (cache path test).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no storage screen.
+- **Baseline:** `[~]` `clearCatalogCache` (`apps/web/src/lib/marketplace-client.ts`) empties the catalog cache and has no caller. The only storage UI is a panel in `apps/web/src/components/PlatformIntakePanel.tsx` that shows used and effective quota, the quota level and the persistence state; it has no clear or remove action, no three-way breakdown, and nothing that states what a pack is used by or refuses removal during a session.
 - **Arabic and RTL:** The screen is translated and mirrored; sizes use locale digits.
 
 ### AMB-3703 Bundled packs and what ships with the app
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Bundled packs updated only by app updates.
 - **Test plan:** integration (remove all bundled packs and start a session), unit (fallback asset check).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no bundled distinction.
+- **Baseline:** `[ ]` No bundled distinction: nothing under `packages/core/src/marketplace` carries a bundled flag, and there is no `packages/core/src/packs` directory at all, so no pack ships with the app.
 - **Arabic and RTL:** Labels translated; pack names keep their own language.
 
 ### AMB-3704 Storage on a full device mid session
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Pack files never auto deleted.
 - **Test plan:** failure test (fill storage mid session), unit (write order).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no full device handling.
+- **Baseline:** `[ ]` No full-device handling in a session. The detection helper exists: `isStorageFullError` in `packages/core/src/platform-storage/quota.ts` recognises `QuotaExceededError`, `ENOSPC`, `SQLITE_FULL` and a "database or disk is full" message, and has no caller outside its test.
 - **Arabic and RTL:** The line is translated; no numbers are shown that could not be trusted.
 
 ### AMB-3705 What storage numbers do not promise
@@ -161,5 +161,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No lightweight claim.
 - **Test plan:** copy review, unit (wording test).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no storage claims.
+- **Baseline:** `[~]` The panel named under AMB-3702 shows the platform's own estimate as used against the effective quota, through `readStorageHealth` and `assessQuota` (`apps/web/src/platform/storage-health.ts`), which report `unknown` rather than a guess when the estimate is missing or nonsensical. Nothing on it says the numbers cover the app's files only, and the wording rules here are not implemented.
 - **Arabic and RTL:** The line is translated with the same limits.
