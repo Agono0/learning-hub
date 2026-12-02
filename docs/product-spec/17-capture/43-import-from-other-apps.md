@@ -111,7 +111,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No stored data; the limits are constants `APKG_LIMITS`, `EPUB_LIMITS`, `APKG_SQLITE_BUDGETS`.
 - **API and events:** `openBoundedZip(bytes, limits)`, `parseApkg` (exist); errors `ArchiveLimitError` and `ApkgBudgetError` (exist); event `import.refused {code}` with no names.
 - **UI:** Before import: size line and a warning over 50 MiB; during: 'Reading notes 3000 of 12000' with Cancel; after a refusal: the error sentence and what limit was hit.
-- **Repo placement:** `packages/core/src/import/archive.ts` (new), tests `packages/core/tests/archive.test.ts` (new)
+- **Repo placement:** `APKG_LIMITS`, `EPUB_LIMITS`, `MAX_DEFLATE_RATIO` and `openBoundedZip` in `packages/core/src/archive-limits.ts`, used from `packages/core/src/ingest.ts`. Not built: the size warning, the progress and cancel UI, and the refusal event.
 - **Dependencies:** SPT-001
 - **Acceptance:**
   - [ ] A 100 MiB plus 1 byte archive is refused before any inflate.

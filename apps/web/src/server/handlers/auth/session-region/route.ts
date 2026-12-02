@@ -14,6 +14,7 @@ import {
 } from '@learning-hub/db'
 import { CHALLENGE_MINUTES, REGION_KEEP_DAYS } from '@learning-hub/core/auth/index'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({ sessionId: z.string().trim().min(1).max(200) })
 
@@ -27,6 +28,7 @@ const bodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { sessionId } = readQuery(req, querySchema)
   return Response.json({
     region: getSessionRegion(sessionId),
@@ -38,6 +40,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   return Response.json(noteSessionRegion(body))
 })
