@@ -21,8 +21,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Source kept.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` `packages/core/src/fragments/save.ts`: text, image and ink fragments with the source range kept exactly, a 5000 character limit counted in characters, tags folded and deduplicated, a default title from the first line, and undo by removing the row. An empty text selection and an ink region with no strokes are refused with `empty_selection`; a fragment taken from a document without a source is refused with `missing_source` (an image may be a pasted picture). `[ ]` the save sheet and its undo toast are UI.
+- **Arabic and RTL:** no direction-specific behavior. The 16 message keys this module returns are in `packages/core/src/i18n/catalogs/lanes/a18-fragments.ts` in both locales, and the two counting strings (the library count and the delete dialog) use the six Arabic plural categories rather than one form. Text round trips as stored, with no bidi marks added, and the caret is a UTF-16 offset, so an insert never splits a character.
 
 ### FRG-002 Fragment library view
 
@@ -43,8 +43,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Filters work.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` `packages/core/src/fragments/library.ts`: search over title, text, description, tags and source with Arabic folding, filters by kind and by tag, previews cut at a word, counts per kind and per tag, the keyboard walk that stops at the ends instead of wrapping, and an empty state that distinguishes an empty library from a search that matched nothing. `[ ]` the pane itself, its focus order and the rendered tree are UI.
+- **Arabic and RTL:** no direction-specific behavior. The 16 message keys this module returns are in `packages/core/src/i18n/catalogs/lanes/a18-fragments.ts` in both locales, and the two counting strings (the library count and the delete dialog) use the six Arabic plural categories rather than one form. Text round trips as stored, with no bidi marks added, and the caret is a UTF-16 offset, so an insert never splits a character.
 
 ### FRG-003 Insert a fragment into notes
 
@@ -65,8 +65,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Source link inserted.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` `packages/core/src/fragments/insert.ts`: insert at a caret with the exact resulting text, the source id recorded on the note, an optional attribution line built from a localized key, `copy` and `linked` modes, a refresh that refuses to replace text the user has since edited, and a caret that never cuts a surrogate pair in half. `[ ]` the note editor's own insert path is UI.
+- **Arabic and RTL:** no direction-specific behavior. The 16 message keys this module returns are in `packages/core/src/i18n/catalogs/lanes/a18-fragments.ts` in both locales, and the two counting strings (the library count and the delete dialog) use the six Arabic plural categories rather than one form. Text round trips as stored, with no bidi marks added, and the caret is a UTF-16 offset, so an insert never splits a character.
 
 ### FRG-004 Formula fragments
 
@@ -87,8 +87,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Description stored.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` `packages/core/src/fragments/formula.ts`: the formula text with a required description and an optional note in the reader's language kept beside it, copy returning the formula alone, a spoken form that prefers the description, and a renderable check. `[ ]` rendering the notation is UI.
+- **Arabic and RTL:** no direction-specific behavior. The 16 message keys this module returns are in `packages/core/src/i18n/catalogs/lanes/a18-fragments.ts` in both locales, and the two counting strings (the library count and the delete dialog) use the six Arabic plural categories rather than one form. Text round trips as stored, with no bidi marks added, and the caret is a UTF-16 offset, so an insert never splits a character.
 
 ### FRG-005 Diagram fragments
 
@@ -109,8 +109,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Alt text present.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` `packages/core/src/fragments/diagram.ts`: ink strokes with required alt text, zoom clamped to 0.25 to 4, bounds in page units and an export record carrying the alt text, zoom and stroke count. `[ ]` the PNG or SVG export itself and the viewer are UI.
+- **Arabic and RTL:** no direction-specific behavior. The 16 message keys this module returns are in `packages/core/src/i18n/catalogs/lanes/a18-fragments.ts` in both locales, and the two counting strings (the library count and the delete dialog) use the six Arabic plural categories rather than one form. Text round trips as stored, with no bidi marks added, and the caret is a UTF-16 offset, so an insert never splits a character.
 
 ### FRG-006 Fragment sync and export
 
@@ -131,8 +131,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Round trip.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` `packages/core/src/fragments/sync.ts`: a versioned bundle that round trips and skips rows it cannot read, a stable natural key in the shape `computeRecordNaturalKey` uses, and a merge where a tombstone beats any edit and the earliest delete time is kept. `[ ]` there is no `fragments` table or migration yet, so nothing syncs until one lands; conflicts are reported per id but nothing asks the user to choose, because without a base snapshot there is nothing to show.
+- **Arabic and RTL:** no direction-specific behavior. The 16 message keys this module returns are in `packages/core/src/i18n/catalogs/lanes/a18-fragments.ts` in both locales, and the two counting strings (the library count and the delete dialog) use the six Arabic plural categories rather than one form. Text round trips as stored, with no bidi marks added, and the caret is a UTF-16 offset, so an insert never splits a character.
 
 ### FRG-007 Fragment usage tracking
 
@@ -153,8 +153,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Warning on delete.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` `packages/core/src/fragments/usage.ts`: usage counted from the note's recorded fragment ids, a delete plan that asks first when the fragment is used and offers a 10 second undo when it is not, the notes listed as jump targets, a delete that writes a tombstone so it reaches other devices, and an undo that clears it. `[ ]` the dialog itself and the note links are UI; a note written before fragment ids were recorded cannot be counted.
+- **Arabic and RTL:** no direction-specific behavior. The 16 message keys this module returns are in `packages/core/src/i18n/catalogs/lanes/a18-fragments.ts` in both locales, and the two counting strings (the library count and the delete dialog) use the six Arabic plural categories rather than one form. Text round trips as stored, with no bidi marks added, and the caret is a UTF-16 offset, so an insert never splits a character.
 
 ### FRG-008 Fragment tests
 
@@ -179,7 +179,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Insert at caret 4 yields the exact expected string.
   - [ ] A fragment used in 3 notes asks for confirmation; an unused one does not.
   - [ ] Inserted text survives fragment deletion.
-- **Test plan:** Vitest `packages/core/tests/fragments.test.ts`: `save_offsets_10_15`, `empty_selection_rejected`, `limit_5000_ok_5001_rejected`, `insert_at_caret_4`, `delete_used_in_3_confirms`, `delete_unused_undo_10s`, `delete_keeps_inserted_text`, `delete_wins_over_edit_on_sync`, `arabic_text_roundtrip`.
+- **Test plan:** Vitest `packages/core/tests/fragments.test.ts`: `save_offsets_10_15`, `empty_selection_rejected`, `limit_5000_ok_5001_rejected`, `insert_at_caret_4`, `delete_used_in_3_confirms`, `delete_unused_undo_10s`, `delete_keeps_inserted_text`, `delete_wins_over_edit_on_sync`, `arabic_text_roundtrip`. All nine exist and pass. Beside them: `a fragment needs a source, and an image does not`, `tags are folded, trimmed, deduplicated and capped`, `a title defaults to the first line of the excerpt`, `search folds Arabic and filters by kind and tag`, `the empty state says which kind of empty it is`, `previews collapse whitespace and cut at a word`, `keyboard walk stops at the ends`, `counts every kind, and the filter row lists them all`, `attribution names the title and the source`, `a linked insert refreshes only when the old text is still there`, `a caret never cuts a character in half`, `a caret that is not a number is refused`, `undoing a save drops the fragment`, `a formula needs words as well as notation`, `a diagram needs alt text and at least one stroke`, `a bundle round trips and skips rows it cannot read`, `the later edit wins and is reported as a conflict`, `a record key is stable under Arabic folding`, and `every fragment message key resolves in English and Arabic`.
 - **Sources:** our design
-- **Baseline:** `[ ]` fragment functions do not exist; the tombstone behavior they rely on is in `packages/db/src/sync.ts` (read).
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` the nine named cases below, all in `packages/core/tests/fragments.test.ts` (27 cases with the surrounding rules). The per entry test file names in the repo placements above (`save.test.ts`, `library.test.ts`, `insert.test.ts`, `formula.test.ts`, `diagram.test.ts`, `sync.test.ts`, `usage.test.ts`, `tests.test.ts`) collide with existing files in `packages/core/tests`, so every case lives in the one file this entry's test plan names. The tombstone behaviour they rely on is still the one in `packages/db/src/sync.ts`, and the merge here follows it.
+- **Arabic and RTL:** no direction-specific behavior. The 16 message keys this module returns are in `packages/core/src/i18n/catalogs/lanes/a18-fragments.ts` in both locales, and the two counting strings (the library count and the delete dialog) use the six Arabic plural categories rather than one form. Text round trips as stored, with no bidi marks added, and the caret is a UTF-16 offset, so an insert never splits a character.
