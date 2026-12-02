@@ -120,3 +120,6 @@ scripts/.commit-helper.sh
 apps/web/ui-screenshots/
 ui-shots/
 shots.mjs
+
+# Generated spec-honesty measurement (per-file lists); the counts live in spec-honesty.baseline.ts.
+packages/core/.spec-honesty/

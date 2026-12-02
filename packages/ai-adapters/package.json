@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Learning HUB AI provider adapters: AI SDK factories for anthropic/openai/openai-compatible/ollama plus a custom-endpoint HTTP provider, all registered into @learning-hub/core's provider registry at import time",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "keywords": [
     "ai",
     "ai-sdk",

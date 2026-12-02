@@ -2,6 +2,7 @@
   "name": "@learning-hub/extension",
   "version": "0.1.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "description": "Learning HUB — Companion browser extension for Max Focus Mode",
   "scripts": {

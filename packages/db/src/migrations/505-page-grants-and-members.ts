@@ -1,5 +1,6 @@
 /**
- * 504, the page-grant columns and the page-workspace membership table (spec 11 PRM-004, PRM-006).
+ * 505, the page-grant columns and the page-workspace membership table (spec 11 PRM-004, PRM-006).
+ * Renumbered from 504 at merge: main took 504 for marketplace moderators.
  *
  * `page_share_grants` stored one fact: a level. The resolver in
  * `packages/core/src/access/effective-role.ts` reads a grant with a role, a scope, a principal
@@ -27,7 +28,7 @@
 import type { Migration } from './runner'
 
 export const pageGrantsAndMembersMigration: Migration = {
-  id: 504,
+  id: 505,
   name: 'page-grants-and-members',
   up(ctx) {
     ctx.addColumn('page_share_grants', 'role', 'TEXT')

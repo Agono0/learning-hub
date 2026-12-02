@@ -19,7 +19,9 @@
  *
  * Every capability must be held by at least one built-in role (rule 10): the
  * table test enumerates both directions so no capability ships dead and no
- * role ships empty.
+ * role ships empty. The one exception is an allowlist-only capability
+ * (rule 11, {@link ALLOWLIST_ONLY_CAPABILITIES}), which is held by no role on
+ * purpose because it is granted only by an explicit allowlist row.
  *
  * Seat billing reads roles through `BILLABLE_ROLES` in `plans/seats.ts`
  * (ENT-004); this slice extends that table with editor and commenter so the
@@ -71,11 +73,31 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   { id: 'billing.manage', area: 'billing', label: 'Change the plan and billing details' },
   { id: 'danger.transfer-ownership', area: 'danger', label: 'Transfer workspace ownership' },
   { id: 'danger.delete-workspace', area: 'danger', label: 'Delete the workspace' },
+  {
+    id: 'marketplace.moderate',
+    area: 'danger',
+    label: 'Hide, remove or take down marketplace items',
+  },
 ] as const
 
 export type CapabilityId = (typeof CAPABILITIES)[number]['id']
 
 const CAPABILITY_ID_SET: ReadonlySet<string> = new Set(CAPABILITIES.map((c) => c.id))
+
+/**
+ * Capabilities no role holds (rule 11), granted only by an explicit allowlist row.
+ *
+ * A moderation decision can hide or remove someone else's work, so it must never arrive with a
+ * role: a new workspace member, or a role edit, would otherwise hand it out silently. These
+ * capabilities therefore default to nobody, and the only way to hold one is a row in its allowlist
+ * (for moderation, `marketplace_moderators`). Removing the row takes it back.
+ */
+export const ALLOWLIST_ONLY_CAPABILITIES = ['marketplace.moderate'] as const
+
+/** True when this capability is granted by an allowlist row and never by a role (rule 11). */
+export function isAllowlistOnly(id: string): boolean {
+  return (ALLOWLIST_ONLY_CAPABILITIES as readonly string[]).includes(id)
+}
 
 /** The five built-in roles (rule 1). Custom roles copy one of these. */
 export const BUILTIN_ROLES = ['owner', 'admin', 'editor', 'commenter', 'viewer'] as const
@@ -93,8 +115,13 @@ function caps(...ids: CapabilityId[]): readonly CapabilityId[] {
  * order, so keep it strictly decreasing in power.
  */
 export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly CapabilityId[]>> = {
-  owner: ALL,
-  admin: ALL.filter((id) => id !== 'danger.transfer-ownership' && id !== 'danger.delete-workspace'),
+  owner: ALL.filter((id) => !isAllowlistOnly(id)),
+  admin: ALL.filter(
+    (id) =>
+      !isAllowlistOnly(id) &&
+      id !== 'danger.transfer-ownership' &&
+      id !== 'danger.delete-workspace',
+  ),
   editor: caps(
     'content.read',
     'content.comment',
