@@ -51,22 +51,22 @@ export function PerformanceSection() {
         <>
           <table className="mt-3 w-full text-sm">
             <thead>
-              <tr className="text-left text-[var(--muted)]">
+              <tr className="text-start text-[var(--muted)]">
                 <th className="py-1 font-medium">Path</th>
-                <th className="py-1 text-right font-medium">Calls</th>
-                <th className="py-1 text-right font-medium">Typical</th>
-                <th className="py-1 text-right font-medium">Worst</th>
-                <th className="py-1 text-right font-medium">Failed</th>
+                <th className="py-1 text-end font-medium">Calls</th>
+                <th className="py-1 text-end font-medium">Typical</th>
+                <th className="py-1 text-end font-medium">Worst</th>
+                <th className="py-1 text-end font-medium">Failed</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((row) => (
                 <tr key={row.path} className="border-t border-[var(--border)]">
                   <td className="py-1 font-mono text-xs">{row.path}</td>
-                  <td className="py-1 text-right">{row.count}</td>
-                  <td className="py-1 text-right">{formatMs(row.medianMs)}</td>
-                  <td className="py-1 text-right">{formatMs(row.worstMs)}</td>
-                  <td className="py-1 text-right">{row.failures > 0 ? row.failures : ''}</td>
+                  <td className="py-1 text-end">{row.count}</td>
+                  <td className="py-1 text-end">{formatMs(row.medianMs)}</td>
+                  <td className="py-1 text-end">{formatMs(row.worstMs)}</td>
+                  <td className="py-1 text-end">{row.failures > 0 ? row.failures : ''}</td>
                 </tr>
               ))}
             </tbody>

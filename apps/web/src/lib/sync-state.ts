@@ -25,6 +25,7 @@ import {
   type SyncIndicator,
   type SyncState,
 } from '@learning-hub/core/pages/sync-status'
+import { isOfflineError } from '@learning-hub/core/platform/offline-state'
 
 const STORAGE_KEY = 'lh.sync.store'
 /** Where an unreadable payload is kept. Never overwritten, so the first loss is the one preserved. */
@@ -43,7 +44,7 @@ export interface SyncSnapshot {
    * A stored queue that could not be read, kept aside rather than replaced. The notice it drives
    * says the queued work could not be read, never that nothing is queued.
    */
-  unreadable: { at: number; reason: string } | null
+  unreadable?: { at: number; reason: string } | null
 }
 
 interface Store {
@@ -140,6 +141,17 @@ export function saveFailed(at = Date.now()): void {
 export function networkCheck(ok: boolean, at = Date.now()): void {
   store = { ...store, state: reduceSync(store.state, { type: 'network-check', at, ok }) }
   emit()
+}
+
+/**
+ * Record a failed write (PWS-004 rule 3): a write that never reached the server is a failed network
+ * check as well, so the bar says offline rather than a generic error. Anything else is the server's
+ * own answer and only the save failed. Neither path touches the queue or the stored payload, so an
+ * unreadable queue stays quarantined across a failed save.
+ */
+export function noteSaveFailure(err: unknown, at = Date.now()): void {
+  if (isOfflineError(err)) networkCheck(false, at)
+  saveFailed(at)
 }
 
 export function raiseConflict(): void {

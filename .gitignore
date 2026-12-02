@@ -94,6 +94,9 @@ playwright-report/
 blob-report/
 playwright/.cache/
 
+# ── Render-harness artifacts (perf panel preview) ──────────────────────────
+apps/web/tests/visual/artifacts/
+
 # ── Extra safety nets ───────────────────────────────────────────────────────
 # Environment variants (keep .env.example tracked)
 .env.*

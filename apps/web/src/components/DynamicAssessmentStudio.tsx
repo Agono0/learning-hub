@@ -1186,7 +1186,7 @@ export function DynamicAssessmentStudio() {
                             key={optIdx}
                             type="button"
                             role="radio"
-                            aria-checked={isSelected}
+                            aria-checked={isOptSelected}
                             disabled={isSubmitted}
                             onClick={() =>
                               setTransferAnswers((prev) => ({ ...prev, [probe.id]: optIdx }))

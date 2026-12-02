@@ -1102,6 +1102,9 @@ export const en: Record<string, string> = {
   'pagesWs.snapshot': 'Read-only snapshot. Changes in Notes do not update this copy.',
   'pagesWs.bodyError': '{error}. Metadata is still available.',
   'pagesWs.noBacklinks': 'No incoming page references.',
+  // PRM-037 rule 6: the empty state never claims there are none, only that none are readable, so a
+  // reader cannot learn from the wording that something exists behind the grant check.
+  'pagesWs.noBacklinksYouCanSee': 'No backlinks you can see.',
   'pagesWs.history': 'History',
   'pagesWs.hideHistory': 'Hide history',
   'pagesWs.searchPh': 'Search titles',
@@ -2910,6 +2913,7 @@ export const ar: Record<string, string> = {
   'pagesWs.snapshot': 'لقطة للقراءة فقط. تغييرات الملاحظات لا تحدّث هذه النسخة.',
   'pagesWs.bodyError': '{error}. البيانات الوصفية ما زالت متاحة.',
   'pagesWs.noBacklinks': 'لا توجد إشارات واردة إلى الصفحة.',
+  'pagesWs.noBacklinksYouCanSee': 'لا توجد روابط واردة يمكنك رؤيتها.',
   'pagesWs.history': 'السجل',
   'pagesWs.hideHistory': 'إخفاء السجل',
   'pagesWs.searchPh': 'ابحث في العناوين',

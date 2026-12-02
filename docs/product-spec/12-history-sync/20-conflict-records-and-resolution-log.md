@@ -29,7 +29,7 @@ A conflict is shown once and then forgotten. Nothing records that it happened, w
   - [ ] A record is written in the same transaction as the content.
 - **Test plan:** unit tests per resolution path; a test that no body text appears in the record; a transaction test.
 - **Sources:** none external.
-- **Baseline:** [ ] Conflicts are surfaced in the UI and leave no stored record.
+- **Baseline:** [x] Built, with two named gaps. `mergeBackupLogged` in `packages/db/src/sync-report.ts` wraps `mergeBackup`, collects every conflict through its `onConflict` callback, writes a `sync_merge_reports` row and then the `sync_merge_conflicts` rows that point at it, all inside a try/catch so a failed log never undoes a merge. `listMergeConflicts` and `listMergeReports` read them back, `packages/db/src/sync-status.ts` counts them, and `apps/web/src/server/handlers/sync/route.ts` serves them. The gaps: the diagnostics panel shows conflict counts (`apps/web/src/components/SyncDiagnosticsPanel.tsx`) and not the records, so which columns disagreed and which side won is not in front of a user; and `packages/db/src/local-sync-merge.ts` calls `mergeBackup` directly, so that one merge path leaves no record.
 - **Arabic and RTL:** No direction-specific behavior; field names are internal keys and are not shown.
 
 ### HIS-261 The learner's conflict list

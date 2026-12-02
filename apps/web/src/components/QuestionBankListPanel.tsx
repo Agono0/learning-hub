@@ -84,6 +84,7 @@ export function QuestionBankListPanel({ locale = 'en' }: { locale?: string }) {
               <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <div>
                   <Link
+                    prefetch={false}
                     href={`/courses/bank?id=${b.id}`}
                     className="text-sm font-medium hover:underline"
                   >
@@ -95,6 +96,7 @@ export function QuestionBankListPanel({ locale = 'en' }: { locale?: string }) {
                   </p>
                 </div>
                 <Link
+                  prefetch={false}
                   href={`/courses/bank?id=${b.id}`}
                   className="btn-ghost [@media(pointer:coarse)]:min-h-11"
                 >

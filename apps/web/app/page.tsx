@@ -30,6 +30,7 @@ import { ErrorBoundary } from '@/ui'
 import { classifyRequestError } from '@/lib/use-api-error'
 import { QuickReviewWidget } from '@/components/QuickReviewWidget'
 import { ProfileTunedBanner } from '@/components/dashboard/ProfileTunedBanner'
+import { FirstRunChecklist } from '@/components/FirstRunChecklist'
 import { NextUpCard } from '@/components/dashboard/NextUpCard'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'
@@ -264,6 +265,11 @@ export default function DashboardPage() {
           }
         />
       </Entrance>
+
+      {/* First-run welcome list. Self-gating and deliberately outside the entrance choreography:
+          it renders null for every account past its first week (and while the counts load), so
+          wrapping it would leave a permanent empty div and shift the slots below it. */}
+      <FirstRunChecklist />
 
       {view === 'ready-stale' && (
         <div role="status" className="flex flex-wrap items-center gap-2 text-xs text-tertiary">
