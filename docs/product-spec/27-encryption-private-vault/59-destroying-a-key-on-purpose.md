@@ -2,10 +2,12 @@
 
 Sometimes the fastest way to make content unreadable is to destroy its key. These entries say when that is allowed, what it proves, and where it fails.
 
+**Owed work, whole file: key destruction is not built.** There is no `key-destroy` module, no `destroyKey` anywhere, and no retire or revoke in `packages/core/src/private-vault/`. `packages/core/src/private-vault/shred.ts` exports `ShredScope` (line 13), `assertKeysFirst` (51) and `shredNotice` (94), and nothing outside that file references them: the plan has a name and no executor, so it looks wired, resolves to nothing, and passes every gate because no gate checks that a thing is used. Every entry below is a requirement, not behaviour.
+
 ### ENC-580 What key destruction does and does not do
 
 - **Parent / sub-features:** children ENC-581 (when), ENC-585 (proof), ENC-589 (limits)
-- **What it does:** Destroying an item key makes the ciphertext unreadable to everyone, including the service, and leaves the ciphertext in place until the deletion job removes it.
+- **What it does:** Destroying an item key must make the ciphertext unreadable to everyone, including the service, and must leave the ciphertext in place until the deletion job removes it. Neither the destruction nor the tombstone exists today; this is owed work.
 - **Rules and edge cases:**
   - 1. The key is deleted from every wrapping that holds it, and the deletion is a tombstone rather than a silent gap.
   - 2. The ciphertext stays until the normal deletion job runs, because removing the key first is what makes the removal safe to interrupt.
@@ -29,7 +31,7 @@ Sometimes the fastest way to make content unreadable is to destroy its key. Thes
   - [ ] A tombstone is permanent.
 - **Test plan:** a destroy test, an error code test, a restore test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no key destruction path exists.
+- **Baseline:** `[ ]` no key destruction path exists: `packages/core/src/vault/key-destroy.ts` is absent, no `destroyKey` exists anywhere in the tree, and `packages/core/src/private-vault/` has no retire or revoke function. What does exist is a shred plan that nothing calls: `packages/core/src/private-vault/shred.ts` defines `ShredScope` ('vault_reset' | 'device_wipe' | 'account_delete', line 13), `assertKeysFirst` (line 51) and `shredNotice` (line 94), and a grep for those names outside that file returns nothing.
 - **Arabic and RTL:** The unreadable label is a short Arabic phrase.
 
 ### ENC-581 When destruction is allowed
@@ -59,7 +61,7 @@ Sometimes the fastest way to make content unreadable is to destroy its key. Thes
   - [ ] The route is recorded.
 - **Test plan:** a route test per case, a hold test, an acknowledgement test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no destruction path, so nothing states when it is allowed.
 - **Arabic and RTL:** The request screen is Arabic.
 
 ### ENC-582 Waiting for devices to let go
@@ -89,7 +91,7 @@ Sometimes the fastest way to make content unreadable is to destroy its key. Thes
   - [ ] The acknowledgement carries an id only.
 - **Test plan:** an acknowledgement test, a timeout test, an invalidated key test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no device acknowledgement and no list of devices that never answered.
 - **Arabic and RTL:** The one sentence is a single Arabic sentence.
 
 ### ENC-583 Destruction for one version only
@@ -119,7 +121,7 @@ Sometimes the fastest way to make content unreadable is to destroy its key. Thes
   - [ ] The route is recorded.
 - **Test plan:** a middle version test, a current version refusal test, a restore test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no per-version key, and `packages/core/src/vault/` has no versions module at all.
 - **Arabic and RTL:** The history label is a short Arabic phrase.
 
 ### ENC-584 Destruction of a workspace key at the end of a workspace
@@ -149,7 +151,7 @@ Sometimes the fastest way to make content unreadable is to destroy its key. Thes
   - [ ] Other workspaces are untouched.
 - **Test plan:** an ordering test, a failure test, an export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: deleting a workspace destroys no key.
 - **Arabic and RTL:** The summary line is Arabic.
 
 ### ENC-585 Proving destruction happened
@@ -179,7 +181,7 @@ Sometimes the fastest way to make content unreadable is to destroy its key. Thes
   - [ ] The wording distinguishes key and data.
 - **Test plan:** a verification test, a wording review, an export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: nothing records a destruction.
 - **Arabic and RTL:** The verification result is a short Arabic phrase.
 
 ### ENC-586 Destruction and the version history of a shared item
@@ -209,7 +211,7 @@ Sometimes the fastest way to make content unreadable is to destroy its key. Thes
   - [ ] The share survives.
 - **Test plan:** a reader test, a conflict copy test, a notice copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no per-version keys, so no shared-version destruction.
 - **Arabic and RTL:** The notice is one Arabic sentence.
 
 ### ENC-587 A key that is destroyed while a sync is in flight
@@ -239,7 +241,7 @@ Sometimes the fastest way to make content unreadable is to destroy its key. Thes
   - [ ] The check is in the same transaction.
 - **Test plan:** a race test, a message test, an idempotency test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no service-side refusal for an in-flight sync of a destroyed item.
 - **Arabic and RTL:** The one message is a single Arabic sentence.
 
 ### ENC-588 A destruction request that is withdrawn
@@ -269,7 +271,7 @@ Sometimes the fastest way to make content unreadable is to destroy its key. Thes
   - [ ] The withdrawal is recorded.
 - **Test plan:** a withdrawal test, a post tombstone test, a window display test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no destruction request, so no withdrawal window.
 - **Arabic and RTL:** The remaining time uses Arabic digits.
 
 ### ENC-589 What key destruction cannot promise

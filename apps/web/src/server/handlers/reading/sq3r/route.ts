@@ -11,6 +11,7 @@ import {
   type Sq3rQuestionItem,
 } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const questionItemSchema = z.object({
   id: z.string().trim().min(1).max(80),
@@ -33,6 +34,7 @@ const convertCardsSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const sourceId = queryId(new URL(req.url).searchParams, 'sourceId')
   if (sourceId === null) {
     throw new ApiError(400, 'sourceId query parameter required')
@@ -45,6 +47,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PUT = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, upsertSq3rSchema)
   const session = upsertSq3rSession(body.sourceId, {
     surveyHeadings: body.surveyHeadings,
@@ -58,6 +61,7 @@ export const PUT = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, convertCardsSchema)
   const outcome = convertSq3rToCards({
     sourceId: body.sourceId,

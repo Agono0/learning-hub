@@ -1,0 +1,133 @@
+'use client'
+import React, { useMemo } from 'react'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import {
+  cellText,
+  computeFormulaTable,
+  defaultFeedPresentation,
+  formulaCellText,
+  type CellValue,
+  type DatabaseState,
+  type DatabaseView,
+  type QueryResult,
+} from '@learning-hub/core/databases/index'
+import { useAppFormatters } from '@/lib/format'
+import { useStoredSetting } from '@/lib/settings-store'
+import { DatabaseCellEditor } from './DatabaseCellEditor'
+
+/** A feed reads top to bottom as a timeline: entries share a date heading (DBS-204 feed rules). */
+export function DatabaseFeed({
+  database,
+  view,
+  result,
+  edit,
+  trash,
+}: {
+  database: DatabaseState
+  view: DatabaseView
+  result: QueryResult
+  edit: (rowId: string, propertyId: string, value: CellValue) => Promise<void>
+  trash: (id: string) => Promise<void>
+}) {
+  const locale = useStoredSetting<string>('language.locale'),
+    fmt = useAppFormatters(),
+    cellDate = (date: Date, options?: Intl.DateTimeFormatOptions) =>
+      fmt.date(date, { calendar: 'gregory', ...options }),
+    { t } = createTranslator(locale),
+    settings = view.config.feed ?? defaultFeedPresentation(database),
+    formulaTable = useMemo(
+      () => computeFormulaTable(database, result.rows, { locale: 'en' }),
+      [database, result.rows],
+    ),
+    title = database.properties.find((p) => p.type === 'title' && p.deletedAt === null)!,
+    dateProperty = database.properties.find(
+      (p) => p.id === settings.datePropertyId && p.deletedAt === null,
+    ),
+    properties = settings.showPropertyIds
+      .map((id) => database.properties.find((p) => p.id === id && p.deletedAt === null))
+      .filter((p): p is typeof title => !!p)
+  let lastHeading = ''
+  return (
+    <section aria-label={t('database.views.feed')} className="min-w-0 space-y-3">
+      {!result.rows.length && <p role="status">{t('database.views.feedEmpty')}</p>}
+      <ol className="min-w-0 divide-y divide-neutral-200 dark:divide-neutral-700">
+        {result.rows.map((row) => {
+          const heading = dateProperty
+            ? cellText(row, dateProperty, locale, fmt.numerals, cellDate)
+            : ''
+          const showHeading = heading !== '' && heading !== lastHeading
+          lastHeading = heading || lastHeading
+          return (
+            <li key={row.id} className="min-w-0 space-y-2 py-3">
+              {showHeading && (
+                <h3 className="text-xs font-medium uppercase opacity-70" dir="auto">
+                  <bdi>{heading}</bdi>
+                </h3>
+              )}
+              <div className="flex min-w-0 items-start gap-2">
+                <a
+                  className="min-h-11 min-w-0 break-words py-2 font-semibold underline"
+                  href={`/p?pageId=${encodeURIComponent(row.pageId)}`}
+                  dir="auto"
+                >
+                  {row.title || t('database.presentation.untitled')}
+                </a>
+              </div>
+              {properties.length > 0 && (
+                <dl className="grid min-w-0 gap-2 sm:grid-cols-3">
+                  {properties.map((p) => (
+                    <div key={p.id} className="min-w-0">
+                      <dt className="text-xs opacity-70" dir="auto">
+                        {p.name}
+                      </dt>
+                      <dd className="break-words text-sm" dir="auto">
+                        {p.type === 'formula' ? (
+                          <span data-formula-cell={`${row.id}:${p.id}`}>
+                            {formulaCellText(formulaTable.get(row.id)?.[p.id]) ||
+                              t('database.presentation.noValue')}
+                          </span>
+                        ) : (
+                          cellText(row, p, locale, fmt.numerals, cellDate) ||
+                          t('database.presentation.noValue')
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              <details className="min-w-0">
+                <summary className="min-h-11 cursor-pointer py-2 text-sm">
+                  {t('database.presentation.editRow')}
+                </summary>
+                <div className="grid min-w-0 gap-3 rounded border p-2">
+                  {[title, ...properties].map((p) => (
+                    <div key={p.id} className="min-w-0">
+                      <p className="mb-1 text-sm" dir="auto">
+                        {p.name}
+                      </p>
+                      <DatabaseCellEditor
+                        key={`${row.updatedAt}:${p.id}`}
+                        row={row}
+                        property={p}
+                        t={t}
+                        active
+                        autoFocus={false}
+                        commit={(value) => edit(row.id, p.id, value)}
+                      />
+                    </div>
+                  ))}
+                  <button
+                    className="min-h-11 rounded border px-3 py-2 text-sm"
+                    onClick={() => void trash(row.id)}
+                  >
+                    {t('database.presentation.trash')}
+                  </button>
+                </div>
+              </details>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}

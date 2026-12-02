@@ -14,6 +14,7 @@ import {
   joinAssertionPayload,
   verifyIdentityPayload,
 } from '@learning-hub/core/identity-crypto'
+import { OwnerRequest as Request } from './helpers/principal'
 
 type Identity = {
   mode: string
