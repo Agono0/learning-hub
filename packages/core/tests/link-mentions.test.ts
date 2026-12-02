@@ -8,6 +8,7 @@ import {
   ignoreRuleFor,
   linkAllConfirmations,
   planMentionLinks,
+  remainingMentions,
 } from '../src/links/link-mentions'
 import type { MentionLinkRequest } from '../src/links/link-mentions'
 import type { MentionFinding } from '../src/links/unlinked-scan'
@@ -238,5 +239,31 @@ describe('linkAllConfirmations', () => {
     expect(byTarget.tgt.pagesWithoutRights).toEqual(['locked'])
     expect(byTarget.tgt.skippedByReason).toEqual({ 'no-rights': 1 })
     expect(byTarget.other.count).toBe(1)
+  })
+})
+
+describe('remainingMentions', () => {
+  it('drops linked and ignored matches at once and keeps skipped ones', () => {
+    const linked = finding({ blockId: 'b1', index: text.indexOf('Ahmed') })
+    const ignored = finding({ blockId: 'b2', index: text.indexOf('roadmap'), match: 'roadmap' })
+    const skipped = finding({ blockId: 'b3', index: 0 })
+    const plan = planMentionLinks({
+      requests: [
+        { finding: linked, targetPageId: 'tgt' },
+        { finding: ignored, targetPageId: 'tgt' },
+        { finding: skipped, targetPageId: 'tgt' },
+      ],
+      blocks: new Map([
+        ['b1', [{ t: text }]],
+        ['b2', [{ t: text }]],
+        ['b3', [{ t: 'nothing here' }]],
+      ]),
+      canEdit,
+      hrefFor,
+      ignores: [ignoreRuleFor(ignored, 'tgt', 'match')],
+    })
+    expect(remainingMentions([linked, ignored, skipped], plan).map((f) => f.blockId)).toEqual([
+      'b3',
+    ])
   })
 })

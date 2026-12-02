@@ -261,3 +261,20 @@ export function linkAllConfirmations(
     (a, b) => b.count - a.count || a.targetPageId.localeCompare(b.targetPageId),
   )
 }
+
+/**
+ * The findings that stay on screen after a run (rule 8): a linked mention and an
+ * ignored one leave the list at once, while a skipped one stays with its reason
+ * so a person can act on it.
+ */
+export function remainingMentions(
+  findings: readonly MentionFinding[],
+  plan: MentionLinkPlan,
+): MentionFinding[] {
+  const gone = new Set<string>()
+  for (const edit of plan.edits) gone.add(`${edit.blockId}:${edit.from}`)
+  for (const ignored of plan.ignored) {
+    gone.add(`${ignored.finding.blockId}:${ignored.finding.index}`)
+  }
+  return findings.filter((finding) => !gone.has(`${finding.blockId}:${finding.index}`))
+}
