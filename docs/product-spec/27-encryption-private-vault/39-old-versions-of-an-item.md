@@ -29,7 +29,7 @@ A vault that keeps history keeps old ciphertext too. These entries decide how mu
   - [ ] The storage cost is measured.
 - **Test plan:** a crash test between write and pointer move, a deduplication test, a delete test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` encrypts a single version per record with AES-256-GCM; no version table exists.
+- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` encrypts one payload per envelope with AES-256-GCM (`cipher` at `:40`) and there is no per-record version: `packages/core/src/vault/versions.ts` is absent and no `record_versions` table exists.
 - **Arabic and RTL:** The version list shows the save time in the reader's timezone with the date written out.
 
 ### ENC-381 How many versions are kept
@@ -89,7 +89,7 @@ A vault that keeps history keeps old ciphertext too. These entries decide how mu
   - [ ] The current version is never expired.
 - **Test plan:** a retention job test with a fake clock, a hold test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no retention job exists.
+- **Baseline:** `[ ]` no retention job for versions: `packages/core/src/vault/retention.ts` is absent, and the access log's window (`packages/core/src/private-vault/access-log.ts:29`) is the only retention constant in the tree.
 - **Arabic and RTL:** The warning count uses Arabic digits and names the number of days spelled out.
 
 ### ENC-383 Restoring an old version
@@ -149,7 +149,7 @@ A vault that keeps history keeps old ciphertext too. These entries decide how mu
   - [ ] The count shows in the item header.
 - **Test plan:** an endpoint test asserting no body field, a tamper test for the metadata.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no version list is produced, so nothing is revealed by one.
 - **Arabic and RTL:** The size band uses Arabic words rather than numbers, so the band reads naturally.
 
 ### ENC-385 Comparing two versions
@@ -179,7 +179,7 @@ A vault that keeps history keeps old ciphertext too. These entries decide how mu
   - [ ] The warning appears.
 - **Test plan:** a network assertion test that no comparison request leaves the device, a render test per content kind.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no comparison exists.
+- **Baseline:** `[ ]` no comparison exists: `apps/web/src/components/vault/version-diff.tsx` is absent.
 - **Arabic and RTL:** The difference renders in a bidirectional container so mixed lines keep their own direction.
 
 ### ENC-386 Versions in a shared vault
@@ -269,7 +269,7 @@ A vault that keeps history keeps old ciphertext too. These entries decide how mu
   - [ ] Offline requests queue.
 - **Test plan:** a restore test asserting no body fetch, an offline queue test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no history is kept, so a device restore has none to carry.
 - **Arabic and RTL:** The unavailable label is one Arabic word followed by the retry action.
 
 ### ENC-389 What keeping history cannot promise
@@ -299,5 +299,5 @@ A vault that keeps history keeps old ciphertext too. These entries decide how mu
   - [ ] Conflicts are always resolved by a person.
 - **Test plan:** a copy review of the limits text, a delete and restore test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no history is kept, so none is qualified.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
