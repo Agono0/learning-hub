@@ -22,6 +22,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, SelectField, Sheet, TextField, Toggle } from '@/ui'
 import { cx } from '@/ui/cx'
 import { DailyGoalRow } from '@/components/decks/DailyGoalRow'
+import { DeckHistorySheet } from '@/components/decks/DeckHistorySheet'
 
 export interface DeckOptionsSheetProps {
   open: boolean
@@ -58,6 +59,7 @@ export function DeckOptionsSheet({
   const [hold, setHold] = useState('1')
   const [easy, setEasy] = useState(0)
   const [error, setError] = useState<{ field?: string; message: string } | null>(null)
+  const [historyOpen, setHistoryOpen] = useState(false)
   const [saving, setSaving] = useState(false)
 
   // Reset the draft when the sheet opens or switches deck. Not on every parent render, or typing would be wiped.
@@ -246,9 +248,22 @@ export function DeckOptionsSheet({
         </fieldset>
 
         {deckId ? <DailyGoalRow deckId={deckId} /> : null}
+        {deckId ? (
+          <div className="mt-2">
+            <Button variant="ghost" onClick={() => setHistoryOpen(true)}>
+              {t('l11b.history.open')}
+            </Button>
+          </div>
+        ) : null}
 
         {error && !error.field && <Callout tone="danger">{error.message}</Callout>}
       </form>
+      <DeckHistorySheet
+        open={historyOpen}
+        deckId={deckId}
+        deckName={deckName}
+        onClose={() => setHistoryOpen(false)}
+      />
     </Sheet>
   )
 }
